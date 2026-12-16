@@ -24,6 +24,15 @@ struct StateAccess {
   std::function<bool()> cancelled;
 };
 
+// Only for a drained owner whose cancellation write was refused locally.
+// Recover the committed prefix at this revision. No request, output, tools
+// or credentials survive here. Usage is the native counter object or null.
+struct DeferredResponseCancel {
+  int64_t revision = 0;
+  io::Json usage;
+  bool eval_shutdown = false;
+};
+
 struct ResponseStatePlan {
   std::string id;
   std::string scope;  // Bound at resolution; never retarget a prepared plan.
@@ -131,7 +140,8 @@ class ResponsesState {
   // Never use this to race a live execution.
   // No executed work is replayed and no conversation items are appended.
   ObjectReply Interrupt(const std::string& id, const StateAccess& access,
-                        std::string_view code, std::string_view message);
+                        std::string_view code, std::string_view message,
+                        const DeferredResponseCancel* cancel = nullptr);
   ObjectReply Begin(const io::Json& snapshot, const StateAccess& access,
                     ResponseStatePlan* plan);
   ObjectReply Begin(const io::Json& snapshot, const io::Json& events,

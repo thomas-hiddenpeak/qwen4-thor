@@ -1031,10 +1031,9 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
   return result;
 }
 
-ObjectReply ResponsesState::Interrupt(const std::string& id,
-                                      const StateAccess& access,
-                                      std::string_view code,
-                                      std::string_view message) {
+ObjectReply ResponsesState::Interrupt(
+    const std::string& id, const StateAccess& access, std::string_view code,
+    std::string_view message, const DeferredResponseCancel* cancel) {
   ResponseStatePlan plan;
   auto loaded = LoadPlan(id, access, &plan);
   if (!loaded.ok()) return loaded;
@@ -1044,6 +1043,9 @@ ObjectReply ResponsesState::Interrupt(const std::string& id,
     result.value = std::move(snapshot);
     return result;
   }
+  if (cancel && (!snapshot.GetBool("background") || cancel->revision <= 0 ||
+                 cancel->revision != plan.response_revision))
+    return StateError("Cancellation no longer matches the stored revision");
   ChatPlanConfig mcp_config;
   mcp_config.model = snapshot.GetString("model");
   auto recovered = ResponsesMcpState(objects_, mcp_config)
@@ -1065,15 +1067,24 @@ ObjectReply ResponsesState::Interrupt(const std::string& id,
       Set(&item, "status",
           String(type == "image_generation_call" ? "failed" : "incomplete"));
   }
-  Set(&snapshot, "status", String("failed"));
-  Set(&snapshot, "error",
-      Object({{"code", String(std::string(code))},
-              {"message", String(std::string(message))}}));
-  auto events = Field(loaded.value, "events");
-  events.array.push_back(
-      Object({{"type", String("response.failed")},
-              {"sequence_number", Number(events.array.size())},
-              {"response", ResponsesPublicValue(snapshot)}}));
+  auto events = std::move(Field(loaded.value, "events"));
+  if (cancel) {
+    // A cancelled response keeps its actual journal prefix. Never invent
+    // deltas for work since the checkpoint or append a failure event.
+    Set(&snapshot, "status", String("cancelled"));
+    Set(&snapshot, "error", Json());
+    Set(&snapshot, "usage", cancel->usage);
+    plan.eval_shutdown = cancel->eval_shutdown;
+  } else {
+    Set(&snapshot, "status", String("failed"));
+    Set(&snapshot, "error",
+        Object({{"code", String(std::string(code))},
+                {"message", String(std::string(message))}}));
+    events.array.push_back(
+        Object({{"type", String("response.failed")},
+                {"sequence_number", Number(events.array.size())},
+                {"response", ResponsesPublicValue(snapshot)}}));
+  }
   auto result = Finish(snapshot, events, access, &plan);
   if (!result.commit_unknown && (result.code == "object_too_large" ||
                                  result.code == "object_quota_exceeded"))

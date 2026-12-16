@@ -64,6 +64,8 @@
 
 ## 后台任务取消与查询余量
 
+[低余量取消大记录](evidence/serve-owned-response-cancel-20261217/README.md)已通过 Thor L2。首段文本已送达，原租户取消使解码停止，另一租户仍答出 `42`。恢复后约 60 秒读到 `cancelled`，6 个流式事件和实际用量核对一致。源码已验，设备仍为 rev792。整服务物理内存硬上限继续开放。
+
 [取消后台 Responses](evidence/serve-response-cancel-memory-20261217/README.md)时，大结果在内存不足时返回 503 并禁止自动重试。恢复后按原 ID 读到真实终态。Thor 上已完成的回答保持原文，运行中的任务确实取消，另一租户仍可生成。L2 源码短验通过。设备仍登记 rev792，R08 的整机物理内存硬上限仍待解决。
 
 ## Responses 断线查询客户端与声明

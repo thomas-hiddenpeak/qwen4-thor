@@ -1190,7 +1190,7 @@ void ServeResponsesState(int fd, ObjectStore& objects, std::string_view method,
                     : Error(503, "background_unavailable",
                             "Background executor unavailable");
       if (!result.ok()) {
-        send_error(result);
+        detail::SendError(fd, result);
         return;
       }
       // Cancellation has already settled. Charge only the terminal reply,

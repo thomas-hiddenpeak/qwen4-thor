@@ -745,7 +745,9 @@ void ResponsesJobs::Reconcile(const std::shared_ptr<Job>& job) noexcept {
         ResponsesState(state_->objects)
             .Interrupt(
                 job->control->id(), access, "background_execution_interrupted",
-                "Execution owner ended without a confirmed terminal result");
+                "Execution owner ended without a confirmed terminal result",
+                job->deferred_cancel.revision ? &job->deferred_cancel
+                                              : nullptr);
     Release(job, result.ok() || result.http_status == 404);
   } catch (...) {
     try {
@@ -823,8 +825,9 @@ void ResponsesJobs::Execute(const std::shared_ptr<Job>& job) noexcept {
     if (job->control->Cancelled() &&
         (std::string_view(job->control->Reason()) == "explicit_cancel" ||
          std::string_view(job->control->Reason()) == "server_shutdown")) {
-      job->run->Cancel(std::string_view(job->control->Reason()) ==
-                       "server_shutdown");
+      job->run->Cancel(
+          std::string_view(job->control->Reason()) == "server_shutdown",
+          &job->deferred_cancel);
     } else {
       if (job->control->Cancelled())
         ResponsesExecution::ObserveError(job->run.get(), 408,
@@ -922,12 +925,24 @@ void ResponsesJobs::Worker() noexcept {
 
 bool ResponsesJobs::RequestCancel(const std::string& scope,
                                   const std::string& id) {
+  return SignalCancel(scope, id, false);
+}
+
+bool ResponsesJobs::SignalCancel(const std::string& scope,
+                                 const std::string& id, bool admitted_only) {
   std::shared_ptr<Job> queued;
   {
     const std::lock_guard lock(state_->mutex);
     const auto found = state_->jobs.find(Key(scope, id));
     if (found == state_->jobs.end()) return false;
     const auto& job = found->second;
+    // Adopt validates the authenticated scope and background flag. Only
+    // these two stages prove Begin and permit transfer have both succeeded.
+    // Release can already be destroying run outside the lock.
+    if (job->scope != scope || job->control->id() != id ||
+        (admitted_only && job->stage != Job::Stage::kQueued &&
+         job->stage != Job::Stage::kRunning))
+      return false;
     job->control->Cancel();
     if (job->stage == Job::Stage::kQueued) {
       queued = job;
@@ -942,32 +957,57 @@ bool ResponsesJobs::RequestCancel(const std::string& scope,
 ObjectReply ResponsesJobs::Cancel(const std::string& id,
                                   const StateAccess& access) {
   ResponsesState states(state_->objects);
-  // Drop each nonterminal snapshot before signalling or waiting for the
-  // owner. A subsequent read can contain the full terminal response.
-  {
+  if (Clock::now() >= access.deadline)
+    return Error(504, "object_timeout", "Object deadline already expired");
+  if (access.cancelled && access.cancelled())
+    return Error(499, "object_cancelled", "Object request already cancelled");
+  // A large record can itself be unreadable under pressure. Signal a
+  // confirmed local owner without needing space to copy its input history.
+  if (!SignalCancel(access.scope, id, true)) {
     auto current = states.Retrieve(id, access);
     if (!current.ok()) return current;
     if (!current.value.GetBool("background"))
       return Error(400, "response_not_background",
                    "Only background responses can be cancelled");
     if (Terminal(current.value)) return current;
+    current = {};
+    if (!RequestCancel(access.scope, id))
+      return Error(503, "response_recovery_pending",
+                   "Response awaits owner recovery");
   }
-  if (!RequestCancel(access.scope, id))
-    return Error(503, "response_recovery_pending",
-                 "Response awaits owner recovery");
+  const auto observed = [](ObjectReply result) {
+    if (!result.ok()) {
+      if (!result.value.IsObject()) result.value = Object();
+      Set(&result.value, "suppress_automatic_retry", Boolean(true));
+    }
+    return result;
+  };
+  const auto key = Key(access.scope, id);
   while (Clock::now() < access.deadline) {
     if (access.cancelled && access.cancelled())
-      return Error(408, "response_cancel_wait_ended",
-                   "Cancellation remains requested; retrieve the response");
+      return observed(Error(408, "response_cancel_wait_ended",
+                            "Cancellation requested. Retrieve by response ID"));
     {
-      auto snapshot = states.Retrieve(id, access);
-      if (!snapshot.ok() || Terminal(snapshot.value)) return snapshot;
+      // Wait for the owner to drain, without copying a live snapshot on
+      // every disconnect check. A lost receipt still requires a fresh read.
+      std::unique_lock lock(state_->mutex);
+      const auto it = state_->jobs.find(key);
+      if (it != state_->jobs.end() &&
+          it->second->stage != Job::Stage::kUncertain) {
+        state_->changed.wait_until(
+            lock, std::min(access.deadline,
+                           Clock::now() + std::chrono::milliseconds(20)));
+        continue;
+      }
     }
-    std::unique_lock lock(state_->mutex);
-    state_->changed.wait_for(lock, std::chrono::milliseconds(20));
+    auto snapshot = states.Retrieve(id, access);
+    if (snapshot.code != "object_reply_memory_exhausted" &&
+        (!snapshot.ok() || Terminal(snapshot.value)))
+      return observed(std::move(snapshot));
+    break;
   }
-  return Error(503, "response_cancel_pending",
-               "Cancellation remains requested; retrieve the response");
+  return observed(Error(503, "response_cancel_pending",
+                        "Cancellation requested. Retrieve by response ID"));
 }
 
 ObjectReply ResponsesJobs::ObserveBatch(const BatchResponseLink& link,

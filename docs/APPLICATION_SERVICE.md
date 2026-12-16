@@ -5,6 +5,8 @@
 
 ### 取消后台任务时内存不足
 
+当前源码可以在[大记录无法读取时](evidence/serve-owned-response-cancel-20261217/README.md)取消同租户、已受理的本进程后台任务。收到 `503 response_cancel_pending` 和 `X-Should-Retry: false` 后停止重发。保存原 ID，稍后用相同租户显式 GET 核对结果。存储恢复后可能仍在 60 秒退避期。取消只保留已提交进度。核对前若整个进程退出，内存中的待写意图会丢失。设备 rev792 尚未包含这项修复。
+
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。若上游代理移除 `X-Should-Retry`，仍会关闭本次 SDK 自动重试。目标 ID 在发送前由应用确认。
 
 当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。设备 rev792 尚未包含本项检查。
