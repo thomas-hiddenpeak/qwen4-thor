@@ -4,6 +4,7 @@ The application owns the directory, scope (endpoint and tenant), and approved
 record. Send each creation once. After an interruption use only the lookup
 client with the saved body and key. Never dispatch unverified stream deltas.
 """
+import hashlib
 import json
 import os
 import re
@@ -157,6 +158,67 @@ def answer_request(directory, *, scope, resource):
         return answer, source, True
 
 
+class _ChatEvents:
+    """Pin the first response that delivered complete SSE events to this job."""
+
+    def __init__(self, root, intent):
+        self.path = root / "received"
+        self.head = bytes.fromhex(store.digest(intent))
+        self.digest = self.head
+        self.size = len(self.head)
+        self.pending = bytearray()
+
+    def create(self):
+        store.write_new(self.path, self.head)
+
+    def read(self):
+        if not os.path.lexists(self.path):
+            raise UnresolvedRead("missing Chat event record")
+        before = store.private(self.path)
+        if before.st_size > store.MAX_WIRE_BYTES:
+            raise UnresolvedRead("oversized Chat event record")
+        raw = self.path.read_bytes()
+        if not raw.startswith(self.head):
+            raise UnresolvedRead("unrelated Chat event record")
+        offset, digest = len(self.head), self.head
+        received = bytearray()
+        while offset < len(raw):
+            size = int.from_bytes(raw[offset:offset + 4], "big")
+            check = raw[offset + 4:offset + 36]
+            frame = raw[offset + 36:offset + 36 + size]
+            if not size or len(frame) != size or hashlib.sha256(digest + frame).digest() != check:
+                raise UnresolvedRead("damaged Chat event record")
+            received.extend(frame)
+            offset, digest = offset + 36 + size, check
+        return bytes(received) or None
+
+    def __call__(self, line):
+        # ChatClient calls the sink once per line, before dispatch. A heartbeat
+        # carries no evidence. A cut inside a frame must not commit that frame.
+        if self.size + len(self.pending) + len(line) + 36 > store.MAX_WIRE_BYTES:
+            raise UnresolvedRead("Chat event budget exceeded")
+        if line.removeprefix(b"\xef\xbb\xbf").startswith(b"data:"):
+            self.pending.extend(line)
+        if not self.pending or line not in (b"\n", b"\r", b"\r\n"):
+            return
+        frame = bytes(self.pending) + line
+        digest = hashlib.sha256(self.digest + frame).digest()
+        record = len(frame).to_bytes(4, "big") + digest + frame
+        before = store.private(self.path)
+        fd = os.open(self.path, os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW)
+        try:
+            current = os.fstat(fd)
+            if (not os.path.samestat(before, current) or current.st_size != self.size or
+                    os.write(fd, record) != len(record)):
+                raise UnresolvedRead("incomplete Chat event write")
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+        self.pending.clear()
+        self.size += len(record)
+        self.digest = digest
+
+
 class ChatReleaseLookup:
     """Two stored Chat turns with explicit restart and one local read at most.
 
@@ -193,13 +255,14 @@ class ChatReleaseLookup:
 
     def start(self, *, capabilities):
         job = secrets.token_hex(16)
-        intent = dict(version="chat-release-v1", scope=self._scope(), **self.source,
+        intent = dict(version="chat-release-v2", scope=self._scope(), **self.source,
                       call=dict(body=self._first(), key=job + "-call"), answer_key=job + "-answer")
         chat_client._check_creation_receipt(intent["call"]["body"], intent["call"]["key"],
                                             capabilities, None)
         self.root.mkdir(mode=0o700)
         store.private(self.root, True)
         store.sync(self.root.parent)
+        _ChatEvents(self.root, intent).create()
         _save(self.root / "intent", intent)
         return self._run(capabilities, start=True)
 
@@ -212,7 +275,8 @@ class ChatReleaseLookup:
         store.private(root, True)
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
-            if (intent.get("version") != "chat-release-v1" or intent["scope"] != self._scope()
+            if (intent.get("version") not in ("chat-release-v1", "chat-release-v2")
+                    or intent["scope"] != self._scope()
                     or intent["record"] != self.source["record"] or intent["sha256"] != self.source["sha256"]
                     or intent["call"]["body"] != self._first()):
                 raise ValueError("unrelated Chat operation")
@@ -236,7 +300,17 @@ class ChatReleaseLookup:
                 if os.path.lexists(result) or os.path.lexists(final):
                     raise UnresolvedRead("Chat receipt missing its claim")
                 first = self.api.create_stored_completion if start else self.api.recover_stored_completion
-                turn = first(capabilities=capabilities, **intent["call"])
+                options = {}
+                if intent["version"] == "chat-release-v2":
+                    events = _ChatEvents(root, intent)
+                    received = events.read()
+                    if received is None:
+                        options["sink"] = events
+                    elif start:
+                        raise UnresolvedRead("another process already received this Chat")
+                    else:
+                        options["received_sse"] = received
+                turn = first(capabilities=capabilities, **intent["call"], **options)
                 binding = self._claim(intent, turn)
                 _save(claim, binding)
                 source = _read_revision(intent)

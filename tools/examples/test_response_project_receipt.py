@@ -158,6 +158,72 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
         self.read.assert_called_once()
 
+    def cut_before_arguments_finish(self):
+        first = self.client.wire["tool-first"].split("\r\n\r\n")
+        self.client.wire["tool-first"] = "\r\n\r\n".join(first[:2] + ["data: {"])
+        with self.assertRaises(lookup.chat_client.ProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        return json.loads(first[1][6:])["choices"][0]["delta"]["tool_calls"][0]["id"]
+
+    def test_tool_mismatch_after_disconnect_keeps_original_evidence(self):
+        call_id = self.cut_before_arguments_finish()
+        saved = (self.root / "received").read_bytes()
+        self.assertIn(call_id.encode(), saved)
+        self.assertNotIn(b"fixture", saved)
+        wire = self.client.wire["tool-lookup"]
+        for changed in (wire.replace(call_id, "new_call"),
+                        wire.replace('"arguments":"{}"', '"arguments":" {}"')):
+            self.client.wire["tool-lookup"] = changed
+            with self.assertRaisesRegex(lookup.chat_client.ProtocolError, "conflicts"):
+                self.job().resume(capabilities=self.caps)
+            self.read.assert_not_called()
+            self.assertFalse((self.root / "claim").exists())
+            self.assertEqual((self.root / "received").read_bytes(), saved)
+        self.client.wire["tool-lookup"] = wire
+        self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call_id)
+        self.read.assert_called_once()
+
+    def test_never_query_with_missing_or_changed_v2_event_record(self):
+        self.cut_before_arguments_finish()
+        path = self.root / "received"
+        saved = path.read_bytes()
+        for changed in (b"", b"other", saved[:-1], saved + b"x",
+                        saved.replace(b"read_release_record", b"read_release_rec0rd"),
+                        b"x" * (store.MAX_WIRE_BYTES + 1)):
+            path.write_bytes(changed)
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.job().resume(capabilities=self.caps)
+        path.unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        path.symlink_to(self.root / "intent")
+        with self.assertRaises(store.ContractError):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        self.read.assert_not_called()
+
+    def test_heartbeat_and_torn_first_frame_never_bind_a_call(self):
+        self.client.wire["tool-first"] = ": heartbeat\r\n\r\ndata: {"
+        with self.assertRaises(lookup.chat_client.ProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertEqual((self.root / "received").stat().st_size, 32)
+        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_capture_limit_and_short_write_fail_before_read(self):
+        self.root.mkdir(mode=0o700)
+        capture = lookup._ChatEvents(self.root, {"key": "a"})
+        capture.create()
+        with self.assertRaises(lookup.UnresolvedRead):
+            capture(b"data: " + b"x" * store.MAX_WIRE_BYTES)
+        capture(b"data: {}\n")
+        with patch.object(lookup.os, "write", return_value=1):
+            with self.assertRaises(lookup.UnresolvedRead):
+                capture(b"\n")
+        self.assertIsNone(capture.read())
+        self.read.assert_not_called()
+
 
 class ReleaseLookup(unittest.TestCase):
     def setUp(self):

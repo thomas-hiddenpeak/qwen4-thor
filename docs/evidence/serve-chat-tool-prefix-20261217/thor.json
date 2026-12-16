@@ -1,0 +1,367 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "model_starts": 0,
+  "live_requests": 0,
+  "scenarios": {
+    "role": [
+      {
+        "action": "start-1",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "committed-1"
+        ],
+        "capture": "c27d2bbe11223998d9fc0bb1e06b7d1cb2abb0e8b6c20a36be52cc48667b263d"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "c27d2bbe11223998d9fc0bb1e06b7d1cb2abb0e8b6c20a36be52cc48667b263d"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "c27d2bbe11223998d9fc0bb1e06b7d1cb2abb0e8b6c20a36be52cc48667b263d"
+      }
+    ],
+    "arguments": [
+      {
+        "action": "start-2",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "committed-2"
+        ],
+        "capture": "40e726ed11417e9e922d5bd987e91f74b19671d99671c6aa1909ed2b3ae7dfe2"
+      },
+      {
+        "action": "reject-id",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "40e726ed11417e9e922d5bd987e91f74b19671d99671c6aa1909ed2b3ae7dfe2"
+      },
+      {
+        "action": "reject-args",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "40e726ed11417e9e922d5bd987e91f74b19671d99671c6aa1909ed2b3ae7dfe2"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "40e726ed11417e9e922d5bd987e91f74b19671d99671c6aa1909ed2b3ae7dfe2"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "40e726ed11417e9e922d5bd987e91f74b19671d99671c6aa1909ed2b3ae7dfe2"
+      }
+    ],
+    "terminal": [
+      {
+        "action": "start-4",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "committed-4"
+        ],
+        "capture": "970b007a6a3dddaf9f6d9cf41b4ee4475e4785dd54526163ffd35465020506ec"
+      },
+      {
+        "action": "reject-id",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "970b007a6a3dddaf9f6d9cf41b4ee4475e4785dd54526163ffd35465020506ec"
+      },
+      {
+        "action": "reject-args",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "970b007a6a3dddaf9f6d9cf41b4ee4475e4785dd54526163ffd35465020506ec"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "970b007a6a3dddaf9f6d9cf41b4ee4475e4785dd54526163ffd35465020506ec"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "970b007a6a3dddaf9f6d9cf41b4ee4475e4785dd54526163ffd35465020506ec"
+      }
+    ],
+    "whole": [
+      {
+        "action": "start-6",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "committed-6"
+        ],
+        "capture": "ecb10dd73d74933c3054ade6a03682cbbdd431200a56cd3420cb207090531313"
+      },
+      {
+        "action": "reject-id",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "ecb10dd73d74933c3054ade6a03682cbbdd431200a56cd3420cb207090531313"
+      },
+      {
+        "action": "reject-args",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "ecb10dd73d74933c3054ade6a03682cbbdd431200a56cd3420cb207090531313"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "ecb10dd73d74933c3054ade6a03682cbbdd431200a56cd3420cb207090531313"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "ecb10dd73d74933c3054ade6a03682cbbdd431200a56cd3420cb207090531313"
+      }
+    ],
+    "lookup": [
+      {
+        "action": "start-no-data",
+        "exit": 74,
+        "events": [
+          "tool-first"
+        ],
+        "capture": "a8239ea01f68d24601b3c670931baa6ed61da4dfdfe3f6604028900b372a65dc"
+      },
+      {
+        "action": "recover-2",
+        "exit": 74,
+        "events": [
+          "tool-lookup",
+          "committed-2"
+        ],
+        "capture": "e8698bc97963827f3a7efdfaf99a116061d75b4e55c8e36740a9996312db4bc6"
+      },
+      {
+        "action": "reject-id",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "e8698bc97963827f3a7efdfaf99a116061d75b4e55c8e36740a9996312db4bc6"
+      },
+      {
+        "action": "reject-args",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "conflict"
+        ],
+        "capture": "e8698bc97963827f3a7efdfaf99a116061d75b4e55c8e36740a9996312db4bc6"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "e8698bc97963827f3a7efdfaf99a116061d75b4e55c8e36740a9996312db4bc6"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": "e8698bc97963827f3a7efdfaf99a116061d75b4e55c8e36740a9996312db4bc6"
+      }
+    ],
+    "torn": [
+      {
+        "action": "start-2",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "committed-2"
+        ],
+        "capture": "3e847b2f9b1c7ca99f1293476bc54c86e4aa8cdcd2838ca335a77260f7eec568"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ],
+        "capture": "cea34c9d54dad34f06cfdece049a3b289b35b6eb8f2f88cadf795ec7c237c11b"
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "unresolved"
+        ],
+        "capture": "cea34c9d54dad34f06cfdece049a3b289b35b6eb8f2f88cadf795ec7c237c11b"
+      }
+    ],
+    "legacy": [
+      {
+        "action": "legacy",
+        "exit": 74,
+        "events": [
+          "tool-first",
+          "legacy-cut"
+        ],
+        "capture": null
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          "tool-lookup",
+          "read",
+          "answer-first",
+          {
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "publication_revision": 792,
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": null
+      },
+      {
+        "action": "resume",
+        "exit": 0,
+        "events": [
+          {
+            "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "citation": "[docs/evidence/serve-storage-guard-release-20261216/issued.json:L4-L6]",
+            "completion_id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+            "publication_revision": 792,
+            "sha256": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
+          }
+        ],
+        "capture": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"previous": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0", "returned": "different_call", "exception": "AssertionError", "reads": 1, "claim": true, "source_sha256": "c5224396c3cf074db82fd6a60a53f675dc5960f34a2459eb758516bed8ad6182"}
