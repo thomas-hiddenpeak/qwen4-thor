@@ -85,7 +85,9 @@ def inbound(root, head, targets):
         return set()
     patterns = {posixpath.basename(target) for target in targets}
     patterns.update(quote(p) for p in list(patterns))
-    result = subprocess.run(['git', 'grep', '-IlzF', '-f', '-', head, '--', '*.md'],
+    # Evidence trees can pin every file as binary, including their Markdown.
+    # Search committed Markdown as text in full and sparse checkouts alike.
+    result = subprocess.run(['git', 'grep', '-alzF', '-f', '-', head, '--', '*.md'],
                             cwd=root, input='\n'.join(patterns).encode(), stdout=subprocess.PIPE)
     if result.returncode != 1:
         result.check_returncode()

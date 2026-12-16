@@ -59,6 +59,13 @@ class DocumentChanges(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'README.md.*guide.md#使用'):
             self.check()
 
+    def test_evidence_attributes_do_not_hide_a_markdown_referrer(self):
+        self.write('.gitattributes', 'README.md binary\n')
+        self.base = self.commit()
+        self.write(self.guide, '# Changed\n')
+        with self.assertRaisesRegex(ValueError, 'README.md.*guide.md#使用'):
+            self.check()
+
     def test_removed_target_even_if_name_used_without_fragment(self):
         self.write('README.md', '[guide](docs/guide.md)\n')
         self.base = self.commit()
