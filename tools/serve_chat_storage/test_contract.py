@@ -122,7 +122,8 @@ class StoredToolPages(unittest.TestCase):
 
 class StoredChatContract(unittest.TestCase):
     def test_optional_write_key_is_limited_to_stored_operations(self):
-        stored = {'/v1/chat/completions/{completion_id}', '/v1/conversations', '/v1/responses',
+        stored = {'/v1/chat/completions', '/v1/chat/completions/{completion_id}',
+                  '/v1/conversations', '/v1/responses',
                   '/v1/conversations/{conversation_id}',
                   '/v1/conversations/{conversation_id}/items'}
         for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
@@ -165,6 +166,27 @@ class StoredChatContract(unittest.TestCase):
         chat = Draft202012Validator(protocol.chat_schema())
         self.assertFalse(chat.is_valid(dict(messages=[dict(role='user', content='x')],
                                             q4t_replay_only=True)))
+
+    def test_chat_receipt_lookup_only_at_creation(self):
+        spec = json.loads((ROOT / 'docs/serve-openapi-bundle-v1.json').read_bytes())
+        def validator(route):
+            body = spec['paths']['/v1/chat/'+route]['post']['requestBody']
+            schema = body['content']['application/json']['schema']
+            return Draft202012Validator(dict(schema, components=spec['components']))
+        create, preflight = validator('completions'), validator('preflight')
+        original = dict(messages=[dict(role='user', content='资料')], store=True)
+        create.validate(original)
+        preflight.validate(dict(request=original))
+        lookup = dict(original, q4t_replay_only=True)
+        create.validate(lookup)
+        create.validate(dict(lookup, stream=True, stream_options={'include_usage': True}))
+        self.assertFalse(preflight.is_valid(dict(request=lookup)))
+        for changes in (dict(store=False), dict(store=None), dict(stream_options={}),
+                        dict(messages=[]), dict(messages=[{'role':'other'}]),
+                        dict(request_id='abc'), dict(unknown=True),
+                        *(dict(q4t_replay_only=v) for v in (False, 'true', 1, None))):
+            self.assertFalse(create.is_valid(dict(lookup, **changes)), changes)
+        self.assertFalse(create.is_valid(dict(messages=original['messages'], q4t_replay_only=True)))
 
     def test_creation_and_metadata_bounds_match_native_contract(self):
         schema = protocol.chat_schema()

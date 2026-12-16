@@ -408,7 +408,9 @@ Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/s
 
 查询 `GET /v1/capabilities` 的 `responses.creation_retry`。未携带 `Idempotency-Key` 时，对 [Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)，正数 `X-Stainless-Retry-Count` 在默认存储、后台、会话、上个回答、提示模板、非空工具、多代理配置或语音输出时会收到 `409 response_creation_outcome_unknown`。如已知原 `resp_…`，在同一租户查询。首发的 `request_id` 不能当作回答 ID。
 
-在 `GET /v1/capabilities` 中查看 `application_state.stored_chat_creation_retry`。对 `store=true` 的 Chat 创建请求，正数 `X-Stainless-Retry-Count` 触发[生成前拒绝](evidence/serve-chat-creation-replay-20261217/README.md)。客户端收到 `409 stored_chat_outcome_unknown` 时仅凭原已知 ID 查询。404 或缺少 ID 时保留未知，不自动再次生成。标记仅用于保守拒绝，不能佐证首发已经执行。
+[Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。先确认 `application_state.stored_chat_creation_receipt` 和代理转交 `Idempotency-Key`。每次创建多占一个私有对象，最多保留 24 小时。回执缺失、未完成或答案已删除时，显式只查询返回 409。工具按调用 ID 核对执行记录。
+
+在 `GET /v1/capabilities` 中查看 `application_state.stored_chat_creation_retry`。对 `store=true` 且未带键的 Chat 创建请求，正数 `X-Stainless-Retry-Count` 触发[生成前拒绝](evidence/serve-chat-creation-replay-20261217/README.md)。客户端收到 `409 stored_chat_outcome_unknown` 时仅凭原已知 ID 查询。404 或缺少 ID 时保留未知，不自动再次生成。标记仅用于保守拒绝，不能佐证首发已经执行。
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。调用 `stored_completion` 或 `storedCompletion`，提供原完成 ID 和请求约束。结果未知时不要再次创建。
 

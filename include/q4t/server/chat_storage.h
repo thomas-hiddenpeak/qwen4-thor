@@ -42,6 +42,28 @@ void SendChatStorageError(int fd, int status, const std::string& message,
 // Call after validation and before preparing files, search or generation.
 bool RejectRetriedStoredChat(int fd, const io::Json& request);
 
+// A keyed request claims its identity before any expensive preparation. The
+// nonce is private and survives metadata updates, unlike a client-selected ID
+// which can be reused after deletion. No incomplete Chat is ever published.
+struct ChatCreationClaim {
+  std::string scope;
+  std::string completion_id;
+  std::string nonce;
+};
+
+// An empty successful result allows initial planning. A nonempty one is a
+// completed answer for the original invocation, never a new generation.
+ObjectReply LookupChatCreation(ObjectStore& objects, const StateAccess& access,
+                               const std::string& body, std::string_view key,
+                               bool sdk_retry, StoredWrite* write,
+                               io::Json* stream_options,
+                               OptionalMemoryLease* memory = nullptr);
+ObjectReply ClaimChatCreation(ObjectStore& objects, const StateAccess& access,
+                              const StoredWrite& write, const std::string& id,
+                              ChatCreationClaim* claim);
+void SendChatReplay(int fd, const io::Json& completion,
+                    const io::Json& stream_options, const StateAccess& access);
+
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
 // or replays a write after an uncertain receipt. An uncertain final put is
@@ -52,9 +74,11 @@ class StoredChats {
   ObjectReply Save(const io::Json& request, const io::Json& response,
                    const StateAccess& access,
                    const io::Json& input_snapshots = {},
-                   OptionalMemoryLease* memory = nullptr);
+                   OptionalMemoryLease* memory = nullptr,
+                   const ChatCreationClaim& claim = {});
   ObjectReply Retrieve(const std::string& id, const StateAccess& access,
-                       OptionalMemoryLease* page_memory = nullptr);
+                       OptionalMemoryLease* page_memory = nullptr,
+                       std::string_view creation_nonce = {});
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
                      OptionalMemoryLease* memory = nullptr,
@@ -76,7 +100,8 @@ ObjectReply FinalizeStoredChat(ObjectStore* objects, const io::Json& request,
                                const std::string& response,
                                const StateAccess& access,
                                const io::Json& input_snapshots = {},
-                               OptionalMemoryLease* memory = nullptr);
+                               OptionalMemoryLease* memory = nullptr,
+                               const ChatCreationClaim& claim = {});
 // HTTP callers retain the page reservation through encoding and transmission.
 ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view method,

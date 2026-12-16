@@ -1324,6 +1324,294 @@ Q4T_TEST(chat_storage_lost_final_receipt_is_retrievable_without_replay) {
   return true;
 }
 
+Q4T_TEST(chat_creation_claim_survives_restart_and_id_reuse) {
+  Fixture f;
+  const auto source = Input();
+  const auto body = OutputJson(source);
+  auto query = source;
+  Set(&query, "q4t_replay_only", Parse("true"));
+  const auto lookup = OutputJson(query);
+  const std::string id = "chatcmpl-auto-test";
+  const std::string key = "opaque-create-key";
+  StoredWrite write;
+  ChatCreationClaim claim;
+  Json options;
+  {
+    ObjectStore objects(f.options);
+    for (bool retry : {true, false}) {
+      const auto check =
+          LookupChatCreation(objects, Access(), retry ? body : lookup, key,
+                             retry, &write, &options);
+      Q4T_CHECK(check.code == "stored_write_outcome_unknown" &&
+                !write.Enabled());
+    }
+    Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, key, false, &write,
+                                    &options)));
+    Q4T_CHECK(write.Enabled());
+    Q4T_CHECK(Ok(ClaimChatCreation(objects, Access(), write, id, &claim)));
+    Q4T_CHECK(!claim.nonce.empty() && claim.completion_id == id);
+    auto marker = write.Find(objects, Access());
+    Q4T_CHECK(marker && Ok(*marker));
+    const auto raw = OutputJson(marker->value);
+    Q4T_CHECK(!raw.contains(key) && !raw.contains("read project records"));
+    Q4T_CHECK(StoredChats(objects)
+                  .List({}, Access())
+                  .value.GetArray("data")
+                  ->array.empty());
+  }
+  {
+    ObjectStore objects(f.options);
+    Q4T_CHECK(LookupChatCreation(objects, Access(), body, key, false, &write,
+                                 &options)
+                  .code == "stored_write_outcome_unknown");
+    Q4T_CHECK(!write.Enabled());
+    auto wrong = claim;
+    wrong.scope = "client:b";
+    StoredChats chats(objects);
+    Q4T_CHECK(
+        !chats.Save(source, Output(id), Access(), {}, nullptr, wrong).ok());
+    Q4T_CHECK(!chats.Save(source, Output("wrong"), Access(), {}, nullptr, claim)
+                   .ok());
+    const auto saved = FinalizeStoredChat(
+        &objects, source, OutputJson(Output(id)), Access(), {}, nullptr, claim);
+    Q4T_CHECK(Ok(saved) && !OutputJson(saved.value).contains(claim.nonce));
+    Q4T_CHECK(Ok(chats.Update(id, Parse(R"({"project":"new"})"), Access())));
+  }
+  ObjectStore objects(f.options);
+  for (bool retry : {true, false}) {
+    auto result = LookupChatCreation(objects, Access(), retry ? body : lookup,
+                                     key, retry, &write, &options);
+    Q4T_CHECK(Ok(result) && !write.Enabled() && options.IsNull() &&
+              result.value.GetString("id") == id &&
+              result.value.Find("metadata")->GetString("project") == "new");
+    Q4T_CHECK(!OutputJson(result.value).contains(claim.nonce));
+    Q4T_CHECK(LookupChatCreation(objects, Access("client:b"), lookup, key,
+                                 retry, &write, &options)
+                  .code == "stored_write_outcome_unknown");
+  }
+  Q4T_CHECK(LookupChatCreation(objects, Access(), OutputJson(Input("null")),
+                               key, false, &write, &options)
+                .code == "idempotency_key_conflict");
+  Q4T_CHECK(HandleConversationRequest(objects, "POST", "/v1/conversations",
+                                      "{}", Access(), nullptr, nullptr, false,
+                                      key)
+                .code == "idempotency_key_conflict");
+  Q4T_CHECK(ReadRecord(objects, id).value.GetInt("revision") == 2);
+  StoredChats chats(objects);
+  Q4T_CHECK(Ok(chats.Erase(id, Access())));
+  Q4T_CHECK(
+      LookupChatCreation(objects, Access(), body, key, false, &write, &options)
+          .code == "stored_write_outcome_unknown");
+  Q4T_CHECK(Ok(chats.Save(source, Output(id), Access())));
+  Q4T_CHECK(LookupChatCreation(objects, Access(), lookup, key, false, &write,
+                               &options)
+                .code == "stored_write_outcome_unknown");
+  return true;
+}
+
+Q4T_TEST(chat_creation_duplicate_plans_grant_only_one_execution) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto body = OutputJson(Input());
+  StoredWrite a, b;
+  Json options;
+  for (auto* plan : {&a, &b}) {
+    Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "race", false,
+                                    plan, &options)));
+    Q4T_CHECK(plan->Enabled());
+  }
+  ObjectReply first, second;
+  ChatCreationClaim x, y;
+  std::thread worker([&] {
+    first = ClaimChatCreation(objects, Access(), a, "chatcmpl-auto-x", &x);
+  });
+  second = ClaimChatCreation(objects, Access(), b, "chatcmpl-auto-y", &y);
+  worker.join();
+  Q4T_CHECK(first.ok() != second.ok());
+  Q4T_CHECK((first.ok() ? second : first).code ==
+            "stored_write_outcome_unknown");
+  Q4T_CHECK(first.ok() == !x.nonce.empty() && second.ok() == !y.nonce.empty());
+  const auto& winner = first.ok() ? x : y;
+  StoredChats chats(objects);
+  Q4T_CHECK(Ok(chats.Save(Input(), Output(winner.completion_id), Access(), {},
+                          nullptr, winner)));
+  const auto result =
+      LookupChatCreation(objects, Access(), body, "race", false, &a, &options);
+  Q4T_CHECK(Ok(result) &&
+            result.value.GetString("id") == winner.completion_id &&
+            !a.Enabled());
+  return true;
+}
+
+Q4T_TEST(chat_creation_claim_rejection_and_quota_never_authorize_replay) {
+  Fixture f;
+  f.options.max_client_objects = 1;
+  ObjectStore objects(f.options);
+  StoredWrite write;
+  Json options;
+  for (const auto* bad : {"{}", R"({"store":null})", R"({"store":false})",
+                          R"({"store":true,"q4t_replay_only":false})",
+                          R"({"store":true,"q4t_replay_only":null})",
+                          R"({"store":true,"store":false})"}) {
+    Q4T_CHECK(
+        LookupChatCreation(objects, Access(), bad, "k", false, &write, &options)
+            .http_status == 400);
+    Q4T_CHECK(!write.Enabled());
+  }
+  Q4T_CHECK(objects.Health().workers_started == 0);
+  const auto body = OutputJson(Input());
+  Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "k", false, &write,
+                                  &options)));
+  ChatCreationClaim first, second;
+  Q4T_CHECK(Ok(ClaimChatCreation(objects, Access(), write,
+                                 "chatcmpl-auto-quota", &first)));
+  Q4T_CHECK(StoredChats(objects)
+                .Save(Input(), Output(first.completion_id), Access(), {},
+                      nullptr, first)
+                .http_status == 429);
+  Q4T_CHECK(
+      LookupChatCreation(objects, Access(), body, "k", false, &write, &options)
+          .code == "stored_write_outcome_unknown");
+  Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "new", false, &write,
+                                  &options)));
+  Q4T_CHECK(
+      ClaimChatCreation(objects, Access(), write, "chatcmpl-auto-q", &second)
+          .http_status == 429);
+  Q4T_CHECK(second.nonce.empty());
+  return true;
+}
+
+Q4T_TEST(chat_creation_lost_ack_at_claim_or_completion) {
+  for (bool at_claim : {true, false}) {
+    Fixture f;
+    ChatCreationClaim claim;
+    const auto body = OutputJson(Input());
+    const std::string id = "chatcmpl-auto-uncertain";
+    StoredWrite write;
+    Json options;
+    if (!at_claim) {
+      ObjectStore objects(f.options);
+      Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "lost", false,
+                                      &write, &options)));
+      Q4T_CHECK(Ok(ClaimChatCreation(objects, Access(), write, id, &claim)));
+    }
+    {
+      ObjectWorkerEntryForTesting("--q4t-object-worker-lost-ack");
+      ScopeExit clear([] { ObjectWorkerEntryForTesting({}); });
+      ObjectStore objects(f.options);
+      if (at_claim)
+        Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "lost", false,
+                                        &write, &options)));
+      const auto result =
+          at_claim ? ClaimChatCreation(objects, Access(), write, id, &claim)
+                   : StoredChats(objects).Save(Input(), Output(id), Access(),
+                                               {}, nullptr, claim);
+      Q4T_CHECK(!result.ok() && result.commit_unknown);
+      if (at_claim) Q4T_CHECK(claim.nonce.empty() && result.value.IsNull());
+    }
+    const auto deadline = Access().deadline;
+    while (detail::IsolatedCleanupPending(IsolatedWorkerDomain::kObjects)) {
+      Q4T_CHECK(Clock::now() < deadline);
+      std::this_thread::sleep_for(1ms);
+    }
+    ObjectStore objects(f.options);
+    auto marker = write.Find(objects, Access());
+    Q4T_CHECK(marker && Ok(*marker));
+    auto result = LookupChatCreation(objects, Access(), body, "lost", false,
+                                     &write, &options);
+    Q4T_CHECK(!write.Enabled());
+    if (at_claim) {
+      Q4T_CHECK(result.code == "stored_write_outcome_unknown");
+    } else {
+      Q4T_CHECK(Ok(result) && result.value.GetString("id") == id);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(chat_creation_stream_recovers_tools_and_original_usage) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto request = Input();
+  Set(&request, "request_id", String("test_chat"));
+  Set(&request, "stream", Parse("true"));
+  Set(&request, "stream_options",
+      Parse(R"({"include_usage":true,"include_obfuscation":false})"));
+  Json options;
+  StoredWrite write;
+  const auto body = OutputJson(request);
+  Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "chat", false,
+                                  &write, &options)));
+  ChatCreationClaim claim;
+  Q4T_CHECK(
+      Ok(ClaimChatCreation(objects, Access(), write, "test_chat", &claim)));
+  auto answer = Output("test_chat");
+  Set(&answer, "choices",
+      Parse(R"([{"index":0,"finish_reason":"tool_calls","logprobs":null,)"
+            R"("message":{"role":"assistant","content":null,)"
+            R"("tool_calls":[{"type":"function","id":"a",)"
+            R"("function":{"name":"record","arguments":"{}"}},)"
+            R"({"type":"custom","id":"b","custom":{"name":"line",)"
+            R"("input":"资料"}}]}}])"));
+  const auto stored =
+      StoredChats(objects).Save(request, answer, Access(), {}, nullptr, claim);
+  Q4T_CHECK(Ok(stored));
+  Set(&request, "q4t_replay_only", Parse("true"));
+  auto result = LookupChatCreation(objects, Access(), OutputJson(request),
+                                   "chat", false, &write, &options);
+  Q4T_CHECK(Ok(result) && !write.Enabled() && options.GetBool("include_usage"));
+  Q4T_CHECK(OutputJson(result.value) == OutputJson(stored.value));
+  const auto wire = CaptureErrorWire(false, [&](int fd) {
+    SendChatReplay(fd, result.value, options, Access());
+  });
+  Q4T_CHECK(wire.contains("text/event-stream") &&
+            !wire.contains("obfuscation") && !wire.contains(claim.nonce) &&
+            wire.ends_with("data: [DONE]\r\n\r\n"));
+  Q4T_CHECK(wire.contains(R"("index":0,"function":)") &&
+            wire.contains(R"("index":1,"custom":)") &&
+            wire.contains(R"("input":"资料")") &&
+            wire.contains(R"("finish_reason":"tool_calls")") &&
+            wire.contains(R"("total_tokens":13)"));
+  Set(&request, "stream", Parse("false"));
+  Q4T_CHECK(LookupChatCreation(objects, Access(), OutputJson(request), "chat",
+                               false, &write, &options)
+                .code == "idempotency_key_conflict");
+  return true;
+}
+
+Q4T_TEST(chat_creation_read_pressure_keeps_original_claim) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredWrite write;
+  ChatCreationClaim claim;
+  Json options;
+  const auto body = OutputJson(Input());
+  const std::string id = "chatcmpl-auto-large";
+  Q4T_CHECK(Ok(LookupChatCreation(objects, Access(), body, "large", false,
+                                  &write, &options)));
+  Q4T_CHECK(Ok(ClaimChatCreation(objects, Access(), write, id, &claim)));
+  auto response = Output(id);
+  Set(&response, "choices",
+      Parse(R"([{"index":0,"finish_reason":"stop","logprobs":null,)"
+            R"("message":{"role":"assistant","content":")" +
+            std::string(70000, 'X') + R"("}}])"));
+  const auto saved = StoredChats(objects).Save(Input(), response, Access(), {},
+                                               nullptr, claim);
+  Q4T_CHECK(Ok(saved));
+  OptionalMemoryBudget budget([](uint64_t) { return false; });
+  OptionalMemoryLease lease(budget);
+  const auto failed = LookupChatCreation(objects, Access(), body, "large", true,
+                                         &write, &options, &lease);
+  Q4T_CHECK(failed.http_status == 503 && failed.value.IsNull() &&
+            failed.code == "chat_page_memory_exhausted" && !write.Enabled() &&
+            budget.Used() == 0);
+  const auto recovered = LookupChatCreation(objects, Access(), body, "large",
+                                            false, &write, &options);
+  Q4T_CHECK(Ok(recovered) && !write.Enabled() &&
+            OutputJson(recovered.value) == OutputJson(saved.value));
+  return true;
+}
+
 Q4T_TEST(chat_storage_actual_creation_order_and_absolute_expiry) {
   Fixture f;
   ObjectStore objects(f.options);

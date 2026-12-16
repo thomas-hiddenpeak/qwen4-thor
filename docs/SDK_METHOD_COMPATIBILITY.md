@@ -20,7 +20,9 @@ Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/s
 
 [Responses 自动重试](evidence/serve-response-creation-replay-20261217/README.md)覆盖 Python 3.55.1 后台与 Node 7.47.0 SSE。创建与取消分别关闭本次自动重试。无标记重发可能造成第二次生成。未收到原资源 ID 时，不能凭请求 ID 读取结果。
 
-[实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。未标记重发不受此保护。创建请求请继续使用 `max_retries=0` 或 `maxRetries: 0`。
+[Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。Python 3.55.1 的 JSON 和 Node 7.47.0 的 SSE 使用测试传输连接本机 TLS。六版 SDK 和两种响应格式的其余 10 个组合复用实机回包离线验证。
+
+[实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。无键且未标记的重发不受此保护。创建请求请继续使用 `max_retries=0` 或 `maxRetries: 0`。
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。此前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
 

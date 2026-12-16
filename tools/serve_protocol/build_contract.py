@@ -581,7 +581,7 @@ def semantics():
         ("stored-chat", ["src/server/chat_storage.cpp", "src/server/chat_storage_options.cpp",
             "src/server/chat_generation.cpp", "src/server/object_worker.cpp",
             "include/q4t/server/application_routes.h"],
-         "store defaults false; null omits it. Metadata is nullable or16 string pairs with64/512 Unicode scalar limits, never an auth identity. store=true retains actual completed JSON or SSE choices/logprobs/usage and original input messages after a durable receipt, before final success; receipt loss is queried by original completion ID without replay. A positive X-Stainless-Retry-Count on a valid store=true Chat creation returns 409 stored_chat_outcome_unknown before generation. The first outcome remains unknown. Disable automatic creation retries even when a proxy may strip this header. Model/filter metadata/list/messaging CRUD are client scoped; asc default, after cursor, limit1..100. Updates preserve original absolute retention, normally30days. No store means no object I/O. At most4096 stored input messages and32MiB complete response; object size, namespace/global quota and deadline may reject independently. Management has bounded observation admission, separate from generation. Stored message reads type shorthand text and images, expand native video to ordered image parts and preserve adapted input in original_content_parts. Original media/tool fields and cursors are retained; query is closed and metadata uses nested URL keys."),
+         "store defaults false; null omits it. Metadata is nullable or16 string pairs with64/512 Unicode scalar limits, never an auth identity. store=true retains actual completed JSON or SSE choices/logprobs/usage and original input messages after a durable receipt, before final success; receipt loss is queried by original completion ID without replay. Without a key, a positive X-Stainless-Retry-Count on a valid store=true Chat creation returns 409 stored_chat_outcome_unknown before generation. The first outcome remains unknown. Disable automatic creation retries even when a proxy may strip this header. Model/filter metadata/list/messaging CRUD are client scoped; asc default, after cursor, limit1..100. Updates preserve original absolute retention, normally30days. No store means no object I/O. At most4096 stored input messages and32MiB complete response; object size, namespace/global quota and deadline may reject independently. Management has bounded observation admission, separate from generation. Stored message reads type shorthand text and images, expand native video to ordered image parts and preserve adapted input in original_content_parts. Original media/tool fields and cursors are retained; query is closed and metadata uses nested URL keys."),
         ("custom-tools", ["src/server/custom_tools.cpp", "src/server/custom_grammar.cpp",
              "src/server/custom_regex.cpp", "src/server/regex_syntax/lib.rs",
              "src/server/chat_response_parser.cpp"],
@@ -728,11 +728,15 @@ def semantics():
         "src/server/chat_capabilities.cpp",
         "src/server/responses_api.cpp", "src/server/responses_state.cpp",
         "src/server/chat_http.cpp", "src/server/http_request.cpp"],
-        "Stored Chat metadata, conversation create, update and append, and "
+        "Stored Chat creation and metadata, conversation create, update and append, and "
         "POST /v1/responses with storage enabled support "
         "24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true "
         "requires the original key, target and body. A missing or expired receipt "
         "cannot authorize a new write in lookup-only mode or on marked SDK retries. "
+        "Chat creation requires store=true. It claims one execution before file or "
+        "model work. Lookup requires the same private operation ID on the completed "
+        "resource. Missing, pending, deleted and replaced answers remain unknown. "
+        "A match returns the current JSON or reconstructs Chat SSE from that answer. "
         "For Responses the key requires store=true (default), binds the multi-agent "
         "selector, and commits with the initial queued or in_progress state. "
         "A match reads the original resource or event stream in its current state "
@@ -896,6 +900,21 @@ def ingress_authentication(paths, unauthorized):
     return dict(securitySchemes=schemes, responses=dict(Unauthorized=unauthorized))
 
 
+def chat_receipt_schema():
+    """Only the creation endpoint can read a receipt. Preflight stays closed."""
+    from tools.serve_chat_storage.build_contract import replay_only
+    # The media profile extends the text request with the same top-level rules.
+    # Refer to its closed fields and conditions without copying nested schemas.
+    original = vision_schema()
+    def source(path):
+        return {"$ref": "serve-vision-request-v1.schema.json#/" + path}
+    properties = {name: source("properties/" + name) for name in original["properties"]}
+    properties.update(store=dict(const=True), q4t_replay_only=replay_only())
+    return dict(obj(properties, ("store", "q4t_replay_only")),
+                oneOf=original["oneOf"], dependentRequired=original["dependentRequired"],
+                allOf=[source("allOf/" + str(i)) for i in range(len(original["allOf"]))])
+
+
 def openapi():
     from tools.serve_protocol.event_schema import event_stream
     external = lambda file, fragment="": {"$ref": file + fragment}
@@ -932,7 +951,9 @@ def openapi():
     endpoints = [
         ("/v1/completions", "post", external("serve-completion-request-v1.schema.json"),
          external("serve-completion-transport-v1.schema.json", "#/$defs/completion")),
-        ("/v1/chat/completions", "post", chat, external("serve-transport-v1.schema.json", "#/$defs/completion")),
+        ("/v1/chat/completions", "post",
+         dict(chat, anyOf=[*chat["anyOf"], chat_receipt_schema()]),
+         external("serve-transport-v1.schema.json", "#/$defs/completion")),
         ("/v1/chat/preflight", "post", preflight, external("serve-preflight-v1.schema.json")),
         ("/v1/requests/cancel", "post", cancel,
          obj(dict(cancel_requested=dict(const=True)), ("cancel_requested",))),
@@ -955,6 +976,14 @@ def openapi():
             responses={status: success, "default": response(error, "Error before stream starts; exact code/param come from production validation")})
         if body:
             operation["requestBody"] = dict(required=True, content={"application/json": dict(schema=body)})
+        if path == "/v1/chat/completions":
+            operation["parameters"].append(dict(name="Idempotency-Key", **{"in": "header"},
+                required=False, schema=dict(type="string", minLength=1, maxLength=255,
+                    **{"not": {"pattern": r"[^!-+\--~]"}}),
+                description="Optional 24-hour stored Chat creation receipt. Requires store=true. "
+                            "Send q4t_replay_only=true with the original key, owner and request "
+                            "to retrieve the result without running a new generation. "
+                            "Streaming results are reconstructed from the stored completion."))
         if path.endswith("/completions"):
             if path == "/v1/completions":
                 schema = external("serve-completion-transport-v1.schema.json", "#/$defs/chunk")

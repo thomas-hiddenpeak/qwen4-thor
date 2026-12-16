@@ -188,6 +188,20 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            },
+            "description": "Optional 24-hour stored Chat creation receipt. Requires store=true. Send q4t_replay_only=true with the original key, owner and request to retrieve the result without running a new generation. Streaming results are reconstructed from the stored completion."
           }
         ],
         "responses": {
@@ -339,6 +353,267 @@
                   },
                   {
                     "$ref": "#/components/schemas/serve-vision-request-v1.schema.json"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "model": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/model"
+                      },
+                      "prompt": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prompt"
+                      },
+                      "messages": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/messages"
+                      },
+                      "modalities": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/modalities"
+                      },
+                      "audio": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/audio"
+                      },
+                      "max_tokens": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/max_tokens"
+                      },
+                      "max_completion_tokens": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/max_completion_tokens"
+                      },
+                      "stream": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/stream"
+                      },
+                      "store": {
+                        "const": true
+                      },
+                      "web_search_options": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/web_search_options"
+                      },
+                      "moderation": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/moderation"
+                      },
+                      "metadata": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/metadata"
+                      },
+                      "stream_options": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/stream_options"
+                      },
+                      "verbosity": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/verbosity"
+                      },
+                      "request_id": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/request_id"
+                      },
+                      "cancel_token": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/cancel_token"
+                      },
+                      "request_timeout_ms": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/request_timeout_ms"
+                      },
+                      "tools": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/tools"
+                      },
+                      "functions": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/functions"
+                      },
+                      "function_call": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/function_call"
+                      },
+                      "chat_template_kwargs": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/chat_template_kwargs"
+                      },
+                      "enable_thinking": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/enable_thinking"
+                      },
+                      "preserve_thinking": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/preserve_thinking"
+                      },
+                      "reasoning_effort": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/reasoning_effort"
+                      },
+                      "add_vision_id": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/add_vision_id"
+                      },
+                      "reasoning_field": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/reasoning_field"
+                      },
+                      "include_reasoning": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/include_reasoning"
+                      },
+                      "thinking_token_budget": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/thinking_token_budget"
+                      },
+                      "temperature": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/temperature"
+                      },
+                      "top_p": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/top_p"
+                      },
+                      "n": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/n"
+                      },
+                      "frequency_penalty": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/frequency_penalty"
+                      },
+                      "presence_penalty": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/presence_penalty"
+                      },
+                      "repetition_penalty": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/repetition_penalty"
+                      },
+                      "seed": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/seed"
+                      },
+                      "stop": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/stop"
+                      },
+                      "logprobs": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/logprobs"
+                      },
+                      "top_logprobs": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/top_logprobs"
+                      },
+                      "logit_bias": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/logit_bias"
+                      },
+                      "prediction": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prediction"
+                      },
+                      "response_format": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/response_format"
+                      },
+                      "user": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/user"
+                      },
+                      "safety_identifier": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/safety_identifier"
+                      },
+                      "service_tier": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/service_tier"
+                      },
+                      "session_id": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/session_id"
+                      },
+                      "prefix_cache_scope": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prefix_cache_scope"
+                      },
+                      "prompt_cache_key": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prompt_cache_key"
+                      },
+                      "prompt_cache_retention": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prompt_cache_retention"
+                      },
+                      "prompt_cache_options": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prompt_cache_options"
+                      },
+                      "prefix_cache_write_tokens": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/prefix_cache_write_tokens"
+                      },
+                      "parse_response": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/parse_response"
+                      },
+                      "tool_choice": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/tool_choice"
+                      },
+                      "parallel_tool_calls": {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/properties/parallel_tool_calls"
+                      },
+                      "q4t_replay_only": {
+                        "const": true,
+                        "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
+                      }
+                    },
+                    "required": [
+                      "store",
+                      "q4t_replay_only"
+                    ],
+                    "additionalProperties": false,
+                    "oneOf": [
+                      {
+                        "required": [
+                          "messages"
+                        ],
+                        "properties": {
+                          "messages": {}
+                        }
+                      },
+                      {
+                        "required": [
+                          "prompt"
+                        ],
+                        "properties": {
+                          "prompt": {}
+                        }
+                      }
+                    ],
+                    "dependentRequired": {
+                      "request_id": [
+                        "cancel_token"
+                      ],
+                      "cancel_token": [
+                        "request_id"
+                      ]
+                    },
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/0"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/1"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/2"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/3"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/4"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/5"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/6"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/7"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/8"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/9"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/10"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/11"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/12"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/13"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/14"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/15"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/16"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/17"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/18"
+                      },
+                      {
+                        "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/allOf/19"
+                      }
+                    ]
                   }
                 ],
                 "x-q4t-media-profile": "Enable media with --allow-media --max-seq 1 and check runtime.media_enabled. The text MTP draft can be loaded. Requests with visual tokens use target-only decoding. video_frames and video_timestamps are Q4T extensions."

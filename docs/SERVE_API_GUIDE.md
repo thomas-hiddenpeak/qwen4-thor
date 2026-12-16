@@ -73,6 +73,12 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 引用位置按每个 `output_text` 的 Unicode 码点计算。`中🌱` 的第二个字符占范围 `[1, 2)`。采样和候选 token 的字节均为 0 至 255 的整数，对数概率不大于 0。遇到 `400 invalid_request` 时按 `param` 定位原消息。旧消息可以读取，续聊前请核对并提交修正后的内容。参见[源码验收和示例](evidence/serve-history-text-metadata-20261217/README.md)。设备 rev792 尚无此项保护。
 
+## 断线后找回已存 Chat 回答
+
+若已知完成 ID，可按同一租户 GET 原记录。希望在未收到 ID 时也能[按原键恢复](evidence/serve-chat-creation-receipt-20261217/README.md)，先确认代理透传且 `GET /v1/capabilities` 声明 `application_state.stored_chat_creation_receipt`。设备 rev792 不支持按键恢复。
+
+首次发送前保存独立的 `Idempotency-Key` 和完整请求，设置 `store=true` 并关闭自动重试。断线后在同一租户用原键、原请求值和额外字段 `q4t_replay_only=true` 只查询。回执最长保留 24 小时。409 时核对业务记录，切勿自动创建新回答。SSE 从头重建，核对已收到的内容，按工具调用 ID 去重。
+
 ## 断线后找回 Responses 回答
 
 后台流正常结束但缺少终态事件时，传入原请求和[原 ID 查询回调](evidence/serve-cancelled-stream-binding-20261217/README.md)。读取器会检查已收到的文本和调用片段。连接抛错时由应用显式恢复。出现冲突时保留原游标和任务记录，不分派工具。

@@ -349,10 +349,245 @@ bool RejectRetriedStoredChat(int fd, const Json& request) {
   return true;
 }
 
+ObjectReply LookupChatCreation(ObjectStore& objects, const StateAccess& access,
+                               const std::string& body, std::string_view key,
+                               bool sdk_retry, StoredWrite* write,
+                               Json* stream_options,
+                               OptionalMemoryLease* memory) {
+  *write = {};
+  *stream_options = {};
+  if (key.empty()) return Invalid("Missing Idempotency-Key", "Idempotency-Key");
+  Json request;
+  auto status = io::ParseJson(body, &request, true, kApplicationJsonLimits);
+  if (!status)
+    return Error(400, "invalid_json", "invalid JSON: " + status.message());
+  StoredWrite candidate;
+  auto ready = candidate.Prepare(key, kRoot, request);
+  if (!ready.ok()) return ready;
+  if (!request.GetBool("store"))
+    return Invalid("Idempotency-Key requires store=true", "store");
+  auto receipt = candidate.Find(objects, access);
+  if (!receipt) {
+    if (sdk_retry) return StoredWriteReplay();
+    *write = std::move(candidate);
+    return {};
+  }
+  if (!receipt->ok()) return std::move(*receipt);
+  const auto& data = receipt->value;
+  const auto* items = data.GetArray("item_ids");
+  const auto id = data.GetString("resource_id");
+  if (!items || items->array.size() != 1 ||
+      !items->array.front().str.starts_with("chatop_") ||
+      items->array.front().str.size() != 39 ||
+      (request.Has("request_id") ? id != request.GetString("request_id")
+                                 : !id.starts_with("chatcmpl-auto-")))
+    return StateError();
+  if (request.GetBool("stream")) {
+    const auto* options = request.Find("stream_options");
+    *stream_options = options && options->IsObject() ? *options : Object({});
+  }
+  auto result = StoredChats(objects).Retrieve(id, access, memory,
+                                              items->array.front().str);
+  // No public completion exists while generating, after failure or deletion.
+  // None of these states grants a new execution under the existing key.
+  if (result.http_status == 404) return StoredWriteReplay();
+  return result;
+}
+
+ObjectReply ClaimChatCreation(ObjectStore& objects, const StateAccess& access,
+                              const StoredWrite& write, const std::string& id,
+                              ChatCreationClaim* claim) {
+  *claim = {};
+  if (!write.Enabled() || !ValidId(id)) return StateError();
+  if (!id.starts_with("chatcmpl-auto-")) {
+    auto existing = StoredChats(objects).Retrieve(id, access);
+    if (existing.ok())
+      return Error(409, "object_revision_conflict",
+                   "Stored completion ID already exists");
+    if (existing.http_status != 404) return existing;
+  }
+  // Chat has no public queued state. Store one private operation ID in the
+  // receipt, and bind it to the answer only when that complete answer commits.
+  // Create-only publication serializes contenders across processes. A lost
+  // acknowledgement must never grant permission to generate.
+  auto nonce = detail::NewRequestId("chatop_");
+  const Json operation = Object({{"id", String(nonce)}});
+  auto marker = write.Receipt(access, id, std::span(&operation, 1));
+  auto result = objects.Execute(marker, access.deadline, access.cancelled);
+  if (result.commit_unknown) {
+    result.value = {};
+    return result;
+  }
+  if (!result.ok()) {
+    if (result.code == "object_revision_conflict") return StoredWriteReplay();
+    return result;
+  }
+  *claim = {access.scope, id, std::move(nonce)};
+  return {};
+}
+
+// Rebuild a stream from the approved public result. Chat stores the final
+// message, not token arrival times. Keep individual deltas bounded even when
+// the original message, audio or tool arguments span many events.
+void SendChatReplay(int fd, const Json& completion, const Json& stream_options,
+                    const StateAccess& access) {
+  const detail::WriteOptions options{access.deadline};
+  if (stream_options.IsNull()) {
+    detail::SendSimple(fd, 200, "OK", OutputJson(completion),
+                       "application/json", options, {}, {}, true);
+    return;
+  }
+  auto* http = detail::HttpResponseContext::Current(fd);
+  const auto id = completion.GetString("id");
+  const auto model = completion.GetString("model");
+  const auto created = completion.GetInt("created");
+  const bool usage = stream_options.GetBool("include_usage");
+  const bool pad = stream_options.GetBool("include_obfuscation", true);
+  const auto* choices = completion.GetArray("choices");
+  if (!http || !choices || choices->array.empty() ||
+      (usage && !completion.Find("usage"))) {
+    detail::SendError(fd, StateError());
+    return;
+  }
+  const auto send = [&](const std::string& bytes) {
+    return (!access.cancelled || !access.cancelled()) &&
+           detail::WriteAll(fd, bytes, options);
+  };
+  if (!detail::BeginStreamingResponse(fd, http->State(), options)) return;
+  for (const auto& choice : choices->array) {
+    const int index = choice.GetInt("index", -1);
+    const auto* message = choice.Find("message");
+    const auto finish = choice.GetString("finish_reason");
+    if (index < 0 || !message || message->GetString("role") != "assistant" ||
+        (finish != "stop" && finish != "length" && finish != "tool_calls" &&
+         finish != "function_call" && finish != "content_filter"))
+      return;
+    const auto emit = [&](const Json& delta, const Json& scores = {},
+                          bool expires = false) {
+      return send(detail::SseDeltaChunk(id, model, OutputJson(delta), "", index,
+                                        created, usage, OutputJson(scores), pad,
+                                        expires));
+    };
+    const auto chunks = [](std::string_view value, auto deliver) {
+      do {
+        size_t size = std::min<size_t>(32768, value.size());
+        while (size < value.size() && size && (value[size] & 0xc0) == 0x80)
+          --size;
+        if ((!size && !value.empty()) ||
+            !deliver(String(std::string(value.substr(0, size)))))
+          return false;
+        value.remove_prefix(size);
+      } while (!value.empty());
+      return true;
+    };
+    if (!emit(Object({{"role", String("assistant")}}))) return;
+    for (auto key : {"reasoning_content", "reasoning", "content", "refusal"}) {
+      const auto* text = message->Find(key);
+      if (text && text->IsString() && !chunks(text->str, [&](Json part) {
+            return emit(Object({{key, std::move(part)}}));
+          }))
+        return;
+    }
+    const auto tool = [&](const Json& call, int position) {
+      const bool legacy = position < 0;
+      const auto type = call.GetString("type");
+      const auto* function = legacy ? &call : call.Find(type);
+      const auto field = type == "custom" ? "input" : "arguments";
+      const auto* payload = function ? function->Find(field) : nullptr;
+      if (!payload || !payload->IsString()) return false;
+      bool first = true;
+      return chunks(payload->str, [&](Json part) {
+        auto delta = Object({{field, std::move(part)}});
+        if (first) Set(&delta, "name", String(function->GetString("name")));
+        if (legacy) {
+          first = false;
+          return emit(Object({{"function_call", std::move(delta)}}));
+        }
+        auto item = Object({{"index", Number(position)}, {type, delta}});
+        if (first) {
+          Set(&item, "id", String(call.GetString("id")));
+          Set(&item, "type", String(type));
+          first = false;
+        }
+        return emit(Object({{"tool_calls", Array({std::move(item)})}}));
+      });
+    };
+    if (const auto* calls = message->GetArray("tool_calls")) {
+      int position = 0;
+      for (const auto& call : calls->array)
+        if (!tool(call, position++)) return;
+    }
+    if (const auto* call = message->Find("function_call");
+        call && !call->IsNull() && !tool(*call, -1))
+      return;
+    if (const auto* refs = message->GetArray("annotations"))
+      for (const auto& ref : refs->array)
+        if (!emit(Object({{"annotations", Array({ref})}}))) return;
+    if (const auto* scores = choice.Find("logprobs")) {
+      for (auto key : {"content", "refusal"}) {
+        const auto* rows = scores->GetArray(key);
+        if (!rows) continue;
+        auto part = Object({{"content", Json()}, {"refusal", Json()}});
+        auto& batch = Field(part, key);
+        batch = Array();
+        size_t bytes = 0;
+        for (const auto& row : rows->array) {
+          if (bytes >= 32768) {
+            if (!emit(Object(), part)) return;
+            batch.array.clear();
+            bytes = 0;
+          }
+          batch.array.push_back(row);
+          bytes += MeasureInputJson(row).encoded;
+        }
+        if (!emit(Object(), part)) return;
+      }
+    }
+    if (const auto* audio = message->Find("audio");
+        audio && audio->IsObject()) {
+      for (auto key : {"id", "transcript", "data"}) {
+        const auto* text = audio->Find(key);
+        if (!text || !text->IsString() || !chunks(text->str, [&](Json part) {
+              return emit(Object({{"audio", Object({{key, part}})}}));
+            }))
+          return;
+      }
+      const auto* expiry = audio->Find("expires_at");
+      if (!expiry ||
+          !emit(Object({{"audio", Object({{"expires_at", *expiry}})}}), {},
+                true))
+        return;
+    }
+    if (!send(detail::SseDeltaChunk(id, model, "{}", finish, index, created,
+                                    usage, "null", pad)))
+      return;
+  }
+  if (const auto* reports = completion.Find("moderation")) {
+    const auto* costs = completion.Find("q4t_moderation_usage");
+    if (!costs) return;
+    auto event = Object({{"id", String(id)},
+                         {"object", String("chat.completion.chunk")},
+                         {"created", Number(created)},
+                         {"model", String(model)},
+                         {"choices", Array()},
+                         {"moderation", *reports},
+                         {"q4t_moderation_usage", *costs}});
+    if (usage) Set(&event, "usage", Json());
+    if (!send("data: " + OutputJson(event) + "\r\n\r\n")) return;
+  }
+  if (usage && !send(detail::SseUsageChunk(
+                   id, model, created, OutputJson(*completion.Find("usage")))))
+    return;
+  *http->State() = detail::ResponseState::kTerminal;
+  if (send("data: [DONE]\r\n\r\n"))
+    *http->State() = detail::ResponseState::kComplete;
+}
+
 ObjectReply StoredChats::Save(const Json& request, const Json& response,
                               const StateAccess& access,
                               const Json& input_snapshots,
-                              OptionalMemoryLease* memory) {
+                              OptionalMemoryLease* memory,
+                              const ChatCreationClaim& claim) {
   ChatStorageOptions options;
   std::string param;
   auto status = ParseChatStorageOptions(request, &options, &param);
@@ -428,6 +663,11 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   auto write = Request(ObjectOperation::kPut, id, access);
   write.created_at = created->AsInt();
   write.data = Object({{"version", Number(1)}});
+  if (!claim.nonce.empty()) {
+    if (claim.scope != access.scope || claim.completion_id != id)
+      return StateError();
+    Set(&write.data, "creation_id", String(claim.nonce));
+  }
   Set(&write.data, "response", resource);
   Set(&write.data, "messages", std::move(stored_messages));
   Json attribution =
@@ -460,10 +700,14 @@ ObjectReply StoredChats::Read(const std::string& id,
 }
 ObjectReply StoredChats::Retrieve(const std::string& id,
                                   const StateAccess& access,
-                                  OptionalMemoryLease* page_memory) {
+                                  OptionalMemoryLease* page_memory,
+                                  std::string_view creation_nonce) {
   CompletionRead memory(page_memory);
   auto result = Read(id, access);
   if (result.ok()) {
+    if (!creation_nonce.empty() &&
+        result.value.Find("data")->GetString("creation_id") != creation_nonce)
+      return StoredWriteReplay();
     // Read has validated ownership and the full envelope. Detach the
     // selected child before replacing its parent.
     auto& response = Field(Field(result.value, "data"), "response");
@@ -617,7 +861,8 @@ ObjectReply FinalizeStoredChat(ObjectStore* objects, const Json& request,
                                const std::string& response,
                                const StateAccess& access,
                                const Json& input_snapshots,
-                               OptionalMemoryLease* memory) {
+                               OptionalMemoryLease* memory,
+                               const ChatCreationClaim& claim) {
   ChatStorageOptions options;
   std::string param;
   auto status = ParseChatStorageOptions(request, &options, &param);
@@ -640,7 +885,7 @@ ObjectReply FinalizeStoredChat(ObjectStore* objects, const Json& request,
       return Error(503, "object_scope_unavailable",
                    "Application state unavailable");
     return StoredChats(*objects).Save(request, value, access, input_snapshots,
-                                      memory);
+                                      memory, claim);
   }
   if (options.has_metadata) Set(&value, "metadata", options.metadata);
   return Result(std::move(value));
