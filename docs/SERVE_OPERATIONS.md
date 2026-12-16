@@ -6,12 +6,17 @@
 [STATUS](STATUS.md)及本机发布 sidecar 为准。
 
 服务升级若改变协议摘要，持久任务仍绑定原协议，不会自动续写。
-已审核的兼容版本对可按[SRV-11h交接流程](SERVE_TASK_PROTOCOL_RESULT_2026-11-04.md)
-使用独立`plan-protocol`/`apply-protocol`：先停妥旧任务进程，核对
-目标profile、计划摘要、任务revision与剩余预算，再显式应用和resume。
-当前只接受63b29f13→fc63db28，client/Key/CA/origin/模型/模板保持；
-CA交接和Key轮换使用各自入口。迁移不证明目标已部署，不自动请求
-模型或重试UNKNOWN；已迁移账本不能换回旧读者或删事件降级。
+先按[双包切换前检查](../tools/project_tasks/README.md#双包切换前检查)
+核对允许的方向。停妥原任务进程，核对目标配置、计划摘要、任务修订号与剩余预算，
+再显式迁移和恢复。rev790 主备到 rev792 主备、rev792 两包之间已核对
+[六个只读项目任务迁移方向](evidence/serve-storage-task-continuity-20261216/README.md)。
+服务外的 SQLite 任务仍须单独处理。rev788 到 rev790 及 rev790 两包之间曾核对
+[六个只读任务迁移方向](evidence/serve-responses-task-continuity-20261216/README.md)。
+[早期交接](SERVE_TASK_PROTOCOL_RESULT_2026-11-04.md)的 63b29f13→fc63db28 仅适用于对应版本。
+CA 交接和密钥轮换各有入口。迁移不会自动请求模型或重试状态未知的工具。
+
+服务管理使用[已登记包](STATUS.md#当前实际默认)对应的程序与配置。检查长稳计划或选择
+运行窗口时，使用[当前设备的长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)。
 
 ## 收集诊断
 
@@ -170,8 +175,12 @@ headers/prepare/execute checkpoint。不要将 receive、chat、memory
 `constraint_resource_exhausted`、`constraint_worker_failed`，以及
 schema 大小、支持子集、worker 回收。预检只证明当前输入可接受，
 不预留执行资源。`structured_output_incomplete` 或 invalid 表示不能
-交付完整严格结果，不能将部分 JSON 当成功。普通路径默认 MTP，
-严格输出当前走 plain constrained，不混淆两者成本或能力。
+交付完整严格结果，不能将部分 JSON 当成功。服务默认加载 MTP，
+仅合格的贪心请求使用它。严格输出走目标模型约束解码。
+
+若收到 `constraint_step_timeout`，保留同一实例的请求、阶段和语法子进程记录。
+按[编译和解码超时诊断](evidence/serve-structured-timeout-ops-20261216/README.md)
+区分两类故障。已验证单步超时后的同进程恢复，首轮偶发超时根因仍待定位。
 
 ### errors
 
@@ -188,9 +197,9 @@ JSON字符串括号表示。缺少字段定位应提供位置；组合/容量约
 
 工具响应必须以完整终态和全部 tool_call ID 对账后执行，并将真实
 结果按原 ID 回填。流中断/超时后的工具结果属于未知状态；禁止自动
-重放有副作用工具，先核对应用任务库与已持久化结果。会话 KV 不是
-任务数据库，通用跨进程恢复仍未交付。现有只读项目工具也不能把
-部分参数/部分答案标为完成。
+重放有副作用工具，先核对应用任务库与已持久化结果。会话缓存随进程结束失效。
+按[已验迁移方向](../tools/project_tasks/README.md#双包切换前检查)恢复持久任务时，
+部分参数或部分答案仍不能标为完成。
 
 ### transport
 

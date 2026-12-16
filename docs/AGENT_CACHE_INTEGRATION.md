@@ -1,20 +1,19 @@
 # Agent接入：1长主agent＋3子代理、suffix与两级缓存
 
-本例对应2026-10-29交付程序21eb5204，包含显式私有会话增量保存。服务具备4个执行槽，
+本例的性能数据来自 2026-10-29 交付程序 `21eb5204`，包含显式私有会话增量保存。服务具备4个执行槽，
 主agent可使用长槽，三个子代理通常使用短槽；主agent结束一次HTTP请求，
 等待工具或子代理期间不占执行槽。服务进程保持运行，下一次请求携带完整
 历史和原session_id恢复状态。槽位可以被别的请求使用，客户端不绑定槽号。
 
 ## 启动服务
 
-在仓库根目录执行。两个缓存目录放在NVMe上的私有0700目录，不能放tmpfs。
+按[构建说明](../README.md#构建)准备开发版，从仓库根目录执行。两个缓存目录放在 NVMe 上的私有 0700 目录，不能放 tmpfs。
 目录需支持O_DIRECT/O_TMPFILE；缓存文件为匿名文件，不会显示为普通文件。
 
 ```bash
-cd /home/rm01/models/dev/qwen4-thor
 install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
 
-Q4T_SESSION_INCREMENTAL=1 ./build/q4t serve \
+Q4T_SESSION_INCREMENTAL=1 ./.q4t-work/dev-build/q4t serve \
   --model-dir /home/rm01/models/dev/llm/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream \
   --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
@@ -43,8 +42,9 @@ Q4T_SESSION_INCREMENTAL=1 ./build/q4t serve \
 `Q4T_SESSION_SAVE_TIMING`；诊断时才显式设为1。
 
 两种head使用相同客户端参数；切换head需要重启，进程内缓存随之失效。
-服务就绪后可检查`curl --fail http://127.0.0.1:8000/healthz`，确认GPU健康、
-4槽可用；模型名称可从`/v1/models`读取。不要为每个工具调用重启服务。
+用 `curl --fail http://127.0.0.1:8000/readyz` 检查就绪状态。
+从 `/v1/config` 的 `slots.capacities` 核对四槽容量，从 `/metrics` 观察占用，
+从 `/v1/models` 读取模型名。就绪检查不会预留槽位。
 
 | 配置 | 含义 |
 |---|---|
@@ -225,26 +225,17 @@ chat_template_kwargs。`prompt`和`messages`二选一；raw prompt不能同时�
 顶层tools或thinking模板选项。使用messages时，tools置于顶层；四路保持
 相同公共system、工具定义及其顺序，把agent专属内容放在公共部分之后。
 
-请求可以固定`chat_template_kwargs`中的`enable_thinking`、
-`preserve_thinking`和`reasoning_effort`（low/medium/xhigh），但不能假设模板
-重新渲染后仍命中：
-当前模板会trim内容、处理thinking和工具序列化。已交付0c5ab1de的响应
-仍把生成文本放在content/delta.content，agent适配层需要自行解析。
-2026-11-02开发中的候选已接入messages输出解析与标准流式tool_calls，
-默认拆出reasoning_content；parse_response=false保留旧输出。该候选
-因vLLM业务占用尚未测试或部署，不能把接口代码当验收结果。
-详见[输出协议及待执行验收](RESPONSE_PARSING_2026-11-02.md)。
-两种模式均需按模板合同构建下一轮完整messages。
-不要把包含`<think>`和工具文本的整段输出直接当最终content反复重包。
-本例以raw prompt保持已验收的历史组织方式，不声称某个agent SDK即插即用。
-另有[标准messages客户端与只读工具往返](AGENT_TOOL_CLIENT_2026-11-02.md)
-开发快照，消费上述候选的解析输出、保留推理与工具历史，并在完整响应
-结束后交由应用校验执行；因vLLM业务占用仅完成语法编译，尚未运行验收。
+当前服务默认解析 messages 输出，工具和推理分别放在 `tool_calls` 与
+`reasoning_content` 等字段。需要原始输出时可用 `parse_response: false`。
+下一轮保留完整历史和相同的模板选项。重新渲染时空白处理、推理内容和
+工具序列化都可能改变 token。不要把包含 `<think>` 和工具调用的整段输出
+反复包装为最终正文。本例用 raw prompt 保持历史组织方式。
 
-已有客户端若过滤未知字段，需要确保它把session_id、prefix_cache_scope、
-prefix_cache_write_tokens和取消/截止字段透传到服务；以最终发出的HTTP
-JSON为准。服务不支持任意采样参数、结构化response_format或任意stop串，
-不能直接照搬其他后端的所有参数。
+接入现有应用时，确保客户端能透传会话、共享前缀、取消和截止字段。
+使用[工具客户端](AGENT_TOOL_CLIENT_2026-11-02.md)时先核对响应终态再执行工具。
+采样、结构化输出和 stop 的适用组合见[接口矩阵](APPLICATION_SERVICE.md#api-兼容矩阵)。
+本例的 suffix 路径要求文本贪心生成和 k=3。标准提示缓存控制字段不能与
+`prefix_cache_scope` 混用。
 
 业务迁移时替换演示材料与调度任务，保留这套ID生命周期、完整历史、精确
 公共token匹配、成功发布和容量检查。原收益、负向观察、接受决定与回退

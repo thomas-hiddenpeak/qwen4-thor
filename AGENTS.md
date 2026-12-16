@@ -6,14 +6,17 @@
 ## 项目一句话
 
 在 Jetson AGX Thor (SM110a) 上用 C++23 (host + device, CUDA 13.3) 实现
-Qwen3.8-Flash-Next (qwen4_exp) 的原生推理引擎,
-核心特性是 PLE SSD Stream (51.2 GB FP8 查找表从 NVMe 异步流式读取)。
+Qwen3.8-Flash-Next (qwen4_exp) 的原生推理引擎与应用服务。
+PLE SSD Stream 按需读取 NVMe 上的 51.2 GB FP8 表，主机等待读取完成后
+再提交 GPU 上传。直接推理用 `serve`，管理已封装的服务用 `service`。
 
 ## 文档导航
 
 | 想了解什么 | 读哪个文档 |
 |---|---|
 | 当前进展到哪了、下一步做什么 | [docs/STATUS.md](docs/STATUS.md) |
+| 交付队列、验收分级与长稳入口 | [有限队列](docs/DELIVERY_QUEUE_2026-12-12.md) |
+| 应用接口与客户端 | [能力矩阵](docs/APPLICATION_SERVICE.md) · [SDK](docs/SDK_METHOD_COMPATIBILITY.md) |
 | 整体架构设计 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 统一内存与SSD专家卸载边界 | [docs/SSD_OFFLOAD_CONTRACT.md](docs/SSD_OFFLOAD_CONTRACT.md) |
 | 分阶段计划与范围 | [docs/PHASES.md](docs/PHASES.md) |
@@ -89,7 +92,8 @@ Serve 接续先执行 `python3 -IB tools/ci/serve_handoff.py --check`，或复�
 
 ## 快速上手
 
-已部署机器上的 `build/q4t` 可能是受管理的发布链接。开发构建使用独立目录。
+使用独立开发目录。已部署机器的 `build/q4t` 可以是发布事务管理的符号链接。
+依赖和运行示例见 [README 构建](README.md#构建)。开发验证按第 8 条对整个阶段持锁。
 
 ```bash
 # 构建 (要求: CMake >= 4.0 [pip 装 4.4.3] + g++-14 [apt]; C++23 host+device)
@@ -104,6 +108,7 @@ python3 -IB tools/evalscope/gpu_exclusive.py --output .q4t-work/manual-serve/lea
   ./.q4t-work/dev-build/q4t serve --max-seq 1 --max-prefill 8192 --max-len 208896
 ```
 
+Chat 默认温度为 1。测试 MTP 时显式选择符合条件的贪心请求。
 默认草稿使用完整head；`--mtp-subset-head DIR`显式选择65536行BF16
 独立head，要求MTP开启且k=3。产物目录、启用/回退示例和SHA2自动校验
 加速说明见[README使用说明](README.md#使用)，验收边界以STATUS为准。

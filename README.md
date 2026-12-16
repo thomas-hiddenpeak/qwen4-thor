@@ -4,22 +4,40 @@
 
 在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
 [Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
-构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎。
+构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎与应用服务。
+可直接运行 `q4t serve`，也可用 `q4t service` 管理带原生入口、进程监护和回退的服务包。
 
-核心特性:**PLE SSD Stream** —— 51.2 GB FP8 n-gram 哈希嵌入查找表 (PLE,
-技术报告称 N-gram Embedding Layer, 仅 Layer 2 一层) 不主动整表常驻,通过
-Linux `io_uring` 按需读取本地 NVMe 页面，避免常驻约 47.68 GiB 的整表。
+[构建](#构建) · [直接运行与参数](#使用) · [托管服务](#原生服务入口与可选前置) ·
+[设备登记](docs/STATUS.md#当前实际默认) · [接口矩阵](docs/APPLICATION_SERVICE.md#api-兼容矩阵) ·
+[客户端版本](docs/SDK_METHOD_COMPATIBILITY.md) · [待办与验收](docs/DELIVERY_QUEUE_2026-12-12.md)
+
+**PLE SSD Stream** 在主干第 2 层（从 0 计为 1）使用 51.2 GB FP8
+n-gram 嵌入表。Linux `io_uring` 按需读取本地 NVMe 页面，避免主动常驻
+约 47.68 GiB 的整表。主机等待读取和行重排完成后，再异步上传到 GPU。
 文件页缓存、页池、pinned staging 和 GPU scratch 都占统一RAM；
 读取是否被已提交GPU工作掩盖取决于实际调度，不保证固定重叠比例。
 
 
 ## 能力概览
 
+| 入口 | 能做什么 | 使用前核对 |
+|---|---|---|
+| 原生引擎 | 文本生成、图像与视频理解、工具调用、结构化输出 | `serve` 默认只监听 127.0.0.1:8000，视觉输入需 `--allow-media` |
+| 应用接口 | Chat、Responses、文件与检索、Batch、Assistants、Agents、实时会话等 | [发行 OpenAPI](docs/serve-openapi-bundle-v1.json)列出接口声明。[SDK 记录](docs/SDK_METHOD_COMPATIBILITY.md)列出实测组合。音频、检索和外部工具各有配置条件 |
+| 托管服务 | 原生鉴权、可选 TLS、配额、故障恢复、版本回退 | [登记包和回退包](docs/STATUS.md#当前实际默认)分别核验。控制面需要 Python，nginx 与 systemd 可选 |
+
+模型上限、开发测试容量和设备配置分别记录。模型配置上限为 262144 token，
+下文的 208896 是单流测试配置。部署时以[实际选中的服务包](docs/STATUS.md#当前实际默认)
+和容量配置为准。
+[已验范围与保留限制](docs/DELIVERY_QUEUE_2026-12-12.md#当前有限队列)包括尚缺后端的媒体方法、
+整服务物理内存上限和待实跑的 24 小时长稳。
+
 [注册音色](docs/evidence/serve-voice-delivery-20261119/README.md)已进入默认：
 真实授权与样本核验、Speech/Chat输出、历史、客户隔离与撤销，并验证
 原生入口及整包恢复。已有音色可[仅启用Base合成](docs/evidence/serve-voice-consumer-business-20261119/README.md)，
 沿用原对象存储和客户ID，不要求注册用ASR/VAD/speaker；新登记需启用
-这些后端。参考音频ICL、提示词音色、实时语音和听感验收继续推进。
+这些后端。[参考音频 ICL 与实时转录](docs/evidence/serve-icl-realtime-delivery-20261119/README.md)
+已有发行记录，语音听感与相似度仍待人工验收。
 
 独立 Guardian 与原生服务入口已完成[有界验收交付](docs/SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)：
 默认包无需nginx/systemd即可提供Bearer鉴权、JSON/SSE及模型/控制器/
@@ -27,8 +45,8 @@ Linux `io_uring` 按需读取本地 NVMe 页面，避免常驻约 47.68 GiB 的�
 原生恢复151项不同CPU与3启动/18Chat真实短验通过，nginx仅可选前置。
 后续[原生TLS/浏览器交付](docs/SERVE_NATIVE_ACCESS_2026-11-08.md)新增
 71项不同CPU及1启动/6Chat；支持IPv4/IPv6、证书轮换、mTLS与CORS。
-本机统一入口 `build/q4t service` 已安装，状态 `build/service-native-state`
-保持停止；`build/q4t serve` 保留原含义。[原生生命周期](docs/SERVE_NATIVE_LIFECYCLE_2026-11-09.md)
+本机托管入口为 `build/q4t service`，状态目录为 `build/service-native-state`。
+`build/q4t serve` 直接运行模型。[原生生命周期](docs/SERVE_NATIVE_LIFECYCLE_2026-11-09.md)
 提供容量配置、check/status/reload/stop 与持久发布/续接/旧代回退。
 默认程序、包和元数据由发布事务共同选择；开发构建使用独立
 `.q4t-work/` 目录，避免覆盖已管理的 `build/q4t`。Python控制面依赖仍保留，
@@ -71,18 +89,20 @@ accepted/rejected usage已交付；其余接口与组合按总计划继续实现
 作用域记录摘要，不改变鉴权或提示；`service_tier`返回实际执行的default。
 Responses新请求省略/null推理级别为medium，旧queued任务恢复保留原有效
 级别和归属；具体默认及回退身份以STATUS为准。
-[Chat标准缓存](docs/SERVE_CHAT_CACHE_2026-11-16.md)已交付：
-`prompt_cache_options`的mode/ttl及内容块`cache_control`进入实际状态
-保存/恢复。默认implicit；explicit仅用显式断点，无断点不读写。请求TTL
-为30m，断点可选30m/12h，至少1024 tokens，最近80断点查找、最多4处
-写入。已认证客户端和key隔离，usage报告实际恢复token；媒体状态复用
-仍须补齐。原生`prefix_cache_scope`继续独立合同，不能与标准控制混用。
+[Chat 提示缓存](src/server/prompt_cache_policy.cpp)默认采用隐式模式。
+需要精确控制时，在请求顶层传 `"prompt_cache_options":{"mode":"explicit"}`，
+在内容块上加 `"prompt_cache_breakpoint":{"mode":"explicit","ttl":"30m"}`。
+显式模式没有断点时不读写提示缓存。Chat 请求级 TTL 为 30m，断点可选 30m 或 12h。
+从 1024 token 起匹配，查找最近 80 个合格边界，每次最多写入 4 处。
+缓存按客户端和键隔离，usage 报告实际恢复量。
+[媒体状态复用](docs/evidence/serve-media-state-cache-delivery-20261117/README.md)
+还核对内容、完整视觉块及位置。原生 `prefix_cache_scope` 不能与标准控制混用。
 [工具选择与增量流](docs/SERVE_TOOL_STREAM_2026-11-08.md)支持
 allowed_tools和严格/多调用的逐片参数；仅成功终态及EOF后执行工具。
 `messages`默认解析；`parse_response: false`保留原始输出，`prompt`
 始终为raw。none / required / named、禁止多调用、strict工具参数和
 有限JSON Schema已验，受约束请求仍普通解码，完整校验后发布SSE内容，
-缓存组合仍待补齐；单槽媒体可与文本MTP共同加载，有视觉token的请求
+已验证的停止串与缓存组合见下文。单槽媒体可与文本MTP共同加载，有视觉token的请求
 使用目标模型普通解码，见[托管视觉交付](docs/evidence/serve-managed-vision-delivery-20261116/README.md)。
 范围见[应用兼容矩阵](docs/APPLICATION_SERVICE.md)。
 固定12KiB严格复制输出的真实TCP取消/写截止及后续恢复已验，见
@@ -107,8 +127,9 @@ Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该�
 接口示例见[messages客户端](docs/AGENT_TOOL_CLIENT_2026-11-02.md)。
 `stop`支持字符串或最多4串，每串256 UTF-8字节；null/[]禁用。
 跨token与MTP批的停止串/尾部不会发布，JSON/SSE共用匹配，usage计至触发
-停止的token。普通工具截断仍报错，严格输出及缓存组合首批拒绝；
-[实际工具闭环、安装与回退证据](docs/SERVE_TEXT_STOP_RESULT_2026-11-03.md)。
+停止的token。可与工具或 JSON 约束、私有和共享缓存组合使用。截断后可见值仍须通过
+终态校验，残缺的工具调用不会交给客户端执行。
+[组合验收与回退](docs/evidence/serve-stop-combinations-delivery-20261117/README.md)。
 `POST /v1/chat/preflight`只读返回实际token数量、输出预算和合格槽位，
 `GET /v1/config`提供有效配置与来源；预检不会预留资源或保证生成成功。
 媒体展开预检见[视觉v1](docs/VISION_SERVICE_V1.md)；原文本包装格式与[真实验证证据](docs/SERVE_PREFLIGHT_RESULT_2026-11-03.md)已公开。
@@ -124,18 +145,17 @@ Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该�
 达到2560MiB恢复，readyz同步；进行中的生成继续。可配置门限与恢复
 余量，详见[限定业务验收与边界](docs/SERVE_MEMORY_ADMISSION_RESULT_2026-11-03.md)。
 这是提前准入，不是物理RAM硬限额或OOM保证。
-当前未启动常驻模型服务，GPU保持释放；通用SDK、完整JSON Schema、
-多人运行边界和长期稳定仍按[工业化验收账](docs/SERVE_INDUSTRIAL_PLAN_2026-11-03.md)推进。
+登记时的运行意图见[设备状态](docs/STATUS.md#当前实际默认)。可用资源和实际运行状态需在使用时核对。
 
 - **文本推理**: 48 层完整 forward (36 linear_attention + 12 full_attention),
   MoE 专家使用 NVFP4 W4A4，其他路径含 BF16/FP32；Paged KV cache、greedy 与实际采样生成
 - **多模态**: 27 层 ViT、独立HF数值参考、3D MRoPE；`image_url`、私有
-  `video_frames`及原MP4/WebM文件接入。直接serve使用
+  `video_frames` 及 MP4、MOV、WebM、MKV 文件输入。直接 serve 使用
   `--allow-media --max-seq 1`；当前托管包已启用，文本保留MTP，视觉请求
   走目标模型普通解码。实际视频、工具、冻结历史和自动恢复已验；
   正交旋转/镜像、像素比例、仿射和有限透视已校正，视频high细节可用；
   图像/视频私有缓存已交付，其余格式/后端继续补齐，硬解码和视觉并发未扩展。
-  [当前交付与回退](docs/evidence/serve-video-affine-delivery-20261117/README.md)，身份见STATUS
+  [几何校正与回退](docs/evidence/serve-video-affine-delivery-20261117/README.md) · [MKV 验收](docs/evidence/serve-matroska-input-20261214/README.md)
 - **MTP 推测解码**: 默认开启 T>1 batch verifier（k=3），`--no-mtp` 回退；
   默认使用完整草稿 head，`--mtp-subset-head DIR` 显式启用已验收的
   65536 行 BF16 独立草稿 head；当前合同、质量与性能边界见 STATUS
@@ -166,7 +186,7 @@ Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该�
 - **验证边界**: 已有数值缺陷修复、状态/故障测试和五档 HTTP 性能参考。
   [首版私有文本部署](docs/RELEASE_TEXT_V1_2026-09-28.md)已验收；
   公网多租户与业务SLA另行验收。当前结论见 [STATUS](docs/STATUS.md)，
-  已知缺陷与未覆盖项见 [完善度审计](docs/PROJECT_READINESS_REVIEW_2026-09-27.md)
+  已知缺陷与未覆盖项见[交付队列](docs/DELIVERY_QUEUE_2026-12-12.md)
 
 ## 原生服务入口与可选前置
 
@@ -259,12 +279,11 @@ q4t没有复制这些库源码或随包分发库。OpenXML/ODF内容和原生RTF
 已做针对性CPU验证；RTF代码页仅在解析子进程通过系统libc的iconv
 预加载，实际未使用的代码页缺失不影响其他文档。
 
-开发中的原生网页搜索复用同一系统libxml2，在网页解析子进程预加载
+原生网页搜索复用同一系统libxml2，在网页解析子进程预加载
 HTML接口后进入现有纯内存seccomp沙箱，再读取网页字节。禁止打开
 文件、建立网络、创建进程及可执行内存；不执行网页脚本，不添加
-外部常驻程序。库不可用只失败相关网页请求。当前组件及19项针对性
-CPU已验，持久索引与Chat/Responses接入仍在实现，默认发行尚未宣称
-网页搜索可用，见[执行计划](docs/SERVE_WEB_SEARCH_2026-11-17.md)。
+外部常驻程序。库不可用只失败相关网页请求。持久索引和 Chat、Responses
+接入已交付，部署需[显式配置网页搜索策略](#原生网页搜索)。
 
 Legacy Office/Apple适配使用隔离子进程中的系统
 [LibreOfficeKit](https://docs.libreoffice.org/libreofficekit.html) C API，
@@ -603,7 +622,7 @@ Realtime会话也已接通MCP：`session.tools`和`response.tools`使用真实
 
 ## 原生网页搜索
 
-默认rev234已交付原生网页搜索，实际主线合并状态见[STATUS](docs/STATUS.md)。Chat通过
+[rev234 交付原生网页搜索](docs/evidence/serve-web-search-delivery-20261117/README.md)。Chat通过
 `web_search_options`在回答前检索，Responses通过`web_search`工具
 执行搜索/读取/查找，并返回来源与实际引用。默认原生后端抓取配置
 网站并保存按客户端隔离的索引，不要求外部搜索守护程序；更广搜索
@@ -685,7 +704,7 @@ curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.inter
 | 项 | 值 |
 |---|---|
 | GPU | NVIDIA Thor, SM110a, 20 SM |
-| 内存 | 122 GB LPDDR5X 统一内存 |
+| 内存 | LPDDR5X 统一内存，本机 Linux 报告的 MemTotal 约 122.9 GiB |
 | CPU | 14 核 ARM Neoverse V3AE |
 | 存储 | NVMe SSD |
 | 工具链 | CUDA 13.3, CMake 4.0+ (pip 装 4.4.3), g++-14 (apt) (aarch64) |
@@ -716,6 +735,10 @@ python3 tools/evalscope/gpu_exclusive.py \
 
 ## 使用
 
+以下示例分别运行，均使用上一步构建的程序。开发验证时用
+[GPU 独占工具](tools/evalscope/README.md#跨会话-gpu-独占2026-10-16)
+包住整个阶段的驱动程序，覆盖启动、请求和停止。直接运行服务不会启动 Guardian。
+
 构建参数 ON 复现当前默认的工具控制 / 结构化输出能力，并拉取固定
 XGrammar C++ 及 regex-syntax 0.8.8 源码依赖（归档和源码摘要校验）。
 后者由 rustc 静态编译，只在已有隔离工作器内准备 custom regex/Lark；
@@ -732,7 +755,7 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 # 独立 CLI 生成路径；不属于下述 HTTP MTP 验收范围
 ./.q4t-work/dev-build/q4t generate "用一句话解释统一内存。" --max-tokens 32
 
-# 已验收的 HTTP 单流配置；默认 MTP k=3
+# 文本单流测试配置。默认加载 MTP k=3
 ./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896
 # 普通 decode 回退：在上述 serve 命令末尾添加 --no-mtp
@@ -755,7 +778,12 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 其他机器需准备与模型及 tokenizer 匹配的产物，并将参数替换为实际目录；
 产物生成方法和固定候选边界见[转换工具说明](tools/mtp_subset/README.md)。
 
-`serve` 参数默认值来自 `ServerOptions`，不是上述示例的显式配置：
+`serve` 默认加载 MTP。Chat 默认 `temperature=1`，会走采样路径。
+要使用推测解码，选择纯文本、`temperature=0`、无惩罚、无 logit_bias、
+不请求 logprobs 的普通生成。视觉、结构化约束和 prediction 等请求使用目标模型。
+[请求分支](src/server/chat_generation.cpp)还会检查运行时资源。
+
+下表列出[直接启动的默认值](include/q4t/server/server_options.h)与[参数限制](src/server/server_options.cpp)。
 
 | 参数 | 默认值 / 行为 |
 |---|---|
@@ -770,18 +798,18 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 | `--mtp` / `--no-mtp` / `--mtp-k` | MTP 默认开，k 默认 `3`；serve 接受 k=1..16，验收仅覆盖 k=3 |
 | `--mtp-subset-head DIR` | 默认不启用，草稿使用完整 head；指定产物目录启用固定 65536 行 BF16 子集，要求 MTP 开启且 k=3 |
 | `--mtp-suffix` | 默认关闭；要求文本、greedy、MTP k=3、有效max-len≤262144，可配合完整或子集 head；交付覆盖单流及上述4槽布局 |
-| `--session-cache-dir DIR` | 默认关闭；另须请求传session_id才缓存；同进程文本k3、显式槽位，8项/24GiB SSD/30分钟TTL；不组合媒体、trace或专家offload |
-| `--prefix-cache-dir DIR` | 默认关闭；另须请求传prefix_cache_scope；同进程公共池8项/8GiB SSD/30分钟TTL，请求默认只读 |
+| `--session-cache-dir DIR` | 默认关闭。开启后用 `session_id` 选取私有会话，同进程最多 8 项、24 GiB SSD、30 分钟 TTL。显式缓存目录的组合限制见[完整会话缓存](#完整会话缓存) |
+| `--prefix-cache-dir DIR` | 覆盖前缀缓存目录。省略时仍尝试打开应用对象目录加 `-prompt-cache` 后缀的目录。标准提示缓存和原生共享前缀共用 8 项、8 GiB 的池 |
 | `--prefix-cache-checkpoints N,...` | 默认8192,32768,65536；1～4个严格递增的1024～131072边界，请求用prefix_cache_write_tokens选择最多一个写点 |
 | `--request-deadline-ms` | `1200000`（20分钟）；含等待槽位和生成，显式范围1000～10800000；客户端超时需匹配 |
-| `--allow-media` | 直接serve默认不启用；当前托管包已启用单槽媒体，文本MTP共同加载，视觉请求普通解码 |
+| `--allow-media` | 直接启动默认关闭。开启时要求单槽、启用预算、无专家卸载或路由追踪。可共同加载文本 MTP，含视觉 token 的请求使用普通解码 |
 | `--embedding-model-dir` | 可选固定Qwen3-Embedding-0.6B资产绝对路径；原生执行，32～1024维、每条最多8192 token，独立延迟加载/健康，不要求外部推理服务 |
 | `--mem-fraction` | `0.90`，启动分配估算占总内存的比例，不是物理预留 |
 | `--cuda-allocation-limit-mib` | `auto`，生产wrapper请求字节额度为mem_fraction×MemTotal；0显式关闭，正整数指定MiB，独立于`--no-budget`。不覆盖DSO内部/host堆/driver/文件缓存/CUDA池保留，不是整机RAM硬限额；交付状态见STATUS |
 | `--cuda-async-pool-limit-mib` | 默认 `0`，沿用设备分配策略。正整数（MiB）限制 q4t 链接的 `cudaMallocAsync` 私有池，例如 `1024` 表示 1 GiB。可在 `/v1/config` 中核对生效值。 [分配范围与监护配置](docs/SERVE_CUDA_QUOTA_INTEGRATION_2026-11-04.md#服务异步内存池) |
 | `--require-cuda-mps` | 外部使用 CUDA MPS 时可显式要求连接。q4t 在加载权重前向 CUDA 驱动核实本进程的连接，缺失则退出。生效时 `/v1/config` 返回 `require_cuda_mps: true`。受管容量可用同名布尔字段绑定经验证的程序。设备分配限额由 MPS 单独配置，整服务物理内存上限仍待验。[Thor 实测和部署边界](docs/SERVE_RESOURCE_DOMAIN_2026-11-12.md#cuda-mps-客户端与主机内存) |
 | `--owned-cuda-mps-limit-mib N` | 受管容量可写 `{"version":2,"owned_cuda_mps_limit_mib":98304}`。服务使用系统的 NVIDIA MPS 创建私有实例，按 MiB 设置本模型的 CUDA 客户端限额。原生程序需要随包启动器传入的私有连接。正常停止或模型退出后，监护者清理自己的驱动进程再释放租约。需要一次性预留设备内存的启动计划若超过此额度或 q4t 已配置的 CUDA 申请额度，会在首笔分配前报告所需字节及两项额度。主机内存另行计量。 [Thor 业务与故障验收](docs/evidence/serve-owned-mps-20261213/README.md) |
-| `--owned-cuda-mps-next-client-limit-mib N` | 受管容量可同时指定 `"owned_cuda_mps_limit_mib":98304` 和 `"owned_cuda_mps_next_client_limit_mib":1`。首个模型保留原额度，随后每个客户端最多使用 N MiB，N 为正整数且不超过首个额度。省略时沿用原额度。当前 Thor 上 1 MiB 会拒绝新连接的进程。已连入的模型 PID 可以创建额外上下文，多个上下文共用该进程原有的额度。两项选项已在源码验收，预构建包随阶段发行提供。 [后续客户端](docs/evidence/serve-mps-aggregate-20261213/README.md) · [同进程上下文](docs/evidence/serve-mps-driver-budget-20261213/README.md) |
+| `--owned-cuda-mps-next-client-limit-mib N` | 受管容量可同时指定 `"owned_cuda_mps_limit_mib":98304` 和 `"owned_cuda_mps_next_client_limit_mib":1`。首个模型保留原额度，随后每个客户端最多使用 N MiB，N 为正整数且不超过首个额度。省略时沿用原额度。当前 Thor 上 1 MiB 会拒绝新连接的进程。已连入的模型 PID 可以创建额外上下文，多个上下文共用该进程原有的额度。rev790 主备包均含这两个选项。整服务物理内存硬上限仍待验证。 [后续客户端](docs/evidence/serve-mps-aggregate-20261213/README.md) · [同进程上下文](docs/evidence/serve-mps-driver-budget-20261213/README.md) |
 | `--startup-memory-headroom-mib` | `2048`，大分配前要求真实MemAvailable容纳估算总量及余量；元数据前/ready前复查余量，0禁用，`--no-budget`同时绕过此估算检查 |
 | `--min-available-memory-mib` | `2048`，运行时全局内存准入门限；0显式禁用，独立于`--no-budget` |
 | `--memory-recovery-margin-mib` | `512`，正数；关闭后需达到门限+余量才恢复；门限0时忽略 |
@@ -914,11 +942,11 @@ install -d -m 700 .q4t-work/agent-session-cache
 # --mtp-subset-head .q4t-work/session-cache-20261027/delivery-package/artifact
 ```
 
-主agent和每个子代理分别生成并保存一个`secrets.token_hex(32)`作为
-`session_id`（64个小写十六进制字符）。每次HTTP请求在顶层传这个字段，
-同一会话串行复用，不同会话使用不同ID。仍提交完整`prompt`或`messages`，
-不是只发新增工具结果。普通短请求可省略ID；只开启启动参数不会自动缓存
-未传ID的请求。正常响应结束保存完整前缀并释放执行槽，其他请求使用原槽
+需要私有缓存时，主代理和各子代理各自用 `secrets.token_hex(32)` 生成并保存
+`session_id`（64 个小写十六进制字符）。同一会话串行复用这个 ID，每轮在请求
+顶层传入，并提交包含新增工具结果的完整 `prompt` 或 `messages`。
+普通短请求可省略 ID，此时不使用私有会话缓存，标准提示缓存
+仍按自身策略生效。正常响应结束后释放执行槽。保存成功时，其他请求使用原槽
 后，下一轮可以恢复到任意容量足够的槽。长于65536的请求仍只能使用长槽。
 
 要稳定命中，客户端需保留原始模板文本及生成历史。本轮收益使用预渲染
@@ -930,7 +958,8 @@ thinking和工具调用。带thinking的整段输出直接放回`content`可能�
 
 检查响应的`usage.prompt_tokens_details.cached_tokens`；流式请求需同时传
 `"stream_options":{"include_usage":true}`。大于0表示实际恢复的目标前缀
-token数，0表示本次重新计算。缓存保存最后一个完整MTP边界，最多4个旧
+token 数，0 表示本次重新计算。此计数也可来自提示缓存。上述 k=3 请求走 MTP 时，
+缓存保存最后一个完整 MTP 边界，最多 4 个旧
 尾部输出token仍会重算。跨轮状态正确性以独立接受前缀参考和实际HTTP为准，
 不承诺任意输入与fresh prefill位级相同。
 
@@ -938,8 +967,10 @@ token数，0表示本次重新计算。缓存保存最后一个完整MTP边界�
 退出后正常重新prefill。目录需本用户私有0700、非tmpfs且支持O_DIRECT和
 O_TMPFILE，匿名文件不会显示为普通缓存文件。新增RAM预算预留32MiB，
 并不释放已分配GPU槽位内存。保存/恢复会占模型锁并影响其他请求等待。
-要求纯文本greedy、MTP k=3和显式槽位容量；不组合媒体、router trace或
-SSD专家卸载。移除`--session-cache-dir`并重启即可关闭，客户端同时停止传ID。
+显式指定任一缓存目录时不能同时启用路由追踪或专家卸载。开启 MTP 时还要求
+k=3 和显式 `--seq-capacities`。关闭 MTP 或请求走普通解码时可使用目标模型快照，
+其中媒体状态只能在完整视觉块边界复用。上例的 `--mtp-suffix` 仅适用于文本。
+移除 `--session-cache-dir` 并重启即可关闭私有会话缓存，客户端同时停止传 ID。
 
 受测1长＋3短两轮事务（含首次保存、其他请求占槽、恢复）的净耗时降低
 27.5%～27.8%，恢复TTFT降低约95%；首轮写盘增加约8.8～9.4秒。数据是两种
@@ -959,8 +990,8 @@ head各一个代码/文本描述性配对，不保证任意agent工作流收益�
 其中包含可运行的5请求Python流程：主保存→三子并发只读→主等待后恢复，
 以及token容量检查、ID生命周期、流式usage/EOF、取消和messages适配说明。
 
-主agent和子代理需要复用完全相同的系统提示、工具定义或共同历史时，
-可在完整会话缓存上显式打开共享池：
+主 agent 和子代理需要复用完全相同的系统提示、工具定义或共同历史时，
+可以显式选择共享池目录和可写入的前缀长度。以下是两种缓存并用的示例。
 
 ```bash
 install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
@@ -1002,12 +1033,15 @@ install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
 通过`usage.prompt_tokens_details.cached_tokens`检查实际恢复长度，流式需
 `"stream_options":{"include_usage":true}`。
 
-公共池默认8项、8GiB SSD、32MiB RAM预算（含8MiB staging）、30分钟TTL；
-与私有池分别有界，同进程有效，重启/过期/淘汰后正常prefill。目录要求与
+公共池最多 8 项、8 GiB SSD、32 MiB RAM 预算（含 8 MiB staging）。
+原生共享前缀 TTL 为 30 分钟，标准提示缓存另按请求策略处理。公共池和私有池
+分别有界，同进程有效，重启、过期或淘汰后重新预填充。目录要求与
 私有池一致。恢复复制完整状态到独立槽，不释放预分配槽内存，也不是GPU
 KV页物理共享。保存/恢复占模型锁，未测混合负载的等待时间不作保证。
-移除`--prefix-cache-dir`及`--prefix-cache-checkpoints`并重启，同时停传两个
-prefix请求字段，即可关闭公共缓存；私有会话缓存可继续使用。
+停止传递 `prefix_cache_scope` 和 `prefix_cache_write_tokens` 即可退出原生共享组。
+移除 `--prefix-cache-dir` 和 `--prefix-cache-checkpoints` 只会恢复默认目录与边界。
+若要让一次 Chat 请求跳过标准提示缓存，选择 `explicit` 且不设置断点。
+私有 `session_id` 独立生效。
 
 受测1长主agent＋3子代理、两种head的事务净耗时：共享8K缩短3.85%～6.90%，
 共享32K缩短21.72%～23.19%，包含第一次种子保存。8K种子约368MB、保存
@@ -1063,7 +1097,7 @@ token就绪时点保留为`q4t_target_ready_seconds`，完整本地响应为
 
 - [AGENTS.md](AGENTS.md) — 开发入口, 面向 agent 的项目导航
 - [docs/](docs/README.md) — 开发记录文档体系 (状态、架构、阶段计划、日志)
-- [reference/](reference/) — 外部参考项目 (只读, 不参与构建)
+- [参考项目说明](docs/REFERENCE.md) — 本机 `reference/` 只读，不随 Git 分发，不参与构建
 
 ## 参考项目
 
@@ -1174,7 +1208,7 @@ Realtime conversation的真实音频输入、手动commit、VAD自动回答/
 [Live及剩余兼容](docs/SERVE_LIVE_2026-11-21.md)继续按总计划实现，
 正常播放听感仍待用户安排。
 
-Live 工作分支支持 `client.live.create({session, transport: {type: "webrtc", sdp: offer}})`。
+Live 支持 `client.live.create({session, transport: {type: "webrtc", sdp: offer}})`。
 将返回的 `transport.sdp` 设置为对端描述，保留 `session.id`。浏览器音轨协商
 Opus、PCMU 或 PCMA，前端数据通道的权限在 `session.client.data_channel` 指定。
 部署时将可选媒体程序 `q4t-live-webrtc` 放在 `q4t` 同目录，提供 GStreamer
@@ -1190,12 +1224,12 @@ WebRTC、NICE 与对应编解码插件。ICE 默认绑定回环，受控内网�
 应将这项凭据保存在服务端。每个客户端最多两个旁路连接，实例最多四个。旁路断开后浏览器仍可通话。
 [接入、回放及资源实测](docs/evidence/serve-live-sideband-20261123/README.md)。
 
-工作分支的 SIP 来电信令进程 `q4t-live-sip` 使用可选的 Sofia-SIP（LGPL-2.1-or-later）。电话媒体进程 `q4t-sip-media` 使用系统 libSRTP2 和 GStreamer。真实通话已覆盖接听、工具回填、版本播报和挂断。[电话验收](docs/evidence/serve-tool-enum-padding-20261123/README.md)
+SIP 来电信令进程 `q4t-live-sip` 使用可选的 Sofia-SIP（LGPL-2.1-or-later）。电话媒体进程 `q4t-sip-media` 使用系统 libSRTP2 和 GStreamer。真实通话已覆盖接听、工具回填、版本播报和挂断。[电话验收](docs/evidence/serve-tool-enum-padding-20261123/README.md)
 
-外呼候选在 `GET /v1/capabilities` 的 `live.sip_outbound` 中声明拨号方式和期限。发起通话时，客户端在 `POST /v1/live/sessions` 的 `transport.trunk` 中提供 `sips:` 中继。来电使用部署时配置的中继文件。振铃最多 180 秒，接通后最多 7200 秒。 [外呼与录音验收](docs/evidence/serve-live-outbound-sip-20261201/connected-audio.json)
+外呼能力在 `GET /v1/capabilities` 的 `live.sip_outbound` 中声明拨号方式和期限。发起通话时，客户端在 `POST /v1/live/sessions` 的 `transport.trunk` 中提供 `sips:` 中继。来电使用部署时配置的中继文件。振铃最多 180 秒，接通后最多 7200 秒。 [外呼与录音验收](docs/evidence/serve-live-outbound-sip-20261201/connected-audio.json)
 
 从源码准备发行目录时，编译启用的媒体目标后，运行
-`cmake --install build --component q4t-live-workers --prefix /absolute/path/to/staging`。
+`cmake --install .q4t-work/dev-build --component q4t-live-workers --prefix /absolute/path/to/staging`。
 该组件只安装本次构建生成的 q4t 媒体程序。将其与引擎置于同一目录，由部署环境为启用的功能提供相应运行库和插件。[迁移验证](docs/evidence/serve-live-worker-install-20261123/README.md)
 
 Ubuntu 24.04 arm64 的运维方可从已验收的引擎决定生成可选组件包。用发行决定中固定的
@@ -1219,7 +1253,7 @@ python3 -m tools.serve_live.worker_runtime --engine "$ENGINE_DIR" \
 ```
 
 
-Live 工作分支提供按会话录制。启动 `q4t serve` 或托管 `prepare` 时使用
+Live 提供按会话录制。启动 `q4t serve` 或托管 `prepare` 时使用
 `--live-recordings` 开放权限，具名客户端在 `session.start` 中传入
 `store: true` 启用本次录制。部署关闭录音权限时，历史录音的下载也返回 404。收到 `session.closed` 后，同一 API Key 对应的客户端可调用
 `client.live.sessions.downloadRecording(session.id)`。下载为双声道 16 位 PCM WAV，
@@ -1239,7 +1273,7 @@ Live 工作分支提供按会话录制。启动 `q4t serve` 或托管 `prepare` 
 
 音频codec在隔离worker复用系统GStreamer音频库/固定插件，核心不
 链接或加载它们，不启动外部解码程序；插件按系统包保留LGPL等许可。
-Speech候选的压缩输出复用同一隔离机制：MP3用LAME、AAC用
+Speech 的压缩输出复用同一隔离机制。MP3 用 LAME、AAC 用
 VisualOn AAC、Opus/FLAC使用对应系统插件；PCM/WAV保持原生。
 这些库只在选择压缩格式时由子进程加载，其缺失/失败不影响健康
 核心或原生PCM/WAV，不增加nginx、FFmpeg命令行或Python服务依赖。
@@ -1286,7 +1320,7 @@ Apache-2.0声明；权重仅为显式部署资产，CPU转换/参考不成为运
 原生合成、六格式Speech、Chat音频输出及私有音频历史已在
 [rev316可回退交付](docs/evidence/serve-tts-delivery-20261118/README.md)。
 主轻配置、原生TLS和整包恢复均验证实际收音/发声、完整音频与用量；
-默认服务保持停止，TTS资产通过 `--tts-model-dir DIR` 显式启用。
+TTS 资产通过 `--tts-model-dir DIR` 显式启用。
 CPU参考工具和Python模型框架不进入生产运行依赖；压缩格式复用
 已有隔离媒体worker，PCM/WAV由原生代码生成。
 
@@ -1311,11 +1345,12 @@ SSD资产按需冷加载；所有驻留与中转计入统一RAM。
 
 指定混音中保留句意的hurt→hurts已按用户决定接受，原WER=1/7
 和失败证据保留；漏句、额外说话人及丢失重叠仍不能接受。
-4倍语速内容、完整voice/style与注册voice、非语言声学信息，以及
-Responses/Batch/Realtime组合继续按
-[总音频计划](docs/SERVE_NATIVE_AUDIO_2026-11-17.md)实现。
-现有独立day入口固定在rev276的核心业务循环；当前辅助后端的完整
-长稳交接仍属于Q03待完成项，长稳实跑由用户执行。
+[音色注册](docs/evidence/serve-voice-delivery-20261119/README.md)和
+[实时转录](docs/evidence/serve-icl-realtime-delivery-20261119/README.md)已有交付记录。
+[音频计划](docs/SERVE_NATIVE_AUDIO_2026-11-17.md)保留语速、风格和多接口组合的阶段记录。
+听感与相似度还需人工验收。
+当前设备的长稳命令和检查点见[长稳入口](docs/DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)。
+计划预检和短验不提供 24 小时运行结论，实跑由用户安排。
 
 实时语音会话设计已纳入[Orator参考记录](docs/evidence/serve-orator-reference-20261119/README.md)，
 固定来源为[Orator d456d838](https://github.com/thomas-hiddenpeak/Orator/tree/d456d8381e76787d7907f31d8cdd8f59450fe717)
@@ -1355,7 +1390,7 @@ schema v2的格式回归使用
 [libidn2](https://www.gnu.org/software/libidn/#libidn2)的IDNA2008接口
 （LGPL-3.0-or-later库接口），不复制库或启动外部程序。该格式能力
 仅用于hostname/email，缺失时局部报依赖不可用，不停止健康模型。
-schema v2已完成针对性业务验收并安装本机默认；工作分支尚未合main。
+[schema v2](docs/SERVE_SCHEMA_V2_2026-11-08.md) 已有针对性业务验收与发行记录。
 实际交付及剩余组合任务见[当前状态](docs/STATUS.md)。
 
 

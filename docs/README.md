@@ -1,4 +1,22 @@
-# docs/ — 开发记录文档体系
+# Qwen4-Thor 文档索引
+
+## 现行入口
+
+| 要解决的问题 | 首选文档 |
+|---|---|
+| 如何构建、运行和接入服务 | [构建](../README.md#构建) · [直接启动与默认参数](../README.md#使用) · [托管入口](../README.md#原生服务入口与可选前置) |
+| 设备登记了什么，哪些问题尚未解决 | [当前状态](STATUS.md) · [交付队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列) · [长稳入口](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口) |
+| 哪些接口和 SDK 组合可用 | [应用服务矩阵](APPLICATION_SERVICE.md#api-兼容矩阵) · [随包与独立客户端](SDK_METHOD_COMPATIBILITY.md) · [流式兼容](SDK_STREAM_COMPATIBILITY.md) · [发行 OpenAPI](serve-openapi-bundle-v1.json) |
+| 日常运维与交接 | [诊断与监控](SERVE_OPERATIONS.md) · [任务迁移](../tools/project_tasks/README.md#双包切换前检查) · [发布检查](../tools/release/README.md) |
+| 推理、缓存、服务和恢复如何工作 | [架构](ARCHITECTURE.md) · [目标模型](MODEL.md) · [SSD 卸载约定](SSD_OFFLOAD_CONTRACT.md) |
+| 开发时如何验收 | [项目约定](../AGENTS.md) · [评估规范](EVALUATION.md) · [性能决策](PERFORMANCE_DECISION_PROTOCOL.md) |
+| 总目标、任务和阶段如何对应 | [总计划](SERVE_MASTER_PLAN_2026-11-08.md#实施任务及验收出口) · [任务表](serve-master-goals-v2.json) · [阶段计划](PHASES.md) |
+| 如何追溯结论 | [文档审计](DOCUMENTATION_AUDIT_2026-12-16.md) · [开发日志](log/README.md) · [完成归档](DONE.md) · [外部参考](REFERENCE.md) |
+
+源码、已登记的服务包和独立发布的客户端可以处于不同版本。部署前核对
+[设备身份](STATUS.md#当前实际默认)与目标功能的实测记录。下列记录保留成文时的版本和待办。
+
+## 历史专题与验收证据
 
 | 读者 | 从这里开始 |
 |---|---|
@@ -307,7 +325,7 @@
 [SRV-06文本停止交付、跨块/MTP/工具终态、失败与回退](SERVE_TEXT_STOP_RESULT_2026-11-03.md)。
 [SRV-05b真实预算交付、质量修复、MTP/缓存及完整证据](SERVE_THINKING_HTTP_RESULT_2026-11-03.md)；
 [先前开发和未完成HTTP记录](SERVE_THINKING_BUDGET_RESULT_2026-11-03.md)保留。
-[当前 serve 任务队列、依赖与每批验收出口](PHASES.md#队列与依赖)。
+[2026-11-02 Serve 阶段队列、依赖与验收出口](PHASES.md#队列与依赖)。
 [serve 全链路审计、具体遗漏与防漏检查](SERVE_COMPLETENESS_AUDIT_2026-11-02.md)。
 [输入合同 A 组修复、真实 JSON/SSE 工具闭环与默认交付](SERVE_INPUT_CONTRACT_2026-11-02.md)。
 [观测与资源首组](SERVE_RESOURCE_BOUNDARIES_2026-11-02.md)、
@@ -398,7 +416,7 @@
 机制诊断见[8K回退离线取证](MTP_SUFFIX_8K_DIAGNOSIS_2026-10-23.md)；
 原决定见[固定k3 suffix有界验收与NO_GO归档](MTP_SUFFIX_K3_2026-10-23.md)。
 启动参数与三种解码配置见[根README使用说明](../README.md#使用)；
-下一阶段是否可启动见[STATUS准入评估](STATUS.md#当前推进目标)。
+当前待办见[任务与缺口](STATUS.md#全部任务进展与剩余缺口)。
 
 本目录包含当前入口与按日期冻结的历史报告。先读[STATUS](STATUS.md)和
 [EVALUATION](EVALUATION.md)；下表专题的“进行中/下一步/当前”仅代表成文
@@ -548,12 +566,12 @@
 
 - [serve 编译/匹配隔离与资源合同](SERVE_GRAMMAR_ISOLATION_2026-11-02.md)
 
-## 现行入口（2026-10-17）
+## 2026-10-17 阶段入口与历史快照
 
 先读 [STATUS.md](STATUS.md) 与 [EVALUATION.md](EVALUATION.md)。
 常规改动的测量、统计与工程决策分工见
 [性能决策协议](PERFORMANCE_DECISION_PROTOCOL.md)。
-当前主线工具与规则交付见[收敛记录](MAIN_CONVERGENCE_2026-10-17.md)，
+当时主线工具与规则交付见[收敛记录](MAIN_CONVERGENCE_2026-10-17.md)，
 默认MTP与PLE修复验收见[数值收口](MTP_NUMERICAL_CLOSURE_2026-10-16.md)。
 [Offload 分支收尾](MAIN_WRAPUP_2026-10-07.md)是此前阶段历史。
 运行时部署与旧基线保留[首版私有文本版本](RELEASE_TEXT_V1_2026-09-28.md)
@@ -582,6 +600,8 @@
   并在 log 索引登记。
 - **STATUS.md 是快照**。始终反映"现在"; 已完成条目移入 [DONE.md](DONE.md),
   历史时间线由 [log/](log/README.md) 承载。
+
+## 历史专题续表
 
 - [固定 k3 suffix 同步收尾合同](MTP_SUFFIX_SYNCHRONOUS_2026-10-26.md)
 

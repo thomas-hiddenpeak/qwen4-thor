@@ -1,8 +1,24 @@
 # serve 完备性审计工具
 
 当前能力入口为[应用服务矩阵](../../docs/APPLICATION_SERVICE.md)，
-最新静态复核见[2026-11-04合同复核](../../docs/SERVE_CONTRACT_REAUDIT_2026-11-04.md)。
-当前任务以[Serve总计划](../../docs/SERVE_MASTER_PLAN_2026-11-08.md)为准，
+部署版本见[设备登记](../../docs/STATUS.md#当前实际默认)。
+
+在仓库根目录运行以下命令。使用[冻结范围](../../docs/evidence/serve-scope-decision-20261120/endpoints.json)
+对应的官方 OpenAPI JSON，核对输出中官方文件和范围文件的摘要是否与目标发行回执的
+`method_reference` 一致。用 `--issued` 选择待核对的声明文件。
+
+```bash
+python3 -B -m tools.serve_audit.scope_methods /path/to/official-openapi.json \
+  --issued docs/serve-openapi-bundle-v1.json
+```
+
+`exact_success_declarations` 统计匹配预期 HTTP 成功状态的方法数。
+请求、响应、故障恢复与 SDK 仍需[对应的业务证据](../../docs/SDK_METHOD_COMPATIBILITY.md)。
+
+## 历史探针与源码清单
+
+[2026-11-04 合同复核](../../docs/SERVE_CONTRACT_REAUDIT_2026-11-04.md)保存当时的结果。
+
 `inventory.json`的实际字段、路由和源码数量由下述检查命令输出；
 以下`run.py`预算及`expected_current`属于历史复现，不能重跑后当作
 当前正确性验收，也不能把该清单当作Python应用/托管工具的全面审计。
@@ -12,7 +28,7 @@ Python 恢复政策来源，纳入上述锚点；原 Chat 字段、路由和白�
 未变。见[自动恢复 A/B](../../docs/SERVE_SELF_RECOVERY_AB_2026-11-07.md)：
 114 项 CPU 合同已通过，包含原生控制循环、模型替身恢复、前后台
 内部握手、exec 屏障与代次负控；统一生产命令、真实模型/网关与
-GPU 恢复尚未交付，CPU 替身不能作为真实 LLM 业务接受。
+GPU 恢复当时尚未交付。后续实测见[原生入口结果](../../docs/SERVE_NATIVE_INGRESS_RESULT_2026-11-08.md)。
 
 初次冻结基线为 `7606435`，运行时不作修改。范围覆盖当时六条路由、
 Chat 请求字段和嵌套消息、模板 / 输出解析、JSON / SSE、取消、资源
