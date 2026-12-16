@@ -152,7 +152,7 @@
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
     "tools/serve_audit/check_inventory.py": "fe02bbea0d6d8d7137d8e786ee04b90db798f095d149e348d70a4241fda818ea",
     "tools/serve_audit/inventory.json": "409ef8179e550254d2d54934378a69167f02e5a0d55844d64adf8daf5c216747",
-    "tools/serve_audit/refresh_release_handoff.py": "e1d4ee9361d0df296d7b25500b4e3f640d2efdcb2ef03c6082e01c1162e2f9ed",
+    "tools/serve_audit/refresh_release_handoff.py": "24bcfe1861cf74b03b0dea337846fbdcca62555e538d47f136162c079784b738",
     "tools/serve_protocol/build_contract.py": "d6bd5fd923f7d081505ad489ed813ab5e87f262010445302bddea60b8f91235f",
     "tools/serve_protocol/test_history_association.py": "942654c494c52ca54bfc3e038e9110f05fd46fb3c906c8cf32727057d1c89ae0",
     "tools/serve_protocol/test_stored_history.py": "66cc92f9c6280aa22352706f21713146c59a88ef5f98cb4175406222991456b7",
@@ -162,7 +162,7 @@
     "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
   },
   "artifacts": {
-    "docs/evidence/serve-chat-creation-replay-20261217/README.md": "a2c22670fcd7421b0bc81e3f575a16247c33b3eaccda2a1ba0b1983f2699a201",
+    "docs/evidence/serve-chat-creation-replay-20261217/README.md": "c54eafecd1c36fbca2c21d7a84b27a9eff10db6aeebc22cae873aa5e4ae564cf",
     "docs/evidence/serve-chat-creation-replay-20261217/base.txt": "5edf93e3962048b169136020b1f67fab9ba5739373c3024a7f803740e9c40c4f",
     "docs/evidence/serve-chat-creation-replay-20261217/bridge.py": "1b94b29e5e13122254f8fc94b5387c35fa325374b528ea7e40f23b92a65f9c17",
     "docs/evidence/serve-chat-creation-replay-20261217/business.py": "4e090c708a8c3cf15e1fb240a78d7c0ecfc16c421c801c0ff78badbc5b9ae15f",

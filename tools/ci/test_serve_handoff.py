@@ -1,0 +1,216 @@
+"""The handoff cannot infer installed capacity or revision from narrative history."""
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
+from io import StringIO
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.ci import serve_handoff as handoff
+
+
+class ServeHandoffTest(unittest.TestCase):
+    def setUp(self):
+        temp = self.enterContext(tempfile.TemporaryDirectory())
+        self.root = Path(temp)
+        self.git('init', '-q')
+        self.ref = 'evidence/example/issued.json'
+        self.primary, self.fallback, self.engine = ('a' * 64, 'b' * 64, 'c' * 64)
+        self.record = dict(status='PASS', publication=dict(
+            publication_revision=24, status='PASS', primary=self.primary, fallback=self.fallback,
+            engine=self.engine, model_starts=0, desired='STOPPED'))
+        self.delivery = dict(revision=24, evidence=self.ref, state='STOPPED',
+                             primary_manifest_sha256=self.primary,
+                             fallback_manifest_sha256=self.fallback,
+                             binary_sha256=self.engine, new_gpu_starts=0)
+        self.rows = [dict(id='Q02', latest_release=self.delivery),
+                     dict(id='R08', remaining_required=['hard bound'])]
+        self.pending = dict(observed_packages=dict(primary=self.primary, fallback=self.fallback),
+                            observed_on_revision=24, condition='bundled client',
+                            package_status='observed_on_installed_pair')
+        self.queue = dict(registration=self.ref, registered_baseline=24,
+                          bounded_next=dict(registered_revision=24, tracks=[]),
+                          conditional_deployment_blockers=[self.pending])
+        self.ledger = dict(goal_state='active', tasks=self.rows, execution_queue=self.queue)
+        self.status = (f"## 当前实际默认\n**默认 rev24** [回执]({self.ref})\n"
+                       f"| 主服务包清单 | `{self.primary}` |\n"
+                       f"| 回退服务包清单 | `{self.fallback}` |\n"
+                       f"| 默认引擎 | `{self.engine}` |\n"
+                       "## 全部任务进展与剩余缺口\n历史默认 rev12\n")
+
+    def git(self, *args):
+        return subprocess.check_output(['git', *args], cwd=self.root).decode().strip()
+
+    def write(self, name, data):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data)
+
+    def commit(self):
+        self.write(handoff.GOALS, json.dumps(self.ledger))
+        self.write('docs/' + self.ref, json.dumps(self.record))
+        self.write(handoff.STATUS, self.status)
+        self.git('add', '.')
+        self.git('-c', 'user.name=Fixture', '-c', 'user.email=test@example.invalid',
+                 'commit', '-qm', 'handoff')
+        return self.git('rev-parse', 'HEAD')
+
+    def test_frozen_revision_preserves_history_and_ignores_working_tree(self):
+        first = self.commit()
+        self.status = '历史默认 rev12\n' + self.status
+        self.commit()
+        self.write(handoff.STATUS, '默认 rev100')
+        result = handoff.snapshot(self.root, first, check=True)
+        self.assertEqual(result['remaining'], {'R08': ['hard bound']})
+        self.assertFalse(result['installed_checked'])
+        self.assertIsNone(result['long_run'])
+        self.assertEqual(result['publication']['publication_revision'], 24)
+        current = handoff.snapshot(self.root, 'HEAD')
+        self.assertIn('rev12', current['summary_warning'])
+        with self.assertRaisesRegex(ValueError, 'rev12'):
+            handoff.snapshot(self.root, 'HEAD', check=True)
+
+    def test_next_release_conditions_are_visible_even_without_pending_packages(self):
+        self.queue['conditional_deployment_blockers'] = []
+        self.queue['next_integrated_release'] = dict(
+            state='not_scheduled', registered_parent=24,
+            program_state_handoff=dict(condition='Both versions', status='required_before_switch'),
+            program_choice=dict(condition='Both builds', dependency='Check rollback'),
+            other=dict(note='not a condition'))
+        self.commit()
+        summary = self.root / 'summary.md'
+        summary.write_text('Earlier step\n')
+        output = StringIO()
+        with patch.object(handoff, 'ROOT', self.root), patch('sys.argv', ['handoff', '--check']), \
+                patch.dict('os.environ', GITHUB_STEP_SUMMARY=str(summary), GITHUB_ACTIONS='true'), \
+                redirect_stdout(output), redirect_stderr(StringIO()):
+            handoff.main()
+            success = summary.read_text()
+            self.assertTrue(success.startswith('Earlier step\n'))
+            self.assertIn('rev24', success)
+            self.assertIn('条件性部署记录 0 项，下次发行单列条件 2 项', success)
+            for text in ('Both versions', 'required_before_switch', 'Both builds', 'Check rollback'):
+                self.assertIn(text, output.getvalue())
+                self.assertNotIn(text, success)
+            self.queue['next_integrated_release']['registered_parent'] = 22
+            self.commit()
+            with self.assertRaises(SystemExit) as failure:
+                handoff.main()
+            self.assertEqual(failure.exception.code, 2)
+            self.assertEqual(summary.read_text(), success)
+
+    def test_status_cannot_replace_the_structured_facts(self):
+        pub = self.record['publication']
+        for text in (self.status.replace('默认 rev24', '默认 rev25'),
+                     self.status.replace(self.ref, 'different'),
+                     self.status.replace(self.fallback, self.primary),
+                     self.status.replace('当前实际默认', 'old'),
+                     self.status + self.status):
+            with self.subTest(text=text[:40]), self.assertRaises(ValueError):
+                handoff.check_summary(text, pub, self.ref)
+
+    def test_pair_role_revision_and_receipt_are_bound(self):
+        for obj, key, new in ((self.record, 'status', 'FAIL'),
+                              (self.record['publication'], 'fallback', self.primary),
+                              (self.delivery, 'state', 'RUNNING'),
+                              (self.delivery, 'evidence', 'old/issued.json'),
+                              (self.delivery, 'binary_sha256', self.fallback),
+                              (self.queue, 'registered_baseline', 23),
+                              (self.queue['bounded_next'], 'registered_revision', 23),
+                              (self.pending, 'observed_on_revision', 23),
+                              (self.pending['observed_packages'], 'primary', self.fallback)):
+            saved = obj[key]
+            obj[key] = new
+            with self.subTest(field=key), self.assertRaises(ValueError):
+                handoff.check_identity(self.ledger, self.record)
+            obj[key] = saved
+
+    def test_old_package_observation_can_remain_open_for_review(self):
+        self.pending.update(package_status='requires_package_review', observed_on_revision=22)
+        self.commit()
+        pending, = handoff.snapshot(self.root, 'HEAD', check=True)['deployment_conditions']
+        self.assertEqual(pending['package_status'], 'requires_package_review')
+
+    def test_stale_operator_hours_are_not_current_progress(self):
+        self.queue['current_soak_operator'] = dict(publication_revision=22, receipt=self.ref,
+                                                   hours_run=24)
+        with self.assertRaisesRegex(ValueError, 'Long-run handoff rev22.*registered rev24'):
+            handoff.check_identity(self.ledger, self.record)
+
+    def test_unversioned_queue_cannot_prove_current_work(self):
+        del self.queue['bounded_next']['registered_revision']
+        with self.assertRaisesRegex(ValueError, 'revisioned bounded queue'):
+            handoff.check_identity(self.ledger, self.record)
+
+    def test_recorded_owner_hours_and_plan_agree_with_q03(self):
+        common = dict(receipt=self.ref, hours_run=0, plan_sha256='d' * 64)
+        self.record['day'] = dict(plan_sha256=common['plan_sha256'])
+        current = dict(revision=24, owner='user', **common)
+        self.rows.append(dict(id='Q03', current_day_handoff=current))
+        self.queue['current_soak_operator'] = dict(publication_revision=24, owned_by='user',
+                                                   **common)
+        handoff.check_identity(self.ledger, self.record)
+        for key, value in [('owner', 'agent'), ('hours_run', 24), ('plan_sha256', 'e' * 64)]:
+            saved = current[key]
+            current[key] = value
+            with self.subTest(field=key), self.assertRaisesRegex(ValueError, 'Q03'):
+                handoff.check_identity(self.ledger, self.record)
+            current[key] = saved
+        del self.queue['current_soak_operator']['plan_sha256']
+        handoff.check_identity(self.ledger, self.record)
+        self.record['day']['plan_sha256'] = 'f' * 64
+        with self.assertRaisesRegex(ValueError, 'Q03'):
+            handoff.check_identity(self.ledger, self.record)
+
+    def test_no_claim_for_missing_deployment_evidence(self):
+        self.pending.update(source_qualified='evidence/missing/change-validation.json')
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'Untracked'):
+            handoff.snapshot(self.root, 'HEAD')
+
+    def test_age_is_for_pinned_proof_not_latest_note_or_future_commit(self):
+        ref = 'evidence/review/change-validation.json'
+        self.pending['source_qualified'] = ref
+        self.write('docs/' + ref, '{}')
+        first = self.commit()
+        when = int(self.git('show', '-s', '--format=%ct', first))
+        self.status += 'new note\n'
+        self.commit()
+        view = handoff.snapshot(self.root, 'HEAD', check=True)
+        repo = handoff.Snapshot(self.root)
+        handoff.add_evidence_ages(repo, view, datetime.fromtimestamp(when + 120, timezone.utc))
+        ages = view['deployment_conditions'][0]['evidence_age']
+        self.assertEqual(ages['docs/' + ref], dict(commit=first, seconds=120))
+        for wrong in (datetime.fromtimestamp(when), datetime.fromtimestamp(0, timezone.utc)):
+            with self.assertRaises(ValueError):
+                handoff.add_evidence_ages(repo, view, wrong)
+
+    def test_shallow_checkout_does_not_invent_a_date(self):
+        self.pending['source_qualified'] = 'evidence/review/change-validation.json'
+        self.write('docs/' + self.pending['source_qualified'], '{}')
+        self.commit()
+        other = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.git('clone', '-q', '--depth=1', self.root.as_uri(), str(other))
+        view = handoff.snapshot(other, 'HEAD', check=True)
+        handoff.add_evidence_ages(handoff.Snapshot(other), view, datetime.now(timezone.utc))
+        self.assertTrue(view['shallow_history'])
+        self.assertEqual(list(view['deployment_conditions'][0]['evidence_age'].values()), [None])
+
+    def test_explicit_installed_comparison_requires_device_records(self):
+        self.commit()
+        with self.assertRaises(FileNotFoundError):
+            handoff.snapshot(self.root, 'HEAD', installed=self.root / 'empty')
+        self.assertFalse((self.root / 'empty').exists())
+
+    def test_missing_duplicate_and_outside_queue_pointers_fail(self):
+        self.queue['registration'] = 'evidence/../../other/issued.json'
+        self.commit()
+        with self.assertRaisesRegex(ValueError, 'path'):
+            handoff.snapshot(self.root, 'HEAD')
+        for tasks in ([], self.rows * 2):
+            self.ledger['tasks'] = tasks
+            with self.assertRaises(ValueError):
+                handoff.check_identity(self.ledger, self.record)

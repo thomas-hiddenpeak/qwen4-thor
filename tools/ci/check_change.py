@@ -162,8 +162,18 @@ def affects_semantics(paths, root):
     return manifest.is_file() and bool(json.loads(manifest.read_bytes())['sources_sha256'].keys() & paths)
 
 
+HANDOFF_CHECK = ('python3', '-IB', 'tools/ci/serve_handoff.py', '--check')
+HANDOFF_INPUTS = {'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
+                  '.github/workflows/change-checks.yml', 'tools/ci/check_change.py',
+                  'tools/ci/release_conditions.py', 'tools/ci/release_evidence.py',
+                  'tools/serve_audit/refresh_release_handoff.py', 'tools/ci/serve_handoff.py'}
+
+
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
+    if HANDOFF_INPUTS.intersection(paths) or any(
+            p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
+        jobs.add(HANDOFF_CHECK)
     if 'tools/serve_recovery/cold_authority.py' in paths:
         add_unit('tools/serve_recovery/test_cold_issuer.py', jobs, needs)
     if 'tools/serve_recovery/acceptance_owner.py' in paths:

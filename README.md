@@ -1,5 +1,7 @@
 # Qwen4-Thor
 
+[部署和验收范围](docs/DELIVERY_QUEUE_2026-12-12.md) · [文档导航](docs/README.md) · [工程治理](docs/ENGINEERING_GOVERNANCE.md)
+
 在 NVIDIA Jetson AGX Thor (SM110a, Blackwell) 上为
 [Qwen3.8-Flash-Next](https://modelscope.cn/models/garnermccloud/Qwen3.8-Flash-Next-NVFP4-SSD-Stream)
 构建的原生 C++23 (host + device, CUDA 13.3) 推理引擎。
@@ -690,6 +692,10 @@ curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.inter
 
 ## 构建
 
+下面的开发构建及直接运行示例使用 `.q4t-work/dev-build`。在已部署设备上，
+`build/q4t` 可能链接到正在管理的版本，不能用开发构建覆盖。开发验证按
+[设备互斥约定](AGENTS.md#硬性约定)让整个阶段持有同一租约。
+
 ```bash
 # 要求: CMake >= 4.0 (CMAKE_CUDA_STANDARD 23 仅在 4.x 映射 nvcc --std=c++23)
 #   pip install --user --break-system-packages cmake==4.4.3
@@ -697,15 +703,15 @@ curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.inter
 #   sudo apt-get install g++-14 pkg-config liburing-dev libicu-dev \
 #     libssl-dev libarchive-dev libxml2-dev libreofficekit-dev libwebp-dev zlib1g-dev
 # custom grammar构建另需rustc >= 1.65（本机使用固定1.90.0）；不要求cargo
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
+cmake -S . -B .q4t-work/dev-build -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_CXX_COMPILER=g++-14 -DCMAKE_CUDA_HOST_COMPILER=g++-14 \
   -DQ4T_CUDA_ARCHITECTURES=110a -DQ4T_ENABLE_XGRAMMAR=ON
-cmake --build build --parallel
+cmake --build .q4t-work/dev-build --parallel
 
 # 开发测试（默认SKIP也非零退出；发布范围与入口见tools/release）
 python3 tools/evalscope/gpu_exclusive.py \
   --output .q4t-work/manual-tests/lease -- \
-  ctest --test-dir build --output-on-failure
+  ctest --test-dir .q4t-work/dev-build --output-on-failure
 ```
 
 ## 使用
@@ -720,25 +726,25 @@ OFF 构建遇到需要约束的请求会明确拒绝，不降级为普通生成�
 
 ```bash
 # 版本与硬件探测
-./build/q4t version
-./build/q4t probe
+./.q4t-work/dev-build/q4t version
+./.q4t-work/dev-build/q4t probe
 
 # 独立 CLI 生成路径；不属于下述 HTTP MTP 验收范围
-./build/q4t generate "用一句话解释统一内存。" --max-tokens 32
+./.q4t-work/dev-build/q4t generate "用一句话解释统一内存。" --max-tokens 32
 
 # 已验收的 HTTP 单流配置；默认 MTP k=3
-./build/q4t serve --host 127.0.0.1 --port 8000 \
+./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896
 # 普通 decode 回退：在上述 serve 命令末尾添加 --no-mtp
 # 显式启用历史 suffix：在上述 serve 命令末尾添加 --mtp-suffix
 
 # 显式使用已交付的 65536 行 BF16 独立草稿 head；仍为单流 MTP k=3
-./build/q4t serve --host 127.0.0.1 --port 8000 \
+./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 1 --max-prefill 8192 --max-len 208896 \
   --mtp-subset-head .q4t-work/sha2-startup-20261023/delivery-package/artifact
 
 # agent：1个长槽＋3个短槽；完整head，显式开启suffix
-./build/q4t serve --host 127.0.0.1 --port 8000 \
+./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 --mtp-suffix
 # 子集head：在该命令末尾添加上面的 --mtp-subset-head DIR
@@ -900,7 +906,7 @@ TTFT，客户端须为排队留足超时。使用、回退及健康检查见
 
 ```bash
 install -d -m 700 .q4t-work/agent-session-cache
-./build/q4t serve --host 127.0.0.1 --port 8000 \
+./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 \
   --mtp-suffix --session-cache-dir .q4t-work/agent-session-cache
@@ -958,7 +964,7 @@ head各一个代码/文本描述性配对，不保证任意agent工作流收益�
 
 ```bash
 install -d -m 700 .q4t-work/agent-session-cache .q4t-work/agent-prefix-cache
-./build/q4t serve --host 127.0.0.1 --port 8000 \
+./.q4t-work/dev-build/q4t serve --host 127.0.0.1 --port 8000 \
   --max-seq 4 --max-prefill 4096 --max-len 208896 \
   --seq-capacities 208896,65536,65536,65536 \
   --mtp-suffix --session-cache-dir .q4t-work/agent-session-cache \

@@ -1,0 +1,238 @@
+"""Read the Serve handoff at one Git commit without launching or updating a service."""
+import argparse
+from datetime import datetime
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+from tools.ci.release_conditions import digest, publication
+from tools.ci.release_evidence import GOALS, Snapshot, receipts
+from tools.serve_audit.refresh_release_handoff import verify_registration
+from tools.serve_service.package import decode_metadata
+
+STATUS = 'docs/STATUS.md'
+
+
+def check_identity(ledger, record):
+    """Check current pointers only. Historical and candidate identities may differ."""
+    queue = ledger['execution_queue']
+    pair = publication(record)
+    pub = record['publication']
+    revision = pub['publication_revision']
+    ref = queue['registration']
+    delivery, = (r['latest_release'] for r in ledger['tasks'] if r['id'] == 'Q02')
+    expected = dict(revision=revision, state=pub['desired'], evidence=ref,
+                    primary_manifest_sha256=pair['primary'],
+                    fallback_manifest_sha256=pair['fallback'],
+                    binary_sha256=digest(pub['engine']), new_gpu_starts=pub['model_starts'])
+    if any(delivery.get(k) != v for k, v in expected.items()):
+        raise ValueError('Q02 latest_release differs from the registration receipt')
+    if 'registered_revision' not in queue['bounded_next'] or 'tracks' not in queue['bounded_next']:
+        raise ValueError('Expected a revisioned bounded queue. Inspect earlier receipts separately.')
+    if (queue['registered_baseline'] != revision or
+            queue['bounded_next']['registered_revision'] != revision):
+        raise ValueError('Queue and registration revisions differ')
+    upcoming = queue.get('next_integrated_release') or {}
+    if (upcoming.get('state') == 'not_scheduled' and
+            upcoming.get('registered_parent', revision) != revision):
+        raise ValueError('Next release queue refers to a different registered parent')
+    soak = queue.get('current_soak_operator')
+    if soak and (soak['publication_revision'] != revision or soak['receipt'] != ref):
+        raise ValueError(f"Long-run handoff rev{soak['publication_revision']} or its receipt "
+                         f"does not match registered rev{revision}")
+    if soak and 'hours_run' in soak:
+        operator, = (r['current_day_handoff'] for r in ledger['tasks'] if r['id'] == 'Q03')
+        for field, key in (('revision', 'publication_revision'), ('receipt', 'receipt'),
+                           ('owner', 'owned_by'), ('hours_run', 'hours_run')):
+            if operator[field] != soak[key]:
+                raise ValueError(f'Q03 disagrees with the operator handoff on {field}')
+        # Older queues (e.g. rev774) did not duplicate the plan digest.
+        plan = digest(record['day']['plan_sha256'])
+        if operator['plan_sha256'] != plan or soak.get('plan_sha256', plan) != plan:
+            raise ValueError('Q03 plan differs from the registered plan')
+    for row in queue.get('conditional_deployment_blockers', []):
+        if row.get('package_status') == 'observed_on_installed_pair':
+            if row['observed_packages'] != pair or row['observed_on_revision'] != revision:
+                raise ValueError('Deployment observation belongs to another revision or pair')
+    return pub
+
+
+def check_summary(text, pub, ref):
+    """Also check the first match consumed by existing Python and Node fixtures."""
+    revision = str(pub['publication_revision'])
+    first = re.search(r'默认\s*rev([0-9]+)', text)
+    if not first or first[1] != revision:
+        seen = 'rev' + first[1] if first else 'no revision'
+        raise ValueError(f'STATUS readers see {seen}, receipt says rev{revision}')
+    title = '## 当前实际默认\n'
+    end = '## 全部任务进展与剩余缺口\n'
+    if text.count(title) != 1 or text.count(end) != 1:
+        raise ValueError('Expected one current registration and one task section')
+    start = text.index(title)
+    stop = text.index(end)
+    block = text[start:stop]
+    if not start <= first.start() < stop or f']({ref})' not in block:
+        raise ValueError('First version and receipt must belong to the current handoff')
+    for label, key in (('主服务包清单', 'primary'), ('回退服务包清单', 'fallback'),
+                       ('默认引擎', 'engine')):
+        if f"| {label} | `{pub[key]}` |" not in block:
+            raise ValueError(f'STATUS identity differs for {key}')
+
+
+def add_evidence_ages(repo, view, as_of):
+    """Age of the last first-parent change to each referenced proof, never a delivery SLA."""
+    if as_of.utcoffset() is None:
+        raise ValueError('Use an observation time with a UTC offset')
+    commit = view['commit']
+    if as_of.timestamp() < int(repo.git('show', '-s', '--format=%ct', commit)):
+        raise ValueError('Observation predates the chosen commit')
+    shallow = repo.git('rev-parse', '--is-shallow-repository').strip() == b'true'
+    view['observed_at'] = as_of.isoformat()
+    view['shallow_history'] = shallow
+    for item in view['deployment_conditions']:
+        ages = {}
+        for path in item['evidence']:
+            # A shallow boundary may look like the first introduction of a file.
+            ages[path] = None
+            if shallow:
+                continue
+            result = repo.git('log', '-1', '--first-parent', '--no-renames',
+                              '--format=%H %ct', commit, '--', path).split()
+            if result:
+                sha, timestamp = result
+                age = int(as_of.timestamp()) - int(timestamp)
+                if age >= 0:
+                    ages[path] = dict(commit=sha.decode(), seconds=age)
+        item['evidence_age'] = ages
+
+
+def snapshot(root, ref, *, check=False, installed=None):
+    repo = Snapshot(root)
+    commit = repo.git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').decode().strip()
+
+    def read(name):
+        oid = repo.files(commit, [name]).get(name)
+        if not oid:
+            raise ValueError(f'No tracked handoff input at {commit}: {name}')
+        return repo.git('cat-file', 'blob', oid.decode()).decode()
+
+    ledger = decode_metadata(read(GOALS))
+    queue = ledger['execution_queue']
+    receipt = queue['registration']
+    if not receipt.startswith('evidence/') or not receipt.endswith('/issued.json'):
+        raise ValueError('Expected a project issuance receipt')
+    record = decode_metadata(read('docs/' + receipt))
+    pub = check_identity(ledger, record)
+    warning = None
+    try:
+        check_summary(read(STATUS), pub, receipt)
+    except ValueError as error:
+        if check:
+            raise
+        warning = str(error)
+    if installed is not None:
+        verify_registration(installed, pub, stopped_handoff=True)
+
+    scope = queue['bounded_next']
+    pending = queue.get('conditional_deployment_blockers', [])
+    proof_paths = set(receipts(pending))
+    missing = proof_paths - repo.files(commit, proof_paths).keys()
+    if missing:
+        raise ValueError(f'Untracked deployment evidence: {sorted(missing)}')
+    changes = [dict(condition=p['condition'], remaining=p.get('remaining'),
+                    package_status=p.get('package_status'), evidence=sorted(set(receipts(p))))
+               for p in pending]
+    tracks = [{key: t[key] for key in ('task', 'level', 'depends_on', 'estimate',
+                                       'blocks', 'user_window') if key in t}
+              for t in scope['tracks']]
+    return dict(commit=commit, goal=ledger['goal_state'], receipt='docs/' + receipt,
+                publication=pub, installed_checked=installed is not None, summary_warning=warning,
+                remaining={r['id']: r['remaining_required'] for r in ledger['tasks']
+                           if r.get('remaining_required')},
+                deferred=scope.get('deferred_by_user', []), tracks=tracks,
+                independent=scope.get('independent_work'), deployment_conditions=changes,
+                next_release=queue.get('next_integrated_release'),
+                long_run=queue.get('current_soak_operator'))
+
+
+def release_conditions(view):
+    """Extra conditions on the next release can exist without a pending package."""
+    release = view['next_release'] or {}
+    return {name: item for name, item in release.items()
+            if isinstance(item, dict) and item.get('condition')}
+
+
+def job_summary(view):
+    # Keep PR-supplied narrative and links out of the rendered Markdown.
+    revision = view['publication']['publication_revision']
+    return (f"### Serve 交接核对通过 · rev{revision}\n\n"
+            f"仍有剩余工作的任务 {len(view['remaining'])} 项，"
+            f"条件性部署记录 {len(view['deployment_conditions'])} 项，"
+            f"下次发行单列条件 {len(release_conditions(view))} 项。\n\n"
+            "核对范围为拟合入的 Git 快照。设备现状和业务验收另查对应回执。\n\n")
+
+
+def describe(view):
+    pub = view['publication']
+    print(f"{view['commit'][:12]} · Serve {view['goal']} · 登记 rev{pub['publication_revision']}"
+          f" · 登记时 {pub['desired']} · " +
+          ('已核对本机停止态登记' if view['installed_checked'] else '未读取在机状态'))
+    print(view['receipt'])
+    if view['summary_warning']:
+        print('警告 ·', view['summary_warning'])
+    print('列有剩余工作的任务 ·', ' '.join(view['remaining']))
+    print('暂缓 ·', ', '.join(view['deferred']))
+    print('可并行 ·', view['independent'])
+    release = view['next_release'] or {}
+    print('综合发行 ·', release.get('state', '未知'), release.get('gate', ''))
+    for name, item in release_conditions(view).items():
+        print('- 下次发行 ·', name, '·', item.get('status', '未知'), '·', item['condition'])
+        if item.get('dependency'):
+            print(' ', item['dependency'])
+    for item in view['deployment_conditions']:
+        print('-', item['condition'], item['package_status'])
+        print(' ', item['remaining'])
+        for path, age in item.get('evidence_age', {}).items():
+            label = '未知' if age is None else f"{age['seconds'] // 60} 分钟"
+            print('  回执最近变更距观察时刻 ·', label, path)
+    print('需单独满足的保证')
+    for item in view['tracks']:
+        print('-', item['task'], '·', item.get('user_window') or item.get('estimate'))
+    day = view['long_run'] or {}
+    print('长稳 ·', day.get('owned_by', '未知'), '· 已记录小时', day.get('hours_run', '未知'))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--ref', default='HEAD', help='Resolve once, ignoring uncommitted edits')
+    parser.add_argument('--check', action='store_true', help='Reject a stale reader or summary')
+    parser.add_argument('--installed', type=Path, metavar='BUILD',
+                        help='Also verify the local stopped deployment, read only')
+    parser.add_argument('--as-of', type=datetime.fromisoformat, metavar='ISO_TIME',
+                        help='Measure receipt ages on the selected first-parent history')
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args()
+    try:
+        view = snapshot(ROOT, args.ref, check=args.check, installed=args.installed)
+        if args.as_of:
+            add_evidence_ages(Snapshot(ROOT), view, args.as_of)
+    except (ValueError, TypeError, KeyError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        parser.error(str(exc))
+    if args.json:
+        print(json.dumps(view, ensure_ascii=False, indent=2))
+    else:
+        describe(view)
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if args.check and args.ref == 'HEAD' and summary and os.environ.get('GITHUB_ACTIONS') == 'true':
+        with Path(summary).open('a', encoding='utf-8') as stream:
+            stream.write(job_summary(view))
+
+
+if __name__ == '__main__':
+    main()
