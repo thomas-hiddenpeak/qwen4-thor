@@ -54,6 +54,10 @@
 证据目录里的 Markdown 也参与引用核对，原始文件属性和内容保持不变。
 后续按[接续与发行规则](DOCUMENTATION.md#里程碑与自主复核)核对实际执行与误报。
 
+## Chat 输入准入复核
+
+[Chat 嵌套消息和工具历史](evidence/serve-nested-presence-review-20261217/README.md)的 826 个不同请求在五处声明校验和两条原生路径结论一致。接受 145 个，拒绝 681 个。L1 仅核对输入准入。未更改设备与独立客户端。
+
 ## Responses 断线查询客户端与声明
 
 独立包 `dfef7aca686c` 的 Python 和 Node 客户端在[只查询原回答](evidence/serve-recovery-request-binding-20261217/README.md)时核对后台模式、业务元数据和显式设置。六版 SDK 离线拒绝旧版误收的 170 次错配，40 次合法对照通过，140 次原有判定保持一致。L1 已通过。需配套原生入口和引擎，已登记的 rev792 暂无创建回执。

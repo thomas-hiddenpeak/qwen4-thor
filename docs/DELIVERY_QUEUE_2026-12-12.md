@@ -108,6 +108,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 除下表七项外，[总任务表](serve-master-goals-v2.json)的 `remaining_required` 还保留了协议与客户端组合。其中 A01 仍需核对其他嵌套消息和运行时投影，A07、A08、A11、A12 保留内建工具、持久化和客户端故障组合。可独立复现的字段差异按 L1 处理，涉及执行、存储和恢复的组合按 L2。它们不阻塞当前已验部署。
 
+[Chat 嵌套消息和工具历史](evidence/serve-nested-presence-review-20261217/README.md)的 826 个不同请求在五处声明校验和两条原生路径结论一致。接受 145 个，拒绝 681 个。L1 仅核对输入准入。无需设备发行。现有证据可按单例核对，通常不到 1 分钟。新增运行时组合按实际影响单独选择。
+
 | 尚需推进 | 验收级别与影响范围 | 真实依赖与预计时间 |
 |---|---|---|
 | 私有供应商项目资料 | L2，本租户只读、拒绝、分页和记录内容。仅影响该供应商接入 | [固定 HTTPS](evidence/serve-private-record-preflight-20261215/README.md)、[双租户](evidence/serve-private-tenant-reads-20261215/README.md)和[私有 MCP 目录与资源](evidence/serve-mcp-private-read-20261215/README.md)已在本机核对。真实接入需获准地址、TLS 信任、账号及稳定记录，MCP 另需经审核的目录。准备后约半个工作日。[公开路径](evidence/serve-public-project-provider-20261213/README.md) |

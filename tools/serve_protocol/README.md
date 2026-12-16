@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+比较 Chat 和预检的[嵌套消息及工具历史](../../docs/evidence/serve-nested-presence-review-20261217/README.md)时，可按案例查看原生错误路径和五份声明的判定。
+
 配套校验器用 `x-q4t-stored-projection` 核对[原始分段与消息展示内容](../../docs/evidence/serve-stored-projection-20261216/README.md)。
 
 `x-q4t-video-timeline` 和 `x-q4t-visual-items` 在配套校验器中检查帧时间戳及视觉来源总数。见[使用示例与五个入口对照](../../docs/evidence/serve-chat-video-contract-20261216/README.md)。

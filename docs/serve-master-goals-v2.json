@@ -296,7 +296,8 @@
         "evidence/serve-chat-answer-lookup-20261216/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
-        "evidence/serve-creation-recovery-matrix-20261217/README.md"
+        "evidence/serve-creation-recovery-matrix-20261217/README.md",
+        "evidence/serve-nested-presence-review-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -12006,7 +12007,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
-        "evidence/serve-recovery-request-binding-20261217/README.md"
+        "evidence/serve-recovery-request-binding-20261217/README.md",
+        "evidence/serve-nested-presence-review-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -35259,6 +35261,22 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Recovering a stored Response without a known ID. Compare metadata, background mode and explicit settings on native lookup snapshots."
+        },
+        "nested_chat_presence": {
+          "level": 1,
+          "source_base": "64909e9710d197074d2769cb83360d305632b927",
+          "verification": "evidence/serve-nested-presence-review-20261217/change-validation.json",
+          "evidence": "evidence/serve-nested-presence-review-20261217/README.md",
+          "registered_revision": 792,
+          "named_cases": 869,
+          "distinct_inputs": 826,
+          "accepted": 145,
+          "rejected": 681,
+          "schema_checks": 5,
+          "native_routes": 2,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Nested messages, content parts and tool history presence. CPU admission only."
         }
       }
     },
