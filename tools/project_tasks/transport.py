@@ -231,23 +231,6 @@ class DeadlineReader:
         self.buffer.extend(data)
 
 
-def check_framing(response):
-    # HTTPResponse uses the first length or falls back to a close-delimited
-    # body on invalid input. Neither is safe for a durable tool decision.
-    headers = response.headers
-    lengths = headers.get_all('Content-Length', [])
-    transfers = headers.get_all('Transfer-Encoding', [])
-    store.require(not headers.defects and not (lengths and transfers),
-                  'ambiguous HTTP framing')
-    if lengths:
-        store.require(len(lengths) == 1 and response.length is not None and
-                      re.fullmatch(r'[0-9]+', lengths[0].strip(' \t')),
-                      'invalid HTTP content length')
-    if transfers:
-        store.require(len(transfers) == 1 and response.chunked,
-                      'invalid HTTP transfer encoding')
-
-
 class Client:
     def __init__(self, value):
         store.require(isinstance(value, PreparedProfile),
@@ -275,7 +258,6 @@ class Client:
             sock = conn.sock
             response = conn.getresponse()
             with response:
-                check_framing(response)
                 reader = DeadlineReader(response, sock, deadline)
                 if response.status != 200:
                     # Keep errors bounded; redirect responses are never followed.
@@ -286,6 +268,8 @@ class Client:
                 value = consume(response, reader)
                 remaining(deadline)
                 return value
+        except engine.chat.deadline_http.InvalidFraming as error:
+            raise store.ContractError('invalid HTTP response framing') from error
         except http.client.HTTPException as error:
             # Preflight records a transport rejection. Once submitted, a
             # generation remains unknown and must not be sent again.
