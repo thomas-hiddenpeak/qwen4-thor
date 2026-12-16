@@ -135,6 +135,24 @@ test('stored images and video frames have distinct source formats', () => {
     assert.throws(() => restore(url), ProtocolError);
 });
 
+test('stored argument limits keep identified errors only', () => {
+  const { id, pages } = storedTrace();
+  const fn = { name: 'read', arguments: '{"x":' + '['.repeat(64) + ']'.repeat(64) + '}' };
+  function restore(call, link = {}) {
+    const messages = [{ role: 'assistant', content: null, tool_calls: [call] },
+      { role: 'tool', content: 'rejected', ...link }];
+    const split = messages.map((msg, i) => {
+      const key = pages[0].data[i].id;
+      return { object: 'list', first_id: key, last_id: key, has_more: i === 0,
+        data: [{ ...msg, id: key, content_parts: null }] };
+    });
+    assert.deepEqual(restoreStoredMessages(id, split), messages);
+  }
+  restore({ type: 'function', id: 'a', function: fn }, { tool_call_id: 'a' });
+  for (const call of [fn, { type: 'function', function: fn }])
+    assert.throws(() => restore(call), ProtocolError);
+});
+
 test('audio limit spans stored pages', () => {
   const { id, pages } = storedTrace();
   const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
@@ -1218,6 +1236,46 @@ test('Chat tool identity precedes dispatch and feedback', () => {
     ProtocolError);
 });
 
+
+test('opaque argument limit uses UTF-8 bytes', () => {
+  const msg = toolMessage(), fn = msg.tool_calls[1].function;
+  fn.arguments = '😀'.repeat(4 * 1024 * 1024);
+  const result = { message: msg, finish_reason: 'tool_calls' };
+  const feedback = { a: 'batch skipped', b: 'invalid arguments' };
+  assert.deepEqual(appendToolErrors([], result, feedback)[0], msg);
+  fn.arguments += 'x';
+  assert.throws(() => appendToolErrors([], result, feedback),
+    e => e instanceof ProtocolError && e.message === 'tool argument byte limit');
+});
+
+test('embedded function limits apply before validating a batch', () => {
+  const nested = n => '{"p":' + '['.repeat(n) + ']'.repeat(n) + '}';
+  const wide = n => '{"p":[' + Array(n).fill('0').join(',') + ']}';
+  // Root object, key and array count as three values.
+  for (const [raw, valid] of [[nested(63), true], [nested(64), false],
+    [wide(65533), true], [wide(65534), false], ['{"\\ud800":1}', false], ['{"p":"\\udc00"}', false],
+    ['{"p":"\\q"}', false], ['{"\\u0":1}', false]]) {
+    const msg = toolMessage(), finish = 'tool_calls';
+    msg.tool_calls[1].function.arguments = raw;
+    const calls = msg.tool_calls.map((call, index) => ({ ...call, index }));
+    const events = [event({ role: 'assistant' }), event({ tool_calls: calls }), event({}, finish), streamEvents().at(-1)];
+    const wire = Buffer.from(JSON.stringify(jsonResponse(msg, finish)));
+    for (const read of [opts => parseJsonWire(wire, opts).result, opts => parseSseWire(encode(events), opts).result]) {
+      let checked = 0;
+      const validators = { read() { checked++; } };
+      if (valid) {
+        prepareToolCalls(read(), validators);
+        assert.equal(checked, 2);
+        continue;
+      }
+      assert.throws(read, ProtocolError);
+      const result = read({ preserveToolArguments: true });
+      assert.throws(() => prepareToolCalls(result, validators), ProtocolError);
+      assert.equal(checked, 0);
+      assert.deepEqual(appendToolErrors([], result, { a: 'batch skipped', b: 'invalid arguments' })[0], msg);
+    }
+  }
+});
 
 test('JSON and SSE preserve invalid argument text for feedback with dispatch disabled', async () => {
   const msg = toolMessage(), opts = { preserveToolArguments: true };

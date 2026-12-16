@@ -1,0 +1,42 @@
+{
+  "previous_archive_sha256": "84dab583cad2f36366c91eda12a3f40ccea4d9163c8045bdb1733957bd0d4adf",
+  "final_archive_sha256": "abf6d314e467ef29b3aeb534ec3eb94594898df3cc91e7406801a4610077f072",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "cfe529dc5ad494dceccad32461fc7782799ba40109218eb230d441abdb12bee5",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "8bc2cfe704e752c16ac7dfc3166378d7c35c045eedd283c445d989700b22ee25",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "a3f6b9d7dafca42e59589af5220d0bccbf1a41f6ada944923dc4b81e98472feb",
+    "tools/serve_responses/stream_client.mjs": "0e72a8a00cdc4e1121704df40cc410a0af361165456e62bae01e45ee8d8154e8",
+    "tools/serve_responses/stream_client.py": "2fdab57eb5fe225c95fce4e5971444d77bc5a9449fdea6f7ab6620a3f314dfc0"
+  },
+  "changed": [
+    "tools/examples/chat_client.py",
+    "tools/examples/js/chat_client.mjs"
+  ],
+  "previous_commit": "238f58d1451d75824a7f196926cb6fb3408703fd",
+  "verified_against": "970578f870eb577448e4dec01a6eafef4dd26e50",
+  "model_starts": 0,
+  "live_tool_requests": 0,
+  "packages": {
+    "primary": {
+      "manifest_sha256": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+      "client_files": {
+        "tools/examples/chat_client.py": "0c24ad6d2c8cbd0863a3a16d2170045d0df2e4f9570b9dba65f852cf748c144c",
+        "tools/examples/js/chat_client.mjs": "48882779cf09b09e84e00272580ba7bf2cce0bd8d3d5b2fc512c7a43bf52337b"
+      }
+    },
+    "fallback": {
+      "manifest_sha256": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+      "client_files": {
+        "tools/examples/chat_client.py": "0c24ad6d2c8cbd0863a3a16d2170045d0df2e4f9570b9dba65f852cf748c144c",
+        "tools/examples/js/chat_client.mjs": "48882779cf09b09e84e00272580ba7bf2cce0bd8d3d5b2fc512c7a43bf52337b"
+      }
+    }
+  },
+  "registered_revision": 792,
+  "cases": 75,
+  "mock_posts": 102,
+  "mock_gets": 204
+}

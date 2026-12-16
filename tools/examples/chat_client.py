@@ -193,13 +193,39 @@ def _tool_name(value, kind):
 
 
 def _argument_text(value):
-    return _text(value, "tool arguments must be a JSON string")
+    _text(value, "tool arguments must be a JSON string")
+    # Identified history keeps rejected arguments as opaque text.
+    if len(value) > 4 * 1024 * 1024:
+        require(len(value.encode("utf-8")) <= 16 * 1024 * 1024, "tool argument byte limit")
+    return value
 
 
 def _arguments(value):
     args = load_json(_argument_text(value), exact_numbers=True)
     require(isinstance(args, dict), "tool arguments must contain an object")
-    return args
+    return _check_embedded_object(args, "tool argument")
+
+
+def _check_embedded_object(value, kind):
+    # kSchemaJsonLimits counts object keys as well as values. Check decoded
+    # escapes too, since json.loads accepts isolated UTF-16 surrogates.
+    remaining = 65536
+    def visit(item, depth):
+        nonlocal remaining
+        remaining -= 1 + (len(item) if isinstance(item, dict) else 0)
+        require(remaining >= 0, f"{kind} value limit")
+        if isinstance(item, str):
+            _text(item, f"invalid {kind} string")
+        if isinstance(item, (list, dict)):
+            require(depth < 64, f"{kind} depth limit")
+            if isinstance(item, dict):
+                for key in item:
+                    _text(key, f"invalid {kind} key")
+                item = item.values()
+            for child in item:
+                visit(child, depth + 1)
+    visit(value, 0)
+    return value
 
 
 _PROMPT_COUNTS = ("cached_tokens", "audio_tokens", "text_tokens", "image_tokens", "cache_write_tokens")
@@ -755,25 +781,7 @@ def _structured_object(content):
     require(len(content.encode("utf-8")) <= 1024 * 1024, "structured Chat content too large")
     value = load_json(content, exact_numbers=True)
     require(isinstance(value, dict), "structured Chat content must be an object")
-    # kSchemaJsonLimits counts object keys as well as values. Check decoded
-    # escapes too, since json.loads accepts isolated UTF-16 surrogates.
-    remaining = 65536
-    def visit(item, depth):
-        nonlocal remaining
-        remaining -= 1 + (len(item) if isinstance(item, dict) else 0)
-        require(remaining >= 0, "structured Chat value limit")
-        if isinstance(item, str):
-            _text(item, "invalid structured Chat string")
-        if isinstance(item, (list, dict)):
-            require(depth < 64, "structured Chat depth limit")
-            if isinstance(item, dict):
-                for key in item:
-                    _text(key, "invalid structured Chat key")
-                item = item.values()
-            for child in item:
-                visit(child, depth + 1)
-    visit(value, 0)
-    return value
+    return _check_embedded_object(value, "structured Chat")
 
 
 def validate_structured_receipt(request, result):

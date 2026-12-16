@@ -101,6 +101,25 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_stored_argument_limits_keep_identified_errors_only(self):
+        cid, pages, _ = self.capture()
+        ids = [row["id"] for row in pages[0]["data"]]
+        raw = '{"x":' + '[' * 64 + ']' * 64 + '}'
+        fn = dict(name="lookup", arguments=raw)
+
+        def restore(call, **link):
+            messages = [dict(role="assistant", content=None, tool_calls=[call]),
+                        dict(role="tool", content="rejected", **link)]
+            split = [dict(object="list", first_id=key, last_id=key, has_more=i == 0,
+                          data=[dict(msg, id=key, content_parts=None)])
+                     for i, (msg, key) in enumerate(zip(messages, ids, strict=True))]
+            self.assertEqual(client.restore_stored_messages(cid, split), messages)
+
+        restore(dict(type="function", id="a", function=fn), tool_call_id="a")
+        for call in (fn, dict(type="function", function=fn)):
+            with self.assertRaises(client.ProtocolError):
+                restore(call)
+
     def test_stored_media_checks_sources_and_cache_markers_before_replay(self):
         cid, pages, _ = self.capture()
         item = pages[0]["first_id"]
@@ -1352,6 +1371,51 @@ class ClientContracts(unittest.TestCase):
         del bad["choices"][0]["finish_reason"]
         with self.assertRaisesRegex(client.ProtocolError, "missing finish_reason"):
             client.read_sse(io.BytesIO(with_expiry.replace(done, frame(bad) + done)))
+
+    def test_opaque_argument_limit_uses_utf8_bytes(self):
+        opaque = "😀" * (4 * 1024 * 1024)
+        message = deepcopy(MESSAGE)
+        fn = message["tool_calls"][0]["function"]
+        fn["arguments"] = opaque
+        reply = client.Completion("id", "model", message, "tool_calls", None)
+        feedback = {"call-0": "invalid arguments"}
+        self.assertEqual(client.append_tool_errors([], reply, feedback)[0], message)
+        fn["arguments"] += "x"
+        with self.assertRaisesRegex(client.ProtocolError, "tool argument byte limit"):
+            client.append_tool_errors([], reply, feedback)
+
+    def test_embedded_function_limits_before_validating_a_batch(self):
+        def nested(n):
+            return '{"p":' + '[' * n + ']' * n + '}'
+
+        def wide(n):
+            return '{"p":[' + ','.join(['0'] * n) + ']}'
+
+        # Root object, key and array count as three values.
+        for raw, valid in ((nested(63), True), (nested(64), False),
+                           (wide(65533), True), (wide(65534), False),
+                           (r'{"\ud800":1}', False), (r'{"p":"\udc00"}', False),
+                           (r'{"p":"\q"}', False), (r'{"\u0":1}', False)):
+            second = dict(CALL, id="b", function=dict(name="lookup", arguments=raw))
+            calls = [CALL, second]
+            message = dict(role="assistant", content=None, tool_calls=calls)
+            wire = json.dumps(whole(message)).encode()
+            frames = stream([dict(tool_calls=[dict(c, index=i) for i, c in enumerate(calls)])])
+            for read in (lambda **kw: client.read_json(io.BytesIO(wire), **kw),
+                         lambda **kw: client.read_sse_chunks([frames], **kw)):
+                validator = MagicMock(return_value=None)
+                if valid:
+                    client.prepare_tool_calls(read(), {"lookup": validator})
+                    self.assertEqual(validator.call_count, 2)
+                    continue
+                with self.assertRaises(client.ProtocolError):
+                    read()
+                result = read(preserve_tool_arguments=True)
+                with self.assertRaises(client.ProtocolError):
+                    client.prepare_tool_calls(result, {"lookup": validator})
+                validator.assert_not_called()
+                feedback = {"call-0": "batch skipped", "b": "invalid arguments"}
+                self.assertEqual(client.append_tool_errors([], result, feedback)[0], message)
 
     def test_malformed_arguments_can_be_returned_to_model_without_dispatch(self):
         raw = '{"路径":'

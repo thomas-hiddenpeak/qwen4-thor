@@ -1,5 +1,7 @@
 # 持久项目查询任务
 
+Python 读取器更新会改变任务源码摘要。使用 [#700 来源的四状态复核](../../docs/evidence/serve-chat-argument-budgets-20261216/README.md)核对旧任务。旧任务可继续使用旧源码，升级前先保存备份，按下文显式规划并应用。客户身份、协议和预算不随本次源码升级改变，未知结果仍需人工核实。
+
 Chat 读取器的用量核对改变了任务运行时的源码身份。[兼容登记与四状态迁移](../../docs/evidence/serve-chat-detail-20261215/README.md)已覆盖主线 80a1ea9e6 的旧写入端。升级任务时使用完整源码和下文的显式迁移流程。独立客户端归档仅供普通应用导入。
 
 每轮只授权一个现代工具调用。单次返回多个调用、收到旧式无 ID 调用或禁用工具后仍要求读取时，执行器在读取前记录 `response_or_business_contract`。迁移前已保存的超额计划不能继续读取。若其结果未知，保留 `TOOL_UNKNOWN`，只允许放弃，不能用 `repeat-read` 重试。既有任务按下文的源码升级流程显式迁移。[旧函数迁移和任务恢复](../../docs/evidence/serve-legacy-migration-20261214/README.md)

@@ -241,8 +241,16 @@ migration.apply(root,binding,'key',path,digest,checkpoint=hook)
 
     def test_accepted_archive_verifiers_still_reconstruct_actual_old_tasks(self):
         from tools.project_tasks import report, budget_report
-        self.assertEqual(report.verify()["records"], 411)
-        self.assertEqual(budget_report.verify()["records"], 263)
+        # A fresh checkout has the archives but no original run directories.
+        for module, records in ((report, 411), (budget_report, 263)):
+            checkout = self.directory / module.__name__
+            checkout.mkdir()
+            original = checkout / ".q4t-work" / "absent-run"
+            with self.subTest(module=module.__name__), patch.object(
+                    module, "ROOT", checkout), patch.object(module, "BASE", original):
+                self.assertEqual(module.verify()["records"], records)
+                self.assertFalse(original.exists())
+                self.assertEqual(list(original.parent.iterdir()), [])
 
     def test_historical_source_extraction_matches_registered_bytes(self):
         for index in (0, 1):
