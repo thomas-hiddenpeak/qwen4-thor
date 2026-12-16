@@ -263,7 +263,8 @@
         "evidence/serve-stored-chat-association-20261216/README.md",
         "evidence/serve-stored-chat-replay-20261216/README.md",
         "evidence/serve-chat-page-memory-20261216/README.md",
-        "evidence/serve-stored-media-contracts-20261216/README.md"
+        "evidence/serve-stored-media-contracts-20261216/README.md",
+        "evidence/serve-stored-vision-contracts-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -1948,7 +1949,8 @@
       "stored_chat_association_20261216": "evidence/serve-stored-chat-association-20261216/change-validation.json",
       "stored_chat_replay_20261216": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
-      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json"
+      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
     },
     {
       "id": "A02",
@@ -11821,7 +11823,8 @@
         "evidence/serve-chat-page-memory-20261216/README.md",
         "evidence/serve-shell-file-citations-20261216/README.md",
         "evidence/serve-container-citation-checks-20261216/README.md",
-        "evidence/serve-stored-media-contracts-20261216/README.md"
+        "evidence/serve-stored-media-contracts-20261216/README.md",
+        "evidence/serve-stored-vision-contracts-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14603,7 +14606,8 @@
       "chat_page_memory_20261216": "evidence/serve-chat-page-memory-20261216/change-validation.json",
       "shell_file_citations_20261216": "evidence/serve-shell-file-citations-20261216/change-validation.json",
       "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
-      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json"
+      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
     },
     {
       "id": "N01",
@@ -20260,7 +20264,8 @@
         "evidence/serve-container-citation-checks-20261216/README.md",
         "evidence/serve-moe-stream-release-20261216/README.md",
         "evidence/serve-deployment-review-20261216/README.md",
-        "evidence/serve-stored-media-contracts-20261216/README.md"
+        "evidence/serve-stored-media-contracts-20261216/README.md",
+        "evidence/serve-stored-vision-contracts-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -23045,7 +23050,8 @@
       "container_citation_checks_20261216": "evidence/serve-container-citation-checks-20261216/change-validation.json",
       "moe_stream_release_20261216": "evidence/serve-moe-stream-release-20261216/change-validation.json",
       "native_source_review_20261216": "evidence/serve-deployment-review-20261216/change-validation.json",
-      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json"
+      "stored_media_contracts_20261216": "evidence/serve-stored-media-contracts-20261216/change-validation.json",
+      "stored_vision_contracts_20261216": "evidence/serve-stored-vision-contracts-20261216/change-validation.json"
     },
     {
       "id": "Q03",
@@ -34168,6 +34174,16 @@
           "installed": false,
           "package_followup": "Bundle both readers together after the frozen product if required. Preserve the reviewed pair.",
           "whole_task_complete": false
+        },
+        "stored_vision_contracts": {
+          "evidence": "evidence/serve-stored-vision-contracts-20261216/README.md",
+          "level": 1,
+          "verification": "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+          "follows_frozen_product": "74e3915e4a97b98e4b81a9efd5ce455768da8d4a",
+          "in_frozen_roles": false,
+          "installed": false,
+          "package_followup": "Bundle both readers together after the frozen product if required. Preserve the reviewed pair.",
+          "whole_task_complete": false
         }
       }
     },
@@ -36173,6 +36189,24 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-stored-vision-contracts-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-stored-media-contracts-20261216/README.md",
+      "prior_sha256": "8f998120e6a3cd8a6130494322f8d9afc199d7d9173e0a66ac0d5ee71caaf800",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "84dab583cad2f36366c91eda12a3f40ccea4d9163c8045bdb1733957bd0d4adf",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "native_cases": 73,
+      "valid": 18,
+      "invalid": 55,
+      "sdk_versions": 6,
+      "simulated_post": 126,
+      "simulated_get": 174,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-stored-media-contracts-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-container-citation-checks-20261216/README.md",
       "prior_sha256": "2c3837519afc8688d2863cd8149f6e9aa67892d0aeab29c19797dfc5702d723f",
@@ -36186,23 +36220,6 @@
       "sdk_versions": 6,
       "simulated_post": 180,
       "simulated_get": 198,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-container-citation-checks-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-stored-chat-replay-20261216/README.md",
-      "prior_sha256": "392e5fe5c9a48f39b68096e04b807afdaedc83198843ba227e4538ab86b9b8f9",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "2c3837519afc8688d2863cd8149f6e9aa67892d0aeab29c19797dfc5702d723f",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "valid_container_reads": 80,
-      "inconsistent_container_reads_rejected": 560,
-      "sdk_versions": 6,
-      "simulated_post": 320,
-      "simulated_get": 480,
       "installed": false
     }
   }

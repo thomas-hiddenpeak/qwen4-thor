@@ -93,6 +93,48 @@ test('stored media checks sources and cache markers before replay', () => {
     assert.throws(() => restore({ ...audio, prompt_cache_breakpoint: bad }), ProtocolError);
 });
 
+test('visual limit counts sources across pages instead of projected frames', () => {
+  const { id, pages } = storedTrace();
+  const url = 'data:image/png;base64,AQ==';
+  const image = { type: 'image_url', image_url: { url } };
+  const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };
+  for (const page of pages) page.data = page.data.map(row => ({
+    id: row.id, role: 'user', content: null, content_parts: [image, audio],
+  }));
+  const last = pages.at(-1).data.at(-1);
+  const clip = { video_frames: Array(32).fill(url) };
+  last.original_content_parts = [image, audio, image, clip];
+  last.content_parts.push(...Array(33).fill(image));
+  assert.deepEqual(restoreStoredMessages(id, pages).at(-1).content, last.original_content_parts);
+  last.original_content_parts.push(image);
+  last.content_parts.push(image);
+  assert.throws(() => restoreStoredMessages(id, pages), e => e instanceof ProtocolError && e.message === 'too many stored visual items');
+});
+
+test('stored images and video frames have distinct source formats', () => {
+  const { id, pages } = storedTrace();
+  const item = pages[0].first_id;
+  const restore = (url, frame = false) => {
+    const part = { type: 'image_url', image_url: { url } };
+    const row = { id: item, role: 'user', content: null, content_parts: [part] };
+    if (frame) {
+      row.original_content_parts = [{ video_frames: [url, url] }];
+      row.content_parts.push(part);
+    }
+    const page = { object: 'list', first_id: item, last_id: item, data: [row], has_more: false };
+    return restoreStoredMessages(id, [page]);
+  };
+  const limit = 'https://a/' + '界'.repeat(2727) + 'z';
+  for (const url of ['https://example.invalid/a@b', limit, 'data:image/webp;base64,AA==']) {
+    assert.equal(restore(url)[0].content[0].image_url.url, url);
+    assert.throws(() => restore(url, true), ProtocolError);
+  }
+  for (const url of ['https://user@host', 'https:///empty', 'http://host/a b', 'http://host/a\\b',
+    limit + 'z', 'data:image/png;base64,', 'data:image/png;base64,AB==',
+    'data:image/svg+xml;base64,AA==', 'AAB=', 'file:///bad'])
+    assert.throws(() => restore(url), ProtocolError);
+});
+
 test('audio limit spans stored pages', () => {
   const { id, pages } = storedTrace();
   const audio = { type: 'input_audio', input_audio: { data: 'AQ==', format: 'mp3' } };

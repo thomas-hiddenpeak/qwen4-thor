@@ -1656,6 +1656,21 @@ def _stored_image(image, *, frame=False):
     require(isinstance(result, dict) and set(result) <= {"url", "detail"}
             and result.get("detail", "auto") in details, "invalid stored image")
     url = _text(result.get("url"), "invalid stored image URL", True)
+    # Standalone images use ParseImageInputSource. Frame URLs go directly
+    # to DecodeMediaUrl, which only accepts inline frames.
+    if url.startswith(("http://", "https://")):
+        authority = re.match(r"https?://([^/?#]+)", url)
+        require(not frame and len(url.encode()) <= 8192 and authority and
+                "@" not in authority[1] and not re.search(r"[\x00-\x20\x7f\\]", url),
+                "invalid stored remote image")
+        return result
+    if url.startswith("data:"):
+        header = re.match(r"data:image/(png|jpeg|gif|webp);base64,", url)
+        require(header and (not frame or header[1] != "webp") and header.end() < len(url),
+                "invalid stored image data URI")
+        _stored_base64(url[header.end():])
+        return result
+    _stored_base64(url)
     for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
                          ("R0lGOD", "gif"), ("UklGR", "webp")):
         if url.startswith(prefix):
@@ -1715,8 +1730,8 @@ def _stored_content(row):
         require(parts is None and (isinstance(row["content"], str) or
                 row["content"] is None and row["role"] in ("assistant", "function")),
                 "missing stored message content")
-        return 0
-    audio_parts = 0
+        return 0, 0
+    audio_parts = visual_items = 0
     require(isinstance(source, list) and source, "invalid stored parts")
     projected, texts, refusals = [], [], []
     for part in source:
@@ -1736,6 +1751,9 @@ def _stored_content(row):
         else:
             require(row["role"] == "user", "media requires a user message")
             allowed = {"type", "prompt_cache_breakpoint"}
+            # Count the source before projecting one video to many images.
+            if "video_frames" in part or "image_url" in part:
+                visual_items += 1
             if "video_frames" in part:
                 frames = part["video_frames"]
                 require(kind in (None, "video_frames") and isinstance(frames, list)
@@ -1780,7 +1798,7 @@ def _stored_content(row):
         if row["refusal"] == "".join(refusals):
             del row["refusal"]
     row["content"] = source
-    return audio_parts
+    return audio_parts, visual_items
 
 
 def _stored_call_id(call):
@@ -1862,6 +1880,7 @@ class _StoredMessages:
         self.expected = expected_count
         self.messages = []
         self.audio_parts = 0
+        self.visual_items = 0
         self.more = True
         self.after = None
 
@@ -1908,8 +1927,11 @@ class _StoredMessages:
             if role == "function":
                 require(row["content_parts"] is None and "original_content_parts" not in row
                         and "audio" not in row and "annotations" not in row, "invalid stored legacy result")
-            self.audio_parts += _stored_content(msg)
+            audio, visual = _stored_content(msg)
+            self.audio_parts += audio
+            self.visual_items += visual
             require(self.audio_parts <= 8, "too many stored audio parts")
+            require(self.visual_items <= 8, "too many stored visual items")
             _project_saved_history([msg])
             self.messages.append(msg)
         self.more, self.after = page["has_more"], page["last_id"]
