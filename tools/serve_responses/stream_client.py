@@ -139,9 +139,78 @@ def _text_signature(text, rid, requested=None):
     return _json_digest(dict(fields), rid, 'response format'), verbosity
 
 
-def _request_context(request, response_id, pinned=..., pinned_text=None):
+def _tool_digest(value, rid):
+    # SDKs can construct nested selector objects with implicit optional fields.
+    return _json_digest(value, rid, 'tool settings',
+                        default=lambda v: dict(_supplied_fields(v, rid, 'tool settings')))
+
+
+def _tool_pin(request, rid, history, proposals):
+    # Only retain a hash. Never put credentials, schemas or media on a cursor.
+    keys = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
+            'previous_response_id', 'conversation', 'agent', 'session')
+    values = {key: request[key] for key in keys if request.get(key) is not None}
+    inputs = _tool_inputs(request.get('input'), history, rid)
+    if inputs is not None:
+        values['has_input'] = True
+    if isinstance(inputs, (list, tuple)):
+        sources = []
+        for index, item in enumerate(inputs):
+            kind = _field(item, 'type')
+            if kind in _PROGRAM_TYPES:
+                # Program results may include complete video frames.
+                sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
+            elif (_opaque_tools(item, index) or kind in
+                  (*_SEARCH_TYPES, 'additional_tools', 'mcp_list_tools', 'mcp_approval_request',
+                   'mcp_approval_response', 'compaction')):
+                sources.append(item)
+        if sources:
+            values['history'] = sources
+    if proposals is not None:
+        values['proposals'] = proposals
+    return _tool_digest(values, rid) if values else None
+
+
+def _tool_policy(request, rid, cursor, history, proposals):
+    choice = request.get('tool_choice')
+    parallel = request.get('parallel_tool_calls')
+    limit = request.get('max_tool_calls')
+    if parallel is not None and type(parallel) is not bool:
+        raise ResponseStreamProtocolError('Invalid parallel tool setting', rid)
+    # ResponsesExecution and the wire projector use a required singleton
+    # for these explicit choices. Keep the original shape pinned on resume.
+    public = choice
+    if _field(choice, 'type') in ('local_shell', 'web_search', 'web_search_2025_08_26'):
+        public = dict(type='allowed_tools', mode='required', tools=[choice])
+    pin = None
+    if cursor is not None:
+        pin = _tool_pin(request, rid, history, proposals)
+        if cursor._tool_pin is not None and cursor._tool_pin != pin:
+            raise ResponseStreamProtocolError('Request tool settings changed on resume', rid)
+    return dict(choice=_tool_digest(public, rid) if public is not None else None,
+                parallel=parallel, limit=limit, pin=pin)
+
+
+def _check_tool_policy(resource, rid, policy):
+    choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
+    native = _progress_has(resource, 'created_at')
+    if choice is not None and (native or _progress_has(resource, 'tool_choice')):
+        if _tool_digest(_field(resource, 'tool_choice'), rid) != choice:
+            raise ResponseStreamProtocolError('Response tool choice differs from request', rid)
+    # An item-only projection can lack native execution settings. Always
+    # enforce the original limits on the actual calls, independently of echo.
+    if native:
+        actual = _field(resource, 'max_tool_calls')
+        if ((parallel is not None and _field(resource, 'parallel_tool_calls') is not parallel)
+                or (limit is not None and (type(actual) not in (int, float) or actual != limit))):
+            raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
+
+
+def _request_context(request, response_id, cursor=None, history=None, proposals=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
-    expected = {}
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals)}
+    pinned = cursor._prompt if cursor is not None else ...
+    pinned_text = cursor._text if cursor is not None else None
     text = _text_signature(request.get('text'), response_id)
     if pinned_text is not None and pinned_text != text:
         raise ResponseStreamProtocolError('Request text settings changed on resume', response_id)
@@ -203,6 +272,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
         expected['prompt'] = actual
     for key, requested in expected.items():
         if key == 'prompt':
+            continue
+        if key == 'tool_policy':
+            _check_tool_policy(resource, response_id, requested)
             continue
         if key == 'text':
             if _progress_has(resource, key) or _progress_has(resource, 'created_at'):
@@ -3255,6 +3327,7 @@ class ResponseStreamCursor:
         self._progress = 'resumed' if sequence_number is not None else None
         self._prompt = ...  # Unknown until a full snapshot has been checked.
         self._text = None
+        self._tool_pin = None
 
     @property
     def response_id(self):
@@ -3326,8 +3399,7 @@ class _Terminal:
         self.response_id = cursor.response_id if cursor is not None else response_id
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
-        self.context = _request_context(request, self.response_id, cursor._prompt if cursor else ...,
-                                        cursor._text if cursor else None)
+        self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
         self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
@@ -3416,6 +3488,7 @@ class _Terminal:
             else:
                 self.cursor._prompt = self.context.get('prompt', ...)
                 self.cursor._text = self.context.get('text')
+                self.cursor._tool_pin = self.context['tool_policy']['pin']
 
     def verify(self, resource, *, stored):
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
@@ -3435,6 +3508,7 @@ class _Terminal:
             self.cursor._record(self.response_id, self.terminal_sequence, commit=True, progress='terminal')
             self.cursor._prompt = self.context['prompt']
             self.cursor._text = self.context.get('text')
+            self.cursor._tool_pin = self.context['tool_policy']['pin']
             if self.checkpoint is not None and self.cursor is not self.checkpoint:
                 self.checkpoint._bind(self.cursor.response_id)
                 self.checkpoint._sequence_number = self.cursor.sequence_number
@@ -3442,6 +3516,7 @@ class _Terminal:
                 self.checkpoint._progress = self.cursor._progress
                 self.checkpoint._prompt = self.cursor._prompt
                 self.checkpoint._text = self.cursor._text
+                self.checkpoint._tool_pin = self.cursor._tool_pin
         return self.response
 
 
