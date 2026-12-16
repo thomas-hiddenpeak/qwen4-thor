@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<checkout>/tools/serve_protocol/build_contract.py", line 1168, in <module>
+    main()
+  File "<checkout>/tools/serve_protocol/build_contract.py", line 1147, in main
+    publish(ROOT / "docs/serve-input-semantics-v1.json", semantics(), True)
+  File "<checkout>/tools/serve_protocol/build_contract.py", line 547, in publish
+    assert path.read_text() == text, "generated contract drift: " + str(path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: generated contract drift: <checkout>/docs/serve-input-semantics-v1.json

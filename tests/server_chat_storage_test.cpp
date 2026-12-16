@@ -1083,6 +1083,77 @@ Q4T_TEST(chat_storage_completion_growth_preserves_concurrent_reservations) {
   return true;
 }
 
+Q4T_TEST(chat_storage_charges_dense_message_trees_below_wire_threshold) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  static thread_local uint64_t available;
+  static thread_local int checks;
+  OptionalMemoryBudget budget([](uint64_t bytes) {
+    ++checks;
+    return bytes <= available;
+  });
+  for (bool project : {false, true}) {
+    const std::string id = project ? "dense_native" : "dense_typed";
+    auto input = Input();
+    auto history = Parse(R"([{"role":"user","content":"first"},
+                             {"role":"user","content":[]},
+                             {"role":"user","content":"last"}])");
+    const auto part =
+        Parse(project ? R"({"text":"x"})" : R"({"type":"text","text":"x"})");
+    auto parts = Parse("[]");
+    parts.array.assign(175, part);
+    Set(&history.array[1], "content", std::move(parts));
+    Set(&input, "messages", std::move(history));
+    Q4T_CHECK(Ok(StoredChats(objects).Save(input, Output(id), Access())));
+    const auto record = ReadRecord(objects, id);
+    Q4T_CHECK(Ok(record) && OutputJson(record.value).size() < 65536);
+    const auto path = "/v1/chat/completions/" + id + "/messages";
+    const auto get = [&](std::string query, OptionalMemoryLease& lease) {
+      return HandleStoredChatRequest(objects, "GET", path + query, "", Access(),
+                                     &lease);
+    };
+    available = 0;
+    checks = 0;
+    OptionalMemoryLease small(budget);
+    const auto first = get("?limit=1", small);
+    const auto last = get("?limit=1&order=desc", small);
+    Q4T_CHECK(Ok(first) && Ok(last) && !checks && !budget.Used());
+    const auto next = "?limit=1&after=" + first.value.GetString("last_id");
+    const auto denied = get(next, small);
+    std::printf("dense projection=%d status=%d checks=%d held=%lu\n", project,
+                denied.http_status, checks, budget.Used());
+    Q4T_CHECK(denied.http_status == 503 && denied.value.IsNull() &&
+              denied.code == "chat_page_memory_exhausted" &&
+              !denied.commit_unknown && checks == 1 && !budget.Used());
+    std::string wire;
+    uint64_t held = 0;
+    {
+      available = 4ULL << 30;
+      OptionalMemoryLease active(budget);
+      auto accepted = get(next, active);
+      Q4T_CHECK(Ok(accepted));
+      wire = OutputJson(accepted.value);
+      held = budget.Used();
+      std::printf("dense projection=%d wire=%zu held=%lu\n", project,
+                  wire.size(), held);
+      Q4T_CHECK(wire.size() < 65536 && held > 65536);
+      available = OptionalMemoryBudget::kMargin + held;
+      OptionalMemoryLease other(budget);
+      Q4T_CHECK(get(next, other).code == "chat_page_memory_exhausted" &&
+                budget.Used() == held);
+    }
+    Q4T_CHECK(!budget.Used());
+    OptionalMemoryLease retry(budget);
+    const auto recovered = get(next, retry);
+    Q4T_CHECK(Ok(recovered) && OutputJson(recovered.value) == wire &&
+              budget.Used() == held);
+    Q4T_CHECK(OutputJson(ReadRecord(objects, id).value) ==
+              OutputJson(record.value));
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
 Q4T_TEST(chat_storage_admits_selected_page_before_expanding_refusals) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

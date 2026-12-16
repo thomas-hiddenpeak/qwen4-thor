@@ -41,6 +41,8 @@ with client.chat.completions.with_streaming_response.create(
 
 ### 分页读取已存 Chat 的文件和录音
 
+新版源码按[消息页编码大小和分段展开内存](evidence/serve-dense-chat-page-20261217/README.md)共同检查余量。即使只读取一条消息，分段较多时也可能收到 `503 chat_page_memory_exhausted`。保留最后成功的游标，待余量恢复后再读同一页。需要完整历史的应用应等所有页读取成功后再续聊。rev792 尚未覆盖编码较小但分段密集的情况。
+
 `GET /v1/chat/completions/{completion_id}/messages` 保留输入角色以及
 `content_parts` 里的 `file`、`input_audio`、`text` 和 `image_url`。
 四版 Python 和两版 Node SDK 的默认分页接口均读回了相同的文件和录音。
