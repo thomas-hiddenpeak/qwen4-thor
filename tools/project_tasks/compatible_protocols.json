@@ -363,6 +363,72 @@
       "release": "pair-reserve-main-8a846f540",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-4d4149664",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "8a846f5409a47e555d8a8b13cdda3c0c9139ce842b43888115d64059e8540850",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-530352b89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-4d4149664",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "a618c9cc44930b9901b93bbe8e2c3a5bfaca310bade65d2e90ab34e4ee87d8e0",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-530352b89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-530352b89",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c"
+    },
+    {
+      "archive_sha256": "b91ffa18e8000d414e684cead0405e693c3b990695b39cf59cd85428ca8f46e9",
+      "basis": "Only for the pinned read-only project Chat tool. The 18 protocol inputs affect stored Chat paging, generation, Responses storage and file references, shell execution, queue admission and MoE cleanup. Retain model, template, tenant, endpoint, budget and tool result. No stored Chat page or hosted execution is requested. Three Evals grading inputs differ between roles. Verify continued execution in this direction independently.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-storage-task-continuity-20261216/records.tar.gz",
+      "from_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-4d4149664",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea"
     }
   ]
 }

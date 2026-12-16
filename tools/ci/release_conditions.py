@@ -54,6 +54,29 @@ def identities(packages, previous):
     return pair
 
 
+def check_distribution_sources(plan, packages):
+    """A split release must pin both origins on each independently sealed role."""
+    version = plan.get('format')
+    if version != 'q4t-incremental-distribution-v3':
+        if 'client_commit' in plan or 'require_live_workers' in plan:
+            raise ValueError('Separate client pins require a split distribution plan')
+        return
+    for key, field in (('source_commit', 'manager'), ('client_commit', 'client_source')):
+        commit = plan.get(key)
+        if (not isinstance(commit, str) or not re.fullmatch('[0-9a-f]{40}', commit)
+                or any(row.get(field) != commit for row in packages.values())):
+            raise ValueError(f'Package pair differs from distribution {key}')
+    if (plan.get('require_live_workers') is not ('live_workers' in plan)
+            or ('live_workers' in plan and not isinstance(plan['live_workers'], dict))):
+        raise ValueError('Invalid distribution Live worker selection')
+    prefix = 'engine/clients/'
+    for role in ROLES:
+        expected = {name[len(prefix):]: digest(pin)
+                    for name, pin in plan['roles'][role]['files'].items() if name.startswith(prefix)}
+        if not expected or packages[role].get('client_files') != expected:
+            raise ValueError(f'Incomplete client distribution for {role}')
+
+
 def check_members(registration, packages, sources, proofs, revision):
     """Match the declared files to both packages and the frozen distribution."""
     plan_path = registration / 'distribution-plan.json'
@@ -67,7 +90,8 @@ def check_members(registration, packages, sources, proofs, revision):
         return
     plan = read(plan_path)
     if (plan.get('format') not in ('q4t-incremental-distribution-v1',
-                                  'q4t-incremental-distribution-v2')
+                                  'q4t-incremental-distribution-v2',
+                                  'q4t-incremental-distribution-v3')
             or type(plan['publication_revision']) is not int or plan['publication_revision'] != revision
             or plan['roles'].keys() != set(ROLES)
             or any(plan['roles'][role]['manifest'] != packages[role]['parent'] for role in ROLES)):
@@ -75,6 +99,7 @@ def check_members(registration, packages, sources, proofs, revision):
     if any(not isinstance(row.get(field), dict)
            for row in plan['roles'].values() for field in ('files', 'changes')):
         raise ValueError('Invalid distribution file records')
+    check_distribution_sources(plan, packages)
     for claim, scope, field, prefix in MEMBERS:
         expected = sources.get(scope, {})
         if not isinstance(expected, dict):
