@@ -1451,15 +1451,21 @@ ObjectReply ResponsesState::FailWithinReservation(const Json& snapshot,
 ObjectReply ResponsesState::Retrieve(std::string id, const StateAccess& access,
                                      Json* chatkit_item_times) {
   auto stored = Get(ObjectKind::kResponse, id, access);
-  auto result = Data(stored, "response");
-  if (!result.ok()) return result;
-  if (!ConsistentTextStates(result.value))
+  if (!stored.ok()) return stored;
+  const auto* data = stored.value.Find("data");
+  if (!data || !data->Has("response"))
+    return StateError("Stored response is missing required state");
+  // Polling a background job must not clone its entire snapshot before
+  // the HTTP reader can reserve space for rendering it.
+  auto& response = Field(Field(stored.value, "data"), "response");
+  if (!ConsistentTextStates(response))
     return StateError("Stored response has inconsistent text item states");
   if (chatkit_item_times) {
-    const auto* times = stored.value.Find("data")->Find("chatkit_item_times");
+    const auto* times = data->Find("chatkit_item_times");
     *chatkit_item_times = times ? *times : Json{};
   }
-  result.value = ResponsesPublicValue(std::move(result.value));
+  ObjectReply result;
+  result.value = ResponsesPublicValue(std::move(response));
   return result;
 }
 ObjectReply ResponsesState::ReadRecord(const std::string& id,

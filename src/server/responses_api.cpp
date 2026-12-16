@@ -1189,13 +1189,30 @@ void ServeResponsesState(int fd, ObjectStore& objects, std::string_view method,
       result = jobs ? jobs->Cancel(plan.id, access)
                     : Error(503, "background_unavailable",
                             "Background executor unavailable");
-      if (result.ok())
-        detail::SendSimple(
-            fd, 200, "OK",
-            OutputJson(ResponsesWireValue(std::move(result.value))),
-            "application/json", {access.deadline});
-      else
+      if (!result.ok()) {
         send_error(result);
+        return;
+      }
+      // Cancellation has already settled. Charge only the terminal reply,
+      // never the wait for the owner or the act of signalling it.
+      std::optional<OptionalMemoryLease> memory;
+      if (auto budget = OptionalMemoryBudget::Service()) {
+        memory.emplace(budget);
+        if (!ReadSize(result.value, {}, plan, nullptr).Admit(*memory)) {
+          const auto error = ReadPressure();
+          detail::WriteOptions options{access.deadline};
+          options.suppress_automatic_retry = true;
+          detail::SendError(fd, error.http_status,
+                            error.message + ". Retrieve the terminal response "
+                                            "by ID when memory is available",
+                            options, error.code);
+          return;
+        }
+      }
+      detail::SendSimple(
+          fd, 200, "OK",
+          OutputJson(ResponsesWireValue(std::move(result.value))),
+          "application/json", {access.deadline});
       return;
     }
     if (plan.stream && http)

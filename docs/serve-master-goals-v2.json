@@ -5539,7 +5539,8 @@
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
-        "evidence/serve-stored-response-read-20261217/README.md"
+        "evidence/serve-stored-response-read-20261217/README.md",
+        "evidence/serve-response-cancel-memory-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16759,7 +16760,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-conversation-write-memory-20261216/README.md",
-        "evidence/serve-chat-save-memory-20261216/README.md"
+        "evidence/serve-chat-save-memory-20261216/README.md",
+        "evidence/serve-response-cancel-memory-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -32455,7 +32457,8 @@
           "eval_sampling_admission": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
           "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
           "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json",
-          "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json"
+          "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json",
+          "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35331,6 +35334,21 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Read stored Responses by known ID after a pending or interrupted creation using a single verified SDK GET."
+        },
+        "response_cancel_memory": {
+          "level": 2,
+          "verification": "evidence/serve-response-cancel-memory-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "728b98ff0acc1bc758f22dff7bb602ac5f192e7fe6d57fe954be3662bb5ca855",
+          "protocol": "b624227d8b213285c5288604ce8dc06d16591108c00f014fb824aebafcf2323a",
+          "ingress": "c891cbff2341050c61876176f0b4ec0af999295bbdacd584d4d4e31cf50d5da7",
+          "native_tests": 54,
+          "model_starts": 1,
+          "tls_requests": 12,
+          "negative_checks": 16,
+          "scope": "Render a terminal response after cancellation under private memory.high. Active cancellation observed during grammar compilation.",
+          "whole_task_complete": false
         }
       }
     },
