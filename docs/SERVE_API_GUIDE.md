@@ -95,6 +95,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 断线后找回 Responses 回答
 
+跨进程恢复[项目查询](evidence/serve-project-answer-prefix-20261217/README.md)时保留整个私有目录。新建任务的 `answer-events` 保存最多 1 MiB 的已核对事件。文件损坏、已收片段与查询结果冲突时停止交付，核对原操作。v1 任务没有历史事件，仍按原有信息查询。
+
 用同步 Python SDK 查询项目发行记录时，完整源码提供 [ResponsesReleaseLookup 示例](evidence/serve-project-turn-recovery-20261217/README.md#用法)。只对新操作调用一次 `start`。遇到 `ResponsePending` 或断线，按应用等待策略在原私有目录调用 `resume`。已确认 ID 时直接查询，未知时只查原键。工具已认领但无结果时需人工核实。
 
 后台流正常结束但缺少终态事件时，传入原请求和[原 ID 查询回调](evidence/serve-cancelled-stream-binding-20261217/README.md)。读取器会检查已收到的文本和调用片段。连接抛错时由应用显式恢复。出现冲突时保留原游标和任务记录，不分派工具。

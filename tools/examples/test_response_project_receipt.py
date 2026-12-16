@@ -465,14 +465,107 @@ class ResponsesRecoveryTests(unittest.TestCase):
             self.resume()
         self.assertFalse((self.root / "final").exists())
         self.api.answer["previous_response_id"] = self.api.call["id"]
+        # A different text for the same answer cannot replace the first
+        # stream, even if the new text is the correct publication revision.
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual(len(self.api.requests), 4)
+        self.read.assert_called_once()
+
+    def test_corrupted_proof_is_not_returned_or_reissued(self):
+        self.job().start(capabilities=self.caps)
         self.assertEqual(self.resume()["publication_revision"], 792)
+        final = self.root / "final"
+        data = lookup._load(final)
+        for change in (dict(response_id="resp_wrong"), dict(call_id="call_other"),
+                       dict(publication_revision=1), dict(previous_response_id="resp_stale")):
+            final.unlink()
+            lookup._save(final, dict(data, answer=dict(data["answer"], **change)))
+            with self.assertRaises(ValueError):
+                self.resume()
         (self.root / "final").write_bytes(b"{")
         with self.assertRaises(ValueError):
             self.resume()
         (self.root / "claim").unlink()
         with self.assertRaises(lookup.UnresolvedRead):
             self.resume()
-        self.assertEqual(len(self.api.requests), 4)
+        self.assertEqual(len(self.api.requests), 2)
+        self.read.assert_called_once()
+
+    def test_received_text_and_item_are_bound_before_retrieval(self):
+        for label in ("prefix", "changed", "different-item", "done"):
+            with self.subTest(label=label):
+                self.root = self.root.with_name(label)
+                self.api = RecordedResponses()
+                parts = self.api.events
+                def events():
+                    rows = parts()
+                    if label == "different-item":
+                        rows[2]["item"]["id"] = "msg_other"
+                        return rows[:3]
+                    text = "9" if label == "changed" else "7"
+                    rows[4]["delta"] = rows[5]["text"] = text
+                    return rows[:6 if label == "done" else 5]
+                with patch.object(self.api, "events", events), self.assertRaises(
+                        lookup.responses.ResponseStreamProtocolError):
+                    self.job().start(capabilities=self.caps)
+                if label == "prefix":
+                    self.assertEqual(self.resume()["publication_revision"], 792)
+                else:
+                    with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                        self.resume()
+                    self.assertFalse((self.root / "final").exists())
+                self.assertEqual([r[0] for r in self.api.requests],
+                                 ["call-create", "answer-create", "answer-get"])
+        self.assertEqual(self.read.call_count, 4)
+
+    def test_synced_creation_survives_exit_before_id_receipt(self):
+        original = lookup._save
+        def cut(path, value):
+            if path.name == "answer-id":
+                raise InterruptedError("exit before pin")
+            original(path, value)
+        with patch.object(lookup, "_save", cut), self.assertRaises(InterruptedError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "answer-id").exists())
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual(self.api.requests[-1], ("answer-get", self.api.answer["id"]))
+        self.assertEqual(len(self.api.requests), 3)
+        self.read.assert_called_once()
+
+    def test_missing_damaged_or_oversize_log_stops_before_io(self):
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        record = self.root / "answer-events"
+        good = record.read_bytes()
+        record.unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        for bad in (b"", good[:32], good[:-1], b"z" * 32 + good[32:],
+                    good + b"x", b"x" * (store.MAX_WIRE_BYTES + 1)):
+            with self.subTest(length=len(bad)):
+                store.write_new(record, bad)
+                with self.assertRaises(lookup.UnresolvedRead):
+                    self.resume()
+                record.unlink()
+        self.assertEqual(len(self.api.requests), 2)
+        store.write_new(record, good)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_v1_known_id_still_resumes_without_inventing_events(self):
+        old = self.job()
+        expected = old._expected
+        self.api.cut = 5
+        with patch.object(old, "_expected", side_effect=lambda job, version=None:
+                          expected(job, "responses-release-v1")):
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                old.start(capabilities=self.caps)
+        self.assertFalse((self.root / "answer-events").exists())
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual(len(self.api.requests), 3)
         self.read.assert_called_once()
 
 
