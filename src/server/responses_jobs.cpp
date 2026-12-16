@@ -942,12 +942,16 @@ bool ResponsesJobs::RequestCancel(const std::string& scope,
 ObjectReply ResponsesJobs::Cancel(const std::string& id,
                                   const StateAccess& access) {
   ResponsesState states(state_->objects);
-  auto current = states.Retrieve(id, access);
-  if (!current.ok()) return current;
-  if (!current.value.GetBool("background"))
-    return Error(400, "response_not_background",
-                 "Only background responses can be cancelled");
-  if (Terminal(current.value)) return current;
+  // Drop each nonterminal snapshot before signalling or waiting for the
+  // owner. A subsequent read can contain the full terminal response.
+  {
+    auto current = states.Retrieve(id, access);
+    if (!current.ok()) return current;
+    if (!current.value.GetBool("background"))
+      return Error(400, "response_not_background",
+                   "Only background responses can be cancelled");
+    if (Terminal(current.value)) return current;
+  }
   if (!RequestCancel(access.scope, id))
     return Error(503, "response_recovery_pending",
                  "Response awaits owner recovery");
@@ -955,8 +959,10 @@ ObjectReply ResponsesJobs::Cancel(const std::string& id,
     if (access.cancelled && access.cancelled())
       return Error(408, "response_cancel_wait_ended",
                    "Cancellation remains requested; retrieve the response");
-    current = states.Retrieve(id, access);
-    if (!current.ok() || Terminal(current.value)) return current;
+    {
+      auto snapshot = states.Retrieve(id, access);
+      if (!snapshot.ok() || Terminal(snapshot.value)) return snapshot;
+    }
     std::unique_lock lock(state_->mutex);
     state_->changed.wait_for(lock, std::chrono::milliseconds(20));
   }

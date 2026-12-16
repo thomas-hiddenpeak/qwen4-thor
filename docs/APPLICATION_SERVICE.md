@@ -3,6 +3,10 @@
 从[兼容矩阵](#api-兼容矩阵)查字段和行为，从[设备登记](STATUS.md#当前实际默认)查部署身份，
 从[客户端版本](SDK_METHOD_COMPATIBILITY.md)查随包与独立更新。下文带 rev 的条目保留各版本验收时的结论。
 
+### 取消后台任务时内存不足
+
+当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。设备 rev792 尚未包含本项检查。
+
 ### Responses 并行工具的图像与视频结果
 
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
