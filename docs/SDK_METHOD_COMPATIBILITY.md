@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+收到[大回答或列表读取拒绝](evidence/serve-stored-completion-memory-20261216/README.md)时，保留原 ID 或查询参数及游标，等余量恢复后仅重试 GET。`503 chat_page_memory_exhausted` 不代表原生成失败。rev792 的已存消息页已有保护，回答和列表的新增检查在主线源码。
+
 使用[跨进程检查点](evidence/serve-response-checkpoint-20261216/README.md)时，应用提供独立密钥、租户任务范围和已知响应 ID。恢复后仍传可信原请求与同租户审批。需要这项能力时使用独立包。rev792 随包客户端仍用原有位置接口。
 
 [工具调用断线恢复](evidence/serve-tool-policy-resume-20261216/README.md)要求同一游标沿用原声明、选择、并行和次数限制以及审批记录。重建数字游标时从本地可信存储取回原始资料。核对前请勿执行新调用。

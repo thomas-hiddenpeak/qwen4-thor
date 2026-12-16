@@ -118,6 +118,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+[读取余量检查](evidence/serve-stored-completion-memory-20261216/README.md)也适用于查询完成记录和列表。收到 503 后按相同 ID 或筛选条件重试读取，避免重发生成。
+
 仓库中的 Python 辅助函数已启用[配套校验](evidence/serve-chat-video-contract-20261216/README.md)。它按原视频计数并检查时间戳。应用合并多页时仍须核对完整历史，视觉来源合计最多 8 项。
 
 在仓库内使用官方 Python SDK 时，可用下面的方法按发布的应用 schema 校验每一页。Python SDK 的严格响应类型把已保存输入的角色限定为 assistant；实际记录也包含用户、工具及指令角色。这个辅助函数使用 SDK 现有的鉴权、传输和分页参数，返回通过校验的原始字段。运行示例的客户端环境需要 `jsonschema`。
