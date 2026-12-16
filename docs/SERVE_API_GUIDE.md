@@ -75,6 +75,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 断线后找回已存 Chat 回答
 
+需要跨进程恢复项目查询时，使用[完整源码的 ChatReleaseLookup](evidence/serve-chat-project-recovery-20261217/README.md)。首次运行用 `start`，重启后用相同操作目录、租户、入口和凭据调用 `resume`。收到 `UnresolvedRead` 或 409 时先核对进度，不创建新操作。
+
 使用[独立包](evidence/serve-chat-receipt-client-20261217/README.md)时，首次发送调用 `create_stored_completion` 或 `createStoredCompletion`。未收到完成 ID 时，使用 `recover_stored_completion` 或 `recoverStoredCompletion`，传入同一租户的能力声明、原键和原请求。遇到 409 时保留未知，禁止自动创建。依赖支持创建回执的服务。设备 rev792 尚无此能力。
 
 若已知完成 ID，可按同一租户 GET 原记录。希望在未收到 ID 时也能[按原键恢复](evidence/serve-chat-creation-receipt-20261217/README.md)，先确认代理透传且 `GET /v1/capabilities` 声明 `application_state.stored_chat_creation_receipt`。设备 rev792 不支持按键恢复。

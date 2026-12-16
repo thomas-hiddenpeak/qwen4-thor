@@ -300,7 +300,8 @@
         "evidence/serve-nested-presence-review-20261217/README.md",
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-receipt-client-20261217/README.md"
+        "evidence/serve-chat-receipt-client-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5552,7 +5553,8 @@
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-receipt-client-20261217/README.md"
+        "evidence/serve-chat-receipt-client-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10363,7 +10365,8 @@
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
-        "evidence/serve-project-receipt-recovery-20261217/README.md"
+        "evidence/serve-project-receipt-recovery-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12033,7 +12036,8 @@
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-receipt-client-20261217/README.md"
+        "evidence/serve-chat-receipt-client-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18222,7 +18226,8 @@
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-receipt-client-20261217/README.md"
+        "evidence/serve-chat-receipt-client-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20615,7 +20620,8 @@
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-receipt-client-20261217/README.md"
+        "evidence/serve-chat-receipt-client-20261217/README.md",
+        "evidence/serve-chat-project-recovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35517,6 +35523,24 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Explicit keyed Chat create and lookup clients. Isolated upgrades from the common task runtime of PR 740 through PR 760."
+        },
+        "chat_project_recovery": {
+          "level": 2,
+          "verification": "evidence/serve-chat-project-recovery-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-project-recovery-20261217/README.md",
+          "service_evidence": "evidence/serve-chat-creation-receipt-20261217/change-validation.json",
+          "source_base": "546c706b253a848b871a9941052c5d29218b19c7",
+          "registered_revision": 792,
+          "installed": false,
+          "contracts": 15,
+          "scenarios": 9,
+          "processes": 29,
+          "interrupted": 10,
+          "repeat_tool_reads": 0,
+          "model_starts": 0,
+          "live_requests": 0,
+          "whole_task_complete": false,
+          "scope": "Private operation recovery for a two-turn Chat project lookup. Recorded HTTP transport, real source reads and process interruptions."
         }
       }
     },

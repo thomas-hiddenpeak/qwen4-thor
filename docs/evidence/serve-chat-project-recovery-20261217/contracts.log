@@ -1,0 +1,20 @@
+test_claim_without_result_requires_inspection (test_response_project_receipt.ChatReleaseTests.test_claim_without_result_requires_inspection) ... ok
+test_incomplete_tool_turn_has_no_read_authority (test_response_project_receipt.ChatReleaseTests.test_incomplete_tool_turn_has_no_read_authority) ... ok
+test_lost_both_replies_and_local_completion (test_response_project_receipt.ChatReleaseTests.test_lost_both_replies_and_local_completion) ... ok
+test_missing_second_receipt_only_queries (test_response_project_receipt.ChatReleaseTests.test_missing_second_receipt_only_queries) ... ok
+test_reject_changed_endpoint_tenant_key_or_record (test_response_project_receipt.ChatReleaseTests.test_reject_changed_endpoint_tenant_key_or_record) ... ok
+test_reject_wrong_revision_and_missing_or_corrupted_receipts (test_response_project_receipt.ChatReleaseTests.test_reject_wrong_revision_and_missing_or_corrupted_receipts) ... ok
+test_changed_publication_preserves_claim (test_response_project_receipt.ReleaseLookup.test_changed_publication_preserves_claim) ... ok
+test_concurrent_writer (test_response_project_receipt.ReleaseLookup.test_concurrent_writer) ... ok
+test_identity_bound_even_after_restart (test_response_project_receipt.ReleaseLookup.test_identity_bound_even_after_restart) ... ok
+test_no_follow_on_torn_or_aliased_files (test_response_project_receipt.ReleaseLookup.test_no_follow_on_torn_or_aliased_files) ... ok
+test_no_replay_on_corruption_or_lost_claim (test_response_project_receipt.ReleaseLookup.test_no_replay_on_corruption_or_lost_claim) ... ok
+test_process_exit_during_read (test_response_project_receipt.ReleaseLookup.test_process_exit_during_read) ... ok
+test_reject_foreign_result (test_response_project_receipt.ReleaseLookup.test_reject_foreign_result) ... ok
+test_reject_unapproved_tools_and_mismatched_resources (test_response_project_receipt.ReleaseLookup.test_reject_unapproved_tools_and_mismatched_resources) ... ok
+test_two_independent_keys_and_one_read (test_response_project_receipt.ReleaseLookup.test_two_independent_keys_and_one_read) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.228s
+
+OK

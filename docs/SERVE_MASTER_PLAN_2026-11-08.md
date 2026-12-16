@@ -48,6 +48,8 @@ A01、A07、A08、A12、Q01 和 Q02 复用三组实机记录，并在[创建恢�
 
 ## A01、A08、A12、N01、Q01 和 Q02 的 Chat 创建回执
 
+[Chat 项目查询恢复](evidence/serve-chat-project-recovery-20261217/README.md)在两轮响应都丢失时仍能找回发行号 792。工具已认领但无结果时保留未知，第二轮已保存时仅查询原键。Thor 主机 L2 复用实机回包，9 种场景共 29 个进程，10 次中断，无重复工具读取。设备 rev792 不支持创建回执。
+
 独立包 `785384c9bdce` 提供 [Chat 按键创建和只查询](evidence/serve-chat-receipt-client-20261217/README.md)。Python 标准库客户端和两版 Node SDK 共回放 102 组，24 组成功，9 组保留未知，69 组拒绝，无自动重发。依赖支持创建回执的服务。设备 rev792 尚无此能力。持久任务从 #740 至 #760 的共同运行版本升级后，四种状态保持原状，无重复工具读取。
 
 [Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。回执最长保留 24 小时，丢失或过期后显式只查询会保留未知。可选 nginx 模板也已补齐两条创建路径的键与重试标记转交。
