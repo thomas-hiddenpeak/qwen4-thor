@@ -10,6 +10,7 @@ import unittest
 from jsonschema import Draft202012Validator
 
 from tools.serve_chat_storage.build_contract import definitions
+from tools.serve_chat_storage.python_client import stored_messages_validator
 from tools.serve_protocol.build_contract import ROOT, sync_stored_chat
 from tools.serve_protocol.check_contract import Validator
 
@@ -37,6 +38,25 @@ class StoredMessageProjection(unittest.TestCase):
             'OpenAPI': Draft202012Validator(dict(components=bundle['components'],
                 allOf=[response['content']['application/json']['schema']]))}
         cls.companions = {name: Validator(v.schema) for name, v in cls.validators.items()}
+        helper = stored_messages_validator()
+        cls.companions['Python SDK helper'] = helper
+        cls.validators['Python SDK helper'] = Draft202012Validator(helper.schema)
+
+    def test_stored_video_keeps_one_source_and_checks_original_timeline(self):
+        image = dict(type='image_url', image_url=dict(url='a'))
+        video = dict(video_frames=['a'] * 10, video_timestamps=list(range(10)))
+        first = dict(id='chatmsg_first', role='user', content=None, content_parts=[image] * 7)
+        last = dict(id='chatmsg_last', role='user', content=None, content_parts=[image] * 10,
+                    original_content_parts=[video])
+        page = dict(object='list', data=[first, last], first_id=first['id'], last_id=last['id'], has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(page)
+                self.assertFalse(check.is_valid(dict(page, data=[dict(first, content_parts=[image] * 8), last])))
+                self.assertFalse(check.is_valid(dict(page, data=[first, dict(last, role='assistant')])))
+                for values in (list(range(11)), list(reversed(range(10))), [0] * 10):
+                    bad = dict(last, original_content_parts=[dict(video, video_timestamps=values)])
+                    self.assertFalse(check.is_valid(dict(page, data=[first, bad])))
 
     def test_file_and_paging_fields_reject_terminal_line_feeds(self):
         for name in ('stored_chat_query', 'stored_chat_messages_query'):

@@ -90,4 +90,6 @@ def definitions():
             maxItems=100, items=ref(item)), first_id=dict(type=['string', 'null']),
             last_id=dict(type=['string', 'null']), has_more=dict(type='boolean')),
             ('object', 'data', 'first_id', 'last_id', 'has_more'))
+    result['stored_chat_messages']['properties']['data']['x-q4t-visual-items'] = dict(
+        source='stored', limit=message['x-q4t']['max_media_items'])
     return result

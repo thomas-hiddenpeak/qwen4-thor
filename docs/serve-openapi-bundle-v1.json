@@ -28994,7 +28994,11 @@
             "items": {
               "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/message"
             },
-            "x-q4t-tool-results": true
+            "x-q4t-tool-results": true,
+            "x-q4t-visual-items": {
+              "source": "input",
+              "limit": 8
+            }
           },
           "modalities": {
             "anyOf": [
@@ -31991,6 +31995,7 @@
                 "type": "array",
                 "minItems": 2,
                 "maxItems": 32,
+                "uniqueItems": true,
                 "items": {
                   "type": "number",
                   "minimum": 0,
@@ -32010,7 +32015,8 @@
             "required": [
               "video_frames"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-q4t-video-timeline": true
           }
         },
         "oneOf": [
@@ -105111,6 +105117,7 @@
                 "type": "array",
                 "minItems": 2,
                 "maxItems": 32,
+                "uniqueItems": true,
                 "items": {
                   "type": "number",
                   "minimum": 0,
@@ -105130,7 +105137,8 @@
             "required": [
               "video_frames"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-q4t-video-timeline": true
           },
           "chat_input_filePart": {
             "type": "object",
@@ -105665,6 +105673,10 @@
                 "maxItems": 100,
                 "items": {
                   "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/stored_chat_message"
+                },
+                "x-q4t-visual-items": {
+                  "source": "stored",
+                  "limit": 8
                 }
               },
               "first_id": {

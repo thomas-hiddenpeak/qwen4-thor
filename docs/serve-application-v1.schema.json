@@ -72101,6 +72101,7 @@
           "type": "array",
           "minItems": 2,
           "maxItems": 32,
+          "uniqueItems": true,
           "items": {
             "type": "number",
             "minimum": 0,
@@ -72120,7 +72121,8 @@
       "required": [
         "video_frames"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-video-timeline": true
     },
     "chat_input_filePart": {
       "type": "object",
@@ -72655,6 +72657,10 @@
           "maxItems": 100,
           "items": {
             "$ref": "#/$defs/stored_chat_message"
+          },
+          "x-q4t-visual-items": {
+            "source": "stored",
+            "limit": 8
           }
         },
         "first_id": {

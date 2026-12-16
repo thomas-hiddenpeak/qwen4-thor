@@ -76,6 +76,10 @@ class ImpactTests(unittest.TestCase):
         jobs, _, _ = gate.select(['docs/serve-chat-request-v1.schema.json'], self.root)
         self.assertNotIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
         self.assertIn(gate.unit_for(gate.HISTORY_SUITE), jobs)
+        for source in ('tools/serve_chat_storage/python_client.py', 'tools/serve_protocol/check_contract.py'):
+            jobs, _, _ = gate.select([source], self.root)
+            self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+            self.assertNotIn(gate.REQUEST_CHECK, jobs)
 
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
