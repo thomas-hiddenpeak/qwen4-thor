@@ -1,5 +1,7 @@
 # 持久项目查询任务
 
+[文件来源检查与任务升级](../../docs/evidence/serve-chat-file-sources-20261217/README.md)覆盖 #768 和 #769 共用的 18 个运行文件。独立客户端不自动升级任务，旧账本可继续固定原源码。
+
 [已存音频检查与任务升级](../../docs/evidence/serve-stored-audio-headers-20261217/README.md)覆盖 #764 至 #767 共用的 18 个运行文件。独立包不含任务管理器，旧账本仍可固定原源码。
 
 [断流核对客户端与旧任务迁移](../../docs/evidence/serve-chat-prefix-recovery-20261217/README.md)覆盖 #761 至 #763 共同的 18 个运行文件。独立包不含任务管理器。旧账本可保留原版，升级须先备份并显式规划。

@@ -1479,16 +1479,17 @@ function storedBase64(data) {
   return data.length / 4 * 3 - (data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0);
 }
 
-// Mirror audio_detail::Detect and WaveTag. Decode only the aligned Base64
-// quanta covering each header, regardless of the length of the sample data.
+// Decode only aligned Base64 quanta covering the requested header.
+function mediaHeader(data, offset, count) {
+  const start = Math.floor(offset / 3) * 4, end = Math.ceil((offset + count) / 3) * 4;
+  const bytes = Buffer.from(data.slice(start, end), 'base64');
+  return bytes.subarray(offset % 3, offset % 3 + count);
+}
+
+// Mirror audio_detail::Detect and WaveTag.
 function matchesAudioContainer(data, size, format) {
   if (size < 12) return false;
-  function read(offset, count) {
-    const start = Math.floor(offset / 3) * 4, end = Math.ceil((offset + count) / 3) * 4;
-    const bytes = Buffer.from(data.slice(start, end), 'base64');
-    return bytes.subarray(offset % 3, offset % 3 + count);
-  }
-  const header = read(0, 12);
+  const header = mediaHeader(data, 0, 12);
   if (format === 'mp3') {
     if (header.toString('latin1', 4, 8) === 'ftyp') return false;
     return header.toString('latin1', 0, 3) === 'ID3' ||
@@ -1500,13 +1501,13 @@ function matchesAudioContainer(data, size, format) {
   let offset = 12, chunks = 0, tag = 0, samples = false;
   while (offset < size) {
     if (++chunks > 4096 || size - offset < 8) return false;
-    const chunk = read(offset, 8), type = chunk.toString('latin1', 0, 4);
+    const chunk = mediaHeader(data, offset, 8), type = chunk.toString('latin1', 0, 4);
     const length = chunk.readUInt32LE(4), padded = length + (length & 1);
     offset += 8;
     if (padded > size - offset) return false;
     if (type === 'fmt ') {
       if (tag || length < 16) return false;
-      const info = read(offset, Math.min(length, 40));
+      const info = mediaHeader(data, offset, Math.min(length, 40));
       tag = info.readUInt16LE(0);
       if (tag === 0xfffe) {
         if (length < 40 || info.readUInt16LE(16) < 22 ||
@@ -1522,6 +1523,31 @@ function matchesAudioContainer(data, size, format) {
   return samples && tag !== 0;
 }
 
+// Match file_video_container.h when a PDF name or MIME conflicts with video.
+function quickTimeFile(data, size, prefix) {
+  if (size < 8) return false;
+  if (prefix.toString('latin1', 4, 8) === 'ftyp') {
+    const at = prefix.readUInt32BE(0) === 1 ? 16 : 8;
+    return size >= at + 4 && !['avif', 'avis', 'heic', 'heix', 'hevc', 'hevx', 'mif1', 'msf1']
+      .includes(prefix.toString('latin1', at, at + 4));
+  }
+  let movie = false, media = false, offset = 0;
+  for (let i = 0; i < 65536 && size - offset >= 8; ++i) {
+    const head = mediaHeader(data, offset, 16), type = head.toString('latin1', 4, 8);
+    let length = head.readUInt32BE(0);
+    const header = length === 1 ? 16 : 8;
+    if (head.length < header) return false;
+    if (length === 1) length = Number(head.readBigUInt64BE(8));
+    else if (length === 0) length = size - offset;
+    if (length < header || length > size - offset || type === 'ftyp') return false;
+    movie ||= type === 'moov' && length >= header + 8;
+    media ||= type === 'mdat' && length > header;
+    offset += length;
+    if (offset === size) return movie && media;
+  }
+  return false;
+}
+
 function storedFile(value) {
   fields(value, ['file_data', 'file_id', 'filename']);
   const byId = Object.hasOwn(value, 'file_id');
@@ -1535,15 +1561,25 @@ function storedFile(value) {
       'invalid stored file ID');
     return;
   }
-  let data = text(value.file_data, 'invalid stored file data');
+  let data = text(value.file_data, 'invalid stored file data', true), mime = '';
   if (data.startsWith('data:')) {
     const comma = data.indexOf(',');
     requireValue(comma >= 0 && comma <= 320, 'invalid stored file URI');
     const header = /^([a-z0-9+.-]+\/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64$/i.exec(data.slice(5, comma));
     requireValue(header && header[1].length <= 255, 'invalid stored file media type');
+    mime = header[1].toLowerCase();
     data = data.slice(comma + 1);
   }
-  storedBase64(data);
+  const size = storedBase64(data);
+  requireValue(size > 0, 'empty PDF');
+  const prefix = mediaHeader(data, 0, 20);
+  if (prefix.toString('latin1', 0, 5) === '%PDF-') return;
+  const name = (value.filename ?? '').toLowerCase();
+  const magic = prefix.toString('hex');
+  requireValue((mime === 'application/pdf' || name.endsWith('.pdf')) &&
+    !mime.startsWith('video/') && !/\.(mp4|m4v|mov|webm|mkv)$/.test(name) &&
+    !['504b0304', '504b0506', '7b5c727466', 'd0cf11e0a1b11ae1', '1a45dfa3'].some(v => magic.startsWith(v)) &&
+    !quickTimeFile(data, size, prefix), 'Chat file input requires a PDF');
 }
 
 // Reverse PublicStoredMessage only after checking its public projection.
@@ -1554,11 +1590,11 @@ function storedContent(row) {
   if (source === null) {
     requireValue(typeof row.content === 'string' ||
       (row.content === null && ['assistant', 'function'].includes(row.role)), 'missing stored content');
-    return { audioParts: 0, visualItems: 0 };
+    return { audioParts: 0, visualItems: 0, fileSources: 0 };
   }
   requireValue(Array.isArray(source) && source.length, 'invalid stored parts');
   const projected = [], texts = [], refusals = [];
-  let audioParts = 0, visualItems = 0;
+  let audioParts = 0, visualItems = 0, fileSources = 0;
   for (const part of source) {
     requireValue(object(part), 'invalid stored content part');
     cacheBreakpoint(part);
@@ -1575,6 +1611,7 @@ function storedContent(row) {
       requireValue(row.role === 'user', 'media requires a user message');
       // One source video consumes one item even after frame projection.
       if (Object.hasOwn(part, 'video_frames') || Object.hasOwn(part, 'image_url')) visualItems++;
+      if (part.type === 'file' || part.type === 'image_url') fileSources++;
       if (Object.hasOwn(part, 'video_frames')) {
         fields(part, ['type', 'video_frames', 'video_timestamps', 'detail', 'prompt_cache_breakpoint']);
         requireValue((part.type === undefined || part.type === 'video_frames') &&
@@ -1622,7 +1659,7 @@ function storedContent(row) {
     if (row.refusal === refusals.join('')) delete row.refusal;
   }
   row.content = source;
-  return { audioParts, visualItems };
+  return { audioParts, visualItems, fileSources };
 }
 
 function storedCallId(call) {
@@ -1717,6 +1754,7 @@ class StoredMessages {
     this.messages = [];
     this.audioParts = 0;
     this.visualItems = 0;
+    this.fileSources = 0;
     this.more = true;
   }
 
@@ -1756,9 +1794,11 @@ class StoredMessages {
       if (msg.role === 'function') requireValue(msg.content_parts === null &&
         !['original_content_parts', 'audio', 'annotations'].some(key => Object.hasOwn(msg, key)),
       'invalid stored legacy result');
-      const { audioParts, visualItems } = storedContent(msg);
+      const { audioParts, visualItems, fileSources } = storedContent(msg);
       this.audioParts += audioParts;
       this.visualItems += visualItems;
+      this.fileSources += fileSources;
+      requireValue(this.fileSources <= 32, 'too many stored file sources');
       requireValue(this.audioParts <= 8, 'too many stored audio parts');
       requireValue(this.visualItems <= 8, 'too many stored visual items');
       projectSavedHistory([msg]);

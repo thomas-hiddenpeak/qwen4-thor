@@ -2073,12 +2073,16 @@ def _cache_breakpoint(part):
             "invalid cache breakpoint")
 
 
-def canonical_media_size(data):
+_MEDIA_BASE64 = re.compile(r"[A-Za-z0-9+/]*={0,2}")
+
+
+def canonical_media_size(data, start=0):
     # Standard alphabet, final padding only, and zero unused bits. Avoid
     # materializing another decoded copy of an entire media attachment.
-    require(data and len(data) % 4 == 0 and re.fullmatch(r"[A-Za-z0-9+/]*={0,2}", data),
+    length = len(data) - start
+    require(length > 0 and length % 4 == 0 and _MEDIA_BASE64.fullmatch(data, start),
             "invalid stored media base64")
-    size = len(data) // 4 * 3
+    size = length // 4 * 3
     if data.endswith("=="):
         require(data[-3] in "AQgw", "invalid stored media padding")
         return size - 2
@@ -2088,11 +2092,11 @@ def canonical_media_size(data):
     return size
 
 
-def _audio_header(data, offset, count):
-    # Only decode the quanta covering this header. Never copy a whole clip.
+def _media_header(data, offset, count, start=0):
+    # Only decode the quanta covering this header, including inside data URIs.
     first, skip = divmod(offset, 3)
     end = (offset + count + 2) // 3
-    return base64.b64decode(data[first*4:end*4], validate=True)[skip:skip+count]
+    return base64.b64decode(data[start+first*4:start+end*4], validate=True)[skip:skip+count]
 
 
 def _audio_little(value):
@@ -2103,7 +2107,7 @@ def matches_audio_container(data, size, fmt):
     """Mirror audio_detail::Detect and WaveTag in src/server/file_audio.cpp."""
     if fmt not in ("wav", "mp3") or size < 12:
         return False
-    header = _audio_header(data, 0, 12)
+    header = _media_header(data, 0, 12)
     if fmt == "mp3":
         if header[4:8] == b"ftyp":
             return False
@@ -2118,7 +2122,7 @@ def matches_audio_container(data, size, fmt):
         chunks += 1
         if chunks > 4096 or size - offset < 8:
             return False
-        head = _audio_header(data, offset, 8)
+        head = _media_header(data, offset, 8)
         length = _audio_little(head[4:])
         offset += 8
         padded = length + (length & 1)
@@ -2127,7 +2131,7 @@ def matches_audio_container(data, size, fmt):
         if head[:4] == b"fmt ":
             if tag or length < 16:
                 return False
-            fields = _audio_header(data, offset, min(40, length))
+            fields = _media_header(data, offset, min(40, length))
             tag = _audio_little(fields[:2])
             if tag == 0xfffe:
                 if (length < 40 or _audio_little(fields[16:18]) < 22
@@ -2142,7 +2146,38 @@ def matches_audio_container(data, size, fmt):
     return samples and tag != 0
 
 
-def _stored_file(value):
+def _quicktime_file(data, start, size, prefix):
+    # FileDocument classification gives video containers priority over
+    # a PDF filename or MIME hint. Match file_video_container.h.
+    if prefix[4:8] == b"ftyp":
+        at = 16 if int.from_bytes(prefix[:4], "big") == 1 else 8
+        return size >= at + 4 and prefix[at:at+4] not in (
+            b"avif", b"avis", b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1")
+    offset = 0
+    movie = media = False
+    for _ in range(65536):
+        if size - offset < 8:
+            return False
+        head = _media_header(data, offset, 16, start)
+        length = int.from_bytes(head[:4], "big")
+        header = 16 if length == 1 else 8
+        if length == 1:
+            length = int.from_bytes(head[8:16], "big")
+        elif not length:
+            length = size - offset
+        if not header <= length <= size - offset or head[4:8] == b"ftyp":
+            return False
+        movie |= head[4:8] == b"moov" and length >= header + 8
+        media |= head[4:8] == b"mdat" and length > header
+        offset += length
+        if offset == size:
+            return movie and media
+    return False
+
+
+def chat_file_size(value):
+    """Check a Chat file source before extraction. Stored IDs need server I/O."""
+    require(isinstance(value, dict), "invalid stored file object")
     require(value.keys() <= {"file_data", "file_id", "filename"} and
             ("file_id" in value) != ("file_data" in value), "expected one stored file source")
     if "filename" in value:
@@ -2152,16 +2187,30 @@ def _stored_file(value):
     if "file_id" in value:
         require(isinstance(value["file_id"], str) and
                 re.fullmatch(r"[A-Za-z0-9_-]{1,128}", value["file_id"]), "invalid stored file ID")
-        return
-    data = _text(value["file_data"], "invalid stored file data")
+        return 0
+    data = value["file_data"]
+    require(isinstance(data, str), "invalid stored file data")
+    start, mime = 0, ""
     if data.startswith("data:"):
         comma = data.find(",", 5, 321)
         require(comma >= 0, "invalid stored file URI")
         header = re.fullmatch(r"([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64",
                               data[5:comma], re.ASCII | re.IGNORECASE)
         require(header and len(header[1]) <= 255, "invalid stored file media type")
-        data = data[comma+1:]
-    canonical_media_size(data)
+        start, mime = comma + 1, header[1].lower()
+    size = canonical_media_size(data, start)
+    prefix = _media_header(data, 0, 20, start)
+    if prefix.startswith(b"%PDF-"):
+        return size
+    name = value.get("filename", "").lower()
+    require((mime == "application/pdf" or name.endswith(".pdf"))
+            and not mime.startswith("video/")
+            and not name.endswith((".mp4", ".m4v", ".mov", ".webm", ".mkv"))
+            and not prefix.startswith((b"PK\x03\x04", b"PK\x05\x06", b"{\\rtf",
+                                       b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", b"\x1a\x45\xdf\xa3"))
+            and not _quicktime_file(data, start, size, prefix),
+            "Chat file input requires a PDF")
+    return size
 
 
 def _stored_content(row):
@@ -2172,8 +2221,8 @@ def _stored_content(row):
         require(parts is None and (isinstance(row["content"], str) or
                 row["content"] is None and row["role"] in ("assistant", "function")),
                 "missing stored message content")
-        return 0, 0
-    audio_parts = visual_items = 0
+        return 0, 0, 0
+    audio_parts = visual_items = file_sources = 0
     require(isinstance(source, list) and source, "invalid stored parts")
     projected, texts, refusals = [], [], []
     for part in source:
@@ -2196,6 +2245,8 @@ def _stored_content(row):
             # Count the source before projecting one video to many images.
             if "video_frames" in part or "image_url" in part:
                 visual_items += 1
+            if kind in ("image_url", "file"):
+                file_sources += 1
             if "video_frames" in part:
                 frames = part["video_frames"]
                 require(kind in (None, "video_frames") and isinstance(frames, list)
@@ -2223,7 +2274,7 @@ def _stored_content(row):
                         and set(part) <= allowed | {kind},
                         "invalid stored media part")
                 if kind == "file":
-                    _stored_file(part[kind])
+                    chat_file_size(part[kind])
                 else:
                     audio = part[kind]
                     require(set(audio) == {"format", "data"} and audio["format"] in ("wav", "mp3"),
@@ -2243,7 +2294,7 @@ def _stored_content(row):
         if row["refusal"] == "".join(refusals):
             del row["refusal"]
     row["content"] = source
-    return audio_parts, visual_items
+    return audio_parts, visual_items, file_sources
 
 
 def _stored_call_id(call):
@@ -2350,6 +2401,7 @@ class _StoredMessages:
         self.messages = []
         self.audio_parts = 0
         self.visual_items = 0
+        self.file_sources = 0
         self.more = True
         self.after = None
 
@@ -2396,9 +2448,11 @@ class _StoredMessages:
             if role == "function":
                 require(row["content_parts"] is None and "original_content_parts" not in row
                         and "audio" not in row and "annotations" not in row, "invalid stored legacy result")
-            audio, visual = _stored_content(msg)
+            audio, visual, files = _stored_content(msg)
             self.audio_parts += audio
             self.visual_items += visual
+            self.file_sources += files
+            require(self.file_sources <= 32, "too many stored file sources")
             require(self.audio_parts <= 8, "too many stored audio parts")
             require(self.visual_items <= 8, "too many stored visual items")
             _project_saved_history([msg])

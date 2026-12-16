@@ -85,7 +85,8 @@ test('stored media checks sources and cache markers before replay', () => {
   restore({ type: 'file', file: { file_id: 'f-1', filename: '资料.pdf' } });
   restore({ type: 'file', file: { file_data: 'data:application/pdf;base64,AAA=' } });
   for (const file of [{}, { file_id: 'f', file_data: 'AQ==' }, { file_id: 'f', filename: '中'.repeat(342) },
-    { file_id: 'f/1' }, { file_data: 'AAB=' }, { file_data: 'data:x,AQ==' }])
+    { file_id: 'f/1' }, { file_data: 'AAB=' }, { file_data: 'data:x,AQ==' },
+    { file_data: 'data:application/pdf;base64,' }, { filename: 'a.pdf', file_data: 'UEsDBA==' }])
     assert.throws(() => restore({ type: 'file', file }), ProtocolError);
   for (const input_audio of [{ format: 'ogg', data: WAV }, { format: 'mp3', data: 'AB==' },
     { format: 'wav', data: WAV, extra: null }, { format: 'wav', data: 'AQ==' },
@@ -94,6 +95,21 @@ test('stored media checks sources and cache markers before replay', () => {
     assert.throws(() => restore({ type: 'input_audio', input_audio }), ProtocolError);
   for (const bad of [null, {}, { ...marker, ttl: null }, { ...marker, mode: 'implicit' }])
     assert.throws(() => restore({ ...audio, prompt_cache_breakpoint: bad }), ProtocolError);
+});
+
+test('stored files and explicit images share expansion slots across pages', () => {
+  const { id, pages } = storedTrace();
+  const file = { type: 'file', file: { file_data: 'JVBERi0=' } };
+  const image = { type: 'image_url', image_url: { url: 'https://example.invalid/image.png' } };
+  for (const page of pages) page.data = page.data.map(row => ({
+    id: row.id, role: 'user', content: null, content_parts: [file],
+  }));
+  const rows = pages.flatMap(page => page.data);
+  rows[0].content_parts = Array(32 - rows.length).fill(file);
+  rows.at(-1).content_parts.push(image);
+  assert.equal(restoreStoredMessages(id, pages).length, rows.length);
+  rows.at(-1).content_parts.push(file);
+  assert.throws(() => restoreStoredMessages(id, pages), /too many stored file sources/);
 });
 
 test('visual limit counts sources across pages instead of projected frames', () => {

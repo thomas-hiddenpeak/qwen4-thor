@@ -19,7 +19,8 @@ def metadata():
 
 
 def definitions():
-    from tools.serve_protocol.build_contract import ascii_identifier, audio_part_limit, legacy_tool_exclusion
+    from tools.serve_protocol.build_contract import (
+        ascii_identifier, audio_part_limit, file_part_limit, legacy_tool_exclusion)
 
     def rewrite(value):
         if isinstance(value, dict):
@@ -76,6 +77,7 @@ def definitions():
             shape['properties'] = dict(image_url=dict(type='object'))
         wire_parts.append(shape)
     audio = message['properties']['messages']['x-q4t-audio-items']
+    files = message['properties']['messages']['x-q4t-file-sources']
     props.update(id=identifier, name=dict(type=['string', 'null']),
                  content=dict(type=['string', 'null']),
                  content_parts=dict(anyOf=[dict(type='null'),
@@ -86,7 +88,12 @@ def definitions():
     # A page may split calls from results. Only enforce rules local to a row.
     stored['x-q4t-assistant-history'] = 'stored'
     stored['x-q4t-stored-projection'] = True
-    stored['allOf'] = [legacy_tool_exclusion()]
+    # A projected video can contribute dozens of visible image parts. Only
+    # its original source array participates in file expansion admission.
+    stored['allOf'] = [legacy_tool_exclusion(), {
+        'if': dict(required=['original_content_parts']),
+        'then': dict(properties=dict(original_content_parts=file_part_limit(files['limit']))),
+        'else': dict(properties=dict(content_parts=file_part_limit(files['limit'])))}]
     refusal = ref('chat_input_refusalPart')
     stored['if'] = dict(required=['original_content_parts'], properties=dict(
         original_content_parts=dict(contains=refusal)))
@@ -104,4 +111,5 @@ def definitions():
     result['stored_chat_messages']['properties']['data']['x-q4t-visual-items'] = dict(
         source='stored', limit=message['x-q4t']['max_media_items'])
     result['stored_chat_messages']['properties']['data']['x-q4t-audio-items'] = dict(audio, source='stored')
+    result['stored_chat_messages']['properties']['data']['x-q4t-file-sources'] = dict(files, source='stored')
     return result

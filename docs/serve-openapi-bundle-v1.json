@@ -29366,6 +29366,11 @@
             "x-q4t-visual-items": {
               "source": "input",
               "limit": 8
+            },
+            "x-q4t-file-sources": {
+              "source": "input",
+              "limit": 32,
+              "max_bytes": 50000000
             }
           },
           "modalities": {
@@ -30632,7 +30637,26 @@
                           "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/audioPart"
                         }
                       ]
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "contains": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "file",
+                                "image_url"
+                              ]
+                            }
+                          }
+                        },
+                        "minContains": 0,
+                        "maxContains": 32
+                      }
+                    ]
                   }
                 ]
               },
@@ -32288,7 +32312,12 @@
                     }
                   },
                   "file_data": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "not": {
+                      "pattern": "[\\u0000-\\u0020\\u007f]"
+                    },
+                    "description": "Inline PDF in canonical padded Base64, optionally with a data URI header."
                   },
                   "filename": {
                     "type": "string",
@@ -104637,7 +104666,26 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/chat_input_audioPart"
                         }
                       ]
-                    }
+                    },
+                    "allOf": [
+                      {
+                        "contains": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "file",
+                                "image_url"
+                              ]
+                            }
+                          }
+                        },
+                        "minContains": 0,
+                        "maxContains": 32
+                      }
+                    ]
                   }
                 ]
               },
@@ -105647,7 +105695,12 @@
                     }
                   },
                   "file_data": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 1,
+                    "not": {
+                      "pattern": "[\\u0000-\\u0020\\u007f]"
+                    },
+                    "description": "Inline PDF in canonical padded Base64, optionally with a data URI header."
                   },
                   "filename": {
                     "type": "string",
@@ -106104,6 +106157,55 @@
                     }
                   }
                 }
+              },
+              {
+                "if": {
+                  "required": [
+                    "original_content_parts"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "original_content_parts": {
+                      "contains": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "file",
+                              "image_url"
+                            ]
+                          }
+                        }
+                      },
+                      "minContains": 0,
+                      "maxContains": 32
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "content_parts": {
+                      "contains": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "file",
+                              "image_url"
+                            ]
+                          }
+                        }
+                      },
+                      "minContains": 0,
+                      "maxContains": 32
+                    }
+                  }
+                }
               }
             ],
             "if": {
@@ -106202,6 +106304,11 @@
                   "source": "stored",
                   "limit": 8,
                   "max_bytes": 26214400
+                },
+                "x-q4t-file-sources": {
+                  "source": "stored",
+                  "limit": 32,
+                  "max_bytes": 50000000
                 }
               },
               "first_id": {

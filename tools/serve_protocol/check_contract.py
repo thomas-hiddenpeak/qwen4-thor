@@ -11,6 +11,7 @@ import sys
 from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.examples.chat_client import ProtocolError, chat_file_size
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
@@ -117,6 +118,43 @@ def video_timeline(validator, enabled, part, schema):
                                   path=["video_timestamps", index])
             return
         previous = current
+
+
+def file_sources(validator, options, messages, schema):
+    """Check the source before rendering. Only the server can resolve file IDs."""
+    if not isinstance(messages, list):
+        return
+    count, remaining = 0, options["max_bytes"]
+    for index, message in enumerate(messages):
+        if not isinstance(message, dict):
+            continue
+        field = "content"
+        if options["source"] == "stored":
+            field = "original_content_parts" if "original_content_parts" in message else "content_parts"
+        parts = message.get(field)
+        if not isinstance(parts, list):
+            continue
+        for slot, part in enumerate(parts):
+            if not isinstance(part, dict) or part.get("type") not in ("file", "image_url"):
+                continue
+            path = [index, field, slot]
+            count += 1
+            if count > options["limit"]:
+                yield ValidationError("file source capacity exceeded", path=path)
+                return
+            if part["type"] == "image_url":
+                continue  # Image acquisition has its own validation path.
+            if message.get("role") != "user":
+                yield ValidationError("file input requires a user message", path=path)
+                return
+            try:
+                remaining -= chat_file_size(part.get("file"))
+            except ProtocolError as error:
+                yield ValidationError(str(error), path=path + ["file"])
+                return
+            if remaining < 0:
+                yield ValidationError("file input shared budget exceeded", path=path + ["file", "file_data"])
+                return
 
 
 def visual_items(validator, options, messages, schema):
@@ -357,6 +395,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
+                "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-projection": stored_projection,
                 "x-q4t-assistant-history": assistant_history,
