@@ -87,6 +87,16 @@ class ImpactTests(unittest.TestCase):
             self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
             self.assertNotIn(gate.REQUEST_CHECK, jobs)
 
+    def test_audio_companion_selects_input_and_stored_checks(self):
+        for source in (gate.AUDIO_VALIDATOR, gate.CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py'):
+            with self.subTest(source=source):
+                jobs, _, needs = gate.select([source], self.root)
+                self.assertIn(gate.unit_for(gate.AUDIO_SUITE), jobs)
+                self.assertIn(gate.unit_for(gate.STORED_HISTORY_SUITE), jobs)
+                self.assertEqual(needs[source], 1)
+                if source == gate.AUDIO_VALIDATOR:
+                    self.assertEqual(len(jobs), 2)
+
     def test_mcp_history_inputs_run_focused_checks_and_keep_their_risk(self):
         command = ('python3', '-B', '-m', 'unittest',
                    'tools.serve_recovery.test_profile_mcp.BindingGuard')

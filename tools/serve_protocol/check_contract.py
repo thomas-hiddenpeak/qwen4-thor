@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.serve_protocol import build_contract, cases
+from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
 ROOT = build_contract.ROOT
@@ -356,6 +357,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
+                "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-projection": stored_projection,
                 "x-q4t-assistant-history": assistant_history,
                 "x-q4t-prompt-variables": prompt_variables,

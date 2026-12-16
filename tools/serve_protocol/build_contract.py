@@ -122,6 +122,13 @@ def schema_node():
     return node
 
 
+def audio_part_limit(limit):
+    # Standard JSON Schema can count audio parts in each array. The companion
+    # also enforces the shared totals across messages.
+    return dict(contains=present("type", dict(const="input_audio")),
+                minContains=0, maxContains=limit)
+
+
 def chat_schema():
     from tools.serve_protocol.voice_contract import speech_voice_schema
     from tools.serve_responses.web_contract import chat_options
@@ -144,8 +151,9 @@ def chat_schema():
                     "x-q4t-max-utf8-bytes": 8192})),
         ("start_index", "end_index", "title", "url"))),
         ("type", "url_citation"))
+    audio_limits = dict(source="input", limit=8, max_bytes=25 << 20)
     content = dict(anyOf=[dict(type=["string", "null"]),
-        dict(type="array", minItems=1,
+        dict(type="array", minItems=1, **audio_part_limit(audio_limits["limit"]),
              items=dict(oneOf=[ref("textPart"), ref("refusalPart"), ref("audioPart")]))])
     raw_arguments = dict(type="string", **{"x-q4t-max-utf8-bytes": 16777216})
     historical_arguments = dict(anyOf=[dict(type="object"), raw_arguments])
@@ -264,7 +272,7 @@ def chat_schema():
         model=model_identifier(),
         prompt=dict(type="string", minLength=1),
         messages=dict(type="array", minItems=1, items=ref("message"),
-                      **{"x-q4t-tool-results": True}),
+                      **{"x-q4t-tool-results": True, "x-q4t-audio-items": audio_limits}),
         modalities=nullable(dict(type="array", minItems=1, maxItems=2,
             uniqueItems=True, items=dict(enum=["text", "audio"]))),
         audio=nullable(obj(dict(voice=speech_voice_schema(),

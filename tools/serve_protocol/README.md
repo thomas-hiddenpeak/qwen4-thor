@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+`x-q4t-audio-items` 用于[音频输入和存储页](../../docs/evidence/serve-chat-audio-contract-20261217/README.md)。同一请求最多 8 段，共享 25 MiB 源数据上限。用配套校验器检查跨消息数量、编码和容器头。
+
 比较 Chat 和预检的[嵌套消息及工具历史](../../docs/evidence/serve-nested-presence-review-20261217/README.md)时，可按案例查看原生错误路径和五份声明的判定。
 
 配套校验器用 `x-q4t-stored-projection` 核对[原始分段与消息展示内容](../../docs/evidence/serve-stored-projection-20261216/README.md)。

@@ -19,7 +19,7 @@ def metadata():
 
 
 def definitions():
-    from tools.serve_protocol.build_contract import ascii_identifier, legacy_tool_exclusion
+    from tools.serve_protocol.build_contract import ascii_identifier, audio_part_limit, legacy_tool_exclusion
 
     def rewrite(value):
         if isinstance(value, dict):
@@ -75,11 +75,12 @@ def definitions():
         if name == 'imagePart':
             shape['properties'] = dict(image_url=dict(type='object'))
         wire_parts.append(shape)
+    audio = message['properties']['messages']['x-q4t-audio-items']
     props.update(id=identifier, name=dict(type=['string', 'null']),
                  content=dict(type=['string', 'null']),
                  content_parts=dict(anyOf=[dict(type='null'),
-                     dict(type='array', items=dict(oneOf=wire_parts))]))
-    props['original_content_parts'] = dict(type='array', minItems=1, items=dict(
+                     dict(type='array', **audio_part_limit(audio['limit']), items=dict(oneOf=wire_parts))]))
+    props['original_content_parts'] = dict(type='array', minItems=1, **audio_part_limit(audio['limit']), items=dict(
         oneOf=[ref('chat_input_'+name) for name in (*parts, 'videoPart', 'refusalPart')]))
     stored = obj(props, ('id', 'role', 'content', 'content_parts'))
     # A page may split calls from results. Only enforce rules local to a row.
@@ -102,4 +103,5 @@ def definitions():
             ('object', 'data', 'first_id', 'last_id', 'has_more'))
     result['stored_chat_messages']['properties']['data']['x-q4t-visual-items'] = dict(
         source='stored', limit=message['x-q4t']['max_media_items'])
+    result['stored_chat_messages']['properties']['data']['x-q4t-audio-items'] = dict(audio, source='stored')
     return result

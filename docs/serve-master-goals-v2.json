@@ -305,7 +305,8 @@
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
-        "evidence/serve-project-turn-recovery-20261217/README.md"
+        "evidence/serve-project-turn-recovery-20261217/README.md",
+        "evidence/serve-chat-audio-contract-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5563,7 +5564,8 @@
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
-        "evidence/serve-project-turn-recovery-20261217/README.md"
+        "evidence/serve-project-turn-recovery-20261217/README.md",
+        "evidence/serve-chat-audio-contract-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12052,7 +12054,8 @@
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
-        "evidence/serve-project-turn-recovery-20261217/README.md"
+        "evidence/serve-project-turn-recovery-20261217/README.md",
+        "evidence/serve-chat-audio-contract-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20645,7 +20648,8 @@
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
-        "evidence/serve-project-turn-recovery-20261217/README.md"
+        "evidence/serve-project-turn-recovery-20261217/README.md",
+        "evidence/serve-chat-audio-contract-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35646,6 +35650,24 @@
           "live_requests": 9,
           "whole_task_complete": false,
           "scope": "Two-turn Responses project lookup across pending IDs and lost sends. Preserve stronger Chat tool observations across repeated disconnections."
+        },
+        "chat_audio_inputs_and_stored_pages": {
+          "level": 1,
+          "verification": "evidence/serve-chat-audio-contract-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-audio-contract-20261217/README.md",
+          "source_base": "4c09efc885311972a57f2ccaa1b63b53c2fa5cdc",
+          "registered_revision": 792,
+          "installed": false,
+          "cases": 62,
+          "accepted": 17,
+          "refused": 45,
+          "comparisons": 802,
+          "prior_false_accepts": 517,
+          "sdk_simulated_get": 248,
+          "contracts": 75,
+          "changed_runtime": false,
+          "whole_task_complete": false,
+          "scope": "Check the native Chat audio count, byte, encoding and container boundaries in requests and stored pages with the matching companion validator. No codec or ASR execution."
         }
       }
     },

@@ -25542,7 +25542,12 @@
             "items": {
               "$ref": "#/components/schemas/serve-chat-request-v1.schema.json/$defs/message"
             },
-            "x-q4t-tool-results": true
+            "x-q4t-tool-results": true,
+            "x-q4t-audio-items": {
+              "source": "input",
+              "limit": 8,
+              "max_bytes": 26214400
+            }
           },
           "modalities": {
             "anyOf": [
@@ -26775,6 +26780,18 @@
                   {
                     "type": "array",
                     "minItems": 1,
+                    "contains": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "input_audio"
+                        }
+                      }
+                    },
+                    "minContains": 0,
+                    "maxContains": 8,
                     "items": {
                       "oneOf": [
                         {
@@ -29341,6 +29358,11 @@
               "$ref": "#/components/schemas/serve-vision-request-v1.schema.json/$defs/message"
             },
             "x-q4t-tool-results": true,
+            "x-q4t-audio-items": {
+              "source": "input",
+              "limit": 8,
+              "max_bytes": 26214400
+            },
             "x-q4t-visual-items": {
               "source": "input",
               "limit": 8
@@ -30577,6 +30599,18 @@
                   {
                     "type": "array",
                     "minItems": 1,
+                    "contains": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "input_audio"
+                        }
+                      }
+                    },
+                    "minContains": 0,
+                    "maxContains": 8,
                     "items": {
                       "oneOf": [
                         {
@@ -104570,6 +104604,18 @@
                   {
                     "type": "array",
                     "minItems": 1,
+                    "contains": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "input_audio"
+                        }
+                      }
+                    },
+                    "minContains": 0,
+                    "maxContains": 8,
                     "items": {
                       "oneOf": [
                         {
@@ -105919,6 +105965,18 @@
                   },
                   {
                     "type": "array",
+                    "contains": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "input_audio"
+                        }
+                      }
+                    },
+                    "minContains": 0,
+                    "maxContains": 8,
                     "items": {
                       "oneOf": [
                         {
@@ -105974,6 +106032,18 @@
               "original_content_parts": {
                 "type": "array",
                 "minItems": 1,
+                "contains": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "input_audio"
+                    }
+                  }
+                },
+                "minContains": 0,
+                "maxContains": 8,
                 "items": {
                   "oneOf": [
                     {
@@ -106127,6 +106197,11 @@
                 "x-q4t-visual-items": {
                   "source": "stored",
                   "limit": 8
+                },
+                "x-q4t-audio-items": {
+                  "source": "stored",
+                  "limit": 8,
+                  "max_bytes": 26214400
                 }
               },
               "first_id": {

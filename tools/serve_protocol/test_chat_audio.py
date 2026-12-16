@@ -1,21 +1,28 @@
 """Chat speech input schema and original content preservation; no ASR claims."""
 import copy
+from base64 import b64decode, b64encode
 import json
 from pathlib import Path
 import subprocess
 import unittest
+from unittest.mock import patch
+
+from jsonschema import Draft202012Validator
 
 from tools.examples import chat_client
 from tools.serve_protocol.build_contract import chat_schema, message_schema, vision_schema
 from tools.serve_protocol.check_contract import Validator
 
 ROOT = Path(__file__).resolve().parents[2]
+WAV = ('UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICA'
+       'gICAgICAgICAgICAgICAgA==')
+MP3_HEADER = 'SUQzAAAAAAAAAAAA'
 
 
 def request():
     return dict(messages=[dict(role='user', content=[
         dict(type='text', text='Read this speech'),
-        dict(type='input_audio', input_audio=dict(data='aGVhZGVy', format='wav'),
+        dict(type='input_audio', input_audio=dict(data=WAV, format='wav'),
              prompt_cache_breakpoint=dict(mode='explicit', ttl='30m'))])],
         modalities=['text'], audio=None)
 
@@ -25,7 +32,7 @@ class ChatAudio(unittest.TestCase):
         original = request()
         good = [original]
         mp3 = copy.deepcopy(original)
-        mp3['messages'][0]['content'][1]['input_audio']['format'] = 'mp3'
+        mp3['messages'][0]['content'][1]['input_audio'].update(format='mp3', data=MP3_HEADER)
         good.append(mp3)
         bad = []
         for role in ('system', 'developer', 'assistant', 'tool'):
@@ -43,8 +50,53 @@ class ChatAudio(unittest.TestCase):
                 self.assertTrue(validator.is_valid(row), row)
             for row in bad:
                 self.assertFalse(validator.is_valid(row), row)
-        # Base64/content/codec validity belongs to native preparation.
+        # Header acceptance makes no claim about decoded audio or ASR.
         self.assertEqual(original, request())
+
+    def test_shared_audio_parts_without_charging_other_modalities(self):
+        audio = request()['messages'][0]['content'][1]
+        history = dict(role='assistant', audio=dict(id='audio_previous'))
+        for schema in (chat_schema(), message_schema(), vision_schema()):
+            check = Validator(schema)
+            user = dict(role='user', content=[audio]*4)
+            check.validate(dict(messages=[user, history, user]))
+            over = dict(messages=[user, history, dict(user, content=[audio]*5)])
+            errors = list(check.iter_errors(over))
+            self.assertIn(['messages', 2, 'content', 4], [list(e.absolute_path) for e in errors])
+            single = dict(messages=[dict(user, content=[audio]*9)])
+            self.assertFalse(Draft202012Validator(schema).is_valid(single))
+        visual = dict(type='image_url', image_url=dict(url='a'))
+        Validator(vision_schema()).validate(dict(messages=[
+            dict(role='user', content=[audio, visual]*8)]))
+
+    def test_count_decoded_bytes_without_materializing_the_payload(self):
+        schema = chat_schema()
+        limits = schema['properties']['messages']['x-q4t-audio-items']
+        self.assertEqual(limits, dict(source='input', limit=8, max_bytes=25 << 20))
+        user = request()['messages'][0]
+        body = dict(messages=[user, user])
+        size = len(b64decode(WAV))
+        limits['max_bytes'] = 2*size
+        with patch('tools.serve_protocol.audio_validation.b64decode', wraps=b64decode) as decode:
+            Validator(schema).validate(body)
+            self.assertTrue(decode.called)
+            self.assertLess(max(len(c.args[0]) for c in decode.call_args_list), len(WAV))
+        limits['max_bytes'] -= 1
+        error = next(Validator(schema).iter_errors(body))
+        self.assertEqual(list(error.absolute_path), ['messages', 1, 'content', 1])
+
+    def test_container_is_checked_after_strict_base64(self):
+        valid = b64decode(WAV)
+        for data, field in [(WAV[:-1], 'data'), (WAV+'\n', 'data'), ('-'+WAV[1:], 'data'),
+                            (WAV[:-3]+'B==', 'data'), ('aGVhZGVy', 'format'),
+                            (MP3_HEADER, 'format'), (b64encode(valid[:-1]).decode(), 'format'),
+                            (b64encode(valid.replace(b'fmt ', b'junk')).decode(), 'format')]:
+            with self.subTest(data=data[:12], field=field):
+                row = request()
+                row['messages'][0]['content'][1]['input_audio']['data'] = data
+                error = next(Validator(chat_schema()).iter_errors(row))
+                self.assertEqual(list(error.absolute_path),
+                                 ['messages', 0, 'content', 1, 'input_audio', field])
 
     def test_audio_output_requires_matching_modalities_and_options(self):
         text = dict(messages=[dict(role='user', content='Read the result')])

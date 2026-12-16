@@ -64,6 +64,8 @@
 
 ## Chat 输入准入复核
 
+[Chat 输入音频和已存页](evidence/serve-chat-audio-contract-20261217/README.md)的 L1 对照覆盖 62 组输入。配套校验器修复 41 组不同输入的误接收，802 次核对结果与原生一致。四版 Python SDK 完成 248 次模拟 GET。未执行音频解码或 ASR。设备仍为 rev792。
+
 [Chat 嵌套消息和工具历史](evidence/serve-nested-presence-review-20261217/README.md)的 826 个不同请求在五处声明校验和两条原生路径结论一致。接受 145 个，拒绝 681 个。L1 仅核对输入准入。未更改设备与独立客户端。
 
 ## 后台任务取消与查询余量
