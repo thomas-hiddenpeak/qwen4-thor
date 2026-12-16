@@ -6,8 +6,8 @@ from tools.project_tasks import test_tasks as old, error_finish as f, error_noex
 
 class Finish(unittest.TestCase):
     def setUp(self):
-        fixture=old.Tasks("test_complete_then_duplicate_is_read_only");fixture.setUp()
-        self.fixture=fixture
+        self.fixture = old.Tasks("test_complete_then_duplicate_is_read_only")
+        self.fixture.setUp(owner=self)
 
     def test_alias_is_resolved_to_actual_bound_client_identity(self):
         root=self.fixture.root

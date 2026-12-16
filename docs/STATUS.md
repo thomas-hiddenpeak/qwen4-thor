@@ -46,6 +46,8 @@
 
 ## 文档与治理
 
+[项目任务单测](../tools/project_tasks/test_fixture_lifetime.py)结束时清理本用例创建的普通临时目录。专项验收设置独立目录，保留退出回执与命令记录。未改动业务账本或设备发行。见[验证记录](log/2026-12-17.md#2026-12-17-清理普通项目任务测试的临时目录)。
+
 [工程治理](ENGINEERING_GOVERNANCE.md)和[实施记录](GOVERNANCE_ROLLOUT_2026-12-16.md#主线生效复核)适用于当前工作。
 [文档审计](DOCUMENTATION_AUDIT_2026-12-16.md)记录 rev790 的检查，当前入口已对照后续主线修订。
 [分众导航](README.md)分开列出现行手册与历史资料。下次发行按[文档维护规则](DOCUMENTATION.md)复核。
