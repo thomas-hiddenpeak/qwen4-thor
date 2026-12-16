@@ -1232,6 +1232,40 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     return;
   }
   if (path == "/v1/chat/completions" && method == "POST") {
+    if (!headers.stored_write_key.empty()) {
+      auto* http = detail::HttpResponseContext::Current(fd);
+      if (!objects_ || !http || !http->Client().Allowed()) {
+        SendChatStorageError(fd, 503, "Authenticated state unavailable",
+                             "object_scope_unavailable");
+        return;
+      }
+      const auto& client = http->Client();
+      StateAccess access{
+          client.Scoped() ? "client:" + std::string(client.Id())
+                          : "local:anonymous",
+          std::chrono::steady_clock::now() +
+              std::chrono::milliseconds(request_deadline_ms_),
+          [this, fd] {
+            return stop_requested_.load() || detail::ClientConnectionFailed(fd);
+          }};
+      OptionalMemoryLease memory(optional_memory_);
+      auto write = std::make_shared<StoredWrite>();
+      io::Json options;
+      auto result = LookupChatCreation(
+          *objects_, access, body, headers.stored_write_key,
+          headers.sdk_retry_count != 0, write.get(), &options, &memory);
+      if (!result.ok()) {
+        SendError(fd, result.http_status, result.ClientMessage(),
+                  {.suppress_automatic_retry = true}, result.ClientCode(),
+                  result.value.GetString("param"));
+        return;
+      }
+      if (!result.value.IsNull()) {
+        SendChatReplay(fd, result.value, options, access);
+        return;
+      }
+      http->SetResponseWrite(std::move(write));
+    }
     HandleChat(fd, body);
     return;
   }

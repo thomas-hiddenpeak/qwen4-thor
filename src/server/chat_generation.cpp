@@ -368,6 +368,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   ChatRequestPlan request_plan;
   ChatFileInputs chat_files(objects_.get());
   ChatWebSearch chat_web;
+  ChatCreationClaim chat_claim;
+  OptionalMemoryLease chat_save_memory(*optional_memory_);
   CompletionRequestPlan completion_plan;
   std::vector<PreparedCompletionPrompt> completion_prompts;
   uint64_t completion_prompt_tokens = 0, completion_output_tokens = 0;
@@ -595,6 +597,32 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     if (s && !internal && !native && !frozen_inputs &&
         RejectRetriedStoredChat(fd, original_request))
       return;
+    if (s && !internal && !native && !frozen_inputs && http &&
+        http->ResponseWrite()) {
+      // The HTTP lookup may have raced a matching POST. Claim after request
+      // validation but before file preparation, search or model execution.
+      const auto id = original_request.Has("request_id")
+                          ? original_request.GetString("request_id")
+                          : detail::NewRequestId("chatcmpl-auto-");
+      StateAccess access{
+          http->Client().Scoped() ? "client:" + std::string(client)
+                                  : "local:anonymous",
+          t_arrive + std::chrono::milliseconds(original_request.GetInt(
+                         "request_timeout_ms", request_deadline_ms_)),
+          [this, fd] {
+            return stop_requested_.load() || detail::ClientConnectionFailed(fd);
+          }};
+      RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
+      auto ready = ReserveStoredChatInput(original_request, chat_save_memory);
+      if (ready.ok())
+        ready = ClaimChatCreation(*objects_, access, *http->ResponseWrite(), id,
+                                  &chat_claim);
+      if (!ready.ok()) {
+        SendChatStorageError(fd, ready.http_status, ready.ClientMessage(),
+                             ready.ClientCode());
+        return;
+      }
+    }
     if (s && internal && internal->agent_cache)
       request_plan.cache = *internal->agent_cache;
     const auto* messages = original_request.GetArray("messages");
@@ -615,13 +643,15 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
               : t_arrive + std::chrono::milliseconds(original_request.GetInt(
                                "request_timeout_ms", request_deadline_ms_));
       preparation_control =
-          background
-              ? background
-              : requests_.Register(
-                    original_request.GetString(
-                        "request_id", detail::NewRequestId("chatcmpl-auto-")),
-                    original_request.GetString("cancel_token"), deadline,
-                    client);
+          background ? background
+                     : requests_.Register(
+                           chat_claim.completion_id.empty()
+                               ? original_request.GetString(
+                                     "request_id",
+                                     detail::NewRequestId("chatcmpl-auto-"))
+                               : chat_claim.completion_id,
+                           original_request.GetString("cancel_token"), deadline,
+                           client);
       if (!preparation_control) {
         SendError(fd, 409, "request_id already active", {},
                   "request_id_conflict", "request_id");
@@ -738,7 +768,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   std::string request_id = req.GetString("request_id");
   // Shape, credentials and exact integer spelling were checked before leases.
   if (!external_id)
-    request_id = preparation_control ? preparation_control->id()
+    request_id = preparation_control                 ? preparation_control->id()
+                 : !chat_claim.completion_id.empty() ? chat_claim.completion_id
                  : responses
                      ? responses->Id()
                      : detail::NewRequestId(completion ? "cmpl-auto-"
@@ -816,7 +847,6 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     // Admission does not authorize a later synthesis. PlanNativeSpeech checks
     // the live consent again after text generation, for every output choice.
   }
-  OptionalMemoryLease chat_save_memory(*optional_memory_);
   if (chat_storage.store) {
     RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
     const auto existing =
@@ -1505,7 +1535,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request, result,
                                     chat_state_access, snapshots,
-                                    &chat_save_memory);
+                                    &chat_save_memory, chat_claim);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(access, stored.commit_unknown);
       }
@@ -5473,7 +5503,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request,
                                     stored_chat_response, chat_state_access,
-                                    input_snapshots, &chat_save_memory);
+                                    input_snapshots, &chat_save_memory,
+                                    chat_claim);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(file_access, stored.commit_unknown);
       }

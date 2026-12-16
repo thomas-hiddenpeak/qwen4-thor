@@ -584,6 +584,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       field.append(value);
     } else if (name == "idempotency-key" && verb == "POST" &&
                (ConversationMethodAllowed(verb, target) ||
+                target == "/v1/chat/completions" ||
                 IsStoredChatManagement(verb, target) ||
                 target.substr(0, target.find('?')) == "/v1/responses" ||
                 ParseAgentSessionRoute(target).kind ==

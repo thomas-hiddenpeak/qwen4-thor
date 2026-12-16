@@ -747,9 +747,15 @@ std::string ChatCapabilitiesJson(
          R"("admin":"q4t state-retention","same_uid":true,"max_batch":128,)"
          R"("collect_requires_plan_sha256":true,"permanent_items_default":"retain"},)"
          R"("stored_chat_creation_retry":{"header":"X-Stainless-Retry-Count",)"
-         R"("condition":"positive_count_and_store_true","status":409,)"
-         R"("code":"stored_chat_outcome_unknown","idempotency_key":false,)"
+         R"("condition":"positive_count_and_store_true_without_key","status":409,)"
+         R"("code":"stored_chat_outcome_unknown","idempotency_key":true,)"
          R"("action":"retrieve_by_existing_identity_without_replay"},)"
+         R"("stored_chat_creation_receipt":{"header":"Idempotency-Key",)"
+         R"("requires_store":true,"lookup_field":"q4t_replay_only",)"
+         R"("lookup_value":true,"retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"claim_before_preparation":true,"replay":"stored_completion",)"
+         R"("stream":"reconstructed_deltas","missing_receipt":"stored_write_outcome_unknown"},)"
          R"("stored_write_receipts":{"header":"Idempotency-Key",)"
          R"("lookup_field":"q4t_replay_only","lookup_value":true,)"
          R"("match":"same_client_key_target_and_body","retention_seconds":)" +

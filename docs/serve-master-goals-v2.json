@@ -298,7 +298,8 @@
         "evidence/serve-responses-receipt-client-20261217/README.md",
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-nested-presence-review-20261217/README.md",
-        "evidence/serve-history-text-metadata-20261217/README.md"
+        "evidence/serve-history-text-metadata-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5548,7 +5549,8 @@
         "evidence/serve-owned-response-cancel-20261217/README.md",
         "evidence/serve-durable-response-cancel-20261217/README.md",
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
-        "evidence/serve-history-text-metadata-20261217/README.md"
+        "evidence/serve-history-text-metadata-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12027,7 +12029,8 @@
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-cancel-recovery-matrix-20261217/README.md",
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
-        "evidence/serve-history-text-metadata-20261217/README.md"
+        "evidence/serve-history-text-metadata-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14844,7 +14847,8 @@
         "evidence/serve-json-admission-20261215/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
         "evidence/serve-response-creation-replay-20261217/README.md",
-        "evidence/serve-responses-creation-receipt-20261217/README.md"
+        "evidence/serve-responses-creation-receipt-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -15386,7 +15390,8 @@
         "evidence/serve-lifecycle-delivery-20261109/README.md",
         "SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "evidence/serve-host-trigger-removal-20261213/README.md",
-        "evidence/serve-tools-stream-release-20261213/issued.json"
+        "evidence/serve-tools-stream-release-20261213/issued.json",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "3072f28c801366b0ab0b3ec718f47102ff955e1ba121ba2b0e321fbc0ffef025",
@@ -18212,7 +18217,8 @@
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
-        "evidence/serve-stored-response-read-20261217/README.md"
+        "evidence/serve-stored-response-read-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20603,7 +20609,8 @@
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-cancel-recovery-matrix-20261217/README.md",
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
-        "evidence/serve-history-text-metadata-20261217/README.md"
+        "evidence/serve-history-text-metadata-20261217/README.md",
+        "evidence/serve-chat-creation-receipt-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35461,6 +35468,27 @@
           "schemas": 6,
           "sdk_item_vectors": 679,
           "model_starts": 0,
+          "whole_task_complete": false
+        },
+        "chat_creation_receipt": {
+          "level": 2,
+          "verification": "evidence/serve-chat-creation-receipt-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_base": "4a3815913b55c8fd81899d2beb583c2dda41f5b0",
+          "source_engine": "3ba8542a4226713d15a79e2ce7295eb24348c7488a016278fec1c047443a886f",
+          "protocol": "e887806325a606fdaeb3f1583478d03d97543f0fbfc2147ba9140a17085f60b4",
+          "ingress": "881bd4e1def2e9117da4baac1f67eae4fcf7680296be974401dbba7a376b9e2f",
+          "native_tests": 50,
+          "python_tests": 62,
+          "model_starts": 1,
+          "tls_requests": 29,
+          "generations": 4,
+          "project_reads": 1,
+          "negative_checks": 32,
+          "live_sdk_pairs": 2,
+          "recorded_sdk_pairs": 10,
+          "scope": "One private receipt before preparation. Retrieve completed stored Chat by original request and key. Reconstruct SSE from the saved message. Keep unresolved outcomes unknown.",
           "whole_task_complete": false
         }
       }
