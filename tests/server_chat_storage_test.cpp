@@ -357,6 +357,64 @@ Q4T_TEST(chat_storage_projects_native_parts_without_losing_media_or_text) {
   return true;
 }
 
+Q4T_TEST(stored_sdk_replay_cannot_replace_a_later_write_or_append_twice) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+  const auto created = ConversationState(objects).Create(
+      Json(), Parse("[]"), Access());
+  Q4T_CHECK(Ok(created));
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  const std::string conv = "/v1/conversations/" + created.value.GetString("id");
+  const auto post = [&](const std::string& path, const std::string& body,
+                        bool retry, StateAccess access = Access()) {
+    if (path == chat)
+      return HandleStoredChatRequest(objects, "POST", path, body, access,
+                                     nullptr, retry);
+    return HandleConversationRequest(objects, "POST", path, body, access,
+                                     nullptr, nullptr, retry);
+  };
+  const auto refused = [&](const ObjectReply& reply) {
+    return reply.http_status == 409 &&
+           reply.ClientCode() == "stored_write_outcome_unknown" &&
+           !reply.commit_unknown &&
+           ErrorWire(reply, false).contains("X-Should-Retry: false\r\n");
+  };
+  const std::string first = R"({"metadata":{"project":"first"}})";
+  const std::string later = R"({"metadata":{"project":"later"}})";
+  Q4T_CHECK(refused(post("/v1/conversations", first, true)));
+  for (const auto& path : {chat, conv}) {
+    const auto current = [&] {
+      ObjectRequest read;
+      read.kind = path == chat ? ObjectKind::kChat : ObjectKind::kConversation;
+      read.id = path.substr(path.rfind('/') + 1);
+      read.scope = "client:a";
+      return objects.Execute(read, Access().deadline);
+    };
+    Q4T_CHECK(Ok(post(path, first, false)));
+    Q4T_CHECK(Ok(post(path, later, false)));
+    const auto saved = current();
+    Q4T_CHECK(Ok(saved));
+    Q4T_CHECK(post(path, first, true, Access("client:b")).http_status == 404);
+    Q4T_CHECK(post(path, "{}", true).http_status == 400);
+    Q4T_CHECK(refused(post(path, first, true)));
+    const auto kept = current();
+    Q4T_CHECK(Ok(kept) && OutputJson(kept.value) == OutputJson(saved.value));
+    Q4T_CHECK(Ok(post(path, first, false)));
+  }
+  const std::string items = conv + "/items";
+  const std::string append =
+      R"({"items":[{"role":"user","content":"once"}]})";
+  Q4T_CHECK(Ok(post(items, append, false)));
+  Q4T_CHECK(post(items, append, true, Access("client:b")).http_status == 404);
+  Q4T_CHECK(refused(post(items, append, true)));
+  const auto page = HandleConversationRequest(
+      objects, "GET", items, "", Access(), nullptr, nullptr, true);
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data") &&
+            page.value.GetArray("data")->array.size() == 1);
+  return true;
+}
+
 Q4T_TEST(stored_metadata_admits_the_full_history_before_revision_change) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

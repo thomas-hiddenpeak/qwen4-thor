@@ -400,7 +400,7 @@ ObjectReply StoredChats::Retrieve(const std::string& id,
 }
 ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
                                 const StateAccess& access,
-                                OptionalMemoryLease* memory) {
+                                OptionalMemoryLease* memory, bool sdk_retry) {
   std::string param;
   auto status = ValidateChatMetadata(metadata, &param);
   if (!status) return Invalid(status.message(), param);
@@ -412,6 +412,7 @@ ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
   const auto expires = result.value.GetInt("expires_at");
   if (expires && expires <= std::time(nullptr))
     return Error(404, "object_not_found", "Object not found");
+  if (sdk_retry) return StoredWriteReplay();
   std::optional<OptionalMemoryLease> local;
   auto& data = Field(result.value, "data");
   auto admitted = AdmitStoredMetadata(data, metadata, ReadLease(local, memory));
@@ -552,7 +553,8 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view target,
                                     const std::string& body,
                                     const StateAccess& access,
-                                    OptionalMemoryLease* page_memory) {
+                                    OptionalMemoryLease* page_memory,
+                                    bool sdk_retry) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsStoredChatTarget(path))
@@ -608,6 +610,6 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   if (!status) return Invalid(status.message(), param);
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return chats.Update(id, *metadata, access, page_memory);
+  return chats.Update(id, *metadata, access, page_memory, sdk_retry);
 }
 }  // namespace q4t::server

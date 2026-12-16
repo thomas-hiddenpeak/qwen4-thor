@@ -1087,9 +1087,11 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                                   PlanningConfig(fd), access)
         : IsStoredChatTarget(path)
             ? HandleStoredChatRequest(*objects_, method, path, body, access,
-                                      &stored_read_memory)
+                                      &stored_read_memory,
+                                      headers.sdk_retry_count != 0)
             : HandleConversationRequest(*objects_, method, path, body, access,
-                                        &compact, &stored_read_memory);
+                                        &compact, &stored_read_memory,
+                                        headers.sdk_retry_count != 0);
     if (reply.ok() && compact.input.IsArray()) {
       auto request = object_detail::Object({
           {"model", object_detail::String(model_name_)},
@@ -1113,11 +1115,19 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       SendSimple(fd, reply.http_status, reply.http_status == 201 ? "Created" : "OK",
                  OutputJson(reply.value), "application/json",
                  {access.deadline});
-    else
+    else {
+      // Do not let a stale write retry against a newly read revision. Keep
+      // the original conflict or refusal visible to the application.
+      detail::WriteOptions options{access.deadline};
+      options.suppress_automatic_retry = method == "POST" &&
+          (IsStoredChatTarget(path) || IsConversationTarget(path)) &&
+          (reply.http_status == 408 || reply.http_status == 409 ||
+           reply.http_status == 429 || reply.http_status >= 500);
       SendError(fd, reply.http_status, reply.ClientMessage(),
-                {access.deadline}, reply.ClientCode(),
+                options, reply.ClientCode(),
                 reply.value.GetString("param"),
                 reply.value.GetString("allow"));
+    }
     return;
   }
   if (path.find('?') != path.npos) {

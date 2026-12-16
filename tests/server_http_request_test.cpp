@@ -147,6 +147,38 @@ Q4T_TEST(http_transcription_large_fixed_and_chunked_binary_bodies) {
   return true;
 }
 
+Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
+  using namespace q4t::server;
+  const std::string start = "POST /v1/conversations/conv_x/items HTTP/1.1\r\n"
+                            "Host: local\r\nContent-Type: application/json\r\n";
+  const std::string end = "Content-Length: 2\r\n\r\n{}";
+  const std::string name = "X-Stainless-Retry-Count: ";
+  HttpRequestHeaders headers;
+  std::string body;
+  for (const auto count : {0u, 1u, 2u, 4294967295u}) {
+    Q4T_CHECK(Read(start + name + std::to_string(count) + "\r\n" + end,
+                   &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == count && body == "{}");
+  }
+  Q4T_CHECK(Read(start + end, &body, &headers));
+  Q4T_CHECK(headers.sdk_retry_count == 0);
+  for (auto value : {"", "-1", "+1", "0, 1", "2x", "4294967296",
+                     "0\r\nx-stainless-retry-count: 1"}) {
+    Q4T_CHECK(!Read(start + name + value + "\r\n" + end, &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+  }
+  Q4T_CHECK(!Read(start + "Connection: x-stainless-retry-count\r\n" +
+                      name + "1\r\n" + end, &body));
+  Q4T_CHECK(!Read(start + "Transfer-Encoding: chunked\r\n"
+                          "Trailer: X-Stainless-Retry-Count\r\n\r\n"
+                          "2\r\n{}\r\n0\r\n" +
+                      name + "1\r\n\r\n", &body));
+  Q4T_CHECK(!Read(start + "Transfer-Encoding: chunked\r\n\r\n"
+                          "2\r\n{}\r\n0\r\n" +
+                      name + "1\r\n\r\n", &body));
+  return true;
+}
+
 Q4T_TEST(http_responses_presentation_matches_published_sdk_ranges) {
   const std::string lang = "X-Stainless-Lang: python\r\n";
   const std::string version = "X-Stainless-Package-Version: ";

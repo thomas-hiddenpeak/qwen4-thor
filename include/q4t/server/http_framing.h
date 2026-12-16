@@ -82,7 +82,8 @@ inline bool Protected(std::string_view name) {
        {"host", "content-length", "transfer-encoding", "trailer", "expect",
         "authorization", "proxy-authorization", "proxy-authenticate", "cookie",
         "set-cookie", "content-type", "content-encoding", "content-range",
-        "range", "x-request-id", "origin", "forwarded"})
+        "range", "x-request-id", "x-stainless-retry-count", "origin",
+        "forwarded"})
     if (name == field) return true;
   return name == "x-tunnel-client-instance-id" ||
          name == "x-tunnel-shard-token" || name.starts_with("x-q4t-") ||

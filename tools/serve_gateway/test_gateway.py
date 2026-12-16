@@ -171,6 +171,29 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):g.quoted('/tmp/x;include')
         with self.assertRaises(ValueError):g.quoted('/tmp/x$var')
 
+    def test_stored_write_and_agent_headers_are_scoped_in_both_configs(self):
+        import re
+        from tools.serve_recovery import gateway_config
+        from tools.serve_recovery.test_gateway import config
+        managed = gateway_config.render(config(self.folder), self.folder, 18184, 'b'*64)
+        for text in (managed, g.render(self.p, self.folder)):
+            self.assertIn('if ($q4t_bad_write_header) { return 400; }', text)
+            self.assertEqual(text.count(g.write_proxy_headers()), 1)
+            self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
+            for field, expected in (
+                    ('x_stainless_retry_count', ['chat/completions/chatcmpl-a',
+                        'conversations', 'conversations/conv_a', 'conversations/conv_a/items']),
+                    ('idempotency_key', ['agents/environments',
+                        'agents/sessions/agent_session_example/events'])):
+                rules = re.findall(r'"~(.*?)" \$http_' + field + ';', text)
+                self.assertEqual(len(rules), 2)
+                for suffix in expected:
+                    self.assertTrue(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
+                for path in ('GET:/v1/conversations/conv_a', 'POST:/v1/chat/completions',
+                             'POST:/v1/agents/sessions', 'POST:/v1/responses',
+                             'GET:/v1/agents/sessions/agent_session_example/events'):
+                    self.assertFalse(any(re.fullmatch(r, path) for r in rules))
+
     def test_control_and_data_have_separate_complete_bounds(self):
         text=g.render(self.p,self.folder)
         self.assertIn('limit_conn all_data 8;',text)

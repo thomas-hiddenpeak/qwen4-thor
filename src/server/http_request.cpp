@@ -395,6 +395,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   bool seen_length = false, seen_host = false;
   bool seen_id = false, seen_type = false;
   bool seen_authorization = false;
+  bool seen_retry_count = false;
   std::optional<std::string_view> sdk_language;
   std::optional<std::string_view> sdk_version;
   bool seen_client = false, seen_gateway = false;
@@ -596,6 +597,16 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
         return false;
       }
       headers->agent_event_key = value;
+    } else if (name == "x-stainless-retry-count" && verb == "POST") {
+      const auto* end = value.data() + value.size();
+      const auto parsed =
+          std::from_chars(value.data(), end, headers->sdk_retry_count);
+      if (seen_retry_count || parsed.ec != std::errc{} || parsed.ptr != end) {
+        headers->error_code = "invalid_sdk_retry_count";
+        headers->error_param = "X-Stainless-Retry-Count";
+        return false;
+      }
+      seen_retry_count = true;
     } else if (name == "x-stainless-lang") {
       sdk_language = sdk_language ? std::string_view{} : value;
     } else if (name == "x-stainless-package-version") {

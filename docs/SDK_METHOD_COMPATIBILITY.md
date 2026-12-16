@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。新版配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
+
 [工具发现核对](evidence/serve-discovery-bindings-20261216/README.md)需要把原请求传入读取器。即使最终参数有效，发现结果与原声明冲突时也会拒绝。需要这项检查时可单独更新客户端。
 
 Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原会话、项目或游标，等余量恢复后只重试 GET。见[客户端及原生回执](evidence/serve-conversation-read-memory-20261216/README.md)。

@@ -41,7 +41,8 @@ class StoredChats {
                        OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
-                     OptionalMemoryLease* memory = nullptr);
+                     OptionalMemoryLease* memory = nullptr,
+                     bool sdk_retry = false);
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply List(const ChatListOptions& options, const StateAccess& access,
                    OptionalMemoryLease* page_memory = nullptr);
@@ -65,6 +66,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view target,
                                     const std::string& body,
                                     const StateAccess& access,
-                                    OptionalMemoryLease* page_memory = nullptr);
+                                    OptionalMemoryLease* page_memory = nullptr,
+                                    bool sdk_retry = false);
 
 }  // namespace q4t::server

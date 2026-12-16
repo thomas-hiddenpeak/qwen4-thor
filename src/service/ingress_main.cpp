@@ -561,6 +561,12 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                 : "Content-Type: " + headers.content_type + "\r\n") +
            (headers.agent_event_key.empty() ? "" :
                 "Idempotency-Key: " + headers.agent_event_key + "\r\n") +
+           (headers.sdk_retry_count &&
+                    (server::IsConversationTarget(path) ||
+                     path.starts_with("/v1/chat/completions/"))
+                ? "X-Stainless-Retry-Count: " +
+                      std::to_string(headers.sdk_retry_count) + "\r\n"
+                : "") +
            (headers.realtime_beta && method == "GET" &&
                     path.substr(0, path.find('?')) == "/v1/realtime"
                 ? "OpenAI-Beta: realtime=v1\r\n" : "") +

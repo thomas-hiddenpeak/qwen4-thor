@@ -70,7 +70,8 @@ class ConversationState {
   ObjectReply Retrieve(const std::string& id, const StateAccess& access);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
-                     OptionalMemoryLease* memory = nullptr);
+                     OptionalMemoryLease* memory = nullptr,
+                     bool sdk_retry = false);
   // Deleting a conversation leaves its independently stored items available.
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply Append(const std::string& id, const io::Json& items,

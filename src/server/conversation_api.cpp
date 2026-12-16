@@ -4,6 +4,7 @@
 #include "q4t/server/application_query.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -49,7 +50,8 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
                                       const std::string& body,
                                       const StateAccess& access,
                                       ConversationCompaction* compact,
-                                      OptionalMemoryLease* memory) {
+                                      OptionalMemoryLease* memory,
+                                      bool sdk_retry) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsConversationTarget(path))
@@ -117,6 +119,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     auto normalized =
         NormalizeConversationMetadata(metadata ? *metadata : Json());
     if (!normalized.ok()) return normalized;
+    if (sdk_retry) return StoredWriteReplay();
     const auto* items = request.Find("items");
     auto resolved = ResolveInput(
         objects, !items || items->IsNull() ? Array() : *items, access);
@@ -136,6 +139,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     // Check ownership before resolving references from an append request.
     auto existing = conversations.Retrieve(id, access);
     if (!existing.ok()) return existing;
+    if (sdk_retry) return StoredWriteReplay();
     auto resolved = ResolveInput(objects, *items, access);
     if (!resolved.ok()) return resolved;
     if (trigger(resolved))
@@ -153,6 +157,6 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
   if (!fields.ok()) return fields;
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return conversations.Update(id, *metadata, access, memory);
+  return conversations.Update(id, *metadata, access, memory, sdk_retry);
 }
 }  // namespace q4t::server
