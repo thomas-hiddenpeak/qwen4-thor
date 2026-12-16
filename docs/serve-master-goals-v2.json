@@ -304,7 +304,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3126,7 +3127,8 @@
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-cancelled-stream-binding-20261217/README.md",
-        "evidence/serve-history-text-metadata-20261217/README.md"
+        "evidence/serve-history-text-metadata-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5560,7 +5562,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10373,7 +10376,8 @@
         "evidence/serve-agent-result-readers-20261216/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-chat-project-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12047,7 +12051,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18241,7 +18246,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20638,7 +20644,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-chat-prefix-recovery-20261217/README.md",
-        "evidence/serve-chat-tool-prefix-20261217/README.md"
+        "evidence/serve-chat-tool-prefix-20261217/README.md",
+        "evidence/serve-project-turn-recovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35620,6 +35627,25 @@
           "live_requests": 0,
           "whole_task_complete": false,
           "scope": "Bind the first received tool event stream to a private project lookup before accepting a recovered read. Keep v1 operations resumable."
+        },
+        "project_turn_recovery": {
+          "level": 2,
+          "verification": "evidence/serve-project-turn-recovery-20261217/change-validation.json",
+          "evidence": "evidence/serve-project-turn-recovery-20261217/README.md",
+          "source_base": "083e4464ee25a888d7043915c165b00041395ec3",
+          "registered_revision": 792,
+          "installed": false,
+          "contracts": 27,
+          "chat_processes": 22,
+          "chat_exits": 10,
+          "denied_conflicts": 6,
+          "repeat_tool_reads": 0,
+          "live_sdk_processes": 8,
+          "live_sdk_exits": 3,
+          "model_starts": 1,
+          "live_requests": 9,
+          "whole_task_complete": false,
+          "scope": "Two-turn Responses project lookup across pending IDs and lost sends. Preserve stronger Chat tool observations across repeated disconnections."
         }
       }
     },

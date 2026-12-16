@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "scope": "Recover two Responses turns across process loss and verify repeated Chat replay before dispatch",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-project-turn-recovery-20261217/lease.json"
+  },
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-prefix-recovery-20261217/readback.json": "caab96f527ad2924f530425e3c77143cd14aa5d126f8f3336b69f4f04d32e677",
+    "docs/evidence/serve-chat-tool-prefix-20261217/change-validation.json": "803852560c7c27be48871ad5acbb4a0bf96bb3f4632ef0de6ab54e88008a4954",
+    "docs/evidence/serve-dense-chat-page-20261217/ingress.json.gz": "5dd081bdddf5ed7d71169031fff82dfadd456ba55a33de7372f4a66f6b282ab3",
+    "docs/evidence/serve-dense-chat-page-20261217/native.json": "20e797754b95750f31bbb8c7fc485688e9971bfa8242cbcc3fa030f3bee6f3da",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "4cae4fe5bd41dcaa26b7715a237feaaaa61db545159cc70267cb2405794d3fa2",
+    "tools/examples/deadline_http.py": "26a410590c5443b19f2fdf076e289cd900eec3ab62cc453bd72d55b29192e3f7",
+    "tools/examples/js/chat_client.mjs": "c1dcada816369523b6dd3b32201e2553775fd52072a51804b563bcf7321c3078",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "7109a1a67a33532e3f729827bff67b58d294436083b68703763047f4c6d0897c",
+    "tools/examples/test_response_project_receipt.py": "ea09332a52a16187920dff352f64284816a2ec72895579567f8d7c944400d090",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_responses/stream_client.d.mts": "bcc599fb43e5fa57b95e8d9e8477ffa7cc02ee77a64389427c1bae1ae1acc43b",
+    "tools/serve_responses/stream_client.mjs": "4f1a449efeb60e85eacd406fb6eec5e5997616eb6631d3008814efb60acc2199",
+    "tools/serve_responses/stream_client.py": "5155bad64ae0b8fecd1b6fb51e66021319581d2c01e920650212936c71af9f4b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-turn-recovery-20261217/README.md": "29266c5db2f6155b011624ff18aa5aa6a85493de7dc2f7981e0952982072f75a",
+    "docs/evidence/serve-project-turn-recovery-20261217/action.py": "c9acc0544d7ea41b921bcf1f9e883e66ba58263292547ee2713097883467fe1c",
+    "docs/evidence/serve-project-turn-recovery-20261217/after.json": "85e5497e575fb389a1efcc7a2b24b36f1a5549bde8f1bad58abfa2c7a6da20cd",
+    "docs/evidence/serve-project-turn-recovery-20261217/base.txt": "61d39d34a13d0e10bf14ba98e779f2f9b83daddb4dc4eb59d59e7df8b414f8bb",
+    "docs/evidence/serve-project-turn-recovery-20261217/before.json": "ceb241d2c5935d00c50a211c9bc398f5b9d6b48ee0c177379cb85540ddff28c6",
+    "docs/evidence/serve-project-turn-recovery-20261217/business.py": "21af94c2e054a51a89d92caa9578d98d8abd0b7a99a75e90aef9778580a731ff",
+    "docs/evidence/serve-project-turn-recovery-20261217/chat.json": "0812d51f85185669dc143d4ae28a639d0e3c799b0a8df805c170e1119a20986d",
+    "docs/evidence/serve-project-turn-recovery-20261217/chat.py": "7387dabcc7ab616a265d6924bb9cbf67fecd0d86884e2978580309caad41fb1d",
+    "docs/evidence/serve-project-turn-recovery-20261217/device.py": "bae03bdc6980a276235017448853103c74f30e4535a9b3741030f2efe6ce4ce2",
+    "docs/evidence/serve-project-turn-recovery-20261217/dry.log": "651eeb023c16a7b9bdba456adbeb46bf6350b27667a792e671b015a96224a88e",
+    "docs/evidence/serve-project-turn-recovery-20261217/dry.py": "61d091a4e55decbc72f72a55cba27e5bf71ed06b0f2a41d78ffbf96099fc7a28",
+    "docs/evidence/serve-project-turn-recovery-20261217/lease.json": "8d1223438a7a59961bc68a37c7ca91c8335e935c3939ef7bca1b142ff43481e3",
+    "docs/evidence/serve-project-turn-recovery-20261217/observation.json.gz": "21ec989fcab3f45980716f6b7eb11fcdc0712146312fe6198e4822f5861c940d",
+    "docs/evidence/serve-project-turn-recovery-20261217/preflight.log": "31184bfb85afdc063e152d0b15d8268e26b5cbca08e533f6258d59c6b1600f26",
+    "docs/evidence/serve-project-turn-recovery-20261217/preflight.py": "138888eaefe53edd517ecc2da8be3e7583dd64ee4229ecc6154526826fbae737",
+    "docs/evidence/serve-project-turn-recovery-20261217/run.py": "9324139cdec368de2ece3b249e9dd6a92f2552f863bb79df91aa775507210847",
+    "docs/evidence/serve-project-turn-recovery-20261217/thor.json": "d856e8d5d8b88af6f12e71c5b6c32680637a45c7103c842a65e7ea417198f74c",
+    "docs/evidence/serve-project-turn-recovery-20261217/twice.py": "ff24092f1ae70ac5cd2a93464b815088547915726b74111f63be8073786e88af",
+    "docs/evidence/serve-project-turn-recovery-20261217/unit.log": "9ee70aa33428698c32e5d340967ed5496d77a89dff14e9ace16d691fe44efe82",
+    "docs/evidence/serve-project-turn-recovery-20261217/verify.py": "fab12cf26305891019cfcb16964bfacf368d919c1daa5e19508761e667a4f682"
+  },
+  "verify": "docs/evidence/serve-project-turn-recovery-20261217/verify.py"
+}
