@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+Python [分块响应检查](evidence/serve-http-framing-20261216/README.md)还要求合法的块长与结束行。存在冲突的传输边界时，即使已经收到 DONE 也保留未知结果。
+
 [Chat 工具回包](evidence/serve-chat-reply-integrity-20261216/README.md)若带 Content-Range 或冲突的 Content-Type，即使正文出现 DONE 也不能据此执行工具。捕获字节保留作排查。
 
 [工具发现事件](evidence/serve-discovery-bindings-20261216/README.md)的开始、结束和最终快照须保持同一组约束。以完整原请求核对终态后再派发。断流时沿用最后已核实的游标。

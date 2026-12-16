@@ -7,6 +7,7 @@ import http.client
 import io
 import ipaddress
 import json
+import re
 import socket
 import subprocess
 import sys
@@ -108,8 +109,46 @@ class DeadlineSocket:
                 offset += count
 
 
+class InvalidFraming(http.client.HTTPException):
+    """A response has conflicting or malformed HTTP message boundaries."""
+
+
 class FramedResponse(http.client.HTTPResponse):
-    """Reject EOF that leaves an advertised HTTP body incomplete."""
+    """Validate framing before any reader can accept a complete reply."""
+
+    def begin(self):
+        super().begin()
+        # HTTPResponse otherwise uses the first length or falls back to
+        # close-delimited input when the advertised length is invalid.
+        lengths = self.headers.get_all('Content-Length', [])
+        transfers = self.headers.get_all('Transfer-Encoding', [])
+        if self.headers.defects or (lengths and transfers):
+            raise InvalidFraming('ambiguous HTTP framing')
+        if lengths and (len(lengths) != 1 or self.length is None or
+                        not re.fullmatch(r'[0-9]+', lengths[0].strip(' \t'))):
+            raise InvalidFraming('invalid HTTP content length')
+        if transfers and (len(transfers) != 1 or not self.chunked):
+            raise InvalidFraming('invalid HTTP transfer encoding')
+
+    def _get_chunk_left(self):
+        # The standard reader discards two bytes without comparing them
+        # with CRLF. Consume the delimiter here before requesting a size.
+        if self.chunk_left == 0:
+            if self._safe_read(2) != b'\r\n':
+                raise InvalidFraming('invalid HTTP chunk delimiter')
+            self.chunk_left = None
+        return super()._get_chunk_left()
+
+    def _read_next_chunk_size(self):
+        line = self.fp.readline(65537)
+        if len(line) > 65536:
+            raise http.client.LineTooLong('chunk size')
+        if not line.endswith(b'\r\n'):
+            raise http.client.IncompleteRead(b'')
+        size, _, extension = line[:-2].partition(b';')
+        if not re.fullmatch(rb'[0-9a-fA-F]+[ \t]*', size) or b'\r' in extension:
+            raise InvalidFraming('invalid HTTP chunk size')
+        return int(size, 16)
 
     def read(self, amt=None):
         length = self.length
@@ -139,10 +178,15 @@ class FramedResponse(http.client.HTTPResponse):
             line = self.fp.readline(65537)
             if len(line) > 65536:
                 raise http.client.LineTooLong("trailer line")
-            if not line:
+            if not line.endswith(b'\r\n'):
                 raise http.client.IncompleteRead(b"")
-            if line in (b"\r\n", b"\n"):
+            if line == b'\r\n':
                 return
+            name, sep, _ = line.partition(b':')
+            if (not sep or not name or name.strip() != name or
+                    name.lower() in (b'content-length', b'transfer-encoding',
+                                     b'content-type', b'content-range')):
+                raise InvalidFraming('invalid HTTP trailer')
         raise http.client.HTTPException("too many trailer fields")
 
 
