@@ -289,7 +289,8 @@
         "evidence/serve-stored-page-http-20261216/README.md",
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
-        "evidence/serve-http-framing-20261216/README.md"
+        "evidence/serve-http-framing-20261216/README.md",
+        "evidence/serve-stored-page-turns-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5512,7 +5513,8 @@
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-stored-page-turns-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11975,7 +11977,8 @@
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-stored-page-turns-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20518,7 +20521,8 @@
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
-        "evidence/serve-agent-result-readers-20261216/README.md"
+        "evidence/serve-agent-result-readers-20261216/README.md",
+        "evidence/serve-stored-page-turns-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35022,6 +35026,26 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Check delegated results and event ownership. Bind multi_agent settings to signed checkpoints in both readers."
+        },
+        "stored_page_turns": {
+          "level": 1,
+          "verification": "evidence/serve-stored-page-turns-20261216/change-validation.json",
+          "evidence": "evidence/serve-stored-page-turns-20261216/README.md",
+          "registered_revision": 792,
+          "installed": false,
+          "targeted_tests": 51,
+          "sdk_versions": 4,
+          "prior_gets": 256,
+          "accepted_pages": 96,
+          "rejected_pages": 160,
+          "history_gets": 408,
+          "accepted_histories": 60,
+          "rejected_histories": 168,
+          "cross_page_rejections": 32,
+          "regression_gets": 236,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Stored Chat SDK page associations and complete ascending history recovery, with no new generation."
         }
       }
     },

@@ -264,14 +264,36 @@ def tool_results(validator, enabled, messages, schema):
     """Check synchronous Chat history. Per-message schemas check field types."""
     if not enabled or not isinstance(messages, list):
         return
+    yield from tool_history_errors(messages)
+
+
+def tool_history_errors(messages, *, earlier=False, later=0):
+    """Check a chronological slice. Only its outer batches can cross a cut."""
     # None allows native unlabelled results. An empty map closes an identified
     # batch to any more results until the next non-tool message.
     pending = None
     legacy_name = None
+    leading_ids = set()
+    leading_tools = earlier
     for index, message in enumerate(messages):
         if not isinstance(message, dict):
             return
         role = message.get("role")
+        if leading_tools and role == "tool":
+            # The declaring batch is on an earlier page. Its visible results
+            # must still be either all unlabelled or uniquely identified.
+            key = message.get("tool_call_id")
+            if leading_ids and ((None in leading_ids) != (key is None) or
+                                key is not None and key in leading_ids):
+                yield ValidationError("mixed or repeated result IDs at page start",
+                                      path=[index, "tool_call_id"])
+                return
+            leading_ids.add(key)
+            continue
+        leading_tools = False
+        if earlier and index == 0 and role == "function":
+            pending = {}
+            continue
         if legacy_name is not None:
             if role != "function":
                 yield ValidationError("function result must follow its call", path=[index, "role"])
@@ -293,6 +315,8 @@ def tool_results(validator, enabled, messages, schema):
             del pending[key]
             continue
         if pending:
+            # A visible interruption cannot be repaired by a later page.
+            later = 0
             break
         pending = None
         if role == "function":
@@ -320,10 +344,10 @@ def tool_results(validator, enabled, messages, schema):
                                       path=[batch, "tool_calls", slot, "id"])
                 return
             pending[key] = slot
-    if pending:
+    if pending and len(pending) > later:
         yield ValidationError("missing tool result",
                               path=[batch, "tool_calls", next(iter(pending.values())), "id"])
-    if legacy_name is not None:
+    if legacy_name is not None and not later:
         yield ValidationError("function result missing", path=[len(messages) - 1, "function_call"])
 
 

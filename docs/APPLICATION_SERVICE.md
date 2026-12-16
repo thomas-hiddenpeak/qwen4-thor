@@ -118,6 +118,15 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+展示单页时，`list_stored_messages` 会按时间顺序核对页内可见的调用和结果，保留返回顺序。跨页续聊可直接使用[完整历史入口](evidence/serve-stored-page-turns-20261216/README.md)。下面的调用只发起分页读取，返回核对过的输入历史，未包含生成的回答。
+
+~~~python
+from tools.serve_chat_storage.python_client import restore_stored_history, stored_messages_validator
+
+history = restore_stored_history(client, completion_id, validator=stored_messages_validator(),
+                                 expected_count=original_input_count, page_size=20)
+~~~
+
 助手[拒绝部分响应和错误编码](evidence/serve-stored-page-http-20261216/README.md)。引用位置按原值校验，普通整数和浮点类型保持可用。若小数无法无损转成浮点数，读取器会保留 Decimal。
 
 仓库内的[分页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)按 q4t 生成的消息 ID 逐项核对请求归属和位置。已知原始输入消息数时，将下面的 `expected_count` 设为当时的输入条数，不计生成的回答。未知时用 `None`，此时无法证明升序末尾或倒序开头未被截去。ID 仅标识位置，不能认证正文。
