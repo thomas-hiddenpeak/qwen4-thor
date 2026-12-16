@@ -1563,6 +1563,24 @@ function checkStoredId(completionId) {
     !/[^A-Za-z0-9_-]/.test(completionId), 'invalid stored completion ID');
 }
 
+function checkCreationReceipt(request, key, caps, completionId) {
+  requireValue(request.store === true && !Object.hasOwn(request, 'q4t_replay_only'),
+    'expected the original stored Chat request');
+  requireValue(typeof key === 'string' && key.length >= 1 && key.length <= 255 &&
+    !/[^!-~]|,/.test(key), 'invalid Chat creation key');
+  const receipt = caps.application_state?.stored_chat_creation_receipt;
+  requireValue(receipt?.header === 'Idempotency-Key' && receipt.requires_store === true &&
+    receipt.claim_before_preparation === true && receipt.lookup_field === 'q4t_replay_only' &&
+    receipt.lookup_value === true && receipt.replay === 'stored_completion' &&
+    receipt.stream === 'reconstructed_deltas' && receipt.missing_receipt === 'stored_write_outcome_unknown',
+  'stored Chat creation receipt unavailable');
+  if (completionId !== undefined) {
+    checkStoredId(completionId);
+    requireValue(!Object.hasOwn(request, 'request_id') || completionId === request.request_id,
+      'stored Chat request ID mismatch');
+  }
+}
+
 class StoredMessages {
   constructor(completionId, expectedCount) {
     checkStoredId(completionId);
@@ -2034,6 +2052,19 @@ export class ChatClient {
   }
 
   async chat(input, options = {}) {
+    return this.#chat(input, options);
+  }
+
+  // Persist the key and original request before sending. Neither method retries.
+  async createStoredCompletion(input, { key, capabilities, ...options } = {}) {
+    return this.#chat(input, options, { key, capabilities, lookup: false });
+  }
+
+  async recoverStoredCompletion(input, { key, capabilities, completionId, ...options } = {}) {
+    return this.#chat(input, options, { key, capabilities, completionId, lookup: true });
+  }
+
+  async #chat(input, options, receipt) {
     const { preserveToolArguments = false } = options;
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
@@ -2041,17 +2072,26 @@ export class ChatClient {
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       request.model === this.model, 'client requires parsed messages and the served model');
+    const headers = {};
+    if (receipt) {
+      const caps = validateCapabilities(receipt.capabilities, this.model, this.protocolSha256, this.templateSha256);
+      checkCreationReceipt(request, receipt.key, caps, receipt.completionId);
+      headers['Idempotency-Key'] = receipt.key;
+      if (receipt.lookup) request.q4t_replay_only = true;
+    }
     const response = await this.transaction(async (sdk, signal) => {
-      const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0 });
+      const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0, headers });
       if (!request.stream) return result;
       const events = [];
       for await (const event of result) events.push(event);
       return events;
     }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
-    return this.#checkedCompletion(request, response, credentials?.request_id, request.stream, preserveToolArguments);
+    const expectedId = credentials?.request_id ?? receipt?.completionId;
+    return this.#checkedCompletion(request, response, expectedId, request.stream, preserveToolArguments,
+      receipt !== undefined && !credentials);
   }
 
-  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments) {
+  #checkedCompletion(request, response, expectedId, stream, preserveToolArguments, generatedId = false) {
     try {
       const parsed = stream
         ? parseSseWire(response.raw, { requireUsage: request.stream_options?.include_usage === true, preserveToolArguments })
@@ -2068,6 +2108,7 @@ export class ChatClient {
       requireValue((parsed.result.choices?.length ?? 1) === (request.n ?? 1), 'response choice count mismatch');
       requireValue(parsed.result.model === request.model && (expectedId === undefined || parsed.result.id === expectedId),
         'request/response identity mismatch');
+      requireValue(!generatedId || /^chatcmpl-auto-[0-9a-f]{32}$/.test(parsed.result.id), 'unexpected generated Chat ID');
       validateOutputReceipts(request, parsed.result);
       validateToolSelection(request, parsed.result, { preserveToolArguments });
       return { ...parsed.result, raw: response.raw, headers: response.headers };

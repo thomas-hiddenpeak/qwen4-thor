@@ -829,8 +829,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "5f426f68951db1c38dd633fc1e1acee4572dc4ac1423e0994b38840fb2c166da",
-    "tools/examples/js/chat_client.mjs": "67ece2de05ec500a1ea4c4df28d52e3c007d13ea4648f162c0c4ec6897e67757",
+    "tools/examples/chat_client.py": "88d4ba9d88da1113867a166c5d27ee93c6631c6645928ea8fa288985aa4b3771",
+    "tools/examples/js/chat_client.mjs": "7bfe4f79eb591542f561cba3de714386bc8aec0467b96ea03adb9d565cd43552",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

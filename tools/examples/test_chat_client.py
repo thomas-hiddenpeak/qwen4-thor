@@ -271,6 +271,93 @@ class StoredChatRecovery(unittest.TestCase):
 
 
 class ClientContracts(unittest.TestCase):
+    @staticmethod
+    def creation_options():
+        caps = capabilities()
+        caps["application_state"] = dict(stored_chat_creation_receipt=dict(
+            header="Idempotency-Key", requires_store=True, claim_before_preparation=True,
+            lookup_field="q4t_replay_only", lookup_value=True, retention_seconds=86400,
+            replay="stored_completion", stream="reconstructed_deltas",
+            missing_receipt="stored_write_outcome_unknown"))
+        return dict(key="!" + "~" * 254, capabilities=caps)
+
+    def test_stored_chat_create_and_recover_only_use_one_post_each(self):
+        api = client.ChatClient("https://q4t.invalid/v1", api_key="fixture")
+        api.opener = MagicMock()
+        for use_stream in (False, True):
+            body = dict(model="qwen3.8-flash-next", store=True, stream=use_stream,
+                        messages=[dict(role="user", content="q")], tools=deepcopy(LOOKUP_TOOLS),
+                        request_id="request-1", cancel_token="a"*64)
+            original = deepcopy(body)
+            for lookup in (False, True):
+                api.opener.reset_mock()
+                api.opener.open.return_value = (Response(stream(tool_deltas())) if use_stream else
+                    Response(json.dumps(whole()).encode(), "application/json"))
+                options = self.creation_options()
+                if lookup:
+                    answer = api.recover_stored_completion(body, completion_id="request-1", **options)
+                else:
+                    answer = api.create_stored_completion(body, **options)
+                self.assertEqual(answer.message["tool_calls"], [CALL])
+                api.opener.open.assert_called_once()
+                sent = api.opener.open.call_args.args[0]
+                self.assertEqual(sent.full_url, "https://q4t.invalid/v1/chat/completions")
+                self.assertEqual(sent.get_method(), "POST")
+                self.assertEqual(sent.get_header("Idempotency-key"), options["key"])
+                self.assertEqual(json.loads(sent.data),
+                                 dict(original, q4t_replay_only=True) if lookup else original)
+                self.assertEqual(body, original)
+
+    def test_chat_receipt_requires_original_and_explicit_capability_before_send(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        body = dict(model="qwen3.8-flash-next", store=True, messages=[dict(role="user", content="q")],
+                    request_id="request-1", cancel_token="a"*64)
+        options = self.creation_options()
+        for send in (api.create_stored_completion, api.recover_stored_completion):
+            for key in [None, "", " ", ",", "a,b", "a\n", "é", "a"*256]:
+                with self.assertRaises(client.ProtocolError):
+                    send(body, **dict(options, key=key))
+            for field in ("header", "requires_store", "claim_before_preparation", "lookup_field",
+                          "lookup_value", "replay", "stream", "missing_receipt"):
+                bad = self.creation_options()
+                del bad["capabilities"]["application_state"]["stored_chat_creation_receipt"][field]
+                with self.assertRaises(client.ProtocolError):
+                    send(body, **bad)
+            for patch in [dict(store=False), dict(store=1), dict(model="other"),
+                          dict(q4t_replay_only=False), dict(q4t_replay_only=True)]:
+                with self.assertRaises(client.ProtocolError):
+                    send(dict(body, **patch), **options)
+        with self.assertRaises(client.ProtocolError):
+            api.recover_stored_completion(body, completion_id="other", **options)
+        api.opener.open.assert_not_called()
+
+    def test_chat_recovery_cannot_fall_back_to_generation(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        body = dict(model="qwen3.8-flash-next", store=True, messages=[dict(role="user", content="q")],
+                    tools=LOOKUP_TOOLS)
+        identifier = "chatcmpl-auto-" + "a"*32
+        for received, expected in [(identifier, None), (identifier, identifier),
+                                   ("other", None), (identifier, "chatcmpl-auto-" + "b"*32)]:
+            api.opener.reset_mock()
+            api.opener.open.return_value = Response(
+                json.dumps(whole(identifier=received)).encode(), "application/json")
+            def recover():
+                return api.recover_stored_completion(body, completion_id=expected, **self.creation_options())
+            if received == identifier and expected in (None, identifier):
+                self.assertEqual(recover().id, identifier)
+            else:
+                with self.assertRaises(client.ProtocolError):
+                    recover()
+            api.opener.open.assert_called_once()
+        api.opener.reset_mock()
+        api.opener.open.side_effect = urllib.error.HTTPError(
+            api.base, 409, "conflict", {}, io.BytesIO(b'{"error":{"code":"stored_write_outcome_unknown"}}'))
+        with self.assertRaises(client.RemoteError):
+            api.recover_stored_completion(body, **self.creation_options())
+        api.opener.open.assert_called_once()
+
     def test_partial_or_ambiguous_response_cannot_authorize_a_tool_or_cancel(self):
         api = client.ChatClient("https://q4t.invalid/v1")
         body = dict(model="qwen3.8-flash-next", messages=[dict(role="user", content="q")],
