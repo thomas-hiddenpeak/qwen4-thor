@@ -810,6 +810,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     // Admission does not authorize a later synthesis. PlanNativeSpeech checks
     // the live consent again after text generation, for every output choice.
   }
+  OptionalMemoryLease chat_save_memory(*optional_memory_);
   if (chat_storage.store) {
     RequestDiagnostics::Scope waiting(diagnostic, Wait::kStorage);
     const auto existing =
@@ -820,6 +821,14 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                               : existing.message,
                 {}, existing.ok() ? "object_revision_conflict" : existing.code,
                 "store");
+      return;
+    }
+    const auto admitted =
+        ReserveStoredChatInput(original_request, chat_save_memory);
+    if (!admitted.ok()) {
+      diagnostic.Outcome("error", admitted.ClientCode());
+      SendError(fd, admitted.http_status, admitted.ClientMessage(), {},
+                admitted.ClientCode(), "store");
       return;
     }
   }
@@ -1489,7 +1498,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                         : ObjectReply{};
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request, result,
-                                    chat_state_access, snapshots);
+                                    chat_state_access, snapshots,
+                                    &chat_save_memory);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(access, stored.commit_unknown);
       }
@@ -5457,7 +5467,7 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (stored.ok()) {
         stored = FinalizeStoredChat(objects_.get(), original_request,
                                     stored_chat_response, chat_state_access,
-                                    input_snapshots);
+                                    input_snapshots, &chat_save_memory);
         if (stored.ok() || stored.commit_unknown)
           chat_files.Published(file_access, stored.commit_unknown);
       }

@@ -28,6 +28,11 @@ struct ChatListOptions {
   io::Json metadata;
 };
 
+// After duplicate-ID checks, reserve the known history before generation.
+// Reuse this lease through finalization and the last JSON or SSE write.
+ObjectReply ReserveStoredChatInput(const io::Json& request,
+                                   OptionalMemoryLease& memory);
+
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
 // or replays a write after an uncertain receipt. An uncertain final put is
@@ -37,7 +42,8 @@ class StoredChats {
   explicit StoredChats(ObjectStore& objects) : objects_(objects) {}
   ObjectReply Save(const io::Json& request, const io::Json& response,
                    const StateAccess& access,
-                   const io::Json& input_snapshots = {});
+                   const io::Json& input_snapshots = {},
+                   OptionalMemoryLease* memory = nullptr);
   ObjectReply Retrieve(const std::string& id, const StateAccess& access,
                        OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
@@ -60,7 +66,8 @@ class StoredChats {
 ObjectReply FinalizeStoredChat(ObjectStore* objects, const io::Json& request,
                                const std::string& response,
                                const StateAccess& access,
-                               const io::Json& input_snapshots = {});
+                               const io::Json& input_snapshots = {},
+                               OptionalMemoryLease* memory = nullptr);
 // HTTP callers retain the page reservation through encoding and transmission.
 ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view method,

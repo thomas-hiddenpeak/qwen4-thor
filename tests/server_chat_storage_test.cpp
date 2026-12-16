@@ -1473,6 +1473,102 @@ Q4T_TEST(chat_storage_cancel_before_commit_never_creates_success) {
   return true;
 }
 
+Q4T_TEST(chat_storage_admits_dense_history_before_generation_and_save) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  auto input = Input();
+  auto parts = Parse("[]");
+  parts.array.assign(250, Parse(R"({"type":"text","text":"x "})"));
+  auto messages = *input.GetArray("messages");
+  Set(&messages.array.front(), "content", parts);
+  Set(&input, "messages", messages);
+  Q4T_CHECK(OutputJson(input).size() < 65536);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t n) { return n <= available; });
+  OptionalMemoryLease denied(budget);
+  auto error = ReserveStoredChatInput(input, denied);
+  Q4T_CHECK(error.http_status == 503 && !error.commit_unknown &&
+            error.code == "chat_save_memory_exhausted");
+  auto result = chats.Save(input, Output(), Access(), {}, &denied);
+  Q4T_CHECK(result.code == error.code && !result.commit_unknown);
+  Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  auto ephemeral = input;
+  Set(&ephemeral, "store", Parse("false"));
+  Q4T_CHECK(Ok(ReserveStoredChatInput(ephemeral, denied)));
+  Q4T_CHECK(Ok(chats.Save(Input(), Output("small"), Access(), {}, &denied)));
+  Q4T_CHECK(budget.Used() == 0);
+  available = 1ULL << 30;
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(Ok(ReserveStoredChatInput(input, lease)));
+    const auto held = budget.Used();
+    Q4T_CHECK(held > 65536);
+    available = OptionalMemoryBudget::kMargin + held;
+    OptionalMemoryLease competing(budget);
+    Q4T_CHECK(!competing.Acquire(1));
+    auto failed = FinalizeStoredChat(&objects, input, OutputJson(Output()),
+                                     Access(), {}, &lease);
+    Q4T_CHECK(failed.code == error.code && budget.Used() == held);
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+    available = 1ULL << 30;
+    auto saved = FinalizeStoredChat(&objects, input, OutputJson(Output()),
+                                    Access(), {}, &lease);
+    Q4T_CHECK(Ok(saved) && budget.Used() > held);
+    const auto stored = ReadRecord(objects, "chatcmpl_test");
+    Q4T_CHECK(Ok(stored));
+    const auto& row =
+        stored.value.Find("data")->GetArray("messages")->array.front();
+    Q4T_CHECK(row.GetString("content").size() == 500 &&
+              OutputJson(*row.Find("content_parts")) == OutputJson(parts));
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
+Q4T_TEST(chat_storage_rechecks_output_and_snapshot_cost_before_publish) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StoredChats chats(objects);
+  static thread_local uint64_t available;
+  available = 0;
+  OptionalMemoryBudget budget([](uint64_t n) { return n <= available; });
+  auto output = Output();
+  auto choices = *output.GetArray("choices");
+  auto message = *choices.array.front().Find("message");
+  Set(&message, "content", String(std::string(66000, 'x')));
+  Set(&choices.array.front(), "message", std::move(message));
+  Set(&output, "choices", std::move(choices));
+  const auto input = Input();
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(Ok(ReserveStoredChatInput(input, lease)) && !budget.Used());
+    const auto failed = chats.Save(input, output, Access(), {}, &lease);
+    Q4T_CHECK(failed.code == "chat_save_memory_exhausted");
+    auto snapshots = Parse("[]");
+    snapshots.array.push_back(String(std::string(66000, 's')));
+    const auto bound = chats.Save(input, Output(), Access(), snapshots, &lease);
+    Q4T_CHECK(bound.code == failed.code && !budget.Used());
+    available = 1ULL << 30;
+    const auto invalid =
+        chats.Save(input, Output(), Access(), snapshots, &lease);
+    Q4T_CHECK(!invalid.ok() && invalid.code != failed.code);
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(lease.Acquire(8 << 20));
+    available = OptionalMemoryBudget::kMargin;
+    const auto failed = chats.Save(input, output, Access(), {}, &lease);
+    Q4T_CHECK(failed.code == "chat_save_memory_exhausted");
+    Q4T_CHECK(ReadRecord(objects, "chatcmpl_test").http_status == 404);
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
 Q4T_TEST(chat_storage_large_original_parts_survive_update_and_restart) {
   Fixture fixture;
   const std::string original =
