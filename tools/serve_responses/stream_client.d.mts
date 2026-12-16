@@ -113,11 +113,25 @@ export class ResponseStreamProtocolError extends Error {
   readonly response_id?: string;
 }
 
+export interface ResponseCheckpointOptions {
+  /** Independent application secret of at least 32 bytes. */
+  key: Uint8Array;
+  /** Stable tenant and workflow binding from trusted application state. */
+  scope: string;
+}
+
 export class ResponseStreamCursor {
   constructor(responseId?: string | null, sequenceNumber?: number | null, sawOutput?: boolean);
   readonly response_id: string | null;
   readonly sequence_number: number | null;
   readonly saw_output: boolean;
+  /** A terminal SSE event was verified. Do not resume this stream. */
+  readonly terminal: boolean;
+  /** Save privately with the original request and a monotonic execution ledger. */
+  checkpoint(options: ResponseCheckpointOptions): string;
+  static fromCheckpoint(token: string, options: ResponseCheckpointOptions & {
+    responseId: string;
+  }): ResponseStreamCursor;
   /** Save with the original request to pin the version across process restarts. */
   readonly prompt_version: string | null;
 }

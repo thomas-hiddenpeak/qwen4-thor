@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import unittest
 from copy import deepcopy
 from types import SimpleNamespace
@@ -123,6 +124,96 @@ class PromptBindingTests(unittest.TestCase):
             yield dict(type='response.completed', response=resource)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
             read_response_terminal(changed(), request=dict(prompt=prompt))
+
+
+class CheckpointTests(unittest.IsolatedAsyncioTestCase):
+    key = bytes(range(32))
+    auth = dict(key=key, scope='团队/a')
+    created = dict(type='response.created', response=dict(id='resp_a'), sequence_number=0)
+    vector = ('q4t_rc1.0.0.created.u.-.-.-.'
+              '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.'
+              '12531ed02c3b384720355cab7e69b83f0a1fa750f4b6ee9042b99efc85934470')
+
+    def prefix(self, *events, request=None):
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([self.created, *events], request=request, cursor=cursor)
+        return cursor
+
+    def restore(self, token, **changes):
+        options = dict(self.auth, response_id='resp_a')
+        return ResponseStreamCursor.from_checkpoint(token, **{**options, **changes})
+
+    def test_signed_vector_requires_verified_origin_and_trusted_bindings(self):
+        cursor = self.prefix()
+        self.assertEqual(cursor.checkpoint(**self.auth), self.vector)
+        self.assertEqual(self.restore(self.vector).checkpoint(**self.auth), self.vector)
+        for fresh in (ResponseStreamCursor(), ResponseStreamCursor('resp_a', 0)):
+            with self.assertRaises(ValueError):
+                fresh.checkpoint(**self.auth)
+        for bad in (dict(key=b'x'*31), dict(key='x'*32), dict(scope=''), dict(scope='x\0y'),
+                    dict(scope='界'*171), dict(scope='\udfff')):
+            with self.assertRaises(ValueError):
+                cursor.checkpoint(**{**self.auth, **bad})
+        for bad in (dict(key=b'x'*32), dict(scope='团队/b'), dict(response_id='other')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(self.vector, **bad)
+        for bad in (None, self.vector[:-1], self.vector+'\n', self.vector+'.x', 'x'*513, '错',
+                    self.vector.replace('.0.0.', '.8.1.'), self.vector.replace('created', 'terminal')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(bad)
+
+    def test_authenticated_but_malformed_state_is_rejected(self):
+        for index, value in enumerate(('v2', '01', 'yes', 'resumed', 'Z', '1', 'bad', 'loud', '')):
+            fields = self.vector.split('.')[:-1]
+            fields[index] = value
+            body = '.'.join(fields)
+            tag = hmac.digest(self.key, ('q4t.responses.cursor.v1\0团队/a\0resp_a\0'+body).encode(), 'sha256')
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.restore(body+'.'+tag.hex())
+
+    async def test_pending_call_keeps_prompt_and_closes_verified_terminal(self):
+        frames = PromptBindingTests.frames()
+        final = frames[-1]['response']
+        request = dict(prompt=dict(id=final['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:-1], cursor=cursor, request=request)
+        token = cursor.checkpoint(**self.auth)
+        self.assertNotIn(final['prompt']['id'], token)
+        restored = self.restore(token, response_id=final['id'])
+        self.assertEqual((restored.sequence_number, restored.prompt_version, restored.terminal), (2, '1', False))
+        other = dict(final, prompt=dict(final['prompt'], version='2'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prompt'):
+            read_response_terminal([], request=request, cursor=restored, retrieve_stored=lambda _: other)
+        self.assertEqual(restored.checkpoint(**self.auth), token)
+
+        async def suffix():
+            for event in frames[3:]:
+                yield event
+
+        self.assertIs(await read_response_terminal_async(suffix(), request=request, cursor=restored), final)
+        done = self.restore(restored.checkpoint(**self.auth), response_id=final['id'])
+        self.assertTrue(done.terminal)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'after terminal'):
+            await read_response_terminal_async(None, cursor=done, request=request,
+                                               retrieve_stored=lambda _: self.fail('unexpected GET'))
+
+    def test_output_and_resume_checks_survive_restore(self):
+        running = dict(self.created, type='response.in_progress', sequence_number=1)
+        delta = dict(type='response.output_text.delta', sequence_number=1, delta='secret')
+        for event in (running, delta):
+            cursor = self.restore(self.prefix(event).checkpoint(**self.auth))
+            self.assertEqual(cursor.saw_output, event == delta)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'transition'):
+                read_response_terminal([dict(running, sequence_number=2)], cursor=cursor)
+        request = dict(stream=True, text=dict(format=dict(type='json_object'), verbosity='low'))
+        token = self.prefix(request=request).checkpoint(**self.auth)
+        for key, value in dict(stream=False, include=[], moderation={}, model='new', top_logprobs=1,
+                               q4t_audio={}, prompt_cache_options={}, text=None, tools=[]).items():
+            with self.subTest(key=key), self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                read_response_terminal([], request={**request, key:value}, cursor=self.restore(token),
+                                       retrieve_stored=lambda _: self.fail('unexpected GET'))
 
 
 class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):

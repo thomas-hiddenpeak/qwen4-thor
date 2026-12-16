@@ -132,6 +132,56 @@ position inside a message checks only the received interval. To verify all
 the fragments start at the beginning. Treat displayed deltas as provisional
 and use the verified terminal before acting on the answer.
 
+### Cross-process checkpoints
+
+Use a fresh `ResponseStreamCursor()` from the start of a numbered stream.
+After a disconnect, save its checkpoint privately once it has a verified
+position. Load the response ID and tenant/workflow scope independently.
+Keep an application secret of at least 32 random bytes across workers.
+Do not use an API key or send the checkpoint to the service.
+
+```python
+# Writer after interruption. Persist the token atomically with the job.
+token = cursor.checkpoint(key=secret_bytes, scope=job_scope)
+
+# Reader in a new process. options includes the original request, tool
+# history and local approval proposals used by the first reader.
+saved = ResponseStreamCursor.from_checkpoint(
+    token, key=secret_bytes, scope=job_scope, response_id=job_response_id)
+if not saved.terminal:
+    with client.responses.retrieve(job_response_id, stream=True,
+                                   starting_after=saved.sequence_number) as events:
+        result = read_response_terminal(events, cursor=saved, **options)
+```
+
+```js
+// Writer. Use the same raw key bytes and scope for either language.
+const token = cursor.checkpoint({ key, scope });
+
+// Reader after loading the job, its trusted ID and the original options.
+const saved = ResponseStreamCursor.fromCheckpoint(token, { key, scope, responseId });
+if (!saved.terminal) {
+  const events = await client.responses.retrieve(responseId, {
+    stream: true, starting_after: saved.sequence_number,
+  });
+  const result = await readResponseTerminal(events, { ...options, cursor: saved });
+}
+```
+
+Save the newest verified position, terminal result and per-call dispatch
+ledger atomically. The token authenticates the public point and its reader
+settings. It does not encrypt them or prevent replay of an older valid
+record. After a verified SSE terminal, use an explicit same-ID resource
+lookup for inspection. A fallback GET alone supplies no terminal sequence.
+
+Reject invalid records and check the original request on any mismatch.
+An explicit numeric cursor retains only its position and supplied output
+marker. It cannot be promoted to a signed checkpoint. Replay the stored
+stream from its start to establish the missing bindings. Cross-language
+handoff needs matching JSON digests. If numeric formatting or key ordering
+differs, verify with the original client. See the
+[cross-process tests](../../docs/evidence/serve-response-checkpoint-20261216/README.md).
+
 ### Token probabilities
 
 Pass the original creation body to bind the requested top count and the
@@ -202,7 +252,7 @@ the original request and the same response ID.
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect
 to retain the last verified progress state. On a numbered suffix, supply
-the cursor saved before the first replayed event. A reconstructed position
+the cursor saved before the first replayed event. A numeric position
 cannot validate transitions in the unseen prefix. A protocol error stops
 the read before any automatic lookup or tool dispatch. Only clean exhaustion
 permits a same-ID lookup. Never resubmit a tool request to repair a stream.

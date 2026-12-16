@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Responses authenticated cross-process streaming handoff for Python and Node readers",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-program-choice-20261216/business.py": "9da2089632472b191e1e4801e07d68a29f807a734fe8fb340e1f23f972fbafd0",
+    "docs/evidence/serve-program-choice-20261216/choice_cases.py": "472660ed86e9eefeb27c32541799031392ffb43b07a1f0dae0ed71ef488575ee",
+    "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
+    "docs/evidence/serve-prompts-business-20261110/background-replay.wire": "517033f523ebd7eca4002b339557258ed596a7c3f565712838c73e1867f98a09",
+    "docs/evidence/serve-tool-policy-resume-20261216/matrix.py": "28af3b6856cba82160da8107c00ca32a43c185809ef5e634a3ce35d817592113",
+    "docs/evidence/serve-tool-policy-resume-20261216/readback.json": "ea4069a54a3ae305c8747384ddc787133d725412a0e6e147e856ca95e00f3cb2",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/ci/selected_unit.py": "e939978e671558ed04f47918897683370c091961cffd5093cc76ab2e0621b109",
+    "tools/examples/chat_client.py": "dc81e5753927aa7bdbfb92cd7b2d91d5e4a2ee8f6b607dcdb9b75b633eed1d0f",
+    "tools/examples/deadline_http.py": "fdd52f1c7a810638b58c5990996a5aab4c0273b020fda1f931dfc8403effb121",
+    "tools/examples/js/chat_client.mjs": "7555054310fb0b31e3c57d3fd1f9a25f1ab9afa7fdd4e78b544b1d84535ad73a",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "7b2c58e3e22af2b3ad7a8f452f11e251b336fe39d41a9c3236f4b3aff0757154",
+    "tools/serve_responses/stream_client.mjs": "f9e580d97308861a587b070ce7e94ec97d9a01ca0a81bdc32c2d6fd8d665ac78",
+    "tools/serve_responses/stream_client.py": "867191c160445110021ba13c017b63599a8f1aaab30b6543fe3c0bdf4b39abdd",
+    "tools/serve_responses/test_stream_client.mjs": "fdc8b1fd18b4a10cae3189bd4fd7cdac60ea464e0ae8dff1c6b5100a4e1f3a3a",
+    "tools/serve_responses/test_stream_client.py": "e85af28edd625e6b4b79a317ec51ff0975093a1be40c1e0228d575c3478984aa"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-checkpoint-20261216/README.md": "4ea05bd729771804db96e62f3c2caf692454d5261b564a6568b4c7c007f65571",
+    "docs/evidence/serve-response-checkpoint-20261216/base.txt": "b8e9440d0c115a46bb44686a04e6bdee2d6b6df5216585789a2f510f610ff139",
+    "docs/evidence/serve-response-checkpoint-20261216/checks.json.gz": "6c9fceefef80e940b569f809cd60e138b8f78969709b63e92e38359988f043d2",
+    "docs/evidence/serve-response-checkpoint-20261216/observations.json.gz": "edcd3b013f7c0a402b615834c42f96767c1604de0ce0ca54e48ca47a2a893dd5",
+    "docs/evidence/serve-response-checkpoint-20261216/readback.json": "2a509477920b76c4f73a986be85d9d8300f689ead2feebd5c0da0f74709f7bca",
+    "docs/evidence/serve-response-checkpoint-20261216/replay.py": "33c155a891a0ce2d32f45f415e78eb52a09cea0bab58e537b74df1642c705553",
+    "docs/evidence/serve-response-checkpoint-20261216/types.mts": "a7b8b1f9db8005891cd788c8486565f221b6af66ac1ed27ce03c8647aba1096e",
+    "docs/evidence/serve-response-checkpoint-20261216/verify.py": "59da075797b17602ba786a20c71b08b7187b6b798c673aaf7e6c502a9ecb1b0c",
+    "docs/evidence/serve-response-checkpoint-20261216/worker.mjs": "de7e53871532b20a6fc91445f8e33e65b23b501785d96ab635dc6ec7241c4a72",
+    "docs/evidence/serve-response-checkpoint-20261216/worker.py": "260abc860df4f803de3ae30203f0bcd64fa6724ba728e65e363ce3539b0a2e76"
+  },
+  "verify": "docs/evidence/serve-response-checkpoint-20261216/verify.py"
+}

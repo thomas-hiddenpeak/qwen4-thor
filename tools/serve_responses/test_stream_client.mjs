@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError } from './stream_client.mjs';
@@ -2834,6 +2834,86 @@ test('tool dispatch requires the original prompt and selected version', () => {
   }
   for (const other of [{ input: 'question' }, { prompt: null }]) {
     assert.throws(() => responseClientCalls(resource, { request: other }), ResponseStreamProtocolError);
+  }
+});
+
+const auth = { key: Uint8Array.from({ length: 32 }, (_, i) => i), scope: '团队/a' };
+const signedVector = 'q4t_rc1.0.0.created.u.-.-.-.' +
+  '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a.' +
+  '12531ed02c3b384720355cab7e69b83f0a1fa750f4b6ee9042b99efc85934470';
+function restoreCursor(token, options = {}) {
+  return ResponseStreamCursor.fromCheckpoint(token, { ...auth, responseId: 'resp_a', ...options });
+}
+async function checkpointPrefix(events = [], request) {
+  const cursor = new ResponseStreamCursor();
+  const start = { type: 'response.created', response: { id: 'resp_a' }, sequence_number: 0 };
+  await assert.rejects(readResponseTerminal([start, ...events], { request, cursor }), /before a terminal/);
+  return cursor;
+}
+
+test('signed Python and Node vector requires verified origin and trusted bindings', async () => {
+  const cursor = await checkpointPrefix();
+  assert.equal(cursor.checkpoint(auth), signedVector);
+  assert.equal(restoreCursor(signedVector).checkpoint(auth), signedVector);
+  for (const fresh of [new ResponseStreamCursor(), new ResponseStreamCursor('resp_a', 0)]) {
+    assert.throws(() => fresh.checkpoint(auth), TypeError);
+  }
+  for (const bad of [{ key: Buffer.alloc(31) }, { key: 'x'.repeat(32) }, { scope: '' }, { scope: 'x\0y' },
+    { scope: '界'.repeat(171) }, { scope: '\udfff' }]) {
+    assert.throws(() => cursor.checkpoint({ ...auth, ...bad }), TypeError);
+  }
+  for (const bad of [{ key: Buffer.alloc(32) }, { scope: '团队/b' }, { responseId: 'other' }]) {
+    assert.throws(() => restoreCursor(signedVector, bad), ResponseStreamProtocolError);
+  }
+  for (const bad of [null, signedVector.slice(0, -1), signedVector + '\n', signedVector + '.x', 'x'.repeat(513), '错',
+    signedVector.replace('.0.0.', '.8.1.'), signedVector.replace('created', 'terminal')]) {
+    assert.throws(() => restoreCursor(bad), ResponseStreamProtocolError);
+  }
+});
+
+test('authenticated but malformed checkpoint fields fail closed', () => {
+  for (const [index, value] of ['v2', '01', 'yes', 'resumed', 'Z', '1', 'bad', 'loud', ''].entries()) {
+    const fields = signedVector.split('.').slice(0, -1);
+    fields[index] = value;
+    const body = fields.join('.');
+    const tag = createHmac('sha256', auth.key).update('q4t.responses.cursor.v1\0团队/a\0resp_a\0' + body).digest('hex');
+    assert.throws(() => restoreCursor(body + '.' + tag), ResponseStreamProtocolError);
+  }
+});
+
+test('a pending call preserves prompt version and the verified terminal is closed', async () => {
+  const frames = promptFrames(), final = frames.at(-1).response;
+  const request = { prompt: { id: final.prompt.id }, stream: true };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0, -1), { request, cursor }), /before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes(final.prompt.id));
+  const restored = restoreCursor(token, { responseId: final.id });
+  assert.deepEqual([restored.sequence_number, restored.prompt_version, restored.terminal], [2, '1', false]);
+  const other = { ...final, prompt: { ...final.prompt, version: '2' } };
+  await assert.rejects(readResponseTerminal([], { cursor: restored, request, retrieveStored: () => other }), /prompt/);
+  assert.equal(restored.checkpoint(auth), token);
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor: restored }), final);
+  const done = restoreCursor(restored.checkpoint(auth), { responseId: final.id });
+  assert.equal(done.terminal, true);
+  await assert.rejects(readResponseTerminal(null, { request, cursor: done,
+    retrieveStored: () => assert.fail('unexpected GET') }), /after terminal/);
+});
+
+test('checkpoints retain output markers and request verification modes', async () => {
+  const running = { type: 'response.in_progress', response: { id: 'resp_a' }, sequence_number: 1 };
+  const delta = { type: 'response.output_text.delta', sequence_number: 1, delta: 'secret' };
+  for (const event of [running, delta]) {
+    const cursor = restoreCursor((await checkpointPrefix([event])).checkpoint(auth));
+    assert.equal(cursor.saw_output, event === delta);
+    await assert.rejects(readResponseTerminal([{ ...running, sequence_number: 2 }], { cursor }), /transition/);
+  }
+  const request = { stream: true, text: { format: { type: 'json_object' }, verbosity: 'low' } };
+  const token = (await checkpointPrefix([], request)).checkpoint(auth);
+  for (const [key, value] of Object.entries({ stream: false, include: [], moderation: {}, model: 'new',
+    top_logprobs: 1, q4t_audio: {}, prompt_cache_options: {}, text: null, tools: [] })) {
+    await assert.rejects(readResponseTerminal([], { request: { ...request, [key]: value }, cursor: restoreCursor(token),
+      retrieveStored: () => assert.fail('unexpected GET') }), /changed/);
   }
 });
 

@@ -1,6 +1,7 @@
 """Read final resources from OpenAI Responses and Assistants streams."""
 import base64
 import hashlib
+import hmac
 import json
 import re
 import socket
@@ -147,8 +148,12 @@ def _tool_digest(value, rid):
 
 def _tool_pin(request, rid, history, proposals):
     # Only retain a hash. Never put credentials, schemas or media on a cursor.
+    # A change to the reader mode could suppress event reconciliation even
+    # with the same tools. Bind the options that select those checks too.
     keys = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-            'previous_response_id', 'conversation', 'agent', 'session')
+            'previous_response_id', 'conversation', 'agent', 'session',
+            'model', 'stream', 'q4t_audio', 'moderation', 'top_logprobs',
+            'include', 'prompt_cache_options')
     values = {key: request[key] for key in keys if request.get(key) is not None}
     inputs = _tool_inputs(request.get('input'), history, rid)
     if inputs is not None:
@@ -168,7 +173,7 @@ def _tool_pin(request, rid, history, proposals):
             values['history'] = sources
     if proposals is not None:
         values['proposals'] = proposals
-    return _tool_digest(values, rid) if values else None
+    return _tool_digest(values, rid)
 
 
 def _tool_policy(request, rid, cursor, history, proposals):
@@ -186,7 +191,7 @@ def _tool_policy(request, rid, cursor, history, proposals):
     if cursor is not None:
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
-            raise ResponseStreamProtocolError('Request tool settings changed on resume', rid)
+            raise ResponseStreamProtocolError('Request tool settings changed or reader mode changed on resume', rid)
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, pin=pin)
 
@@ -3308,6 +3313,18 @@ def _valid_sequence(value):
     return type(value) is int and 0 <= value <= 2**53 - 1
 
 
+_CURSOR_PHASES = ('created', 'starting', 'queued', 'in_progress', 'projected', 'terminal')
+
+
+def _checkpoint_mac(key, scope, rid, body):
+    if not isinstance(key, bytes) or len(key) < 32:
+        raise ValueError('Expected at least 32 bytes of checkpoint key material')
+    if any(not _short_text(v, 512) or '\0' in v for v in (scope, rid)):
+        raise ValueError('Expected a checkpoint scope and response ID')
+    data = '\0'.join(('q4t.responses.cursor.v1', scope, rid, body)).encode()
+    return hmac.digest(key, data, 'sha256').hex()
+
+
 class ResponseStreamCursor:
     """Position for retrieving the same response after an interrupted stream."""
 
@@ -3325,6 +3342,7 @@ class ResponseStreamCursor:
         # A reconstructed cursor has no snapshot history. Reusing this object
         # also preserves the last verified transition across a disconnect.
         self._progress = 'resumed' if sequence_number is not None else None
+        self._can_checkpoint = sequence_number is None
         self._prompt = ...  # Unknown until a full snapshot has been checked.
         self._text = None
         self._tool_pin = None
@@ -3340,6 +3358,56 @@ class ResponseStreamCursor:
     @property
     def saw_output(self):
         return self._saw_output
+
+    @property
+    def terminal(self):
+        """A terminal SSE event was verified. No further stream read is allowed."""
+        return self._progress == 'terminal'
+
+    def checkpoint(self, *, key, scope):
+        """Authenticate the public resume point for private application storage."""
+        if not self._can_checkpoint or self._progress not in _CURSOR_PHASES:
+            raise ValueError('Expected a verified response checkpoint')
+        prompt = 'u' if self._prompt is ... else '-' if self._prompt is None else self._prompt[0].hex()
+        fmt, verbosity = self._text or (None, None)
+        body = '.'.join(('q4t_rc1', str(self.sequence_number), str(int(self.saw_output)),
+                         self._progress, prompt, self.prompt_version or '-',
+                         fmt.hex() if fmt else '-', verbosity or '-', self._tool_pin.hex()))
+        return body + '.' + _checkpoint_mac(key, scope, self.response_id, body)
+
+    @classmethod
+    def from_checkpoint(cls, token, *, key, scope, response_id):
+        """Use a trusted tenant/workflow scope and ID, independent of the token."""
+        invalid = ResponseStreamProtocolError('Invalid response checkpoint', response_id)
+        if not isinstance(token, str) or len(token) > 512 or not token.isascii():
+            raise invalid
+        body, _, tag = token.rpartition('.')
+        expected = _checkpoint_mac(key, scope, response_id, body)
+        if not hmac.compare_digest(tag, expected):
+            raise invalid
+        fields = body.split('.')
+        if len(fields) != 9 or fields[0] != 'q4t_rc1':
+            raise invalid
+        _, number, output, phase, prompt, version, fmt, verbosity, pin = fields
+        digest = re.compile('[0-9a-f]{64}').fullmatch
+        if (not re.fullmatch('0|[1-9][0-9]{0,15}', number) or not _valid_sequence(int(number))
+                or output not in ('0', '1') or phase not in _CURSOR_PHASES
+                or (prompt not in ('-', 'u') and not digest(prompt))
+                or (version != '-' and (prompt in ('-', 'u') or not re.fullmatch('[1-9][0-9]{0,8}', version)))
+                or (fmt != '-' and not digest(fmt)) or verbosity not in ('-', 'low', 'medium', 'high')
+                or not digest(pin)):
+            raise invalid
+        cursor = cls(response_id, int(number), saw_output=output == '1')
+        cursor._can_checkpoint = True
+        cursor._progress = phase
+        if prompt != 'u':
+            cursor._prompt = None if prompt == '-' else (
+                bytes.fromhex(prompt), None if version == '-' else version)
+        if fmt != '-' or verbosity != '-':
+            cursor._text = (None if fmt == '-' else bytes.fromhex(fmt),
+                            None if verbosity == '-' else verbosity)
+        cursor._tool_pin = bytes.fromhex(pin)
+        return cursor
 
     @property
     def prompt_version(self):
@@ -3397,6 +3465,8 @@ class _Terminal:
         if cursor is not None and response_id is not None:
             cursor._bind(response_id)
         self.response_id = cursor.response_id if cursor is not None else response_id
+        if cursor is not None and cursor.terminal:
+            raise ResponseStreamProtocolError('Event after terminal response', self.response_id)
         request, self.probabilities = _Probabilities.for_request(
             request, retrieval_include, self.response_id)
         self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
@@ -3418,7 +3488,7 @@ class _Terminal:
         kind = _field(event, 'type')
         if kind == 'error':
             raise ResponseStreamError(event, self.response_id)
-        if self.response is not None or self.progress == 'terminal':
+        if self.response is not None:
             raise ResponseStreamProtocolError(
                 'Event after terminal response', self.response_id)
         if not isinstance(kind, str) or not kind:
