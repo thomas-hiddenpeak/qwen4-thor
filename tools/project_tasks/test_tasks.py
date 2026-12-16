@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import sqlite3
@@ -20,7 +21,8 @@ from tools.serve_gateway import tls_fixture
 from project_records import ProjectRecords
 from test_chat_client import capabilities, whole
 
-BASE = store.ROOT / ".q4t-work/serve-project-tasks-20261104"
+UNIT_BASE = store.ROOT / ".q4t-work/serve-project-tasks-20261104"
+BASE = UNIT_BASE
 BINDING = dict(client_id="alpha", base_url="https://q4t.internal.test:18448/v1",
     connect_host="127.0.0.1", model="qwen3.8-flash-next",
     protocol_sha256="a" * 64, template_sha256="b" * 64,
@@ -104,10 +106,15 @@ class CountedRecords(ProjectRecords):
 
 
 class Tasks(unittest.TestCase):
-    def setUp(self):
-        os.umask(0o077)
+    def setUp(self, *, owner=None):
+        case = self if owner is None else owner
+        case.addCleanup(os.umask, os.umask(0o077))
         (BASE / "fixtures").mkdir(parents=True, exist_ok=True)
         self.directory = Path(tempfile.mkdtemp(prefix=self._testMethodName + "-", dir=BASE / "fixtures"))
+        # Evidence drivers redirect BASE and collect files after the suite.
+        # A subtest may call setUp again, so capture each original directory.
+        if BASE == UNIT_BASE:
+            case.addCleanup(shutil.rmtree, self.directory)
         self.root = self.directory / "store"
         self.project = self.directory / "project"
         (self.project / "docs").mkdir(parents=True)

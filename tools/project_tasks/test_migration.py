@@ -119,7 +119,8 @@ class Migrations(unittest.TestCase):
     def test_unknown_model_or_tool_never_replayed_by_migration(self):
         for boundary in ("request", "tool_started"):
             with self.subTest(boundary=boundary):
-                fixture = old.Tasks("test_complete_then_duplicate_is_read_only"); fixture.setUp()
+                fixture = old.Tasks("test_complete_then_duplicate_is_read_only")
+                fixture.setUp(owner=self)
                 fixture.break_at(boundary)
                 new = dict(fixture.binding, key_sha256="e" * 64); path = fixture.directory / "plan.json"
                 plan = m.prepare(fixture.root, new, "key", path, "preserve uncertainty")
