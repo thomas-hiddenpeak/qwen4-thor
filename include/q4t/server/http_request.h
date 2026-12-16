@@ -66,6 +66,7 @@ struct HttpRequestHeaders {
   // Untrusted POST retry hint. It can prevent a second mutation, never
   // authorize a request or prove that an earlier request committed.
   unsigned sdk_retry_count = 0;
+  std::string stored_write_key;
   std::string agent_event_key;
   std::string client_id;
   std::string gateway_token;

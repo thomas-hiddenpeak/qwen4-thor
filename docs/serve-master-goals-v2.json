@@ -283,7 +283,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-page-identity-20261216/README.md"
+        "evidence/serve-stored-page-identity-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3088,7 +3089,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
-        "evidence/serve-stored-write-replay-20261216/README.md"
+        "evidence/serve-stored-write-replay-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5488,7 +5490,8 @@
         "evidence/serve-conversation-read-memory-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-page-identity-20261216/README.md"
+        "evidence/serve-stored-page-identity-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11939,7 +11942,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-page-identity-20261216/README.md"
+        "evidence/serve-stored-page-identity-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14997,7 +15001,8 @@
         "evidence/serve-ambiguous-write-retry-20261204/qualification.json",
         "evidence/serve-ambiguous-write-retry-20261204/capacity-inputs.json",
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
-        "evidence/serve-stored-write-replay-20261216/README.md"
+        "evidence/serve-stored-write-replay-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -18095,7 +18100,8 @@
         "evidence/serve-protocol-export-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
-        "evidence/serve-stored-write-replay-20261216/README.md"
+        "evidence/serve-stored-write-replay-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20461,7 +20467,8 @@
         "evidence/serve-discovery-bindings-20261216/README.md",
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-stored-write-replay-20261216/README.md",
-        "evidence/serve-stored-page-identity-20261216/README.md"
+        "evidence/serve-stored-page-identity-20261216/README.md",
+        "evidence/serve-stored-write-keys-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34776,6 +34783,25 @@
           "refused": 80,
           "retained_404": 8,
           "scope": "In-tree Python helper for stored Chat pages. Exact end checks need the original count. No change to the standalone archive or device.",
+          "whole_task_complete": false
+        },
+        "stored_write_keys": {
+          "level": 2,
+          "verification": "evidence/serve-stored-write-keys-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "151186feba044eb162a23d05b1e79f4ef276f8d70db1553b612b2fe0f86c2758",
+          "protocol": "1016564b820a0944503c0297a96434d55d6dc90f8386fec1decafeec6784d9b4",
+          "ingress": "e5396e88385e0ab269b8675beb6dacfc8cf98cac68153d6a9f520fdc631d1aa8",
+          "native_tests": 67,
+          "python_tests": 53,
+          "matched_gateway_cases": 42,
+          "model_starts": 1,
+          "tls_requests": 49,
+          "generations": 2,
+          "recovered_writes": 11,
+          "later_writers": 6,
+          "scope": "Four stored POSTs with an explicit owner-scoped key and matching target and JSON. Retention 24 hours, subject to resource availability. Paired engine and ingress required. No rev792 rollout.",
           "whole_task_complete": false
         }
       }

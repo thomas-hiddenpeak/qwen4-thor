@@ -1088,6 +1088,15 @@ def add_openapi(paths, response, error):
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 schema=dict(type='string', minLength=1, maxLength=255, pattern=r'^[!-+\--~]+$')))
 
+        if body in ('conversation_create', 'conversation_update',
+                    'conversation_items_create', 'stored_chat_update'):
+            parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
+                description='Optional q4t stored write receipt. Reuse the same key within 24 hours '
+                            'with the same owner, request target and JSON value to recover the '
+                            'original result while the resource and its items remain available.',
+                schema=dict(type='string', minLength=1, maxLength=255, **{
+                    'not': {'pattern': r'[^!-+\--~]'}})))
+
         if body == 'hosted_environment_create':
             parameters.append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
                 schema=dict(type='string', minLength=1, maxLength=256, pattern=r'^[ -~]+$')))

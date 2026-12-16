@@ -51,7 +51,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
                                       const StateAccess& access,
                                       ConversationCompaction* compact,
                                       OptionalMemoryLease* memory,
-                                      bool sdk_retry) {
+                                      bool sdk_retry, std::string_view key) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsConversationTarget(path))
@@ -107,6 +107,11 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     if (collection && request.IsNull()) request = Object();
   }
   ConversationState conversations(objects);
+  StoredWrite write;
+  if (method == "POST") {
+    auto ready = write.Prepare(key, target, request);
+    if (!ready.ok()) return ready;
+  }
   auto trigger = [](const ObjectReply& items) {
     const auto& values = items.value.array;
     return items.ok() && !values.empty() &&
@@ -119,6 +124,11 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     auto normalized =
         NormalizeConversationMetadata(metadata ? *metadata : Json());
     if (!normalized.ok()) return normalized;
+    if (auto receipt = write.Find(objects, access)) {
+      if (!receipt->ok()) return std::move(*receipt);
+      return conversations.Replay(receipt->value, normalized.value, nullptr,
+                                  access, memory);
+    }
     if (sdk_retry) return StoredWriteReplay();
     const auto* items = request.Find("items");
     auto resolved = ResolveInput(
@@ -126,8 +136,9 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     if (!resolved.ok()) return resolved;
     if (trigger(resolved))
       return conversations.PlanCompaction({}, normalized.value, *items,
-                                          resolved.value, view, access, compact);
-    return conversations.Create(normalized.value, resolved.value, access);
+                                          resolved.value, view, access, compact,
+                                          write);
+    return conversations.Create(normalized.value, resolved.value, access, write);
   }
   if (item_collection) {
     if (method == "GET")
@@ -139,13 +150,17 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     // Check ownership before resolving references from an append request.
     auto existing = conversations.Retrieve(id, access);
     if (!existing.ok()) return existing;
+    if (auto receipt = write.Find(objects, access, id)) {
+      if (!receipt->ok()) return std::move(*receipt);
+      return conversations.Replay(receipt->value, {}, &view, access, memory);
+    }
     if (sdk_retry) return StoredWriteReplay();
     auto resolved = ResolveInput(objects, *items, access);
     if (!resolved.ok()) return resolved;
     if (trigger(resolved))
       return conversations.PlanCompaction(id, {}, *items, resolved.value,
-                                          view, access, compact);
-    return conversations.Append(id, resolved.value, view, access);
+                                          view, access, compact, write);
+    return conversations.Append(id, resolved.value, view, access, write);
   }
   if (!item_id.empty())
     return method == "GET"
@@ -157,6 +172,6 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
   if (!fields.ok()) return fields;
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return conversations.Update(id, *metadata, access, memory, sdk_retry);
+  return conversations.Update(id, *metadata, access, memory, sdk_retry, write);
 }
 }  // namespace q4t::server

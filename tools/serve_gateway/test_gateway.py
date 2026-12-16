@@ -183,14 +183,18 @@ class GatewayTests(unittest.TestCase):
             for field, expected in (
                     ('x_stainless_retry_count', ['chat/completions/chatcmpl-a',
                         'conversations', 'conversations/conv_a', 'conversations/conv_a/items']),
-                    ('idempotency_key', ['agents/environments',
+                    ('idempotency_key', ['chat/completions/chatcmpl-a', 'conversations',
+                        'conversations/conv_a', 'conversations/conv_a/items?include=example',
+                        'agents/environments',
                         'agents/sessions/agent_session_example/events'])):
                 rules = re.findall(r'"~(.*?)" \$http_' + field + ';', text)
-                self.assertEqual(len(rules), 2)
+                self.assertEqual(len(rules), 4 if field == 'idempotency_key' else 2)
                 for suffix in expected:
                     self.assertTrue(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
                 for path in ('GET:/v1/conversations/conv_a', 'POST:/v1/chat/completions',
                              'POST:/v1/agents/sessions', 'POST:/v1/responses',
+                             'POST:/v1/conversations/conv_a/items/item_a',
+                             'GET:/v1/conversations/conv_a/items',
                              'GET:/v1/agents/sessions/agent_session_example/events'):
                     self.assertFalse(any(re.fullmatch(r, path) for r in rules))
 

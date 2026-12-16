@@ -86,7 +86,8 @@ ObjectReply ItemRecord(ObjectStore& store, std::string id) {
 }
 }  // namespace
 
-Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
+namespace {
+bool LostCreationReceipt(bool keyed) {
   ObjectWorkerEntryForTesting("--q4t-object-worker-commit-pause");
   ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
   Fixture f;
@@ -101,7 +102,11 @@ Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
   };
   // The worker pauses after publishing its transaction. Cancel only once that
   // decision exists, without imposing a tiny I/O timeout on later recovery.
-  const auto created = states.Create(Json(), Parse("[]"), interrupted);
+  const auto created = keyed
+      ? HandleConversationRequest(objects, "POST", "/v1/conversations", "{}",
+                                  interrupted, nullptr, nullptr, false,
+                                  "lost-before-ack")
+      : states.Create(Json(), Parse("[]"), interrupted);
   const auto cleanup_deadline = Clock::now() + 2s;
   while (Clock::now() < cleanup_deadline) {
     detail::PollIsolatedWorkers(IsolatedWorkerDomain::kObjects);
@@ -125,8 +130,24 @@ Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
             std::string::npos);
   const auto confirmed = states.Retrieve(id, Access());
   Q4T_CHECK(Ok(confirmed) && confirmed.value.GetString("id") == id);
+  if (keyed) {
+    const auto retry = HandleConversationRequest(
+        objects, "POST", "/v1/conversations", "{}", Access(), nullptr,
+        nullptr, true, "lost-before-ack");
+    Q4T_CHECK(Ok(retry) &&
+              OutputJson(retry.value) == OutputJson(confirmed.value));
+  }
   Q4T_CHECK(!fs::exists(journal) && objects.Health().workers_started == 2);
   return true;
+}
+}  // namespace
+
+Q4T_TEST(conversation_state_unknown_create_exposes_retrievable_identity) {
+  return LostCreationReceipt(false);
+}
+
+Q4T_TEST(conversation_keyed_create_recovers_after_journal_commit_interruption) {
+  return LostCreationReceipt(true);
 }
 
 Q4T_TEST(conversation_state_crud_restart_and_item_retention) {

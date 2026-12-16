@@ -356,6 +356,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+新版源码支持[已存写入回执](evidence/serve-stored-write-keys-20261216/README.md)。创建会话、追加条目、更新会话或已存 Chat 元数据时，可在首次发送前持久保存一个操作键。重试用同一租户、同一键、同一路径和查询串以及相同 JSON 值。24 小时内且原对象仍可见时可取回首次结果。元数据回包代表当时的值，后续状态另用 GET 读取。同键不同请求返回 `409 idempotency_key_conflict`。原创建结果或追加条目已删除时可能返回 `409 stored_result_unavailable`。外部代理须保留 `Idempotency-Key`。普通 Chat 生成不在范围内。rev792 尚无此能力。
+
 更新已存 Chat 或会话元数据、创建会话、追加条目时，[带正重试计数的请求](evidence/serve-stored-write-replay-20261216/README.md)可能收到 `409 stored_write_outcome_unknown` 和 `X-Should-Retry: false`。不能据此断定首次操作是否提交。先按原租户和已知 ID 核对内容及并发改动。若创建 ID 也丢失，不能只凭计数找回它。此保护依赖新版入口和引擎。外部代理需转发 `X-Stainless-Retry-Count`、保留下行重试指示并关闭写入重发。使用可选 nginx 时重新生成配置，Agent 事件和环境创建还需保留 `Idempotency-Key`。
 
 对[已存 Chat 或会话更新元数据](evidence/serve-stored-metadata-memory-20261216/README.md)时，收到 `503 stored_metadata_memory_exhausted` 表示本次更新在提交前被拒。余量恢复后按原租户和原 ID 读取状态，确认并发改动后再更新。写入结果未知或连接中断时须先核对现状，避免自动重发 POST。此保护已在源码通过短验。

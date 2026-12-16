@@ -583,10 +583,16 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       }
       field.append(value);
     } else if (name == "idempotency-key" && verb == "POST" &&
-               (ParseAgentSessionRoute(target).kind == AgentSessionRouteKind::kEvents ||
+               (ConversationMethodAllowed(verb, target) ||
+                IsStoredChatManagement(verb, target) ||
+                ParseAgentSessionRoute(target).kind ==
+                    AgentSessionRouteKind::kEvents ||
                 target == kHostedEnvironmentsPath)) {
       const bool environment = target == kHostedEnvironmentsPath;
-      if (!headers->agent_event_key.empty() || value.empty() ||
+      const bool stored = IsConversationTarget(target) ||
+                          IsStoredChatTarget(target);
+      auto& key = stored ? headers->stored_write_key : headers->agent_event_key;
+      if (!key.empty() || value.empty() ||
           value.size() > (environment ? 256u : 255u) ||
           !std::ranges::all_of(value, [environment](unsigned char c) {
             return environment ? c >= 0x20 && c <= 0x7e
@@ -596,7 +602,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
         headers->error_param = "Idempotency-Key";
         return false;
       }
-      headers->agent_event_key = value;
+      key = value;
     } else if (name == "x-stainless-retry-count" && verb == "POST") {
       const auto* end = value.data() + value.size();
       const auto parsed =
