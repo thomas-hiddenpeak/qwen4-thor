@@ -45,6 +45,20 @@ ObjectReply AdmitItems(std::span<const Json> rows, const ItemViewOptions& view,
                "Insufficient memory to render conversation items");
 }
 
+// One record can hold thousands of earlier items even for a tiny mutation.
+// The worker guards IPC separately. Keep this claim for staging the history,
+// the per-item writes and the public reply, growing it for imported bindings.
+ObjectReply AdmitMutation(OptionalMemoryLease* memory,
+                          const ReadFootprint& cost, bool recheck = false) {
+  const auto bytes = cost.GuardedBytes();
+  if (!memory || !bytes ||
+      (memory->GrowGuardedTo(bytes) &&
+       (!recheck || memory->CheckRemaining(bytes))))
+    return {};
+  return Error(503, "conversation_write_memory_exhausted",
+               "Insufficient memory to change conversation items");
+}
+
 bool ValidScope(const StateAccess& access) {
   return !access.scope.empty() && access.scope.size() <= 256;
 }
@@ -305,15 +319,30 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
                                        Json data, size_t added,
                                        const StateAccess& access,
                                        const StoredWrite& write,
-                                       const ItemViewOptions* view) {
+                                       const ItemViewOptions* view,
+                                       OptionalMemoryLease* memory) {
   std::vector<ObjectRequest> mutations;
-  auto bindings =
-      data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
   const auto* all_items = data.GetArray("items");
   if (!all_items || added > all_items->array.size()) return StateError();
   RemoveContainerHistorySecrets(Field(data, "items"));
   auto items = std::span(Field(data, "items").array);
   const auto new_items = items.last(added);
+  ReadFootprint cost;
+  const bool images =
+      view && std::ranges::find(view->include, "web_search_call.results") !=
+                  view->include.end();
+  if (memory) {
+    cost.Add(data);
+    for (const auto& item : new_items) {
+      cost.Add(item);
+      if (view)
+        cost.ItemExtras(item, images ? data.Find("web_content") : nullptr);
+    }
+    auto admitted = AdmitMutation(memory, cost, true);
+    if (!admitted.ok()) return admitted;
+  }
+  auto bindings =
+      data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
   auto targets = ResolveFunctionOutputIds(items.first(items.size() - added),
                                           new_items, "items");
   if (!targets.ok()) return targets;
@@ -338,6 +367,12 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
       const auto* old_data = previous.value.Find("data");
       const auto* old_item = old_data ? old_data->Find("item") : nullptr;
       if (!old_item) return StateError();
+      if (memory) {
+        cost.Add(*old_data);
+        if (images) cost.ItemExtras(item, old_data->Find("web_content"));
+        auto admitted = AdmitMutation(memory, cost);
+        if (!admitted.ok()) return admitted;
+      }
       auto identical =
           CompareStoredItem(*old_item, item, old_data->Find("web_content"));
       if (!identical.ok()) return identical;
@@ -418,6 +453,15 @@ ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
   if (!normalized.ok()) return normalized;
   auto valid = ValidateItems(items);
   if (!valid.ok()) return valid;
+  std::optional<OptionalMemoryLease> local;
+  auto* memory = ReadLease(local, write_memory_);
+  if (memory) {
+    ReadFootprint cost;
+    cost.Add(items);
+    cost.Add(normalized.value);
+    auto admitted = AdmitMutation(memory, cost);
+    if (!admitted.ok()) return admitted;
+  }
   const auto id = NewObjectId(ObjectKind::kConversation);
   if (id.empty())
     return Error(503, "object_identity_unavailable",
@@ -430,9 +474,9 @@ ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
                           {"object", String("conversation")},
                           {"created_at", Number(created_at)},
                           {"metadata", normalized.value}});
-  auto written = Publish(
-      id, 0, Object({{"resource", resource}, {"items", items}}),
-      items.array.size(), access, write, nullptr);
+  auto written =
+      Publish(id, 0, Object({{"resource", resource}, {"items", items}}),
+              items.array.size(), access, write, nullptr, memory);
   if (!written.ok()) {
     // Concurrent creators can both observe a missing receipt. Only the
     // winner's conversation and its items can commit.
@@ -569,6 +613,15 @@ ObjectReply ConversationState::PlanCompaction(
   work.view = view;
   work.new_items = raw.array.size() - 1;
   work.input = Array();
+  if (auto budget = OptionalMemoryBudget::Service())
+    work.reservation = std::make_shared<OptionalMemoryLease>(budget);
+  auto* memory = work.reservation ? work.reservation.get() : write_memory_;
+  ReadFootprint cost;
+  if (memory) {
+    cost.Add(raw);
+    cost.Add(resolved);
+    cost.Add(metadata);
+  }
   if (!id.empty()) {
     auto base = Read(id, access);
     if (!base.ok()) return base;
@@ -578,16 +631,25 @@ ObjectReply ConversationState::PlanCompaction(
                    "Conversation item limit exceeded");
     std::unordered_set<std::string> new_ids;
     for (const auto& item : resolved.array) new_ids.insert(item.GetString("id"));
-    for (const auto& item : current.array) {
-      const auto item_id = item.GetString("id");
-      if (new_ids.contains(item_id))
+    for (const auto& item : current.array)
+      if (new_ids.contains(item.GetString("id")))
         return Error(409, "item_already_in_conversation",
                      "Item already belongs to this conversation");
-      work.input.array.push_back(Object({{"type", String("item_reference")},
-                                         {"id", String(item_id)}}));
+    if (memory) {
+      cost.Add(*base.value.Find("data"));
+      auto admitted = AdmitMutation(memory, cost);
+      if (!admitted.ok()) return admitted;
+    }
+    for (const auto& item : current.array) {
+      work.input.array.push_back(
+          Object({{"type", String("item_reference")},
+                  {"id", String(item.GetString("id"))}}));
     }
     work.prefix_items = current.array.size();
     work.revision = base.value.GetInt("revision");
+  } else {
+    auto admitted = AdmitMutation(memory, cost);
+    if (!admitted.ok()) return admitted;
   }
   // Re-resolve the client's new inputs under the generation owner. In
   // particular, keep references so their private file/tool bindings survive.
@@ -611,15 +673,26 @@ ObjectReply ConversationState::CommitCompaction(
     return Error(408, "request_deadline_exceeded", "Compaction expired");
   if (access.cancelled && access.cancelled())
     return Error(499, "request_cancelled", "Compaction cancelled");
+  std::optional<OptionalMemoryLease> local;
+  auto* memory = plan.reservation ? plan.reservation.get()
+                                  : ReadLease(local, write_memory_);
+  if (memory) {
+    ReadFootprint cost;
+    cost.Add(resolved_input);
+    cost.Add(sealed_item);
+    auto admitted = AdmitMutation(memory, cost, true);
+    if (!admitted.ok()) return admitted;
+  }
   auto items = Array();
   items.array.insert(items.array.end(),
                      resolved_input.array.begin() + plan.prefix_items,
                      resolved_input.array.end());
   items.array.push_back(sealed_item);
+  ConversationState writer(objects_, memory);
   return plan.id.empty()
-             ? Create(plan.metadata, items, access, plan.write)
-             : AppendAtRevision(plan.id, items, plan.view, access,
-                                plan.revision, plan.write);
+             ? writer.Create(plan.metadata, items, access, plan.write)
+             : writer.AppendAtRevision(plan.id, items, plan.view, access,
+                                       plan.revision, plan.write);
 }
 
 ObjectReply ConversationState::Append(const std::string& id, const Json& items,
@@ -641,21 +714,29 @@ ObjectReply ConversationState::AppendAtRevision(
       existing.value.GetInt("revision") != expected_revision)
     return Error(409, "conversation_revision_conflict",
                  "Conversation changed during compaction");
-  auto data = *existing.value.Find("data");
+  auto data = std::move(Field(existing.value, "data"));
   auto& current = Field(data, "items").array;
   if (items.array.size() + current.size() > kMaxConversationItems)
     return Error(413, "conversation_item_limit",
                  "Conversation item limit exceeded");
   std::unordered_set<std::string> ids;
   for (const auto& item : current) ids.insert(item.GetString("id"));
-  for (const auto& item : items.array) {
+  for (const auto& item : items.array)
     if (!ids.insert(item.GetString("id")).second)
       return Error(409, "item_already_in_conversation",
                    "Item already belongs to this conversation");
-    current.push_back(item);
+  std::optional<OptionalMemoryLease> local;
+  auto* memory = ReadLease(local, write_memory_);
+  if (memory) {
+    ReadFootprint cost;
+    cost.Add(data);
+    cost.Add(items);
+    auto admitted = AdmitMutation(memory, cost);
+    if (!admitted.ok()) return admitted;
   }
+  current.insert(current.end(), items.array.begin(), items.array.end());
   return Publish(id, existing.value.GetInt("revision"), std::move(data),
-                 items.array.size(), access, write, &options);
+                 items.array.size(), access, write, &options, memory);
 }
 
 ObjectReply ConversationState::ListItems(const std::string& id,
@@ -701,13 +782,22 @@ ObjectReply ConversationState::EraseItem(const std::string& id,
                                          const StateAccess& access) {
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
-  auto data = *existing.value.Find("data");
+  auto data = std::move(Field(existing.value, "data"));
   auto& items = Field(data, "items").array;
-  const auto removed = std::erase_if(
-      items, [&](const auto& item) { return item.GetString("id") == item_id; });
-  if (!removed)
+  const auto match = [&](const auto& item) {
+    return item.GetString("id") == item_id;
+  };
+  if (std::ranges::none_of(items, match))
     return Error(404, "object_not_found",
                  "Item does not belong to this conversation");
+  std::optional<OptionalMemoryLease> local;
+  if (auto* memory = ReadLease(local, write_memory_)) {
+    ReadFootprint cost;
+    cost.Add(data);
+    auto admitted = AdmitMutation(memory, cost);
+    if (!admitted.ok()) return admitted;
+  }
+  std::erase_if(items, match);
   if (const auto* bindings = data.Find("input_snapshots")) {
     Json retained;
     auto checked =

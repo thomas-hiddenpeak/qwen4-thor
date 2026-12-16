@@ -106,7 +106,7 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     if (!status) return Invalid(status.message(), "body");
     if (collection && request.IsNull()) request = Object();
   }
-  ConversationState conversations(objects);
+  ConversationState conversations(objects, memory);
   StoredWrite write;
   if (method == "POST") {
     auto ready = write.Prepare(key, target, request);
