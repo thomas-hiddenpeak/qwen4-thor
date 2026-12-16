@@ -2152,10 +2152,14 @@ def _check_stored_turns(messages):
     require(not pending and legacy is None, "missing stored tool results")
 
 
+def _check_stored_id(completion_id):
+    require(isinstance(completion_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", completion_id),
+            "invalid stored completion ID")
+
+
 class _StoredMessages:
     def __init__(self, completion_id, expected_count):
-        require(isinstance(completion_id, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,128}", completion_id),
-                "invalid stored completion ID")
+        _check_stored_id(completion_id)
         require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
                 "invalid expected message count")
         self.completion_id = completion_id
@@ -2411,6 +2415,26 @@ def _complete_response(response, media_type):
             "," not in types[0] and headers.get_content_type() == media_type)
 
 
+def _pin_receipt(body):
+    # Callers may reuse the request from a capture callback.
+    body = dict(body)
+    for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
+                "modalities", "audio", "response_format"):
+        if body.get(key) is not None:
+            body[key] = deepcopy(body[key])
+    return body
+
+
+def _checked_completion(body, result, expected_id, preserve_tool_arguments):
+    validate_choice_count(body, result)
+    require(result.model == body.get("model") and
+            (expected_id is None or result.id == expected_id),
+            "response identity mismatch")
+    validate_output_receipts(body, result)
+    validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
+    return result
+
+
 class ChatClient:
     def __init__(self, base_url, *, api_key=None, ca_file=None,
                  connect_host=None, timeout=None):
@@ -2467,6 +2491,27 @@ class ChatClient:
             if isinstance(error.reason, TimeoutError):
                 raise TimeoutError("request network deadline") from error
             raise
+
+    def stored_completion(self, completion_id, request, *, preserve_tool_arguments=False):
+        """GET the final JSON with the original output rules. Never repeat creation."""
+        _check_stored_id(completion_id)
+        require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
+        require(isinstance(request, dict) and request.get("store") is True and
+                request.get("parse_response", True) is True and
+                request.get("request_id", completion_id) == completion_id,
+                "expected the original stored Chat request")
+        validate_model_id(request.get("model"))
+        body = _pin_receipt(request)
+        headers = {"Accept": "application/json"}
+        if self.api_key:
+            headers["Authorization"] = "Bearer " + self.api_key
+        url = f"{self.base}/chat/completions/{completion_id}"
+        get = urllib.request.Request(url, headers=headers, method="GET")
+        with self._open(get, self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000) as response:
+            require(response.status == 200 and _complete_response(response, "application/json"),
+                    "unexpected stored Chat response")
+            result = read_json(response, preserve_tool_arguments=preserve_tool_arguments)
+        return _checked_completion(body, result, completion_id, preserve_tool_arguments)
 
     def stored_messages(self, completion_id, *, page_size=100, expected_count=None):
         """Read one completion's original inputs with a single total GET deadline."""
@@ -2624,13 +2669,7 @@ class ChatClient:
         require(body.get("parse_response", True) is True and
                 isinstance(body.get("messages"), list) and body["messages"],
                 "this client requires parsed messages")
-        # The caller may reuse the request dict from its capture callback.
-        # Pin the selection as well as identity, count and moderation policy.
-        body = dict(body)
-        for key in ("moderation", "tools", "functions", "tool_choice", "function_call",
-                    "modalities", "audio", "response_format"):
-            if body.get(key) is not None:
-                body[key] = deepcopy(body[key])
+        body = _pin_receipt(body)
         require_usage = stream_requires_usage(body)
         stream = body.get("stream") is True
         timeout = request_timeout_ms(body.get("request_timeout_ms", DEFAULT_REQUEST_TIMEOUT_MS))
@@ -2644,13 +2683,8 @@ class ChatClient:
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
                 result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
-        validate_choice_count(body, result)
-        require(result.model == body.get("model") and
-                (credentials is None or result.id == credentials[0]),
-                "response identity mismatch")
-        validate_output_receipts(body, result)
-        validate_tool_selection(body, result, preserve_tool_arguments=preserve_tool_arguments)
-        return result
+        return _checked_completion(body, result, credentials[0] if credentials else None,
+                                   preserve_tool_arguments)
 
     def cancel(self, body):
         """Explicit cancellation only; 202 is acceptance, not completed cleanup."""
