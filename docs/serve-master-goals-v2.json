@@ -3117,7 +3117,8 @@
         "evidence/serve-creation-recovery-matrix-20261217/README.md",
         "evidence/serve-recovery-request-binding-20261217/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
-        "evidence/serve-stored-response-read-20261217/README.md"
+        "evidence/serve-stored-response-read-20261217/README.md",
+        "evidence/serve-cancelled-stream-binding-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5543,7 +5544,8 @@
         "evidence/serve-response-cancel-memory-20261217/README.md",
         "evidence/serve-cancel-recovery-matrix-20261217/README.md",
         "evidence/serve-owned-response-cancel-20261217/README.md",
-        "evidence/serve-durable-response-cancel-20261217/README.md"
+        "evidence/serve-durable-response-cancel-20261217/README.md",
+        "evidence/serve-cancelled-stream-binding-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12020,7 +12022,8 @@
         "evidence/serve-nested-presence-review-20261217/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-stored-response-read-20261217/README.md",
-        "evidence/serve-cancel-recovery-matrix-20261217/README.md"
+        "evidence/serve-cancel-recovery-matrix-20261217/README.md",
+        "evidence/serve-cancelled-stream-binding-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20594,7 +20597,8 @@
         "evidence/serve-recovery-request-binding-20261217/README.md",
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-stored-response-read-20261217/README.md",
-        "evidence/serve-cancel-recovery-matrix-20261217/README.md"
+        "evidence/serve-cancel-recovery-matrix-20261217/README.md",
+        "evidence/serve-cancelled-stream-binding-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35412,6 +35416,28 @@
           "negative_checks": 26,
           "scope": "Commit the cancelled checkpoint in the object worker under memory pressure, verify a real process replacement on CPU and a durable decode interruption on Thor.",
           "whole_task_complete": false
+        },
+        "response_cancelled_stream_binding": {
+          "level": 1,
+          "verification": "evidence/serve-cancelled-stream-binding-20261217/change-validation.json",
+          "evidence": "evidence/serve-cancelled-stream-binding-20261217/README.md",
+          "registered_revision": 792,
+          "source_base": "a467c05bb523cf2d007ebfcd96389286c2156920",
+          "installed": false,
+          "reader_tests": 392,
+          "python_sdks": 4,
+          "node_sdks": 2,
+          "simulated_post": 260,
+          "simulated_get": 1050,
+          "prior_pairs": 210,
+          "current_pairs": 210,
+          "additional_rejections": 130,
+          "valid": 40,
+          "status_errors": 20,
+          "prior_lookups_matched": 210,
+          "prior_cancels_matched": 260,
+          "live_requests": 0,
+          "model_starts": 0
         }
       }
     },
@@ -37604,6 +37630,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-cancelled-stream-binding-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-cancel-recovery-matrix-20261217/README.md",
+      "prior_sha256": "c918831957b5bce9b45d5d9ccfc0d2df851c4a74b3d5afa73b7f70ae8c2c3f3d",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "c8692a12ecbec94eebc35b318838b6ac38f3aa725c4134f43191bb0790415a09",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 260,
+      "simulated_get": 1050,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-cancel-recovery-matrix-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-stored-response-read-20261217/README.md",
       "prior_sha256": "3d81d9677fa5bc4be3c743d0085dec176c02210455f2f2d87f019b19076b2bc1",
@@ -37614,21 +37655,6 @@
       "sdk_versions": 6,
       "simulated_post": 340,
       "simulated_get": 270,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-stored-response-read-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-recovery-request-binding-20261217/README.md",
-      "prior_sha256": "dfef7aca686c129b1f97bb959c218895b594d78c6a6b912dac1a0086ee3f6b6f",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "3d81d9677fa5bc4be3c743d0085dec176c02210455f2f2d87f019b19076b2bc1",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 350,
-      "simulated_get": 210,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -37730,7 +37756,8 @@
         "evidence/serve-responses-receipt-client-20261217/change-validation.json",
         "evidence/serve-recovery-request-binding-20261217/change-validation.json",
         "evidence/serve-stored-response-read-20261217/change-validation.json",
-        "evidence/serve-cancel-recovery-matrix-20261217/change-validation.json"
+        "evidence/serve-cancel-recovery-matrix-20261217/change-validation.json",
+        "evidence/serve-cancelled-stream-binding-20261217/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

@@ -318,6 +318,69 @@ function messageFixture() {
   return { events, response, request: { stream: true } };
 }
 
+test('cancelled lookup preserves the observed interval', async () => {
+  const { request, response, events } = messageFixture();
+  events[1].item.status = 'in_progress';
+  response.status = 'cancelled';
+  const message = response.output[1];
+  message.status = 'incomplete';
+  message.content[0].text += '，后续';
+  const prefix = events.slice(0, 4);
+  const retrieveStored = () => response;
+  assert.equal(await readResponseTerminal(prefix, {request, retrieveStored}), response);
+  for (const patch of [{status: 'failed'}, {id: 'msg_b'}, {agent: {agent_name: 'other'}},
+    {role: 'user'}, {content: []}, {content: [{type: 'output_text', text: '前置答案🌱'}]}]) {
+    const saved = {...response, output: [{}, {...message, ...patch}]};
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(prefix, {request, cursor, retrieveStored: () => saved}),
+      ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+  }
+  message.content[0].text = events[3].delta;
+  message.content[1].refusal = '替换';
+  await assert.rejects(readResponseTerminal(events.slice(0, 8), {request, retrieveStored}),
+    ResponseStreamProtocolError);
+});
+
+test('cancelled reasoning permits an open item and checks a resumed fragment', async () => {
+  const { request, response, events } = messageFixture();
+  const item = {type: 'reasoning', id: 'rs', status: 'in_progress', summary: []};
+  const saved = {...response, status: 'cancelled', output: [item]};
+  const retrieveStored = () => saved;
+  const opened = {...events[1], output_index: 0, item: structuredClone(item)};
+  assert.equal(await readResponseTerminal([events[0], opened], {request, retrieveStored}), saved);
+  const delta = {type: 'response.reasoning_summary_text.delta', item_id: 'rs', summary_index: 0,
+    output_index: 0, delta: '片段', sequence_number: 4};
+  item.summary = [{type: 'summary_text', text: '第一片段结束'}];
+  const cursor = new ResponseStreamCursor('resp_a', 3);
+  assert.equal(await readResponseTerminal([delta], {cursor, request, retrieveStored}), saved);
+  item.summary[0].text = '替换';
+  await assert.rejects(readResponseTerminal([delta], {cursor, request, retrieveStored}), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 3);
+});
+
+test('background lookup freezes settings before iterating', async () => {
+  const { response, events } = messageFixture();
+  const settings = {background: true, store: false, metadata: {client: 'a'}, temperature: 0,
+    top_p: 0.5, instructions: '查表', max_output_tokens: 20};
+  const saved = {...response, ...settings, status: 'cancelled', output: []};
+  for (const patch of [null, {store: true}, {background: false}, {metadata: {client: 'b'}},
+    {temperature: true}, {max_output_tokens: 10}, {top_p: 1}, {instructions: '改写'}]) {
+    const request = {stream: true, ...structuredClone(settings)};
+    async function* stream() {
+      request.metadata.client = 'b';
+      request.max_output_tokens = 10;
+      yield events[0];
+    }
+    const read = readResponseTerminal(stream(), {request, retrieveStored: async id => {
+      assert.equal(id, 'resp_a');
+      return {...saved, ...patch};
+    }});
+    if (patch) await assert.rejects(read, ResponseStreamProtocolError);
+    else assert.deepEqual(await read, saved);
+  }
+});
+
 test('reasoning summary stays replayable through an asynchronous lookup', async () => {
   const position = { output_index: 0, item_id: 'rs', summary_index: 0 };
   const part = { type: 'summary_text', text: '片段🌱' };
@@ -883,6 +946,31 @@ function callFixture() {
   ].map((event, sequence_number) => ({ ...event, sequence_number }));
   return { request, call, response, events };
 }
+
+test('cancelled call binds partial arguments without dispatch', async () => {
+  const { request, call, response, events } = callFixture();
+  for (const [type, key, tag, tool] of [['function_call', 'arguments', 'function_call_arguments', 'function'],
+    ['custom_tool_call', 'input', 'custom_tool_call_input', 'custom']]) {
+    const item = {type, id: 'fc_a', call_id: 'call_a', name: 'lookup', status: 'in_progress'};
+    const prefix = [events[0], {...events[1], item: {...item, [key]: ''}},
+      {...events[2], type: 'response.' + tag + '.delta', delta: '{"a":'}];
+    item[key] = '{"a":1';
+    const saved = {...response, status: 'cancelled', output: [item]};
+    const body = {stream: true, tools: [{type: tool, name: 'lookup'}]};
+    assert.equal(await readResponseTerminal(prefix, {request: body, retrieveStored: () => saved}), saved);
+    assert.deepEqual(responseClientCalls(saved, {request: body}), []);
+    for (const output of [[], [{...item, call_id: 'c'}], [{...item, name: 'other'}],
+      [{...item, [key]: '{"b":1'}], [{...item, id: 'fc_b'}]]) {
+      await assert.rejects(readResponseTerminal(prefix, {request: body, retrieveStored: () => ({...saved, output})}),
+        ResponseStreamProtocolError);
+    }
+  }
+  const saved = {...response, status: 'cancelled'};
+  const opts = {request, retrieveStored: () => saved};
+  assert.equal(await readResponseTerminal(events.slice(0, -1), opts), saved);
+  call.arguments = '{"more":1}';
+  await assert.rejects(readResponseTerminal(events.slice(0, -1), opts), ResponseStreamProtocolError);
+});
 
 test('resume cannot change tools even if the new receipt agrees', async () => {
   const { request, response, events } = callFixture();
@@ -2174,6 +2262,20 @@ test('program contracts differ from direct and prior declarations', () => {
   assert.throws(() => readResponseResource(response, { request }), /arguments JSON/);
 });
 
+test('cancelled program rejects a changed snapshot', async () => {
+  const { program, request, response } = programFixture();
+  const saved = {...response, status: 'cancelled'};
+  for (const phase of ['added', 'done']) {
+    const frame = {type: 'response.output_item.' + phase, sequence_number: 1, output_index: 0, item: {...program}};
+    const cursor = new ResponseStreamCursor('r', 0);
+    const opts = {cursor, request, retrieveStored: () => saved};
+    assert.equal(await readResponseTerminal([frame], opts), saved);
+    frame.item.fingerprint = 'changed';
+    await assert.rejects(readResponseTerminal([frame], opts), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+  }
+});
+
 test('program snapshots hold the cursor until a successful retry', async () => {
   const { program, result, request, response } = programFixture();
   const cursor = new ResponseStreamCursor('r', 0);
@@ -2989,9 +3091,13 @@ test('a resumed managed result must match before advancing the cursor', async ()
     { type: 'response.completed', sequence_number: 6, response },
   ];
   const cursor = new ResponseStreamCursor('r', 4);
+  const saved = {...response, status: 'cancelled'};
+  const opts = {cursor, request, retrieveStored: () => saved};
+  await assert.rejects(readResponseTerminal(events.slice(0, 1), opts), ResponseStreamProtocolError);
   await assert.rejects(readResponseTerminal(events, { cursor, request }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 4);
   events[0].item = receipt;
+  assert.equal(await readResponseTerminal(events.slice(0, 1), opts), saved);
   assert.equal(await readResponseTerminal(events, { cursor, request }), response);
   assert.equal(cursor.sequence_number, 6);
 });
