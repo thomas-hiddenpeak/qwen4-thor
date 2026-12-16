@@ -1,4 +1,5 @@
 """Read a stored input-message page with the official Python SDK and q4t schema."""
+from decimal import InvalidOperation
 import hashlib
 import json
 from pathlib import Path
@@ -21,13 +22,21 @@ def stored_messages_validator(schema_path=None):
     })
 
 
-def _unique_fields(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError('duplicate field in stored message response')
-        result[key] = value
-    return result
+def _read_page(response):
+    from tools.serve_protocol.check_contract import strict_json
+
+    response.raise_for_status()
+    media = response.headers.get_list('content-type')
+    if (response.status_code != 200 or 'content-range' in response.headers or
+            len(media) != 1 or ',' in media[0] or
+            media[0].partition(';')[0].strip().lower() != 'application/json'):
+        raise ValueError('expected a complete stored message JSON page')
+    try:
+        # json.loads(bytes) also accepts UTF-16/32. Decode the wire contract
+        # first and retain exact numbers through validation of citation spans.
+        return strict_json(response.content.decode('utf-8'), native_numbers=True)
+    except (InvalidOperation, OverflowError, RecursionError) as exc:
+        raise ValueError('invalid stored message JSON') from exc
 
 
 def _check_slice(page, completion_id, query, expected_count):
@@ -86,8 +95,7 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
         raise ValueError('invalid stored message count')
     response = client.chat.completions.messages.with_raw_response.list(
         completion_id, **query).http_response
-    response.raise_for_status()
-    page = response.json(object_pairs_hook=_unique_fields)
+    page = _read_page(response)
     validator.validate(page)
     data = page['data']
     first = data[0]['id'] if data else None

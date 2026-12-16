@@ -118,6 +118,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+助手[拒绝部分响应和错误编码](evidence/serve-stored-page-http-20261216/README.md)。引用位置按原值校验，普通整数和浮点类型保持可用。若小数无法无损转成浮点数，读取器会保留 Decimal。
+
 仓库内的[分页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)按 q4t 生成的消息 ID 逐项核对请求归属和位置。已知原始输入消息数时，将下面的 `expected_count` 设为当时的输入条数，不计生成的回答。未知时用 `None`，此时无法证明升序末尾或倒序开头未被截去。ID 仅标识位置，不能认证正文。
 
 使用同一提交的声明和配套校验器，才能[核对展示内容与原始分段](evidence/serve-stored-projection-20261216/README.md)。若校验失败，保留上一页的成功位置，整页不用于续答。
