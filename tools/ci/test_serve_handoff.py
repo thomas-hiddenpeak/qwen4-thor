@@ -102,6 +102,36 @@ class ServeHandoffTest(unittest.TestCase):
             self.assertEqual(failure.exception.code, 2)
             self.assertEqual(summary.read_text(), success)
 
+    def test_text_includes_dependencies_impact_and_timing_during_a_pause(self):
+        tracks = [
+            dict(task='cold admission', level=2, depends_on=['maintenance', 'exclusive device'],
+                 blocks='cold guarantee only', user_window='deferred', estimate='half a day'),
+            dict(task='listen', level='human', depends_on=['retained speech']),
+            dict(task='soak', level='operator', estimate='24 hours'),
+        ]
+        self.queue['bounded_next']['tracks'] = tracks
+        commit = self.commit()
+        view = handoff.snapshot(self.root, commit, check=True)
+        rendered = StringIO()
+        with redirect_stdout(rendered):
+            handoff.describe(view)
+        output = rendered.getvalue()
+        self.assertIn('需单独满足的保证 · 3 项', output)
+        for line in ('- L2 · cold admission', '窗口 · deferred', '依赖 · maintenance',
+                     '依赖 · exclusive device', '影响 · cold guarantee only', '预计 · half a day',
+                     '- 人工复核 · listen', '- 用户执行 · soak', '预计 · 24 hours'):
+            self.assertIn(line, output)
+            self.assertNotIn(line, handoff.job_summary(view))
+        self.assertNotIn('cold admission', handoff.job_summary(view))
+        self.assertEqual(view['tracks'], tracks)
+
+    def test_older_track_without_optional_fields_remains_readable(self):
+        rendered = StringIO()
+        with redirect_stdout(rendered):
+            handoff.describe_track(dict(task='legacy', depends_on='one window'))
+        self.assertEqual(rendered.getvalue().splitlines(), [
+            '- 级别未记录 · legacy', '  依赖 · one window'])
+
     def test_status_cannot_replace_the_structured_facts(self):
         pub = self.record['publication']
         for text in (self.status.replace('默认 rev24', '默认 rev25'),

@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+从[有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)先看七项待办，再查已登记版本和独立客户端。`python3 -IB tools/ci/serve_handoff.py --check` 按同一提交列出验收级别、依赖、影响和预计工期。R07 已再次确认暂缓，冷启动计划与原摘要保留。
+
 1. 用 `git status -sb` 核对工作区，再读 `python3 -IB tools/ci/serve_handoff.py --check`。
    对照最新用户决定、未提交内容和在途操作。需要核对本机停止态时，使用[只读比对](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。
 2. 按[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)选择已有条件且能消除阻塞的工作。
