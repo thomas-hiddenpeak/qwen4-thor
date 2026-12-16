@@ -3100,7 +3100,8 @@
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-write-keys-20261216/README.md",
         "evidence/serve-conversation-write-memory-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5508,7 +5509,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10316,7 +10318,8 @@
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
         "evidence/serve-discovery-bindings-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11967,7 +11970,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18132,7 +18136,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20506,7 +20511,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-file-search-receipts-20261216/README.md"
+        "evidence/serve-file-search-receipts-20261216/README.md",
+        "evidence/serve-hosted-output-readers-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34971,6 +34977,23 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Bind native file search queries, projected results and citations across JSON, SSE and same-ID recovery."
+        },
+        "hosted_output_readers": {
+          "level": 1,
+          "verification": "evidence/serve-hosted-output-readers-20261216/change-validation.json",
+          "evidence": "evidence/serve-hosted-output-readers-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "dfe7df5b4d46cd58eeafdb6e7c450dc246fbee6b",
+          "installed": false,
+          "tests": 361,
+          "sdk_versions": 6,
+          "accepted": 300,
+          "rejected": 486,
+          "prior_unexpected_accepts": 486,
+          "file_search_regressions": 300,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Check web actions, pages, images and citations, interpreter logs and shell output events across both native readers."
         }
       }
     },
@@ -37163,6 +37186,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-hosted-output-readers-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-file-search-receipts-20261216/README.md",
+      "prior_sha256": "3120c7abba4dcea03490f0f230be049a29fa07fb60b5e8b7d64c8e4d5bf2449f",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "5b014f4c930e726e876291b87055827db9ad0d0ca2a49eef0b3d8b9adbe67209",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 72,
+      "simulated_get": 822,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-file-search-receipts-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-http-framing-20261216/README.md",
       "prior_sha256": "39d868b764d82601ac036761247974f64ccd487644a85edbfcc65ceb2ea5ced6",
@@ -37173,22 +37211,6 @@
       "sdk_versions": 6,
       "simulated_post": 180,
       "simulated_get": 162,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-http-framing-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-chat-reply-integrity-20261216/README.md",
-      "prior_sha256": "8ce212ca3ad1b4c0896542b31d9a8e1765dbf2bdee20a1fd2dd4e4d4a14d1cf5",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "39d868b764d82601ac036761247974f64ccd487644a85edbfcc65ceb2ea5ced6",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 0,
-      "python_stdlib": true,
-      "simulated_post": 39,
-      "simulated_get": 13,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -37283,7 +37305,8 @@
         "evidence/serve-discovery-bindings-20261216/change-validation.json",
         "evidence/serve-chat-reply-integrity-20261216/change-validation.json",
         "evidence/serve-http-framing-20261216/change-validation.json",
-        "evidence/serve-file-search-receipts-20261216/change-validation.json"
+        "evidence/serve-file-search-receipts-20261216/change-validation.json",
+        "evidence/serve-hosted-output-readers-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

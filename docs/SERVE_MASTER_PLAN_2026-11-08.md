@@ -1,5 +1,9 @@
 # Serve总目标重审：补齐能力，持续执行至全部计划完成
 
+## A07、A08、A11、A12、Q01、Q02 的托管工具输出
+
+Python 和 Node [Responses 客户端](evidence/serve-hosted-output-readers-20261216/README.md)核对网页来源和图片、解释器日志、Shell 输出及退出状态。六版 SDK 离线保留 300 次正常读取，拒绝前版放行的 486 个反例，另 300 次文件检索判断不变。361 项定向测试通过。
+
 ## A07、A08、A11、A12、Q01、Q02 的文件检索核验
 
 Python 和 Node [Responses 读取器](evidence/serve-file-search-receipts-20261216/README.md)核对文件检索的查询、命中、引用及断线补查。六版 SDK 离线保留 72 次正常读取，拒绝 228 个异常回包，其中 222 个前版会放行。343 项定向测试通过。

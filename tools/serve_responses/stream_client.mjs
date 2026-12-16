@@ -1139,7 +1139,7 @@ for (const [tool, steps] of [
   for (const step of steps) hostedEvents.set('response.' + tool + '.' + step, [tool, step]);
 }
 for (const [tool, tag] of [['mcp_call', 'mcp_call_arguments'], ['code_interpreter_call', 'code_interpreter_call_code'],
-  ['shell_call', 'shell_call_command']]) {
+  ['shell_call', 'shell_call_command'], ['shell_call_output', 'shell_call_output_content']]) {
   for (const step of ['delta', 'done']) hostedEvents.set('response.' + tag + '.' + step, [tool, step]);
 }
 hostedEvents.set('response.shell_call_command.added', ['shell_call', 'added']);
@@ -1216,11 +1216,121 @@ function mcpReceipt(item, id, decision) {
   } catch { invalid(); }
 }
 
+function interpreterOutput(item, projection, id) {
+  const { status, outputs } = item;
+  const complete = ['completed', 'failed'].includes(status);
+  if (!complete && outputs != null) throw new ResponseStreamProtocolError('Premature interpreter output', id);
+  if (complete && projection && projection.has('code_interpreter_call.outputs') !== (outputs != null)) {
+    throw new ResponseStreamProtocolError('Wrong interpreter output visibility', id);
+  }
+  if (outputs == null) return null;
+  if (!Array.isArray(outputs) || outputs.length !== 1) {
+    throw new ResponseStreamProtocolError('Invalid interpreter output', id);
+  }
+  const [entry] = outputs;
+  if (!keys(entry, ['type', 'logs']) || entry.type !== 'logs' ||
+      (entry.logs !== '' && !shortText(entry.logs, 68 << 10))) {
+    throw new ResponseStreamProtocolError('Invalid interpreter logs', id);
+  }
+  return createHash('sha256').update(entry.logs).digest('hex');
+}
+
+function shellRow(row, id) {
+  const result = row?.outcome;
+  const exit = keys(result, ['type', 'exit_code']) && result.type === 'exit' &&
+    validSequence(result.exit_code) && result.exit_code <= 255;
+  if (!keys(row, ['stdout', 'stderr', 'outcome']) ||
+      ![row.stdout, row.stderr].every(s => s === '' || shortText(s, 4 * 65536)) ||
+      codePoints(row.stdout) + codePoints(row.stderr) > 65536 ||
+      (!exit && !(keys(result, ['type']) && result.type === 'timeout'))) {
+    throw new ResponseStreamProtocolError('Invalid shell command result', id);
+  }
+  return toolDigest([row.stdout, row.stderr, result.exit_code ?? null], id);
+}
+
+function shellOutput(item, id) {
+  const { output, max_output_length: limit, status } = item;
+  if (!Array.isArray(output) || output.length > 64 || (!output.length && status === 'completed') ||
+      (limit != null && (!validSequence(limit) || limit > 2147483647))) {
+    throw new ResponseStreamProtocolError('Invalid shell output', id);
+  }
+  const digests = [];
+  let remaining = 65536;
+  for (const row of output) {
+    digests.push(shellRow(row, id));
+    const used = codePoints(row.stdout) + codePoints(row.stderr);
+    if (used > remaining || (limit != null && used > limit)) {
+      throw new ResponseStreamProtocolError('Shell output exceeded character limit', id);
+    }
+    remaining -= used;
+  }
+  return [limit ?? null, digests];
+}
+
+function shellEvent(phases, event, step, id) {
+  const index = event.command_index;
+  if (!validSequence(index) || index >= 64) throw new ResponseStreamProtocolError('Invalid shell result index', id);
+  if (!phases.length || phases.at(-1).done !== null) {
+    if (phases.length && index !== phases.at(-1).index + 1) {
+      throw new ResponseStreamProtocolError('Noncontiguous shell results', id);
+    }
+    const remaining = phases.at(-1)?.remaining ?? 65536;
+    phases.push({ index, stdout: [], stderr: [], done: null, remaining });
+  }
+  const part = phases.at(-1);
+  if (part.index !== index) throw new ResponseStreamProtocolError('Unfinished shell command', id);
+  if (step === 'done') {
+    if (!Array.isArray(event.output) || event.output.length !== 1) {
+      throw new ResponseStreamProtocolError('Expected one shell command result', id);
+    }
+    part.done = shellRow(event.output[0], id);
+    const before = phases.at(-2)?.remaining ?? 65536;
+    part.remaining = before - codePoints(event.output[0].stdout) - codePoints(event.output[0].stderr);
+    if (part.remaining < 0) throw new ResponseStreamProtocolError('Shell output exceeded character limit', id);
+    return part.done;
+  }
+  const delta = event.delta;
+  if (!object(delta) || !Object.keys(delta).length || Object.keys(delta).some(k => !['stdout', 'stderr'].includes(k))) {
+    throw new ResponseStreamProtocolError('Invalid shell output channel', id);
+  }
+  for (const [channel, text] of Object.entries(delta)) {
+    if (!shortText(text, 4 * 65536) || codePoints(text) > part.remaining) {
+      throw new ResponseStreamProtocolError('Invalid shell output fragment', id);
+    }
+    part.remaining -= codePoints(text);
+    part[channel].push(text);
+  }
+  return Object.values(delta).join('');
+}
+
+function verifyShellEvents(seen, item, digests, begins, ends, id) {
+  // Recovered program commands can publish a committed result without deltas.
+  const replay = item.caller?.type === 'program';
+  const last = seen.at(-1);
+  if ((begins && seen.length && seen[0].index !== 0) ||
+      (ends && (!last ? begins : last.index !== item.output.length - 1 || last.done == null))) {
+    throw new ResponseStreamProtocolError('Missing shell command output', id);
+  }
+  for (const [pos, part] of seen.entries()) {
+    const index = part.index;
+    if (index >= item.output.length || (part.done != null && part.done !== digests[index])) {
+      throw new ResponseStreamProtocolError('Shell result differs from terminal', id);
+    }
+    if (replay && !part.stdout.length && !part.stderr.length) continue;
+    for (const field of ['stdout', 'stderr']) {
+      if (!matchesSegment(part[field].join(''), item.output[index][field], begins || pos > 0, part.done != null)) {
+        throw new ResponseStreamProtocolError('Shell fragment differs from terminal', id);
+      }
+    }
+  }
+}
+
 function hostedInput(item, id) {
   if (item.type === 'mcp_list_tools') return mcpDirectory(item, id);
   if (item.type === 'shell_call') {
     const commands = item.action?.commands;
-    if (!Array.isArray(commands) || !commands.every(c => typeof c === 'string')) {
+    if (!Array.isArray(commands) || commands.length > 64 || (!commands.length && item.status === 'completed') ||
+        !commands.every(c => c === '' || shortText(c, 65536))) {
       throw new ResponseStreamProtocolError('Invalid shell commands', id);
     }
     return [...commands];
@@ -1249,6 +1359,7 @@ function hostedEvent(row, event, tool, step, id) {
   row.hosted = identity;
   row.snapshot = true;
   const phases = row.phases ??= [];
+  if (tool === 'shell_call_output') return shellEvent(phases, event, step, id);
   if (tool === 'shell_call') {
     const index = event.command_index;
     const data = step === 'delta' ? event.delta : event.command;
@@ -1267,14 +1378,16 @@ function hostedEvent(row, event, tool, step, id) {
   return data;
 }
 
-function verifyHosted(row, snapshot, id) {
-  const { type, status, payload: [, data] } = snapshot;
+function verifyHosted(row, snapshot, item, id) {
+  const { type, status } = snapshot;
+  let data = snapshot.payload[1];
   const identity = [type, type === 'shell_call' ? null : snapshot.id];
   if (row.hosted && !sameFields(row.hosted, identity)) {
     throw new ResponseStreamProtocolError('Wrong hosted event identity', id);
   }
   const seen = row.phases ?? [];
   const begins = !!row.start, ends = !!row.done;
+  if (type === 'shell_call_output') return verifyShellEvents(seen, item, data[1], begins, ends, id);
   const expected = [];
   if (type === 'shell_call') {
     // Native shell emits each added/delta pair before the ordered done events.
@@ -1294,7 +1407,11 @@ function verifyHosted(row, snapshot, id) {
       expected.push('interpreting');
       if (status === 'completed') expected.push('completed');
     }
-    const initial = begins ? row.start.payload[1] : '';
+    let initial = begins ? row.start.payload[1] : '';
+    if (type === 'code_interpreter_call') {
+      data = data[0];
+      if (begins) initial = initial[0];
+    }
     if ((row.end != null && row.end !== data) ||
         !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null)) {
       throw new ResponseStreamProtocolError('Hosted input differs from terminal', id);
@@ -1329,6 +1446,12 @@ function hostedIdentity(item, id) {
       throw new ResponseStreamProtocolError('Invalid shell caller', id);
     }
     if (item.type === 'shell_call') {
+      for (const limit of [item.action?.max_output_length, item.action?.timeout_ms]) {
+        if (limit != null && (!validSequence(limit) || limit > 2147483647)) {
+          throw new ResponseStreamProtocolError('Invalid shell action limit', id);
+        }
+        fields.push(String(limit ?? null));
+      }
       fields.push(item.environment?.type);
       if (item.environment?.type === 'container_reference') fields.push(item.environment.container_id);
       else if (item.environment?.type !== 'local') {
@@ -1348,7 +1471,7 @@ function hostedIdentity(item, id) {
 function checkNativeBudget(output, limit, id, managed) {
   let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
-  const shells = new Map(), agents = new Map();
+  const shells = new Map(), commands = new Map(), agents = new Map();
   for (const item of output) {
     const { type, status, call_id: call, caller } = item ?? {};
     if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
@@ -1376,7 +1499,14 @@ function checkNativeBudget(output, limit, id, managed) {
       }
       if (type === 'shell_call') {
         shells.set(call, item.environment.type === 'local' ? null : owner);
+        commands.set(call, item.action);
       } else {
+        const action = commands.get(call);
+        if (action && (action.commands.length !== item.output.length ||
+            (action.max_output_length ?? null) !== (item.max_output_length ?? null) ||
+            (action.timeout_ms == null && item.output.some(r => r.outcome.type === 'timeout')))) {
+          throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
+        }
         // A recovered hosted dispatch can emit just its output.
         shells.set(call, null);
         used++;
@@ -1589,6 +1719,159 @@ function programMedia(payload, id) {
   }
 }
 
+function webHost(value, id) {
+  // Match the native normalized form without fetching or rewriting any URL.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search URL', id); };
+  if (typeof value !== 'string' || value.length > 8193 || /[^\x21-\x7e]|[#\\]/.test(value)) invalid();
+  const match = /^https?:\/\/(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::([0-9]+))?\/.*/.exec(value);
+  if (!match || (match[2] && !(Number(match[2]) >= 1 && Number(match[2]) <= 65535))) invalid();
+  let host = match[1];
+  if (host.startsWith('[')) {
+    host = host.slice(1, -1);
+    if (isIP(host) !== 6) invalid();
+  } else {
+    if (host.length > 253) invalid();
+    host = host.replace(/\.$/, '');
+    if (host.split('.').some(label => !label || label.length > 63 ||
+        label.startsWith('-') || label.endsWith('-'))) invalid();
+  }
+  return host;
+}
+
+function webLimit(tool, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search limits', id); };
+  const domains = key => {
+    const names = tool.filters?.[key] ?? [];
+    if (!Array.isArray(names) || names.length > 100) invalid();
+    return names.map(name => {
+      if (!shortText(name, 253) || /[^A-Za-z0-9.-]/.test(name)) invalid();
+      return webHost('https://' + name.toLowerCase() + '/', id);
+    });
+  };
+  const size = tool.search_context_size ?? 'medium';
+  const types = tool.search_content_types ?? ['text'];
+  const count = tool.image_settings?.max_results ?? 10;
+  const caption = tool.image_settings?.caption ?? false;
+  if (!['low', 'medium', 'high'].includes(size) || !Array.isArray(types) ||
+      !Number.isInteger(count) || count < 1 || count > 128 || typeof caption !== 'boolean') invalid();
+  return { preview: tool.type.startsWith('web_search_preview'), pages: { low: 4, medium: 8, high: 16 }[size],
+    count: types.includes('image') ? count : 0, caption,
+    allowed: domains('allowed_domains'), blocked: domains('blocked_domains') };
+}
+
+function webReceipt(item, id, catalog, projection) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search receipt', id); };
+  if (!catalog.webLimits.length && catalog.closed && catalog.hasInput) {
+    throw new ResponseStreamProtocolError('Undeclared web search', id);
+  }
+  const { action, status, results } = item;
+  const complete = status === 'completed';
+  if (!object(action) || !['in_progress', 'searching', 'completed', 'failed', 'incomplete'].includes(status)) invalid();
+  const { type, sources, queries, url, pattern } = action;
+  const hosts = new Set();
+  let command, urls = null, images = null;
+  if (type === 'search') {
+    if (Object.keys(action).some(k => !['type', 'query', 'queries', 'sources'].includes(k)) ||
+        !Array.isArray(queries) || !queries.length || queries.length > 16 || action.query !== queries[0]) invalid();
+    let bytes = 0;
+    for (const query of queries) {
+      if (!shortText(query, 16384) || query.includes('\0')) invalid();
+      bytes += Buffer.byteLength(query);
+    }
+    if (bytes > 16384) invalid();
+    command = [type, queries];
+    if (projection && projection.has('web_search_call.action.sources') !== (sources != null)) invalid();
+    if (sources != null) {
+      if (!Array.isArray(sources) || sources.length > 16 || (sources.length && !complete)) invalid();
+      urls = [];
+      for (const source of sources) {
+        if (!keys(source, ['type', 'url']) || source.type !== 'url') invalid();
+        hosts.add(webHost(source.url, id));
+        urls.push(source.url);
+      }
+    }
+  } else if (type === 'open_page' || type === 'find_in_page') {
+    if (!keys(action, type === 'open_page' ? ['type', 'url'] : ['type', 'url', 'pattern'])) invalid();
+    hosts.add(webHost(url, id));
+    if (type === 'find_in_page' && (!shortText(pattern, 4096) || pattern.includes('\0'))) invalid();
+    command = [type, url, pattern ?? null];
+  } else invalid();
+  const identity = toolDigest(command, id);
+  if (!complete) {
+    if (results != null) invalid();
+    return [identity, null];
+  }
+  if (projection && projection.has('web_search_call.results') !== (results != null)) invalid();
+  let captions = false;
+  if (results != null) {
+    if (!Array.isArray(results) || results.length > 128) invalid();
+    const dimensions = ['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height'];
+    const fields = ['type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', ...dimensions];
+    images = [];
+    for (const image of results) {
+      if (image?.type !== 'image_result' || Object.keys(image).some(k => !fields.includes(k))) invalid();
+      const { source_website_url: page, image_url: src, caption } = image;
+      hosts.add(webHost(page, id));
+      webHost(src, id);
+      if (urls && !urls.includes(page)) invalid();
+      if (caption != null) {
+        if (!shortText(caption, 4096) || caption.includes('\0')) invalid();
+        captions = true;
+      }
+      if (image.thumbnail_url != null) webHost(image.thumbnail_url, id);
+      if (dimensions.some(k => image[k] != null && !Number.isSafeInteger(image[k]))) invalid();
+      images.push(image);
+    }
+  }
+  const permits = ({ preview, pages, count, caption, allowed, blocked }) => {
+    if (catalog.actionChoices && !catalog.actionChoices.some(
+      k => webSearchTypes.includes(k) && k.startsWith('web_search_preview') === preview)) return false;
+    if (urls?.length > pages || images?.length > count || (captions && !caption)) return false;
+    for (const host of hosts) {
+      const matches = domain => host === domain || host.endsWith('.' + domain);
+      if ((allowed.length && !allowed.some(matches)) || blocked.some(matches)) return false;
+    }
+    return true;
+  };
+  if (catalog.webLimits.length && !catalog.webLimits.some(permits)) invalid();
+  return [identity, toolDigest([urls, images], id)];
+}
+
+function checkWebCitations(resource, id, catalog) {
+  if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'web_search_call')) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid web search citation', id); };
+  const urls = new Set();
+  let known = catalog.closed && catalog.hasInput && !catalog.priorWeb;
+  for (const item of resource.output) {
+    if (item?.type === 'web_search_call' && item.status === 'completed') {
+      if (item.action.sources == null) known = false; // A prior page can also redirect.
+      else for (const source of item.action.sources) urls.add(source.url);
+    }
+    if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (!Array.isArray(part?.annotations)) continue;
+      // Native annotations are grouped by URL. Walk the text in code point order.
+      const refs = part.annotations.filter(ref => ref?.type === 'url_citation');
+      if (!refs.length) continue;
+      const text = part.text;
+      if (typeof text !== 'string' || refs.some(ref => !validSequence(ref.start_index))) invalid();
+      let point = 0, offset = 0;
+      for (const { url, start_index: start, end_index: end } of refs.sort((a, b) => a.start_index - b.start_index)) {
+        webHost(url, id);
+        const marker = '[source](<' + url.replaceAll('<', '%3C').replaceAll('>', '%3E') + '>)';
+        if (!validSequence(end) || end !== start + marker.length || (known && !urls.has(url))) invalid();
+        while (point < start && offset < text.length) {
+          offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+          point++;
+        }
+        if (point !== start || !text.startsWith(marker, offset)) invalid();
+        point = end;
+        offset += marker.length;
+      }
+    }
+  }
+}
+
 function checkFileCitations(resource, id) {
   if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'file_search_call')) return;
   const sources = new Map();
@@ -1687,7 +1970,7 @@ function fileReceipt(item, id, catalog, visible) {
   return createHash('sha256').update(JSON.stringify([queries, rows], sortedKeys)).digest('hex');
 }
 
-function snapshotItem(item, id, catalog, fileResults) {
+function snapshotItem(item, id, catalog, projection) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
   if (actionTypes.includes(type)) return actionSnapshot(item, id);
@@ -1695,7 +1978,14 @@ function snapshotItem(item, id, catalog, fileResults) {
     if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
       throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
     }
-    const data = type === 'file_search_call' ? fileReceipt(item, id, catalog, fileResults) : hostedInput(item, id);
+    let data;
+    if (type === 'file_search_call') {
+      data = fileReceipt(item, id, catalog, projection?.has('file_search_call.results'));
+    } else if (type === 'web_search_call') data = webReceipt(item, id, catalog, projection);
+    else if (type === 'shell_call_output') data = shellOutput(item, id);
+    else if (type === 'code_interpreter_call') data = [hostedInput(item, id), interpreterOutput(item, projection, id)];
+    else data = hostedInput(item, id);
+    if (type === 'shell_call' || type === 'code_interpreter_call') catalog.verifyContainer(item, id);
     const payload = [hostedIdentity(item, id), data];
     return { type, id: item.id, call: null, status: status ?? null, payload };
   }
@@ -1916,6 +2206,10 @@ class Catalog {
     this.endedPrograms = new Set();
     this.directOnly = true;
     this.fileLimits = [];
+    this.webLimits = [];
+    this.priorWeb = Array.isArray(input) && input.some(
+      item => ['web_search_call', 'item_reference'].includes(item?.type));
+    this.containers = new Map();
     this.actions = new Map();
     this.mcp = new Map();
     this.mcpChoices = null;
@@ -1943,9 +2237,15 @@ class Catalog {
     const declared = new Set();
     for (const tool of tools) {
       if (tool?.type === 'file_search') this.fileLimits.push(fileLimit(tool, id));
+      if (webSearchTypes.includes(tool?.type)) this.webLimits.push(webLimit(tool, id));
       if (tool?.type === 'mcp') {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
+      }
+      if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
+        this.containers.set('code_interpreter_call', tool.container);
+      } else if (tool?.type === 'shell' && tool.environment?.type === 'container_reference') {
+        this.containers.set('shell_call', tool.environment.container_id);
       }
       if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
@@ -2018,6 +2318,15 @@ class Catalog {
     const owners = this.actions.get(family);
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
+  }
+  verifyContainer(item, id) {
+    const owner = this.containers.get(item.type);
+    if (owner == null) return;
+    if (item.type === 'shell_call') {
+      if (item.caller?.type === 'program') return;
+      item = item.environment;
+    } else if (/^ci_p_[0-9a-f]{56}$/.test(item.id)) return; // A sealed child owns its workspace.
+    if (item?.container_id !== owner) throw new ResponseStreamProtocolError('Tool container differs from request', id);
   }
   permitsHosted(type, identifier, parents) {
     if (type === 'code_interpreter_call') {
@@ -2169,8 +2478,8 @@ class Catalog {
 
 function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude) {
   // A GET can expose stored results that the original creation did not select.
-  const fileResults = request == null ? null :
-    (retrievalInclude ?? request.include ?? []).includes('file_search_call.results');
+  const projection = request == null ? null :
+    new Set(retrievalInclude ?? request.include ?? []);
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
@@ -2225,7 +2534,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
   }
-  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, fileResults });
+  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, projection });
 }
 
 function refused(output) {
@@ -2241,8 +2550,8 @@ function refused(output) {
 
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(catalog, permits, suffix, { single, required, prewarm, plain, fileResults }) {
-    this.fileResults = fileResults;
+  constructor(catalog, permits, suffix, { single, required, prewarm, plain, projection }) {
+    this.projection = projection;
     this.catalog = catalog;
     this.plain = plain;
     this.permits = permits;
@@ -2288,7 +2597,7 @@ class Calls {
         throw new ResponseStreamProtocolError('Conflicting tool snapshot', id);
       }
       row.snapshot = true;
-      row[key] = snapshotItem(event.item, id, this.catalog, this.fileResults);
+      row[key] = snapshotItem(event.item, id, this.catalog, this.projection);
       if (event.item.type === 'mcp_call') {
         // Interrupted items remain diagnostic. Completed responses still
         // reject unfinished calls in checkNativeBudget.
@@ -2331,14 +2640,21 @@ class Calls {
   }
   verify(resource, id, stored) {
     if (resource.status !== 'completed') {
-      // A later failure does not change the visibility of an earlier search.
+      // A later failure does not change the visibility of a completed tool.
       if (Array.isArray(resource.output)) {
         for (const [index, item] of resource.output.entries()) {
-          if (item?.type !== 'file_search_call') continue;
-          const receipt = snapshotItem(item, id, this.catalog, this.fileResults);
-          const done = this.rows.get(index)?.done;
+          if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output'].includes(item?.type)) continue;
+          const receipt = snapshotItem(item, id, this.catalog, this.projection);
+          const { start, done } = this.rows.get(index) ?? {};
           if (done && !isDeepStrictEqual(done, receipt)) {
-            throw new ResponseStreamProtocolError('File search differs from terminal', id);
+            throw new ResponseStreamProtocolError('Hosted result differs from terminal', id);
+          }
+          if (start && receipt.type === 'web_search_call') {
+            const [identity, [action]] = receipt.payload;
+            const opened = { ...receipt, status: 'in_progress', payload: [identity, [action, null]] };
+            if (!isDeepStrictEqual(start, opened)) {
+              throw new ResponseStreamProtocolError('Web action differs from terminal', id);
+            }
           }
         }
       }
@@ -2404,7 +2720,7 @@ class Calls {
       }
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
-        const snapshot = snapshotItem(item, id, this.catalog, this.fileResults);
+        const snapshot = snapshotItem(item, id, this.catalog, this.projection);
         if (item.type !== 'program_output' && callIds.has(snapshot.call)) {
           throw new ResponseStreamProtocolError('Duplicate tool snapshot identity', id);
         }
@@ -2421,8 +2737,10 @@ class Calls {
           else if (hostedRunning.includes(item.type)) {
             let [identity, data] = snapshot.payload;
             if (item.type === 'file_search_call') data = null;
+            else if (item.type === 'web_search_call') data = [data[0], null];
             else if (item.type === 'shell_call') data = [];
-            else if (item.type === 'code_interpreter_call') data = '';
+            else if (item.type === 'shell_call_output') data = [data[0], []];
+            else if (item.type === 'code_interpreter_call') data = ['', null];
             else if (item.type === 'mcp_call' && row.start?.type === item.type) {
               data = row.start.payload[1]; // Resumed calls can start with complete arguments.
             }
@@ -2433,7 +2751,7 @@ class Calls {
               (!row.start && !this.suffix) || (!row.done && !stored)) {
             throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
           }
-          if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, id);
+          if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, item, id);
           else if (row.hosted) throw new ResponseStreamProtocolError('Hosted event replaces snapshot', id);
           matched++;
         } else if (!stored && !this.suffix) {
@@ -3007,7 +3325,10 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
-  if (calls) checkFileCitations(resource, id);
+  if (calls) {
+    checkFileCitations(resource, id);
+    checkWebCitations(resource, id, calls.catalog);
+  }
   checkTextStates(resource, id);
   probabilities?.verify(resource, id);
   const answer = verifyAnswer(resource, id, format, calls);
