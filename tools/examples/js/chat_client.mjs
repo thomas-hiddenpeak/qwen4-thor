@@ -1,6 +1,8 @@
 // Node consumer for Q4T's parsed text profile. The caller executes tools.
 import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+import { isIP } from 'node:net';
+import { domainToASCII, domainToUnicode } from 'node:url';
 import { nodeFetch } from './node_transport.mjs';
 
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
@@ -578,6 +580,133 @@ function multiple(a, b) {
   return !remainder;
 }
 
+// BEGIN shared receipt strings (also shipped as standalone Responses reader)
+// Match src/server/schema_string.cpp locally. No DNS, locale or network I/O.
+const leapDates = new Set(`
+1972-06-30 1972-12-31 1973-12-31 1974-12-31 1975-12-31 1976-12-31 1977-12-31
+1978-12-31 1979-12-31 1981-06-30 1982-06-30 1983-06-30 1985-06-30 1987-12-31
+1989-12-31 1990-12-31 1992-06-30 1993-06-30 1994-06-30 1995-12-31 1997-06-30
+1998-12-31 2005-12-31 2008-12-31 2012-06-30 2015-06-30 2016-12-31
+`.trim().split(/\s+/));
+
+function schemaClock(value, day) {
+  const match = /^([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]+)?(?:[Zz]|([+-])([0-9]{2}):([0-9]{2}))$/.exec(value);
+  if (!match) return false;
+  const [, h, m, s, sign, oh = 0, om = 0] = match;
+  if (+h > 23 || +m > 59 || +oh > 23 || +om > 59) return false;
+  if (s !== '60') return +s < 60;
+  const offset = (oh * 60 + +om) * (sign === '-' ? -1 : 1);
+  const utc = h * 60 + +m - offset;
+  if ((utc + 1440) % 1440 !== 1439) return false;
+  return !day || leapDates.has(new Date(day.getTime() + utc * 60000).toISOString().slice(0, 10));
+}
+
+function durationPart(text, order) {
+  const part = /[0-9]+([A-Z])/y;
+  let last;
+  while (part.lastIndex < text.length) {
+    const match = part.exec(text);
+    if (!match) return false;
+    const unit = order.indexOf(match[1]);
+    if (unit < 0 || (last !== undefined && unit !== last + 1)) return false;
+    last = unit;
+  }
+  return true;
+}
+
+function schemaIp(value, version) {
+  return value.length <= 45 && !/[%\0]/.test(value) && isIP(value) === version;
+}
+
+function schemaBidi(chars) {
+  // RFC 5893 §2. Among IDNA letters and digits in the RTL blocks, separate
+  // the two digit classes from R/AL. N'Ko and Adlam digits are themselves R.
+  const arabic = c => /[\u0660-\u0669\u{10d30}-\u{10d39}]/u.test(c);
+  const european = c => /[0-9\u06f0-\u06f9]/.test(c);
+  const rtl = c => /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff\u{10800}-\u{10fff}\u{1e800}-\u{1efff}]/u.test(c) &&
+    /[\p{L}\u05f3\u05f4\u06fd\u06fe\u07c0-\u07c9\u{1e950}-\u{1e959}]/u.test(c);
+  if (!chars.some(rtl) && !chars.some(arabic)) return true;
+  if (!rtl(chars[0]) || (chars.some(arabic) && chars.some(european))) return false;
+  let validEnd = false;
+  for (const c of chars) {
+    if (/\p{Mn}/u.test(c)) continue;
+    validEnd = rtl(c) || arabic(c) || european(c);
+    if (!validEnd && /[\p{L}\p{Nd}\p{Mc}\u3007]/u.test(c)) return false;
+  }
+  return validEnd;
+}
+
+function schemaALabel(label) {
+  // Validate a single A-label. The suffix keeps numeric labels out of URL IP parsing.
+  const domain = label + '.invalid';
+  const decoded = domainToUnicode(domain);
+  if (!decoded || domainToASCII(decoded) !== domain) return false;
+  const word = decoded.slice(0, -'.invalid'.length);
+  if (!/[^\x00-\x7f]/.test(word) || /^[-\p{M}]|-$/u.test(word) ||
+      /[\u0640\u07fa\u302e\u302f\u3031-\u3035\u303b\u1100-\u11ff\ua960-\ua97c\ud7b0-\ud7fb]/u.test(word) ||
+      (/[٠-٩]/.test(word) && /[۰-۹]/.test(word))) return false;
+  const chars = [...word];
+  if (!schemaBidi(chars) || (chars[2] === '-' && chars[3] === '-')) return false;
+  // Apply RFC 5892 CONTEXTO in addition to the URL implementation's joiner checks.
+  return chars.every((c, i) => {
+    if (c === '·') return chars[i-1] === 'l' && chars[i+1] === 'l';
+    if (c === '͵') return /\p{Script=Greek}/u.test(chars[i+1] ?? '');
+    if (c === '׳' || c === '״') return /\p{Script=Hebrew}/u.test(chars[i-1] ?? '');
+    if (c === '・') return /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u.test(word);
+    return /^[-\p{Ll}\p{Lu}\p{Lo}\p{Nd}\p{Lm}\p{Mn}\p{Mc}ßς۽۾་〇\u200c\u200d]$/u.test(c);
+  });
+}
+
+function schemaHost(value) {
+  if (!value.length || value.length > 253 || /[^\x00-\x7f]/.test(value)) return false;
+  return value.toLowerCase().split('.').every(label =>
+    /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label) &&
+    (!label.startsWith('xn--') || schemaALabel(label)));
+}
+
+function schemaEmail(value) {
+  if (!value.length || value.length > 254 || /[^\x00-\x7f]/.test(value)) return false;
+  let at;
+  if (value.startsWith('"')) {
+    const prefix = /^"(?:[ !#-\[\]-~]|\\[ -~])*"@/.exec(value);
+    if (!prefix) return false;
+    at = prefix[0].length - 1;
+  } else {
+    at = value.indexOf('@');
+    if (!value.slice(0, at).split('.').every(s => /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+$/.test(s))) return false;
+  }
+  if (at <= 0 || at > 64) return false;
+  const domain = value.slice(at + 1);
+  if (!domain.startsWith('[') || !domain.endsWith(']')) return schemaHost(domain);
+  const literal = domain.slice(1, -1);
+  if (/^ipv6:/i.test(literal)) return schemaIp(literal.slice(5), 6);
+  return schemaIp(literal, 4) || /^[0-9a-zA-Z-]*[0-9a-zA-Z]:[!-Z^-~]+$/.test(literal);
+}
+
+function schemaFormatValid(fmt, value) {
+  if (fmt === 'date' || fmt === 'date-time') {
+    const prefix = value.slice(0, 10);
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(prefix)) return false;
+    const day = new Date(prefix + 'T00:00:00Z');
+    if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== prefix) return false;
+    if (fmt === 'date') return value.length === 10;
+    return value.length >= 20 && /[Tt]/.test(value[10]) && schemaClock(value.slice(11), day);
+  }
+  if (fmt === 'time') return schemaClock(value);
+  if (fmt === 'duration') {
+    if (value.length < 3 || value[0] !== 'P') return false;
+    if (value.endsWith('W')) return /^P[0-9]+W$/.test(value);
+    const t = value.indexOf('T');
+    if (t < 0) return durationPart(value.slice(1), 'YMD');
+    return t + 1 < value.length && durationPart(value.slice(1, t), 'YMD') &&
+      durationPart(value.slice(t + 1), 'HMS');
+  }
+  if (fmt === 'uuid') return /^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/.test(value);
+  if (fmt === 'ipv4' || fmt === 'ipv6') return schemaIp(value, fmt === 'ipv4' ? 4 : 6);
+  if (fmt === 'hostname') return schemaHost(value);
+  return fmt === 'email' && schemaEmail(value);
+}
+
 function literalMatches(value, pattern) {
   // Only compare anchored literals. Never compile an untrusted schema regex.
   const literal = pattern.slice(1, -1);
@@ -585,6 +714,7 @@ function literalMatches(value, pattern) {
       !/^(?:[^\\.*+?()[\]{}|^$]|\\[\\.*+?()[\]{}|^$/-])*$/.test(literal)) return true;
   return value === literal.replace(/\\(.)/g, '$1');
 }
+// END shared receipt strings
 
 function schemaCheck(root, reason) {
   const targets = new Map();
@@ -654,6 +784,7 @@ function schemaCheck(root, reason) {
       let length = 0;
       for (const _ of value) length++;
       return length >= (node.minLength ?? 0) && length <= (node.maxLength ?? Infinity) &&
+        (!Object.hasOwn(node, 'format') || schemaFormatValid(node.format, value)) &&
         literalMatches(value, pattern);
     }
     return true;

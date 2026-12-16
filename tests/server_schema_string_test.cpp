@@ -62,6 +62,19 @@ Q4T_TEST(schema_string_format_ipv4_corpus) { return Corpus("ipv4"); }
 Q4T_TEST(schema_string_format_ipv6_corpus) { return Corpus("ipv6"); }
 Q4T_TEST(schema_string_format_uuid_corpus) { return Corpus("uuid"); }
 
+Q4T_TEST(schema_string_idna_bidi_digits_are_checked_per_label) {
+  for (const char* label : {"xn--0-ymc5o", "XN--0-YMC6O", "xn--1-zhc94b",
+                            "xn--1-ymc5213r"}) {
+    Q4T_CHECK(!SchemaFormatValid("hostname", label));
+    Q4T_CHECK(!SchemaFormatValid("email", std::string("a@") + label));
+  }
+  Q4T_CHECK(SchemaFormatValid("hostname", "xn--1-zhc"));
+  Q4T_CHECK(SchemaFormatValid("hostname", "XN--0-GYC"));
+  Q4T_CHECK(SchemaFormatValid("hostname", "xn--ngba1o.123"));
+  Q4T_CHECK(SchemaFormatValid("email", "a@xn--ngba1o.123"));
+  return true;
+}
+
 Q4T_TEST(schema_string_idna_missing_and_resource_are_not_invalid_data) {
   bool missing = false, memory = false, backend = false;
   try {

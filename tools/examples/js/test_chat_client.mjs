@@ -1892,6 +1892,29 @@ test('structured value contract matches Python and preserves numeric lexemes', a
   }
 });
 
+test('schema formats apply before tool dispatch', () => {
+  const folder = new URL('../../../tests/fixtures/schema_formats/', import.meta.url);
+  for (const { file } of JSON.parse(readFileSync(new URL('identity.json', folder))).files) {
+    if (file === 'LICENSE') continue;
+    for (const group of JSON.parse(readFileSync(new URL(file, folder)))) {
+      const rule = { type: 'string', format: group.schema.format };
+      const parameters = { type: 'object', properties: { value: rule }, required: ['value'] };
+      const body = readRequest(false);
+      Object.assign(body.tools[0].function, { strict: true, parameters });
+      for (const { data, valid, description } of group.tests) {
+        if (typeof data !== 'string') continue;
+        const fn = { name: 'read', arguments: JSON.stringify({ value: data }) };
+        const message = { role: 'assistant', content: null,
+          tool_calls: [{ id: 'c', type: 'function', function: fn }] };
+        const answer = { message, finish_reason: 'tool_calls' };
+        if (valid) validateToolSelection(body, answer);
+        else assert.throws(() => validateToolSelection(body, answer, { preserveToolArguments: true }),
+          /arguments do not match/, description);
+      }
+    }
+  }
+});
+
 test('strict tool parameters apply to legacy calls and error feedback before dispatch', async () => {
   for (const legacy of [true, false]) {
     const body = readRequest(false, legacy);

@@ -831,6 +831,36 @@ test('executable arguments must be an unambiguous object even without a request'
   assert.equal(readResponseResource(response), response);
 });
 
+test('format failure does not release a call or advance a cursor', async () => {
+  const { request, call, response, events } = callFixture();
+  const parameters = { type: 'object', required: ['at'], properties: { at: { type: 'string', format: 'date' } } };
+  Object.assign(request.tools[0], { strict: true, parameters });
+  const raw = '{"at":"1900-02-29"}';
+  call.arguments = events[2].delta = events[3].arguments = events[4].item.arguments = raw;
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(events, { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.throws(() => responseClientCalls(response, { request }), ResponseStreamProtocolError);
+  request.tools[0].strict = false;
+  assert.deepEqual(responseClientCalls(response, { request }), [call]);
+});
+
+test('format and literal apply through references', () => {
+  const check = value => {
+    const { schema, response, request } = structuredFixture(JSON.stringify({ n: value }));
+    const rule = { type: 'string', format: 'hostname', pattern: '^docs\\.test$' };
+    schema.properties.n = { anyOf: [{ type: 'null' }, rule] };
+    return () => readResponseResource(response, { request });
+  };
+  for (const value of [null, 'docs.test']) check(value)();
+  for (const value of ['docsXtest', 'other.test']) assert.throws(check(value), ResponseStreamProtocolError);
+  for (const [format, value] of [['hostname', 'xn--0-ymc5o'], ['duration', 'P' + '9'.repeat(65536)]]) {
+    const { schema, response, request } = structuredFixture(JSON.stringify({ n: value }));
+    schema.properties.n = { type: 'string', format };
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+});
+
 test('nested parameters use exact decimal values, typed equality and local references', () => {
   const { request, call, response } = callFixture();
   const leaf = { type: 'number', minimum: -2, exclusiveMaximum: 3, multipleOf: 0.25 };
@@ -2436,6 +2466,25 @@ function promptFrames() {
   return readFileSync(url, 'utf8').split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => JSON.parse(line.slice(5)));
 }
+
+test('prompts keep explicit tool bindings and subsequent replacements', async () => {
+  const frames = promptFrames();
+  const final = frames.at(-1).response;
+  const tool = structuredClone(final.tools[0]);
+  tool.strict = true;
+  const request = { prompt: final.prompt, tools: [tool] };
+  assert.deepEqual(responseClientCalls(final, { request }), final.output);
+  tool.parameters.properties.path = { type: 'string', format: 'hostname' };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 2);
+  assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
+  request.input = [{ type: 'additional_tools', tools: final.tools }];
+  assert.deepEqual(responseClientCalls(final, { request }), final.output);
+  delete request.input;
+  Object.assign(tool, { strict: false, allowed_callers: ['programmatic'] });
+  assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
+});
 
 test('tool dispatch requires the original prompt and selected version', () => {
   const resource = promptFrames().at(-1).response;

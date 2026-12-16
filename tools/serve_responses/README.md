@@ -255,7 +255,13 @@ still use the declared parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
 only check the visible contract. They do not infer server normalization.
 
-The isolated server worker checks patterns and formats. Validate the full
+The [standalone readers](../../docs/evidence/serve-reader-formats-20261216/README.md) check
+`date`, `time`, `date-time`, `duration`, `uuid`, `ipv4`, `ipv6`, `email` and
+`hostname` as well as anchored literals like `^docs/MODEL\.md$`. The native
+worker evaluates general regular expressions. An explicit eager declaration
+remains binding with a prompt or a previous response. A later opaque input
+can hide a replacement. Confirm the effective definition before dispatch.
+Validate the full
 application schema, tenant, paths and permissions before running a tool.
 Keep exact numeric semantics when decoding the arguments for execution.
 The readers bundled in rev784 predate the argument and usage checks.
