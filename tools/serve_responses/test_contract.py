@@ -107,6 +107,32 @@ def wire_values(root):
 
 class ApplicationContract(unittest.TestCase):
 
+    def test_history_citation_and_token_domains(self):
+        ref = dict(type='url_citation', url='doc:release', title='来源', start_index=0, end_index=1)
+        token = dict(token='a', bytes=[97], logprob=0)
+        score = dict(token, top_logprobs=[token])
+        part = dict(type='output_text', text='a', annotations=[ref], logprobs=[score])
+        item = dict(type='message', role='assistant', id='msg_a', status='completed', content=[part])
+        container = dict(type='container_file_citation', file_id='f-1', container_id='box',
+                         filename='目录.md', start_index=0, end_index=1)
+        for name in ('input_item', 'conversation_item', 'agent_output_message'):
+            saved = dict(item, agent={'agent_name': 'reader'}) if name == 'agent_output_message' else item
+            self.assertFalse(errors(saved, name), name)
+            def changed(**patch):
+                return errors(dict(saved, content=[dict(part, **patch)]), name)
+            self.assertFalse(changed(annotations=[container]))
+            for invalid in (dict(ref, url='x\n'), dict(ref, url='relative'), dict(ref, end_index=0),
+                            dict(ref, start_index=-1), dict(ref, start_index=0.5),
+                            dict(container, filename='..'), dict(container, filename='a/b'),
+                            dict(container, container_id='bad\n'), dict(container, file_id=''),
+                            dict(type='file_path', file_id='f', index=-1)):
+                with self.subTest(name=name, ref=invalid):
+                    self.assertTrue(changed(annotations=[invalid]))
+            for patch in (dict(logprob=0.1), dict(bytes=[256]), dict(bytes=[-1]), dict(bytes=[0.5])):
+                with self.subTest(name=name, patch=patch):
+                    self.assertTrue(changed(logprobs=[dict(score, **patch)]))
+                    self.assertTrue(changed(logprobs=[dict(score, top_logprobs=[dict(token, **patch)])]))
+
     def test_live_create_transport_and_private_sip_configuration(self):
         transport = dict(type='sip', destination='+12125550123', trunk=dict(
             provider_url='sips:carrier.example.com', caller_number='+12125550100',

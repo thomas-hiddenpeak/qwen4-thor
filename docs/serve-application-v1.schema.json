@@ -601,13 +601,17 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "filename": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/55"
@@ -631,10 +635,14 @@
       "type": "object",
       "properties": {
         "end_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 1
         },
         "start_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "title": {
           "$ref": "#/$defs/3"
@@ -643,7 +651,9 @@
           "$ref": "#/$defs/57"
         },
         "url": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 8192
         }
       },
       "required": [
@@ -662,19 +672,30 @@
       "type": "object",
       "properties": {
         "container_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "end_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 1
         },
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "filename": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 1024
         },
         "start_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/59"
@@ -697,10 +718,13 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/61"
@@ -733,10 +757,16 @@
       "type": "object",
       "properties": {
         "bytes": {
-          "$ref": "#/$defs/65"
+          "$ref": "#/$defs/65",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
         },
         "logprob": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "maximum": 0
         },
         "token": {
           "$ref": "#/$defs/3"
@@ -769,10 +799,16 @@
       "type": "object",
       "properties": {
         "bytes": {
-          "$ref": "#/$defs/65"
+          "$ref": "#/$defs/65",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
         },
         "logprob": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "maximum": 0
         },
         "token": {
           "$ref": "#/$defs/3"
@@ -14672,13 +14708,17 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "filename": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/55"
@@ -14696,10 +14736,14 @@
       "type": "object",
       "properties": {
         "end_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 1
         },
         "start_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "title": {
           "$ref": "#/$defs/3"
@@ -14708,7 +14752,9 @@
           "$ref": "#/$defs/57"
         },
         "url": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 8192
         }
       },
       "required": [
@@ -14724,19 +14770,30 @@
       "type": "object",
       "properties": {
         "container_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "end_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 1
         },
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "filename": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1,
+          "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 1024
         },
         "start_index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/59"
@@ -14756,10 +14813,13 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/3"
+          "$ref": "#/$defs/3",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/54"
+          "$ref": "#/$defs/54",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/61"
@@ -73813,13 +73873,17 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1
         },
         "filename": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/agent_27"
@@ -73840,10 +73904,14 @@
       "type": "object",
       "properties": {
         "end_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 1
         },
         "start_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "title": {
           "$ref": "#/$defs/agent_15"
@@ -73852,7 +73920,9 @@
           "$ref": "#/$defs/agent_29"
         },
         "url": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 8192
         }
       },
       "required": [
@@ -73871,19 +73941,30 @@
       "type": "object",
       "properties": {
         "container_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "end_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 1
         },
         "file_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "filename": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 1024
         },
         "start_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/agent_31"
@@ -74064,13 +74145,17 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1
         },
         "filename": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/agent_27"
@@ -74088,10 +74173,14 @@
       "type": "object",
       "properties": {
         "end_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 1
         },
         "start_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "title": {
           "$ref": "#/$defs/agent_15"
@@ -74100,7 +74189,9 @@
           "$ref": "#/$defs/agent_29"
         },
         "url": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 8192
         }
       },
       "required": [
@@ -74116,19 +74207,30 @@
       "type": "object",
       "properties": {
         "container_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "end_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 1
         },
         "file_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
         },
         "filename": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1,
+          "pattern": "^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+          "x-q4t-max-utf8-bytes": 1024
         },
         "start_index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/agent_31"
@@ -74148,10 +74250,13 @@
       "type": "object",
       "properties": {
         "file_id": {
-          "$ref": "#/$defs/agent_15"
+          "$ref": "#/$defs/agent_15",
+          "minLength": 1
         },
         "index": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "type": "integer",
+          "minimum": 0
         },
         "type": {
           "$ref": "#/$defs/agent_48"
@@ -74184,10 +74289,16 @@
       "type": "object",
       "properties": {
         "bytes": {
-          "$ref": "#/$defs/agent_52"
+          "$ref": "#/$defs/agent_52",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
         },
         "logprob": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "maximum": 0
         },
         "token": {
           "$ref": "#/$defs/agent_15"
@@ -74220,10 +74331,16 @@
       "type": "object",
       "properties": {
         "bytes": {
-          "$ref": "#/$defs/agent_52"
+          "$ref": "#/$defs/agent_52",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          }
         },
         "logprob": {
-          "$ref": "#/$defs/agent_3"
+          "$ref": "#/$defs/agent_3",
+          "maximum": 0
         },
         "token": {
           "$ref": "#/$defs/agent_15"

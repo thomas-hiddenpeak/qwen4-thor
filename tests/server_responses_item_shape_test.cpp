@@ -10,6 +10,94 @@
 #include "q4t/trace/sha256.h"
 #include "q4t/test.h"
 
+Q4T_TEST(responses_history_citations_are_relative_to_each_text_part) {
+  using namespace q4t::server;
+  for (const auto shape :
+       {ResponsesItemShape::kInput, ResponsesItemShape::kConversation}) {
+    for (const bool agent : {false, true}) {
+      if (agent && shape == ResponsesItemShape::kConversation) continue;
+      const std::string head =
+          R"({"type":"message","id":"msg_a","role":"assistant",)" +
+          std::string(agent ? R"("agent":{"agent_name":"reviewer"},)" : "") +
+          R"("status":"completed","content":[
+              {"type":"output_text","text":"earlier","annotations":[]},
+              {"type":"output_text","text":"中🌱","annotations":[)";
+      const auto check = [&](std::string ref, std::string field) {
+        q4t::io::Json item;
+        if (!q4t::io::ParseJson(head + ref + "]}]}", &item, true)) return false;
+        ChatPlanError error;
+        const auto status =
+            ValidateResponsesItemShape(item, shape, &error, "items[2]", agent);
+        if (field.empty()) return status.ok();
+        return !status && error.http_status == 400 &&
+               error.code == "invalid_request" &&
+               error.param == "items[2].content[1].annotations[0]." + field;
+      };
+      const std::string url = R"({"type":"url_citation","url":"doc:a",)"
+                              R"("title":"","start_index":1,"end_index":)";
+      Q4T_CHECK(check(url + "2}", ""));
+      for (const auto* end : {"0", "1", "1.5", "3", "7", "2.00000000000000001"})
+        Q4T_CHECK(check(url + end + "}", "end_index"));
+      Q4T_CHECK(check(R"({"type":"file_path","file_id":"f","index":0})", ""));
+      Q4T_CHECK(check(R"({"type":"file_path","file_id":"f","index":-1})",
+                      "index"));
+      Q4T_CHECK(check(R"({"type":"file_citation","file_id":"f",
+                          "index":2,"filename":"file"})", ""));
+      Q4T_CHECK(check(R"({"type":"container_file_citation","file_id":"f",
+                          "filename":"../x","container_id":"box",
+                          "start_index":0,"end_index":1})", "filename"));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_history_checks_multi_agent_output_before_replay) {
+  using namespace q4t::server;
+  q4t::io::Json item;
+  Q4T_CHECK(q4t::io::ParseJson(R"({
+    "type":"multi_agent_call_output","action":"list_agents","call_id":"ac",
+    "output":[{"type":"output_text","text":"🌱","annotations":[
+       {"type":"file_citation","file_id":"f","index":2,"filename":"a"}]}]
+  })", &item, true));
+  ChatPlanError error;
+  Q4T_CHECK(!ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
+                                        &error, "input[4]", true));
+  Q4T_CHECK(error.http_status == 400 &&
+            error.param == "input[4].output[0].annotations[0].index");
+  return true;
+}
+
+Q4T_TEST(responses_history_checks_sampled_and_alternative_tokens) {
+  using namespace q4t::server;
+  const auto check = [](std::string score, std::string candidate,
+                        std::string field) {
+    const auto wire =
+        R"({"type":"message","id":"msg_a","role":"assistant",)"
+        R"("status":"completed","content":[{"type":"output_text",)"
+        R"("text":"a","annotations":[],"logprobs":[{"token":"a",)" +
+        score + R"(,"top_logprobs":[{"token":"b",)" + candidate + "}]}]}]}";
+    q4t::io::Json item;
+    if (!q4t::io::ParseJson(wire, &item, true)) return false;
+    ChatPlanError error;
+    const auto status = ValidateResponsesItemShape(
+        item, ResponsesItemShape::kInput, &error, "input[0]");
+    if (field.empty()) return status.ok();
+    return !status && error.http_status == 400 &&
+           error.param == "input[0].content[0].logprobs[0]." + field;
+  };
+  const std::string valid = R"("bytes":[0,255],"logprob":0)";
+  Q4T_CHECK(check(valid, valid, ""));
+  for (const auto* byte : {"-1", "256", "1.5", "1.00000000000000001"}) {
+    const auto bad = std::string(R"("logprob":-2,"bytes":[0,)") + byte + "]";
+    Q4T_CHECK(check(bad, valid, "bytes[1]"));
+    Q4T_CHECK(check(valid, bad, "top_logprobs[0].bytes[1]"));
+  }
+  const std::string positive = R"("bytes":[],"logprob":0.1)";
+  Q4T_CHECK(check(positive, valid, "logprob"));
+  Q4T_CHECK(check(valid, positive, "top_logprobs[0].logprob"));
+  return true;
+}
+
 Q4T_TEST(responses_item_shape_matches_actual_sdk_type_oracle) {
   namespace fs = std::filesystem;
   using namespace q4t::server;

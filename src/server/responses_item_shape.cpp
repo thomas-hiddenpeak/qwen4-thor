@@ -1,15 +1,18 @@
 #include "q4t/server/responses_item_shape.h"
 
 #include <algorithm>
+#include <cmath>
 #include <unordered_set>
 
 #include "q4t/io/base64.h"
 #include "q4t/server/application_routes.h"
+#include "q4t/server/completion_response.h"
 #include "q4t/server/decision_plan.h"
 #include "q4t/server/decision_types_data.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/live_shape.h"
 #include "q4t/server/live_types_data.h"
+#include "q4t/server/mcp_content.h"
 #include "q4t/server/multi_agent_types_data.h"
 #include "q4t/server/agent_session.h"
 #include "q4t/server/agent_environment.h"
@@ -253,6 +256,131 @@ class Validator {
   bool field_bounds_;
   size_t work_ = 0;
 };
+Status InvalidMetadata(ChatPlanError* error, std::string path,
+                       const char* message) {
+  *error = {"invalid_request", std::move(path), 400};
+  return Status::Fail(message);
+}
+
+// The SDK graph checks types, but uses number for both offsets and bytes.
+// Input citations are relative to the original part, before prompt rendering.
+Status CheckCitation(const Json& ref, size_t length, const std::string& path,
+                     ChatPlanError* error) {
+  const auto type = ref.GetString("type");
+  const bool container = type == "container_file_citation";
+  if (type == "url_citation") {
+    const auto* uri = ref.Find("url");
+    if (!uri || !uri->IsString() || !McpResourceUri(uri->str))
+      return InvalidMetadata(error, path + ".url",
+                             "Citation requires an absolute URI");
+  } else {
+    if (!container && type != "file_path" && type != "file_citation")
+      return InvalidMetadata(error, path + ".type", "Unknown citation type");
+    const auto* file = ref.Find("file_id");
+    if (!file || !file->IsString() || file->str.empty() ||
+        (container && !ValidApplicationId(file->str)))
+      return InvalidMetadata(error, path + ".file_id",
+                             "Invalid citation file ID");
+    if (container && !ValidApplicationId(ref.GetString("container_id")))
+      return InvalidMetadata(error, path + ".container_id",
+                             "Invalid citation container ID");
+    if (type != "file_path") {
+      const auto* name = ref.Find("filename");
+      if (!name || !name->IsString())
+        return InvalidMetadata(error, path + ".filename",
+                               "Missing citation filename");
+      const auto& value = name->str;
+      if (value.empty() ||
+          (container &&
+           (value.size() > 1024 || value == "." || value == ".." ||
+            std::ranges::any_of(value, [](unsigned char c) {
+              return c < 32 || c == 127 || c == '/' || c == '\\' || c == ':';
+            }))))
+        return InvalidMetadata(error, path + ".filename",
+                               "Invalid citation filename");
+    }
+  }
+  const auto offset = [&](const char* field) -> Status {
+    const auto* value = ref.Find(field);
+    if (!value || !IsInputInteger(*value) || value->number < 0 ||
+        value->number > static_cast<double>(length))
+      return InvalidMetadata(error, path + "." + field,
+                             "Citation offset outside text part");
+    return {};
+  };
+  if (type == "file_path" || type == "file_citation") return offset("index");
+  auto status = offset("start_index");
+  if (status) status = offset("end_index");
+  if (!status) return status;
+  if (ref.Find("end_index")->number <= ref.Find("start_index")->number)
+    return InvalidMetadata(error, path + ".end_index",
+                           "Citation requires a nonempty range");
+  return {};
+}
+
+Status CheckScore(const Json& row, const std::string& path,
+                  ChatPlanError* error) {
+  const auto* score = row.Find("logprob");
+  if (!score || !score->IsNumber() || !std::isfinite(score->number) ||
+      score->number > 0)
+    return InvalidMetadata(error, path + ".logprob",
+                           "Invalid token log probability");
+  const auto* bytes = row.GetArray("bytes");
+  if (!bytes)
+    return InvalidMetadata(error, path + ".bytes", "Missing token bytes");
+  for (size_t i = 0; i < bytes->array.size(); ++i) {
+    const auto& byte = bytes->array[i];
+    if (!IsInputInteger(byte) || byte.number < 0 || byte.number > 255)
+      return InvalidMetadata(error, path + ".bytes[" + std::to_string(i) + ']',
+                             "Expected a token byte");
+  }
+  return {};
+}
+
+// Never look up cited resources or rewrite a stored message on read.
+Status CheckHistoryParts(const Json& item, const char* field,
+                         std::string_view path, ChatPlanError* error) {
+  const auto* parts = item.GetArray(field);
+  if (!parts) return {};
+  for (size_t i = 0; i < parts->array.size(); ++i) {
+    const auto& part = parts->array[i];
+    if (part.GetString("type") != "output_text") continue;
+    const auto base = FieldPath(path, field) + '[' + std::to_string(i) + ']';
+    if (const auto* refs = part.GetArray("annotations");
+        refs && !refs->array.empty()) {
+      const auto* text = part.Find("text");
+      if (!text || !text->IsString())
+        return InvalidMetadata(error, base + ".text", "Missing cited text");
+      const auto length = Utf8Characters(text->str);
+      for (size_t j = 0; j < refs->array.size(); ++j) {
+        auto status = CheckCitation(
+            refs->array[j], length,
+            base + ".annotations[" + std::to_string(j) + ']', error);
+        if (!status) return status;
+      }
+    }
+    const auto* scores = part.GetArray("logprobs");
+    if (!scores) continue;
+    for (size_t j = 0; j < scores->array.size(); ++j) {
+      const auto& row = scores->array[j];
+      const auto at = base + ".logprobs[" + std::to_string(j) + ']';
+      auto status = CheckScore(row, at, error);
+      if (!status) return status;
+      const auto* top = row.GetArray("top_logprobs");
+      if (!top)
+        return InvalidMetadata(error, at + ".top_logprobs",
+                               "Missing token candidates");
+      for (size_t k = 0; k < top->array.size(); ++k) {
+        status = CheckScore(top->array[k],
+                            at + ".top_logprobs[" + std::to_string(k) + ']',
+                            error);
+        if (!status) return status;
+      }
+    }
+  }
+  return {};
+}
+
 Status Validate(const Graph& graph, const Json& item, const char* root,
                 ChatPlanError* error, std::string_view path,
                 bool field_bounds = false) {
@@ -297,6 +425,16 @@ Status CheckInlineFile(const Json& file, const std::string& param,
 }
 
 }  // namespace
+
+Status ValidateResponsesHistoryMetadata(const Json& item, std::string_view path,
+                                        ChatPlanError* error) {
+  if (!error) return Status::Fail("Missing history validation error owner");
+  if (item.GetString("type") == "multi_agent_call_output")
+    return CheckHistoryParts(item, "output", path, error);
+  if (item.GetString("role") == "assistant")
+    return CheckHistoryParts(item, "content", path, error);
+  return {};
+}
 
 Status vault_detail::ValidateCredential(const Json& value, CredentialShape shape,
                                       ChatPlanError* error) {
@@ -600,19 +738,26 @@ Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
                                   bool multi_agent) {
   if (multi_agent && shape != ResponsesItemShape::kConversation) {
     const auto type = item.GetString("type");
-    if (type == "message" && item.GetString("role") == "assistant" &&
-        item.Has("agent"))
-      return ValidateMultiAgentShape(item, MultiAgentShape::kOutputMessage,
-                                     error, path);
     const bool input = shape == ResponsesItemShape::kInput;
+    if (type == "message" && item.GetString("role") == "assistant" &&
+        item.Has("agent")) {
+      auto status = ValidateMultiAgentShape(
+          item, MultiAgentShape::kOutputMessage, error, path);
+      if (!status || !input) return status;
+      return ValidateResponsesHistoryMetadata(item, path, error);
+    }
     if (type == "multi_agent_call")
       return ValidateMultiAgentShape(item, input ? MultiAgentShape::kInputCall
                                                  : MultiAgentShape::kOutputCall,
                                      error, path);
-    if (type == "multi_agent_call_output")
-      return ValidateMultiAgentShape(item, input ? MultiAgentShape::kInputResult
-                                                 : MultiAgentShape::kOutputResult,
-                                     error, path);
+    if (type == "multi_agent_call_output") {
+      auto status = ValidateMultiAgentShape(
+          item, input ? MultiAgentShape::kInputResult
+                      : MultiAgentShape::kOutputResult,
+          error, path);
+      if (!status || !input) return status;
+      return ValidateResponsesHistoryMetadata(item, path, error);
+    }
   }
   // A compact window can be submitted verbatim. Its retained user, system
   // and developer messages have both a resource identity and input content.
@@ -636,6 +781,8 @@ Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
                          ? "conversation_item"
                          : "";
   auto status = Validate(Types(), item, root, error, path);
+  if (status && shape != ResponsesItemShape::kOutput)
+    status = ValidateResponsesHistoryMetadata(item, path, error);
   if (status && item.GetString("type") == "local_shell_call_output" &&
       item.Has("call_id") && item.GetString("call_id").empty()) {
     *error = {"invalid_request", FieldPath(path, "call_id"), 400};

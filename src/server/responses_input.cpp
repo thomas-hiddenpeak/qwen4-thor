@@ -789,6 +789,9 @@ Status NormalizeResponsesInput(const io::Json& request,
                                                    : MultiAgentShape::kInputResult,
                                   error, path)
         : ItemMetadata(item, path, error);
+    // References, prior turns and conversation items may predate the current
+    // admission checks. Validate the original text before adding annotations.
+    if (status) status = ValidateResponsesHistoryMetadata(item, path, error);
     if (!status) return status;
     if (Nonnull(item, "id") && !item_ids.insert(item.GetString("id")).second)
       return Invalid(error, path + ".id", "duplicate input item ID");

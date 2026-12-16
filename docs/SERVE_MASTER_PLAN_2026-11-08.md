@@ -26,6 +26,8 @@
 
 ## A01 和 A12 的消息字段组合
 
+[Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。设备仍为 rev792。其余条件字段、媒体输入和模型投影继续保留。
+
 [Chat 嵌套消息和工具历史](evidence/serve-nested-presence-review-20261217/README.md)的 826 个不同请求在五处声明校验和两条原生路径结论一致。接受 145 个，拒绝 681 个。L1 仅核对输入准入。保留真实媒体准备、运行时投影和其他 SDK 组合。
 
 ## A01、A07、A08、A12、Q01 和 Q02 的 Responses 回执客户端

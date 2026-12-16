@@ -58,6 +58,10 @@
 证据目录里的 Markdown 也参与引用核对，原始文件属性和内容保持不变。
 后续按[接续与发行规则](DOCUMENTATION.md#里程碑与自主复核)核对实际执行与误报。
 
+## Responses 历史消息的输入校验
+
+[Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。设备仍为 rev792。
+
 ## Chat 输入准入复核
 
 [Chat 嵌套消息和工具历史](evidence/serve-nested-presence-review-20261217/README.md)的 826 个不同请求在五处声明校验和两条原生路径结论一致。接受 145 个，拒绝 681 个。L1 仅核对输入准入。未更改设备与独立客户端。
