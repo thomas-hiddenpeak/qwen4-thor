@@ -2436,7 +2436,7 @@ test('MCP approval snapshots survive mutation and reject a bad prefix before GET
 });
 
 function hostedFixture() {
-  const file = { type: 'file_search_call', id: 'fs_a', status: 'completed' };
+  const file = { type: 'file_search_call', id: 'fs_a', status: 'completed', queries: ['q'], results: null };
   const web = { type: 'web_search_call', id: 'ws_a', status: 'completed' };
   const request = { max_tool_calls: 1 };
   const response = { object: 'response', id: 'r', status: 'completed', max_tool_calls: 64, output: [file, web] };
@@ -2476,7 +2476,7 @@ test('selector failure on lookup preserves only progress', async () => {
   const events = [
     { type: 'response.created', response: { id: 'r' }, sequence_number: 0 },
     { type: 'response.in_progress', response: { id: 'r' }, sequence_number: 1 },
-    { type: 'response.output_item.added', item: { ...file, status: 'in_progress' },
+    { type: 'response.output_item.added', item: { ...file, status: 'in_progress', queries: [] },
       output_index: 0, sequence_number: 2 },
   ];
   for (const count of [2, 3]) {
@@ -2611,7 +2611,7 @@ test('limit is pinned before iteration and retrieval holds the public cursor', a
     request.max_tool_calls = 2;
     yield { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
     yield { type: 'response.output_item.added', sequence_number: 1, output_index: 0,
-      item: { ...file, status: 'in_progress' } };
+      item: { ...file, status: 'in_progress', queries: [] } };
   }
   const cursor = new ResponseStreamCursor('r');
   await assert.rejects(readResponseTerminal(events(), { cursor, request, retrieveStored: () => response }), /budget/);
@@ -3018,4 +3018,103 @@ test('freeze the prompt variables before the first event', async () => {
     yield { type: 'response.completed', response };
   }
   await assert.rejects(readResponseTerminal(changed(), { request: { prompt } }), /prompt/);
+});
+
+function fileSearchReceipt() {
+  const tool = { type: 'file_search', vector_store_ids: ['vs_a'], max_num_results: 2,
+    ranking_options: { score_threshold: 0.75 } };
+  const request = { input: 'Find PLE', tools: [tool], include: ['file_search_call.results'] };
+  const hit = { file_id: 'file_x', filename: '模型.md', text: 'PLE', score: 0.9,
+    attributes: { approved: true, rank: 1, source: 'a' } };
+  const item = { type: 'file_search_call', id: 'fs_a', status: 'completed',
+    queries: ['PLE SSD'], results: [hit] };
+  const end = overrides => ({ object: 'response', id: 'r', status: 'completed',
+    output: [{ ...item, ...overrides }] });
+  return { tool, request, hit, item, end };
+}
+
+test('stored file results use the selected GET projection', () => {
+  const { request, hit, end } = fileSearchReceipt();
+  const hidden = { ...request, include: [] };
+  for (const [options, results] of [[{ request: hidden }, null], [{ request }, [hit]],
+    [{ request: hidden, retrievalInclude: request.include }, [hit]], [{ request, retrievalInclude: [] }, null]]) {
+    const resource = end({ results });
+    assert.equal(readResponseResource(resource, options), resource);
+    assert.throws(() => readResponseResource(end({ results: results == null ? [] : null }), options),
+      ResponseStreamProtocolError);
+  }
+  readResponseResource(end({ results: [] }), { request });
+  readResponseResource(end({ results: null, status: 'incomplete' }), { request });
+  assert.throws(() => readResponseResource(end({ status: 'incomplete' }), { request }), ResponseStreamProtocolError);
+});
+
+test('file results honor query, result and per-declaration limits', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  for (const queries of [[], [''], Array(17).fill('a'), ['你'.repeat(21846)], [false], ['x', '\ud800']]) {
+    assert.throws(() => readResponseResource(end({ queries }), { request }), ResponseStreamProtocolError);
+  }
+  for (const change of [{ file_id: 'f' }, { filename: '' }, { score: true }, { score: -0.1 },
+    { score: 1.1 }, { score: 0.7 }, { text: '' }, { text: 3 }, { attributes: { nested: {} } },
+    { attributes: { key: '𐀀'.repeat(513) } }]) {
+    assert.throws(() => readResponseResource(end({ results: [{ ...hit, ...change }] }), { request }),
+      ResponseStreamProtocolError);
+  }
+  const results = [hit, { ...hit, text: 'second', score: 0.85, attributes: null }];
+  readResponseResource(end({ results }), { request });
+  for (const tools of [[], [{ ...tool, max_num_results: 1 },
+    { ...tool, ranking_options: { score_threshold: 0.95 } }]]) {
+    assert.throws(() => readResponseResource(end({ results }), { request: { ...request, tools } }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('partial terminal does not relax file visibility', () => {
+  const { request, end } = fileSearchReceipt();
+  for (const terminal of [{ status: 'failed', error: { code: 'server_error', message: 'failure' } },
+    { status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }, { status: 'cancelled' }]) {
+    const resource = { ...end(), ...terminal };
+    readResponseResource(resource, { request });
+    assert.throws(() => readResponseResource(resource, { request, retrievalInclude: [] }),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('file citations use preceding hits and Unicode positions', () => {
+  const { request, end } = fileSearchReceipt();
+  const text = '📄 模型[file:file_x]。';
+  const ref = { type: 'file_citation', file_id: 'file_x', filename: '模型.md', index: [...text].length - 1 };
+  const part = { type: 'output_text', text, annotations: [ref] };
+  const resource = end();
+  resource.output.push({ type: 'message', id: 'm', role: 'assistant', status: 'completed', content: [part] });
+  readResponseResource(resource, { request });
+  for (const change of [{ index: text.length - 1 }, { filename: 'other' }, { file_id: 'file_other' }]) {
+    part.annotations = [{ ...ref, ...change }];
+    assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+  }
+  part.annotations = [ref];
+  resource.output.reverse();
+  assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+});
+
+test('file search holds its cursor if an SDK object changes after done', async () => {
+  for (const field of ['queries', 'text', 'score', 'attributes', 'filename']) {
+    const { request, item, end } = fileSearchReceipt();
+    function* events() {
+      yield { type: 'response.created', response: { id: 'r' }, sequence_number: 0 };
+      yield { type: 'response.output_item.added', output_index: 0, sequence_number: 1,
+        item: { ...item, queries: [], results: null, status: 'in_progress' } };
+      for (const [i, phase] of ['in_progress', 'searching', 'completed'].entries()) {
+        yield { type: 'response.file_search_call.' + phase, output_index: 0, item_id: 'fs_a', sequence_number: i + 2 };
+      }
+      yield { type: 'response.output_item.done', output_index: 0, item, sequence_number: 5 };
+      if (field === 'queries') item.queries[0] = 'changed';
+      else if (field === 'attributes') item.results[0].attributes.rank = 3;
+      else item.results[0][field] = field === 'score' ? 0.8 : 'changed';
+      yield { type: 'response.completed', sequence_number: 6, response: end(item) };
+    }
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal(events(), { request, cursor }), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, 0);
+    assert.equal(cursor.terminal, false);
+  }
 });

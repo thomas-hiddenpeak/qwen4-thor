@@ -1805,7 +1805,118 @@ def _program_media(payload, rid):
             invalid()
 
 
-def _snapshot_item(item, response_id):
+def _check_file_citations(resource, rid):
+    """Bind native [file:...] markers to preceding searches in output order."""
+    output = _field(resource, 'output')
+    if not isinstance(output, list) or not any(_field(t, 'type') == 'file_search_call' for t in output):
+        return
+    sources, hidden = {}, False
+    for item in output:
+        kind = _field(item, 'type')
+        if kind == 'file_search_call' and _field(item, 'status') == 'completed':
+            rows = _field(item, 'results')
+            if rows is None:
+                hidden = True
+            else:
+                for row in rows:
+                    sources.setdefault(_field(row, 'file_id'), _field(row, 'filename'))
+        parts = _field(item, 'content')
+        if kind != 'message' or not isinstance(parts, list):
+            continue
+        for part in parts:
+            text, refs = _field(part, 'text'), _field(part, 'annotations')
+            if not isinstance(refs, list):
+                continue
+            last = 0
+            for ref in refs:
+                if _field(ref, 'type') != 'file_citation':
+                    continue
+                file_id, filename, end = (_field(ref, k) for k in ('file_id', 'filename', 'index'))
+                if (not isinstance(text, str) or not _short_text(file_id, 128)
+                        or not _short_text(filename, 1024) or not _valid_sequence(end)
+                        or end > len(text) or (not hidden and sources.get(file_id) != filename)):
+                    raise ResponseStreamProtocolError('Invalid file search citation', rid)
+                marker = '[file:' + file_id + ']'
+                start = end - len(marker)
+                if start < last or text[start:end] != marker:
+                    raise ResponseStreamProtocolError('Invalid file search citation span', rid)
+                last = end
+
+
+def _file_projection(request, retrieval_include, probabilities):
+    if probabilities is None:  # No original request. Still check shape and event identity.
+        return None
+    # The server retains search evidence even when the create projection hides it.
+    selectors = request.get('include') if retrieval_include is None else retrieval_include
+    return 'file_search_call.results' in (selectors or ())
+
+
+def _file_limit(tool, rid):
+    limit = _field(tool, 'max_num_results')
+    threshold = _field(_field(tool, 'ranking_options'), 'score_threshold')
+    limit = 10 if limit is None else limit
+    threshold = 0 if threshold is None else threshold
+    if (type(limit) not in (int, float) or not 1 <= limit <= 50 or int(limit) != limit
+            or type(threshold) not in (int, float) or not 0 <= threshold <= 1):
+        raise ResponseStreamProtocolError('Invalid file search limits', rid)
+    return limit, threshold
+
+
+def _file_receipt(item, rid, catalog, visible):
+    """Freeze native file-search evidence without retaining retrieved documents."""
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid file search receipt', rid)
+
+    if not catalog.file_limits and catalog.closed and catalog.has_input:
+        raise ResponseStreamProtocolError('Undeclared file search', rid)
+    status, queries, results = (_field(item, k) for k in ('status', 'queries', 'results'))
+    if (not isinstance(queries, list) or len(queries) > 16
+            or any(not _short_text(q, 65536) for q in queries)
+            or sum(len(q.encode()) for q in queries) > 65536):
+        invalid()
+    if status != 'completed':
+        if results is not None or (status == 'in_progress' and queries):
+            invalid()
+        if status == 'in_progress':
+            return None
+    elif not queries or (visible is not None and visible != (results is not None)):
+        invalid()
+    rows = None
+    if results is not None:
+        if not isinstance(results, list) or len(results) > 50:
+            invalid()
+        rows, remaining, minimum = [], 16 << 20, 1
+        for result in results:
+            row = _supplied_fields(result, rid, 'file search result')
+            if set(row) != {'file_id', 'filename', 'text', 'score', 'attributes'}:
+                invalid()
+            file_id, filename, score = row['file_id'], row['filename'], row['score']
+            attrs, text = row['attributes'], row['text']
+            if (not isinstance(file_id, str) or not re.fullmatch(r'file_[a-zA-Z0-9_-]{0,123}', file_id)
+                    or not _short_text(filename, 1024) or type(score) not in (int, float)
+                    or not 0 <= score <= 1 or not _short_text(text, remaining)):
+                invalid()
+            if attrs is not None:
+                if not isinstance(attrs, Mapping) or len(attrs) > 16:
+                    invalid()
+                for key, value in attrs.items():
+                    if (not isinstance(key, str) or len(key) > 64
+                            or not (isinstance(value, str) and len(value) <= 512
+                                    or type(value) in (bool, int, float))):
+                        invalid()
+            body = text.encode()
+            remaining -= len(body)
+            minimum = min(minimum, score)
+            rows.append((file_id, filename, float(score), attrs, hashlib.sha256(body).hexdigest()))
+        # The native item carries no declaration index. One whole declaration
+        # must explain this page, even if several searches were offered.
+        if catalog.file_limits and not any(len(rows) <= limit and minimum >= threshold
+                                           for limit, threshold in catalog.file_limits):
+            invalid()
+    return _json_digest([queries, rows], rid, 'file search receipt').hex()
+
+
+def _snapshot_item(item, response_id, catalog=None, file_results=None):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
     if kind in _ACTION_TYPES:
@@ -1813,7 +1924,9 @@ def _snapshot_item(item, response_id):
     if kind in _HOSTED_TYPES:
         if not _short_text(identifier, 1024) or (kind not in _HOSTED_RUNNING and status is not None):
             raise ResponseStreamProtocolError('Invalid hosted snapshot', response_id)
-        payload = (_hosted_identity(item, kind, response_id), _hosted_input(item, kind, response_id))
+        data = (_file_receipt(item, response_id, catalog, file_results) if kind == 'file_search_call'
+                else _hosted_input(item, kind, response_id))
+        payload = (_hosted_identity(item, kind, response_id), data)
         return kind, identifier, None, None, status, payload
     if kind in _PROGRAM_TYPES:
         if not _short_text(identifier, 1024) or not _short_text(call, 256):
@@ -2058,6 +2171,7 @@ class _Catalog:
         self.prior_programs = set()
         self.ended_programs = set()
         self.direct_only = True
+        self.file_limits = []
         self.actions = {}
         self.mcp = {}
         self.mcp_choices = None
@@ -2086,6 +2200,8 @@ class _Catalog:
         declared = set()
         for tool in tools:
             kind = _field(tool, 'type')
+            if kind == 'file_search':
+                self.file_limits.append(_file_limit(tool, rid))
             if kind == 'mcp':
                 label = _field(tool, 'server_label')
                 if not _short_text(label, 256):
@@ -2304,7 +2420,8 @@ class _Catalog:
                 _check_schema_value(value, binding[0], rid, 'Function arguments differ from declaration')
 
 
-def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None):
+def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=None, tool_history=None,
+               file_results=None):
     """Freeze identities and direct-call limits before consuming the first event."""
     tools, choice = request.get('tools'), request.get('tool_choice')
     single = request.get('parallel_tool_calls') is False
@@ -2369,7 +2486,7 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
             family == t and (target == name or (space and target == space + '.' + name))
             for t, target in selectors)
     return _Calls(catalog, permits, suffix, single=single or named, required=required,
-                  prewarm=prewarm, plain=plain)
+                  prewarm=prewarm, plain=plain, file_results=file_results)
 
 
 def _refused(output):
@@ -2389,7 +2506,8 @@ def _refused(output):
 class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
-    def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain):
+    def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain, file_results):
+        self.file_results = file_results
         self.catalog = catalog
         self.plain = plain
         self.permits = permits
@@ -2434,7 +2552,7 @@ class _Calls:
             if len(row) > 1 and ('snapshot' not in row or key == 'start'):
                 raise ResponseStreamProtocolError('Conflicting tool snapshot', response_id)
             row['snapshot'] = True
-            row[key] = _snapshot_item(item, response_id)
+            row[key] = _snapshot_item(item, response_id, self.catalog, self.file_results)
             if _field(item, 'type') == 'mcp_call':
                 # An interrupted item is diagnostic. The terminal budget check
                 # still forbids unfinished calls on a completed response.
@@ -2480,9 +2598,16 @@ class _Calls:
         return True
 
     def verify(self, resource, response_id, *, stored):
-        if _field(resource, 'status') != 'completed':
-            return  # Incomplete or failed calls are diagnostic, not executable.
         output = _field(resource, 'output')
+        if _field(resource, 'status') != 'completed':
+            # A later failure does not change the visibility of an earlier search.
+            if isinstance(output, list):
+                for index, item in enumerate(output):
+                    if _field(item, 'type') == 'file_search_call':
+                        receipt = _snapshot_item(item, response_id, self.catalog, self.file_results)
+                        if self.rows.get(index, {}).get('done', receipt) != receipt:
+                            raise ResponseStreamProtocolError('File search differs from terminal', response_id)
+            return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
         if self.prewarm and output:
@@ -2542,7 +2667,7 @@ class _Calls:
             if pending or (row is not None and row.get('managed')):
                 raise ResponseStreamProtocolError('Missing managed function result', response_id)
             if _field(item, 'type') in _SNAPSHOT_TYPES:
-                snapshot = _snapshot_item(item, response_id)
+                snapshot = _snapshot_item(item, response_id, self.catalog, self.file_results)
                 kind, _, _, call_id, _, _ = snapshot
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, parents, response_id)
@@ -2571,7 +2696,9 @@ class _Calls:
                         start = snapshot[:4] + ('in_progress', '{}')
                     elif kind in _HOSTED_RUNNING:
                         identity, data = snapshot[5]
-                        if kind == 'shell_call':
+                        if kind == 'file_search_call':
+                            data = None
+                        elif kind == 'shell_call':
                             data = ()
                         elif kind == 'code_interpreter_call':
                             data = ''
@@ -3322,6 +3449,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         _check_container_owners(resource, response_id, shell_history)
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
+        _check_file_citations(resource, response_id)
     _check_text_states(resource, response_id)
     if probabilities is not None:
         probabilities.verify(resource, response_id)
@@ -3348,7 +3476,9 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
                             speech=speech, calls=_calls_for(request, response_id=response_id,
                                                             mcp_approval_requests=mcp_approval_requests,
-                                                            tool_history=tool_history),
+                                                            tool_history=tool_history,
+                                                            file_results=_file_projection(
+                                                                request, retrieval_include, scores)),
                             messages=messages, stored=True, shell_history=_shell_history(request))
 
 
@@ -3550,7 +3680,8 @@ class _Terminal:
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
-        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history)
+        self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
+                                _file_projection(request, retrieval_include, self.probabilities))
         self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None

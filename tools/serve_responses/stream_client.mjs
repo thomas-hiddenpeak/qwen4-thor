@@ -1589,7 +1589,105 @@ function programMedia(payload, id) {
   }
 }
 
-function snapshotItem(item, id) {
+function checkFileCitations(resource, id) {
+  if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'file_search_call')) return;
+  const sources = new Map();
+  let hidden = false;
+  for (const item of resource.output) {
+    if (item?.type === 'file_search_call' && item.status === 'completed') {
+      if (item.results == null) hidden = true;
+      else for (const row of item.results) {
+        if (!sources.has(row.file_id)) sources.set(row.file_id, row.filename);
+      }
+    }
+    if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
+    for (const part of item.content) {
+      if (!Array.isArray(part?.annotations)) continue;
+      const text = part.text;
+      // Native indices count Unicode code points. Scan UTF-16 just once.
+      let point = 0, offset = 0;
+      for (const ref of part.annotations) {
+        if (ref?.type !== 'file_citation') continue;
+        const { file_id: file, filename, index: end } = ref;
+        if (typeof text !== 'string' || !shortText(file, 128) || !shortText(filename, 1024) ||
+            !validSequence(end) || end > text.length || (!hidden && sources.get(file) !== filename)) {
+          throw new ResponseStreamProtocolError('Invalid file search citation', id);
+        }
+        const marker = '[file:' + file + ']';
+        const start = end - codePoints(marker);
+        while (point < start && offset < text.length) {
+          offset += text.codePointAt(offset) > 0xffff ? 2 : 1;
+          point++;
+        }
+        if (point !== start || !text.startsWith(marker, offset)) {
+          throw new ResponseStreamProtocolError('Invalid file search citation span', id);
+        }
+        point = end;
+        offset += marker.length;
+      }
+    }
+  }
+}
+
+function fileLimit(tool, id) {
+  const limit = tool.max_num_results ?? 10;
+  const threshold = tool.ranking_options?.score_threshold ?? 0;
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50 ||
+      !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    throw new ResponseStreamProtocolError('Invalid file search limits', id);
+  }
+  return [limit, threshold];
+}
+
+function fileReceipt(item, id, catalog, visible) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search receipt', id); };
+  if (!catalog.fileLimits.length && catalog.closed && catalog.hasInput) {
+    throw new ResponseStreamProtocolError('Undeclared file search', id);
+  }
+  const { status, queries, results } = item;
+  if (!Array.isArray(queries) || queries.length > 16) invalid();
+  let queryBytes = 0;
+  for (const query of queries) {
+    if (!shortText(query, 65536)) invalid();
+    queryBytes += Buffer.byteLength(query);
+  }
+  if (queryBytes > 65536) invalid();
+  if (status !== 'completed') {
+    if (results != null || (status === 'in_progress' && queries.length)) invalid();
+    if (status === 'in_progress') return null;
+  } else if (!queries.length || (visible != null && visible !== (results != null))) invalid();
+  let rows = null;
+  if (results != null) {
+    if (!Array.isArray(results) || results.length > 50) invalid();
+    rows = [];
+    let remaining = 16 << 20, minimum = 1;
+    const bounded = (value, max) => typeof value === 'string' && value.length <= max * 2 &&
+      !/[\uD800-\uDFFF]/u.test(value) && [...value].length <= max;
+    for (const row of results) {
+      if (!keys(row, ['file_id', 'filename', 'text', 'score', 'attributes'])) invalid();
+      const { file_id: file, filename, score, attributes, text } = row;
+      if (!shortText(file, 128) || !/^file_[a-zA-Z0-9_-]*$/.test(file) ||
+          !shortText(filename, 1024) || !Number.isFinite(score) || score < 0 || score > 1 ||
+          !shortText(text, remaining)) invalid();
+      if (attributes !== null) {
+        if (!object(attributes) || Object.keys(attributes).length > 16) invalid();
+        for (const [key, value] of Object.entries(attributes)) {
+          if (!bounded(key, 64) || !(bounded(value, 512) || Number.isFinite(value) ||
+              typeof value === 'boolean')) invalid();
+        }
+      }
+      remaining -= Buffer.byteLength(text);
+      minimum = Math.min(minimum, score);
+      rows.push([file, filename, score, attributes, createHash('sha256').update(text).digest('hex')]);
+    }
+    // The result has no declaration index. A single tool must explain all rows.
+    if (catalog.fileLimits.length && !catalog.fileLimits.some(
+      ([limit, threshold]) => rows.length <= limit && minimum >= threshold)) invalid();
+  }
+  return createHash('sha256').update(JSON.stringify([queries, rows], sortedKeys)).digest('hex');
+}
+
+function snapshotItem(item, id, catalog, fileResults) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
   if (actionTypes.includes(type)) return actionSnapshot(item, id);
@@ -1597,7 +1695,8 @@ function snapshotItem(item, id) {
     if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
       throw new ResponseStreamProtocolError('Invalid hosted snapshot', id);
     }
-    const payload = [hostedIdentity(item, id), hostedInput(item, id)];
+    const data = type === 'file_search_call' ? fileReceipt(item, id, catalog, fileResults) : hostedInput(item, id);
+    const payload = [hostedIdentity(item, id), data];
     return { type, id: item.id, call: null, status: status ?? null, payload };
   }
   if (programTypes.includes(type)) {
@@ -1816,6 +1915,7 @@ class Catalog {
     this.priorPrograms = new Set();
     this.endedPrograms = new Set();
     this.directOnly = true;
+    this.fileLimits = [];
     this.actions = new Map();
     this.mcp = new Map();
     this.mcpChoices = null;
@@ -1842,6 +1942,7 @@ class Catalog {
   options(tools, id) {
     const declared = new Set();
     for (const tool of tools) {
+      if (tool?.type === 'file_search') this.fileLimits.push(fileLimit(tool, id));
       if (tool?.type === 'mcp') {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
@@ -2066,7 +2167,10 @@ class Catalog {
   }
 }
 
-function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory) {
+function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory, retrievalInclude) {
+  // A GET can expose stored results that the original creation did not select.
+  const fileResults = request == null ? null :
+    (retrievalInclude ?? request.include ?? []).includes('file_search_call.results');
   const { tools, tool_choice: choice } = request ?? {};
   const single = request?.parallel_tool_calls === false;
   const prewarm = request?.prompt_cache_options?.prewarm === true;
@@ -2121,7 +2225,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory)
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
   }
-  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain });
+  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, fileResults });
 }
 
 function refused(output) {
@@ -2137,7 +2241,8 @@ function refused(output) {
 
 // Match fragments by output position. Parallel calls can share a tool name.
 class Calls {
-  constructor(catalog, permits, suffix, { single, required, prewarm, plain }) {
+  constructor(catalog, permits, suffix, { single, required, prewarm, plain, fileResults }) {
+    this.fileResults = fileResults;
     this.catalog = catalog;
     this.plain = plain;
     this.permits = permits;
@@ -2183,7 +2288,7 @@ class Calls {
         throw new ResponseStreamProtocolError('Conflicting tool snapshot', id);
       }
       row.snapshot = true;
-      row[key] = snapshotItem(event.item, id);
+      row[key] = snapshotItem(event.item, id, this.catalog, this.fileResults);
       if (event.item.type === 'mcp_call') {
         // Interrupted items remain diagnostic. Completed responses still
         // reject unfinished calls in checkNativeBudget.
@@ -2225,7 +2330,20 @@ class Calls {
     return true;
   }
   verify(resource, id, stored) {
-    if (resource.status !== 'completed') return;
+    if (resource.status !== 'completed') {
+      // A later failure does not change the visibility of an earlier search.
+      if (Array.isArray(resource.output)) {
+        for (const [index, item] of resource.output.entries()) {
+          if (item?.type !== 'file_search_call') continue;
+          const receipt = snapshotItem(item, id, this.catalog, this.fileResults);
+          const done = this.rows.get(index)?.done;
+          if (done && !isDeepStrictEqual(done, receipt)) {
+            throw new ResponseStreamProtocolError('File search differs from terminal', id);
+          }
+        }
+      }
+      return;
+    }
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Invalid response output', id);
     }
@@ -2286,7 +2404,7 @@ class Calls {
       }
       if (pending || row?.managed) throw new ResponseStreamProtocolError('Missing managed function result', id);
       if (snapshotTypes.includes(item?.type)) {
-        const snapshot = snapshotItem(item, id);
+        const snapshot = snapshotItem(item, id, this.catalog, this.fileResults);
         if (item.type !== 'program_output' && callIds.has(snapshot.call)) {
           throw new ResponseStreamProtocolError('Duplicate tool snapshot identity', id);
         }
@@ -2302,7 +2420,8 @@ class Calls {
           } else if (item.type === 'tool_search_call') start = { ...snapshot, status: 'in_progress', payload: {} };
           else if (hostedRunning.includes(item.type)) {
             let [identity, data] = snapshot.payload;
-            if (item.type === 'shell_call') data = [];
+            if (item.type === 'file_search_call') data = null;
+            else if (item.type === 'shell_call') data = [];
             else if (item.type === 'code_interpreter_call') data = '';
             else if (item.type === 'mcp_call' && row.start?.type === item.type) {
               data = row.start.payload[1]; // Resumed calls can start with complete arguments.
@@ -2888,6 +3007,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
+  if (calls) checkFileCitations(resource, id);
   checkTextStates(resource, id);
   probabilities?.verify(resource, id);
   const answer = verifyAnswer(resource, id, format, calls);
@@ -2908,7 +3028,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context, format, structuredText, shells: shellHistory(request),
     speech: request?.q4t_audio == null ? null : new Speech(),
-    calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory), stored: true });
+    calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude), stored: true });
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
@@ -3104,7 +3224,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
-  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory);
+  const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;

@@ -2131,7 +2131,7 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 
 class HostedCallTests(unittest.TestCase):
     def setUp(self):
-        self.file = dict(type='file_search_call', id='fs_a', status='completed')
+        self.file = dict(type='file_search_call', id='fs_a', status='completed', queries=['q'], results=None)
         self.web = dict(type='web_search_call', id='ws_a', status='completed')
         self.request = dict(max_tool_calls=1)
         self.response = dict(object='response', id='r', status='completed', max_tool_calls=64,
@@ -2167,7 +2167,7 @@ class HostedCallTests(unittest.TestCase):
         self.response['output'] = [self.file]
         events = [dict(type='response.created', response=dict(id='r'), sequence_number=0),
                   dict(type='response.in_progress', response=dict(id='r'), sequence_number=1),
-                  dict(type='response.output_item.added', item=dict(self.file, status='in_progress'),
+                  dict(type='response.output_item.added', item=dict(self.file, status='in_progress', queries=[]),
                        output_index=0, sequence_number=2)]
         for count in (2, 3):
             cursor = ResponseStreamCursor('r')
@@ -2289,7 +2289,7 @@ class HostedCallTests(unittest.TestCase):
             self.request['max_tool_calls'] = 2
             yield dict(type='response.created', sequence_number=0, response=dict(id='r'))
             yield dict(type='response.output_item.added', sequence_number=1, output_index=0,
-                       item=dict(self.file, status='in_progress'))
+                       item=dict(self.file, status='in_progress', queries=[]))
 
         cursor = ResponseStreamCursor('r')
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
@@ -3263,3 +3263,102 @@ class ManagedPairTests(unittest.TestCase):
         events[0]['item'] = self.result
         self.assertIs(read_response_terminal(events, cursor=cursor, request=self.request), self.response)
         self.assertEqual(cursor.sequence_number, 6)
+
+
+class FileSearchReceipts(unittest.TestCase):
+    def setUp(self):
+        self.tool = dict(type='file_search', vector_store_ids=['vs_a'], max_num_results=2,
+                         ranking_options=dict(score_threshold=0.75))
+        self.request = dict(input='Find PLE', tools=[self.tool], include=['file_search_call.results'])
+        self.hit = dict(file_id='file_x', filename='模型.md', text='PLE', score=0.9,
+                        attributes={'approved': True, 'rank': 1, 'source': 'a'})
+        self.item = dict(type='file_search_call', id='fs_a', status='completed',
+                         queries=['PLE SSD'], results=[self.hit])
+
+    def end(self, **item):
+        return dict(object='response', id='r', status='completed', output=[dict(self.item, **item)])
+
+    def test_projection_can_change_on_get_only(self):
+        hidden = dict(self.request, include=[])
+        for options, value in [(dict(request=hidden), None),
+                               (dict(request=self.request), [self.hit]),
+                               (dict(request=hidden, retrieval_include=self.request['include']), [self.hit]),
+                               (dict(request=self.request, retrieval_include=[]), None)]:
+            response = self.end(results=value)
+            self.assertIs(read_response_resource(response, **options), response)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=[] if value is None else None), **options)
+        read_response_resource(self.end(results=[]), request=self.request)
+        read_response_resource(self.end(results=None, status='incomplete'), request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.end(status='incomplete'), request=self.request)
+
+    def test_visible_queries_and_rows_match_native_contract(self):
+        for queries in ([], [''], ['a'] * 17, ['你' * 21846], [False], ['x', '\ud800']):
+            with self.subTest(queries=repr(queries)[:25]), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(queries=queries), request=self.request)
+        for change in (dict(file_id='f'), dict(filename=''), dict(score=True), dict(score=-0.1),
+                       dict(score=1.1), dict(score=0.7), dict(text=''), dict(text=3),
+                       dict(attributes={'nested': {}}), dict(attributes={'key': '𐀀' * 513})):
+            with self.subTest(field=list(change)), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=[dict(self.hit, **change)]), request=self.request)
+        # Different chunks of the same file are valid. Limits must match a single declaration.
+        hits = [self.hit, dict(self.hit, text='second', score=0.85, attributes=None)]
+        read_response_resource(self.end(results=hits), request=self.request)
+        tools = [dict(self.tool, max_num_results=1),
+                 dict(self.tool, ranking_options=dict(score_threshold=0.95))]
+        for setup in (dict(self.request, tools=tools), dict(self.request, tools=[])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.end(results=hits), request=setup)
+
+    def test_partial_terminal_does_not_relax_file_visibility(self):
+        for terminal in [dict(status='failed', error=dict(code='server_error', message='failure')),
+                         dict(status='incomplete', incomplete_details=dict(reason='max_output_tokens')),
+                         dict(status='cancelled')]:
+            resource = dict(self.end(), **terminal)
+            read_response_resource(resource, request=self.request)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=self.request, retrieval_include=[])
+
+    def test_file_citations_use_previous_hits_and_unicode_positions(self):
+        text = '📄 模型[file:file_x]。'
+        ref = dict(type='file_citation', file_id='file_x', filename='模型.md', index=len(text)-1)
+        part = dict(type='output_text', text=text, annotations=[ref])
+        message = dict(type='message', id='m', role='assistant', status='completed', content=[part])
+        resource = self.end()
+        resource['output'].append(message)
+        read_response_resource(resource, request=self.request)
+        for edit in (dict(index=len(text)), dict(filename='other'), dict(file_id='file_other')):
+            part['annotations'] = [dict(ref, **edit)]
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=self.request)
+        part['annotations'] = [ref]
+        resource['output'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=self.request)
+
+    def test_done_receipt_pinned_before_sdk_reuses_objects(self):
+        for field in ('queries', 'text', 'score', 'attributes', 'filename'):
+            item = deepcopy(self.item)
+
+            def events():
+                yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+                yield dict(type='response.output_item.added', output_index=0, sequence_number=1,
+                           item=dict(item, queries=[], results=None, status='in_progress'))
+                for i, phase in enumerate(('in_progress', 'searching', 'completed'), start=2):
+                    yield dict(type='response.file_search_call.' + phase,
+                               output_index=0, item_id='fs_a', sequence_number=i)
+                yield dict(type='response.output_item.done', output_index=0, item=item, sequence_number=5)
+                if field == 'queries':
+                    item['queries'][0] = 'changed'
+                elif field == 'attributes':
+                    item['results'][0]['attributes']['rank'] = 3
+                else:
+                    item['results'][0][field] = 0.8 if field == 'score' else 'changed'
+                yield dict(type='response.completed', sequence_number=6, response=self.end(**item))
+
+            cursor = ResponseStreamCursor('r')
+            with self.subTest(field=field), self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events(), request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(cursor.terminal)
