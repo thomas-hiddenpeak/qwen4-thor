@@ -1,6 +1,7 @@
 #pragma once
 
 #include "q4t/server/responses_state.h"
+#include "q4t/server/stored_write.h"
 
 namespace q4t::server {
 
@@ -42,7 +43,7 @@ class StoredChats {
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
                      OptionalMemoryLease* memory = nullptr,
-                     bool sdk_retry = false);
+                     bool sdk_retry = false, const StoredWrite& key = {});
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply List(const ChatListOptions& options, const StateAccess& access,
                    OptionalMemoryLease* page_memory = nullptr);
@@ -67,6 +68,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     const std::string& body,
                                     const StateAccess& access,
                                     OptionalMemoryLease* page_memory = nullptr,
-                                    bool sdk_retry = false);
+                                    bool sdk_retry = false,
+                                    std::string_view key = {});
 
 }  // namespace q4t::server

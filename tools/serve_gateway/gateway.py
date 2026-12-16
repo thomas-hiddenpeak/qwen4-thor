@@ -386,8 +386,10 @@ def retry_maps():
     "~^POST:/v1/chat/completions/[A-Za-z0-9_-]{1,128}$" $http_x_stainless_retry_count;
     "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?$" $http_x_stainless_retry_count;
   }
-  map "$request_method:$request_uri" $q4t_agent_key {
+  map "$request_method:$request_uri" $q4t_write_key {
     default "";
+    "~^POST:/v1/chat/completions/[A-Za-z0-9_-]{1,128}(?:[?][^#]*)?$" $http_idempotency_key;
+    "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?(?:[?][^#]*)?$" $http_idempotency_key;
     "~^POST:/v1/agents/sessions/agent_session_[A-Za-z0-9_-]{1,114}/events(?:[?][^#]*)?$" $http_idempotency_key;
     "~^POST:/v1/agents/environments$" $http_idempotency_key;
   }
@@ -403,7 +405,7 @@ def retry_maps():
 
 def write_proxy_headers():
     return '''      proxy_set_header X-Stainless-Retry-Count $q4t_stored_retry_count;
-      proxy_set_header Idempotency-Key $q4t_agent_key;'''
+      proxy_set_header Idempotency-Key $q4t_write_key;'''
 
 
 def websocket_maps():

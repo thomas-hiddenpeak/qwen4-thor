@@ -400,7 +400,8 @@ ObjectReply StoredChats::Retrieve(const std::string& id,
 }
 ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
                                 const StateAccess& access,
-                                OptionalMemoryLease* memory, bool sdk_retry) {
+                                OptionalMemoryLease* memory, bool sdk_retry,
+                                const StoredWrite& key) {
   std::string param;
   auto status = ValidateChatMetadata(metadata, &param);
   if (!status) return Invalid(status.message(), param);
@@ -412,15 +413,24 @@ ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
   const auto expires = result.value.GetInt("expires_at");
   if (expires && expires <= std::time(nullptr))
     return Error(404, "object_not_found", "Object not found");
-  if (sdk_retry) return StoredWriteReplay();
+  auto receipt = key.Find(objects_, access, id);
+  if (receipt && !receipt->ok()) return std::move(*receipt);
+  if (sdk_retry && !receipt) return StoredWriteReplay();
   std::optional<OptionalMemoryLease> local;
   auto& data = Field(result.value, "data");
   auto admitted = AdmitStoredMetadata(data, metadata, ReadLease(local, memory));
   if (!admitted.ok()) return admitted;
   Set(&Field(data, "response"), "metadata", metadata);
+  if (receipt) {
+    // Only metadata is mutable. Reproduce the acknowledged value on a private
+    // copy without reverting a subsequent writer's changes.
+    auto response = std::move(Field(data, "response"));
+    result.value = std::move(response);
+    return result;
+  }
   write.expires_at = expires;
   write.data = std::move(data);
-  result = objects_.Execute(write, access.deadline, access.cancelled);
+  result = key.Commit(objects_, access, std::move(write));
   if (result.ok()) {
     if (!Completion(result.value)) return StateError();
     auto value = std::move(Field(Field(result.value, "data"), "response"));
@@ -554,7 +564,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     const std::string& body,
                                     const StateAccess& access,
                                     OptionalMemoryLease* page_memory,
-                                    bool sdk_retry) {
+                                    bool sdk_retry, std::string_view key) {
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsStoredChatTarget(path))
@@ -610,6 +620,9 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   if (!status) return Invalid(status.message(), param);
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return chats.Update(id, *metadata, access, page_memory, sdk_retry);
+  StoredWrite write;
+  auto ready = write.Prepare(key, target, request);
+  if (!ready.ok()) return ready;
+  return chats.Update(id, *metadata, access, page_memory, sdk_retry, write);
 }
 }  // namespace q4t::server

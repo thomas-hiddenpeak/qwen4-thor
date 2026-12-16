@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "q4t/server/responses_state.h"
+#include "q4t/server/stored_write.h"
 
 namespace q4t::server {
 
@@ -26,6 +27,7 @@ struct ConversationCompaction {
   size_t prefix_items = 0, new_items = 0;
   io::Json metadata, input;
   ItemViewOptions view;
+  StoredWrite write;
 };
 
 enum class StoredItemView { kInputList, kConversation, kAgentSession };
@@ -66,21 +68,26 @@ class ConversationState {
  public:
   explicit ConversationState(ObjectStore& objects) : objects_(objects) {}
   ObjectReply Create(const io::Json& metadata, const io::Json& items,
-                     const StateAccess& access);
+                     const StateAccess& access, const StoredWrite& write = {});
+  ObjectReply Replay(const io::Json& receipt, const io::Json& metadata,
+                     const ItemViewOptions* view, const StateAccess& access,
+                     OptionalMemoryLease* memory);
   ObjectReply Retrieve(const std::string& id, const StateAccess& access);
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
                      OptionalMemoryLease* memory = nullptr,
-                     bool sdk_retry = false);
+                     bool sdk_retry = false, const StoredWrite& write = {});
   // Deleting a conversation leaves its independently stored items available.
   ObjectReply Erase(const std::string& id, const StateAccess& access);
   ObjectReply Append(const std::string& id, const io::Json& items,
-                     const ItemViewOptions& options, const StateAccess& access);
+                     const ItemViewOptions& options, const StateAccess& access,
+                     const StoredWrite& write = {});
   ObjectReply PlanCompaction(const std::string& id, const io::Json& metadata,
                              const io::Json& raw, const io::Json& resolved,
                              const ItemViewOptions& view,
                              const StateAccess& access,
-                             ConversationCompaction* plan);
+                             ConversationCompaction* plan,
+                             const StoredWrite& write = {});
   ObjectReply CommitCompaction(const ConversationCompaction& plan,
                                const io::Json& resolved_input,
                                const io::Json& sealed_item,
@@ -102,10 +109,11 @@ class ConversationState {
   ObjectReply Read(const std::string& id, const StateAccess& access);
   ObjectReply AppendAtRevision(const std::string& id, const io::Json& items,
                                const ItemViewOptions& options,
-                               const StateAccess& access, int64_t revision);
+                               const StateAccess& access, int64_t revision,
+                               const StoredWrite& write);
   ObjectReply Publish(const std::string& id, int64_t revision, io::Json data,
                       size_t added, const StateAccess& access,
-                      const ItemViewOptions* view = nullptr);
+                      const StoredWrite& write, const ItemViewOptions* view);
   ObjectStore& objects_;
 };
 

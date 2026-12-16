@@ -1088,10 +1088,12 @@ void ChatServer::Dispatch(int fd, const std::string& method,
         : IsStoredChatTarget(path)
             ? HandleStoredChatRequest(*objects_, method, path, body, access,
                                       &stored_read_memory,
-                                      headers.sdk_retry_count != 0)
+                                      headers.sdk_retry_count != 0,
+                                      headers.stored_write_key)
             : HandleConversationRequest(*objects_, method, path, body, access,
                                         &compact, &stored_read_memory,
-                                        headers.sdk_retry_count != 0);
+                                        headers.sdk_retry_count != 0,
+                                        headers.stored_write_key);
     if (reply.ok() && compact.input.IsArray()) {
       auto request = object_detail::Object({
           {"model", object_detail::String(model_name_)},

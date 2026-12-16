@@ -561,6 +561,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                 : "Content-Type: " + headers.content_type + "\r\n") +
            (headers.agent_event_key.empty() ? "" :
                 "Idempotency-Key: " + headers.agent_event_key + "\r\n") +
+           (headers.stored_write_key.empty() ? "" :
+                "Idempotency-Key: " + headers.stored_write_key + "\r\n") +
            (headers.sdk_retry_count &&
                     (server::IsConversationTarget(path) ||
                      path.starts_with("/v1/chat/completions/"))

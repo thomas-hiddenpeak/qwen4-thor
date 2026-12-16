@@ -415,6 +415,117 @@ Q4T_TEST(stored_sdk_replay_cannot_replace_a_later_write_or_append_twice) {
   return true;
 }
 
+Q4T_TEST(stored_keyed_writes_reopen_without_replacing_later_changes) {
+  Fixture f;
+  const std::string root = "/v1/conversations";
+  const std::string chat = "/v1/chat/completions/chatcmpl_test";
+  const std::string initial = R"({"metadata":{"n":"a","m":"1"}})";
+  const std::string changed = R"({"metadata":{"n":"later"}})";
+  const std::string append =
+      R"({"items":[{"role":"user","content":"one record"}]})";
+  const auto post = [&](ObjectStore& objects, const std::string& path,
+                        const std::string& body, std::string_view key,
+                        bool retry = false, std::string owner = "client:a") {
+    return path == chat
+        ? HandleStoredChatRequest(objects, "POST", path, body, Access(owner),
+                                  nullptr, retry, key)
+        : HandleConversationRequest(objects, "POST", path, body, Access(owner),
+                                    nullptr, nullptr, retry, key);
+  };
+  std::string id, original, added, first_chat, first_conv, item;
+  {
+    ObjectStore objects(f.options);
+    Q4T_CHECK(Ok(StoredChats(objects).Save(Input(), Output(), Access())));
+    auto created = post(objects, root, initial, "create-a");
+    Q4T_CHECK(Ok(created));
+    id = created.value.GetString("id");
+    original = OutputJson(created.value);
+    auto other = post(objects, root, initial, "create-a", false, "client:b");
+    Q4T_CHECK(Ok(other) && other.value.GetString("id") != id);
+    const auto conv = root + "/" + id;
+    for (const auto& path : {chat, conv}) {
+      const auto key = path == chat ? "update-chat" : "update-conv";
+      auto first = post(objects, path, initial, key);
+      Q4T_CHECK(Ok(first));
+      (path == chat ? first_chat : first_conv) = OutputJson(first.value);
+      Q4T_CHECK(Ok(post(objects, path, changed, "")));
+      Q4T_CHECK(post(objects, path, initial, key, true, "client:b").http_status
+                == 404);
+    }
+    auto result = post(objects, conv + "/items", append, "append-a");
+    Q4T_CHECK(Ok(result));
+    added = OutputJson(result.value);
+    item = result.value.GetArray("data")->array[0].GetString("id");
+    Q4T_CHECK(Ok(post(objects, conv + "/items", append, "append-b")));
+    auto collision = post(objects, chat, initial, "create-a");
+    Q4T_CHECK(collision.code == "idempotency_key_conflict");
+  }
+  ObjectStore objects(f.options);
+  const auto conv = root + "/" + id;
+  for (bool retry : {true, false}) {
+    auto result = post(objects, root, R"({"metadata":{"m":"1","n":"a"}})",
+                       "create-a", retry);
+    Q4T_CHECK(Ok(result) && result.value.GetString("id") == id &&
+              result.value.Find("metadata")->GetString("n") == "a");
+    Q4T_CHECK(OutputJson(post(objects, root, initial, "create-a", retry).value)
+              == original);
+    Q4T_CHECK(post(objects, root, changed, "create-a", retry).code ==
+              "idempotency_key_conflict");
+    Q4T_CHECK(OutputJson(post(objects, chat, initial, "update-chat", retry)
+                             .value) == first_chat);
+    Q4T_CHECK(OutputJson(post(objects, conv, initial, "update-conv", retry)
+                             .value) == first_conv);
+    auto page = post(objects, conv + "/items", append, "append-a", retry);
+    Q4T_CHECK(Ok(page) && OutputJson(page.value) == added);
+  }
+  auto now = StoredChats(objects).Retrieve("chatcmpl_test", Access());
+  Q4T_CHECK(Ok(now) && now.value.Find("metadata")->GetString("n") == "later");
+  auto conversations = ConversationState(objects);
+  now = conversations.Retrieve(id, Access());
+  Q4T_CHECK(Ok(now) && now.value.Find("metadata")->GetString("n") == "later");
+  auto page = conversations.ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(page) && page.value.GetArray("data")->array.size() == 2);
+  Q4T_CHECK(Ok(conversations.EraseItem(id, item, Access())));
+  Q4T_CHECK(post(objects, conv + "/items", append, "append-a").code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(Ok(conversations.Erase(id, Access())));
+  Q4T_CHECK(post(objects, root, initial, "create-a").code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(post(objects, root, initial, "unknown", true).code ==
+            "stored_write_outcome_unknown");
+  return true;
+}
+
+Q4T_TEST(stored_write_key_and_resource_share_quota_and_single_winner) {
+  Fixture f;
+  const auto create = [](ObjectStore& objects) {
+    return HandleConversationRequest(objects, "POST", "/v1/conversations",
+                                     "{}", Access(), nullptr, nullptr, false,
+                                     "concurrent-key");
+  };
+  f.options.max_client_objects = 1;
+  {
+    ObjectStore objects(f.options);
+    Q4T_CHECK(!create(objects).ok());
+    for (auto kind : {ObjectKind::kConversation, ObjectKind::kToolRun}) {
+      ObjectRequest list;
+      list.kind = kind;
+      list.operation = ObjectOperation::kList;
+      list.scope = Access().scope;
+      auto rows = objects.Execute(list, Access().deadline);
+      Q4T_CHECK(Ok(rows) && rows.value.GetArray("data")->array.empty());
+    }
+  }
+  f.options.max_client_objects = 2;
+  ObjectStore objects(f.options);
+  ObjectReply a, b;
+  std::thread first([&] { a = create(objects); });
+  b = create(objects);
+  first.join();
+  Q4T_CHECK(Ok(a) && Ok(b) && OutputJson(a.value) == OutputJson(b.value));
+  return true;
+}
+
 Q4T_TEST(stored_metadata_admits_the_full_history_before_revision_change) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

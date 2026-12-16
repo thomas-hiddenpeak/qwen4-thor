@@ -304,6 +304,7 @@ ObjectReply ConversationState::Read(const std::string& id,
 ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
                                        Json data, size_t added,
                                        const StateAccess& access,
+                                       const StoredWrite& write,
                                        const ItemViewOptions* view) {
   std::vector<ObjectRequest> mutations;
   auto bindings =
@@ -392,6 +393,10 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
     for (const auto& item : new_items)
       visible.array.push_back(
           ProjectStoredItem(item, *view, StoredItemView::kConversation, &web));
+  if (write.Enabled())
+    mutations.emplace_back(write.Receipt(
+        access, id, view ? std::span<const Json>(new_items)
+                         : std::span<const Json>()));
   Set(&data, "input_snapshots", std::move(bindings));
   Set(&data, "tool_contracts", std::move(contracts));
   Set(&data, "web_content", std::move(web));
@@ -404,7 +409,8 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
 }
 
 ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
-                                      const StateAccess& access) {
+                                      const StateAccess& access,
+                                      const StoredWrite& write) {
   if (!ValidScope(access))
     return Error(503, "object_scope_unavailable",
                  "Authenticated scope unavailable");
@@ -426,13 +432,69 @@ ObjectReply ConversationState::Create(const Json& metadata, const Json& items,
                           {"metadata", normalized.value}});
   auto written = Publish(
       id, 0, Object({{"resource", resource}, {"items", items}}),
-      items.array.size(), access);
+      items.array.size(), access, write, nullptr);
   if (!written.ok()) {
+    // Concurrent creators can both observe a missing receipt. Only the
+    // winner's conversation and its items can commit.
+    if (!written.commit_unknown && written.http_status == 409) {
+      if (auto receipt = write.Find(objects_, access)) {
+        if (!receipt->ok()) return std::move(*receipt);
+        return Replay(receipt->value, normalized.value, nullptr, access,
+                      nullptr);
+      }
+    }
     // A lost receipt must be reconciled by this exact generated identity.
     if (written.commit_unknown) written.value = Object({{"id", String(id)}});
     return written;
   }
   return Result(std::move(resource));
+}
+
+ObjectReply ConversationState::Replay(const Json& receipt, const Json& metadata,
+                                      const ItemViewOptions* view,
+                                      const StateAccess& access,
+                                      OptionalMemoryLease* memory) {
+  auto existing = Read(receipt.GetString("resource_id"), access);
+  if (!existing.ok()) {
+    if (existing.http_status == 404)
+      return Error(409, "stored_result_unavailable",
+                   "The original conversation is no longer available");
+    return existing;
+  }
+  const auto& data = *existing.value.Find("data");
+  const auto* ids = receipt.GetArray("item_ids");
+  if (!ids) return StateError();
+  if (!view) {
+    if (!ids->array.empty()) return StateError();
+    auto resource = *data.Find("resource");
+    Set(&resource, "metadata", metadata);
+    return Result(std::move(resource));
+  }
+  // Appended items retain their original order. Deletions before the batch
+  // can shift its offset, so resolve the actual IDs before copying anything.
+  auto items = std::span(data.GetArray("items")->array);
+  if (ids->array.empty()) return Result(Page(Array(), false));
+  while (!items.empty() &&
+         items.front().GetString("id") != ids->array.front().str)
+    items = items.subspan(1);
+  if (items.size() < ids->array.size() ||
+      !std::equal(ids->array.begin(), ids->array.end(), items.begin(),
+                  [](const auto& key, const auto& item) {
+                    return key.IsString() && ValidId(key.str) &&
+                           key.str == item.GetString("id");
+                  }))
+    return Error(409, "stored_result_unavailable",
+                 "The original conversation items are no longer available");
+  items = items.first(ids->array.size());
+  const auto* web = data.Find("web_content");
+  std::optional<OptionalMemoryLease> local;
+  auto admitted = AdmitItems(items, *view, web, true, ReadLease(local, memory));
+  if (!admitted.ok()) return admitted;
+  auto visible = Array();
+  for (const auto& item : items)
+    visible.array.push_back(
+        ProjectStoredItem(item, *view, StoredItemView::kConversation, web));
+  return Result(Page(std::move(visible), false));
 }
 
 ObjectReply ConversationState::Retrieve(const std::string& id,
@@ -445,13 +507,15 @@ ObjectReply ConversationState::Retrieve(const std::string& id,
 ObjectReply ConversationState::Update(const std::string& id,
                                       const Json& metadata,
                                       const StateAccess& access,
-                                      OptionalMemoryLease* memory,
-                                      bool sdk_retry) {
+                                      OptionalMemoryLease* memory, bool sdk_retry,
+                                      const StoredWrite& write) {
   auto normalized = NormalizeConversationMetadata(metadata);
   if (!normalized.ok()) return normalized;
   auto existing = Read(id, access);
   if (!existing.ok()) return existing;
-  if (sdk_retry) return StoredWriteReplay();
+  auto receipt = write.Find(objects_, access, id);
+  if (receipt && !receipt->ok()) return std::move(*receipt);
+  if (sdk_retry && !receipt) return StoredWriteReplay();
   std::optional<OptionalMemoryLease> local;
   auto& data = Field(existing.value, "data");
   auto admitted =
@@ -459,10 +523,11 @@ ObjectReply ConversationState::Update(const std::string& id,
   if (!admitted.ok()) return admitted;
   Set(&Field(data, "resource"), "metadata", normalized.value);
   auto resource = *data.Find("resource");
-  auto written = objects_.Execute(
+  if (receipt) return Result(std::move(resource));
+  auto written = write.Commit(
+      objects_, access,
       Write(ObjectKind::kConversation, id, existing.value.GetInt("revision"),
-            std::move(data), access),
-      access.deadline, access.cancelled);
+            std::move(data), access));
   return written.ok() ? Result(std::move(resource)) : written;
 }
 
@@ -487,7 +552,8 @@ ObjectReply ConversationState::Erase(const std::string& id,
 ObjectReply ConversationState::PlanCompaction(
     const std::string& id, const Json& metadata, const Json& raw,
     const Json& resolved, const ItemViewOptions& view,
-    const StateAccess& access, ConversationCompaction* plan) {
+    const StateAccess& access, ConversationCompaction* plan,
+    const StoredWrite& write) {
   if (!plan)
     return Error(503, "compaction_executor_unavailable",
                  "Context compaction executor is not available");
@@ -496,6 +562,7 @@ ObjectReply ConversationState::PlanCompaction(
       resolved.array.back().GetString("type") != "compaction_trigger")
     return Invalid("Missing final compaction trigger", "items");
   ConversationCompaction work;
+  work.write = write;
   work.id = id;
   work.scope = access.scope;
   work.metadata = metadata;
@@ -550,19 +617,22 @@ ObjectReply ConversationState::CommitCompaction(
                      resolved_input.array.end());
   items.array.push_back(sealed_item);
   return plan.id.empty()
-             ? Create(plan.metadata, items, access)
-             : AppendAtRevision(plan.id, items, plan.view, access, plan.revision);
+             ? Create(plan.metadata, items, access, plan.write)
+             : AppendAtRevision(plan.id, items, plan.view, access,
+                                plan.revision, plan.write);
 }
 
 ObjectReply ConversationState::Append(const std::string& id, const Json& items,
                                       const ItemViewOptions& options,
-                                      const StateAccess& access) {
-  return AppendAtRevision(id, items, options, access, -1);
+                                      const StateAccess& access,
+                                      const StoredWrite& write) {
+  return AppendAtRevision(id, items, options, access, -1, write);
 }
 
 ObjectReply ConversationState::AppendAtRevision(
     const std::string& id, const Json& items, const ItemViewOptions& options,
-    const StateAccess& access, int64_t expected_revision) {
+    const StateAccess& access, int64_t expected_revision,
+    const StoredWrite& write) {
   auto valid = ValidateItems(items);
   if (!valid.ok()) return valid;
   auto existing = Read(id, access);
@@ -585,7 +655,7 @@ ObjectReply ConversationState::AppendAtRevision(
     current.push_back(item);
   }
   return Publish(id, existing.value.GetInt("revision"), std::move(data),
-                 items.array.size(), access, &options);
+                 items.array.size(), access, write, &options);
 }
 
 ObjectReply ConversationState::ListItems(const std::string& id,

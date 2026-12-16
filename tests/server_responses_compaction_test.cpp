@@ -1179,6 +1179,36 @@ bool RunConversationCompact(ResponsesExecution* run,
 }
 }  // namespace
 
+Q4T_TEST(conversation_keyed_compaction_replays_without_another_model_plan) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = ExecutionInput();
+  items.array.push_back(Parse(R"({"type":"compaction_trigger"})"));
+  auto body = Parse(R"({"items":[]})");
+  Field(&body, "items") = items;
+  std::string path = "/v1/conversations";
+  for (auto key : {"create-compact", "append-compact"}) {
+    const auto request = [&](ConversationCompaction* plan, bool retry) {
+      return HandleConversationRequest(objects, "POST", path, OutputJson(body),
+                                       Access(), plan, nullptr, retry, key);
+    };
+    ConversationCompaction plan;
+    Q4T_CHECK(Ok(request(&plan, false)) && plan.input.IsArray());
+    ResponsesExecution run(objects, nullptr, false, true);
+    Q4T_CHECK(RunConversationCompact(&run, plan));
+    auto saved = run.CommitConversationCompaction(plan);
+    Q4T_CHECK(Ok(saved));
+    ConversationCompaction again;
+    auto replay = request(&again, true);
+    Q4T_CHECK(Ok(replay) && !again.input.IsArray() &&
+              OutputJson(replay.value) == OutputJson(saved.value));
+    path += "/" + saved.value.GetString("id") + "/items";
+    body = Parse(R"({"items":[{"role":"user","content":"Remember this"},
+                              {"type":"compaction_trigger"}]})");
+  }
+  return true;
+}
+
 Q4T_TEST(conversation_compact_create_reopens_sealed_history) {
   Fixture f;
   ObjectStore objects(f.options);

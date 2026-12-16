@@ -18505,7 +18505,22 @@
     "/v1/conversations": {
       "post": {
         "operationId": "post_v1_conversations",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -18649,6 +18664,20 @@
             "schema": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
             }
           }
         ],
@@ -18819,6 +18848,20 @@
             "style": "form",
             "explode": true,
             "x-q4t-alias-for": "include"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -19238,6 +19281,20 @@
             "schema": {
               "type": "string",
               "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional q4t stored write receipt. Reuse the same key within 24 hours with the same owner, request target and JSON value to recover the original result while the resource and its items remain available.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
             }
           }
         ],
