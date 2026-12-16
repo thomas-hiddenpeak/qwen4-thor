@@ -1,5 +1,7 @@
 #pragma once
 
+#include <functional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -47,9 +49,13 @@ io::Json ProjectStoredItem(const io::Json& item, const ItemViewOptions& options,
 ObjectReply PageStoredItems(const io::Json& items,
                             const ItemViewOptions& options,
                             StoredItemView view = StoredItemView::kInputList);
+// The hook sees just the selected range in storage order, before projection.
+using StoredPageAdmission =
+    std::function<ObjectReply(std::span<const io::Json>)>;
 ObjectReply PageStoredItems(const io::Json& items,
                             const ItemViewOptions& options, StoredItemView view,
-                            const io::Json* web_content);
+                            const io::Json* web_content,
+                            const StoredPageAdmission& admit = {});
 
 // Stores canonical, resolved items, not generation requests. The input adapter
 // resolves references and supplies IDs/status before these methods are called.

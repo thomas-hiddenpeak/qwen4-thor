@@ -1463,7 +1463,7 @@ ObjectReply ResponsesState::ReadRecord(const std::string& id,
     return StateError("Stored response is missing required state");
   if (!ConsistentTextStates(*response))
     return StateError("Stored response has inconsistent text item states");
-  auto record = *data;
+  auto record = std::move(Field(result.value, "data"));
   CleanStoredContainerTools(record);
   result.value = std::move(record);
   return result;

@@ -29,6 +29,8 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 
 ## Responses 中断后查询失败
 
+主线源码新增 [Responses 读取余量错误](evidence/serve-responses-read-memory-20261216/README.md)。收到 `503 response_read_memory_exhausted` 后，保留响应 ID、原请求和最后核验的事件序号。已开流时先处理 `error`，不能据此判断生成失败。余量恢复后用同一租户重新 GET，流式请求带 `starting_after`。请勿重发创建请求或重新执行工具。本次六版 SDK 回放关闭自动重试，使用本机真实错误体。设备登记的 rev792 尚无这项保护。
+
 [六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。
 
 离线回放保留未完整结束的 SSE，去掉最后一帧后按相同 ID 查询一次。四版 Python 均覆盖同步和异步，两版 Node 覆盖异步。20 次查询均收到官方 NotFoundError，保留 object_not_found 和原始错误体。40 次反例分别把错误伪装为成功、或用另一 ID 的合法结果替换，均由协议校验拒绝。未核验的正文不会推进游标，断点保持在序号 1。客户端未重新发起 POST。

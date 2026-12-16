@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**Responses 读取保护**　[源码 L2 与 SDK 回放](evidence/serve-responses-read-memory-20261216/README.md)已通过。仅要求在低余量时拒绝大历史读取的部署需要新版原生程序。rev792 保持原状。随包核对并入下一次综合发行，另行排期。其他开发无需等候。
+
 **离线请求校验**　[助理历史的引用和推理别名](evidence/serve-assistant-history-relations-20261216/README.md)已完成源码 L1。可独立使用同一提交的校验器与声明。线上原生服务已拒绝这两类错误。rev792 随包声明仍为旧版，更新在下次综合发行一并核对。
 
 **当前独立客户端**　Python 和 Node 的[独立客户端](evidence/serve-chat-argument-budgets-20261216/README.md)现按原生层数、键与值总数以及 UTF-8 字节数检查函数参数。整批参数合法后才调用校验回调。带 ID 的历史错误文本可原样回填，不直接执行。75 组原生对照、275 项定向合同、六版 SDK 的 102 次模拟重提通过。另在 Thor 完成 L2 源码迁移核对，四种旧任务状态保持不变，12 条原始 TLS 回包重放通过。离线核对 411 和 263 条历史归档记录无需原运行目录。rev792 随包客户端和服务未改。 需要上述检查的应用按[独立包核对说明](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)固定版本。普通受控部署无需等待下次发行。

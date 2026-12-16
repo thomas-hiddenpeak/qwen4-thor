@@ -3054,7 +3054,8 @@
         "evidence/serve-container-citation-checks-20261216/README.md",
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-        "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json"
+        "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5440,7 +5441,8 @@
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
-        "evidence/serve-assistant-history-relations-20261216/README.md"
+        "evidence/serve-assistant-history-relations-20261216/README.md",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11854,7 +11856,8 @@
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
         "evidence/serve-chat-argument-budgets-20261216/README.md",
-        "evidence/serve-assistant-history-relations-20261216/README.md"
+        "evidence/serve-assistant-history-relations-20261216/README.md",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -16583,7 +16586,8 @@
         "evidence/serve-chat-page-memory-20261216/README.md",
         "evidence/serve-moe-stream-release-20261216/README.md",
         "evidence/serve-storage-guard-release-20261216/issued.json",
-        "evidence/serve-storage-guard-release-20261216/registration/conditions.json"
+        "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17983,7 +17987,8 @@
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
-        "evidence/serve-chat-argument-budgets-20261216/README.md"
+        "evidence/serve-chat-argument-budgets-20261216/README.md",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20326,7 +20331,8 @@
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "evidence/serve-chat-argument-budgets-20261216/README.md",
-        "evidence/serve-assistant-history-relations-20261216/README.md"
+        "evidence/serve-assistant-history-relations-20261216/README.md",
+        "evidence/serve-responses-read-memory-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34232,6 +34238,22 @@
           "source_openapi": "5891d86503c534469bc9af0b2c1a3d85e497293102dbd199516a4926a3c3142f",
           "installed_openapi": "8fb3ee04e0a6e1d8f7dd86892c95d38fc5fe54aabc5fc30043a8de4f4dfa771a",
           "distribution": "Use matching source and companion validator. Check bundled declarations at the next grouped release."
+        },
+        "responses_read_memory": {
+          "level": 2,
+          "verification": "evidence/serve-responses-read-memory-20261216/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "7b7e9964164e7b8b989c6961ddf6f560e35d0f05230639f23a0b1587111b7290",
+          "protocol": "0899793bcef14ec6eb7839b536af2386fe9eb59ff6a3fbf15d2a8ec5cd7cf002",
+          "cpu_contracts": 58,
+          "pressure_probes": 2,
+          "model_starts": 1,
+          "tls_requests": 14,
+          "generations": 3,
+          "sdk_replays": 30,
+          "aggregate_physical_limit": false,
+          "scope": "Stored snapshot, input page and event replay. Recheck with the next grouped package when needed."
         }
       }
     },

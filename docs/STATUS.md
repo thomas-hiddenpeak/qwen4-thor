@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## Responses 在内存余量不足时的读取保护
+
+源码已为 Responses 的快照、输入分页和 SSE 回放加入共享内存检查。低余量时大读取返回 `response_read_memory_exhausted`，已开始的订阅单独收到错误事件。[Thor 短验](evidence/serve-responses-read-memory-20261216/README.md)在同一进程完成 14 条 TLS 请求。小页、另一客户生成和恢复后续答均正常。六版 SDK 离线回放 30 组，拒绝错误结果后都能从已核验的游标续读。rev792 未替换，整服务物理内存硬上限仍待解决。
+
 ## 助理历史的离线校验
 
 配套校验器现检查同一条助理消息的推理字段和引用位置。两种推理字段都是字符串时须完全相同。引用按原始正文和拒答分段的 Unicode 码点计数。[56 组 CPU 对照](evidence/serve-assistant-history-relations-20261216/README.md)在 7 个入口的接受结果和错误位置均与原生规划器一致。28 项定向测试通过。普通 JSON Schema 校验器会忽略扩展规则。rev792 仍使用原随包声明，服务端已执行这些检查。
