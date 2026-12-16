@@ -4290,6 +4290,83 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     return resource
 
 
+class ResponsePending(RuntimeError):
+    """A stored ID was recovered, but the resource still needs polling."""
+
+    def __init__(self, response_id, status):
+        self.response_id = response_id
+        self.status = status
+        super().__init__('Stored response is ' + status)
+
+
+def _recovery_options(request, key, capabilities, multi_agent, response_id):
+    receipt = _field(_field(capabilities, 'responses'), 'creation_receipt')
+    if (_field(receipt, 'header') != 'Idempotency-Key'
+            or _field(receipt, 'requires_store') is not True
+            or _field(receipt, 'lookup_field') != 'q4t_replay_only'
+            or _field(receipt, 'lookup_value') is not True
+            or _field(receipt, 'recovery') != 'retrieve_original_resource_or_stream'
+            or _field(receipt, 'missing_receipt') != 'stored_write_outcome_unknown'):
+        raise ResponseStreamProtocolError('Stored Response lookup is unavailable', response_id)
+    if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
+            or type(multi_agent) is not bool):
+        raise ResponseStreamProtocolError('Invalid lookup key or selector', response_id)
+    if (not isinstance(request, Mapping) or request.get('store') is not None
+            and request['store'] is not True
+            or request.get('stream') is not None and type(request['stream']) is not bool
+            or {'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
+        raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
+    headers = {'Idempotency-Key': key}
+    if multi_agent:
+        headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
+    # Never unpack wire fields as SDK options. Even an older SDK must send
+    # the native marker. Omitted fields must stay omitted for the digest.
+    original = deepcopy(dict(request))
+    options = dict(extra_headers=headers, extra_body=dict(original, q4t_replay_only=True))
+    if 'stream' in original:
+        options['stream'] = original['stream']
+    return original, options
+
+
+def _recovered(resource, original, response_id):
+    rid = _field(resource, 'id')
+    if (not isinstance(rid, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', rid)
+            or response_id is not None and rid != response_id
+            or _field(resource, 'object') != 'response' or _field(resource, 'store') is not True):
+        raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
+    if _field(resource, 'status') in ('queued', 'in_progress'):
+        _check_context(resource, rid, _request_context(original, rid))
+        _check_progress('response.created', resource, rid, None, False, None)
+        raise ResponsePending(rid, _field(resource, 'status'))
+    return resource
+
+
+def recover_stored_response(client, request, *, key, capabilities, multi_agent=False,
+                            response_id=None, tool_history=None, mcp_approval_requests=None):
+    """Use one SDK lookup with the original JSON body. Never retry a creation."""
+    original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
+    checks = dict(request=original, response_id=response_id, tool_history=tool_history,
+                  mcp_approval_requests=mcp_approval_requests)
+    reply = client.with_options(max_retries=0).responses.create(**options)
+    if original.get('stream'):
+        with reply as events:
+            return _recovered(read_response_terminal(events, **checks), original, response_id)
+    return read_response_resource(_recovered(reply, original, response_id), **checks)
+
+
+async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False,
+                                        response_id=None, tool_history=None, mcp_approval_requests=None):
+    """Async variant of recover_stored_response. No implicit polling or tool execution."""
+    original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
+    checks = dict(request=original, response_id=response_id, tool_history=tool_history,
+                  mcp_approval_requests=mcp_approval_requests)
+    reply = await client.with_options(max_retries=0).responses.create(**options)
+    if original.get('stream'):
+        async with reply as events:
+            return _recovered(await read_response_terminal_async(events, **checks), original, response_id)
+    return read_response_resource(_recovered(reply, original, response_id), **checks)
+
+
 _ASSISTANT_RUN_END = frozenset('thread.run.' + status for status in (
     'requires_action', 'cancelled', 'failed', 'completed', 'incomplete', 'expired'))
 _MESSAGE_EVENTS = frozenset('thread.message.' + status for status in (

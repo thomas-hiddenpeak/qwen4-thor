@@ -6,6 +6,10 @@
 现行排期与验收分级见[有限交付队列](DELIVERY_QUEUE_2026-12-12.md)，设备版本见
 [当前登记](STATUS.md#当前实际默认)。本页各阶段记录中的默认版本、缺口与下一步均对应当时的提交。
 
+## A01、A07、A08、A12、Q01 和 Q02 的 Responses 回执客户端
+
+Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。独立包 `3c069d23f96c` 已通过 L1。需要创建回执的配套入口和引擎。设备 rev792 暂无此能力。
+
 ## A07、A08、A12、N01、Q01 和 Q02 的 Responses 创建回执
 
 [创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)让客户端在首次响应丢失、尚无回答 ID 时按原键找回结果。Thor 上 Python 后台 JSON 与 Node SSE 均找回同一回答，重试和显式查询没有增加生成量。L2 源码短验通过，设备保持 rev792。
@@ -20,7 +24,7 @@
 
 ## A01、A08、A12、Q01 和 Q02 的回答查回
 
-Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。当前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
+Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。此前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
 
 ## A01、A08、A12、Q01、Q02 的 Chat 失败处理
 

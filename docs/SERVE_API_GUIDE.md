@@ -69,6 +69,25 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 级别和归属；具体默认及回退身份以STATUS为准。
 
 
+## 断线后找回 Responses 回答
+
+先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
+`Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
+主线源码和[独立客户端](evidence/serve-responses-receipt-client-20261217/README.md)
+支持这项操作，已登记的 rev792 缺少对应的服务端能力。
+
+1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，
+   保持存储开启，关闭 SDK 自动重试。
+2. 如果知道回答 ID，直接用 `GET /v1/responses/{response_id}` 读取。
+   没有拿到 ID 时，用同一键向原创建入口发送相同正文，仅增加
+   `"q4t_replay_only":true`。查询不会提交新任务。
+3. 后台任务可能仍在运行。拿到 ID 后按 ID 查询。SSE 从保留事件开头重放，
+   应用需按序号去重，并核对工具是否已派发。
+
+回执占一个对象名额，最多保留 24 小时。409 表示结果未知或键冲突，
+404 表示资源不可见。两者都不能证明首次请求未执行。
+详见[错误码与可恢复边界](evidence/serve-responses-creation-receipt-20261217/README.md)。
+
 ## Chat 提示缓存
 
 [Chat 提示缓存](../src/server/prompt_cache_policy.cpp)默认采用隐式模式。

@@ -9,7 +9,29 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
-    response_structured_text)
+    response_structured_text, recover_stored_response, recover_stored_response_async)
+
+
+class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_unavailable_or_invalid_lookup_never_contacts_sdk(self):
+        receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
+                       lookup_value=True, recovery='retrieve_original_resource_or_stream',
+                       missing_receipt='stored_write_outcome_unknown')
+        caps = dict(responses=dict(creation_receipt=receipt))
+        cases = [({}, 'key', {}), ({}, 'key', dict(responses={}))]
+        for field in receipt:
+            edited = dict(receipt, **{field: None})
+            cases.append(({}, 'key', dict(responses=dict(creation_receipt=edited))))
+        cases.extend(({}, key, caps) for key in ('', 1, 'a,b', 'a b', 'k\n', 'x'*256, '键'))
+        cases.extend((bad, 'key', caps) for bad in (
+            None, [], dict(store=False), dict(store=1), dict(stream=0), dict(q4t_replay_only=False),
+            dict(extra_headers={}), dict(extra_body={}), dict(extra_query={})))
+        for request, key, capabilities in cases:
+            with self.subTest(key=key, request=request, capabilities=capabilities):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_response(None, request, capabilities=capabilities, key=key)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await recover_stored_response_async(None, request, capabilities=capabilities, key=key)
 
 
 class StandaloneReaderTests(unittest.TestCase):
