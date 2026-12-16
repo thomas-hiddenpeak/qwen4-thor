@@ -178,6 +178,27 @@ def job_summary(view):
             "核对范围为拟合入的 Git 快照。设备现状和业务验收另查对应回执。\n\n")
 
 
+def describe_track(item):
+    """Show dependencies and impact together. A pause does not erase the estimate."""
+    level = item.get('level')
+    if type(level) is int:
+        label = f'L{level}'
+    else:
+        label = {'human': '人工复核', 'operator': '用户执行'}.get(level, level)
+    print('-', label or '级别未记录', '·', item['task'])
+    if item.get('user_window'):
+        print('  窗口 ·', item['user_window'])
+    dependencies = item.get('depends_on') or []
+    if isinstance(dependencies, str):
+        dependencies = [dependencies]
+    for dependency in dependencies:
+        print('  依赖 ·', dependency)
+    if item.get('blocks'):
+        print('  影响 ·', item['blocks'])
+    if item.get('estimate'):
+        print('  预计 ·', item['estimate'])
+
+
 def describe(view):
     pub = view['publication']
     print(f"{view['commit'][:12]} · Serve {view['goal']} · 登记 rev{pub['publication_revision']}"
@@ -201,9 +222,9 @@ def describe(view):
         for path, age in item.get('evidence_age', {}).items():
             label = '未知' if age is None else f"{age['seconds'] // 60} 分钟"
             print('  回执最近变更距观察时刻 ·', label, path)
-    print('需单独满足的保证')
+    print('需单独满足的保证 ·', len(view['tracks']), '项')
     for item in view['tracks']:
-        print('-', item['task'], '·', item.get('user_window') or item.get('estimate'))
+        describe_track(item)
     day = view['long_run'] or {}
     print('长稳 ·', day.get('owned_by', '未知'), '· 已记录小时', day.get('hours_run', '未知'))
 

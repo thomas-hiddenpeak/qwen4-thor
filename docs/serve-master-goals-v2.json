@@ -32414,7 +32414,7 @@
           ],
           "estimate": "Half a day after the maintenance window opens.",
           "blocks": "Deployments requiring this cold-start guarantee.",
-          "user_window": "Operator reconfirmed deferral on 2026-12-16. Preserve R07.current_cold_preflight for the registered release. No machine-wide GPU maintenance."
+          "user_window": "Operator reconfirmed deferral on 2026-12-17. Preserve R07.current_cold_preflight for the registered release. No machine-wide GPU maintenance."
         },
         {
           "task": "R08 aggregate physical memory hard limit and pressure",
