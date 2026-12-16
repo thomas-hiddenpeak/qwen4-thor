@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[Responses 创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)已验证 Python 3.55.1 后台和 Node 7.47.0 SSE。使用 `Idempotency-Key` 和 `store=true`，重连优先显式仅查询。回执缺失时保留未知。两个 SDK 均通过测试传输连接本机 TLS，尚未发布至设备。
+
 [Responses 自动重试](evidence/serve-response-creation-replay-20261217/README.md)覆盖 Python 3.55.1 后台与 Node 7.47.0 SSE。建议仅对创建关闭自动重试。无标记重发可能造成第二次生成。未收到原资源 ID 时，不能凭请求 ID 读取结果。
 
 [实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。未标记重发不受此保护。创建请求请继续使用 `max_retries=0` 或 `maxRetries: 0`。

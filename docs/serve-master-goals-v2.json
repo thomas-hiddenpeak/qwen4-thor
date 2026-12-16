@@ -3108,7 +3108,8 @@
         "evidence/serve-file-search-receipts-20261216/README.md",
         "evidence/serve-hosted-output-readers-20261216/README.md",
         "evidence/serve-agent-result-readers-20261216/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5524,7 +5525,8 @@
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -11992,7 +11994,8 @@
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -14808,7 +14811,8 @@
         "evidence/serve-body-growth-20261215/README.md",
         "evidence/serve-json-admission-20261215/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18167,7 +18171,8 @@
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20549,7 +20554,8 @@
         "evidence/serve-chat-save-retry-20261216/README.md",
         "evidence/serve-chat-answer-lookup-20261216/README.md",
         "evidence/serve-chat-creation-replay-20261217/README.md",
-        "evidence/serve-response-creation-replay-20261217/README.md"
+        "evidence/serve-response-creation-replay-20261217/README.md",
+        "evidence/serve-responses-creation-receipt-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35162,6 +35168,25 @@
           "other_marked_denials": 4,
           "negative_checks": 25,
           "scope": "Marked Responses creation retries, including background and foreground stream. An original request ID cannot recover a response ID.",
+          "whole_task_complete": false
+        },
+        "response_creation_receipt": {
+          "level": 2,
+          "verification": "evidence/serve-responses-creation-receipt-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "9341478f0740c3323d9b75b368008a4cea8cda331a4c6aa3be5104429a5e4870",
+          "protocol": "ca73544e06258358102d96d7916100af2b66eac816159fa54c0222e9d9dae42b",
+          "ingress": "c891cbff2341050c61876176f0b4ec0af999295bbdacd584d4d4e31cf50d5da7",
+          "native_tests": 22,
+          "client_contracts": 35,
+          "model_starts": 1,
+          "tls_requests": 27,
+          "generations": 3,
+          "sdk_retries_recovered": 2,
+          "explicit_recoveries": 2,
+          "negative_checks": 33,
+          "scope": "Owner-scoped stored Responses create and replay, including background JSON and foreground SSE. No new generation on matching retries.",
           "whole_task_complete": false
         }
       }

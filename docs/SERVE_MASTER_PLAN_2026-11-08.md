@@ -6,6 +6,10 @@
 现行排期与验收分级见[有限交付队列](DELIVERY_QUEUE_2026-12-12.md)，设备版本见
 [当前登记](STATUS.md#当前实际默认)。本页各阶段记录中的默认版本、缺口与下一步均对应当时的提交。
 
+## A07、A08、A12、N01、Q01 和 Q02 的 Responses 创建回执
+
+[创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)让客户端在首次响应丢失、尚无回答 ID 时按原键找回结果。Thor 上 Python 后台 JSON 与 Node SSE 均找回同一回答，重试和显式查询没有增加生成量。L2 源码短验通过，设备保持 rev792。
+
 ## A07、A08、A12、N01、Q01 和 Q02 的 Responses 创建重试
 
 [Responses 创建](evidence/serve-response-creation-replay-20261217/README.md)收到 SDK 的正重试次数时，先核对是否会保存结果、排入后台或涉及上下文与工具。Thor 上后台 JSON 与前台 SSE 重发都返回 409，未重复生成。无状态前台对照、计数与已知 ID 查询正常。L2 源码短验通过，设备保持 rev792。
