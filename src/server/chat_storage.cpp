@@ -14,6 +14,7 @@
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_execution.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -378,7 +379,8 @@ ObjectReply StoredChats::Read(const std::string& id,
   auto result = objects_.Execute(Request(ObjectOperation::kGet, id, access),
                                  access.deadline, access.cancelled);
   if (!result.ok()) return result;
-  return Completion(result.value) ? result : StateError();
+  if (!Completion(result.value)) return StateError();
+  return result;
 }
 ObjectReply StoredChats::Retrieve(const std::string& id,
                                   const StateAccess& access,
@@ -397,27 +399,30 @@ ObjectReply StoredChats::Retrieve(const std::string& id,
   return result;
 }
 ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
-                                const StateAccess& access) {
+                                const StateAccess& access,
+                                OptionalMemoryLease* memory) {
   std::string param;
   auto status = ValidateChatMetadata(metadata, &param);
   if (!status) return Invalid(status.message(), param);
   auto result = Read(id, access);
   if (!result.ok()) return result;
-  auto data = *result.value.Find("data");
-  Set(&Field(data, "response"), "metadata", metadata);
   auto write = Request(ObjectOperation::kPut, id, access);
   write.expected_revision = result.value.GetInt("revision");
   // Updating metadata must not extend the original retention deadline.
   const auto expires = result.value.GetInt("expires_at");
   if (expires && expires <= std::time(nullptr))
     return Error(404, "object_not_found", "Object not found");
+  std::optional<OptionalMemoryLease> local;
+  auto& data = Field(result.value, "data");
+  auto admitted = AdmitStoredMetadata(data, metadata, ReadLease(local, memory));
+  if (!admitted.ok()) return admitted;
+  Set(&Field(data, "response"), "metadata", metadata);
   write.expires_at = expires;
   write.data = std::move(data);
   result = objects_.Execute(write, access.deadline, access.cancelled);
   if (result.ok()) {
-    const auto* response = Completion(result.value);
-    if (!response) return StateError();
-    auto value = *response;
+    if (!Completion(result.value)) return StateError();
+    auto value = std::move(Field(Field(result.value, "data"), "response"));
     result.value = std::move(value);
   }
   return result;
@@ -603,6 +608,6 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   if (!status) return Invalid(status.message(), param);
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return chats.Update(id, *metadata, access);
+  return chats.Update(id, *metadata, access, page_memory);
 }
 }  // namespace q4t::server

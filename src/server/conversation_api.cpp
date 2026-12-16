@@ -153,6 +153,6 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
   if (!fields.ok()) return fields;
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return conversations.Update(id, *metadata, access);
+  return conversations.Update(id, *metadata, access, memory);
 }
 }  // namespace q4t::server

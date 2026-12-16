@@ -1,13 +1,24 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <span>
 
+#include "object_protocol.h"
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/responses_execution.h"
 
 namespace q4t::server::responses_detail {
+// Standalone callers can have a service budget but no HTTP response owner.
+inline OptionalMemoryLease* ReadLease(std::optional<OptionalMemoryLease>& local,
+                                      OptionalMemoryLease* memory) {
+  if (memory) return memory;
+  if (auto budget = OptionalMemoryBudget::Service())
+    return &local.emplace(budget);
+  return nullptr;
+}
+
 // Object IPC admission ends at decode. A short record can still contain a
 // large tree of tiny values, or expand while rendering images or a replay.
 // Size the selected view before copying any rows or encoding any events.
@@ -84,4 +95,19 @@ struct ReadFootprint {
            lease.Acquire(2 * tree + 6 * wire);
   }
 };
+
+// A metadata patch rewrites the whole record, including private history.
+// Decide before staging any change. The object worker separately guards its
+// IPC frames and confirms the write using the original revision.
+inline ObjectReply AdmitStoredMetadata(const io::Json& data,
+                                       const io::Json& metadata,
+                                       OptionalMemoryLease* memory) {
+  if (!memory) return {};
+  ReadFootprint cost;
+  cost.Add(data);
+  cost.Add(metadata);
+  if (cost.Admit(*memory)) return {};
+  return object_detail::Error(503, "stored_metadata_memory_exhausted",
+                              "Insufficient memory to update stored metadata");
+}
 }  // namespace q4t::server::responses_detail

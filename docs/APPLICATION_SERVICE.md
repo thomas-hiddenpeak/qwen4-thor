@@ -352,6 +352,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 ## 客户端与恢复边界
 
+对[已存 Chat 或会话更新元数据](evidence/serve-stored-metadata-memory-20261216/README.md)时，收到 `503 stored_metadata_memory_exhausted` 表示本次更新在提交前被拒。余量恢复后按原租户和原 ID 读取状态，确认并发改动后再更新。写入结果未知或连接中断时须先核对现状，避免自动重发 POST。此保护已在源码通过短验。
+
 [会话单项和分页查询](evidence/serve-conversation-read-memory-20261216/README.md)的公开内容在内存紧张时可单独返回 503。恢复后按原 ID 或查询条件读取，避免重发写入、工具回填或生成。该保护已在源码通过短验。
 
 | 入口 | 可用合同 | 不能外推的部分 |
