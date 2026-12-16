@@ -75,6 +75,7 @@ class ResponsesJobs : public IResponsesCleanup {
     // Scope and control->id() outlive the execution during reconciliation.
     std::string scope;
     Stage stage = Stage::kPreparing;
+    DeferredResponseCancel deferred_cancel;
     size_t bytes = 0;
     size_t recovery_attempts = 0;
     std::chrono::steady_clock::time_point next_recovery;
@@ -136,6 +137,8 @@ class ResponsesJobs : public IResponsesCleanup {
                     bool restored, std::shared_ptr<ClientRateLease> rate = {});
   void Recover(ClientAdmission& clients, ChatPlanConfig config) noexcept;
   void Worker() noexcept;
+  bool SignalCancel(const std::string& scope, const std::string& id,
+                    bool admitted_only);
   void Execute(const std::shared_ptr<Job>& job) noexcept;
   void Reconcile(const std::shared_ptr<Job>& job) noexcept;
   void ReconcileForeground(uint64_t ticket, std::string_view scope,

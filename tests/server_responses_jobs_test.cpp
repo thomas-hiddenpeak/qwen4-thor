@@ -2899,6 +2899,88 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(responses_jobs_cancel_checks_caller_before_signal_and_during_drain) {
+  Fixture f;
+  ObjectStore store(f.options);
+  std::atomic<bool> started{false}, stopped{false};
+  ResponsesJobs jobs(store, {}, [&](auto& job) {
+    started = true;
+    while (!job.control->Cancelled()) std::this_thread::sleep_for(1ms);
+    stopped = true;
+  });
+  const auto accepted = f.Submit(jobs, store);
+  Q4T_CHECK(Ok(accepted) && Wait([&] { return started.load(); }));
+  const auto id = accepted.value.GetString("id");
+  auto caller = Access();
+  caller.deadline = Clock::now();
+  Q4T_CHECK(jobs.Cancel(id, caller).code == "object_timeout");
+  caller = Access();
+  caller.cancelled = [] { return true; };
+  Q4T_CHECK(jobs.Cancel(id, caller).code == "object_cancelled");
+  Q4T_CHECK(jobs.Cancel(id, Access("beta")).http_status == 404);
+  Q4T_CHECK(!stopped && jobs.Health().running == 1);
+  int checks = 0;
+  caller.cancelled = [&] { return ++checks > 1; };
+  const auto late = jobs.Cancel(id, caller);
+  Q4T_CHECK(late.code == "response_cancel_wait_ended" &&
+            late.value.GetBool("suppress_automatic_retry"));
+  Q4T_CHECK(Wait([&] { return stopped && !jobs.Health().owned; }));
+  const auto terminal = ResponsesState(store).Retrieve(id, Access());
+  Q4T_CHECK(Ok(terminal) && terminal.value.GetString("status") == "cancelled");
+  return true;
+}
+
+Q4T_TEST(responses_jobs_deferred_cancel_binds_revision_and_committed_prefix) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ResponsesState state(store);
+  const auto id = Interrupted(store, true);
+  const auto before = Raw(store, id);
+  Q4T_CHECK(Ok(before));
+  const auto revision = before.value.GetInt("revision");
+  DeferredResponseCancel pending;
+  pending.revision = revision - 1;
+  auto recover = [&](StateAccess access) {
+    return state.Interrupt(id, access, "unexpected", "unused", &pending);
+  };
+  Q4T_CHECK(recover(Access("beta")).http_status == 404);
+  Q4T_CHECK(recover(Access()).code == "response_state_invalid");
+  Q4T_CHECK(Raw(store, id).value.GetInt("revision") == revision);
+  pending.revision = revision;
+  const auto cancelled = recover(Access());
+  Q4T_CHECK(Ok(cancelled) && cancelled.value.GetString("status") == "cancelled");
+  Q4T_CHECK(OutputJson(cancelled.value).contains("original partial output"));
+  const auto after = Raw(store, id);
+  Q4T_CHECK(Ok(after) && after.value.GetInt("revision") == revision + 1);
+  auto events = [](const ObjectReply& row) {
+    return OutputJson(*row.value.Find("data")->Find("events"));
+  };
+  Q4T_CHECK(events(before) == events(after));
+  Q4T_CHECK(Ok(recover(Access())) &&
+            Raw(store, id).value.GetInt("revision") == revision + 1);
+  return true;
+}
+
+Q4T_TEST(responses_jobs_committed_success_wins_over_deferred_cancel) {
+  Fixture f;
+  ObjectStore store(f.options);
+  ResponsesJobs jobs(store, {}, Complete);
+  const auto accepted = f.Submit(jobs, store);
+  Q4T_CHECK(Ok(accepted) && Wait([&] { return !jobs.Health().owned; }));
+  const auto id = accepted.value.GetString("id");
+  auto before = Raw(store, id);
+  Q4T_CHECK(Ok(before));
+  DeferredResponseCancel stale;
+  stale.revision = before.value.GetInt("revision") - 1;
+  const auto result = ResponsesState(store).Interrupt(
+      id, Access(), "unexpected", "unused", &stale);
+  Q4T_CHECK(Ok(result) && result.value.GetString("status") == "completed" &&
+            OutputJson(result.value).contains("actual worker output"));
+  Q4T_CHECK(Raw(store, id).value.GetInt("revision") ==
+            before.value.GetInt("revision"));
+  return true;
+}
+
 Q4T_TEST(responses_jobs_cancel_wins_against_late_success_commit) {
   Fixture f;
   ObjectStore objects(f.options);

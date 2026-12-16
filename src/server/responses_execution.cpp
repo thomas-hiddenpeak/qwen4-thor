@@ -1067,7 +1067,9 @@ ObjectReply ResponsesExecution::StartRunning(std::string* wire) {
   return {};
 }
 
-ObjectReply ResponsesExecution::Cancel(bool server_shutdown) {
+ObjectReply ResponsesExecution::Cancel(bool server_shutdown,
+                                      DeferredResponseCancel* deferred) {
+  if (deferred) *deferred = {};
   if (plan_.finished) return {};
   if (!begun_ || commit_unknown_)
     return Error(409, "response_state_invalid", "Response cannot be cancelled");
@@ -1089,6 +1091,15 @@ ObjectReply ResponsesExecution::Cancel(bool server_shutdown) {
                                  result.code == "object_quota_exceeded"))
     result = BindMutationResult(
         state_.FailWithinReservation(candidate.Snapshot(), cleanup, &plan_));
+  // Only the pre-dispatch workspace guard proves the write never started.
+  // Do not infer a cancellation from an unknown commit or failed MCP close.
+  if (deferred && !result.commit_unknown &&
+      result.code == "object_write_memory_exhausted") {
+    if (actual_usage_ || output_.Snapshot().GetString("status") == "queued")
+      deferred->usage = *candidate.Snapshot().Find("usage");
+    deferred->eval_shutdown = plan_.eval_shutdown;
+    deferred->revision = plan_.response_revision;
+  }
   if (result.ok()) output_ = std::move(candidate);
   return result;
 }

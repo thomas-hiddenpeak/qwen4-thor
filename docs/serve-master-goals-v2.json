@@ -5541,7 +5541,8 @@
         "evidence/serve-project-receipt-recovery-20261217/README.md",
         "evidence/serve-stored-response-read-20261217/README.md",
         "evidence/serve-response-cancel-memory-20261217/README.md",
-        "evidence/serve-cancel-recovery-matrix-20261217/README.md"
+        "evidence/serve-cancel-recovery-matrix-20261217/README.md",
+        "evidence/serve-owned-response-cancel-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16763,7 +16764,8 @@
         "evidence/serve-stored-metadata-memory-20261216/README.md",
         "evidence/serve-conversation-write-memory-20261216/README.md",
         "evidence/serve-chat-save-memory-20261216/README.md",
-        "evidence/serve-response-cancel-memory-20261217/README.md"
+        "evidence/serve-response-cancel-memory-20261217/README.md",
+        "evidence/serve-owned-response-cancel-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -32461,7 +32463,8 @@
           "responses_reconciliation": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
           "conversation_write_memory": "evidence/serve-conversation-write-memory-20261216/change-validation.json",
           "chat_save_memory": "evidence/serve-chat-save-memory-20261216/change-validation.json",
-          "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json"
+          "response_cancel_memory": "evidence/serve-response-cancel-memory-20261217/change-validation.json",
+          "owned_response_cancel": "evidence/serve-owned-response-cancel-20261217/change-validation.json"
         },
         {
           "task": "R09 host ownership recovery",
@@ -35376,6 +35379,21 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "One bodyless background cancellation, explicit retrieval after errors and proxy-header controls."
+        },
+        "owned_response_cancel": {
+          "level": 2,
+          "verification": "evidence/serve-owned-response-cancel-20261217/change-validation.json",
+          "registered_revision": 792,
+          "installed": false,
+          "source_engine": "61d46e7c16e4c720dd2b7bc37c4229defe633d5e0196b27784cd08652a9efde3",
+          "protocol": "023927a5be9fcc9e3a961084f6fd50cd14eb8df29ada6b63f773f11de3738d91",
+          "ingress": "c891cbff2341050c61876176f0b4ec0af999295bbdacd584d4d4e31cf50d5da7",
+          "native_tests": 51,
+          "model_starts": 1,
+          "tls_requests": 10,
+          "negative_checks": 20,
+          "scope": "Signal the admitted tenant during decode and recover cancelled state after a local write refusal. Same-process recovery preserves the committed prefix and actual token usage.",
+          "whole_task_complete": false
         }
       }
     },
