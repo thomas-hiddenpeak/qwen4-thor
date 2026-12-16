@@ -11,6 +11,7 @@
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_file_inputs.h"
 #include "q4t/server/http_request.h"
+#include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/request_json.h"
@@ -327,6 +328,14 @@ ObjectReply ReserveStoredChatInput(const Json& request,
   const auto bytes = SaveInputCost(request).GuardedBytes();
   if (bytes && !memory.GrowGuardedTo(bytes)) return SavePressure();
   return {};
+}
+
+void SendChatStorageError(int fd, int status, const std::string& message,
+                          std::string_view code) {
+  const bool retryable =
+      status == 408 || status == 409 || status == 429 || status >= 500;
+  detail::SendError(fd, status, message,
+                    {.suppress_automatic_retry = retryable}, code, "store");
 }
 
 ObjectReply StoredChats::Save(const Json& request, const Json& response,

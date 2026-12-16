@@ -33,6 +33,11 @@ struct ChatListOptions {
 ObjectReply ReserveStoredChatInput(const io::Json& request,
                                    OptionalMemoryLease& memory);
 
+// Retrying the initial POST repeats generation, even if only the final
+// persistence step failed. Preserve the original error and completion ID.
+void SendChatStorageError(int fd, int status, const std::string& message,
+                          std::string_view code);
+
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
 // or replays a write after an uncertain receipt. An uncertain final put is

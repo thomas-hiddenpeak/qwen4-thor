@@ -915,6 +915,8 @@ ErrorInfo ErrorForStatus(int status) {
     case 503:
       return {"Service Unavailable", "service_unavailable_error",
               "service_unavailable"};
+    case 504:
+      return {"Gateway Timeout", "server_error", "gateway_timeout"};
     default:
       return {"Internal Server Error", "server_error", "internal_error"};
   }
