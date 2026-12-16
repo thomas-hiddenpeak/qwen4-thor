@@ -2127,10 +2127,68 @@ test('discovery cannot replace submitted parameters', () => {
   const { request, tool, lookup, response } = discoveryFixture();
   request.tools[1].parameters = { properties: { path: { const: 'safe' } }, required: ['path'] };
   tool.parameters = { properties: { path: { const: 'changed' } } };
-  lookup.arguments = '{"path":"changed"}';
+  for (const path of ['safe', 'changed']) {
+    lookup.arguments = JSON.stringify({ path });
+    assert.throws(() => readResponseResource(response, { request }), /Discovery differs/);
+  }
+  tool.parameters = structuredClone(request.tools[1].parameters);
   assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
   lookup.arguments = '{"path":"safe"}';
   assert.equal(readResponseResource(response, { request }), response);
+});
+
+test('search preserves explicit constraints and server defaults', () => {
+  const { request, tool, lookup, response } = discoveryFixture();
+  const check = () => readResponseResource(response, { request });
+  const declared = request.tools[1];
+  declared.parameters = { type: 'object', properties: {
+    set: { type: 'array', items: { type: 'object', properties: { ok: { type: 'boolean' } } } } } };
+  lookup.arguments = '{"set":[{"ok":true}]}';
+  const nested = { type: 'object', properties: { ok: { type: 'boolean' } },
+    additionalProperties: false, required: ['ok'] };
+  tool.strict = true;
+  tool.parameters = { type: 'object', properties: { set: { type: 'array', items: nested } },
+    additionalProperties: false, required: ['set'] };
+  const before = structuredClone(request);
+  assert.equal(check(), response);
+  assert.deepEqual(request, before);
+  lookup.arguments = '{"set":[{}]}';
+  assert.throws(check, /differ from declaration/);
+  lookup.arguments = '{"set":[{"ok":true}]}';
+  nested.required = [];
+  assert.throws(check, /Discovery differs/);
+  declared.parameters = { type: 'object', additionalProperties: true };
+  assert.throws(check, /Discovery differs/);
+  tool.strict = false;
+  tool.parameters = structuredClone(declared.parameters);
+  assert.equal(check(), response);
+  declared.strict = false;
+  declared.output_schema = { type: 'object', required: ['source'] };
+  tool.output_schema = structuredClone(declared.output_schema);
+  assert.equal(check(), response);
+  for (const [key, value] of [['output_schema', null], ['output_schema', {}], ['strict', true],
+    ['parameters', {}], ['strict', 0]]) {
+    const changed = structuredClone(response);
+    changed.output[1].tools[0][key] = value;
+    assert.throws(() => readResponseResource(changed, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('search default empty arguments and custom grammar', () => {
+  const { request, tool, result, response } = discoveryFixture();
+  tool.strict = true;
+  tool.parameters = { type: 'object', properties: {}, additionalProperties: false, required: [] };
+  assert.equal(readResponseResource(response, { request }), response);
+  response.output[2].arguments = '{"extra":42}';
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  response.output.pop();
+  const custom = { type: 'custom', name: 'read', defer_loading: true,
+    format: { type: 'grammar', syntax: 'regex', definition: 'read' } };
+  result.tools = [custom];
+  request.tools[1] = structuredClone(custom);
+  assert.equal(readResponseResource(response, { request }), response);
+  custom.format.definition = 'write';
+  assert.throws(() => readResponseResource(response, { request }), /Discovery differs/);
 });
 
 test('deferred activation follows search order and request budget', () => {

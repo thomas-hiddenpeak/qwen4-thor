@@ -301,8 +301,8 @@ Unfinished responses remain available for diagnosis.
 Pass the original Responses request to bind the call to its visible
 `parameters`. The readers snapshot the declaration before consuming any
 events. They follow namespaces, submitted replacements and server discovery
-in order. The original deferred declaration controls the check even if the
-search result carries different constraints.
+in order. A search result that contradicts a submitted deferred declaration
+fails verification even when the eventual arguments are valid.
 
 Checks cover types, required and extra properties, nested items, local
 references, `anyOf`, `const`, `enum`, lengths, numeric bounds and multiples.
@@ -311,7 +311,10 @@ in the request are only as precise as the values submitted by the caller.
 Explicit `strict: false` leaves direct calls advisory. New program children
 still use the declared parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
-only check the visible contract. They do not infer server normalization.
+only check the visible contract. For server discovery with omitted strictness,
+they check the returned parameters against the original schema and its
+permitted native defaults. A matching strict result activates locally
+derived required fields and object bounds.
 
 The [standalone readers](../../docs/evidence/serve-reader-formats-20261216/README.md) check
 `date`, `time`, `date-time`, `duration`, `uuid`, `ipv4`, `ipv6`, `email` and
@@ -354,7 +357,11 @@ For server searches the readers match each result to the earliest pending
 search, check the requested paths against the deferred tools, then activate
 the matching declarations for subsequent calls. The check covers names,
 namespaces, tool kinds, caller permissions, async and deferred flags and MCP
-labels. For client searches keep the returned `call_id` and use it on the
+labels. The [standalone readers](../../docs/evidence/serve-discovery-bindings-20261216/README.md)
+also bind function parameters, explicit strictness, output schemas and custom
+formats across added items, done items and the final response. Validate the
+actual tool result in your application before submitting it.
+For client searches keep the returned `call_id` and use it on the
 corresponding `tool_search_output` in the next request. A mismatched pair in
 self-contained input can fail before any stream read or stored lookup.
 

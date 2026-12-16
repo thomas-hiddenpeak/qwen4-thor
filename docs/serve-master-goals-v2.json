@@ -279,7 +279,8 @@
         "evidence/serve-response-checkpoint-20261216/README.md",
         "evidence/serve-chat-video-contract-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
-        "evidence/serve-stored-projection-20261216/README.md"
+        "evidence/serve-stored-projection-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3081,7 +3082,8 @@
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
         "evidence/serve-response-checkpoint-20261216/README.md",
-        "evidence/serve-conversation-read-memory-20261216/README.md"
+        "evidence/serve-conversation-read-memory-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -10284,7 +10286,8 @@
         "evidence/serve-program-state-migration-20261216/README.md",
         "evidence/serve-program-choice-20261216/README.md",
         "evidence/serve-tool-policy-resume-20261216/README.md",
-        "evidence/serve-response-checkpoint-20261216/README.md"
+        "evidence/serve-response-checkpoint-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -11924,7 +11927,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-protocol-export-20261216/README.md"
+        "evidence/serve-protocol-export-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18075,7 +18079,8 @@
         "evidence/serve-response-checkpoint-20261216/README.md",
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-protocol-export-20261216/README.md"
+        "evidence/serve-protocol-export-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20437,7 +20442,8 @@
         "evidence/serve-stored-completion-memory-20261216/README.md",
         "evidence/serve-stored-projection-20261216/README.md",
         "evidence/serve-conversation-read-memory-20261216/README.md",
-        "evidence/serve-protocol-export-20261216/README.md"
+        "evidence/serve-protocol-export-20261216/README.md",
+        "evidence/serve-discovery-bindings-20261216/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -34688,6 +34694,22 @@
           "model_starts": 0,
           "installed": false,
           "whole_task_complete": false
+        },
+        "response_search_bindings": {
+          "level": 1,
+          "verification": "evidence/serve-discovery-bindings-20261216/change-validation.json",
+          "evidence": "evidence/serve-discovery-bindings-20261216/README.md",
+          "registered_revision": 792,
+          "source_base": "bc5dfe1a4d43eb1dc97e7ae694c391984bb80ac7",
+          "installed": false,
+          "reader_tests": 333,
+          "sdk_accepted": 78,
+          "sdk_rejected": 174,
+          "prior_unexpected_accepts": 174,
+          "history": 77,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Match deferred function and custom constraints to the submitted request and reconcile events. Apply strictly normalized parameters when the verified server declaration selects them."
         }
       }
     },
@@ -36880,6 +36902,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-discovery-bindings-20261216/README.md",
+      "prior_reader_delivery": "evidence/serve-response-checkpoint-20261216/README.md",
+      "prior_sha256": "d54ed4531c7d466c3f15dfe74c1c12e6665b5764f9a2a2fe61f46a2595925349",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "7bf867f8ebf44309152fca45ba5947211f444560ca61fecb9402df8ad39332ef",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 0,
+      "simulated_get": 288,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-response-checkpoint-20261216/README.md",
       "prior_reader_delivery": "evidence/serve-tool-policy-resume-20261216/README.md",
       "prior_sha256": "9c46e7b3308dc9b4d2ebb08d082dabb8515519ae1bc1653cb4fe294459f15321",
@@ -36890,21 +36927,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 204,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-tool-policy-resume-20261216/README.md",
-      "prior_reader_delivery": "evidence/serve-program-choice-20261216/README.md",
-      "prior_sha256": "ba88919f40c4f70462db2e894445c4168ac56d5632ef0a26b5099ee8b5e6e73e",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "9c46e7b3308dc9b4d2ebb08d082dabb8515519ae1bc1653cb4fe294459f15321",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 0,
-      "simulated_get": 912,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -36995,7 +37017,8 @@
         "evidence/serve-program-media-reader-20261216/change-validation.json",
         "evidence/serve-program-choice-20261216/change-validation.json",
         "evidence/serve-tool-policy-resume-20261216/change-validation.json",
-        "evidence/serve-response-checkpoint-20261216/change-validation.json"
+        "evidence/serve-response-checkpoint-20261216/change-validation.json",
+        "evidence/serve-discovery-bindings-20261216/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }

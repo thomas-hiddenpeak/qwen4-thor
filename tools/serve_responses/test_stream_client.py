@@ -1805,11 +1805,69 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
     def test_discovery_cannot_replace_submitted_parameters(self):
         self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
         self.tool['parameters'] = dict(properties={'path': dict(const='changed')})
-        self.lookup['arguments'] = '{"path":"changed"}'
+        for path in ('safe', 'changed'):
+            self.lookup['arguments'] = '{"path":"' + path + '"}'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+                read_response_resource(self.response, request=self.request)
+        self.tool['parameters'] = deepcopy(self.request['tools'][1]['parameters'])
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
             read_response_resource(self.response, request=self.request)
         self.lookup['arguments'] = '{"path":"safe"}'
         self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+
+    def test_search_preserves_explicit_constraints_and_server_defaults(self):
+        def check():
+            return read_response_resource(self.response, request=self.request)
+
+        declared = self.request['tools'][1]
+        declared['parameters'] = dict(type='object', properties={
+            'set': dict(type='array', items=dict(type='object', properties={'ok': dict(type='boolean')}))})
+        self.lookup['arguments'] = '{"set":[{"ok":true}]}'
+        nested = dict(type='object', properties={'ok': dict(type='boolean')},
+                      additionalProperties=False, required=['ok'])
+        self.tool.update(strict=True, parameters=dict(type='object', required=['set'],
+                         additionalProperties=False, properties={'set': dict(type='array', items=nested)}))
+        before = deepcopy(self.request)
+        self.assertIs(check(), self.response)
+        self.assertEqual(before, self.request)
+        self.lookup['arguments'] = '{"set":[{}]}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            check()
+        self.lookup['arguments'] = '{"set":[{"ok":true}]}'
+        nested['required'] = []
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            check()
+        declared['parameters'] = dict(type='object', additionalProperties=True)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            check()
+        self.tool.update(strict=False, parameters=deepcopy(declared['parameters']))
+        self.assertIs(check(), self.response)
+        declared.update(strict=False, output_schema=dict(type='object', required=['source']))
+        self.tool['output_schema'] = deepcopy(declared['output_schema'])
+        self.assertIs(check(), self.response)
+        for key, value in [('output_schema', None), ('output_schema', {}), ('strict', True),
+                           ('parameters', {}), ('strict', 0)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
+                changed = deepcopy(self.response)
+                changed['output'][1]['tools'][0][key] = value
+                read_response_resource(changed, request=self.request)
+
+    def test_search_default_empty_arguments_and_custom_grammar(self):
+        self.tool.update(strict=True, parameters=dict(type='object', properties={},
+                         additionalProperties=False, required=[]))
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.lookup['arguments'] = '{"extra":42}'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        self.response['output'].pop()
+        self.tool = dict(type='custom', name='read', defer_loading=True,
+                         format=dict(type='grammar', syntax='regex', definition='read'))
+        self.result['tools'] = [self.tool]
+        self.request['tools'][1] = deepcopy(self.tool)
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        self.tool['format']['definition'] = 'write'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+            read_response_resource(self.response, request=self.request)
 
     def test_deferred_activation_follows_search_order_and_budget(self):
         check = lambda: read_response_resource(self.response, request=self.request)
