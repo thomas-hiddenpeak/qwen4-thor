@@ -10,6 +10,8 @@
 
 ## A07、A08、A11、A12、Q01 和 Q02 的项目工具恢复
 
+[项目查询连续中断恢复](evidence/serve-project-turn-recovery-20261217/README.md)通过 Thor L2。Responses 已知 ID 用 GET，未收到 ID 用原键查询。四版 Python SDK 跨进程续接，两项任务各读一次、均答 792。Chat 再次断线后也核对新收到的工具 ID 和参数。完整源码提供示例。设备 rev792 仍为停止态，尚无创建回执。
+
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。六版 SDK 各端共 210 组对照，旧包误收的 130 组冲突均被拒绝，另 470 组取消和查询与先前一致。L1 通过。设备仍为 rev792。
 
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。六版 SDK 离线回放 260 组，每组只发一次取消，另 210 组 GET 与上一版一致。L1 通过，可独立使用。设备仍为 rev792。

@@ -1,0 +1,12 @@
+{
+  "call_id": "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+  "changed": "changed_call",
+  "received": [
+    1,
+    2
+  ],
+  "error": "ProtocolError",
+  "reads": 0,
+  "claim": false,
+  "source_sha256": "7109a1a67a33532e3f729827bff67b58d294436083b68703763047f4c6d0897c"
+}

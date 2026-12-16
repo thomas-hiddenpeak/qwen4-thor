@@ -13,7 +13,7 @@ import secrets
 from tools.examples import chat_client
 from tools.examples.project_records import ProjectRecords
 from tools.project_tasks import store
-from tools.serve_responses.stream_client import response_client_calls
+from tools.serve_responses import stream_client as responses
 
 
 class UnresolvedRead(RuntimeError):
@@ -54,8 +54,13 @@ def _release_tool(model, record, sha256):
 
 def prepare(directory, *, scope, model, record, sha256):
     """Persist both keys and the first body before starting a new operation."""
+    intent = _response_intent(_scope(scope), model, record, sha256, secrets.token_hex(16))
+    _begin(directory, intent)
+    return intent["call"]
+
+
+def _response_intent(scope, model, record, sha256, job):
     tool = dict(type="function", **_release_tool(model, record, sha256))
-    job = secrets.token_hex(16)
     body = dict(model=model, temperature=0, reasoning=dict(effort="none"),
                 max_output_tokens=128, store=True, background=True, stream=False,
                 metadata=dict(job=job, turn="call"), tools=[tool],
@@ -63,14 +68,16 @@ def prepare(directory, *, scope, model, record, sha256):
                 tool_choice=dict(type="function", name=tool["name"]),
                 instructions="Call read_release_record with {} to obtain the real revision.",
                 input="Please look up the actual device publication revision now.")
-    intent = dict(version=1, scope=_scope(scope), record=record, sha256=sha256,
-                  call=dict(key=job + "-call", body=body), answer_key=job + "-answer")
+    return dict(version=1, scope=scope, record=record, sha256=sha256,
+                call=dict(key=job + "-call", body=body), answer_key=job + "-answer")
+
+
+def _begin(directory, intent):
     root = store.local(directory)
     root.mkdir(mode=0o700)
     store.private(root, True)
     store.sync(root.parent)
     _save(root / "intent", intent)
-    return intent["call"]
 
 
 def _intent(directory, scope):
@@ -93,7 +100,7 @@ def _binding(intent, resource):
             or resource.get("metadata") != body["metadata"]
             or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
         raise ValueError("unrelated stored operation")
-    calls = response_client_calls(resource, request=body)
+    calls = responses.response_client_calls(resource, request=body)
     if len(calls) != 1:
         raise ValueError("expected one completed release lookup")
     call = calls[0]
@@ -142,24 +149,166 @@ def answer_request(directory, *, scope, resource):
             return saved["answer"], saved["source"], False
         if os.path.lexists(result):
             raise UnresolvedRead("result without a claim")
-        _save(claim, binding)
-        source = _read_revision(intent)
-        revision = json.dumps(dict(publication_revision=source["publication_revision"]))
-        first = intent["call"]["body"]
-        followup = dict(first, stream=True, stream_options=dict(include_obfuscation=False),
-                        previous_response_id=binding["response_id"], tool_choice="none",
-                        metadata=dict(first["metadata"], turn="answer"),
-                        instructions="Respond with only the numeric publication_revision "
-                                     "from the returned tool result.",
-                        input=[dict(type="function_call_output", call_id=binding["call_id"],
-                                    output=revision)])
-        answer = dict(body=followup, key=intent["answer_key"])
-        _save(result, dict(binding=binding, answer=answer, source=source))
-        return answer, source, True
+        saved = _commit_read(root, intent, binding)
+        return saved["answer"], saved["source"], True
+
+
+def _commit_read(root, intent, binding):
+    _save(root / "claim", binding)
+    source = _read_revision(intent)
+    saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
+    _save(root / "result", saved)
+    return saved
+
+
+def _answer(intent, binding, source):
+    revision = json.dumps(dict(publication_revision=source["publication_revision"]))
+    first = intent["call"]["body"]
+    followup = dict(first, stream=True, stream_options=dict(include_obfuscation=False),
+                    previous_response_id=binding["response_id"], tool_choice="none",
+                    metadata=dict(first["metadata"], turn="answer"),
+                    instructions="Respond with only the numeric publication_revision "
+                                 "from the returned tool result.",
+                    input=[dict(type="function_call_output", call_id=binding["call_id"],
+                                output=revision)])
+    return dict(body=followup, key=intent["answer_key"])
+
+
+def _wire(value):
+    if isinstance(value, dict):
+        return value
+    return value.model_dump(mode="json", by_alias=True, exclude_unset=True)
+
+
+class ResponsesReleaseLookup:
+    """Resume a stored JSON tool turn and SSE answer using a synchronous SDK.
+
+    On ResponsePending, let the caller choose when to resume. Never poll,
+    retry an ambiguous send or dispatch an event delta on the caller's behalf.
+    """
+
+    def __init__(self, directory, api, *, tenant, model, record, sha256):
+        self.root = store.local(directory)
+        self.api = api
+        self.tenant = _scope(tenant)
+        self.options = dict(model=model, record=record, sha256=sha256)
+
+    def _expected(self, job):
+        scope = store.digest([str(self.root), self.tenant, str(self.api.base_url),
+                              self.api.api_key, getattr(self.api, "organization", None),
+                              getattr(self.api, "project", None)])
+        intent = _response_intent(scope, **self.options, job=job)
+        return dict(intent, version="responses-release-v1")
+
+    def start(self, *, capabilities):
+        intent = self._expected(secrets.token_hex(16))
+        self._check(intent, capabilities)
+        _begin(self.root, intent)
+        return self._run(capabilities, start=True)
+
+    def resume(self, *, capabilities):
+        return self._run(capabilities, start=False)
+
+    @staticmethod
+    def _check(intent, capabilities):
+        call = intent["call"]
+        responses._recovery_options(call["body"], call["key"], capabilities, False, None)
+
+    def _run(self, capabilities, *, start):
+        root = store.local(self.root)
+        store.private(root, True)
+        with store.lock(root / "intent"):
+            intent = _load(root / "intent")
+            if intent.get("version") != "responses-release-v1":
+                raise ValueError("unexpected Responses operation")
+            job = intent["call"]["body"]["metadata"]["job"]
+            if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job):
+                raise ValueError("unrelated Responses operation")
+            claim, result, final = (root / name for name in ("claim", "result", "final"))
+            if os.path.lexists(claim):
+                binding = _load(claim)
+                if binding["intent"] != store.digest(intent):
+                    raise ValueError("unrelated Responses tool claim")
+                if not os.path.lexists(result):
+                    raise UnresolvedRead("interrupted read requires reconciliation")
+                saved = _load(result)
+                source = saved["source"]
+                if (saved["binding"] != binding or source["sha256"] != intent["sha256"]
+                        or saved["answer"] != _answer(intent, binding, source)):
+                    raise ValueError("unrelated Responses tool result")
+                if os.path.lexists(final):
+                    receipt = _load(final)
+                    if receipt["result"] != store.digest(saved):
+                        raise ValueError("unrelated Responses answer")
+                    return receipt["answer"]
+                create_answer = False
+            else:
+                if any(os.path.lexists(p) for p in (result, final, root / "answer-id")):
+                    raise UnresolvedRead("Responses result missing its claim")
+                self._check(intent, capabilities)
+                first = self._turn(intent["call"], capabilities, create=start)
+                binding = _binding(intent, first)
+                saved = _commit_read(root, intent, binding)
+                create_answer = True
+            reply = self._turn(saved["answer"], capabilities, create=create_answer)
+            source = saved["source"]
+            output = reply["output"]
+            if (reply["id"] == binding["response_id"] or reply["status"] != "completed"
+                    or len(output) != 1 or output[0]["type"] != "message"
+                    or output[0]["role"] != "assistant" or output[0]["status"] != "completed"
+                    or len(output[0]["content"]) != 1
+                    or output[0]["content"][0]["type"] != "output_text"
+                    or output[0]["content"][0]["text"] != str(source["publication_revision"])):
+                raise ValueError("answer does not match the pinned publication")
+            proof = dict(response_id=reply["id"], previous_response_id=binding["response_id"],
+                         call_id=binding["call_id"], **source)
+            _save(final, dict(result=store.digest(saved), answer=proof))
+            return proof
+
+    def _turn(self, operation, capabilities, *, create):
+        body, key = operation["body"], operation["key"]
+        path = self.root / ("answer-id" if body["stream"] else "call-id")
+        digest = store.digest(operation)
+        if os.path.lexists(path):
+            pin = _load(path)
+            if create or pin["operation"] != digest:
+                raise ValueError("unrelated Responses polling record")
+            return _wire(responses.retrieve_stored_response(self.api, body, response_id=pin["id"]))
+
+        original, options = responses._recovery_options(body, key, capabilities, False, None)
+        if create:
+            options["extra_body"] = original
+        reply = self.api.with_options(max_retries=0).responses.create(**options)
+        if not body["stream"]:
+            try:
+                resource = responses._recovered(reply, original, None)
+            except responses.ResponsePending as pending:
+                _save(path, dict(operation=digest, id=pending.response_id))
+                raise
+            return _wire(responses.read_response_resource(resource, request=original))
+
+        cursor = responses.ResponseStreamCursor()
+
+        def checked(events):
+            for event in events:
+                yield responses._recovery_event(event, original, cursor.response_id)
+                # The terminal reader has now accepted the event, including
+                # sequence, identity and request context. Pin before next I/O.
+                if responses._field(event, "type") == "response.created":
+                    snapshot = responses._field(event, "response")
+                    try:
+                        responses._recovered(snapshot, original, cursor.response_id)
+                    except responses.ResponsePending as pending:
+                        _save(path, dict(operation=digest, id=pending.response_id))
+
+        with reply as stream:
+            resource = responses.read_response_terminal(checked(stream), cursor=cursor,
+                                                        request=original)
+        return _wire(responses._recovered(resource, original, cursor.response_id))
 
 
 class _ChatEvents:
-    """Pin the first response that delivered complete SSE events to this job."""
+    """Keep the strongest verified prefix, including across interrupted replays."""
 
     def __init__(self, root, intent):
         self.path = root / "received"
@@ -167,6 +316,7 @@ class _ChatEvents:
         self.digest = self.head
         self.size = len(self.head)
         self.pending = bytearray()
+        self.previous = None
 
     def create(self):
         store.write_new(self.path, self.head)
@@ -192,6 +342,52 @@ class _ChatEvents:
             offset, digest = offset + 36 + size, check
         return bytes(received) or None
 
+    def continue_from(self, raw, body):
+        self.previous = chat_client._received_stream(raw, body, None)
+        self.replacement = bytearray(self.head)
+        self.replay = chat_client._Stream()
+
+    @staticmethod
+    def _partial(state):
+        part = state.choices[0]
+        identifier, model, created = state.identity
+        return chat_client.Completion(identifier, model, part.message(partial=True),
+                                      part.finish, state.usage, part.logprobs,
+                                      state.moderation, state.moderation_usage,
+                                      created, state.service_tier)
+
+    def _extend(self, record):
+        # The native replay can change chunk boundaries. A shorter, equal or
+        # conflicting replay must never erase any of the previous evidence.
+        self.replacement.extend(record)
+        lines = bytes(self.pending).removeprefix(b"\xef\xbb\xbf").splitlines()
+        payload = b"\n".join(line[5:].removeprefix(b" ") for line in lines)
+        if payload == b"[DONE]":
+            return
+        self.replay.feed(chat_client._wire_event(payload))
+        if set(self.replay.choices) != {0}:
+            raise chat_client.ProtocolError("expected one release lookup choice")
+        try:
+            chat_client._check_received_stream(self.previous, self._partial(self.replay))
+        except chat_client.ProtocolError:
+            # May still be catching up. The terminal is checked independently
+            # against the original prefix before it can authorize a read.
+            return
+        try:
+            chat_client._check_received_stream(self.replay, self._partial(self.previous))
+            return
+        except chat_client.ProtocolError:
+            pass
+        pending = self.path.with_name("received.next")
+        if os.path.lexists(pending):
+            # A crash before rename leaves the previous file authoritative.
+            store.private(pending)
+            pending.unlink()
+        store.write_new(pending, self.replacement)
+        os.replace(pending, self.path)
+        store.sync(self.path.parent)
+        self.previous = None
+
     def __call__(self, line):
         # ChatClient calls the sink once per line, before dispatch. A heartbeat
         # carries no evidence. A cut inside a frame must not commit that frame.
@@ -204,6 +400,15 @@ class _ChatEvents:
         frame = bytes(self.pending) + line
         digest = hashlib.sha256(self.digest + frame).digest()
         record = len(frame).to_bytes(4, "big") + digest + frame
+        if self.previous is None:
+            self._append(record)
+        else:
+            self._extend(record)
+        self.pending.clear()
+        self.size += len(record)
+        self.digest = digest
+
+    def _append(self, record):
         before = store.private(self.path)
         fd = os.open(self.path, os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW)
         try:
@@ -214,9 +419,6 @@ class _ChatEvents:
             os.fsync(fd)
         finally:
             os.close(fd)
-        self.pending.clear()
-        self.size += len(record)
-        self.digest = digest
 
 
 class ChatReleaseLookup:
@@ -304,11 +506,11 @@ class ChatReleaseLookup:
                 if intent["version"] == "chat-release-v2":
                     events = _ChatEvents(root, intent)
                     received = events.read()
-                    if received is None:
-                        options["sink"] = events
-                    elif start:
-                        raise UnresolvedRead("another process already received this Chat")
-                    else:
+                    options["sink"] = events
+                    if received is not None:
+                        if start:
+                            raise UnresolvedRead("another process already received this Chat")
+                        events.continue_from(received, intent["call"]["body"])
                         options["received_sse"] = received
                 turn = first(capabilities=capabilities, **intent["call"], **options)
                 binding = self._claim(intent, turn)

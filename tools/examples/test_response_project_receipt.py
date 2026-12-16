@@ -1,5 +1,6 @@
 """Local interruption and binding contracts for a two-turn project lookup."""
 from copy import deepcopy
+from contextlib import nullcontext
 from email.message import Message
 import gzip
 import hashlib
@@ -184,6 +185,41 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call_id)
         self.read.assert_called_once()
 
+    def test_repeated_interruptions_pin_longer_replays_only(self):
+        frames = self.client.wire["tool-first"].split("\r\n\r\n")
+        replay = self.client.wire["tool-lookup"]
+        call = json.loads(frames[1][6:])["choices"][0]["delta"]["tool_calls"][0]["id"]
+        path = self.root / "received"
+        for count, name in [(1, "tool-first"), (2, "tool-lookup"), (3, "tool-lookup")]:
+            self.client.wire[name] = "\r\n\r\n".join(frames[:count] + [""])
+            job = self.job()
+            with self.assertRaises(lookup.chat_client.ProtocolError):
+                (job.start if count == 1 else job.resume)(capabilities=self.caps)
+            self.assertEqual(call.encode() in path.read_bytes(), count > 1)
+        saved = path.read_bytes()
+        for wire in (frames[0] + "\r\n\r\n", replay.replace(call, "different"),
+                     replay.replace('"arguments":"{}"', '"arguments":"{ }"')):
+            self.client.wire["tool-lookup"] = wire
+            with self.assertRaises(lookup.chat_client.ProtocolError):
+                self.job().resume(capabilities=self.caps)
+            self.assertEqual(saved, path.read_bytes())
+            self.read.assert_not_called()
+        self.client.wire["tool-lookup"] = replay
+        self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call)
+        self.read.assert_called_once()
+
+    def test_failed_prefix_replacement_leaves_old_record_usable(self):
+        call = self.cut_before_arguments_finish()
+        path = self.root / "received"
+        saved = path.read_bytes()
+        with patch.object(lookup.os, "replace", side_effect=OSError), self.assertRaises(OSError):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(saved, path.read_bytes())
+        self.read.assert_not_called()
+        self.assertTrue((self.root / "received.next").exists())
+        self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call)
+        self.read.assert_called_once()
+
     def test_never_query_with_missing_or_changed_v2_event_record(self):
         self.cut_before_arguments_finish()
         path = self.root / "received"
@@ -223,6 +259,221 @@ class ChatReleaseTests(unittest.TestCase):
                 capture(b"\n")
         self.assertIsNone(capture.read())
         self.read.assert_not_called()
+
+
+class RecordedResponses:
+    """Use the two native JSON resources, with synthetic progress and SSE framing."""
+
+    def __init__(self):
+        path = store.ROOT / "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz"
+        with gzip.open(path) as f:
+            business = json.load(f)["after"]["business"]
+        wire = business["wire"]
+        self.caps = json.loads(wire["capabilities"])
+        self.call = json.loads(wire["call-detail"])
+        self.answer = json.loads(wire["answer-detail"])
+        self.options = dict(tenant="alpha", model=self.call["model"],
+                            record="docs/evidence/serve-storage-guard-release-20261216/issued.json",
+                            sha256=business["applications"]["dispatch"]["proof"]["sha256"])
+        self.base_url = "https://q4t.invalid/v1"
+        self.api_key = "sample-credential"
+        self.responses = self
+        self.requests = []
+        self.interrupt = self.pending = self.cut = None
+
+    def with_options(self, *, max_retries):
+        assert max_retries == 0
+        return self
+
+    @staticmethod
+    def progress(obj, status):
+        return dict(obj, status=status, completed_at=None, usage=None, output=[])
+
+    def create(self, *, extra_body, extra_headers, stream):
+        target = self.answer if stream else self.call
+        label = "answer" if stream else "call"
+        verb = "lookup" if extra_body.get("q4t_replay_only") else "create"
+        name = label + "-" + verb
+        assert extra_headers["Idempotency-Key"] == extra_body["metadata"]["job"] + "-" + label
+        assert extra_body["stream"] is stream
+        target["metadata"] = dict(extra_body["metadata"])
+        self.requests.append((name, extra_headers["Idempotency-Key"], deepcopy(extra_body)))
+        if self.interrupt == name:
+            raise ConnectionResetError("lost reply")
+        if not stream:
+            return self.progress(target, self.pending) if self.pending else target
+        return nullcontext(iter(self.events()[:self.cut]))
+
+    def retrieve(self, response_id):
+        assert response_id in (self.call["id"], self.answer["id"])
+        target = self.call if response_id == self.call["id"] else self.answer
+        self.requests.append(("call-get" if target is self.call else "answer-get", response_id))
+        return self.progress(target, self.pending) if self.pending else target
+
+    def events(self):
+        message = self.answer["output"][0]
+        part = message["content"][0]
+        item = dict(output_index=0)
+        content = dict(item, content_index=0, item_id=message["id"])
+        progress = self.progress(self.answer, "in_progress")
+        values = [
+            ("created", dict(response=progress)),
+            ("in_progress", dict(response=progress)),
+            ("output_item.added", dict(item, item=dict(message, status="in_progress", content=[]))),
+            ("content_part.added", dict(content, part=dict(part, text=""))),
+            ("output_text.delta", dict(content, delta=part["text"], logprobs=[])),
+            ("output_text.done", dict(content, text=part["text"], logprobs=[])),
+            ("content_part.done", dict(content, part=part)),
+            ("output_item.done", dict(item, item=message)),
+            ("completed", dict(response=self.answer)),
+        ]
+        return [dict(row, type="response." + name, sequence_number=i)
+                for i, (name, row) in enumerate(values)]
+
+
+class ResponsesRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        work = store.ROOT / "build"
+        work.mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=work)
+        self.addCleanup(tmp.cleanup)
+        self.root = store.local(tmp.name) / "operation"
+        self.api = RecordedResponses()
+        self.caps = self.api.caps
+        read = patch.object(lookup, "_read_revision", wraps=lookup._read_revision)
+        self.read = read.start()
+        self.addCleanup(read.stop)
+
+    def job(self, **changes):
+        return lookup.ResponsesReleaseLookup(self.root, self.api, **dict(self.api.options, **changes))
+
+    def resume(self):
+        return self.job().resume(capabilities=self.caps)
+
+    def test_pending_lookup_id_then_answer_cut_and_local_proof(self):
+        self.api.interrupt = "call-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        for state in ("queued", "in_progress"):
+            self.api.pending = state
+            with self.assertRaises(lookup.responses.ResponsePending) as exc:
+                self.resume()
+            self.assertEqual(exc.exception.response_id, self.api.call["id"])
+            self.read.assert_not_called()
+        self.api.pending = None
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertTrue((self.root / "answer-id").is_file())
+        self.api.pending = "in_progress"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.resume()
+        self.api.pending = None
+        proof = self.resume()
+        self.assertEqual(proof["response_id"], self.api.answer["id"])
+        self.assertEqual(proof["previous_response_id"], self.api.call["id"])
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.job().resume(capabilities=None), proof)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "call-get", "call-get",
+                          "answer-create", "answer-get", "answer-get"])
+        for path in self.root.iterdir():
+            self.assertNotIn(self.api.api_key.encode(), path.read_bytes())
+
+    def test_both_sends_ambiguous_preserve_bodies_and_keys(self):
+        for name, start in (("call-create", True), ("answer-create", False)):
+            self.api.interrupt = name
+            job = self.job()
+            with self.assertRaises(ConnectionResetError):
+                (job.start if start else job.resume)(capabilities=self.caps)
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "answer-create", "answer-lookup"])
+        for i in (0, 2):
+            one, two = self.api.requests[i:i+2]
+            self.assertEqual(one[1], two[1])
+            self.assertEqual(dict(one[2], q4t_replay_only=True), two[2])
+
+    def test_unsupported_capabilities_and_credential_scope(self):
+        with self.assertRaises(ValueError):
+            self.job().start(capabilities={})
+        self.assertFalse(self.root.exists())
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        for change in (dict(tenant="beta"), dict(sha256="0" * 64), dict(model="other")):
+            with self.assertRaises(ValueError):
+                self.job(**change).resume(capabilities=self.caps)
+        for field in ("base_url", "api_key"):
+            with patch.object(self.api, field, "other"), self.assertRaises(ValueError):
+                self.resume()
+        with store.lock(self.root / "intent"), self.assertRaises(BlockingIOError):
+            self.resume()
+        with self.assertRaises(FileExistsError):
+            self.job().start(capabilities=self.caps)
+        self.assertEqual(len(self.api.requests), 1)
+        self.read.assert_not_called()
+
+    def test_unrelated_polling_record_and_unknown_read(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "call-id"
+        path.rename(self.root / "original")
+        lookup._save(path, dict(operation="foreign", id=self.api.call["id"]))
+        with self.assertRaises(ValueError):
+            self.resume()
+        self.assertEqual(len(self.api.requests), 1)
+        (self.root / "original").replace(path)
+        self.api.pending = None
+        self.read.side_effect = OSError("lost tool result")
+        with self.assertRaises(OSError):
+            self.resume()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.read.assert_called_once()
+        self.assertEqual(len(self.api.requests), 2)
+
+    def test_bad_snapshot_cannot_bind_an_answer_or_start_a_read(self):
+        self.api.call["instructions"] = "other"
+        with self.assertRaises(ValueError):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.api.call["instructions"] = self.api.requests[0][2]["instructions"]
+        original = self.api.events
+        def unrelated():
+            events = original()
+            events[0]["response"]["metadata"] = {}
+            return events
+        with patch.object(self.api, "events", unrelated), self.assertRaises(ValueError):
+            self.resume()
+        self.assertFalse((self.root / "answer-id").exists())
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual(self.api.requests[-1][0], "answer-lookup")
+        self.read.assert_called_once()
+
+    def test_wrong_answer_then_changed_parent_never_commit(self):
+        part = self.api.answer["output"][0]["content"][0]
+        part["text"] = "793"
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job().start(capabilities=self.caps)
+        part["text"] = "792"
+        self.api.answer["previous_response_id"] = "resp_other"
+        with self.assertRaises(ValueError):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["previous_response_id"] = self.api.call["id"]
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        (self.root / "final").write_bytes(b"{")
+        with self.assertRaises(ValueError):
+            self.resume()
+        (self.root / "claim").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(len(self.api.requests), 4)
+        self.read.assert_called_once()
 
 
 class ReleaseLookup(unittest.TestCase):
