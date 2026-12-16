@@ -1569,7 +1569,69 @@ def _check_native_budget(output, limit, rid, managed):
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
-def _tool_rows(tools, response_id, *, discovered=False, schemas=None):
+def _search_defaults(schema, depth=0):
+    """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
+    if depth > 64 or not isinstance(schema, dict):
+        return False
+    kind = schema.get('type')
+    if ('properties' in schema or kind == 'object'
+            or (isinstance(kind, (list, tuple)) and 'object' in kind)):
+        if schema.get('additionalProperties', False) is not False:
+            return False
+        props = schema.setdefault('properties', {})
+        if not isinstance(props, dict):
+            return False
+        schema.update(additionalProperties=False, required=list(props))
+    for key in ('properties', '$defs'):
+        members = schema.get(key, {})
+        if not isinstance(members, dict) or not all(_search_defaults(v, depth+1) for v in members.values()):
+            return False
+    if 'items' in schema and not _search_defaults(schema['items'], depth+1):
+        return False
+    for key in ('anyOf', 'allOf', 'oneOf'):
+        children = schema.get(key, ())
+        if not isinstance(children, (list, tuple)) or not all(_search_defaults(v, depth+1) for v in children):
+            return False
+    return True
+
+
+def _discovery_pin(tool, rid):
+    """Hash public constraints only. Never retain MCP connection details."""
+    family = _field(tool, 'type')
+    if family != 'function':
+        return _tool_digest(_field(tool, 'format'), rid).hex() if family == 'custom' else None
+    strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
+    if (strict is not None and type(strict) is not bool) or any(
+            value is not None and not isinstance(value, Mapping) for value in (params, output)):
+        raise ResponseStreamProtocolError('Invalid discovered function constraints', rid)
+
+    return _tool_digest([strict, params, output], rid).hex()
+
+
+def _discovery_options(tool, rid):
+    """Bind every permitted projection to parameters derived locally."""
+    options = {_discovery_pin(tool, rid): None}
+    if _field(tool, 'type') != 'function':
+        return options
+    strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
+
+    def pin(flag, schema):
+        return _tool_digest([flag, schema, output], rid).hex()
+
+    if params is None:
+        params = dict(type='object', properties={}, additionalProperties=False)
+        options[pin(strict, params)] = None
+    if strict is None:
+        # An advisory fallback keeps the original binding. If the server
+        # selected strict defaults, enforce the same locally derived fields.
+        options[pin(False, params)] = None
+        normalized = deepcopy(dict(params))
+        if _search_defaults(normalized):
+            options[pin(True, normalized)] = normalized
+    return options
+
+
+def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None):
     """Take parameter schemas only from submitted declarations, never from events."""
     rows = []
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
@@ -1610,8 +1672,11 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None):
                     if not isinstance(params, Mapping):
                         raise ResponseStreamProtocolError('Invalid function parameters', response_id)
                     schemas[name, space] = (deepcopy(dict(params)), strict is False)
-            rows.append((family, name, space, 'direct' in callers, 'programmatic' in callers,
-                         bool(asynchronous), bool(deferred)))
+            row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
+                   bool(asynchronous), bool(deferred))
+            if deferred_rows is not None and deferred:
+                deferred_rows.append((row, _discovery_options(tool, response_id)))
+            rows.append((row, _discovery_pin(tool, response_id)) if discovered else row)
     return tuple(rows)
 
 
@@ -1979,10 +2044,10 @@ class _Catalog:
         elif inputs is not None and not isinstance(inputs, str):
             self.closed = False
         self.original_schemas = {}
-        rows = _tool_rows(tools, response_id, schemas=self.original_schemas)
+        self.deferred = []
+        rows = _tool_rows(tools, response_id, schemas=self.original_schemas, deferred_rows=self.deferred)
         self.schemas = self.original_schemas.copy()
         self.active = [row for row in rows if not row[-1]]
-        self.deferred = [row for row in rows if row[-1]]
         # A prompt or a prior turn may add other tools. It cannot waive a
         # visible eager declaration at the client dispatch boundary. Later
         # replacements and opaque input items still take effect in order.
@@ -2212,11 +2277,17 @@ class _Catalog:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
         if self.closed or self.deferred or self.execution:
-            expected = tuple(r for r in self.deferred if
-                             (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths))
-            if payload != expected:
+            expected = [(r, pins) for r, pins in self.deferred if
+                        (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
+            if len(payload) != len(expected):
                 raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-            self._activate(expected, self.original_schemas)
+            schemas = self.original_schemas.copy()
+            for (actual, pin), (wanted, allowed) in zip(payload, expected):
+                if actual != wanted or pin not in allowed:
+                    raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
+                if allowed[pin] is not None:
+                    schemas[wanted[1:3]] = (allowed[pin], False)
+            self._activate([r for r, _ in expected], schemas)
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity

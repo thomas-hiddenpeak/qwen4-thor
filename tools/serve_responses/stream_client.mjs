@@ -1402,7 +1402,59 @@ function checkNativeBudget(output, limit, id, managed) {
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
-function toolRows(tools, id, discovered = false, schemas = null) {
+// Mirror StrictDefaults on a private copy only when the caller omitted strict.
+function searchDefaults(schema, depth = 0) {
+  if (depth > 64 || !object(schema)) return false;
+  const kind = schema.type;
+  if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
+      (Array.isArray(kind) && kind.includes('object'))) {
+    if (Object.hasOwn(schema, 'additionalProperties') && schema.additionalProperties !== false) return false;
+    if (!Object.hasOwn(schema, 'properties')) schema.properties = {};
+    if (!object(schema.properties)) return false;
+    schema.additionalProperties = false;
+    schema.required = Object.keys(schema.properties);
+  }
+  const child = value => searchDefaults(value, depth + 1);
+  for (const key of ['properties', '$defs']) {
+    if (Object.hasOwn(schema, key) &&
+        (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
+  }
+  if (Object.hasOwn(schema, 'items') && !child(schema.items)) return false;
+  for (const key of ['anyOf', 'allOf', 'oneOf']) {
+    if (Object.hasOwn(schema, key) && (!Array.isArray(schema[key]) || !schema[key].every(child))) return false;
+  }
+  return true;
+}
+
+// Hash only public constraints. Never retain MCP connection details.
+function discoveryPin(tool, id) {
+  if (tool.type !== 'function') return tool.type === 'custom' ? toolDigest(tool.format ?? null, id) : null;
+  const { strict, parameters, output_schema } = tool;
+  if ((strict != null && typeof strict !== 'boolean') ||
+      [parameters, output_schema].some(v => v != null && !object(v))) {
+    throw new ResponseStreamProtocolError('Invalid discovered function constraints', id);
+  }
+  return toolDigest([strict, parameters, output_schema], id);
+}
+
+function discoveryOptions(tool, id) {
+  const options = new Map([[discoveryPin(tool, id), null]]);
+  if (tool.type !== 'function') return options;
+  const { strict, parameters, output_schema } = tool;
+  const pin = (flag, schema) => toolDigest([flag, schema, output_schema], id);
+  const params = parameters ?? { type: 'object', properties: {}, additionalProperties: false };
+  if (parameters == null) options.set(pin(strict, params), null);
+  if (strict == null) {
+    // Keep the original binding on advisory fallback. Only apply stricter
+    // parameters computed locally, never a schema copied from a search event.
+    options.set(pin(false, params), null);
+    const normalized = structuredClone(params);
+    if (searchDefaults(normalized)) options.set(pin(true, normalized), normalized);
+  }
+  return options;
+}
+
+function toolRows(tools, id, discovered = false, schemas = null, deferredRows = null) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
   }
@@ -1434,8 +1486,10 @@ function toolRows(tools, id, discovered = false, schemas = null) {
         if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
         schemas.set(slot({ name, namespace }), { schema: structuredClone(params), advisory: tool.strict === false });
       }
-      rows.push({ type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
-        direct: callers.includes('direct'), child: callers.includes('programmatic') });
+      const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
+        direct: callers.includes('direct'), child: callers.includes('programmatic') };
+      if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
+      rows.push(discovered ? [row, discoveryPin(tool, id)] : row);
     }
   }
   return rows;
@@ -1750,10 +1804,10 @@ class Catalog {
       if (input.some(opaqueTools)) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
     this.originalSchemas = new Map();
-    const rows = toolRows(tools, id, false, this.originalSchemas);
+    this.deferred = [];
+    const rows = toolRows(tools, id, false, this.originalSchemas, this.deferred);
     this.schemas = new Map(this.originalSchemas);
     this.active = rows.filter(r => !r.deferred);
-    this.deferred = rows.filter(r => r.deferred);
     // A prompt or a prior turn may add other tools. It cannot waive a visible
     // eager declaration at dispatch. Apply later input items in order.
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
@@ -1981,12 +2035,21 @@ class Catalog {
     }
     const paths = this.pending.shift();
     if (this.closed || this.deferred.length || this.execution) {
-      const expected = this.deferred.filter(t => paths.includes(t.namespace ?? t.name) ||
+      const expected = this.deferred.filter(([t]) => paths.includes(t.namespace ?? t.name) ||
         (t.namespace && paths.includes(t.namespace + '.' + t.name)));
-      if (!isDeepStrictEqual(payload, expected)) {
+      if (payload.length !== expected.length) {
         throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
       }
-      this.activate(expected, this.originalSchemas);
+      const schemas = new Map(this.originalSchemas);
+      for (const [index, [row, pin]] of payload.entries()) {
+        const [wanted, allowed] = expected[index];
+        if (!isDeepStrictEqual(row, wanted) || !allowed.has(pin)) {
+          throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
+        }
+        const schema = allowed.get(pin);
+        if (schema) schemas.set(slot(wanted), { schema, advisory: false });
+      }
+      this.activate(expected.map(([row]) => row), schemas);
     }
   }
   arguments([kind, , , name, namespace, , owner, parent], data, id) {

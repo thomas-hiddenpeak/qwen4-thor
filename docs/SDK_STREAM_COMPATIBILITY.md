@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[工具发现事件](evidence/serve-discovery-bindings-20261216/README.md)的开始、结束和最终快照须保持同一组约束。以完整原请求核对终态后再派发。断流时沿用最后已核实的游标。
+
 [跨进程续读](evidence/serve-response-checkpoint-20261216/README.md)保留已核实的序号、进度、输出标记、模板版本和校验摘要。恢复失败时保留原记录。不要自动退回数字游标。签名无法防止重放旧记录，应用须原子保存最新位置和按调用 ID 去重的执行记录。参见[两种语言的接入示例](../tools/serve_responses/README.md#cross-process-checkpoints)。
 
 [游标与工具授权](evidence/serve-tool-policy-resume-20261216/README.md)在接收下一段流之前拒绝改写原请求中的工具规则或审批。原生进度快照和终态还需回显显式选择及限制，只有 ID 的通知可省略这些字段。
