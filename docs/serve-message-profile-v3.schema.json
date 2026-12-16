@@ -231,6 +231,7 @@
         "role"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "input",
       "allOf": [
         {
           "if": {
@@ -932,7 +933,7 @@
     "profile": "qwen3.8-openai-v4",
     "developer_mapping": "ordered system ChatML messages",
     "name": "JSON quoted participant; angle brackets escaped",
-    "annotations": "assistant url_citation history; original content Unicode character offsets; cross-field bounds require native preflight; metadata is data, no automatic fetch",
+    "annotations": "assistant url_citation history; original content Unicode character offsets; the companion checks bounds before native preflight; no automatic fetch",
     "name_max_utf8_bytes": 4096,
     "user_message_required": false,
     "full_request_validation": false

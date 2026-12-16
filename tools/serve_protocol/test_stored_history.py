@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from tools.serve_chat_storage.build_contract import definitions
 from tools.serve_protocol.build_contract import ROOT, sync_stored_chat
+from tools.serve_protocol.check_contract import Validator
 
 DOCS = ROOT / 'docs'
 PAGES = DOCS / 'evidence/serve-chat-mixed-history-20261212'
@@ -35,6 +36,7 @@ class StoredMessageProjection(unittest.TestCase):
                 '$ref': '#/$defs/stored_chat_messages'})),
             'OpenAPI': Draft202012Validator(dict(components=bundle['components'],
                 allOf=[response['content']['application/json']['schema']]))}
+        cls.companions = {name: Validator(v.schema) for name, v in cls.validators.items()}
 
     def test_stored_definitions_follow_current_inputs(self):
         for name, shape in definitions().items():
@@ -87,6 +89,32 @@ class StoredMessageProjection(unittest.TestCase):
                 for row in last['data'][1:3]:
                     validate.validate(dict(last, data=[row], first_id=row['id'],
                                            last_id=row['id'], has_more=True))
+
+    def test_companion_counts_original_refusals_on_stored_pages(self):
+        for name, check in self.companions.items():
+            with self.subTest(document=name):
+                check.validate(self.first)
+                check.validate(self.last)
+                span = dict(start_index=0, end_index=2, url='https://example.invalid/', title='doc')
+                row = dict(role='assistant', id='msg_1', content=None, content_parts=None,
+                           refusal='longer explanation', annotations=[dict(
+                               type='url_citation', url_citation=span)],
+                           original_content_parts=[dict(type='refusal', refusal='拒😀')])
+                page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1',
+                            has_more=False)
+                check.validate(page)
+                span['end_index'] = 3
+                self.assertTrue(self.validators[name].is_valid(page))
+                self.assertFalse(check.is_valid(page))
+                span['end_index'] = 2
+                del row['original_content_parts']
+                self.assertFalse(check.is_valid(page))
+                row.update(content='ok', reasoning='1', reasoning_content='2')
+                self.assertFalse(check.is_valid(page))
+                row['reasoning'] = None
+                check.validate(page)
+                row['role'] = 'user'
+                self.assertFalse(check.is_valid(page))
 
     def test_batch_id_rule_is_local_to_the_stored_assistant(self):
         page = deepcopy(self.last)

@@ -371,7 +371,7 @@ def cases():
     for aliases, accepted in ((dict(reasoning="r", reasoning_content="r"), True),
                               (dict(reasoning=None, reasoning_content="r"), True),
                               (dict(reasoning="r", reasoning_content="different"), False)):
-        add("reason-alias-"+str(len(rows)), dict(messages=[dict(role="assistant", content="a", **aliases), *base()["messages"]]), accepted, semantic=not accepted)
+        add("reason-alias-"+str(len(rows)), dict(messages=[dict(role="assistant", content="a", **aliases), *base()["messages"]]), accepted)
     add("reason-on-user", dict(messages=[dict(role="user", content="q", reasoning=None)]), False)
     add("history-reordered", history())
     changed = history(); changed["messages"].pop()

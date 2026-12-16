@@ -82,6 +82,55 @@ def object_text(validator, enabled, instance, schema):
     yield ValidationError("expected JSON object text within native argument limits")
 
 
+def assistant_history(validator, source, message, schema):
+    """Match ResolveMessageReasoning and ValidateAnnotations on a single turn."""
+    if source not in ("input", "stored") or not isinstance(message, dict):
+        return
+    annotations = message.get("annotations")
+    if message.get("role") != "assistant":
+        for key in ("reasoning", "reasoning_content", "annotations"):
+            if key in message and (key != "annotations" or annotations is not None):
+                yield ValidationError("field requires assistant role", path=[key])
+        return
+    if isinstance(annotations, list) and annotations:
+        content = message.get("content")
+        if source == "stored":
+            # The visible text in a stored row excludes refusal parts.
+            if "original_content_parts" in message:
+                content = message["original_content_parts"]
+            elif message.get("content_parts") is not None:
+                content = message["content_parts"]
+        if isinstance(content, str):
+            length = len(content)
+        elif isinstance(content, list):
+            length = 0
+            for part in content:
+                if not isinstance(part, dict):
+                    continue  # The part schema reports malformed content.
+                key = "refusal" if part.get("type") == "refusal" else "text"
+                if isinstance(part.get(key), str):
+                    length += len(part[key])
+        else:
+            yield ValidationError("citation offsets require original content", path=["annotations"])
+            return
+        for index, item in enumerate(annotations):
+            span = item.get("url_citation") if isinstance(item, dict) else None
+            if not isinstance(span, dict):
+                continue
+            path = ["annotations", index, "url_citation"]
+            start, end = span.get("start_index"), span.get("end_index")
+            for field, offset in (("start_index", start), ("end_index", end)):
+                if not validator.is_type(offset, "integer") or not 0 <= offset <= length:
+                    yield ValidationError("citation offset outside original text", path=[*path, field])
+                    return
+            if start > end:
+                yield ValidationError("citation end precedes start", path=[*path, "end_index"])
+                return
+    primary, alias = message.get("reasoning"), message.get("reasoning_content")
+    if isinstance(primary, str) and isinstance(alias, str) and primary != alias:
+        yield ValidationError("conflicting reasoning history aliases", path=["reasoning"])
+
+
 def tool_results(validator, enabled, messages, schema):
     """Check synchronous Chat history. Per-message schemas check field types."""
     if not enabled or not isinstance(messages, list):
@@ -152,6 +201,7 @@ def tool_results(validator, enabled, messages, schema):
 Validator = validators.extend(Draft202012Validator,
     validators={"x-q4t-max-utf8-bytes": utf8_bytes,
                 "x-q4t-json-object-text": object_text,
+                "x-q4t-assistant-history": assistant_history,
                 "x-q4t-tool-results": tool_results},
     type_checker=Draft202012Validator.TYPE_CHECKER.redefine("integer", integer))
 # Referenced resources contain their own $schema. Register the companion

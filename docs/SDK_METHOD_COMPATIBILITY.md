@@ -327,6 +327,8 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 ## Chat 的缺省与显式空值
 
+开发时可使用[配套校验器和同版声明](evidence/serve-assistant-history-relations-20261216/README.md)检查助理历史。`reasoning` 与 `reasoning_content` 同时为字符串时必须一致。引用位置按原始分段的 Unicode 码点计算，已存消息应保留拒答分段。普通客户端只加载 JSON Schema 时仍需调用原生预检。
+
 批内有 ID 时，函数及自定义调用都要带唯一 ID，紧随其后的结果可以乱序。缺少、重复或跨轮的结果都会失败。旧式函数结果必须同名，正文可为 null，不能省略。普通工具结果要求正文为字符串或内容数组。原生无 ID 历史允许多条无 ID 结果，参数文本必须能解析为对象。需要核对跨消息关系时使用配套校验或原生预检。[六版 SDK 与原生对照](evidence/serve-chat-history-presence-20261216/README.md)
 
 新版工具字段表覆盖四种上下文和 26 个顶层可空字段，104 个原生对照均与省略时一致。保留旧函数历史可用现代工具声明发起下一轮。修复前的两项差异和嵌套 strict 字段对模板的影响见[工具字段与迁移矩阵](evidence/serve-chat-tool-presence-20261214/README.md)。

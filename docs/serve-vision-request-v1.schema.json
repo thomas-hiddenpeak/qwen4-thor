@@ -1413,6 +1413,7 @@
         "role"
       ],
       "additionalProperties": false,
+      "x-q4t-assistant-history": "input",
       "allOf": [
         {
           "if": {
