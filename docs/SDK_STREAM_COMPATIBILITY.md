@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[跨进程续读](evidence/serve-response-checkpoint-20261216/README.md)保留已核实的序号、进度、输出标记、模板版本和校验摘要。恢复失败时保留原记录。不要自动退回数字游标。签名无法防止重放旧记录，应用须原子保存最新位置和按调用 ID 去重的执行记录。参见[两种语言的接入示例](../tools/serve_responses/README.md#cross-process-checkpoints)。
+
 [游标与工具授权](evidence/serve-tool-policy-resume-20261216/README.md)在接收下一段流之前拒绝改写原请求中的工具规则或审批。原生进度快照和终态还需回显显式选择及限制，只有 ID 的通知可省略这些字段。
 
 [程序调用选择](evidence/serve-program-choice-20261216/README.md)在回查和续读时继续限制直接调用。回查验证失败时保留已核对的进度，未核验的工具事件不推进公开游标。
@@ -88,7 +90,7 @@ Responses 函数和自定义调用需要将含有非空 `tools` 的原请求传�
 
 使用 Responses 审核策略时，Python 传入 `read_response_terminal(stream, request=body, cursor=cursor)` 或 `await read_response_terminal_async(stream, request=body, cursor=cursor)`。Node 使用 `await readResponseTerminal(stream, { request: body, cursor })`。在终态通过前不要按中间事件执行工具。已知响应 ID 且流正常耗尽时可以选用一次存储查询，查询结果也要通过原请求的审核检查。
 
-持久化游标时同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
+使用旧数字游标的应用同时保留 `response_id`、`sequence_number`、`saw_output` 和原审核及预热选项。恢复时用 `ResponseStreamCursor(id, seq, saw_output=seen)` 或 `new ResponseStreamCursor(id, seq, seen)`。旧游标缺少前段输出记录，必须验证完整拦截过程时应从头读取已存事件。审核不通过不会提交终态游标或重发创建请求。rev780 上需加载新版源码读取器。[真实回包与断流反例](evidence/serve-response-review-20261214/README.md)
 
 Assistants 客户端可从 `tools/serve_responses/stream_client` 读取同一轮 Run 的最终消息。Python 用 `read_assistant_messages(stream)` 或 `await read_assistant_messages_async(stream)`，Node 用 `await readAssistantMessages(stream)`。三种入口都保留正常完成和中断时的实际 SDK 消息；工具等待或生成前取消返回空列表。须从流的开始读取。旧服务若漏发已开始消息的结束事件，读取器会报告错误。源码修复支持四版 Python、两版 Node，rev774 的主包与独立回退包均已携带该修复。 [客户端源码与逐版本回包](evidence/serve-assistant-client-readers-20261213/README.md)
 

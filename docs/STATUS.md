@@ -1,5 +1,9 @@
 # 当前状态（2026-12-16）
 
+## Responses 跨进程恢复
+
+Python 和 Node 可以通过[签名检查点](evidence/serve-response-checkpoint-20261216/README.md)跨进程续读 Responses。六版 SDK 保留 18 次合法续读，拒绝 72 次工具策略、读取模式、输出格式或模板变更。329 项定向测试和 TypeScript 检查通过。应用须保存可信原请求、最新位置和调用账本。设备保持 rev792。
+
 ## 工具调用断线恢复
 
 Python 和 Node 在[断线重连](evidence/serve-tool-policy-resume-20261216/README.md)时核对原工具声明、选择、调用限制和 MCP 审批。原请求和回包同时放宽选择时，六版 SDK 均拒绝直接调用，游标保持在 1。321 项定向测试通过。单独保存数字序号的应用仍须从可信存储加载原请求和审批资料。设备保持 rev792。

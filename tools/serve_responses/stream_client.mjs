@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
@@ -111,8 +111,10 @@ function toolDigest(value, id) {
 function toolPin(request, id, history, proposals) {
   // Only retain a hash. Never put credentials, schemas or media on a cursor.
   const values = {};
+  // Changing the reader mode could suppress event reconciliation on resume.
   for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-    'previous_response_id', 'conversation', 'agent', 'session']) {
+    'previous_response_id', 'conversation', 'agent', 'session',
+    'model', 'stream', 'q4t_audio', 'moderation', 'top_logprobs', 'include', 'prompt_cache_options']) {
     if (request[key] != null) values[key] = request[key];
   }
   const input = toolInputs(request.input, history, id);
@@ -131,7 +133,7 @@ function toolPin(request, id, history, proposals) {
     if (sources.length) values.history = sources;
   }
   if (proposals != null) values.proposals = proposals;
-  return Object.keys(values).length ? toolDigest(values, id) : undefined;
+  return toolDigest(values, id);
 }
 
 function toolPolicy(request, id, cursor, history, proposals) {
@@ -147,7 +149,7 @@ function toolPolicy(request, id, cursor, history, proposals) {
   if (cursor) {
     pin = toolPin(request, id, history, proposals);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
-      throw new ResponseStreamProtocolError('Request tool settings changed on resume', id);
+      throw new ResponseStreamProtocolError('Request tool settings changed or reader mode changed on resume', id);
     }
   }
   return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin };
@@ -2868,12 +2870,26 @@ function validSequence(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+const cursorPhases = ['created', 'starting', 'queued', 'in_progress', 'projected', 'terminal'];
+const hexDigest = value => value.length === 64 && !/[^0-9a-f]/.test(value);
+
+function checkpointMac(key, scope, id, body) {
+  if (!(key instanceof Uint8Array) || key.byteLength < 32) {
+    throw new TypeError('Expected at least 32 bytes of checkpoint key material');
+  }
+  if ([scope, id].some(value => !shortText(value, 512) || value.includes('\0'))) {
+    throw new TypeError('Expected a checkpoint scope and response ID');
+  }
+  return createHmac('sha256', key).update(['q4t.responses.cursor.v1', scope, id, body].join('\0')).digest('hex');
+}
+
 /** The last contiguous position that can be skipped when retrieving this response. */
 export class ResponseStreamCursor {
   #responseId;
   #sequenceNumber;
   #sawOutput;
   #progress;
+  #canCheckpoint;
   #prompt;
   #text;
   #toolPin;
@@ -2893,16 +2909,59 @@ export class ResponseStreamCursor {
     this.#sequenceNumber = sequenceNumber;
     // A cursor restored from the numeric position has no snapshot history.
     this.#progress = sequenceNumber === null ? null : 'resumed';
+    this.#canCheckpoint = sequenceNumber === null;
   }
 
   get response_id() { return this.#responseId; }
   get sequence_number() { return this.#sequenceNumber; }
   get saw_output() { return this.#sawOutput; }
+  get terminal() { return this.#progress === 'terminal'; }
   get _progress() { return this.#progress; }
   get _prompt() { return this.#prompt; }
   get _text() { return this.#text; }
   get _toolPin() { return this.#toolPin; }
   get prompt_version() { return this.#prompt?.version ?? null; }
+
+  checkpoint({ key, scope }) {
+    if (!this.#canCheckpoint || !cursorPhases.includes(this.#progress)) {
+      throw new TypeError('Expected a verified response checkpoint');
+    }
+    const prompt = this.#prompt === undefined ? 'u' : this.#prompt?.digest ?? '-';
+    const body = ['q4t_rc1', this.#sequenceNumber, Number(this.#sawOutput), this.#progress,
+      prompt, this.prompt_version ?? '-', this.#text?.digest ?? '-', this.#text?.verbosity ?? '-',
+      this.#toolPin].join('.');
+    return body + '.' + checkpointMac(key, scope, this.#responseId, body);
+  }
+
+  static fromCheckpoint(token, { key, scope, responseId }) {
+    const invalid = new ResponseStreamProtocolError('Invalid response checkpoint', responseId);
+    if (typeof token !== 'string' || token.length > 512 || /[^\x00-\x7f]/.test(token)) throw invalid;
+    const last = token.lastIndexOf('.');
+    const body = token.slice(0, last);
+    const tag = token.slice(last + 1);
+    const expected = checkpointMac(key, scope, responseId, body);
+    if (last < 0 || !hexDigest(tag) || !timingSafeEqual(Buffer.from(tag), Buffer.from(expected))) throw invalid;
+    const fields = body.split('.');
+    if (fields.length !== 9 || fields[0] !== 'q4t_rc1') throw invalid;
+    const [, number, output, phase, prompt, version, fmt, verbosity, pin] = fields;
+    const sequence = Number(number);
+    if (!validSequence(sequence) || String(sequence) !== number || !['0', '1'].includes(output) ||
+        !cursorPhases.includes(phase) || (!['-', 'u'].includes(prompt) && !hexDigest(prompt)) ||
+        (version !== '-' && (['-', 'u'].includes(prompt) || !/^[1-9][0-9]{0,8}$/.test(version))) ||
+        (fmt !== '-' && !hexDigest(fmt)) || !['-', 'low', 'medium', 'high'].includes(verbosity) ||
+        !hexDigest(pin)) throw invalid;
+    const cursor = new ResponseStreamCursor(responseId, sequence, output === '1');
+    cursor.#canCheckpoint = true;
+    cursor.#progress = phase;
+    if (prompt !== 'u') {
+      cursor.#prompt = prompt === '-' ? null : Object.freeze({ digest: prompt, version: version === '-' ? null : version });
+    }
+    if (fmt !== '-' || verbosity !== '-') {
+      cursor.#text = Object.freeze({ digest: fmt === '-' ? null : fmt, verbosity: verbosity === '-' ? null : verbosity });
+    }
+    cursor.#toolPin = pin;
+    return cursor;
+  }
 
   _advance(verified) {
     this._bind(verified.response_id);
@@ -2970,6 +3029,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   retrievalInclude, mcpApprovalRequests, toolHistory } = {}) {
   if (cursor && responseId != null) cursor._bind(responseId);
   responseId = cursor?.response_id ?? responseId;
+  if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests);
   const shells = shellHistory(request);
@@ -2988,7 +3048,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   for await (const event of events) {
     const kind = event?.type;
     if (kind === 'error') throw new ResponseStreamError(event, responseId);
-    if (terminal || progress === 'terminal') {
+    if (terminal) {
       throw new ResponseStreamProtocolError('Event after terminal response', responseId);
     }
     if (typeof kind !== 'string' || !kind) {
