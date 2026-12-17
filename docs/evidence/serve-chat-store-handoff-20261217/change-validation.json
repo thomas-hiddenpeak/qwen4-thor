@@ -1,0 +1,32 @@
+{
+  "level": 1,
+  "scope": "Release preparation with isolated CPU fixtures. Check legacy and current stored Chat records, conditions and receipts across upgrades and rollback. No live service or model.",
+  "inputs": {
+    "docs/evidence/serve-chat-history-guard-20261217/native.json": "d70c34075a8f4ceac79f3e92e025469a1246aca28b85d552a87f301a2f278fd1",
+    "docs/evidence/serve-chat-history-guard-20261217/unit.json.gz": "9376b1c9938a05fb206e36b25ab9b95cfc101845cb3718605c36d47f749cd5a5",
+    "docs/evidence/serve-chat-history-guard-20261217/wire.json.gz": "3ab9849892cd61f2a036ac1b5d3904f0b7f26260a5613317eb0f3c5e2cb752f9",
+    "docs/evidence/serve-combined-delivery-20261217/fallback-linked.json": "5ade30d77afedae68324ead7e3c511a7c77955a026d663957bc1f3f9bc98ebf6",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-combined-delivery-20261217/primary-linked.json": "16143e65413c3a82c410a84bc50a99f1298b0b044c6b68ff67fb046aa10b11e4",
+    "docs/evidence/serve-combined-delivery-20261217/registration/packages.json": "978d92de33ba3a4a04da835d3b425b68a8b6bf53b92f5d356309ca7178f88d00",
+    "include/q4t/server/chat_storage.h": "b564de47b4a85401039a0a669f0b69726533bc78ebe18a99be6be78e313e86fc",
+    "include/q4t/server/object_store.h": "90f7ab161eb46df9967739e9e6d53c46c6701be514458828cea1fca05028dac6",
+    "include/q4t/server/output_schema.h": "2dc3a1fc244c5cfeb44c4938d311ede680d37bdbd4a7302824029395b10216c5",
+    "src/server/chat_storage.cpp": "7b24cd41ca78fc42225246d1e74f30d21c0031ea6a2efaa9a8942f9d92eaf0a0",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/stored_write.cpp": "8ae1cf27f9aa7075c8fc64fb9b77268c0e0ea635e2b7e6dc70e42a4d2ad55f35",
+    "tools/serve_audit/refresh_release_handoff.py": "24bcfe1861cf74b03b0dea337846fbdcca62555e538d47f136162c079784b738"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-store-handoff-20261217/README.md": "70cf2650d1aabf3be7204c8b1fc140ec60925f2b85c11b9a9853b0b7857095c7",
+    "docs/evidence/serve-chat-store-handoff-20261217/base.txt": "ba7b80f6610a8d37fb0e86082a37f969ee355ae29548b2cd5a9ad52e718d4d62",
+    "docs/evidence/serve-chat-store-handoff-20261217/build.py": "98ffde89c45114f78e1a4316f496cc4c1bab640e0f95262d3beb4ab609597988",
+    "docs/evidence/serve-chat-store-handoff-20261217/links.json.gz": "2056ca42d25a55345eadc85d3fe7d4e503843390c0231490cfd975618d174d27",
+    "docs/evidence/serve-chat-store-handoff-20261217/observations.json.gz": "5c6782fe42cbb4e27f03001e075e5ab274e3bb6ae4ee48b62dababe5a1ffa712",
+    "docs/evidence/serve-chat-store-handoff-20261217/probe.cpp": "db9379e26bd03af96c13f9608c93b244c8a3e3599b17c07227ca83609a68d974",
+    "docs/evidence/serve-chat-store-handoff-20261217/run.py": "55856f989165b286806b02ff9e5b2480c2fced0e6b5d1edefb24ecd6ca8f71df",
+    "docs/evidence/serve-chat-store-handoff-20261217/verify.py": "2cad1c5114120b9dd073d6acdf56bf6bfe5385cf35da10793b500683f105f7ee"
+  },
+  "verify": "docs/evidence/serve-chat-store-handoff-20261217/verify.py"
+}
