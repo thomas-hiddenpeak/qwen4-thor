@@ -868,6 +868,8 @@ def schema(graph):
         object=dict(const='response.deleted'), deleted=dict(const=True)),
         ('id', 'object', 'deleted'))
     from tools.serve_chat_storage.build_contract import definitions as chat_definitions, replay_only
+    for name in ('create', 'update', 'run_create'):
+        definitions['eval_' + str(evals['roots'][name])]['properties']['q4t_replay_only'] = replay_only()
     for name in ('conversation_create', 'conversation_update', 'conversation_items_create'):
         root(name)['properties']['q4t_replay_only'] = replay_only()
     definitions.update(chat_definitions())
@@ -1398,6 +1400,22 @@ def add_openapi(paths, response, error):
         if path.startswith('/v1/prompts'):
             operation['description'] = 'q4t native Prompt registry, scoped to authenticated client. Immutable versions; revision-conditional append/default selection; durable effective request snapshots. Does not access hosted prompt accounts.'
         paths.setdefault(path, {})[method] = operation
+
+    # Keyed creates return the current resource on recovery. This is also a
+    # success response when the original creation was acknowledged with 201.
+    for path in ('/v1/batches', '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs'):
+        post = paths[path]['post']
+        post['parameters'].append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
+            description='Optional 24-hour receipt. To look up the current resource without creating '
+                        'or updating anything, repeat the same request as the same client with the '
+                        'original key and q4t_replay_only=true. A missing receipt does not prove '
+                        'that the original request failed.',
+            schema=dict(type='string', minLength=1, maxLength=255, **{'not': {'pattern': r'[^!-+\--~]'}})))
+        replies = post['responses']
+        if '201' in replies:
+            replies['200'] = dict(replies['201'], description='Current resource for an existing receipt')
+        replies['409'] = response(error, 'Write conflict, unknown outcome or unavailable resource. '
+                                         'Reconcile before resubmitting.')
 
 
 def standalone_openapi(spec):

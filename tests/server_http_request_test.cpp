@@ -28,7 +28,7 @@ namespace {
 
 bool Read(const std::string& wire, std::string* body,
           q4t::server::HttpRequestHeaders* headers = nullptr,
-          std::string* target = nullptr) {
+          std::string* target = nullptr, std::string_view prefix = {}) {
   int fd[2];
   if (socketpair(AF_UNIX, SOCK_STREAM, 0, fd) != 0) return false;
   // A separate writer also exercises partial reads and requests > socket buf.
@@ -43,8 +43,9 @@ bool Read(const std::string& wire, std::string* body,
     shutdown(fd[0], SHUT_WR);
   });
   std::string method, path;
-  const bool ok = q4t::server::ReadHttpRequest(fd[1], &method, &path, body,
-                                              30000, nullptr, nullptr, headers);
+  const bool ok = q4t::server::ReadHttpRequest(
+      fd[1], &method, &path, body, 30000, nullptr, nullptr, headers, {}, {},
+      nullptr, {}, nullptr, prefix);
   shutdown(fd[1], SHUT_RDWR);
   writer.join();
   close(fd[0]);
@@ -109,6 +110,9 @@ Q4T_TEST(http_metadata_query_budget_is_specific_to_collection_reads) {
     const auto target = path + query;
     Q4T_CHECK(Read("GET " + target + end, &body, nullptr, &parsed));
     Q4T_CHECK(parsed == target && body.empty());
+    Q4T_CHECK(Read("GET /site" + target + end, &body, nullptr, &parsed,
+                   "/site"));
+    Q4T_CHECK(parsed == "/site" + target && body.empty());
   }
   HttpRequestHeaders headers;
   for (const auto* start : {"POST /v1/agents/sessions",
@@ -122,6 +126,48 @@ Q4T_TEST(http_metadata_query_budget_is_specific_to_collection_reads) {
                       std::string(64 * 1024, 'a') + "\r\n\r\n";
   Q4T_CHECK(!Read("GET /v1/vaults" + query + fields, &body, &headers));
   Q4T_CHECK(headers.failure == HttpReceiveFailure::kHeaderTooLarge);
+  Q4T_CHECK(!Read("GET /sites/v1/vaults" + query + end, &body, &headers,
+                  nullptr, "/site"));
+  Q4T_CHECK(headers.failure == HttpReceiveFailure::kHeaderTooLarge);
+  return true;
+}
+
+Q4T_TEST(http_prefixed_header_rules_preserve_the_untrusted_wire_target) {
+  using namespace q4t::server;
+  HttpRequestHeaders headers;
+  std::string body, target;
+  const auto send = [&](const std::string& path, const std::string& extra) {
+    return Read("POST " + path + " HTTP/1.1\r\nHost: local\r\n"
+                "Idempotency-Key: operation\r\n" + extra +
+                "Content-Length: 0\r\n\r\n",
+                &body, &headers, &target, "/site");
+  };
+  for (const auto* path : {"/site/v1/batches", "/site/v1/evals",
+                           "/site/v1/evals/eval_a/runs",
+                           "/site/v1/conversations/conv_a/items",
+                           "/site/v1/chat/completions",
+                           "/site/v1/responses?beta=true", "/v1/batches"}) {
+    Q4T_CHECK(send(path, "") && target == path);
+    Q4T_CHECK(headers.stored_write_key == "operation" &&
+              headers.agent_event_key.empty());
+    Q4T_CHECK(!send(path, "Idempotency-Key: another\r\n"));
+    Q4T_CHECK(headers.error_code == "invalid_idempotency_key");
+  }
+  for (const auto* path : {"/site/v1/agents/environments",
+                           "/site/v1/agents/sessions/agent_session_a/events"}) {
+    Q4T_CHECK(send(path, "") && target == path);
+    Q4T_CHECK(headers.agent_event_key == "operation" &&
+              headers.stored_write_key.empty());
+  }
+  for (const auto* path : {"/site2/v1/batches", "/site/site/v1/batches",
+                           "/other/v1/batches", "/site/v1/batches/x/cancel"}) {
+    Q4T_CHECK(send(path, "X-Forwarded-Prefix: /other\r\n") && target == path);
+    Q4T_CHECK(headers.stored_write_key.empty() && headers.agent_event_key.empty());
+  }
+  Q4T_CHECK(send("/site/v1/vector_stores/vs_a/file_batches",
+                 "X-Stainless-Lang: js\r\n"
+                 "X-Stainless-Package-Version: 7.47.0\r\n"));
+  Q4T_CHECK(headers.legacy_sdk_version == "7.47.0");
   return true;
 }
 
@@ -162,6 +208,7 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
   const std::string key(255, 'x');
   for (auto path : {"/v1/chat/completions", "/v1/chat/completions/chatcmpl_a",
                     "/v1/evals", "/v1/evals/eval_a", "/v1/evals/eval_a/runs",
+                    "/v1/batches", "/v1/batches?",
                     "/v1/conversations", "/v1/responses",
                     "/v1/responses?beta=true", "/v1/conversations/conv_a",
                     "/v1/conversations/conv_a/items?include[]=example"}) {
@@ -180,6 +227,7 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
        {"/v1/chat/completions/a/messages", "/v1/responses/input_tokens",
         "/v1/evals/eval_a/runs/evalrun_b",
         "/v1/evals/eval_a/runs/evalrun_b/cancel",
+        "/v1/batches/batch_a", "/v1/batches/batch_a/cancel",
         "/v1/responses/resp_a/cancel", "/v1/responses/compact",
         "/v1/conversations/c/items/x", "/v1/chat/preflight"}) {
     Q4T_CHECK(send(path, name + key));

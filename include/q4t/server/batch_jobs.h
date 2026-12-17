@@ -44,7 +44,8 @@ class BatchJobs {
   BatchJobs(const BatchJobs&) = delete;
   BatchJobs& operator=(const BatchJobs&) = delete;
   ObjectReply Submit(const BinaryAccess& access, const BatchCreate& options,
-                     const ClientIdentity& client);
+                     const ClientIdentity& client,
+                     const StoredWrite* write = nullptr);
   ObjectReply Cancel(const BinaryAccess& access, const std::string& id);
   void RequestStop() noexcept;
   void Join();

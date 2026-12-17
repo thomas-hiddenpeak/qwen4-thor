@@ -523,7 +523,8 @@ def current_surface(root):
     if 'IsBatchTarget(path)' in dispatch:
         batch = (root / 'src/server/batch_api.cpp').read_text()
         if not re.search(r'HandleBatchRequest\(\s*\*objects_', dispatch) or \
-                'jobs->Submit(access, options, client)' not in batch or \
+                'jobs->Submit(access, options, client, &write)' not in batch or \
+                'write.Prepare(write_key, root, request)' not in batch or \
                 'jobs->Cancel(access, id)' not in batch or \
                 'inline bool BatchMethodAllowed' not in application_routes:
             raise ValueError('review actual Batch owner and handlers before cataloguing')

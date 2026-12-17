@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <barrier>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -899,6 +900,127 @@ Q4T_TEST(
               jobs.Health().reserved_result_bytes == 0 &&
               fixture.clients.Usage(0).data_active == 0);
   }
+  return true;
+}
+
+namespace {
+std::string LookupBatch(std::string body) {
+  return body.insert(1, R"("q4t_replay_only":true,)");
+}
+
+ObjectReply PostBatch(ObjectStore& objects, BatchJobs* jobs, Fixture& f,
+                      const std::string& body, std::string_view key,
+                      bool retry = false) {
+  return HandleBatchRequest(objects, jobs, "POST", "/v1/batches", body,
+                            f.alpha, Access(), retry, key);
+}
+}  // namespace
+
+Q4T_TEST(batch_api_lookup_does_not_reserve_or_reopen_the_input_file) {
+  Fixture f;
+  f.jobs.max_jobs = f.jobs.max_client_jobs = 1;
+  std::string body, id, output;
+  std::atomic<int> calls{0};
+  {
+    ObjectStore objects(f.objects);
+    const auto file = File(objects, Input(1));
+    body = BatchRequest(file);
+    const auto lookup = LookupBatch(body);
+    std::atomic<bool> release{false};
+    BatchJobs jobs(objects, f.clients, f.config, f.jobs,
+                   Native(calls, [&] { Wait([&] { return release.load(); }); }));
+    ScopeExit unblock([&] { release = true; });
+    Q4T_CHECK(PostBatch(objects, &jobs, f, lookup, "").http_status == 400);
+    Q4T_CHECK(PostBatch(objects, &jobs, f, R"({"q4t_replay_only":false})",
+                        "create").http_status == 400);
+    for (const auto* key : {"", "create"})
+      Q4T_CHECK(PostBatch(objects, &jobs, f, body, key, true).code ==
+                "stored_write_outcome_unknown");
+    Q4T_CHECK(PostBatch(objects, &jobs, f, lookup, "create").code ==
+              "stored_write_outcome_unknown");
+    const auto job = PostBatch(objects, &jobs, f, body, "create");
+    Q4T_CHECK(Ok(job) && Wait([&] { return calls == 1; }));
+    id = job.value.GetString("id");
+    Q4T_CHECK(PostBatch(objects, &jobs, f, body, "other").http_status == 429);
+    Q4T_CHECK(PostBatch(objects, &jobs, f, lookup, "other").code ==
+              "stored_write_outcome_unknown");
+    Q4T_CHECK(PostBatch(objects, &jobs, f, body, "create", true)
+                  .value.GetString("id") == id);
+    Q4T_CHECK(PostBatch(objects, &jobs, f, lookup, "create")
+                  .value.GetString("id") == id);
+    Q4T_CHECK(PostBatch(objects, &jobs, f, BatchRequest("file_other"),
+                        "create").code == "idempotency_key_conflict");
+    const auto foreign = HandleBatchRequest(
+        objects, &jobs, "POST", "/v1/batches", lookup, f.beta,
+        Access("client:beta"), false, "create");
+    Q4T_CHECK(foreign.code == "stored_write_outcome_unknown");
+    Q4T_CHECK(jobs.Health().owned == 1 && calls == 1);
+    release = true;
+    const auto done = Finished(objects, jobs, id);
+    Q4T_CHECK(Ok(done) && done.value.GetString("status") == "completed");
+    output = done.value.GetString("output_file_id");
+    Q4T_CHECK(!output.empty() && Ok(Files(objects).Erase(Access(), file)));
+  }
+  ObjectStore objects(f.objects);
+  const auto current = PostBatch(objects, nullptr, f, LookupBatch(body),
+                                 "create");
+  Q4T_CHECK(Ok(current) && current.value.GetString("id") == id &&
+            current.value.GetString("status") == "completed" &&
+            current.value.GetString("output_file_id") == output &&
+            !current.value.Has("blob") && !current.value.Has("owner") &&
+            !current.value.Has("scope") && calls == 1);
+  return true;
+}
+
+Q4T_TEST(batch_api_concurrent_key_owns_one_job_and_one_result) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto body = BatchRequest(File(objects, Input(1)));
+  std::atomic<int> calls{0};
+  BatchJobs jobs(objects, f.clients, f.config, f.jobs, Native(calls));
+  std::vector<ObjectReply> replies(4);
+  std::barrier start(replies.size());
+  std::vector<std::jthread> writers;
+  for (auto& result : replies) {
+    writers.emplace_back([&] {
+      start.arrive_and_wait();
+      result = PostBatch(objects, &jobs, f, body, "simultaneous");
+    });
+  }
+  writers.clear();
+  const auto id = replies.front().value.GetString("id");
+  for (const auto& r : replies)
+    Q4T_CHECK(Ok(r) && r.value.GetString("id") == id);
+  const auto done = Finished(objects, jobs, id);
+  const auto list = BatchState(objects).List(Access(), Object());
+  Q4T_CHECK(Ok(done) && calls == 1 && jobs.Health().owned == 0 &&
+            done.value.GetString("status") == "completed" && Ok(list) &&
+            list.value.GetArray("data")->array.size() == 1);
+  return true;
+}
+
+Q4T_TEST(batch_api_lost_commit_ack_recovers_original_owner_once) {
+  Fixture f;
+  std::string body;
+  {
+    ObjectStore objects(f.objects);
+    body = BatchRequest(File(objects, Input(1)));
+  }
+  ObjectWorkerEntryForTesting("--q4t-object-worker-batch-create-lost-ack");
+  ScopeExit reset([] { ObjectWorkerEntryForTesting({}); });
+  ObjectStore objects(f.objects);
+  std::atomic<int> calls{0};
+  BatchJobs jobs(objects, f.clients, f.config, f.jobs, Native(calls));
+  const auto lost = PostBatch(objects, &jobs, f, body, "lost");
+  Q4T_CHECK(lost.commit_unknown && !lost.ok());
+  const auto id = lost.value.GetString("id");
+  const auto done = Finished(objects, jobs, id, "client:alpha", 20s);
+  Q4T_CHECK(Ok(done) && done.value.GetString("status") == "completed");
+  const auto retry = PostBatch(objects, &jobs, f, LookupBatch(body), "lost");
+  Q4T_CHECK(Ok(retry) && OutputJson(retry.value) == OutputJson(done.value) &&
+            retry.value.GetString("id") == id && calls == 1 &&
+            objects.Health().workers_started > 1 &&
+            objects.Health().workers_reaped > 0 && jobs.Health().owned == 0);
   return true;
 }
 

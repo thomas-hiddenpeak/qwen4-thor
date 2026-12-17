@@ -152,7 +152,8 @@ ObjectReply BatchJobs::Reserve(const std::shared_ptr<Job>& job) {
 
 ObjectReply BatchJobs::Submit(const BinaryAccess& access,
                               const BatchCreate& options,
-                              const ClientIdentity& client) {
+                              const ClientIdentity& client,
+                              const StoredWrite* write) {
   const auto current = state_->clients.RecoveryIdentity(client.Index());
   if (!state_->clients.OwnsIdentity(client) || !current.Allowed() ||
       current.Id() != client.Id() || access.scope != Scope(current))
@@ -175,7 +176,7 @@ ObjectReply BatchJobs::Submit(const BinaryAccess& access,
     }
     state_->changed.notify_all();
   });
-  accepted = BatchState(state_->objects).Create(access, options, job->id);
+  accepted = BatchState(state_->objects).Create(access, options, job->id, write);
   if (!accepted.ok() && !accepted.commit_unknown) {
     const std::lock_guard lock(state_->mutex);
     for (auto& slot : state_->jobs)

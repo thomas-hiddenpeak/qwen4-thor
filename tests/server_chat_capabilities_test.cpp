@@ -735,6 +735,16 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             chat_receipt->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
   const auto* receipts = objects->Find("stored_write_receipts");
+  const auto* batches = caps.Find("batches");
+  const auto* create = batches ? batches->Find("creation_receipt") : nullptr;
+  Q4T_CHECK(create && create->GetString("header") == "Idempotency-Key" &&
+            create->GetString("lookup_field") == "q4t_replay_only" &&
+            create->GetBool("lookup_value") &&
+            create->GetString("match") == "same_client_key_target_and_body" &&
+            create->GetInt("retention_seconds") == 86400 &&
+            create->GetString("replay") == "current_resource" &&
+            create->GetString("missing_receipt") ==
+                "stored_write_outcome_unknown");
   const auto* evals = caps.Find("evals");
   const auto* eval_writes = evals ? evals->Find("write_receipts") : nullptr;
   Q4T_CHECK(eval_writes &&

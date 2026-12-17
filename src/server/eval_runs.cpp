@@ -8,7 +8,6 @@
 
 #include "q4t/server/application_query.h"
 #include "q4t/server/chat_storage.h"
-#include "q4t/server/files.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/stored_write.h"
 
@@ -142,8 +141,8 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   BinaryRead pin;
   const auto* origin = source->Find("source");
   if (origin && origin->GetString("type") == "file_id") {
-    auto opened =
-        Files(objects).Open(binary_access, origin->GetString("id"), &pin);
+    auto opened = operation.PinFile(objects, binary_access,
+                                    origin->GetString("id"), &pin);
     if (!opened.ok()) return opened;
     // The issuing File's pin and the new persistent run root are committed
     // together so deletion of the original File cannot strand queued input.

@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A09、A12、N05、Q01 和 Q02 的 Batch 提交恢复
+
+[Batch 创建与路径前缀恢复](evidence/serve-batch-write-recovery-20261217/README.md)通过 L2。原生对照中 6 个请求从 5 次执行降为 1 次。首次实机 25 条 TLS 验证删文件后查回和 Evals 评分。修复配置前缀丢键后，另用 19 条 TLS 验证 Batch、Chat、Responses 和 Evals 查回。两轮都只计 1 次 Batch 用量。设备 rev792 未变。启用需同时更新引擎和入口，旧写入不补发回执。
+
 ## A08、A12、Q01 和 Q02 的评测写入恢复
 
 [Evals 写入恢复](evidence/serve-eval-write-recovery-20261217/README.md)通过 Thor L2。创建评测、修改定义和提交运行可用原键查回当前资源。一次启动、28 条 TLS 请求中三次丢弃响应正文，最新名称保留，运行只评分一次。六版 SDK 离线回放 70 次查询通过。独立客户端可先更新。设备 rev792 主备都没有这组回执，正式启用需同步更新引擎与入口。

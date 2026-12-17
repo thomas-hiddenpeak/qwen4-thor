@@ -682,6 +682,43 @@ class ApplicationContract(unittest.TestCase):
         visit(bundled)
         self.assertEqual(bundled, json.loads((ROOT/'docs/serve-openapi-bundle-v1.json').read_text()))
 
+    def test_task_receipts_require_true_and_keep_both_success_codes(self):
+        batch = dict(input_file_id='file_a', endpoint='/v1/responses', completion_window='24h')
+        definition = dict(data_source_config=dict(type='logs', metadata={}),
+                          testing_criteria=[dict(type='string_check', name='Check', operation='eq',
+                                                 input='{{sample.output_text}}', reference='42')])
+        run = dict(data_source=dict(type='jsonl', source=dict(type='file_id', id='file_a')))
+        specs = [json.loads((ROOT/'docs'/name).read_bytes())['paths'] for name in
+                 ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json')]
+        for path, name, body, created in [
+            ('/v1/batches', 'batch_create', batch, False),
+            ('/v1/evals', 'eval_create', definition, True),
+            ('/v1/evals/{eval_id}', 'eval_update', {'name': 'latest'}, False),
+            ('/v1/evals/{eval_id}/runs', 'eval_run_create', run, True),
+        ]:
+            with self.subTest(path=path):
+                self.assertFalse(errors(body, name))
+                self.assertFalse(errors(dict(body, q4t_replay_only=True), name))
+                for bad in (False, None, 1, 'true'):
+                    self.assertTrue(errors(dict(body, q4t_replay_only=bad), name))
+                for routes in specs:
+                    post = routes[path]['post']
+                    field, = [p for p in post['parameters'] if p['name'] == 'Idempotency-Key']
+                    self.assertEqual((field['in'], field['required']), ('header', False))
+                    validate = Draft202012Validator(field['schema']).is_valid
+                    self.assertTrue(validate('a' * 255))
+                    for key in ('', 'a' * 256, 'a,b', 'two words', 'key\n'):
+                        self.assertFalse(validate(key))
+                    replies = post['responses']
+                    self.assertTrue({'200', '409', 'default'} <= replies.keys())
+                    self.assertEqual('201' in replies, created)
+                    if created:
+                        self.assertEqual(replies['200']['content'], replies['201']['content'])
+        for path in ('/v1/batches/{batch_id}/cancel', '/v1/evals/{eval_id}/runs/{run_id}',
+                     '/v1/evals/{eval_id}/runs/{run_id}/cancel'):
+            self.assertFalse(any(p['name'] == 'Idempotency-Key'
+                                 for routes in specs for p in routes[path]['post']['parameters']))
+
     def test_bundle_reference_array_indices_and_escaped_object_keys(self):
         def bundle(suffix):
             schemas = {'input': {'allOf': [True, {'type': 'string'}]},

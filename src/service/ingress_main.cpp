@@ -566,6 +566,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.sdk_retry_count &&
                     (server::IsConversationTarget(path) ||
                      server::IsEvalTarget(path) ||
+                     path.substr(0, path.find('?')) == "/v1/batches" ||
                      path.substr(0, path.find('?')) == "/v1/responses" ||
                      server::IsStoredChatTarget(path))
                 ? "X-Stainless-Retry-Count: " +
@@ -864,7 +865,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
   if (!server::ReadHttpRequest(client.Fd(), &method, &path, &body,
                                config.http.request_timeout_ms, &body_lease,
                                &status, &headers, admit, receive, state,
-                               interim, &upload)) {
+                               interim, &upload, config.http.path_prefix)) {
     if (upstream_early && upstream.Get() >= 0) {
       client.keep_alive = false;
       Relay(upstream.Get(), client, std::min(config.idle_seconds, 2),

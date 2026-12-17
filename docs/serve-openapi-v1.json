@@ -2091,7 +2091,22 @@
     "/v1/batches": {
       "post": {
         "operationId": "post_v1_batches",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional 24-hour receipt. To look up the current resource without creating or updating anything, repeat the same request as the same client with the original key and q4t_replay_only=true. A missing receipt does not prove that the original request failed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -2114,6 +2129,34 @@
           },
           "default": {
             "description": "JSON response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict, unknown outcome or unavailable resource. Reconcile before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -11793,7 +11836,22 @@
       },
       "post": {
         "operationId": "post_v1_evals",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional 24-hour receipt. To look up the current resource without creating or updating anything, repeat the same request as the same client with the original key and q4t_replay_only=true. A missing receipt does not prove that the original request failed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
+          }
+        ],
         "responses": {
           "201": {
             "description": "JSON response",
@@ -11816,6 +11874,53 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Current resource for an existing receipt",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/eval_eval"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict, unknown outcome or unavailable resource. Reconcile before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -11931,6 +12036,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional 24-hour receipt. To look up the current resource without creating or updating anything, repeat the same request as the same client with the original key and q4t_replay_only=true. A missing receipt does not prove that the original request failed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -11955,6 +12074,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict, unknown outcome or unavailable resource. Reconcile before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -12181,6 +12328,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "description": "Optional 24-hour receipt. To look up the current resource without creating or updating anything, repeat the same request as the same client with the original key and q4t_replay_only=true. A missing receipt does not prove that the original request failed.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "not": {
+                "pattern": "[^!-+\\--~]"
+              }
+            }
           }
         ],
         "responses": {
@@ -12205,6 +12366,53 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Current resource for an existing receipt",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-application-v1.schema.json#/$defs/eval_run"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict, unknown outcome or unavailable resource. Reconcile before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {

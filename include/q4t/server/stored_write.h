@@ -1,4 +1,4 @@
-// Optional client identity for stored Chat, Conversations and Responses writes.
+// Optional client identity for durable API writes.
 #pragma once
 
 #include <cstdint>
@@ -11,6 +11,8 @@
 
 namespace q4t::server {
 
+struct BinaryAccess;
+struct BinaryRead;
 struct StateAccess;
 
 // A receipt is created in the same owner-scoped transaction as the mutation.
@@ -25,6 +27,11 @@ class StoredWrite {
   ObjectReply Prepare(std::string_view key, std::string_view target,
                       io::Json& input);
   bool Enabled() const { return !key_id_.empty(); }
+
+  // Acquire a private File pin before publishing a Batch or Evals run.
+  ObjectReply PinFile(ObjectStore& objects, const BinaryAccess& access,
+                      const std::string& id, BinaryRead* read,
+                      int pin_seconds = 0) const;
 
   // An absent key or a missing receipt is distinct from a storage failure.
   std::optional<ObjectReply> Find(ObjectStore& objects,

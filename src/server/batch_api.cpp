@@ -5,6 +5,9 @@
 #include "q4t/server/application_routes.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/responses_state.h"
+#include "q4t/server/stored_write.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -20,7 +23,8 @@ ObjectReply HandleBatchRequest(ObjectStore& objects, BatchJobs* jobs,
                                std::string_view method, std::string_view target,
                                const std::string& body,
                                const ClientIdentity& client,
-                               const BinaryAccess& access) {
+                               const BinaryAccess& access, bool sdk_retry,
+                               std::string_view write_key) {
   constexpr std::string_view root = "/v1/batches";
   if (!IsBatchTarget(target) || target.find('#') != target.npos)
     return Error(404, "route_not_found", "Batch route not found");
@@ -76,12 +80,43 @@ ObjectReply HandleBatchRequest(ObjectStore& objects, BatchJobs* jobs,
     // Cancellation remains available during auxiliary executor degradation.
     return jobs ? jobs->Cancel(access, id) : batches.Cancel(access, id);
   }
+  StoredWrite write;
+  auto prepared = write.Prepare(write_key, root, request);
+  if (!prepared.ok()) return prepared;
+  // A lookup must work after deletion of the original input File, while
+  // the queue is full, and when only the durable store is available.
+  auto lookup = [&]() -> std::optional<ObjectReply> {
+    auto receipt = write.Find(
+        objects, {access.scope, access.deadline, access.cancelled});
+    if (!receipt || !receipt->ok()) return receipt;
+    const auto id = receipt->value.GetString("resource_id");
+    const auto* items = receipt->value.GetArray("item_ids");
+    if (!items || !items->array.empty() || !id.starts_with("batch_") ||
+        id.size() != 38 || !ValidApplicationId(id))
+      return Error(503, "stored_write_receipt_invalid",
+                   "Stored Batch receipt is inconsistent");
+    auto result = batches.Retrieve(access, id);
+    if (result.http_status == 404)
+      return Error(409, "stored_result_unavailable",
+                   "The original Batch is no longer available");
+    return result;
+  };
+  if (auto prior = lookup()) return std::move(*prior);
+  if (sdk_retry) return responses_detail::StoredWriteReplay();
   BatchCreate options;
   const auto parsed = ParseBatchCreate(request, &options);
   if (!parsed.ok()) return parsed;
   if (!jobs)
     return Error(503, "batch_executor_unavailable",
                  "Batch executor unavailable");
-  return jobs->Submit(access, options, client);
+  auto result = jobs->Submit(access, options, client, &write);
+  // Submit has already released a losing reservation. Never enqueue again
+  // or free the original owner's slot on an indeterminate commit.
+  if (write.Enabled() && !result.ok() && !result.commit_unknown &&
+      (result.code == "object_revision_conflict" ||
+       result.code == "batch_job_capacity")) {
+    if (auto prior = lookup()) return std::move(*prior);
+  }
+  return result;
 }
 }  // namespace q4t::server

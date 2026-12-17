@@ -2431,9 +2431,23 @@ Q4T_TEST(evals_lookup_does_not_reopen_the_original_input_file) {
     const auto file = done.value.GetString("id");
     body = R"({"data_source":{"type":"jsonl","source":{"type":"file_id",)"
            R"("id":")" + file + R"("}}})";
-    auto run = WriteEval(store, runs, body, {"from-file"});
-    Q4T_CHECK(run.http_status == 201);
-    id = run.value.GetString("id");
+    std::array<ObjectReply, 4> replies;
+    std::barrier start(replies.size());
+    std::vector<std::jthread> clients;
+    for (auto& row : replies) {
+      clients.emplace_back([&start, &row, &store, &runs, &body] {
+        start.arrive_and_wait();
+        row = WriteEval(store, runs, body, {"from-file"});
+      });
+    }
+    clients.clear();
+    id = replies.front().value.GetString("id");
+    int created = 0;
+    for (const auto& row : replies) {
+      Q4T_CHECK(row.ok() && row.value.GetString("id") == id && !id.empty());
+      created += row.http_status == 201;
+    }
+    Q4T_CHECK(created == 1);
     Q4T_CHECK(Files(store).Erase(access, file).ok());
   }
   ObjectStore reopened(fixture.options);

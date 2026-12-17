@@ -38,13 +38,21 @@ const wait = async (id, statuses) => {
   throw new Error('Original native Batch did not reach expected status');
 };
 const file = await upload(false);
-const created = await client.batches.create({input_file_id:file.id, endpoint:'/v1/responses', completion_window:'24h',
-  metadata:{fixture:'real-api'}, output_expires_after:{anchor:'created_at',seconds:3600}});
+const createBody = {input_file_id:file.id, endpoint:'/v1/responses', completion_window:'24h',
+  metadata:{fixture:'real-api'}, output_expires_after:{anchor:'created_at',seconds:3600}};
+const options = {headers:{'Idempotency-Key':'batch-first'}};
+const lookup = {...createBody, q4t_replay_only:true};
+const created = await client.batches.create(createBody, options);
 assert.equal(created.object,'batch');assert.equal(created.status,'validating');
 await assert.rejects(other.batches.retrieve(created.id),e=>e.status===404);
 await assert.rejects(other.batches.cancel(created.id),e=>e.status===404);
 assert.equal((await client.files.delete(file.id)).deleted,true);
 const completed = await wait(created.id,['completed','failed']);
+assert.deepEqual(await client.batches.create(lookup, options), completed);
+await assert.rejects(other.batches.create(lookup, options),
+  e => e.status === 409 && e.error.code === 'stored_write_outcome_unknown');
+await assert.rejects(client.batches.create({...createBody, metadata:{}}, options),
+  e => e.status === 409 && e.error.code === 'idempotency_key_conflict');
 assert.equal(completed.status,'completed');assert.equal(completed.model,'batch-cpu');
 assert.deepEqual(completed.request_counts,{total:2,completed:2,failed:0});
 assert.equal(completed.expires_at,created.expires_at);
