@@ -574,3 +574,104 @@ class ChatKitBrowserWrites(unittest.TestCase):
         reject(lambda t, u, w: w.update({'listing.wire':'{"data":[]}'}))
         reject(lambda t, u, w: w.update({'current.wire':json.dumps(
             dict(json.loads(w['current.wire']), title='old'))}))
+
+
+class SessionResourceMethods(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = matrix.EVIDENCE/matrix.SESSION_RESOURCES
+        cls.observed = json.loads(gzip.decompress((directory/'resources.json.gz').read_bytes()))
+        cls.lookups = json.loads(gzip.decompress((directory/'lookups.json.gz').read_bytes()))
+        cls.table = matrix.with_session_resources(observed=cls.observed, lookups=cls.lookups)
+        cls.routes = matrix.bound_record(matrix.EVIDENCE, matrix.SESSION_WRITES, 'routes.json')
+        with (matrix.EVIDENCE/matrix.METHODS).open(newline='') as source:
+            cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                           for r in csv.DictReader(source)}
+
+    def test_resource_and_generic_evidence_remain_distinct(self):
+        self.assertEqual(self.table.encode(),
+                         (matrix.EVIDENCE/matrix.SESSION_RESOURCES/'matrix.csv').read_bytes())
+        self.assertTrue(self.table.encode().startswith(
+            (matrix.EVIDENCE/matrix.BROWSER/'matrix.csv').read_bytes()))
+        rows = list(csv.DictReader(io.StringIO(self.table)))[2297:2494]
+        self.assertEqual(len(rows), 197)
+        self.assertEqual(Counter(r['source'] for r in rows),
+                         {'offline_sdk': 70, 'offline_variant': 127})
+        self.assertEqual(Counter(r['format'] for r in rows),
+                         {'empty': 65, 'json': 105, 'multipart': 18, 'sdp': 9})
+        self.assertEqual(Counter(r['sdk'] for r in rows),
+                         {NODE: 26, 'node-6.34.0': 13, PYTHON: 52, 'python-3.42.1': 52,
+                          'python-2.8.1': 26, 'python-2.33.0': 28})
+        self.assertEqual({r['template'] for r in self.routes} - {r['path'] for r in rows},
+                         {'/v1/realtime/translations/calls', '/v1/realtime/traces/{trace_id}'})
+        self.assertTrue(all(r['sdk_access'] == self.methods[r['method'], r['path'], r['sdk']]
+                            == 'resource' for r in rows))
+
+    def reject(self, index, mutate, sdk=NODE):
+        data = deepcopy(self.observed)
+        rows = data['clients'][sdk]['reports']['async']
+        entry = next(r for r in rows if r['index'] == index)
+        mutate(entry, entry['attempts'][1])
+        with self.assertRaises(ValueError):
+            list(matrix.session_resource_rows(matrix.sdk_index(matrix.EVIDENCE),
+                                              self.methods, self.routes, data))
+
+    def test_changed_target_beta_or_protocol(self):
+        self.reject(2, lambda r, a: a.update(url='https://q4t.invalid/v1/evals/eval_one'))
+        self.reject(3, lambda r, a: a.update(beta=[]))
+        self.reject(18, lambda r, a: a.update(beta=[]), PYTHON)
+        self.reject(19, lambda r, a: a.update(beta=['realtime=v1']))
+        self.reject(11, lambda r, a: r.update(resource='live.sessions.create'))
+        self.reject(15, lambda r, a: a.update(body='e30='))
+        self.reject(16, lambda r, a: a.update(count=['0']))
+        self.reject(25, lambda r, a: r.update(code='other'))
+        self.reject(26, lambda r, a: r['attempts'].append(a))
+
+    def test_real_multipart_parts_and_raw_sdp(self):
+        import base64
+        def corrupt(old, new):
+            def apply(_, attempt):
+                raw = base64.b64decode(attempt['body'])
+                self.assertIn(old, raw)
+                attempt['body'] = base64.b64encode(raw.replace(old, new)).decode()
+            return apply
+        self.reject(0, corrupt(b'fixture.mp4', b'other.mp4'))
+        self.reject(6, corrupt(b'language', b'name'), PYTHON)
+        self.reject(6, corrupt(b'q4t fixture', b''))
+        self.reject(9, corrupt(b'audio/wav', b'audio/mp3'))
+        self.reject(9, corrupt(b'cons_a', b'cons_b'), PYTHON)
+        self.reject(20, lambda r, a: a.update(media=['application/json']))
+        self.reject(20, corrupt(b'v=0', b'v=1'), PYTHON)
+
+    def test_public_access_matches_each_protected_route_and_sdk(self):
+        table = list(csv.DictReader(io.StringIO(self.table)))
+        self.assertEqual(len(table), 2744)
+        self.assertEqual(len({tuple(r.values()) for r in table}), len(table))
+        keys = lambda r: (r['method'], r['path'], r['sdk'])
+        writes = {keys(r) for r in table if r['method'] != 'GET'}
+        public = {keys(r) for r in table if r['method'] != 'GET' and r['sdk_access'] == 'resource'}
+        self.assertEqual(public, {k for k in writes if self.methods.get(k) == 'resource'})
+        self.assertEqual((len(writes), len(public)), (660, 479))
+        self.assertEqual(Counter(r['outcome'] for r in table[2494:]), {
+            '200/ok': 160, '409/stored_write_outcome_unknown': 50,
+            '409/idempotency_key_conflict': 20, '409/stored_result_unavailable': 20})
+
+    def test_receipts_require_exact_single_read_and_matching_result(self):
+        cases = matrix.receipt_cases()
+        def reject(name, mutate):
+            data = deepcopy(self.lookups)
+            rows = data[PYTHON]['reports']['sync']
+            entry = next(r for r in rows if r['case'] == name)
+            mutate(entry, entry['attempts'][0])
+            with self.assertRaises(ValueError):
+                list(matrix.receipt_resource_rows(matrix.sdk_index(matrix.EVIDENCE),
+                                                  self.methods, cases, data))
+        reject('create-lookup', lambda r, a: a.update(key=['other']))
+        reject('edit-lookup', lambda r, a: a['body'].pop('q4t_replay_only'))
+        reject('run-lookup', lambda r, a: a['body'].update(q4t_replay_only=1))
+        reject('run-final', lambda r, a: r['identity'].update(status='in_progress'))
+        reject('python-2.8.1-chat-lookup', lambda r, a: r['identity'].update(id='other'))
+        reject('python-2.33.0-append-lookup', lambda r, a: r['items'].clear())
+        reject('route', lambda r, a: r.update(code=matrix.UNKNOWN))
+        reject('other-owner', lambda r, a: r.update(status=200))
+        reject('gone', lambda r, a: r['attempts'].append(a))
