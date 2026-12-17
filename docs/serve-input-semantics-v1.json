@@ -828,7 +828,7 @@
     "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
     "src/server/thinking_budget.cpp": "05410d285b3cd6bbdb1d5e19282655f89b5d17a3205a35529e99ec2ec1f60962",
     "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
-    "src/server/tool_result_contracts.cpp": "f2bc7e1cafd8d22c911340161d774ee74863b518dbe6d2a1b4f7cc20d94bb36d",
+    "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
     "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
     "src/service/ingress_main.cpp": "32d4b5d6a7351c22543c2f2a7080ad45f2f56548d4b935fc166a9f76e510750e",
     "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",

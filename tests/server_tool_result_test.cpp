@@ -221,6 +221,67 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(tool_result_replacement_matches_public_slot_at_invocation) {
+  auto request = Request();
+  auto& ns = Field(request, "tools").array.front();
+  auto& children = Field(ns, "tools").array;
+  auto sibling = children.front();
+  Set(&sibling, "name", String("other"));
+  children.push_back(sibling);
+  auto items = Parse(R"([
+    {"id":"first","type":"function_call","name":"lookup","call_id":"a",
+     "namespace":"project","arguments":"{}"},
+    {"type":"additional_tools","role":"developer","tools":[
+      {"type":"namespace","name":"project","description":"new",
+       "tools":[{"type":"custom","name":"lookup"}]}]},
+    {"id":"next","type":"function_call","name":"lookup","call_id":"b",
+     "namespace":"project","arguments":"{}"},
+    {"id":"other","type":"function_call","name":"other","call_id":"c",
+     "namespace":"project","arguments":"{}"},
+    {"type":"tool_search_output","status":"completed","tools":[
+      {"type":"namespace","name":"project","description":"last","tools":[
+        {"type":"function","name":"lookup","output_schema":{"type":"integer"}}
+      ]}]},
+    {"id":"last","type":"function_call","name":"lookup","call_id":"d",
+     "namespace":"project","arguments":"{}"}
+  ])");
+  Json contracts;
+  Q4T_CHECK(Ok(BindToolResultContracts(request, items, &contracts)));
+  Q4T_CHECK(contracts.array.size() == 4);
+  const auto& calls = contracts.array;
+  Q4T_CHECK(calls[0].Find("schema")->GetString("type") == "array");
+  Q4T_CHECK(calls[1].Find("schema")->IsNull());
+  Q4T_CHECK(calls[2].Find("schema")->GetString("type") == "array");
+  Q4T_CHECK(calls[3].Find("schema")->GetString("type") == "integer");
+  // Even an unbound invocation must not acquire a later declaration.
+  auto before = OutputJson(contracts);
+  Q4T_CHECK(Ok(BindToolResultContracts(Object(), items, &contracts)));
+  Q4T_CHECK(OutputJson(contracts) == before);
+  return true;
+}
+
+Q4T_TEST(tool_result_custom_history_never_inherits_same_name_function) {
+  auto request = Parse(R"({"tools":[
+    {"type":"function","name":"lookup","output_schema":{"type":"integer"}}
+  ]})");
+  auto items = Parse(R"([
+    {"id":"c","type":"custom_tool_call","name":"lookup","call_id":"c",
+     "input":"text"},
+    {"type":"custom_tool_call_output","call_id":"c","output":"raw"},
+    {"id":"f","type":"function_call","name":"lookup","call_id":"f",
+     "arguments":"{}"},
+    {"type":"function_call_output","call_id":"f","output":"7"}
+  ])");
+  Json contracts;
+  Q4T_CHECK(Ok(BindToolResultContracts(request, items, &contracts)));
+  Q4T_CHECK(Ok(CheckToolResultContracts(request, items, contracts, Access())));
+  Set(&items.array.back(), "output", String("raw"));
+  auto reply = CheckToolResultContracts(request, items, contracts, Access());
+  Q4T_CHECK(reply.code == "invalid_tool_output" &&
+            reply.value.GetString("param") == "input[3].output");
+  return true;
+}
+
 Q4T_TEST(tool_result_optional_id_preserves_owner_schema_and_frozen_inputs) {
   Fixture f;
   std::string id;
@@ -523,6 +584,22 @@ Q4T_TEST(tool_result_conversation_discovery_and_invocation_identity) {
   Q4T_CHECK(Ok(PostItems(objects, path, Array({items.array[2]}))));
   Q4T_CHECK(PostItems(objects, path, Array({items.array[2]})).code ==
             "invalid_request");
+  return true;
+}
+
+Q4T_TEST(tool_result_replaced_declaration_still_checked_before_storage) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = Parse(R"([
+    {"type":"additional_tools","role":"developer","tools":[
+      {"type":"function","name":"read","output_schema":{"type":"bad"}},
+      {"type":"custom","name":"read"}]}
+  ])");
+  auto reply = PostItems(objects, kConversations, items);
+  Q4T_CHECK(reply.http_status == 400 &&
+            reply.code == "invalid_tool_output_schema" &&
+            reply.value.GetString("param").starts_with(
+                "items[0].tools[0].output_schema"));
   return true;
 }
 

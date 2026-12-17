@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+当前源码按[调用时的工具类型](evidence/serve-invocation-type-20261217/README.md)冻结函数结果约束。同名自定义工具不继承函数的 `output_schema`。替换工具不改变之前发出调用的结果要求。已存入旧版的绑定维持原样。
+
 直接提交[工具结果](evidence/serve-inline-tool-pairing-20261217/README.md)时，建议显式回传 `call_id`。并行调用可倒序返回。只有一个已完成函数匹配时才可省略 ID。异步函数未回填时需要可执行的 JSON 对象参数。
 
 使用[动态工具](evidence/serve-inline-discovery-20261217/README.md)时，客户端搜索应以相同的 `call_id` 返回结果。只有完成的搜索结果能激活工具。历史函数可省略 `strict` 和 `parameters`。开放结果声明与严格函数参数遵循各自的规则。请配套使用同版请求声明和校验器。
