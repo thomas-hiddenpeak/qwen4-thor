@@ -615,6 +615,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     } else if (name == "idempotency-key" && verb == "POST" &&
                (ConversationMethodAllowed(verb, target) ||
                 EvalWriteTarget(target) ||
+                IsFileCreationTarget(target) ||
                 target.substr(0, target.find('?')) == "/v1/batches" ||
                 target == "/v1/chat/completions" ||
                 IsStoredChatManagement(verb, target) ||
@@ -625,6 +626,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       const bool environment = target == kHostedEnvironmentsPath;
       const bool stored = IsConversationTarget(target) ||
                           EvalWriteTarget(target) ||
+                          IsFileCreationTarget(target) ||
                           target.substr(0, target.find('?')) == "/v1/batches" ||
                           IsStoredChatTarget(target) ||
                           IsResponsesTarget(target);

@@ -566,6 +566,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.sdk_retry_count &&
                     (server::IsConversationTarget(path) ||
                      server::IsEvalTarget(path) ||
+                     server::IsFileCreationTarget(path) ||
                      path.substr(0, path.find('?')) == "/v1/batches" ||
                      path.substr(0, path.find('?')) == "/v1/responses" ||
                      server::IsStoredChatTarget(path))

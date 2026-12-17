@@ -197,6 +197,32 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 模型原生file_id/file_data/file_url内容消费已完成实际PDF/表格和历史
 复用验收，见[交付记录](evidence/serve-file-inputs-delivery-20261110/README.md)。
 
+### 文件和分片丢失响应后的查回
+
+源码 L2 已通过。已登记 rev794 的主备包均不提供这三项回执，依赖此能力的部署需同时更新入口和引擎。 升级后先向实际入口请求 `GET /v1/capabilities`，核对 `files.creation_receipt`、`uploads.creation_receipt`，以及 `uploads.creation_receipt.operations` 中的 `create` 和 `parts`。代理需原样保留查询参数、`Idempotency-Key` 和 `X-Stainless-Retry-Count`。任一条件不满足时关闭 SDK 自动重试。不要假定旧请求可以查回。
+
+每个创建操作使用独立的 `Idempotency-Key`，在同一客户端下跨接口唯一。键长 1 至 255 个可见 ASCII 字符，不含逗号或空格。把原请求、操作键和文件来源一起保存。首次提交不带查回参数。若响应丢失，24 小时内用同一客户端和键向**原 POST 路径**重发相同内容，在查询串附加 `?q4t_replay_only=true`。查回也要发送全部字节，仍受原请求大小和速率限制。换 multipart 边界或表单顺序不影响匹配。
+
+| POST 路径 | 必须保留的内容 | 查回结果 |
+|---|---|---|
+| `/v1/files` | 文件名、用途、媒体类型、有效留存期与文件字节 | 原 File。已删除或过期时不会重新创建 |
+| `/v1/uploads` | 原创建 JSON，键顺序可变。也可在原 JSON 加 `q4t_replay_only: true` | 同一 Upload 当前状态，已完成时含原 File 信息 |
+| `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
+
+Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
+
+```python
+file = client.with_options(max_retries=0).files.create(
+    purpose="user_data", file=("answer.txt", payload, "text/plain"),
+    extra_headers={"Idempotency-Key": key},
+    extra_query={"q4t_replay_only": "true"},
+)
+```
+
+带正数 SDK 重试计数的请求只查回执。`504 object_commit_unknown` 表示提交结果未明。`409 stored_write_outcome_unknown` 表示当前没有可用回执，不能由此推断原写入失败。`409 idempotency_key_conflict` 要求核对键、目标和内容。`stored_result_unavailable` 或 `upload_not_pending` 表示原资源不可再取或分片会话已结束。已知 ID 时优先检查原资源，完成与取消仍用原 Upload ID。不要换键盲重发。首次请求没有提供键，或超过回执期后普通重发，均可能产生新资源。
+
+降回 rev794 前，先停止相关写入并核清未决结果，禁止依赖新能力的客户端在旧包上自动重发。新旧包混用时也应关闭此功能。详见[实测记录](evidence/serve-file-recovery-20261217/README.md)。
+
 ### Batch 提交、查询与丢失响应恢复
 
 原生 Batch 支持创建、查询、列表、取消和 JSONL 结果文件。Chat Completions、Completions、Responses、Moderations 和 Embeddings 可执行，Embeddings 需配置对应后端。图像生成、图像编辑和视频仍需后端。在线与 Batch 分开计算分钟配额。后台 Responses 会等待原任务终态与资源排空，结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。

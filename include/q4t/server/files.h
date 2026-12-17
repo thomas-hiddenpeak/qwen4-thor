@@ -8,6 +8,7 @@
 #include "q4t/server/multipart.h"
 
 namespace q4t::server {
+class FileWrite;
 inline constexpr size_t kFileWorkingBytes = 8ULL << 20;
 inline constexpr size_t kFileListWorkingBytes = 32ULL << 20;
 
@@ -19,7 +20,7 @@ class FileUpload {
       BinaryStage*, std::string_view, std::string_view)>;
   FileUpload(ObjectStore& objects, BinaryAccess access,
              std::string_view content_type, ContainerSink container_sink = {},
-             uint64_t max_file_bytes = kFileBytes);
+             uint64_t max_file_bytes = kFileBytes, FileWrite* write = nullptr);
   // Raw content for a pre-authorized attachment. Publish only after the HTTP
   // reader confirms complete framing, using the same chunk store as multipart.
   FileUpload(ObjectStore& objects, BinaryAccess access, MultipartPart raw_file,
@@ -39,6 +40,7 @@ class FileUpload {
   Status Flush();
   Status Failure(ObjectReply reply);
   ContainerSink container_sink_;
+  FileWrite* write_ = nullptr;
   uint64_t max_file_bytes_;
   std::string source_file_;
   BinaryStore binary_;

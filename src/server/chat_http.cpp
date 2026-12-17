@@ -648,7 +648,9 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
                 ? file_request->PrepareChatKit(credential, headers.content_type,
                                                &body_stream, ParseChatKitTransfer(method, path))
                 : file_request->Prepare(method, path, headers.content_type,
-                                        &body_stream, headers.accept);
+                                        &body_stream, headers.accept,
+                                        headers.stored_write_key,
+                                        headers.sdk_retry_count != 0);
         if (!ready.ok()) {
           file_preparation = ready;
           failure_status = ready.http_status;

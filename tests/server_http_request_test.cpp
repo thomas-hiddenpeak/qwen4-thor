@@ -209,6 +209,9 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
   for (auto path : {"/v1/chat/completions", "/v1/chat/completions/chatcmpl_a",
                     "/v1/evals", "/v1/evals/eval_a", "/v1/evals/eval_a/runs",
                     "/v1/batches", "/v1/batches?",
+                    "/v1/files", "/v1/files?q4t_replay_only=true",
+                    "/v1/uploads", "/v1/uploads/upload_a/parts",
+                    "/v1/uploads/upload_a/parts?q4t_replay_only=true",
                     "/v1/conversations", "/v1/responses",
                     "/v1/responses?beta=true", "/v1/conversations/conv_a",
                     "/v1/conversations/conv_a/items?include[]=example"}) {
@@ -228,6 +231,8 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
         "/v1/evals/eval_a/runs/evalrun_b",
         "/v1/evals/eval_a/runs/evalrun_b/cancel",
         "/v1/batches/batch_a", "/v1/batches/batch_a/cancel",
+        "/v1/files/file_a", "/v1/uploads/upload_a/complete",
+        "/v1/uploads/upload_a/cancel", "/v1/uploads/a/b/parts",
         "/v1/responses/resp_a/cancel", "/v1/responses/compact",
         "/v1/conversations/c/items/x", "/v1/chat/preflight"}) {
     Q4T_CHECK(send(path, name + key));

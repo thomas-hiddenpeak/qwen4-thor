@@ -4,10 +4,12 @@
 #include <unordered_set>
 #include <utility>
 
+#include "file_write.h"
 #include "object_protocol.h"
 #include "q4t/server/files.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_state.h"
+#include "q4t/server/uploads.h"
 #include "stored_read.h"
 
 namespace q4t::server {
@@ -17,6 +19,23 @@ using namespace object_detail;
 ObjectReply InvalidReceipt() {
   return Error(503, "stored_write_receipt_invalid",
                "Stored write receipt is inconsistent");
+}
+
+ObjectReply ReadReceipt(ObjectStore& objects, const StateAccess& access,
+                        const std::string& key_id) {
+  ObjectRequest request;
+  request.scope = access.scope;
+  request.kind = ObjectKind::kToolRun;
+  request.id = key_id;
+  return objects.Execute(request, access.deadline, access.cancelled);
+}
+
+std::string KeyId(std::string_view key) {
+  return "storedkey_" + Digest(key);
+}
+
+StateAccess State(const BinaryAccess& access) {
+  return {access.scope, access.deadline, access.cancelled};
 }
 }  // namespace
 
@@ -62,7 +81,7 @@ ObjectReply StoredWrite::Prepare(std::string_view key, std::string_view target,
   // All operations share one key space per authenticated owner.
   // Include the item projection query, since it affects what is returned.
   request_sha256_ = Digest(Digest(target) + identity);
-  key_id_ = "storedkey_" + Digest(key);
+  key_id_ = KeyId(key);
   return {};
 }
 
@@ -88,11 +107,7 @@ std::optional<ObjectReply> StoredWrite::Find(ObjectStore& objects,
                                              const StateAccess& access,
                                              std::string_view id) const {
   if (!Enabled()) return std::nullopt;
-  ObjectRequest request;
-  request.scope = access.scope;
-  request.kind = ObjectKind::kToolRun;
-  request.id = key_id_;
-  auto result = objects.Execute(request, access.deadline, access.cancelled);
+  auto result = ReadReceipt(objects, access, key_id_);
   if (result.http_status == 404) {
     if (replay_only_) return responses_detail::StoredWriteReplay();
     return std::nullopt;
@@ -153,5 +168,68 @@ ObjectReply StoredWrite::Commit(ObjectStore& objects, const StateAccess& access,
   auto first = std::move(Field(result.value, "data").array.front());
   result.value = std::move(first);
   return result;
+}
+
+ObjectReply FileWrite::BeginMultipart(uint64_t max_bytes) {
+  hash_.emplace(max_bytes);
+  if (lookup_) return {};
+  auto receipt = ReadReceipt(objects_, State(access_), KeyId(key_));
+  if (receipt.http_status == 404) return {};
+  if (!receipt.ok()) return receipt;
+  // This is only a staging decision. Re-read the receipt and check its
+  // owner, expiration and full request identity after the last byte.
+  lookup_ = true;
+  return {};
+}
+
+Status FileWrite::Add(std::string_view data) {
+  return hash_->Add({reinterpret_cast<const uint8_t*>(data.data()),
+                     data.size()});
+}
+
+ObjectReply FileWrite::Bind(std::string_view path, Json& fields) {
+  if (key_.empty()) return responses_detail::StoredWriteReplay();
+  path_ = path;
+  if (hash_) {
+    Set(&fields, "bytes", Number(hash_->bytes()));
+    Set(&fields, "sha256", String(trace::HexDigest(hash_->Snapshot())));
+  }
+  return write_.Prepare(key_, path, fields);
+}
+
+std::optional<ObjectReply> FileWrite::Replay() const {
+  auto prior = write_.Find(objects_, State(access_));
+  if (!prior && lookup_) return responses_detail::StoredWriteReplay();
+  if (!prior || !prior->ok()) return prior;
+  const auto* items = prior->value.GetArray("item_ids");
+  if (!items || !items->array.empty()) return InvalidReceipt();
+  const auto id = prior->value.GetString("resource_id");
+  ObjectReply result;
+  if (path_ == "/v1/files") {
+    if (!id.starts_with("file_") || id.size() != 37) return InvalidReceipt();
+    result = Files(objects_).Retrieve(access_, id);
+  } else if (path_ == "/v1/uploads") {
+    if (!id.starts_with("upload_") || id.size() != 39) return InvalidReceipt();
+    result = Uploads(objects_).Retrieve(access_, id);
+  } else {
+    if (!path_.starts_with("/v1/uploads/") || !path_.ends_with("/parts") ||
+        !id.starts_with("part_") || id.size() != 37)
+      return InvalidReceipt();
+    const auto upload = path_.substr(12, path_.size() - 12 - 6);
+    result = Uploads(objects_).RetrievePart(access_, upload, id);
+  }
+  if (result.http_status == 404)
+    return Error(409, "stored_result_unavailable",
+                 "The original file or upload is no longer available");
+  return result;
+}
+
+ObjectRequest FileWrite::Receipt(const std::string& id) const {
+  return write_.Receipt(State(access_), id);
+}
+
+ObjectReply FileWrite::Commit(ObjectRequest root) const {
+  if (lookup_) return responses_detail::StoredWriteReplay();
+  return write_.Commit(objects_, State(access_), std::move(root));
 }
 }  // namespace q4t::server
