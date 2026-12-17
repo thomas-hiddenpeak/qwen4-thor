@@ -133,7 +133,7 @@ def _validate_page(content, completion_id, validator, expected_count, query):
     return page
 
 
-def _sync_page(client, completion_id, validator, expected_count, query, remaining):
+def _sync_page(client, completion_id, validator, expected_count, query, remaining, history=None):
     _check_target(completion_id, expected_count)
     if remaining <= 0:
         raise ValueError('stored Chat history exceeds byte limit')
@@ -141,6 +141,8 @@ def _sync_page(client, completion_id, validator, expected_count, query, remainin
     messages = client.chat.completions.messages.with_streaming_response
     with messages.list(completion_id, **query) as response:
         _check_response(response.http_response)
+        if history is not None:
+            history.bind_page(response.http_response.headers)
         for chunk in response.iter_bytes(chunk_size=64 * 1024):
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
@@ -156,7 +158,7 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     return page
 
 
-async def _async_page(client, completion_id, validator, expected_count, query, remaining):
+async def _async_page(client, completion_id, validator, expected_count, query, remaining, history=None):
     _check_target(completion_id, expected_count)
     if remaining <= 0:
         raise ValueError('stored Chat history exceeds byte limit')
@@ -166,6 +168,8 @@ async def _async_page(client, completion_id, validator, expected_count, query, r
     messages = client.chat.completions.messages.with_streaming_response
     async with messages.list(completion_id, **query) as response:
         _check_response(response.http_response)
+        if history is not None:
+            history.bind_page(response.http_response.headers)
         async for chunk in response.iter_bytes(chunk_size=64 * 1024):
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
@@ -185,14 +189,15 @@ async def list_stored_messages_async(client, completion_id, *, validator, expect
 class _HistoryReader:
     """Count received bytes (including whitespace) and re-encoded pages separately."""
 
-    def __init__(self, client, completion_id, expected_count, page_size, shrink_on_pressure):
+    def __init__(self, client, completion_id, expected_count, page_size, shrink_on_pressure,
+                 require_history_id):
         from tools.examples.chat_client import MAX_RESPONSE_BYTES, _StoredMessages
 
         if type(page_size) is not int or not 1 <= page_size <= 100:
             raise ValueError('invalid stored message page size')
         if type(shrink_on_pressure) is not bool:
             raise ValueError('shrink_on_pressure must be boolean')
-        self.history = _StoredMessages(completion_id, expected_count)
+        self.history = _StoredMessages(completion_id, expected_count, require_history_id=require_history_id)
         self.page_size = page_size
         self.wire_left = self.encoded_left = MAX_RESPONSE_BYTES
         self.client, self.status_errors = client, ()
@@ -228,13 +233,14 @@ class _HistoryReader:
 
 
 def restore_stored_history(client, completion_id, *, validator, expected_count=None, page_size=100,
-                           shrink_on_pressure=False):
-    """Restore complete input turns. Opt in to smaller GETs after page memory refusal."""
-    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure)
+                           shrink_on_pressure=False, require_history_id=False):
+    """Restore complete input turns. Require a history ID to exclude legacy pages."""
+    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure,
+                            require_history_id)
     while reader.history.more:
         try:
             page, size = _sync_page(reader.client, completion_id, validator, expected_count,
-                                    reader.query(), reader.wire_left)
+                                    reader.query(), reader.wire_left, reader.history)
         except reader.status_errors as error:
             if reader.reduce(error):
                 continue
@@ -245,13 +251,15 @@ def restore_stored_history(client, completion_id, *, validator, expected_count=N
 
 
 async def restore_stored_history_async(client, completion_id, *, validator,
-                                       expected_count=None, page_size=100, shrink_on_pressure=False):
+                                       expected_count=None, page_size=100, shrink_on_pressure=False,
+                                       require_history_id=False):
     """Read ascending AsyncOpenAI pages without prefetching or exposing a partial history."""
-    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure)
+    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure,
+                            require_history_id)
     while reader.history.more:
         try:
             page, size = await _async_page(reader.client, completion_id, validator, expected_count,
-                                           reader.query(), reader.wire_left)
+                                           reader.query(), reader.wire_left, reader.history)
         except reader.status_errors as error:
             if reader.reduce(error):
                 continue

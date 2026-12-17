@@ -88,7 +88,8 @@ class StoredChats {
                    OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Messages(const std::string& id, const ChatListOptions& options,
                        const StateAccess& access,
-                       OptionalMemoryLease* page_memory = nullptr);
+                       OptionalMemoryLease* page_memory = nullptr,
+                       std::string* history_id = nullptr);
 
  private:
   ObjectReply Read(const std::string& id, const StateAccess& access);
@@ -110,6 +111,14 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     const StateAccess& access,
                                     OptionalMemoryLease* page_memory = nullptr,
                                     bool sdk_retry = false,
-                                    std::string_view key = {});
+                                    std::string_view key = {},
+                                    std::string* history_id = nullptr);
+
+// Only a successful, versioned input page carries a history identifier.
+// This is independent of the private creation receipt and public message IDs.
+namespace detail {
+bool SendStoredChatPage(int fd, const std::string& body,
+                        const StateAccess& access, std::string_view history_id);
+}  // namespace detail
 
 }  // namespace q4t::server

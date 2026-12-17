@@ -18,13 +18,15 @@
 
 ## 从已存 Chat 恢复输入历史
 
+只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。恢复失败时丢弃已读部分，核实目标记录后从头读取。不要把两次历史中的工具调用和结果拼在一起。
+
 参数不是可执行对象时，可保留带 ID 的原始调用，用错误结果关闭这一轮。不要调用工具。无 ID 的旧历史中，参数字符串必须能按原生规则解析为对象。这一区分也适用于跨页恢复。[边界和反例](evidence/serve-chat-argument-budgets-20261216/README.md)
 
 恢复时核对音频格式与跨页数量、文件来源、内联编码和缓存标记。文件授权及解码仍由服务端负责。
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-chat-page-recovery-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-chat-incarnation-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

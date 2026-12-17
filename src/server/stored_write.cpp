@@ -152,11 +152,12 @@ ObjectRequest StoredWrite::Receipt(const StateAccess& access,
 }
 
 ObjectReply StoredWrite::Commit(ObjectStore& objects, const StateAccess& access,
-                                ObjectRequest write) const {
+                                ObjectRequest write,
+                                std::span<const Json> items) const {
   if (replay_only_) return responses_detail::StoredWriteReplay();
   if (!Enabled())
     return objects.Execute(write, access.deadline, access.cancelled);
-  auto marker = Receipt(access, write.id);
+  auto marker = Receipt(access, write.id, items);
   const ObjectRequest mutations[] = {std::move(write), std::move(marker)};
   auto result =
       objects.ExecuteBatch(mutations, access.deadline, access.cancelled);

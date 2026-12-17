@@ -10,6 +10,7 @@
 #include "q4t/server/application_query.h"
 #include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/chat_file_inputs.h"
+#include "q4t/server/http_framing.h"
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
@@ -259,6 +260,9 @@ const Json* Completion(const Json& record) {
   const auto* data = record.Find("data");
   const auto* response = data ? data->Find("response") : nullptr;
   const auto* messages = data ? data->Find("messages") : nullptr;
+  const auto* history = data ? data->Find("history_id") : nullptr;
+  if (history && (!history->IsString() || !http::ValidChatHistoryId(history->str)))
+    return nullptr;
   return data && data->GetInt("version") == 1 && response &&
                  response->GetString("object") == "chat.completion" &&
                  response->GetString("id") == record.GetString("id") &&
@@ -663,7 +667,10 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   Set(&resource, "metadata", options.metadata);
   auto write = Request(ObjectOperation::kPut, id, access);
   write.created_at = created->AsInt();
-  write.data = Object({{"version", Number(1)}});
+  // A client-selected ID, creation second and revision can all recur after
+  // deletion. Mint a fresh identity even for an unkeyed generation.
+  write.data = Object({{"version", Number(1)},
+                       {"history_id", String(detail::NewRequestId(""))}});
   if (!claim.nonce.empty()) {
     if (claim.scope != access.scope || claim.completion_id != id)
       return StateError();
@@ -742,6 +749,24 @@ ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
   auto admitted = AdmitStoredMetadata(data, metadata, ReadLease(local, memory));
   if (!admitted.ok()) return admitted;
   Set(&Field(data, "response"), "metadata", metadata);
+  Json binding;
+  if (key.Enabled()) {
+    auto history = data.GetString("history_id");
+    if (history.empty()) {
+      // Pre-upgrade records have no nonce. Bind new receipts to the exact
+      // acknowledged state, after replacing the only mutable field above.
+      // Keep this digest private. Never infer a match from an unbound receipt.
+      std::string digest;
+      if (!InputValueIdentity(data, &digest, 400000)) return StateError();
+      history = "legacy_" + digest;
+    }
+    binding = Object({{"id", String(history)}});
+    if (receipt) {
+      const auto* ids = receipt->value.GetArray("item_ids");
+      if (!ids || ids->array.size() != 1 || ids->array.front().str != history)
+        return StoredWriteReplay();
+    }
+  }
   if (receipt) {
     // Only metadata is mutable. Reproduce the acknowledged value on a private
     // copy without reverting a subsequent writer's changes.
@@ -751,7 +776,8 @@ ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
   }
   write.expires_at = expires;
   write.data = std::move(data);
-  result = key.Commit(objects_, access, std::move(write));
+  result = key.Commit(objects_, access, std::move(write),
+                      std::span(&binding, key.Enabled() ? 1 : 0));
   if (result.ok()) {
     if (!Completion(result.value)) return StateError();
     auto value = std::move(Field(Field(result.value, "data"), "response"));
@@ -823,7 +849,9 @@ ObjectReply StoredChats::List(const ChatListOptions& options,
 ObjectReply StoredChats::Messages(const std::string& id,
                                   const ChatListOptions& options,
                                   const StateAccess& access,
-                                  OptionalMemoryLease* page_memory) {
+                                  OptionalMemoryLease* page_memory,
+                                  std::string* history_id) {
+  if (history_id) history_id->clear();
   if (!ValidOptions(options, true))
     return Invalid("Invalid list options", "query");
   auto result = Read(id, access);
@@ -855,6 +883,8 @@ ObjectReply StoredChats::Messages(const std::string& id,
   for (auto& row : selected)
     page.array.push_back(PublicStoredMessage(std::move(row)));
   const bool more = index + selected.size() < messages.array.size();
+  if (history_id)
+    *history_id = result.value.Find("data")->GetString("history_id");
   return Result(Page(std::move(page), more));
 }
 
@@ -898,7 +928,9 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     const std::string& body,
                                     const StateAccess& access,
                                     OptionalMemoryLease* page_memory,
-                                    bool sdk_retry, std::string_view key) {
+                                    bool sdk_retry, std::string_view key,
+                                    std::string* history_id) {
+  if (history_id) history_id->clear();
   const auto separator = target.find('?');
   const auto path = target.substr(0, separator);
   if (!IsStoredChatTarget(path))
@@ -943,7 +975,8 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   }
   StoredChats chats(objects);
   if (collection) return chats.List(options, access, page_memory);
-  if (messages) return chats.Messages(id, options, access, page_memory);
+  if (messages)
+    return chats.Messages(id, options, access, page_memory, history_id);
   if (method == "GET") return chats.Retrieve(id, access, page_memory);
   if (method == "DELETE") return chats.Erase(id, access);
   Json request;

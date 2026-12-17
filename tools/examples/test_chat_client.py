@@ -103,6 +103,27 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_stored_history_is_bound_before_exposing_a_tool_turn(self):
+        cid, pages, original = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/v1")
+        token = "a" * 32
+        for first, last, strict, ok in [
+                ([token], [token], True, True), ([], [], False, True), ([], [], True, False),
+                ([token], ["b" * 32], False, False), ([token], [], False, False),
+                ([], [token], False, False), ([token], [token, token], False, False),
+                (["A" * 32], [], False, False), ([""], [], False, False)]:
+            replies = [Response(json.dumps(page).encode(), "application/json") for page in pages]
+            for response, values in zip(replies, [first, last]):
+                for value in values:
+                    response.headers["X-Q4T-Chat-History"] = value
+            with self.subTest(first=first, last=last, strict=strict), \
+                    patch.object(agent, "_open", side_effect=replies):
+                if ok:
+                    self.assertEqual(agent.stored_messages(cid, require_history_id=strict), original)
+                else:
+                    with self.assertRaisesRegex(client.ProtocolError, "stored Chat history"):
+                        agent.stored_messages(cid, require_history_id=strict)
+
     def test_shrink_only_the_refused_message_get_with_one_deadline(self):
         cid, pages, original = self.capture()
         agent = client.ChatClient("https://q4t.invalid/v1", timeout=10)

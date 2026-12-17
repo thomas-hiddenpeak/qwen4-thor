@@ -105,6 +105,7 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
   pos += 2;
   bool seen_type = false, call_location = false;
   bool cache_sdk_vary = false;
+  bool chat_history = false;
   bool suppress_retry = false;
   std::string retry_delays;
   unsigned preparation_headers = 0;
@@ -144,6 +145,12 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
       if (seen_type) return false;
       seen_type = true;
     }
+    if (name == "x-q4t-chat-history") {
+      if (chat_history || status != 200 ||
+          !server::http::ValidChatHistoryId(value))
+        return false;
+      chat_history = true;
+    }
     if (name == "location") {
       if (call_location) return false;
       call_location = status == 201 &&
@@ -178,7 +185,7 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
     }
     if (name == "content-length" || name == "content-type" || sdk_vary ||
         (name == "location" && call_location) || name == "www-authenticate" ||
-        name == "allow" || preparation) {
+        name == "allow" || name == "x-q4t-chat-history" || preparation) {
       output->append(field);
       output->append("\r\n");
     }
@@ -188,6 +195,7 @@ bool ResponseHeaders(std::string_view raw, Connection& client,
   if (*chunked && length->has_value()) return false;
   for (const auto& field : connection)
     if (server::http::Protected(field) || PreparationHeader(field) ||
+        (chat_history && field == "x-q4t-chat-history") ||
         (call_location && field == "location") ||
         (cache_sdk_vary && field == "vary") ||
         (suppress_retry && field == "x-should-retry"))

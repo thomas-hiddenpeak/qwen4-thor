@@ -71,6 +71,25 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
   assert.equal(urls.length, 2);
 });
 
+test('stored Chat detects same-ID recreation and missing or ambiguous page tags', async () => {
+  const { id, pages, source } = storedTrace(), a = 'a'.repeat(32);
+  for (const [tags, strict, ok] of [
+    [[a, a], true, true], [[], false, true], [[], true, false], [[a, 'b'.repeat(32)], false, false],
+    [[a], false, false], [[undefined, a], false, false], [[a, a + ', ' + a], false, false],
+    [[a.toUpperCase()], false, false], [[''], false, false],
+  ]) {
+    let i = 0;
+    const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture',
+      fetchImpl: async () => {
+        const tag = tags[i];
+        return Response.json(pages[i++], { headers: tag === undefined ? {} : { 'X-Q4T-Chat-History': tag } });
+      } });
+    const result = api.storedMessages(id, { requireHistoryId: strict });
+    if (ok) assert.deepEqual(await result, source);
+    else await assert.rejects(result, /stored Chat history/);
+  }
+});
+
 test('stored Chat shrinks only the refused page between a tool call and its result', async () => {
   const { id, pages, source } = storedTrace();
   const rows = pages.flatMap(page => page.data), calls = [];

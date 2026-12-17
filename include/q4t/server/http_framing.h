@@ -8,6 +8,11 @@
 
 namespace q4t::server::http {
 
+inline bool ValidChatHistoryId(std::string_view value) {
+  return value.size() == 32 &&
+         value.find_first_not_of("0123456789abcdef") == value.npos;
+}
+
 inline bool ValidPathPrefix(std::string_view value) {
   if (value.empty()) return true;
   if (value.size() > 512 || value.front() != '/' || value.back() == '/')

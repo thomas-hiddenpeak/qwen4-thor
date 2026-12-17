@@ -1395,6 +1395,122 @@ Q4T_TEST(chat_storage_lost_final_receipt_is_retrievable_without_replay) {
   return true;
 }
 
+Q4T_TEST(chat_history_survives_metadata_but_not_same_second_recreation) {
+  Fixture f;
+  const std::string id = "chatcmpl_test";
+  const auto output = Output(id);
+  const auto edit = [&](ObjectStore& objects, bool lookup) {
+    return HandleStoredChatRequest(
+        objects, "POST", "/v1/chat/completions/" + id,
+        lookup ? R"({"metadata":{"a":"old"},"q4t_replay_only":true})"
+               : R"({"metadata":{"a":"old"}})",
+        Access(), nullptr, false, "edit-key");
+  };
+  ObjectRequest stale;
+  std::string history;
+  {
+    ObjectStore objects(f.options);
+    StoredChats chats(objects);
+    Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+    auto page = chats.Messages(id, {}, Access(), nullptr, &history);
+    Q4T_CHECK(Ok(page) && history.size() == 32 &&
+              !OutputJson(page.value).contains(history));
+    const auto wire = CaptureErrorWire(false, [&](int fd) {
+      detail::SendStoredChatPage(fd, OutputJson(page.value), Access(), history);
+    });
+    Q4T_CHECK(wire.contains("X-Q4T-Chat-History: " + history + "\r\n") &&
+              wire.contains("Cache-Control: no-store\r\n"));
+    const auto record = ReadRecord(objects, id);
+    stale.kind = ObjectKind::kChat;
+    stale.operation = ObjectOperation::kPut;
+    stale.id = id;
+    stale.scope = "client:a";
+    stale.data = *record.value.Find("data");
+    stale.expected_revision = record.value.GetInt("revision");
+    stale.expires_at = record.value.GetInt("expires_at");
+    Q4T_CHECK(Ok(edit(objects, false)) && Ok(chats.Update(id, {}, Access())));
+  }
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  std::string current;
+  Q4T_CHECK(Ok(chats.Messages(id, {}, Access(), nullptr, &current)) &&
+            current == history);
+  const auto replay = edit(objects, true);
+  Q4T_CHECK(Ok(replay) &&
+            replay.value.Find("metadata")->GetString("a") == "old" &&
+            chats.Retrieve(id, Access()).value.Find("metadata")->IsNull());
+  Q4T_CHECK(Ok(chats.Erase(id, Access())));
+  // Even an exact copy of the content is an independent creation.
+  Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  Q4T_CHECK(Ok(chats.Messages(id, {}, Access(), nullptr, &current)) &&
+            current.size() == 32 && current != history);
+  for (bool lookup : {true, false}) {
+    const auto result = edit(objects, lookup);
+    Q4T_CHECK(result.http_status == 409 &&
+              result.code == "stored_write_outcome_unknown");
+  }
+  Q4T_CHECK(objects.Execute(stale, Access().deadline).code ==
+            "object_revision_conflict");
+  Q4T_CHECK(objects.ExecuteBatch(std::span(&stale, 1), Access().deadline)
+                .code == "object_revision_conflict");
+  Q4T_CHECK(ReadRecord(objects, id).value.GetInt("revision") == 1);
+  Q4T_CHECK(chats.Messages(id, {}, Access("client:b"), nullptr, &current)
+                    .http_status == 404 &&
+            current.empty());
+  return true;
+}
+
+Q4T_TEST(chat_history_legacy_reads_and_receipt_binding) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  const std::string id = "chatcmpl_test";
+  const std::string path = "/v1/chat/completions/" + id;
+  const auto output = Output(id);
+  Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  const auto record = ReadRecord(objects, id);
+  ObjectRequest legacy;
+  legacy.kind = ObjectKind::kChat;
+  legacy.operation = ObjectOperation::kPut;
+  legacy.scope = "client:a";
+  legacy.id = id;
+  legacy.created_at = output.GetInt("created");
+  legacy.data = *record.value.Find("data");
+  std::erase_if(legacy.data.object,
+                [](const auto& field) { return field.first == "history_id"; });
+  Q4T_CHECK(Ok(chats.Erase(id, Access())) &&
+            Ok(objects.Execute(legacy, Access().deadline)));
+  std::string history = "stale";
+  Q4T_CHECK(Ok(chats.Messages(id, {}, Access(), nullptr, &history)) &&
+            history.empty());
+  const std::string body = R"({"metadata":{"old":"edit"}})";
+  auto input = Parse(body);
+  StoredWrite old;
+  Q4T_CHECK(Ok(old.Prepare("unbound", path, input)));
+  Q4T_CHECK(Ok(objects.Execute(old.Receipt(Access(), id), Access().deadline)));
+  const auto edit = [&](const std::string& key, bool retry) {
+    return HandleStoredChatRequest(objects, "POST", path, body, Access(),
+                                   nullptr, retry, key);
+  };
+  Q4T_CHECK(edit("unbound", true).code == "stored_write_outcome_unknown");
+  Q4T_CHECK(Ok(edit("bound", false)) && Ok(chats.Update(id, {}, Access())) &&
+            Ok(edit("bound", true)));
+  Q4T_CHECK(Ok(chats.Erase(id, Access())) &&
+            Ok(chats.Save(Input(), output, Access())));
+  Q4T_CHECK(edit("bound", true).code == "stored_write_outcome_unknown");
+  legacy.expected_revision = 1;
+  Q4T_CHECK(objects.Execute(legacy, Access().deadline).code ==
+            "object_revision_conflict");
+  Q4T_CHECK(Ok(chats.Erase(id, Access())));
+  legacy.expected_revision = 0;
+  Set(&legacy.data, "history_id", String("bad\r\nvalue"));
+  Q4T_CHECK(Ok(objects.Execute(legacy, Access().deadline)));
+  Q4T_CHECK(chats.Messages(id, {}, Access(), nullptr, &history).code ==
+                "chat_state_invalid" &&
+            history.empty());
+  return true;
+}
+
 Q4T_TEST(chat_creation_claim_survives_restart_and_id_reuse) {
   Fixture f;
   const auto source = Input();

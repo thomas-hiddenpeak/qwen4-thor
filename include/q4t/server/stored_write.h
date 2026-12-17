@@ -40,7 +40,8 @@ class StoredWrite {
   ObjectRequest Receipt(const StateAccess& access, const std::string& id,
                         std::span<const io::Json> items = {}) const;
   ObjectReply Commit(ObjectStore& objects, const StateAccess& access,
-                     ObjectRequest write) const;
+                     ObjectRequest write,
+                     std::span<const io::Json> items = {}) const;
 
  private:
   bool replay_only_ = false;

@@ -328,7 +328,8 @@
         "evidence/serve-stored-page-cursors-20261217/README.md",
         "evidence/serve-async-stored-history-20261217/README.md",
         "evidence/serve-sync-stored-budget-20261217/README.md",
-        "evidence/serve-chat-page-recovery-20261217/README.md"
+        "evidence/serve-chat-page-recovery-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5655,7 +5656,8 @@
         "evidence/serve-file-source-handoff-20261217/README.md",
         "evidence/serve-files-complete-pages-20261217/README.md",
         "evidence/serve-chat-page-recovery-20261217/README.md",
-        "evidence/serve-files-retry-directives-20261217/README.md"
+        "evidence/serve-files-retry-directives-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12212,7 +12214,8 @@
         "evidence/serve-sync-stored-budget-20261217/README.md",
         "evidence/serve-files-complete-pages-20261217/README.md",
         "evidence/serve-chat-page-recovery-20261217/README.md",
-        "evidence/serve-files-retry-directives-20261217/README.md"
+        "evidence/serve-files-retry-directives-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15030,7 +15033,8 @@
         "evidence/serve-chat-creation-replay-20261217/README.md",
         "evidence/serve-response-creation-replay-20261217/README.md",
         "evidence/serve-responses-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-creation-receipt-20261217/README.md"
+        "evidence/serve-chat-creation-receipt-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18461,7 +18465,8 @@
         "evidence/serve-file-source-handoff-20261217/README.md",
         "evidence/serve-files-complete-pages-20261217/README.md",
         "evidence/serve-chat-page-recovery-20261217/README.md",
-        "evidence/serve-files-retry-directives-20261217/README.md"
+        "evidence/serve-files-retry-directives-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20906,7 +20911,8 @@
         "evidence/serve-file-source-handoff-20261217/README.md",
         "evidence/serve-files-complete-pages-20261217/README.md",
         "evidence/serve-chat-page-recovery-20261217/README.md",
-        "evidence/serve-files-retry-directives-20261217/README.md"
+        "evidence/serve-files-retry-directives-20261217/README.md",
+        "evidence/serve-chat-incarnation-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32163,6 +32169,17 @@
         "readback": "evidence/serve-file-recovery-20261217/readback.json",
         "source_qualified": "evidence/serve-file-recovery-20261217/change-validation.json",
         "remaining": "Ship engine, ingress and declarations together. Exercise cross-package retrieval of all three resources, conflicts and fallback at the next applicable integrated release. Do not enable these retries on rev794."
+      },
+      {
+        "condition": "Deployments reusing stored Chat IDs across deletion, metadata retries or paginated reads.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-chat-incarnation-20261217/change-validation.json",
+        "remaining": "Upgrade the engine, forward the history header and require it in whole-history readers. Check both roles, old records and rollback before allowing ID reuse. Keep IDs unique on rev794."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -36715,6 +36732,25 @@
           "new_mock_gets": 296,
           "prior_controls": 496,
           "whole_task_complete": false
+        },
+        "stored_chat_history_identity": {
+          "level": 2,
+          "verification": "evidence/serve-chat-incarnation-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-incarnation-20261217/README.md",
+          "source_base": "0619837c9433ea09c75b7da978c8a2afd98167c0",
+          "registered_revision": 794,
+          "model_starts": 1,
+          "real_tls_requests": 18,
+          "real_generations": 3,
+          "storage_tests": 49,
+          "ingress_tests": 16,
+          "contract_tests": 365,
+          "client_cases": 209,
+          "prior_cases": 33,
+          "history_header": "X-Q4T-Chat-History",
+          "legacy_records_tagged": false,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -39223,6 +39259,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-chat-incarnation-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-chat-page-recovery-20261217/README.md",
+      "prior_sha256": "88881f8f77fec7e25992ce432cfbb13013fe93ddf2c979109a6922cabeb14220",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "5197bf4287eba066332bce42c439c2496348057fea3211b2f01a1dc72de87cd5",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 0,
+      "simulated_get": 440,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-chat-page-recovery-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-reasoning-receipt-20261217/README.md",
       "prior_sha256": "e553aeb73ebf6b9fd9a7d7cf4d8230eb6ad99943afcf8c42140f217692d157a6",
@@ -39233,21 +39284,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 920,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-reasoning-receipt-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-recovered-item-identity-20261217/README.md",
-      "prior_sha256": "4a8a30dfd0f388dd3131fa026188887a93461b97e8f6132a4b9148ceca7060c3",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "e553aeb73ebf6b9fd9a7d7cf4d8230eb6ad99943afcf8c42140f217692d157a6",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 150,
-      "simulated_get": 474,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -39369,7 +39405,8 @@
       "bundled": false,
       "receipts": [
         "evidence/serve-reasoning-receipt-20261217/change-validation.json",
-        "evidence/serve-chat-page-recovery-20261217/change-validation.json"
+        "evidence/serve-chat-page-recovery-20261217/change-validation.json",
+        "evidence/serve-chat-incarnation-20261217/change-validation.json"
       ],
       "next": "Reconcile later client changes at the next requested deployment."
     }
