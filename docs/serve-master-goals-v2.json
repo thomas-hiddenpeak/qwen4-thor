@@ -5618,7 +5618,8 @@
         "evidence/serve-eval-page-identity-20261217/README.md",
         "evidence/serve-eval-view-memory-20261217/README.md",
         "evidence/serve-eval-write-recovery-20261217/README.md",
-        "evidence/serve-batch-write-recovery-20261217/README.md"
+        "evidence/serve-batch-write-recovery-20261217/README.md",
+        "evidence/serve-rollback-sources-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16237,7 +16238,8 @@
         "evidence/serve-version-preparation-20261204/delivery.json",
         "evidence/serve-chat-media-source-errors-20261207/media-recovery.json",
         "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
-        "evidence/serve-program-state-migration-20261216/README.md"
+        "evidence/serve-program-state-migration-20261216/README.md",
+        "evidence/serve-rollback-sources-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -20785,7 +20787,8 @@
         "evidence/serve-eval-page-identity-20261217/README.md",
         "evidence/serve-eval-view-memory-20261217/README.md",
         "evidence/serve-eval-write-recovery-20261217/README.md",
-        "evidence/serve-batch-write-recovery-20261217/README.md"
+        "evidence/serve-batch-write-recovery-20261217/README.md",
+        "evidence/serve-rollback-sources-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32499,6 +32502,12 @@
         "verification": "evidence/serve-program-choice-20261216/README.md",
         "registered_has_fix": false,
         "dependency": "Check both builds with the pending program handoff in its existing window."
+      },
+      "source_preflight": {
+        "product_commit": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+        "review": "evidence/serve-rollback-sources-20261217/README.md",
+        "installed": false,
+        "scope": "Use the reviewed independent fallback commit and two manifests. Recompute the plan for any other product tree or registered pair."
       }
     },
     "program_file_citation_acceptance": {
@@ -36267,6 +36276,35 @@
           "lookup_requests": 12,
           "whole_task_complete": false,
           "scope": "Atomic Batch submission and current-state lookup. First run without a prefix, second with /service after correcting native header classification. Requires both new ingress and engine."
+        },
+        "independent_fallback_sources": {
+          "level": 1,
+          "verification": "evidence/serve-rollback-sources-20261217/change-validation.json",
+          "evidence": "evidence/serve-rollback-sources-20261217/README.md",
+          "product_commit": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+          "registered_revision": 792,
+          "native_plan": "evidence/serve-rollback-sources-20261217/native-plan.json",
+          "native_plan_sha256": "31722214a777b5d737d84911cc3de00427b12f0572e544d5d34773ba31bb3e4f",
+          "role_sources": {
+            "primary": "d1fbccc5a46afa9df6ede2f116a17525a2f7d337",
+            "fallback": "e682e33ea8e2ebd01354cece530e988f439e5c51"
+          },
+          "distribution": "evidence/serve-rollback-sources-20261217/distribution.json",
+          "candidate_packages_verified": false,
+          "installed": false,
+          "tests": 22,
+          "original_role_edits": 6,
+          "source_files_per_role": 5886,
+          "protocol_inputs_per_role": 1156,
+          "conditional_scope": "Prebuilt recovery of keyed writes through native TLS, score thresholds and storage admission. No change to current ordinary deployment.",
+          "pending": [
+            "native pair, matching declarations and ingress",
+            "program v1/v2 and caller policy, receipts and cross-role recovery",
+            "two roles with changed capacity identities, six directed read-only task checks and managed rollback",
+            "single phase CI, registration and operator evidence"
+          ],
+          "estimate": "Half to one engineering day once build space and the exclusive short test window are available.",
+          "whole_task_complete": false
         }
       }
     },
