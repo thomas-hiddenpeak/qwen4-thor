@@ -15701,7 +15701,7 @@
               "type": "array",
               "maxItems": 20,
               "items": {
-                "$ref": "#/$defs/input_item"
+                "$ref": "#/$defs/conversation_write_item"
               }
             },
             {
@@ -15840,7 +15840,7 @@
           "type": "array",
           "maxItems": 20,
           "items": {
-            "$ref": "#/$defs/input_item"
+            "$ref": "#/$defs/conversation_write_item"
           }
         },
         "q4t_replay_only": {
@@ -69413,10 +69413,10 @@
           "$ref": "#/$defs/3"
         },
         {
-          "$ref": "#/$defs/680"
+          "$ref": "#/$defs/response_request_list"
         },
         {
-          "$ref": "#/$defs/compact_replay_input"
+          "$ref": "#/$defs/response_request_window"
         }
       ]
     },
@@ -69429,10 +69429,10 @@
           "$ref": "#/$defs/3"
         },
         {
-          "$ref": "#/$defs/908"
+          "$ref": "#/$defs/response_request_list"
         },
         {
-          "$ref": "#/$defs/compact_replay_input"
+          "$ref": "#/$defs/response_request_window"
         }
       ]
     },
@@ -69445,10 +69445,10 @@
           "$ref": "#/$defs/3"
         },
         {
-          "$ref": "#/$defs/908"
+          "$ref": "#/$defs/response_request_list"
         },
         {
-          "$ref": "#/$defs/compact_replay_input"
+          "$ref": "#/$defs/response_request_window"
         }
       ]
     },
@@ -74419,6 +74419,513 @@
         }
       ]
     },
+    "response_result_node": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "object",
+                    "array",
+                    "string",
+                    "integer",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 7,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "object",
+                      "array",
+                      "string",
+                      "integer",
+                      "number",
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                }
+              ]
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "object",
+              "maxProperties": 5000,
+              "additionalProperties": {
+                "$ref": "#/$defs/response_result_node"
+              }
+            },
+            "required": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/response_result_node"
+            },
+            "items": {
+              "$ref": "#/$defs/response_result_node"
+            },
+            "minItems": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "maxItems": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "minLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "exclusiveMinimum": {
+              "type": "number"
+            },
+            "exclusiveMaximum": {
+              "type": "number"
+            },
+            "multipleOf": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "pattern": {
+              "type": "string"
+            },
+            "format": {
+              "enum": [
+                "date-time",
+                "time",
+                "date",
+                "duration",
+                "email",
+                "hostname",
+                "ipv4",
+                "ipv6",
+                "uuid"
+              ]
+            },
+            "enum": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true
+            },
+            "const": {},
+            "default": {},
+            "examples": {
+              "type": "array"
+            },
+            "anyOf": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/response_result_node"
+              }
+            },
+            "$ref": {
+              "type": "string",
+              "pattern": "^#"
+            },
+            "$defs": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/response_result_node"
+              }
+            },
+            "$comment": {
+              "type": "string"
+            },
+            "$schema": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "allOf": [
+                  {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {}
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "anyOf": [
+                            {
+                              "const": "object"
+                            },
+                            {
+                              "type": "array",
+                              "contains": {
+                                "const": "object"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "properties"
+                      ],
+                      "properties": {
+                        "properties": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "required"
+                      ],
+                      "properties": {
+                        "required": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "additionalProperties"
+                      ],
+                      "properties": {
+                        "additionalProperties": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "allOf": [
+                  {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {}
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "anyOf": [
+                            {
+                              "const": "array"
+                            },
+                            {
+                              "type": "array",
+                              "contains": {
+                                "const": "array"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "items"
+                      ],
+                      "properties": {
+                        "items": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "minItems"
+                      ],
+                      "properties": {
+                        "minItems": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "maxItems"
+                      ],
+                      "properties": {
+                        "maxItems": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "allOf": [
+                  {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {}
+                    }
+                  },
+                  {
+                    "not": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "anyOf": [
+                            {
+                              "const": "string"
+                            },
+                            {
+                              "type": "array",
+                              "contains": {
+                                "const": "string"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "minLength"
+                      ],
+                      "properties": {
+                        "minLength": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "maxLength"
+                      ],
+                      "properties": {
+                        "maxLength": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "pattern"
+                      ],
+                      "properties": {
+                        "pattern": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "format"
+                      ],
+                      "properties": {
+                        "format": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "allOf": [
+                  {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {}
+                    }
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "anyOf": [
+                                {
+                                  "const": "number"
+                                },
+                                {
+                                  "type": "array",
+                                  "contains": {
+                                    "const": "number"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "anyOf": [
+                                {
+                                  "const": "integer"
+                                },
+                                {
+                                  "type": "array",
+                                  "contains": {
+                                    "const": "integer"
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "minimum"
+                      ],
+                      "properties": {
+                        "minimum": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "maximum"
+                      ],
+                      "properties": {
+                        "maximum": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "exclusiveMinimum"
+                      ],
+                      "properties": {
+                        "exclusiveMinimum": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "exclusiveMaximum"
+                      ],
+                      "properties": {
+                        "exclusiveMaximum": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "multipleOf"
+                      ],
+                      "properties": {
+                        "multipleOf": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "response_result_declaration": {
+      "properties": {
+        "output_schema": {
+          "anyOf": [
+            {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/response_result_node"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "x-q4t-tool-result-schema": "output_schema"
+    },
+    "response_discovery_arguments": {
+      "properties": {
+        "parameters": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/response_result_node"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "x-q4t-tool-result-schema": "parameters"
+    },
     "response_function_arguments": {
       "properties": {
         "parameters": {
@@ -74437,6 +74944,11 @@
           ]
         }
       },
+      "allOf": [
+        {
+          "$ref": "#/$defs/response_result_declaration"
+        }
+      ],
       "if": {
         "required": [
           "strict"
@@ -74503,6 +75015,43 @@
         "x-q4t-generation-schema": "parameters"
       }
     },
+    "conversation_write_function": {
+      "type": "object",
+      "properties": {
+        "allowed_callers": {
+          "$ref": "#/$defs/192"
+        },
+        "async": {
+          "$ref": "#/$defs/157"
+        },
+        "defer_loading": {
+          "$ref": "#/$defs/157"
+        },
+        "description": {
+          "$ref": "#/$defs/20"
+        },
+        "name": {
+          "$ref": "#/$defs/3"
+        },
+        "output_schema": {
+          "$ref": "#/$defs/196"
+        },
+        "parameters": {
+          "$ref": "#/$defs/198"
+        },
+        "strict": {
+          "$ref": "#/$defs/200"
+        },
+        "type": {
+          "$ref": "#/$defs/201"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false
+    },
     "response_request_function": {
       "type": "object",
       "properties": {
@@ -74541,6 +75090,9 @@
       "additionalProperties": false,
       "allOf": [
         {
+          "$ref": "#/$defs/response_function_arguments"
+        },
+        {
           "properties": {
             "name": {
               "type": "string",
@@ -74557,9 +75109,6 @@
               "uniqueItems": true
             }
           }
-        },
-        {
-          "$ref": "#/$defs/response_function_arguments"
         }
       ]
     },
@@ -74611,6 +75160,16 @@
               "uniqueItems": true
             }
           }
+        }
+      ]
+    },
+    "response_request_tool_search": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/370"
+        },
+        {
+          "$ref": "#/$defs/response_discovery_arguments"
         }
       ]
     },
@@ -74704,7 +75263,7 @@
             "$ref": "#/$defs/response_request_custom"
           },
           {
-            "$ref": "#/$defs/370"
+            "$ref": "#/$defs/response_request_tool_search"
           },
           {
             "$ref": "#/$defs/372"
@@ -74730,6 +75289,682 @@
           {
             "$ref": "#/$defs/response_request_namespace"
           }
+        ]
+      }
+    },
+    "conversation_active_tool": {
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "function"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/response_result_declaration"
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "namespace"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tools": {
+                "items": {
+                  "if": {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "function"
+                      }
+                    }
+                  },
+                  "then": {
+                    "$ref": "#/$defs/response_result_declaration"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "tool_search"
+              }
+            }
+          },
+          "then": {
+            "$ref": "#/$defs/response_discovery_arguments"
+          }
+        }
+      ]
+    },
+    "response_request_tool_search_output": {
+      "type": "object",
+      "properties": {
+        "call_id": {
+          "$ref": "#/$defs/20"
+        },
+        "execution": {
+          "$ref": "#/$defs/184"
+        },
+        "id": {
+          "$ref": "#/$defs/20"
+        },
+        "status": {
+          "$ref": "#/$defs/140"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/response_request_function"
+              },
+              {
+                "$ref": "#/$defs/202"
+              },
+              {
+                "$ref": "#/$defs/229"
+              },
+              {
+                "$ref": "#/$defs/231"
+              },
+              {
+                "$ref": "#/$defs/239"
+              },
+              {
+                "$ref": "#/$defs/251"
+              },
+              {
+                "$ref": "#/$defs/274"
+              },
+              {
+                "$ref": "#/$defs/291"
+              },
+              {
+                "$ref": "#/$defs/293"
+              },
+              {
+                "$ref": "#/$defs/328"
+              },
+              {
+                "$ref": "#/$defs/330"
+              },
+              {
+                "$ref": "#/$defs/response_request_custom"
+              },
+              {
+                "$ref": "#/$defs/response_request_namespace"
+              },
+              {
+                "$ref": "#/$defs/response_request_tool_search"
+              },
+              {
+                "$ref": "#/$defs/372"
+              },
+              {
+                "$ref": "#/$defs/382"
+              }
+            ]
+          },
+          "maxItems": 128
+        },
+        "type": {
+          "$ref": "#/$defs/384"
+        }
+      },
+      "required": [
+        "tools",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "conversation_write_tool_search_output": {
+      "type": "object",
+      "properties": {
+        "call_id": {
+          "$ref": "#/$defs/20"
+        },
+        "execution": {
+          "$ref": "#/$defs/184"
+        },
+        "id": {
+          "$ref": "#/$defs/20"
+        },
+        "status": {
+          "$ref": "#/$defs/140"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/conversation_write_function"
+              },
+              {
+                "$ref": "#/$defs/202"
+              },
+              {
+                "$ref": "#/$defs/229"
+              },
+              {
+                "$ref": "#/$defs/231"
+              },
+              {
+                "$ref": "#/$defs/239"
+              },
+              {
+                "$ref": "#/$defs/251"
+              },
+              {
+                "$ref": "#/$defs/274"
+              },
+              {
+                "$ref": "#/$defs/291"
+              },
+              {
+                "$ref": "#/$defs/293"
+              },
+              {
+                "$ref": "#/$defs/328"
+              },
+              {
+                "$ref": "#/$defs/330"
+              },
+              {
+                "$ref": "#/$defs/352"
+              },
+              {
+                "$ref": "#/$defs/362"
+              },
+              {
+                "$ref": "#/$defs/370"
+              },
+              {
+                "$ref": "#/$defs/372"
+              },
+              {
+                "$ref": "#/$defs/382"
+              }
+            ]
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/384"
+        }
+      },
+      "required": [
+        "tools",
+        "type"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "in_progress",
+                "incomplete"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tools": {
+            "items": {
+              "$ref": "#/$defs/conversation_active_tool"
+            }
+          }
+        }
+      }
+    },
+    "response_request_additional_tools": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/20"
+        },
+        "role": {
+          "$ref": "#/$defs/38"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/response_request_function"
+              },
+              {
+                "$ref": "#/$defs/202"
+              },
+              {
+                "$ref": "#/$defs/229"
+              },
+              {
+                "$ref": "#/$defs/231"
+              },
+              {
+                "$ref": "#/$defs/239"
+              },
+              {
+                "$ref": "#/$defs/330"
+              },
+              {
+                "$ref": "#/$defs/response_request_custom"
+              },
+              {
+                "$ref": "#/$defs/response_request_tool_search"
+              },
+              {
+                "$ref": "#/$defs/372"
+              },
+              {
+                "$ref": "#/$defs/382"
+              },
+              {
+                "$ref": "#/$defs/388"
+              },
+              {
+                "$ref": "#/$defs/399"
+              },
+              {
+                "$ref": "#/$defs/402"
+              },
+              {
+                "$ref": "#/$defs/403"
+              },
+              {
+                "$ref": "#/$defs/406"
+              },
+              {
+                "$ref": "#/$defs/response_request_namespace"
+              }
+            ]
+          },
+          "maxItems": 128
+        },
+        "type": {
+          "$ref": "#/$defs/413"
+        }
+      },
+      "required": [
+        "role",
+        "tools",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "conversation_write_additional_tools": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/20"
+        },
+        "role": {
+          "$ref": "#/$defs/38"
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/conversation_write_function"
+              },
+              {
+                "$ref": "#/$defs/202"
+              },
+              {
+                "$ref": "#/$defs/229"
+              },
+              {
+                "$ref": "#/$defs/231"
+              },
+              {
+                "$ref": "#/$defs/239"
+              },
+              {
+                "$ref": "#/$defs/330"
+              },
+              {
+                "$ref": "#/$defs/352"
+              },
+              {
+                "$ref": "#/$defs/370"
+              },
+              {
+                "$ref": "#/$defs/372"
+              },
+              {
+                "$ref": "#/$defs/382"
+              },
+              {
+                "$ref": "#/$defs/388"
+              },
+              {
+                "$ref": "#/$defs/399"
+              },
+              {
+                "$ref": "#/$defs/402"
+              },
+              {
+                "$ref": "#/$defs/403"
+              },
+              {
+                "$ref": "#/$defs/406"
+              },
+              {
+                "$ref": "#/$defs/407"
+              }
+            ]
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/413"
+        }
+      },
+      "required": [
+        "role",
+        "tools",
+        "type"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "not": {
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "in_progress",
+                "incomplete"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "tools": {
+            "items": {
+              "$ref": "#/$defs/conversation_active_tool"
+            }
+          }
+        }
+      }
+    },
+    "conversation_write_item": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/1"
+        },
+        {
+          "$ref": "#/$defs/41"
+        },
+        {
+          "$ref": "#/$defs/47"
+        },
+        {
+          "$ref": "#/$defs/72"
+        },
+        {
+          "$ref": "#/$defs/87"
+        },
+        {
+          "$ref": "#/$defs/134"
+        },
+        {
+          "$ref": "#/$defs/142"
+        },
+        {
+          "$ref": "#/$defs/156"
+        },
+        {
+          "$ref": "#/$defs/164"
+        },
+        {
+          "$ref": "#/$defs/182"
+        },
+        {
+          "$ref": "#/$defs/conversation_write_tool_search_output"
+        },
+        {
+          "$ref": "#/$defs/conversation_write_additional_tools"
+        },
+        {
+          "$ref": "#/$defs/414"
+        },
+        {
+          "$ref": "#/$defs/428"
+        },
+        {
+          "$ref": "#/$defs/437"
+        },
+        {
+          "$ref": "#/$defs/439"
+        },
+        {
+          "$ref": "#/$defs/457"
+        },
+        {
+          "$ref": "#/$defs/467"
+        },
+        {
+          "$ref": "#/$defs/473"
+        },
+        {
+          "$ref": "#/$defs/475"
+        },
+        {
+          "$ref": "#/$defs/482"
+        },
+        {
+          "$ref": "#/$defs/494"
+        },
+        {
+          "$ref": "#/$defs/507"
+        },
+        {
+          "$ref": "#/$defs/513"
+        },
+        {
+          "$ref": "#/$defs/517"
+        },
+        {
+          "$ref": "#/$defs/519"
+        },
+        {
+          "$ref": "#/$defs/522"
+        },
+        {
+          "$ref": "#/$defs/533"
+        },
+        {
+          "$ref": "#/$defs/541"
+        },
+        {
+          "$ref": "#/$defs/546"
+        },
+        {
+          "$ref": "#/$defs/548"
+        },
+        {
+          "$ref": "#/$defs/551"
+        },
+        {
+          "$ref": "#/$defs/552"
+        },
+        {
+          "$ref": "#/$defs/retained_input_message"
+        }
+      ]
+    },
+    "response_request_item": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/1"
+        },
+        {
+          "$ref": "#/$defs/41"
+        },
+        {
+          "$ref": "#/$defs/47"
+        },
+        {
+          "$ref": "#/$defs/72"
+        },
+        {
+          "$ref": "#/$defs/87"
+        },
+        {
+          "$ref": "#/$defs/134"
+        },
+        {
+          "$ref": "#/$defs/142"
+        },
+        {
+          "$ref": "#/$defs/156"
+        },
+        {
+          "$ref": "#/$defs/164"
+        },
+        {
+          "$ref": "#/$defs/182"
+        },
+        {
+          "$ref": "#/$defs/response_request_tool_search_output"
+        },
+        {
+          "$ref": "#/$defs/response_request_additional_tools"
+        },
+        {
+          "$ref": "#/$defs/414"
+        },
+        {
+          "$ref": "#/$defs/428"
+        },
+        {
+          "$ref": "#/$defs/437"
+        },
+        {
+          "$ref": "#/$defs/439"
+        },
+        {
+          "$ref": "#/$defs/457"
+        },
+        {
+          "$ref": "#/$defs/467"
+        },
+        {
+          "$ref": "#/$defs/473"
+        },
+        {
+          "$ref": "#/$defs/475"
+        },
+        {
+          "$ref": "#/$defs/482"
+        },
+        {
+          "$ref": "#/$defs/494"
+        },
+        {
+          "$ref": "#/$defs/507"
+        },
+        {
+          "$ref": "#/$defs/513"
+        },
+        {
+          "$ref": "#/$defs/517"
+        },
+        {
+          "$ref": "#/$defs/519"
+        },
+        {
+          "$ref": "#/$defs/522"
+        },
+        {
+          "$ref": "#/$defs/533"
+        },
+        {
+          "$ref": "#/$defs/541"
+        },
+        {
+          "$ref": "#/$defs/546"
+        },
+        {
+          "$ref": "#/$defs/548"
+        },
+        {
+          "$ref": "#/$defs/551"
+        },
+        {
+          "$ref": "#/$defs/552"
+        },
+        {
+          "$ref": "#/$defs/retained_input_message"
+        }
+      ]
+    },
+    "response_request_list": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "$ref": "#/$defs/response_request_item"
+      }
+    },
+    "response_request_window": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/response_request_item"
+          },
+          {
+            "$ref": "#/$defs/compact_legacy_mcp_call"
+          }
+        ]
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "const": "compaction"
+          },
+          "encrypted_content": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "type",
+          "encrypted_content"
         ]
       }
     },
@@ -75711,10 +76946,11 @@
             },
             {
               "type": "array",
+              "maxItems": 4096,
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/0"
+                    "$ref": "#/$defs/response_request_item"
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"
@@ -75734,7 +76970,14 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/compact_window_item"
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/response_request_item"
+                      },
+                      {
+                        "$ref": "#/$defs/compact_legacy_mcp_call"
+                      }
+                    ]
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"
@@ -76186,10 +77429,11 @@
             },
             {
               "type": "array",
+              "maxItems": 4096,
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/0"
+                    "$ref": "#/$defs/response_request_item"
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"
@@ -76209,7 +77453,14 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/compact_window_item"
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/response_request_item"
+                      },
+                      {
+                        "$ref": "#/$defs/compact_legacy_mcp_call"
+                      }
+                    ]
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"
@@ -76287,10 +77538,11 @@
             },
             {
               "type": "array",
+              "maxItems": 4096,
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/0"
+                    "$ref": "#/$defs/response_request_item"
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"
@@ -76310,7 +77562,14 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/compact_window_item"
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/response_request_item"
+                      },
+                      {
+                        "$ref": "#/$defs/compact_legacy_mcp_call"
+                      }
+                    ]
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"

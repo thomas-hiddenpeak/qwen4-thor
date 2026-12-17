@@ -3146,7 +3146,8 @@
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-discovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5587,7 +5588,8 @@
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-discovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10405,7 +10407,8 @@
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-discovery-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12090,7 +12093,8 @@
         "evidence/serve-nested-chat-fields-20261217/README.md",
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-discovery-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20699,7 +20703,8 @@
         "evidence/serve-nested-chat-fields-20261217/README.md",
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-discovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35910,6 +35915,21 @@
           "offline_posts": 30,
           "whole_task_complete": false,
           "scope": "Check new tool results before committing conversation items or keyed receipts. Keep existing records readable and verify repair of old invalid results."
+        },
+        "inline_tool_discovery": {
+          "level": 1,
+          "verification": "evidence/serve-inline-discovery-20261217/change-validation.json",
+          "evidence": "evidence/serve-inline-discovery-20261217/README.md",
+          "source_base": "10a65395b80b5e653947ea64d5b8aa53d90402f1",
+          "registered_revision": 792,
+          "installed": false,
+          "distinct_bodies": 178,
+          "decisions": 676,
+          "python_tests": 126,
+          "stored_wire": 41,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "History declarations and discovery pairing in request validation. Keep server-side bindings and all returned resource requirements."
         }
       }
     },

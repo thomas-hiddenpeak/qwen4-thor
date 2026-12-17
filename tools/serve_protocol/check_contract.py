@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tools.examples.chat_client import ProtocolError, chat_file_size
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
-from tools.serve_protocol.generation_schema import generation_schema
+from tools.serve_protocol.generation_schema import generation_schema, tool_result_schema
 from tools.serve_protocol.response_tools import response_tools
 from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
@@ -502,6 +502,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-completion-candidates": completion_candidates,
                 "x-q4t-tool-selection": tool_selection,
                 "x-q4t-generation-schema": generation_schema,
+                "x-q4t-tool-result-schema": tool_result_schema,
                 "x-q4t-response-tools": response_tools,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,

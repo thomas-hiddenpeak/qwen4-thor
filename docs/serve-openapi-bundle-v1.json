@@ -49566,7 +49566,7 @@
                     "type": "array",
                     "maxItems": 20,
                     "items": {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/input_item"
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
                     }
                   },
                   {
@@ -49705,7 +49705,7 @@
                 "type": "array",
                 "maxItems": 20,
                 "items": {
-                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/input_item"
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
                 }
               },
               "q4t_replay_only": {
@@ -103278,10 +103278,10 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/680"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_list"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_replay_input"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_window"
               }
             ]
           },
@@ -103294,10 +103294,10 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/908"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_list"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_replay_input"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_window"
               }
             ]
           },
@@ -103310,10 +103310,10 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/908"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_list"
               },
               {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_replay_input"
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_window"
               }
             ]
           },
@@ -108284,6 +108284,513 @@
               }
             ]
           },
+          "response_result_node": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "object",
+                          "array",
+                          "string",
+                          "integer",
+                          "number",
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 7,
+                        "uniqueItems": true,
+                        "items": {
+                          "enum": [
+                            "object",
+                            "array",
+                            "string",
+                            "integer",
+                            "number",
+                            "boolean",
+                            "null"
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "object",
+                    "maxProperties": 5000,
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                    }
+                  },
+                  "required": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                  },
+                  "items": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                  },
+                  "minItems": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "maxItems": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "minLength": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "maxLength": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  },
+                  "minimum": {
+                    "type": "number"
+                  },
+                  "maximum": {
+                    "type": "number"
+                  },
+                  "exclusiveMinimum": {
+                    "type": "number"
+                  },
+                  "exclusiveMaximum": {
+                    "type": "number"
+                  },
+                  "multipleOf": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "pattern": {
+                    "type": "string"
+                  },
+                  "format": {
+                    "enum": [
+                      "date-time",
+                      "time",
+                      "date",
+                      "duration",
+                      "email",
+                      "hostname",
+                      "ipv4",
+                      "ipv6",
+                      "uuid"
+                    ]
+                  },
+                  "enum": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "uniqueItems": true
+                  },
+                  "const": {},
+                  "default": {},
+                  "examples": {
+                    "type": "array"
+                  },
+                  "anyOf": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                    }
+                  },
+                  "$ref": {
+                    "type": "string",
+                    "pattern": "^#"
+                  },
+                  "$defs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                    }
+                  },
+                  "$comment": {
+                    "type": "string"
+                  },
+                  "$schema": {
+                    "type": "string"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false,
+                "allOf": [
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {}
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "anyOf": [
+                                  {
+                                    "const": "object"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "contains": {
+                                      "const": "object"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "properties"
+                            ],
+                            "properties": {
+                              "properties": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "required"
+                            ],
+                            "properties": {
+                              "required": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "additionalProperties"
+                            ],
+                            "properties": {
+                              "additionalProperties": {}
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {}
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "anyOf": [
+                                  {
+                                    "const": "array"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "contains": {
+                                      "const": "array"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "items"
+                            ],
+                            "properties": {
+                              "items": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "minItems"
+                            ],
+                            "properties": {
+                              "minItems": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "maxItems"
+                            ],
+                            "properties": {
+                              "maxItems": {}
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {}
+                          }
+                        },
+                        {
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "anyOf": [
+                                  {
+                                    "const": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "contains": {
+                                      "const": "string"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "minLength"
+                            ],
+                            "properties": {
+                              "minLength": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "maxLength"
+                            ],
+                            "properties": {
+                              "maxLength": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "pattern"
+                            ],
+                            "properties": {
+                              "pattern": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "format"
+                            ],
+                            "properties": {
+                              "format": {}
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "allOf": [
+                        {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {}
+                          }
+                        },
+                        {
+                          "not": {
+                            "anyOf": [
+                              {
+                                "required": [
+                                  "type"
+                                ],
+                                "properties": {
+                                  "type": {
+                                    "anyOf": [
+                                      {
+                                        "const": "number"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "contains": {
+                                          "const": "number"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "required": [
+                                  "type"
+                                ],
+                                "properties": {
+                                  "type": {
+                                    "anyOf": [
+                                      {
+                                        "const": "integer"
+                                      },
+                                      {
+                                        "type": "array",
+                                        "contains": {
+                                          "const": "integer"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    "then": {
+                      "not": {
+                        "anyOf": [
+                          {
+                            "required": [
+                              "minimum"
+                            ],
+                            "properties": {
+                              "minimum": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "maximum"
+                            ],
+                            "properties": {
+                              "maximum": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "exclusiveMinimum"
+                            ],
+                            "properties": {
+                              "exclusiveMinimum": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "exclusiveMaximum"
+                            ],
+                            "properties": {
+                              "exclusiveMaximum": {}
+                            }
+                          },
+                          {
+                            "required": [
+                              "multipleOf"
+                            ],
+                            "properties": {
+                              "multipleOf": {}
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "response_result_declaration": {
+            "properties": {
+              "output_schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "x-q4t-tool-result-schema": "output_schema"
+          },
+          "response_discovery_arguments": {
+            "properties": {
+              "parameters": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_node"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "x-q4t-tool-result-schema": "parameters"
+          },
           "response_function_arguments": {
             "properties": {
               "parameters": {
@@ -108302,6 +108809,11 @@
                 ]
               }
             },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_declaration"
+              }
+            ],
             "if": {
               "required": [
                 "strict"
@@ -108368,6 +108880,43 @@
               "x-q4t-generation-schema": "parameters"
             }
           },
+          "conversation_write_function": {
+            "type": "object",
+            "properties": {
+              "allowed_callers": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/192"
+              },
+              "async": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/157"
+              },
+              "defer_loading": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/157"
+              },
+              "description": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "name": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/3"
+              },
+              "output_schema": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/196"
+              },
+              "parameters": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/198"
+              },
+              "strict": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/200"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/201"
+              }
+            },
+            "required": [
+              "name",
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "response_request_function": {
             "type": "object",
             "properties": {
@@ -108406,6 +108955,9 @@
             "additionalProperties": false,
             "allOf": [
               {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_function_arguments"
+              },
+              {
                 "properties": {
                   "name": {
                     "type": "string",
@@ -108422,9 +108974,6 @@
                     "uniqueItems": true
                   }
                 }
-              },
-              {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_function_arguments"
               }
             ]
           },
@@ -108476,6 +109025,16 @@
                     "uniqueItems": true
                   }
                 }
+              }
+            ]
+          },
+          "response_request_tool_search": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/370"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_discovery_arguments"
               }
             ]
           },
@@ -108569,7 +109128,7 @@
                   "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_custom"
                 },
                 {
-                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/370"
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_tool_search"
                 },
                 {
                   "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/372"
@@ -108595,6 +109154,682 @@
                 {
                   "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_namespace"
                 }
+              ]
+            }
+          },
+          "conversation_active_tool": {
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "function"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_declaration"
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "namespace"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "if": {
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "const": "function"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_result_declaration"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "tool_search"
+                    }
+                  }
+                },
+                "then": {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_discovery_arguments"
+                }
+              }
+            ]
+          },
+          "response_request_tool_search_output": {
+            "type": "object",
+            "properties": {
+              "call_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "execution": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/184"
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "status": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/140"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_function"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/202"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/229"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/231"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/239"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/251"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/274"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/291"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/293"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/328"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/330"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_custom"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_namespace"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_tool_search"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/372"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/382"
+                    }
+                  ]
+                },
+                "maxItems": 128
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/384"
+              }
+            },
+            "required": [
+              "tools",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "conversation_write_tool_search_output": {
+            "type": "object",
+            "properties": {
+              "call_id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "execution": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/184"
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "status": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/140"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_function"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/202"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/229"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/231"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/239"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/251"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/274"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/291"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/293"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/328"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/330"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/352"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/362"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/370"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/372"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/382"
+                    }
+                  ]
+                }
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/384"
+              }
+            },
+            "required": [
+              "tools",
+              "type"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "not": {
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "in_progress",
+                      "incomplete"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "tools": {
+                  "items": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_active_tool"
+                  }
+                }
+              }
+            }
+          },
+          "response_request_additional_tools": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "role": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/38"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_function"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/202"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/229"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/231"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/239"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/330"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_custom"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_tool_search"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/372"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/382"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/388"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/399"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/402"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/403"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/406"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_namespace"
+                    }
+                  ]
+                },
+                "maxItems": 128
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/413"
+              }
+            },
+            "required": [
+              "role",
+              "tools",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "conversation_write_additional_tools": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/20"
+              },
+              "role": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/38"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_function"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/202"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/229"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/231"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/239"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/330"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/352"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/370"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/372"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/382"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/388"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/399"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/402"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/403"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/406"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/407"
+                    }
+                  ]
+                }
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/413"
+              }
+            },
+            "required": [
+              "role",
+              "tools",
+              "type"
+            ],
+            "additionalProperties": false,
+            "if": {
+              "not": {
+                "required": [
+                  "status"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "in_progress",
+                      "incomplete"
+                    ]
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "tools": {
+                  "items": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_active_tool"
+                  }
+                }
+              }
+            }
+          },
+          "conversation_write_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/41"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/47"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/72"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/87"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/134"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/142"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/156"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/164"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/182"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_tool_search_output"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_additional_tools"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/414"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/428"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/437"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/439"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/457"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/467"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/473"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/475"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/482"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/494"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/507"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/513"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/517"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/519"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/522"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/533"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/541"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/546"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/548"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/551"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/552"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              }
+            ]
+          },
+          "response_request_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/41"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/47"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/72"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/87"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/134"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/142"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/156"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/164"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/182"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_tool_search_output"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_additional_tools"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/414"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/428"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/437"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/439"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/457"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/467"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/473"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/475"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/482"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/494"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/507"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/513"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/517"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/519"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/522"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/533"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/541"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/546"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/548"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/551"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/552"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              }
+            ]
+          },
+          "response_request_list": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+            }
+          },
+          "response_request_window": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                },
+                {
+                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                }
+              ]
+            },
+            "contains": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "compaction"
+                },
+                "encrypted_content": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "type",
+                "encrypted_content"
               ]
             }
           },
@@ -109576,10 +110811,11 @@
                   },
                   {
                     "type": "array",
+                    "maxItems": 4096,
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/0"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
@@ -109599,7 +110835,14 @@
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_window_item"
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                            }
+                          ]
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
@@ -110051,10 +111294,11 @@
                   },
                   {
                     "type": "array",
+                    "maxItems": 4096,
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/0"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
@@ -110074,7 +111318,14 @@
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_window_item"
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                            }
+                          ]
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
@@ -110152,10 +111403,11 @@
                   },
                   {
                     "type": "array",
+                    "maxItems": 4096,
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/0"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"
@@ -110175,7 +111427,14 @@
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_window_item"
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_request_item"
+                            },
+                            {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                            }
+                          ]
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_call"

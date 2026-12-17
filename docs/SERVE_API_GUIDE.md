@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+使用[动态工具](evidence/serve-inline-discovery-20261217/README.md)时，客户端搜索应以相同的 `call_id` 返回结果。只有完成的搜索结果能激活工具。历史函数可省略 `strict` 和 `parameters`。开放结果声明与严格函数参数遵循各自的规则。请配套使用同版请求声明和校验器。
+
 当前源码在[创建和追加会话条目](evidence/serve-conversation-output-contracts-20261217/README.md)前，根据调用发出时的 `output_schema` 检查字符串结果。收到 400 `invalid_tool_output` 时，按 `items[i].output` 更正后可用原键提交。引用只指向 `items[i]`。若写入结果未知，先按原请求查回执。rev792 可能已存入错误结果，需移除该会话中的错误成员，再用新条目提交。
 
 当前源码的 [Responses 工具白名单](evidence/serve-tool-choice-errors-20261217/README.md#客户端如何处理)接受 1 至 128 项。列表为空或模式错误时返回 400 `invalid_request`，原始列表超限返回 503 `tool_resource_exhausted`，请先修正列表再提交。设备 rev792 仍可能把这两种错误归类到 MCP。
