@@ -543,7 +543,7 @@ def current_surface(root):
         vector_api = (root / 'src/server/vector_store_api.cpp').read_text()
         if not re.search(r'HandleVectorStoreRequest\(\s*\*objects_', dispatch) or \
                 'stores.CreateBatch(access, id, request)' not in vector_api or \
-                'stores.FileContent(access, id, child)' not in vector_api or \
+                'stores.FileContent(access, id, child, memory)' not in vector_api or \
                 'stores.CancelBatch(access, id, child)' not in vector_api or \
                 'inline VectorStoreRoute ParseVectorStoreRoute' not in application_routes:
             raise ValueError('review actual vector store handlers before cataloguing')

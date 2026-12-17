@@ -87,6 +87,56 @@ struct Injection {
 };
 }  // namespace
 
+Q4T_TEST(input_snapshot_admission_sees_verified_sizes_and_always_closes_pin) {
+  Fixture fixture;
+  auto owner = q4t::test::OpenFixtureObjectStore(fixture.options);
+  auto& objects = *owner;
+  InputSnapshotStore snapshots(objects);
+  InputSnapshotRef reference;
+  InputSnapshotHold hold;
+  Q4T_CHECK(Ok(Save(snapshots, &reference, &hold)));
+  const auto count = Count(objects);
+  InputSnapshot value;
+  value.parts.emplace_back("stale");
+  int attempts = 0;
+  uint64_t header = 0, content = 0;
+  const auto reject = [&](uint64_t meta, uint64_t body) {
+    ++attempts;
+    header = meta;
+    content = body;
+    return Error(503, "fixture_full", "Full");
+  };
+  Q4T_CHECK(
+      snapshots.Read(Access("other"), reference, kBinding, {}, &value, reject)
+          .http_status == 404);
+  Q4T_CHECK(
+      !snapshots.Read(Access(), reference, Digest("wrong"), {}, &value, reject)
+           .ok());
+  Q4T_CHECK(
+      !snapshots.Read(Access(), reference, kBinding, {2, 1, 1}, &value, reject)
+           .ok());
+  Q4T_CHECK(!attempts && value.parts.empty());
+  auto result =
+      snapshots.Read(Access(), reference, kBinding, {}, &value, reject);
+  Q4T_CHECK(result.code == "fixture_full" && attempts == 1 &&
+            header == OutputJson(Object({{"text", String("中文")}})).size() &&
+            content == std::string_view("actual payload").size() &&
+            Count(objects) == count && value.parts.empty());
+  bool threw = false;
+  try {
+    snapshots.Read(
+        Access(), reference, kBinding, {}, &value,
+        [](uint64_t, uint64_t) -> ObjectReply { throw std::bad_alloc(); });
+  } catch (const std::bad_alloc&) {
+    threw = true;
+  }
+  Q4T_CHECK(threw && Count(objects) == count);
+  Q4T_CHECK(Ok(snapshots.Read(Access(), reference, kBinding, {}, &value)) &&
+            value.parts.size() == 1 && value.parts.front() == "actual payload");
+  Q4T_CHECK(Ok(snapshots.Release(Access(), &hold)) && Count(objects) == 0);
+  return true;
+}
+
 Q4T_TEST(input_snapshot_exact_binary_metadata_and_empty_parts_survive_restart) {
   Fixture fixture;
   InputSnapshotRef reference;
@@ -143,8 +193,16 @@ Q4T_TEST(
     InputSnapshot value;
     Q4T_CHECK(Ok(snapshots.Read(Access(), reference, kBinding, {}, &value)) &&
               value.parts[0] == "actual payload");
-    parent.operation = ObjectOperation::kErase;
-    Q4T_CHECK(Ok(Run(objects, parent)));
+    if (parent.kind == ObjectKind::kChat) {
+      // A non-null erase body is a history condition, not the saved data.
+      auto invalid = parent;
+      invalid.operation = ObjectOperation::kErase;
+      auto rejected = Run(objects, invalid);
+      Q4T_CHECK(rejected.http_status == 400 &&
+                rejected.code == "invalid_object_request");
+    }
+    Q4T_CHECK(Ok(Run(
+        objects, Request(parent.kind, parent.id, ObjectOperation::kErase))));
   }
   Q4T_CHECK(Count(objects) == 0);
   InputSnapshot value;
@@ -495,8 +553,8 @@ Q4T_TEST(input_snapshot_parent_and_new_root_publish_in_either_batch_order) {
     Q4T_CHECK(
         Ok(snapshots.Read(Access(), clones[i], kBinding, {}, &restored)) &&
         restored.parts == std::vector<std::string>{"actual payload"});
-    parents[i].operation = ObjectOperation::kErase;
-    Q4T_CHECK(Ok(Run(objects, parents[i])));
+    Q4T_CHECK(Ok(Run(objects, Request(parents[i].kind, parents[i].id,
+                                      ObjectOperation::kErase))));
   }
   Q4T_CHECK(Count(objects) == 0);
   return true;

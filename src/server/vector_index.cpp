@@ -321,12 +321,14 @@ ObjectReply ReadVectorIndex(InputSnapshotStore& snapshots,
                             const BinaryAccess& access,
                             const InputSnapshotRef& reference,
                             const VectorIndexIdentity& expected,
-                            VectorIndex* index) {
+                            VectorIndex* index,
+                            const InputSnapshotAdmission& admit) {
   *index = {};
   if (!Identity(expected)) return Invalid();
   InputSnapshot snapshot;
   const auto binding = VectorIndexBinding(expected);
-  auto reply = snapshots.Read(access, reference, binding, kStorage, &snapshot);
+  auto reply =
+      snapshots.Read(access, reference, binding, kStorage, &snapshot, admit);
   if (!reply.ok()) return reply;
   const auto& metadata = snapshot.metadata;
   std::string expected_identity, stored_identity;

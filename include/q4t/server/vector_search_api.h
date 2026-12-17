@@ -25,5 +25,6 @@ ObjectReply HandleVectorSearchRequest(
     std::string_view method, std::string_view target, const std::string& body,
     const ClientIdentity& client, const BinaryAccess& access,
     ClientRateLease& rate, ActualUsageCounter& usage,
-    const VectorNativeSearchCallbacks& callbacks);
+    const VectorNativeSearchCallbacks& callbacks,
+    OptionalMemoryLease* memory = nullptr);
 }  // namespace q4t::server

@@ -108,9 +108,10 @@ void ChatServer::HandleVectorSearch(int fd, const std::string& method,
         *output = {std::move(step.content), std::move(step.finish_reason)};
       return reply;
     };
+    OptionalMemoryLease memory(optional_memory_);
     auto reply = HandleVectorSearchRequest(
         *objects_, clients_, !embedding_model_dir_.empty(), method, path, body,
-        client, access, rate, http->Usage(), callbacks);
+        client, access, rate, http->Usage(), callbacks, &memory);
     if (!reply.ok()) {
       detail::SendError(fd, reply.http_status, reply.ClientMessage(), {},
                         reply.ClientCode(), reply.value.GetString("param"),

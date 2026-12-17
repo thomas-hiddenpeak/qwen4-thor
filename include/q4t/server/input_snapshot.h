@@ -1,6 +1,8 @@
 // Private immutable input storage; never a client-addressable Files resource.
 #pragma once
 
+#include <functional>
+
 #include "q4t/server/binary_store.h"
 
 namespace q4t::server {
@@ -9,6 +11,10 @@ struct InputSnapshotLimits {
   uint64_t max_metadata_bytes = 16ULL << 20;
   size_t max_parts = 1024;
 };
+// Called after manifest, binding and length validation, before allocating
+// any segment. A refusal still closes the read pin through the usual path.
+using InputSnapshotAdmission =
+    std::function<ObjectReply(uint64_t metadata_bytes, uint64_t payload_bytes)>;
 struct InputSnapshotRef {
   std::string id, sha256;
 };
@@ -47,7 +53,8 @@ class InputSnapshotStore {
   ObjectReply Read(const BinaryAccess& access,
                    const InputSnapshotRef& reference,
                    std::string_view binding_sha256,
-                   const InputSnapshotLimits& limits, InputSnapshot* output);
+                   const InputSnapshotLimits& limits, InputSnapshot* output,
+                   const InputSnapshotAdmission& admit = {});
   // Atomically retain the snapshot root while a different durable parent is
   // prepared. A binary read lease alone only protects chunks, not this root.
   ObjectReply Pin(const BinaryAccess& access, const InputSnapshotRef& reference,

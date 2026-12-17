@@ -7,6 +7,7 @@
 #include "object_protocol.h"
 #include "q4t/server/file_input.h"
 #include "q4t/server/input_snapshot_bindings.h"
+#include "q4t/server/lifetime.h"
 
 namespace q4t::server {
 namespace {
@@ -200,7 +201,8 @@ ObjectReply InputSnapshotStore::Read(const BinaryAccess& parent_access,
                                      const InputSnapshotRef& reference,
                                      std::string_view binding_sha256,
                                      const InputSnapshotLimits& limits,
-                                     InputSnapshot* output) {
+                                     InputSnapshot* output,
+                                     const InputSnapshotAdmission& admit) {
   if (!output) return Invalid();
   *output = {};
   auto access = parent_access;
@@ -218,6 +220,16 @@ ObjectReply InputSnapshotStore::Read(const BinaryAccess& parent_access,
   result = binary_.Open(access, ObjectKind::kInputSnapshot, reference.id, 3600,
                         &read, &root);
   if (!result.ok()) return result;
+  // A refusal or allocation failure must also close the read pin. A lost
+  // cleanup receipt never invalidates verified content or triggers a replay.
+  ScopeExit close([&] {
+    try {
+      if (!binary_.Close(Cleanup(access), &read).ok())
+        objects_.RecordAuxiliaryCleanupFailure();
+    } catch (...) {
+      objects_.RecordAuxiliaryCleanupFailure();
+    }
+  });
   InputSnapshot next;
   const auto load = [&]() -> ObjectReply {
     if (Digest(OutputJson(root)) != reference.sha256 ||
@@ -240,6 +252,11 @@ ObjectReply InputSnapshotStore::Read(const BinaryAccess& parent_access,
       bytes += size;
     }
     if (bytes != read.manifest.bytes) return Corrupt();
+    if (admit) {
+      const uint64_t metadata = segments->array.front().GetInt("bytes");
+      auto allowed = admit(metadata, bytes - metadata);
+      if (!allowed.ok()) return allowed;
+    }
     size_t chunk = 0;
     for (size_t i = 0; i < segments->array.size(); ++i) {
       const auto& segment = segments->array[i];
@@ -274,15 +291,6 @@ ObjectReply InputSnapshotStore::Read(const BinaryAccess& parent_access,
     return Active(access);
   };
   result = load();
-  try {
-    if (!binary_.Close(Cleanup(access), &read).ok())
-      objects_.RecordAuxiliaryCleanupFailure();
-  } catch (...) {
-    objects_.RecordAuxiliaryCleanupFailure();
-  }
-  // Content already has complete length/hash/metadata validation. The read
-  // lease expires absolutely; a lost cleanup receipt is never replayed and
-  // cannot turn successful data access into a model/request failure.
   if (result.ok()) *output = std::move(next);
   return result;
 }

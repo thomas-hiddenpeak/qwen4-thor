@@ -13,7 +13,6 @@
 namespace q4t::server {
 namespace {
 using Terms = std::map<std::string, size_t>;
-constexpr size_t kTerms = 1ULL << 20;
 Status Failure(ChatPlanError* error, std::string code, std::string message,
                int http = 503) {
   *error = {std::move(code), "query", http};
@@ -118,7 +117,7 @@ Status RankVectorSearch(const VectorSearchPlan& plan,
   if (!status) return status;
   const auto dimensions = queries[0].embedding.size();
   if (!dimensions || dimensions > kVectorSearchDimensions) return invalid();
-  size_t values = 0, bytes = 0, term_budget = kTerms;
+  size_t values = 0, bytes = 0, term_budget = kVectorSearchTerms;
   const auto budget = [&](size_t count, size_t text) {
     if (count > kVectorSearchValues - values ||
         text > kVectorSearchTextBytes - bytes)

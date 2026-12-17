@@ -70,7 +70,8 @@ ObjectReply ReadVectorIndex(InputSnapshotStore& snapshots,
                             const BinaryAccess& access,
                             const InputSnapshotRef& reference,
                             const VectorIndexIdentity& expected,
-                            VectorIndex* index);
+                            VectorIndex* index,
+                            const InputSnapshotAdmission& admit = {});
 ObjectReply VectorIndexSearchChunks(const VectorIndex& index,
                                     const io::Json& attributes,
                                     const VectorSearchControl& control,

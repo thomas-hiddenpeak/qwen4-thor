@@ -6,6 +6,7 @@
 #include "agent_subagent_internal.h"
 #include "q4t/model/embedding_config.h"
 #include "q4t/server/lifetime.h"
+#include "stored_read.h"
 #include "q4t/server/request_json.h"
 
 namespace q4t::server {
@@ -144,10 +145,12 @@ ObjectReply ResponsesExecution::RunFileSearches(
       usage->unknown |= actual.unknown;
     });
     ++native_tool_calls_;  // Never replay a call after its execution begins.
+    // Keep this claim through result conversion, event storage and publish.
+    std::optional<OptionalMemoryLease> memory;
     result = ExecuteVectorSearchPlan(
         objects_, {access_.scope, access_.deadline, access_.cancelled},
         binding.tool.store_ids, plans[current], model::EmbeddingConfig::kHidden,
-        callbacks, &actual);
+        callbacks, &actual, responses_detail::ReadLease(memory, nullptr));
     if (!result.ok()) {
       const auto failed =
           emit(output_.FailFileSearch(pending.output_index, &wire), &wire);

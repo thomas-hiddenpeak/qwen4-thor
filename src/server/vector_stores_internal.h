@@ -32,6 +32,29 @@ ObjectReply PrepareMember(ObjectStore& objects, const BinaryAccess& access,
                           int64_t created_at, Json* data, Json* edge);
 ObjectReply MatchClaim(const Json& data, const VectorIngestionClaim& claim,
                        bool require_live);
+// A single high-water reservation spans all stores in one query. Temporary
+// index buffers and parent rows can be reused. The candidate set survives
+// until ranking, even when every individual IPC reply is small.
+class ReadBudget {
+ public:
+  explicit ReadBudget(OptionalMemoryLease* memory)
+      : memory_(responses_detail::ReadLease(local_, memory)) {}
+  ObjectReply Parent(const Json& store);
+  ObjectReply Snapshot(uint64_t metadata, uint64_t payload);
+  ObjectReply Chunks(const VectorIndex& index, const Json& attributes);
+  ObjectReply Content(const Json& text);
+  ObjectReply Search(const VectorSearchPlan& plan,
+                     std::span<const VectorSearchChunk> chunks);
+
+ private:
+  ObjectReply Admit(uint64_t transient);
+  std::optional<OptionalMemoryLease> local_;
+  OptionalMemoryLease* memory_;
+  uint64_t retained_ = 0;
+  uint64_t parent_ = 0;
+  uint64_t index_ = 0;
+};
+
 // A page can combine many individually small object replies. Account for
 // the parent across child reads and the selected public rows across IPC.
 class PageBudget {

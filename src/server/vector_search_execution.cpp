@@ -7,6 +7,7 @@
 #include "q4t/server/application_routes.h"
 
 #include "object_protocol.h"
+#include "vector_stores_internal.h"
 #include "q4t/model/embedding_config.h"
 #include "q4t/server/lifetime.h"
 
@@ -41,21 +42,22 @@ ObjectReply ExecuteVectorSearchRequest(ObjectStore& objects,
                                        const std::string& id,
                                        const Json& request, size_t dimensions,
                                        const VectorSearchCallbacks& callbacks,
-                                       VectorSearchUsage* usage) {
+                                       VectorSearchUsage* usage,
+                                       OptionalMemoryLease* memory) {
   *usage = {};
   VectorSearchPlan plan;
   ChatPlanError error;
   auto status = PlanVectorSearch(request, &plan, &error);
   if (!status) return PlanningError(status, error);
   return ExecuteVectorSearchPlan(objects, access, {id}, plan, dimensions,
-                                 callbacks, usage);
+                                 callbacks, usage, memory);
 }
 
 ObjectReply ExecuteVectorSearchPlan(
     ObjectStore& objects, const BinaryAccess& access,
     const std::vector<std::string>& store_ids, const VectorSearchPlan& plan,
     size_t dimensions, const VectorSearchCallbacks& callbacks,
-    VectorSearchUsage* usage) {
+    VectorSearchUsage* usage, OptionalMemoryLease* memory) {
   *usage = {};
   // Validate trusted plans too: empty corpora must not bypass query/control
   // checks merely because ranking would have no work to perform.
@@ -91,6 +93,7 @@ ObjectReply ExecuteVectorSearchPlan(
                  "Native search execution is unavailable");
   auto active = Active(access);
   if (!active.ok()) return active;
+  vector_store_detail::ReadBudget budget(memory);
   VectorStores stores(objects);
   std::vector<VectorSearchCorpus> corpora;
   std::vector<VectorSearchChunk> chunks;
@@ -104,7 +107,7 @@ ObjectReply ExecuteVectorSearchPlan(
   for (const auto& id : store_ids) {
     VectorSearchCorpus corpus;
     reply = stores.ReadSearchCorpus(access, id, plan.filters, dimensions,
-                                    &corpus);
+                                    &corpus, &budget);
     if (!reply.ok()) return reply;
     // Charge all inspected memberships, including duplicates. Reading many
     // aliases cannot evade the aggregate work bound. Only one temporary
@@ -129,6 +132,12 @@ ObjectReply ExecuteVectorSearchPlan(
     std::vector<VectorSearchChunk>().swap(corpus.chunks);
     corpora.push_back(std::move(corpus));
   }
+  // Decline before rewriting or embedding. A retry must not repeat any
+  // model work just because the ranker would not fit.
+  active = Active(access);
+  if (!active.ok()) return active;
+  reply = budget.Search(plan, chunks);
+  if (!reply.ok()) return reply;
   auto queries = plan.queries;
   if (plan.rewrite_query) {
     queries.clear();

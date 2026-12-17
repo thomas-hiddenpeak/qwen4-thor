@@ -32,7 +32,7 @@ ObjectReply HandleVectorSearchRequest(
     std::string_view method, std::string_view target, const std::string& body,
     const ClientIdentity& client, const BinaryAccess& access,
     ClientRateLease& rate, ActualUsageCounter& usage,
-    const VectorNativeSearchCallbacks& callbacks) {
+    const VectorNativeSearchCallbacks& callbacks, OptionalMemoryLease* memory) {
   const auto route = ParseVectorStoreRoute(target);
   if (route.kind != VectorStoreRouteKind::kSearch)
     return Error(404, "route_not_found", "Search route not found");
@@ -119,6 +119,6 @@ ObjectReply HandleVectorSearchRequest(
   };
   return ExecuteVectorSearchRequest(objects, access, std::string(route.store),
                                     request, model::EmbeddingConfig::kHidden,
-                                    execution, &actual);
+                                    execution, &actual, memory);
 }
 }  // namespace q4t::server
