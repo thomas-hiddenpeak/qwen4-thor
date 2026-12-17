@@ -4677,12 +4677,13 @@ def _write_lookup(target, request, key, capabilities):
     return options, (route, identifier, original, includes)
 
 
-def _write_client(client, target):
+def _write_client(client):
     lookup = client.with_options(max_retries=0)
-    # A configured SDK query can replace the original selection. Never send
-    # a recovery request under a different receipt target.
+    # An empty query is also part of the receipt identity. Some SDKs append
+    # the resource path inside an existing base URL query or fragment.
     defaults = getattr(lookup, 'default_query', None)
-    if '?' in target and isinstance(defaults, Mapping) and defaults:
+    base = str(getattr(lookup, 'base_url', ''))
+    if (isinstance(defaults, Mapping) and defaults) or '?' in base or '#' in base:
         raise ResponseStreamProtocolError('Unexpected SDK query on stored write lookup', None)
     return lookup
 
@@ -4902,14 +4903,14 @@ def _write_receipt(reply, route, identifier, original, includes):
 def recover_stored_write(client, target, request, *, key, capabilities):
     """Look up the original write. Preserve any q4t_history_id in the exact /v1 target."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = _write_client(client, target).post(target[3:], **options)
+    reply = _write_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
 async def recover_stored_write_async(client, target, request, *, key, capabilities):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = await _write_client(client, target).post(target[3:], **options)
+    reply = await _write_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 

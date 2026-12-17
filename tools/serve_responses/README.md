@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+For [stored write recovery](../../docs/evidence/serve-client-control-receipts-20261218/README.md), configure a clean SDK base URL without a query or fragment. Path prefixes are supported. Omit SDK query defaults even for unconditional writes. Pass the original target with its exact query to the recovery helper.
+
 For a [guarded Chat metadata receipt](../../docs/evidence/serve-chat-metadata-readback-20261217/README.md), pass the exact original target including the `q4t_history_id` query and its original escaping. Keep the original key and metadata. After a conflict or a lost reply, never drop the condition or submit a new write.
 
 For [conversation append receipts](../../docs/evidence/serve-recovered-item-identity-20261217/README.md), keep the exact original query and JSON body. The readers check the public item view, including tool ownership, approval decisions, attachments and redaction. Treat a mismatched receipt as unresolved. Never dispatch a tool or repeat a write on that basis.

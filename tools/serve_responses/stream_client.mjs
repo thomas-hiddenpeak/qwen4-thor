@@ -4238,9 +4238,10 @@ export async function recoverStoredWrite(client, target, request, { key, capabil
   const checks = writeLookup(target, request, key, capabilities);
   const [path, query] = target.slice(3).split('?');
   let lookup = client;
-  if (query) {
-    // SDK URL construction collapses repeated selectors and re-encodes
-    // brackets. Append the validated original bytes on a private copy.
+  if (query || typeof client.buildURL === 'function') {
+    // Inspect the SDK's final URL even for queryless targets. Defaults
+    // can otherwise change the receipt identity. Append validated selectors
+    // verbatim on a private copy to preserve repetitions and escaping.
     lookup = client.withOptions?.({ maxRetries: 0 });
     if (lookup === client || typeof lookup?.buildURL !== 'function') {
       throw new ResponseStreamProtocolError('Cannot preserve the stored write query');
@@ -4251,7 +4252,7 @@ export async function recoverStoredWrite(client, target, request, { key, capabil
       if (route !== path || /[?#]/.test(base)) {
         throw new ResponseStreamProtocolError('Unexpected SDK query on stored write lookup');
       }
-      return base + '?' + query;
+      return query ? base + '?' + query : base;
     };
   }
   const reply = await lookup.post(path, {

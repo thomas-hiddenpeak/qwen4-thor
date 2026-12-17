@@ -194,6 +194,25 @@ test('Chat metadata receipt preserves raw history selection and never falls back
   }
 });
 
+test('queryless receipts reject SDK defaults before transport without changing the caller', async () => {
+  for (const suffix of ['?extra=1', '#fragment', '?q4t_history_id=' + 'b'.repeat(32)]) {
+    let sent = 0;
+    const sdk = {
+      buildURL(path) { return 'https://q4t.invalid/gateway/v1' + path + suffix; },
+      withOptions() { return { ...this }; },
+      post(path) { this.buildURL(path); sent++; },
+    };
+    const original = sdk.buildURL;
+    for (const [path, body] of [[receiptPaths[0], {}], [receiptPaths[0] + '/conv_a', { metadata: {} }],
+      [writePath, { items: [] }], ['/v1/chat/completions/user_id', { metadata: null }]]) {
+      await assert.rejects(recoverStoredWrite(sdk, path, body, writeOptions()),
+        { name: ResponseStreamProtocolError.name, message: /Unexpected SDK query/ });
+    }
+    assert.equal(sent, 0);
+    assert.equal(sdk.buildURL, original);
+  }
+});
+
 test('stored write preserves null Chat metadata and conversation normalization', async () => {
   for (const [path, body, reply] of [
     [receiptPaths[0], {}, { object: 'conversation', id: 'conv_a', created_at: 42, metadata: {} }],

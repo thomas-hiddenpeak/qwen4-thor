@@ -2647,9 +2647,20 @@ def validate_model_id(value):
     return name
 
 
+def _control_body(reader, limit, label):
+    raw = reader.read(limit + 1)
+    require(len(raw) <= limit, f"oversized {label} response")
+    # Offline capability files have no HTTP headers. Injected HTTP readers
+    # may expose a complete JSON value even when the framing is inconsistent.
+    headers = getattr(reader, "headers", None)
+    if headers is not None:
+        require(deadline_http.complete_body_length(headers, len(raw)),
+                f"inconsistent {label} response length")
+    return raw
+
+
 def read_capabilities(reader, model, *, protocol_sha256=None, template_sha256=None):
-    raw = reader.read(MAX_CAPABILITY_BYTES + 1)
-    require(len(raw) <= MAX_CAPABILITY_BYTES, "oversized capability response")
+    raw = _control_body(reader, MAX_CAPABILITY_BYTES, "capability")
     result = validate_capabilities(load_json(raw), model,
         protocol_sha256=protocol_sha256, template_sha256=template_sha256)
     if len(raw) > 65536:
@@ -2967,9 +2978,7 @@ class ChatClient:
     def _extension(response, *, object_names, profile, max_bytes):
         require(response.status == 200 and _complete_response(response, "application/json"),
                 "unexpected extension response")
-        raw = response.read(max_bytes + 1)
-        require(len(raw) <= max_bytes, "oversized extension response")
-        result = load_json(raw)
+        result = load_json(_control_body(response, max_bytes, "extension"))
         require(isinstance(result, dict) and result.get("object") in object_names
                 and result.get("profile") == profile,
                 "unsupported extension profile")
@@ -3142,9 +3151,7 @@ class ChatClient:
             require(response.status == 202, "cancellation was not accepted")
             require(_complete_response(response, "application/json"),
                     "unexpected cancel response content type")
-            raw = response.read(65537)
-            require(len(raw) <= 65536, "oversized cancel response")
-            result = load_json(raw)
+            result = load_json(_control_body(response, 65536, "cancel"))
             require(isinstance(result, dict) and len(result) == 1
                     and result.get("cancel_requested") is True,
                     "invalid cancellation receipt")

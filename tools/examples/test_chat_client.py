@@ -1344,6 +1344,40 @@ class ClientContracts(unittest.TestCase):
                 agent.preflight({}, include_prompt=None)
             post.assert_not_called()
 
+    def test_control_replies_check_lengths_before_returning(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        config = dict(object="q4t.serve.config", profile="q4t-config-v1",
+                      protocol_source_sha256="a" * 64)
+        plan = dict(object="q4t.chat.preflight", profile="q4t-preflight-v1",
+                    model="m", prompt_tokens=1, execution_guaranteed=False,
+                    protocol_source_sha256="a" * 64)
+        for call, reply, status in (
+                (api.capabilities, capabilities(), 200),
+                (api.configuration, config, 200),
+                (lambda: api.preflight(dict(model="m", prompt="q")), plan, 200),
+                (lambda: api.cancel(dict(request_id="req", cancel_token="a"*64)),
+                 dict(cancel_requested=True), 202)):
+            raw = client.dump_json(reply).encode()
+            size = str(len(raw))
+            for lengths, transfer, valid in (
+                    ([size], None, True), (["00"+size], None, True), ([], "chunked", True),
+                    ([str(len(raw)-1)], None, False), ([str(len(raw)+1)], None, False),
+                    ([size, size], None, False), ([size], "chunked", False), (["-1"], None, False)):
+                response = Response(raw, "application/json", status)
+                for value in lengths:
+                    response.headers["Content-Length"] = value
+                if transfer:
+                    response.headers["Transfer-Encoding"] = transfer
+                with self.subTest(status=status, lengths=lengths, transfer=transfer), \
+                        patch.object(api.opener, "open", return_value=response) as opened:
+                    if valid:
+                        self.assertEqual(call(), reply)
+                    else:
+                        with self.assertRaisesRegex(client.ProtocolError, "response length"):
+                            call()
+                    opened.assert_called_once()
+                    self.assertTrue(response.closed)
+
     def test_effective_configuration_endpoint_and_no_fallback(self):
         expected = dict(object="q4t.serve.config", profile="q4t-config-v1",
                         protocol_source_sha256="a" * 64)
