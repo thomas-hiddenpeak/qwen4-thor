@@ -65,7 +65,9 @@ class ChatAudio(unittest.TestCase):
             self.assertIn(['messages', 2, 'content', 4], [list(e.absolute_path) for e in errors])
             single = dict(messages=[dict(user, content=[audio]*9)])
             self.assertFalse(Draft202012Validator(schema).is_valid(single))
-        visual = dict(type='image_url', image_url=dict(url='a'))
+        png = ('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPYoiECAAKE'
+               'APFkHeRLAAAAAElFTkSuQmCC')
+        visual = dict(type='image_url', image_url=dict(url='data:image/png;base64,' + png))
         Validator(vision_schema()).validate(dict(messages=[
             dict(role='user', content=[audio, visual]*8)]))
 

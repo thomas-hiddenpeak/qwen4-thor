@@ -205,6 +205,22 @@ class StoredMessageProjection(unittest.TestCase):
                               [first, dict(type='image_url', image_url=frame)]):
                     self.assertFalse(check.is_valid(dict(page, data=[dict(row, content_parts=parts)])))
 
+    def test_stored_visual_marker_requires_explicit_source_type(self):
+        marker = dict(mode='explicit', ttl='30m')
+        frame = dict(type='image_url', image_url=dict(url='YQ=='))
+        marked = dict(frame, prompt_cache_breakpoint=marker)
+        for kind, source, parts in [('image_url', 'YQ==', [marked]),
+                                    ('video_frames', ['YQ==']*2, [frame, marked])]:
+            part = {kind:source, 'prompt_cache_breakpoint':marker}
+            row = dict(id='msg_1', role='user', content=None,
+                       content_parts=parts, original_content_parts=[part])
+            page = dict(object='list', data=[row], first_id='msg_1', last_id='msg_1', has_more=False)
+            for name, check in self.validators.items():
+                with self.subTest(route=name, kind=kind):
+                    self.assertFalse(check.is_valid(page))
+                    typed = dict(row, original_content_parts=[dict(part, type=kind)])
+                    check.validate(dict(page, data=[typed]))
+
     def test_media_projection_checks_passthrough_and_malformed_sources(self):
         for kind, original, replacement in (
                 ('file', dict(file_id='file_a'), dict(file_id='file_b')),

@@ -2978,7 +2978,12 @@
       "required": [
         "image_url"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "prompt_cache_breakpoint": [
+          "type"
+        ]
+      }
     },
     "filePart": {
       "type": "object",
@@ -3111,7 +3116,12 @@
         "video_frames"
       ],
       "additionalProperties": false,
-      "x-q4t-video-timeline": true
+      "x-q4t-video-timeline": true,
+      "dependentRequired": {
+        "prompt_cache_breakpoint": [
+          "type"
+        ]
+      }
     }
   },
   "oneOf": [

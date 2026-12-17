@@ -72375,7 +72375,12 @@
       "required": [
         "image_url"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "prompt_cache_breakpoint": [
+          "type"
+        ]
+      }
     },
     "chat_input_videoPart": {
       "type": "object",
@@ -72442,7 +72447,12 @@
         "video_frames"
       ],
       "additionalProperties": false,
-      "x-q4t-video-timeline": true
+      "x-q4t-video-timeline": true,
+      "dependentRequired": {
+        "prompt_cache_breakpoint": [
+          "type"
+        ]
+      }
     },
     "chat_input_filePart": {
       "type": "object",

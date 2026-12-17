@@ -30,10 +30,47 @@ class HistoryAssociation(unittest.TestCase):
         self.assertEqual(strict_json(text, argument_text=True),
                          ['1', '0.125', '1.00000000000000001', '-1e-600', '1e600'])
 
+    def test_visual_sources_are_checked_before_fetch_or_decode(self):
+        check = Validator(build_contract.vision_schema())
+        routes = load_validators()
+        def request(part):
+            return dict(messages=[dict(role='user', content=[part])])
+
+        url = 'https://example.invalid/' + '图'*2722 + 'xx'
+        self.assertEqual(len(url.encode()), 8192)
+        for source in (url, 'data:image/webp;base64,UklGRg==', 'YQ=='):
+            check.validate(request(dict(type='image_url', image_url=dict(url=source))))
+        for source in ('a', 'YQ', 'AB==', 'data:image/jpeg;base64,', url+'1',
+                       'https:///', 'https://user@example.invalid/path', 'https://x/a b'):
+            body = request(dict(type='image_url', image_url=dict(url=source)))
+            with self.subTest(source=source[:30]):
+                error = next(check.iter_errors(body))
+                self.assertEqual(list(error.absolute_path), ['messages', 0, 'content', 0, 'image_url'])
+                self.assertFalse(routes['chat'].is_valid(body))
+                self.assertFalse(routes['preflight'].is_valid(dict(request=body)))
+        for source in ('https://example.invalid/1.png', 'data:image/webp;base64,UklGRg==', 'b'):
+            body = request(dict(video_frames=['YQ==', dict(url=source)]))
+            error = next(check.iter_errors(body))
+            self.assertEqual(list(error.absolute_path),
+                             ['messages', 0, 'content', 0, 'video_frames', 1])
+
+    def test_only_text_can_infer_type_with_cache_breakpoint(self):
+        check = Draft202012Validator(build_contract.vision_schema())
+        def valid(**part):
+            return check.is_valid(dict(messages=[dict(role='user', content=[part])]))
+
+        marker = dict(prompt_cache_breakpoint=dict(mode='explicit', ttl='30m'))
+        self.assertTrue(valid(text='hello', **marker))
+        for kind, value in [('image_url', 'YQ=='), ('video_frames', ['YQ==', 'Yg=='])]:
+            source = {kind: value}
+            self.assertTrue(valid(**source))
+            self.assertFalse(valid(**source, **marker))
+            self.assertTrue(valid(type=kind, **source, **marker))
+
     def test_frame_timeline_matches_native_double_and_count(self):
         schema = build_contract.vision_schema()
         vision = Validator(schema)
-        video = dict(video_frames=['a', 'b'])
+        video = dict(video_frames=['YQ==', 'Yg=='])
         body = dict(messages=[dict(role='user', content=[video])])
         vision.validate(body)
         for times in ([0, 86400], [-0.0, 0.1], [1, 1.0000000000000002]):
@@ -49,8 +86,8 @@ class HistoryAssociation(unittest.TestCase):
 
     def test_visual_limit_is_per_request_before_frame_expansion(self):
         routes = load_validators()
-        image = dict(image_url='a')
-        video = dict(type='video_frames', video_frames=['a'] * 32, video_timestamps=list(range(32)))
+        image = dict(image_url='YQ==')
+        video = dict(type='video_frames', video_frames=['YQ=='] * 32, video_timestamps=list(range(32)))
         body = dict(messages=[dict(role='user', content=[image] * 7),
                               dict(role='user', content=[video])])
         for name, wrap in [('chat', lambda x: x), ('preflight', lambda x: dict(request=x))]:
