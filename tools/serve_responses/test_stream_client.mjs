@@ -4,12 +4,90 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
-  recoverStoredResponse, retrieveStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+  recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
   lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
   missing_receipt: 'stored_write_outcome_unknown' };
 const lookup = { key: 'k', capabilities: { responses: { creation_receipt: receipt } } };
+
+const writePath = '/v1/conversations/conv_x/items';
+const receiptPaths = ['/v1/conversations', '/v1/conversations/{conversation_id}',
+  '/v1/conversations/{conversation_id}/items', '/v1/chat/completions/{completion_id}'];
+function writeOptions(overrides = {}) {
+  return { key: 'test-key', capabilities: { application_state: { stored_write_receipts: {
+    header: 'Idempotency-Key', match: 'same_client_key_target_and_body', lookup_field: 'q4t_replay_only',
+    lookup_value: true, missing_receipt: 'stored_write_outcome_unknown', post_paths: receiptPaths, ...overrides,
+  } } } };
+}
+
+test('stored write checks capability, target, original body and operation key before POST', async () => {
+  let sent = 0;
+  const client = { post() { sent++; }, withOptions() { sent++; } };
+  const invalid = (path, body, opts) =>
+    assert.rejects(recoverStoredWrite(client, path, body, opts), ResponseStreamProtocolError);
+  for (const path of ['https://example.invalid/v1/conversations', '/v1/conversations/../items',
+    '/v1/conversations/%2e%2e/items', writePath + '\n', writePath + '#item', writePath + '?limit=1',
+    writePath + '?include=x', writePath + '?include%ZZ=bad', '/v1/responses', '/v1/chat/completions',
+    writePath + '?include=file_search_call.results&include[]=file_search_call.results']) {
+    await invalid(path, { items: [] }, writeOptions());
+  }
+  for (const key of ['', 'bad,duplicate', 'a\n', null, 'a'.repeat(256)]) {
+    await invalid(writePath, { items: [] }, { ...writeOptions(), key });
+  }
+  for (const change of [{ post_paths: receiptPaths[2] }, { post_paths: [receiptPaths[0]] },
+    { match: 'same_key' }, { lookup_value: 1 }, { lookup_field: 'retry' },
+    { header: 'X-Other' }, { missing_receipt: null }]) {
+    await invalid(writePath, { items: [] }, writeOptions(change));
+  }
+  for (const body of [null, {}, { items: null }, { items: Array(1) }, { items: Array(21).fill({}) },
+    { items: [], q4t_replay_only: true }, { items: [], extra_body: {} }]) {
+    await invalid(writePath, body, writeOptions());
+  }
+  for (const metadata of [undefined, 0, [], new Map(), { k: 1 }, { ['k'.repeat(65)]: 'v' }, { k: 'v'.repeat(513) }]) {
+    await invalid(receiptPaths[0], { metadata }, writeOptions());
+  }
+  assert.equal(sent, 0);
+});
+
+test('stored append matches order, function output, references and text without dispatching', async () => {
+  const request = { items: [{ id: 'item_old' }, { type: 'function_call_output', call_id: 'c', output: '42' },
+    { role: 'user', content: 'ok' }] };
+  const reply = { object: 'list', first_id: 'item_old', last_id: 'item_b', has_more: false,
+    data: [{ id: 'item_old', type: 'message' }, { id: 'item_a', ...request.items[1] },
+      { id: 'item_b', type: 'message', role: 'user', content: [{ type: 'input_text', text: 'ok' }] }] };
+  const signal = new AbortController().signal;
+  const client = { async post(path, options) {
+    assert.equal(path, writePath.slice(3));
+    assert.deepEqual(options, { maxRetries: 0, headers: { 'Idempotency-Key': 'test-key' },
+      signal, body: { ...request, q4t_replay_only: true } });
+    return reply;
+  } };
+  assert.deepEqual(await recoverStoredWrite(client, writePath, request, { ...writeOptions(), signal }), reply);
+  for (const [i, change] of [[0, { id: 'other' }], [1, { id: 'item_b' }], [1, { output: '43' }],
+    [1, { call_id: 'other' }], [2, { role: 'assistant' }], [2, { content: [] }]]) {
+    const bad = structuredClone(reply);
+    Object.assign(bad.data[i], change);
+    bad.first_id = bad.data[0].id;
+    await assert.rejects(recoverStoredWrite({ post: async () => bad }, writePath, request,
+      writeOptions()), ResponseStreamProtocolError);
+  }
+  assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
+});
+
+test('stored write preserves null Chat metadata and conversation normalization', async () => {
+  for (const [path, body, reply] of [
+    [receiptPaths[0], {}, { object: 'conversation', id: 'conv_a', created_at: 42, metadata: {} }],
+    [receiptPaths[0] + '/conv_a', { metadata: null },
+      { object: 'conversation', id: 'conv_a', created_at: 42, metadata: {} }],
+    ['/v1/chat/completions/user_id', { metadata: null },
+      { object: 'chat.completion', id: 'user_id', created: 42, metadata: null, choices: [{}] }],
+    [writePath, { items: [] }, { object: 'list', first_id: '', last_id: '', has_more: false, data: [] }],
+  ]) {
+    const result = await recoverStoredWrite({ post: async () => reply }, path, body, writeOptions());
+    assert.deepEqual(result, reply);
+  }
+});
 
 test('known ID rejects unsafe requests before GET', async () => {
   let sent = 0;

@@ -311,7 +311,8 @@
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-candidate-inputs-20261217/README.md",
-        "evidence/serve-nested-chat-fields-20261217/README.md"
+        "evidence/serve-nested-chat-fields-20261217/README.md",
+        "evidence/serve-stored-write-client-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5596,7 +5597,8 @@
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
         "evidence/serve-reader-implicit-arguments-20261217/README.md",
-        "evidence/serve-dense-object-reply-20261217/README.md"
+        "evidence/serve-dense-object-reply-20261217/README.md",
+        "evidence/serve-stored-write-client-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12107,7 +12109,8 @@
         "evidence/serve-inline-discovery-20261217/README.md",
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
-        "evidence/serve-reader-implicit-arguments-20261217/README.md"
+        "evidence/serve-reader-implicit-arguments-20261217/README.md",
+        "evidence/serve-stored-write-client-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18312,7 +18315,8 @@
         "evidence/serve-conversation-output-contracts-20261217/README.md",
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
-        "evidence/serve-dense-object-reply-20261217/README.md"
+        "evidence/serve-dense-object-reply-20261217/README.md",
+        "evidence/serve-stored-write-client-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20725,7 +20729,8 @@
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
         "evidence/serve-reader-implicit-arguments-20261217/README.md",
-        "evidence/serve-dense-object-reply-20261217/README.md"
+        "evidence/serve-dense-object-reply-20261217/README.md",
+        "evidence/serve-stored-write-client-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36016,6 +36021,23 @@
           "whole_task_complete": false,
           "physical_service_limit_proven": false,
           "scope": "Reserve parsed and decoded trees even for compact dense frames. Reject writes before dispatch and reads after consuming the frame."
+        },
+        "stored_write_client": {
+          "level": 1,
+          "verification": "evidence/serve-stored-write-client-20261217/change-validation.json",
+          "evidence": "evidence/serve-stored-write-client-20261217/README.md",
+          "registered_revision": 792,
+          "source_base": "66c55937032baa2edafcd6abbd06d30a253aacc1",
+          "installed": false,
+          "reader_tests": 404,
+          "python_sdks": 4,
+          "node_sdks": 2,
+          "operations": 4,
+          "simulated_post": 400,
+          "initial_query_failures_fixed": 2,
+          "live_requests": 0,
+          "model_starts": 0,
+          "whole_task_complete": false
         }
       }
     },
@@ -38208,6 +38230,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-stored-write-client-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-reader-implicit-arguments-20261217/README.md",
+      "prior_sha256": "99f39a44f7f383c39a83afc6395e08afc14299e9abcd384a466a1a6e6f2d295b",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "343a729e6835b3f964e001a808741e560efdb9c7c6b4ade91743720e0b3c61ef",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 400,
+      "simulated_get": 0,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-reader-implicit-arguments-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-chat-file-sources-20261217/README.md",
       "prior_sha256": "0319006aa9c5cbe7ee8116b2c971da5e06a253aec554a5be92f7c8729477cc56",
@@ -38218,21 +38255,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 3540,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-chat-file-sources-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-stored-audio-headers-20261217/README.md",
-      "prior_sha256": "c1db15fbd9965aadd673edfd24fc63a70392051e35a6cabbe265aba8523818e0",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "0319006aa9c5cbe7ee8116b2c971da5e06a253aec554a5be92f7c8729477cc56",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 2,
-      "simulated_post": 0,
-      "simulated_get": 429,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -38340,7 +38362,8 @@
         "evidence/serve-chat-prefix-recovery-20261217/change-validation.json",
         "evidence/serve-stored-audio-headers-20261217/change-validation.json",
         "evidence/serve-chat-file-sources-20261217/change-validation.json",
-        "evidence/serve-reader-implicit-arguments-20261217/change-validation.json"
+        "evidence/serve-reader-implicit-arguments-20261217/change-validation.json",
+        "evidence/serve-stored-write-client-20261217/change-validation.json"
       ],
       "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
     }
