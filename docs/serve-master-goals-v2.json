@@ -321,7 +321,8 @@
         "evidence/serve-batch-write-recovery-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-reasoning-receipt-20261217/README.md"
+        "evidence/serve-reasoning-receipt-20261217/README.md",
+        "evidence/serve-stored-message-roles-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5632,7 +5633,8 @@
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
         "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
-        "evidence/serve-reasoning-receipt-20261217/README.md"
+        "evidence/serve-reasoning-receipt-20261217/README.md",
+        "evidence/serve-stored-message-roles-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12169,7 +12171,8 @@
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
         "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
-        "evidence/serve-reasoning-receipt-20261217/README.md"
+        "evidence/serve-reasoning-receipt-20261217/README.md",
+        "evidence/serve-stored-message-roles-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20833,7 +20836,8 @@
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-reasoning-receipt-20261217/README.md"
+        "evidence/serve-reasoning-receipt-20261217/README.md",
+        "evidence/serve-stored-message-roles-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36371,6 +36375,20 @@
           "sdk_accepted": 120,
           "sdk_rejected": 408,
           "scope": "Explicit Responses reasoning, sampling, output limits, instructions and truncation in projected and full reads, dispatch, recovery and replay.",
+          "whole_task_complete": false
+        },
+        "stored_message_roles": {
+          "level": 1,
+          "verification": "evidence/serve-stored-message-roles-20261217/change-validation.json",
+          "evidence": "evidence/serve-stored-message-roles-20261217/README.md",
+          "registered_revision": 794,
+          "source_base": "0151453fd0a2f4c54f4f45de077fc40ae0169b22",
+          "delivery": "in_tree_companion_validator",
+          "model_starts": 0,
+          "sdk_versions": 4,
+          "reader_tests": 112,
+          "accepted_pages": 44,
+          "rejected_pages": 80,
           "whole_task_complete": false
         }
       }

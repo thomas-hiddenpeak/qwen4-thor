@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+仓库内 [Chat 分页校验器](evidence/serve-stored-message-roles-20261217/README.md)拒绝角色不符的拒答或音频引用、缺少正文的普通消息、空分段及超长名称。四版 Python SDK 保留 44 次有效读取，拒绝此前误收的 80 次异常读取。112 项定向合同通过。请从同一提交使用 `stored_messages_validator` 和 `list_stored_messages`。此助手独立于下方的八文件包。
+
 独立客户端 `e553aeb73ebf` 在交出工具或推进游标前[核对推理、截断、采样、输出上限及指令](evidence/serve-reasoning-receipt-20261217/README.md)。423 项定向测试通过。六版 SDK 离线回放保留 120 次有效读取，拒绝旧版误收的 408 次异常读取。设备 rev794 仍随包提供 `4a8a30dfd0f3`。恢复和只读查回时请传入可信的原始请求，沿用数字游标或已有检查点时同样需要。
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。

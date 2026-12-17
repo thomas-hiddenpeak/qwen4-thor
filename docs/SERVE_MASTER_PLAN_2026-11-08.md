@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A12 和 Q02 的已存消息校验
+
+仓库内 [Chat 分页校验器](evidence/serve-stored-message-roles-20261217/README.md)拒绝角色不符的拒答或音频引用、缺少正文的普通消息、空分段及超长名称。四版 Python SDK 保留 44 次有效读取，拒绝此前误收的 80 次异常读取。112 项定向合同通过。应用 schema、OpenAPI 和 Python 分页助手共用配套校验器。其他输入投影及跨客户端组合仍在任务表中。
+
 ## A01、A07、A08、A12、Q01、Q02 的 Responses 读取
 
 独立客户端 `e553aeb73ebf` 在交出工具或推进游标前[核对推理、截断、采样、输出上限及指令](evidence/serve-reasoning-receipt-20261217/README.md)。423 项定向测试通过。六版 SDK 离线回放保留 120 次有效读取，拒绝旧版误收的 408 次异常读取。设备 rev794 仍随包提供 `4a8a30dfd0f3`。
