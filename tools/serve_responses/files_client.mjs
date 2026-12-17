@@ -1,6 +1,45 @@
 // Consume raw pages so the SDK cannot infer a continuation from the last row.
 const identity = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
+function decodePage(source) {
+  // JSON.parse validates syntax but collapses repeated object members.
+  // In valid JSON each unquoted colon denotes one member. Comparing the
+  // counts also catches equivalent escaped names and nested duplicates.
+  let members = 0;
+  const page = JSON.parse(source, (_, value) => {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value))
+      members += Object.keys(value).length;
+    return value;
+  });
+  let quoted = false;
+  for (let i = 0; i < source.length; ++i) {
+    if (quoted && source[i] === '\\') ++i;
+    else if (source[i] === '"') quoted = !quoted;
+    else if (!quoted && source[i] === ':') --members;
+  }
+  if (members !== 0) throw new TypeError('Duplicate Files JSON key');
+  return page;
+}
+
+async function readPage(response, limit) {
+  const media = response.headers.get('content-type');
+  if (response.status !== 200 || response.headers.has('content-range') ||
+      !media || media.includes(',') || media.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    await response.body?.cancel();
+    throw new TypeError('Expected a complete Files JSON page');
+  }
+  // Allow for six-byte escapes in a native filename of up to 1024 bytes.
+  let remaining = 65536 + 8192 * limit;
+  const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
+  let source = '';
+  for await (const chunk of response.body) {
+    if (chunk.byteLength > remaining) throw new TypeError('Files page exceeds byte limit');
+    remaining -= chunk.byteLength;
+    source += decoder.decode(chunk, {stream: true});
+  }
+  return decodePage(source + decoder.decode());
+}
+
 function check(page, query, seen, previous) {
   if (page?.object !== 'list' || typeof page.has_more !== 'boolean' ||
       !Array.isArray(page.data) || page.data.length > query.limit)
@@ -49,12 +88,7 @@ export async function* iterFilePages(client, options = {}) {
       query.limit = Math.min(16, Math.floor(query.limit / 2));
       continue;
     }
-    if (response.status !== 200 ||
-        response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
-      await response.body?.cancel();
-      throw new TypeError('Unexpected Files response');
-    }
-    const page = await response.json();
+    const page = await readPage(response, query.limit);
     previous = check(page, query, seen, previous);
     const more = page.has_more;
     if (more) query.after = page.last_id;

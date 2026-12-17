@@ -1,9 +1,31 @@
 """Read q4t Files pages with OpenAI or AsyncOpenAI, preserving the last cursor."""
 import re
 
+from tools.examples.chat_client import load_json
+
 
 def _identity(value):
     return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value)
+
+
+class _Body:
+    """Account for decoded bytes, including whitespace and escaped filenames."""
+
+    def __init__(self, response, limit):
+        media = response.headers.get_list('content-type')
+        if (response.status_code != 200 or 'content-range' in response.headers
+                or len(media) != 1 or ',' in media[0]
+                or media[0].partition(';')[0].strip().lower() != 'application/json'):
+            raise ValueError('Expected a complete Files JSON page')
+        # A native 1024-byte filename can expand sixfold in JSON.
+        self.remaining = 65536 + 8192 * limit
+        self.content = bytearray()
+
+    def append(self, chunk):
+        if len(chunk) > self.remaining:
+            raise ValueError('Files page exceeds byte limit')
+        self.remaining -= len(chunk)
+        self.content.extend(chunk)
 
 
 class _Pages:
@@ -33,11 +55,8 @@ class _Pages:
         self.query['limit'] = min(16, self.query['limit'] // 2)
         return True
 
-    def accept(self, response):
-        if response.status_code != 200 or response.headers.get(
-                'content-type', '').split(';')[0].strip().lower() != 'application/json':
-            raise ValueError('Unexpected Files response')
-        page = response.json()
+    def accept(self, content):
+        page = load_json(content)
         if (not isinstance(page, dict) or page.get('object') != 'list'
                 or type(page.get('has_more')) is not bool or not isinstance(page.get('data'), list)
                 or len(page['data']) > self.query['limit']):
@@ -69,15 +88,20 @@ def iter_file_pages(client, *, limit=10000, order='desc', purpose=None, after=No
     """Yield checked JSON pages. Only retry a rejected page at a smaller size."""
     from openai import APIStatusError
     pages = _Pages(limit, order, purpose, after)
-    files = client.with_options(max_retries=0).files.with_raw_response
+    files = client.with_options(max_retries=0).files.with_streaming_response
     while True:
         try:
-            raw = files.list(**pages.query)
+            with files.list(**pages.query) as response:
+                body = _Body(response.http_response, pages.query['limit'])
+                # Check each decoded transport chunk before asking for another.
+                for chunk in response.iter_bytes():
+                    body.append(chunk)
         except APIStatusError as error:
             if pages.reduce(error):
                 continue
             raise
-        page, more = pages.accept(raw.http_response)
+        page, more = pages.accept(body.content)
+        del body
         yield page
         if not more:
             return
@@ -87,15 +111,19 @@ async def iter_file_pages_async(client, *, limit=10000, order='desc', purpose=No
     """AsyncOpenAI counterpart. No prefetch or retry on cancellation."""
     from openai import APIStatusError
     pages = _Pages(limit, order, purpose, after)
-    files = client.with_options(max_retries=0).files.with_raw_response
+    files = client.with_options(max_retries=0).files.with_streaming_response
     while True:
         try:
-            raw = await files.list(**pages.query)
+            async with files.list(**pages.query) as response:
+                body = _Body(response.http_response, pages.query['limit'])
+                async for chunk in response.iter_bytes():
+                    body.append(chunk)
         except APIStatusError as error:
             if pages.reduce(error):
                 continue
             raise
-        page, more = pages.accept(raw.http_response)
+        page, more = pages.accept(body.content)
+        del body
         yield page
         if not more:
             return
