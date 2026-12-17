@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**仓库内 Python SDK 助手**　[Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。不增加单独发行或实机启动。
+
 **当前独立客户端**　独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。338 项 L1 回归通过，54 组离线对照保留 21 组合法恢复，拒绝旧包误收的 33 组。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。不增加发行批次或实机启动。
 
 **组合读取与服务端条件**　独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。[核验记录](evidence/serve-chat-history-guard-20261217/README.md)含独立包 L1 和服务源码 L2。组合读取依赖新版服务的历史标识及条件查询。已登记 rev794 的主备包保持停止，继续使用唯一完成 ID。

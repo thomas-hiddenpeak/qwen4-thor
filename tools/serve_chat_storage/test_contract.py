@@ -40,6 +40,14 @@ class StoredPageFixture:
     result = dict(role='tool', tool_call_id='a', content='ok')
     other = dict(result, tool_call_id='b')
 
+    turn_tag = 'c' * 32
+    stored = dict(model='qwen3.8-flash-next', store=True, request_id='chatcmpl_a',
+                  messages=[dict(role='user', content='which record?')])
+    detail = json.dumps(dict(id='chatcmpl_a', model=stored['model'], object='chat.completion',
+                             created=42, choices=[dict(index=0, finish_reason='stop', logprobs=None,
+                             message=dict(role='assistant', content='record 42'))],
+                             usage=dict(prompt_tokens=12, completion_tokens=3, total_tokens=15))).encode()
+
     @staticmethod
     def key(index):
         return 'chatmsg_' + hashlib.sha256(f'chatcmpl_a:{index}'.encode()).hexdigest()
@@ -58,6 +66,71 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
 
         self.validator = stored_messages_validator()
         self.client, self.call, self.response = page_client()
+
+    def setup_detail(self):
+        self.client.with_options.return_value = self.client
+        self.client.timeout = 7
+        detail = self.client.chat.completions.with_streaming_response.retrieve
+        detail.return_value = MagicMock()
+        stream = detail.return_value.__enter__.return_value
+        stream.http_response.status_code = 200
+        stream.http_response.headers = PageHeaders({'content-type': ['application/json'],
+                                                    'x-q4t-chat-history': [self.turn_tag]})
+        stream.iter_bytes.side_effect = lambda **_: iter([self.detail[:4], self.detail[4:]])
+        self.response.headers['x-q4t-chat-history'] = [self.turn_tag]
+        self.response.content = self.page(0, *self.stored['messages'])
+        return detail, stream
+
+    def turn(self, request=None, **options):
+        from tools.serve_chat_storage.python_client import restore_stored_turn
+        return restore_stored_turn(self.client, 'chatcmpl_a', self.stored if request is None else request,
+                                   validator=self.validator, **options)
+
+    def test_turn_checks_and_pins_detail_then_input_under_one_budget(self):
+        detail, stream = self.setup_detail()
+        result = self.turn(expected_history_id=self.turn_tag, timeout=10)
+        self.assertEqual(result['completion'].message['content'], 'record 42')
+        self.assertEqual(result['history_id'], self.turn_tag)
+        self.assertEqual(result['messages'], self.stored['messages'])
+        self.client.with_options.assert_called_once_with(max_retries=0)
+        detail.assert_called_once_with('chatcmpl_a', timeout=7, extra_query={'q4t_history_id': self.turn_tag})
+        self.call.assert_called_once_with('chatcmpl_a', order='asc', limit=100, timeout=7,
+                                          extra_query={'q4t_history_id': self.turn_tag})
+        detail.return_value.__exit__.assert_called_once()
+        self.call.return_value.__exit__.assert_called_once()
+        with self.assertRaisesRegex(ValueError, 'input mismatch'):
+            self.turn(dict(self.stored, messages=[dict(role='user', content='different record')]))
+
+    def test_turn_rejects_invalid_options_and_bad_stream_prefix_before_get(self):
+        detail, _ = self.setup_detail()
+        for opts in [dict(timeout=t) for t in (False, 0, -1, float('nan'), float('inf'))] + [
+                dict(expected_history_id='bad'), dict(shrink_on_pressure=2), dict(received_sse=b'wrong'),
+                dict(expected_count=2), dict(preserve_tool_arguments='false'), dict(page_size=0)]:
+            with self.subTest(opts=opts), self.assertRaises(ValueError):
+                self.turn(**opts)
+        for fields in (dict(request_id='other'), dict(store=False), dict(parse_response=False)):
+            with self.assertRaises(ValueError):
+                self.turn(dict(self.stored, **fields))
+        detail.assert_not_called()
+        self.call.assert_not_called()
+
+    def test_turn_never_reads_pages_after_invalid_or_over_budget_detail(self):
+        detail, stream = self.setup_detail()
+        headers = stream.http_response.headers
+        for field, value in [('x-q4t-chat-history', []), ('content-range', ['bytes 0-3/8']),
+                             ('content-type', ['text/plain']), ('content-length', ['30'])]:
+            with self.subTest(field=field), patch.dict(headers, {field:value}), self.assertRaises(ValueError):
+                self.turn()
+        with self.assertRaisesRegex(ValueError, 'history changed'):
+            self.turn(expected_history_id='d'*32)
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', len(self.detail)-1):
+            with self.assertRaisesRegex(ValueError, 'detail exceeds'):
+                self.turn()
+        with patch('tools.serve_chat_storage.python_client.time.monotonic', side_effect=[10, 11, 13]):
+            with self.assertRaises(TimeoutError):
+                self.turn(timeout=2)
+        self.assertEqual(detail.return_value.__exit__.call_count, 7)
+        self.call.assert_not_called()
 
     def test_descending_slice_checks_visible_results_and_future_space(self):
         from tools.serve_chat_storage.python_client import list_stored_messages
@@ -277,6 +350,55 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         first = self.page(0, self.assistant, self.other, more=True)
         last = self.page(2, result)
         return [(first[:7], first[7:]), (last,)]
+
+    async def turn(self, **options):
+        from tools.serve_chat_storage.python_client import restore_stored_turn_async
+
+        self.client.with_options.return_value = self.client
+        self.client.timeout = 8
+        self.client.chat.completions.with_streaming_response.retrieve = self.send
+        self.histories = [[self.turn_tag]] * 2
+        return await restore_stored_turn_async(self.client, 'chatcmpl_a', self.stored,
+                                               validator=self.validator, **options)
+
+    async def test_turn_closes_both_streams_and_checks_the_page_tag(self):
+        self.pages = [(self.detail,), (self.page(0, *self.stored['messages']),)]
+        result = await self.turn(timeout=10)
+        self.assertEqual(result['messages'], self.stored['messages'])
+        self.assertEqual(result['completion'].message['content'], 'record 42')
+        self.assertEqual(self.closed, [1, 2])
+        self.assertEqual(self.calls, [dict(timeout=8), dict(timeout=8, limit=100, order='asc',
+                                                          extra_query={'q4t_history_id':self.turn_tag})])
+
+    async def test_cancel_during_detail_does_not_start_pagination(self):
+        self.pages = [(self.detail[:9], asyncio.CancelledError())]
+        with self.assertRaises(asyncio.CancelledError):
+            await self.turn()
+        self.assertEqual(self.closed, [1])
+        self.assertEqual(len(self.calls), 1)
+
+    async def test_cancel_during_turn_page_does_not_return_answer(self):
+        self.pages = [(self.detail,), (b'{', asyncio.CancelledError())]
+        with self.assertRaises(asyncio.CancelledError):
+            await self.turn()
+        self.assertEqual(self.closed, [1, 2])
+        self.assertEqual(len(self.calls), 2)
+
+    async def test_deadline_cancels_blocked_turn_page_and_closes_context(self):
+        @asynccontextmanager
+        async def blocked(*args, **kwargs):
+            async with self.send(*args, **kwargs) as response:
+                async def chunks(**_):
+                    await asyncio.Event().wait()
+                    yield b''
+                response.iter_bytes = chunks
+                yield response
+
+        self.client.chat.completions.messages.with_streaming_response.list = blocked
+        self.pages = [(self.detail,)]
+        with self.assertRaises(TimeoutError):
+            await self.turn(timeout=0.1)
+        self.assertEqual(self.closed, [1, 2])
 
     async def test_awaits_a_complete_tool_batch_and_advances_one_page_at_a_time(self):
         self.pages = self.turns(self.result)
