@@ -199,6 +199,8 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 
 ### 删除后复用已存 Chat 的完成 ID
 
+[已存 Chat 删除重试](evidence/serve-chat-delete-retry-20261217/README.md)通过源码 L2。官方 SDK 在删除确认丢失后自动重试，服务返回 409，保留使用原 ID 重建的记录。外部代理须保留请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。收到 `409 stored_write_outcome_unknown` 后请重新读取并核实业务归属。计数缺失或为零时按新请求处理，不要自动重发 DELETE。回退前排空在途删除，停用 ID 复用。
+
 [新引擎和原生 TLS 入口](evidence/serve-chat-incarnation-20261217/README.md)在读取新记录的消息页时返回 `X-Q4T-Chat-History`，值为 32 个小写十六进制字符。外部代理需要保留该响应头。跨域浏览器如需读取，请将其加入 `exposed_headers`。只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。
 
 元数据更新不改变历史标识。旧记录的未绑定回执及同名重建前的旧键可能返回 `409 stored_write_outcome_unknown`，请核实当前记录。禁止自动换键重发。回退旧服务前请停止复用 ID，结束在途翻页，停用跨版本元数据重试。已登记 rev794 保持停止，主备包未变。使用这两个包时请为每次生成分配新 ID。

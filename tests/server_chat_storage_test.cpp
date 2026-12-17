@@ -1875,6 +1875,39 @@ Q4T_TEST(chat_storage_api_contract_rejects_before_io) {
   return true;
 }
 
+Q4T_TEST(chat_storage_retried_delete_never_erases_a_replacement) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  constexpr auto path = "/v1/chat/completions/chatcmpl_test";
+  auto erase = [&](bool retry) {
+    return HandleStoredChatRequest(objects, "DELETE", path, "", Access(),
+                                   nullptr, retry);
+  };
+  auto refused = [&]() {
+    const auto reply = erase(true);
+    return reply.http_status == 409 &&
+           reply.code == "stored_write_outcome_unknown";
+  };
+  Q4T_CHECK(refused() && objects.Health().workers_started == 0);
+  Q4T_CHECK(HandleStoredChatRequest(objects, "DELETE", path, "{}", Access(),
+                                    nullptr, true).http_status == 400);
+  Q4T_CHECK(HandleStoredChatRequest(objects, "DELETE",
+                                    std::string(path) + "?bogus=1", "",
+                                    Access(), nullptr, true).http_status == 400);
+  const auto completion = Output();
+  Q4T_CHECK(Ok(chats.Save(Input(), completion, Access())));
+  Q4T_CHECK(refused() && Ok(erase(false)) && refused());
+  Q4T_CHECK(Ok(chats.Save(Input(R"({"project":"next"})"), completion,
+                          Access())));
+  Q4T_CHECK(refused());
+  const auto current = chats.Retrieve("chatcmpl_test", Access());
+  Q4T_CHECK(Ok(current) &&
+            current.value.Find("metadata")->GetString("project") == "next");
+  Q4T_CHECK(Ok(erase(false)) && erase(false).http_status == 404);
+  return true;
+}
+
 Q4T_TEST(chat_storage_api_query_filters_update_and_delete) {
   Fixture f;
   ObjectStore objects(f.options);

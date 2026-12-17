@@ -978,7 +978,12 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   if (messages)
     return chats.Messages(id, options, access, page_memory, history_id);
   if (method == "GET") return chats.Retrieve(id, access, page_memory);
-  if (method == "DELETE") return chats.Erase(id, access);
+  if (method == "DELETE") {
+    // A lost acknowledgment may precede a new completion with the same ID.
+    // A retry count carries no proof of which history the caller observed.
+    if (sdk_retry) return StoredWriteReplay();
+    return chats.Erase(id, access);
+  }
   Json request;
   auto status = io::ParseJson(body, &request, true, kSchemaJsonLimits);
   if (!status) return Invalid(status.message(), "body");
