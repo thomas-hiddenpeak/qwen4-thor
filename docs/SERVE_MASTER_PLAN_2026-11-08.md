@@ -1,8 +1,12 @@
 # Serve 总计划与验收条件
 
+## A08、A12、N05、Q01 和 Q02 的 Agent 工作区重试保护
+
+[Agent 会话删除和工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)通过 Thor 主机 L2。六版 SDK 经原生 TLS 完成 40 组重试。10 次预热取回原 ID，30 次迟到的删除或写入被拒绝，原会话、工件和文件仍可读取。[写入恢复矩阵](evidence/serve-agent-workspace-retry-20261218/matrix.csv)现有 1,180 行，覆盖两套 OpenAPI 声明保护头的 23 个写操作和六版 SDK。保留前 1,140 行，新增 40 条[真实 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。在下次综合发行的 Agent 检查中，两包分别核对预热回执、文件写入、两种删除和主动操作。只依赖候选主备包和同版入口，预计增加 5 至 10 分钟，无需独立发行。
+
 ## A08、A09、A12、Q01 和 Q02 的 SDK 写入恢复覆盖
 
-[写入恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/matrix.csv)现有 1,140 行，覆盖两套 OpenAPI 声明幂等键或重试计数的 20 个写操作和六版 SDK。保留原 998 行，补入 Batch、Evals、Agent 会话和环境预热 142 行。支持按[请求方法和来源等条件](evidence/serve-sdk-write-header-matrix-20261218/README.md)筛选。保留 CPU TLS、内存回放和变体的来源区分。环境预热只验证客户端加键后的重试行为。rev794 未变。
+上一版 [SDK 恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/README.md)保留 998 行，新增 142 条批处理、Evals、Agent 和环境预热观察。
 
 ## A01、A08、A09、A12、N05 和 Q02 的可选网关写入合同
 

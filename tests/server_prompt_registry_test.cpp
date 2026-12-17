@@ -199,6 +199,44 @@ Q4T_TEST(hosted_workspace_prewarms_once_and_installs_private_bytes) {
   return true;
 }
 
+Q4T_TEST(hosted_workspace_sdk_retries_only_read_matching_creation_receipts) {
+  Fixture f;
+  const std::string path = "/v1/agents/environments";
+  const std::string body = R"({"environment":{"type":"openai_hosted"}})";
+  std::string first_id;
+  {
+    ObjectStore db(f.options);
+    auto created =
+        HandleHostedEnvironment(db, "POST", path, body, Access(), "once");
+    Q4T_CHECK(Ok(created) && created.http_status == 201);
+    first_id = created.value.GetString("id");
+  }
+  ObjectStore db(f.options);
+  for (const auto* key : {"", "missing", "once"}) {
+    const auto access =
+        std::string_view(key) == "once" ? Access("client:beta") : Access();
+    auto denied = HandleHostedEnvironment(db, "POST", path, body, access, key,
+                                          true, true);
+    Q4T_CHECK(denied.http_status == 409 &&
+              denied.code == "stored_write_outcome_unknown");
+  }
+  auto replay = HandleHostedEnvironment(db, "POST", path, body, Access(),
+                                        "once", true, true);
+  Q4T_CHECK(Ok(replay) && replay.http_status == 201 &&
+            replay.value.GetString("id") == first_id);
+  const auto other = R"({"environment":{"type":"openai_hosted","files":[]}})";
+  auto conflict = HandleHostedEnvironment(db, "POST", path, other, Access(),
+                                          "once", true, true);
+  Q4T_CHECK(conflict.http_status == 409 &&
+            conflict.code == "idempotency_key_conflict");
+  auto list = HandleHostedEnvironment(db, "GET", path, "", Access(), "");
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 1);
+  auto second =
+      HandleHostedEnvironment(db, "POST", path, body, Access(), "missing");
+  Q4T_CHECK(Ok(second) && second.value.GetString("id") != first_id);
+  return true;
+}
+
 Q4T_TEST(hosted_workspace_owns_uploaded_bytes_after_source_deletion) {
   Fixture f;
   const std::string root = "/v1/agents/environments";
@@ -529,6 +567,12 @@ Q4T_TEST(hosted_workspace_session_turn_and_file_commit_share_revision) {
             events.array[1].Find("turn_id")->IsNull() &&
             events.array.front().GetString("type") == "agent.session.created" &&
             events.array.back().GetString("type") == "agent.session.idle");
+  const auto delayed = HandleHostedEnvironment(
+      store, "POST", files,
+      R"({"type":"inline","path":"/workspace/a/z","data":"eg=="})", Access(),
+      "", false, true);
+  Q4T_CHECK(delayed.http_status == 409 &&
+            delayed.code == "stored_write_outcome_unknown");
   Q4T_CHECK(Ok(change("a/z")) && Ok(change("a.x")) && Ok(change("a/b", "")));
   Q4T_CHECK(change("a").http_status == 400);
   auto page = [&](std::string query) {

@@ -566,6 +566,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.sdk_retry_count &&
                     (server::ParseAgentSessionRoute(path).kind !=
                          server::AgentSessionRouteKind::kNone ||
+                     server::ParseHostedRoute(path).kind !=
+                         server::HostedRouteKind::kNone ||
                      server::IsConversationTarget(path) ||
                      server::IsEvalTarget(path) ||
                      server::IsFileCreationTarget(path) ||

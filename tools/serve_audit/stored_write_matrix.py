@@ -417,6 +417,96 @@ def with_applications(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+WORKSPACE = 'serve-agent-workspace-retry-20261218'
+ENV_FILES = ENVIRONMENTS+'/{environment_id}/files'
+ARTIFACT = SESSION+'/artifacts/{artifact_id}'
+
+
+def workspace_rows(versions, methods, observed):
+    from hashlib import sha256
+    from itertools import permutations
+
+    check = observed['control']
+    seed = check['seed']
+    reports = observed['clients']
+    require(set(check['sdks']) == reports.keys() == set(versions), 'Missing workspace SDK')
+    cases = {'prewarm': ('POST', ENVIRONMENTS), 'file': ('POST', ENV_FILES),
+             'session': ('DELETE', SESSION), 'artifact': ('DELETE', ARTIFACT)}
+    ids = dict(session_id=seed['session_id'], environment_id=seed['environment_id'],
+               artifact_id=seed['id'])
+    require(check['paths'] == {k: path.format(**ids) for k, (_, path) in cases.items()},
+            'Workspace target changed')
+    # Resource methods may order the same JSON keys differently. Within a
+    # retry pair the actual bytes must be identical.
+    require(check['bodies'] == dict(prewarm=dict(environment=dict(type='openai_hosted')),
+                                    file=dict(type='inline', path='/workspace/change', data='eA==')),
+            'Wrong workspace inputs')
+    hashes = {}
+    for case in cases:
+        body = check['bodies'].get(case)
+        hashes[case] = {sha256(b'').hexdigest()} if body is None else {
+            sha256(json.dumps(dict(items), separators=(',', ':')).encode()).hexdigest()
+            for items in permutations(body.items())}
+    created = set()
+    for sdk in versions:
+        lang, version = sdk.split('-')
+        client = reports[sdk]
+        modes = {'async', 'sync'} if lang == 'python' else {'async'}
+        require(client['version'] == version and client['reports'].keys() == modes,
+                'Missing workspace mode or version')
+        for mode in sorted(modes):
+            entries = client['reports'][mode]
+            require(entries.keys() == cases.keys(), 'Missing workspace observation')
+            for name, (method, path) in cases.items():
+                access = methods.get((method, path, sdk))
+                require(access in ('generic', 'resource') and access == client['access'],
+                        'Wrong workspace SDK method')
+                entry = entries[name]
+                pair = entry['attempts']
+                require(len(pair) == 2 and pair[0]['sha256'] in hashes[name],
+                        'Bad SDK attempt count or body')
+                warm = name == 'prewarm'
+                first = dict(method=method, path=path.format(**ids), count='0',
+                             key=sdk+'-'+mode if warm else None, sha256=pair[0]['sha256'])
+                if warm:
+                    result = entry['result']
+                    require(re.fullmatch(r'environment_[a-f0-9]{32}', result)
+                            and result not in created and result != ids['environment_id'],
+                            'Unbound environment ID')
+                    created.add(result)
+                    first.update(status=201, stop=[], result=result)
+                    second = dict(first, count='1')
+                else:
+                    second = dict(first, count='1', status=409, stop=['false'], result=UNKNOWN)
+                require(pair == [first, second] and entry['result'] == second['result'],
+                        'Changed target, receipt, retry header or result')
+                yield (method, path, sdk, 'resource' if access == 'resource' else 'sdk_'+method.lower(),
+                       'automatic_retry_'+mode, 'json', 'lost_reply' if warm else 'lost_before_dispatch',
+                       'cpu_tls_sdk', 2, '0 1', '201/ok' if warm else '409/'+UNKNOWN, WORKSPACE)
+    listing, = [r for r in check['checks'] if r['path'] == ENVIRONMENTS+'?limit=50']
+    data = json.loads(listing['wire'])
+    require(listing['status'] == 200 and not data['has_more'] and
+            len(data['data']) == len(created)+1 and
+            {r['id'] for r in data['data']} == created | {ids['environment_id']},
+            'Workspace was lost or duplicated')
+
+
+def with_workspaces(evidence=EVIDENCE, *, observed=None):
+    prefix = with_applications(evidence)
+    require(prefix.encode() == (evidence/COMPLETE_WRITES/'matrix.csv').read_bytes(),
+            'Published SDK write-header matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source)}
+    if observed is None:
+        observed = bound_record(evidence, WORKSPACE, 'tls.json.gz')
+    output = io.StringIO()
+    output.write(prefix)
+    csv.writer(output, lineterminator='\n').writerows(
+        workspace_rows(sdk_index(evidence), methods, observed))
+    return output.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None):
     output = io.StringIO()
@@ -445,9 +535,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_applications()
+    table = with_workspaces()
     if opts.check:
-        require((EVIDENCE/COMPLETE_WRITES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/WORKSPACE/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source), end='')

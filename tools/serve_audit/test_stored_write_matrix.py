@@ -163,6 +163,9 @@ class ApplicationWrites(unittest.TestCase):
         output = evidence/matrix.COMPLETE_WRITES
         cls.observed = json.loads(gzip.decompress((output/'agents.json.gz').read_bytes()))
         cls.table = matrix.with_applications(observed=cls.observed)
+        raw = (evidence/matrix.WORKSPACE/'tls.json.gz').read_bytes()
+        cls.tls = json.loads(gzip.decompress(raw))
+        cls.workspace_table = matrix.with_workspaces(observed=cls.tls)
         cls.warm = json.loads((evidence/matrix.PREWARM/'issued-six-sdk-wire.json').read_bytes())
         cls.session = matrix.bound_record(
             evidence, matrix.AGENTS, 'observation.json.gz')['after']['business']['session']
@@ -170,7 +173,7 @@ class ApplicationWrites(unittest.TestCase):
             cls.methods = {('/v1'+r['path'], r['sdk']): r['sdk_access']
                            for r in csv.DictReader(source) if r['method'] == 'POST'}
 
-    def test_each_declared_write_has_six_clients(self):
+    def test_published_agent_and_task_rows_are_retained(self):
         prefix = (matrix.EVIDENCE/matrix.CONVERSATION_DELETE/'matrix.csv').read_bytes()
         self.assertTrue(self.table.encode().startswith(prefix))
         self.assertEqual((matrix.EVIDENCE/matrix.COMPLETE_WRITES/'matrix.csv').read_bytes(),
@@ -179,6 +182,19 @@ class ApplicationWrites(unittest.TestCase):
         self.assertEqual(len(rows), 1140)
         self.assertEqual(Counter(r['source'] for r in rows[998:]),
                          dict(offline_sdk=120, cpu_tls_sdk=12, offline_variant=10))
+
+    def test_each_declared_write_has_six_clients(self):
+        full = self.workspace_table
+        self.assertTrue(full.startswith(self.table))
+        output = matrix.EVIDENCE/matrix.WORKSPACE/'matrix.csv'
+        self.assertEqual(output.read_bytes(), full.encode())
+        rows = list(csv.DictReader(io.StringIO(full)))
+        self.assertEqual(len(rows), 1180)
+        self.assertEqual(Counter(r['method'] for r in rows[1140:]), {'DELETE': 20, 'POST': 20})
+        self.assertEqual(Counter(r['case'] for r in rows[1140:]),
+                         {'lost_reply': 10, 'lost_before_dispatch': 30})
+        self.assertTrue(all(r['source'] == 'cpu_tls_sdk' and r['retry_counts'] == '0 1'
+                            for r in rows[1140:]))
         writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
         for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
             paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
@@ -187,7 +203,7 @@ class ApplicationWrites(unittest.TestCase):
                              arg.get('in') == 'header' and arg['name'] in
                              ('X-Stainless-Retry-Count', 'Idempotency-Key')
                              for arg in op.get('parameters', []))}
-            self.assertEqual(len(endpoints), 20)
+            self.assertEqual(len(endpoints), 23)
             self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
                                       for sdk in matrix.sdk_index(matrix.EVIDENCE)})
 
@@ -241,3 +257,29 @@ class ApplicationWrites(unittest.TestCase):
             change(edited)
             with self.assertRaises(ValueError):
                 list(matrix.task_rows(**edited))
+
+
+    def test_workspace_rejects_lost_or_retargeted_receipts(self):
+        def mutate(fn):
+            data = deepcopy(self.tls)
+            profile = data['clients'][PYTHON]['reports']['sync']
+            fn(profile, data['control'])
+            with self.assertRaises(ValueError):
+                matrix.with_workspaces(observed=data)
+
+        mutate(lambda r, c: r.pop('artifact'))
+        mutate(lambda r, c: r['artifact']['attempts'][0].update(status=200))
+        mutate(lambda r, c: r['session']['attempts'][1].update(stop=[]))
+        mutate(lambda r, c: r['file']['attempts'][1].update(count='0'))
+        mutate(lambda r, c: r['file']['attempts'][1].update(sha256='0'*64))
+        mutate(lambda r, c: r['prewarm']['attempts'][1].update(key='new'))
+        mutate(lambda r, c: r['prewarm']['attempts'][1].update(result='other'))
+        mutate(lambda r, c: c['paths'].update(session='other'))
+        mutate(lambda r, c: c['bodies']['file'].update(path='/workspace/other'))
+
+        def duplicate(_profile, control):
+            listing, = [row for row in control['checks'] if row['path'].endswith('?limit=50')]
+            page = json.loads(listing['wire'])
+            page['data'].append(page['data'][0])
+            listing['wire'] = json.dumps(page)
+        mutate(duplicate)

@@ -2,9 +2,9 @@
 
 ## 选择和核验客户端
 
-[写入恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/matrix.csv)现有 1,140 行，覆盖两套 OpenAPI 声明幂等键或重试计数的 20 个写操作和六版 SDK。保留原 998 行，补入 Batch、Evals、Agent 会话和环境预热 142 行。支持按[请求方法和来源等条件](evidence/serve-sdk-write-header-matrix-20261218/README.md)筛选。Batch 和 Evals 的既有观察未记录请求头计数。环境预热只验证客户端加键后的重试行为。rev794 未变。
+[写入恢复矩阵](evidence/serve-agent-workspace-retry-20261218/matrix.csv)现有 1,180 行，覆盖两套 OpenAPI 声明保护头的 23 个写操作和六版 SDK。保留前 1,140 行，新增 40 条[真实 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)。其中 15 个操作同时声明键与计数，8 个只声明计数。Batch 和 Evals 的既有观察未记录计数。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。
 
-[20 项受保护写入](evidence/serve-gateway-write-headers-20261218/README.md)中 14 项同时声明键与计数，5 项只声明计数，环境预热只声明键。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
+[可选网关](evidence/serve-gateway-write-headers-20261218/README.md)可独立配置。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
 
 rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。[工具回填与中断恢复](evidence/serve-agent-session-retry-20261218/README.md)。
 

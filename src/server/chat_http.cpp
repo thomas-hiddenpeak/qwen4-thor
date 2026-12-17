@@ -1071,7 +1071,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
         : ParseHostedRoute(path).kind != HostedRouteKind::kNone
             ? HandleHostedEnvironment(*objects_, method, path, body, access,
                                       context->AgentEventKey(),
-                                      environment_preparer_.Get() != nullptr)
+                                      environment_preparer_.Get() != nullptr,
+                                      headers.sdk_retry_count != 0)
         : IsEnvironmentTemplateTarget(path)
             ? HandleEnvironmentTemplate(*objects_, method, path, body, access)
         : IsVaultTarget(path)

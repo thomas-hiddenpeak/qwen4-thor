@@ -1313,11 +1313,21 @@ def add_openapi(paths, response, error):
                 'default': response(error, 'Native error; unknown/other-client identities return 404')},
             **{'x-q4t-query-contract': query_contract,
                'x-q4t-body-contract': body or 'empty body only'})
-        if body in ('agent_session_create', 'agent_session_update', 'agent_session_event_batch'):
-            rule = ('Positive counts only recover a committed event with the same tenant, '
-                    'session, Idempotency-Key and payload. A repeated cancellation can '
-                    'only signal the original turn.' if body == 'agent_session_event_batch'
-                    else 'A positive count cannot start another session or overwrite settings.')
+        agent_retries = {
+            'agent_session_create': 'A positive count cannot start another session.',
+            'agent_session_update': 'A positive count cannot overwrite session settings.',
+            'agent_session_event_batch': (
+                'Positive counts only recover a committed event with the same tenant, '
+                'session, Idempotency-Key and payload. A repeated cancellation can '
+                'only signal the original turn.'),
+            'hosted_environment_create': (
+                'Positive counts only read a matching environment creation receipt. '
+                'The same tenant, Idempotency-Key and payload are required. '
+                'Missing or expired receipts cannot create a new environment.'),
+            'hosted_file_create': 'A positive count cannot write a workspace file.',
+        }
+        if body in agent_retries:
+            rule = agent_retries[body]
             parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
                 schema=dict(type='integer', minimum=0, maximum=4294967295),
                 description='SDK attempt count. Omission or zero is an initial attempt. ' + rule))
@@ -1325,11 +1335,12 @@ def add_openapi(paths, response, error):
                 'A retry without a matching receipt returns stored_write_outcome_unknown. '
                 'Reconcile the original operation before submitting new input. '
                 'A conflicting key or session revision may also return 409.')
-        if method == 'delete' and path.startswith(('/v1/conversations/', '/v1/chat/completions/')):
+        if method == 'delete' and path.startswith((
+                '/v1/conversations/', '/v1/chat/completions/', '/v1/agents/sessions/')):
             parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
                 schema=dict(type='integer', minimum=0, maximum=4294967295),
                 description='SDK attempt count. Omission or zero initiates a delete. A positive count '
-                            'cannot delete a later revision or a reattached conversation item.'))
+                            'cannot delete a later revision, a session artifact or a reattached item.'))
             conflict = response(error, 'Marked retries return stored_write_outcome_unknown. '
                                        'Check the current resource before deciding whether to delete. '
                                        'A conflicting revision or Chat history condition can also return 409.')

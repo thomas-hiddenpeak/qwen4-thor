@@ -1,0 +1,24 @@
+GET /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/environments/environment_39bb6800 200
+passed node-6.34.0
+passed node-7.47.0
+passed python-2.33.0
+passed python-2.8.1
+passed python-3.42.1
+passed python-3.55.1
+GET /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/environments/environment_39bb6800 200
+GET /v1/agents/environments?limit=50 200
+DELETE /v1/agents/sessions/agent_session_46069190df 404
+DELETE /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/sessions/agent_session_46069190df 404
+DELETE /v1/agents/sessions/agent_session_46069190df 200
+GET /v1/agents/sessions/agent_session_46069190df 404
+POST /v1/agents/environments/environment_39bb6800 201
+GET /v1/agents/environments/environment_39bb6800 200
+POST /v1/agents/environments 409
+POST /v1/agents/environments 409
+POST /v1/agents/environments 409
+POST /v1/agents/environments 409

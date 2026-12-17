@@ -7,6 +7,7 @@
 #include "agent_environment_internal.h"
 #include "agent_environment_journal.h"
 #include "object_protocol.h"
+#include "stored_read.h"
 #include "q4t/server/agent_vault.h"
 #include "q4t/server/application_query.h"
 #include "q4t/server/application_routes.h"
@@ -163,7 +164,8 @@ ObjectReply PrepareRecord(ObjectStore& objects, const StateAccess& access,
 }
 
 ObjectReply Create(ObjectStore& objects, const StateAccess& access,
-                   const Json& body, std::string_view key, bool queue_files) {
+                   const Json& body, std::string_view key, bool queue_files,
+                   bool sdk_retry) {
   if (body.Has("Idempotency-Key"))
     return Invalid("Supply Idempotency-Key as a header", "Idempotency-Key");
   ChatPlanError error;
@@ -181,6 +183,9 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
     if (old.ok()) return Replay(objects, access, old.value, digest);
     if (old.http_status != 404) return old;
   }
+  // A missing (possibly expired) marker cannot authorize another workspace,
+  // file snapshot or preparation job on an automatic retry.
+  if (sdk_retry) return responses_detail::StoredWriteReplay();
   auto vaults = Array();
   if (const auto* ids = body.GetArray("vault_ids")) {
     auto checked = CheckAgentVaults(objects, access, *ids);
@@ -452,7 +457,8 @@ ObjectReply environment_detail::PrepareAttachment(
 
 ObjectReply HandleHostedEnvironment(
     ObjectStore& objects, std::string_view method, std::string_view target,
-    const std::string& body, const StateAccess& access, std::string_view key, bool queue_files) {
+    const std::string& body, const StateAccess& access, std::string_view key,
+    bool queue_files, bool sdk_retry) {
   const auto route = ParseHostedRoute(target);
   if (route.kind == HostedRouteKind::kNone ||
       !ManagedAgentMethodAllowed(method, target))
@@ -468,7 +474,7 @@ ObjectReply HandleHostedEnvironment(
   }
   if (route.kind == HostedRouteKind::kCollection) {
     if (method == "POST") {
-      auto created = Create(objects, access, input, key, queue_files);
+      auto created = Create(objects, access, input, key, queue_files, sdk_retry);
       if (created.ok()) created.http_status = 201;
       return created;
     }
@@ -478,6 +484,8 @@ ObjectReply HandleHostedEnvironment(
   }
   if (route.kind == HostedRouteKind::kResource && split != target.npos)
     return Invalid("Unexpected query", "query");
+  if (method == "POST" && sdk_retry)
+    return responses_detail::StoredWriteReplay();
   const std::string id(route.id);
   // A read can race with another session updating the same workspace clock.
   // Re-read its file list and membership before retrying the touch.

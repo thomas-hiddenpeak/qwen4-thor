@@ -42,7 +42,7 @@ bool IsWorkspaceTarget(std::string_view target) {
 bool IsSessionHistoryAccess(std::string_view method, std::string_view target) {
   using Kind = AgentSessionRouteKind;
   const auto route = ParseAgentSessionRoute(target);
-  if (route.kind == Kind::kArtifact)
+  if (route.kind == Kind::kArtifact || route.kind == Kind::kSession)
     return method == "GET" || method == "DELETE";
   return method == "GET" && (route.kind == Kind::kArtifacts ||
                              route.kind == Kind::kArtifactContent ||
@@ -411,7 +411,7 @@ int FilesApiFixture(int argc, char** argv) {
                 } else {
                   reply = HandleHostedEnvironment(
                       objects, method, target, body, access,
-                      headers.agent_event_key, false);
+                      headers.agent_event_key, false, headers.sdk_retry_count != 0);
                 }
                 if (reply.ok()) {
                   const auto reason =

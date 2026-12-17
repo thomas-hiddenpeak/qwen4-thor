@@ -251,6 +251,8 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
     auto query = ParseApplicationQuery(
         split == target.npos ? "" : target.substr(split + 1));
     if (!query.ok()) return query;
+    if (method == "DELETE" && sdk_retry)
+      return responses_detail::StoredWriteReplay();
     return agent_detail::HandleArtifacts(objects, access, route, method,
                                          query.value, fd, sent);
   }
@@ -380,7 +382,11 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
   }
   if (!body.empty()) return Invalid("Unexpected body", "body");
   const std::string id(route.session);
-  if (method == "DELETE") return DeleteSession(objects, id, access);
+  if (method == "DELETE") {
+    // A late retry must not erase a newer turn and its linked responses.
+    if (sdk_retry) return responses_detail::StoredWriteReplay();
+    return DeleteSession(objects, id, access);
+  }
   AgentSessionView view;
   const bool subagents = route.kind == Kind::kSubagents || !route.subagent.empty();
   if (route.kind != Kind::kTraces && !subagents) {

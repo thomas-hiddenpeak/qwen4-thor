@@ -181,7 +181,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 19),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 23),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -196,6 +196,7 @@ class GatewayTests(unittest.TestCase):
                     for template, operations in paths.items():
                         path = re.sub(r'\{(\w+)\}', lambda m: {
                             'session_id': 'agent_session_1', 'eval_id': 'eval_one',
+                            'environment_id': 'environment_a', 'artifact_id': 'artifact_1',
                             'run_id': 'evalrun_one', 'completion_id': 'chatcmpl-a',
                         }.get(m[1], 'obj_1'), template)
                         for method, op in operations.items():
@@ -307,6 +308,12 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('POST', root, retry),
                 ('POST', session, retry),
                 ('POST', events, both),
+                ('POST', '/v1/agents/environments', both),
+                ('POST', '/v1/agents/environments/environment_a/files', retry),
+                ('DELETE', session, retry),
+                ('DELETE', session+'/artifacts/artifact_a', retry),
+                ('GET', session+'/artifacts/artifact_a', {}),
+                ('GET', '/v1/agents/environments/environment_a/files', {}),
                 ('POST', '/v1/batches', both),
                 ('POST', '/v1/evals', both),
                 ('POST', '/v1/evals/eval_one', both),
@@ -325,7 +332,7 @@ class WriteHeaderRoutes(unittest.TestCase):
                 received.clear()
                 fields = {count: '2', key: 'event-once'}
                 body = b'{}' if method == 'POST' else None
-                if path.startswith(root):
+                if path.startswith('/v1/agents/'):
                     fields['OpenAI-Beta'] = 'agents=v1'
                 if path.split('?')[0] == '/v1/files' or '/parts?' in path:
                     fields['Content-Type'] = 'multipart/form-data; boundary=sample'
@@ -335,7 +342,7 @@ class WriteHeaderRoutes(unittest.TestCase):
                 self.assertEqual(status, 200)
                 row = stack.application_requests[-1]
                 self.assertEqual(row['path'], path)
-                if path.startswith(root):
+                if path.startswith('/v1/agents/'):
                     self.assertEqual(row['openai_beta'], 'agents=v1')
                 self.assertEqual(received, [expected])
 

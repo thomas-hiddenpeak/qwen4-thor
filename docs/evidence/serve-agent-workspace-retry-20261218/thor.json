@@ -1,0 +1,14 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "revision": 794,
+  "desired": "STOPPED",
+  "protected_files": 13,
+  "model_starts": 0,
+  "native": "cc08921bd55551aaf1a4e87b8de9e84f1ab219f386fb7a6ef532a71ed3a35e8b",
+  "optional": "38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace",
+  "engine": "9c7ba2feb1abb2b4445c083d1cd063d71e68691819cf395f7e5260cd5e6df6be",
+  "cpu_fixture": "89bfd431409c60bfca85aa52adfe65dbc053dc24f6d7fb683ea0d55d4f1bb6fe",
+  "tls_servers": 2,
+  "reaped": true
+}
