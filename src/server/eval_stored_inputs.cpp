@@ -2,11 +2,12 @@
 
 #include <algorithm>
 #include <charconv>
+#include <map>
+#include <optional>
 #include <tuple>
+#include <utility>
 
 #include "eval_trajectory.h"
-#include <map>
-
 #include "q4t/server/binary_store.h"
 #include "q4t/server/chat_file_inputs.h"
 #include "q4t/server/chat_storage.h"
@@ -15,6 +16,7 @@
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/schema_decimal.h"
 
 namespace q4t::server::eval_detail {
 namespace {
@@ -36,24 +38,78 @@ bool MatchMetadata(const Json* filter, const Json* metadata) {
   return true;
 }
 
-bool Matches(const Json& query, const Json& config, const Json& response,
-             int64_t created) {
-  if (created < query.GetInt("created_after", INT64_MIN) ||
-      created > query.GetInt("created_before", INT64_MAX))
+struct StoredFilters {
+  int64_t limit = INT64_MAX;
+  int64_t after = INT64_MIN;
+  int64_t before = INT64_MAX;
+  std::optional<SchemaDecimal> temperature;
+  std::optional<SchemaDecimal> top_p;
+};
+
+bool StoredBound(const Json& value, int64_t* bound) {
+  SchemaDecimal number;
+  std::string text;
+  if (!value.IsNumber() || !SchemaDecimal::Parse(OutputJson(value), &number) ||
+      !number.IsInteger() || number.Digits().size() + number.Exponent() > 19 ||
+      !number.Plain(&text))
     return false;
+  const auto* end = text.data() + text.size();
+  const auto parsed = std::from_chars(text.data(), end, *bound);
+  return parsed.ec == std::errc() && parsed.ptr == end;
+}
+
+// Parse once, before opening the staging area or reading any records.
+// A conversion failure must never fall back to an unbounded query.
+ObjectReply ParseStoredFilters(const Json& query, StoredFilters* filters) {
+  for (const auto& [key, bound] :
+       {std::pair{"limit", &filters->limit},
+        std::pair{"created_after", &filters->after},
+        std::pair{"created_before", &filters->before}}) {
+    const auto* value = query.Find(key);
+    if (!value || value->IsNull()) continue;
+    if (!StoredBound(*value, bound))
+      return BadInput(std::string("data_source.source.") + key,
+                      "Expected a signed 64-bit integer or null");
+  }
+  if (filters->limit < 0)
+    return BadInput("data_source.source.limit", "Expected a nonnegative limit");
+  for (const auto& [key, slot] :
+       {std::pair{"temperature", &filters->temperature},
+        std::pair{"top_p", &filters->top_p}}) {
+    const auto* value = query.Find(key);
+    if (!value || value->IsNull()) continue;
+    if (!value->IsNumber() ||
+        !SchemaDecimal::Parse(OutputJson(*value), &slot->emplace()))
+      return BadInput(std::string("data_source.source.") + key,
+                      "Expected a supported finite decimal or null");
+  }
+  return {};
+}
+
+bool MatchDecimal(const std::optional<SchemaDecimal>& filter,
+                  const Json* value) {
+  if (!filter) return true;
+  SchemaDecimal actual;
+  return value && value->IsNumber() &&
+         SchemaDecimal::Parse(OutputJson(*value), &actual) &&
+         actual.Compare(*filter) == 0;
+}
+
+bool Matches(const Json& query, const StoredFilters& filters,
+             const Json& config, const Json& response, int64_t created) {
+  if (created < filters.after || created > filters.before) return false;
   const auto* metadata = response.Find("metadata");
   if (!MatchMetadata(config.Find("metadata"), metadata) ||
       !MatchMetadata(query.Find("metadata"), metadata))
     return false;
-  for (const char* key : {"model", "temperature", "top_p"}) {
-    const auto* needle = query.Find(key);
-    if (!needle || needle->IsNull()) continue;
-    const auto* actual = response.Find(key);
-    if (!actual || (needle->IsNumber() ? !actual->IsNumber() ||
-                                             needle->number != actual->number
-                                       : needle->str != actual->str))
+  if (const auto* model = query.Find("model"); model && !model->IsNull()) {
+    const auto* actual = response.Find("model");
+    if (!actual || !actual->IsString() || actual->str != model->str)
       return false;
   }
+  if (!MatchDecimal(filters.temperature, response.Find("temperature")) ||
+      !MatchDecimal(filters.top_p, response.Find("top_p")))
+    return false;
   if (const auto* needle = query.Find("reasoning_effort");
       needle && needle->IsString()) {
     const auto* reasoning = response.Find("reasoning");
@@ -132,8 +188,8 @@ ObjectReply ChatBinding(DatasetSnapshots* snapshots, const Json& original,
 }
 
 ObjectReply DatasetRow(const Json& record, const Json& config,
-                       const Json& query, bool chat, Json* row,
-                       DatasetSnapshots* snapshots) {
+                       const Json& query, const StoredFilters& filters,
+                       bool chat, Json* row, DatasetSnapshots* snapshots) {
   const auto* data = record.Find("data");
   const auto* response = data ? data->Find("response") : nullptr;
   if (!response || response->GetString("id") != record.GetString("id"))
@@ -148,7 +204,7 @@ ObjectReply DatasetRow(const Json& record, const Json& config,
     if (status != "completed" && status != "incomplete") return {};
   }
   const auto created = response->GetInt(chat ? "created" : "created_at");
-  if (!Matches(query, config, *response, created)) return {};
+  if (!Matches(query, filters, config, *response, created)) return {};
   const auto* messages = data->GetArray(chat ? "messages" : "history");
   const auto* output = response->GetArray(chat ? "choices" : "output");
   if (!output || !messages) return InvalidRecord();
@@ -343,9 +399,9 @@ ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
                              const Json& config, const Json& query,
                              ObjectRequest run, const ObjectRequest& parent) {
   const bool chat = query.GetString("type") == "stored_completions";
-  const auto limit = query.GetInt("limit", INT64_MAX);
-  if (limit < 0)
-    return BadInput("data_source.source.limit", "Expected a nonnegative limit");
+  StoredFilters filters;
+  auto parsed = ParseStoredFilters(query, &filters);
+  if (!parsed.ok()) return parsed;
   if (const auto* filter = query.Find("metadata");
       filter && !filter->IsNull()) {
     std::string param;
@@ -384,14 +440,14 @@ ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
         objects.RecordAuxiliaryCleanupFailure();
   });
   int64_t rows = 0;
-  while (rows < limit) {
+  while (rows < filters.limit) {
     auto records = objects.Execute(page, access.deadline, access.cancelled);
     if (!records.ok()) return records;
     const auto* entries = records.value.GetArray("data");
     if (!entries) return InvalidRecord();
     for (const auto& record : entries->array) {
       Json row;
-      auto selected = DatasetRow(record, config, query, chat, &row,
+      auto selected = DatasetRow(record, config, query, filters, chat, &row,
                                  freeze ? &snapshots : nullptr);
       if (!selected.ok()) return selected;
       if (row.IsNull()) continue;
@@ -411,7 +467,7 @@ ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
           buffer.clear();
         }
       }
-      if (++rows == limit) break;
+      if (++rows == filters.limit) break;
     }
     if (!records.value.GetBool("has_more")) break;
     const auto cursor = records.value.GetString("last_id");

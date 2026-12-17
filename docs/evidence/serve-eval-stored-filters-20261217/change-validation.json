@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "Stored Chat and Responses dataset selection and admission before any reads, immutable snapshot replay on Thor",
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-eval-stored-filters-20261217/lease.json"
+  },
+  "inputs": {
+    "CMakeLists.txt": "755cac968db895ceb60e2ef85e4f92545791cd0ac39917cfa35b6a4a788daf7c",
+    "cmake/ChatProtocolIdentity.cmake": "339b103a4692907b534c0b08c3884ad8d9523c507ef5ef5ab75a47e513d8f4e0",
+    "docs/evidence/serve-dense-json-admission-20261217/ingress.json.gz": "cd9361d7b0a6be4920dbc58c476933c1426c5459d9a43c316a078b2be1be5746",
+    "docs/evidence/serve-durable-response-cancel-20261217/entry.cpp": "da0a4bf853bb928416a283cc0518a30d51111ad33d87f4c656d6c9c861177f24",
+    "docs/evidence/serve-eval-pass-threshold-20261217/native.json": "1ade2e4f07fc93fed4793d338a013122f7914d2b1fa1f38acc6fcccc9357fbbc",
+    "docs/evidence/serve-eval-pass-threshold-20261217/sources.json.gz": "f898d9c1dacbf5c35746b6a68624cbfb859734b8da4c085ad3d79c352ebc259a",
+    "docs/evidence/serve-eval-pass-threshold-20261217/unit.json.gz": "4f03689debb830ecce4a2a639f34391a16d062d0f843774525d7ace7b28d8fb1",
+    "docs/evidence/serve-responses-generation-graph-20261217/recheck-build.json": "f9e0845a571b95f902f2c29d9c9851baa69d0f7a60d761a3c1289cc94e6e6ebc",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/evidence/serve-storage-guard-release-20261216/registration/packages.json": "fa17da107d6ae2c178d253db129b2255c980012c786daa0c71314949bfbc4825",
+    "docs/serve-input-semantics-v1.json": "c7f9bc46a29a930fd7137f44bbbc9d6a4853dd5fc106e09ae0f93e90bce72bbd",
+    "src/server/contracts/openai_eval_types_v1.json": "f4de1f7e4aededc9860bd076fc72be5e7b4e950ef5be27ca0028b0c9c30fa488",
+    "src/server/eval_execution.cpp": "22a5dc8a99f501614f29c7e727d49ff0a427ac1e48c9bda054385237065fad49",
+    "src/server/eval_runs.cpp": "0bd85ac625eb5ec82e9d5b349857e6e2197e643203906525212fde4712dfe8a1",
+    "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
+    "src/server/eval_stored_inputs.cpp": "b1595b97607e898ed44a4e17246780d2ec42c15e5f7329fa164500d91e8d946b",
+    "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
+    "src/server/schema_decimal.cpp": "3931972b1ecfd38b0574c6794f447f6b05d1ef78d65e0f73a61eabcb1c2dee2f",
+    "tests/server_evals_test.cpp": "49bb5e11b97f3a1e98d95969d65a5e185caa72f25bb76e29d94c15f203d594fa",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/check_inventory.py": "fe02bbea0d6d8d7137d8e786ee04b90db798f095d149e348d70a4241fda818ea",
+    "tools/serve_audit/inventory.json": "af762e8a1ba451a5ef09d6a7b946e6167e9fd3a2728ae6849341edcd71563013",
+    "tools/serve_protocol/build_contract.py": "9d74ced4e60d3ee3714b72de05285ebe76f2dd70879785d9eeb2821d889e7b1b",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/resource_kernel.py": "13024a2a1759f15c2e83b963c23144553b21853d5911c16160bf3ca53af45cbf",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-eval-stored-filters-20261217/README.md": "c1ca3214ef935609078c88a4df24060c5811b2dc3b7196e1121420b718b585fa",
+    "docs/evidence/serve-eval-stored-filters-20261217/base.txt": "08aa76023f370c378b3872be77782c0734adf8eb5df4f5357f00cfb6cac8549f",
+    "docs/evidence/serve-eval-stored-filters-20261217/business.py": "afd7eddee2d3d7db5d0542e5e86df474c1aef964d32e53d63635c7963db109ef",
+    "docs/evidence/serve-eval-stored-filters-20261217/drivers.json.gz": "51c4ca4f7857dc04bb04a019fb5679fa83ea4ea2d0f6904d7cfe52ef9db81c78",
+    "docs/evidence/serve-eval-stored-filters-20261217/lease.json": "e606a276650db14c3204e5ecde58a44597eb8919701bbc2df5312e8fdea44281",
+    "docs/evidence/serve-eval-stored-filters-20261217/native.json": "36363027e8f87be4782bf9bc118fd1370e1174670dfa2056972434f3091b30e5",
+    "docs/evidence/serve-eval-stored-filters-20261217/observation.json.gz": "b67a4ca1f0d8c0d9a8a3dc2ef6e5b273eeffe816772e3812d2438f719f7e59d1",
+    "docs/evidence/serve-eval-stored-filters-20261217/sources.json.gz": "cf15683d97ff4593ba6c1b3d397edf74b510b5f15ebbb7853c77f68f5a509080",
+    "docs/evidence/serve-eval-stored-filters-20261217/thor.json": "8c4a6e9e05f12c91d3ac291b923d694b7f77b6a2b94617b8b9f66198a5c1c552",
+    "docs/evidence/serve-eval-stored-filters-20261217/unit.json.gz": "6fbfa611e8320a8218d7694cdec9d8b78a743751410429a7c42d4afb82048011",
+    "docs/evidence/serve-eval-stored-filters-20261217/verify.py": "a81a2d00ecffcd1cfcb51d8116e337d6bfd60557ec99d58590ce4dc04a1b2d8b",
+    "docs/evidence/serve-eval-stored-filters-20261217/wire.json.gz": "0f8d345f710050b889c4a2df8e11ae58f021ff2d1275abd437d18916ecac26c3"
+  },
+  "verify": "docs/evidence/serve-eval-stored-filters-20261217/verify.py"
+}

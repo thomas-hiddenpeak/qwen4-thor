@@ -265,6 +265,8 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
 
+从已存 Chat 或 Responses [筛选评测样本](evidence/serve-eval-stored-filters-20261217/README.md)时，时间上下界均包含端点。上限为零时不取样本。rev792 上请先核对时间戳为有符号 64 位整数、上限为同范围非负整数。小数或越界值可能扩大选取范围。当前源码会返回 400 和具体字段。采样参数的等值筛选按存储的十进制值比较。
+
 [Evals 阈值与读取器](evidence/serve-eval-pass-threshold-20261217/README.md)的源码修复保留原始十进制阈值。请用服务返回的逐项通过标志核对行状态。SDK 解析成浮点数后可能已经无法分辨临界值。新版读取器还会校验总数和各项计数，评分中途发生错误时允许部分项目已结算。旧包 rev792 的历史评分需用原始分数和阈值复核。
 
 在 Evals 输出中，定义和 Run 都带有 `metadata`，值为字符串映射或
