@@ -1,0 +1,263 @@
+"""Index recorded recovery contracts by SDK, route, operation and outcome."""
+import argparse
+import csv
+import io
+import json
+from pathlib import Path
+import re
+import sys
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from tools.serve_audit import file_receipt_matrix as previous
+from tools.serve_audit.creation_recovery_matrix import (
+    CHAT, COLUMNS, EVIDENCE, bound_record, require, sdk_index)
+
+DIRECTORY = 'serve-stored-write-matrix-20261218'
+WRITES = 'serve-stored-write-client-20261217'
+ORIGINAL = 'serve-stored-receipt-recovery-20261216'
+GUARD = 'serve-chat-history-guard-20261217'
+CREATION = 'serve-chat-creation-history-20261217'
+METADATA = 'serve-chat-metadata-readback-20261217'
+DETAIL = CHAT + '/{completion_id}'
+ROOT = '/v1/conversations'
+CONVERSATION = ROOT + '/{conversation_id}'
+APPEND = CONVERSATION + '/items'
+STALE = 'stored_chat_history_changed'
+READS = ['create-a', 'lookup-a', 'create-b', 'detail-b', 'messages-b',
+         'create-c', 'detail-c', 'messages-c', 'lookup-c', 'create-d']
+
+
+def inputs(evidence):
+    def load(stage, key):
+        return bound_record(evidence, stage, key+'.json.gz')
+
+    return dict(versions=sdk_index(evidence),
+                original=load(ORIGINAL, 'observation')['after']['business'],
+                writes=load(WRITES, 'results')['clients'],
+                guarded=load(METADATA, 'results')['results'],
+                guard_requests=load(GUARD, 'requests'), guard_wire=load(GUARD, 'wire'),
+                clients=load(CREATION, 'clients')['results'],
+                requests=load(CREATION, 'requests'), wire=load(CREATION, 'wire'),
+                readers=json.loads((evidence/DIRECTORY/'readers.json').read_bytes()))
+
+
+def route(path):
+    if path == ROOT:
+        return ROOT
+    if re.fullmatch(CHAT + r'/[a-zA-Z0-9_-]{1,128}', path):
+        return DETAIL
+    match = re.fullmatch(ROOT + r'/[a-zA-Z0-9_-]{1,128}(/items)?', path)
+    require(match, 'Unexpected write target')
+    return APPEND if match[1] else CONVERSATION
+
+
+def recovered_writes(original):
+    """Use the SDK fixture names as case labels, never as the consuming SDK."""
+    require(original['status'] == 'PASS', 'Missing accepted stored writes')
+    cases = {}
+    for request in original['requests']:
+        name, status = request['name'], request['status']
+        if not name.endswith('-lookup') and status != 409:
+            continue
+        require(request['method'] == 'POST' and name not in cases and
+                status in (200, 409) and request['stored'] and
+                json.loads(request['body']).get('q4t_replay_only') is True, 'Invalid recorded lookup')
+        reply = json.loads(original['wire'][name])
+        outcome = 'ok' if status == 200 else reply['error']['code']
+        cases[name] = (route(request['path']), outcome, 'offline_sdk', status)
+    require(len(cases) == 18, 'Incomplete native fixture set')
+    for i in range(3):
+        cases[f'query-{i}'] = (APPEND, 'ok', 'offline_variant', 200)
+    for error in ('object_reply_memory_exhausted', 'object_commit_unknown', 'object_write_memory_exhausted'):
+        cases[error] = (APPEND, error, 'offline_variant', 503)
+    cases['disconnect'] = (APPEND, 'disconnect', 'offline_variant', 0)
+    for name in ('first_id', 'last_id', 'has_more', 'text', 'count', 'type'):
+        cases['page-'+name] = (APPEND, 'protocol', 'offline_variant', 200)
+    for action, path in [('create', ROOT), ('conversation', CONVERSATION), ('chat', DETAIL)]:
+        for field in ('id', 'object', 'metadata'):
+            cases[action+'-'+field] = (path, 'protocol', 'offline_variant', 200)
+    return cases
+
+
+def guarded_writes(requests, wire):
+    by_name = {r['name']: r for r in requests}
+    require(len(by_name) == len(requests), 'Duplicate metadata request')
+    edit, ok, stale = (by_name[key] for key in ('edit-a', 'lookup-a', 'stale-lookup'))
+    detail = by_name['detail-a']
+    require(all(row['keyed'] and row['method'] == 'POST' and row['tenant'] == detail['tenant']
+                for row in (edit, ok, stale)), 'Unbound metadata receipt')
+    target = detail['path'] + '?q4t_history_id=' + detail['history'][0]
+    require(edit['path'] == target and edit['status'] == 200, 'Wrong original metadata write')
+    require(ok['path'] == stale['path'] == target and
+            re.fullmatch(CHAT + r'/[a-zA-Z0-9_-]+\?q4t_history_id=[0-9a-f]{32}', target),
+            'Changed metadata condition')
+    require(ok['status'] == 200 and stale['status'] == 409 and stale['retry'] == ['false']
+            and json.loads(wire['stale-lookup.wire'])['error']['code'] == STALE,
+            'Expected an explicitly non-retryable stale receipt')
+    lookup = dict(json.loads(wire['edit-a.request']), q4t_replay_only=True)
+    receipt = json.loads(wire['lookup-a.wire'])
+    require(lookup == json.loads(wire['lookup-a.request']) == json.loads(wire['stale-lookup.request'])
+            and receipt['metadata'] == lookup['metadata'] and detail['path'] == CHAT + '/' + receipt['id'],
+            'Different metadata or missing replay marker')
+    return {key: (DETAIL, outcome, source, status) for key, outcome, source, status in (
+        ('lookup', 'ok', 'offline_sdk', 200), ('stale', STALE, 'offline_sdk', 409),
+        ('lost', 'disconnect', 'offline_variant', 0), ('other-id', 'protocol', 'offline_variant', 200),
+        ('other-metadata', 'protocol', 'offline_variant', 200), ('escaped', 'ok', 'offline_variant', 200),
+        ('legacy', 'ok', 'offline_variant', 200))}
+
+
+def write_rows(sdk, mode, observed, cases, stage):
+    expected = [[name, values[1], 1] for name, values in cases.items()]
+    require(observed == expected, 'Missing, retried or misclassified stored write')
+    operation = 'lookup_' + ('sync' if mode == 'sync' else 'async')
+    for name, (path, outcome, source, status) in cases.items():
+        label = 'disconnect' if not status else f'{status}/{outcome}'
+        if stage == METADATA:
+            name = 'unconditional_control' if name == 'legacy' else 'history_'+name
+        yield ('POST', path, sdk, 'sdk_post', operation, 'json', name, source, 1, '0', label, stage)
+
+
+def check_history(requests, wire):
+    facts = {r['name']: r for r in requests}
+    require(len(facts) == len(requests) == 20, 'Ambiguous Thor requests')
+    require(all(len(facts['create-'+letter]['history']) == 1 for letter in 'abcd'),
+            'Missing or duplicate creation header')
+    tags = {letter: facts['create-'+letter]['history'][0] for letter in 'abcd'}
+    require(len(set(tags.values())) == 4 and all(re.fullmatch('[0-9a-f]{32}', t) for t in tags.values()),
+            'Distinct history tags required')
+    require(facts['create-a']['request_digest'] == facts['create-b']['request_digest'] and
+            wire['create-a.request'] == wire['create-b.request'], 'Expected identical JSON requests')
+    identity = json.loads(wire['create-a.request'])['request_id']
+    target = CHAT + '/' + identity
+    require(wire['create-a.wire'] == wire['lookup-a.wire'] and
+            wire['create-b.wire'] == wire['detail-b.wire'], 'Different JSON receipt')
+    stale = facts['stale-first-detail']
+    require(stale['method'] == 'GET' and stale['tenant'] == facts['create-a']['tenant'] and
+            stale['path'] == target+'?q4t_history_id='+tags['a'] and stale['status'] == 409 and
+            stale['retry'] == ['false'] and not stale['history'] and
+            json.loads(wire['stale-first-detail.wire'])['error']['code'] == STALE,
+            'Missing first-read conflict')
+    for name in READS:
+        row = facts[name]
+        tag = tags[name[-1]]
+        post = name.startswith(('create-', 'lookup-'))
+        stream = post and name[-1] in 'cd'
+        raw = wire[name+'.wire']
+        require(row['tenant'] == facts['create-a']['tenant'] and row['bytes'] == len(raw.encode())
+                and tag not in raw, 'Wrong tenant, payload length or history header in body')
+        require(row['history'] == [tag] and row['status'] == 200 and
+                row['media'] == ('text/event-stream' if stream else 'application/json'),
+                'Wrong tagged reply')
+        path = target + ('/messages' if name.startswith('messages-') else '')
+        require((row['method'], row['path']) == (('POST', CHAT) if post else
+                ('GET', path+'?q4t_history_id='+tag)), 'Guard dropped from read')
+        if post:
+            body = json.loads(wire[name+'.request'])
+            expected = json.loads(wire['create-'+name[-1]+'.request'])
+            if name.startswith('lookup-'):
+                expected['q4t_replay_only'] = True
+            require(body == expected and body['request_id'] == identity and body['store'] is True and
+                    body['stream'] is stream and row['keyed'] == (None if name == 'create-d' else name[-1]),
+                    'Chat key or lookup body changed')
+        if stream:
+            frames = [line[6:] for line in raw.splitlines() if line.startswith('data: ')]
+            require(len(frames) > 1 and frames[-1] == '[DONE]' and frames.count('[DONE]') == 1,
+                    'Incomplete SSE receipt')
+            events = [json.loads(frame) for frame in frames[:-1]]
+            detail = json.loads(wire['detail-'+name[-1]+'.wire'])
+            require(all(event['id'] == detail['id'] == identity for event in events) and
+                    events[-1]['usage'] == detail['usage'] and detail['usage']['completion_tokens'] > 0,
+                    'Wrong stream identity or usage')
+        elif name.startswith('messages-'):
+            messages = [{key: item[key] for key in ('role', 'content')} for item in json.loads(raw)['data']]
+            require(messages == json.loads(wire['create-'+name[-1]+'.request'])['messages'],
+                    'Different input history')
+        else:
+            require(json.loads(raw)['id'] == identity, 'Different completion')
+    return {name: tags[name[-1]] for name in READS if facts[name]['method'] == 'POST'}
+
+
+def history_rows(sdk, mode, summary, extra, tags):
+    python_async = sdk.startswith('python-') and mode == 'async'
+    fields = {'sync', 'async', 'history'} if sdk.startswith('python-') else {'async'}
+    require(extra.keys() == fields, 'Unexpected SDK reader set')
+    expected = [['stale-first-detail', 409, '0']]
+    if python_async:
+        expected += [[name, 200, '0'] for name in READS]
+        require(extra['history'] == tags, 'AsyncOpenAI history changed')
+    else:
+        require(summary['calls'] == READS and summary['history'] == tags, 'SDK lost its history binding')
+    require(extra[mode] == expected, 'Missing or retried first read')
+    yield ('GET', DETAIL, sdk, 'resource', 'retrieve_'+mode, 'json', 'stale_first_detail',
+           'offline_sdk', 1, '0', '409/'+STALE, DIRECTORY)
+    for name in READS:
+        action, key = name.split('-')
+        creating = action in ('create', 'lookup')
+        path = CHAT if creating else DETAIL + ('/messages' if action == 'messages' else '')
+        style = 'sse' if creating and key in 'cd' else 'json'
+        # The original reader asserted one call per step but did not record
+        # X-Stainless-Retry-Count. An empty cell preserves that distinction.
+        yield ('POST' if creating else 'GET', path, sdk, 'resource', action+'_'+mode, style,
+               'history_'+name, 'offline_sdk', 1, '0' if python_async else '',
+               '200/same_history', DIRECTORY if python_async else CREATION)
+
+
+def rows(versions, original, writes, guarded, guard_requests, guard_wire, clients, requests, wire, readers):
+    require(set(versions) == writes.keys() == readers.keys() == clients.keys()-{'standalone'},
+            'SDK set changed')
+    original_cases = recovered_writes(original)
+    history_cases = guarded_writes(guard_requests, guard_wire)
+    tags = check_history(requests, wire)
+    for sdk in versions:
+        entry = guarded['after-metadata-'+sdk]
+        modes = {'sync', 'async'} if sdk.startswith('python-') else {'node'}
+        require(entry['sdk'] == sdk and entry['cases'].keys() == writes[sdk].keys() == modes,
+                'Unexpected SDK or operation set')
+        for method in sorted(modes):
+            yield from write_rows(sdk, method, writes[sdk][method], original_cases, WRITES)
+            yield from write_rows(sdk, method, entry['cases'][method], history_cases, METADATA)
+            mode = 'sync' if method == 'sync' else 'async'
+            yield from history_rows(sdk, mode, clients[sdk], readers[sdk], tags)
+
+
+def build(evidence=EVIDENCE):
+    prefix = previous.build(evidence)
+    require(prefix.encode() == (evidence/previous.DIRECTORY/'matrix.csv').read_bytes(),
+            'Published creation matrix changed')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(rows(**inputs(evidence)))
+    return stream.getvalue()
+
+
+def select(table, *, sdk=None, path=None, operation=None, error_code=None):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator='\n')
+    writer.writeheader()
+    for row in csv.DictReader(io.StringIO(table)):
+        if any(value is not None and row[key] != value for key, value in
+               [('sdk', sdk), ('path', path), ('operation', operation)]):
+            continue
+        if error_code is None or row['outcome'].split('/')[-1] == error_code:
+            writer.writerow(row)
+    return output.getvalue()
+
+
+if __name__ == '__main__':
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--check', action='store_true', help='Verify the entire published table')
+    cli.add_argument('--sdk')
+    cli.add_argument('--path')
+    cli.add_argument('--operation')
+    cli.add_argument('--error-code')
+    opts = cli.parse_args()
+    if opts.check and any(v is not None for v in (opts.sdk, opts.path, opts.operation, opts.error_code)):
+        cli.error('--check verifies the full table and cannot be combined with filters')
+    table = build()
+    if opts.check:
+        require((EVIDENCE/DIRECTORY/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+    else:
+        print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
+                     error_code=opts.error_code), end='')

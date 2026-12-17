@@ -2,7 +2,7 @@
 
 ## 找回未收到 ID 的 Chat
 
-按[组合表](evidence/serve-chat-recovery-matrix-20261217/matrix.csv)选择 `/v1/chat/completions` 和 `lookup_sync` 或 `lookup_async`。仅查询时关闭自动重试。已删除、缺少键记录或其他租户的答复均不能触发自动重建。
+按[组合表](evidence/serve-stored-write-matrix-20261218/matrix.csv)选择 `/v1/chat/completions` 和 `lookup_sync` 或 `lookup_async`。仅查询时关闭自动重试。已删除、缺少键记录或其他租户的答复均不能触发自动重建。
 
 [项目查询示例](evidence/serve-project-turn-recovery-20261217/README.md)会在连续中断后保留已核对且信息更完整的工具事件。保留整个私有目录。单份 `received` 文件上限 1 MiB，替换时需为新旧两份留足空间。冲突时停止分派并核对原操作。旧任务可续接，无法补回过去未保存的片段。
 
@@ -17,6 +17,8 @@
 接入时先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文的单项归档分别记录当时的测试版本。需要检查旧任务时，保留创建任务时使用的源码和原始回包。
 
 ## 从已存 Chat 恢复输入历史
+
+收到 `409 stored_chat_history_changed` 时停止读取，保留原标识，核对记录的归属。不要去掉条件重新取页或分派工具。可查[首次读取与元数据冲突](evidence/serve-stored-write-matrix-20261218/README.md)。
 
 独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。查回时使用原始 POST 目标、原键和原始元数据。查询串的百分号编码也要保留。409 或断线时禁止去掉条件重试。
 

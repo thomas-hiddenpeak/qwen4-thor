@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+按 [SDK、路径、操作和错误码](evidence/serve-stored-write-matrix-20261218/README.md) 可查询 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。使用 `python3 -IB tools/serve_audit/stored_write_matrix.py --error-code stored_chat_history_changed` 可同时查到元数据 POST 和首次 GET 的 20 条冲突记录。
+
 独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。查回时使用原始 POST 目标、原键和原始元数据。查询串的百分号编码也要保留。409 或断线时禁止去掉条件重试。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。
 
 独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。4 版 Python SDK 使用 `with_raw_response.create` 取响应头，2 版 Node SDK 使用独立客户端。七个读取端合计 70 次离线 HTTP 回放。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
@@ -522,7 +524,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先看[创建恢复矩阵](evidence/serve-file-recovery-matrix-20261217/README.md)，可按[SDK、接口和恢复操作](evidence/serve-file-recovery-matrix-20261217/matrix.csv)筛选。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
+断线后先看[写入恢复矩阵](evidence/serve-stored-write-matrix-20261218/README.md)，可按[SDK、接口和恢复操作](evidence/serve-stored-write-matrix-20261218/matrix.csv)筛选。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

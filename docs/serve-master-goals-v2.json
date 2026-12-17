@@ -5673,7 +5673,8 @@
         "evidence/serve-sdk-stored-turn-20261217/README.md",
         "evidence/serve-chat-store-handoff-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
-        "evidence/serve-chat-metadata-readback-20261217/README.md"
+        "evidence/serve-chat-metadata-readback-20261217/README.md",
+        "evidence/serve-stored-write-matrix-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12239,7 +12240,8 @@
         "evidence/serve-stored-turn-inputs-20261217/README.md",
         "evidence/serve-sdk-stored-turn-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
-        "evidence/serve-chat-metadata-readback-20261217/README.md"
+        "evidence/serve-chat-metadata-readback-20261217/README.md",
+        "evidence/serve-stored-write-matrix-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18501,7 +18503,8 @@
         "evidence/serve-sdk-stored-turn-20261217/README.md",
         "evidence/serve-chat-store-handoff-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
-        "evidence/serve-chat-metadata-readback-20261217/README.md"
+        "evidence/serve-chat-metadata-readback-20261217/README.md",
+        "evidence/serve-stored-write-matrix-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -36948,6 +36951,25 @@
           "paired_metadata_cases": 70,
           "paired_framing_cases": 27,
           "malformed_lengths_rejected": 18,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "stored_write_matrix": {
+          "level": 1,
+          "verification": "evidence/serve-stored-write-matrix-20261218/change-validation.json",
+          "evidence": "evidence/serve-stored-write-matrix-20261218/README.md",
+          "source_base": "9b2117913476487cbce4b5e172641dbf6b3eaba3",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "sdk_versions": 6,
+          "prior_published_rows": 358,
+          "reused_sdk_rows": 530,
+          "new_in_memory_requests": 50,
+          "sdk_modes": 10,
+          "stale_first_detail": 10,
+          "unit_tests": 8,
+          "matrix": "evidence/serve-stored-write-matrix-20261218/matrix.csv",
           "installed": false,
           "whole_task_complete": false
         }

@@ -6,6 +6,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
+**断线处理**　[写入恢复矩阵](evidence/serve-stored-write-matrix-20261218/README.md)可按 SDK、路径、操作和错误码筛选。首次读取旧历史时十个入口均在 409 后停止。L1 已验，可直接查阅，无需发行。
+
 **当前独立客户端**　独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。802 项 L1 回归和 97 组新旧包对照通过，复用实机回包，未启动模型。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。客户端可以直接交付，需要条件写入的部署仍按同一 L3 存储窗口验收。
 
 **上一版创建标识**　独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。独立包 L1 已完成。下表七项保留各自的启动条件。
