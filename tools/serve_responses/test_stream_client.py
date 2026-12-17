@@ -240,6 +240,21 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                         await recover_stored_write_async(client, target, body, **self.options())
                     lookup.post.assert_not_called()
 
+    async def test_transport_params_cannot_change_a_write_receipt(self):
+        from unittest.mock import Mock
+        client = Mock()
+        lookup = client.with_options.return_value
+        lookup.default_query = {}
+        lookup._client.params = {'extra': '1'}
+        for path, body in [(self.root, {}), (self.target, dict(items=[])),
+                           (self.root+'/conv_a', dict(metadata={})),
+                           ('/v1/chat/completions/user_id', dict(metadata=None))]:
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                recover_stored_write(client, path, body, **self.options())
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                await recover_stored_write_async(client, path, body, **self.options())
+        lookup.post.assert_not_called()
+
     async def test_null_metadata_and_empty_page(self):
         from unittest.mock import Mock, AsyncMock
         client = Mock()
@@ -262,6 +277,30 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
     receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
+
+    async def test_recovery_rejects_implicit_selectors_before_transport(self):
+        from unittest.mock import Mock
+        request = dict(background=True, input='Q')
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        for base, sdk, http in [('?extra=1', {}, {}), ('#fragment', {}, {}),
+                                ('', {'include[]': 'reasoning.encrypted_content'}, {}),
+                                ('', {}, {'stream': 'true'})]:
+            client = Mock()
+            copy = client.with_options.return_value
+            copy.base_url = 'https://q4t.invalid/gateway/v1' + base
+            copy.default_query = sdk
+            copy._client.params = http
+            for sync, asynchronous, opts in [
+                    (recover_stored_response, recover_stored_response_async, lookup),
+                    (retrieve_stored_response, retrieve_stored_response_async,
+                     dict(response_id='resp_a', retrieval_include=['web_search_call.results'])),
+                    (cancel_background_response, cancel_background_response_async, dict(response_id='resp_a'))]:
+                with self.subTest(base=base, defaults=sdk, params=http, method=sync.__name__):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                        sync(client, request, **opts)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                        await asynchronous(client, request, **opts)
+            self.assertFalse(copy.responses.mock_calls)
 
     async def test_cancel_rejects_unsafe_target_before_sdk(self):
         from unittest.mock import Mock

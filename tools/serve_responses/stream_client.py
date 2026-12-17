@@ -4560,13 +4560,26 @@ def _recovered(resource, original, response_id):
     return resource
 
 
+def _recovery_client(client, response_id=None):
+    # The SDK and its HTTP client can each inject query parameters. Even
+    # an empty caller query is significant for a receipt or a GET projection.
+    lookup = client.with_options(max_retries=0)
+    base = str(getattr(lookup, 'base_url', ''))
+    sdk = getattr(lookup, 'default_query', None)
+    transport = getattr(getattr(lookup, '_client', None), 'params', None)
+    if ('?' in base or '#' in base or
+            any(isinstance(params, Mapping) and params for params in (sdk, transport))):
+        raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
+    return lookup
+
+
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False,
                             response_id=None, tool_history=None, mcp_approval_requests=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = dict(request=original, response_id=response_id, tool_history=tool_history,
                   mcp_approval_requests=mcp_approval_requests)
-    reply = client.with_options(max_retries=0).responses.create(**options)
+    reply = _recovery_client(client, response_id).responses.create(**options)
     if original.get('stream'):
         with reply as events:
             checked = (_recovery_event(event, original, response_id) for event in events)
@@ -4580,7 +4593,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = dict(request=original, response_id=response_id, tool_history=tool_history,
                   mcp_approval_requests=mcp_approval_requests)
-    reply = await client.with_options(max_retries=0).responses.create(**options)
+    reply = await _recovery_client(client, response_id).responses.create(**options)
     if original.get('stream'):
         async with reply as events:
             checked = (_recovery_event(event, original, response_id) async for event in events)
@@ -4675,17 +4688,6 @@ def _write_lookup(target, request, key, capabilities):
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
     return options, (route, identifier, original, includes)
-
-
-def _write_client(client):
-    lookup = client.with_options(max_retries=0)
-    # An empty query is also part of the receipt identity. Some SDKs append
-    # the resource path inside an existing base URL query or fragment.
-    defaults = getattr(lookup, 'default_query', None)
-    base = str(getattr(lookup, 'base_url', ''))
-    if (isinstance(defaults, Mapping) and defaults) or '?' in base or '#' in base:
-        raise ResponseStreamProtocolError('Unexpected SDK query on stored write lookup', None)
-    return lookup
 
 
 def _write_value_matches(actual, expected):
@@ -4903,14 +4905,14 @@ def _write_receipt(reply, route, identifier, original, includes):
 def recover_stored_write(client, target, request, *, key, capabilities):
     """Look up the original write. Preserve any q4t_history_id in the exact /v1 target."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = _write_client(client).post(target[3:], **options)
+    reply = _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
 async def recover_stored_write_async(client, target, request, *, key, capabilities):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = await _write_client(client).post(target[3:], **options)
+    reply = await _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
@@ -4951,7 +4953,7 @@ def retrieve_stored_response(client, request, *, response_id, multi_agent=False,
     """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = client.with_options(max_retries=0).responses.retrieve(response_id, **options)
+    reply = _recovery_client(client, response_id).responses.retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -4960,7 +4962,7 @@ async def retrieve_stored_response_async(client, request, *, response_id, multi_
     """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = await client.with_options(max_retries=0).responses.retrieve(response_id, **options)
+    reply = await _recovery_client(client, response_id).responses.retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -4978,7 +4980,7 @@ def cancel_background_response(client, request, *, response_id, multi_agent=Fals
                                tool_history=None, mcp_approval_requests=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = client.with_options(max_retries=0).responses.cancel(response_id, **options)
+    reply = _recovery_client(client, response_id).responses.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -4986,7 +4988,7 @@ async def cancel_background_response_async(client, request, *, response_id, mult
                                            tool_history=None, mcp_approval_requests=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = await client.with_options(max_retries=0).responses.cancel(response_id, **options)
+    reply = await _recovery_client(client, response_id).responses.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
