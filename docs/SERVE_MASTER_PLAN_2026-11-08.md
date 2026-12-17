@@ -10,6 +10,8 @@
 
 ## A07、A08、A11、A12、Q01 和 Q02 的项目工具恢复
 
+[Responses 创建与输入计数](evidence/serve-responses-generation-graph-20261217/README.md)的发送前校验已修复 294 个误收和 42 个误拒。576 个案例中有 574 个不同输入。严格参数、回答结构与内联工具选择共 2,436 次判定与原生一致。L1 通过，返回资源、独立客户端和设备 rev792 未变。依赖会话和搜索结果的目录仍需原生解析。
+
 [项目回答断线核对](evidence/serve-project-answer-prefix-20261217/README.md)通过 Thor L2。同步 Python 查询在收到 `7` 后退出，换进程以原 ID 取回 `792`，工具只读一次。新任务逐条保存已核对的事件，拒绝改写消息 ID 或文本的结果。旧任务仅能核对当时保存的信息。示例使用完整源码和配套创建回执，设备 rev792 仍为停止态。
 
 [项目查询连续中断恢复](evidence/serve-project-turn-recovery-20261217/README.md)通过 Thor L2。Responses 已知 ID 用 GET，未收到 ID 用原键查询。四版 Python SDK 跨进程续接，两项任务各读一次、均答 792。Chat 再次断线后也核对新收到的工具 ID 和参数。完整源码提供示例。设备 rev792 仍为停止态，尚无创建回执。

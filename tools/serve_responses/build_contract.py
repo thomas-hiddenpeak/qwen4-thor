@@ -118,6 +118,67 @@ def text_metadata_bounds(definitions, graph, prefix=''):
                                      **{'x-q4t-max-utf8-bytes': 1024})
 
 
+def generation_inputs(definitions, create, count):
+    """Apply the generation dialect only to live Responses request fields."""
+    from tools.serve_protocol.build_contract import (
+        ascii_identifier, generation_root_schema, present, schema_node, text_name, when)
+
+    def resolve(value):
+        return definitions[value['$ref'].split('/')[-1]]
+
+    definitions['schemaNode'] = schema_node()
+    # An explicit strict function is checked during normalization, even
+    # when disabled or deferred. Omission/null triggers native inference.
+    # Tool results use their own dialect, independent of input parameters.
+    parameters = nullable(dict(type='object', properties=dict(properties=dict(type='object'))))
+    definitions['response_function_arguments'] = dict(
+        properties=dict(parameters=parameters),
+        **when(present('strict', dict(const=True)), {
+            'properties': dict(parameters=nullable(generation_root_schema())),
+            'x-q4t-generation-schema': 'parameters'}))
+    arguments = ref('response_function_arguments')
+    public = dict(name=text_name(), allowed_callers=dict(
+        minItems=1, maxItems=2, uniqueItems=True))
+    # The SDK shares the array and the top-level function with returned
+    # resources. Only requests may omit the two fields filled by the server.
+    collection, = resolve(create['properties']['tools'])['anyOf']
+    variants = resolve(resolve(collection)['items'])['anyOf']
+    tools = []
+    for variant in variants:
+        tool = resolve(variant)
+        tag = resolve(tool['properties']['type']).get('const')
+        if tag in ('function', 'custom'):
+            tool = copy.deepcopy(tool)
+            tool.setdefault('allOf', []).append(dict(properties=public))
+            if tag == 'function':
+                for field in ('parameters', 'strict'):
+                    tool['required'].remove(field)
+                tool['allOf'].append(arguments)
+            definitions['response_request_' + tag] = tool
+            variant = ref('response_request_' + tag)
+        elif tag == 'namespace':
+            tool = copy.deepcopy(tool)
+            tool['properties']['name'] = text_name()
+            children = tool['properties']['tools']
+            children.update(minItems=1, maxItems=128, items=dict(properties=public,
+                **when(present('type', dict(const='function')), arguments)))
+            definitions['response_request_namespace'] = tool
+            variant = ref('response_request_namespace')
+        tools.append(variant)
+    definitions['response_request_tools'] = dict(type='array', maxItems=128, items=dict(anyOf=tools))
+    create['properties']['tools'] = ref('response_request_tools')
+    count['properties']['tools'] = nullable(ref('response_request_tools'))
+
+    definitions['response_generation_format'] = when(present('type', dict(const='json_schema')), {
+        'properties': dict(schema=generation_root_schema(), name=ascii_identifier(64)),
+        'x-q4t-generation-schema': 'schema'})
+    for body in (create, count):
+        body['x-q4t-response-tools'] = True
+        body['allOf'].append(dict(properties=dict(
+            tool_choice=dict(properties=dict(tools=dict(minItems=1))),
+            text=dict(properties=dict(format=ref('response_generation_format'))))))
+
+
 def schema(graph):
     assert graph['profile'] == 'q4t-openai-application-types-v1'
     definitions = graph_definitions(graph)
@@ -719,6 +780,7 @@ def schema(graph):
     from tools.serve_responses.prompt_contract import definitions as prompt_definitions
     session = definitions['realtime_'+str(realtime['roots']['session'])]
     definitions.update(prompt_definitions(request['properties'], session['properties']))
+    generation_inputs(definitions, request, root('input_tokens_request'))
     # Preserve the independent SDK types. Only resolved Responses resources
     # must report a concrete version. Transcription prompts are plain text.
     for owner, shape in ((request, 'prompt_reference'), (session, 'prompt_reference'),

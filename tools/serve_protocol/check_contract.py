@@ -15,6 +15,7 @@ from tools.examples.chat_client import ProtocolError, chat_file_size
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.generation_schema import generation_schema
+from tools.serve_protocol.response_tools import response_tools
 from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
 ROOT = build_contract.ROOT
@@ -501,6 +502,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-completion-candidates": completion_candidates,
                 "x-q4t-tool-selection": tool_selection,
                 "x-q4t-generation-schema": generation_schema,
+                "x-q4t-response-tools": response_tools,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
@@ -532,6 +534,7 @@ def load_validators():
     request = lambda route: spec["paths"][route]["post"]["requestBody"]["content"]["application/json"]["schema"]
     return {key: Validator(request(route), registry=registry) for key, route in
         (("chat", "/v1/chat/completions"), ("completion", "/v1/completions"),
+         ("responses", "/v1/responses"), ("input_tokens", "/v1/responses/input_tokens"),
          ("cancel", "/v1/requests/cancel"),
          ("preflight", "/v1/chat/preflight"))}
 

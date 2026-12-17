@@ -9054,7 +9054,7 @@
           ]
         },
         "tools": {
-          "$ref": "#/$defs/859"
+          "$ref": "#/$defs/response_request_tools"
         },
         "top_logprobs": {
           "anyOf": [
@@ -9253,6 +9253,24 @@
           }
         },
         {
+          "properties": {
+            "tool_choice": {
+              "properties": {
+                "tools": {
+                  "minItems": 1
+                }
+              }
+            },
+            "text": {
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/response_generation_format"
+                }
+              }
+            }
+          }
+        },
+        {
           "if": {
             "required": [
               "q4t_replay_only"
@@ -9269,7 +9287,8 @@
             }
           }
         }
-      ]
+      ],
+      "x-q4t-response-tools": true
     },
     "657": {
       "anyOf": [
@@ -16388,7 +16407,14 @@
           "$ref": "#/$defs/1164"
         },
         "tools": {
-          "$ref": "#/$defs/1166"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/response_request_tools"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "truncation": {
           "$ref": "#/$defs/1167"
@@ -16416,8 +16442,27 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "tool_choice": {
+              "properties": {
+                "tools": {
+                  "minItems": 1
+                }
+              }
+            },
+            "text": {
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/response_generation_format"
+                }
+              }
+            }
+          }
         }
-      ]
+      ],
+      "x-q4t-response-tools": true
     },
     "1159": {
       "anyOf": [
@@ -73745,6 +73790,1015 @@
       "required": [],
       "additionalProperties": false
     },
+    "schemaNode": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "object",
+                "array",
+                "string",
+                "integer",
+                "number",
+                "boolean",
+                "null"
+              ]
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 7,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "object",
+                  "array",
+                  "string",
+                  "integer",
+                  "number",
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 5000,
+          "additionalProperties": {
+            "$ref": "#/$defs/schemaNode"
+          }
+        },
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "const": false
+        },
+        "items": {
+          "$ref": "#/$defs/schemaNode"
+        },
+        "minItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "maxItems": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "minLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "exclusiveMinimum": {
+          "type": "number"
+        },
+        "exclusiveMaximum": {
+          "type": "number"
+        },
+        "multipleOf": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "date-time",
+            "time",
+            "date",
+            "duration",
+            "email",
+            "hostname",
+            "ipv4",
+            "ipv6",
+            "uuid"
+          ]
+        },
+        "enum": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "uniqueItems": true
+        },
+        "const": {},
+        "default": {},
+        "examples": {
+          "type": "array"
+        },
+        "anyOf": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/schemaNode"
+          }
+        },
+        "$ref": {
+          "type": "string",
+          "pattern": "^#"
+        },
+        "$defs": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/schemaNode"
+          }
+        },
+        "$comment": {
+          "type": "string"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {}
+              }
+            },
+            {
+              "required": [
+                "$ref"
+              ],
+              "properties": {
+                "$ref": {}
+              }
+            },
+            {
+              "required": [
+                "anyOf"
+              ],
+              "properties": {
+                "anyOf": {}
+              }
+            },
+            {
+              "required": [
+                "enum"
+              ],
+              "properties": {
+                "enum": {}
+              }
+            },
+            {
+              "required": [
+                "const"
+              ],
+              "properties": {
+                "const": {}
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "properties"
+                ],
+                "properties": {
+                  "properties": {}
+                }
+              },
+              {
+                "allOf": [
+                  {
+                    "required": [
+                      "type"
+                    ],
+                    "properties": {
+                      "type": {
+                        "anyOf": [
+                          {
+                            "const": "object"
+                          },
+                          {
+                            "type": "array",
+                            "contains": {
+                              "const": "object"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "$ref"
+                          ],
+                          "properties": {
+                            "$ref": {}
+                          }
+                        },
+                        {
+                          "required": [
+                            "anyOf"
+                          ],
+                          "properties": {
+                            "anyOf": {}
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "additionalProperties"
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "anyOf": [
+                      {
+                        "const": "array"
+                      },
+                      {
+                        "type": "array",
+                        "contains": {
+                          "const": "array"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "$ref"
+                      ],
+                      "properties": {
+                        "$ref": {}
+                      }
+                    },
+                    {
+                      "required": [
+                        "anyOf"
+                      ],
+                      "properties": {
+                        "anyOf": {}
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "items"
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {}
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "anyOf": [
+                        {
+                          "const": "object"
+                        },
+                        {
+                          "type": "array",
+                          "contains": {
+                            "const": "object"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "properties"
+                  ],
+                  "properties": {
+                    "properties": {}
+                  }
+                },
+                {
+                  "required": [
+                    "required"
+                  ],
+                  "properties": {
+                    "required": {}
+                  }
+                },
+                {
+                  "required": [
+                    "additionalProperties"
+                  ],
+                  "properties": {
+                    "additionalProperties": {}
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {}
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "anyOf": [
+                        {
+                          "const": "array"
+                        },
+                        {
+                          "type": "array",
+                          "contains": {
+                            "const": "array"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {}
+                  }
+                },
+                {
+                  "required": [
+                    "minItems"
+                  ],
+                  "properties": {
+                    "minItems": {}
+                  }
+                },
+                {
+                  "required": [
+                    "maxItems"
+                  ],
+                  "properties": {
+                    "maxItems": {}
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {}
+                }
+              },
+              {
+                "not": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "anyOf": [
+                        {
+                          "const": "string"
+                        },
+                        {
+                          "type": "array",
+                          "contains": {
+                            "const": "string"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "minLength"
+                  ],
+                  "properties": {
+                    "minLength": {}
+                  }
+                },
+                {
+                  "required": [
+                    "maxLength"
+                  ],
+                  "properties": {
+                    "maxLength": {}
+                  }
+                },
+                {
+                  "required": [
+                    "pattern"
+                  ],
+                  "properties": {
+                    "pattern": {}
+                  }
+                },
+                {
+                  "required": [
+                    "format"
+                  ],
+                  "properties": {
+                    "format": {}
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {}
+                }
+              },
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "anyOf": [
+                            {
+                              "const": "number"
+                            },
+                            {
+                              "type": "array",
+                              "contains": {
+                                "const": "number"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "anyOf": [
+                            {
+                              "const": "integer"
+                            },
+                            {
+                              "type": "array",
+                              "contains": {
+                                "const": "integer"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "minimum"
+                  ],
+                  "properties": {
+                    "minimum": {}
+                  }
+                },
+                {
+                  "required": [
+                    "maximum"
+                  ],
+                  "properties": {
+                    "maximum": {}
+                  }
+                },
+                {
+                  "required": [
+                    "exclusiveMinimum"
+                  ],
+                  "properties": {
+                    "exclusiveMinimum": {}
+                  }
+                },
+                {
+                  "required": [
+                    "exclusiveMaximum"
+                  ],
+                  "properties": {
+                    "exclusiveMaximum": {}
+                  }
+                },
+                {
+                  "required": [
+                    "multipleOf"
+                  ],
+                  "properties": {
+                    "multipleOf": {}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "response_function_arguments": {
+      "properties": {
+        "parameters": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "properties": {
+                  "type": "object"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "strict"
+        ],
+        "properties": {
+          "strict": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameters": {
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/schemaNode"
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "$ref"
+                        ],
+                        "properties": {
+                          "$ref": {}
+                        }
+                      },
+                      {
+                        "allOf": [
+                          {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "object"
+                              }
+                            }
+                          },
+                          {
+                            "not": {
+                              "required": [
+                                "anyOf"
+                              ],
+                              "properties": {
+                                "anyOf": {}
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "x-q4t-generation-schema": "parameters"
+      }
+    },
+    "response_request_function": {
+      "type": "object",
+      "properties": {
+        "allowed_callers": {
+          "$ref": "#/$defs/192"
+        },
+        "async": {
+          "$ref": "#/$defs/157"
+        },
+        "defer_loading": {
+          "$ref": "#/$defs/157"
+        },
+        "description": {
+          "$ref": "#/$defs/20"
+        },
+        "name": {
+          "$ref": "#/$defs/3"
+        },
+        "output_schema": {
+          "$ref": "#/$defs/196"
+        },
+        "parameters": {
+          "$ref": "#/$defs/198"
+        },
+        "strict": {
+          "$ref": "#/$defs/200"
+        },
+        "type": {
+          "$ref": "#/$defs/201"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f<>]"
+              },
+              "x-q4t-max-utf8-bytes": 256
+            },
+            "allowed_callers": {
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/response_function_arguments"
+        }
+      ]
+    },
+    "response_request_custom": {
+      "type": "object",
+      "properties": {
+        "allowed_callers": {
+          "$ref": "#/$defs/192"
+        },
+        "async": {
+          "$ref": "#/$defs/157"
+        },
+        "defer_loading": {
+          "$ref": "#/$defs/157"
+        },
+        "description": {
+          "$ref": "#/$defs/27"
+        },
+        "format": {
+          "$ref": "#/$defs/353"
+        },
+        "name": {
+          "$ref": "#/$defs/3"
+        },
+        "type": {
+          "$ref": "#/$defs/361"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "not": {
+                "pattern": "[\\u0000-\\u001f\\u007f<>]"
+              },
+              "x-q4t-max-utf8-bytes": 256
+            },
+            "allowed_callers": {
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "response_request_namespace": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/3"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f<>]"
+          },
+          "x-q4t-max-utf8-bytes": 256
+        },
+        "tools": {
+          "$ref": "#/$defs/408",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "not": {
+                  "pattern": "[\\u0000-\\u001f\\u007f<>]"
+                },
+                "x-q4t-max-utf8-bytes": 256
+              },
+              "allowed_callers": {
+                "minItems": 1,
+                "maxItems": 2,
+                "uniqueItems": true
+              }
+            },
+            "if": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "function"
+                }
+              }
+            },
+            "then": {
+              "$ref": "#/$defs/response_function_arguments"
+            }
+          }
+        },
+        "type": {
+          "$ref": "#/$defs/369"
+        }
+      },
+      "required": [
+        "description",
+        "name",
+        "tools",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "response_request_tools": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/response_request_function"
+          },
+          {
+            "$ref": "#/$defs/202"
+          },
+          {
+            "$ref": "#/$defs/229"
+          },
+          {
+            "$ref": "#/$defs/231"
+          },
+          {
+            "$ref": "#/$defs/239"
+          },
+          {
+            "$ref": "#/$defs/330"
+          },
+          {
+            "$ref": "#/$defs/response_request_custom"
+          },
+          {
+            "$ref": "#/$defs/370"
+          },
+          {
+            "$ref": "#/$defs/372"
+          },
+          {
+            "$ref": "#/$defs/382"
+          },
+          {
+            "$ref": "#/$defs/388"
+          },
+          {
+            "$ref": "#/$defs/399"
+          },
+          {
+            "$ref": "#/$defs/402"
+          },
+          {
+            "$ref": "#/$defs/403"
+          },
+          {
+            "$ref": "#/$defs/406"
+          },
+          {
+            "$ref": "#/$defs/response_request_namespace"
+          }
+        ]
+      }
+    },
+    "response_generation_format": {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "json_schema"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "schema": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/schemaNode"
+              },
+              {
+                "anyOf": [
+                  {
+                    "required": [
+                      "$ref"
+                    ],
+                    "properties": {
+                      "$ref": {}
+                    }
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "object"
+                          }
+                        }
+                      },
+                      {
+                        "not": {
+                          "required": [
+                            "anyOf"
+                          ],
+                          "properties": {
+                            "anyOf": {}
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "not": {
+              "pattern": "[^A-Za-z0-9_-]"
+            }
+          }
+        },
+        "x-q4t-generation-schema": "schema"
+      }
+    },
     "agent_0": {
       "type": "object",
       "properties": {
@@ -74870,7 +75924,7 @@
           ]
         },
         "tools": {
-          "$ref": "#/$defs/859"
+          "$ref": "#/$defs/response_request_tools"
         },
         "top_logprobs": {
           "anyOf": [
@@ -75079,6 +76133,24 @@
           }
         },
         {
+          "properties": {
+            "tool_choice": {
+              "properties": {
+                "tools": {
+                  "minItems": 1
+                }
+              }
+            },
+            "text": {
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/response_generation_format"
+                }
+              }
+            }
+          }
+        },
+        {
           "if": {
             "required": [
               "q4t_replay_only"
@@ -75095,7 +76167,8 @@
             }
           }
         }
-      ]
+      ],
+      "x-q4t-response-tools": true
     },
     "agent_history_response_compact": {
       "type": "object",
@@ -75296,7 +76369,14 @@
           "$ref": "#/$defs/1164"
         },
         "tools": {
-          "$ref": "#/$defs/1166"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/response_request_tools"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "truncation": {
           "$ref": "#/$defs/1167"
@@ -75324,8 +76404,27 @@
               }
             }
           }
+        },
+        {
+          "properties": {
+            "tool_choice": {
+              "properties": {
+                "tools": {
+                  "minItems": 1
+                }
+              }
+            },
+            "text": {
+              "properties": {
+                "format": {
+                  "$ref": "#/$defs/response_generation_format"
+                }
+              }
+            }
+          }
         }
-      ]
+      ],
+      "x-q4t-response-tools": true
     },
     "agent_history_input_items_list": {
       "type": "object",

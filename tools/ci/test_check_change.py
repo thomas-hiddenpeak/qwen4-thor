@@ -117,6 +117,10 @@ class ImpactTests(unittest.TestCase):
     def test_generation_schema_uses_focused_suite_without_changing_native_risk(self):
         for path in (gate.CONTRACT_BUILDER, 'tools/serve_protocol/generation_schema.py',
                      'tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py',
+                     'tools/serve_protocol/response_tools.py', 'tools/serve_responses/build_contract.py',
+                     'docs/serve-application-v1.schema.json',
+                     'src/server/responses_input.cpp', 'src/server/responses_plan.cpp',
+                     'src/server/responses_tokens.cpp',
                      'src/server/schema_graph.cpp', 'src/server/output_constraints.cpp',
                      'src/server/output_schema.cpp', 'src/server/legacy_tools.cpp', *gate.CHAT_SCHEMAS):
             with self.subTest(source=path):
