@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+[Responses 创建与计数](../../docs/evidence/serve-responses-generation-graph-20261217/README.md#使用)可用 `load_validators()` 返回的 `responses` 和 `input_tokens` 检查。`x-q4t-response-tools` 核对内联声明、命名空间和直接选择，动态目录由服务端解析。
+
 [生成结构校验](../../docs/evidence/serve-nested-chat-fields-20261217/README.md)中的 `x-q4t-generation-schema` 核对当前回答或严格函数自己的引用、必填字段、长度、嵌套深度和枚举总量。普通 JSON Schema 库会忽略此扩展。
 
 [生成请求检查](../../docs/evidence/serve-candidate-inputs-20261217/README.md)需要同版声明和配套校验器。`x-q4t-tool-selection` 对照本轮声明，`x-q4t-distinct-token-ids` 按十进制值去重，`x-q4t-completion-candidates` 计算整批候选总数。

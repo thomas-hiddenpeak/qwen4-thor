@@ -60,6 +60,8 @@
 
 ## Responses 历史消息的输入校验
 
+[Responses 创建与输入计数](evidence/serve-responses-generation-graph-20261217/README.md)的发送前校验已修复 294 个误收和 42 个误拒。576 个案例中有 574 个不同输入。严格参数、回答结构与内联工具选择共 2,436 次判定与原生一致。L1 通过，返回资源、独立客户端和设备 rev792 未变。
+
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。设备仍为 rev792。
 
 ## Chat 输入准入复核

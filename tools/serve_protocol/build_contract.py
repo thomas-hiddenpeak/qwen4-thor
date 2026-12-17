@@ -122,6 +122,13 @@ def schema_node():
     return node
 
 
+def generation_root_schema():
+    # The effective root after following local references must be an object.
+    # A reference itself may carry sibling constraints, including anyOf.
+    return dict(allOf=[ref("schemaNode"), dict(anyOf=[present("$ref"),
+        dict(allOf=[present("type", dict(const="object")), {"not": present("anyOf")}])])])
+
+
 def audio_part_limit(limit):
     # Standard JSON Schema can count audio parts in each array. The companion
     # also enforces the shared totals across messages.
@@ -235,10 +242,7 @@ def chat_schema():
     legacy_active = dict(anyOf=[present(key, {"not": dict(type="null")})
                                for key in ("functions", "function_call")])
     node = schema_node()
-    # The effective root after following local references must be an object.
-    # A reference itself may carry sibling constraints, including anyOf.
-    root_schema = dict(allOf=[ref("schemaNode"), dict(anyOf=[present("$ref"),
-        dict(allOf=[present("type", dict(const="object")), {"not": present("anyOf")}])])])
+    root_schema = generation_root_schema()
     output = obj(dict(name=safe, description=dict(type="string"),
         strict=dict(type=["boolean", "null"]), schema=root_schema), ("name", "schema"))
     output["x-q4t-generation-schema"] = "schema"

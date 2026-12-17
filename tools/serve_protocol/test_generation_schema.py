@@ -1,5 +1,6 @@
 """Generation graph acceptance, independent from the native worker."""
 from decimal import Decimal
+import json
 import unittest
 
 from jsonschema import Draft202012Validator
@@ -128,6 +129,86 @@ class GenerationSchema(unittest.TestCase):
         for data in (dict(required=[{}]), dict(type=[{}]), {"$ref": []}, {"$defs": None},
                      dict(required=None), dict(properties=[]), dict(anyOf="x"), dict(items=False)):
             self.assertFalse(self.chat.is_valid(output(dict(closed(), **data))))
+
+    def responses(self, valid, **kwargs):
+        for endpoint in ("responses", "input_tokens"):
+            with self.subTest(endpoint=endpoint, request=kwargs):
+                request = dict(input="read", **kwargs)
+                self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+
+    def test_responses_disabled_deferred_and_namespaced_strict(self):
+        fn = dict(type="function", name="read", parameters=MISSING)
+        bad = dict(fn, strict=True)
+        group = dict(type="namespace", name="project", description="docs")
+        for tool in (bad, dict(bad, defer_loading=True), dict(group, tools=[bad])):
+            self.responses(False, tools=[tool], tool_choice="none")
+        for tool in (fn, dict(fn, strict=None), dict(fn, strict=False),
+                     dict(bad, parameters=None), dict(type="function", name="read"),
+                     dict(bad, parameters=closed(), output_schema=MISSING)):
+            self.responses(True, tools=[tool])
+            self.responses(True, tools=[dict(group, tools=[tool])])
+        for params in (2, dict(properties=[])):
+            self.responses(False, tools=[dict(group, tools=[dict(fn, parameters=params)])])
+
+    def test_response_format_and_lookup(self):
+        spec = dict(type="json_schema", name="answer", schema=MISSING)
+        self.responses(True, text=dict(format=spec))
+        self.responses(False, text=dict(format=dict(spec, name="x"*65)))
+        self.responses(False, text=dict(format=dict(spec, schema={"$ref": "#"})))
+        self.responses(False, text=dict(format=dict(spec, strict=True)))
+        request = dict(input="read", q4t_replay_only=True, text=dict(format=spec))
+        self.routes["responses"].validate(request)
+        self.assertFalse(self.routes["input_tokens"].is_valid(request))
+        self.assertFalse(self.routes["responses"].is_valid(dict(request, store=False)))
+        request["text"]["format"]["strict"] = True
+        self.assertFalse(self.routes["responses"].is_valid(request))
+        self.routes["input_tokens"].validate(dict(input="x", text=None, tools=None))
+        for field in ("text", "tools"):
+            self.assertFalse(self.routes["responses"].is_valid(dict(input="x", **{field: None})))
+
+    def test_response_input_defaults_do_not_change_returned_resources(self):
+        app = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())
+        definitions = app["$defs"]
+        def field(name):
+            body = definitions[definitions[name]["$ref"].split("/")[-1]]
+            return Validator({"$defs": definitions, "allOf": [body["properties"]["tools"]]})
+        tool = dict(type="function", name="read", parameters=closed(), strict=True)
+        for name in ("response", "response_create", "input_tokens_request"):
+            check = field(name)
+            check.validate([tool])
+            for missing in ("strict", "parameters"):
+                value = {k: v for k, v in tool.items() if k != missing}
+                self.assertEqual(check.is_valid([value]), name != "response")
+
+    def test_response_inline_tool_selection(self):
+        ref = dict(type="function", name="read")
+        group = dict(type="namespace", name="a", description="lookup", tools=[ref])
+        groups = [group, dict(group, name="b")]
+        qualified = dict(ref, name="a.read")
+        self.responses(False, tools=groups, tool_choice=ref)
+        self.responses(True, tools=groups, tool_choice=qualified)
+        self.responses(True, tools=[*groups, ref], tool_choice=ref)
+        self.responses(False, tools=[group, group])
+        self.responses(False, tools=[dict(group, tools=[ref, dict(ref, type="custom")])])
+        self.responses(False, tools=[dict(ref, allowed_callers=["direct", "direct"])])
+        for choices in ([], [ref, qualified], [dict(ref, type="custom")]):
+            self.responses(False, tools=[group], tool_choice=dict(
+                type="allowed_tools", mode="auto", tools=choices))
+        # Stored prompts may supply a declaration at expansion time. The
+        # count operation has no prompt field.
+        request = dict(input="read", tool_choice=ref, prompt=dict(id="docs"))
+        self.routes["responses"].validate(request)
+        self.assertFalse(self.routes["input_tokens"].is_valid(request))
+
+    def test_response_names_and_compilation(self):
+        tool = dict(type="function", name="查询")
+        self.responses(False, tools=[tool])
+        self.responses(True, tools=[tool], tool_choice="none")
+        self.responses(True, tools=[dict(tool, strict=False)])
+        self.responses(True, tools=[dict(tool, defer_loading=True)])
+        self.responses(True, tools=[dict(tool, name="q4t_ns_查询")])
+        self.responses(True, tools=[dict(type="namespace", name="项目", description="",
+                                         tools=[tool])], tool_choice=dict(tool, name="项目.查询"))
 
 
 if __name__ == "__main__":

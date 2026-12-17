@@ -2633,7 +2633,8 @@
         "evidence/serve-chat-reply-integrity-20261216/README.md",
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
-        "evidence/serve-nested-chat-fields-20261217/README.md"
+        "evidence/serve-nested-chat-fields-20261217/README.md",
+        "evidence/serve-responses-generation-graph-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -2753,7 +2754,8 @@
         "evidence/serve-optional-high-20261214/README.md",
         "evidence/serve-chat-structured-receipt-20261215/README.md",
         "evidence/serve-reader-formats-20261216/README.md",
-        "evidence/serve-nested-chat-fields-20261217/README.md"
+        "evidence/serve-nested-chat-fields-20261217/README.md",
+        "evidence/serve-responses-generation-graph-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "46d7bf70b59c811466d1e34e3d51acf5fa9eaee0d6dcae57e67f399afeba699e",
@@ -3140,7 +3142,8 @@
         "evidence/serve-history-text-metadata-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
-        "evidence/serve-project-answer-prefix-20261217/README.md"
+        "evidence/serve-project-answer-prefix-20261217/README.md",
+        "evidence/serve-responses-generation-graph-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -12077,7 +12080,8 @@
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-candidate-inputs-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
-        "evidence/serve-nested-chat-fields-20261217/README.md"
+        "evidence/serve-nested-chat-fields-20261217/README.md",
+        "evidence/serve-responses-generation-graph-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20682,7 +20686,8 @@
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-candidate-inputs-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
-        "evidence/serve-nested-chat-fields-20261217/README.md"
+        "evidence/serve-nested-chat-fields-20261217/README.md",
+        "evidence/serve-responses-generation-graph-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35834,6 +35839,28 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Chat response and compiled strict tool schema relationships. Nested fields checked against the native CPU planner with private audio history resolved separately."
+        },
+        "responses_generation_graph": {
+          "level": 1,
+          "verification": "evidence/serve-responses-generation-graph-20261217/change-validation.json",
+          "evidence": "evidence/serve-responses-generation-graph-20261217/README.md",
+          "source_base": "d110b42d3055af32c5d4cce6caffb24862bc29f1",
+          "registered_revision": 792,
+          "installed": false,
+          "cases": 576,
+          "unique_inputs": 574,
+          "accepted": 232,
+          "refused": 344,
+          "comparisons": 2436,
+          "prior_false_accepts": 294,
+          "prior_false_rejects": 42,
+          "receipt_checks": 864,
+          "contracts": 109,
+          "unchanged_definitions": 4867,
+          "changed_runtime": false,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Responses creation and input counting. Explicit strict argument and text generation graphs, inline namespaces and tool selection. Dynamic catalogs and result validation stay with the native server."
         }
       }
     },

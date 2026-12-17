@@ -204,6 +204,10 @@ def select(paths, root=ROOT):
         jobs.add(unit_for(CANDIDATE_SUITE))
     if (CHAT_SCHEMAS | {CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py',
             'tools/serve_protocol/generation_schema.py', 'tools/serve_protocol/cases.py',
+            'tools/serve_protocol/response_tools.py', 'tools/serve_responses/build_contract.py',
+            'docs/serve-application-v1.schema.json',
+            'src/server/responses_input.cpp', 'src/server/responses_plan.cpp',
+            'src/server/responses_tokens.cpp',
             'src/server/output_constraints.cpp', 'src/server/legacy_tools.cpp',
             'src/server/output_schema.cpp', 'src/server/schema_graph.cpp'}).intersection(paths):
         jobs.add(unit_for(GENERATION_SUITE))

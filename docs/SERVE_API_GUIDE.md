@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+[Responses 创建与计数](evidence/serve-responses-generation-graph-20261217/README.md#使用)会核对显式严格参数，即使工具已禁用或延迟加载。请求可省略函数的 `strict` 和 `parameters`，由服务端补齐。同名函数在不同命名空间内用 `project.read` 这类限定名选择。计数不接收 `prompt` 或 `q4t_replay_only`。
+
 [严格函数和回答结构的发送前检查](evidence/serve-nested-chat-fields-20261217/README.md#使用)需要同一提交的配套校验器。严格对象要关闭额外属性，并把每个字段列入 `required`。可以用包含 `null` 的类型表示允许空值。非空工具白名单在编译后才筛选，名单外的严格函数也须提供合法参数结构。
 
 [工具选择与增量流](SERVE_TOOL_STREAM_2026-11-08.md)支持

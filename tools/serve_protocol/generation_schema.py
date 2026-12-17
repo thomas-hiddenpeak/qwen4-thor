@@ -1,4 +1,4 @@
-"""Cross-node rules for the native generation dialect in Chat requests."""
+"""Cross-node rules for the native Chat and Responses generation dialect."""
 import re
 from urllib.parse import unquote
 
