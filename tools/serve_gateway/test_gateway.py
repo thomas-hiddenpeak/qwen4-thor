@@ -180,34 +180,48 @@ class GatewayTests(unittest.TestCase):
             self.assertIn('if ($q4t_bad_write_header) { return 400; }', text)
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
-            for field, expected in (
-                    ('x_stainless_retry_count', ['chat/completions', 'responses',
-                        'chat/completions/chatcmpl-a', 'agents/sessions',
-                        'agents/sessions/agent_session_example',
-                        'agents/sessions/agent_session_example/events',
-                        'conversations', 'conversations/conv_a', 'conversations/conv_a/items']),
-                    ('idempotency_key', ['chat/completions', 'responses', 'responses?beta=true',
-                        'chat/completions/chatcmpl-a', 'conversations',
-                        'conversations/conv_a', 'conversations/conv_a/items?include=example',
-                        'agents/environments',
-                        'agents/sessions/agent_session_example/events'])):
-                rules = re.findall(r'"~(.*?)" \$http_' + field + ';', text)
-                self.assertEqual(len(rules), 5 if field == 'idempotency_key' else 4)
-                for suffix in expected:
-                    self.assertTrue(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
-                if field == 'idempotency_key':
-                    for suffix in ('agents/sessions', 'agents/sessions/agent_session_example'):
-                        self.assertFalse(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
-                for path in ('GET:/v1/conversations/conv_a', 'GET:/v1/chat/completions',
-                             'POST:/v1/agents/sessions/agent_session_example/items',
-                             'POST:/v1/agents/sessions/agent_session_/events',
-                             'GET:/v1/responses',
-                             'POST:/v1/chat/preflight', 'POST:/v1/responses/input_tokens',
-                             'POST:/v1/responses/resp_a/cancel', 'POST:/v1/responses/compact',
-                             'POST:/v1/conversations/conv_a/items/item_a',
-                             'GET:/v1/conversations/conv_a/items',
-                             'GET:/v1/agents/sessions/agent_session_example/events'):
-                    self.assertFalse(any(re.fullmatch(r, path) for r in rules))
+            for header, variable, total in (
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 19),
+                    ('Idempotency-Key', 'idempotency_key', 15)):
+                rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
+                self.assertEqual(len(rules), total)
+                # Exercise the actual generated expressions, including negative
+                # method/route pairs and raw query suffixes.
+                def matches(method, path):
+                    return sum(bool(re.fullmatch(rule, method+':'+path)) for rule in rules)
+
+                for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+                    paths = json.loads((g.API_CONTRACT.parent/filename).read_bytes())['paths']
+                    declared = 0
+                    for template, operations in paths.items():
+                        path = re.sub(r'\{(\w+)\}', lambda m: {
+                            'session_id': 'agent_session_1', 'eval_id': 'eval_one',
+                            'run_id': 'evalrun_one', 'completion_id': 'chatcmpl-a',
+                        }.get(m[1], 'obj_1'), template)
+                        for method, op in operations.items():
+                            if method not in ('get', 'post', 'delete', 'put', 'patch'):
+                                continue
+                            params = [v for v in op.get('parameters', [])
+                                      if v.get('in') == 'header' and v['name'] == header]
+                            self.assertLessEqual(len(params), 1)
+                            declared += len(params)
+                            for suffix in ('', '?q4t_replay_only=true'):
+                                expected = (len(params) if not suffix or
+                                            path != '/v1/agents/environments' else 0)
+                                self.assertEqual(matches(method.upper(), path+suffix), expected,
+                                                 (filename, method, path+suffix, header))
+                            if header == 'X-Stainless-Retry-Count' and params:
+                                self.assertFalse(params[0]['required'])
+                                self.assertEqual(params[0]['schema'], dict(
+                                    type='integer', minimum=0, maximum=4294967295))
+                                self.assertEqual(op['responses']['409']['headers']
+                                                 ['X-Should-Retry']['schema']['enum'], ['false'])
+                    self.assertEqual(declared, total)
+                for suffix in ('agents/sessions/agent_session_/events',
+                               'chat/completions/../files', 'uploads//parts',
+                               'uploads/a%2fb/parts', 'uploads/'+'a'*129+'/parts',
+                               'evals/eval_/runs', 'files#anything'):
+                    self.assertEqual(matches('POST', '/v1/'+suffix), 0)
 
     def test_control_and_data_have_separate_complete_bounds(self):
         text=g.render(self.p,self.folder)
@@ -259,7 +273,7 @@ class GatewayTests(unittest.TestCase):
                 g.check_backend(self.folder,dict(policy=dict(upstream_port=18124)))
 
 
-class SessionRetryRoutes(unittest.TestCase):
+class WriteHeaderRoutes(unittest.TestCase):
     """Check the real request received by the CPU peer on both entrypoints."""
 
     def check_forwarding(self, *, ingress=None, nginx=None):
@@ -275,7 +289,10 @@ class SessionRetryRoutes(unittest.TestCase):
         session = root+'/agent_session_1'
         events = session+'/events'
         count, key = 'X-Stainless-Retry-Count', 'Idempotency-Key'
-        fields = {'OpenAI-Beta': 'agents=v1', count: '2', key: 'event-once'}
+        both = {count: ['2'], key: ['event-once']}
+        retry = {count: ['2']}
+        conv = '/v1/conversations/conv_a'
+        chat = '/v1/chat/completions/chatcmpl-a'
         received = []
 
         class Capture(stack.servers[0].RequestHandlerClass):
@@ -287,25 +304,46 @@ class SessionRetryRoutes(unittest.TestCase):
         for server in stack.servers:
             server.RequestHandlerClass = Capture
         for method, path, expected in (
-                ('POST', root, {count: ['2']}),
-                ('POST', session, {count: ['2']}),
-                ('POST', events, {count: ['2'], key: ['event-once']}),
+                ('POST', root, retry),
+                ('POST', session, retry),
+                ('POST', events, both),
+                ('POST', '/v1/batches', both),
+                ('POST', '/v1/evals', both),
+                ('POST', '/v1/evals/eval_one', both),
+                ('POST', '/v1/evals/eval_one/runs', both),
+                ('POST', '/v1/files?q4t_replay_only=true', both),
+                ('POST', '/v1/uploads?q4t_replay_only=true', both),
+                ('POST', '/v1/uploads/upload_a/parts?q4t_replay_only=true', both),
+                ('DELETE', chat+'?q4t_history_id=source', retry),
+                ('DELETE', conv, retry),
+                ('DELETE', conv+'/items/item_a', retry),
+                ('POST', '/v1/batches/batch_a/cancel', {}),
+                ('POST', '/v1/uploads/upload_a/complete', {}),
                 ('GET', session, {}),
                 ('GET', session+'/items', {})):
             with self.subTest(method=method, path=path):
                 received.clear()
-                status, _, _ = stack.request(path=path, method=method, extra=fields)
+                fields = {count: '2', key: 'event-once'}
+                body = b'{}' if method == 'POST' else None
+                if path.startswith(root):
+                    fields['OpenAI-Beta'] = 'agents=v1'
+                if path.split('?')[0] == '/v1/files' or '/parts?' in path:
+                    fields['Content-Type'] = 'multipart/form-data; boundary=sample'
+                    body = (b'--sample\r\nContent-Disposition: form-data; name="file"; '
+                            b'filename="fixture.txt"\r\n\r\nfixture\r\n--sample--\r\n')
+                status, _, _ = stack.request(body, path=path, method=method, extra=fields)
                 self.assertEqual(status, 200)
                 row = stack.application_requests[-1]
                 self.assertEqual(row['path'], path)
-                self.assertEqual(row['openai_beta'], 'agents=v1')
+                if path.startswith(root):
+                    self.assertEqual(row['openai_beta'], 'agents=v1')
                 self.assertEqual(received, [expected])
 
     @unittest.skipUnless(os.environ.get('Q4T_INGRESS'), 'requires a built q4t-ingress')
-    def test_native_session_retry_headers(self):
+    def test_native_write_headers(self):
         self.check_forwarding(ingress=Path(os.environ['Q4T_INGRESS']).resolve(strict=True))
 
-    def test_nginx_session_retry_headers(self):
+    def test_nginx_write_headers(self):
         self.check_forwarding(nginx=optional_nginx_binary())
 
 

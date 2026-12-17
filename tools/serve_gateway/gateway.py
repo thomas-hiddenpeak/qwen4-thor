@@ -315,29 +315,8 @@ def validate_routes():
     return sha(API_CONTRACT)
 
 
-def route_map():
-    """Raw URI routes, without decoding or rewriting IDs and query values."""
-    rows = ['    "~^'+re.escape(method+':'+path)+'$" '+lane+';'
-            for path, (method, lane) in ROUTES.items()]
-    rows.extend('    "~^'+method+':/v1/models/[^?#]+$" control;'
-                for method in DYNAMIC_ROUTES['/v1/models/{model}'])
-    # Static POST operations are reserved names, not retrievable Response IDs.
-    rows.append('    "~^(GET|DELETE):/v1/responses/(compact|input_tokens)'
-                '(?:[?][^#]*)?$" "";')
-    # The exact call_id query attaches an observer under a separate capacity.
-    # Keep this before the general Realtime primary rule (first regex wins).
-    rows.append('    "~^GET:/v1/realtime[?]call_id=rtc_[A-Za-z0-9_-]{1,124}$" sideband;')
-    for method, path, lane in APPLICATION_ROUTES:
-        if (method, path) == ('GET', '/v1/responses'):
-            rows.append('    "~^GET:/v1/responses$" realtime;')
-            continue
-        if path == '/v1/chatkit/attachments/{session_id}/{file_id}/preview':
-            rows.append(f'    "~^{CHATKIT_PREVIEW}$" {lane};')
-            continue
-        if path == '/v1/chatkit/attachments/{session_id}/{file_id}':
-            rows.append(f'    "~^{CHATKIT_TRANSFER}$" {lane};')
-            continue
-        pattern = '/'.join('agent_[A-Za-z0-9_-]{1,122}' if part == '{agent_id}' else
+def route_pattern(path):
+    return '/'.join('agent_[A-Za-z0-9_-]{1,122}' if part == '{agent_id}' else
                            'eval_[A-Za-z0-9_-]{1,123}' if part == '{eval_id}' else
                            'char_[A-Za-z0-9_-]{1,123}' if part == '{character_id}' else
                            '[A-Za-z0-9_-]+' if part == '{id}' and path.startswith('/v1/safety/') else
@@ -367,8 +346,63 @@ def route_map():
                            'turn_[A-Za-z0-9_-]{1,123}' if part == '{turn_id}' else
                            '[A-Za-z0-9_-]{1,128}' if part.startswith('{')
                            else re.escape(part) for part in path.split('/'))
+
+
+def route_map():
+    """Raw URI routes, without decoding or rewriting IDs and query values."""
+    rows = ['    "~^'+re.escape(method+':'+path)+'$" '+lane+';'
+            for path, (method, lane) in ROUTES.items()]
+    rows.extend('    "~^'+method+':/v1/models/[^?#]+$" control;'
+                for method in DYNAMIC_ROUTES['/v1/models/{model}'])
+    # Static POST operations are reserved names, not retrievable Response IDs.
+    rows.append('    "~^(GET|DELETE):/v1/responses/(compact|input_tokens)'
+                '(?:[?][^#]*)?$" "";')
+    # The exact call_id query attaches an observer under a separate capacity.
+    # Keep this before the general Realtime primary rule (first regex wins).
+    rows.append('    "~^GET:/v1/realtime[?]call_id=rtc_[A-Za-z0-9_-]{1,124}$" sideband;')
+    for method, path, lane in APPLICATION_ROUTES:
+        if (method, path) == ('GET', '/v1/responses'):
+            rows.append('    "~^GET:/v1/responses$" realtime;')
+            continue
+        if path == '/v1/chatkit/attachments/{session_id}/{file_id}/preview':
+            rows.append(f'    "~^{CHATKIT_PREVIEW}$" {lane};')
+            continue
+        if path == '/v1/chatkit/attachments/{session_id}/{file_id}':
+            rows.append(f'    "~^{CHATKIT_TRANSFER}$" {lane};')
+            continue
+        pattern = route_pattern(path)
         rows.append('    "~^'+method+':'+pattern+'(?:[?][^#]*)?$" '+lane+';')
     return '\n'.join(rows)
+
+
+# These writes support both an owner-scoped receipt and a retry count.
+# Keep this table independent of the on-disk spec at runtime. Tests compare
+# each rendered header against the public operations in both OpenAPI files.
+STORED_POSTS = (
+    '/v1/chat/completions', '/v1/chat/completions/{completion_id}',
+    '/v1/responses', '/v1/conversations', '/v1/conversations/{conversation_id}',
+    '/v1/conversations/{conversation_id}/items', '/v1/batches',
+    '/v1/files', '/v1/uploads', '/v1/uploads/{upload_id}/parts',
+    '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs',
+    '/v1/agents/sessions/{session_id}/events',
+)
+RETRY_POSTS = STORED_POSTS + ('/v1/agents/sessions', '/v1/agents/sessions/{session_id}')
+RETRY_DELETES = (
+    '/v1/chat/completions/{completion_id}', '/v1/conversations/{conversation_id}',
+    '/v1/conversations/{conversation_id}/items/{item_id}',
+)
+KEY_POSTS = STORED_POSTS + ('/v1/agents/environments',)
+
+
+def write_header_map(variable, header, posts, deletes=()):
+    rows = ['  map "$request_method:$request_uri" $'+variable+' {', '    default "";']
+    for method, paths in (('POST', posts), ('DELETE', deletes)):
+        for path in paths:
+            # Environment prewarm uses an exact target. Other application
+            # routes may carry a retrieval or conditional query.
+            query = '' if path == '/v1/agents/environments' else '(?:[?][^#]*)?'
+            rows.append(f'    "~^{method}:{route_pattern(path)}{query}$" $http_{header};')
+    return '\n'.join([*rows, '  }'])
 
 
 def retry_maps():
@@ -376,27 +410,12 @@ def retry_maps():
     # authorization subrequest. A locally generated error can follow dispatch.
     # A retry count can veto an unkeyed stored write. Never turn duplicate
     # counts or a hop-by-hop override into an apparently fresh operation.
-    return r'''  map "$request_method:$upstream_bytes_sent" $q4t_no_retry {
+    dispatch = r'''  map "$request_method:$upstream_bytes_sent" $q4t_no_retry {
     default "";
     "~^(POST|PUT|PATCH|DELETE):[1-9]" false;
   }
-  map $q4t_no_retry $q4t_retry_after { default 1; false ""; }
-  map "$request_method:$uri" $q4t_stored_retry_count {
-    default "";
-    "~^POST:/v1/chat/completions(/[A-Za-z0-9_-]{1,128})?$" $http_x_stainless_retry_count;
-    "~^POST:/v1/responses$" $http_x_stainless_retry_count;
-    "~^POST:/v1/agents/sessions(/agent_session_[A-Za-z0-9_-]{1,114}(/events)?)?$" $http_x_stainless_retry_count;
-    "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?$" $http_x_stainless_retry_count;
-  }
-  map "$request_method:$request_uri" $q4t_write_key {
-    default "";
-    "~^POST:/v1/chat/completions(/[A-Za-z0-9_-]{1,128})?(?:[?][^#]*)?$" $http_idempotency_key;
-    "~^POST:/v1/responses(?:[?][^#]*)?$" $http_idempotency_key;
-    "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?(?:[?][^#]*)?$" $http_idempotency_key;
-    "~^POST:/v1/agents/sessions/agent_session_[A-Za-z0-9_-]{1,114}/events(?:[?][^#]*)?$" $http_idempotency_key;
-    "~^POST:/v1/agents/environments$" $http_idempotency_key;
-  }
-  map "$http_connection,$http_trailer" $q4t_late_write_header {
+  map $q4t_no_retry $q4t_retry_after { default 1; false ""; }'''
+    validate = r'''  map "$http_connection,$http_trailer" $q4t_late_write_header {
     default 0;
     "~*(^|,)[ \t]*(x-stainless-retry-count|idempotency-key)[ \t]*(,|$)" 1;
   }
@@ -404,6 +423,11 @@ def retry_maps():
     default 1;
     "~^0:[0-9]*$" 0;
   }'''
+    return '\n'.join((dispatch,
+        write_header_map('q4t_stored_retry_count', 'x_stainless_retry_count',
+                         RETRY_POSTS, RETRY_DELETES),
+        write_header_map('q4t_write_key', 'idempotency_key', KEY_POSTS),
+        validate))
 
 
 def write_proxy_headers():
