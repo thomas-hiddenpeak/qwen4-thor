@@ -6,7 +6,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**当前独立客户端**　独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。[核验记录](evidence/serve-chat-history-guard-20261217/README.md)含独立包 L1 和服务源码 L2。组合读取依赖新版服务的历史标识及条件查询。已登记 rev794 的主备包保持停止，继续使用唯一完成 ID。
+**当前独立客户端**　独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。338 项 L1 回归通过，54 组离线对照保留 21 组合法恢复，拒绝旧包误收的 33 组。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。不增加发行批次或实机启动。
+
+**组合读取与服务端条件**　独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。[核验记录](evidence/serve-chat-history-guard-20261217/README.md)含独立包 L1 和服务源码 L2。组合读取依赖新版服务的历史标识及条件查询。已登记 rev794 的主备包保持停止，继续使用唯一完成 ID。
 
 **上一版分页校验**　独立包 `782f5967924e` 和仓库内的 Chat、Files 分页助手在交付页面或缩页重试前[检查响应长度](evidence/serve-page-framing-20261217/README.md)。636 组模拟传输对照中，保留 212 组合法读取，拒绝 256 组长度不符的成功页，168 组异常拒绝均未续读。沿用历史标识检查。Files 助手随仓库源码交付，独立包覆盖 Chat 和 Responses。无需等待设备发行。
 

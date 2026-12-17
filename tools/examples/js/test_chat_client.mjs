@@ -73,7 +73,7 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
 
 test('storedTurn checks the detail identity before delivering any messages', async () => {
   const { id, pages, source } = storedTrace(), a = '0'.repeat(32), b = 'b'.repeat(32);
-  const input = { ...request(true), request_id: id, store: true };
+  const input = { ...request(true), request_id: id, store: true, messages: source };
   for (const [expectedHistoryId, tags, ok] of [
     [undefined, [a, a, a], true], [a, [a, a, a], true], [undefined, [undefined], false],
     [a, [b], false], [undefined, [a, undefined], false], [a, [a, b], false], [a, [a, a, b], false],
@@ -97,6 +97,53 @@ test('storedTurn checks the detail identity before delivering any messages', asy
     for (const options of [{ expectedHistoryId: 'bad' }, { pageSize: 0 }, { expectedCount: false }])
       await assert.rejects(api.storedTurn(id, input, options), ProtocolError);
     assert.equal(paths.length, tags.length);
+  }
+});
+
+test('storedTurn checks input identity and exact arguments before returning the answer', async () => {
+  const { id, pages, source } = storedTrace();
+  const input = { ...request(true), request_id: id, store: true };
+  delete input.messages;
+  const first = pages[0].data[0], prompt = first.content;
+  const single = { ...pages[0], data: [first], last_id: first.id, has_more: false };
+  let calls = 0;
+  const read = (parts, fields, mutate, options) => {
+    const replies = [{ ...jsonResponse(), id }, ...parts];
+    const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture',
+      fetchImpl: async () => {
+        calls++;
+        mutate?.();
+        return new Response(stringifyJson(replies.shift()), {
+          headers: { 'Content-Type': 'application/json', 'X-Q4T-Chat-History': 'a'.repeat(32) } });
+      } });
+    return api.storedTurn(id, { ...input, ...fields }, options);
+  };
+  for (const fields of [{ messages: source, prompt }, { prompt: null }, { messages: null },
+    { messages: [] }, { messages: [null] }]) await assert.rejects(read([], fields), ProtocolError);
+  await assert.rejects(read([], { messages: source }, undefined, { expectedCount: 1 }), ProtocolError);
+  assert.equal(calls, 0);
+  assert.deepEqual((await read([single], { prompt })).messages, source.slice(0, 1));
+  await assert.rejects(read([single], { prompt: 'wrong' }), /input mismatch/);
+  await assert.rejects(read([single], { messages: source }), /incomplete/);
+
+  const messages = structuredClone(source);
+  messages[0].name = messages[1].refusal = null;
+  delete messages[3].content;
+  const saved = structuredClone(messages);
+  assert.deepEqual((await read(pages, { messages })).messages, source);
+  assert.deepEqual(messages, saved);
+  messages[4].content = 'different result';
+  await assert.rejects(read(pages, { messages }, () => { messages[4].content = source[4].content; }),
+    /input mismatch/);
+
+  const args = { n: 9007199254740993n, flag: true, d: new ExactJsonNumber('0.30000000000000001') };
+  pages[1].data[1].tool_calls[0].function.arguments = args;
+  const fn = messages[3].tool_calls[0].function;
+  fn.arguments = { flag: true, d: new ExactJsonNumber('30000000000000001e-17'), n: args.n };
+  await read(pages, { messages });
+  for (const change of [{ n: 9007199254740992n }, { flag: 1 }, { d: 0.3 }]) {
+    fn.arguments = { ...args, ...change };
+    await assert.rejects(read(pages, { messages }), /input mismatch/);
   }
 });
 

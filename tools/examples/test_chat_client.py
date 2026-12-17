@@ -143,6 +143,62 @@ class StoredChatRecovery(unittest.TestCase):
                     agent.stored_turn(cid, body, **options)
             send.assert_not_called()
 
+    def test_stored_turn_checks_the_original_input_before_returning_tools(self):
+        cid, pages, original = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/v1")
+        body = dict(model="qwen3.8-flash-next", store=True, request_id=cid,
+                    tools=deepcopy(LOOKUP_TOOLS))
+        first = pages[0]["data"][0]
+        prompt = first["content"]
+        single = dict(pages[0], data=[first], last_id=first["id"], has_more=False)
+
+        def read(source, inputs, mutate=None, **options):
+            calls = iter([whole(identifier=cid), *source])
+
+            def open_response(*_args):
+                if mutate:
+                    mutate()
+                response = Response(client.dump_json(next(calls)).encode(), "application/json")
+                response.headers["X-Q4T-Chat-History"] = "a" * 32
+                return response
+
+            with patch.object(agent, "_open", side_effect=open_response):
+                return agent.stored_turn(cid, dict(body, **inputs), **options)
+
+        self.assertEqual(read([single], dict(prompt=prompt))["messages"], original[:1])
+        with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
+            read([single], dict(prompt="wrong"))
+        with patch.object(agent, "_open") as send:
+            for fields in (dict(messages=original, prompt="q"), dict(prompt=None),
+                           dict(messages=None), dict(messages=[]), dict(messages=[None])):
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_turn(cid, dict(body, **fields))
+            with self.assertRaises(client.ProtocolError):
+                agent.stored_turn(cid, dict(body, messages=original), expected_count=1)
+            send.assert_not_called()
+
+        source = deepcopy(original)
+        source[0]["name"] = source[1]["refusal"] = None
+        del source[3]["content"]
+        saved = deepcopy(source)
+        self.assertEqual(read(pages, dict(messages=source))["messages"], original)
+        self.assertEqual(source, saved)
+        source[4]["content"] = "different result"
+        with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
+            read(pages, dict(messages=source), lambda: source[4].update(original[4]))
+        with self.assertRaisesRegex(client.ProtocolError, "incomplete"):
+            read([single], dict(messages=original))
+
+        args = {"n": 9007199254740993, "flag": True, "d": Decimal("0.30000000000000001")}
+        pages[1]["data"][1]["tool_calls"][0]["function"]["arguments"] = args
+        fn = source[3]["tool_calls"][0]["function"]
+        fn["arguments"] = dict(reversed(list(args.items())))
+        read(pages, dict(messages=source))
+        for change in (dict(n=9007199254740992), dict(flag=1), dict(d=0.3)):
+            fn["arguments"] = dict(args, **change)
+            with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
+                read(pages, dict(messages=source))
+
     def test_stored_history_is_bound_before_exposing_a_tool_turn(self):
         cid, pages, original = self.capture()
         agent = client.ChatClient("https://q4t.invalid/v1")

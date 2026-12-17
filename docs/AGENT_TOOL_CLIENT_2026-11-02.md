@@ -18,6 +18,8 @@
 
 ## 从已存 Chat 恢复输入历史
 
+独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。请传入实际发送的 `messages` 或原始字符串 `prompt`，客户端会在读取前留存副本并推导消息数。显式条数冲突会在发出 GET 前失败。缺少这两项时无法核对原始输入。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
+
 独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。
 原请求须启用 `store`。两种调用都会先读取详情，再把详情标识带到每一页，共用一次读取时限。
 若此前已经确认目标，请把保存的标识作为 `expected_history_id` 或 `expectedHistoryId` 传入。
@@ -46,7 +48,7 @@ const { completion, messages, historyId } = await api.storedTurn(
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-chat-history-guard-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-stored-turn-inputs-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)
