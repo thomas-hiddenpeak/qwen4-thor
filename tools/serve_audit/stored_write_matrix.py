@@ -896,6 +896,74 @@ def with_sessions(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+BROWSER = 'serve-chatkit-browser-retry-20261218'
+
+
+def browser_rows(versions, observed):
+    import base64
+
+    clients, wire = observed['clients'], observed['wire']
+    business = observed['observation']['after']['business']
+    require(clients.keys()==set(versions) and business['status']=='PASS' and
+            business['sdk_requests']==40 and not business['errors'], 'Incomplete ChatKit run')
+    thread = business['answers']['thread']
+    require(re.fullmatch('cthr_[a-zA-Z0-9_-]+',thread), 'Invalid ChatKit thread')
+    files = set()
+    for sdk in versions:
+        client = clients[sdk]
+        lang, version = sdk.split('-')
+        modes = {'sync','async'} if lang=='python' else {'async'}
+        require(client['version']==version and client['reports'].keys()==modes,
+                'Changed ChatKit SDK or mode')
+        for mode, results in sorted(client['reports'].items()):
+            label = sdk+'-'+mode
+            require(results.keys()=={'title','upload'}, 'Missing ChatKit operation')
+            for name, path, style in [('title','/v1/chatkit','json'),
+                                      ('upload','/v1/chatkit/attachments','multipart')]:
+                report = results[name]
+                require(report['code']==UNKNOWN and len(report['attempts'])==2,
+                        'Missing or extra browser attempt')
+                first, second = report['attempts']
+                require(first['status']==200 and second['status']==409 and second['stop']==['false']
+                        and second['reply']['error']['code']==UNKNOWN, 'Browser write was repeated')
+                for index, request in enumerate(report['attempts']):
+                    require(request['count']==str(index) and request['method']=='POST' and
+                            request['path']==path, 'Changed browser target or retry count')
+                    if name=='upload':
+                        check_upload(request, 'file', 'release.txt', label.encode())
+                    else:
+                        require(json.loads(base64.b64decode(request['body'], validate=True))==
+                                dict(type='threads.update', params=dict(thread_id=thread,title=label)),
+                                'Changed thread or title')
+                reply = first['reply']
+                if name=='upload':
+                    require(re.fullmatch('file_[a-zA-Z0-9_-]+',reply['id']) and
+                            reply['id'] not in files and reply['name']=='release.txt',
+                            'Missing or duplicated attachment')
+                    files.add(reply['id'])
+                else:
+                    require(reply['id']==thread and reply['title']==label, 'Missing title update')
+                yield ('POST', path, sdk, 'sdk_post', 'automatic_retry_'+mode, style,
+                       'lost_reply', 'thor_tls', 2, '0 1', '409/'+UNKNOWN, BROWSER)
+    final = json.loads(wire['current.wire'])
+    require(len(files)==10 and final['id']==thread and final['title']=='python-3.55.1-async' and
+            [r['id'] for r in json.loads(wire['listing.wire'])['data']]==[thread],
+            'Missing attachment, overwritten title or duplicate thread')
+
+
+def with_browser(evidence=EVIDENCE, *, observed=None):
+    prefix = with_sessions(evidence)
+    require(prefix.encode() == (evidence/SESSION_WRITES/'matrix.csv').read_bytes(),
+            'Published session matrix changed')
+    if observed is None:
+        observed = {key: bound_record(evidence, BROWSER, key+'.json.gz')
+                    for key in ('observation', 'wire', 'clients')}
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(browser_rows(sdk_index(evidence), observed))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -925,9 +993,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_sessions()
+    table = with_browser()
     if opts.check:
-        require((EVIDENCE/SESSION_WRITES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/BROWSER/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

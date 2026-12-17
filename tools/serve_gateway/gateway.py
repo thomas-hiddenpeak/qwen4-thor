@@ -424,6 +424,7 @@ def unkeyed_writes(verb):
 
 
 RETRY_POSTS = STORED_POSTS + unkeyed_writes('POST') + (
+    '/v1/chatkit', '/v1/chatkit/attachments',
     '/v1/agents/sessions', '/v1/agents/sessions/{session_id}',
     '/v1/agents/environments/{environment_id}/files',
 )

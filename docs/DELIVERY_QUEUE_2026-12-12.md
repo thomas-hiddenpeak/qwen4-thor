@@ -6,9 +6,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。[向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)也须关闭自动重试。[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)同样适用。[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)同样适用。依赖这些新保护的部署需等待下次综合发行。
+**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。[向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)也须关闭自动重试。[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)同样适用。[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)同样适用。[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)也须关闭写重试。依赖这些新保护的部署需等待下次综合发行。
 
-**断线处理**　[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)可在 rev794 同时拦截 SDK 重试和 HTTP 跳转。[写入恢复矩阵](evidence/serve-session-write-retry-20261218/matrix.csv)现有 2,277 行，覆盖两套 OpenAPI 声明保护头的 108 个写操作和六版 SDK。保留前 1,995 行，新增[会话、通话及资源重试](evidence/serve-session-write-retry-20261218/README.md)的 280 组通用 SDK 离线对照和 2 组专用方法实机丢包。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
+**断线处理**　[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)可在 rev794 同时拦截 SDK 重试和 HTTP 跳转。[写入恢复矩阵](evidence/serve-chatkit-browser-retry-20261218/matrix.csv)现有 2,297 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,277 行，新增 20 组[ChatKit 浏览器实机丢包](evidence/serve-chatkit-browser-retry-20261218/README.md)。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
 
 **当前独立客户端**　独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。481 项 L1 回归和 792 组 SDK 对照通过。120 组正常调用保持成功，600 组跳转未重发，72 组 Node 配置在发送前被拒绝。可独立交付。
 
@@ -32,6 +32,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
 ### 本组交付与下一次发行
+
+[ChatKit 浏览器](evidence/serve-chatkit-browser-retry-20261218/README.md)对 12 类写操作和直接上传拦截带计数的重试，三类读取和转写保持原行为。六版 SDK 的 20 次真实丢包未重复写入。旧请求没有覆盖新标题。流式回答与分页读回均为 794。rev794 使用方须关闭写重试与自动跳转。下次综合发行随同会话签发核对浏览器更新、上传、会话撤销和回退，预计增加 5 分钟。
 
 [会话与资源的 28 个写操作](evidence/serve-session-write-retry-20261218/README.md)已补上 SDK 重试保护。一次模型启动、41 次 TLS 请求中，ChatKit 会话与 Realtime 凭据首次签发后模拟断线，两次重试均以 409 停止。取消、读取和另一租户的 Chat 正常。rev794 尚未包含这组保护，仍需关闭写重试与自动跳转。下次综合发行在同版入口与主备包上核对签发、取消和回退，预计增加 5 至 10 分钟。
 

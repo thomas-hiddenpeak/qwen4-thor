@@ -788,6 +788,14 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             sessions->GetString("artifact_delete") == "reject" &&
             sessions->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
+  const auto* kit = caps.Find("chatkit");
+  const auto* browser = kit ? kit->Find("write_retry") : nullptr;
+  Q4T_CHECK(browser && browser->GetBool("direct_upload") &&
+            browser->GetString("header") == "X-Stainless-Retry-Count" &&
+            browser->GetString("positive_count") ==
+                "stored_write_outcome_unknown" &&
+            browser->GetArray("except") &&
+            browser->GetArray("except")->array.size() == 4);
   const auto* media = caps.Find("session_resource_retry");
   Q4T_CHECK(media && media->GetString("header") == "X-Stainless-Retry-Count");
   Q4T_CHECK(media->GetString("positive_count") ==

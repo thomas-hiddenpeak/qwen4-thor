@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A12、N05、Q01 和 Q02 的 ChatKit 浏览器重试保护
+
+[ChatKit 浏览器](evidence/serve-chatkit-browser-retry-20261218/README.md)对 12 类写操作和直接上传拦截带计数的重试，三类读取和转写保持原行为。六版 SDK 的 20 次真实丢包未重复写入。旧请求没有覆盖新标题。流式回答与分页读回均为 794。[写入恢复矩阵](evidence/serve-chatkit-browser-retry-20261218/matrix.csv)现有 2,297 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,277 行，新增 20 组[ChatKit 浏览器实机丢包](evidence/serve-chatkit-browser-retry-20261218/README.md)。rev794 使用方须关闭写重试与自动跳转。下次综合发行随同会话签发核对浏览器更新、上传、会话撤销和回退，预计增加 5 分钟。
+
 ## A01、A07、A08、A10、A12、N05、Q01 和 Q02 的会话与通话重试保护
 
 [会话与资源的 28 个写操作](evidence/serve-session-write-retry-20261218/README.md)已补上 SDK 重试保护。一次模型启动、41 次 TLS 请求中，ChatKit 会话与 Realtime 凭据首次签发后模拟断线，两次重试均以 409 停止。取消、读取和另一租户的 Chat 正常。[写入恢复矩阵](evidence/serve-session-write-retry-20261218/matrix.csv)现有 2,277 行，覆盖两套 OpenAPI 声明保护头的 108 个写操作和六版 SDK。保留前 1,995 行，新增[会话、通话及资源重试](evidence/serve-session-write-retry-20261218/README.md)的 280 组通用 SDK 离线对照和 2 组专用方法实机丢包。rev794 尚未包含这组保护，仍需关闭写重试与自动跳转。下次综合发行在同版入口与主备包上核对签发、取消和回退，预计增加 5 至 10 分钟。

@@ -566,6 +566,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.sdk_retry_count &&
                     (server::IsUnreceiptedFileWrite(method, path) ||
                      server::IsUnreceiptedMediaWrite(method, path) ||
+                     (method == "POST" &&
+                      server::IsChatKitClient(method, path)) ||
                      server::IsVectorStoreWrite(method, path) ||
                      server::IsUnreceiptedApplicationWrite(method, path) ||
                      server::ParseAgentSessionRoute(path).kind !=

@@ -647,8 +647,10 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
             std::make_unique<FileHttpRequest>(*objects_, access, &lease);
         const auto ready =
             IsChatKitUpload(method, path)
-                ? file_request->PrepareChatKit(credential, headers.content_type,
-                                               &body_stream, ParseChatKitTransfer(method, path))
+                ? file_request->PrepareChatKit(
+                      credential, headers.content_type, &body_stream,
+                      ParseChatKitTransfer(method, path),
+                      headers.sdk_retry_count != 0)
                 : file_request->Prepare(method, path, headers.content_type,
                                         &body_stream, headers.accept,
                                         headers.stored_write_key,
@@ -1014,7 +1016,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                          {headers.gateway_token, headers.chatkit_issuer}, origin,
                          [this, fd](const io::Json& params) {
                            HandleTranscription(fd, {}, {}, false, &params);
-                         });
+                         },
+                         headers.sdk_retry_count != 0);
       return;
     }
     if (IsResponsesTarget(path)) {

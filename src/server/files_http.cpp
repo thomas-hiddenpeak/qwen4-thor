@@ -115,7 +115,8 @@ FileHttpRequest::~FileHttpRequest() {
 ObjectReply FileHttpRequest::PrepareChatKit(std::string_view token,
                                             std::string_view content_type,
                                             HttpBodyStream* stream,
-                                            ChatKitTransfer transfer) {
+                                            ChatKitTransfer transfer,
+                                            bool sdk_retry) {
   const StateAccess state{access_.scope, access_.deadline, access_.cancelled};
   if (!transfer.file.empty()) {
     chatkit_detail::Grant grant;
@@ -156,6 +157,9 @@ ObjectReply FileHttpRequest::PrepareChatKit(std::string_view token,
   uint64_t limit = 0;
   auto allowed = chatkit_detail::AttachmentLimit(grant, &limit);
   if (!allowed.ok()) return allowed;
+  // Direct POST allocates a new attachment. The PUT above consumes a
+  // file-specific reservation and already enforces single publication.
+  if (sdk_retry) return responses_detail::StoredWriteReplay();
   upload_ = std::make_unique<FileUpload>(
       objects_, access_, content_type,
       [this, grant = std::move(grant)](

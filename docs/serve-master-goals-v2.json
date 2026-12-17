@@ -344,7 +344,8 @@
         "evidence/serve-agent-session-retry-20261218/README.md",
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5703,7 +5704,8 @@
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12294,7 +12296,8 @@
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15373,7 +15376,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -18581,7 +18585,8 @@
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21051,7 +21056,8 @@
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-sdk-single-write-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-chatkit-browser-retry-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32391,6 +32397,17 @@
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-session-write-retry-20261218/change-validation.json",
         "remaining": "Use one-shot writes on rev794. Verify marked retries, cancellation and issued credentials with matched ingress and engines at the next integrated release."
+      },
+      {
+        "condition": "Expect the ChatKit browser endpoint and direct upload to recognize automatic retries.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-chatkit-browser-retry-20261218/change-validation.json",
+        "remaining": "Disable browser write retries and redirects on rev794. At the next integrated release confirm both session-authorized POST endpoints and one-use reserved attachments."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -37500,6 +37517,32 @@
           "offline_generic_calls": 280,
           "rows": 2277,
           "matrix": "evidence/serve-session-write-retry-20261218/matrix.csv",
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "chatkit_browser_retry": {
+          "level": 2,
+          "evidence": "evidence/serve-chatkit-browser-retry-20261218/README.md",
+          "verification": "evidence/serve-chatkit-browser-retry-20261218/change-validation.json",
+          "source_base": "02f38f655a115718437fb2fb34dfe051cacef872",
+          "registered_revision": 794,
+          "device": "gpu-lease",
+          "model_starts": 1,
+          "tls_requests": 53,
+          "sdk_versions": 6,
+          "contracts": 133,
+          "source_mutations": 41,
+          "native_tests": 6,
+          "declared_write_operations": 110,
+          "write_keys": 15,
+          "retained": 2277,
+          "added": 20,
+          "generic_tls_calls": 20,
+          "multipart": 10,
+          "operations_guarded": 12,
+          "operations_preserved": 4,
+          "rows": 2297,
+          "matrix": "evidence/serve-chatkit-browser-retry-20261218/matrix.csv",
           "installed": false,
           "whole_task_complete": false
         }

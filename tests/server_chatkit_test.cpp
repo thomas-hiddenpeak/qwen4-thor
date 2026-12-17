@@ -119,6 +119,75 @@ Q4T_TEST(chatkit_browser_request_shapes_cover_every_operation) {
   return true;
 }
 
+Q4T_TEST(chatkit_marked_retry_checks_auth_and_shape_before_any_mutation) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto session = Create(objects, Access(), 60, true);
+  Q4T_CHECK(session.ok());
+  const auto secret = session.value.GetString("client_secret");
+  ClientAdmission clients;
+  GatewayClientPolicy policy;
+  Q4T_CHECK(ParseGatewayClientPolicy(
+      R"({"version":1,"gateway_token":")" + kBinding +
+          R"(","clients":[{"id":"alpha","max_inflight":2,)"
+          R"("max_control_inflight":2,"max_body_bytes":16384,)"
+          R"("max_prompt_tokens":512,"max_output_tokens":64}]})",
+      &policy));
+  Q4T_CHECK(clients.Configure(std::move(policy)));
+  const auto client = clients.Authenticate("alpha", kBinding);
+  Q4T_CHECK(client.Allowed());
+  ChatPlanConfig config;
+  config.model = "model-cpu";
+  bool transcribed = false;
+  auto submit = [&](const Json& input, std::string_view key) -> std::string {
+    int fd[2];
+    if (socketpair(AF_UNIX, SOCK_STREAM, 0, fd)) return {};
+    ScopeExit cleanup([&] {
+      close(fd[0]);
+      close(fd[1]);
+    });
+    ClientLease lease;
+    if (!lease.Acquire(clients, client, ClientLane::kData)) return {};
+    detail::HttpResponseContext http(fd[0]);
+    http.SetClient(client, &lease);
+    ServeChatKitClient(fd[0], objects, nullptr, config, Access(), key,
+                       OutputJson(input), {kBinding, kIssuer}, {},
+                       [&](const Json&) { transcribed = true; }, true);
+    char bytes[4096];
+    const auto n = recv(fd[1], bytes, sizeof(bytes), MSG_DONTWAIT);
+    return n > 0 ? std::string(bytes, n) : std::string{};
+  };
+  const auto path = std::filesystem::path(__FILE__).parent_path() /
+                    "fixtures/chatkit_browser_requests.json";
+  std::ifstream input(path);
+  Json rows;
+  const std::string bytes{std::istreambuf_iterator<char>(input), {}};
+  Q4T_CHECK(io::ParseJson(bytes, &rows, true) && rows.object.size() == 16);
+  int rejected = 0;
+  for (const auto& [type, row] : rows.object) {
+    const auto request =
+        Object({{"type", String(type)}, {"params", *row.Find("valid")}});
+    transcribed = false;
+    const auto wire = submit(request, secret);
+    if (type == "input.transcribe") {
+      Q4T_CHECK(transcribed && wire.empty());
+    } else if (type == "threads.get_by_id" || type == "items.list") {
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 404"));
+    } else if (type == "threads.list") {
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 200"));
+    } else {
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 409") &&
+                wire.contains("stored_write_outcome_unknown") &&
+                !wire.contains("text/event-stream"));
+      ++rejected;
+    }
+  }
+  Q4T_CHECK(rejected == 12);
+  Q4T_CHECK(submit(Object(), secret).starts_with("HTTP/1.1 400"));
+  Q4T_CHECK(submit(Object(), "missing").starts_with("HTTP/1.1 401"));
+  return true;
+}
+
 Q4T_TEST(chatkit_registered_schema_constrains_generation_from_issued_workflow) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
@@ -3201,6 +3270,13 @@ Q4T_TEST(chatkit_upload_enforces_session_bytes_before_publication) {
     Q4T_CHECK(request.PrepareChatKit("missing", type, &stream).http_status ==
                   401 &&
               !stream.consume);
+    Q4T_CHECK(request.PrepareChatKit("missing", type, &stream, {}, true)
+                      .http_status == 401 &&
+              !stream.consume);
+    const auto retry = request.PrepareChatKit(secret, type, &stream, {}, true);
+    Q4T_CHECK(retry.http_status == 409 &&
+              retry.ClientCode() == "stored_write_outcome_unknown" &&
+              !stream.consume && !request.UploadFailure());
     Q4T_CHECK(request.PrepareChatKit(secret, "application/json", &stream)
                       .http_status == 415 &&
               !stream.consume);
