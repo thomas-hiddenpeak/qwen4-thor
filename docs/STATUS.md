@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[Responses 条目错误定位](evidence/serve-item-projection-20261218/README.md)通过 Thor 主机核对。非法工具调用 ID 和四种消息角色的空类型、空状态均指向出错字段。679 条类型向量和 51 组原生对照保持原有接受与拒绝结论，修正 9 处字段路径。六版 SDK 的 510 次内存回放通过。设备 rev794 保持停止，主备包仍返回旧错误路径。
+
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。464 项 L1 回归和 304 组新旧包对照通过。82 组保留预期目标，222 组在发送前拒绝。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
 
 [会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。[写入恢复矩阵](evidence/serve-conversation-delete-retry-20261218/matrix.csv)共 998 行。新增 60 条删除记录来自六版 SDK 的内存传输，保留原 938 行。
