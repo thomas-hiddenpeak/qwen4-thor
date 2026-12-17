@@ -1081,6 +1081,27 @@ def openapi():
         paths.setdefault(path, {})[method] = operation
     from tools.serve_responses.build_contract import add_openapi
     add_openapi(paths, response, error)
+    # Mark only writes whose handlers use the SDK attempt count. Session
+    # events and deletes have their own cancellation and receipt contracts.
+    for endpoint in ("chat/completions", "chat/completions/{completion_id}", "responses",
+                     "conversations", "conversations/{conversation_id}",
+                     "conversations/{conversation_id}/items", "batches", "files", "uploads",
+                     "uploads/{upload_id}/parts", "evals", "evals/{eval_id}", "evals/{eval_id}/runs"):
+        operation = paths["/v1/" + endpoint]["post"]
+        rule = ("A positive count can recover a matching committed receipt. "
+                "A missing receipt returns 409 stored_write_outcome_unknown.")
+        if endpoint == "chat/completions":
+            rule += (" Without a key, a valid store=true retry returns 409 "
+                     "stored_chat_outcome_unknown. Non-stored Chat can run again.")
+        elif endpoint == "responses":
+            rule += (" Without a key, retries involving storage, background work, a conversation, "
+                     "a prior response, a prompt, tools, multi-agent settings or native audio "
+                     "return 409 response_creation_outcome_unknown. A stateless retry can run again.")
+        operation["parameters"].append(dict(name="X-Stainless-Retry-Count", **{"in": "header"},
+            required=False, schema=dict(type="integer", minimum=0, maximum=4294967295),
+            description="Omission or zero is an initial attempt. " + rule))
+        operation["responses"].setdefault("409", response(error,
+            "Write conflict or unknown outcome. Reconcile the original request before resubmitting."))
     from tools.serve_protocol.voice_contract import add_voice_routes
     add_voice_routes(paths, response, error)
     paths["/v1/responses"]["get"] = dict(

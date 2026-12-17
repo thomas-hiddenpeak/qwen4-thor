@@ -202,6 +202,17 @@
               }
             },
             "description": "Optional 24-hour stored Chat creation receipt. Requires store=true. Send q4t_replay_only=true with the original key, owner and request to retrieve the result without running a new generation. Streaming results are reconstructed from the stored completion."
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown. Without a key, a valid store=true retry returns 409 stored_chat_outcome_unknown. Non-stored Chat can run again."
           }
         ],
         "responses": {
@@ -251,6 +262,34 @@
           },
           "default": {
             "description": "Error before stream starts; exact code/param come from production validation",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2114,6 +2153,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -4711,6 +4761,17 @@
               "const": true
             },
             "description": "Look up only. Requires the original key, client, path and payload. Multipart boundaries may change. Send identical file bytes and metadata or the same part bytes. Parts are only recoverable on a pending upload. A positive X-Stainless-Retry-Count also prevents a new write."
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -5126,6 +5187,17 @@
               "const": true
             },
             "description": "Look up only. Requires the original key, client, path and payload. Multipart boundaries may change. Send identical file bytes and metadata or the same part bytes. Parts are only recoverable on a pending upload. A positive X-Stainless-Retry-Count also prevents a new write."
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "requestBody": {
@@ -5269,6 +5341,17 @@
               "const": true
             },
             "description": "Look up only. Requires the original key, client, path and payload. Multipart boundaries may change. Send identical file bytes and metadata or the same part bytes. Parts are only recoverable on a pending upload. A positive X-Stainless-Retry-Count also prevents a new write."
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "requestBody": {
@@ -12017,6 +12100,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -12217,6 +12311,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -12509,6 +12614,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -18320,6 +18436,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown. Without a key, retries involving storage, background work, a conversation, a prior response, a prompt, tools, multi-agent settings or native audio return 409 response_creation_outcome_unknown. A stateless retry can run again."
           }
         ],
         "responses": {
@@ -18353,6 +18480,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -19304,6 +19459,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -19328,6 +19494,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -19464,6 +19658,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -19488,6 +19693,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -19686,6 +19919,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -19710,6 +19954,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -20196,6 +20468,17 @@
                 "pattern": "[^!-+\\--~]"
               }
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero is an initial attempt. A positive count can recover a matching committed receipt. A missing receipt returns 409 stored_write_outcome_unknown."
           }
         ],
         "responses": {
@@ -20220,6 +20503,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Write conflict or unknown outcome. Reconcile the original request before resubmitting.",
             "headers": {
               "X-Request-Id": {
                 "schema": {

@@ -5203,7 +5203,7 @@
     "third_party/wordnet/meteor-3.0.zlib": "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e",
     "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
     "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
-    "tools/serve_gateway/gateway.py": "ab43329d0778355af84abe76802fffa16da7ff9090de01ad6b3e1550b556542b",
+    "tools/serve_gateway/gateway.py": "e9389171f8235f2c069087c5122358f80e65078c7f608ec709c9fb9f74f2ac85",
     "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
     "tools/serve_recovery/__init__.py": "33c953cdec79c42cfed4cc996815e673ad3084470aa0dfbcb6077077617463d7",
     "tools/serve_recovery/acceptance.py": "405d4d1f8ff78061738aa973bbad8ffc858f4ffc4feeae601e8715e302f3f4f5",

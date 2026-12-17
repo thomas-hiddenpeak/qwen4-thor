@@ -442,6 +442,8 @@ with raw_stream.parse(to=Stream[ProgramStreamEvent]) as events:
 
 ### 可选 nginx 前置
 
+[可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。
+
 部署方可按需在原生入口之前放置 nginx。下面的片段放在 nginx 的
 `http` 块。本机示例将请求转给 18161 端口的 q4t 原生入口；公开监听
 地址、TLS 和来源限制由部署方配置，Host 应与原生 `server_name` 一致。
