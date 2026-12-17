@@ -1,0 +1,24 @@
+{
+  "level": 1,
+  "scope": "Direct one-attempt Python and Node SDK writes. Retain normal serialization, prevent HTTP redirects, automatic retries, copy and reuse. No changes to deployed programs.",
+  "inputs": {
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/serve_responses/test_write_client.mjs": "6e1600cd314d7cc2fe45be90914cae2e772babdabe6b00ab2e4af438757099bc",
+    "tools/serve_responses/test_write_client.py": "61f1ece05ce9638116101952753d8c7122d2f0f6761c413f539652a594c008ee",
+    "tools/serve_responses/write_client.d.mts": "f9863ff49948ad314b511b1823fd137911f858eb4998975e0ddd59b17b70790c",
+    "tools/serve_responses/write_client.mjs": "96e324ecb2e4e58480602f7ee05b068bc4936c5d8e151abf92af24b5f6b54d13",
+    "tools/serve_responses/write_client.py": "814df0008f4981a73af30c102d1705975163c7a3485c7bf003b5ebd3c63ae557"
+  },
+  "artifacts": {
+    "docs/evidence/serve-sdk-single-write-20261218/README.md": "2456d8ce8ed4963048729e3238b93a6166b113aff073cfcc20d556193171a981",
+    "docs/evidence/serve-sdk-single-write-20261218/base.txt": "216f0f189ac7e239d670187ab9e4d4471aa95a1458e8e0b46edd70eea25194ba",
+    "docs/evidence/serve-sdk-single-write-20261218/files.json": "b12f0d341513a8a22f5e8273f0907f527e88d0f8763da1a6da964223b2594d76",
+    "docs/evidence/serve-sdk-single-write-20261218/node_probe.mjs": "276b5ed1535ef1ab5b603708e5c89b2f5e0f76952428a4f2388643d9fc391ab6",
+    "docs/evidence/serve-sdk-single-write-20261218/python_probe.py": "57a79a6fa2fdadc5386c25b0a9d844a1620cb6e9c75ddf1965ecf0bee98e460d",
+    "docs/evidence/serve-sdk-single-write-20261218/results.json.gz": "ca6732e2275169ced569e2f0e2fd34f16bbd1e84cfac4f3c6ecc7c72b93279ac",
+    "docs/evidence/serve-sdk-single-write-20261218/run.py": "2e6154a8cca030e454f3a78922d7c9983b9873edf98cf02302307fc666ddcdef",
+    "docs/evidence/serve-sdk-single-write-20261218/types.mts": "0803ab7fef0197091ab7bb7f86111ea774addae1f2d85c31e683d7b8ac1017a7",
+    "docs/evidence/serve-sdk-single-write-20261218/verify.py": "0cd8f9847be81d624ef8c9229ba1e4e814038895cf699ee227451f9874128a36"
+  },
+  "verify": "docs/evidence/serve-sdk-single-write-20261218/verify.py"
+}

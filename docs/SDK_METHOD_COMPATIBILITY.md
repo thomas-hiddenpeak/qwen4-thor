@@ -2,6 +2,30 @@
 
 ## 选择和核验客户端
 
+### 单次写入
+
+已配置的服务基址应直接指向最终入口，可含网关路径前缀。不要在基址或客户端默认选项附加查询。需要超时、TLS 或连接池配置时先配置原 SDK 客户端。创建、更新、上传、工具回填和删除等可能留下持久副作用的操作，每次取一个新副本，只调用一个直接写方法。使用 rev794 也能生效。
+
+```python
+from tools.serve_responses.write_client import single_write_client
+
+box = single_write_client(client).containers.create(name="records")
+# AsyncOpenAI 示例，另一个独立的操作
+# box = await single_write_client(async_client).containers.create(name="records")
+```
+
+```js
+import { singleWriteClient } from './tools/serve_responses/write_client.mjs';
+
+const box = await singleWriteClient(client).containers.create({name: 'records'});
+```
+
+只需[Python 文件](../tools/serve_responses/write_client.py)或 [Node 文件](../tools/serve_responses/write_client.mjs)。可按实际目录调整导入路径，TypeScript 同目录放置[声明](../tools/serve_responses/write_client.d.mts)。[六版 SDK 实测](evidence/serve-sdk-single-write-20261218/README.md)包含同步、异步、JSON、multipart 和无正文删除。SDK 重试次数为零时，HTTP 仍可能跟随重定向，且转发的计数仍为零。助手同时禁用两者。即使收到允许重试的 429 或 503，也交由应用判断。
+
+用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
+
+### 按操作选择恢复方式
+
 [技能、容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)在暂存数据或改变状态前拦截带正数计数的重试。首次写入成功后模拟断线，六版 SDK 的 100 组重试均在 409 后停止，迟到的更新和删除保留了默认版本 2。其中 90 组为专用方法，Python 2.8.1 的 10 组技能调用为通用方法。Python 2.33.0 上传技能 ZIP 时用单元素列表传 files，单个元组会丢失文件。rev794 对这 10 个操作须关闭 SDK 和代理自动重试。
 
 [写入恢复矩阵](evidence/serve-file-resource-retry-20261218/matrix.csv)现有 1,995 行，覆盖两套 OpenAPI 声明保护头的 80 个写操作和六版 SDK。保留前 1,895 行，新增 100 组[文件、技能和容器 TLS 重试](evidence/serve-file-resource-retry-20261218/README.md)。[其他 40 项应用写入](evidence/serve-sdk-registry-resources-20261218/README.md)中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。
@@ -12,7 +36,7 @@
 
 [可选网关](evidence/serve-gateway-write-headers-20261218/README.md)可独立配置。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
 
-rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。[工具回填与中断恢复](evidence/serve-agent-session-retry-20261218/README.md)。
+rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用[单次写入助手](#单次写入)。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。[工具回填与中断恢复](evidence/serve-agent-session-retry-20261218/README.md)。
 
 [文件与已存 Chat 分页](evidence/serve-sdk-page-targets-20261218/README.md)在收到跳转后停止，并在发出请求前拒绝会改变目标的默认配置。普通 Chat 读取保留原重试设置。直接配置最终地址，省略 SDK 和传输层默认查询参数。文件用途和游标显式传给分页助手。Python 助手需要同版 `tools/serve_responses/stream_client.py`。用同版仓库助手即可，独立包 `5cd82af47d1f` 和设备 rev794 保持原状。
 
@@ -20,7 +44,7 @@ rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自�
 
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。服务地址可含网关路径前缀。省略基础地址中的查询串和片段、SDK 默认查询和 Python HTTP 客户端的默认 `params`。读取需要的额外字段时用 `retrieval_include` 或 `retrievalInclude`。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
 
-rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。[删除回放](evidence/serve-conversation-delete-retry-20261218/README.md)核对了六版 SDK 的 60 条删除记录。
+rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。可用[单次写入助手](#单次写入)。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。[删除回放](evidence/serve-conversation-delete-retry-20261218/README.md)核对了六版 SDK 的 60 条删除记录。
 
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。可使用带前缀的服务地址。基础地址不要带查询串或片段，也不要给 SDK 设置默认查询参数。传入原写入的完整目标、键和正文。设备 rev794 保持停止。主备包尚无 Chat 历史条件和文件创建回执。
 
@@ -104,11 +128,11 @@ Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/s
 
 [Chat 创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)已通过 Thor L2。首发开启 `store=true` 并携带独立键，未收到 ID 也可用原键和原请求找回已保存的完整回答。只查询时加 `q4t_replay_only=true`。JSON 和重建的 SSE 都未重复生成，项目工具只读一次，找回的回答为 792。设备 rev792 尚无此能力。Python 3.55.1 的 JSON 和 Node 7.47.0 的 SSE 使用测试传输连接本机 TLS。六版 SDK 和两种响应格式的其余 10 个组合复用实机回包离线验证。
 
-[实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。无键且未标记的重发不受此保护。创建请求请继续使用 `max_retries=0` 或 `maxRetries: 0`。
+[实机丢失响应测试](evidence/serve-chat-creation-replay-20261217/README.md)覆盖 Python 3.55.1 和 Node 7.47.0。SDK 标记的存储型 Chat 重试可被新版原生入口与引擎联合拦截。无键且未标记的重发不受此保护。创建请求请同时禁用 SDK 重试和 HTTP 跳转，见[单次写入](#单次写入)。
 
 Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-lookup-20261216/README.md)，按原请求校验，断线后只发一次 GET。归档离线读取 84 次，6 次正常，12 次 404 保留未知，拒绝 66 个反例。此前独立包 `17d570fc8f1a`。设备保持 rev792，旧包和旧账本保留。
 
-参见[Python 与 Node 单次创建示例](evidence/serve-chat-save-retry-20261216/README.md)。发送前保存全新 ID，使用 `max_retries=0` 或 `maxRetries: 0`。断线后单独读取已存结果。ID 冲突或 404 时不要自动再创建。
+参见[Python 与 Node 单次创建示例](evidence/serve-chat-save-retry-20261216/README.md)。发送前保存全新 ID，并按[单次写入](#单次写入)限制发送。断线后单独读取已存结果。ID 冲突或 404 时不要自动再创建。
 
 使用 `store=true` 时先保留请求 ID，关闭生成的自动重试。[内存不足](evidence/serve-chat-save-memory-20261216/README.md)时，早期拒绝会直接返回 JSON，生成后失败可能已经发出部分增量。优先用原租户和 ID 查询。
 
@@ -161,7 +185,7 @@ const conversation = await client.conversations.create(
 
 仓库内的 [Python SDK 单页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)会按 q4t 消息 ID 检查分页。已知原始输入消息数时，每页都传同一 `expected_count`。该参数在本地使用。独立八文件客户端和随包版本不受本次修改影响。
 
-在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。rev794 配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
+在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，对这四项同时关闭重试和跳转。rev794 配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
 
 [工具发现核对](evidence/serve-discovery-bindings-20261216/README.md)需要把原请求传入读取器。即使最终参数有效，发现结果与原声明冲突时也会拒绝。需要这项检查时可单独更新客户端。
 
