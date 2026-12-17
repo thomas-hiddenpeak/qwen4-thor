@@ -694,6 +694,10 @@ def schema(graph):
         contains=dict(type='object', properties=dict(type=dict(const='compaction'),
                       encrypted_content=dict(type='string', minLength=1)),
                       required=['type', 'encrypted_content']))
+    # The public and multi-agent request windows inherit this check. The
+    # companion validates ordering and the decoded error against the SDK union.
+    error_rule = dict(error=input_call['properties']['error'], stored=False)
+    definitions['compact_replay_input']['x-q4t-sealed-mcp-errors'] = error_rule
     for name in ('response_create', 'response_compact', 'input_tokens_request'):
         properties = root(name)['properties']
         original = definitions[properties['input']['$ref'].rsplit('/', 1)[1]]
@@ -846,9 +850,16 @@ def schema(graph):
     create = root('conversation_items_create')
     include = create['properties'].pop('include')
     definitions['item_include_query'] = obj(dict(include=include))
-    create['properties']['items'] = dict(type='array', maxItems=20, items=ref('conversation_write_item'))
-    root('conversation_create')['properties']['items'] = nullable(
-        dict(type='array', maxItems=20, items=ref('conversation_write_item')))
+    # Stored batches share ResolveItems with live requests, but retain their
+    # own declaration rules, persistence budget and twenty-item limit.
+    batch = dict(type='array', maxItems=20, items=dict(anyOf=[
+        ref('conversation_write_item'), ref('compact_legacy_mcp_call')]))
+    batch['if'] = dict(contains=dict(type='object', required=['type', 'error'],
+        properties=dict(type=dict(const='mcp_call'), error=dict(type='string'))))
+    batch['then'] = dict(contains=definitions['compact_replay_input']['contains'])
+    batch['x-q4t-sealed-mcp-errors'] = dict(error_rule, stored=True)
+    create['properties']['items'] = batch
+    root('conversation_create')['properties']['items'] = nullable(copy.deepcopy(batch))
     root('conversation_create')['x-q4t-conversation-tools'] = 'create'
     create['x-q4t-conversation-tools'] = 'append'
     for name in ('conversation_create', 'conversation_update'):

@@ -273,6 +273,46 @@ class GenerationSchema(unittest.TestCase):
             malformed = dict(result, **{field: []})
             self.assertTrue(list(self.routes["responses"].iter_errors(dict(input=[malformed]))))
 
+    def test_serialized_mcp_failures_need_a_later_seal_and_valid_error_object(self):
+        error = dict(type="mcp_tool_execution_error", content=dict(code="denied"))
+        call = dict(type="mcp_call", id="m", server_label="project", name="read",
+                    arguments="{}", status="failed", error=json.dumps(error))
+        seal = dict(type="compaction", id="seal", encrypted_content="opaque")
+        for route in ("responses", "input_tokens", "response_compact",
+                      "conversation_create", "conversation_items_create"):
+            def valid(items):
+                body = dict(items=items) if route.startswith("conversation") else dict(model="cpu", input=items)
+                original = json.dumps(body)
+                ok = self.routes[route].is_valid(body)
+                self.assertEqual(json.dumps(body), original)
+                return ok
+
+            with self.subTest(route=route):
+                self.assertTrue(valid([dict(call, error=error)]))
+                self.assertTrue(valid([call, seal]))
+                self.assertTrue(valid([dict(seal, id="first"), call, seal]))
+                self.assertFalse(valid([call]))
+                self.assertFalse(valid([seal, call]))
+                self.assertFalse(valid([dict(call, id="first"), seal, call]))
+                self.assertFalse(valid([call, dict(seal, encrypted_content="")]))
+                self.assertFalse(valid([dict(call, status="completed"), seal]))
+                for raw in ('[]', 'null', 'bad', '{"type":"unknown"}',
+                            '{"type":"mcp_tool_execution_error","content":{"x":1,"x":2}}',
+                            '{"type":"http_error","message":"bad","code":true}'):
+                    self.assertFalse(valid([dict(call, error=raw), seal]), (route, raw))
+
+    def test_mcp_error_storage_budget_is_separate_from_input_resolution(self):
+        seal = dict(type="compaction", id="seal", encrypted_content="opaque")
+        for depth in (60, 61, 63, 64):
+            nested = "[" * depth + "0" + "]" * depth
+            call = dict(type="mcp_call", id="m", server_label="project", name="read",
+                        arguments="{}", status="failed",
+                        error='{"type":"mcp_tool_execution_error","content":' + nested + '}')
+            items = [call, seal]
+            self.assertEqual(self.routes["responses"].is_valid(dict(model="cpu", input=items)), depth <= 63)
+            self.assertEqual(self.routes["conversation_items_create"].is_valid(dict(items=items)),
+                             depth <= 60)
+
     def test_discovery_uses_call_ownership_and_only_completed_results(self):
         fn = dict(type="function", name="read")
         search = dict(type="tool_search", execution="client")

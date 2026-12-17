@@ -1,6 +1,6 @@
 """Differential structural/lexical and production native input verification."""
 import argparse
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
@@ -21,7 +21,7 @@ from tools.serve_protocol.prompt_validation import prompt_search_history, prompt
 ROOT = build_contract.ROOT
 
 
-def strict_json(raw, *, argument_text=False, native_numbers=False):
+def strict_json(raw, *, argument_text=False, native_numbers=False, embedded=False):
     """Decode exactly. SDK pages can keep ordinary numbers when lossless."""
     def pairs(items):
         result = {}
@@ -51,15 +51,19 @@ def strict_json(raw, *, argument_text=False, native_numbers=False):
     def invalid(_):
         raise ValueError("nonfinite JSON constant")
     value = json.loads(raw, object_pairs_hook=pairs, parse_float=number, parse_int=number, parse_constant=invalid)
-    count = 0
+    count = string_bytes = 0
     def utf8(item, depth=0):
-        nonlocal count
-        if argument_text:
+        nonlocal count, string_bytes
+        if argument_text or embedded:
             count += 1  # As in io::ParseJson, keys count towards the limit.
             if count > 65536 or (depth >= 64 and isinstance(item, (dict, list))):
                 raise ValueError("over-budget argument structure")
         if isinstance(item, str):
-            item.encode("utf-8")
+            encoded = item.encode("utf-8")
+            if embedded:
+                string_bytes += len(encoded)
+                if string_bytes > 16 << 20:
+                    raise ValueError("over-budget embedded JSON strings")
         elif isinstance(item, list):
             for child in item:
                 utf8(child, depth + 1)
@@ -197,6 +201,53 @@ def object_text(validator, enabled, instance, schema):
     except (ValueError, RecursionError):
         pass
     yield ValidationError("expected JSON object text within native argument limits")
+
+
+def _stored_error_fits(value, depth=3):
+    # The conversation envelope contributes items, the index and error.
+    if depth > 64:
+        return False
+    if isinstance(value, list):
+        return all(_stored_error_fits(v, depth + 1) for v in value)
+    if isinstance(value, dict):
+        return all(len(k.encode()) <= 4096 and _stored_error_fits(v, depth + 1)
+                   for k, v in value.items())
+    return True
+
+
+def sealed_mcp_errors(validator, rule, items, schema):
+    """ResolveItems accepts serialized failures only before a later seal."""
+    if not isinstance(items, list) or len(items) > schema["maxItems"]:
+        return
+    later_seal = False
+    for i in range(len(items) - 1, -1, -1):
+        item = items[i]
+        if not isinstance(item, dict):
+            continue
+        if item.get("type") == "compaction":
+            opaque = item.get("encrypted_content")
+            if isinstance(opaque, str) and opaque:
+                later_seal = True
+            continue
+        if item.get("type") != "mcp_call":
+            continue
+        error = item.get("error")
+        path = [i, "error"]
+        if isinstance(error, str):
+            if not later_seal or item.get("status") != "failed":
+                yield ValidationError("serialized MCP failure requires a later compaction", path=path)
+                continue
+            try:
+                error = strict_json(error, embedded=True)
+            except (ValueError, InvalidOperation, RecursionError):
+                error = None
+            # contentSchema is an annotation. Explicitly apply the same
+            # discriminated union used for the object form, excluding null.
+            if not isinstance(error, dict) or any(validator.descend(error, rule["error"])):
+                yield ValidationError("invalid serialized MCP error", path=path)
+                continue
+        if rule["stored"] and not _stored_error_fits(error):
+            yield ValidationError("MCP error exceeds conversation storage limits", path=path)
 
 
 def video_timeline(validator, enabled, part, schema):
@@ -505,6 +556,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-tool-result-schema": tool_result_schema,
                 "x-q4t-response-tools": response_tools,
                 "x-q4t-conversation-tools": conversation_tools,
+                "x-q4t-sealed-mcp-errors": sealed_mcp_errors,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
@@ -537,6 +589,7 @@ def load_validators():
     return {key: Validator(request(route), registry=registry) for key, route in
         (("chat", "/v1/chat/completions"), ("completion", "/v1/completions"),
          ("responses", "/v1/responses"), ("input_tokens", "/v1/responses/input_tokens"),
+         ("response_compact", "/v1/responses/compact"),
          ("conversation_create", "/v1/conversations"),
          ("conversation_items_create", "/v1/conversations/{conversation_id}/items"),
          ("cancel", "/v1/requests/cancel"),
