@@ -316,7 +316,8 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-eval-stored-filters-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5611,7 +5612,8 @@
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
-        "evidence/serve-eval-pass-threshold-20261217/README.md"
+        "evidence/serve-eval-pass-threshold-20261217/README.md",
+        "evidence/serve-eval-stored-filters-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -18343,7 +18345,8 @@
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
-        "evidence/serve-eval-pass-threshold-20261217/README.md"
+        "evidence/serve-eval-pass-threshold-20261217/README.md",
+        "evidence/serve-eval-stored-filters-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20762,7 +20765,8 @@
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
-        "evidence/serve-eval-pass-threshold-20261217/README.md"
+        "evidence/serve-eval-pass-threshold-20261217/README.md",
+        "evidence/serve-eval-stored-filters-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36165,6 +36169,19 @@
           },
           "whole_task_complete": false,
           "scope": "Use published decimal scores on fresh and resumed grades. Check counters and per-item verdicts in Python and Node."
+        },
+        "eval_stored_filters": {
+          "level": 2,
+          "verification": "evidence/serve-eval-stored-filters-20261217/change-validation.json",
+          "evidence": "evidence/serve-eval-stored-filters-20261217/README.md",
+          "source_base": "70f1d00bb7967c1dfe7c8f475ead7e050079584e",
+          "registered_revision": 792,
+          "installed": false,
+          "native_tests": 18,
+          "model_starts": 1,
+          "tls_requests": 20,
+          "whole_task_complete": false,
+          "scope": "Validate exact integer limits and inclusive timestamps before capturing stored runs. Match decimal sampling filters without rounding."
         }
       }
     },

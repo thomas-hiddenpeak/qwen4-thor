@@ -63,6 +63,52 @@ const char* kDefinition = R"({
     "operation":"eq","reference":"{{item.count}}"}],
   "metadata":{"project":"q4t"}})";
 
+ObjectReply FilteredRun(ObjectStore& store, const std::string& path, bool chat,
+                        const std::string& fields) {
+  const auto type = chat ? "completions" : "responses";
+  const auto source = chat ? "stored_completions" : "responses";
+  return Request(store, "POST", path,
+                 R"({"data_source":{"type":")" + std::string(type) +
+                     R"(","model":"cpu","source":{"type":")" + source +
+                     R"(",)" + fields + "}}}");
+}
+
+Q4T_TEST(evals_invalid_stored_bounds_never_publish_an_unfiltered_run) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto eval = Request(objects, "POST", "/v1/evals",
+                      R"({"data_source_config":{"type":"logs"},
+                          "testing_criteria":[]})");
+  Q4T_CHECK(eval.ok());
+  const auto path = "/v1/evals/" + eval.value.GetString("id") + "/runs";
+  for (bool chat : {true, false}) {
+    for (const std::string key : {"limit", "created_before", "created_after"}) {
+      if (!chat && key == "limit") continue;
+      for (const auto* value :
+           {"-0.25", "0.5", "1.00000000000000001", "9223372036854775808",
+            "-9223372036854775809", "1e300"}) {
+        auto invalid =
+            FilteredRun(objects, path, chat, '"' + key + "\":" + value);
+        Q4T_CHECK(invalid.http_status == 400 &&
+                  invalid.value.GetString("param") ==
+                      "data_source.source." + key);
+      }
+    }
+  }
+  Q4T_CHECK(FilteredRun(objects, path, true, R"("limit":-1)").http_status ==
+            400);
+  const auto runs = Request(objects, "GET", path);
+  Q4T_CHECK(runs.ok() && runs.value.GetArray("data")->array.empty());
+  for (
+      auto fields :
+      {R"("limit":null,"created_after":null,"created_before":null)",
+       R"("limit":-0.0,"created_before":0e4)",
+       R"("limit":9223372036854775807,"created_before":9.223372036854775807e18,"created_after":-9223372036854775808)"}) {
+    Q4T_CHECK(FilteredRun(objects, path, true, fields).http_status == 201);
+  }
+  return true;
+}
+
 Q4T_TEST(evals_stored_completion_snapshot_filters_and_survives_source_deletion) {
   Fixture fixture;
   ObjectStore store(fixture.options);
@@ -305,6 +351,59 @@ Q4T_TEST(evals_stored_chat_projects_snapshots_after_expanded_tool_history) {
 
 Q4T_TEST(evals_stored_chat_snapshot_alias_survives_upgrade_and_rollback) {
   return CheckStoredToolHistory(true);
+}
+
+Q4T_TEST(evals_stored_response_filters_preserve_decimal_identity) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  StateAccess access{
+      "client:alpha", std::chrono::steady_clock::now() + 15s, {}};
+  ChatPlanConfig config;
+  config.model = "cpu";
+  const auto created = std::time(nullptr);
+  Json input;
+  Q4T_CHECK(io::ParseJson(R"({"input":"Read source","store":true,
+      "temperature":0.50000000000000001,"top_p":0.75000000000000001})",
+                          &input, true));
+  ResponsesExecution original(objects);
+  Q4T_CHECK(original.Prepare(input, config, access, created, true).ok());
+  std::string wire;
+  Q4T_CHECK(original.Begin(&wire).ok());
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kContent;
+  delta.text = "157";
+  Q4T_CHECK(original.Append(delta, "null", &wire));
+  Q4T_CHECK(original.Finish(false, 0, {5, 0, 1, 0}, created, &wire).ok());
+  auto eval = Request(objects, "POST", "/v1/evals",
+                      R"({"data_source_config":{"type":"logs"},
+                          "testing_criteria":[]})");
+  Q4T_CHECK(eval.ok());
+  const auto path = "/v1/evals/" + eval.value.GetString("id") + "/runs";
+  BinaryAccess auth{access.scope, access.deadline, {}};
+  BinaryStore blobs(objects);
+  auto selected = [&](const std::string& fields) -> int {
+    auto run = FilteredRun(objects, path, false, fields);
+    if (run.http_status != 201) return -1;
+    BinaryRead read;
+    if (!blobs
+             .Open(auth, ObjectKind::kEvalRun, run.value.GetString("id"), 60,
+                   &read)
+             .ok())
+      return -1;
+    const auto count = read.manifest.chunks.size();
+    return blobs.Close(auth, &read).ok() ? static_cast<int>(count) : -1;
+  };
+  Q4T_CHECK(selected(R"("temperature":0.5)") == 0);
+  Q4T_CHECK(selected(R"("top_p":0.75)") == 0);
+  Q4T_CHECK(selected(R"("temperature":50000000000000001e-17,
+      "top_p":0.750000000000000010)") == 1);
+  Q4T_CHECK(selected(R"("temperature":null,"top_p":null)") == 1);
+  Q4T_CHECK(selected(R"("created_before":)" + std::to_string(created) +
+                     R"(.0,"created_after":)" + std::to_string(created)) == 1);
+  Q4T_CHECK(selected(R"("created_before":)" + std::to_string(created - 1)) ==
+            0);
+  Q4T_CHECK(selected(R"("created_after":)" + std::to_string(created + 1)) == 0);
+  return true;
 }
 
 Q4T_TEST(evals_stored_response_can_replay_its_input_after_source_erasure) {
