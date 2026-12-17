@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+For [Responses lookup, retrieval and cancellation](../../docs/evidence/serve-response-control-targets-20261218/README.md), omit SDK query defaults and Python HTTP client parameters. Keep the gateway path prefix. Put explicit GET selectors in `retrieval_include` or `retrievalInclude`.
+
 For [stored write recovery](../../docs/evidence/serve-client-control-receipts-20261218/README.md), configure a clean SDK base URL without a query or fragment. Path prefixes are supported. Omit SDK query defaults even for unconditional writes. Pass the original target with its exact query to the recovery helper.
 
 For a [guarded Chat metadata receipt](../../docs/evidence/serve-chat-metadata-readback-20261217/README.md), pass the exact original target including the `q4t_history_id` query and its original escaping. Keep the original key and metadata. After a conflict or a lost reply, never drop the condition or submit a new write.

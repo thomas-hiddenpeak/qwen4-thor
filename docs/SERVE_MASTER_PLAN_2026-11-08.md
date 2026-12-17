@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A07、A08、A12、Q01 和 Q02 的 Responses 请求目标
+
+独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。464 项 L1 回归和 304 组新旧包对照通过。82 组保留预期目标，222 组在发送前拒绝。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
+
 ## A01、A08、A12、N01、Q01 和 Q02 的会话删除保护
 
 [会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。下一次综合发行在同一存储窗口验收主备包、重试头和回退。

@@ -3956,6 +3956,15 @@ function recoveredResource(resource, original, responseId) {
   return resource;
 }
 
+function checkResponseTarget(client, path, responseId) {
+  // Ask the SDK for the unprojected target. Only selectors explicitly
+  // validated by the caller below may be added to the GET request.
+  if (/[?#]/.test(client.baseURL ?? '') ||
+      (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
+    throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);
+  }
+}
+
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
 export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false,
   responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
@@ -3974,6 +3983,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   if (multiAgent) headers['OpenAI-Beta'] = 'responses_multi_agent=v1';
   const original = storedRequest(request, responseId);
   const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
+  checkResponseTarget(client, '/responses', responseId);
   const reply = await client.responses.create({ ...original, q4t_replay_only: true },
     { headers, maxRetries: 0, signal });
   const resource = original.stream
@@ -4288,6 +4298,7 @@ export async function retrieveStoredResponse(client, request, params = {}) {
   const selectors = [...new Set(retrievalInclude)];
   checks.retrievalInclude = selectors;
   const query = selectors.length ? { include: [...selectors] } : {};
+  checkResponseTarget(client, `/responses/${responseId}`, responseId);
   const reply = await client.responses.retrieve(responseId, query, options);
   return readResponseResource(recoveredResource(reply, checks.request, responseId), checks);
 }
@@ -4300,6 +4311,7 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests);
+  checkResponseTarget(client, `/responses/${responseId}/cancel`, responseId);
   const reply = await client.responses.cancel(responseId, options);
   return readResponseResource(recoveredResource(reply, original, responseId), checks);
 }

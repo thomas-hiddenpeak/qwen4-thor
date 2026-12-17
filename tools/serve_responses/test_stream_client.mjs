@@ -194,6 +194,31 @@ test('Chat metadata receipt preserves raw history selection and never falls back
   }
 });
 
+test('no implicit query or fragment on Responses lookup, retrieval or cancel', async () => {
+  const body = { background: true, input: 'Q' };
+  const params = { responseId: 'resp_a' };
+  for (const suffix of ['?include%5B%5D=reasoning.encrypted_content', '?stream=true', '#extra']) {
+    let sent = 0;
+    const send = () => { sent++; };
+    const client = {
+      baseURL: 'https://q4t.invalid/gateway/v1',
+      buildURL(path, query) {
+        assert.deepEqual(query, {});
+        return this.baseURL + path + suffix;
+      },
+      responses: { retrieve: send, cancel: send, create: send },
+    };
+    const expected = { name: ResponseStreamProtocolError.name, message: /Unexpected SDK query/ };
+    await assert.rejects(recoverStoredResponse(client, body, lookup), expected);
+    await assert.rejects(recoverStoredResponse(client, { stream: true, input: 'Q' }, lookup), expected);
+    await assert.rejects(retrieveStoredResponse(client, body, {
+      ...params, retrievalInclude: ['web_search_call.results'],
+    }), expected);
+    await assert.rejects(cancelBackgroundResponse(client, body, params), expected);
+    assert.equal(sent, 0);
+  }
+});
+
 test('queryless receipts reject SDK defaults before transport without changing the caller', async () => {
   for (const suffix of ['?extra=1', '#fragment', '?q4t_history_id=' + 'b'.repeat(32)]) {
     let sent = 0;
