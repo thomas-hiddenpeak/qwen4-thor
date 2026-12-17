@@ -339,14 +339,31 @@ def visual_items(validator, options, messages, schema):
             if total > options["limit"]:
                 yield ValidationError("visual item limit exceeded", path=[index, field, slot])
                 return
+            # Stored rows already check each URL while projecting their source.
+            if options["source"] != "input":
+                continue
+            path = [index, field, slot]
+            try:
+                if "image_url" in part:
+                    visual_source_url(part["image_url"], path + ["image_url"])
+                frames = part.get("video_frames")
+                if isinstance(frames, list) and 2 <= len(frames) <= 32:
+                    for position, frame in enumerate(frames):
+                        visual_source_url(frame, path + ["video_frames", position], frame=True)
+            except ValidationError as error:
+                yield error
+                return
 
 
-def stored_image_url(image, path, *, frame=False):
+def visual_source_url(image, path, *, frame=False):
     """Use the same lexical checks as full Chat restoration, without fetching."""
     try:
         return _stored_image(image, frame=frame)
     except ProtocolError as error:
-        raise ValidationError(str(error), path=path) from None
+        reason = str(error)
+        if "content" in path:
+            reason = reason.replace("stored ", "")
+        raise ValidationError(reason, path=path) from None
 
 
 def visible_parts(source, field):
@@ -358,13 +375,13 @@ def visible_parts(source, field):
         if isinstance(frames, list):
             for index, frame in enumerate(frames):
                 path = [field, slot, "video_frames", index]
-                url = stored_image_url(frame, path, frame=True)
+                url = visual_source_url(frame, path, frame=True)
                 item = dict(type="image_url", image_url=url)
                 if index + 1 == len(frames) and "prompt_cache_breakpoint" in part:
                     item["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
                 yield item
         elif "image_url" in part:
-            url = stored_image_url(part["image_url"], [field, slot, "image_url"])
+            url = visual_source_url(part["image_url"], [field, slot, "image_url"])
             yield dict(part, type="image_url", image_url=url)
         elif "text" in part:
             yield dict(part, type="text")

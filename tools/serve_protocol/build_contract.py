@@ -548,6 +548,9 @@ def vision_schema():
         detail=dict(enum=["auto", "low", "high"],
             description="auto/low preserve checkpoint video preprocessing; high requests at least 65536 pixels per frame within the existing aggregate media budget.")), ("video_frames",))
     result["$defs"]["videoPart"]["x-q4t-video-timeline"] = True
+    # CollectChatCacheBoundaries only infers the type of a text part.
+    for name in ("imagePart", "videoPart"):
+        result["$defs"][name]["dependentRequired"] = {"prompt_cache_breakpoint": ["type"]}
     message = result["$defs"]["message"]
     message["properties"]["content"]["anyOf"][1]["allOf"] = [file_part_limit(limits["limit"])]
     message["properties"]["content"]["anyOf"][1]["items"] = dict(oneOf=[
