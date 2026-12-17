@@ -135,6 +135,8 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+单页的[游标检查](evidence/serve-stored-page-cursors-20261217/README.md)适用于完成列表和消息列表。空页必须没有后续页且两个游标都为 null。非空页的首尾 ID 必须与实际顺序一致，页内不允许重复 ID。通用 JSON Schema 库会忽略 `x-q4t-stored-page`。
+
 使用同一提交的[校验器和分页助手](evidence/serve-stored-tool-fields-20261217/README.md)。单行校验能发现角色和工具字段错配或同批调用 ID 重复。完整工具回合仍需用 `restore_stored_history` 核对。
 
 [消息角色和内容分段](evidence/serve-stored-message-roles-20261217/README.md)由仓库内的扩展校验器核对。用户消息可以只有媒体，助手消息允许空正文。拒答和音频 ID 不能移到其他角色的消息中。

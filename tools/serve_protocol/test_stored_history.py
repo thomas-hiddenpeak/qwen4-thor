@@ -28,6 +28,7 @@ class StoredMessageProjection(unittest.TestCase):
         if hashlib.sha256(trace.read_bytes()).hexdigest() != digest:
             raise ValueError('unexpected stored history fixture')
         wire = json.loads(gzip.decompress(trace.read_bytes()))
+        cls.completions = [json.loads(row['body']) for row in wire[:2]]
         cls.first, cls.last = [json.loads(row['body']) for row in wire[3:5]]
         cls.document = json.loads((DOCS / 'serve-application-v1.schema.json').read_bytes())
         bundle = json.loads((DOCS / 'serve-openapi-bundle-v1.json').read_bytes())
@@ -41,6 +42,45 @@ class StoredMessageProjection(unittest.TestCase):
         helper = stored_messages_validator()
         cls.companions['Python SDK helper'] = helper
         cls.validators['Python SDK helper'] = Draft202012Validator(helper.schema)
+
+    def test_message_page_cursors_and_duplicate_ids(self):
+        first, last = self.first['data']
+        empty = dict(self.first, data=[], first_id=None, last_id=None, has_more=False)
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                check.validate(empty)
+                check.validate(dict(self.first, data=[last, first],
+                                    first_id=last['id'], last_id=first['id']))
+                for page, expected in (
+                    (dict(empty, has_more=True), ['has_more']),
+                    (dict(empty, first_id=first['id']), ['first_id']),
+                    (dict(empty, last_id=last['id']), ['last_id']),
+                    (dict(self.first, first_id=None), ['first_id']),
+                    (dict(self.first, last_id=first['id']), ['last_id']),
+                    (dict(self.first, data=[first, last, dict(first, id=last['id'])]), ['data', 2, 'id']),
+                ):
+                    with self.assertRaises(ValidationError) as caught:
+                        check.validate(page)
+                    self.assertEqual(list(caught.exception.absolute_path), expected)
+                # Malformed row identities belong to the ordinary schema.
+                self.assertFalse(check.is_valid(dict(self.first, data=[dict(first, id=[])])))
+
+    def test_completion_page_links_use_visible_order(self):
+        bundle = json.loads((DOCS/'serve-openapi-bundle-v1.json').read_bytes())
+        response = bundle['paths']['/v1/chat/completions']['get']['responses']['200']
+        first, last = self.completions
+        page = dict(object='list', data=self.completions, first_id=first['id'],
+                    last_id=last['id'], has_more=True)
+        for check in (Validator(dict(self.document, **{'$ref': '#/$defs/stored_chat_list'})),
+                      Validator(dict(components=bundle['components'],
+                                     allOf=[response['content']['application/json']['schema']]))):
+            check.validate(page)
+            check.validate(dict(page, data=[last, first], first_id=last['id'], last_id=first['id']))
+            self.assertFalse(check.is_valid(dict(page, last_id=first['id'])))
+            self.assertFalse(check.is_valid(dict(page, data=[first, first, last])))
+            empty = dict(page, data=[], first_id=None, last_id=None)
+            self.assertFalse(check.is_valid(empty))
+            check.validate(dict(empty, has_more=False))
 
     def test_mixed_refusals_preserve_separate_explanation_and_text(self):
         page = deepcopy(self.first)

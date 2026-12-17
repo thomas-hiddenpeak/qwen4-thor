@@ -103,6 +103,22 @@ class StoredToolPages(unittest.TestCase):
                         list_stored_messages(self.client, 'chatcmpl_a', validator=validator,
                                              after=self.key(0))
 
+    def test_cursor_errors_keep_the_reader_contract_with_either_validator(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        row = dict(role='user', content='ok')
+        first = json.loads(self.page(0, row, row))
+        duplicate = dict(first, last_id=first['first_id'], data=[first['data'][0]]*2)
+        for validator in (self.validator, Draft202012Validator(self.validator.schema)):
+            for page, message in (
+                    (dict(first, first_id=None), 'page cursors'),
+                    (dict(first, last_id=first['first_id']), 'page cursors'),
+                    (dict(first, data=[], first_id=None, last_id=None, has_more=True), 'page cursors'),
+                    (duplicate, 'wrong stored Chat completion or message position')):
+                self.response.content = json.dumps(page).encode()
+                with self.subTest(reason=message), self.assertRaisesRegex(ValueError, message):
+                    list_stored_messages(self.client, 'chatcmpl_a', validator=validator)
+
     def test_restore_waits_for_complete_batch_across_pages(self):
         from tools.serve_chat_storage.python_client import restore_stored_history
 

@@ -106,7 +106,7 @@ def _check_slice(page, completion_id, query, expected_count):
 
 def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
     """Check one page and its visible tool turns. Edges can span pages."""
-    from tools.serve_protocol.check_contract import StoredToolFieldError
+    from tools.serve_protocol.check_contract import StoredPageError, StoredToolFieldError, stored_cursor_error
 
     if not isinstance(completion_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', completion_id):
         raise ValueError('invalid stored completion ID')
@@ -118,14 +118,13 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     page = _read_page(response)
     try:
         validator.validate(page)
-    except StoredToolFieldError as exc:
+    except (StoredToolFieldError, StoredPageError) as exc:
         raise ValueError(exc.message) from None
-    data = page['data']
-    first = data[0]['id'] if data else None
-    last = data[-1]['id'] if data else None
-    if (page['first_id'] != first or page['last_id'] != last or
-            (page['has_more'] and not data)):
-        raise ValueError('stored message page cursors disagree with its entries')
+    # Standard validators ignore q4t extensions. Position checks below also
+    # cover duplicates when the caller supplies one of those validators.
+    cursor = stored_cursor_error(page, page['data'], 'message')
+    if cursor is not None:
+        raise ValueError(cursor.message)
     _check_slice(page, completion_id, query, expected_count)
     return page
 
