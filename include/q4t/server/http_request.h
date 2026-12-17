@@ -265,6 +265,8 @@ bool AwaitHttpRequest(int fd, HttpRequestState* state, int idle_ms = 5000,
 // 100 ms. This preserves early HTTP errors against a racing request body/RST.
 // Never parses/dispatches the tail; ownership and close(fd) remain with caller.
 void DrainHttpClose(int fd) noexcept;
+// Only the listener's configured prefix is used for early header rules.
+// Admission still receives the original path and verifies forwarding policy.
 bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                      std::string* body, int timeout_ms = 30000,
                      HttpBodyLease* lease = nullptr,
@@ -274,6 +276,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                      const HttpReceive& receive = {},
                      HttpRequestState* state = nullptr,
                      const HttpContinue& send_continue = {},
-                     HttpBodyStream* stream = nullptr);
+                     HttpBodyStream* stream = nullptr,
+                     std::string_view path_prefix = {});
 
 }  // namespace q4t::server

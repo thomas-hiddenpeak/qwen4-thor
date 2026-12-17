@@ -70,14 +70,24 @@ uint64_t JsonWorkspace(std::string_view body, size_t max_values) {
   return 4 * sizeof(JsonMember) * values + 4 * text;
 }
 
+// Match HttpPolicy::Resolve at a complete path segment. A trusted upstream
+// can already have removed the prefix. Never derive it from request headers.
+std::string_view HeaderTarget(std::string_view target,
+                              std::string_view prefix) {
+  if (!prefix.empty() && target.starts_with(prefix) &&
+      target.substr(prefix.size()).starts_with('/'))
+    target.remove_prefix(prefix.size());
+  return target;
+}
+
 // Keep the existing header budget for ordinary requests. Only the encoded
 // query of a metadata-filtered collection can grow beyond its usual 8 KiB.
-size_t HeaderBudget(std::string_view bytes) {
+size_t HeaderBudget(std::string_view bytes, std::string_view prefix) {
   if (!bytes.starts_with("GET ")) return kMaxHeader;
   bytes.remove_prefix(4);
   const auto query = bytes.find_first_of("? \r\n");
   if (query == bytes.npos || bytes[query] != '?') return kMaxHeader;
-  const auto path = bytes.substr(0, query);
+  const auto path = HeaderTarget(bytes.substr(0, query), prefix);
   const auto vault = ParseVaultRoute(path).kind;
   if (path != "/v1/chat/completions" && path != "/v1/agents/sessions" &&
       vault != VaultRouteKind::kCollection &&
@@ -298,7 +308,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                      int* failure_status, HttpRequestHeaders* headers,
                      const std::function<bool()>& admit,
                      const HttpReceive& receive, HttpRequestState* state,
-                     const HttpContinue& send_continue, HttpBodyStream* stream) {
+                     const HttpContinue& send_continue, HttpBodyStream* stream,
+                     std::string_view path_prefix) {
   HttpRequestHeaders local;
   if (!headers) headers = &local;
   *headers = {};
@@ -372,7 +383,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   size_t search_from = 0;
   while ((header_end = buf.find("\r\n\r\n", search_from)) == buf.npos) {
     search_from = buf.size() > 3 ? buf.size() - 3 : 0;
-    if (buf.size() >= header_limit) header_limit = HeaderBudget(buf);
+    if (buf.size() >= header_limit)
+      header_limit = HeaderBudget(buf, path_prefix);
     if (buf.size() >= header_limit) {
       headers->failure = HttpReceiveFailure::kHeaderTooLarge;
       return false;
@@ -384,7 +396,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   }
   const size_t head_len = header_end + 4;
   if (head_len > kMaxHeader &&
-      head_len > HeaderBudget(std::string_view(buf).substr(0, head_len))) {
+      head_len > HeaderBudget(std::string_view(buf).substr(0, head_len),
+                              path_prefix)) {
     headers->failure = HttpReceiveFailure::kHeaderTooLarge;
     return false;
   }
@@ -397,14 +410,15 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   if (first == std::string_view::npos || first == 0 || last <= first + 1)
     return false;
   const auto verb = line.substr(0, first);
-  const auto target = line.substr(first + 1, last - first - 1);
+  const auto raw_target = line.substr(first + 1, last - first - 1);
+  const auto target = HeaderTarget(raw_target, path_prefix);
   const auto version = line.substr(last + 1);
   if (version != "HTTP/1.0" && version != "HTTP/1.1") return false;
   headers->http11 = version == "HTTP/1.1";
   for (unsigned char c : verb)
     if (!IsToken(c)) return false;
-  if (target.front() != '/') return false;
-  for (unsigned char c : target)
+  if (raw_target.front() != '/') return false;
+  for (unsigned char c : raw_target)
     if (c <= 0x20 || c >= 0x7F || c == '#') return false;
 
   size_t length = 0;
@@ -601,6 +615,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
     } else if (name == "idempotency-key" && verb == "POST" &&
                (ConversationMethodAllowed(verb, target) ||
                 EvalWriteTarget(target) ||
+                target.substr(0, target.find('?')) == "/v1/batches" ||
                 target == "/v1/chat/completions" ||
                 IsStoredChatManagement(verb, target) ||
                 target.substr(0, target.find('?')) == "/v1/responses" ||
@@ -610,6 +625,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       const bool environment = target == kHostedEnvironmentsPath;
       const bool stored = IsConversationTarget(target) ||
                           EvalWriteTarget(target) ||
+                          target.substr(0, target.find('?')) == "/v1/batches" ||
                           IsStoredChatTarget(target) ||
                           IsResponsesTarget(target);
       auto& key = stored ? headers->stored_write_key : headers->agent_event_key;
@@ -704,7 +720,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       !option("close") && !option("upgrade") &&
       (version == "HTTP/1.1" || option("keep-alive"));
   *method = verb;
-  *path = target;
+  *path = raw_target;
   headers->content_length = length;
   if (admit) {
     headers->failure = HttpReceiveFailure::kAdmission;

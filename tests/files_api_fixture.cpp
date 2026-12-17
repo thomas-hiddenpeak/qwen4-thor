@@ -362,11 +362,12 @@ int FilesApiFixture(int argc, char** argv) {
                                          [&] { return stopping.load(); }};
                 const auto base = EvalReportBase(headers, identity.Scoped(),
                                                  headers.host, {});
-                reply = HandleEval(objects, access, method, target, body,
-                                   nullptr, base);
+                reply = HandleEval(
+                    objects, access, method, target, body, nullptr, base, nullptr,
+                    {headers.stored_write_key, headers.sdk_retry_count != 0});
                 const auto kind = EvalOperation(method, target).kind;
                 if (method == "POST" && kind == EvalRouteKind::kRuns &&
-                    (reply.ok() || reply.commit_unknown))
+                    (reply.http_status == 201 || reply.commit_unknown))
                   evals->Wake();
                 if (reply.ok() && kind == EvalRouteKind::kReport) {
                   detail::SendSimple(fd, 200, "OK", reply.value.str,
@@ -488,9 +489,10 @@ int FilesApiFixture(int argc, char** argv) {
                       UsesPluralVectorBatch(headers.sdk_language,
                                             headers.legacy_sdk_version))
                   : HandleBatchRequest(
-                  objects, batches.get(), method, target, body, identity,
-                  {"client:" + std::string(identity.Id()), Clock::now() + 30s,
-                   [&] { return stopping.load(); }});
+                        objects, batches.get(), method, target, body, identity,
+                        {"client:" + std::string(identity.Id()),
+                         Clock::now() + 30s, [&] { return stopping.load(); }},
+                        headers.sdk_retry_count != 0, headers.stored_write_key);
               }
               if (reply.ok())
                 detail::SendSimple(fd, 200, "OK", OutputJson(reply.value),

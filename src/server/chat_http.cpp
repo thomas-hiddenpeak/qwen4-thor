@@ -1061,7 +1061,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
         : IsBatchTarget(path)
             ? HandleBatchRequest(
                   *objects_, batches_.Get(), method, path, body, client,
-                  {access.scope, access.deadline, access.cancelled})
+                  {access.scope, access.deadline, access.cancelled},
+                  headers.sdk_retry_count != 0, headers.stored_write_key)
         : ParseHostedRoute(path).kind != HostedRouteKind::kNone
             ? HandleHostedEnvironment(*objects_, method, path, body, access,
                                       context->AgentEventKey(),
@@ -1125,6 +1126,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       detail::WriteOptions options{access.deadline};
       options.suppress_automatic_retry = method == "POST" &&
           (IsStoredChatTarget(path) || IsConversationTarget(path) ||
+           path.substr(0, path.find('?')) == "/v1/batches" ||
            eval_route.kind == EvalRouteKind::kCollection ||
            eval_route.kind == EvalRouteKind::kEval || create_eval_run) &&
           (reply.http_status == 408 || reply.http_status == 409 ||

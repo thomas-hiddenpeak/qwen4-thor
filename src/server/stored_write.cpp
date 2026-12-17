@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "object_protocol.h"
+#include "q4t/server/files.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_state.h"
 #include "stored_read.h"
@@ -63,6 +64,24 @@ ObjectReply StoredWrite::Prepare(std::string_view key, std::string_view target,
   request_sha256_ = Digest(Digest(target) + identity);
   key_id_ = "storedkey_" + Digest(key);
   return {};
+}
+
+ObjectReply StoredWrite::PinFile(ObjectStore& objects,
+                                 const BinaryAccess& access,
+                                 const std::string& id, BinaryRead* read,
+                                 int pin_seconds) const {
+  // Pinning an immutable File also changes its revision. Concurrent readers
+  // can collide before the winner even reaches the receipt transaction.
+  // Retry only the rejected pin, within the original request deadline.
+  constexpr int kMaxAttempts = 8;
+  for (int attempt = 1;; ++attempt) {
+    auto result = Files(objects).Open(access, id, read, nullptr,
+                                      kBinaryMaxBytes, pin_seconds);
+    if (!Enabled() || result.code != "object_revision_conflict" ||
+        result.commit_unknown || !read || !read->id.empty() ||
+        attempt == kMaxAttempts)
+      return result;
+  }
 }
 
 std::optional<ObjectReply> StoredWrite::Find(ObjectStore& objects,

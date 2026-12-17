@@ -727,6 +727,12 @@ std::string ChatCapabilitiesJson(
          NativeEmbeddingDescription(native_embedding) + "}" +
          R"(,"batches":{"profile":"q4t-batches-v1","endpoint":"/v1/batches",)"
          R"("create":true,"retrieve":true,"list":true,"cancel":true,)"
+         R"("creation_receipt":{"header":"Idempotency-Key",)"
+         R"("lookup_field":"q4t_replay_only","lookup_value":true,)"
+         R"("match":"same_client_key_target_and_body","retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"replay":"current_resource",)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("completion_window":"24h","max_requests":50000,)"
          R"("max_input_bytes":200000000,"output_files":true,)"
          R"("execution_endpoints":["/v1/responses","/v1/chat/completions","/v1/completions","/v1/moderations","/v1/embeddings"],)"

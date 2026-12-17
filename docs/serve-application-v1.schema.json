@@ -27937,6 +27937,10 @@
         },
         "name": {
           "$ref": "#/$defs/eval_21"
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [
@@ -29004,6 +29008,10 @@
         },
         "name": {
           "$ref": "#/$defs/eval_21"
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [],
@@ -29023,6 +29031,10 @@
         },
         "testing_criteria": {
           "$ref": "#/$defs/eval_22"
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         }
       },
       "required": [
@@ -66038,6 +66050,10 @@
               "type": "null"
             }
           ]
+        },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
         },
         "output_expires_after": {
           "type": "object",

@@ -8,5 +8,7 @@ ObjectReply HandleBatchRequest(ObjectStore& objects, BatchJobs* jobs,
                                std::string_view method, std::string_view target,
                                const std::string& body,
                                const ClientIdentity& client,
-                               const BinaryAccess& access);
+                               const BinaryAccess& access,
+                               bool sdk_retry = false,
+                               std::string_view write_key = {});
 }  // namespace q4t::server

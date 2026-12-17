@@ -13,6 +13,8 @@
 #include "q4t/server/input_contract.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/responses_owner.h"
+#include "q4t/server/responses_state.h"
+#include "q4t/server/stored_write.h"
 
 namespace q4t::server {
 namespace {
@@ -163,7 +165,8 @@ bool BatchTerminal(std::string_view status) {
 
 ObjectReply BatchState::Create(const BinaryAccess& access,
                                const BatchCreate& options,
-                               const std::string& reserved_id) {
+                               const std::string& reserved_id,
+                               const StoredWrite* write) {
   if (!reserved_id.empty() &&
       (!reserved_id.starts_with("batch_") || reserved_id.size() != 38 ||
        !ValidApplicationId(reserved_id)))
@@ -193,8 +196,11 @@ ObjectReply BatchState::Create(const BinaryAccess& access,
                    "input_file_id");
   BinaryStore binary(objects_);
   BinaryRead read;
-  reply = binary.Open(access, ObjectKind::kFile, options.input_file_id, 3600,
-                      &read);
+  reply = write && write->Enabled()
+              ? write->PinFile(objects_, access, options.input_file_id, &read,
+                               3600)
+              : binary.Open(access, ObjectKind::kFile, options.input_file_id,
+                            3600, &read);
   if (!reply.ok()) return reply;
   ScopeExit cleanup([&] { binary.CloseBestEffort(read); });
   const auto id = reserved_id.empty() ? NewObjectId(ObjectKind::kBatch)
@@ -242,8 +248,16 @@ ObjectReply BatchState::Create(const BinaryAccess& access,
   pin.mutate_before = read.expires;
   pin.data = Object({{"format", String("q4t.binary_read.v1")},
                      {"blob", BinaryManifestJson(read.manifest)}});
-  std::array mutations{std::move(pin), std::move(root)};
-  reply = objects_.ExecuteBatch(mutations, access.deadline, access.cancelled);
+  // A second submitter must lose the whole transaction, including its root
+  // and source pin, if another owner of this key has already published.
+  std::array mutations{std::move(pin), std::move(root), ObjectRequest{}};
+  const bool keyed = write && write->Enabled();
+  if (keyed) {
+    mutations[2] = write->Receipt(
+        {access.scope, access.deadline, access.cancelled}, id);
+  }
+  reply = objects_.ExecuteBatch(std::span(mutations).first(keyed ? 3 : 2),
+                                access.deadline, access.cancelled);
   if (reply.commit_unknown) cleanup.Release();
   if (!reply.ok()) {
     Identify(&reply, id);

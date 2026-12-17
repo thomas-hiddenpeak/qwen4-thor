@@ -196,13 +196,32 @@ Files默认batch留存30天，其余永久，可用`expires_after`明确覆盖�
 Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准File；重复Part保持原字节，取消有独立准入/内存，见[交付证据](evidence/serve-uploads-delivery-20261110/README.md)。默认部署容量保持，较大Part需显式配置。
 模型原生file_id/file_data/file_url内容消费已完成实际PDF/表格和历史
 复用验收，见[交付记录](evidence/serve-file-inputs-delivery-20261110/README.md)。
-原生Batch提供创建、查询、列表、取消及完整JSONL结果文件，当前
-Chat Completions、Completions、Responses和Moderations四类执行已交付；后台
-Responses等待原任务终态和资源排空，在线/Batch使用独立分钟配额。
-结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。
-新审核任务回退使用已登记的61649847包，保留审核执行器、原任务和
-结果；[最新交付记录](evidence/serve-moderations-delivery-20261111/README.md)
-列出身份。其余四类Batch后端及完整多模态接口仍按总计划继续实现。
+
+### Batch 提交、查询与丢失响应恢复
+
+原生 Batch 支持创建、查询、列表、取消和 JSONL 结果文件。Chat Completions、Completions、Responses、Moderations 和 Embeddings 可执行，Embeddings 需配置对应后端。图像生成、图像编辑和视频仍需后端。在线与 Batch 分开计算分钟配额。后台 Responses 会等待原任务终态与资源排空，结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。
+
+[创建回执](evidence/serve-batch-write-recovery-20261217/README.md)要求引擎和接入层均已升级。先从实际服务的 `GET /v1/capabilities` 确认存在 `batches.creation_receipt`，核对键名、查询字段和保留时间。rev792 不提供 Batch 或 Evals 创建回执。旧版配置路径前缀时，也不能假定其他接口的写入键已送达。已知 ID 时优先按 ID 查询，未确认结果前不要重发创建请求。
+
+首次 POST 到 `/v1/batches` 前，保存实际发送的 JSON 和独立操作键，发送 `Idempotency-Key`，关闭 SDK 自动重试。外部代理需保留此头和 `X-Stainless-Retry-Count`。若回包丢失，在 24 小时内用同一客户、相同操作键和原请求体额外加上 `q4t_replay_only: true`，只查当前任务。例如，以下两种写法都不会新建任务。
+
+```python
+batch = client.with_options(max_retries=0).batches.create(
+    **original, extra_headers={"Idempotency-Key": key},
+    extra_body={"q4t_replay_only": True},
+)
+```
+
+```js
+const batch = await client.batches.create(
+  {...original, q4t_replay_only: true},
+  {headers: {'Idempotency-Key': key}, maxRetries: 0},
+);
+```
+
+成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
+
+### 内容审核
 
 `POST /v1/moderations`及官方SDK `moderations.create()`提供原生审核：
 字符串数组逐项返回结果，文本/图像内容数组合并审核，返回本地实际
