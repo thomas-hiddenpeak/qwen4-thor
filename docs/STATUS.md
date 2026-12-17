@@ -1,5 +1,7 @@
 # 当前状态（2026-12-17）
 
+rev792 主备到候选主备的四个方向及候选间双向续答已通过。六次中断的项目任务只读资料各一次。两个候选各接续一次对方挂起的程序工具调用，都返回登记号 792。 设备登记仍为 rev792。 [封包与六向接续](evidence/serve-combined-continuity-20261217/README.md)
+
 ## 当前实际默认
 
 本机已登记 **默认 rev792**。登记时服务意图为 `STOPPED`，模型启动 0 次，13 份客户与恢复状态通过复核。[rev792 发行回执](evidence/serve-storage-guard-release-20261216/issued.json)

@@ -1,0 +1,194 @@
+{
+  "old-main-main": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "b9e1e60b29c9aa7b2bcad96a7ae4429caee95d8022f65e1db800b354234500b8",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr794-main-389545e93",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "old-main-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "c9bed29c8952eae5f47b2271d9024d02cf76bacc0f676911380ece7b9e5ea9e0",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr794-main-389545e93",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "old-reserve-main": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "fbd106b4e2d6a42ed84e8de8c924bc04a96ee6b6a2b26033d29603c21c1bf456",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr794-main-389545e93",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "old-reserve-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "15bc55b76c7133e5f3a7cdda7db83260e37b78271c2c732c6da6eaa51484c1f5",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "pr794-main-389545e93",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "main-reserve": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "f2dfb7e97fbe9cbee0239e323e4ed6a6d59542d69f9522f412f60518a97de8f8",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "current",
+    "previous_state": "TOOLS_PENDING"
+  },
+  "reserve-main": {
+    "event_sequence": [
+      "run",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "plan",
+      "tool_started",
+      "tool_result",
+      "migration",
+      "run",
+      "history",
+      "preflight_started",
+      "preflight_result",
+      "request",
+      "response",
+      "final"
+    ],
+    "saved_revision": "2fb840e5d14c467e7ae2879990f979faf8043c0d476a3bf8c76510f0a00e1ae0",
+    "reader_source": "73e75ef643d8c53610e20143ad42ea5f6fb308bdc2d13646e5b52bcfa1074933",
+    "served_model": "qwen3.8-flash-next",
+    "original_counters": {
+      "preflight_checks": 1,
+      "requests": 1,
+      "runs": 1,
+      "tool_attempts": 1,
+      "tool_results": 1
+    },
+    "source_release": "current",
+    "previous_state": "TOOLS_PENDING"
+  }
+}

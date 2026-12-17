@@ -1,0 +1,104 @@
+{
+  "status": "PASS",
+  "servers": {
+    "step-0": {
+      "role": "old-main",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "servers": [
+        {
+          "binary": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+          "protocol": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ]
+    },
+    "step-1": {
+      "role": "old-reserve",
+      "ingress": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+      "servers": [
+        {
+          "binary": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+          "protocol": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ]
+    },
+    "step-2": {
+      "role": "reserve",
+      "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+      "servers": [
+        {
+          "binary": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+          "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ]
+    },
+    "step-3": {
+      "role": "main",
+      "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+      "servers": [
+        {
+          "binary": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+          "protocol": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ]
+    },
+    "step-4": {
+      "role": "reserve",
+      "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+      "servers": [
+        {
+          "binary": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+          "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+          "aliases": 0,
+          "ready_after_tasks": true,
+          "exit": 0
+        }
+      ]
+    }
+  },
+  "publication": 792,
+  "ingress": {
+    "old-main": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+    "old-reserve": "58bd91eefcd570df41dee8b7ab5b4d68e74e4c962347cc299cbd05bccc35c078",
+    "main": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+    "reserve": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd"
+  },
+  "before": {
+    "client-access.json": "ae36f4b9304051f3f86fca468b955623d235ecf1cc12fba4a14e170fe57652c6",
+    "client-limits.json": "feee221ec5cd518bc4d0bd3dd5637909038d34b7bec6cbb0fcb8b065c07339e5",
+    "ledger.json": "2a4e326b50e2867482cdc06cc9d343dbb42fdffbc85bd884c7e2d9a09efdab16",
+    "outer-recovery.json": "afc524c288bcebec6dbff584ef1b9b90d344ca27014ce5e10f28951f7eac6b8a",
+    "client-usage.json": "c7ac671d95111232efe8a0d17372e3e3ee613ea236a4c3e90f2dd401656286ce",
+    "client-usage/writer.lock": "a3437fffb54dca8cb3b0f8cff0b75aeab81c7f44f0868d066def399750353d07",
+    "client-usage/policy.json": "8b0a55798498f572abb9ba3e63b944e37940e454785aba23b4c43afedf91051c",
+    "client-limits/writer.lock": "2aecf0e566ff46df26b55e087a0dcfb345d34c4a2b294f52bf66ebb26ff51a82",
+    "client-limits/policy.json": "a8b39e6c73e6fa8a225ab0ec5b71033232371788589c65f5834038dde5be94b1",
+    "client-access/writer.lock": "cde313fe79bad1d3a733e51e5b54384fdf4816e3b23490b0aa6f8cf25131dc79",
+    "client-access/policy.json": "778cbf21aa1672c5812b4981cec6c4f159413692d88332358e030f199d2a2e5d",
+    "outer-recovery/writer.lock": "edeb7727b053fcf3a8770b3a3b92e0c5daa4dae1d957bfb72708578dae7bc17b",
+    "outer-recovery/policy.json": "abce4dd9dff42bd0d6a8642c6623607582e587dcb7d9bf5f6e57bf7db5bd84aa"
+  },
+  "starts_limit": 5,
+  "chat_limit": 12,
+  "writer_profiles": [
+    "main-reserve",
+    "old-main-main",
+    "old-main-reserve",
+    "old-reserve-main",
+    "old-reserve-reserve",
+    "reserve-main"
+  ],
+  "protected_unchanged": true,
+  "ports_free": true
+}

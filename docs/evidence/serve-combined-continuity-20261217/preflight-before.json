@@ -1,0 +1,80 @@
+{
+  "contract": "q4t-project-readonly-protocol-v1",
+  "registry_sha256": "bfb3d6f57a6dc66574d4bfd184efe9251feb009f81ef4dc4cc1582443683821e",
+  "manifests": {
+    "previous": {
+      "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+      "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+    },
+    "candidate": {
+      "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+    }
+  },
+  "bindings": {
+    "previous": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c"
+      }
+    },
+    "candidate": {
+      "primary": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04"
+      },
+      "fallback": {
+        "model": "qwen3.8-flash-next",
+        "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8"
+      }
+    }
+  },
+  "transitions": [
+    {
+      "source": "previous/primary",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "previous/fallback",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/primary",
+      "target": "candidate/fallback",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    },
+    {
+      "source": "candidate/fallback",
+      "target": "candidate/primary",
+      "status": "needs_review",
+      "reason": "protocol_unsupported"
+    }
+  ],
+  "needs_review": 6,
+  "preview_sha256": "79d0caf3718cbe3e9b2eff63787d3275e993bac15f59150aed7c7e26167f9432"
+}

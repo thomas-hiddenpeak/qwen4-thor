@@ -429,6 +429,72 @@
       "release": "pair-reserve-main-4d4149664",
       "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
       "to_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-main-9a8a826ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "4d4149664f116de0641652d3e5157f04b37c36670054c36b15b17c6c810a09ea",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-main-reserve-86e0c8cb9",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-main-9a8a826ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-old-reserve-reserve-86e0c8cb9",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-main-reserve-86e0c8cb9",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8"
+    },
+    {
+      "archive_sha256": "f08bc7d636a1b7a1ca48c754b505516c861e412d17704806dd315173c259584c",
+      "basis": "Only the pinned read-only project Chat tool. Both sources change 62 protocol inputs covering stored receipts, limits, tools, caller selection and grading. Four inputs are new. Preserve the client, model, template, endpoint, budgets and original tool return. No arbitrary task, pending VM, reverse migration or retry permission.",
+      "contract": "q4t-project-readonly-protocol-v1",
+      "evidence": "docs/evidence/serve-combined-continuity-20261217/records.tar.gz",
+      "from_protocol_sha256": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "model": "qwen3.8-flash-next",
+      "release": "pair-reserve-main-9a8a826ec",
+      "template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "to_protocol_sha256": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04"
     }
   ]
 }
