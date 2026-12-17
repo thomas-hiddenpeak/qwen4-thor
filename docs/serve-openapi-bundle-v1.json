@@ -10905,6 +10905,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero is an initial attempt. Positive counts only read a matching environment creation receipt. The same tenant, Idempotency-Key and payload are required. Missing or expired receipts cannot create a new environment."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -10937,6 +10948,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A retry without a matching receipt returns stored_write_outcome_unknown. Reconcile the original operation before submitting new input. A conflicting key or session revision may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -11185,6 +11224,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot write a workspace file."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -11217,6 +11267,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A retry without a matching receipt returns stored_write_outcome_unknown. Reconcile the original operation before submitting new input. A conflicting key or session revision may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -15611,7 +15689,7 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot start another session or overwrite settings."
+            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot start another session."
           },
           {
             "name": "OpenAI-Beta",
@@ -15932,7 +16010,7 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot start another session or overwrite settings."
+            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot overwrite session settings."
           },
           {
             "name": "OpenAI-Beta",
@@ -16051,6 +16129,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision, a session artifact or a reattached item."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -16083,6 +16172,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown. Check the current resource before deciding whether to delete. A conflicting revision or Chat history condition can also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -17470,6 +17587,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision, a session artifact or a reattached item."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -17502,6 +17630,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown. Check the current resource before deciding whether to delete. A conflicting revision or Chat history condition can also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -19785,7 +19941,7 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision or a reattached conversation item."
+            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision, a session artifact or a reattached item."
           }
         ],
         "responses": {
@@ -20259,7 +20415,7 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision or a reattached conversation item."
+            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision, a session artifact or a reattached item."
           }
         ],
         "responses": {
@@ -20609,7 +20765,7 @@
               "minimum": 0,
               "maximum": 4294967295
             },
-            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision or a reattached conversation item."
+            "description": "SDK attempt count. Omission or zero initiates a delete. A positive count cannot delete a later revision, a session artifact or a reattached item."
           }
         ],
         "responses": {

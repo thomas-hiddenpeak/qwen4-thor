@@ -16,7 +16,8 @@ Status ValidateEnvironment(const io::Json& value, EnvironmentShape shape,
 ObjectReply HandleHostedEnvironment(ObjectStore& objects, std::string_view method,
                                     std::string_view target, const std::string& body,
                                     const StateAccess& access, std::string_view key,
-                                    bool queue_files = false);
+                                    bool queue_files = false,
+                                    bool sdk_retry = false);
 ObjectReply HandleEnvironmentTemplate(ObjectStore& objects,
                                       std::string_view method,
                                       std::string_view target,

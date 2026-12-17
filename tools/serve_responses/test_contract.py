@@ -293,13 +293,31 @@ class ApplicationContract(unittest.TestCase):
                 self.assertIn('stored_write_outcome_unknown', conflict['description'])
                 self.assertEqual(conflict['headers']['X-Should-Retry']['schema']['enum'], ['false'])
 
-    def test_delete_retry_contract_for_conversations_items_and_stored_chat(self):
+    def test_workspace_retry_can_only_lookup_existing_prewarm(self):
+        root = '/v1/agents/environments'
+        for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((ROOT/'docs'/name).read_bytes())['paths']
+            for suffix in ('', '/{environment_id}/files'):
+                route = paths[root + suffix]
+                args = {p['name']: p for p in route['post']['parameters']}
+                retry = args['X-Stainless-Retry-Count']
+                self.assertEqual(retry['in'], 'header')
+                self.assertEqual('Idempotency-Key' in args, not suffix)
+                self.assertEqual('receipt' in retry['description'], not suffix)
+                conflict = route['post']['responses']['409']
+                self.assertIn('stored_write_outcome_unknown', conflict['description'])
+                self.assertEqual(conflict['headers']['X-Should-Retry']['schema']['enum'], ['false'])
+                self.assertFalse(any(p['name']==retry['name'] for p in route['get']['parameters']))
+
+    def test_delete_retry_contract_for_stored_objects_and_agent_resources(self):
         header = 'X-Stainless-Retry-Count'
         for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
             paths = json.loads((ROOT/'docs'/name).read_bytes())['paths']
             for path in ('/v1/conversations/{conversation_id}',
                          '/v1/conversations/{conversation_id}/items/{item_id}',
-                         '/v1/chat/completions/{completion_id}'):
+                         '/v1/chat/completions/{completion_id}',
+                         '/v1/agents/sessions/{session_id}',
+                         '/v1/agents/sessions/{session_id}/artifacts/{artifact_id}'):
                 route = paths[path]
                 retry, = [p for p in route['delete']['parameters'] if p['name'] == header]
                 self.assertEqual(retry['in'], 'header')

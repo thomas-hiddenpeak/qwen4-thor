@@ -274,12 +274,14 @@ Q4T_TEST(http_stored_chat_delete_preserves_only_unambiguous_retry_counts) {
   return true;
 }
 
-Q4T_TEST(http_conversation_delete_retries_preserve_counts_for_both_routes) {
+Q4T_TEST(http_stateful_delete_retries_preserve_counts_for_mutable_targets) {
   using namespace q4t::server;
   HttpRequestHeaders headers;
   std::string body;
-  for (auto path :
-       {"/v1/conversations/conv_a", "/v1/conversations/conv_a/items/msg_a"}) {
+  for (auto path : {"/v1/conversations/conv_a",
+                    "/v1/conversations/conv_a/items/msg_a",
+                    "/v1/agents/sessions/agent_session_a",
+                    "/v1/agents/sessions/agent_session_a/artifacts/artifact_b"}) {
     const auto start =
         std::string("DELETE ") + path + " HTTP/1.1\r\nHost: local\r\n";
     const std::string name = "X-Stainless-Retry-Count: ";

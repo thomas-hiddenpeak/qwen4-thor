@@ -384,14 +384,19 @@ STORED_POSTS = (
     '/v1/conversations/{conversation_id}/items', '/v1/batches',
     '/v1/files', '/v1/uploads', '/v1/uploads/{upload_id}/parts',
     '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs',
-    '/v1/agents/sessions/{session_id}/events',
+    '/v1/agents/sessions/{session_id}/events', '/v1/agents/environments',
 )
-RETRY_POSTS = STORED_POSTS + ('/v1/agents/sessions', '/v1/agents/sessions/{session_id}')
+RETRY_POSTS = STORED_POSTS + (
+    '/v1/agents/sessions', '/v1/agents/sessions/{session_id}',
+    '/v1/agents/environments/{environment_id}/files',
+)
 RETRY_DELETES = (
     '/v1/chat/completions/{completion_id}', '/v1/conversations/{conversation_id}',
     '/v1/conversations/{conversation_id}/items/{item_id}',
+    '/v1/agents/sessions/{session_id}',
+    '/v1/agents/sessions/{session_id}/artifacts/{artifact_id}',
 )
-KEY_POSTS = STORED_POSTS + ('/v1/agents/environments',)
+KEY_POSTS = STORED_POSTS
 
 
 def write_header_map(variable, header, posts, deletes=()):

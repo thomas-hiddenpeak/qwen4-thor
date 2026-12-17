@@ -1,0 +1,32 @@
+{
+  "manifest": "a81d4347faf3c3da8cfdf7fd74a610798caee058e000d714f01ab1428b119b76",
+  "engine": "9c7ba2feb1abb2b4445c083d1cd063d71e68691819cf395f7e5260cd5e6df6be",
+  "linked": {
+    "libq4t_server.a": "efab62052d72686d45b89f20d1812f7f3d087a620c4f01d9eb49b7255e935d86",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": {
+    "entry.cpp": "a610f684532fc28d7cab3dc8b8e92da7ef4fc3da1d9358e95573953b91f46a61",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
+    "tests/server_prompt_registry_test.cpp": "10f508b768656f4857fefbb18446ed8a1a87c08c96160abb63caa248bcb4fd00",
+    "tests/server_http_request_test.cpp": "c6466ba2391eb3589916208686b3d46f29b7aca21182b107f32604ac6227e7f0",
+    "tests/server_chat_capabilities_test.cpp": "8cf9123ce376d569214541dc4fcc25e1d2a5f6367643d0803054f9b11bc52d4c",
+    "seed.cpp": "0998e3c33b250c8b0bb6a848e6c5e7631ddffc21dc1a536b7a54347a20248cbe",
+    "tests/files_api_fixture.cpp": "bfda729aedd008ead81829e967e4e8405e8ecaf4f4d02f130eaaf9a40ed50422"
+  },
+  "binary": "89bfd431409c60bfca85aa52adfe65dbc053dc24f6d7fb683ea0d55d4f1bb6fe"
+}

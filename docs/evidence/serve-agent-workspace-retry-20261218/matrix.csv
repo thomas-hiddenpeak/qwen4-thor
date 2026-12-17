@@ -1,0 +1,1181 @@
+method,path,sdk,sdk_access,operation,format,case,source,http_attempts,retry_counts,outcome,evidence
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,json,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,json,unkeyed,thor_tls,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,sse,unkeyed,thor_tls,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/stored_chat_outcome_unknown,serve-chat-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,background,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,background,unkeyed,thor_tls,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,sse,unkeyed,thor_tls,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,sse,unkeyed,offline_sdk,2,0 1,409/response_creation_outcome_unknown,serve-response-creation-replay-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,background,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,background,stored_key,thor_tls,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-6.34.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-7.47.0,resource,automatic_retry,sse,stored_key,thor_tls,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.33.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-2.8.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.42.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,python-3.55.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-responses-creation-receipt-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-6.34.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,node-7.47.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.33.0,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-2.8.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.42.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_sync,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,completed,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,sse,offline_sdk,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,queued,offline_sdk,1,0,queued,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,working,offline_sdk,1,0,in_progress,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,missing,offline_variant,1,0,409,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,removed,offline_sdk,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,unavailable,offline_variant,1,0,503,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,stream-mismatch,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,sse,truncated,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,wrong-model,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,no-store,offline_variant,1,0,invalid,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,selector,offline_variant,1,0,completed,serve-responses-receipt-client-20261217
+POST,/v1/responses,python-3.55.1,resource,lookup_async,json,omitted-stream,offline_variant,1,0,404,serve-responses-receipt-client-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,json,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,json,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,json,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,json,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,json,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,json,stored_key,thor_tls,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,automatic_retry,sse,stored_key,thor_tls,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,automatic_retry,sse,stored_key,offline_sdk,2,0 1,200/completed,serve-chat-creation-receipt-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,json-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,sse,sse-explicit,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,sse,tool-lookup,offline_sdk,1,0,200/tool_calls,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,answer-lookup,offline_sdk,1,0,200/completed,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,foreign-query,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,missing,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,deleted,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-recovery-matrix-20261217
+POST,/v1/files,node-6.34.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,node-6.34.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,node-6.34.0,resource,submit_async,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,node-6.34.0,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,node-6.34.0,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,node-6.34.0,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,node-6.34.0,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-6.34.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-6.34.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-6.34.0,resource,submit_async,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,node-7.47.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,node-7.47.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,node-7.47.0,resource,submit_async,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,node-7.47.0,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,node-7.47.0,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,node-7.47.0,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,node-7.47.0,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-7.47.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-7.47.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,node-7.47.0,resource,submit_async,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-2.33.0,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-2.33.0,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-2.33.0,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-2.33.0,resource,lookup_sync,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.33.0,resource,automatic_retry_sync,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.33.0,resource,lookup_sync,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.33.0,resource,submit_sync,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-2.8.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-2.8.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-2.8.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-2.8.1,resource,lookup_sync,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.8.1,resource,automatic_retry_sync,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.8.1,resource,lookup_sync,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-2.8.1,resource,submit_sync,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-3.42.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-3.42.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-3.42.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-3.42.1,resource,lookup_sync,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.42.1,resource,automatic_retry_sync,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.42.1,resource,lookup_sync,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.42.1,resource,submit_sync,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-3.55.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-3.55.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/files,python-3.55.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-3.55.1,resource,lookup_sync,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.55.1,resource,automatic_retry_sync,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.55.1,resource,lookup_sync,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads,python-3.55.1,resource,submit_sync,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,automatic_retry_sync,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,lookup_sync,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,submit_sync,multipart,key_for_other_route,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-20261217
+POST,/v1/files,python-2.33.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.33.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.33.0,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.33.0,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.33.0,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.33.0,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.33.0,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.33.0,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.8.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.8.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.8.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-2.8.1,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.8.1,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.8.1,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-2.8.1,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-2.8.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.42.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.42.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.42.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.42.1,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.42.1,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.42.1,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.42.1,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.42.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.55.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.55.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.55.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/files,python-3.55.1,resource,lookup_async,multipart,missing,native_tls_fixture,1,0,409/stored_write_outcome_unknown,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.55.1,resource,automatic_retry_async,json,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.55.1,resource,lookup_async,json,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads,python-3.55.1,resource,submit_async,json,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,automatic_retry_async,multipart,stored_key,native_tls_fixture,2,0 1,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,lookup_async,multipart,explicit,native_tls_fixture,1,0,200/same_id,serve-file-recovery-matrix-20261217
+POST,/v1/uploads/{upload_id}/parts,python-3.55.1,resource,submit_async,multipart,changed_payload,native_tls_fixture,1,0,409/idempotency_key_conflict,serve-file-recovery-matrix-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-6.34.0,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-6.34.0,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-6.34.0,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-6.34.0,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},node-6.34.0,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,node-6.34.0,resource,create_async,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,create_async,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},node-6.34.0,resource,detail_async,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,node-6.34.0,resource,messages_async,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,create_async,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},node-6.34.0,resource,detail_async,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,node-6.34.0,resource,messages_async,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-6.34.0,resource,create_async,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,node-7.47.0,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,node-7.47.0,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},node-7.47.0,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},node-7.47.0,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},node-7.47.0,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,node-7.47.0,resource,create_async,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,create_async,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},node-7.47.0,resource,detail_async,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,node-7.47.0,resource,messages_async,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,create_async,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},node-7.47.0,resource,detail_async,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,node-7.47.0,resource,messages_async,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,node-7.47.0,resource,create_async,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,create_async,json,history_create-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,json,history_lookup-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,create_async,json,history_create-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,detail_async,json,history_detail-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-2.33.0,resource,messages_async,json,history_messages-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,create_async,sse,history_create-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,detail_async,json,history_detail-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-2.33.0,resource,messages_async,json,history_messages-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,create_async,sse,history_create-d,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.33.0,sdk_post,lookup_sync,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.33.0,sdk_post,lookup_sync,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.33.0,sdk_post,lookup_sync,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.33.0,sdk_post,lookup_sync,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,retrieve_sync,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.33.0,resource,create_sync,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,create_sync,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,detail_sync,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-2.33.0,resource,messages_sync,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,create_sync,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-2.33.0,resource,detail_sync,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-2.33.0,resource,messages_sync,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,lookup_sync,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.33.0,resource,create_sync,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,create_async,json,history_create-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,json,history_lookup-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,create_async,json,history_create-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,detail_async,json,history_detail-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-2.8.1,resource,messages_async,json,history_messages-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,create_async,sse,history_create-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,detail_async,json,history_detail-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-2.8.1,resource,messages_async,json,history_messages-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,create_async,sse,history_create-d,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-2.8.1,sdk_post,lookup_sync,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-2.8.1,sdk_post,lookup_sync,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-2.8.1,sdk_post,lookup_sync,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-2.8.1,sdk_post,lookup_sync,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,retrieve_sync,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-2.8.1,resource,create_sync,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,create_sync,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,detail_sync,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-2.8.1,resource,messages_sync,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,create_sync,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-2.8.1,resource,detail_sync,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-2.8.1,resource,messages_sync,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,lookup_sync,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-2.8.1,resource,create_sync,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,create_async,json,history_create-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,json,history_lookup-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,create_async,json,history_create-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,detail_async,json,history_detail-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-3.42.1,resource,messages_async,json,history_messages-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,create_async,sse,history_create-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,detail_async,json,history_detail-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-3.42.1,resource,messages_async,json,history_messages-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,create_async,sse,history_create-d,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.42.1,sdk_post,lookup_sync,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.42.1,sdk_post,lookup_sync,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.42.1,sdk_post,lookup_sync,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.42.1,sdk_post,lookup_sync,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,retrieve_sync,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.42.1,resource,create_sync,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,create_sync,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,detail_sync,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-3.42.1,resource,messages_sync,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,create_sync,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-3.42.1,resource,detail_sync,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-3.42.1,resource,messages_sync,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,lookup_sync,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.42.1,resource,create_sync,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_async,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_async,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_async,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_async,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,retrieve_async,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,create_async,json,history_create-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,json,history_lookup-a,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,create_async,json,history_create-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,detail_async,json,history_detail-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-3.55.1,resource,messages_async,json,history_messages-b,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,create_async,sse,history_create-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,detail_async,json,history_detail-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+GET,/v1/chat/completions/{completion_id}/messages,python-3.55.1,resource,messages_async,json,history_messages-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_async,sse,history_lookup-c,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,create_async,sse,history_create-d,offline_sdk,1,0,200/same_history,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,python-2.8.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,python-2.8.1-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,python-2.33.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,python-2.33.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,python-3.42.1-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,python-3.42.1-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,python-3.55.1-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,node-6.34.0-chat-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,node-6.34.0-append-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,node-7.47.0-conversation-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,node-7.47.0-create-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,other-owner,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,independent-lookup,offline_sdk,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,changed,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,route,offline_sdk,1,0,409/idempotency_key_conflict,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,unknown,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,unplanned,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,gone,offline_sdk,1,0,409/stored_result_unavailable,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,query-0,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,query-1,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,query-2,offline_variant,1,0,200/ok,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,object_reply_memory_exhausted,offline_variant,1,0,503/object_reply_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,object_commit_unknown,offline_variant,1,0,503/object_commit_unknown,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,object_write_memory_exhausted,offline_variant,1,0,503/object_write_memory_exhausted,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,disconnect,offline_variant,1,0,disconnect,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-first_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-last_id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-has_more,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-text,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-count,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id}/items,python-3.55.1,sdk_post,lookup_sync,json,page-type,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,create-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,create-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations,python-3.55.1,sdk_post,lookup_sync,json,create-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,conversation-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,conversation-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/conversations/{conversation_id},python-3.55.1,sdk_post,lookup_sync,json,conversation-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,chat-id,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,chat-object,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,chat-metadata,offline_variant,1,0,200/protocol,serve-stored-write-client-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_lookup,offline_sdk,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_stale,offline_sdk,1,0,409/stored_chat_history_changed,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_lost,offline_variant,1,0,disconnect,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_other-id,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_other-metadata,offline_variant,1,0,200/protocol,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,history_escaped,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+POST,/v1/chat/completions/{completion_id},python-3.55.1,sdk_post,lookup_sync,json,unconditional_control,offline_variant,1,0,200/ok,serve-chat-metadata-readback-20261217
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,retrieve_sync,json,stale_first_detail,offline_sdk,1,0,409/stored_chat_history_changed,serve-stored-write-matrix-20261218
+POST,/v1/chat/completions,python-3.55.1,resource,create_sync,json,history_create-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,json,history_lookup-a,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,create_sync,json,history_create-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,detail_sync,json,history_detail-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-3.55.1,resource,messages_sync,json,history_messages-b,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,create_sync,sse,history_create-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id},python-3.55.1,resource,detail_sync,json,history_detail-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+GET,/v1/chat/completions/{completion_id}/messages,python-3.55.1,resource,messages_sync,json,history_messages-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,lookup_sync,sse,history_lookup-c,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+POST,/v1/chat/completions,python-3.55.1,resource,create_sync,sse,history_create-d,offline_sdk,1,,200/same_history,serve-chat-creation-history-20261217
+DELETE,/v1/chat/completions/{completion_id},node-6.34.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},node-6.34.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},node-6.34.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},node-6.34.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},node-6.34.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},node-6.34.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/chat/completions/{completion_id},node-7.47.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},node-7.47.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},node-7.47.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},node-7.47.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},node-7.47.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},node-7.47.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/chat/completions/{completion_id},python-2.33.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.33.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.33.0,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.33.0,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},python-2.33.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.33.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.33.0,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.33.0,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.33.0,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.33.0,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.33.0,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.33.0,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/chat/completions/{completion_id},python-2.8.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.8.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.8.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-2.8.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},python-2.8.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.8.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.8.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-2.8.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.8.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.8.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.8.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-2.8.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/chat/completions/{completion_id},python-3.42.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.42.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.42.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.42.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},python-3.42.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.42.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.42.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.42.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.42.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.42.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.42.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.42.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/chat/completions/{completion_id},python-3.55.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.55.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.55.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/chat/completions/{completion_id},python-3.55.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-chat-delete-retry-20261217
+DELETE,/v1/conversations/{conversation_id},python-3.55.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.55.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.55.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id},python-3.55.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.55.1,resource,delete_async,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.55.1,resource,delete_async,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.55.1,resource,delete_sync,json,lost,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+DELETE,/v1/conversations/{conversation_id}/items/{item_id},python-3.55.1,resource,delete_sync,json,conflict,offline_sdk,1,0,409/stored_write_outcome_unknown,serve-conversation-delete-retry-20261218
+POST,/v1/batches,node-6.34.0,resource,lookup_async,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,node-6.34.0,resource,lookup_async,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,node-6.34.0,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,node-6.34.0,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,node-6.34.0,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},node-6.34.0,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-6.34.0,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-6.34.0,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-6.34.0,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/batches,node-7.47.0,resource,lookup_async,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,node-7.47.0,resource,lookup_async,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,node-7.47.0,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,node-7.47.0,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,node-7.47.0,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},node-7.47.0,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-7.47.0,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-7.47.0,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,node-7.47.0,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/batches,python-2.33.0,resource,lookup_sync,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,python-2.33.0,resource,lookup_sync,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_sync,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_sync,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_sync,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.33.0,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-2.33.0,sdk_post,lookup_sync,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-2.33.0,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_sync,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_sync,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_sync,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.33.0,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/batches,python-2.8.1,resource,lookup_sync,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,python-2.8.1,resource,lookup_sync,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_sync,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_sync,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_sync,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-2.8.1,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-2.8.1,sdk_post,lookup_sync,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-2.8.1,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_sync,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_sync,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_sync,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-2.8.1,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/batches,python-3.42.1,resource,lookup_sync,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,python-3.42.1,resource,lookup_sync,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_sync,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_sync,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_sync,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.42.1,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-3.42.1,sdk_post,lookup_sync,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-3.42.1,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_sync,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_sync,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_sync,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.42.1,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/batches,python-3.55.1,resource,lookup_sync,json,owner,cpu_tls_sdk,1,,200/ok,serve-batch-write-recovery-20261217
+POST,/v1/batches,python-3.55.1,resource,lookup_sync,json,foreign,cpu_tls_sdk,1,,409/stored_write_outcome_unknown,serve-batch-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_sync,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_async,json,no-receipt,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_sync,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_async,json,create-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_sync,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals,python-3.55.1,sdk_post,lookup_async,json,foreign-lookup,offline_sdk,1,,409/stored_write_outcome_unknown,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-3.55.1,sdk_post,lookup_sync,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id},python-3.55.1,sdk_post,lookup_async,json,edit-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_sync,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_async,json,run-lookup,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_sync,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_async,json,run-final,offline_sdk,1,,200/ok,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_sync,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/evals/{eval_id}/runs,python-3.55.1,sdk_post,lookup_async,json,deleted,offline_sdk,1,,409/stored_result_unavailable,serve-eval-write-recovery-20261217
+POST,/v1/agents/sessions,node-6.34.0,sdk_post,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},node-6.34.0,sdk_post,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-6.34.0,sdk_post,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-6.34.0,sdk_post,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-6.34.0,sdk_post,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,node-6.34.0,sdk_post,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,node-7.47.0,resource,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},node-7.47.0,resource,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-7.47.0,resource,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-7.47.0,resource,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,node-7.47.0,resource,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,node-7.47.0,resource,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-2.33.0,sdk_post,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-2.33.0,sdk_post,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-2.33.0,sdk_post,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-2.33.0,sdk_post,automatic_retry_sync,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-2.33.0,sdk_post,automatic_retry_sync,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_sync,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_sync,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.33.0,sdk_post,automatic_retry_sync,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-2.33.0,sdk_post,automatic_retry_sync,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-2.8.1,sdk_post,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-2.8.1,sdk_post,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-2.8.1,sdk_post,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-2.8.1,sdk_post,automatic_retry_sync,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-2.8.1,sdk_post,automatic_retry_sync,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_sync,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_sync,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-2.8.1,sdk_post,automatic_retry_sync,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-2.8.1,sdk_post,automatic_retry_sync,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-3.42.1,resource,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-3.42.1,resource,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-3.42.1,resource,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-3.42.1,resource,automatic_retry_sync,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-3.42.1,resource,automatic_retry_sync,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_sync,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_sync,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.42.1,resource,automatic_retry_sync,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-3.42.1,resource,automatic_retry_sync,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-3.55.1,resource,automatic_retry_async,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-3.55.1,resource,automatic_retry_async,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_async,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_async,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_async,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-3.55.1,resource,automatic_retry_async,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions,python-3.55.1,resource,automatic_retry_sync,json,create,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id},python-3.55.1,resource,automatic_retry_sync,json,update,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_sync,json,cancel,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_sync,json,unseen,offline_sdk,2,0 1,409/stored_write_outcome_unknown,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/sessions/{session_id}/events,python-3.55.1,resource,automatic_retry_sync,empty,tool,offline_sdk,2,0 1,202/accepted,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,python-3.55.1,resource,automatic_retry_sync,json,prewarm,offline_variant,2,0 1,201/ok,serve-sdk-write-header-matrix-20261218
+POST,/v1/agents/environments,node-6.34.0,sdk_post,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,node-6.34.0,sdk_post,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},node-6.34.0,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},node-6.34.0,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,node-7.47.0,resource,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,node-7.47.0,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},node-7.47.0,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},node-7.47.0,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-2.33.0,sdk_post,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-2.33.0,sdk_post,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-2.33.0,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-2.33.0,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-2.33.0,sdk_post,automatic_retry_sync,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-2.33.0,sdk_post,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-2.33.0,sdk_delete,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-2.33.0,sdk_delete,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-2.8.1,sdk_post,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-2.8.1,sdk_post,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-2.8.1,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-2.8.1,sdk_delete,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-2.8.1,sdk_post,automatic_retry_sync,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-2.8.1,sdk_post,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-2.8.1,sdk_delete,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-2.8.1,sdk_delete,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-3.42.1,resource,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-3.42.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-3.42.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-3.42.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-3.42.1,resource,automatic_retry_sync,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-3.42.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-3.42.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-3.42.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-3.55.1,resource,automatic_retry_async,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-3.55.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-3.55.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-3.55.1,resource,automatic_retry_async,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments,python-3.55.1,resource,automatic_retry_sync,json,lost_reply,cpu_tls_sdk,2,0 1,201/ok,serve-agent-workspace-retry-20261218
+POST,/v1/agents/environments/{environment_id}/files,python-3.55.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id},python-3.55.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
+DELETE,/v1/agents/sessions/{session_id}/artifacts/{artifact_id},python-3.55.1,resource,automatic_retry_sync,json,lost_before_dispatch,cpu_tls_sdk,2,0 1,409/stored_write_outcome_unknown,serve-agent-workspace-retry-20261218
