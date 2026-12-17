@@ -1,10 +1,12 @@
 """Validate real CPU HTTP records and public declarations, without a GPU."""
+import asyncio
+from contextlib import asynccontextmanager
 import hashlib
 import json
 import os
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from jsonschema import Draft202012Validator
 from tools.serve_gateway import gateway
@@ -28,18 +30,12 @@ def page_client():
     return client, call, response
 
 
-class StoredToolPages(unittest.TestCase):
+class StoredPageFixture:
     assistant = dict(role='assistant', content=None, tool_calls=[
         dict(type='function', id='a', function=dict(name='find', arguments='{}')),
         dict(type='custom', id='b', custom=dict(name='note', input='项目'))])
     result = dict(role='tool', tool_call_id='a', content='ok')
     other = dict(result, tool_call_id='b')
-
-    def setUp(self):
-        from tools.serve_chat_storage.python_client import stored_messages_validator
-
-        self.validator = stored_messages_validator()
-        self.client, self.call, self.response = page_client()
 
     @staticmethod
     def key(index):
@@ -51,6 +47,14 @@ class StoredToolPages(unittest.TestCase):
             data.reverse()
         return json.dumps(dict(object='list', data=data, first_id=data[0]['id'],
                                last_id=data[-1]['id'], has_more=more)).encode()
+
+
+class StoredToolPages(StoredPageFixture, unittest.TestCase):
+    def setUp(self):
+        from tools.serve_chat_storage.python_client import stored_messages_validator
+
+        self.validator = stored_messages_validator()
+        self.client, self.call, self.response = page_client()
 
     def test_descending_slice_checks_visible_results_and_future_space(self):
         from tools.serve_chat_storage.python_client import list_stored_messages
@@ -151,6 +155,108 @@ class StoredToolPages(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing tool result'):
             restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=2)
         self.call.assert_called_once()
+
+
+class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        from tools.serve_chat_storage.python_client import stored_messages_validator
+
+        self.validator = stored_messages_validator()
+        self.client = Mock()
+        self.calls, self.closed, self.reads = [], [], []
+        self.status = 200
+        self.pages = []
+        self.client.chat.completions.messages.with_streaming_response.list = self.send
+
+    @asynccontextmanager
+    async def send(self, completion, **options):
+        self.assertEqual(completion, 'chatcmpl_a')
+        self.calls.append(options)
+        index = len(self.calls)
+        response = Mock()
+        response.http_response.status_code = self.status
+        response.http_response.headers = PageHeaders({'content-type': ['application/json']})
+
+        async def chunks(*, chunk_size):
+            self.assertLessEqual(chunk_size, 64 * 1024)
+            for block in self.pages[index-1]:
+                self.reads.append(index)
+                if isinstance(block, BaseException):
+                    raise block
+                yield block
+
+        response.iter_bytes = chunks
+        try:
+            yield response
+        finally:
+            self.closed.append(index)
+
+    async def read(self, **options):
+        from tools.serve_chat_storage.python_client import restore_stored_history_async
+
+        return await restore_stored_history_async(self.client, 'chatcmpl_a',
+                                                  validator=self.validator, **options)
+
+    def turns(self, result):
+        first = self.page(0, self.assistant, self.other, more=True)
+        last = self.page(2, result)
+        return [(first[:7], first[7:]), (last,)]
+
+    async def test_awaits_a_complete_tool_batch_and_advances_one_page_at_a_time(self):
+        self.pages = self.turns(self.result)
+        self.assertEqual(await self.read(expected_count=3, page_size=2),
+                         [self.assistant, self.other, self.result])
+        self.assertEqual(self.calls, [dict(order='asc', limit=2),
+                                      dict(order='asc', limit=2, after=self.key(1))])
+        self.assertEqual(self.closed, [1, 2])
+
+    async def test_rejects_wrong_cross_page_tool_id(self):
+        self.pages = self.turns(self.other)
+        with self.assertRaisesRegex(ValueError, 'unexpected stored tool result'):
+            await self.read(page_size=2)
+        self.assertEqual(self.closed, [1, 2])
+
+    async def test_invalid_target_count_and_size_fail_before_first_get(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages_async
+
+        for bad in (False, 0, 101):
+            with self.assertRaises(ValueError):
+                await self.read(page_size=bad)
+        with self.assertRaises(ValueError):
+            await self.read(expected_count=4097)
+        with self.assertRaises(ValueError):
+            await list_stored_messages_async(self.client, 'bad/id', validator=self.validator)
+        self.assertEqual(self.calls, [])
+
+    async def test_partial_headers_stop_before_consuming_bytes(self):
+        self.status = 206
+        with self.assertRaisesRegex(ValueError, 'complete stored message JSON page'):
+            await self.read()
+        self.assertEqual(self.reads, [])
+        self.assertEqual(self.closed, [1])
+
+    async def test_cancelled_second_page_does_not_return_partial_history_or_prefetch(self):
+        self.pages = self.turns(self.result)
+        self.pages[1] = (b'{', asyncio.CancelledError(), b'}')
+        with self.assertRaises(asyncio.CancelledError):
+            await self.read(page_size=2)
+        self.assertEqual(self.closed, [1, 2])
+        self.assertEqual(self.reads, [1, 1, 2, 2])
+
+    async def test_oversize_wire_chunk_stops_with_unconsumed_body(self):
+        self.pages = [(b' ', b'123', b'4')]
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', 3):
+            with self.assertRaisesRegex(ValueError, 'history exceeds byte limit'):
+                await self.read()
+        self.assertEqual(self.closed, [1])
+        self.assertEqual(self.reads, [1, 1])
+
+    async def test_wire_budget_is_not_reset_at_page_boundaries(self):
+        self.pages = self.turns(self.result)
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', len(b''.join(self.pages[0]))):
+            with self.assertRaisesRegex(ValueError, 'history exceeds byte limit'):
+                await self.read(page_size=2)
+        self.assertEqual(self.closed, [1])
 
 
 class StoredChatContract(unittest.TestCase):

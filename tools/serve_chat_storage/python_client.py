@@ -1,4 +1,4 @@
-"""Read a stored input-message page with the official Python SDK and q4t schema."""
+"""Read stored input messages with OpenAI or AsyncOpenAI and the q4t schema."""
 from decimal import InvalidOperation
 import hashlib
 import json
@@ -22,19 +22,22 @@ def stored_messages_validator(schema_path=None):
     })
 
 
-def _read_page(response):
-    from tools.serve_protocol.check_contract import strict_json
-
+def _check_response(response):
     response.raise_for_status()
     media = response.headers.get_list('content-type')
     if (response.status_code != 200 or 'content-range' in response.headers or
             len(media) != 1 or ',' in media[0] or
             media[0].partition(';')[0].strip().lower() != 'application/json'):
         raise ValueError('expected a complete stored message JSON page')
+
+
+def _decode_page(content):
+    from tools.serve_protocol.check_contract import strict_json
+
     try:
         # json.loads(bytes) also accepts UTF-16/32. Decode the wire contract
         # first and retain exact numbers through validation of citation spans.
-        return strict_json(response.content.decode('utf-8'), native_numbers=True)
+        return strict_json(content.decode('utf-8'), native_numbers=True)
     except (InvalidOperation, OverflowError, RecursionError) as exc:
         raise ValueError('invalid stored message JSON') from exc
 
@@ -104,18 +107,19 @@ def _check_slice(page, completion_id, query, expected_count):
         raise ValueError('invalid stored Chat history: ' + error.message)
 
 
-def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
-    """Check one page and its visible tool turns. Edges can span pages."""
-    from tools.serve_protocol.check_contract import StoredPageError, StoredToolFieldError, stored_cursor_error
-
+def _check_target(completion_id, expected_count):
     if not isinstance(completion_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', completion_id):
         raise ValueError('invalid stored completion ID')
     if expected_count is not None and (type(expected_count) is not int or
                                        not 0 <= expected_count <= MAX_MESSAGES):
         raise ValueError('invalid stored message count')
-    response = client.chat.completions.messages.with_raw_response.list(
-        completion_id, **query).http_response
-    page = _read_page(response)
+
+
+def _validate_page(content, completion_id, validator, expected_count, query):
+    from tools.serve_protocol.check_contract import (
+        StoredPageError, StoredToolFieldError, stored_cursor_error)
+
+    page = _decode_page(content)
     try:
         validator.validate(page)
     except (StoredToolFieldError, StoredPageError) as exc:
@@ -126,6 +130,41 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     if cursor is not None:
         raise ValueError(cursor.message)
     _check_slice(page, completion_id, query, expected_count)
+    return page
+
+
+def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
+    """Check one page and its visible tool turns. Edges can span pages."""
+    _check_target(completion_id, expected_count)
+    response = client.chat.completions.messages.with_raw_response.list(
+        completion_id, **query).http_response
+    _check_response(response)
+    return _validate_page(response.content, completion_id, validator, expected_count, query)
+
+
+async def _async_page(client, completion_id, validator, expected_count, query, remaining):
+    _check_target(completion_id, expected_count)
+    if remaining <= 0:
+        raise ValueError('stored Chat history exceeds byte limit')
+    # The SDK context closes the response on cancellation, header failure
+    # and overflow. Count decoded bytes even without a Content-Length header.
+    content = bytearray()
+    messages = client.chat.completions.messages.with_streaming_response
+    async with messages.list(completion_id, **query) as response:
+        _check_response(response.http_response)
+        async for chunk in response.iter_bytes(chunk_size=64 * 1024):
+            if len(chunk) > remaining - len(content):
+                raise ValueError('stored Chat history exceeds byte limit')
+            content.extend(chunk)
+    return _validate_page(content, completion_id, validator, expected_count, query), len(content)
+
+
+async def list_stored_messages_async(client, completion_id, *, validator, expected_count=None, **query):
+    """Read and check one AsyncOpenAI page, retaining the requested order."""
+    from tools.examples.chat_client import MAX_RESPONSE_BYTES
+
+    page, _ = await _async_page(client, completion_id, validator, expected_count,
+                                query, MAX_RESPONSE_BYTES)
     return page
 
 
@@ -147,3 +186,29 @@ def restore_stored_history(client, completion_id, *, validator, expected_count=N
             options['after'] = page['last_id']
 
     return restore_stored_messages(completion_id, pages(), expected_count=expected_count)
+
+
+async def restore_stored_history_async(client, completion_id, *, validator,
+                                       expected_count=None, page_size=100):
+    """Read ascending AsyncOpenAI pages without prefetching or exposing a partial history."""
+    from tools.examples.chat_client import MAX_RESPONSE_BYTES, _StoredMessages, dump_json
+
+    if type(page_size) is not int or not 1 <= page_size <= 100:
+        raise ValueError('invalid stored message page size')
+    # Feed the same incremental turn/media checker as restore_stored_messages.
+    # Bound both the transfer (including whitespace) and the re-encoded pages.
+    history = _StoredMessages(completion_id, expected_count)
+    wire_left = encoded_left = MAX_RESPONSE_BYTES
+    while history.more:
+        query = dict(order='asc', limit=page_size)
+        if history.after is not None:
+            query['after'] = history.after
+        if encoded_left <= 0:
+            raise ValueError('stored Chat history exceeds byte limit')
+        page, size = await _async_page(client, completion_id, validator, expected_count,
+                                       query, wire_left)
+        wire_left -= size
+        encoded_left -= len(dump_json(page, max_bytes=encoded_left).encode())
+        history.add(page, page_size)
+        del page
+    return history.finish()
