@@ -2,6 +2,8 @@
 
 ### 工具流接入
 
+[推理与截断选项核对](evidence/serve-reasoning-receipt-20261217/README.md)覆盖工具交接、直返、进度快照、终态、断流查回与后缀续读。省略的字段由服务或模板决定，应用须保存原请求。
+
 [委派回答](evidence/serve-agent-result-readers-20261216/README.md)按调用者和目标核对本轮可见子任务消息。显式设置 `multi_agent` 的流须用原版本续读，或单独查询同 ID 的已存结果。不要重新发起生成。
 
 [托管工具读取](evidence/serve-hosted-output-readers-20261216/README.md)按命令序号检查标准输出、标准错误与退出状态。续读只核对可见片段，协议冲突时停止派发。

@@ -211,9 +211,76 @@ def _check_tool_policy(resource, rid, policy):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
 
 
+_GENERATION_SETTINGS = ('max_output_tokens', 'temperature', 'top_p', 'instructions')
+
+
+def _check_generation_settings(resource, original, response_id, *, snapshot=False):
+    for name in _GENERATION_SETTINGS:
+        expected = original.get(name)
+        if expected is None or (snapshot and not _progress_has(resource, name)
+                                and not _progress_has(resource, 'created_at')):
+            continue
+        value = _field(resource, name)
+        types = (str,) if name == 'instructions' else (int, float)
+        if type(value) not in types or type(expected) not in types or value != expected:
+            raise ResponseStreamProtocolError('Response differs from original settings', response_id)
+
+
+def _inference_settings(request, rid):
+    # Match ResponsesPlan's effective options. Prompts and deployments can
+    # supply omitted settings, so only compare choices the caller specified.
+    expected = {}
+    for name in _GENERATION_SETTINGS:
+        value = request.get(name)
+        if value is None:
+            continue
+        if name == 'instructions':
+            valid = type(value) is str
+        elif type(value) not in (float, int):
+            valid = False
+        elif name == 'max_output_tokens':
+            valid = 1 <= value <= 2147483647 and int(value) == value
+        else:
+            valid = 0 <= value <= (2 if name == 'temperature' else 1)
+        if not valid:
+            raise ResponseStreamProtocolError('Invalid generation option', rid)
+        expected.setdefault('generation', {})[name] = value
+    truncation = request.get('truncation')
+    if truncation is not None:
+        if truncation not in ('auto', 'disabled'):
+            raise ResponseStreamProtocolError('Invalid truncation option', rid)
+        expected['truncation'] = truncation
+    value = request.get('reasoning')
+    if value is None:
+        return expected
+    fields = _supplied_fields(value, rid, 'reasoning')
+    reasoning = {}
+    for key, choices in (
+            ('effort', ('none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max')),
+            ('mode', ('standard', 'pro')),
+            ('context', ('auto', 'current_turn', 'all_turns')),
+            ('summary', ('auto', 'concise', 'detailed')),
+            ('generate_summary', ('auto', 'concise', 'detailed'))):
+        option = fields.get(key)
+        if option is None and (key != 'mode' or key not in fields):
+            continue
+        if option not in choices:
+            raise ResponseStreamProtocolError('Invalid reasoning option', rid)
+        if key == 'generate_summary':
+            key = 'summary'
+        if key == 'context' and option == 'auto':
+            option = 'all_turns'
+        if reasoning.setdefault(key, option) != option:
+            raise ResponseStreamProtocolError('Conflicting reasoning summaries', rid)
+    if reasoning:
+        expected['reasoning'] = reasoning
+    return expected
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals)}
+    expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
     text = _text_signature(request.get('text'), response_id)
@@ -285,6 +352,20 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
             if _progress_has(resource, key) or _progress_has(resource, 'created_at'):
                 if _text_signature(_field(resource, key), response_id, requested) != requested:
                     raise ResponseStreamProtocolError('Response format differs from request', response_id)
+            continue
+        if key == 'generation':
+            _check_generation_settings(resource, requested, response_id, snapshot=snapshot)
+            continue
+        if key in ('reasoning', 'truncation'):
+            if snapshot and not (_progress_has(resource, key) or _progress_has(resource, 'created_at')):
+                continue
+            observed = _field(resource, key)
+            if key == 'reasoning':
+                actual = _supplied_fields(observed, response_id, key)
+                if any(actual.get(k) != v for k, v in requested.items()):
+                    raise ResponseStreamProtocolError('Response reasoning differs from request', response_id)
+            elif observed != requested:
+                raise ResponseStreamProtocolError('Response truncation differs from request', response_id)
             continue
         if snapshot and not _progress_has(resource, key):
             continue
@@ -4240,7 +4321,7 @@ class _Terminal:
         self.lookup = None
         if can_retrieve and request.get('stream') is True and request.get('background') is True:
             # Snapshot only the binding fields before advancing a mutable SDK iterator.
-            self.lookup = {k: request.get(k) for k in ('background', 'store', *_RECOVERY_SETTINGS)}
+            self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
             tags = request.get('metadata')
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
         self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
@@ -4408,6 +4489,7 @@ def _stored_request(request, response_id):
             or request.get('stream') is not None and type(request['stream']) is not bool
             or {'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
+    _inference_settings(request, response_id)
     return deepcopy(dict(request))
 
 
@@ -4435,9 +4517,6 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     return original, options
 
 
-_RECOVERY_SETTINGS = ('max_output_tokens', 'temperature', 'top_p', 'instructions')
-
-
 def _check_recovery_binding(resource, original, response_id):
     # A lookup may be the first time the application sees the ID. Bind the
     # native snapshots to the original operation before returning a polling ID.
@@ -4458,15 +4537,7 @@ def _check_recovery_binding(resource, original, response_id):
             or any(not isinstance(k, str) or not isinstance(v, str) for k, v in metadata.items())
             or actual != metadata):
         raise ResponseStreamProtocolError('Stored Response differs from original operation', response_id)
-    # Prompts may provide omitted fields. Default output limits are deployment-specific.
-    for name in _RECOVERY_SETTINGS:
-        expected = original.get(name)
-        if expected is None:
-            continue
-        value = _field(resource, name)
-        types = (str,) if name == 'instructions' else (int, float)
-        if type(value) not in types or type(expected) not in types or value != expected:
-            raise ResponseStreamProtocolError('Stored Response differs from original settings', response_id)
+    _check_generation_settings(resource, original, response_id)
 
 
 def _recovery_event(event, original, response_id):

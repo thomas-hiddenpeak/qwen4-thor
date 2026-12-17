@@ -169,9 +169,68 @@ function checkToolPolicy(resource, id, { choice, parallel, limit }) {
   }
 }
 
+const generationSettings = ['max_output_tokens', 'temperature', 'top_p', 'instructions'];
+
+function checkGenerationSettings(resource, original, responseId, snapshot = false) {
+  for (const name of generationSettings) {
+    const expected = original[name];
+    if (expected == null ||
+        (snapshot && !Object.hasOwn(resource, name) && !Object.hasOwn(resource, 'created_at'))) continue;
+    if (typeof expected !== (name === 'instructions' ? 'string' : 'number') || resource[name] !== expected) {
+      throw new ResponseStreamProtocolError('Response differs from original settings', responseId);
+    }
+  }
+}
+
+function inferenceSettings(request, id) {
+  // Compare the effective choices in ResponsesPlan, leaving omitted settings
+  // to the resolved prompt or deployment.
+  const expected = {};
+  for (const name of generationSettings) {
+    const value = request[name];
+    if (value == null) continue;
+    let valid;
+    if (name === 'instructions') valid = typeof value === 'string';
+    else if (name === 'max_output_tokens') valid = Number.isInteger(value) && value >= 1 && value <= 2147483647;
+    else valid = Number.isFinite(value) && value >= 0 && value <= (name === 'temperature' ? 2 : 1);
+    if (!valid) throw new ResponseStreamProtocolError('Invalid generation option', id);
+    (expected.generation ??= {})[name] = value;
+  }
+  if (request.truncation != null) {
+    if (!['auto', 'disabled'].includes(request.truncation)) {
+      throw new ResponseStreamProtocolError('Invalid truncation option', id);
+    }
+    expected.truncation = request.truncation;
+  }
+  const fields = request.reasoning;
+  if (fields == null) return expected;
+  if (!object(fields)) throw new ResponseStreamProtocolError('Invalid reasoning object', id);
+  const reasoning = {};
+  for (const [name, choices] of [
+    ['effort', ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']],
+    ['mode', ['standard', 'pro']],
+    ['context', ['auto', 'current_turn', 'all_turns']],
+    ['summary', ['auto', 'concise', 'detailed']],
+    ['generate_summary', ['auto', 'concise', 'detailed']],
+  ]) {
+    const option = fields[name];
+    if (option === undefined || (option === null && name !== 'mode')) continue;
+    if (!choices.includes(option)) throw new ResponseStreamProtocolError('Invalid reasoning option', id);
+    const key = name === 'generate_summary' ? 'summary' : name;
+    const value = key === 'context' && option === 'auto' ? 'all_turns' : option;
+    if (Object.hasOwn(reasoning, key) && reasoning[key] !== value) {
+      throw new ResponseStreamProtocolError('Conflicting reasoning summaries', id);
+    }
+    reasoning[key] = value;
+  }
+  if (Object.keys(reasoning).length) expected.reasoning = reasoning;
+  return expected;
+}
+
 function requestContext(request, id, cursor, history, proposals) {
   request ??= {};
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals) };
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals),
+    ...inferenceSettings(request, id) };
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
   const text = textSignature(request.text, id);
@@ -220,6 +279,22 @@ function checkContext(resource, id, context, snapshot = false) {
       if ((Object.hasOwn(resource, key) || Object.hasOwn(resource, 'created_at')) &&
           !isDeepStrictEqual(textSignature(resource.text, id, value), value)) {
         throw new ResponseStreamProtocolError('Response format differs from request', id);
+      }
+      continue;
+    }
+    if (key === 'generation') {
+      checkGenerationSettings(resource, value, id, snapshot);
+      continue;
+    }
+    if (key === 'reasoning' || key === 'truncation') {
+      if (snapshot && !Object.hasOwn(resource, key) && !Object.hasOwn(resource, 'created_at')) continue;
+      const observed = resource[key];
+      if (key === 'reasoning') {
+        if (!object(observed) || Object.entries(value).some(([k, v]) => !Object.hasOwn(observed, k) || observed[k] !== v)) {
+          throw new ResponseStreamProtocolError('Response reasoning differs from request', id);
+        }
+      } else if (observed !== value) {
+        throw new ResponseStreamProtocolError('Response truncation differs from request', id);
       }
       continue;
     }
@@ -3726,7 +3801,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
     const { background, store, metadata } = request;
     lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
-    for (const name of recoverySettings) lookup[name] = request[name];
+    for (const name of generationSettings) lookup[name] = request[name];
   }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
@@ -3828,7 +3903,6 @@ export class ResponsePending extends Error {
   }
 }
 
-const recoverySettings = ['max_output_tokens', 'temperature', 'top_p', 'instructions'];
 const metadataRecord = value => value != null && typeof value === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(value));
 
@@ -3846,14 +3920,7 @@ function checkRecoveryBinding(resource, original, responseId) {
       Object.entries(tags).some(([k, v]) => typeof v !== 'string' || !Object.hasOwn(actual, k) || actual[k] !== v)) {
     throw new ResponseStreamProtocolError('Stored Response differs from original operation', responseId);
   }
-  // Prompts can provide omitted settings. Default output limits depend on the deployment.
-  for (const name of recoverySettings) {
-    const expected = original[name];
-    if (expected == null) continue;
-    if (typeof expected !== (name === 'instructions' ? 'string' : 'number') || resource[name] !== expected) {
-      throw new ResponseStreamProtocolError('Stored Response differs from original settings', responseId);
-    }
-  }
+  checkGenerationSettings(resource, original, responseId);
 }
 
 async function* recoveryEvents(events, original, responseId) {
@@ -3870,6 +3937,7 @@ function storedRequest(request, responseId) {
       ['q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
+  inferenceSettings(request, responseId);
   return structuredClone(request);
 }
 

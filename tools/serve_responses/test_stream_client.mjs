@@ -249,6 +249,25 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
   assert.equal(sent, 1);
 });
 
+test('lookup checks inference settings before returning a pending ID', async () => {
+  const request = {input: 'Q', background: true, truncation: 'auto', reasoning: {effort: 'high'}};
+  for (const change of [{reasoning: {effort: 'low'}}, {truncation: 'disabled'}]) {
+    let calls = 0;
+    const client = {responses: {create: async () => {
+      calls++;
+      return {...request, id: 'resp_pending', object: 'response', status: 'queued',
+        store: true, output: [], metadata: {}, ...change};
+    }}};
+    await assert.rejects(recoverStoredResponse(client, request, lookup), ResponseStreamProtocolError);
+    assert.equal(calls, 1);
+  }
+  for (const change of [{reasoning: []}, {reasoning: {mode: null}},
+    {reasoning: {summary: 'auto', generate_summary: 'concise'}},
+    {reasoning: {effort: 'wrong'}}, {truncation: true}]) {
+    await assert.rejects(recoverStoredResponse(null, {...request, ...change}, lookup), ResponseStreamProtocolError);
+  }
+});
+
 test('only the original operation can yield a pending ID', async () => {
   const request = { input: 'Q', background: true, metadata: { run: '02', key: '会话' },
     instructions: 'Read only', max_output_tokens: 32, temperature: 0, top_p: 0.7 };
@@ -3334,6 +3353,63 @@ test('prompts keep explicit tool bindings and subsequent replacements', async ()
   delete request.input;
   Object.assign(tool, { strict: false, allowed_callers: ['programmatic'] });
   assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
+});
+
+test('check inference settings before handing out a tool', () => {
+  const resource = promptFrames().at(-1).response;
+  const request = {prompt: resource.prompt, truncation: 'disabled',
+    reasoning: {effort: 'none', mode: 'standard', context: 'auto'}};
+  assert.deepEqual(responseClientCalls(resource, {request}), resource.output);
+  for (const change of [{effort: null}, {mode: 'pro'}, {context: 'auto'}]) {
+    const bad = {...resource, reasoning: {...resource.reasoning, ...change}};
+    assert.throws(() => responseClientCalls(bad, {request}), ResponseStreamProtocolError);
+  }
+  assert.throws(() => responseClientCalls({...resource, truncation: 'auto'}, {request}), ResponseStreamProtocolError);
+});
+
+test('check explicit generation settings on direct tools', () => {
+  const resource = promptFrames().at(-1).response;
+  const settings = {max_output_tokens: 32, temperature: 0, top_p: 1, instructions: '查表'};
+  Object.assign(resource, settings);
+  const request = {prompt: resource.prompt, ...settings};
+  assert.deepEqual(responseClientCalls(resource, {request}), resource.output);
+  for (const [key, value] of Object.entries({temperature: false, top_p: 0.5, instructions: null, max_output_tokens: 31})) {
+    const bad = {...resource, [key]: value};
+    assert.throws(() => responseClientCalls(bad, {request}), ResponseStreamProtocolError);
+    delete bad[key];
+    assert.throws(() => responseClientCalls(bad, {request}), ResponseStreamProtocolError);
+    responseClientCalls(resource, {request: {...request, [key]: null}});
+  }
+  for (const patch of [{temperature: true}, {temperature: NaN}, {top_p: -1}, {max_output_tokens: 1.5},
+    {max_output_tokens: 2**31}, {instructions: 1}]) {
+    assert.throws(() => responseClientCalls({...resource, ...patch},
+      {request: {...request, ...patch}}), ResponseStreamProtocolError);
+  }
+});
+
+test('check sampling before acknowledging a snapshot', async () => {
+  const frames = promptFrames();
+  const cursor = new ResponseStreamCursor();
+  const request = {prompt: frames[0].response.prompt, temperature: 2};
+  frames[0].response.temperature = 2;
+  delete frames[1].response.temperature;
+  await assert.rejects(readResponseTerminal(frames, {cursor, request}), /settings/);
+  assert.equal(cursor.sequence_number, 0);
+});
+
+test('freeze explicit settings before consuming events', async () => {
+  const frames = promptFrames();
+  const request = {prompt: frames.at(-1).response.prompt, reasoning: {effort: 'none'}};
+  const cursor = new ResponseStreamCursor();
+  async function* source() {
+    request.reasoning.effort = 'high';
+    yield frames[0];
+    frames[1].response.reasoning.effort = 'high';
+    yield frames[1];
+    assert.fail('Read beyond the mismatched snapshot');
+  }
+  await assert.rejects(readResponseTerminal(source(), {request, cursor}), /reasoning/);
+  assert.equal(cursor.sequence_number, 0);
 });
 
 test('tool dispatch requires the original prompt and selected version', () => {
