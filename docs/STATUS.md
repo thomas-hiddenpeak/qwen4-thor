@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+[Evals 分页读取](evidence/serve-eval-page-identity-20261217/README.md)通过 L1。Python 同步、异步和 Node 在交出整页前拒绝重复记录、重复源行和其他运行的结果。六版 SDK 修复 178 次误收，既有评分的 228 次判定保持一致。独立包 `b0c15e5121c8` 可与现有服务搭配。设备 rev792 和回退包未变。
+
 [Evals 存量筛选](evidence/serve-eval-stored-filters-20261217/README.md)通过 Thor L2。非法样本上限和时间戳在查询前拒绝，Responses 的温度和 top_p 按原十进制值匹配。18 项主机回归、一次启动和 20 条原生 TLS 请求通过。已创建的快照保持原样，rev792 尚未包含修复。
 
 [Evals 临界评分与恢复](evidence/serve-eval-pass-threshold-20261217/README.md)通过 Thor L2。Python、文本相似度和模型评分按原始十进制阈值比较。未提交的余弦分数恢复时复核，无需再次嵌入。22 项原生用例、一次启动和 20 条 TLS 请求通过。六版 SDK 离线核对详情和分页的 228 次判定均正确。独立 Evals 包已验证，rev792 仍用旧判定，已提交的历史评分保持原样。

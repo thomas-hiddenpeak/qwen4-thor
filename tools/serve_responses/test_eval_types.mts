@@ -18,6 +18,14 @@ const item: EvalOutputItem = await readEvalResource('eval.run.output_item',
   runs.outputItems.retrieve('outputitem_id', {...args, run_id: run.id}));
 const page: EvalPage<EvalRun> = await readEvalPage('eval.run', runs.list(run.eval_id, {limit: 1}));
 const definitionPage: EvalPage<EvalDefinition> = await readEvalPage('eval', defs.list({limit: 1}));
+await readEvalPage('eval.run', runs.list(run.eval_id, {after: run.id}), {eval_id: run.eval_id, after: run.id});
+const list = (after?: string) => runs.outputItems.list(run.id, {...args, after});
+iterEvalPages('eval.run.output_item', list, item.id);
+iterEvalPages('eval.run.output_item', list, {...args, run_id: run.id, after: item.id});
+// @ts-expect-error An explicit output scope requires both parent IDs.
+iterEvalPages('eval.run.output_item', list, args);
+// @ts-expect-error A run listing has no run_id parent.
+await readEvalPage('eval.run', runs.list(run.eval_id), {...args, run_id: run.id});
 for await (const outputs of iterEvalPages('eval.run.output_item',
   after => runs.outputItems.list(run.id, {...args, limit: 1, after}))) {
   const sampleError: typeof item.sample.error = outputs.data[0].sample.error;
