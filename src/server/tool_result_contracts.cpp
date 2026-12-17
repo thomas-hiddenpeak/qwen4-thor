@@ -95,49 +95,49 @@ ObjectReply Invalid() {
   return Error(503, "tool_result_contract_invalid",
                "Stored tool result contract is inconsistent");
 }
-std::string Identity(const Json& tool, std::string_view name_space = {}) {
-  const auto type = tool.GetString("type");
-  return ResponsesToolModelName(name_space, tool.GetString("name"),
-                                type == "function_call"      ? "function"
-                                : type == "custom_tool_call" ? "custom"
-                                                             : type);
-}
-struct Declaration {
-  Json schema;
-  std::string param;
-};
-using ToolDeclarations = std::unordered_map<std::string, Declaration>;
-void AddDeclarations(const Json& tools, const std::string& prefix, bool initial,
-                     ToolDeclarations* result) {
-  const auto add = [&](const Json& tool, const std::string& space,
-                       const std::string& at) {
-    const auto type = tool.GetString("type");
-    if ((type == "function" || type == "custom") &&
-        !(initial && tool.GetBool("defer_loading"))) {
-      const auto* schema = tool.Find("output_schema");
-      result->insert_or_assign(
-          Identity(tool, space),
-          Declaration{schema ? *schema : Json(), at + ".output_schema"});
-    }
-  };
+template <typename Visitor>
+void VisitDeclarations(const Json& tools, const std::string& prefix,
+                       Visitor visit) {
   if (tools.IsArray()) {
     for (size_t i = 0; i < tools.array.size(); ++i) {
       const auto& tool = tools.array[i];
       const auto path = prefix + '[' + std::to_string(i) + ']';
       if (tool.GetString("type") != "namespace") {
-        add(tool, "", path);
+        visit(tool, "", path);
       } else if (const auto* children = tool.GetArray("tools")) {
         for (size_t j = 0; j < children->array.size(); ++j)
-          add(children->array[j], tool.GetString("name"),
-              path + ".tools[" + std::to_string(j) + ']');
+          visit(children->array[j], tool.GetString("name"),
+                path + ".tools[" + std::to_string(j) + ']');
       }
     }
   }
 }
+// Catalog replacement uses the public (namespace, name) slot. A model name
+// may alias both kinds globally, but encode the kind inside a namespace.
+// Neither spelling identifies the applicable result contract. The request
+// and history own these values until Binding copies the invocation schema.
+using ToolSlot = std::pair<std::string, std::string>;
+using ToolDeclarations = std::map<ToolSlot, const Json*>;
+void AddDeclarations(const Json& tools, bool initial,
+                     ToolDeclarations* result) {
+  VisitDeclarations(
+      tools, "",
+      [&](const Json& tool, const std::string& space, const std::string&) {
+        if (initial && tool.GetBool("defer_loading")) return;
+        const auto type = tool.GetString("type");
+        if (type != "function" && type != "custom") return;
+        ToolSlot slot{space, tool.GetString("name")};
+        const auto* schema = tool.Find("output_schema");
+        if (type == "function" && schema && !schema->IsNull())
+          result->insert_or_assign(slot, schema);
+        else
+          result->erase(slot);
+      });
+}
 ToolDeclarations Declarations(const Json& request) {
   ToolDeclarations result;
   if (const auto* tools = request.GetArray("tools"))
-    AddDeclarations(*tools, "tools", true, &result);
+    AddDeclarations(*tools, true, &result);
   return result;
 }
 bool ActivatesTools(const Json& item) {
@@ -161,13 +161,17 @@ void SearchSchemaChecks(const Json& tools, const std::string& prefix,
 void DeclarationChecks(const Json& tools, const std::string& path,
                        Json* checks) {
   SearchSchemaChecks(tools, path, checks);
-  // Even deferred declarations must be valid before activation.
-  ToolDeclarations declared;
-  AddDeclarations(tools, path, false, &declared);
-  for (const auto& [name, declaration] : declared)
-    if (!declaration.schema.IsNull())
-      checks->array.push_back(Object({{"schema", declaration.schema},
-                                      {"param", String(declaration.param)}}));
+  // Validate every declaration, including deferred and superseded ones.
+  VisitDeclarations(
+      tools, path,
+      [&](const Json& tool, const std::string&, const std::string& at) {
+        const auto type = tool.GetString("type");
+        if (type != "function" && type != "custom") return;
+        if (const auto* schema = tool.Find("output_schema");
+            schema && !schema->IsNull())
+          checks->array.push_back(Object(
+              {{"schema", *schema}, {"param", String(at + ".output_schema")}}));
+      });
 }
 bool IsOutput(const Json& item) {
   const auto type = item.GetString("type");
@@ -295,7 +299,7 @@ ObjectReply BindToolResultContracts(const Json& request, const Json& items,
   for (const auto& item : items.array) {
     if (ActivatesTools(item)) {
       if (const auto* definitions = item.GetArray("tools"))
-        AddDeclarations(*definitions, "input.tools", false, &declarations);
+        AddDeclarations(*definitions, false, &declarations);
     }
     if (!IsResultBoundToolCall(item)) continue;
     const auto id = item.GetString("id");
@@ -313,11 +317,12 @@ ObjectReply BindToolResultContracts(const Json& request, const Json& items,
         caller && caller->GetString("type") == "program" &&
         !authenticated_program)
       continue;
-    const auto declaration =
-        declarations.find(Identity(item, item.GetString("namespace")));
-    const auto* schema = declaration == declarations.end()
-                             ? nullptr
-                             : &declaration->second.schema;
+    const Json* schema = nullptr;
+    if (item.GetString("type") == "function_call") {
+      const auto declaration = declarations.find(
+          {item.GetString("namespace"), item.GetString("name")});
+      if (declaration != declarations.end()) schema = declaration->second;
+    }
     result.array.push_back(Binding(item, schema ? *schema : Json()));
   }
   auto reply = Capacity(result);

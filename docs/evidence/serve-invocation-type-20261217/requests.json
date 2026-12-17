@@ -1,0 +1,405 @@
+{
+  "tool": {
+    "model": "qwen3.8-flash-next",
+    "temperature": 0,
+    "max_output_tokens": 384,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input": "Read the first 3 lines of docs/MODEL.md with read_project_record. Use the actual tool result to return the title and exact citation.",
+    "tools": [
+      {
+        "type": "namespace",
+        "name": "project",
+        "description": "Project records",
+        "tools": [
+          {
+            "type": "function",
+            "name": "read_project_record",
+            "description": "Read bounded real project document lines and citation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "const": "docs/MODEL.md"
+                },
+                "start_line": {
+                  "type": "integer",
+                  "const": 1
+                },
+                "line_count": {
+                  "type": "integer",
+                  "const": 3
+                }
+              },
+              "required": [
+                "path",
+                "start_line",
+                "line_count"
+              ],
+              "additionalProperties": false
+            },
+            "strict": true,
+            "output_schema": {
+              "type": "object",
+              "required": [
+                "ok",
+                "source"
+              ],
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "source": {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "citation",
+                    "text"
+                  ],
+                  "properties": {
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "pattern": "^\\[docs/MODEL\\.md:L1-L3\\]$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "namespace",
+        "name": "catalog",
+        "description": "Catalog records",
+        "tools": [
+          {
+            "type": "function",
+            "name": "read_project_record",
+            "description": "Read bounded real project document lines and citation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "const": "docs/MODEL.md"
+                },
+                "start_line": {
+                  "type": "integer",
+                  "const": 1
+                },
+                "line_count": {
+                  "type": "integer",
+                  "const": 3
+                }
+              },
+              "required": [
+                "path",
+                "start_line",
+                "line_count"
+              ],
+              "additionalProperties": false
+            },
+            "strict": true,
+            "output_schema": {
+              "type": "object",
+              "required": [
+                "ok",
+                "source"
+              ],
+              "properties": {
+                "ok": {
+                  "const": true
+                },
+                "source": {
+                  "type": "object",
+                  "required": [
+                    "sha256",
+                    "citation",
+                    "text"
+                  ],
+                  "properties": {
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "citation": {
+                      "type": "string",
+                      "pattern": "^\\[docs/MODEL\\.md:L1-L3\\]$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "tool_choice": {
+      "type": "function",
+      "name": "project.read_project_record"
+    },
+    "parallel_tool_calls": false,
+    "stream": true,
+    "stream_options": {
+      "include_obfuscation": false
+    }
+  },
+  "follow": {
+    "model": "qwen3.8-flash-next",
+    "temperature": 0,
+    "max_output_tokens": 384,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input": [],
+    "instructions": "Return the actual first-line document title and its exact source citation from the tool result as JSON. Do not call another tool.",
+    "tools": [],
+    "tool_choice": "none",
+    "text": {
+      "format": {
+        "type": "json_schema",
+        "name": "document",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "citation": {
+              "type": "string",
+              "pattern": "^\\[docs/MODEL\\.md:L1-L3\\]$"
+            }
+          },
+          "required": [
+            "title",
+            "citation"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "plain": {
+    "model": "qwen3.8-flash-next",
+    "temperature": 0,
+    "max_output_tokens": 192,
+    "reasoning": {
+      "effort": "none"
+    },
+    "input": "Compute 17 + 25. Reply only with the decimal number.",
+    "store": false
+  },
+  "sha256": "d5541cc3c6b14a32865ed118f83609c3fcbcfae11c93e8c7ca670472de95ac3d",
+  "cases": {
+    "global-different": {
+      "input": [
+        {
+          "role": "user",
+          "content": "test"
+        },
+        {
+          "type": "custom_tool_call",
+          "call_id": "run",
+          "name": "read",
+          "input": "read notes"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "run",
+          "output": "ok"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "name": "read",
+          "output_schema": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "scoped-after-switch": {
+      "input": [
+        {
+          "role": "user",
+          "content": "test"
+        },
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "tools": [
+            {
+              "type": "namespace",
+              "name": "project",
+              "description": "Project files",
+              "tools": [
+                {
+                  "type": "custom",
+                  "name": "read"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "run",
+          "name": "read",
+          "arguments": "{}",
+          "namespace": "project"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "run",
+          "output": "ok"
+        }
+      ],
+      "tools": [
+        {
+          "type": "namespace",
+          "name": "project",
+          "description": "Project files",
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "output_schema": {
+                "type": "integer"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "scoped-before-switch": {
+      "input": [
+        {
+          "role": "user",
+          "content": "test"
+        },
+        {
+          "type": "function_call",
+          "call_id": "run",
+          "name": "read",
+          "arguments": "{}",
+          "namespace": "project"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "run",
+          "output": "ok"
+        },
+        {
+          "type": "additional_tools",
+          "role": "developer",
+          "tools": [
+            {
+              "type": "namespace",
+              "name": "project",
+              "description": "Project files",
+              "tools": [
+                {
+                  "type": "custom",
+                  "name": "read"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "tools": [
+        {
+          "type": "namespace",
+          "name": "project",
+          "description": "Project files",
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "output_schema": {
+                "type": "integer"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "scoped-discovered": {
+      "input": [
+        {
+          "role": "user",
+          "content": "test"
+        },
+        {
+          "type": "tool_search_call",
+          "call_id": "s",
+          "arguments": {}
+        },
+        {
+          "type": "tool_search_output",
+          "call_id": "s",
+          "tools": [
+            {
+              "type": "namespace",
+              "name": "project",
+              "description": "Project files",
+              "tools": [
+                {
+                  "type": "custom",
+                  "name": "read"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "function_call",
+          "call_id": "run",
+          "name": "read",
+          "arguments": "{}",
+          "namespace": "project"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "run",
+          "output": "ok"
+        }
+      ],
+      "tools": [
+        {
+          "type": "namespace",
+          "name": "project",
+          "description": "Project files",
+          "tools": [
+            {
+              "type": "function",
+              "name": "read",
+              "output_schema": {
+                "type": "integer"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
