@@ -1758,6 +1758,16 @@ class StoredMessages {
     this.more = true;
   }
 
+  bindPage(headers, requireHistoryId) {
+    // Headers joins duplicate fields with commas. Only one nonce is valid.
+    const current = headers['x-q4t-chat-history'];
+    requireValue((current === undefined && !requireHistoryId) ||
+      (typeof current === 'string' && /^[0-9a-f]{32}$/.test(current)),
+    'missing or invalid stored Chat history ID');
+    requireValue(this.after === undefined || current === this.historyId, 'stored Chat history changed');
+    this.historyId = current;
+  }
+
   reducedLimit(limit, error) {
     const available = this.expected === undefined ? limit :
       Math.min(limit, this.expected - this.messages.length);
@@ -2158,8 +2168,10 @@ export class ChatClient {
     return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments, false, received);
   }
 
-  async storedMessages(completionId, { pageSize = 100, expectedCount, signal, shrinkOnPressure = false } = {}) {
+  async storedMessages(completionId, { pageSize = 100, expectedCount, signal,
+    shrinkOnPressure = false, requireHistoryId = false } = {}) {
     const history = new StoredMessages(completionId, expectedCount);
+    requireValue(typeof requireHistoryId === 'boolean', 'requireHistoryId must be boolean');
     requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
     requireValue(typeof shrinkOnPressure === 'boolean', 'shrinkOnPressure must be boolean');
     const timeout = AbortSignal.timeout(this.timeoutMs);
@@ -2181,6 +2193,7 @@ export class ChatClient {
         pageSize = smaller;
         continue;
       }
+      history.bindPage(response.headers, requireHistoryId);
       remaining -= response.raw.length;
       const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
       const page = parseJson(source, { exactNumbers: true });

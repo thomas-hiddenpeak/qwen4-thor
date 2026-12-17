@@ -147,6 +147,21 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
             read(self.other)
         self.assertEqual(self.call.call_count, 4)
 
+    def test_recreated_history_rejected_before_second_body(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+
+        def dispatch(key, **query):
+            self.response.headers['x-q4t-chat-history'] = [('b' if 'after' in query else 'a') * 32]
+            self.response.content = self.page(0, self.assistant, self.other, more=True)
+            return self.call.return_value
+
+        self.call.side_effect = dispatch
+        with self.assertRaisesRegex(ValueError, 'stored Chat history changed'):
+            restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator,
+                                   page_size=2, require_history_id=True)
+        self.assertEqual(self.call.return_value.__exit__.call_count, 2)
+        self.call.return_value.__enter__.return_value.iter_bytes.assert_called_once()
+
     def test_restore_stops_before_unsafe_request_or_next_page(self):
         from tools.serve_chat_storage.python_client import restore_stored_history
 
@@ -213,6 +228,7 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         self.client = Mock()
         self.calls, self.closed, self.reads = [], [], []
         self.status = 200
+        self.histories = []
         self.pages = []
         self.client.chat.completions.messages.with_streaming_response.list = self.send
 
@@ -224,6 +240,8 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         response = Mock()
         response.http_response.status_code = self.status
         response.http_response.headers = PageHeaders({'content-type': ['application/json']})
+        if self.histories:
+            response.http_response.headers['x-q4t-chat-history'] = self.histories[index-1]
 
         async def chunks(*, chunk_size):
             self.assertLessEqual(chunk_size, 64 * 1024)
@@ -256,6 +274,14 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
                          [self.assistant, self.other, self.result])
         self.assertEqual(self.calls, [dict(order='asc', limit=2),
                                       dict(order='asc', limit=2, after=self.key(1))])
+        self.assertEqual(self.closed, [1, 2])
+
+    async def test_history_change_stops_before_consuming_new_tool_result(self):
+        self.pages = self.turns(self.result)
+        self.histories = [['a' * 32], ['b' * 32]]
+        with self.assertRaisesRegex(ValueError, 'stored Chat history changed'):
+            await self.read(page_size=2)
+        self.assertEqual(self.reads, [1, 1])
         self.assertEqual(self.closed, [1, 2])
 
     async def test_rejects_wrong_cross_page_tool_id(self):

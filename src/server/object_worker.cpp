@@ -76,6 +76,16 @@ ObjectReply SnapshotConflict() {
   return Error(409, "input_snapshot_reference_conflict",
                "Private input snapshot is absent or its identity changed");
 }
+// A Chat metadata update carries the identity read with its revision.
+// Revisions restart at one after deletion, so compare both under the lock.
+bool SameChatHistory(const Json& data, const Json& previous) {
+  const auto* old = previous.Find("data");
+  if (!old) return false;
+  const auto* a = old->Find("history_id");
+  const auto* b = data.Find("history_id");
+  if (!a || !b) return !a && !b;  // Pre-upgrade record.
+  return a->IsString() && b->IsString() && a->str == b->str;
+}
 ObjectReply ImmutableSnapshot(const Json& data, const Json* previous) {
   if (!data.IsObject() || data.GetString("format") != "q4t.input_snapshot.v1" ||
       (previous && OutputJson(data) != OutputJson(*previous)))
@@ -1391,6 +1401,9 @@ class DiskStore {
         if (!data || ttl < 0 || ttl > options_.max_ttl_seconds)
           return Error(400, "invalid_object_request", "Invalid object write");
         projected_prompt_voices += IsPromptVoice(kind, *data);
+        if (kind == "chat" && exists && !SameChatHistory(*data, previous))
+          return Error(409, "object_revision_conflict",
+                       "Stored completion changed");
         if (kind == "input_snapshot") {
           auto immutable = ImmutableSnapshot(
               *data, exists ? previous.Find("data") : nullptr);
@@ -1838,6 +1851,9 @@ class DiskStore {
       return Error(409, "object_revision_conflict", "Object revision changed");
     Json previous;
     if (exists && !ReadKnown(name, found->second, &previous)) return IoError();
+    if (request.GetString("kind") == "chat" && exists &&
+        !SameChatHistory(*data, previous))
+      return Error(409, "object_revision_conflict", "Stored completion changed");
     if (request.GetString("kind") == "input_snapshot") {
       auto immutable =
           ImmutableSnapshot(*data, exists ? previous.Find("data") : nullptr);

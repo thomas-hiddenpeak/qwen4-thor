@@ -1036,6 +1036,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     }
     ConversationCompaction compact;
     OptionalMemoryLease stored_read_memory(optional_memory_);
+    std::string chat_history_id;
     auto reply =
         IsVectorStoreTarget(path)
             ? HandleVectorStoreRequest(
@@ -1094,7 +1095,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
             ? HandleStoredChatRequest(*objects_, method, path, body, access,
                                       &stored_read_memory,
                                       headers.sdk_retry_count != 0,
-                                      headers.stored_write_key)
+                                      headers.stored_write_key, &chat_history_id)
             : HandleConversationRequest(*objects_, method, path, body, access,
                                         &compact, &stored_read_memory,
                                         headers.sdk_retry_count != 0,
@@ -1119,6 +1120,9 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     if (reply.ok() && eval_route.kind == EvalRouteKind::kReport)
       SendSimple(fd, 200, "OK", reply.value.str, "text/html; charset=utf-8",
                  {access.deadline}, {}, {}, true);
+    else if (reply.ok() && !chat_history_id.empty())
+      detail::SendStoredChatPage(fd, OutputJson(reply.value), access,
+                                 chat_history_id);
     else if (reply.ok())
       SendSimple(fd, reply.http_status, reply.http_status == 201 ? "Created" : "OK",
                  OutputJson(reply.value), "application/json",

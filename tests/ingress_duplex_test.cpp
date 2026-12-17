@@ -133,6 +133,38 @@ Q4T_TEST(ingress_relays_client_quota_on_success_and_rejection) {
   return true;
 }
 
+Q4T_TEST(ingress_requires_one_unambiguous_chat_history_field) {
+  const std::string field =
+      "X-Q4T-Chat-History: 0123456789abcdef0123456789abcdef\r\n";
+  for (const auto& head :
+       {"200 OK\r\n" + field, "200 OK\r\n" + field + field,
+        "200 OK\r\n" + field + "Connection: x-q4t-chat-history\r\n",
+        "200 OK\r\n" + field + "x-q4t-chat-history: invalid\r\n",
+        std::string("200 OK\r\nX-Q4T-Chat-History: bad\r\n"),
+        "404 Missing\r\n" + field}) {
+    Pair backend, downstream;
+    Connection client(downstream.b.Get());
+    client.http11 = true;
+    client.keep_alive = true;
+    bool started = false;
+    const bool valid = head == "200 OK\r\n" + field;
+    const auto raw = "HTTP/1.1 " + head + "Content-Length: 2\r\n\r\n{}";
+    Q4T_CHECK(Relay(backend.a.Get(), client, 1, "history-id", &started,
+                    false, raw) == valid);
+    shutdown(downstream.b.Get(), SHUT_WR);
+    const auto wire = Take(downstream.a.Get(), 1024);
+    Q4T_CHECK(wire.contains(field) == valid);
+    Q4T_CHECK(started);
+    if (valid) {
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 200 ") && wire.ends_with("\r\n\r\n{}"));
+    } else {
+      Q4T_CHECK(wire.starts_with("HTTP/1.1 503 ") &&
+                wire.contains("service_binding_unavailable"));
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(ingress_relays_upstream_no_retry_only_for_errors) {
   struct Case {
     int status;

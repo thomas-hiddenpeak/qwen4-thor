@@ -2393,8 +2393,11 @@ def _check_creation_receipt(body, key, capabilities, completion_id):
 
 
 class _StoredMessages:
-    def __init__(self, completion_id, expected_count):
+    def __init__(self, completion_id, expected_count, *, require_history_id=False):
         _check_stored_id(completion_id)
+        require(type(require_history_id) is bool, "require_history_id must be boolean")
+        self.require_history_id = require_history_id
+        self.history_id = None
         require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
                 "invalid expected message count")
         self.completion_id = completion_id
@@ -2405,6 +2408,17 @@ class _StoredMessages:
         self.file_sources = 0
         self.more = True
         self.after = None
+
+    def bind_page(self, headers):
+        """A reused completion ID can have the very same message cursors."""
+        name = "x-q4t-chat-history"
+        values = headers.get_list(name) if hasattr(headers, "get_list") else headers.get_all(name, [])
+        require((not values and not self.require_history_id) or
+                (len(values) == 1 and re.fullmatch(r"[0-9a-f]{32}", values[0])),
+                "missing or invalid stored Chat history ID")
+        current = values[0] if values else None
+        require(self.after is None or current == self.history_id, "stored Chat history changed")
+        self.history_id = current
 
     def reduced_limit(self, limit, status, headers, body):
         """Only a complete, unambiguous page reservation refusal can shrink a GET."""
@@ -2790,9 +2804,9 @@ class ChatClient:
         return result
 
     def stored_messages(self, completion_id, *, page_size=100, expected_count=None,
-                        shrink_on_pressure=False):
-        """Read inputs under one deadline. Optionally shrink only memory-refused pages."""
-        history = _StoredMessages(completion_id, expected_count)
+                        shrink_on_pressure=False, require_history_id=False):
+        """Reject mixed histories. Require a history ID to exclude untagged legacy reads."""
+        history = _StoredMessages(completion_id, expected_count, require_history_id=require_history_id)
         require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
         require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
         headers = {"Accept": "application/json"}
@@ -2824,6 +2838,7 @@ class ChatClient:
             with opened as response:
                 require(response.status == 200 and _complete_response(response, "application/json"),
                         "unexpected stored Chat response")
+                history.bind_page(response.headers)
                 raw = response.read(remaining + 1)
                 remaining -= len(raw)
                 require(remaining >= 0, "stored Chat history exceeds byte limit")

@@ -1,6 +1,8 @@
 #include "q4t/server/http_response.h"
 
 #include "q4t/server/application_routes.h"
+#include "q4t/server/chat_storage.h"
+#include "q4t/server/http_framing.h"
 #include "q4t/server/native_responses_stream.h"
 #include "q4t/server/object_store.h"
 #include "q4t/server/http_request.h"
@@ -771,7 +773,7 @@ bool SendFixedResponse(int fd, int code, const char* status,
                        const std::string& body, const std::string& content_type,
                        const WriteOptions& options, std::string_view allow,
                        std::string_view location, bool no_store,
-                       bool suppress_retry) {
+                       bool suppress_retry, std::string_view history_id = {}) {
   if (!location.empty() &&
       (code != 201 || !SipControlId(location, {}).starts_with("rtc_")))
     return false;
@@ -809,6 +811,8 @@ bool SendFixedResponse(int fd, int code, const char* status,
       RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (no_store ? "Cache-Control: no-store\r\n" : "") +
+      (history_id.empty() ? "" : "X-Q4T-Chat-History: " +
+                                     std::string(history_id) + "\r\n") +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
       retry_header +
       (allow.empty() ? "" : "Allow: " + std::string(allow) + "\r\n") +
@@ -821,6 +825,13 @@ bool SendFixedResponse(int fd, int code, const char* status,
   return written;
 }
 }  // namespace
+
+bool SendStoredChatPage(int fd, const std::string& body,
+                        const StateAccess& access, std::string_view history_id) {
+  if (!http::ValidChatHistoryId(history_id)) return false;
+  return SendFixedResponse(fd, 200, "OK", body, "application/json",
+                           {access.deadline}, {}, {}, true, false, history_id);
+}
 
 bool SendSimple(int fd, int code, const char* status, const std::string& body,
                 const std::string& content_type, const WriteOptions& options,
