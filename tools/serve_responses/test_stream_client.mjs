@@ -1259,6 +1259,55 @@ test('parameters are pinned before the first fragment', async () => {
   assert.equal(cursor.sequence_number, 5);
 });
 
+test('implicit parameters and nested defaults leave the request unchanged', () => {
+  const { request, call, response } = callFixture();
+  const tool = request.tools[0];
+  const check = () => responseClientCalls(response, { request });
+  call.arguments = '{"extra":42}';
+  for (const omitted of [{}, { strict: null, parameters: null }]) {
+    request.tools = [{ ...tool, ...omitted }];
+    assert.throws(check, /differ from declaration/);
+  }
+  const item = { type: 'object', properties: { path: { type: 'string' } } };
+  tool.parameters = { type: 'object', properties: { files: { type: 'array', items: item } } };
+  request.tools = [tool];
+  const original = structuredClone(request);
+  for (const args of ['{}', '{"files":[{}]}', '{"files":[{"path":"a","extra":42}]}']) {
+    call.arguments = args;
+    assert.throws(check, /differ from declaration/);
+  }
+  call.arguments = '{"files":[{"path":"a"}]}';
+  assert.deepEqual(check(), [call]);
+  assert.deepEqual(request, original);
+  item.additionalProperties = true;
+  call.arguments = '{}';
+  assert.deepEqual(check(), [call]);
+  Object.assign(tool, { strict: false, parameters: null });
+  call.arguments = '{"extra":42}';
+  assert.deepEqual(check(), [call]);
+});
+
+test('implicit fallback keeps the submitted fields', () => {
+  const { request, call, response } = callFixture();
+  const check = () => responseClientCalls(response, { request });
+  for (const path of [{}, { $ref: '#/$defs/missing' }, { type: 'other' },
+    { type: 'string', format: 'unrecognized' }, { type: 'string', unknown: 1 }]) {
+    request.tools[0].parameters = { type: 'object', properties: { path } };
+    assert.deepEqual(check(), [call]);
+  }
+  request.tools[0].parameters = { type: 'object', properties: { path: { type: 'string' } },
+    required: ['path'], unknown: 1 };
+  assert.throws(check, /differ from declaration/);
+});
+
+test('default required fields are checked before advancing the cursor', async () => {
+  const { request, events } = callFixture();
+  request.tools[0].parameters = { type: 'object', properties: { path: { type: 'string' } } };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(events, { request, cursor }), /differ from declaration/);
+  assert.equal(cursor.sequence_number, 0);
+});
+
 test('additional tools replace the live schema and recursion must advance', () => {
   const { request, call, response } = callFixture();
   const schema = { type: 'object', properties: { n: { type: ['integer', 'null'] }, child: { $ref: '#' } },
@@ -1266,8 +1315,11 @@ test('additional tools replace the live schema and recursion must advance', () =
   const tool = { ...request.tools[0], parameters: schema };
   request.input = [{ type: 'additional_tools', tools: [tool] }];
   call.arguments = '{"n":null,"child":{"n":20e-1}}';
+  assert.throws(() => readResponseResource(response, { request }), /differ from declaration/);
+  schema.properties.child = { anyOf: [{ $ref: '#' }, { type: 'null' }] };
+  call.arguments = '{"n":null,"child":{"n":20e-1,"child":null}}';
   assert.equal(readResponseResource(response, { request }), response);
-  call.arguments = '{"n":null,"child":{"n":2.00000000000000001}}';
+  call.arguments = '{"n":null,"child":{"n":2.00000000000000001,"child":null}}';
   assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
   tool.parameters = { $ref: '#' };
   assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);

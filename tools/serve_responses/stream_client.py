@@ -1786,9 +1786,44 @@ def _check_native_budget(output, limit, rid, managed):
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
-def _search_defaults(schema, depth=0):
+_DEFAULT_KEYS = frozenset((
+    'type', 'anyOf', '$defs', '$ref', 'title', 'description', '$comment', '$schema',
+    'default', 'examples', 'properties', 'required', 'additionalProperties', 'items',
+    'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern', 'format', 'minimum',
+    'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const'))
+
+
+def _can_infer_defaults(schema, root):
+    # With no effective server declaration we can only infer defaults for
+    # recognizable generation schemas. Preserve submitted constraints on fallback.
+    if not _DEFAULT_KEYS.issuperset(schema):
+        return False
+    if 'type' in schema:
+        types = schema['type']
+        types = types if isinstance(types, (tuple, list)) else [types]
+        if (not types or any(t not in ('object', 'array', 'integer', 'number', 'string',
+                                       'boolean', 'null') for t in types)
+                or len(types) != len(set(types))):
+            return False
+    elif not any(k in schema for k in ('$ref', 'anyOf', 'enum', 'const')):
+        return False
+    if 'format' in schema and schema['format'] not in (
+            'date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname'):
+        return False
+    if '$ref' in schema:
+        try:
+            if not isinstance(_schema_ref(root, schema['$ref']), Mapping):
+                return False
+        except (ValueError, IndexError, KeyError, TypeError):
+            return False
+    return True
+
+
+def _search_defaults(schema, depth=0, root=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
+        return False
+    if root is not None and not _can_infer_defaults(schema, root):
         return False
     kind = schema.get('type')
     if ('properties' in schema or kind == 'object'
@@ -1799,17 +1834,40 @@ def _search_defaults(schema, depth=0):
         if not isinstance(props, dict):
             return False
         schema.update(additionalProperties=False, required=list(props))
+
+    def child(node):
+        return _search_defaults(node, depth+1, root)
+
     for key in ('properties', '$defs'):
         members = schema.get(key, {})
-        if not isinstance(members, dict) or not all(_search_defaults(v, depth+1) for v in members.values()):
+        if not isinstance(members, dict) or not all(child(v) for v in members.values()):
             return False
-    if 'items' in schema and not _search_defaults(schema['items'], depth+1):
+    if 'items' in schema and not child(schema['items']):
         return False
     for key in ('anyOf', 'allOf', 'oneOf'):
         children = schema.get(key, ())
-        if not isinstance(children, (list, tuple)) or not all(_search_defaults(v, depth+1) for v in children):
+        if not isinstance(children, (list, tuple)) or not all(child(v) for v in children):
             return False
     return True
+
+
+def _argument_binding(tool, rid):
+    """Freeze locally derived Responses defaults before reading any events."""
+    params, strict = _field(tool, 'parameters'), _field(tool, 'strict')
+    if strict is not None and type(strict) is not bool:
+        raise ResponseStreamProtocolError('Invalid function strictness', rid)
+    if params is None:
+        params = dict(type='object', properties={}, additionalProperties=False)
+    if not isinstance(params, Mapping):
+        raise ResponseStreamProtocolError('Invalid function parameters', rid)
+    if strict is None:
+        # Normalization can fail partway through a nested open schema.
+        # Keep the original contract intact in that case.
+        normalized = deepcopy(dict(params))
+        if ((normalized.get('type') == 'object' or '$ref' in normalized) and
+                'anyOf' not in normalized and _search_defaults(normalized, root=params)):
+            return normalized, False
+    return deepcopy(dict(params)), strict is False
 
 
 def _discovery_pin(tool, rid):
@@ -1881,14 +1939,7 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                     or any(v is not None and type(v) is not bool for v in (asynchronous, deferred))):
                 raise ResponseStreamProtocolError('Invalid discovery declaration', response_id)
             if schemas is not None and family == 'function':
-                params = _field(tool, 'parameters')
-                strict = _field(tool, 'strict')
-                if params is None and strict is True:
-                    params = {'type': 'object', 'additionalProperties': False}
-                if params is not None:
-                    if not isinstance(params, Mapping):
-                        raise ResponseStreamProtocolError('Invalid function parameters', response_id)
-                    schemas[name, space] = (deepcopy(dict(params)), strict is False)
+                schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
             if deferred_rows is not None and deferred:

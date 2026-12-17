@@ -325,6 +325,8 @@ and bounded nesting, node count, number spelling and string data. They
 return the SDK object unchanged. Custom tools keep their text inputs.
 Unfinished responses remain available for diagnosis.
 
+The [standalone readers](../../docs/evidence/serve-reader-implicit-arguments-20261217/README.md) apply native defaults to recognized function schemas when strictness is omitted. Omitted parameters default to an empty object. Open or unrecognized schemas retain the submitted checks.
+
 Pass the original Responses request to bind the call to its visible
 `parameters`. The readers snapshot the declaration before consuming any
 events. They follow namespaces, submitted replacements and server discovery
