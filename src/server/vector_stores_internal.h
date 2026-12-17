@@ -1,7 +1,10 @@
 #pragma once
 
+#include <span>
+
 #include "object_protocol.h"
 #include "q4t/server/vector_stores.h"
+#include "stored_read.h"
 
 namespace q4t::server::vector_store_detail {
 using namespace object_detail;
@@ -29,7 +32,24 @@ ObjectReply PrepareMember(ObjectStore& objects, const BinaryAccess& access,
                           int64_t created_at, Json* data, Json* edge);
 ObjectReply MatchClaim(const Json& data, const VectorIngestionClaim& claim,
                        bool require_live);
-ObjectReply SelectFilePage(std::vector<Json> rows, const Json& page,
-                           std::vector<Json>* selected, bool* more);
+// A page can combine many individually small object replies. Account for
+// the parent across child reads and the selected public rows across IPC.
+class PageBudget {
+ public:
+  explicit PageBudget(OptionalMemoryLease* memory)
+      : memory_(responses_detail::ReadLease(local_, memory)) {}
+  ObjectReply RetainParent(const Json& parent);
+  ObjectReply Add(const Json& item);
+
+ private:
+  ObjectReply Admit();
+  std::optional<OptionalMemoryLease> local_;
+  OptionalMemoryLease* memory_;
+  responses_detail::ReadFootprint cost_{8 * sizeof(Json), 384};
+};
+
+// Selected rows borrow from the validated, immutable snapshot.
+ObjectReply SelectFilePage(std::span<const Json> rows, const Json& page,
+                           std::vector<const Json*>* selected, bool* more);
 ObjectReply FilePage(Json items, bool more);
 }  // namespace q4t::server::vector_store_detail

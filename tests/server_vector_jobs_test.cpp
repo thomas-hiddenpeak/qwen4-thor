@@ -11,6 +11,7 @@
 
 #include "../src/server/object_protocol.h"
 #include "q4t/server/application_owner.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/client_request.h"
 #include "q4t/server/files.h"
 #include "q4t/server/http_connection.h"
@@ -297,6 +298,99 @@ Q4T_TEST(vector_jobs_live_and_unknown_owners_are_never_stolen) {
   Q4T_CHECK(calls == 0 && jobs.Health().owned == 0);
   Q4T_CHECK(Status(objects, live) == "in_progress");
   Q4T_CHECK(Status(objects, unknown) == "in_progress");
+  return true;
+}
+
+Q4T_TEST(vector_jobs_memory_wait_keeps_claim_and_releases_client_lane) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto seed = Seed(objects);
+  std::atomic<int> calls{0};
+  std::atomic<bool> available{false};
+  f.jobs.memory_available = [&] { return available.load(); };
+  VectorJobs jobs(objects, f.clients, f.jobs, Encode, Embed(calls));
+  Q4T_CHECK(Wait([&] { return jobs.Health().memory_deferrals >= 2; }));
+  Q4T_CHECK(calls == 0 && Status(objects, seed) == "in_progress");
+  const auto usage = f.clients.RateUsage(0);
+  Q4T_CHECK(usage.requests == 0 && usage.tokens == 0 && usage.reserved == 0);
+  const auto health = jobs.Health();
+  Q4T_CHECK(health.memory_waiting == 1 && !health.rate_waiting &&
+            !health.errors);
+  Json encoded;
+  Q4T_CHECK(q4t::io::ParseJson(VectorJobsHealthJson(health, true), &encoded));
+  Q4T_CHECK(encoded.GetInt("memory_waiting") == 1 &&
+            encoded.GetInt("memory_deferrals") >= 2);
+  {
+    ClientLease lane;
+    const auto client = f.clients.Authenticate("alpha", std::string(64, 'a'));
+    Q4T_CHECK(lane.Acquire(f.clients, client, ClientLane::kData));
+  }
+  VectorStores stores(objects);
+  const auto first = stores.LoadRecord(Access(), seed.store, seed.file);
+  Q4T_CHECK(Ok(first));
+  available = true;
+  Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+  Q4T_CHECK(calls == 1 && Status(objects, seed) == "completed");
+  const auto last = stores.LoadRecord(Access(), seed.store, seed.file);
+  Q4T_CHECK(Ok(last));
+  const auto& before = *first.value.Find("data")->Find("job");
+  const auto& after = *last.value.Find("data")->Find("job");
+  Q4T_CHECK(before.GetInt("attempts") == 1 && after.GetInt("attempts") == 1 &&
+            before.GetString("token") == after.GetString("token") &&
+            before.GetInt("deadline_at") == after.GetInt("deadline_at"));
+  return true;
+}
+
+Q4T_TEST(vector_jobs_memory_wait_observes_cancellation_and_original_expiry) {
+  for (bool cancel : {true, false}) {
+    Fixture f;
+    ObjectStore objects(f.objects);
+    const auto seed = Seed(objects);
+    std::atomic<int> calls{0};
+    f.jobs.memory_available = [] { return false; };
+    if (!cancel) f.jobs.claim_seconds = 2;
+    VectorJobs jobs(objects, f.clients, f.jobs, Encode, Embed(calls));
+    Q4T_CHECK(Wait([&] { return jobs.Health().memory_waiting == 1; }));
+    if (cancel) Q4T_CHECK(Ok(jobs.Cancel(Access(), seed.store, seed.file)));
+    Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+    Q4T_CHECK(Status(objects, seed) == (cancel ? "cancelled" : "failed"));
+    Q4T_CHECK(calls == 0 && !jobs.Health().memory_waiting);
+  }
+  return true;
+}
+
+Q4T_TEST(vector_jobs_retry_only_known_preparation_memory_errors) {
+  for (int mode : {0, 1, 2, 3}) {
+    Fixture f;
+    ObjectStore objects(f.objects);
+    const auto seed = Seed(objects);
+    std::atomic<int> reads{0}, calls{0};
+    const auto encode = [&](auto text, const auto& control, auto* output) {
+      ++reads;
+      if (mode == 0) {
+        if (reads == 1) return Error(503, "object_reply_memory_exhausted", "");
+        if (reads == 2) return Error(503, "embedding_resource_exhausted", "");
+        if (reads == 3) return Error(503, "embedding_retry_pending", "");
+      }
+      if (mode == 1) return Error(503, "gpu_unhealthy", "");
+      if (mode == 2)
+        return Error(503, "embedding_resource_exhausted", "", true);
+      return Encode(text, control, output);
+    };
+    VectorJobs jobs(objects, f.clients, f.jobs, encode,
+                    [&](const auto& tokens, const auto&, auto&, const auto&,
+                        auto* output) {
+                      ++calls;
+                      if (mode == 3)
+                        return Error(503, "embedding_resource_exhausted", "");
+                      return Hidden(tokens, output);
+                    });
+    Q4T_CHECK(Wait([&] { return Status(objects, seed) != "in_progress"; }));
+    Q4T_CHECK(Status(objects, seed) == (mode == 0 ? "completed" : "failed"));
+    Q4T_CHECK(reads == (mode == 0 ? 4 : 1));
+    Q4T_CHECK(calls == (mode == 0 || mode == 3 ? 1 : 0));
+    Q4T_CHECK(jobs.Health().memory_deferrals == (mode == 0 ? 3 : 0));
+  }
   return true;
 }
 
@@ -874,6 +968,80 @@ std::string FilePath(const Seeded& seed) {
   return StorePath(seed.store) + "/files/" + seed.file;
 }
 }  // namespace
+
+Q4T_TEST(vector_api_page_budget_follows_projection_and_response_lifetime) {
+  Fixture f(10000, 100);
+  ObjectStore objects(f.objects);
+  VectorStores stores(objects);
+  auto seed = BatchSources(objects, 16);
+  auto dense = Object();
+  for (int i = 0; i < 16; ++i)
+    Set(&dense, "k" + std::to_string(i), String(std::string(128, 'x')));
+  Set(&seed.request, "attributes", dense);
+  CreateBatch(objects, &seed);
+  for (int i = 0; i < 16; ++i)
+    Q4T_CHECK(Ok(stores.Create(Access(), Object({{"metadata", dense}}))));
+
+  const auto store = StorePath(seed.store);
+  const auto batch = store + "/file_batches/" + seed.id;
+  static thread_local int remaining = 0;
+  OptionalMemoryBudget budget([](uint64_t) { return remaining-- > 0; });
+  for (const auto& path : {std::string("/v1/vector_stores"), store + "/files",
+                           batch + "/files"}) {
+    const auto list = [&](const std::string& query,
+                          OptionalMemoryLease* lease) {
+      return HandleVectorStoreRequest(
+          objects, f.clients, true, "GET", path + query, {},
+          f.clients.Authenticate("alpha", std::string(64, 'a')), Access(),
+          false, false, lease);
+    };
+    const auto full = Api(f, objects, "GET", path + "?limit=100");
+    Q4T_CHECK(Ok(full) && full.value.GetArray("data")->array.size() >= 16);
+    for (int allowance : {0, 1}) {
+      remaining = allowance;
+      OptionalMemoryLease lease(budget);
+      const auto failed = list("?limit=100", &lease);
+      Q4T_CHECK(failed.http_status == 503 &&
+                failed.code == "vector_page_memory_exhausted" &&
+                !failed.value.Has("data") && remaining == -1);
+      Q4T_CHECK((budget.Used() != 0) == (allowance == 1));
+    }
+    Q4T_CHECK(budget.Used() == 0);
+    {
+      remaining = 0;
+      OptionalMemoryLease lease(budget);
+      const auto small = list("?limit=1", &lease);
+      Q4T_CHECK(Ok(small) && small.value.GetBool("has_more") &&
+                small.value.GetString("first_id") ==
+                    full.value.GetString("first_id"));
+      Q4T_CHECK(budget.Used() == 0 && remaining == 0);
+    }
+    {
+      remaining = 100;
+      OptionalMemoryLease lease(budget);
+      const auto recovered = list("?limit=100", &lease);
+      Q4T_CHECK(Ok(recovered) && OutputJson(recovered.value) ==
+                                     OutputJson(full.value));
+      Q4T_CHECK(budget.Used() > 65536);
+    }
+    Q4T_CHECK(budget.Used() == 0);
+  }
+  return true;
+}
+
+Q4T_TEST(vector_api_file_pages_reject_empty_cursors_and_filters) {
+  Fixture f(10000, 100);
+  ObjectStore objects(f.objects);
+  auto seed = BatchSources(objects);
+  CreateBatch(objects, &seed);
+  const auto root = StorePath(seed.store);
+  for (const auto& path : {root + "/files",
+                           root + "/file_batches/" + seed.id + "/files"})
+    for (const auto* suffix : {"?before=", "?after=", "?filter=",
+                               "?after=&before=file_x"})
+      Q4T_CHECK(Api(f, objects, "GET", path + suffix).http_status == 400);
+  return true;
+}
 
 Q4T_TEST(vector_api_exact_routes_and_reserved_client_lanes) {
   const std::string root = "/v1/vector_stores", store = root + "/vs_1";

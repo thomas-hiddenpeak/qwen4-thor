@@ -9,5 +9,6 @@ ObjectReply HandleVectorStoreRequest(
     ObjectStore& objects, ClientAdmission& clients, bool ingestion_configured,
     std::string_view method, std::string_view target, const std::string& body,
     const ClientIdentity& client, const BinaryAccess& access,
-    bool plural_batch_object = false, bool automatic_retry = false);
+    bool plural_batch_object = false, bool automatic_retry = false,
+    OptionalMemoryLease* memory = nullptr);
 }  // namespace q4t::server

@@ -187,22 +187,32 @@ ObjectReply VectorStores::Detach(const BinaryAccess& access,
   return Error(409, "object_revision_conflict", "Vector store kept changing");
 }
 ObjectReply VectorStores::ListFiles(const BinaryAccess& access,
-                                    const std::string& id, const Json& page) {
+                                    const std::string& id, const Json& page,
+                                    OptionalMemoryLease* memory) {
   for (int attempt = 0; attempt < 4; ++attempt) {
     auto root = Read(access, id, true);
     if (!root.ok()) return root;
-    std::vector<Json> rows;
+    std::vector<const Json*> rows;
     bool more = false;
     auto selected = SelectFilePage(
         root.value.Find("data")->GetArray("members")->array, page, &rows, &more);
     if (!selected.ok()) return selected;
+    // Reset the estimate on a revision retry. The outer HTTP lease keeps
+    // its high-water mark until the final reply has been sent.
+    PageBudget budget(memory);
+    auto retained = budget.RetainParent(root.value);
+    if (!retained.ok()) return retained;
     auto items = Array();
+    items.array.reserve(rows.size());
     bool retry = false;
-    for (const auto& row : rows) {
-      auto member = ReadMember(access, root.value, row.GetString("file_id"));
+    for (const auto* row : rows) {
+      auto member = ReadMember(access, root.value, row->GetString("file_id"));
       if (Retry(member)) { retry = true; break; }
       if (!member.ok()) return member;
-      items.array.push_back(*member.value.Find("data")->Find("file"));
+      const auto& file = *member.value.Find("data")->Find("file");
+      auto admitted = budget.Add(file);
+      if (!admitted.ok()) return admitted;
+      items.array.push_back(file);
     }
     if (retry) continue;
     auto final = Read(access, id, true);
