@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+直接提交[工具结果](evidence/serve-inline-tool-pairing-20261217/README.md)时，建议显式回传 `call_id`。并行调用可倒序返回。只有一个已完成函数匹配时才可省略 ID。异步函数未回填时需要可执行的 JSON 对象参数。
+
 使用[动态工具](evidence/serve-inline-discovery-20261217/README.md)时，客户端搜索应以相同的 `call_id` 返回结果。只有完成的搜索结果能激活工具。历史函数可省略 `strict` 和 `parameters`。开放结果声明与严格函数参数遵循各自的规则。请配套使用同版请求声明和校验器。
 
 当前源码在[创建和追加会话条目](evidence/serve-conversation-output-contracts-20261217/README.md)前，根据调用发出时的 `output_schema` 检查字符串结果。收到 400 `invalid_tool_output` 时，按 `items[i].output` 更正后可用原键提交。引用只指向 `items[i]`。若写入结果未知，先按原请求查回执。rev792 可能已存入错误结果，需移除该会话中的错误成员，再用新条目提交。

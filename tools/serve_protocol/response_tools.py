@@ -1,4 +1,5 @@
 """Request-local checks for Responses function and custom tool identities."""
+from collections import deque
 import re
 
 from jsonschema import ValidationError
@@ -100,6 +101,174 @@ def _opaque(item):
             (item.get("type") is None and "id" in item and "role" not in item))
 
 
+_DIRECT_CALLS = ("function_call", "custom_tool_call", "shell_call", "apply_patch_call")
+_DIRECT_RESULTS = tuple(kind + "_output" for kind in _DIRECT_CALLS)
+_LOCAL_ITEMS = _DIRECT_CALLS + _DIRECT_RESULTS + (
+    "message", "reasoning", "additional_tools", "tool_search_call", "tool_search_output")
+
+
+def _selectors(call):
+    # Same four lookups as PendingFunctions. Keep the empty global namespace
+    # distinct from an omitted selector. Only completed functions infer IDs.
+    if call["type"] == "function_call" and call.get("status", "completed") == "completed":
+        for name in (None, call["name"]):
+            for space in (None, call.get("namespace", "")):
+                yield name, space
+
+
+def _can_pair(item):
+    caller = item.get("caller")
+    return (item.get("type", "message") in _LOCAL_ITEMS and "agent" not in item and
+            (caller is None or isinstance(caller, dict) and caller.get("type") == "direct"))
+
+
+def _call_fields(item, i):
+    if item["type"] not in ("function_call", "custom_tool_call"):
+        return
+    for field in ("name", "namespace"):
+        if field == "namespace" and field not in item:
+            continue
+        value = item.get(field)
+        if (not isinstance(value, str) or not value or
+                len(value.encode("utf-8", "replace")) > 256 or
+                re.search(r"[\x00-\x1f\x7f<>]", value)):
+            raise ValidationError("invalid tool " + field, path=["input", i, field])
+    text = item.get("arguments")
+    if isinstance(text, str) and len(text.encode("utf-8", "replace")) > 16777216:
+        raise ValidationError("argument text exceeds limit", path=["input", i, "arguments"])
+
+
+def _parallel_text(item):
+    parts = item.get("content")
+    return (item.get("role") == "assistant" and item.get("status", "completed") == "completed"
+            and isinstance(parts, list) and parts and all(
+                isinstance(part, dict) and part.get("type") == "output_text" for part in parts))
+
+
+class _Calls:
+    """Each synchronous call belongs to one turn. Async calls may outlive it."""
+
+    def __init__(self):
+        self.seen = set()
+        self.servers = deque()
+        self.pending = {}
+        self.by_filter = {}
+        self.synchronous = {}
+        self.flush()
+
+    def flush(self):
+        if self.synchronous:
+            raise ValidationError("missing output for a synchronous tool call",
+                                  path=["input", next(iter(self.synchronous.values()))])
+        self.steering = self.has_result = False
+        self.batch_size = 0
+
+    def start(self, item, i):
+        if self.has_result:
+            self.flush()
+        call_id = item.get("call_id")
+        search = item["type"] == "tool_search_call"
+        if search and (item.get("status") or "completed") != "completed":
+            return
+        if search and item.get("execution") == "server":
+            # Server searches use FIFO, outside the public ID namespace.
+            call_id = i
+            self.servers.append(i)
+        elif (not isinstance(call_id, str) or not call_id or call_id in self.seen or
+              len(call_id.encode("utf-8", "replace")) > 256):
+            raise ValidationError("invalid or repeated call ID", path=["input", i, "call_id"])
+        self.seen.add(call_id)
+        self.batch_size += 1
+        if self.batch_size > 128:
+            raise ValidationError("tool batch exceeds 128 calls", path=["input", i])
+        _call_fields(item, i)
+        self.pending[call_id] = i, item
+        if item.get("async") is not True:
+            self.synchronous[call_id] = i
+        for key in _selectors(item):
+            self.by_filter.setdefault(key, set()).add(call_id)
+
+    def finish(self, item, i):
+        kind = item["type"]
+        if kind == "tool_search_output" and item.get("status") == "in_progress":
+            return
+        path = ["input", i, "call_id"]
+        call_id = item.get("call_id")
+        if kind == "tool_search_output" and item.get("execution") == "server":
+            call_id = self.servers.popleft() if self.servers else None
+        elif kind == "function_call_output" and call_id is None:
+            key = item.get("name"), item.get("namespace")
+            if not all(v is None or isinstance(v, str) for v in key):
+                return  # The wire schema rejects malformed filters.
+            matches = self.by_filter.get(key, ())
+            if len(matches) != 1:
+                raise ValidationError("expected one pending function, supply call_id", path=path)
+            call_id = next(iter(matches))
+        elif not isinstance(call_id, str):
+            return  # Never match a malformed public ID to a private FIFO index.
+        if call_id not in self.pending:
+            raise ValidationError("orphan or duplicate tool result", path=path)
+        _, call = self.pending.pop(call_id)
+        search = call["type"] == "tool_search_call"
+        if kind != ("tool_search_output" if search else call["type"] + "_output"):
+            raise ValidationError("tool result type mismatch", path=path)
+        for field in ("name", "namespace"):
+            if item.get(field) is not None and item[field] != call.get(field, ""):
+                raise ValidationError("tool result " + field + " mismatch", path=["input", i, field])
+        for key in _selectors(call):
+            self.by_filter[key].remove(call_id)
+        self.synchronous.pop(call_id, None)
+        self.has_result = True
+        if search and not self.synchronous:
+            self.flush()
+
+    def observe(self, item, i):
+        kind = item.get("type", "message")
+        user = kind == "message" and item.get("role") == "user"
+        result = kind in _DIRECT_RESULTS or kind == "tool_search_output"
+        if self.steering and (not self.synchronous or not (user or result)):
+            self.flush()
+        if kind == "message":
+            if user and self.synchronous:
+                self.steering = True
+            elif not (self.synchronous and not self.has_result and _parallel_text(item)):
+                self.flush()
+        elif kind in ("reasoning", "additional_tools"):
+            if self.has_result or kind == "additional_tools":
+                self.flush()
+        else:
+            if kind.startswith(("shell_", "apply_patch_")) and item.get("status") == "in_progress":
+                raise ValidationError("client tool is unfinished", path=["input", i, "status"])
+            if result:
+                self.finish(item, i)
+            else:
+                self.start(item, i)
+
+
+def _pair_outputs(validator, items):
+    """Check visible turns without resolving or editing private state."""
+    if not all(_can_pair(item) for item in items):
+        return
+    calls = _Calls()
+    item_ids = set()
+    for i, item in enumerate(items):
+        item_id = item.get("id")
+        if item_id is not None:
+            if (not isinstance(item_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", item_id)
+                    or item_id in item_ids):
+                raise ValidationError("invalid or repeated item ID", path=["input", i, "id"])
+            item_ids.add(item_id)
+        calls.observe(item, i)
+    calls.flush()
+    # Historical arguments may be the exact text rejected by the client.
+    # Only a function still waiting for execution needs a JSON object.
+    for i, item in calls.pending.values():
+        if item["type"] == "function_call" and any(validator.descend(
+                item.get("arguments"), {"x-q4t-json-object-text": True})):
+            raise ValidationError("pending function requires JSON object text",
+                                  path=["input", i, "arguments"])
+
+
 def _history(items, catalog, resolved):
     """Apply completed searches and developer declarations in input order."""
     seen, pending = set(), set()
@@ -181,6 +350,8 @@ def response_tools(validator, enabled, request, schema):
     try:
         catalog, complete = _catalog(tools, ["tools"], initial=True)
         complete &= _history(history, catalog, resolved)
+        if resolved:
+            _pair_outputs(validator, history)
     except ValidationError as error:
         yield error
         return

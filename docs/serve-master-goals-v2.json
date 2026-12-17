@@ -3147,7 +3147,8 @@
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
-        "evidence/serve-inline-discovery-20261217/README.md"
+        "evidence/serve-inline-discovery-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5589,7 +5590,8 @@
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
-        "evidence/serve-inline-discovery-20261217/README.md"
+        "evidence/serve-inline-discovery-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10408,7 +10410,8 @@
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
-        "evidence/serve-inline-discovery-20261217/README.md"
+        "evidence/serve-inline-discovery-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12094,7 +12097,8 @@
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
-        "evidence/serve-inline-discovery-20261217/README.md"
+        "evidence/serve-inline-discovery-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18295,7 +18299,8 @@
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-chat-file-sources-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
-        "evidence/serve-conversation-output-contracts-20261217/README.md"
+        "evidence/serve-conversation-output-contracts-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20704,7 +20709,8 @@
         "evidence/serve-responses-generation-graph-20261217/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
-        "evidence/serve-inline-discovery-20261217/README.md"
+        "evidence/serve-inline-discovery-20261217/README.md",
+        "evidence/serve-inline-tool-pairing-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35930,6 +35936,21 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "History declarations and discovery pairing in request validation. Keep server-side bindings and all returned resource requirements."
+        },
+        "inline_result_pairing": {
+          "level": 1,
+          "verification": "evidence/serve-inline-tool-pairing-20261217/change-validation.json",
+          "evidence": "evidence/serve-inline-tool-pairing-20261217/README.md",
+          "source_base": "5caa5537c9fcf9f413c9dd63577310c83b4f87bb",
+          "registered_revision": 792,
+          "installed": false,
+          "distinct_bodies": 321,
+          "decisions": 1284,
+          "prior_native": 640,
+          "contract_tests": 25,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Check direct Responses history pairing on create and input_tokens, preserving archival fragments and server-resolved state."
         }
       }
     },
