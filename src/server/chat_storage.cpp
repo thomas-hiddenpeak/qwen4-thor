@@ -698,20 +698,27 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   return result;
 }
 
-ObjectReply StoredChats::Read(const std::string& id,
-                              const StateAccess& access) {
+ObjectReply StoredChats::Read(const std::string& id, const StateAccess& access,
+                              std::string_view expected_history) {
   auto result = objects_.Execute(Request(ObjectOperation::kGet, id, access),
                                  access.deadline, access.cancelled);
   if (!result.ok()) return result;
   if (!Completion(result.value)) return StateError();
+  if (!expected_history.empty() &&
+      result.value.Find("data")->GetString("history_id") != expected_history)
+    return Error(409, "stored_chat_history_changed",
+                 "Stored completion history does not match");
   return result;
 }
 ObjectReply StoredChats::Retrieve(const std::string& id,
                                   const StateAccess& access,
                                   OptionalMemoryLease* page_memory,
-                                  std::string_view creation_nonce) {
+                                  std::string_view creation_nonce,
+                                  std::string* history_id,
+                                  std::string_view expected_history) {
+  if (history_id) history_id->clear();
   CompletionRead memory(page_memory);
-  auto result = Read(id, access);
+  auto result = Read(id, access, expected_history);
   if (result.ok()) {
     if (!creation_nonce.empty() &&
         result.value.Find("data")->GetString("creation_id") != creation_nonce)
@@ -721,6 +728,8 @@ ObjectReply StoredChats::Retrieve(const std::string& id,
     auto& response = Field(Field(result.value, "data"), "response");
     const auto size = MeasureInputJson(response);
     if (!memory.Admit(size.encoded, size.capacity)) return CompletionPressure();
+    if (history_id)
+      *history_id = result.value.Find("data")->GetString("history_id");
     auto selected = std::move(response);
     result.value = std::move(selected);
   }
@@ -729,11 +738,12 @@ ObjectReply StoredChats::Retrieve(const std::string& id,
 ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
                                 const StateAccess& access,
                                 OptionalMemoryLease* memory, bool sdk_retry,
-                                const StoredWrite& key) {
+                                const StoredWrite& key,
+                                std::string_view expected_history) {
   std::string param;
   auto status = ValidateChatMetadata(metadata, &param);
   if (!status) return Invalid(status.message(), param);
-  auto result = Read(id, access);
+  auto result = Read(id, access, expected_history);
   if (!result.ok()) return result;
   auto write = Request(ObjectOperation::kPut, id, access);
   write.expected_revision = result.value.GetInt("revision");
@@ -785,10 +795,14 @@ ObjectReply StoredChats::Update(const std::string& id, const Json& metadata,
   }
   return result;
 }
-ObjectReply StoredChats::Erase(const std::string& id,
-                               const StateAccess& access) {
-  auto result = objects_.Execute(Request(ObjectOperation::kErase, id, access),
-                                 access.deadline, access.cancelled);
+ObjectReply StoredChats::Erase(const std::string& id, const StateAccess& access,
+                               std::string_view expected_history) {
+  auto request = Request(ObjectOperation::kErase, id, access);
+  // The worker checks the condition under the same lock as the deletion.
+  if (!expected_history.empty())
+    request.data =
+        Object({{"history_id", String(std::string(expected_history))}});
+  auto result = objects_.Execute(request, access.deadline, access.cancelled);
   if (result.ok())
     result.value = Object({{"id", String(id)},
                            {"deleted", Boolean(true)},
@@ -850,11 +864,12 @@ ObjectReply StoredChats::Messages(const std::string& id,
                                   const ChatListOptions& options,
                                   const StateAccess& access,
                                   OptionalMemoryLease* page_memory,
-                                  std::string* history_id) {
+                                  std::string* history_id,
+                                  std::string_view expected_history) {
   if (history_id) history_id->clear();
   if (!ValidOptions(options, true))
     return Invalid("Invalid list options", "query");
-  auto result = Read(id, access);
+  auto result = Read(id, access, expected_history);
   if (!result.ok()) return result;
   auto& messages = Field(Field(result.value, "data"), "messages");
   if (options.descending)
@@ -966,6 +981,17 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   auto query =
       collection ? ParseMetadataFilterQuery(raw) : ParseApplicationQuery(raw);
   if (!query.ok()) return query;
+  // Keep the condition in the target for receipt matching. Older engines
+  // reject an unknown query field before any update or deletion.
+  std::string expected;
+  if (!collection && query.value.Has("q4t_history_id")) {
+    expected = query.value.GetString("q4t_history_id");
+    if (!http::ValidChatHistoryId(expected))
+      return Invalid("Invalid stored history ID", "q4t_history_id");
+    std::erase_if(query.value.object, [](const auto& field) {
+      return field.first == "q4t_history_id";
+    });
+  }
   ChatListOptions options;
   if (collection || messages) {
     auto result = ParseOptions(query.value, messages, &options);
@@ -976,13 +1002,15 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   StoredChats chats(objects);
   if (collection) return chats.List(options, access, page_memory);
   if (messages)
-    return chats.Messages(id, options, access, page_memory, history_id);
-  if (method == "GET") return chats.Retrieve(id, access, page_memory);
+    return chats.Messages(id, options, access, page_memory, history_id,
+                          expected);
+  if (method == "GET")
+    return chats.Retrieve(id, access, page_memory, {}, history_id, expected);
   if (method == "DELETE") {
     // A lost acknowledgment may precede a new completion with the same ID.
     // A retry count carries no proof of which history the caller observed.
     if (sdk_retry) return StoredWriteReplay();
-    return chats.Erase(id, access);
+    return chats.Erase(id, access, expected);
   }
   Json request;
   auto status = io::ParseJson(body, &request, true, kSchemaJsonLimits);
@@ -995,6 +1023,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
   if (!status) return Invalid(status.message(), param);
   const auto* metadata = request.Find("metadata");
   if (!metadata) return Invalid("metadata is required", "metadata");
-  return chats.Update(id, *metadata, access, page_memory, sdk_retry, write);
+  return chats.Update(id, *metadata, access, page_memory, sdk_retry, write,
+                      expected);
 }
 }  // namespace q4t::server

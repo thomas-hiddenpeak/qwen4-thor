@@ -1,5 +1,9 @@
 # 当前状态（2026-12-17）
 
+## 已存 Chat 的回答与输入一致性
+
+[已存 Chat 条件读写](evidence/serve-chat-history-guard-20261217/README.md)通过源码 L2。详情、输入分页、元数据写入、回执查回和删除可绑定同一条历史。复用完成 ID 后，5 种过期操作均返回 409。独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。已登记 rev794 的主备包保持停止，继续使用唯一完成 ID。
+
 ## 已存 Chat 删除重试
 
 [已存 Chat 删除重试](evidence/serve-chat-delete-retry-20261217/README.md)通过源码 L2。官方 SDK 在删除确认丢失后自动重试，服务返回 409，保留使用原 ID 重建的记录。已登记 rev794 的主备包保持停止，仍需使用唯一 ID。

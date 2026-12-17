@@ -29,6 +29,7 @@
 #include "q4t/server/voice_request.h"
 #include "q4t/server/application_payload.h"
 #include "q4t/server/grammar_process.h"
+#include "q4t/server/http_framing.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/server/responses_owner.h"
 
@@ -85,6 +86,22 @@ bool SameChatHistory(const Json& data, const Json& previous) {
   const auto* b = data.Find("history_id");
   if (!a || !b) return !a && !b;  // Pre-upgrade record.
   return a->IsString() && b->IsString() && a->str == b->str;
+}
+// An ordinary erase has null data. A guarded Chat erase carries only the
+// expected history ID, never a copy of the record or its private contents.
+bool GuardedChatErase(const Json& request) {
+  const auto* data = request.Find("data");
+  return data && !data->IsNull() && request.GetString("kind") == "chat";
+}
+ObjectReply CheckChatErase(const Json& request, const Json& previous) {
+  const auto* data = request.Find("data");
+  if (!data->IsObject() || data->object.size() != 1 ||
+      !http::ValidChatHistoryId(data->GetString("history_id")))
+    return Error(400, "invalid_object_request", "Invalid history condition");
+  if (!SameChatHistory(*data, previous))
+    return Error(409, "stored_chat_history_changed",
+                 "Stored completion history does not match");
+  return {};
 }
 ObjectReply ImmutableSnapshot(const Json& data, const Json* previous) {
   if (!data.IsObject() || data.GetString("format") != "q4t.input_snapshot.v1" ||
@@ -581,6 +598,10 @@ class DiskStore {
       if (revision < 0 || (revision && revision != found->second.revision))
         return Error(409, "object_revision_conflict",
                      "Object revision changed");
+      if (GuardedChatErase(request)) {
+        auto checked = CheckChatErase(request, record);
+        if (!checked.ok()) return checked;
+      }
       if (unlinkat(root_.Get(), name.c_str(), 0)) return IoError();
       Remove(found);
       if (fsync(root_.Get())) return IoError(true);
@@ -1377,10 +1398,16 @@ class DiskStore {
                      "Object revision changed");
       Json previous;
       if (exists) {
-        const bool verified = operation == "erase"
-                                  ? MatchesErase(name, found->second.digest)
-                                  : ReadKnown(name, found->second, &previous);
-        if (!verified) return IoError();
+        const bool guarded = operation == "erase" && GuardedChatErase(mutation);
+        if (operation == "erase" && !guarded) {
+          if (!MatchesErase(name, found->second.digest)) return IoError();
+        } else {
+          if (!ReadKnown(name, found->second, &previous)) return IoError();
+          if (guarded) {
+            auto checked = CheckChatErase(mutation, previous);
+            if (!checked.ok()) return checked;
+          }
+        }
       }
       struct stat info {};
       if (!exists &&

@@ -1460,6 +1460,116 @@ Q4T_TEST(chat_history_survives_metadata_but_not_same_second_recreation) {
   return true;
 }
 
+Q4T_TEST(chat_history_condition_binds_detail_pages_and_mutations) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  const std::string id = "chatcmpl_test";
+  const std::string path = "/v1/chat/completions/" + id;
+  const std::string body = R"({"metadata":{"phase":"edited"}})";
+  std::string history;
+  auto call = [&](std::string method, const std::string& suffix,
+                  const std::string& key = "") {
+    return HandleStoredChatRequest(objects, method, path + suffix,
+                                   method == "POST" ? body : "", Access(),
+                                   nullptr, false, key, &history);
+  };
+  const auto out = Output(id);
+  Q4T_CHECK(Ok(chats.Save(Input(), out, Access())));
+  const auto detail = call("GET", "");
+  const auto first = history;
+  const auto pin = "?q4t_history_id=" + first;
+  Q4T_CHECK(Ok(detail) && first.size() == 32 &&
+            !OutputJson(detail.value).contains(first));
+  Q4T_CHECK(Ok(call("POST", pin, "bound")) && Ok(call("POST", pin, "bound")));
+  Q4T_CHECK(call("GET", pin).value.Find("metadata")->GetString("phase") ==
+                "edited" &&
+            history == first);
+  Q4T_CHECK(Ok(call("GET", "/messages" + pin + "&limit=1")) &&
+            history == first);
+  Q4T_CHECK(Ok(call("DELETE", pin)) && history.empty());
+  Q4T_CHECK(call("GET", pin).http_status == 404 && history.empty());
+  Q4T_CHECK(Ok(chats.Save(Input(), out, Access())));
+  Q4T_CHECK(Ok(call("GET", "")) && history.size() == 32 && history != first);
+  const auto current = "?q4t_history_id=" + history;
+  for (const auto& result :
+       {call("GET", pin), call("GET", "/messages" + pin), call("POST", pin),
+        call("POST", pin, "bound"), call("POST", pin, "unused"),
+        call("DELETE", pin)}) {
+    Q4T_CHECK(result.http_status == 409 &&
+              result.code == "stored_chat_history_changed" &&
+              !OutputJson(result.value).contains(first));
+  }
+  Q4T_CHECK(history.empty());
+  Q4T_CHECK(HandleStoredChatRequest(objects, "GET", path + pin, "",
+                                    Access("client:b"))
+                .http_status == 404);
+  Q4T_CHECK(HandleStoredChatRequest(objects, "DELETE", path + current, "",
+                                    Access("client:b"))
+                .http_status == 404);
+  const auto kept = call("GET", current);
+  Q4T_CHECK(Ok(kept) && OutputJson(kept.value) == OutputJson(detail.value));
+  Q4T_CHECK(Ok(call("POST", current, "unused")));
+  Q4T_CHECK(Ok(call("DELETE", current)));
+  return true;
+}
+
+Q4T_TEST(chat_history_condition_is_closed_and_precedes_storage) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const std::string path = "/v1/chat/completions/chatcmpl_test";
+  const std::string field = "q4t_history_id=";
+  const std::string tag(32, 'a');
+  for (const auto& value :
+       {std::string{}, tag.substr(1), tag + "b", std::string(32, 'A'),
+        tag + "&q4t%5Fhistory_id=" + tag, tag + "&extra=1", tag + "%00"}) {
+    for (const auto* method : {"GET", "POST", "DELETE"}) {
+      auto reply = HandleStoredChatRequest(
+          objects, method, path + "?" + field + value, "", Access());
+      Q4T_CHECK(reply.http_status == 400);
+    }
+  }
+  Q4T_CHECK(HandleStoredChatRequest(objects, "GET",
+                                    "/v1/chat/completions?" + field + tag, "",
+                                    Access())
+                .http_status == 400);
+  Q4T_CHECK(objects.Health().workers_started == 0);
+  return true;
+}
+
+Q4T_TEST(chat_history_condition_checked_by_worker_before_atomic_erase) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  ObjectRequest first;
+  first.kind = ObjectKind::kChat;
+  first.operation = ObjectOperation::kErase;
+  first.id = "chatcmpl_first";
+  first.scope = "client:a";
+  ObjectRequest second = first;
+  second.id = "chatcmpl_second";
+  Q4T_CHECK(Ok(chats.Save(Input(), Output(first.id), Access())));
+  const auto output = Output(second.id);
+  Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  std::string tag;
+  Q4T_CHECK(Ok(chats.Messages(second.id, {}, Access(), nullptr, &tag)));
+  second.data = Parse(R"({"history_id":")" + tag + R"("})");
+  Q4T_CHECK(Ok(chats.Erase(second.id, Access())));
+  Q4T_CHECK(Ok(chats.Save(Input(), output, Access())));
+  ObjectRequest changes[] = {first, second};
+  auto batch = [&] { return objects.ExecuteBatch(changes, Access().deadline); };
+  Q4T_CHECK(batch().code == "stored_chat_history_changed");
+  Q4T_CHECK(Ok(chats.Retrieve(first.id, Access())));
+  Q4T_CHECK(Ok(chats.Messages(second.id, {}, Access(), nullptr, &tag)));
+  changes[1].data = Parse(R"({"history_id":"bad"})");
+  Q4T_CHECK(batch().http_status == 400);
+  changes[1].data = Parse(R"({"history_id":")" + tag + R"("})");
+  Q4T_CHECK(Ok(batch()));
+  Q4T_CHECK(chats.Retrieve(first.id, Access()).http_status == 404 &&
+            chats.Retrieve(second.id, Access()).http_status == 404);
+  return true;
+}
+
 Q4T_TEST(chat_history_legacy_reads_and_receipt_binding) {
   Fixture f;
   ObjectStore objects(f.options);
@@ -1483,6 +1593,12 @@ Q4T_TEST(chat_history_legacy_reads_and_receipt_binding) {
   std::string history = "stale";
   Q4T_CHECK(Ok(chats.Messages(id, {}, Access(), nullptr, &history)) &&
             history.empty());
+  std::string tag(32, 'a');
+  Q4T_CHECK(Ok(chats.Retrieve(id, Access(), nullptr, {}, &history)) &&
+            history.empty());
+  Q4T_CHECK(chats.Retrieve(id, Access(), nullptr, {}, &history, tag)
+                .http_status == 409);
+  Q4T_CHECK(chats.Erase(id, Access(), tag).http_status == 409);
   const std::string body = R"({"metadata":{"old":"edit"}})";
   auto input = Parse(body);
   StoredWrite old;

@@ -2392,14 +2392,40 @@ def _check_creation_receipt(body, key, capabilities, completion_id):
                 "stored Chat request ID mismatch")
 
 
+def _check_history_count(expected_count):
+    require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
+            "invalid expected message count")
+
+
+def _check_history_options(page_size, expected_count, shrink_on_pressure):
+    _check_history_count(expected_count)
+    require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
+    require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
+
+
+def _valid_history_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) is not None
+
+
+def _history_header(headers, required):
+    name = "x-q4t-chat-history"
+    values = headers.get_list(name) if hasattr(headers, "get_list") else headers.get_all(name, [])
+    require((not values and not required) or (len(values) == 1 and _valid_history_id(values[0])),
+            "missing or invalid stored Chat history ID")
+    return values[0] if values else None
+
+
 class _StoredMessages:
-    def __init__(self, completion_id, expected_count, *, require_history_id=False):
+    def __init__(self, completion_id, expected_count, *, require_history_id=False,
+                 expected_history_id=None):
         _check_stored_id(completion_id)
         require(type(require_history_id) is bool, "require_history_id must be boolean")
-        self.require_history_id = require_history_id
-        self.history_id = None
-        require(expected_count is None or type(expected_count) is int and 1 <= expected_count <= 4096,
-                "invalid expected message count")
+        require(expected_history_id is None or _valid_history_id(expected_history_id),
+                "invalid expected stored Chat history ID")
+        self.expected_history_id = expected_history_id
+        self.require_history_id = require_history_id or expected_history_id is not None
+        self.history_id = expected_history_id
+        _check_history_count(expected_count)
         self.completion_id = completion_id
         self.expected = expected_count
         self.messages = []
@@ -2411,13 +2437,9 @@ class _StoredMessages:
 
     def bind_page(self, headers):
         """A reused completion ID can have the very same message cursors."""
-        name = "x-q4t-chat-history"
-        values = headers.get_list(name) if hasattr(headers, "get_list") else headers.get_all(name, [])
-        require((not values and not self.require_history_id) or
-                (len(values) == 1 and re.fullmatch(r"[0-9a-f]{32}", values[0])),
-                "missing or invalid stored Chat history ID")
-        current = values[0] if values else None
-        require(self.after is None or current == self.history_id, "stored Chat history changed")
+        current = _history_header(headers, self.require_history_id)
+        require((self.after is None and self.expected_history_id is None) or current == self.history_id,
+                "stored Chat history changed")
         self.history_id = current
 
     def reduced_limit(self, limit, status, headers, body):
@@ -2779,9 +2801,30 @@ class ChatClient:
             raise
 
     def stored_completion(self, completion_id, request, *, preserve_tool_arguments=False,
-                          received_sse=None):
+                          received_sse=None, expected_history_id=None):
         """GET the final JSON with the original output rules. Never repeat creation."""
+        result, _ = self._stored_completion(completion_id, request, preserve_tool_arguments, received_sse,
+                                            expected_history_id)
+        return result
+
+    def stored_turn(self, completion_id, request, *, page_size=100, expected_count=None,
+                    shrink_on_pressure=False, preserve_tool_arguments=False, received_sse=None,
+                    expected_history_id=None):
+        """Return a matching answer and input history, or fail without exposing a partial turn."""
+        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        _check_history_options(page_size, expected_count, shrink_on_pressure)
+        result, tag = self._stored_completion(completion_id, request, preserve_tool_arguments,
+                                              received_sse, expected_history_id, deadline=deadline)
+        messages = self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
+                                         True, tag, deadline)
+        return dict(completion=result, messages=messages, history_id=tag)
+
+    def _stored_completion(self, completion_id, request, preserve_tool_arguments, received_sse,
+                           expected_history_id, *, deadline=None):
         _check_stored_id(completion_id)
+        require(expected_history_id is None or _valid_history_id(expected_history_id),
+                "invalid expected stored Chat history ID")
+        require_history = deadline is not None or expected_history_id is not None
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         require(isinstance(request, dict) and request.get("store") is True and
                 request.get("parse_response", True) is True and
@@ -2794,29 +2837,51 @@ class ChatClient:
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         url = f"{self.base}/chat/completions/{completion_id}"
+        if expected_history_id is not None:
+            url += "?" + urllib.parse.urlencode(dict(q4t_history_id=expected_history_id))
         get = urllib.request.Request(url, headers=headers, method="GET")
-        with self._open(get, self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000) as response:
+        timeout = self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000
+        if deadline is not None:
+            timeout = deadline - time.monotonic()
+            if timeout <= 0:
+                raise TimeoutError("stored Chat network deadline")
+        with self._open(get, timeout) as response:
             require(response.status == 200 and _complete_response(response, "application/json"),
                     "unexpected stored Chat response")
-            result = read_json(response, preserve_tool_arguments=preserve_tool_arguments)
+            tag = _history_header(response.headers, True) if require_history else None
+            require(expected_history_id is None or tag == expected_history_id, "stored Chat history changed")
+
+            def check_length(raw):
+                require(deadline_http.complete_body_length(response.headers, len(raw)),
+                        "inconsistent stored Chat response length")
+
+            result = read_json(response, preserve_tool_arguments=preserve_tool_arguments,
+                               sink=check_length if require_history else None)
         result = _checked_completion(body, result, completion_id, preserve_tool_arguments)
         _check_received_stream(received, result)
-        return result
+        return result, tag
 
     def stored_messages(self, completion_id, *, page_size=100, expected_count=None,
-                        shrink_on_pressure=False, require_history_id=False):
-        """Reject mixed histories. Require a history ID to exclude untagged legacy reads."""
-        history = _StoredMessages(completion_id, expected_count, require_history_id=require_history_id)
-        require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
-        require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
+                        shrink_on_pressure=False, require_history_id=False, expected_history_id=None):
+        """An expected history ID also binds the first page to a previous detail read."""
+        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
+        return self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
+                                     require_history_id, expected_history_id, deadline)
+
+    def _stored_messages(self, completion_id, page_size, expected_count, shrink_on_pressure,
+                         require_history_id, expected_history_id, deadline):
+        history = _StoredMessages(completion_id, expected_count, require_history_id=require_history_id,
+                                  expected_history_id=expected_history_id)
+        _check_history_options(page_size, expected_count, shrink_on_pressure)
         headers = {"Accept": "application/json"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
         path = f"{self.base}/chat/completions/{completion_id}/messages"
         remaining = MAX_RESPONSE_BYTES
-        deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
         while history.more:
             query = dict(order="asc", limit=page_size)
+            if expected_history_id is not None:
+                query["q4t_history_id"] = expected_history_id
             if history.after is not None:
                 query["after"] = history.after
             request = urllib.request.Request(path + "?" + urllib.parse.urlencode(query),

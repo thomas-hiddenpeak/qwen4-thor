@@ -147,6 +147,16 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
             read(self.other)
         self.assertEqual(self.call.call_count, 4)
 
+    def test_expected_history_binds_the_first_page(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+        tag = 'a' * 32
+        self.response.headers['x-q4t-chat-history'] = ['b' * 32]
+        with self.assertRaisesRegex(ValueError, 'stored Chat history changed'):
+            restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator,
+                                   expected_history_id=tag)
+        self.assertEqual(self.call.call_args.kwargs['extra_query'], {'q4t_history_id': tag})
+        self.call.return_value.__enter__.return_value.iter_bytes.assert_not_called()
+
     def test_recreated_history_rejected_before_second_body(self):
         from tools.serve_chat_storage.python_client import restore_stored_history
 
@@ -275,6 +285,15 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls, [dict(order='asc', limit=2),
                                       dict(order='asc', limit=2, after=self.key(1))])
         self.assertEqual(self.closed, [1, 2])
+
+    async def test_expected_history_binds_every_request(self):
+        tag = 'a' * 32
+        self.pages = self.turns(self.result)
+        self.histories = [[tag], [tag]]
+        self.assertEqual(await self.read(page_size=2, expected_history_id=tag),
+                         [self.assistant, self.other, self.result])
+        self.assertEqual([row['extra_query'] for row in self.calls],
+                         [{'q4t_history_id': tag}] * 2)
 
     async def test_history_change_stops_before_consuming_new_tool_result(self):
         self.pages = self.turns(self.result)

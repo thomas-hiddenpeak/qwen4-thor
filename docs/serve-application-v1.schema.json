@@ -71268,6 +71268,20 @@
       "required": [],
       "additionalProperties": false
     },
+    "stored_chat_item_query": {
+      "type": "object",
+      "properties": {
+        "q4t_history_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
     "stored_chat_messages_query": {
       "type": "object",
       "properties": {
@@ -71291,6 +71305,13 @@
             "desc"
           ],
           "default": "asc"
+        },
+        "q4t_history_id": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32,
+          "pattern": "^[0-9a-f]{32}$",
+          "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
         }
       },
       "required": [],

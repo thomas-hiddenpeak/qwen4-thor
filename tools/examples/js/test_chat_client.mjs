@@ -71,6 +71,35 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
   assert.equal(urls.length, 2);
 });
 
+test('storedTurn checks the detail identity before delivering any messages', async () => {
+  const { id, pages, source } = storedTrace(), a = '0'.repeat(32), b = 'b'.repeat(32);
+  const input = { ...request(true), request_id: id, store: true };
+  for (const [expectedHistoryId, tags, ok] of [
+    [undefined, [a, a, a], true], [a, [a, a, a], true], [undefined, [undefined], false],
+    [a, [b], false], [undefined, [a, undefined], false], [a, [a, b], false], [a, [a, a, b], false],
+  ]) {
+    const paths = [];
+    const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture',
+      fetchImpl: async (url, init) => {
+        const i = paths.length;
+        paths.push([init.method, new URL(url).searchParams.get('q4t_history_id')]);
+        return Response.json(i ? pages[i - 1] : { ...jsonResponse(), id }, {
+          headers: tags[i] ? { 'X-Q4T-Chat-History': tags[i] } : {} });
+      } });
+    const turn = api.storedTurn(id, input, { expectedHistoryId });
+    if (ok) {
+      const { completion, messages, historyId } = await turn;
+      assert.equal(completion.message.content, '中文710003');
+      assert.equal(historyId, a);
+      assert.deepEqual(messages, source);
+    } else await assert.rejects(turn, /stored Chat history/);
+    assert.deepEqual(paths, tags.map((_, i) => ['GET', i || expectedHistoryId ? a : null]));
+    for (const options of [{ expectedHistoryId: 'bad' }, { pageSize: 0 }, { expectedCount: false }])
+      await assert.rejects(api.storedTurn(id, input, options), ProtocolError);
+    assert.equal(paths.length, tags.length);
+  }
+});
+
 test('stored Chat detects same-ID recreation and missing or ambiguous page tags', async () => {
   const { id, pages, source } = storedTrace(), a = 'a'.repeat(32);
   for (const [tags, strict, ok] of [

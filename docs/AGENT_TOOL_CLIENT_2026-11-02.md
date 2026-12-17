@@ -18,6 +18,24 @@
 
 ## 从已存 Chat 恢复输入历史
 
+独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。
+原请求须启用 `store`。两种调用都会先读取详情，再把详情标识带到每一页，共用一次读取时限。
+若此前已经确认目标，请把保存的标识作为 `expected_history_id` 或 `expectedHistoryId` 传入。
+未提供标识时，首次读取只能确定当时的记录。旧记录没有标识时组合读取会失败。
+
+```python
+turn = api.stored_turn(completion_id, request, expected_count=len(request["messages"]))
+answer, inputs, tag = turn["completion"], turn["messages"], turn["history_id"]
+```
+
+```js
+const { completion, messages, historyId } = await api.storedTurn(
+  completionId, request, { expectedCount: request.messages.length },
+);
+```
+
+先核对 `/v1/capabilities` 的 `stored_chat.history`。详情 GET 返回 `X-Q4T-Chat-History`，在后续各页、详情、元数据 POST 和 DELETE 的查询串中带上 `q4t_history_id`。代理必须透传条件和响应头。收到 `409 stored_chat_history_changed` 时丢弃部分结果并核实目标，不要去掉条件自动重发。该条件只区分记录，无法识别同一记录的元数据版本。未带条件的首次请求仍按当前 ID 执行。[实机回包及 SDK 对照](evidence/serve-chat-history-guard-20261217/README.md)
+
 自定义传输需保留正确的响应长度。发现字节数不符时，读取端会中止整段恢复。请先核对传输层是否改变了正文或丢失了部分响应。
 
 只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。恢复失败时丢弃已读部分，核实目标记录后从头读取。不要把两次历史中的工具调用和结果拼在一起。
@@ -28,7 +46,7 @@
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-page-framing-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-chat-history-guard-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)
