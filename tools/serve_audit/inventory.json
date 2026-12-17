@@ -4886,7 +4886,7 @@
     "src/server/native_shell.h": "5fd8136bf371cce8e4972c5b4845018c3ddfe88d5858e0a686e70bd2e2c393c7",
     "src/server/object_protocol.h": "eb18edf29ae1250fd3e40c19820a5acd87ca2814797bc951e552e59016522e16",
     "src/server/object_retention.cpp": "d80dfbe3d567ecbbaba06b758155f53636030ff4022c1fff3a19e428df2fa997",
-    "src/server/object_store.cpp": "33583f2c534b8e0882b771609be3c0d41c9165b231fd25532d1261db2a4b117e",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
     "src/server/object_store_options.cpp": "3981c3b99f2389b8528bcc71c4b16552f5b29b31353f7b9569122ffe311729c4",
     "src/server/object_worker.cpp": "55e797fd30db8dc26309cb80580b0df5fc9ec4c4c61dc17b0ab0f333f7d853d9",
     "src/server/output_constraints.cpp": "add0daef3ba87df074329f1ed554220023ab0db4211667f27ea723e23c4cacd9",
