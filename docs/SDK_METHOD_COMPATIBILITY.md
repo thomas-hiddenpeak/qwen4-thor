@@ -2,6 +2,10 @@
 
 ## 选择和核验客户端
 
+当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
+
+### 各次独立客户端验证
+
 独立包 `4a8a30dfd0f3` 加强[会话追加回执核对](evidence/serve-recovered-item-identity-20261217/README.md)。Python 同步、异步和 Node 检查调用归属、隐式配对、附件、审批决定、工具结果及按查询公开的字段。46 组原生写入和查回一致，106 组变造全部拒绝，修复旧版 103 组误收。六版 SDK 最终包 1,920 次模拟查询通过。L1 通过。服务端需声明写入回执能力。设备 rev792 和回退包未变。
 
 独立包 `c34a4616bf54` 更新 Python 共享数值比较。配套发送前校验器需从同版仓库使用。[Responses 函数回填值](evidence/serve-inline-output-values-20261217/README.md)按调用时的 `output_schema` 检查。工具更名或替换不改变旧调用的约束。四版 Python SDK 进行了 96 次模拟读取。SDK 请求仍需使用可序列化的 JSON 选项。L1 通过。设备 rev792 未变。
@@ -32,7 +36,7 @@
 
 Python 同步、异步和 Node 可以按原键[只查询已存回答](evidence/serve-responses-receipt-client-20261217/README.md)。公开声明覆盖普通与多代理请求。六版 SDK 离线回放 140 次，各发送一次。上一版独立包 `3c069d23f96c` 已通过 L1。需要创建回执的配套入口和引擎。设备 rev792 暂无此能力。
 
-[Responses 创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)已验证 Python 3.55.1 后台和 Node 7.47.0 SSE。使用 `Idempotency-Key` 和 `store=true`，重连优先显式仅查询。回执缺失时保留未知。两个 SDK 均通过测试传输连接本机 TLS，尚未发布至设备。
+[Responses 创建回执](evidence/serve-responses-creation-receipt-20261217/README.md)已验证 Python 3.55.1 后台和 Node 7.47.0 SSE。使用 `Idempotency-Key` 和 `store=true`，重连优先显式仅查询。回执缺失时保留未知。两个 SDK 均通过测试传输连接本机 TLS。此项已随 rev794 交付。
 
 [Responses 自动重试](evidence/serve-response-creation-replay-20261217/README.md)覆盖 Python 3.55.1 后台与 Node 7.47.0 SSE。创建与取消分别关闭本次自动重试。无标记重发可能造成第二次生成。未收到原资源 ID 时，不能凭请求 ID 读取结果。
 
@@ -95,19 +99,19 @@ const conversation = await client.conversations.create(
 
 仓库内的 [Python SDK 单页辅助函数](evidence/serve-stored-page-identity-20261216/README.md)会按 q4t 消息 ID 检查分页。已知原始输入消息数时，每页都传同一 `expected_count`。该参数在本地使用。独立八文件客户端和随包版本不受本次修改影响。
 
-在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。新版配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
+在 rev792 上调用 [Chat 元数据更新、会话创建、会话元数据更新和条目追加](evidence/serve-stored-write-replay-20261216/README.md)时，Python 对这四项设置 `max_retries=0`，Node 设置 `maxRetries: 0`。rev794 配套入口和引擎能拦截带自动重试标记的再次写入，但手动重发或丢失标记仍有风险。收到 `stored_write_outcome_unknown` 时须先核对实际状态。GET 无需关闭重试。
 
 [工具发现核对](evidence/serve-discovery-bindings-20261216/README.md)需要把原请求传入读取器。即使最终参数有效，发现结果与原声明冲突时也会拒绝。需要这项检查时可单独更新客户端。
 
 Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原会话、项目或游标，等余量恢复后只重试 GET。见[客户端及原生回执](evidence/serve-conversation-read-memory-20261216/README.md)。
 
-收到[大回答或列表读取拒绝](evidence/serve-stored-completion-memory-20261216/README.md)时，保留原 ID 或查询参数及游标，等余量恢复后仅重试 GET。`503 chat_page_memory_exhausted` 不代表原生成失败。rev792 的已存消息页已有保护，回答和列表的新增检查在主线源码。
+收到[大回答或列表读取拒绝](evidence/serve-stored-completion-memory-20261216/README.md)时，保留原 ID 或查询参数及游标，等余量恢复后仅重试 GET。`503 chat_page_memory_exhausted` 不代表原生成失败。rev794 已覆盖消息页、回答和列表。
 
-使用[跨进程检查点](evidence/serve-response-checkpoint-20261216/README.md)时，应用提供独立密钥、租户任务范围和已知响应 ID。恢复后仍传可信原请求与同租户审批。需要这项能力时使用独立包。rev792 随包客户端仍用原有位置接口。
+使用[跨进程检查点](evidence/serve-response-checkpoint-20261216/README.md)时，应用提供独立密钥、租户任务范围和已知响应 ID。恢复后仍传可信原请求与同租户审批。rev794 随包客户端和对应独立包都支持这项能力。rev792 随包客户端仍用原有位置接口。
 
 [工具调用断线恢复](evidence/serve-tool-policy-resume-20261216/README.md)要求同一游标沿用原声明、选择、并行和次数限制以及审批记录。重建数字游标时从本地可信存储取回原始资料。核对前请勿执行新调用。
 
-[程序调用选择](evidence/serve-program-choice-20261216/README.md)需要在读取时传入完整原请求。独立包可拒绝范围外的调用，已执行的托管操作无法通过读取器撤销。设备保持 rev792。必须保留双调用方且依赖服务端限制的部署等下一次综合发行。
+[程序调用选择](evidence/serve-program-choice-20261216/README.md)需要在读取时传入完整原请求。独立包可拒绝范围外的调用，已执行的托管操作无法通过读取器撤销。[rev794 主备包](evidence/serve-combined-delivery-20261217/registration/README.md)均已验证双调用方的服务端选择限制。
 
 [程序媒体结果检查](evidence/serve-program-media-reader-20261216/README.md)在不改变结果字符串的前提下核对已准备的图片与视频帧。下载授权、真实文件解码和来源仍由服务端与应用检查。
 
@@ -126,7 +130,7 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 使用场景 | 适用版本 |
 |---|---|
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
-| 直接使用设备随包客户端 | [rev792 主备包](evidence/serve-storage-guard-release-20261216/registration/conditions.json)均含已存 Chat 续聊、工具历史与引用核对、Responses 进度和回放检查。需要已存媒体、缓存标记和跨页图片视频预算检查时，使用[独立版](evidence/serve-recovered-item-identity-20261217/README.md)。需要内嵌函数参数的深度、键计数和错误转义检查时也使用该版本。 |
+| 直接使用设备随包客户端 | [rev794 主备包](evidence/serve-combined-delivery-20261217/registration/packages.json)的 Chat 和 Responses 读端与独立包 `4a8a30dfd0f3` 的七个代码及类型文件相同。支持已存媒体、工具和写入回执检查。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
@@ -150,7 +154,7 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 
 ## Responses 中断后查询失败
 
-主线源码新增 [Responses 读取余量错误](evidence/serve-responses-read-memory-20261216/README.md)。收到 `503 response_read_memory_exhausted` 后，保留响应 ID、原请求和最后核验的事件序号。已开流时先处理 `error`，不能据此判断生成失败。余量恢复后用同一租户重新 GET，流式请求带 `starting_after`。请勿重发创建请求或重新执行工具。本次六版 SDK 回放关闭自动重试，使用本机真实错误体。设备登记的 rev792 尚无这项保护。
+主线源码新增 [Responses 读取余量错误](evidence/serve-responses-read-memory-20261216/README.md)。收到 `503 response_read_memory_exhausted` 后，保留响应 ID、原请求和最后核验的事件序号。已开流时先处理 `error`，不能据此判断生成失败。余量恢复后用同一租户重新 GET，流式请求带 `starting_after`。请勿重发创建请求或重新执行工具。本次六版 SDK 回放关闭自动重试，使用本机真实错误体。这项保护已进入 rev794，旧版 rev792 缺少此项保护。
 
 [六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。
 
@@ -476,7 +480,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先看[创建恢复矩阵](evidence/serve-creation-recovery-matrix-20261217/README.md)，可按[SDK、接口和恢复操作](evidence/serve-creation-recovery-matrix-20261217/matrix.csv)筛选。`thor_tls` 代表通过测试传输连接本机服务，`offline_sdk` 代表离线回放，`offline_variant` 单列变体和反例。仅 `thor_tls` 记录可用于核对设备重试时的生成计数。当前登记的 rev792 尚无新版入口和引擎的重试保护。
+断线后先看[创建恢复矩阵](evidence/serve-creation-recovery-matrix-20261217/README.md)，可按[SDK、接口和恢复操作](evidence/serve-creation-recovery-matrix-20261217/matrix.csv)筛选。`thor_tls` 代表通过测试传输连接本机服务，`offline_sdk` 代表离线回放，`offline_variant` 单列变体和反例。仅 `thor_tls` 记录可用于核对设备重试时的生成计数。rev794 的入口和引擎已具备对应保护。旧版 rev792 缺少此项保护。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

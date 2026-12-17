@@ -1,0 +1,29 @@
+{
+  "source": "389545e93ecaf46113274932813be566398f22e1",
+  "native_sources": 86,
+  "entries": {
+    "day": {
+      "count": 773,
+      "plan": "36791c2671cc96a92b3eaf1513c47f4b25e31d2c6430cccad5c2bc79d5663baf",
+      "added": [
+        "tools/examples/response_project_receipt.py",
+        "tools/examples/test_response_project_receipt.py"
+      ],
+      "checked": true,
+      "model_actions": 0
+    },
+    "cold": {
+      "count": 769,
+      "plan": "6f7680a15d7e67d000393603a0f429185ba28e455559bf2677afca86b0d00190",
+      "added": [
+        "tools/examples/response_project_receipt.py",
+        "tools/examples/test_response_project_receipt.py"
+      ],
+      "checked": true,
+      "model_actions": 0
+    }
+  },
+  "source_count": 797,
+  "sources_sha256": "851c9a88536fe5008a12c56dfae223013f951e367a34fdcba9dc251b96232fb2",
+  "missing_from_previous_checkout": []
+}

@@ -1,0 +1,256 @@
+[
+  {
+    "key": "stored_writes_and_input_limits",
+    "condition": "stored_writes_and_input_limits",
+    "receipts": [
+      "docs/evidence/serve-assistant-history-relations-20261216/change-validation.json",
+      "docs/evidence/serve-batch-write-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-cancel-recovery-matrix-20261217/change-validation.json",
+      "docs/evidence/serve-candidate-inputs-20261217/change-validation.json",
+      "docs/evidence/serve-chat-answer-lookup-20261216/change-validation.json",
+      "docs/evidence/serve-chat-argument-budgets-20261216/change-validation.json",
+      "docs/evidence/serve-chat-audio-contract-20261217/change-validation.json",
+      "docs/evidence/serve-chat-creation-receipt-20261217/change-validation.json",
+      "docs/evidence/serve-chat-creation-replay-20261217/change-validation.json",
+      "docs/evidence/serve-chat-file-sources-20261217/change-validation.json",
+      "docs/evidence/serve-chat-reply-integrity-20261216/change-validation.json",
+      "docs/evidence/serve-chat-save-memory-20261216/change-validation.json",
+      "docs/evidence/serve-chat-save-retry-20261216/change-validation.json",
+      "docs/evidence/serve-chat-video-contract-20261216/change-validation.json",
+      "docs/evidence/serve-conversation-batch-results-20261217/change-validation.json",
+      "docs/evidence/serve-conversation-output-contracts-20261217/change-validation.json",
+      "docs/evidence/serve-conversation-read-memory-20261216/change-validation.json",
+      "docs/evidence/serve-conversation-write-memory-20261216/change-validation.json",
+      "docs/evidence/serve-creation-recovery-matrix-20261217/change-validation.json",
+      "docs/evidence/serve-dense-chat-page-20261217/change-validation.json",
+      "docs/evidence/serve-dense-json-admission-20261217/change-validation.json",
+      "docs/evidence/serve-dense-object-reply-20261217/change-validation.json",
+      "docs/evidence/serve-deployment-review-20261216/change-validation.json",
+      "docs/evidence/serve-discovery-bindings-20261216/change-validation.json",
+      "docs/evidence/serve-durable-response-cancel-20261217/change-validation.json",
+      "docs/evidence/serve-eval-page-identity-20261217/change-validation.json",
+      "docs/evidence/serve-eval-pass-threshold-20261217/change-validation.json",
+      "docs/evidence/serve-eval-stored-filters-20261217/change-validation.json",
+      "docs/evidence/serve-eval-view-memory-20261217/change-validation.json",
+      "docs/evidence/serve-eval-write-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-file-search-receipts-20261216/change-validation.json",
+      "docs/evidence/serve-grammar-step-deadline-20261216/change-validation.json",
+      "docs/evidence/serve-history-text-metadata-20261217/change-validation.json",
+      "docs/evidence/serve-http-framing-20261216/change-validation.json",
+      "docs/evidence/serve-inline-discovery-20261217/change-validation.json",
+      "docs/evidence/serve-inline-output-values-20261217/change-validation.json",
+      "docs/evidence/serve-inline-tool-pairing-20261217/change-validation.json",
+      "docs/evidence/serve-invocation-type-20261217/change-validation.json",
+      "docs/evidence/serve-nested-chat-fields-20261217/change-validation.json",
+      "docs/evidence/serve-nested-presence-review-20261217/change-validation.json",
+      "docs/evidence/serve-owned-response-cancel-20261217/change-validation.json",
+      "docs/evidence/serve-prompt-receipt-20261216/change-validation.json",
+      "docs/evidence/serve-realtime-prompt-contract-20261216/change-validation.json",
+      "docs/evidence/serve-recovered-item-identity-20261217/change-validation.json",
+      "docs/evidence/serve-recovery-request-binding-20261217/change-validation.json",
+      "docs/evidence/serve-response-cancel-memory-20261217/change-validation.json",
+      "docs/evidence/serve-response-creation-replay-20261217/change-validation.json",
+      "docs/evidence/serve-response-format-identity-20261216/change-validation.json",
+      "docs/evidence/serve-responses-creation-receipt-20261217/change-validation.json",
+      "docs/evidence/serve-responses-generation-graph-20261217/change-validation.json",
+      "docs/evidence/serve-responses-read-memory-20261216/change-validation.json",
+      "docs/evidence/serve-sealed-mcp-input-20261217/change-validation.json",
+      "docs/evidence/serve-storage-guard-release-20261216/change-validation.json",
+      "docs/evidence/serve-storage-guard-release-20261216/registration/change-validation.json",
+      "docs/evidence/serve-storage-task-continuity-20261216/change-validation.json",
+      "docs/evidence/serve-stored-audio-headers-20261217/change-validation.json",
+      "docs/evidence/serve-stored-completion-memory-20261216/change-validation.json",
+      "docs/evidence/serve-stored-media-contracts-20261216/change-validation.json",
+      "docs/evidence/serve-stored-metadata-memory-20261216/change-validation.json",
+      "docs/evidence/serve-stored-page-http-20261216/change-validation.json",
+      "docs/evidence/serve-stored-page-identity-20261216/change-validation.json",
+      "docs/evidence/serve-stored-page-turns-20261216/change-validation.json",
+      "docs/evidence/serve-stored-projection-20261216/change-validation.json",
+      "docs/evidence/serve-stored-receipt-recovery-20261216/change-validation.json",
+      "docs/evidence/serve-stored-response-read-20261217/change-validation.json",
+      "docs/evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+      "docs/evidence/serve-stored-write-keys-20261216/change-validation.json",
+      "docs/evidence/serve-stored-write-replay-20261216/change-validation.json",
+      "docs/evidence/serve-task-reply-integrity-20261216/change-validation.json",
+      "docs/evidence/serve-tool-choice-errors-20261217/change-validation.json",
+      "docs/evidence/serve-tool-policy-resume-20261216/change-validation.json"
+    ],
+    "changed_native": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_api.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/conversation_api.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_api.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/stored_write.h",
+      "include/q4t/server/structured_decoder.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/batch_api.cpp",
+      "src/server/batch_jobs.cpp",
+      "src/server/batch_state.cpp",
+      "src/server/chat_capabilities.cpp",
+      "src/server/chat_generation.cpp",
+      "src/server/chat_http.cpp",
+      "src/server/chat_storage.cpp",
+      "src/server/conversation_api.cpp",
+      "src/server/conversation_state.cpp",
+      "src/server/eval_execution.cpp",
+      "src/server/eval_grading.cpp",
+      "src/server/eval_grading.h",
+      "src/server/eval_model_grading.cpp",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.cpp",
+      "src/server/eval_runs.h",
+      "src/server/eval_similarity.cpp",
+      "src/server/eval_stored_inputs.cpp",
+      "src/server/evals.cpp",
+      "src/server/http_request.cpp",
+      "src/server/http_response.cpp",
+      "src/server/object_retention.cpp",
+      "src/server/object_store.cpp",
+      "src/server/object_worker.cpp",
+      "src/server/response_checkpoint.h",
+      "src/server/responses_api.cpp",
+      "src/server/responses_execution.cpp",
+      "src/server/responses_file_search_execution.cpp",
+      "src/server/responses_input.cpp",
+      "src/server/responses_item_shape.cpp",
+      "src/server/responses_jobs.cpp",
+      "src/server/responses_mcp_binding.cpp",
+      "src/server/responses_output.cpp",
+      "src/server/responses_state.cpp",
+      "src/server/schema_idna.cpp",
+      "src/server/stored_read.h",
+      "src/server/stored_write.cpp",
+      "src/server/structured_decoder.cpp",
+      "src/server/tool_result_contracts.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/profile_live_reuse.py"
+    ],
+    "clients": [
+      "tools/serve_responses/eval_client.py",
+      "tools/serve_responses/eval_client.mjs",
+      "tools/serve_responses/eval_client.d.mts"
+    ],
+    "schemas": [
+      "schemas/application.json",
+      "schemas/completion_request.json",
+      "schemas/message.json",
+      "schemas/openapi.json"
+    ],
+    "roles": {
+      "primary": {
+        "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+        "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+        "protocol": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+        "inputs": "b5fc6556a77102551fe49db0fc16a9142651b5ee0fb0b4e64beb85da0c9fef27"
+      },
+      "fallback": {
+        "manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+        "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+        "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+        "inputs": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d"
+      }
+    }
+  },
+  {
+    "key": "program_state_and_callers",
+    "condition": "program_state_and_callers",
+    "receipts": [
+      "docs/evidence/serve-program-choice-20261216/change-validation.json",
+      "docs/evidence/serve-program-inline-files-20261216/change-validation.json",
+      "docs/evidence/serve-program-media-reader-20261216/change-validation.json",
+      "docs/evidence/serve-program-state-migration-20261216/change-validation.json"
+    ],
+    "changed_native": [
+      "src/server/program_vm.cpp",
+      "src/server/responses_program.cpp",
+      "src/server/responses_program_plan.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/profile_migration.py"
+    ],
+    "clients": [],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+        "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+        "protocol": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+        "inputs": "b5fc6556a77102551fe49db0fc16a9142651b5ee0fb0b4e64beb85da0c9fef27"
+      },
+      "fallback": {
+        "manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+        "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+        "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+        "inputs": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d"
+      }
+    }
+  },
+  {
+    "key": "client_readers_and_gateway",
+    "condition": "client_readers_and_gateway",
+    "receipts": [
+      "docs/evidence/serve-agent-result-readers-20261216/change-validation.json",
+      "docs/evidence/serve-cancelled-stream-binding-20261217/change-validation.json",
+      "docs/evidence/serve-chat-prefix-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-chat-project-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-chat-receipt-client-20261217/change-validation.json",
+      "docs/evidence/serve-chat-tool-prefix-20261217/change-validation.json",
+      "docs/evidence/serve-hosted-output-readers-20261216/change-validation.json",
+      "docs/evidence/serve-project-answer-prefix-20261217/change-validation.json",
+      "docs/evidence/serve-project-receipt-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-project-turn-recovery-20261217/change-validation.json",
+      "docs/evidence/serve-protocol-export-20261216/change-validation.json",
+      "docs/evidence/serve-reader-formats-20261216/change-validation.json",
+      "docs/evidence/serve-reader-history-20261216/change-validation.json",
+      "docs/evidence/serve-reader-implicit-arguments-20261217/change-validation.json",
+      "docs/evidence/serve-response-checkpoint-20261216/change-validation.json",
+      "docs/evidence/serve-responses-receipt-client-20261217/change-validation.json",
+      "docs/evidence/serve-stored-write-client-20261217/change-validation.json",
+      "docs/evidence/serve-wire-string-boundaries-20261216/change-validation.json"
+    ],
+    "changed_native": [
+      "src/service/ingress_main.cpp"
+    ],
+    "service": [
+      "tools/serve_recovery/gateway_config.py",
+      "tools/serve_gateway/gateway.py"
+    ],
+    "clients": [
+      "tools/examples/chat_client.py",
+      "tools/examples/js/chat_client.mjs",
+      "tools/serve_responses/stream_client.py",
+      "tools/serve_responses/stream_client.mjs",
+      "tools/serve_responses/stream_client.d.mts",
+      "tools/examples/deadline_http.py"
+    ],
+    "schemas": [],
+    "roles": {
+      "primary": {
+        "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+        "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+        "protocol": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+        "inputs": "b5fc6556a77102551fe49db0fc16a9142651b5ee0fb0b4e64beb85da0c9fef27"
+      },
+      "fallback": {
+        "manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+        "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+        "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+        "inputs": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d"
+      }
+    }
+  }
+]
