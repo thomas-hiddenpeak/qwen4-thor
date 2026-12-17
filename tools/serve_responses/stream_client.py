@@ -4810,12 +4810,161 @@ def _write_projection(expected, includes):
     return True
 
 
+# Required fields of the public conversation item union. The surrounding
+# receipt check already binds the type and resource ID. A reference supplies
+# no other bytes to compare, so keep this table aligned with the wire schema.
+_REFERENCE_FIELDS = {
+    'additional_tools': ('role', 'tools'),
+    'apply_patch_call': ('call_id', 'operation', 'status'),
+    'apply_patch_call_output': ('call_id', 'status'),
+    'code_interpreter_call': ('code', 'container_id', 'outputs', 'status'),
+    'compaction': ('encrypted_content',),
+    'computer_call': ('call_id', 'pending_safety_checks', 'status'),
+    'computer_call_output': ('call_id', 'output', 'status'),
+    'configuration_update': (),
+    'custom_tool_call': ('call_id', 'input', 'name'),
+    'custom_tool_call_output': ('call_id', 'output'),
+    'file_search_call': ('queries', 'status'),
+    'function_call': ('arguments', 'call_id', 'name', 'status'),
+    'function_call_output': ('output', 'status'),
+    'image_generation_call': ('result', 'status'),
+    'local_shell_call': ('action', 'call_id', 'status'),
+    'local_shell_call_output': ('output', 'call_id'),
+    'mcp_approval_request': ('arguments', 'name', 'server_label'),
+    'mcp_approval_response': ('approval_request_id', 'approve', 'request_id'),
+    'mcp_call': ('arguments', 'name', 'server_label'),
+    'mcp_list_tools': ('server_label', 'tools'),
+    'message': ('content', 'role', 'status'),
+    'program': ('call_id', 'code', 'fingerprint'),
+    'program_output': ('call_id', 'result', 'status'),
+    'reasoning': ('summary',),
+    'shell_call': ('action', 'call_id', 'environment', 'status'),
+    'shell_call_output': ('call_id', 'max_output_length', 'output', 'status'),
+    'tool_search_call': ('arguments', 'call_id', 'execution', 'status'),
+    'tool_search_output': ('call_id', 'execution', 'status', 'tools'),
+    'web_search_call': ('action', 'status'),
+}
+_REFERENCE_BASE64 = re.compile(r'[A-Za-z0-9+/]*={0,2}')
+
+
+def _reference_data(value, image):
+    """Check inline metadata and padding without decoding another media copy."""
+    offset = 0
+    if value.startswith('data:'):
+        end = value.find(',', 5, 321)
+        if end < 0:
+            return False
+        header = value[5:end]
+        if image:
+            if not re.fullmatch(r'image/(png|jpeg|gif|webp);base64', header):
+                return False
+        else:
+            mime = re.fullmatch(r'([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64',
+                                header, re.ASCII | re.IGNORECASE)
+            if not mime or len(mime[1]) > 255:
+                return False
+        offset = end + 1
+    length = len(value) - offset
+    if not length:
+        return not image
+    if length % 4 or not _REFERENCE_BASE64.fullmatch(value, offset):
+        return False
+    if value.endswith('=='):
+        return value[-3] in 'AQgw'
+    return not value.endswith('=') or value[-2] in 'AEIMQUYcgkosw048'
+
+
+def _reference_media(part, mask):
+    image = part['type'] == 'input_image'
+    fields = ('image_url', 'file_id') if image else ('file_data', 'file_id', 'file_url')
+    if set(part) - set(fields) - {'type', 'detail', 'prompt_cache_breakpoint'} - (
+            set() if image else {'filename'}):
+        return False
+    if image:
+        if part.get('detail') not in ('auto', 'low', 'high', 'original'):
+            return False
+    else:
+        if 'detail' in part and part['detail'] not in ('auto', 'high', 'low'):
+            return False
+        if 'filename' in part and (not _short_text(part['filename'], 1024) or
+                                   re.search(r'[\x00-\x1f\x7f]', part['filename'])):
+            return False
+        if any(k in part and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
+            return False
+    if image and mask and part.get('file_id') is None:
+        return 'image_url' in part and part['image_url'] is None
+    selected = [key for key in fields if part.get(key) is not None]
+    if len(selected) != 1 or not isinstance(value := part[selected[0]], str):
+        return False
+    if selected[0] == 'file_id':
+        return re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value) is not None
+    if selected[0] == 'file_url' or (image and value.startswith(('http://', 'https://'))):
+        authority = re.match(r'https?://([^/?#]+)', value)
+        return bool(authority and '@' not in authority[1] and len(value) <= 8192 and
+                    _short_text(value, 8192) and not re.search(r'[\x00-\x20\x7f\\]', value))
+    return _reference_data(value, image)
+
+
+def _write_reference(item, includes):
+    kind = item['type']
+    required = _REFERENCE_FIELDS.get(kind)
+    if required is None or any(name not in item for name in required):
+        return False
+    message = kind == 'message'
+    if message:
+        if (item.get('role') not in ('user', 'assistant', 'developer', 'system', 'unknown',
+                                     'critic', 'discriminator', 'tool')
+                or item.get('phase') not in (None, 'commentary', 'final_answer')):
+            return False
+        parts = item['content']
+    elif kind in ('function_call_output', 'custom_tool_call_output'):
+        parts = item['output']
+    else:
+        return True
+    if kind != 'custom_tool_call_output' and item['status'] not in ('completed', 'incomplete', 'in_progress'):
+        return False
+    if not message and isinstance(parts, str):
+        return True
+    if not isinstance(parts, list):
+        return False
+    mask = message and 'message.input_image.image_url' not in includes
+    for part in parts:
+        if not isinstance(part, Mapping):
+            return False
+        tag = part.get('type')
+        if 'prompt_cache_breakpoint' in part:
+            point = part['prompt_cache_breakpoint']
+            if (not isinstance(point, Mapping) or point.get('mode') != 'explicit' or
+                    point.get('ttl', '30m') not in ('30m', '12h') or set(point) - {'mode', 'ttl'}):
+                return False
+        if tag in ('input_image', 'input_file'):
+            if not _reference_media(part, mask):
+                return False
+        elif tag == 'input_text' or (message and tag in ('text', 'summary_text', 'reasoning_text', 'output_text')):
+            if not isinstance(part.get('text'), str):
+                return False
+            if tag == 'output_text' and not isinstance(part.get('annotations'), list):
+                return False
+        elif message and tag == 'refusal':
+            if not isinstance(part.get('refusal'), str):
+                return False
+        elif message and tag == 'computer_screenshot':
+            if (part.get('detail') not in ('auto', 'low', 'high', 'original') or
+                    any(k not in part or (part[k] is not None and not isinstance(part[k], str))
+                        for k in ('file_id', 'image_url'))):
+                return False
+        else:
+            return False
+    return True
+
+
 def _write_item_matches(item, source, includes, prior, sealed):
     kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
     if kind == 'item_reference':
         # A reference only binds the ID. The public view must still be redacted.
         visible = dict(item)
-        return (item['id'] == source.get('id') and _write_projection(visible, includes)
+        return (item['id'] == source.get('id') and _write_reference(item, includes)
+                and _write_projection(visible, includes)
                 and _write_value_matches(item, visible))
     if kind == 'compaction_trigger':
         opaque = item.get('encrypted_content')
