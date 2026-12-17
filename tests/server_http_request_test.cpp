@@ -265,7 +265,7 @@ Q4T_TEST(http_stored_chat_delete_preserves_only_unambiguous_retry_counts) {
   Q4T_CHECK(!Read(start + "Connection: x-stainless-retry-count\r\n" +
                       name + "1\r\n\r\n", &body));
   for (auto other : {"GET /v1/chat/completions/chatcmpl_test",
-                     "DELETE /v1/files/file_test"}) {
+                     "GET /v1/files/file_test"}) {
     Q4T_CHECK(Read(std::string(other) + " HTTP/1.1\r\nHost: local\r\n" +
                        name + "1\r\n\r\n",
                    &body, &headers));
@@ -385,6 +385,42 @@ Q4T_TEST(http_vector_writes_preserve_retry_count_on_mutations_only) {
     const std::string count = "X-Stainless-Retry-Count: 1\r\n";
     Q4T_CHECK(Read(start + count + "\r\n", &body, &headers));
     Q4T_CHECK(headers.sdk_retry_count == 1);
+    Q4T_CHECK(!Read(start + count + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+    Q4T_CHECK(Read(start + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 0);
+  }
+  return true;
+}
+
+Q4T_TEST(http_file_resource_retry_count_is_scoped_before_streaming) {
+  using namespace q4t::server;
+  for (auto path : {"/v1/skills", "/v1/skills/skill_a",
+                    "/v1/skills/skill_a/versions", "/v1/containers",
+                    "/v1/containers/cntr_a/files"}) {
+    Q4T_CHECK(IsUnreceiptedFileWrite("POST", path));
+    Q4T_CHECK(!IsUnreceiptedFileWrite("GET", path));
+  }
+  for (auto path : {"/v1/skills/skill_a/versions/1/content",
+                    "/v1/containers/cntr_a/files/cfile_x/content",
+                    "/v1/skills/skill_/versions", "/v1/containers/cntr_",
+                    "/v1/containers/cntr_a/files/bad", "/v1/files",
+                    "/v1/uploads/upload_a/parts", "/v1/uploads/upload_a/cancel",
+                    "/v1/uploads/upload_a/complete"}) {
+    Q4T_CHECK(!IsUnreceiptedFileWrite("POST", path));
+    Q4T_CHECK(!IsUnreceiptedFileWrite("DELETE", path));
+  }
+  HttpRequestHeaders headers;
+  std::string body;
+  for (auto path : {"/v1/skills/skill_a", "/v1/skills/skill_a/versions/1",
+                    "/v1/containers/cntr_a",
+                    "/v1/containers/cntr_a/files/cfile_a", "/v1/files/file_x"}) {
+    Q4T_CHECK(IsUnreceiptedFileWrite("DELETE", path));
+    const auto start =
+        std::string("DELETE ") + path + " HTTP/1.1\r\nHost: local\r\n";
+    const std::string count = "X-Stainless-Retry-Count: 1\r\n";
+    Q4T_CHECK(Read(start + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 1 && body.empty());
     Q4T_CHECK(!Read(start + count + count + "\r\n", &body, &headers));
     Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
     Q4T_CHECK(Read(start + "\r\n", &body, &headers));

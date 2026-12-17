@@ -5,6 +5,7 @@
 #include "chatkit_attachments.h"
 #include "containers_internal.h"
 #include "file_write.h"
+#include "stored_read.h"
 #include "q4t/io/base64.h"
 #include "q4t/server/http_accept.h"
 #include "q4t/server/http_framing.h"
@@ -177,6 +178,9 @@ ObjectReply FileHttpRequest::Prepare(std::string_view method,
                                      std::string_view accept,
                                      std::string_view write_key,
                                      bool sdk_retry) {
+  // Refuse a marked retry before staging any bytes or reserving a version.
+  if (sdk_retry && IsUnreceiptedFileWrite(method, target))
+    return responses_detail::StoredWriteReplay();
   if (method == "POST" && IsFileCreationTarget(target)) {
     // A query selector is known before streaming. Old engines reject the
     // query, even when an intermediary drops the Idempotency-Key header.

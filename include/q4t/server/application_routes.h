@@ -537,6 +537,16 @@ inline bool SkillMethodAllowed(std::string_view method,
            kind == Kind::kSkill;
   return method == "DELETE" && (kind == Kind::kSkill || kind == Kind::kVersion);
 }
+// File creation and upload parts have receipt lookup. These resource
+// mutations have no receipt and can affect a newer container or skill.
+inline bool IsUnreceiptedFileWrite(std::string_view method,
+                                   std::string_view target) {
+  if (method != "POST" && method != "DELETE") return false;
+  return SkillMethodAllowed(method, target) ||
+         ContainerMethodAllowed(method, target) ||
+         (method == "DELETE" && FileMethodAllowed(method, target));
+}
+
 inline bool IsSkillObservation(std::string_view method,
                                std::string_view target) {
   using Kind = SkillRouteKind;
