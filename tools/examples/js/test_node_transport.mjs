@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { rootCertificates } from 'node:tls';
 import { fileURLToPath } from 'node:url';
-import { nodeFetch, readCa } from './node_transport.mjs';
+import { completeBodyLength, nodeFetch, readCa } from './node_transport.mjs';
 
 const suppliedDir = process.env.Q4T_CLIENT_TEST_DIR;
 const parent = suppliedDir ?? fileURLToPath(new URL('../../../build/', import.meta.url));
@@ -17,6 +17,23 @@ const pem = process.env.Q4T_CLIENT_TEST_CA === undefined
 function file(name, value) {
   const path = join(directory, name); writeFileSync(path, value); return path;
 }
+
+test('page framing counts bytes and leaves compressed length to the transport', () => {
+  for (const [length, encoding, transfer, expected] of [
+    ['0003', null, null, true], ['4', null, null, false], ['2', null, null, false],
+    ['2', 'identity, identity', null, false], ['23', 'gzip', null, true], ['0', 'gzip', null, false],
+    ['4', '', null, false], ['4', 'identity,', null, false],
+    ['3', null, 'chunked', false], [null, null, 'Chunked', true],
+    ['9'.repeat(5000), null, null, false], ['3, 3', null, null, false],
+  ]) {
+    const headers = new Headers();
+    if (length !== null) headers.set('content-length', length);
+    if (encoding !== null) headers.set('content-encoding', encoding);
+    if (transfer !== null) headers.set('transfer-encoding', transfer);
+    for (const fields of [headers, Object.fromEntries(headers)])
+      assert.equal(completeBodyLength(fields, Buffer.byteLength('文')), expected);
+  }
+});
 
 test('explicit CA is read once and transport retains the validated snapshot', () => {
   const path = file('valid.pem', pem);

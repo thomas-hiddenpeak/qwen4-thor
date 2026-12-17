@@ -2439,7 +2439,7 @@ class _StoredMessages:
             if "\ufffd" in body:
                 return None
             body = body.encode()
-        if len(body) >= 65536:
+        if len(body) >= 65536 or not deadline_http.complete_body_length(headers, len(body)):
             return None
         try:
             result = load_json(body)
@@ -2842,6 +2842,8 @@ class ChatClient:
                 raw = response.read(remaining + 1)
                 remaining -= len(raw)
                 require(remaining >= 0, "stored Chat history exceeds byte limit")
+                require(deadline_http.complete_body_length(response.headers, len(raw)),
+                        "inconsistent stored Chat response length")
                 page = load_json(raw, exact_numbers=True)
                 # Apply the same depth, node and string limits as offline replay
                 # before making copies of potentially nested tool arguments.

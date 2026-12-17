@@ -15,6 +15,29 @@ import time
 import urllib.request
 
 
+def complete_body_length(headers, decoded_size):
+    """Check framing preserved by a page transport, including custom SDK adapters."""
+    values = getattr(headers, "get_list", None) or (lambda name: headers.get_all(name, []))
+    lengths = values("content-length")
+    transfers = values("transfer-encoding")
+    if transfers:
+        return not lengths and len(transfers) == 1 and transfers[0].strip(" \t").lower() == "chunked"
+    if not lengths:
+        return True
+    length = lengths[0].strip(" \t")
+    if len(lengths) != 1 or not re.fullmatch(r"[0-9]+", length):
+        return False
+    # After transparent decoding only the transport knows the coded byte
+    # count. The caller still enforces its separate decoded byte limit.
+    length = length.lstrip("0") or "0"
+    codings = [part.strip(" \t").lower() for v in values("content-encoding") for part in v.split(",")]
+    if any(c not in ("gzip", "x-gzip", "br", "deflate", "zstd", "identity") for c in codings):
+        return False
+    if any(c != "identity" for c in codings):
+        return length != "0" or decoded_size == 0
+    return length == str(decoded_size)
+
+
 def remaining(deadline):
     seconds = deadline - time.monotonic()
     if seconds <= 0:

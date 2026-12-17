@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import re
 
+from tools.examples.deadline_http import complete_body_length
+
 
 MAX_MESSAGES = 4096  # StoredChats::Save
 
@@ -115,10 +117,12 @@ def _check_target(completion_id, expected_count):
         raise ValueError('invalid stored message count')
 
 
-def _validate_page(content, completion_id, validator, expected_count, query):
+def _validate_page(content, completion_id, validator, expected_count, query, headers):
     from tools.serve_protocol.check_contract import (
         StoredPageError, StoredToolFieldError, stored_cursor_error)
 
+    if not complete_body_length(headers, len(content)):
+        raise ValueError('inconsistent stored Chat response length')
     page = _decode_page(content)
     try:
         validator.validate(page)
@@ -147,7 +151,8 @@ def _sync_page(client, completion_id, validator, expected_count, query, remainin
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
             content.extend(chunk)
-    return _validate_page(content, completion_id, validator, expected_count, query), len(content)
+    return _validate_page(content, completion_id, validator, expected_count, query,
+                          response.http_response.headers), len(content)
 
 
 def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
@@ -174,7 +179,8 @@ async def _async_page(client, completion_id, validator, expected_count, query, r
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
             content.extend(chunk)
-    return _validate_page(content, completion_id, validator, expected_count, query), len(content)
+    return _validate_page(content, completion_id, validator, expected_count, query,
+                          response.http_response.headers), len(content)
 
 
 async def list_stored_messages_async(client, completion_id, *, validator, expected_count=None, **query):

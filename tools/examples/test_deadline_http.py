@@ -11,6 +11,26 @@ import chat_client as client
 import deadline_http as t
 
 
+class PageLengthTests(unittest.TestCase):
+    def test_decoded_lengths_and_ambiguous_fields(self):
+        for length, encoding, transfer, expected in [
+                ("0003", None, None, True), ("4", None, None, False),
+                ("2", None, None, False), ("2", "identity, identity", None, False),
+                ("23", "gzip", None, True), ("0", "gzip", None, False),
+                ("4", "", None, False), ("4", "identity,", None, False),
+                ("3", None, "chunked", False), (None, None, "Chunked", True),
+                ("9" * 5000, None, None, False), ("3, 3", None, None, False)]:
+            headers = http.client.HTTPMessage()
+            for name, value in [('Content-Length', length), ('Content-Encoding', encoding),
+                                ('Transfer-Encoding', transfer)]:
+                if value is not None:
+                    headers[name] = value
+            self.assertEqual(t.complete_body_length(headers, len("文".encode())), expected)
+        headers = http.client.HTTPMessage()
+        headers['Content-Length'] = headers['content-length'] = '3'
+        self.assertFalse(t.complete_body_length(headers, 3))
+
+
 class Clock:
     now = 0.0
 

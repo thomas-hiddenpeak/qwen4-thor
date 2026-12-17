@@ -42,6 +42,23 @@ export function readCa(file) {
   return raw; // Snapshot used for every request; no second file read.
 }
 
+// Accept a Fetch Headers instance or the lower-case snapshot held by Chat.
+export function completeBodyLength(headers, decodedSize) {
+  const get = name => headers instanceof Headers ? headers.get(name) : headers[name] ?? null;
+  const length = get('content-length');
+  const transfer = get('transfer-encoding');
+  if (transfer !== null) return length === null && transfer.toLowerCase() === 'chunked';
+  if (length === null) return true;
+  // Fetch combines duplicate lengths with a comma. Do not round large values.
+  if (!/^[0-9]+$/.test(length)) return false;
+  // Fetch may already have decoded a compressed representation.
+  const declared = length.replace(/^0+/, '') || '0';
+  const codings = (get('content-encoding') ?? 'identity').toLowerCase().split(',').map(v => v.trim());
+  if (codings.some(c => !['gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity'].includes(c))) return false;
+  if (codings.some(c => c !== 'identity')) return declared !== '0' || decodedSize === 0;
+  return declared === String(decodedSize);
+}
+
 export function nodeFetch(baseURL, { caFile, connectHost } = {}) {
   const origin = new URL(baseURL).origin;
   requireValue(!caFile || new URL(baseURL).protocol === 'https:', 'CA requires HTTPS');

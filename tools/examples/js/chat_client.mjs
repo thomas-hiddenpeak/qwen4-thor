@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { isIP } from 'node:net';
 import { domainToASCII, domainToUnicode } from 'node:url';
-import { nodeFetch } from './node_transport.mjs';
+import { completeBodyLength, nodeFetch } from './node_transport.mjs';
 
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 export const MAX_EVENT_BYTES = 1024 * 1024;
@@ -1773,7 +1773,7 @@ class StoredMessages {
       Math.min(limit, this.expected - this.messages.length);
     if (available <= 1 || error?.status !== 503 || error.capture?.length !== 1) return;
     const [{ status, headers, transport_eof: complete, raw }] = error.capture;
-    if (!complete || status !== 503 || raw.length >= 65536) return;
+    if (!complete || status !== 503 || raw.length >= 65536 || !completeBodyLength(headers, raw.length)) return;
     const media = headers['content-type'] ?? '';
     if (media.includes(',') || media.split(';')[0].trim().toLowerCase() !== 'application/json' ||
         ['content-range', 'retry-after', 'retry-after-ms'].some(key => Object.hasOwn(headers, key)) ||
@@ -2194,6 +2194,8 @@ export class ChatClient {
         continue;
       }
       history.bindPage(response.headers, requireHistoryId);
+      requireValue(completeBodyLength(response.headers, response.raw.length),
+        'inconsistent stored Chat response length');
       remaining -= response.raw.length;
       const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
       const page = parseJson(source, { exactNumbers: true });

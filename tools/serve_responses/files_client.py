@@ -4,6 +4,7 @@ import re
 import time
 
 from tools.examples.chat_client import ProtocolError, load_json
+from tools.examples.deadline_http import complete_body_length
 
 
 def _identity(value):
@@ -40,6 +41,7 @@ class _Body:
             raise ValueError('Expected a complete Files JSON page')
         # A native 1024-byte filename can expand sixfold in JSON.
         self.remaining = 65536 + 8192 * limit
+        self.headers = response.headers
         self.content = bytearray()
 
     def append(self, chunk):
@@ -47,6 +49,11 @@ class _Body:
             raise ValueError('Files page exceeds byte limit')
         self.remaining -= len(chunk)
         self.content.extend(chunk)
+
+    def finish(self):
+        if not complete_body_length(self.headers, len(self.content)):
+            raise ValueError('Inconsistent Files response length')
+        return self.content
 
 
 class _Pages:
@@ -71,7 +78,8 @@ class _Pages:
                 or self.query['limit'] == 1 or not _complete_json(error.response.headers)):
             return None
         delay = _retry_delay(error.response.headers)
-        if delay is None or len(error.response.content) >= 65536:
+        if (delay is None or len(error.response.content) >= 65536 or
+                not complete_body_length(error.response.headers, len(error.response.content))):
             return None
         # The SDK also accepts top-level codes and JSON with duplicate keys.
         try:
@@ -134,7 +142,7 @@ def iter_file_pages(client, *, limit=10000, order='desc', purpose=None, after=No
             if delay:
                 time.sleep(delay)
             continue
-        page, more = pages.accept(body.content)
+        page, more = pages.accept(body.finish())
         del body
         yield page
         if not more:
@@ -159,7 +167,7 @@ async def iter_file_pages_async(client, *, limit=10000, order='desc', purpose=No
             if delay:
                 await asyncio.sleep(delay)
             continue
-        page, more = pages.accept(body.content)
+        page, more = pages.accept(body.finish())
         del body
         yield page
         if not more:
