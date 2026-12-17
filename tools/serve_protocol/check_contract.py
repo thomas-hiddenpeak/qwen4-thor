@@ -387,6 +387,43 @@ def _call_slots(calls):
     return slots, None
 
 
+class StoredPageError(ValidationError):
+    """Page-level errors translated to ValueError by the Python reader."""
+
+
+def stored_cursor_error(page, rows, kind):
+    reason = f"stored {kind} page cursors disagree with its entries"
+    for key, index in (("first_id", 0), ("last_id", -1)):
+        if page.get(key) != (rows[index]["id"] if rows else None):
+            return StoredPageError(reason, path=[key])
+    if not rows and page.get("has_more"):
+        return StoredPageError(reason, path=["has_more"])
+    return None
+
+
+def stored_page(validator, item, page, schema):
+    """Check native Page() invariants that need neither the query nor another page."""
+    if item not in ("stored_chat_message", "stored_chat") or not isinstance(page, dict):
+        return
+    rows = page.get("data")
+    if (not isinstance(rows, list) or len(rows) > 100 or
+            any(not isinstance(r, dict) or not isinstance(r.get("id"), str) for r in rows)):
+        return  # Let the structural schema report malformed or oversized pages.
+    messages = item == "stored_chat_message"
+    cursor = stored_cursor_error(page, rows, "message" if messages else "completion")
+    if cursor is not None:
+        yield cursor
+        return
+    seen = set()
+    for index, row in enumerate(rows):
+        if row["id"] in seen:
+            reason = ("wrong stored Chat completion or message position" if messages
+                      else "duplicate stored Chat completion ID")
+            yield StoredPageError(reason, path=["data", index, "id"])
+            return
+        seen.add(row["id"])
+
+
 class StoredToolFieldError(ValidationError):
     """The SDK page reader has historically reported these as ValueError."""
 
@@ -628,6 +665,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-visual-items": visual_items,
                 "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
+                "x-q4t-stored-page": stored_page,
                 "x-q4t-stored-projection": stored_projection,
                 "x-q4t-assistant-history": assistant_history,
                 "x-q4t-prompt-variables": prompt_variables,

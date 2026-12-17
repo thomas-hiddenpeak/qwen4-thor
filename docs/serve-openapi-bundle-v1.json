@@ -107259,7 +107259,8 @@
               "last_id",
               "has_more"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-q4t-stored-page": "stored_chat"
           },
           "stored_chat_messages": {
             "type": "object",
@@ -107311,7 +107312,8 @@
               "last_id",
               "has_more"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-q4t-stored-page": "stored_chat_message"
           },
           "prompt_reference": {
             "anyOf": [
