@@ -205,6 +205,8 @@ def select(paths, root=ROOT):
     if (CHAT_SCHEMAS | {CONTRACT_BUILDER, 'tools/serve_protocol/check_contract.py',
             'tools/serve_protocol/generation_schema.py', 'tools/serve_protocol/cases.py',
             'tools/serve_protocol/response_tools.py', 'tools/serve_responses/build_contract.py',
+            'tools/serve_responses/stream_client.py',
+            'src/server/tool_result_contracts.cpp', 'src/server/tool_result_schema.cpp',
             'docs/serve-application-v1.schema.json',
             'src/server/responses_input.cpp', 'src/server/responses_plan.cpp',
             'src/server/responses_tokens.cpp',

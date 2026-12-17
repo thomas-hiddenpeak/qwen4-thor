@@ -3,9 +3,11 @@ import hmac
 import json
 import unittest
 from copy import deepcopy
+from decimal import Decimal
 from types import SimpleNamespace
 
 from tools.serve_responses.stream_client import (
+    _check_schema_value, _receipt_json,
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
@@ -1195,6 +1197,26 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         item['text'] = original['text']
         self.assertIs(read_response_terminal([final], cursor=cursor, request=original), item)
         self.assertEqual(cursor.sequence_number, 1)
+
+    def test_exact_decimal_schema_values_are_not_rounded_to_float(self):
+        # The companion receives exact numbers from strict_json. The SDK
+        # request fingerprint still requires a JSON-serializable request.
+        node = dict(enum=[Decimal('0.10000000000000001'), Decimal(1)])
+        def check(text):
+            _check_schema_value(_receipt_json(text, None, 'tool result', object),
+                                node, None, 'tool result mismatch')
+        for text in ('0.10000000000000001', '1.00'):
+            check(text)
+        for text in ('0.1', 'true'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(text)
+        self.schema['properties']['n'] = node
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid response format'):
+            read_response_resource(self.response('{"n":1}'), request=self.request)
+        self.schema['properties']['n'] = dict(enum=[0.1, 1])
+        read_response_resource(self.response('{"n":0.1}'), request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response('{"n":0.10000000000000001}'), request=self.request)
 
     def test_format_and_literal_apply_through_references(self):
         rule = dict(type='string', format='hostname', pattern=r'^docs\.test$')
