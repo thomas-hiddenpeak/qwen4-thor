@@ -54,7 +54,8 @@ test('stored append matches order, function output, references and text without 
   const request = { items: [{ id: 'item_old' }, { type: 'function_call_output', call_id: 'c', output: '42' },
     { role: 'user', content: 'ok' }] };
   const reply = { object: 'list', first_id: 'item_old', last_id: 'item_b', has_more: false,
-    data: [{ id: 'item_old', type: 'message' }, { id: 'item_a', status: 'completed', ...request.items[1] },
+    data: [{ id: 'item_old', type: 'message', role: 'user', status: 'completed',
+      content: [{ type: 'input_text', text: 'earlier' }] }, { id: 'item_a', status: 'completed', ...request.items[1] },
       { id: 'item_b', type: 'message', role: 'user', status: 'completed',
         content: [{ type: 'input_text', text: 'ok' }] }] };
   const signal = new AbortController().signal;
@@ -74,6 +75,30 @@ test('stored append matches order, function output, references and text without 
       writeOptions()), ResponseStreamProtocolError);
   }
   assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
+});
+
+test('stored references require complete items and requested media on a single POST', async () => {
+  const request = { items: [{ type: 'item_reference', id: 'a' }] };
+  const hidden = { type: 'input_image', image_url: null, detail: 'auto' };
+  const row = { id: 'a', type: 'message', role: 'user', status: 'completed', content: [hidden] };
+  const page = { object: 'list', data: [row], has_more: false, first_id: 'a', last_id: 'a' };
+  let sent = 0, reply = page;
+  const post = async () => { sent++; return reply; };
+  const client = { post, withOptions: () => ({ post, buildURL: path => path }) };
+  const target = writePath + '?include%5B%5D=message.input_image.image_url';
+  assert.deepEqual(await recoverStoredWrite(client, writePath, request, writeOptions()), page);
+  for (const item of [row, { id: 'a', type: 'message' }, { id: 'a', type: 'item_reference' },
+    { ...row, content: [{ type: 'input_text' }] },
+    { ...row, content: [{ ...hidden, image_url: 'data:image/png;base64,AB==' }] },
+    { ...row, content: [{ type: 'input_file', file_id: 'f', file_data: 'AA==' }] },
+    { id: 'a', type: 'custom_tool_call_output', call_id: 'call', output: [hidden] },
+    { id: 'a', type: 'function_call', name: 'read', call_id: 'c', status: 'completed' }]) {
+    reply = { ...page, data: [item] };
+    sent = 0;
+    await assert.rejects(recoverStoredWrite(client, target, request, writeOptions()), ResponseStreamProtocolError);
+    assert.equal(sent, 1);
+  }
+  assert.deepEqual(request, { items: [{ type: 'item_reference', id: 'a' }] });
 });
 
 test('stored append matches the owner and implicit call with earlier history', async () => {

@@ -4168,12 +4168,133 @@ function writeProjection(expected, includes) {
   return true;
 }
 
+// The page binds ID and type. Only a reference needs the field list from
+// the wire schema because it supplies no other item bytes to compare.
+const referenceFields = new Map([
+  ['additional_tools', ['role', 'tools']],
+  ['apply_patch_call', ['call_id', 'operation', 'status']],
+  ['apply_patch_call_output', ['call_id', 'status']],
+  ['code_interpreter_call', ['code', 'container_id', 'outputs', 'status']],
+  ['compaction', ['encrypted_content']],
+  ['computer_call', ['call_id', 'pending_safety_checks', 'status']],
+  ['computer_call_output', ['call_id', 'output', 'status']],
+  ['configuration_update', []],
+  ['custom_tool_call', ['call_id', 'input', 'name']],
+  ['custom_tool_call_output', ['call_id', 'output']],
+  ['file_search_call', ['queries', 'status']],
+  ['function_call', ['arguments', 'call_id', 'name', 'status']],
+  ['function_call_output', ['output', 'status']],
+  ['image_generation_call', ['result', 'status']],
+  ['local_shell_call', ['action', 'call_id', 'status']],
+  ['local_shell_call_output', ['output', 'call_id']],
+  ['mcp_approval_request', ['arguments', 'name', 'server_label']],
+  ['mcp_approval_response', ['approval_request_id', 'approve', 'request_id']],
+  ['mcp_call', ['arguments', 'name', 'server_label']],
+  ['mcp_list_tools', ['server_label', 'tools']],
+  ['message', ['content', 'role', 'status']],
+  ['program', ['call_id', 'code', 'fingerprint']],
+  ['program_output', ['call_id', 'result', 'status']],
+  ['reasoning', ['summary']],
+  ['shell_call', ['action', 'call_id', 'environment', 'status']],
+  ['shell_call_output', ['call_id', 'max_output_length', 'output', 'status']],
+  ['tool_search_call', ['arguments', 'call_id', 'execution', 'status']],
+  ['tool_search_output', ['call_id', 'execution', 'status', 'tools']],
+  ['web_search_call', ['action', 'status']],
+]);
+
+function referenceData(value, image) {
+  let offset = 0;
+  if (value.startsWith('data:')) {
+    const end = value.indexOf(',');
+    if (end < 0 || end > 320) return false;
+    const header = value.slice(5, end);
+    if (image) {
+      if (!/^image\/(png|jpeg|gif|webp);base64$/.test(header)) return false;
+    } else {
+      const mime = /^([a-z0-9+.-]+\/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64$/i.exec(header);
+      if (!mime || mime[1].length > 255) return false;
+    }
+    offset = end + 1;
+  }
+  const length = value.length - offset;
+  if (!length) return !image;
+  // Check alphabet and unused bits in place, without materialising a second attachment.
+  const encoded = /[A-Za-z0-9+/]*={0,2}$/y;
+  encoded.lastIndex = offset;
+  if (length % 4 || !encoded.test(value)) return false;
+  if (value.endsWith('==')) return 'AQgw'.includes(value.at(-3));
+  return !value.endsWith('=') || 'AEIMQUYcgkosw048'.includes(value.at(-2));
+}
+
+function referenceMedia(part, mask) {
+  const image = part.type === 'input_image';
+  const fields = image ? ['image_url','file_id'] : ['file_data','file_id','file_url'];
+  const allowed = [...fields, 'type', 'detail', 'prompt_cache_breakpoint'];
+  if (!image) allowed.push('filename');
+  if (Object.keys(part).some(k => !allowed.includes(k))) return false;
+  if (image) {
+    if (!['auto','low','high','original'].includes(part.detail)) return false;
+  } else {
+    if (Object.hasOwn(part, 'detail') && !['auto','high','low'].includes(part.detail)) return false;
+    if (Object.hasOwn(part, 'filename') && (!shortText(part.filename, 1024) ||
+        /[\x00-\x1f\x7f]/.test(part.filename))) return false;
+    if (['file_data','file_url'].some(k => Object.hasOwn(part, k) && typeof part[k] !== 'string')) return false;
+  }
+  if (image && mask && part.file_id == null) return part.image_url === null;
+  const selected = fields.filter(k => part[k] != null);
+  if (selected.length !== 1) return false;
+  const value = part[selected[0]];
+  if (typeof value !== 'string') return false;
+  if (selected[0] === 'file_id') return /^[A-Za-z0-9_-]{1,128}$/.test(value);
+  if (selected[0] === 'file_url' || (image && /^https?:\/\//.test(value))) {
+    const authority = /^https?:\/\/([^/?#]+)/.exec(value);
+    return !!authority && !authority[1].includes('@') && value.length <= 8192 &&
+      shortText(value, 8192) && !/[\x00-\x20\x7f\\]/.test(value);
+  }
+  return referenceData(value, image);
+}
+
+function writeReference(item, includes) {
+  const required = referenceFields.get(item.type);
+  if (!required || !required.every(k => Object.hasOwn(item, k))) return false;
+  const message = item.type === 'message';
+  if (message) {
+    if (!['user','assistant','developer','system','unknown','critic','discriminator','tool'].includes(item.role) ||
+        (item.phase != null && !['commentary','final_answer'].includes(item.phase))) return false;
+  } else if (!['function_call_output','custom_tool_call_output'].includes(item.type)) return true;
+  if (item.type !== 'custom_tool_call_output' &&
+      !['completed','incomplete','in_progress'].includes(item.status)) return false;
+  const parts = message ? item.content : item.output;
+  if (!message && typeof parts === 'string') return true;
+  if (!Array.isArray(parts)) return false;
+  const mask = message && !includes.has('message.input_image.image_url');
+  return parts.every(part => {
+    if (!object(part)) return false;
+    if (Object.hasOwn(part, 'prompt_cache_breakpoint')) {
+      const point = part.prompt_cache_breakpoint;
+      if (!object(point) || point.mode !== 'explicit' ||
+          (Object.hasOwn(point, 'ttl') && !['30m','12h'].includes(point.ttl)) ||
+          Object.keys(point).some(k => !['mode','ttl'].includes(k))) return false;
+    }
+    if (['input_image','input_file'].includes(part.type)) return referenceMedia(part, mask);
+    if (part.type === 'input_text' || (message &&
+        ['text','summary_text','reasoning_text','output_text'].includes(part.type))) {
+      return typeof part.text === 'string' && (part.type !== 'output_text' || Array.isArray(part.annotations));
+    }
+    if (message && part.type === 'refusal') return typeof part.refusal === 'string';
+    return message && part.type === 'computer_screenshot' &&
+      ['auto','low','high','original'].includes(part.detail) &&
+      ['file_id','image_url'].every(k => part[k] === null || typeof part[k] === 'string');
+  });
+}
+
 function writeItemMatches(item, source, includes, prior, sealed) {
   const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
   if (kind === 'item_reference') {
     // A reference only binds the ID. The public view must still be redacted.
     const visible = { ...item };
-    return item.id === source.id && writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
+    return item.id === source.id && writeReference(item, includes) &&
+      writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
   }
   if (kind === 'compaction_trigger') {
     return item.type === 'compaction' && typeof item.encrypted_content === 'string' &&

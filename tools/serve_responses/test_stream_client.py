@@ -65,7 +65,8 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         request = dict(items=[dict(id='item_old'), dict(type='function_call_output',
                             call_id='c', output='42'), dict(role='user', content='ok')])
         reply = dict(object='list', first_id='item_old', last_id='item_b', has_more=False,
-                     data=[dict(id='item_old', type='message'),
+                     data=[dict(id='item_old', type='message', role='user', status='completed',
+                                content=[dict(type='input_text', text='earlier')]),
                            dict(id='item_a', status='completed', **request['items'][1]),
                            dict(id='item_b', type='message', role='user', status='completed',
                                 content=[dict(type='input_text', text='ok')])])
@@ -84,6 +85,47 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 recover_stored_write(client, self.target, request, **self.options())
         self.assertNotIn('q4t_replay_only', request)
+
+    def test_referenced_item_fields_follow_the_published_union(self):
+        from pathlib import Path
+        from tools.serve_responses.stream_client import _REFERENCE_FIELDS
+        path = Path(__file__).resolve().parents[2]/'docs/serve-application-v1.schema.json'
+        defs = json.loads(path.read_bytes())['$defs']
+
+        def resolve(ref):
+            return defs[ref['$ref'].split('/')[-1]]
+
+        variants = resolve(defs['conversation_item']['allOf'][0])['anyOf']
+        required = {}
+        for variant in variants:
+            item = resolve(variant)
+            kind = resolve(item['properties']['type'])['const']
+            required[kind] = tuple(k for k in item['required'] if k not in ('type', 'id'))
+        self.assertEqual(_REFERENCE_FIELDS, required)
+
+    def test_reference_requires_real_content_and_requested_source(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+        target = self.target + '?include%5B%5D=message.input_image.image_url'
+        request = dict(items=[dict(type='item_reference', id='a')])
+        hidden = dict(type='input_image', image_url=None, detail='auto')
+        row = dict(id='a', type='message', role='user', status='completed', content=[hidden])
+        page = dict(object='list', data=[row], has_more=False, first_id='a', last_id='a')
+        post.return_value = page
+        self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), page)
+        for item in (row, dict(id='a', type='message'), dict(id='a', type='item_reference'),
+                     dict(row, content=[dict(type='input_text')]),
+                     dict(row, content=[dict(hidden, image_url='data:image/png;base64,AB==')]),
+                     dict(row, content=[dict(type='input_file', file_id='f', file_data='AA==')]),
+                     dict(id='a', type='custom_tool_call_output', call_id='call', output=[hidden]),
+                     dict(id='a', type='function_call', name='read', call_id='c', status='completed')):
+            post.reset_mock()
+            post.return_value = dict(page, data=[item])
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, target, request, **self.options())
+            post.assert_called_once()
+        self.assertEqual(request, dict(items=[dict(type='item_reference', id='a')]))
 
     def test_append_matches_owner_and_implicit_call_with_history(self):
         from unittest.mock import Mock

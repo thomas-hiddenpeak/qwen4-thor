@@ -349,7 +349,8 @@
         "evidence/serve-sdk-session-resources-20261218/README.md",
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-response-media-views-20261218/README.md"
+        "evidence/serve-response-media-views-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3205,7 +3206,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-response-media-views-20261218/README.md"
+        "evidence/serve-response-media-views-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5715,7 +5717,8 @@
         "evidence/serve-sdk-session-resources-20261218/README.md",
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-response-media-views-20261218/README.md"
+        "evidence/serve-response-media-views-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12313,7 +12316,8 @@
         "evidence/serve-sdk-session-resources-20261218/README.md",
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-response-media-views-20261218/README.md"
+        "evidence/serve-response-media-views-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18607,7 +18611,8 @@
         "evidence/serve-sdk-session-resources-20261218/README.md",
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-response-media-views-20261218/README.md"
+        "evidence/serve-response-media-views-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21080,7 +21085,8 @@
         "evidence/serve-session-write-retry-20261218/README.md",
         "evidence/serve-chatkit-browser-retry-20261218/README.md",
         "evidence/serve-sdk-session-resources-20261218/README.md",
-        "evidence/serve-response-media-sources-20261218/README.md"
+        "evidence/serve-response-media-sources-20261218/README.md",
+        "evidence/serve-sdk-reference-receipts-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37659,6 +37665,24 @@
           "real_tls_requests": 0,
           "installed": false,
           "whole_task_complete": false
+        },
+        "sdk_reference_receipts": {
+          "level": 1,
+          "verification": "evidence/serve-sdk-reference-receipts-20261218/change-validation.json",
+          "evidence": "evidence/serve-sdk-reference-receipts-20261218/README.md",
+          "source_base": "5dae656c35548d26317905376cf355ffe81608af",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "targeted_protocol_and_client_tests": 474,
+          "sdk_versions": 6,
+          "sdk_target_pairs": 530,
+          "invalid_accepts_fixed": 310,
+          "retained_valid": 200,
+          "retained_rejections": 20,
+          "types": 29,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -40167,6 +40191,23 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-sdk-reference-receipts-20261218/README.md",
+      "prior_reader_delivery": "evidence/serve-sdk-replay-redirects-20261218/README.md",
+      "prior_sha256": "5cd82af47d1f22766dd1014d99500af126eb58430fdb1ad46db52346aeb50841",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "ade4bd532cc449c2c88d829e4ed7c2dc96978848b95b344f489beec41a26c5f8",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 530,
+      "simulated_get": 0,
+      "accepted_references": 200,
+      "rejected_references": 330,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-sdk-replay-redirects-20261218/README.md",
       "prior_reader_delivery": "evidence/serve-response-control-targets-20261218/README.md",
       "prior_sha256": "b428eaac668cc5549912f7339d26c1bdcc7eed4fc1176ff963fdb76f74d0626d",
@@ -40179,22 +40220,6 @@
       "simulated_get": 120,
       "redirects_stopped": 450,
       "pre_transport_rejections": 48,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-response-control-targets-20261218/README.md",
-      "prior_reader_delivery": "evidence/serve-client-control-receipts-20261218/README.md",
-      "prior_sha256": "8965e0303fcef65bd6251925db06d09ac79ed985ed198174d5b2ea1c563319ac",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "b428eaac668cc5549912f7339d26c1bdcc7eed4fc1176ff963fdb76f74d0626d",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 62,
-      "simulated_get": 20,
-      "pre_transport_rejections": 222,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -40325,7 +40350,8 @@
         "evidence/serve-chat-metadata-readback-20261217/change-validation.json",
         "evidence/serve-client-control-receipts-20261218/change-validation.json",
         "evidence/serve-response-control-targets-20261218/change-validation.json",
-        "evidence/serve-sdk-replay-redirects-20261218/change-validation.json"
+        "evidence/serve-sdk-replay-redirects-20261218/change-validation.json",
+        "evidence/serve-sdk-reference-receipts-20261218/change-validation.json"
       ],
       "next": "Reconcile later client changes at the next requested deployment."
     }
