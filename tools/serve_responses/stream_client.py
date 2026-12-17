@@ -4617,7 +4617,20 @@ def _write_lookup(target, request, key, capabilities):
         raise invalid
     append = route == _WRITE_ITEM + '/items'
     includes = set()
-    if sep:
+    if sep and chat:
+        # Decode for validation only. The original escape spelling is part
+        # of the server's receipt key and must survive the actual SDK POST.
+        name, _, value = query.partition('=')
+        if (len(query) > 8192 or urllib.parse.unquote(name) != 'q4t_history_id'
+                or not re.fullmatch(r'[0-9a-f]{32}', urllib.parse.unquote(value))):
+            raise invalid
+        history = _field(_field(capabilities, 'stored_chat'), 'history')
+        operations = _field(history, 'operations')
+        if (_field(history, 'query') != 'q4t_history_id'
+                or _field(history, 'mismatch') != 'stored_chat_history_changed'
+                or not isinstance(operations, list) or 'metadata_update' not in operations):
+            raise ResponseStreamProtocolError('Stored Chat history condition is unavailable', None)
+    elif sep:
         if not append or len(query) > 8192 or not re.fullmatch(r'[a-zA-Z0-9_%=&.\[\]]+', query):
             raise invalid
         style = set()
@@ -4662,6 +4675,16 @@ def _write_lookup(target, request, key, capabilities):
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
     return options, (route, identifier, original, includes)
+
+
+def _write_client(client, target):
+    lookup = client.with_options(max_retries=0)
+    # A configured SDK query can replace the original selection. Never send
+    # a recovery request under a different receipt target.
+    defaults = getattr(lookup, 'default_query', None)
+    if '?' in target and isinstance(defaults, Mapping) and defaults:
+        raise ResponseStreamProtocolError('Unexpected SDK query on stored write lookup', None)
+    return lookup
 
 
 def _write_value_matches(actual, expected):
@@ -4877,16 +4900,16 @@ def _write_receipt(reply, route, identifier, original, includes):
 
 
 def recover_stored_write(client, target, request, *, key, capabilities):
-    """Query one keyed conversation write or stored Chat metadata update. Return JSON."""
+    """Look up the original write. Preserve any q4t_history_id in the exact /v1 target."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = client.with_options(max_retries=0).post(target[3:], **options)
+    reply = _write_client(client, target).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
 async def recover_stored_write_async(client, target, request, *, key, capabilities):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
     options, checks = _write_lookup(target, request, key, capabilities)
-    reply = await client.with_options(max_retries=0).post(target[3:], **options)
+    reply = await _write_client(client, target).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 

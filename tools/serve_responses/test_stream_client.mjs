@@ -154,6 +154,46 @@ test('stored compaction trigger checks the embedded item ID', async () => {
   }
 });
 
+test('Chat metadata receipt preserves raw history selection and never falls back', async () => {
+  const path = '/v1/chat/completions/user_id', tag = 'ab'.repeat(16);
+  const target = path + '?q4t_history_id=' + tag;
+  const options = writeOptions();
+  const history = { query: 'q4t_history_id', operations: ['metadata_update'], mismatch: 'stored_chat_history_changed' };
+  options.capabilities.stored_chat = { history };
+  const body = { metadata: { k: 'v' } };
+  const reply = { object: 'chat.completion', id: 'user_id', created: 42, metadata: body.metadata, choices: [{}] };
+  let sent = 0;
+  const sdk = { withOptions() { sent++; } };
+  const reject = (target, opts) =>
+    assert.rejects(recoverStoredWrite(sdk, target, body, opts), ResponseStreamProtocolError);
+  for (const q of ['', 'q4t_history_id=', 'q4t_history_id=' + tag.toUpperCase(), 'q4t_history_id=' + tag + '%0a',
+    'q4t_history_id=' + tag + '&q4t_history_id=' + tag, 'q4t_history_id=' + tag + '&', 'q4t_history_id=' + tag + '#',
+    'q4t_history_id=' + tag + '?', 'extra=' + tag, 'q4t_history_id=%zz', 'q4t_history_id=%2561' + tag.slice(1)])
+    await reject(path + '?' + q, options);
+  await reject('/v1/conversations/conv_a?q4t_history_id=' + tag, options);
+  await reject(target, writeOptions());
+  for (const change of [{ query: 'version' }, { mismatch: 'other' }, { operations: 'metadata_update' },
+    { operations: ['retrieve'] }]) {
+    const bad = structuredClone(options);
+    Object.assign(bad.capabilities.stored_chat.history, change);
+    await reject(target, bad);
+  }
+  assert.equal(sent, 0);
+  for (const q of ['q4t_history_id=' + tag, '%714t_history_id=%61' + tag.slice(1)]) {
+    const calls = [];
+    const client = { withOptions: ({ maxRetries }) => {
+      assert.equal(maxRetries, 0);
+      return { buildURL: route => '/v1' + route, post(route, opts) {
+        calls.push([this.buildURL(route), opts.body, opts.maxRetries]);
+        return reply;
+      } };
+    } };
+    assert.deepEqual(await recoverStoredWrite(client, path + '?' + q, body, options), reply);
+    assert.deepEqual(calls, [[path + '?' + q, { ...body, q4t_replay_only: true }, 0]]);
+    assert.equal(client.buildURL, undefined);
+  }
+});
+
 test('stored write preserves null Chat metadata and conversation normalization', async () => {
   for (const [path, body, reply] of [
     [receiptPaths[0], {}, { object: 'conversation', id: 'conv_a', created_at: 42, metadata: {} }],

@@ -2172,6 +2172,7 @@ export class ChatClient {
       controller.signal.throwIfAborted();
       const record = records[0];
       requireValue(record.complete, 'incomplete response');
+      requireValue(completeBodyLength(record.headers, record.bytes), 'inconsistent Chat response length');
       // SDK success includes other 2xx statuses. Only a complete response of
       // the requested kind may authorize a tool plan or a discovery result.
       if (expectedType !== undefined) {
@@ -2218,8 +2219,6 @@ export class ChatClient {
     if (expectedHistoryId !== undefined) {
       requireValue(checkHistoryId(response.headers['x-q4t-chat-history']) === expectedHistoryId,
         'stored Chat history changed');
-      requireValue(completeBodyLength(response.headers, response.raw.length),
-        'inconsistent stored Chat response length');
     }
     return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments, false, received);
   }
@@ -2235,8 +2234,6 @@ export class ChatClient {
     const completion = await this.#storedCompletion(completionId, request,
       { signal: total, preserveToolArguments, receivedSse, expectedHistoryId });
     const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
-    requireValue(completeBodyLength(completion.headers, completion.raw.length),
-      'inconsistent stored Chat response length');
     const messages = await this.storedMessages(completionId,
       { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId });
     // Both trees are already bounded by the request and page parsers.
@@ -2270,8 +2267,6 @@ export class ChatClient {
         continue;
       }
       history.bindPage(response.headers, requireHistoryId);
-      requireValue(completeBodyLength(response.headers, response.raw.length),
-        'inconsistent stored Chat response length');
       remaining -= response.raw.length;
       const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
       const page = parseJson(source, { exactNumbers: true });
@@ -2390,8 +2385,6 @@ export class ChatClient {
     if (!withHistoryId && expectedHistoryId === undefined) return completion;
     const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
     requireValue(expectedHistoryId === undefined || historyId === expectedHistoryId, 'stored Chat history changed');
-    requireValue(completeBodyLength(completion.headers, completion.raw.length),
-      'inconsistent stored Chat response length');
     return withHistoryId ? { completion, historyId } : completion;
   }
 

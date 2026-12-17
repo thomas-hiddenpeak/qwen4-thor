@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A12、Q01 和 Q02 的元数据回执查回
+
+独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。802 项 L1 回归和 97 组新旧包对照通过，复用实机回包，未启动模型。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。
+
 ## A01、A08、A12、N01、Q01 和 Q02 的首次读取保护
 
 [已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。

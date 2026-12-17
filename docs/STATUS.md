@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。802 项 L1 回归和 97 组新旧包对照通过，复用实机回包，未启动模型。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。
+
 [已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
 
 使用[文件和分片创建回执](evidence/serve-file-recovery-20261217/README.md)或需要在删除后复用已存 Chat 完成 ID 的部署，等待下一次综合发行。现有唯一 ID 的 Chat、Responses 和已验 Batch 仍可使用 rev794。R07 冷启动继续暂缓，保留[维护交接](SERVE_COLD_START_2026-11-12.md)。
