@@ -54,8 +54,9 @@ test('stored append matches order, function output, references and text without 
   const request = { items: [{ id: 'item_old' }, { type: 'function_call_output', call_id: 'c', output: '42' },
     { role: 'user', content: 'ok' }] };
   const reply = { object: 'list', first_id: 'item_old', last_id: 'item_b', has_more: false,
-    data: [{ id: 'item_old', type: 'message' }, { id: 'item_a', ...request.items[1] },
-      { id: 'item_b', type: 'message', role: 'user', content: [{ type: 'input_text', text: 'ok' }] }] };
+    data: [{ id: 'item_old', type: 'message' }, { id: 'item_a', status: 'completed', ...request.items[1] },
+      { id: 'item_b', type: 'message', role: 'user', status: 'completed',
+        content: [{ type: 'input_text', text: 'ok' }] }] };
   const signal = new AbortController().signal;
   const client = { async post(path, options) {
     assert.equal(path, writePath.slice(3));
@@ -73,6 +74,84 @@ test('stored append matches order, function output, references and text without 
       writeOptions()), ResponseStreamProtocolError);
   }
   assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
+});
+
+test('stored append matches the owner and implicit call with earlier history', async () => {
+  const caller = { type: 'program', caller_id: 'p' };
+  const call = { type: 'function_call', call_id: 'one', name: 'read', arguments: '{}', caller, async: true };
+  const out = { type: 'function_call_output', output: '42', caller };
+  const request = { items: [call, out, { type: out.type, output: 'old' }] };
+  const data = [{ ...call, id: 'a', status: 'completed' },
+    { ...out, id: 'b', call_id: 'one', status: 'completed' },
+    { ...request.items[2], id: 'c', call_id: 'prior', status: 'completed' }];
+  const reply = { object: 'list', data, has_more: false, first_id: 'a', last_id: 'c' };
+  const read = page => recoverStoredWrite({ post: async () => page }, writePath, request, writeOptions());
+  assert.deepEqual(await read(reply), reply);
+  for (const [i, change] of [[0, { async: 1 }], [0, { caller: { type: 'direct' } }],
+    [1, { caller: { type: 'program', caller_id: 'other' } }], [1, { call_id: 'wrong' }],
+    [1, { status: null }], [2, { call_id: 'one' }], [2, { call_id: '' }]]) {
+    const bad = structuredClone(reply);
+    Object.assign(bad.data[i], change);
+    await assert.rejects(read(bad), ResponseStreamProtocolError);
+  }
+});
+
+test('stored append matches visible images and file identity without modifying the request', async () => {
+  const image = { type: 'input_image', detail: 'auto', image_url: 'data:image/png;base64,AQ==' };
+  const file = { type: 'input_file', file_id: 'file_a' };
+  const request = { items: [{ role: 'user', content: [image, file] }] };
+  const original = structuredClone(request);
+  for (const query of ['', '?include%5B%5D=message.input_image.image_url']) {
+    const row = { id: 'a', type: 'message', role: 'user', status: 'completed',
+      content: [{ ...image, image_url: query ? image.image_url : null }, file] };
+    const reply = { object: 'list', data: [row], has_more: false, first_id: 'a', last_id: 'a' };
+    const read = page => {
+      const post = async () => page;
+      const client = { post, withOptions: () => ({ post, buildURL: path => path }) };
+      return recoverStoredWrite(client, writePath + query, request, writeOptions());
+    };
+    assert.deepEqual(await read(reply), reply);
+    for (const [i, change] of [[0, { image_url: 'other' }], [1, { file_id: 'file_b' }]]) {
+      const bad = structuredClone(reply);
+      Object.assign(bad.data[0].content[i], change);
+      await assert.rejects(read(bad), ResponseStreamProtocolError);
+    }
+    assert.deepEqual(request, original);
+  }
+});
+
+test('stored append binds approval and redacts only declaration credentials', async () => {
+  const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
+  const server = { type: 'mcp', server_label: 'docs', server_url: 'https://docs.invalid/mcp' };
+  const fn = { type: 'function', name: 'read', parameters: { properties: { headers: {} } } };
+  const request = { items: [decision, { type: 'additional_tools', role: 'developer',
+    tools: [{ ...server, headers: { 'X-Test': 'fixture' } }, fn] }, { id: 'ref' }] };
+  const original = structuredClone(request);
+  const tools = [server, { ...fn, strict: null }];
+  const reply = { object: 'list', has_more: false, first_id: 'approval', last_id: 'ref',
+    data: [{ ...decision, id: 'approval', request_id: 'auth' },
+      { ...request.items[1], id: 'new', tools: structuredClone(tools) },
+      { ...request.items[1], id: 'ref', tools }] };
+  const read = page => recoverStoredWrite({ post: async () => page }, writePath, request, writeOptions());
+  assert.deepEqual(await read(reply), reply);
+  for (const [i, change] of [[0, { approve: true }], [0, { request_id: 'elsewhere' }],
+    [1, { headers: { 'X-Test': 'fixture' } }], [2, { authorization: 'fixture' }]]) {
+    const bad = structuredClone(reply);
+    Object.assign(i ? bad.data[i].tools[0] : bad.data[i], change);
+    await assert.rejects(read(bad), ResponseStreamProtocolError);
+  }
+  assert.deepEqual(request, original);
+});
+
+test('stored compaction trigger checks the embedded item ID', async () => {
+  const request = { items: [{ type: 'compaction_trigger' }] };
+  for (const opaque of ['q4tc1:seal:q4t1:fixture', 'q4tc1:other:q4t1:fixture', null]) {
+    const item = { type: 'compaction', id: 'seal', encrypted_content: opaque };
+    const reply = { object: 'list', has_more: false, first_id: 'seal', last_id: 'seal', data: [item] };
+    const result = recoverStoredWrite({ post: async () => reply }, writePath, request, writeOptions());
+    if (opaque === 'q4tc1:seal:q4t1:fixture') assert.deepEqual(await result, reply);
+    else await assert.rejects(result, ResponseStreamProtocolError);
+  }
 });
 
 test('stored write preserves null Chat metadata and conversation normalization', async () => {

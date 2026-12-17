@@ -164,6 +164,8 @@ Python [独立客户端与持久任务](evidence/serve-http-framing-20261216/REA
 
 ## A01、A07、A08、A12、R08、Q01、Q02 的元数据更新与重试
 
+独立包 `4a8a30dfd0f3` 加强[会话追加回执核对](evidence/serve-recovered-item-identity-20261217/README.md)。Python 同步、异步和 Node 检查调用归属、隐式配对、附件、审批决定、工具结果及按查询公开的字段。46 组原生写入和查回一致，106 组变造全部拒绝，修复旧版 103 组误收。六版 SDK 最终包 1,920 次模拟查询通过。L1 通过。服务端需声明写入回执能力。设备 rev792 和回退包未变。
+
 独立包 `343a729e6835` 支持[按原操作键查回四种写入](evidence/serve-stored-write-client-20261217/README.md)。Python 同步、异步和 Node 可以找回会话创建、元数据更新、追加条目及已存 Chat 元数据更新的结果。六版 SDK 共 400 次模拟查询，每次仅发送一个带查询标记的 POST。L1 通过。依赖服务端声明写回执，设备 rev792 保持原状。
 
 [Chat 和 Conversations 的元数据更新](evidence/serve-stored-metadata-memory-20261216/README.md)会按整条历史预留内存。Thor 一次启动、20 条 TLS 请求、2 次生成。余量不足时两次大更新均在写入前返回 503，小更新和另一租户的问答正常。余量恢复后原值未变，再次更新成功，历史逐字节一致。32 项原生测试和六版 SDK 的 72 次离线操作通过。设备保持 rev792 和停止意图。
