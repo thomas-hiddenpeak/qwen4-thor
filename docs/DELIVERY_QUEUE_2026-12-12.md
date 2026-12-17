@@ -19,36 +19,35 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 | R07 · NVML 不可用时冷启动 | L2，仅影响此冷启动保证。按用户决定继续暂缓 | 需维护窗口和独立设备独占证据。窗口开放后约半天，单次上限 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。[当前交接](SERVE_COLD_START_2026-11-12.md) |
 | R08 · 整服务物理内存硬上限 | L2，需同时证明越额拒绝、健康业务连续和压力解除后恢复 | [独立启动的可信控制进程](evidence/serve-mps-lease-admission-20261215/README.md)及[观察后退出与补位](evidence/serve-mps-reclaim-20261215/README.md)已验。仍需可强制覆盖绕开该工具的导入、服务器和驱动分配的机制。每个新候选约半天筛查，总工期待覆盖范围明确。[现有反例](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md) |
 | R09 · 实际宿主重启与服务接管 | L2，核对持久意图、启动入口和业务恢复。仅影响此接管组合 | 需部署方选定入口和重启窗口。单一入口预留半天核对持久意图、重启与接管。[可选定时器撤下已验](evidence/serve-host-trigger-removal-20261213/README.md) |
-| 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-responses-group-20261215/issued.json) |
+| 12 个媒体生成或内容来源方法及其下游 | L2，按真实后端验证结果、SDK、Batch、事件与恢复。仅影响相关客户端 | 用户暂未提供生成模型、来源服务或授权账号，资源就绪后分组估时。[逐项清单](evidence/serve-combined-delivery-20261217/issued.json) |
 | 语音听感与相似度 | 人工试听保留录音，新增模型场景走 L2 | 等试听反馈。收到反馈后约半天整理差异，保留识别、音色和语速限制，模型修复另估 |
 | 24 小时长稳 | 用户执行，保留第 1 小时检查点。尚未取得长稳结论 | 用户选择连续设备窗口，实跑至少 24 小时。已核对[当前入口](#当前设备的长稳入口)，实跑 0 小时 |
 
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
-[合批候选](evidence/serve-combined-delivery-20261217/README.md)已完成主备构建和常规、轻量四组实机短验。rev792 仍可用于已验的内网服务。依赖新回执与工具状态的预构建部署，按下表推进。35B-A3B、R07、R09 和用户长稳不在本批窗口内。
+### 下一组本地工作
 
-rev792 主备到候选主备的四个方向及候选间双向续答已通过。六次中断的项目任务只读资料各一次。两个候选各接续一次对方挂起的程序工具调用，都返回登记号 792。 [封包与六向接续](evidence/serve-combined-continuity-20261217/README.md)
-
-| 剩余工作 | 级别及实际依赖 | 时间估计 |
+| 工作 | 级别与验收边界 | 依赖与预计时间 |
 |---|---|---|
-| 合并保护与一次阶段 CI | L3，依赖资格提交合入主线。与下两项并行 | 40 至 70 分钟 |
-| 封包后双调用方、写入查回与实机续接 | L2，只依赖两份候选和独占租约 | 通过，38 条 TLS 请求 |
-| 六向项目任务读取和托管回退 | L2，依赖候选和各自的状态副本。GPU 步骤共用设备，按租约错开 | 六向通过，用时 221.39 秒。受管双包各启动一次 |
-| 保留回退包、停止态登记和交接 | L3，依赖上述结果与原登记未变 | 30 至 60 分钟 |
+| Responses 查回与流式恢复时核对推理及截断选项 | L1，Python 和 Node 读取、续读、调用前核对及独立包 | 已有真实回包和固定 SDK。可与登记并行，预计 30 至 60 分钟 |
+| 其他嵌套字段和持久化组合 | 先按任务表复核一个可重现的差异。读取字段 L1，执行或状态变化 L2 | 仅依赖对应合同。首次排查约半天，选定复现后再估修复 |
+| 下次综合发行 | L3，合并保护、阶段 CI、双包资格、设备交接 | 尚未排期。实际需要更新预构建部署时合批，按本轮规模预留 2 至 3 小时 |
 
-预留约 2 至 3 小时，遇到真实失败只续验受影响项。源码工作可独立推进。已有 v2 状态时，使用同批回退包。保留 rev792 的已验材料与原登记状态，禁止把 v2 状态交给原回退程序。
+独立客户端验证可复用已核验的服务回包。只有修改服务执行、状态或资源管理的验收需要对应的实机场景。上表七项各自等待的条件互相独立。
 
 ## 已登记版本与使用限制
 
-**可部署范围**　rev792 已登记，设备保持停止。主包 `cd5cc50f5bbf`，独立回退包 `ca62959a2a09`。两包都已更新工具历史校验、流式读取、文件引用、存储回执恢复和内存准入。服务析构时已结清 MoE 辅助流分配。 [设备回执](evidence/serve-storage-guard-release-20261216/issued.json) · [两组条件](evidence/serve-storage-guard-release-20261216/registration/conditions.json) · [六向续答](evidence/serve-storage-task-continuity-20261216/README.md)
+**可部署范围**　rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包均支持写入结果查回、程序工具调用方约束和新版挂起状态。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
 
-原生 TLS、分客户密钥、Chat、Responses、工具回填与同机回退可继续使用。本轮两组随包需求已交付。对上述受控部署，未发现必须等待下轮发行的阻塞项。
+原生 TLS、独立密钥、Chat、Responses、工具回填与同机回退可用。已验内网部署当前未发现必须等待下一次综合发行的阻塞项。
 
-随包客户端固定在 `74e3915e4`，管理程序固定在 `acc5808f9`。之后的[音频、文件与缓存标记](evidence/serve-stored-media-contracts-20261216/README.md)和[图片地址与跨页视觉预算](evidence/serve-stored-vision-contracts-20261216/README.md)仍通过独立客户端提供。需要这些校验的应用继续使用独立版。其他修复可独立开发。候选验收与设备登记见上表。
+主备包的七个 Chat 和 Responses 客户端文件与独立包 `4a8a30dfd0f3` 一致。服务源码取自 `9d895dd79`，管理程序固定在 `389545e93`。下一次综合发行未排期。
 
-登记本身未启动模型，13 份受保护记录未变。219/231 是成功响应声明数，不能据此认定完整接口兼容。私有供应商、R07 冷启动、R08 整服务物理内存硬上限、R09 宿主重启、12 个媒体及来源方法、语音听感和用户长稳继续开放。上一轮语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
+231 个方法中，217 个成功码声明与参考完全一致。另有两项 Evals 创建首次返回 201，凭原键查回返回 200。12 个媒体及来源方法仍待后端，不能从声明推断所有业务兼容。私有供应商、R07 冷启动、R08 物理内存硬上限、R09 宿主重启、语音听感和用户长稳保留。语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
 
 ## 已核验的源码与独立客户端
+
+下列条目保留各次核验时的设备版本和当时的待办。判断是否仍需单独部署，以[当前登记](#已登记版本与使用限制)和[三组实际装包核对](evidence/serve-combined-delivery-20261217/registration/conditions.json)为准。
 
 **主备源码**　[独立回退源码预检](evidence/serve-rollback-sources-20261217/README.md)已核对 #792 合入点 `9d895dd79`。3 个 Evals 文件中的 6 处原有差异完整保留，新版阈值与回执修复同时进入两棵候选树。22 项工具测试通过。两组 CPU 进程双向查回均只保留一次运行。没有构建或切换正式包。设备仍为停止态 rev792。
 
@@ -278,7 +277,25 @@ python3 -IB tools/ci/release_conditions.py \
 
 ## 冻结版本与验收结论
 
-### rev792 当前部署
+### rev794 当前部署
+
+常规与轻量两档共 52 条 TLS 请求、14 次生成。封包后另有 38 条请求、6 次生成，验证两次跨包工具接续和四类已存结果查回。六次中断任务通过 12 条 TLS Chat 续答，每次只读一次项目资料。受管服务两次启动、8 条请求、4 次生成。登记本身未启动模型，13 份受保护记录未变。
+
+[阶段 CI](https://github.com/thomas-hiddenpeak/qwen4-thor/actions/runs/50005401522/job/154141543030) 用时 37.9 分钟，4,499 项合同通过，无失败和跳过。受管业务和任务迁移中有 11.2 分钟与 CI 重叠。登记租约 47.7 分钟，从容量验收到登记共 113.6 分钟。按相邻回执的写入时间估算，归档版本用时 4.4 分钟，发布事务 24.3 分钟。间隔包括校验和等待。 [时间依据](evidence/serve-combined-delivery-20261217/registration/registration-intervals.json)
+
+三组共 93 份来源回执，其中 31 份来自 rev792 后的独立客户端更新，主备已逐项核对。 [分发检查](evidence/serve-combined-delivery-20261217/registration/condition-match.json) · [六版 SDK](evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json)
+
+### rev792 历史部署
+
+**可部署范围**　rev792 已登记，设备保持停止。主包 `cd5cc50f5bbf`，独立回退包 `ca62959a2a09`。两包都已更新工具历史校验、流式读取、文件引用、存储回执恢复和内存准入。服务析构时已结清 MoE 辅助流分配。 [设备回执](evidence/serve-storage-guard-release-20261216/issued.json) · [两组条件](evidence/serve-storage-guard-release-20261216/registration/conditions.json) · [六向续答](evidence/serve-storage-task-continuity-20261216/README.md)
+
+原生 TLS、分客户密钥、Chat、Responses、工具回填与同机回退可继续使用。本轮两组随包需求已交付。对上述受控部署，未发现必须等待下轮发行的阻塞项。
+
+随包客户端固定在 `74e3915e4`，管理程序固定在 `acc5808f9`。之后的[音频、文件与缓存标记](evidence/serve-stored-media-contracts-20261216/README.md)和[图片地址与跨页视觉预算](evidence/serve-stored-vision-contracts-20261216/README.md)仍通过独立客户端提供。需要这些校验的应用继续使用独立版。其他修复可独立开发。候选验收与设备登记见上表。
+
+登记本身未启动模型，13 份受保护记录未变。219/231 是成功响应声明数，不能据此认定完整接口兼容。私有供应商、R07 冷启动、R08 整服务物理内存硬上限、R09 宿主重启、12 个媒体及来源方法、语音听感和用户长稳继续开放。上一轮语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
+
+
 
 主备各两档合计 52 条 TLS 请求、14 次生成。另在隔离回环口核实两份受管服务，8 条请求、4 次生成，均已停止。12 条 TLS Chat 验证了 6 个中断任务，每个只读一次项目资料。存储故障注入曾过早触发退避，同进程的 Eval 扫描错误计数也曾增加，缺少逐条关联。重新打开后两包计数均为零。两份失败记录保留在[专项复核](evidence/serve-storage-guard-release-20261216/README.md)。
 
@@ -770,31 +787,31 @@ rev770 已从 GitHub 公开 API 读到本项目的真实发行提交。授权客
 
 ## 当前设备的长稳入口
 
-rev792 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。登记后剩余 13.13 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-storage-guard-release-20261216/registration/operator-readback.json) · [归档摘要](evidence/serve-storage-guard-release-20261216/issued.json)
+rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 0 小时。核对时剩余 12.39 GiB，入口最低要求 12 GiB。运行前重新检查可用空间。 [只读检查](evidence/serve-combined-delivery-20261217/registration/operator-readback.json) · [归档摘要](evidence/serve-combined-delivery-20261217/issued.json)
 
 在 Thor 上执行只读检查。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/audio-day.sh check
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/day-01/audio-day.sh check
 ```
 
 用户选定连续 GPU 窗口后执行。计划为 1,440 个周期、7,250 个业务请求，含 25 对音频请求。第一小时检查点为 304 个业务请求。
 
 ```sh
-/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/audio-day.sh run
+/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/day-01/audio-day.sh run
 ```
 
 原入口完成并写出通过的报告后，在新版源码根目录运行一次[业务与时长复核](evidence/serve-soak-business-audit-20261215/README.md)。它按本次登记的计划摘要核对 7,200 条 Chat、其中 1,440 次工具回填、另 50 条语音请求、首小时与最终检查点、服务身份和停止清理。已包含[原 Chat 复核](evidence/serve-soak-workload-20261215/README.md)，无需重复。命令只读，不启动模型。24 小时尚未实跑。
 
 ```sh
 python3 -IB tools/serve_soak/native_report.py \
-  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01 \
-  --audit-business-plan-sha256 07cee55c345e710c4d95eb0dcc1d39a99fc0c81abb6f67fff36a27fa2edce607
+  --output /home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/day-01 \
+  --audit-business-plan-sha256 36791c2671cc96a92b3eaf1513c47f4b25e31d2c6430cccad5c2bc79d5663baf
 ```
 
 ## 执行规则
 
-阶段 CI 的公开主机合同改为两个进程并行，Batch 单独一组。仍共享 600 秒上限，按注册表逐项检查，漏跑、跳过、重名和进程失败都会拦截。Thor 已通过 5 项调度检查和 26 项原生合同。rev790 的完整 CI 使用原串行入口，首次超时记录已保留。新入口的完整运行和耗时留到下一次综合发行。 [覆盖检查与耗时依据](evidence/serve-host-contract-groups-20261216/README.md) 按 L1 只验测试编排与进程组合。与设备交付独立。下一次 L3 沿用阶段作业的 65 分钟上限。
+阶段 CI 的公开主机合同改为两个进程并行，Batch 单独一组。仍共享 600 秒上限，按注册表逐项检查，漏跑、跳过、重名和进程失败都会拦截。Thor 已通过 5 项调度检查和 26 项原生合同。rev790 的完整 CI 使用原串行入口，首次超时记录已保留。rev794 已完成一次阶段 CI，详见[本轮时间记录](#rev794-当前部署)。 [覆盖检查与耗时依据](evidence/serve-host-contract-groups-20261216/README.md) 按 L1 只验测试编排与进程组合。与设备交付独立。下一次 L3 沿用阶段作业的 65 分钟上限。
 
 从已有服务库增量链接主程序和接入层时，编译前检查独立对象，申请 GPU 前对照本机产物。PR 仅在相应构建记录变化时复核继承关系。[命令与 L1 对照](evidence/serve-native-relink-20261214/README.md)已与既有 SIP L2 结果核对。
 

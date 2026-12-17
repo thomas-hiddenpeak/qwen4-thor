@@ -1,0 +1,37 @@
+{
+  "records": [
+    {
+      "through": "2026-12-17T15:00:00+08:00",
+      "receipt": "db763347df362df8c8dcc716044c31e5ebc8a5a1f1fdca913ba1e04ae2bcf749",
+      "archived_closed_files": 258,
+      "freed_bytes": 168878080,
+      "restore_samples": 3,
+      "service_continuity": true,
+      "all_members_sha256_verified": true
+    },
+    {
+      "through": "2026-12-17T15:35:00+08:00",
+      "receipt": "7339602afa5cbe164cc918920ec4bc83f2cb9583a0a911479a00afc4282d9b5d",
+      "archived_closed_files": 212,
+      "freed_bytes": 99549184,
+      "restore_samples": 3,
+      "service_continuity": true,
+      "all_members_sha256_verified": true
+    },
+    {
+      "through": "2026-12-17T16:00:00+08:00",
+      "receipt": "e8d8043d82094cdc93163682acc4bdcd88ed1dd60e7a9ba6d3fbd33057297ab2",
+      "archived_closed_files": 130,
+      "freed_bytes": 99905536,
+      "restore_samples": 3,
+      "service_continuity": true,
+      "all_members_sha256_verified": true
+    }
+  ],
+  "disjoint_names": true,
+  "total_files": 600,
+  "total_net_freed_bytes": 368332800,
+  "restore_samples": 9,
+  "available_bytes": 13291565056,
+  "minimum_bytes": 12884901888
+}

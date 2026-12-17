@@ -1,0 +1,56 @@
+{
+  "primary": {
+    "role": "primary",
+    "manager": "a278e7905f293ea7e6550b67a25d89d0f066fc362cce5e3012664d1123a6a7f9",
+    "previous": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+    "target": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "permit_format": "q4t-profile-migration-permit-v7",
+    "permit_sha256": "a7dc8f9688f268b78690fac7362193a5155f352fede0d767670a29d367685db5",
+    "verified": {
+      "explicit_downgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "automatic_upgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "automatic_downgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "explicit_peer_sha256": "78281d2f6bd7f562b40720109bd8d65a055fdeb5532ddeb0c083ff88873b3470"
+    },
+    "peer": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+    "automatic_peer_sha256": "4912622e76d0be5ddfa42ff6b579cadc9c294b78525a80eb8020df7fd1d5d2a3",
+    "malformed_refused": true,
+    "model_starts": 0
+  },
+  "fallback": {
+    "role": "fallback",
+    "manager": "a278e7905f293ea7e6550b67a25d89d0f066fc362cce5e3012664d1123a6a7f9",
+    "previous": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+    "target": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+    "permit_format": "q4t-profile-migration-permit-v7",
+    "permit_sha256": "3ad0d3560f548973e98850faf4e2769bc742a958b3c623c93db1a8b55d96fc61",
+    "verified": {
+      "explicit_downgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "automatic_upgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "automatic_downgrade": {
+        "refused": true,
+        "error": "migration would change application capabilities without an explicit qualified extension; automatic recovery cannot lose or add features"
+      },
+      "explicit_peer_sha256": "801e626f4d450ae954de69a0252f8a8f3313f44f526380f54d1d6d34225e6c4c"
+    },
+    "peer": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "automatic_peer_sha256": "a880aeaa8050db18ceb1873dd69561f800ae36ed733efe2c60bd8670e6637f97",
+    "malformed_refused": true,
+    "model_starts": 0
+  }
+}

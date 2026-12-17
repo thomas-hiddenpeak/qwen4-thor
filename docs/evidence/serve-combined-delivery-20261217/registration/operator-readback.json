@@ -1,0 +1,16 @@
+{
+  "publication_revision": 794,
+  "operator_sha256": "ebe077fa1317f40b35efc48a0083fb4c271a6b83c217cb3cbfd431623833bcd6",
+  "available_bytes": 13303341056,
+  "minimum_bytes": 12884901888,
+  "storage_ready": true,
+  "result": {
+    "package": {
+      "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/paired/primary/bundle",
+      "manifest_sha256": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
+    },
+    "profile": "day",
+    "source_verified": true,
+    "model_actions": 0
+  }
+}

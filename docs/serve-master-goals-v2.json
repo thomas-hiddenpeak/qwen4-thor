@@ -318,7 +318,9 @@
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
         "evidence/serve-eval-stored-filters-20261217/README.md",
-        "evidence/serve-batch-write-recovery-20261217/README.md"
+        "evidence/serve-batch-write-recovery-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3162,7 +3164,10 @@
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5621,7 +5626,10 @@
         "evidence/serve-eval-write-recovery-20261217/README.md",
         "evidence/serve-batch-write-recovery-20261217/README.md",
         "evidence/serve-rollback-sources-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -6955,7 +6963,9 @@
         "evidence/serve-inference-contract-release-20261214/registration/conditions.json",
         "evidence/serve-batch-memory-20261215/README.md",
         "evidence/serve-response-job-memory-20261215/README.md",
-        "evidence/serve-batch-write-recovery-20261217/README.md"
+        "evidence/serve-batch-write-recovery-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "plan": "SERVE_FILES_UPLOADS_BATCH_2026-11-10.md",
@@ -7389,7 +7399,9 @@
         "evidence/serve-program-inline-files-20261216/README.md",
         "evidence/serve-program-media-reader-20261216/README.md",
         "evidence/serve-tool-choice-errors-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "findings": [
@@ -10449,7 +10461,9 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "security_requirements": [
@@ -12148,7 +12162,10 @@
         "evidence/serve-eval-page-identity-20261217/README.md",
         "evidence/serve-eval-write-recovery-20261217/README.md",
         "evidence/serve-batch-write-recovery-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15212,7 +15229,9 @@
         "evidence/serve-distinct-version-fallback-20261204/delivery.json",
         "evidence/serve-stored-write-replay-20261216/README.md",
         "evidence/serve-stored-write-keys-20261216/README.md",
-        "evidence/serve-batch-write-recovery-20261217/README.md"
+        "evidence/serve-batch-write-recovery-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -16244,7 +16263,9 @@
         "evidence/serve-chat-media-source-errors-20261207/managed-candidate.json",
         "evidence/serve-program-state-migration-20261216/README.md",
         "evidence/serve-rollback-sources-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": {
         "engine_binary_sha256": "96577e45d40f60211bc2915da29254e5ee0c8df63dd00e1356e4ceacafb7003a",
@@ -16632,7 +16653,9 @@
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/issued.json",
-        "evidence/serve-storage-guard-release-20261216/registration/conditions.json"
+        "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "development_status": "Explicit root domain management has 20 targeted CPU passes; strict FD handoff and narrow retained-controller cold-awareness have 10 CPU passes and actual accepted v16-origin adaptation b5e14f73. The original host preflight observed busy device handles and left the policy, model and default unchanged. Real initial qualification, bounded cold business and release remain required. Continue all master tasks. Cold business/host drivers have 10 targeted CPU passes including actual subreaper entry. Frozen 1 start / 3 Chat / 1 probe / 600s; no host policy or GPU work yet. Candidate d53caf4d is prepared; plan-v2 fixes validation-only sealed import ordering (4 affected CPU plus actual package check passed), original refusal retained. Device cleanup completed on 2026-11-26. Both services were stopped and disabled and their handles released. The user-deferred NVML-unavailable cold run remains pending.",
@@ -16712,10 +16735,10 @@
         "qualified_cold_run": false
       },
       "current_cold_preflight": {
-        "revision": 792,
-        "receipt": "evidence/serve-storage-guard-release-20261216/issued.json",
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/cold-01/plan.json",
-        "plan_sha256": "36fdcb7ce8af0c22c4053e6eb30b91d9c466ae58ade6aa7246e493af288a5f4e",
+        "revision": 794,
+        "receipt": "evidence/serve-combined-delivery-20261217/issued.json",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/cold-01/plan.json",
+        "plan_sha256": "6f7680a15d7e67d000393603a0f429185ba28e455559bf2677afca86b0d00190",
         "model_starts": 0,
         "executed": false
       },
@@ -16904,7 +16927,9 @@
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-dense-object-reply-20261217/README.md",
-        "evidence/serve-eval-view-memory-20261217/README.md"
+        "evidence/serve-eval-view-memory-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -17540,7 +17565,9 @@
         "evidence/serve-responses-group-20261215/issued.json",
         "evidence/serve-responses-group-20261215/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/issued.json",
-        "evidence/serve-storage-guard-release-20261216/registration/conditions.json"
+        "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "plan": "SERVE_OUTER_RECOVERY_2026-11-12.md",
@@ -18369,7 +18396,10 @@
         "evidence/serve-eval-view-memory-20261217/README.md",
         "evidence/serve-eval-write-recovery-20261217/README.md",
         "evidence/serve-batch-write-recovery-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20435,7 +20465,7 @@
         "delivery": "evidence/serve-observed-startup-floor-20261202/delivery.json"
       },
       "required": true,
-      "state": "rev792_delivered_remaining_deliveries",
+      "state": "rev794_delivered_remaining_deliveries",
       "implementation": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "acceptance": "已验实现进入可用发行，默认程序/服务包/协议声明/客户端一致；回退可核验、来源与证据可重建；阶段提交推送及PR真实状态明确，关PR不能代替代码合入",
       "depends_on": [
@@ -20795,7 +20825,9 @@
         "evidence/serve-eval-write-recovery-20261217/README.md",
         "evidence/serve-batch-write-recovery-20261217/README.md",
         "evidence/serve-rollback-sources-20261217/README.md",
-        "evidence/serve-combined-continuity-20261217/README.md"
+        "evidence/serve-combined-continuity-20261217/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -20817,13 +20849,13 @@
         "whole_task_complete": false
       },
       "latest_release": {
-        "revision": 792,
+        "revision": 794,
         "state": "STOPPED",
-        "primary_manifest_sha256": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
-        "fallback_manifest_sha256": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
-        "binary_sha256": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+        "primary_manifest_sha256": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+        "fallback_manifest_sha256": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+        "binary_sha256": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
         "new_gpu_starts": 0,
-        "evidence": "evidence/serve-storage-guard-release-20261216/issued.json"
+        "evidence": "evidence/serve-combined-delivery-20261217/issued.json"
       },
       "merged_foundation": {
         "pr": 22,
@@ -23595,6 +23627,15 @@
         "binary_sha256": "92327e511244f34d2c2ac09d2398c08a0b73da874cd70f1f2177c72d472548b1",
         "new_gpu_starts": 0,
         "evidence": "evidence/serve-responses-group-20261215/issued.json"
+      },
+      "release_revision_792": {
+        "revision": 792,
+        "state": "STOPPED",
+        "primary_manifest_sha256": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+        "fallback_manifest_sha256": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+        "binary_sha256": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+        "new_gpu_starts": 0,
+        "evidence": "evidence/serve-storage-guard-release-20261216/issued.json"
       }
     },
     {
@@ -23733,7 +23774,9 @@
         "evidence/serve-responses-group-20261215/registration/conditions.json",
         "evidence/serve-storage-guard-release-20261216/issued.json",
         "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-        "evidence/serve-protocol-export-20261216/README.md"
+        "evidence/serve-protocol-export-20261216/README.md",
+        "evidence/serve-combined-delivery-20261217/issued.json",
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
       ],
       "release": null,
       "surface_prose_audit": {
@@ -23821,27 +23864,27 @@
         "audio_pairs": 25,
         "first_hour_business": 304,
         "business_requests": 7250,
-        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/plan.json",
-        "plan_sha256": "07cee55c345e710c4d95eb0dcc1d39a99fc0c81abb6f67fff36a27fa2edce607",
-        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source/.q4t-work/day-01/audio-day.sh",
-        "operator_sha256": "613e2a6c223ae80b567b2a4efcacb29a06a32d7dc568d0409a95fe5bd2b645a5",
-        "checked_at": "2026-12-16T01:09:33.289146+00:00",
+        "plan": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/day-01/plan.json",
+        "plan_sha256": "36791c2671cc96a92b3eaf1513c47f4b25e31d2c6430cccad5c2bc79d5663baf",
+        "operator": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source/.q4t-work/day-01/audio-day.sh",
+        "operator_sha256": "ebe077fa1317f40b35efc48a0083fb4c271a6b83c217cb3cbfd431623833bcd6",
+        "checked_at": "2026-12-17T08:26:35.357376+00:00",
         "minimum_evidence_free_bytes": 12884901888,
         "hours_executed": 0,
-        "revision": 792,
-        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/storage-guard-operator-acc5808f9682/source",
+        "revision": 794,
+        "workspace": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/combined-delivery-operator-389545e93eca/source",
         "package": {
-          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-storage-guard-release-20261216/paired/primary/bundle",
-          "manifest_sha256": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f"
+          "package": "/home/rm01/models/dev/qwen4-thor/.q4t-work/serve-combined-delivery-20261217/paired/primary/bundle",
+          "manifest_sha256": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44"
         },
-        "source_commit": "acc5808f9682de459f6037cfbb80f7addaf24536",
-        "handoff_sha256": "c049d07d334d3d0c722a0730ca1452d01e58f0eaa018933e0fa1a4ca928d2853",
-        "source_files": 771,
+        "source_commit": "389545e93ecaf46113274932813be566398f22e1",
+        "handoff_sha256": "171f1129c91efe4c111c8e646d4adf218b5079ddfde57f9fcd5eda9e34092ee6",
+        "source_files": 773,
         "checked": true,
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 13796093952
+          "observed_free_bytes": 13291565056
         }
       },
       "video_affine_detail_20261117": {
@@ -24250,9 +24293,9 @@
         "receipt": "evidence/serve-chatkit-reasoning-workflow-20261126/delivery.json"
       },
       "current_day_handoff": {
-        "revision": 792,
-        "receipt": "evidence/serve-storage-guard-release-20261216/issued.json",
-        "plan_sha256": "07cee55c345e710c4d95eb0dcc1d39a99fc0c81abb6f67fff36a27fa2edce607",
+        "revision": 794,
+        "receipt": "evidence/serve-combined-delivery-20261217/issued.json",
+        "plan_sha256": "36791c2671cc96a92b3eaf1513c47f4b25e31d2c6430cccad5c2bc79d5663baf",
         "hours_run": 0,
         "owner": "user",
         "prepared": true,
@@ -24260,7 +24303,7 @@
         "disk_preflight": {
           "ready": true,
           "required_free_bytes": 12884901888,
-          "observed_free_bytes": 13796093952
+          "observed_free_bytes": 13291565056
         }
       },
       "image_speech_startup_recovery_qualification_20261126": {
@@ -31621,10 +31664,10 @@
     "deferred_by_user": [
       "Qwen4-35B-A3B adaptation"
     ],
-    "registered_baseline": 792,
-    "registration": "evidence/serve-storage-guard-release-20261216/issued.json",
-    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/699",
-    "handoff": "evidence/serve-storage-guard-release-20261216/issued.json",
+    "registered_baseline": 794,
+    "registration": "evidence/serve-combined-delivery-20261217/issued.json",
+    "source_qualification": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/794",
+    "handoff": "evidence/serve-combined-delivery-20261217/issued.json",
     "resolved_deployment_blocker": {
       "issue": "rev760 explicit video profile upgrade",
       "manager_manifest": "6b7c04624b4540c366380200d6b376097a18ef56cbeb792140b207e9d3dd3101",
@@ -31688,10 +31731,16 @@
       "evidence/serve-storage-guard-release-20261216/registration/installed-resource.json",
       "evidence/serve-storage-guard-release-20261216/registration/managed.json",
       "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-      "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json"
+      "evidence/serve-storage-guard-release-20261216/registration/project-stream-sdks.json",
+      "evidence/serve-combined-delivery-20261217/issued.json",
+      "evidence/serve-combined-delivery-20261217/registration/installed-resource.json",
+      "evidence/serve-combined-delivery-20261217/registration/managed.json",
+      "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+      "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
+      "evidence/serve-combined-delivery-20261217/registration/operator-readback.json"
     ],
-    "frozen_source_commit": "acc5808f9682de459f6037cfbb80f7addaf24536",
-    "frozen_source_comparison": "evidence/serve-storage-guard-release-20261216/registration/source-reuse.json",
+    "frozen_source_commit": "389545e93ecaf46113274932813be566398f22e1",
+    "frozen_source_comparison": "evidence/serve-combined-delivery-20261217/registration/source-reuse.json",
     "deferred": [
       "12 methods requiring generation or provenance backends",
       "real NVML-unavailable cold-start maintenance window",
@@ -32456,9 +32505,9 @@
       "registered_evidence": "evidence/serve-python-runtime-release-20261212/issued.json"
     },
     "current_soak_operator": {
-      "publication_revision": 792,
-      "receipt": "evidence/serve-storage-guard-release-20261216/issued.json",
-      "plan_sha256": "07cee55c345e710c4d95eb0dcc1d39a99fc0c81abb6f67fff36a27fa2edce607",
+      "publication_revision": 794,
+      "receipt": "evidence/serve-combined-delivery-20261217/issued.json",
+      "plan_sha256": "36791c2671cc96a92b3eaf1513c47f4b25e31d2c6430cccad5c2bc79d5663baf",
       "owned_by": "user",
       "hours_run": 0,
       "navigation": "DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口"
@@ -32486,96 +32535,9 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "managed_and_task_qualified_pending_registration",
-      "registered_parent": 792,
-      "gate": "Verify this frozen pair in one phase. Require merged phase CI, packaged write and caller checks, six project task reads, managed rollback and stopped-state protection before registration.",
-      "program_state_handoff": {
-        "condition": "When shipping the inline file VM, both roles must continue v1 and v2 pending programs, including after rollback.",
-        "status": "candidate_cross_role_verified",
-        "source_coverage": "evidence/serve-program-inline-files-20261216/README.md",
-        "rev792_reads_v2": false,
-        "estimated_minutes": [
-          30,
-          60
-        ],
-        "manager_contract": "evidence/serve-program-state-migration-20261216/README.md",
-        "manager_source": "tools/serve_recovery/profile_migration.py",
-        "pending_call_probe": "evidence/serve-program-state-migration-20261216/pending.cpp",
-        "requires_qualified_pair": true,
-        "verified": [
-          "evidence/serve-combined-delivery-20261217/cross-primary.json",
-          "evidence/serve-combined-delivery-20261217/cross-fallback.json"
-        ],
-        "pending": "Register both roles together. Do not downgrade a deployed v2 store to rev792."
-      },
-      "program_choice": {
-        "condition": "Dual-caller tools with server-enforced program selection need the source fix in both roles.",
-        "status": "verified_both_sealed_roles",
-        "verification": "evidence/serve-program-choice-20261216/README.md",
-        "registered_has_fix": false,
-        "dependency": "Apply both sealed roles to ship the fix.",
-        "business": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
-      },
-      "source_preflight": {
-        "product_commit": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
-        "review": "evidence/serve-rollback-sources-20261217/README.md",
-        "installed": false,
-        "scope": "Use the reviewed independent fallback commit and two manifests. Recompute the plan for any other product tree or registered pair."
-      },
-      "candidate": {
-        "level": 2,
-        "receipt": "evidence/serve-combined-delivery-20261217/change-validation.json",
-        "source": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
-        "manifests": {
-          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
-          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
-        },
-        "lease": "evidence/serve-combined-delivery-20261217/lease.json",
-        "model_starts": 4,
-        "tls_requests": 52,
-        "generations": 14,
-        "installed": false,
-        "previous_registration": 792,
-        "whole_task_complete": false
-      },
-      "protocol_review": {
-        "level": 2,
-        "scope": "Only read-only project Chat tasks on the primary model with unchanged identity",
-        "declared_transitions": 6,
-        "newly_qualified_transitions": 6,
-        "lease_seconds": 221.39,
-        "model_starts": 5,
-        "chat_requests": 12,
-        "tool_reads": 6,
-        "repeated_tool_reads": 0,
-        "automatic_migration": false,
-        "verification": "evidence/serve-combined-continuity-20261217/change-validation.json",
-        "preflight": "evidence/serve-combined-continuity-20261217/preflight.json",
-        "runtime_upgrade": "evidence/serve-combined-continuity-20261217/contracts.json",
-        "preflight_cases": 47
-      },
-      "packaged_resume": {
-        "level": 2,
-        "starts": 3,
-        "requests": 38,
-        "generations": 6,
-        "reopened_reads_new_tokens": 0,
-        "recovered_ids": 4,
-        "program_handoffs": 2,
-        "revision": 792,
-        "evidence": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
-      },
-      "success_audit": {
-        "declared": 219,
-        "required": 231,
-        "exact": 217,
-        "keyed_receipt_extensions": 2,
-        "waiting": 12,
-        "report": "evidence/serve-combined-continuity-20261217/success-audit.json.gz"
-      },
-      "pending": [
-        "Bind the exact manager CI, protected merges, managed and retention receipts. Register while stopped and confirm installed identities, task transitions and operator entries."
-      ]
+      "state": "not_scheduled",
+      "registered_parent": 794,
+      "gate": "Group verified changes only when another installed deployment needs them."
     },
     "program_file_citation_acceptance": {
       "task": "Programmatic Python generated-file citation and retrieval from a real project record",
@@ -32659,7 +32621,7 @@
     },
     "bounded_next": {
       "scope": "Existing single-Thor serve deployment and scoped real provider acceptance.",
-      "registered_revision": 792,
+      "registered_revision": 794,
       "tracks": [
         {
           "task": "Private supplier project-record read",
@@ -32967,19 +32929,18 @@
           "scope": "Only read-only project Chat tasks on the primary model with unchanged identity",
           "declared_transitions": 6,
           "newly_qualified_transitions": 6,
-          "lease_seconds": 216.14,
+          "lease_seconds": 221.39,
           "model_starts": 5,
           "chat_requests": 12,
           "tool_reads": 6,
           "repeated_tool_reads": 0,
           "automatic_migration": false,
-          "verification": "evidence/serve-storage-task-continuity-20261216/change-validation.json",
-          "preflight": "evidence/serve-storage-task-continuity-20261216/preflight.json",
-          "runtime_upgrade": "evidence/serve-storage-task-continuity-20261216/contracts.json",
-          "distribution_contracts": 28,
-          "source_validation": "evidence/serve-storage-task-continuity-20261216/condition-tests.log",
-          "installed_revision": 792,
-          "installed_preflight": "evidence/serve-storage-guard-release-20261216/registration/installed-task-transitions.json"
+          "verification": "evidence/serve-combined-continuity-20261217/change-validation.json",
+          "preflight": "evidence/serve-combined-continuity-20261217/preflight.json",
+          "runtime_upgrade": "evidence/serve-combined-continuity-20261217/contracts.json",
+          "preflight_cases": 47,
+          "installed_revision": 794,
+          "installed_preflight": "evidence/serve-combined-delivery-20261217/registration/installed-task-transitions.json"
         },
         "history_alias_projection": {
           "client_level": 1,
@@ -36373,21 +36334,24 @@
           "estimate": "Half to one engineering day once build space and the exclusive short test window are available.",
           "whole_task_complete": false
         },
-        "candidate_role_task_protocols": {
+        "rev792_role_task_protocols": {
           "level": 2,
           "scope": "Only read-only project Chat tasks on the primary model with unchanged identity",
           "declared_transitions": 6,
           "newly_qualified_transitions": 6,
-          "lease_seconds": 221.39,
+          "lease_seconds": 216.14,
           "model_starts": 5,
           "chat_requests": 12,
           "tool_reads": 6,
           "repeated_tool_reads": 0,
           "automatic_migration": false,
-          "verification": "evidence/serve-combined-continuity-20261217/change-validation.json",
-          "preflight": "evidence/serve-combined-continuity-20261217/preflight.json",
-          "runtime_upgrade": "evidence/serve-combined-continuity-20261217/contracts.json",
-          "preflight_cases": 47
+          "verification": "evidence/serve-storage-task-continuity-20261216/change-validation.json",
+          "preflight": "evidence/serve-storage-task-continuity-20261216/preflight.json",
+          "runtime_upgrade": "evidence/serve-storage-task-continuity-20261216/contracts.json",
+          "distribution_contracts": 28,
+          "source_validation": "evidence/serve-storage-task-continuity-20261216/condition-tests.log",
+          "installed_revision": 792,
+          "installed_preflight": "evidence/serve-storage-guard-release-20261216/registration/installed-task-transitions.json"
         }
       }
     },
@@ -36450,160 +36414,243 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "pending_registration",
+      "state": "no_stage_release_pending",
       "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-storage-guard-release-20261216/issued.json",
-      "scope": "evidence/serve-combined-delivery-20261217/README.md",
-      "continuity": "evidence/serve-combined-continuity-20261217/README.md"
+      "last_issued": "evidence/serve-combined-delivery-20261217/issued.json"
     },
     "last_issued_group": {
       "state": "issued_stopped",
-      "revision_before": 790,
-      "revision": 792,
-      "receipt": "evidence/serve-storage-guard-release-20261216/issued.json",
-      "sealed_http": "evidence/serve-storage-guard-release-20261216/registration/managed.http.tar.gz",
-      "installed_resources": "evidence/serve-storage-guard-release-20261216/registration/installed-resource.json",
-      "prior_conditions": "evidence/serve-storage-guard-release-20261216/registration/condition-baseline.json",
+      "revision_before": 792,
+      "revision": 794,
+      "receipt": "evidence/serve-combined-delivery-20261217/issued.json",
+      "sealed_http": "evidence/serve-combined-delivery-20261217/registration/managed.http.tar.gz",
+      "installed_resources": "evidence/serve-combined-delivery-20261217/registration/installed-resource.json",
+      "prior_conditions": "evidence/serve-combined-delivery-20261217/registration/condition-baseline.json",
       "qualification": {
-        "state": "managed_and_task_qualified_pending_registration",
-        "registered_parent": 790,
-        "gate": "Run phase CI and managed verification in parallel after candidate qualification. Issue only after all registration gates pass.",
-        "evidence_supplements": [
-          "docs/evidence/serve-host-contract-groups-20261216/change-validation.json",
-          "docs/evidence/serve-responses-task-continuity-20261216/change-validation.json",
-          "docs/evidence/serve-structured-timeout-ops-20261216/change-validation.json"
-        ],
-        "scope_review": {
-          "product_commit": "74e3915e4a97b98e4b81a9efd5ce455768da8d4a",
-          "level": 1,
-          "native_plan": "evidence/serve-deployment-review-20261216/native-plan.json",
-          "native_plan_sha256": "51e54b8300b83428f1fb5e991a8decce6ac91a795fd31f096a1cc9ab9ed3363b",
-          "review": "evidence/serve-deployment-review-20261216/README.md",
-          "verification": "evidence/serve-deployment-review-20261216/change-validation.json",
-          "conditional_groups": 2,
-          "source_receipts": 15,
-          "shared_receipts": 3,
-          "changed_input_receipts": 15,
-          "changed_artifacts": 0,
-          "candidate_packages_verified": false,
-          "requires_capacity_qualification": true,
-          "unreviewed_task_transitions": 6,
-          "model_starts": 0,
-          "registered": false,
-          "next": "One integrated L3 for both prebuilt requirements. Allow half to one engineering day with space and a device window."
+        "state": "issued_stopped",
+        "registered_parent": 792,
+        "gate": "Verify this frozen pair in one phase. Require merged phase CI, packaged write and caller checks, six project task reads, managed rollback and stopped-state protection before registration.",
+        "program_state_handoff": {
+          "condition": "When shipping the inline file VM, both roles must continue v1 and v2 pending programs, including after rollback.",
+          "status": "issued_cross_role_verified",
+          "source_coverage": "evidence/serve-program-inline-files-20261216/README.md",
+          "rev792_reads_v2": false,
+          "estimated_minutes": [
+            30,
+            60
+          ],
+          "manager_contract": "evidence/serve-program-state-migration-20261216/README.md",
+          "manager_source": "tools/serve_recovery/profile_migration.py",
+          "pending_call_probe": "evidence/serve-program-state-migration-20261216/pending.cpp",
+          "requires_qualified_pair": true,
+          "verified": [
+            "evidence/serve-combined-delivery-20261217/cross-primary.json",
+            "evidence/serve-combined-delivery-20261217/cross-fallback.json"
+          ],
+          "rollback": "Use the paired fallback for v2. No downgrade to rev792."
         },
-        "qualification": {
+        "program_choice": {
+          "condition": "Dual-caller tools with server-enforced program selection need the source fix in both roles.",
+          "status": "verified_installed_pair",
+          "verification": "evidence/serve-program-choice-20261216/README.md",
+          "registered_has_fix": true,
+          "dependency": "Use the registered rev794 pair.",
+          "business": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
+        },
+        "source_preflight": {
+          "product_commit": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+          "review": "evidence/serve-rollback-sources-20261217/README.md",
+          "installed": true,
+          "scope": "Use the reviewed independent fallback commit and two manifests. Recompute the plan for any other product tree or registered pair."
+        },
+        "candidate": {
           "level": 2,
-          "source_commit": "74e3915e4a97b98e4b81a9efd5ce455768da8d4a",
-          "registered_parent": 790,
-          "record": "evidence/serve-storage-guard-release-20261216/change-validation.json",
-          "candidate_manifests": {
-            "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
-            "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+          "receipt": "evidence/serve-combined-delivery-20261217/change-validation.json",
+          "source": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+          "manifests": {
+            "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+            "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
           },
-          "linked_cases_per_role": 104,
-          "capacities": 4,
+          "lease": "evidence/serve-combined-delivery-20261217/lease.json",
+          "model_starts": 4,
           "tls_requests": 52,
           "generations": 14,
-          "includes_standalone_media_updates": false,
-          "remaining": [
-            "Protected merge and exact-commit stage CI",
-            "Managed TLS pair and six project task continuations",
-            "Rollback checks, stopped registration and operator handoff"
-          ]
+          "installed": true,
+          "previous_registration": 792,
+          "whole_task_complete": false,
+          "installation": "evidence/serve-combined-delivery-20261217/issued.json"
         },
         "protocol_review": {
           "level": 2,
           "scope": "Only read-only project Chat tasks on the primary model with unchanged identity",
           "declared_transitions": 6,
           "newly_qualified_transitions": 6,
-          "lease_seconds": 216.14,
+          "lease_seconds": 221.39,
           "model_starts": 5,
           "chat_requests": 12,
           "tool_reads": 6,
           "repeated_tool_reads": 0,
           "automatic_migration": false,
-          "verification": "evidence/serve-storage-task-continuity-20261216/change-validation.json",
-          "preflight": "evidence/serve-storage-task-continuity-20261216/preflight.json",
-          "runtime_upgrade": "evidence/serve-storage-task-continuity-20261216/contracts.json",
-          "distribution_contracts": 28,
-          "source_validation": "evidence/serve-storage-task-continuity-20261216/condition-tests.log"
+          "verification": "evidence/serve-combined-continuity-20261217/change-validation.json",
+          "preflight": "evidence/serve-combined-continuity-20261217/preflight.json",
+          "runtime_upgrade": "evidence/serve-combined-continuity-20261217/contracts.json",
+          "preflight_cases": 47
         },
-        "pending": [
-          "Bind the exact manager CI and both protected merges. While stopped, register the verified pair, check the installed packages, task transitions and operator entries."
-        ]
+        "packaged_resume": {
+          "level": 2,
+          "starts": 3,
+          "requests": 38,
+          "generations": 6,
+          "reopened_reads_new_tokens": 0,
+          "recovered_ids": 4,
+          "program_handoffs": 2,
+          "revision": 792,
+          "evidence": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
+        },
+        "success_audit": {
+          "declared": 219,
+          "required": 231,
+          "exact": 217,
+          "keyed_receipt_extensions": 2,
+          "waiting": 12,
+          "report": "evidence/serve-combined-continuity-20261217/success-audit.json.gz"
+        },
+        "pending": [],
+        "registered_revision": 794
       },
       "source_items": [
         {
-          "condition": "Applications requiring the bundled Chat and Responses clients to reject non-replayable tool histories before dispatch.",
-          "observed_on_revision": 790,
+          "condition": "stored_writes_and_input_limits",
+          "observed_on_revision": 792,
           "observed_packages": {
-            "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
-            "fallback": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6"
+            "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+            "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
           },
-          "package_status": "observed_on_installed_pair",
-          "readback": "evidence/serve-tool-history-handoff-20261216/readback.json",
-          "source_qualified": "evidence/serve-tool-history-handoff-20261216/change-validation.json",
-          "remaining": "Use standalone readers and the development validator now. Recheck the bundled clients, message, application and OpenAPI declarations together on both roles at the next applicable integrated release.",
-          "metadata_condition": "Require replayable item IDs, caller metadata and status in the same bundled readers.",
-          "metadata_readback": "evidence/serve-tool-item-metadata-20261216/readback.json",
-          "metadata_source_qualified": "evidence/serve-tool-item-metadata-20261216/change-validation.json",
-          "mcp_approval_condition": "Check MCP approval proposals, decisions and results in both bundled clients, including the Node declarations.",
-          "mcp_approval_readback": "evidence/serve-mcp-approval-correlation-20261216/readback.json",
-          "mcp_approval_source_qualified": "evidence/serve-mcp-approval-correlation-20261216/change-validation.json",
-          "chat_identity_condition": "Validate Chat call IDs and function, custom and legacy names on both roles, including split SSE and journal recovery.",
-          "chat_identity_readback": "evidence/serve-chat-tool-identity-20261216/readback.json",
-          "chat_identity_source_qualified": "evidence/serve-chat-tool-identity-20261216/change-validation.json",
-          "citation_condition": "Validate citation URIs and retained annotations before tool dispatch, continuation and recovery on both roles.",
-          "citation_readback": "evidence/serve-client-citation-history-20261216/readback.json",
-          "citation_source_qualified": "evidence/serve-client-citation-history-20261216/change-validation.json",
-          "terminal_condition": "Check failure diagnostics and replay cursors on both roles, including projected events and a same-ID GET.",
-          "terminal_readback": "evidence/serve-response-terminal-diagnostics-20261216/readback.json",
-          "terminal_source_qualified": "evidence/serve-response-terminal-diagnostics-20261216/change-validation.json",
-          "history_schema_condition": "Check message and bundled OpenAPI Chat and preflight declarations on both roles. Cross-message checks remain in the development validator and native preflight.",
-          "history_schema_readback": "evidence/serve-chat-history-presence-20261216/readback.json",
-          "history_schema_source_qualified": "evidence/serve-chat-history-presence-20261216/change-validation.json",
-          "stored_history_condition": "Check both application declarations and their OpenAPI copies, including split result pages, same-batch IDs and unused legacy companion lists.",
-          "stored_history_readback": "evidence/serve-stored-chat-association-20261216/readback.json",
-          "stored_history_source_qualified": "evidence/serve-stored-chat-association-20261216/change-validation.json",
-          "stored_replay_condition": "Check both Chat clients on primary and fallback for ascending stored pages, rejection of broken associations and restored input order.",
-          "stored_replay_readback": "evidence/serve-stored-chat-replay-20261216/readback.json",
-          "stored_replay_source_qualified": "evidence/serve-stored-chat-replay-20261216/change-validation.json",
-          "container_citation_condition": "Verify both packaged readers with live and resumed hosted calls, file identities and sandbox URLs, including the stored and incomplete paths.",
-          "container_citation_readback": "evidence/serve-container-citation-checks-20261216/readback.json",
-          "container_citation_source_qualified": "evidence/serve-container-citation-checks-20261216/change-validation.json"
+          "readback": [
+            "evidence/serve-assistant-history-relations-20261216/change-validation.json",
+            "evidence/serve-batch-write-recovery-20261217/change-validation.json",
+            "evidence/serve-cancel-recovery-matrix-20261217/change-validation.json",
+            "evidence/serve-candidate-inputs-20261217/change-validation.json",
+            "evidence/serve-chat-answer-lookup-20261216/change-validation.json",
+            "evidence/serve-chat-argument-budgets-20261216/change-validation.json",
+            "evidence/serve-chat-audio-contract-20261217/change-validation.json",
+            "evidence/serve-chat-creation-receipt-20261217/change-validation.json",
+            "evidence/serve-chat-creation-replay-20261217/change-validation.json",
+            "evidence/serve-chat-file-sources-20261217/change-validation.json",
+            "evidence/serve-chat-reply-integrity-20261216/change-validation.json",
+            "evidence/serve-chat-save-memory-20261216/change-validation.json",
+            "evidence/serve-chat-save-retry-20261216/change-validation.json",
+            "evidence/serve-chat-video-contract-20261216/change-validation.json",
+            "evidence/serve-conversation-batch-results-20261217/change-validation.json",
+            "evidence/serve-conversation-output-contracts-20261217/change-validation.json",
+            "evidence/serve-conversation-read-memory-20261216/change-validation.json",
+            "evidence/serve-conversation-write-memory-20261216/change-validation.json",
+            "evidence/serve-creation-recovery-matrix-20261217/change-validation.json",
+            "evidence/serve-dense-chat-page-20261217/change-validation.json",
+            "evidence/serve-dense-json-admission-20261217/change-validation.json",
+            "evidence/serve-dense-object-reply-20261217/change-validation.json",
+            "evidence/serve-deployment-review-20261216/change-validation.json",
+            "evidence/serve-discovery-bindings-20261216/change-validation.json",
+            "evidence/serve-durable-response-cancel-20261217/change-validation.json",
+            "evidence/serve-eval-page-identity-20261217/change-validation.json",
+            "evidence/serve-eval-pass-threshold-20261217/change-validation.json",
+            "evidence/serve-eval-stored-filters-20261217/change-validation.json",
+            "evidence/serve-eval-view-memory-20261217/change-validation.json",
+            "evidence/serve-eval-write-recovery-20261217/change-validation.json",
+            "evidence/serve-file-search-receipts-20261216/change-validation.json",
+            "evidence/serve-grammar-step-deadline-20261216/change-validation.json",
+            "evidence/serve-history-text-metadata-20261217/change-validation.json",
+            "evidence/serve-http-framing-20261216/change-validation.json",
+            "evidence/serve-inline-discovery-20261217/change-validation.json",
+            "evidence/serve-inline-output-values-20261217/change-validation.json",
+            "evidence/serve-inline-tool-pairing-20261217/change-validation.json",
+            "evidence/serve-invocation-type-20261217/change-validation.json",
+            "evidence/serve-nested-chat-fields-20261217/change-validation.json",
+            "evidence/serve-nested-presence-review-20261217/change-validation.json",
+            "evidence/serve-owned-response-cancel-20261217/change-validation.json",
+            "evidence/serve-prompt-receipt-20261216/change-validation.json",
+            "evidence/serve-realtime-prompt-contract-20261216/change-validation.json",
+            "evidence/serve-recovered-item-identity-20261217/change-validation.json",
+            "evidence/serve-recovery-request-binding-20261217/change-validation.json",
+            "evidence/serve-response-cancel-memory-20261217/change-validation.json",
+            "evidence/serve-response-creation-replay-20261217/change-validation.json",
+            "evidence/serve-response-format-identity-20261216/change-validation.json",
+            "evidence/serve-responses-creation-receipt-20261217/change-validation.json",
+            "evidence/serve-responses-generation-graph-20261217/change-validation.json",
+            "evidence/serve-responses-read-memory-20261216/change-validation.json",
+            "evidence/serve-sealed-mcp-input-20261217/change-validation.json",
+            "evidence/serve-storage-guard-release-20261216/change-validation.json",
+            "evidence/serve-storage-guard-release-20261216/registration/change-validation.json",
+            "evidence/serve-storage-task-continuity-20261216/change-validation.json",
+            "evidence/serve-stored-audio-headers-20261217/change-validation.json",
+            "evidence/serve-stored-completion-memory-20261216/change-validation.json",
+            "evidence/serve-stored-media-contracts-20261216/change-validation.json",
+            "evidence/serve-stored-metadata-memory-20261216/change-validation.json",
+            "evidence/serve-stored-page-http-20261216/change-validation.json",
+            "evidence/serve-stored-page-identity-20261216/change-validation.json",
+            "evidence/serve-stored-page-turns-20261216/change-validation.json",
+            "evidence/serve-stored-projection-20261216/change-validation.json",
+            "evidence/serve-stored-receipt-recovery-20261216/change-validation.json",
+            "evidence/serve-stored-response-read-20261217/change-validation.json",
+            "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+            "evidence/serve-stored-write-keys-20261216/change-validation.json",
+            "evidence/serve-stored-write-replay-20261216/change-validation.json",
+            "evidence/serve-task-reply-integrity-20261216/change-validation.json",
+            "evidence/serve-tool-choice-errors-20261217/change-validation.json",
+            "evidence/serve-tool-policy-resume-20261216/change-validation.json"
+          ]
         },
         {
-          "condition": "Deployments relying on accounting of pending model-sampling writes in Evals or on release of background Responses payloads and accurate checkpoint errors while storage confirmation is pending. Also covers deployments requiring memory admission for expanded stored Chat message pages. Deployments relying on hosted shell file citations also need both package roles verified. Explicit MoE stream teardown must also be verified on both roles before deployment.",
-          "observed_on_revision": 790,
+          "condition": "program_state_and_callers",
+          "observed_on_revision": 792,
           "observed_packages": {
-            "primary": "f1aea36cd4912dcdf05689190bd86711f4f7029720a8406be40eaeb9f3831571",
-            "fallback": "2a55f246e7eb17d994d53468562d200d3c915118f751a82d907e73865716fcf6"
+            "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+            "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
           },
-          "package_status": "observed_on_installed_pair",
-          "readback": "evidence/serve-eval-sampling-memory-20261216/thor.json",
-          "source_qualified": "evidence/serve-eval-sampling-memory-20261216/change-validation.json",
-          "remaining": "Check both roles with the client updates at the next integrated release. Confirm permanent oversize termination, retry under pressure, drained queue credits with retained ownership, preservation of committed success, lost checkpoint acknowledgement, shutdown during handoff and ordinary Chat continuity.",
-          "reconciliation_source_qualified": "evidence/serve-response-reconcile-memory-20261216/change-validation.json",
-          "chat_page_condition": "Check both roles for stored Chat message projection pressure, small-page and cross-tenant behavior, identical reread and same-model followup.",
-          "chat_page_readback": "evidence/serve-chat-page-memory-20261216/thor.json",
-          "chat_page_source_qualified": "evidence/serve-chat-page-memory-20261216/change-validation.json",
-          "shell_files_condition": "For hosted shell downloads, check both roles for committed direct and programmatic files, event and stored replay, legacy receipt handling, stale files, download bytes and isolation before deployment.",
-          "shell_files_readback": "evidence/serve-shell-file-citations-20261216/thor.json",
-          "shell_files_source_qualified": "evidence/serve-shell-file-citations-20261216/change-validation.json",
-          "moe_release_condition": "Check MoE auxiliary stream synchronization, release and the last CUDA ledger on shutdown for both package roles when relying on explicit teardown.",
-          "moe_release_readback": "evidence/serve-moe-stream-release-20261216/thor.json",
-          "moe_release_source_qualified": "evidence/serve-moe-stream-release-20261216/change-validation.json"
+          "readback": [
+            "evidence/serve-program-choice-20261216/change-validation.json",
+            "evidence/serve-program-inline-files-20261216/change-validation.json",
+            "evidence/serve-program-media-reader-20261216/change-validation.json",
+            "evidence/serve-program-state-migration-20261216/change-validation.json"
+          ]
+        },
+        {
+          "condition": "client_readers_and_gateway",
+          "observed_on_revision": 792,
+          "observed_packages": {
+            "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+            "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+          },
+          "readback": [
+            "evidence/serve-agent-result-readers-20261216/change-validation.json",
+            "evidence/serve-cancelled-stream-binding-20261217/change-validation.json",
+            "evidence/serve-chat-prefix-recovery-20261217/change-validation.json",
+            "evidence/serve-chat-project-recovery-20261217/change-validation.json",
+            "evidence/serve-chat-receipt-client-20261217/change-validation.json",
+            "evidence/serve-chat-tool-prefix-20261217/change-validation.json",
+            "evidence/serve-hosted-output-readers-20261216/change-validation.json",
+            "evidence/serve-project-answer-prefix-20261217/change-validation.json",
+            "evidence/serve-project-receipt-recovery-20261217/change-validation.json",
+            "evidence/serve-project-turn-recovery-20261217/change-validation.json",
+            "evidence/serve-protocol-export-20261216/change-validation.json",
+            "evidence/serve-reader-formats-20261216/change-validation.json",
+            "evidence/serve-reader-history-20261216/change-validation.json",
+            "evidence/serve-reader-implicit-arguments-20261217/change-validation.json",
+            "evidence/serve-response-checkpoint-20261216/change-validation.json",
+            "evidence/serve-responses-receipt-client-20261217/change-validation.json",
+            "evidence/serve-stored-write-client-20261217/change-validation.json",
+            "evidence/serve-wire-string-boundaries-20261216/change-validation.json"
+          ]
         }
       ],
-      "source": "acc5808f9682de459f6037cfbb80f7addaf24536",
+      "source": "389545e93ecaf46113274932813be566398f22e1",
       "capacity": 4,
-      "delivery": "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
-      "last_issued": "evidence/serve-storage-guard-release-20261216/issued.json",
-      "task": "Storage recovery, memory budgets, shell file citations and client tool history"
+      "delivery": "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+      "last_issued": "evidence/serve-combined-delivery-20261217/issued.json",
+      "task": "Write recovery and admission, program state and caller selection, readers and gateway"
     },
-    "registered_source_commit": "acc5808f9682de459f6037cfbb80f7addaf24536",
-    "registered_source_comparison": "evidence/serve-storage-guard-release-20261216/registration/source-reuse.json",
+    "registered_source_commit": "389545e93ecaf46113274932813be566398f22e1",
+    "registered_source_comparison": "evidence/serve-combined-delivery-20261217/registration/source-reuse.json",
     "last_local_contract": {
       "task": "Complete ordinary writing and admit typed refusals on the next Assistant Run",
       "state": "source_qualified_on_main",
@@ -37448,6 +37495,237 @@
         "delivery": "evidence/serve-storage-guard-release-20261216/registration/conditions.json",
         "last_issued": "evidence/serve-storage-guard-release-20261216/issued.json",
         "task": "Storage recovery, memory budgets, shell file citations and client tool history"
+      },
+      {
+        "state": "issued_stopped",
+        "revision_before": 792,
+        "revision": 794,
+        "receipt": "evidence/serve-combined-delivery-20261217/issued.json",
+        "sealed_http": "evidence/serve-combined-delivery-20261217/registration/managed.http.tar.gz",
+        "installed_resources": "evidence/serve-combined-delivery-20261217/registration/installed-resource.json",
+        "prior_conditions": "evidence/serve-combined-delivery-20261217/registration/condition-baseline.json",
+        "qualification": {
+          "state": "issued_stopped",
+          "registered_parent": 792,
+          "gate": "Verify this frozen pair in one phase. Require merged phase CI, packaged write and caller checks, six project task reads, managed rollback and stopped-state protection before registration.",
+          "program_state_handoff": {
+            "condition": "When shipping the inline file VM, both roles must continue v1 and v2 pending programs, including after rollback.",
+            "status": "issued_cross_role_verified",
+            "source_coverage": "evidence/serve-program-inline-files-20261216/README.md",
+            "rev792_reads_v2": false,
+            "estimated_minutes": [
+              30,
+              60
+            ],
+            "manager_contract": "evidence/serve-program-state-migration-20261216/README.md",
+            "manager_source": "tools/serve_recovery/profile_migration.py",
+            "pending_call_probe": "evidence/serve-program-state-migration-20261216/pending.cpp",
+            "requires_qualified_pair": true,
+            "verified": [
+              "evidence/serve-combined-delivery-20261217/cross-primary.json",
+              "evidence/serve-combined-delivery-20261217/cross-fallback.json"
+            ],
+            "rollback": "Use the paired fallback for v2. No downgrade to rev792."
+          },
+          "program_choice": {
+            "condition": "Dual-caller tools with server-enforced program selection need the source fix in both roles.",
+            "status": "verified_installed_pair",
+            "verification": "evidence/serve-program-choice-20261216/README.md",
+            "registered_has_fix": true,
+            "dependency": "Use the registered rev794 pair.",
+            "business": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
+          },
+          "source_preflight": {
+            "product_commit": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+            "review": "evidence/serve-rollback-sources-20261217/README.md",
+            "installed": true,
+            "scope": "Use the reviewed independent fallback commit and two manifests. Recompute the plan for any other product tree or registered pair."
+          },
+          "candidate": {
+            "level": 2,
+            "receipt": "evidence/serve-combined-delivery-20261217/change-validation.json",
+            "source": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+            "manifests": {
+              "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+              "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+            },
+            "lease": "evidence/serve-combined-delivery-20261217/lease.json",
+            "model_starts": 4,
+            "tls_requests": 52,
+            "generations": 14,
+            "installed": true,
+            "previous_registration": 792,
+            "whole_task_complete": false,
+            "installation": "evidence/serve-combined-delivery-20261217/issued.json"
+          },
+          "protocol_review": {
+            "level": 2,
+            "scope": "Only read-only project Chat tasks on the primary model with unchanged identity",
+            "declared_transitions": 6,
+            "newly_qualified_transitions": 6,
+            "lease_seconds": 221.39,
+            "model_starts": 5,
+            "chat_requests": 12,
+            "tool_reads": 6,
+            "repeated_tool_reads": 0,
+            "automatic_migration": false,
+            "verification": "evidence/serve-combined-continuity-20261217/change-validation.json",
+            "preflight": "evidence/serve-combined-continuity-20261217/preflight.json",
+            "runtime_upgrade": "evidence/serve-combined-continuity-20261217/contracts.json",
+            "preflight_cases": 47
+          },
+          "packaged_resume": {
+            "level": 2,
+            "starts": 3,
+            "requests": 38,
+            "generations": 6,
+            "reopened_reads_new_tokens": 0,
+            "recovered_ids": 4,
+            "program_handoffs": 2,
+            "revision": 792,
+            "evidence": "evidence/serve-combined-continuity-20261217/packaged.json.gz"
+          },
+          "success_audit": {
+            "declared": 219,
+            "required": 231,
+            "exact": 217,
+            "keyed_receipt_extensions": 2,
+            "waiting": 12,
+            "report": "evidence/serve-combined-continuity-20261217/success-audit.json.gz"
+          },
+          "pending": [],
+          "registered_revision": 794
+        },
+        "source_items": [
+          {
+            "condition": "stored_writes_and_input_limits",
+            "observed_on_revision": 792,
+            "observed_packages": {
+              "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+              "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+            },
+            "readback": [
+              "evidence/serve-assistant-history-relations-20261216/change-validation.json",
+              "evidence/serve-batch-write-recovery-20261217/change-validation.json",
+              "evidence/serve-cancel-recovery-matrix-20261217/change-validation.json",
+              "evidence/serve-candidate-inputs-20261217/change-validation.json",
+              "evidence/serve-chat-answer-lookup-20261216/change-validation.json",
+              "evidence/serve-chat-argument-budgets-20261216/change-validation.json",
+              "evidence/serve-chat-audio-contract-20261217/change-validation.json",
+              "evidence/serve-chat-creation-receipt-20261217/change-validation.json",
+              "evidence/serve-chat-creation-replay-20261217/change-validation.json",
+              "evidence/serve-chat-file-sources-20261217/change-validation.json",
+              "evidence/serve-chat-reply-integrity-20261216/change-validation.json",
+              "evidence/serve-chat-save-memory-20261216/change-validation.json",
+              "evidence/serve-chat-save-retry-20261216/change-validation.json",
+              "evidence/serve-chat-video-contract-20261216/change-validation.json",
+              "evidence/serve-conversation-batch-results-20261217/change-validation.json",
+              "evidence/serve-conversation-output-contracts-20261217/change-validation.json",
+              "evidence/serve-conversation-read-memory-20261216/change-validation.json",
+              "evidence/serve-conversation-write-memory-20261216/change-validation.json",
+              "evidence/serve-creation-recovery-matrix-20261217/change-validation.json",
+              "evidence/serve-dense-chat-page-20261217/change-validation.json",
+              "evidence/serve-dense-json-admission-20261217/change-validation.json",
+              "evidence/serve-dense-object-reply-20261217/change-validation.json",
+              "evidence/serve-deployment-review-20261216/change-validation.json",
+              "evidence/serve-discovery-bindings-20261216/change-validation.json",
+              "evidence/serve-durable-response-cancel-20261217/change-validation.json",
+              "evidence/serve-eval-page-identity-20261217/change-validation.json",
+              "evidence/serve-eval-pass-threshold-20261217/change-validation.json",
+              "evidence/serve-eval-stored-filters-20261217/change-validation.json",
+              "evidence/serve-eval-view-memory-20261217/change-validation.json",
+              "evidence/serve-eval-write-recovery-20261217/change-validation.json",
+              "evidence/serve-file-search-receipts-20261216/change-validation.json",
+              "evidence/serve-grammar-step-deadline-20261216/change-validation.json",
+              "evidence/serve-history-text-metadata-20261217/change-validation.json",
+              "evidence/serve-http-framing-20261216/change-validation.json",
+              "evidence/serve-inline-discovery-20261217/change-validation.json",
+              "evidence/serve-inline-output-values-20261217/change-validation.json",
+              "evidence/serve-inline-tool-pairing-20261217/change-validation.json",
+              "evidence/serve-invocation-type-20261217/change-validation.json",
+              "evidence/serve-nested-chat-fields-20261217/change-validation.json",
+              "evidence/serve-nested-presence-review-20261217/change-validation.json",
+              "evidence/serve-owned-response-cancel-20261217/change-validation.json",
+              "evidence/serve-prompt-receipt-20261216/change-validation.json",
+              "evidence/serve-realtime-prompt-contract-20261216/change-validation.json",
+              "evidence/serve-recovered-item-identity-20261217/change-validation.json",
+              "evidence/serve-recovery-request-binding-20261217/change-validation.json",
+              "evidence/serve-response-cancel-memory-20261217/change-validation.json",
+              "evidence/serve-response-creation-replay-20261217/change-validation.json",
+              "evidence/serve-response-format-identity-20261216/change-validation.json",
+              "evidence/serve-responses-creation-receipt-20261217/change-validation.json",
+              "evidence/serve-responses-generation-graph-20261217/change-validation.json",
+              "evidence/serve-responses-read-memory-20261216/change-validation.json",
+              "evidence/serve-sealed-mcp-input-20261217/change-validation.json",
+              "evidence/serve-storage-guard-release-20261216/change-validation.json",
+              "evidence/serve-storage-guard-release-20261216/registration/change-validation.json",
+              "evidence/serve-storage-task-continuity-20261216/change-validation.json",
+              "evidence/serve-stored-audio-headers-20261217/change-validation.json",
+              "evidence/serve-stored-completion-memory-20261216/change-validation.json",
+              "evidence/serve-stored-media-contracts-20261216/change-validation.json",
+              "evidence/serve-stored-metadata-memory-20261216/change-validation.json",
+              "evidence/serve-stored-page-http-20261216/change-validation.json",
+              "evidence/serve-stored-page-identity-20261216/change-validation.json",
+              "evidence/serve-stored-page-turns-20261216/change-validation.json",
+              "evidence/serve-stored-projection-20261216/change-validation.json",
+              "evidence/serve-stored-receipt-recovery-20261216/change-validation.json",
+              "evidence/serve-stored-response-read-20261217/change-validation.json",
+              "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
+              "evidence/serve-stored-write-keys-20261216/change-validation.json",
+              "evidence/serve-stored-write-replay-20261216/change-validation.json",
+              "evidence/serve-task-reply-integrity-20261216/change-validation.json",
+              "evidence/serve-tool-choice-errors-20261217/change-validation.json",
+              "evidence/serve-tool-policy-resume-20261216/change-validation.json"
+            ]
+          },
+          {
+            "condition": "program_state_and_callers",
+            "observed_on_revision": 792,
+            "observed_packages": {
+              "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+              "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+            },
+            "readback": [
+              "evidence/serve-program-choice-20261216/change-validation.json",
+              "evidence/serve-program-inline-files-20261216/change-validation.json",
+              "evidence/serve-program-media-reader-20261216/change-validation.json",
+              "evidence/serve-program-state-migration-20261216/change-validation.json"
+            ]
+          },
+          {
+            "condition": "client_readers_and_gateway",
+            "observed_on_revision": 792,
+            "observed_packages": {
+              "primary": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+              "fallback": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d"
+            },
+            "readback": [
+              "evidence/serve-agent-result-readers-20261216/change-validation.json",
+              "evidence/serve-cancelled-stream-binding-20261217/change-validation.json",
+              "evidence/serve-chat-prefix-recovery-20261217/change-validation.json",
+              "evidence/serve-chat-project-recovery-20261217/change-validation.json",
+              "evidence/serve-chat-receipt-client-20261217/change-validation.json",
+              "evidence/serve-chat-tool-prefix-20261217/change-validation.json",
+              "evidence/serve-hosted-output-readers-20261216/change-validation.json",
+              "evidence/serve-project-answer-prefix-20261217/change-validation.json",
+              "evidence/serve-project-receipt-recovery-20261217/change-validation.json",
+              "evidence/serve-project-turn-recovery-20261217/change-validation.json",
+              "evidence/serve-protocol-export-20261216/change-validation.json",
+              "evidence/serve-reader-formats-20261216/change-validation.json",
+              "evidence/serve-reader-history-20261216/change-validation.json",
+              "evidence/serve-reader-implicit-arguments-20261217/change-validation.json",
+              "evidence/serve-response-checkpoint-20261216/change-validation.json",
+              "evidence/serve-responses-receipt-client-20261217/change-validation.json",
+              "evidence/serve-stored-write-client-20261217/change-validation.json",
+              "evidence/serve-wire-string-boundaries-20261216/change-validation.json"
+            ]
+          }
+        ],
+        "source": "389545e93ecaf46113274932813be566398f22e1",
+        "capacity": 4,
+        "delivery": "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "last_issued": "evidence/serve-combined-delivery-20261217/issued.json",
+        "task": "Write recovery and admission, program state and caller selection, readers and gateway"
       }
     ],
     "handover_writing_quality": {
@@ -37610,7 +37888,7 @@
       "issued": "evidence/serve-integrated-recovery-release-20261213/issued.json",
       "optional": "evidence/serve-integrated-recovery-release-20261213/registration/optional-mps.json"
     },
-    "phase_qualification_commit": "acc5808f9682de459f6037cfbb80f7addaf24536",
+    "phase_qualification_commit": "389545e93ecaf46113274932813be566398f22e1",
     "resolved_rev774_conditional_deployment_blockers": [
       {
         "condition": "Prebuilt client requires typed refusal history to pass admission across a subsequent Run or to preserve a single mixed-content Responses model turn.",
@@ -38592,7 +38870,10 @@
       "sdk_versions": 6,
       "simulated_post": 1920,
       "simulated_get": 0,
-      "installed": false
+      "installed": true,
+      "installed_source_files": 7,
+      "installed_revision": 794,
+      "package_comparison": "evidence/serve-combined-delivery-20261217/registration/packages.json"
     },
     "chat_responses_client_handoff_previous": {
       "state": "source_and_standalone_verified",
@@ -38685,7 +38966,7 @@
     "independent_clients_after_rev792": {
       "level": 1,
       "delivery": "standalone",
-      "bundled": false,
+      "bundled": true,
       "receipts": [
         "evidence/serve-stored-media-contracts-20261216/change-validation.json",
         "evidence/serve-stored-vision-contracts-20261216/change-validation.json",
@@ -38719,7 +39000,15 @@
         "evidence/serve-inline-output-values-20261217/change-validation.json",
         "evidence/serve-recovered-item-identity-20261217/change-validation.json"
       ],
-      "next": "Use independent clients where required. Reconcile bundled clients at the next grouped deployment request."
+      "next": "Use rev794 or the matching standalone readers.",
+      "bundled_in": 794
+    },
+    "independent_clients_after_rev794": {
+      "level": 1,
+      "delivery": "standalone",
+      "bundled": false,
+      "receipts": [],
+      "next": "Reconcile later client changes at the next requested deployment."
     }
   }
 }

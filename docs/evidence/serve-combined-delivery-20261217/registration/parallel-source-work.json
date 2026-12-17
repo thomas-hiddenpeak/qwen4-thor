@@ -1,0 +1,12 @@
+[
+  {
+    "pr": 795,
+    "url": "https://github.com/thomas-hiddenpeak/qwen4-thor/pull/795",
+    "commit": "363126ef4cdeb67966578cf76d6067c2aea50f26",
+    "merge": "8fa0ebd7d3e3e33b64799b00a12616e1381c0f8d",
+    "merged_at": "2026-12-17T08:30:51Z",
+    "window": "phase_ci",
+    "affected_contracts": "SUCCESS",
+    "level": 2
+  }
+]

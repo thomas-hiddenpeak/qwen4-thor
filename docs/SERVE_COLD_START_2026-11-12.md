@@ -2,9 +2,9 @@
 
 ## 当前设备与维护入口
 
-按用户决定，rev792 的冷启动计划只做了准备与只读核验。未安装整机过滤规则，未变更宿主服务。待维护窗口另行安排，届时先核对 R07 的 `current_cold_preflight` 与在机身份。上限为 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。 [交接记录](evidence/serve-storage-guard-release-20261216/issued.json) · [操作文件核对](evidence/serve-storage-guard-release-20261216/registration/operator-sources.json)
+按用户决定，rev794 的冷启动计划只做了准备与只读核验。未安装整机过滤规则，未变更宿主服务。待维护窗口另行安排，届时先核对 R07 的 `current_cold_preflight` 与在机身份。上限为 10 分钟、1 次模型启动、1 次 CUDA 探测、3 条 Chat。 [交接记录](evidence/serve-combined-delivery-20261217/issued.json) · [操作文件核对](evidence/serve-combined-delivery-20261217/registration/operator-sources.json)
 
-持有共享 GPU 租约后，rev792 两包与源码版设备域和服务启动入口还会检查同名的
+持有共享 GPU 租约后，rev794 两包与源码版设备域和服务启动入口还会检查同名的
 `.recovery-required` 标记。遇到 `gpu_recovery_required` 或
 `gpu_recovery_unverified`，应由原配置恢复程序持锁核对并恢复配置。
 标记解除后外层监护会重验准入，明确停止的服务不会自动启动。
