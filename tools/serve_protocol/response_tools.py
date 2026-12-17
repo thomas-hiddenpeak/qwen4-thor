@@ -4,6 +4,8 @@ import re
 
 from jsonschema import ValidationError
 
+from tools.serve_responses.stream_client import _check_schema_value, _receipt_json
+
 
 def _resolve(ref, active):
     # ToolSelection tries exact global names before qualified names and
@@ -148,7 +150,8 @@ def _parallel_text(item):
 class _Calls:
     """Each synchronous call belongs to one turn. Async calls may outlive it."""
 
-    def __init__(self):
+    def __init__(self, bindings):
+        self.bindings = bindings
         self.seen = set()
         self.servers = deque()
         self.pending = {}
@@ -208,13 +211,22 @@ class _Calls:
             return  # Never match a malformed public ID to a private FIFO index.
         if call_id not in self.pending:
             raise ValidationError("orphan or duplicate tool result", path=path)
-        _, call = self.pending.pop(call_id)
+        index, call = self.pending.pop(call_id)
         search = call["type"] == "tool_search_call"
         if kind != ("tool_search_output" if search else call["type"] + "_output"):
             raise ValidationError("tool result type mismatch", path=path)
         for field in ("name", "namespace"):
             if item.get(field) is not None and item[field] != call.get(field, ""):
                 raise ValidationError("tool result " + field + " mismatch", path=["input", i, field])
+        output = item.get("output")
+        # Only string results carry JSON. Content arrays use the wire schema.
+        if index in self.bindings and isinstance(output, str):
+            try:
+                value = _receipt_json(output, None, "tool result", object)
+                _check_schema_value(value, self.bindings[index], None, "invalid tool result")
+            except ValueError:
+                raise ValidationError("tool result violates output_schema",
+                                      path=["input", i, "output"]) from None
         for key in _selectors(call):
             self.by_filter[key].remove(call_id)
         self.synchronous.pop(call_id, None)
@@ -245,11 +257,11 @@ class _Calls:
                 self.start(item, i)
 
 
-def _pair_outputs(validator, items):
+def _pair_outputs(validator, items, bindings):
     """Check visible turns without resolving or editing private state."""
     if not all(_can_pair(item) for item in items):
         return
-    calls = _Calls()
+    calls = _Calls(bindings)
     item_ids = set()
     for i, item in enumerate(items):
         item_id = item.get("id")
@@ -269,13 +281,22 @@ def _pair_outputs(validator, items):
                                   path=["input", i, "arguments"])
 
 
-def _history(items, catalog, resolved):
+def _history(items, catalog, resolved, bindings):
     """Apply completed searches and developer declarations in input order."""
     seen, pending = set(), set()
     servers = activations = 0
     complete = True
     for i, item in enumerate(items):
         kind = item.get("type")
+        if resolved and kind == "function_call":
+            # A later declaration can replace this slot while an async call
+            # is still pending. Pin its schema before updating the catalog.
+            key = item.get("namespace", ""), item.get("name")
+            if all(isinstance(part, str) for part in key) and key in catalog:
+                tool, _ = catalog[key]
+                if tool.get("type") == "function" and isinstance(tool.get("output_schema"), dict):
+                    bindings[i] = tool["output_schema"]
+            continue
         if kind not in ("tool_search_call", "tool_search_output", "additional_tools"):
             continue
         status = item.get("status") or "completed"
@@ -349,9 +370,10 @@ def response_tools(validator, enabled, request, schema):
     resolved = resolved and not any(_opaque(item) for item in history)
     try:
         catalog, complete = _catalog(tools, ["tools"], initial=True)
-        complete &= _history(history, catalog, resolved)
+        bindings = {}
+        complete &= _history(history, catalog, resolved, bindings)
         if resolved:
-            _pair_outputs(validator, history)
+            _pair_outputs(validator, history, bindings)
     except ValidationError as error:
         yield error
         return

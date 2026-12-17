@@ -162,6 +162,61 @@ class GenerationSchema(unittest.TestCase):
             self.assertEqual(error.validator, "anyOf")  # Public and beta branches.
             self.assertEqual([list(e.absolute_path) for e in error.context], [["input", 1, field]] * 2)
 
+    def test_result_uses_schema_visible_at_invocation(self):
+        fn = dict(type="function", name="read", output_schema=dict(type="integer"))
+        newer = dict(fn, output_schema=TEXT)
+        scope = dict(type="namespace", name="docs", description="Project", tools=[fn])
+        call = dict(type="function_call", call_id="a", name="read", arguments="{}", namespace="docs")
+        first = dict(call, **{"async": True})
+        add = dict(type="additional_tools", role="developer", tools=[dict(scope, tools=[newer])])
+        last = dict(call, call_id="b")
+        result = dict(type="function_call_output", call_id="b", output='"ok"')
+        inferred = dict(type=result["type"], namespace="docs", output="792")
+        items = [first, add, last, result, inferred]
+        self.responses(True, tools=[scope, newer], input=items)
+        for i, value in [(3, "792"), (4, '"ok"')]:
+            invalid = items.copy()
+            invalid[i] = dict(items[i], output=value)
+            body = dict(tools=[scope, newer], input=invalid)
+            self.responses(False, **body)
+            error = next(self.routes["responses"].iter_errors(body))
+            self.assertEqual([list(e.absolute_path) for e in error.context], [["input", i, "output"]] * 2)
+        custom = dict(scope, tools=[dict(type="custom", name="read")])
+        self.responses(True, tools=[scope], input=[dict(add, tools=[custom]), call,
+                                                   dict(inferred, output="opaque")])
+
+    def test_output_json_limits_and_exact_numbers(self):
+        fn = dict(type="function", name="read", output_schema={})
+        call = dict(type="function_call", name="read", call_id="a", arguments="{}")
+        def check(ok, text, node):
+            self.responses(ok, tools=[dict(fn, output_schema=node)],
+                           input=[call, dict(type="function_call_output", call_id="a", output=text)])
+        for value in ('{"v":1,"v":2}', r'"\ud800"', 'NaN', '[] true',
+                      '[' * 65 + '0' + ']' * 65, '[' + '0,' * 65535 + '0]'):
+            check(False, value, {})
+        check(True, '[' * 64 + '0' + ']' * 64, {})
+        check(True, '0.10000000000000001', dict(enum=[Decimal('0.10000000000000001')]))
+        check(False, '0.1', dict(enum=[Decimal('0.10000000000000001')]))
+        check(False, 'true', dict(const=Decimal(1)))
+        check(True, 'null', {"$defs": {"x": True}, "$ref": "#/$defs/x"})
+        check(False, 'null', {"$defs": {"x": False}, "$ref": "#/$defs/x"})
+        check(True, [dict(type="input_text", text="raw")], dict(type="integer"))
+        check(True, "untyped", None)
+
+    def test_discovered_output_and_opaque_turns(self):
+        search = dict(type="tool_search_call", call_id="s", arguments={})
+        fn = dict(type="function", name="read", output_schema=TEXT)
+        found = dict(type="tool_search_output", call_id="s", tools=[fn])
+        call = dict(type="function_call", name="read", call_id="a", arguments="{}")
+        output = dict(type="function_call_output", output="not JSON")
+        self.responses(False, input=[search, found, call, output])
+        self.responses(True, input=[search, dict(found, status="incomplete"), call, output])
+        self.responses(True, tools=[dict(fn, defer_loading=True)], input=[call, output])
+        self.responses(True, tools=[fn], input=[call, output], previous_response_id="resp_before")
+        for key in ("name", "namespace"):
+            req = dict(input=[dict(call, **{key: []}), output], tools=[fn])
+            self.assertTrue(list(self.routes["responses"].iter_errors(req)))
+
     def test_parallel_custom_search_and_steering(self):
         call = dict(type="custom_tool_call", call_id="write", name="save", input="raw")
         output = dict(type="custom_tool_call_output", call_id="write", output="ok")

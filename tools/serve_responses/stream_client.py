@@ -3785,7 +3785,7 @@ def _check_schema_value(data, root, rid, reason):
     def equal(value, expected):
         charge(1)
         if isinstance(value, Decimal):
-            return type(expected) in (int, float) and value == Decimal(str(expected))
+            return type(expected) in (int, float, Decimal) and value == Decimal(str(expected))
         if isinstance(value, list):
             return (isinstance(expected, (list, tuple)) and len(value) == len(expected)
                     and all(equal(a, b) for a, b in zip(value, expected)))
