@@ -5,6 +5,7 @@
 #include <ctime>
 #include <unordered_set>
 
+#include "file_write.h"
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
@@ -154,6 +155,21 @@ ObjectReply Pending(const Json& stored) {
     return Error(409, "upload_not_pending", "Upload is " + status);
   return {};
 }
+ObjectReply ReadPart(ObjectStore& objects, const BinaryAccess& access,
+                     const std::string& upload, const std::string& id) {
+  auto row = objects.Execute(Request(access, id), access.deadline,
+                             access.cancelled);
+  if (!row.ok()) return row;
+  const auto* data = row.value.Find("data");
+  const auto* part = data ? data->Find("part") : nullptr;
+  if (!data || data->GetString("format") != "q4t.upload_part.v1" ||
+      !part || part->GetString("id") != id ||
+      part->GetString("object") != "upload.part" ||
+      part->GetString("upload_id") != upload ||
+      part->GetInt("created_at", -1) != row.value.GetInt("created_at"))
+    return Corrupt();
+  return row;
+}
 ObjectRequest Update(const BinaryAccess& access, const Json& stored,
                      bool require_pending = true) {
   auto request = Request(access, stored.GetString("id"), ObjectOperation::kPut);
@@ -180,7 +196,8 @@ ObjectReply PublishUpload(ObjectStore& objects, const BinaryAccess& access,
                           const Json& parts, const std::string& expected_md5);
 }  // namespace
 
-ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body) {
+ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body,
+                            const FileWrite* write) {
   auto valid = Fields(
       body, {"bytes", "filename", "mime_type", "purpose", "expires_after"});
   if (!valid.ok()) return valid;
@@ -238,7 +255,9 @@ ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body) {
                          {"file_ttl", Number(ttl)},
                          {"parts", Array()},
                          {"received_bytes", Number(0)}});
-  auto result = objects_.Execute(request, access.deadline, access.cancelled);
+  auto result = write ? write->Commit(std::move(request))
+                      : objects_.Execute(request, access.deadline,
+                                         access.cancelled);
   if (result.ok())
     result.value = upload;
   else
@@ -250,6 +269,22 @@ ObjectReply Uploads::Retrieve(const BinaryAccess& access,
   auto result = Stored(objects_, access, id);
   if (result.ok()) result.value = Public(result.value);
   return result;
+}
+ObjectReply Uploads::RetrievePart(const BinaryAccess& access,
+                                  const std::string& id,
+                                  const std::string& part) {
+  const auto stored = Stored(objects_, access, id);
+  if (!stored.ok()) return stored;
+  auto pending = Pending(stored.value);
+  if (!pending.ok()) return pending;
+  const auto& parts = stored.value.Find("data")->GetArray("parts")->array;
+  if (!std::ranges::any_of(parts, [&](const Json& p) { return p.str == part; }))
+    return Corrupt();
+  auto row = ReadPart(objects_, access, id, part);
+  if (!row.ok()) return row;
+  auto result = std::move(Field(Field(row.value, "data"), "part"));
+  row.value = std::move(result);
+  return row;
 }
 ObjectReply Uploads::Cancel(const BinaryAccess& access, const std::string& id) {
   for (int attempt = 0; attempt < 32; ++attempt) {
@@ -279,8 +314,10 @@ ObjectReply Uploads::Cancel(const BinaryAccess& access, const std::string& id) {
 }
 
 UploadPart::UploadPart(ObjectStore& objects, BinaryAccess access,
-                       std::string upload_id, std::string_view content_type)
+                       std::string upload_id, std::string_view content_type,
+                       FileWrite* write)
     : objects_(objects),
+      write_(write),
       binary_(objects),
       access_(std::move(access)),
       upload_id_(std::move(upload_id)) {
@@ -290,10 +327,16 @@ UploadPart::UploadPart(ObjectStore& objects, BinaryAccess access,
     result_ = Invalid(checked.message(), "Content-Type");
     return;
   }
-  auto stored = Stored(objects_, access_, upload_id_);
-  result_ = stored.ok() ? Pending(stored.value) : stored;
-  if (!result_.ok()) return;
-  expires_ = stored.value.Find("data")->Find("upload")->GetInt("expires_at");
+  if (write_) {
+    result_ = write_->BeginMultipart(kUploadPartBytes);
+    if (!result_.ok()) return;
+  }
+  if (!write_ || !write_->LookupOnly()) {
+    auto stored = Stored(objects_, access_, upload_id_);
+    result_ = stored.ok() ? Pending(stored.value) : stored;
+    if (!result_.ok()) return;
+    expires_ = stored.value.Find("data")->Find("upload")->GetInt("expires_at");
+  }
   MultipartCallbacks callbacks{
       [this](const auto& part) { return BeginPart(part); },
       [this](auto bytes) { return Data(bytes); },
@@ -313,6 +356,7 @@ Status UploadPart::BeginPart(const MultipartPart& part) {
   if (seen_ || part.name != "data")
     return Failure(Invalid("Exactly one data part is required", "data"));
   seen_ = true;
+  if (write_ && write_->LookupOnly()) return {};
   const auto lifetime = expires_ - std::time(nullptr);
   if (lifetime <= 0)
     return Failure(Error(409, "upload_not_pending", "Upload is expired"));
@@ -329,6 +373,12 @@ Status UploadPart::Flush() {
   return {};
 }
 Status UploadPart::Data(std::string_view bytes) {
+  if (write_) {
+    if (!write_->Add(bytes))
+      return Failure(Error(413, "binary_capacity_exceeded",
+                           "Binary capacity exceeded"));
+    if (write_->LookupOnly()) return {};
+  }
   while (!bytes.empty()) {
     const auto count =
         std::min<uint64_t>(kBinaryChunkBytes - buffer_.size(), bytes.size());
@@ -358,6 +408,12 @@ ObjectReply UploadPart::Finish() {
   if (!parsed || !seen_ || !ended_) {
     if (result_.ok()) result_ = Invalid("Incomplete multipart data", "data");
     return result_;
+  }
+  if (write_) {
+    auto fields = Object();
+    result_ = write_->Bind("/v1/uploads/" + upload_id_ + "/parts", fields);
+    if (!result_.ok()) return result_;
+    if (auto old = write_->Replay()) return result_ = std::move(*old);
   }
   const auto id = Id("part_");
   if (id.empty()) {
@@ -389,11 +445,16 @@ ObjectReply UploadPart::Finish() {
     root.created_at = now;
     root.data =
         Object({{"format", String("q4t.upload_part.v1")}, {"part", part}});
-    const std::array parents{std::move(parent)};
+    std::vector<ObjectRequest> parents;
+    parents.push_back(std::move(parent));
+    if (write_) parents.push_back(write_->Receipt(id));
     result_ = binary_.Publish(access_, &stage_, std::move(root), parents);
     if (result_.ok()) result_.value = part;
     if (result_.commit_unknown || result_.code != "object_revision_conflict")
       return result_;
+    if (write_) {
+      if (auto old = write_->Replay()) return result_ = std::move(*old);
+    }
   }
   return result_;
 }
@@ -485,18 +546,8 @@ ObjectReply PublishUpload(ObjectStore& objects, const BinaryAccess& access,
   // The pending Upload protects all parts. Each read also pins exact chunks
   // while checking them; the final parent CAS defeats concurrent cancel/add.
   for (const auto& part : parts.array) {
-    auto metadata = objects.Execute(Request(access, part.str), access.deadline,
-                                     access.cancelled);
+    auto metadata = ReadPart(objects, access, id, part.str);
     if (!metadata.ok()) return metadata;
-    const auto* part_data = metadata.value.Find("data");
-    const auto* public_part = part_data ? part_data->Find("part") : nullptr;
-    if (!part_data || part_data->GetString("format") != "q4t.upload_part.v1" ||
-        !public_part || public_part->GetString("id") != part.str ||
-        public_part->GetString("object") != "upload.part" ||
-        public_part->GetString("upload_id") != id ||
-        public_part->GetInt("created_at", -1) !=
-            metadata.value.GetInt("created_at"))
-      return Corrupt();
     BinaryRead read;
     // Opening a read pin also checks the Part revision. Independent readers
     // can race on that revision before either has published the parent.

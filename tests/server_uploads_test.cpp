@@ -3,6 +3,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <barrier>
 #include <cstdlib>
 #include <ctime>
@@ -142,7 +143,8 @@ ObjectRequest Copy(const Json& stored) {
   return request;
 }
 std::string Http(ObjectStore& objects, const std::string& wire,
-                 HttpBodyBudget* occupied = nullptr) {
+                 HttpBodyBudget* occupied = nullptr,
+                 std::string scope = "client:uploads") {
   int sockets[2];
   if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, sockets))
     throw std::runtime_error("uploads socketpair");
@@ -150,7 +152,7 @@ std::string Http(ObjectStore& objects, const std::string& wire,
       cancel(kCancelBodyBudgetBytes);
   std::thread server([&] {
     detail::HttpResponseContext context(sockets[0]);
-    FileHttpRequest request(objects, Access());
+    FileHttpRequest request(objects, Access(scope));
     HttpBodyLease lease(occupied ? *occupied : normal);
     HttpBodyStream stream;
     HttpRequestHeaders headers;
@@ -159,8 +161,10 @@ std::string Http(ObjectStore& objects, const std::string& wire,
     int status = 400;
     const auto admit = [&] {
       if (IsCancellationRequest(method, target)) lease.SelectBudget(cancel);
-      preparation =
-          request.Prepare(method, target, headers.content_type, &stream);
+      preparation = request.Prepare(method, target, headers.content_type,
+                                    &stream, headers.accept,
+                                    headers.stored_write_key,
+                                    headers.sdk_retry_count != 0);
       headers.body_limit = request.WireLimit();
       if (!preparation.ok()) status = preparation.http_status;
       return preparation.ok();
@@ -211,7 +215,210 @@ Json JsonBody(const std::string& response) {
     throw std::runtime_error("HTTP response JSON");
   return result;
 }
+std::string Keyed(std::string path, const std::string& key,
+                  const std::string& body, std::string boundary = {},
+                  int retry = 0) {
+  auto wire =
+      Post(std::move(path), body,
+           boundary.empty() ? "application/json"
+                            : "multipart/form-data; boundary=" + boundary);
+  wire.insert(wire.find("Host:"),
+              (key.empty() ? "" : "Idempotency-Key: " + key + "\r\n") +
+                  "X-Stainless-Retry-Count: " + std::to_string(retry) + "\r\n");
+  return wire;
+}
+std::string FileForm(const std::string& data, std::string boundary = "p",
+                     std::string name = "record.txt",
+                     std::string mime = "text/plain") {
+  return "--" + boundary +
+         "\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+         "user_data\r\n--" +
+         boundary +
+         "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" +
+         name + "\"\r\nContent-Type: " + mime + "\r\n\r\n" + data + "\r\n--" +
+         boundary + "--\r\n";
+}
+bool Rejected(const std::string& response, const std::string& code) {
+  return response.starts_with("HTTP/1.1 409") &&
+         response.find("\r\nX-Should-Retry: false\r\n") != response.npos &&
+         response.find("\"code\":\"" + code + "\"") != response.npos;
+}
 }  // namespace
+
+Q4T_TEST(files_keyed_retry_scopes_bytes_metadata_and_deletion) {
+  Fixture fixture;
+  const std::string original("a\0b", 3);
+  const auto create = Keyed("/v1/files", "record", FileForm(original), "p");
+  const auto lookup = Keyed("/v1/files?q4t_replay_only=true", "record",
+                            FileForm(original, "new"), "new");
+  const auto code = "stored_write_outcome_unknown";
+  std::string file;
+  {
+    ObjectStore objects(fixture.options);
+    Q4T_CHECK(Rejected(Http(objects, lookup), code));
+    for (const auto& key : {"", "unused"}) {
+      Q4T_CHECK(Rejected(
+          Http(objects, Keyed("/v1/files", key, FileForm(original), "p", 1)),
+          code));
+    }
+    for (const auto& query : {"?q4t_replay_only=false", "?other=true",
+                              "?q4t_replay_only=true&q4t_replay_only=true"}) {
+      Q4T_CHECK(Http(objects, Keyed(std::string("/v1/files") + query, "record",
+                                    FileForm(original), "p"))
+                    .starts_with("HTTP/1.1 400"));
+    }
+    Q4T_CHECK(Http(objects, Keyed("/v1/files?q4t_replay_only=true", "",
+                                  FileForm(original), "p"))
+                  .starts_with("HTTP/1.1 400"));
+    Q4T_CHECK(Count(objects) == 0);
+    file = JsonBody(Http(objects, create)).GetString("id");
+    Q4T_CHECK(file.starts_with("file_") && Content(objects, file) == original);
+  }
+  ObjectStore objects(fixture.options);
+  const auto count = Count(objects);
+  for (const auto& post :
+       {create, lookup,
+        Keyed("/v1/files", "record", FileForm(original, "next"), "next", 1)}) {
+    Q4T_CHECK(JsonBody(Http(objects, post)).GetString("id") == file);
+  }
+  Q4T_CHECK(Rejected(Http(objects, lookup, nullptr, "client:other"), code));
+  for (const auto& body : {FileForm("aaa"), FileForm(original, "p", "b.txt"),
+                           FileForm(original, "p", "record.txt", "text/csv")}) {
+    Q4T_CHECK(Rejected(Http(objects, Keyed("/v1/files", "record", body, "p")),
+                       "idempotency_key_conflict"));
+  }
+  Q4T_CHECK(Rejected(
+      Http(objects, Keyed("/v1/uploads", "record", OutputJson(Body()))),
+      "idempotency_key_conflict"));
+  Q4T_CHECK(Count(objects) == count);
+  Q4T_CHECK(Ok(Files(objects).Erase(Access(), file)));
+  for (const auto& post : {create, lookup})
+    Q4T_CHECK(Rejected(Http(objects, post), "stored_result_unavailable"));
+  return true;
+}
+
+Q4T_TEST(uploads_receipts_bind_the_parent_and_never_repeat_completion) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto create = Keyed("/v1/uploads", "one", OutputJson(Body()));
+  const auto upload = JsonBody(Http(objects, create)).GetString("id");
+  Q4T_CHECK(upload.starts_with("upload_"));
+  auto reordered = Body();
+  std::reverse(reordered.object.begin(), reordered.object.end());
+  Set(&reordered, "q4t_replay_only", Boolean(true));
+  Q4T_CHECK(JsonBody(Http(objects,
+                          Keyed("/v1/uploads", "one", OutputJson(reordered))))
+                .GetString("id") == upload);
+  const auto path = "/v1/uploads/" + upload + "/parts";
+  const auto post = Keyed(path, "first", Wire("abc"), "p");
+  const auto lookup =
+      Keyed(path + "?q4t_replay_only=true", "first", Wire("abc"), "p");
+  const auto part = JsonBody(Http(objects, post)).GetString("id");
+  Q4T_CHECK(part.starts_with("part_"));
+  Q4T_CHECK(JsonBody(Http(objects, lookup)).GetString("id") == part);
+  Q4T_CHECK(Rejected(Http(objects, Keyed(path, "first", Wire("abd"), "p")),
+                     "idempotency_key_conflict"));
+  Uploads uploads(objects);
+  auto second = Create(uploads, Body());
+  Q4T_CHECK(Rejected(Http(objects, Keyed("/v1/uploads/" + second + "/parts",
+                                         "first", Wire("abc"), "p")),
+                     "idempotency_key_conflict"));
+  for (const auto& wire : {Keyed(path, "", Wire("abc"), "p", 1),
+                           Keyed("/v1/uploads", "", OutputJson(Body()), "", 1),
+                           Keyed(path, "missing", Wire("abc"), "p", 1)}) {
+    Q4T_CHECK(Rejected(Http(objects, wire), "stored_write_outcome_unknown"));
+  }
+  auto data = objects.Execute(Request(upload), Access().deadline);
+  Q4T_CHECK(Ok(data) &&
+            data.value.Find("data")->GetInt("received_bytes") == 3 &&
+            data.value.Find("data")->GetArray("parts")->array.size() == 1);
+  auto done = uploads.Complete(Access(), upload, CompleteBody({part}));
+  Q4T_CHECK(Ok(done) && Content(objects, done.value.Find("file")->GetString(
+                                             "id")) == "abc");
+  Q4T_CHECK(Rejected(Http(objects, lookup), "upload_not_pending"));
+  Q4T_CHECK(OutputJson(JsonBody(Http(objects, create))) ==
+            OutputJson(done.value));
+  return true;
+}
+
+Q4T_TEST(uploads_concurrent_same_key_publishes_one_part_and_one_file) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto create = [&](auto wire) {
+    std::barrier gate(4);
+    std::vector<std::string> replies(4);
+    std::vector<std::jthread> requests;
+    for (size_t i = 0; i < replies.size(); ++i)
+      requests.emplace_back([&, i] {
+        gate.arrive_and_wait();
+        replies[i] = Http(objects, wire);
+      });
+    requests.clear();
+    auto id = JsonBody(replies[0]).GetString("id");
+    for (const auto& reply : replies)
+      if (id.empty() || JsonBody(reply).GetString("id") != id)
+        throw std::runtime_error("inconsistent concurrent create receipt");
+    return id;
+  };
+  auto id = create(Keyed("/v1/uploads", "upload", OutputJson(Body())));
+  auto part =
+      create(Keyed("/v1/uploads/" + id + "/parts", "part", Wire("abc"), "p"));
+  auto file = create(Keyed("/v1/files", "file", FileForm("def"), "p"));
+  auto row = objects.Execute(Request(id), Access().deadline);
+  Q4T_CHECK(Ok(row) && row.value.Find("data")->GetInt("received_bytes") == 3 &&
+            row.value.Find("data")->GetArray("parts")->array.size() == 1);
+  Q4T_CHECK(Content(objects, file) == "def");
+  Q4T_CHECK(Ok(Uploads(objects).Complete(Access(), id, CompleteBody({part}))));
+  return true;
+}
+
+Q4T_TEST(uploads_recover_keyed_writes_after_interrupted_journal_apply) {
+  // Empty payloads put the first multi-object transaction at publication.
+  // The worker stops after applying the first mutation. Reopen the same
+  // directory and require the resource and receipt to reappear together.
+  for (const std::string kind : {"file", "upload", "part"}) {
+    Fixture fixture;
+    fixture.options.io_timeout_ms = 250;
+    std::string path = "/v1/uploads", body = OutputJson(Body(0)), boundary;
+    std::string upload;
+    if (kind == "file") {
+      path = "/v1/files";
+      body = FileForm("");
+      boundary = "p";
+    } else if (kind == "part") {
+      ObjectStore objects(fixture.options);
+      Uploads uploads(objects);
+      upload = Create(uploads, Body(0));
+      path += "/" + upload + "/parts";
+      body = Wire("");
+      boundary = "p";
+    }
+    {
+      Injection injection("--q4t-object-worker-apply-pause");
+      ObjectStore objects(fixture.options);
+      const auto failed = Http(objects, Keyed(path, kind, body, boundary));
+      Q4T_CHECK(failed.starts_with("HTTP/1.1 504") &&
+                failed.find(R"("code":"object_commit_unknown")") !=
+                    std::string::npos);
+      Reaped(objects);
+    }
+    ObjectStore reopened(fixture.options);
+    const auto found = Http(
+        reopened, Keyed(path + "?q4t_replay_only=true", kind, body, boundary));
+    const auto id = JsonBody(found).GetString("id");
+    Q4T_CHECK(id.starts_with(kind + "_"));
+    const auto count = Count(reopened);
+    const auto retry = Http(reopened, Keyed(path, kind, body, boundary, 1));
+    Q4T_CHECK(JsonBody(retry).GetString("id") == id &&
+              Count(reopened) == count);
+    if (kind == "part") {
+      auto row = reopened.Execute(Request(upload), Access().deadline);
+      Q4T_CHECK(Ok(row) &&
+                row.value.Find("data")->GetArray("parts")->array.size() == 1);
+    }
+  }
+  return true;
+}
 
 Q4T_TEST(uploads_fields_capacity_mime_defaults_and_scope) {
   Fixture fixture;

@@ -682,6 +682,33 @@ class ApplicationContract(unittest.TestCase):
         visit(bundled)
         self.assertEqual(bundled, json.loads((ROOT/'docs/serve-openapi-bundle-v1.json').read_text()))
 
+    def test_upload_lookup_uses_query_outside_multipart(self):
+        body = dict(bytes=6, filename='release.txt', mime_type='text/plain', purpose='user_data')
+        self.assertFalse(errors(dict(body, q4t_replay_only=True), 'upload_create'))
+        for bad in (False, None, 1, 'true'):
+            self.assertTrue(errors(dict(body, q4t_replay_only=bad), 'upload_create'))
+        for name, form in [('file_multipart', dict(file='raw', purpose='user_data')),
+                           ('upload_part_create', dict(data='raw'))]:
+            self.assertTrue(errors(dict(form, q4t_replay_only=True), name))
+        for spec in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            routes = json.loads((ROOT/'docs'/spec).read_bytes())['paths']
+            for path in ('/v1/files', '/v1/uploads', '/v1/uploads/{upload_id}/parts'):
+                with self.subTest(spec=spec, path=path):
+                    post = routes[path]['post']
+                    field, = [p for p in post['parameters'] if p['name'] == 'Idempotency-Key']
+                    self.assertEqual((field['in'], field['required']), ('header', False))
+                    validate = Draft202012Validator(field['schema']).is_valid
+                    self.assertTrue(validate('x' * 255))
+                    for key in ('', 'x' * 256, 'a,b', 'two words', 'key\n'):
+                        self.assertFalse(validate(key))
+                    query, = [p for p in post['parameters'] if p['name'] == 'q4t_replay_only']
+                    self.assertEqual((query['in'], query['required']), ('query', False))
+                    self.assertEqual(query['schema'], {'type': 'boolean', 'const': True})
+                    self.assertTrue({'200', '409', 'default'} <= post['responses'].keys())
+            for action in ('complete', 'cancel'):
+                post = routes['/v1/uploads/{upload_id}/'+action]['post']
+                self.assertEqual([p['name'] for p in post['parameters']], ['upload_id'])
+
     def test_task_receipts_require_true_and_keep_both_success_codes(self):
         batch = dict(input_file_id='file_a', endpoint='/v1/responses', completion_window='24h')
         definition = dict(data_source_config=dict(type='logs', metadata={}),

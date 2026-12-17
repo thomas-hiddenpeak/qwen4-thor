@@ -1,0 +1,34 @@
+{
+  "revision": 794,
+  "desired": "STOPPED",
+  "pair": {
+    "primary": {
+      "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+      "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+      "protocol": "9a8a826ec89bfc2ca922957389106f9cdf1aab3c3283ffd3336693f97f8abc04",
+      "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+      "openapi": "b7f2ea4bd079eb22d422ef3a082c8651841e83404047b98a1393a7fb84fd66f5",
+      "parameters": {
+        "/v1/files": [],
+        "/v1/uploads": [],
+        "/v1/uploads/{upload_id}/parts": [
+          "upload_id"
+        ]
+      }
+    },
+    "fallback": {
+      "manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+      "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+      "protocol": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+      "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+      "openapi": "b7f2ea4bd079eb22d422ef3a082c8651841e83404047b98a1393a7fb84fd66f5",
+      "parameters": {
+        "/v1/files": [],
+        "/v1/uploads": [],
+        "/v1/uploads/{upload_id}/parts": [
+          "upload_id"
+        ]
+      }
+    }
+  }
+}

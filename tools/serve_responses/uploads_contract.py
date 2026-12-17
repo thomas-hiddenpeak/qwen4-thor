@@ -13,6 +13,7 @@ MAX_PARTS = 8192
 
 
 def definitions():
+    from tools.serve_chat_storage.build_contract import replay_only
     from tools.serve_responses.build_contract import obj, ref, nullable
     from tools.serve_responses.files_contract import PURPOSES
     identity = dict(type='string', minLength=1, maxLength=128, pattern='^[A-Za-z0-9_-]+$')
@@ -35,7 +36,7 @@ def definitions():
                ['id', 'object', 'created_at', 'upload_id'])
     create = obj(dict(bytes=dict(type='integer', minimum=0, maximum=UPLOAD_BYTES),
         filename=dict(type='string', minLength=1, maxLength=1024),
-        mime_type=mime, purpose=dict(enum=PURPOSES),
+        mime_type=mime, purpose=dict(enum=PURPOSES), q4t_replay_only=replay_only(),
         expires_after=obj(dict(anchor=dict(const='created_at'),
             seconds=dict(type='integer', minimum=3600, maximum=2592000)), ['anchor', 'seconds'])),
         ['bytes', 'filename', 'mime_type', 'purpose'])

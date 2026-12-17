@@ -656,6 +656,11 @@ std::string ChatCapabilitiesJson(
          R"("retention":"until_explicit_delete","compaction_executor":true})"
          R"(,"files":{"profile":"q4t-files-v1","endpoint":"/v1/files",)"
          R"("create":true,"retrieve":true,"list":true,"delete":true,)"
+         R"("creation_receipt":{"header":"Idempotency-Key",)"
+         R"("lookup_query":"q4t_replay_only=true","retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"match":"same_client_key_metadata_and_file_bytes",)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("content":true,"multipart":true,"binary_streaming":true,)"
          R"("max_file_bytes":)" +
          std::to_string(kFileBytes) + R"(,"max_wire_bytes":)" +
@@ -691,6 +696,11 @@ std::string ChatCapabilitiesJson(
          R"("runtime_status":"/v1/config.vector_ingestion"})"
          R"(,"uploads":{"profile":"q4t-uploads-v1","endpoint":"/v1/uploads",)"
          R"("create":true,"parts":true,"complete":true,"cancel":true,)"
+         R"("creation_receipt":{"header":"Idempotency-Key",)"
+         R"("lookup_query":"q4t_replay_only=true","retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"operations":["create","parts"],"replay":"current_upload_or_pending_part",)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("max_bytes":8589934592,"max_part_bytes":67108864,)"
          R"("max_parts":8192,"max_manifest_chunks":16384,)"
          R"("expires_seconds":3600,"receipt_grace_seconds":86400,)"

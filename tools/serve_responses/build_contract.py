@@ -1403,7 +1403,8 @@ def add_openapi(paths, response, error):
 
     # Keyed creates return the current resource on recovery. This is also a
     # success response when the original creation was acknowledged with 201.
-    for path in ('/v1/batches', '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs'):
+    binary_writes = ('/v1/files', '/v1/uploads', '/v1/uploads/{upload_id}/parts')
+    for path in (*binary_writes, '/v1/batches', '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs'):
         post = paths[path]['post']
         post['parameters'].append(dict(name='Idempotency-Key', **{'in': 'header'}, required=False,
             description='Optional 24-hour receipt. To look up the current resource without creating '
@@ -1411,6 +1412,13 @@ def add_openapi(paths, response, error):
                         'original key and q4t_replay_only=true. A missing receipt does not prove '
                         'that the original request failed.',
             schema=dict(type='string', minLength=1, maxLength=255, **{'not': {'pattern': r'[^!-+\--~]'}})))
+        if path in binary_writes:
+            post['parameters'].append(dict(name='q4t_replay_only', **{'in': 'query'}, required=False,
+                schema=dict(type='boolean', const=True),
+                description='Look up only. Requires the original key, client, path and payload. '
+                            'Multipart boundaries may change. Send identical file bytes and metadata '
+                            'or the same part bytes. Parts are only recoverable on a pending upload. '
+                            'A positive X-Stainless-Retry-Count also prevents a new write.'))
         replies = post['responses']
         if '201' in replies:
             replies['200'] = dict(replies['201'], description='Current resource for an existing receipt')

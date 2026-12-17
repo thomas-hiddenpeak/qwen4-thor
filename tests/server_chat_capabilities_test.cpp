@@ -216,6 +216,16 @@ Q4T_TEST(chat_capabilities_files_separates_capacity_storage_and_consumption) {
       q4t::server::ChatCapabilitiesJson("m", false, true), &value));
   const auto* files = value.Find("files");
   Q4T_CHECK(files && files->GetString("profile") == "q4t-files-v1");
+  for (auto section : {"files", "uploads"}) {
+    const auto* group = value.Find(section);
+    const auto* receipt = group ? group->Find("creation_receipt") : nullptr;
+    Q4T_CHECK(receipt &&
+              receipt->GetString("header") == "Idempotency-Key" &&
+              receipt->GetString("lookup_query") == "q4t_replay_only=true" &&
+              receipt->GetInt("retention_seconds") == 86400 &&
+              receipt->GetString("missing_receipt") ==
+                  "stored_write_outcome_unknown");
+  }
   for (const auto* field :
        {"create", "retrieve", "list", "delete", "content", "multipart",
         "binary_streaming", "legacy_limits_preserved",

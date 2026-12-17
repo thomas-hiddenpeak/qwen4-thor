@@ -4,6 +4,7 @@
 #include <charconv>
 #include <ctime>
 
+#include "file_write.h"
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
@@ -71,8 +72,10 @@ ObjectReply Public(const Json& stored, bool* hidden = nullptr,
 
 FileUpload::FileUpload(ObjectStore& objects, BinaryAccess access,
                        std::string_view content_type,
-                       ContainerSink container_sink, uint64_t max_file_bytes)
+                       ContainerSink container_sink, uint64_t max_file_bytes,
+                       FileWrite* write)
     : container_sink_(std::move(container_sink)),
+      write_(write),
       max_file_bytes_(std::min<uint64_t>(max_file_bytes, kFileBytes)),
       binary_(objects),
       access_(std::move(access)) {
@@ -81,6 +84,10 @@ FileUpload::FileUpload(ObjectStore& objects, BinaryAccess access,
   if (!checked) {
     result_ = Invalid(checked.message(), "Content-Type");
     return;
+  }
+  if (write_) {
+    result_ = write_->BeginMultipart(max_file_bytes_);
+    if (!result_.ok()) return;
   }
   MultipartCallbacks callbacks{
       [this](const auto& part) { return BeginPart(part); },
@@ -129,6 +136,7 @@ Status FileUpload::BeginPart(const MultipartPart& part) {
     // This string is metadata only, even if it contains path separators.
     filename_ = part.filename;
     mime_type_ = part.content_type;
+    if (write_ && write_->LookupOnly()) return {};
     auto result = binary_.Begin(access_, max_file_bytes_, 3600, &stage_);
     if (!result.ok()) return Failure(std::move(result));
     buffer_.reserve(kBinaryChunkBytes);
@@ -157,6 +165,12 @@ Status FileUpload::Data(std::string_view bytes) {
           Invalid("Multipart text field exceeds byte limit", field_));
     text_.append(bytes);
     return {};
+  }
+  if (write_) {
+    if (!write_->Add(bytes))
+      return Failure(Error(413, "binary_capacity_exceeded",
+                           "Binary capacity exceeded"));
+    if (write_->LookupOnly()) return {};
   }
   while (!bytes.empty()) {
     const auto count =
@@ -253,9 +267,19 @@ ObjectReply FileUpload::Finish() {
     result_ = Invalid("This purpose requires a .jsonl file", "file");
     return result_;
   }
-  if (purpose_ == "batch" && stage_.manifest.bytes > (200ULL << 20)) {
+  const auto size = write_ ? write_->Bytes() : stage_.manifest.bytes;
+  if (purpose_ == "batch" && size > (200ULL << 20)) {
     result_ = Error(413, "file_too_large", "Batch input exceeds 200 MiB");
     return result_;
+  }
+  if (write_) {
+    auto fields = Object({{"filename", String(filename_)},
+                          {"purpose", String(purpose_)},
+                          {"mime_type", String(mime_type_)},
+                          {"file_ttl", Number(ttl)}});
+    result_ = write_->Bind("/v1/files", fields);
+    if (!result_.ok()) return result_;
+    if (auto old = write_->Replay()) return result_ = std::move(*old);
   }
   const auto id = NewObjectId(ObjectKind::kFile);
   if (id.empty()) {
@@ -276,7 +300,13 @@ ObjectReply FileUpload::Finish() {
   root.data = Object({{"format", String("q4t.file.v1")},
                       {"file", file},
                       {"mime_type", String(mime_type_)}});
-  result_ = binary_.Publish(access_, &stage_, std::move(root));
+  std::vector<ObjectRequest> parents;
+  if (write_) parents.push_back(write_->Receipt(id));
+  result_ = binary_.Publish(access_, &stage_, std::move(root), parents);
+  if (write_ && !result_.commit_unknown &&
+      result_.code == "object_revision_conflict") {
+    if (auto old = write_->Replay()) return result_ = std::move(*old);
+  }
   if (result_.ok()) result_.value = std::move(file);
   return result_;
 }

@@ -350,6 +350,13 @@ inline bool IsUploadCancellation(std::string_view method,
   return UploadMethodAllowed(method, target) &&
          target.substr(0, target.find('?')).ends_with("/cancel");
 }
+// Only these POSTs allocate a new resource. Completion and cancellation
+// already have a stable Upload ID and their own reconciliation rules.
+inline bool IsFileCreationTarget(std::string_view target) {
+  const auto path = target.substr(0, target.find('?'));
+  return path == "/v1/files" || path == "/v1/uploads" ||
+         (path.ends_with("/parts") && UploadMethodAllowed("POST", target));
+}
 inline bool IsVoiceTarget(std::string_view target) {
   const auto path = target.substr(0, target.find('?'));
   return path == "/v1/audio/voices" || path.starts_with("/v1/audio/voices/") ||

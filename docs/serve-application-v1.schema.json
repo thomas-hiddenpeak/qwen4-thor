@@ -65939,6 +65939,10 @@
             "evals"
           ]
         },
+        "q4t_replay_only": {
+          "const": true,
+          "description": "q4t lookup only. Requires the original Idempotency-Key and the same client, request target and body. Never starts a new write."
+        },
         "expires_after": {
           "type": "object",
           "properties": {

@@ -715,6 +715,7 @@ set(protocol_inputs
   include/q4t/server/file_limits.h
   src/server/files.cpp
   include/q4t/server/files_http.h
+  src/server/file_write.h
   src/server/files_http.cpp
   src/server/object_protocol.h
   src/server/response_checkpoint.h

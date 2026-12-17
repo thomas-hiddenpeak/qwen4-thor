@@ -19,11 +19,12 @@ void SendPinnedBinary(int fd, BinaryStore& binary, const BinaryAccess& access,
 // actual engine and model-free CPU transport fixtures; no secondary web app.
 class FileHttpRequest {
  public:
-  FileHttpRequest(ObjectStore& objects, BinaryAccess access)
-      : objects_(objects), access_(std::move(access)) {}
+  FileHttpRequest(ObjectStore& objects, BinaryAccess access);
   ~FileHttpRequest();
   ObjectReply Prepare(std::string_view method, std::string_view target,
-                      std::string_view content_type, HttpBodyStream* stream, std::string_view accept = {});
+                      std::string_view content_type, HttpBodyStream* stream,
+                      std::string_view accept = {},
+                      std::string_view write_key = {}, bool sdk_retry = false);
   ObjectReply PrepareChatKit(std::string_view token,
                              std::string_view content_type,
                              HttpBodyStream* stream,
@@ -53,6 +54,7 @@ class FileHttpRequest {
   void ServeUpload(int fd);
   ObjectStore& objects_;
   BinaryAccess access_;
+  std::unique_ptr<class FileWrite> write_;
   std::string method_, id_;
   io::Json query_;
   bool collection_ = false, content_ = false;

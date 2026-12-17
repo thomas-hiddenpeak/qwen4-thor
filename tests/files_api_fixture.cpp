@@ -327,7 +327,9 @@ int FilesApiFixture(int argc, char** argv) {
                                   [&] { return stopping.load(); }};
               file = std::make_unique<FileHttpRequest>(objects, access);
               preparation = file->Prepare(method, target, headers.content_type,
-                                          &stream, headers.accept);
+                                          &stream, headers.accept,
+                                          headers.stored_write_key,
+                                          headers.sdk_retry_count != 0);
               if (!preparation.ok()) {
                 failure = preparation.http_status;
                 return false;

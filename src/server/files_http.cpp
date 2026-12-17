@@ -4,6 +4,7 @@
 
 #include "chatkit_attachments.h"
 #include "containers_internal.h"
+#include "file_write.h"
 #include "q4t/io/base64.h"
 #include "q4t/server/http_accept.h"
 #include "q4t/server/http_framing.h"
@@ -43,15 +44,20 @@ ObjectReply SkillContentJson(std::string_view accept, bool* json) {
   *json = text.PreferredTo(zip);
   return {};
 }
-void Reply(int fd, const ObjectReply& reply, const BinaryAccess& access) {
+void Reply(int fd, const ObjectReply& reply, const BinaryAccess& access,
+           bool keyed = false) {
   if (reply.ok())
     detail::SendSimple(fd, 200, "OK", OutputJson(reply.value),
                        "application/json", {access.deadline});
-  else
+  else {
+    // An SDK retry must not obscure a conflict or a lost write outcome.
+    detail::WriteOptions options{access.deadline};
+    options.suppress_automatic_retry = keyed;
     detail::SendError(fd, reply.http_status, reply.ClientMessage(),
-                      {access.deadline}, reply.ClientCode(),
+                      options, reply.ClientCode(),
                       reply.value.GetString("param"),
                       reply.value.GetString("allow"));
+  }
 }
 void ListReply(int fd, const ObjectReply& reply, const BinaryAccess& access) {
   if (!reply.ok()) {
@@ -85,6 +91,9 @@ void ListReply(int fd, const ObjectReply& reply, const BinaryAccess& access) {
       {access.deadline}, "application/json");
 }
 }  // namespace
+
+FileHttpRequest::FileHttpRequest(ObjectStore& objects, BinaryAccess access)
+    : objects_(objects), access_(std::move(access)) {}
 
 FileHttpRequest::~FileHttpRequest() {
   // Known private staging only. A lost publication receipt refuses cleanup;
@@ -164,7 +173,31 @@ ObjectReply FileHttpRequest::Prepare(std::string_view method,
                                      std::string_view target,
                                      std::string_view content_type,
                                      HttpBodyStream* stream,
-                                     std::string_view accept) {
+                                     std::string_view accept,
+                                     std::string_view write_key,
+                                     bool sdk_retry) {
+  if (method == "POST" && IsFileCreationTarget(target)) {
+    // A query selector is known before streaming. Old engines reject the
+    // query, even when an intermediary drops the Idempotency-Key header.
+    bool lookup = sdk_retry;
+    const auto split = target.find('?');
+    if (split != target.npos && split + 1 < target.size()) {
+      auto query = ParseApplicationQuery(target.substr(split + 1));
+      if (!query.ok()) return query;
+      if (query.value.object.size() != 1 ||
+          query.value.GetString("q4t_replay_only") != "true" ||
+          write_key.empty()) {
+        auto error = Error(400, "invalid_request",
+                           "Lookup requires q4t_replay_only=true and a key");
+        error.value = Object({{"param", String("query")}});
+        return error;
+      }
+      lookup = true;
+      target = target.substr(0, split);
+    }
+    if (lookup || !write_key.empty())
+      write_ = std::make_unique<FileWrite>(objects_, access_, write_key, lookup);
+  }
   if (IsSkillTarget(target)) {
     const auto route = ParseSkillRoute(target);
     if (method == "GET" && (route.kind == SkillRouteKind::kContent ||
@@ -217,7 +250,9 @@ ObjectReply FileHttpRequest::Prepare(std::string_view method,
   query_ = std::move(query.value);
   if (collection_ && method == "POST") {
     wire_limit_ = kFileWireBytes;
-    upload_ = std::make_unique<FileUpload>(objects_, access_, content_type);
+    upload_ = std::make_unique<FileUpload>(objects_, access_, content_type,
+                                           FileUpload::ContainerSink{},
+                                           kFileBytes, write_.get());
     if (!upload_->Result().ok()) return upload_->Result();
     PrepareFileStream(stream);
   } else {
@@ -238,6 +273,7 @@ void FileHttpRequest::PrepareFileStream(HttpBodyStream* stream) {
   stream->reservation_bytes = kFileWorkingBytes;
   stream->max_metadata_bytes = 16ULL << 20;
   stream->consume = [this, stream](auto bytes, auto deadline) {
+    if (write_) access_.deadline = std::min(access_.deadline, deadline);
     const auto result = upload_->Feed(bytes, deadline);
     if (!result.ok()) {
       stream->failure_status = result.http_status;
@@ -437,7 +473,7 @@ void FileHttpRequest::Serve(int fd) {
     return;
   }
   if (upload_) {
-    Reply(fd, upload_->Finish(), access_);
+    Reply(fd, upload_->Finish(), access_, write_ != nullptr);
     return;
   }
   if (!container_target_.empty()) {
@@ -496,12 +532,14 @@ ObjectReply FileHttpRequest::PrepareUpload(std::string_view method,
     upload_action_ = tail.substr(slash + 1);
   }
   if (upload_action_ == "parts") {
-    part_ = std::make_unique<UploadPart>(objects_, access_, id_, content_type);
+    part_ = std::make_unique<UploadPart>(objects_, access_, id_, content_type,
+                                        write_.get());
     if (!part_->Result().ok()) return part_->Result();
     stream->max_bytes = wire_limit_ = kUploadPartWireBytes;
     stream->reservation_bytes = kFileWorkingBytes;
     stream->max_metadata_bytes = 16ULL << 20;
     stream->consume = [this, stream](auto bytes, auto deadline) {
+      if (write_) access_.deadline = std::min(access_.deadline, deadline);
       const auto result = part_->Feed(bytes, deadline);
       if (!result.ok()) {
         stream->failure_status = result.http_status;
@@ -536,8 +574,9 @@ ObjectReply FileHttpRequest::PrepareUpload(std::string_view method,
                                   : kFileWorkingBytes;
   stream->failure_status = 415;
   stream->failure_code = "unsupported_media_type";
-  stream->consume = [this, body_allowed](auto bytes, auto) {
+  stream->consume = [this, body_allowed](auto bytes, auto deadline) {
     if (!body_allowed) return false;
+    if (write_) access_.deadline = std::min(access_.deadline, deadline);
     json_body_.append(bytes);
     return true;
   };
@@ -546,7 +585,7 @@ ObjectReply FileHttpRequest::PrepareUpload(std::string_view method,
 
 void FileHttpRequest::ServeUpload(int fd) {
   if (part_) {
-    Reply(fd, part_->Finish(), access_);
+    Reply(fd, part_->Finish(), access_, write_ != nullptr);
     return;
   }
   Json body = Object();
@@ -566,7 +605,16 @@ void FileHttpRequest::ServeUpload(int fd) {
   Uploads uploads(objects_);
   ObjectReply result;
   if (upload_action_ == "create") {
-    result = uploads.Create(access_, body);
+    if (write_) {
+      auto bound = write_->Bind("/v1/uploads", body);
+      if (!bound.ok()) return Reply(fd, bound, access_, true);
+      if (auto old = write_->Replay()) return Reply(fd, *old, access_, true);
+    }
+    result = uploads.Create(access_, body, write_.get());
+    if (write_ && !result.commit_unknown &&
+        result.code == "object_revision_conflict") {
+      if (auto old = write_->Replay()) result = std::move(*old);
+    }
   } else if (upload_action_ == "complete") {
     result = uploads.Complete(access_, id_, body);
   } else {
@@ -574,7 +622,7 @@ void FileHttpRequest::ServeUpload(int fd) {
                  ? uploads.Cancel(access_, id_)
                  : Error(400, "invalid_request", "Cancel has no body fields");
   }
-  Reply(fd, result, access_);
+  Reply(fd, result, access_, write_ != nullptr);
 }
 void FileHttpRequest::Content(int fd) {
   Files files(objects_);
