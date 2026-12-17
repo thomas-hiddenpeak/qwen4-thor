@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A07、A08、A10、A12、N05、Q01 和 Q02 的会话与通话重试保护
+
+[会话与资源的 28 个写操作](evidence/serve-session-write-retry-20261218/README.md)已补上 SDK 重试保护。一次模型启动、41 次 TLS 请求中，ChatKit 会话与 Realtime 凭据首次签发后模拟断线，两次重试均以 409 停止。取消、读取和另一租户的 Chat 正常。[写入恢复矩阵](evidence/serve-session-write-retry-20261218/matrix.csv)现有 2,277 行，覆盖两套 OpenAPI 声明保护头的 108 个写操作和六版 SDK。保留前 1,995 行，新增[会话、通话及资源重试](evidence/serve-session-write-retry-20261218/README.md)的 280 组通用 SDK 离线对照和 2 组专用方法实机丢包。rev794 尚未包含这组保护，仍需关闭写重试与自动跳转。下次综合发行在同版入口与主备包上核对签发、取消和回退，预计增加 5 至 10 分钟。
+
 ## A01、A08、A10、A12 和 Q01 的已存视觉分段校验
 
 [已存 Chat 图片与视频帧](evidence/serve-stored-visual-sources-20261218/README.md)在分页读取和整轮恢复时使用相同的来源规则。四版 Python SDK 的 232 次读取中，48 次合法内容保持不变，184 次原先误收的异常被拒绝。Python 和 Node 整轮恢复判定一致。使用同版仓库的分页助手、schema 和扩展校验器即可，无需设备发行。其他类型的消息和运行时投影继续保留。

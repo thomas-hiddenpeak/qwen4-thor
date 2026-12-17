@@ -393,6 +393,74 @@ Q4T_TEST(http_vector_writes_preserve_retry_count_on_mutations_only) {
   return true;
 }
 
+Q4T_TEST(http_session_resource_retry_is_bound_to_method_and_route) {
+  using namespace q4t::server;
+  auto guarded = [](std::string_view method, std::string_view path) {
+    return IsUnreceiptedMediaWrite(method, path) ||
+           IsUnreceiptedApplicationWrite(method, path);
+  };
+  for (auto path : {
+           "/v1/videos/characters",
+           "/v1/chatkit/sessions",
+           "/v1/audio/voice_consents",
+           "/v1/audio/voice_consents/cons_a",
+           "/v1/audio/voices",
+           "/v1/live/sessions",
+           "/v1/live/sessions/live_a/reject",
+           "/v1/live/sessions/live_a/accept",
+           "/v1/live/sessions/live_a/hangup",
+           "/v1/realtime/calls/rtc_a/hangup",
+           "/v1/realtime/client_secrets",
+           "/v1/realtime/translations/client_secrets",
+           "/v1/realtime/transcription_sessions",
+           "/v1/realtime/sessions",
+           "/v1/realtime/calls",
+           "/v1/realtime/translations/calls",
+           "/v1/realtime/calls/rtc_a/accept",
+           "/v1/live/sessions/live_a/refer",
+           "/v1/realtime/calls/rtc_a/refer",
+           "/v1/realtime/calls/rtc_a/reject",
+           "/v1/live/sessions/live_a/fork"}) {
+    Q4T_CHECK(guarded("POST", path));
+    Q4T_CHECK(!guarded("GET", path));
+  }
+  HttpRequestHeaders headers;
+  std::string body;
+  for (auto path : {
+           "/v1/evals/eval_one",
+           "/v1/evals/eval_one/runs/evalrun_a",
+           "/v1/chatkit/threads/cthr_a",
+           "/v1/responses/resp_a",
+           "/v1/audio/voice_consents/cons_a",
+           "/v1/audio/voices/voice_a",
+           "/v1/realtime/traces/trace_a"}) {
+    Q4T_CHECK(guarded("DELETE", path));
+    Q4T_CHECK(!guarded("GET", path));
+    const auto start =
+        std::string("DELETE ") + path + " HTTP/1.1\r\nHost: local\r\n";
+    const std::string count = "X-Stainless-Retry-Count: 2\r\n";
+    Q4T_CHECK(Read(start + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 2);
+    Q4T_CHECK(!Read(start + count + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+    Q4T_CHECK(Read(start + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 0);
+  }
+  Q4T_CHECK(guarded("DELETE", "/v1/responses/resp_a?beta=true"));
+  for (auto path : {"/v1/chatkit/sessions/cksess_a/cancel",
+                    "/v1/chatkit", "/v1/chatkit/attachments",
+                    "/v1/evals/eval_one/runs/evalrun_a/cancel",
+                    "/v1/responses/resp_a/cancel", "/v1/responses/compact",
+                    "/v1/audio/speech", "/v1/audio/transcriptions",
+                    "/v1/live/sessions/live_/fork",
+                    "/v1/realtime/calls/rtc_/accept"}) {
+    Q4T_CHECK(!guarded("POST", path));
+    Q4T_CHECK(!guarded("DELETE", path));
+  }
+  Q4T_CHECK(!guarded("POST", "/v1/evals/eval_one/runs/evalrun_a"));
+  return true;
+}
+
 Q4T_TEST(http_file_resource_retry_count_is_scoped_before_streaming) {
   using namespace q4t::server;
   for (auto path : {"/v1/skills", "/v1/skills/skill_a",

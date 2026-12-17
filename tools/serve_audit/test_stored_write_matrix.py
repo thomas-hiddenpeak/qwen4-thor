@@ -430,7 +430,7 @@ class FileResourceWrites(unittest.TestCase):
             cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
                            for r in csv.DictReader(source)}
 
-    def test_each_declared_write_has_six_clients(self):
+    def test_file_resource_rows(self):
         e = matrix.EVIDENCE
         self.assertTrue(self.table.encode().startswith((e/matrix.VECTORS/'matrix.csv').read_bytes()))
         self.assertEqual((e/matrix.FILE_RESOURCES/'matrix.csv').read_bytes(), self.table.encode())
@@ -443,17 +443,6 @@ class FileResourceWrites(unittest.TestCase):
                          {'resource':90, 'sdk_post':6, 'sdk_delete':4})
         self.assertTrue(all(r['source']=='cpu_tls_sdk' and r['retry_counts']=='0 1'
                             and r['outcome']=='409/'+matrix.UNKNOWN for r in added))
-        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
-        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
-            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
-            endpoints = {(method.upper(), path) for path, entries in paths.items()
-                         for method, op in entries.items() if any(
-                             arg.get('in') == 'header' and arg['name'] in
-                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
-                             for arg in op.get('parameters', []))}
-            self.assertEqual(len(endpoints), 80)
-            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
-                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
 
     def test_reject_missing_attempts_retargeting_and_incorrect_write_results(self):
         def reject(mutate):
@@ -489,3 +478,57 @@ class FileResourceWrites(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     list(matrix.file_resource_rows(matrix.sdk_index(matrix.EVIDENCE),
                                                    self.methods, data))
+
+
+class SessionResourceWrites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = matrix.EVIDENCE/matrix.SESSION_WRITES
+        cls.observed = {'routes':json.loads((folder/'routes.json').read_bytes())}
+        for key in ('observation', 'wire', 'clients'):
+            cls.observed[key] = json.loads(gzip.decompress((folder/(key+'.json.gz')).read_bytes()))
+        cls.table = matrix.with_sessions(observed=cls.observed)
+
+    def test_each_declared_write_has_six_clients(self):
+        e = matrix.EVIDENCE
+        self.assertTrue(self.table.encode().startswith((e/matrix.FILE_RESOURCES/'matrix.csv').read_bytes()))
+        self.assertEqual((e/matrix.SESSION_WRITES/'matrix.csv').read_bytes(), self.table.encode())
+        rows = list(csv.DictReader(io.StringIO(self.table)))
+        self.assertEqual(len(rows), 2277)
+        added = rows[1995:]
+        self.assertEqual(Counter(r['source'] for r in added), {'offline_sdk':280, 'thor_tls':2})
+        self.assertEqual(Counter(r['sdk_access'] for r in added),
+                         {'sdk_post':210, 'sdk_delete':70, 'resource':2})
+        self.assertTrue(all(r['outcome']=='409/'+matrix.UNKNOWN and r['retry_counts']=='0 1'
+                            and r['http_attempts']=='2' for r in added))
+        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
+        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
+            endpoints = {(method.upper(), path) for path, entries in paths.items()
+                         for method, op in entries.items() if any(
+                             arg.get('in') == 'header' and arg['name'] in
+                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
+                             for arg in op.get('parameters', []))}
+            self.assertEqual(len(endpoints), 108)
+            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
+                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
+
+    def test_reject_misleading_attempts_and_changed_targets(self):
+        def reject(mutate):
+            data = deepcopy(self.observed)
+            business = data['observation']['after']['business']
+            rows = {r['name']:r for r in business['requests']}
+            mutate(data, business['lost'], rows)
+            with self.assertRaises(ValueError):
+                list(matrix.session_rows(matrix.sdk_index(matrix.EVIDENCE), data))
+        reject(lambda d, r, p: d['clients'].pop(NODE))
+        reject(lambda d, r, p: d['clients'][PYTHON]['reports']['async'][0][2].append('2'))
+        reject(lambda d, r, p: d['routes'][0].update(beta='chatkit_beta=v1'))
+        reject(lambda d, r, p: p['guard-2'].update(method='POST'))
+        reject(lambda d, r, p: p['lost-session-0'].update(status=409))
+        reject(lambda d, r, p: p['lost-secret-1'].update(tenant='beta'))
+        reject(lambda d, r, p: p['lost-session-1'].update(retry=[]))
+        reject(lambda d, r, p: r['secret'].update(issued=False))
+        reject(lambda d, r, p: r['session']['attempts'][1].update(count=0))
+        reject(lambda d, r, p: d['wire'].update({'lost-session-1.request':'{}'}))
+        reject(lambda d, r, p: d['wire'].update({'lost-secret-0.wire':'{"value":"sensitive"}'}))

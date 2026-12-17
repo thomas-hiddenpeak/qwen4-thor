@@ -788,6 +788,16 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             sessions->GetString("artifact_delete") == "reject" &&
             sessions->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
+  const auto* media = caps.Find("session_resource_retry");
+  Q4T_CHECK(media && media->GetString("header") == "X-Stainless-Retry-Count");
+  Q4T_CHECK(media->GetString("positive_count") ==
+            "stored_write_outcome_unknown");
+  for (auto key : {"chatkit_session_create", "chatkit_thread_delete",
+                   "response_delete", "eval_and_run_delete",
+                   "video_character_create", "voice_and_consent_writes",
+                   "realtime_credentials", "realtime_trace_delete",
+                   "live_and_realtime_call_controls"})
+    Q4T_CHECK(media->GetBool(key));
   const auto* writes = caps.Find("application_write_retry");
   Q4T_CHECK(writes &&
             writes->GetString("header") == "X-Stainless-Retry-Count" &&

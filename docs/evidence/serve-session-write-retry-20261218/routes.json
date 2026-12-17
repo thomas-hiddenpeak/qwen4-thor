@@ -1,0 +1,170 @@
+[
+  {
+    "method": "POST",
+    "template": "/v1/videos/characters",
+    "uri": "/v1/videos/characters",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/evals/{eval_id}",
+    "uri": "/v1/evals/eval_one",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/evals/{eval_id}/runs/{run_id}",
+    "uri": "/v1/evals/eval_one/runs/evalrun_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/chatkit/sessions",
+    "uri": "/v1/chatkit/sessions",
+    "beta": "chatkit_beta=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/chatkit/threads/{thread_id}",
+    "uri": "/v1/chatkit/threads/cthr_a",
+    "beta": "chatkit_beta=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/responses/{response_id}",
+    "uri": "/v1/responses/resp_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/audio/voice_consents",
+    "uri": "/v1/audio/voice_consents",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/audio/voice_consents/{consent_id}",
+    "uri": "/v1/audio/voice_consents/cons_a",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/audio/voice_consents/{consent_id}",
+    "uri": "/v1/audio/voice_consents/cons_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/audio/voices",
+    "uri": "/v1/audio/voices",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/audio/voices/{voice_id}",
+    "uri": "/v1/audio/voices/voice_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions",
+    "uri": "/v1/live/sessions",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions/{session_id}/reject",
+    "uri": "/v1/live/sessions/live_a/reject",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions/{session_id}/accept",
+    "uri": "/v1/live/sessions/live_a/accept",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions/{session_id}/hangup",
+    "uri": "/v1/live/sessions/live_a/hangup",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/calls/{call_id}/hangup",
+    "uri": "/v1/realtime/calls/rtc_a/hangup",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/client_secrets",
+    "uri": "/v1/realtime/client_secrets",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/translations/client_secrets",
+    "uri": "/v1/realtime/translations/client_secrets",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/transcription_sessions",
+    "uri": "/v1/realtime/transcription_sessions",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/sessions",
+    "uri": "/v1/realtime/sessions",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/calls",
+    "uri": "/v1/realtime/calls",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/translations/calls",
+    "uri": "/v1/realtime/translations/calls",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/calls/{call_id}/accept",
+    "uri": "/v1/realtime/calls/rtc_a/accept",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions/{session_id}/refer",
+    "uri": "/v1/live/sessions/live_a/refer",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/calls/{call_id}/refer",
+    "uri": "/v1/realtime/calls/rtc_a/refer",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/realtime/calls/{call_id}/reject",
+    "uri": "/v1/realtime/calls/rtc_a/reject",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/live/sessions/{session_id}/fork",
+    "uri": "/v1/live/sessions/live_a/fork",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/realtime/traces/{trace_id}",
+    "uri": "/v1/realtime/traces/trace_a",
+    "beta": null
+  }
+]

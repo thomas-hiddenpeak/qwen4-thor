@@ -1104,6 +1104,31 @@ def openapi():
             "Write conflict or unknown outcome. Reconcile the original request before resubmitting."))
     from tools.serve_protocol.voice_contract import add_voice_routes
     add_voice_routes(paths, response, error)
+    # Explicit operations only. Live also has WebSocket endpoints on the same
+    # paths. The POST aliases for Evals cancellation must stay retryable.
+    controls = ("accept", "reject", "refer", "hangup")
+    guarded_posts = (
+        "chatkit/sessions", "videos/characters", "audio/voices", "audio/voice_consents",
+        "audio/voice_consents/{consent_id}", "live/sessions", "live/sessions/{session_id}/fork",
+        "realtime/calls", "realtime/translations/calls", "realtime/sessions",
+        "realtime/transcription_sessions", "realtime/client_secrets",
+        "realtime/translations/client_secrets",
+        *("live/sessions/{session_id}/" + action for action in controls),
+        *("realtime/calls/{call_id}/" + action for action in controls))
+    guarded_deletes = (
+        "audio/voices/{voice_id}", "audio/voice_consents/{consent_id}",
+        "chatkit/threads/{thread_id}", "realtime/traces/{trace_id}",
+        "evals/{eval_id}", "evals/{eval_id}/runs/{run_id}", "responses/{response_id}")
+    for method, endpoints in (("post", guarded_posts), ("delete", guarded_deletes)):
+        for endpoint in endpoints:
+            op = paths["/v1/" + endpoint][method]
+            op["parameters"].append(dict(name="X-Stainless-Retry-Count", **{"in": "header"},
+                required=False, schema=dict(type="integer", minimum=0, maximum=4294967295),
+                description="Omission or zero starts a write. A positive count prevents a new "
+                            "write or outbound action. No receipt is issued."))
+            op["responses"]["409"] = response(error,
+                "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. "
+                "Check the original outcome before resubmitting. Other conflicts may also return 409.")
     paths["/v1/responses"]["get"] = dict(
         operationId="v1_responses_websocket",
         description=("Persistent Responses WebSocket. Each response.create uses the native "

@@ -13265,7 +13265,19 @@
     "/v1/videos/characters": {
       "post": {
         "operationId": "post_v1_videos_characters",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -13288,6 +13300,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -14007,6 +14047,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -14031,6 +14082,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -14485,6 +14564,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -14509,6 +14599,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -15286,6 +15404,17 @@
               "type": "string",
               "const": "chatkit_beta=v1"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -15310,6 +15439,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -15642,6 +15799,17 @@
               "type": "string",
               "const": "chatkit_beta=v1"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -15666,6 +15834,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -21398,6 +21594,17 @@
             },
             "example": "responses_multi_agent=v1",
             "description": "Comma-separated feature selectors. responses_multi_agent=v1 selects hosted multi-agent execution and typed history."
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -21422,6 +21629,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -23654,7 +23889,19 @@
       },
       "post": {
         "operationId": "post_v1_audio_voice_consents",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -23731,6 +23978,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -23779,6 +24054,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -23831,6 +24117,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -23995,6 +24309,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24063,6 +24388,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -24072,7 +24425,19 @@
     "/v1/audio/voices": {
       "post": {
         "operationId": "post_v1_audio_voices",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -24164,6 +24529,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24317,6 +24710,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24359,6 +24763,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24482,7 +24914,19 @@
     "/v1/live/sessions": {
       "post": {
         "operationId": "post_v1_live_sessions",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "201": {
             "description": "Live session created",
@@ -24505,6 +24949,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24611,6 +25083,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24619,6 +25102,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24673,6 +25184,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24681,6 +25203,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24735,6 +25285,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24743,6 +25304,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24787,6 +25376,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -24795,6 +25395,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -24830,7 +25458,19 @@
     "/v1/realtime/client_secrets": {
       "post": {
         "operationId": "post_v1_realtime_client_secrets",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -24879,6 +25519,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -24898,7 +25566,19 @@
     "/v1/realtime/translations/client_secrets": {
       "post": {
         "operationId": "post_v1_realtime_translations_client_secrets",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -24921,6 +25601,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -25037,7 +25745,19 @@
     "/v1/realtime/transcription_sessions": {
       "post": {
         "operationId": "post_v1_realtime_transcription_sessions",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -25171,6 +25891,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -25268,7 +26016,19 @@
     "/v1/realtime/sessions": {
       "post": {
         "operationId": "post_v1_realtime_sessions",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -25488,6 +26248,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -25639,7 +26427,19 @@
     "/v1/realtime/calls": {
       "post": {
         "operationId": "post_v1_realtime_calls",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "201": {
             "description": "WebRTC SDP answer",
@@ -25664,6 +26464,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -25746,7 +26574,19 @@
     "/v1/realtime/translations/calls": {
       "post": {
         "operationId": "post_v1_realtime_translations_calls",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
+          }
+        ],
         "responses": {
           "201": {
             "description": "WebRTC SDP answer",
@@ -25771,6 +26611,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -25862,6 +26730,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -25870,6 +26749,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -25924,6 +26831,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -25932,6 +26850,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -25986,6 +26932,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -25994,6 +26951,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -26048,6 +27033,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -26056,6 +27052,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -26172,6 +27196,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -26196,6 +27231,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -26639,6 +27702,17 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{1,128}$"
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count prevents a new write or outbound action. No receipt is issued."
           }
         ],
         "responses": {
@@ -26681,6 +27755,34 @@
           },
           "default": {
             "description": "Native API error",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/serve-transport-v1.schema.json/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the original outcome before resubmitting. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
