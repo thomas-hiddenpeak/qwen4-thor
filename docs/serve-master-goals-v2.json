@@ -5695,7 +5695,8 @@
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
         "evidence/serve-application-write-guard-20261218/README.md",
-        "evidence/serve-sdk-registry-resources-20261218/README.md"
+        "evidence/serve-sdk-registry-resources-20261218/README.md",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10541,7 +10542,8 @@
         "evidence/serve-recovered-item-identity-20261217/README.md",
         "evidence/serve-sealed-mcp-input-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
-        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12277,7 +12279,8 @@
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
         "evidence/serve-application-write-guard-20261218/README.md",
-        "evidence/serve-sdk-registry-resources-20261218/README.md"
+        "evidence/serve-sdk-registry-resources-20261218/README.md",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15353,7 +15356,8 @@
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
-        "evidence/serve-application-write-guard-20261218/README.md"
+        "evidence/serve-application-write-guard-20261218/README.md",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -18556,7 +18560,8 @@
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
         "evidence/serve-application-write-guard-20261218/README.md",
-        "evidence/serve-sdk-registry-resources-20261218/README.md"
+        "evidence/serve-sdk-registry-resources-20261218/README.md",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21022,7 +21027,8 @@
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
         "evidence/serve-application-write-guard-20261218/README.md",
-        "evidence/serve-sdk-registry-resources-20261218/README.md"
+        "evidence/serve-sdk-registry-resources-20261218/README.md",
+        "evidence/serve-vector-write-retry-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32329,6 +32335,17 @@
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-application-write-guard-20261218/change-validation.json",
         "remaining": "Disable automatic retries for these operations on rev794. Include the engine and ingress together at the next integrated release. Check a delayed thread edit and delete, automation invocation and webhook rotation on both roles."
+      },
+      {
+        "condition": "Rely on automatic retry suppression for vector stores, file associations and batch creation.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-vector-write-retry-20261218/change-validation.json",
+        "remaining": "Disable automatic retries for these writes on rev794. Test detach, reattach, a late delete and subsequent retrieval with the matching engine and ingress in the next integrated pair."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -37326,6 +37343,29 @@
           "offline_sdk": 60,
           "empty_body_cpu_gateway_chains": 30,
           "matrix": "evidence/serve-sdk-registry-resources-20261218/matrix.csv",
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "vector_write_retry": {
+          "level": 2,
+          "evidence": "evidence/serve-vector-write-retry-20261218/README.md",
+          "verification": "evidence/serve-vector-write-retry-20261218/change-validation.json",
+          "source_base": "19b0fdf5840b55dd5d7ab9956f9539841fc25a49",
+          "registered_revision": 794,
+          "device": "thor-host",
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "contracts": 124,
+          "source_mutations": 41,
+          "native_tests": 4,
+          "control_requests": 23,
+          "declared_write_operations": 70,
+          "write_keys": 15,
+          "retained": 1825,
+          "added": 70,
+          "rows": 1895,
+          "source": "cpu_tls_sdk",
+          "matrix": "evidence/serve-vector-write-retry-20261218/matrix.csv",
           "installed": false,
           "whole_task_complete": false
         }

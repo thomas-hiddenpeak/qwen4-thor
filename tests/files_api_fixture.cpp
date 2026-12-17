@@ -491,7 +491,8 @@ int FilesApiFixture(int argc, char** argv) {
                       {"client:" + std::string(identity.Id()), Clock::now() + 30s,
                        [&] { return stopping.load(); }},
                       UsesPluralVectorBatch(headers.sdk_language,
-                                            headers.legacy_sdk_version))
+                                            headers.legacy_sdk_version),
+                      headers.sdk_retry_count != 0)
                   : HandleBatchRequest(
                         objects, batches.get(), method, target, body, identity,
                         {"client:" + std::string(identity.Id()),

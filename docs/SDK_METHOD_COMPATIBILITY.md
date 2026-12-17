@@ -2,11 +2,11 @@
 
 ## 选择和核验客户端
 
-[写入恢复矩阵](evidence/serve-sdk-registry-resources-20261218/matrix.csv)现有 1,825 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,580 行，新增 245 组[专用方法断线回放](evidence/serve-sdk-registry-resources-20261218/README.md)。40 项应用写入中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。
+[写入恢复矩阵](evidence/serve-vector-write-retry-20261218/matrix.csv)现有 1,895 行，覆盖两套 OpenAPI 声明保护头的 70 个写操作和六版 SDK。保留前 1,825 行，新增 70 组[向量库 TLS 重试](evidence/serve-vector-write-retry-20261218/README.md)。[其他 40 项应用写入](evidence/serve-sdk-registry-resources-20261218/README.md)中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。
 
-185 组 POST 使用与原生探针不同的正文，标为 `offline_variant`。另有 30 组零字节 POST 经原生和可选 nginx 入口转发至 CPU 后端，收到 409 后均停止重试。
+上述 40 项的专用方法中，185 组 POST 使用与原生探针不同的正文，标为 `offline_variant`。另有 30 组零字节 POST 经原生和可选 nginx 入口转发至 CPU 后端，收到 409 后均停止重试。
 
-其中 15 个操作同时声明键与计数，48 个只声明计数。Batch 和 Evals 的既有观察未记录计数。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。删除 Agent 会话或工件、预热环境和写入工作区时的[原生 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)另列。
+其中 15 个操作同时声明键与计数，55 个只声明计数。Batch 和 Evals 的既有观察未记录计数。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。删除 Agent 会话或工件、预热环境和写入工作区时的[原生 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)另列。
 
 [可选网关](evidence/serve-gateway-write-headers-20261218/README.md)可独立配置。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
 

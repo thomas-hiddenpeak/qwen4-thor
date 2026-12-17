@@ -246,6 +246,17 @@ inline bool VectorStoreMethodAllowed(std::string_view method,
   return (method == "GET" || method == "POST" || method == "DELETE") &&
          allowed.find(method) != allowed.npos;
 }
+// A file can be detached and reattached at the same public URI. A retry
+// count alone cannot identify the membership or revision the caller saw.
+inline bool IsVectorStoreWrite(std::string_view method,
+                               std::string_view target) {
+  using Kind = VectorStoreRouteKind;
+  const auto kind = ParseVectorStoreRoute(target).kind;
+  if (method == "DELETE") return kind == Kind::kStore || kind == Kind::kFile;
+  return method == "POST" &&
+         (kind == Kind::kStores || kind == Kind::kStore ||
+          kind == Kind::kFiles || kind == Kind::kFile || kind == Kind::kBatches);
+}
 inline bool IsVectorStoreCancellation(std::string_view method,
                                        std::string_view target) {
   return method == "POST" && ParseVectorStoreRoute(target).kind ==

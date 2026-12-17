@@ -189,6 +189,15 @@ def add_openapi(paths, response, error):
                 description='Minimum delay in seconds when a migration temporarily blocks the change. '
                             'Other conflicts can omit this header.')
             operation['responses']['409'] = conflict
+        if method in ('post', 'delete') and not path.endswith(('/search', '/cancel')):
+            parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
+                schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='Omission or zero is an initial attempt. A positive count stops '
+                            'the write before it can affect a newer store or file association.'))
+            conflict = operation['responses'].setdefault('409', response(error, 'Vector write conflict'))
+            conflict['description'] += ('. Marked retries return stored_write_outcome_unknown '
+                                        'with X-Should-Retry false. Verify the current state '
+                                        'before issuing a new write.')
         if result == 'vector_batch_resource':
             success = operation['responses']['200']
             success['headers']['Vary'] = dict(schema=dict(type='string',

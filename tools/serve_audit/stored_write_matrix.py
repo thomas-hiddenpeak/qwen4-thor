@@ -620,6 +620,89 @@ def with_resources(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+VECTORS = 'serve-vector-write-retry-20261218'
+
+
+def vector_rows(versions, methods, observed):
+    from hashlib import sha256
+
+    require(observed['status'] == 'PASS' and observed['closed'] is True and
+            observed['clients'].keys() == set(versions), 'Incomplete vector retry run')
+    store, file = observed['store'], observed['file']
+    require(re.fullmatch('vs_[a-zA-Z0-9_-]+', store) and re.fullmatch('file_[a-zA-Z0-9_-]+', file),
+            'Invalid vector identity')
+    root = '/v1/vector_stores'
+    detail = root+'/{vector_store_id}'
+    items = detail+'/files'
+    member = items+'/{file_id}'
+    cases = {
+        'create': (root, {'name':'first'}),
+        'rename': (detail, {'name':'first'}),
+        'attach': (items, {'file_id':file, 'attributes':{'stage':'old'}}),
+        'change': (member, {'attributes':{'stage':'old'}}),
+        'batch': (detail+'/file_batches', {'file_ids':[file]}),
+        'detach': (member, None),
+        'erase': (detail, None),
+    }
+    records = {r['name']:r for r in observed['records']}
+    require(len(records) == len(observed['records']), 'Duplicate vector state check')
+    uri = member.format(vector_store_id=store, file_id=file)
+    for name, method, status, count in [('detach', 'DELETE', 200, None),
+                                        ('missing', 'GET', 404, None),
+                                        ('delayed-delete', 'DELETE', 409, 1),
+                                        ('survived', 'GET', 200, None),
+                                        ('check-file', 'GET', 200, None),
+                                        ('isolated', 'GET', 404, None),
+                                        ('remove', 'DELETE', 200, 0),
+                                        ('removed', 'GET', 404, None)]:
+        r = records.get(name)
+        require(r and r['method'] == method and r['path'] == uri and r['count'] == count and
+                r['status'] == status and r['other'] == (name == 'isolated'), 'Changed vector state check')
+    rejected = records['delayed-delete']
+    current = json.loads(records['check-file']['wire'])
+    require(rejected['stop'] == ['false'] and json.loads(rejected['wire'])['error']['code'] == UNKNOWN
+            and current == json.loads(records['survived']['wire']) and current['id'] == file
+            and current['vector_store_id'] == store and current['attributes'] == {'stage':'new'}
+            and current['status'] == 'completed', 'Lost or replaced vector membership')
+    require(observed['cases'].keys() == cases.keys(), 'Changed vector case set')
+    for name, (path, body) in cases.items():
+        method = 'DELETE' if body is None else 'POST'
+        target = path.format(vector_store_id=store, file_id=file)
+        require(observed['cases'][name] == dict(method=method, path=target, body=body),
+                'Changed vector attempt arguments')
+        digest = sha256(json.dumps(body, separators=(',', ':')).encode() if body else b'').hexdigest()
+        attempts = [dict(path=target, method=method, count=n, sha256=digest) for n in ('0', '1')]
+        for sdk in versions:
+            client = observed['clients'][sdk]
+            lang, version = sdk.split('-')
+            modes = {'async', 'sync'} if lang == 'python' else {'async'}
+            require(client['version'] == version and client['reports'].keys() == modes and
+                    methods.get((method, path, sdk)) == 'resource', 'Missing vector SDK method or mode')
+            for mode in sorted(modes):
+                results = client['reports'][mode]
+                require(results.keys() == cases.keys() and results[name] == dict(
+                    attempts=attempts, status=409, stop='false', code=UNKNOWN),
+                    'Changed vector write or automatic retry outcome')
+                yield (method, path, sdk, 'resource', 'automatic_retry_'+mode, 'json',
+                       'lost_before_dispatch', 'cpu_tls_sdk', 2, '0 1', '409/'+UNKNOWN, VECTORS)
+
+
+def with_vectors(evidence=EVIDENCE, *, observed=None):
+    prefix = with_resources(evidence)
+    require(prefix.encode() == (evidence/RESOURCES/'matrix.csv').read_bytes(),
+            'Published SDK resource matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source)}
+    if observed is None:
+        observed = bound_record(evidence, VECTORS, 'tls.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(
+        vector_rows(sdk_index(evidence), methods, observed))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -649,9 +732,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_resources()
+    table = with_vectors()
     if opts.check:
-        require((EVIDENCE/RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/VECTORS/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

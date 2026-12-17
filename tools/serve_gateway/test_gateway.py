@@ -181,7 +181,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 63),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 70),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -328,6 +328,12 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('POST', '/v1/threads/thread_a/runs/run_a/submit_tool_outputs', retry),
                 ('POST', '/v1/threads/thread_a/runs/run_a/cancel', {}),
                 ('DELETE', '/v1/assistants/asst_a', retry),
+                ('POST', '/v1/vector_stores', retry),
+                ('POST', '/v1/vector_stores/vs_a/files/file_a', retry),
+                ('DELETE', '/v1/vector_stores/vs_a/files/file_a', retry),
+                ('POST', '/v1/vector_stores/vs_a/file_batches', retry),
+                ('POST', '/v1/vector_stores/vs_a/file_batches/b_a/cancel', {}),
+                ('POST', '/v1/vector_stores/vs_a/search', {}),
                 ('POST', '/v1/batches', both),
                 ('POST', '/v1/evals', both),
                 ('POST', '/v1/evals/eval_one', both),

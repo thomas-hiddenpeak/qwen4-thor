@@ -397,11 +397,17 @@ def registry_writes(verb):
                                       '/v1/threads', '/v1/assistants'))))
 
 
-RETRY_POSTS = STORED_POSTS + registry_writes('POST') + (
+def vector_writes(verb):
+    return tuple(path for method, path, _ in APPLICATION_ROUTES
+                 if method == verb and path.startswith('/v1/vector_stores')
+                 and not path.endswith(('/search', '/cancel')))
+
+
+RETRY_POSTS = STORED_POSTS + registry_writes('POST') + vector_writes('POST') + (
     '/v1/agents/sessions', '/v1/agents/sessions/{session_id}',
     '/v1/agents/environments/{environment_id}/files',
 )
-RETRY_DELETES = registry_writes('DELETE') + (
+RETRY_DELETES = registry_writes('DELETE') + vector_writes('DELETE') + (
     '/v1/chat/completions/{completion_id}', '/v1/conversations/{conversation_id}',
     '/v1/conversations/{conversation_id}/items/{item_id}',
     '/v1/agents/sessions/{session_id}',

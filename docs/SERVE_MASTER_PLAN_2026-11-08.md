@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A11、A12、N05、Q01 和 Q02 的向量库写入恢复
+
+[向量库写入](evidence/serve-vector-write-retry-20261218/README.md)在创建、更新和删除库，挂接、修改和解绑文件及新建批次时识别自动重试。重挂同一文件后，迟到的删除收到 409，新属性和检索内容保留。搜索和批次取消维持原行为。[写入恢复矩阵](evidence/serve-vector-write-retry-20261218/matrix.csv)现有 1,895 行，覆盖两套 OpenAPI 声明保护头的 70 个写操作和六版 SDK。保留前 1,825 行，新增 70 组[向量库 TLS 重试](evidence/serve-vector-write-retry-20261218/README.md)。rev794 对这 7 个操作须关闭 SDK 和代理自动重试。下次综合发行在既有存储窗口核对两包与同版入口的重挂、迟到删除、检索和回退。预计增加 5 至 10 分钟，不单独发行。
+
 ## A08、A12、Q01 和 Q02 的 SDK 专用写入方法
 
 [写入恢复矩阵](evidence/serve-sdk-registry-resources-20261218/matrix.csv)现有 1,825 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,580 行，新增 245 组[专用方法断线回放](evidence/serve-sdk-registry-resources-20261218/README.md)。40 项应用写入中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。185 组 POST 使用与原生探针不同的正文，标为 `offline_variant`。另有 30 组零字节 POST 经原生和可选 nginx 入口转发至 CPU 后端，收到 409 后均停止重试。rev794 对上述应用写入仍需关闭自动重试。入口和引擎的安装与回退检查并入后续综合发行。
