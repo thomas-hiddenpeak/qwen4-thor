@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+仓库内的[已存 Chat 同步读取](evidence/serve-sync-stored-budget-20261217/README.md)现在先验响应头，再按块累计正文。补齐空白字节绕过预算的问题。第二页超额时停止，恰好达到上限的完整历史仍可恢复。四版 Python SDK 共 40 组同步对照、48 个异步场景和 49 项合同通过。本次为 L1 离线验证。设备 rev794 和独立客户端包均保持原样。
+
 仓库内 [Files 续读助手](evidence/serve-file-page-recovery-20261217/README.md)可在明确的列表内存拒绝后缩小页长，保留原游标、排序和用途筛选。四版 Python 和两版 Node 共十个入口通过 336 项离线场景。六个异步入口在第二页请求中取消，均未发出第三次请求。默认 SDK 在对照中连续三次请求同一页长。选用[仓库内助手](APPLICATION_SERVICE.md#文件列表自动缩页)时，只对同一只读请求缩页。本次为 L1 回放。按页缩小依赖 #807 的引擎错误码。设备 rev794 与独立客户端包未变。
 
 仓库内 Python 助手支持[异步读取已存 Chat 输入](evidence/serve-async-stored-history-20261217/README.md)。四版 AsyncOpenAI 离线回放 48 个场景、72 次 GET，所有响应流均关闭一次。第二页取消后停止读取，同一客户端可重新恢复六条输入。跨页工具 ID 错配和累计超额均被拒绝。单页用 `list_stored_messages_async`，恢复全部输入用 `restore_stored_history_async`。需要仓库内配套模块。

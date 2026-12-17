@@ -181,7 +181,7 @@ history = await restore_stored_history_async(client, completion_id, validator=va
                                              expected_count=original_input_count, page_size=20)
 ~~~
 
-异步恢复每次只读取一页，响应正文和重编码 JSON 分别累计最多 32 MiB。核对完所有工具回合后才返回历史。
+[同步和异步恢复](evidence/serve-sync-stored-budget-20261217/README.md)每次只读取一页。解码后的响应正文（包括空白）和重编码 JSON 分别累计最多 32 MiB。单页读取同样限制响应正文。遇到部分响应、超额或跨页工具结果错配时，助手关闭该页并抛出错误，不返回残缺历史。
 
 单页的[游标检查](evidence/serve-stored-page-cursors-20261217/README.md)适用于完成列表和消息列表。空页必须没有后续页且两个游标都为 null。非空页的首尾 ID 必须与实际顺序一致，页内不允许重复 ID。通用 JSON Schema 库会忽略 `x-q4t-stored-page`。
 

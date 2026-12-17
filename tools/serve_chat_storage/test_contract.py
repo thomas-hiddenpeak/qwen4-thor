@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from jsonschema import Draft202012Validator
 from tools.serve_gateway import gateway
@@ -23,8 +23,11 @@ class PageHeaders(dict):
 
 def page_client():
     client = Mock()
-    call = client.chat.completions.messages.with_raw_response.list
-    response = call.return_value.http_response
+    call = client.chat.completions.messages.with_streaming_response.list
+    call.return_value = MagicMock()
+    stream = call.return_value.__enter__.return_value
+    response = stream.http_response
+    stream.iter_bytes.side_effect = lambda **_: iter([response.content])
     response.status_code = 200
     response.headers = PageHeaders({'content-type': ['application/json']})
     return client, call, response
@@ -155,6 +158,51 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'missing tool result'):
             restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=2)
         self.call.assert_called_once()
+
+    def test_partial_response_closes_before_body(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        self.response.status_code = 206
+        with self.assertRaisesRegex(ValueError, 'complete stored message JSON page'):
+            list_stored_messages(self.client, 'chatcmpl_a', validator=self.validator)
+        self.call.return_value.__enter__.return_value.iter_bytes.assert_not_called()
+        self.call.return_value.__exit__.assert_called_once()
+
+    def test_oversize_page_closes_without_consuming_tail(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        blocks = iter([b' ', b'123', b'tail'])
+        stream = self.call.return_value.__enter__.return_value
+        stream.iter_bytes.side_effect = lambda **_: blocks
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', 3):
+            with self.assertRaisesRegex(ValueError, 'history exceeds byte limit'):
+                list_stored_messages(self.client, 'chatcmpl_a', validator=self.validator)
+        self.assertEqual(next(blocks), b'tail')
+        self.call.return_value.__exit__.assert_called_once()
+
+    def test_cumulative_wire_limit_includes_whitespace(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+
+        first = self.page(0, self.assistant, self.other, more=True)
+        last = self.page(2, self.result)
+        extra = b' ' * 1024
+        stream = self.call.return_value.__enter__.return_value
+        stream.iter_bytes.side_effect = [iter([first, extra]), iter([last])]
+        limit = len(first) + len(extra) + len(last) - 1
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', limit):
+            with self.assertRaisesRegex(ValueError, 'history exceeds byte limit'):
+                restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=2)
+        self.assertEqual(self.call.return_value.__exit__.call_count, 2)
+
+    def test_budget_consumed_by_first_page_stops_before_next_get(self):
+        from tools.serve_chat_storage.python_client import restore_stored_history
+
+        self.response.content = self.page(0, self.assistant, self.other, more=True)
+        with patch('tools.examples.chat_client.MAX_RESPONSE_BYTES', len(self.response.content)):
+            with self.assertRaisesRegex(ValueError, 'history exceeds byte limit'):
+                restore_stored_history(self.client, 'chatcmpl_a', validator=self.validator, page_size=2)
+        self.call.assert_called_once()
+        self.call.return_value.__exit__.assert_called_once()
 
 
 class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
