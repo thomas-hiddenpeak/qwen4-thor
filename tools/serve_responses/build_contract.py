@@ -3,6 +3,7 @@ import argparse
 import copy
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -118,6 +119,72 @@ def text_metadata_bounds(definitions, graph, prefix=''):
                                      **{'x-q4t-max-utf8-bytes': 1024})
 
 
+def history_inputs(definitions):
+    """Specialize only submitted discovery items, retaining both SDK tool unions."""
+    from tools.serve_protocol.build_contract import present, when
+
+    def resolve(item):
+        return definitions[item['$ref'].split('/')[-1]]
+
+    def tag(item):
+        field = resolve(item).get('properties', {}).get('type', {})
+        return resolve(field).get('const') if '$ref' in field else None
+
+    # Storage accepts fragments without executing the catalog. It fills in
+    # omitted top-level function fields just as ResponsesToolItemDefaults does.
+    original = resolve(definitions['input_item'])['anyOf']
+    # CheckConversationToolResults checks output declarations only when
+    # published. Incomplete search results are still valid archival fragments.
+    output = when(present('type', dict(const='function')), ref('response_result_declaration'))
+    definitions['conversation_active_tool'] = dict(allOf=[
+        output,
+        when(present('type', dict(const='namespace')),
+             dict(properties=dict(tools=dict(items=output)))),
+        when(present('type', dict(const='tool_search')), ref('response_discovery_arguments'))])
+    live, stored = [], []
+    for item in original:
+        kind = tag(item)
+        if kind not in ('additional_tools', 'tool_search_output'):
+            live.append(item)
+            stored.append(item)
+            continue
+        source = resolve(item)
+        tools = resolve(source['properties']['tools'])
+        choices = resolve(tools['items'])['anyOf']
+        for dest, prefix in ((live, 'response_request_'), (stored, 'conversation_write_')):
+            variants = []
+            for variant in choices:
+                tool = tag(variant)
+                if tool == 'function' or (dest is live and tool in ('namespace', 'custom', 'tool_search')):
+                    variant = ref(prefix + tool)
+                variants.append(variant)
+            name = prefix + kind
+            body = copy.deepcopy(source)
+            collection = dict(tools, items=dict(anyOf=variants))
+            if dest is live:
+                collection['maxItems'] = 128
+            else:
+                body.update(when({'not': present('status', dict(enum=['in_progress', 'incomplete']))},
+                    dict(properties=dict(tools=dict(items=ref('conversation_active_tool'))))))
+            body['properties']['tools'] = collection
+            definitions[name] = body
+            dest.append(ref(name))
+    definitions['conversation_write_item'] = dict(anyOf=stored)
+    definitions['response_request_item'] = dict(anyOf=live)
+    definitions['response_request_list'] = dict(type='array', maxItems=4096,
+        items=ref('response_request_item'))
+    definitions['response_request_window'] = dict(definitions['compact_replay_input'],
+        items=dict(anyOf=[ref('response_request_item'), ref('compact_legacy_mcp_call')]))
+    for route in ('response_create', 'response_compact', 'input_tokens_request'):
+        variants = definitions[route + '_replay_input']['anyOf']
+        for i, choice in enumerate(variants):
+            if choice == ref('compact_replay_input'):
+                variants[i] = ref('response_request_window')
+            elif resolve(choice).get('type') == 'array':
+                assert resolve(choice)['items'] == definitions['input_item']
+                variants[i] = ref('response_request_list')
+
+
 def generation_inputs(definitions, create, count):
     """Apply the generation dialect only to live Responses request fields."""
     from tools.serve_protocol.build_contract import (
@@ -127,12 +194,20 @@ def generation_inputs(definitions, create, count):
         return definitions[value['$ref'].split('/')[-1]]
 
     definitions['schemaNode'] = schema_node()
+    definitions['response_result_node'] = schema_node(tool_result=True)
+    definitions['response_result_declaration'] = dict(
+        properties=dict(output_schema=nullable(dict(type='object', allOf=[ref('response_result_node')]))),
+        **{'x-q4t-tool-result-schema': 'output_schema'})
+    definitions['response_discovery_arguments'] = dict(
+        properties=dict(parameters=nullable(ref('response_result_node'))),
+        **{'x-q4t-tool-result-schema': 'parameters'})
     # An explicit strict function is checked during normalization, even
     # when disabled or deferred. Omission/null triggers native inference.
     # Tool results use their own dialect, independent of input parameters.
     parameters = nullable(dict(type='object', properties=dict(properties=dict(type='object'))))
     definitions['response_function_arguments'] = dict(
         properties=dict(parameters=parameters),
+        allOf=[ref('response_result_declaration')],
         **when(present('strict', dict(const=True)), {
             'properties': dict(parameters=nullable(generation_root_schema())),
             'x-q4t-generation-schema': 'parameters'}))
@@ -149,11 +224,12 @@ def generation_inputs(definitions, create, count):
         tag = resolve(tool['properties']['type']).get('const')
         if tag in ('function', 'custom'):
             tool = copy.deepcopy(tool)
-            tool.setdefault('allOf', []).append(dict(properties=public))
             if tag == 'function':
                 for field in ('parameters', 'strict'):
                     tool['required'].remove(field)
-                tool['allOf'].append(arguments)
+                definitions['conversation_write_function'] = copy.deepcopy(tool)
+                tool.setdefault('allOf', []).append(arguments)
+            tool.setdefault('allOf', []).append(dict(properties=public))
             definitions['response_request_' + tag] = tool
             variant = ref('response_request_' + tag)
         elif tag == 'namespace':
@@ -164,10 +240,15 @@ def generation_inputs(definitions, create, count):
                 **when(present('type', dict(const='function')), arguments)))
             definitions['response_request_namespace'] = tool
             variant = ref('response_request_namespace')
+        elif tag == 'tool_search':
+            definitions['response_request_tool_search'] = dict(
+                allOf=[variant, ref('response_discovery_arguments')])
+            variant = ref('response_request_tool_search')
         tools.append(variant)
     definitions['response_request_tools'] = dict(type='array', maxItems=128, items=dict(anyOf=tools))
     create['properties']['tools'] = ref('response_request_tools')
     count['properties']['tools'] = nullable(ref('response_request_tools'))
+    history_inputs(definitions)
 
     definitions['response_generation_format'] = when(present('type', dict(const='json_schema')), {
         'properties': dict(schema=generation_root_schema(), name=ascii_identifier(64)),
@@ -765,9 +846,9 @@ def schema(graph):
     create = root('conversation_items_create')
     include = create['properties'].pop('include')
     definitions['item_include_query'] = obj(dict(include=include))
-    create['properties']['items'] = dict(type='array', maxItems=20, items=ref('input_item'))
+    create['properties']['items'] = dict(type='array', maxItems=20, items=ref('conversation_write_item'))
     root('conversation_create')['properties']['items'] = nullable(
-        dict(type='array', maxItems=20, items=ref('input_item')))
+        dict(type='array', maxItems=20, items=ref('conversation_write_item')))
     for name in ('conversation_create', 'conversation_update'):
         root(name)['properties']['metadata'] = copy.deepcopy(request['properties']['metadata'])
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),
@@ -1354,8 +1435,16 @@ def standalone_openapi(spec):
         node = bundled
         try:
             for part in pointer[2:].split('/'):
+                if re.search(r'~(?![01])', part):
+                    raise ValueError('invalid pointer escape')
                 key = part.replace('~1', '/').replace('~0', '~')
-                node = node[int(key)] if isinstance(node, list) else node[key]
+                if isinstance(node, list):
+                    if not re.fullmatch(r'0|[1-9][0-9]*', key):
+                        raise ValueError('invalid array index')
+                    key = int(key)
+                node = node[key]
+            if not isinstance(node, (dict, bool)):
+                raise ValueError('reference does not target a schema or object')
         except (KeyError, IndexError, ValueError, TypeError) as error:
             raise ValueError('unresolved bundled reference '+pointer) from error
     return bundled

@@ -79,7 +79,8 @@ def text_name(limit=256):
                    "x-q4t-max-utf8-bytes": limit})
 
 
-def schema_node():
+def schema_node(*, tool_result=False):
+    child = "response_result_node" if tool_result else "schemaNode"
     types = ["object", "array", "string", "integer", "number", "boolean", "null"]
     typed = lambda kind: present("type", dict(anyOf=[dict(const=kind),
         dict(type="array", contains=dict(const=kind))]))
@@ -88,9 +89,9 @@ def schema_node():
         minItems=1, maxItems=7, uniqueItems=True, items=dict(enum=types))]),
         title=dict(type="string"), description=dict(type="string"),
         properties=dict(type="object", maxProperties=5000,
-            additionalProperties=ref("schemaNode")),
+            additionalProperties=ref(child)),
         required=dict(type="array", uniqueItems=True, items=dict(type="string")),
-        additionalProperties=dict(const=False), items=ref("schemaNode"),
+        additionalProperties=ref(child) if tool_result else dict(const=False), items=ref(child),
         minItems=bound, maxItems=bound, minLength=bound, maxLength=bound,
         minimum=dict(type="number"), maximum=dict(type="number"),
         exclusiveMinimum=dict(type="number"), exclusiveMaximum=dict(type="number"),
@@ -99,12 +100,12 @@ def schema_node():
             "duration", "email", "hostname", "ipv4", "ipv6", "uuid"]),
         enum=dict(type="array", minItems=1, maxItems=1000, uniqueItems=True),
         const={}, default={}, examples=dict(type="array"),
-        anyOf=dict(type="array", minItems=1, items=ref("schemaNode")),
+        anyOf=dict(type="array", minItems=1, items=ref(child)),
         **{"$ref": dict(type="string", pattern="^#"),
-           "$defs": dict(type="object", additionalProperties=ref("schemaNode")),
+           "$defs": dict(type="object", additionalProperties=ref(child)),
            "$comment": dict(type="string"), "$schema": dict(type="string")}))
     reference = any_present(["$ref", "anyOf"])
-    node["allOf"] = [
+    node["allOf"] = [] if tool_result else [
         any_present(["type", "$ref", "anyOf", "enum", "const"]),
         when(dict(anyOf=[present("properties"),
             dict(allOf=[typed("object"), {"not": reference}])]),
@@ -119,7 +120,9 @@ def schema_node():
     node["allOf"].append(when(dict(allOf=[present("type"),
         {"not": dict(anyOf=[typed("number"), typed("integer")])}]),
         forbid(["minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"])))
-    return node
+    # Results can be open and have boolean subschemas. The declaration
+    # itself must still be an object or null on the public function.
+    return dict(anyOf=[dict(type="boolean"), node]) if tool_result else node
 
 
 def generation_root_schema():

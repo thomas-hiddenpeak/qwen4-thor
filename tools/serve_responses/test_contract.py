@@ -667,7 +667,12 @@ class ApplicationContract(unittest.TestCase):
                     self.assertTrue(value['$ref'].startswith('#/'))
                     target = bundled
                     for component in value['$ref'][2:].split('/'):
-                        target = target[component.replace('~1', '/').replace('~0', '~')]
+                        key = component.replace('~1', '/').replace('~0', '~')
+                        if isinstance(target, list):
+                            self.assertTrue(key.isascii() and key.isdecimal())
+                            self.assertEqual(key, str(int(key)))
+                            key = int(key)
+                        target = target[key]
                     self.assertIsInstance(target, (dict, bool))
                 for child in value.values():
                     visit(child)
@@ -676,6 +681,21 @@ class ApplicationContract(unittest.TestCase):
                     visit(child)
         visit(bundled)
         self.assertEqual(bundled, json.loads((ROOT/'docs/serve-openapi-bundle-v1.json').read_text()))
+
+    def test_bundle_reference_array_indices_and_escaped_object_keys(self):
+        def bundle(suffix):
+            schemas = {'input': {'allOf': [True, {'type': 'string'}]},
+                       '01': {}, 'a/b~c': {}, 'a~2': {},
+                       'alias': {'$ref': '#/components/schemas/' + suffix}}
+            return app.standalone_openapi({'components': {'schemas': schemas}})
+        for valid in ('input/allOf/0', 'input/allOf/1', '01', 'a~1b~0c', 'a~02'):
+            self.assertIn('components', bundle(valid))
+        for suffix in ('input/allOf/' + key for key in ('', '-', '-1', '+1', '01', ' 0', '０', '2')):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, 'unresolved bundled'):
+                bundle(suffix)
+        for suffix in ('input/allOf/1/type', 'a~2', 'missing'):
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, 'unresolved bundled'):
+                bundle(suffix)
 
     def test_current_background_config_and_negative_bounds(self):
         schema = json.loads((ROOT/'docs/serve-config-v1.schema.json').read_text())

@@ -21,8 +21,8 @@ def _resolve(ref, active):
     return None
 
 
-def _select(choice, active):
-    if choice == "required" and not active:
+def _select(choice, active, indirect):
+    if choice == "required" and not active.keys() - indirect:
         yield ValidationError("a callable tool is required", path=["tools"])
     if not isinstance(choice, dict):
         return
@@ -39,11 +39,130 @@ def _select(choice, active):
         if target is None or target in seen:
             yield ValidationError("unknown, ambiguous or repeated tool", path=path + ["name"])
             return
+        if target in indirect:
+            yield ValidationError("selected tool requires a program caller", path=path)
+            return
         seen.add(target)
 
 
+def _catalog(tools, prefix, *, initial):
+    """Normalize a single declaration batch without mutating the request."""
+    declared, namespaces, visible = set(), set(), {}
+    complete = True
+    expanded = 0
+    for i, outer in enumerate(tools):
+        if not isinstance(outer, dict):
+            return {}, False  # Shape errors belong to the wire schema.
+        space, entries = "", [outer]
+        path = [*prefix, i]
+        if outer.get("type") == "namespace":
+            space, entries = outer.get("name"), outer.get("tools")
+            if not isinstance(space, str) or not isinstance(entries, list):
+                return {}, False
+            if space in namespaces:
+                raise ValidationError("duplicate namespace", path=path + ["name"])
+            namespaces.add(space)
+        expanded += len(entries)
+        if expanded > 128:
+            raise ValidationError("more than 128 expanded tools", path=path)
+        for j, tool in enumerate(entries):
+            if not isinstance(tool, dict):
+                return {}, False
+            kind, name = tool.get("type"), tool.get("name")
+            if kind == "tool_search" and not space:
+                # One native search slot. It counts toward required selection
+                # and capacity but has no public function or custom name.
+                key = (None, "tool_search")
+                if key in visible:
+                    raise ValidationError("duplicate tool search", path=path)
+                visible[key] = (tool, path)
+                continue
+            if kind not in ("function", "custom"):
+                complete = False  # A built-in may map to other callables.
+                continue
+            if not isinstance(name, str):
+                return {}, False
+            field = path + (["tools", j] if space else []) + ["name"]
+            key = (space, name)
+            if key in declared:
+                raise ValidationError("duplicate public tool", path=field)
+            declared.add(key)
+            # Discovery loads the returned definition even if its original
+            # declaration was deferred. Only the initial catalog hides it.
+            if not initial or not tool.get("defer_loading"):
+                visible[key] = (tool, field)
+    return visible, complete
+
+
+def _opaque(item):
+    # Missing/null type with just an ID is also a stored item reference.
+    return (item.get("type") in ("item_reference", "compaction") or
+            (item.get("type") is None and "id" in item and "role" not in item))
+
+
+def _history(items, catalog, resolved):
+    """Apply completed searches and developer declarations in input order."""
+    seen, pending = set(), set()
+    servers = activations = 0
+    complete = True
+    for i, item in enumerate(items):
+        kind = item.get("type")
+        if kind not in ("tool_search_call", "tool_search_output", "additional_tools"):
+            continue
+        status = item.get("status") or "completed"
+        if resolved and kind != "additional_tools":
+            server = item.get("execution") == "server"
+            call = item.get("call_id")
+            path = ["input", i, "call_id"]
+            if server:
+                if call is not None:
+                    raise ValidationError("server search requires null call_id", path=path)
+            elif not isinstance(call, str) or not call or len(call.encode("utf-8", "replace")) > 256:
+                raise ValidationError("invalid search call ID", path=path)
+            if kind == "tool_search_call":
+                if not server:
+                    if call in seen:
+                        raise ValidationError("repeated search call ID", path=path)
+                    seen.add(call)
+                if status == "completed":
+                    if server:
+                        servers += 1
+                    else:
+                        pending.add(call)
+                continue
+            if not (servers if server else call in pending):
+                raise ValidationError("orphan or duplicate search result", path=path)
+            if status != "in_progress":
+                if server:
+                    servers -= 1
+                else:
+                    pending.remove(call)
+        if kind == "tool_search_call":
+            continue
+        tools = item.get("tools")
+        if not isinstance(tools, list) or len(tools) > 128:
+            return False
+        path = ["input", i, "tools"]
+        loaded, known = _catalog(tools, path, initial=False)
+        if status != "completed":
+            continue
+        activations += 1
+        if activations > 128:
+            raise ValidationError("more than 128 tool activations", path=path)
+        complete &= known
+        if resolved:
+            # Native Merge replaces a public slot and retains siblings of
+            # a reopened namespace. Program-only slots still count.
+            catalog.update(loaded)
+            if len(catalog) > 128:
+                raise ValidationError("active catalog exceeds 128 tools", path=path)
+    if pending or servers:
+        raise ValidationError("missing result for completed tool search", path=["input"])
+    return complete
+
+
 def response_tools(validator, enabled, request, schema):
-    """Check inline identities without inventing a server-side catalog."""
+    """Resolve selectors only when the submitted history is self-contained."""
     if not enabled or not isinstance(request, dict):
         return
     tools = request.get("tools")
@@ -51,67 +170,44 @@ def response_tools(validator, enabled, request, schema):
         tools = []
     if not isinstance(tools, list) or len(tools) > 128:
         return
-    # History, prompts and built-ins may supply more tools or remap selectors.
     history = request.get("input")
-    complete = not any(request.get(k) is not None for k in (
+    if not isinstance(history, list):
+        history = []
+    if len(history) > 4096 or not all(isinstance(item, dict) for item in history):
+        return
+    resolved = not any(request.get(k) is not None for k in (
         "prompt", "previous_response_id", "conversation", "multi_agent"))
-    if isinstance(history, list) and any(isinstance(item, dict) and item.get("type") in
-            ("additional_tools", "tool_search_call", "tool_search_output") for item in history):
-        complete = False
+    resolved = resolved and not any(_opaque(item) for item in history)
+    try:
+        catalog, complete = _catalog(tools, ["tools"], initial=True)
+        complete &= _history(history, catalog, resolved)
+    except ValidationError as error:
+        yield error
+        return
+    if not complete or not resolved:
+        return
     choice = request.get("tool_choice")
     text = request.get("text")
     fmt = text.get("format") if isinstance(text, dict) else None
     constrained = (isinstance(choice, dict) or choice == "required" or
                    request.get("parallel_tool_calls") is False or
                    (isinstance(fmt, dict) and fmt.get("type") in ("json_object", "json_schema")))
-    namespaces, declared, active = set(), set(), {}
-    unsafe_names = []
-    expanded = 0
-    for i, outer in enumerate(tools):
-        if not isinstance(outer, dict):
-            return  # Wire shape errors are handled by the SDK graph.
-        space, entries = "", [outer]
-        if outer.get("type") == "namespace":
-            space, entries = outer.get("name"), outer.get("tools")
-            if not isinstance(space, str) or not isinstance(entries, list):
-                return
-            if space in namespaces:
-                yield ValidationError("duplicate namespace", path=["tools", i, "name"])
-                return
-            namespaces.add(space)
-        expanded += len(entries)
-        if expanded > 128:
-            yield ValidationError("more than 128 expanded tools", path=["tools", i])
-            return
-        for j, tool in enumerate(entries):
-            if not isinstance(tool, dict):
-                return
-            kind, name = tool.get("type"), tool.get("name")
-            if kind not in ("function", "custom"):
-                complete = False
-                continue
-            if not isinstance(name, str):
-                return
-            path = ["tools", i] + (["tools", j] if space else []) + ["name"]
-            key = (space, name)
-            if key in declared:
-                yield ValidationError("duplicate public tool", path=path)
-                return
-            declared.add(key)
-            callers = tool.get("allowed_callers")
-            if tool.get("defer_loading") or (isinstance(callers, list) and "direct" not in callers):
-                continue
-            active[key] = kind
-            # Omitted or null parameters create the empty strict object.
-            # Other inferred schemas can fall back to advisory mode.
-            strict = tool.get("strict")
-            if kind == "custom" or strict is True or (strict is None and tool.get("parameters") is None):
-                constrained = True
-            # Namespaces and reserved public prefixes get a safe hash alias.
-            if (not space and not name.startswith(("q4t_ns_", "q4t_builtin_")) and
-                    not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name)):
-                unsafe_names.append(path)
-    if complete:
-        yield from _select(choice, active)
-        if constrained and choice != "none" and unsafe_names:
-            yield ValidationError("invalid constrained tool name", path=unsafe_names[0])
+    active, indirect, unsafe_names = {}, set(), []
+    for key, (tool, path) in catalog.items():
+        space, name = key
+        active[key] = tool["type"]
+        if space is None:
+            continue
+        callers = tool.get("allowed_callers")
+        if isinstance(callers, list) and "direct" not in callers:
+            indirect.add(key)
+            continue
+        strict = tool.get("strict")
+        if tool["type"] == "custom" or strict is True or (strict is None and tool.get("parameters") is None):
+            constrained = True
+        if (not space and not name.startswith(("q4t_ns_", "q4t_builtin_")) and
+                not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name)):
+            unsafe_names.append(path)
+    yield from _select(choice, active, indirect)
+    if constrained and choice != "none" and unsafe_names:
+        yield ValidationError("invalid constrained tool name", path=unsafe_names[0])

@@ -35,13 +35,17 @@ def _children(node):
             yield ("anyOf", i), child
     if "items" in node:
         yield ("items",), node["items"]
+    if isinstance(node.get("additionalProperties"), dict):
+        yield ("additionalProperties",), node["additionalProperties"]
 
 
-def _walk(root, field):
+def _walk(root, field, result):
     stack = [((), root, 0)]
     count = properties = 0
     while stack:
         path, node, level = stack.pop()
+        if result and isinstance(node, bool):
+            node = {}  # A boolean result subschema is a referenceable leaf.
         if not isinstance(node, dict):
             continue  # The recursive schemaNode definition checks shape.
         count += 1
@@ -58,9 +62,9 @@ def _walk(root, field):
         yield path, node
 
 
-def _verify(validator, field, spec):
+def _verify(validator, field, spec, *, result=False):
     root = spec[field]
-    nodes = dict(_walk(root, field))
+    nodes = dict(_walk(root, field, result))
     # Only paths of actual schema nodes can be referenced. Decimal indices
     # reject noncanonical array pointers without coercing object keys like 01.
     paths = {tuple(map(str, path)): path for path in nodes}
@@ -79,7 +83,7 @@ def _verify(validator, field, spec):
         kind = node.get("type")
         kinds = kind if isinstance(kind, list) else [kind] if isinstance(kind, str) else []
         props = node.get("properties", {})
-        if isinstance(props, dict) and ("properties" in node or (
+        if not result and isinstance(props, dict) and ("properties" in node or (
                 "object" in kinds and "$ref" not in node and "anyOf" not in node)):
             required = node.get("required", [])
             if isinstance(required, list):
@@ -124,7 +128,7 @@ def _verify(validator, field, spec):
             raise ValidationError("invalid root reference chain", path=[field, "$ref"])
         seen.add(effective)
         effective = targets[effective]
-    if nodes[effective].get("type") != "object" or "anyOf" in nodes[effective]:
+    if not result and (nodes[effective].get("type") != "object" or "anyOf" in nodes[effective]):
         raise ValidationError("effective root must be an object without anyOf", path=[field, "type"])
 
     # Match native traversal order and allow productive recursion. A node
@@ -134,8 +138,8 @@ def _verify(validator, field, spec):
     def visit(path, depth):
         if path in active or path not in nodes:
             return
-        if len(active) >= 64 or depth > 10:
-            raise ValidationError("generation schema depth exceeded", path=[field, *path])
+        if len(active) >= 64 or depth > (64 if result else 10):
+            raise ValidationError("schema depth exceeded", path=[field, *path])
         if depths.get(path, -1) >= depth:
             return
         depths[path] = depth
@@ -156,5 +160,15 @@ def generation_schema(validator, field, spec, schema):
         return
     try:
         _verify(validator, field, spec)
+    except ValidationError as error:
+        yield error
+
+
+def tool_result_schema(validator, field, spec, schema):
+    """Open schemas for returned values and tool discovery parameters."""
+    if not isinstance(spec, dict) or not isinstance(spec.get(field), dict):
+        return
+    try:
+        _verify(validator, field, spec, result=True)
     except ValidationError as error:
         yield error

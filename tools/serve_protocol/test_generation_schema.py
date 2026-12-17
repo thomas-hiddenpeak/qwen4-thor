@@ -133,8 +133,91 @@ class GenerationSchema(unittest.TestCase):
     def responses(self, valid, **kwargs):
         for endpoint in ("responses", "input_tokens"):
             with self.subTest(endpoint=endpoint, request=kwargs):
-                request = dict(input="read", **kwargs)
+                request = {"input": "read", **kwargs}
                 self.assertEqual(self.routes[endpoint].is_valid(request), valid)
+
+    def test_discovery_uses_call_ownership_and_only_completed_results(self):
+        fn = dict(type="function", name="read")
+        search = dict(type="tool_search", execution="client")
+        call = dict(type="tool_search_call", call_id="s", arguments={})
+        result = dict(type="tool_search_output", call_id="s", tools=[fn])
+        progress = dict(result, status="in_progress")
+        server = dict(type="tool_search_call", execution="server", arguments={})
+        returned = dict(type="tool_search_output", execution="server", tools=[fn])
+        for rows in ([call, result], [call, progress, result], [server, returned],
+                     [call, server, returned, result]):
+            self.responses(True, input=rows, tools=[search], tool_choice=fn)
+        for rows in ([call], [result], [result, call], [call, progress], [server, result],
+                     [call, returned], [server, dict(returned, call_id="s")],
+                     [call, result, result], [call, result, call, result],
+                     [dict(call, call_id="文"*86), dict(result, call_id="文"*86)]):
+            self.responses(False, input=rows, tools=[search])
+        incomplete = [call, dict(result, status="incomplete")]
+        self.responses(True, input=incomplete)
+        self.responses(False, input=incomplete, tools=[search], tool_choice=fn)
+        self.responses(False, tools=[search, search])
+        self.responses(True, tools=[search], tool_choice="required")
+        self.responses(False, tools=[dict(search, parameters={"$ref": "#/bogus"})])
+        self.responses(True, tools=[dict(search, parameters=True)])
+
+    def test_additional_tools_merge_without_replacing_siblings(self):
+        fn = dict(type="function", name="read")
+        other = dict(fn, name="write")
+        custom = dict(fn, type="custom")
+        group = dict(type="namespace", name="project", description="Docs", tools=[fn])
+        def add(*tools):
+            return dict(type="additional_tools", role="developer", tools=list(tools))
+        loaded = add(dict(group, tools=[other]))
+        for choice in (fn, other, dict(fn, name="project.read")):
+            self.responses(True, input=[loaded], tools=[group], tool_choice=choice)
+        self.responses(False, input=[add(custom)], tools=[fn], tool_choice=fn)
+        self.responses(True, input=[add(custom)], tools=[fn], tool_choice=custom)
+        self.responses(False, input=[add(fn, custom)])
+        self.responses(False, input=[add(dict(fn, allowed_callers=["programmatic"]))],
+                       tools=[fn], tool_choice=fn)
+        self.responses(False, input=[add(other)], tools=[dict(fn, defer_loading=True)], tool_choice=fn)
+        self.responses(True, input=[add(dict(fn, defer_loading=True))], tool_choice=fn)
+        self.responses(False, input=[add(dict(fn, parameters=MISSING, strict=True))])
+        self.responses(False, input=[add(dict(group, tools=[dict(fn, strict=True, parameters=MISSING)]))])
+        self.responses(False, input=[add(dict(group, name="b"))], tools=[group], tool_choice=fn)
+        self.responses(False, input=[add(group)], tool_choice=dict(type="allowed_tools", mode="auto",
+                       tools=[fn, dict(fn, name="project.read")]))
+
+    def test_unresolved_history_does_not_assume_an_empty_server_catalog(self):
+        fn = dict(type="function", name="read")
+        result = dict(type="tool_search_output", call_id="s", tools=[fn])
+        for ref in (dict(id="item"), dict(type="item_reference", id="item"),
+                    dict(type=None, id="item")):
+            self.responses(True, input=[ref], tool_choice=fn)
+            self.responses(True, input=[ref, result], tool_choice=fn)
+        self.responses(True, previous_response_id="resp_prior", input=[result], tool_choice=fn)
+        self.responses(True, conversation="conv_docs", input=[result], tool_choice=fn)
+
+    def test_result_declarations_support_open_values_and_local_references(self):
+        fn = dict(type="function", name="read", strict=True, parameters=closed())
+        for value in (None, {}, dict(type="integer"), dict(items=False),
+                      dict(anyOf=[True, False]), dict(type="object", required=["new"]),
+                      {"$defs": {"leaf": False}, "$ref": "#/$defs/leaf"},
+                      dict(additionalProperties={"type": "string"})):
+            self.responses(True, tools=[dict(fn, output_schema=value)])
+        for value in (False, {"$ref": "#"}, dict(type="unknown"), dict(enum=[0, 0.0]),
+                      dict(additionalProperties={"$ref": "#/missing"}), dict(minItems=3, maxItems=1)):
+            self.responses(False, tools=[dict(fn, output_schema=value)])
+        self.responses(False, tools=[dict(fn, parameters=dict(type="integer"))])
+
+    def test_archival_tool_fragments_keep_their_own_contract(self):
+        definitions = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        fn = dict(type="function", name="read")
+        output = dict(type="tool_search_output", call_id="s", tools=[fn])
+        bad = dict(output, tools=[dict(fn, output_schema=dict(type="broken"))])
+        for name in ("conversation_create", "conversation_items_create"):
+            check = Validator({"$defs": definitions, "$ref": "#/$defs/" + name})
+            check.validate(dict(items=[output]))
+            check.validate(dict(items=[dict(bad, status="incomplete")]))
+            self.assertFalse(check.is_valid(dict(items=[bad])))
+            check.validate(dict(items=[dict(output, tools=[dict(fn, parameters=MISSING, strict=True)])]))
+        # The SDK's returned function still requires the concrete fields.
+        self.assertFalse(Validator({"$defs": definitions, "$ref": "#/$defs/input_item"}).is_valid(output))
 
     def test_responses_disabled_deferred_and_namespaced_strict(self):
         fn = dict(type="function", name="read", parameters=MISSING)
