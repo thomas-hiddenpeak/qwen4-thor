@@ -1,0 +1,145 @@
+[PASS] batch_jobs_minute_admission_requires_planner_and_respects_frozen_rates
+[PASS] batch_api_lookup_does_not_reserve_or_reopen_the_input_file
+[PASS] batch_api_concurrent_key_owns_one_job_and_one_result
+[PASS] batch_api_lost_commit_ack_recovers_original_owner_once
+[PASS] chat_capabilities_native_responses_state_and_recovery
+[q4t][http] trace_id=req-dbb5a4fe53a993d78b94d75f2827b201 status=409 error=stored_chat_outcome_unknown
+[PASS] chat_storage_marked_creation_retry_does_not_repeat_generation
+[q4t][http] trace_id=req-c5ad331d13e11b5285ce015f66357fdc status=503 error=chat_save_memory_exhausted
+[q4t][http] trace_id=req-218193e5f88b1125362c9e63affb4b2f status=503 error=chat_save_memory_exhausted
+[q4t][http] trace_id=req-f6253e6f7bfcbf573c4fa802b1b7459e status=503 error=object_scope_unavailable
+[q4t][http] trace_id=req-9e73f1aeb7299f7b3a276aa6c6a0724e status=503 error=object_scope_unavailable
+[q4t][http] trace_id=req-f3fdaa96734e5e52ce9f6a1b77fa88cd status=409 error=object_revision_conflict
+[q4t][http] trace_id=req-78b14d8b93cecfcf62bd7a2460d89d33 status=409 error=object_revision_conflict
+[q4t][http] trace_id=req-9217d8509cf1a2e88315b081f21329c9 status=408 error=request_timeout
+[q4t][http] trace_id=req-c5263048affc6f48f3013ae8ff66bb10 status=408 error=request_timeout
+[q4t][http] trace_id=req-84cd2bc8b4c7fd247c06c686b1a8743e status=429 error=object_quota_exceeded
+[q4t][http] trace_id=req-1319eaa2104f56c63732a892066642e4 status=429 error=object_quota_exceeded
+[q4t][http] trace_id=req-406a536103d15d0ef08f69e99b9b0a2f status=500 error=object_io_error
+[q4t][http] trace_id=req-0c83ec5664beb37380481c563c6ea38d status=500 error=object_io_error
+[q4t][http] trace_id=req-6f06807227a74507748d7b9c5468ae31 status=504 error=object_commit_unknown
+[q4t][http] trace_id=req-9d6b8c95d84f6c8b28109e0fa4368bfe status=504 error=object_commit_unknown
+[q4t][http] trace_id=req-1e7b62972ffc1779eb87d48da6796cba status=400 error=invalid_request
+[q4t][http] trace_id=req-649fa1331eedd43c604bd39d40445b3f status=400 error=invalid_request
+[q4t][http] trace_id=req-cb0506adbd43e9a4dcb7bf3a182137fa status=404 error=object_not_found
+[q4t][http] trace_id=req-9e024c8b8865e74b4bf8f5e67e36f434 status=404 error=object_not_found
+[PASS] chat_storage_initial_post_retains_error_without_automatic_retry
+[q4t][http] trace_id=req-348b1df280b929883b69ffe2d1e616a4 status=409 error=stored_write_outcome_unknown
+[q4t][http] trace_id=req-53e9ae7489dc0eb6801131af2ac8e9f1 status=409 error=stored_write_outcome_unknown
+[q4t][http] trace_id=req-d6067a02ac652c910bf6d47228a07bd5 status=409 error=stored_write_outcome_unknown
+[q4t][http] trace_id=req-81b9ad92d186993c9fa8926212e0f23d status=409 error=stored_write_outcome_unknown
+[PASS] stored_sdk_replay_cannot_replace_a_later_write_or_append_twice
+uncertain=0 eligible=1 quota=200 recovered=1
+[PASS] stored_receipt_retention_releases_unrelated_expired_quota
+[PASS] stored_receipt_expiry_does_not_wait_for_physical_collection
+route=/v1/conversations miss=409 stripped=400 invalid=400 hit=200
+route=/v1/chat/completions/chatcmpl_test miss=409 stripped=400 invalid=400 hit=200
+route=/v1/conversations/conv_5e0eedb6f2b7d8bc2df636b5e49a5afc miss=409 stripped=400 invalid=400 hit=200
+route=/v1/conversations/conv_5e0eedb6f2b7d8bc2df636b5e49a5afc/items miss=409 stripped=400 invalid=400 hit=200
+[PASS] stored_replay_only_never_issues_an_unconfirmed_mutation
+[PASS] stored_keyed_writes_reopen_without_replacing_later_changes
+[PASS] stored_write_key_and_resource_share_quota_and_single_winner
+op=create status=503 code=conversation_write_memory_exhausted same=1 plan=0
+op=append status=503 code=conversation_write_memory_exhausted same=1 plan=0
+op=remove status=503 code=conversation_write_memory_exhausted same=1 plan=0
+op=compact status=503 code=conversation_write_memory_exhausted same=1 plan=0
+[PASS] conversation_mutations_reserve_history_before_write_or_compaction
+chat=1 dense=0 status=200 code= checks=0 same=0
+chat=1 dense=1 status=503 code=stored_metadata_memory_exhausted checks=1 same=1
+chat=0 dense=0 status=200 code= checks=0 same=0
+chat=0 dense=1 status=503 code=stored_metadata_memory_exhausted checks=1 same=1
+[PASS] stored_metadata_admits_the_full_history_before_revision_change
+read=/chatcmpl_big status=503 code=chat_page_memory_exhausted held=0
+read=?order=desc status=503 code=chat_page_memory_exhausted held=0
+[PASS] chat_storage_admits_completion_list_and_lookup_before_encoding
+cross_page status=503 code=chat_page_memory_exhausted held=0
+[PASS] chat_storage_filtered_list_holds_credit_across_object_pages
+[PASS] chat_storage_completion_growth_preserves_concurrent_reservations
+dense projection=0 status=503 checks=1 held=0
+dense projection=0 wire=5252 held=109363
+dense projection=1 status=503 checks=1 held=0
+dense projection=1 wire=7554 held=363999
+[PASS] chat_storage_charges_dense_message_trees_below_wire_threshold
+[PASS] chat_creation_claim_survives_restart_and_id_reuse
+[PASS] chat_creation_duplicate_plans_grant_only_one_execution
+[PASS] chat_creation_claim_rejection_and_quota_never_authorize_replay
+[PASS] chat_creation_lost_ack_at_claim_or_completion
+[PASS] chat_creation_stream_recovers_tools_and_original_usage
+[PASS] chat_creation_read_pressure_keeps_original_claim
+[PASS] chat_storage_admits_dense_history_before_generation_and_save
+[PASS] chat_storage_rechecks_output_and_snapshot_cost_before_publish
+[PASS] conversation_state_unknown_create_exposes_retrievable_identity
+[PASS] conversation_keyed_create_recovers_after_journal_commit_interruption
+[PASS] conversation_state_large_item_survives_membership_shift_and_restart
+[PASS] conversation_item_reads_keep_the_claim_until_the_http_owner_exits
+[PASS] conversation_page_charges_the_combined_selected_items
+[PASS] conversation_reads_charge_web_image_expansion_only_when_selected
+[PASS] evals_receipts_bind_the_owner_operation_and_current_definition
+[PASS] evals_run_receipt_is_atomic_with_concurrent_publication
+[PASS] evals_stored_run_receipt_is_atomic_with_snapshot_publication
+[PASS] evals_page_preserves_the_claim_during_http_encoding
+[PASS] evals_invalid_stored_bounds_never_publish_an_unfiltered_run
+[PASS] evals_stored_response_filters_preserve_decimal_identity
+[PASS] evals_python_compares_the_returned_decimal_and_defaults_to_half
+[PASS] evals_similarity_compares_the_decimal_score_including_meteor
+[PASS] evals_cosine_scores_the_actual_trained_pair_and_counts_usage
+[PASS] evals_pending_cosine_uses_frozen_threshold_without_reembedding
+[PASS] evals_rejects_uncomparable_threshold_before_saving
+[PASS] evals_lookup_does_not_reopen_the_original_input_file
+[PASS] http_metadata_query_budget_is_specific_to_collection_reads
+[PASS] http_prefixed_header_rules_preserve_the_untrusted_wire_target
+[PASS] http_stored_write_key_is_bounded_and_scoped_to_mutations
+[PASS] http_stored_write_retry_count_is_unambiguous_and_request_local
+[PASS] http_small_json_exemption_accounts_for_expansion_and_frame_copy
+[PASS] http_dense_small_json_shares_live_workspace_and_releases_on_exit
+[PASS] server_http_error_classification
+[PASS] object_retention_stored_write_receipts_are_expiring_lookups
+[PASS] program_worker_file_output_shares_limits_and_is_opt_in
+[PASS] realtime_allowlist_error_keeps_context_and_request_intact
+[PASS] responses_creation_retry_checks_original_envelope_before_state
+[PASS] responses_creation_receipt_reopens_and_never_recreates_deleted
+[PASS] responses_creation_receipt_atomic_admission_and_race
+[PASS] responses_creation_receipt_survives_lost_worker_ack
+[PASS] responses_read_repeated_include_projects_once_on_stored_routes
+[PASS] responses_read_reserves_only_the_selected_input_range
+[PASS] responses_read_charges_delta_padding_only_after_resume_position
+[PASS] responses_read_charges_repeated_image_sources_only_when_included
+[PASS] conversation_keyed_compaction_replays_without_another_model_plan
+[PASS] conversation_compact_commit_rechecks_pressure_after_generation
+[PASS] responses_resolved_history_checks_offsets_before_rendering
+[PASS] responses_history_citations_are_relative_to_each_text_part
+[PASS] responses_history_checks_multi_agent_output_before_replay
+[PASS] responses_history_checks_sampled_and_alternative_tokens
+[PASS] responses_jobs_cancel_checks_caller_before_signal_and_during_drain
+[PASS] responses_jobs_checkpoint_cancel_rejects_stale_and_foreign_writes
+[PASS] responses_jobs_checkpoint_cancel_preserves_ephemeral_poll_window
+[PASS] responses_jobs_checkpoint_cancel_recovers_a_lost_commit_receipt
+[PASS] responses_jobs_deferred_cancel_binds_revision_and_committed_prefix
+[PASS] responses_jobs_committed_success_wins_over_deferred_cancel
+[PASS] responses_allowlist_errors_distinguish_request_from_mcp
+[PASS] responses_mcp_binding_budgets_reject_expansion_without_truncation
+choice={"type":"programmatic_tool_calling"} limit=1 direct=0 rendered=0 active=0
+choice={"type":"programmatic_tool_calling"} limit=2 direct=0 rendered=0 active=1
+choice={"type":"allowed_tools","mode":"required","tools":[{"type":"programmatic_tool_calling"},{"type":"function","name":"read"}]} limit=1 direct=1 rendered=1 active=0
+choice={"type":"allowed_tools","mode":"required","tools":[{"type":"programmatic_tool_calling"},{"type":"function","name":"read"}]} limit=2 direct=1 rendered=1 active=1
+choice="auto" limit=1 direct=1 rendered=1 active=1
+choice="auto" limit=2 direct=1 rendered=1 active=1
+choice="required" limit=1 direct=1 rendered=1 active=1
+choice="required" limit=2 direct=1 rendered=1 active=1
+[PASS] responses_program_api_forced_choice_keeps_its_scope_after_execution
+[PASS] responses_program_api_inline_document_and_video_are_frozen
+[PASS] responses_program_api_inline_files_reject_external_and_over_budget
+[PASS] responses_program_replay_uses_authenticated_emitter_version
+[PASS] responses_websocket_pressure_before_parse_and_at_dequeue
+[PASS] schema_string_idna_bidi_digits_are_checked_per_label
+[PASS] schema_worker_idna_and_exact_number_constraints_use_same_path
+[PASS] structured_decoder_step_deadline_does_not_publish_a_sample
+[PASS] tool_result_replacement_matches_public_slot_at_invocation
+[PASS] tool_result_custom_history_never_inherits_same_name_function
+[PASS] tool_result_schema_content_array_and_legacy_unbound_are_independent
+[PASS] tool_result_conversation_rejects_batch_before_items_and_receipt
+[PASS] tool_result_conversation_original_schema_and_referenced_errors
+[PASS] tool_result_conversation_discovery_and_invocation_identity
+[PASS] tool_result_replaced_declaration_still_checked_before_storage
+[PASS] tool_result_conversation_validator_failure_is_local
+93 tests, 93 passed, 0 failed, 0 skipped

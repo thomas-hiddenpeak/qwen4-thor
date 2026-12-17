@@ -1,0 +1,80 @@
+{
+  "primary": {
+    "original_receipt": "22fc504961d4a5c31409aa71c97f28e5128b72f203837b43a70bd8a7e825f78f",
+    "selected_receipt": "343dab482dc9cca374edf02ae3bf2bb816c57db18716e69d092fe4b4075505cc",
+    "inherited_from": "cd5cc50f5bbf1a248ee8248ef9a1c22e6ebe98408722300aa1404643d6f53d1f",
+    "inputs_verified": 86,
+    "probe_runs": 0,
+    "unchanged": {
+      "guardian_sha256": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+      "cuda_probe_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+      "device_control_sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f"
+    },
+    "changed_sources": [
+      "CMakeLists.txt",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "src/server/http_request.cpp",
+      "src/service/ingress_main.cpp"
+    ],
+    "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+    "graphs": {
+      "q4t-guardian": {
+        "commands": 28,
+        "normalized_equal": true
+      },
+      "q4t-device-control": {
+        "commands": 24,
+        "normalized_equal": true
+      },
+      "q4t-cuda-probe": {
+        "commands": 2,
+        "normalized_equal": true
+      },
+      "q4t-ingress": {
+        "commands": 52,
+        "normalized_equal": true
+      }
+    }
+  },
+  "fallback": {
+    "original_receipt": "0c01b50c87cbba58c29efe7ec29e6a7c0f1dc96b478e30de456cee8a0facf40e",
+    "selected_receipt": "b3e6184c2c44b1d48387f5cb11f44dfc9506ee3d80df5148a533c82c6a82e03d",
+    "inherited_from": "ca62959a2a0951f038e31b338e152c520c1dc34a71978f1ad7efa7e4018c4a1d",
+    "inputs_verified": 86,
+    "probe_runs": 0,
+    "unchanged": {
+      "guardian_sha256": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+      "cuda_probe_sha256": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+      "device_control_sha256": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f"
+    },
+    "changed_sources": [
+      "CMakeLists.txt",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "src/server/http_request.cpp",
+      "src/service/ingress_main.cpp"
+    ],
+    "ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+    "graphs": {
+      "q4t-guardian": {
+        "commands": 28,
+        "normalized_equal": true
+      },
+      "q4t-device-control": {
+        "commands": 24,
+        "normalized_equal": true
+      },
+      "q4t-cuda-probe": {
+        "commands": 2,
+        "normalized_equal": true
+      },
+      "q4t-ingress": {
+        "commands": 52,
+        "normalized_equal": true
+      }
+    }
+  }
+}

@@ -32479,12 +32479,12 @@
       "client_replay": "evidence/serve-python-runtime-release-20261212/registration/python-sdk.json"
     },
     "next_integrated_release": {
-      "state": "not_scheduled",
+      "state": "qualification_in_progress",
       "registered_parent": 792,
-      "gate": "Group new prebuilt deployment needs into one reviewed stage.",
+      "gate": "Verify this frozen pair in one phase. Require merged phase CI, packaged write and caller checks, six project task reads, managed rollback and stopped-state protection before registration.",
       "program_state_handoff": {
         "condition": "When shipping the inline file VM, both roles must continue v1 and v2 pending programs, including after rollback.",
-        "status": "required_before_switch",
+        "status": "candidate_libraries_verified",
         "source_coverage": "evidence/serve-program-inline-files-20261216/README.md",
         "rev792_reads_v2": false,
         "estimated_minutes": [
@@ -32494,11 +32494,16 @@
         "manager_contract": "evidence/serve-program-state-migration-20261216/README.md",
         "manager_source": "tools/serve_recovery/profile_migration.py",
         "pending_call_probe": "evidence/serve-program-state-migration-20261216/pending.cpp",
-        "requires_qualified_pair": true
+        "requires_qualified_pair": true,
+        "verified": [
+          "evidence/serve-combined-delivery-20261217/cross-primary.json",
+          "evidence/serve-combined-delivery-20261217/cross-fallback.json"
+        ],
+        "pending": "Observe the managed pair before registration. Do not downgrade a deployed v2 store to rev792."
       },
       "program_choice": {
         "condition": "Dual-caller tools with server-enforced program selection need the source fix in both roles.",
-        "status": "required_for_this_use",
+        "status": "caller_unit_and_capacity_checked_packaged_request_pending",
         "verification": "evidence/serve-program-choice-20261216/README.md",
         "registered_has_fix": false,
         "dependency": "Check both builds with the pending program handoff in its existing window."
@@ -32508,6 +32513,22 @@
         "review": "evidence/serve-rollback-sources-20261217/README.md",
         "installed": false,
         "scope": "Use the reviewed independent fallback commit and two manifests. Recompute the plan for any other product tree or registered pair."
+      },
+      "candidate": {
+        "level": 2,
+        "receipt": "evidence/serve-combined-delivery-20261217/change-validation.json",
+        "source": "9d895dd79f1b03821ebcbd4745f3c8f616abc36c",
+        "manifests": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "lease": "evidence/serve-combined-delivery-20261217/lease.json",
+        "model_starts": 4,
+        "tls_requests": 52,
+        "generations": 14,
+        "installed": false,
+        "previous_registration": 792,
+        "whole_task_complete": false
       }
     },
     "program_file_citation_acceptance": {
@@ -36367,9 +36388,10 @@
       "registered_evidence": "evidence/serve-citations-provider-release-20261213/issued.json"
     },
     "current_group": {
-      "state": "no_stage_release_pending",
+      "state": "paired_qualification",
       "next_queue": "bounded_next",
-      "last_issued": "evidence/serve-storage-guard-release-20261216/issued.json"
+      "last_issued": "evidence/serve-storage-guard-release-20261216/issued.json",
+      "scope": "evidence/serve-combined-delivery-20261217/README.md"
     },
     "last_issued_group": {
       "state": "issued_stopped",

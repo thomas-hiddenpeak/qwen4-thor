@@ -1,0 +1,3133 @@
+{
+  "parent": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+  "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+  "before": "530352b89bb16d7ac21858f89bc8830be5ea7e327c0ae6a92823c6380862ac2c",
+  "after": "86e0c8cb9911c691f8c58c88a35f28fd4cf7a500d5e1b10c2e701702ba2622e8",
+  "source": "e682e33ea8e2ebd01354cece530e988f439e5c51",
+  "source_manifest": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d",
+  "compiler": "7483d767d75e501f802d181ab6e73bc7d8c71a8b039cc0f3e3691a0ca51d2fc5",
+  "graphs": {
+    "q4t": "25d23e23cb64952878b0c1f3a1ed3fffbcddc583a0cafdf37782c06dffbb57db",
+    "q4t_ingress": "060bd17a5045233b2e704766cb5ac1da00bbec41e7059d88c26f767daffda21d",
+    "q4t_live_sip": "55b30581b66c353fe3a11f5a88ec66b2d9fd62cdeb35254b938cce092af0eeb2",
+    "q4t_live_webrtc": "85c4c14dd65dabfd26610f0f939b771d95d0cf0f30590e7de795396cbc07f478",
+    "q4t_sip_media": "96123448ed270baf42b6a8aaf6110f0f72d62c227194e95872327d0c86274ffe",
+    "q4t_guardian": "65336a355c16947863e3f457c19b6e93671f521ad61981b9b07c80b76df66aa6",
+    "q4t_device_control": "0f63ed2aa4a3f61a61e02aa6195091aa9a1d04a8c4f2819a7edc504039140353",
+    "q4t_cuda_probe": "92eb4af31484409f5f34e7ffd45d4f5c4edecefaa4da6b1880e3fcc7ee1a0d52"
+  },
+  "dependencies": "946739d3ba69be138e648fb1bfb348f87224f7497f36cb18a051fe918b213634",
+  "parent_objects": "afb4902b06fe6875522af1e6ca5e902c42fa4dfbef299fd54f32f8e7494600e1",
+  "selection": "8e43706d40468a6f8dd7bbcc41e41bf767a0dbc5ef928b1085fdb963ed76608c",
+  "unchanged_files": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+    "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd",
+    "q4t-guardian": "e89e6bd05fe2da0b1a2abc6c97ada0d6b36c7081bd92c68aea4702cdf5ac77af",
+    "q4t-cuda-probe": "272a80a0fae52aef349b91d69e5dffa4cfe1d56bc867dd4d828ad2d864bfb5c5",
+    "q4t-device-control": "00a8a4837bf81b87135416de250023a925e58bed4f9032e55c2c2d69f2577f3f"
+  },
+  "parent_lib": "20019c92f20243b5a5233c80ff7eb40afa7759610dcc1536a70fbf343032a598",
+  "lib": "c7ee37ecd3d0546510fc1412a1352a3575b17ff13a27bbcd0eaa2aeb128a7482",
+  "rebuilt": {
+    "libq4t_server.a": "c7ee37ecd3d0546510fc1412a1352a3575b17ff13a27bbcd0eaa2aeb128a7482"
+  },
+  "server_objects": 528,
+  "affected": {
+    "CMakeFiles/q4t_server.dir/src/server/model_assets.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/tts_upload.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_server.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speaker_reference.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/diarized_output.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_turns.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/overlapping_output.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_request.cpp.o": [
+      "include/q4t/server/http_framing.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/voice_request.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_request.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/voice_api.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/voice_registry.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_output.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_history.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/audio_transcript.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_synthesis.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_stream_state.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_response.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_stream_output.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcript_history.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/native_chat_generation.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_response_output.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_events.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_session.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_api.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_store.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_session.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_statistics.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_translation.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_translation_session.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_alignment_output.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/asr_chunk_output.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_alignment.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_translation.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_secrets.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_translation.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses_websocket.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_conversation.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_live.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_sideband.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_media.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_stream.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_vad_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/object_store.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "src/server/object_store.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/multipart.cpp.o": [
+      "include/q4t/server/http_framing.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/binary_store.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/object_retention.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "src/server/object_retention.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/input_snapshot.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/object_worker.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/object_worker.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/application_payload.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/input_snapshot_bindings.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/files.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_input.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/files_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/uploads.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_state.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "src/server/batch_state.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_checkpoint.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_quota.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_finalization.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_budget.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_usage.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_response_link.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_results.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_preparation.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_validation.cpp.o": [
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_jobs.cpp.o": [
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/batch_jobs.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/batch_api.cpp.o": [
+      "include/q4t/server/batch_api.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/object_store.h",
+      "src/server/batch_api.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_input.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_image.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_webp.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_audio.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_encode.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_output.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech_prompt.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_voices.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_evidence.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_video_sandbox.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_webp_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_design.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_search_fetch.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_search_contract.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_page_html.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_search_rank.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_page_worker.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_page_record.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_index.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_provider.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_policy.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/web_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch_policy.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/sip_webhook.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch_http.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_report.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/webhook_transport.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_dispatcher.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_runs.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.cpp",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_tool_credentials.cpp.o": [
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_trajectory.cpp.o": [
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_sampling.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_grading.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_similarity.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_grading.h",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.h",
+      "src/server/eval_similarity.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_stored_inputs.cpp.o": [
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_runs.h",
+      "src/server/eval_stored_inputs.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_model_grading.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_grading.h",
+      "src/server/eval_model_grading.cpp",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_execution.cpp",
+      "src/server/eval_grading.h",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/eval_grading.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_grading.cpp",
+      "src/server/eval_grading.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/evals.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/eval_model_grading.h",
+      "src/server/eval_runs.h",
+      "src/server/evals.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_sessions.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_transcription.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_attachments.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_workflow.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_client.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_thread_state.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_widget_stream.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_actions.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_structured.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_credentials.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_retry.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_threads.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/safety_records.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/video_characters.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/safety_cli.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/webhook_keys.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/webhook_registry.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/webhook_events.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/sip_child.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/webhook_dispatcher.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/sip_service.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_http.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_policy.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_calendar.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_common.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_drive.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_drive_lro.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_time.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_gmail.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_mail.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_graph_cursor.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_graph.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_teams.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_outlook.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_sharepoint.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_api.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_dropbox.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_transport.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_content.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent_config.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent_http.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_projection.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/mcp_transport.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_output.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_binding.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_mcp_binding.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_preparation.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_media.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_mcp_media.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_document.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/skill_manifest.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/skill_bundle.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_document_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/skill_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_document_sandbox.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/skill_upload.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_package_runtime.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/skills.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_package.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office_xml.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office_common.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office_text.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office_odf.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_office_sheet.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_rtf_encoding.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_rtf.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy_sandbox.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_extract.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_snapshot.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_input_policy.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_file_inputs.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/model_preparation.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_expansion.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_web_search.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_source.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf_sandbox.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_files.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_inputs.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/responses_execution.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_state.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/responses_state.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_owner.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_compaction.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/application_query.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_jobs.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_jobs.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_api.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_api.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_api.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/conversation_api.cpp.o": [
+      "include/q4t/server/conversation_api.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/conversation_api.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/conversation_state.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/conversation_state.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/prompt_template.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/prompt_registry.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/prompt_api.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_registry.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/containers.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/container_files.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_python.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/container_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_python_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/program_shell.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_shell_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/shell_network_policy.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/shell_resource.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/shell_authority.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/container_skills.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_threads.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_settings.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_view.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_stream.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_admission.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/assistant_messages.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_registration.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_vault.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vault_oauth.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vault_credential_auth.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vault_credential.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_clock.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_tool.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_tool.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_dispatcher.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_queue.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_list.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_delivery.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_registry.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_definition_cipher.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_target.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_traces.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_subagent.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_turn.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_definition.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_template.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_config.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_preparer.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_files.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_workspace.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_artifact_capture.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_artifact_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_workspace_copy.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_mcp.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_settings.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_cancel.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_storage_options.cpp.o": [
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_events.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_storage.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/chat_storage.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/model_catalog.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_item_shape.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_item_shape.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/client_request.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_device_memory.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_health.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/object_store_options.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_memory.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/server_options.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/structured_decoder.h",
+      "src/server/chat_capabilities.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/http_response.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "src/server/http_response.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/native_responses_stream.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket_steering.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket_session.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_api.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/conversation_api.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_api.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/chat_http.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_response_parser.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/text_stop.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/output_schema.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/schema_idna.cpp.o": [
+      "src/server/schema_idna.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/schema_grammar.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/grammar_process.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/grammar_worker.cpp.o": [
+      "include/q4t/server/structured_decoder.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/structured_decoder.cpp.o": [
+      "include/q4t/server/structured_decoder.h",
+      "src/server/structured_decoder.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/output_constraints.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_input.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_input_tokens.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_metrics.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_preflight.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/structured_decoder.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_admission.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_api.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_moderations.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_scheduler.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_decisions.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_embeddings.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_embedding_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_model_step.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_ingestion.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_search.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/http_request.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "src/server/http_request.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_duplex_input.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_input.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_legacy_events.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_legacy_credentials.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_generation.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_api.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/structured_decoder.h",
+      "src/server/chat_generation.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_session_pump.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_pump.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_protocol.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_pump.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_configuration.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_chat_plan.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_media_call.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/translation_media_call.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_media_call.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_webrtc_request.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_client_secrets.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_sideband.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/sip_outbound_request.cpp.o": [
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_media_process.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/sip_outbound_call.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_validation.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_settings.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_turn.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_delegate.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_items.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_recording.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_delegate.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_recording_store.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_session_pump.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_session.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_input.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_output.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_fixture.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend_work.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_client_context.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/live_native_backend.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_definitions.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_item.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_catalog.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_imports.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_execution.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_history.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_context.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_calls.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_prompt_settings.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_chat_execution.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_file_inputs.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_score.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_session.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_session.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_encoder.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_history.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_audio_history.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_execution.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/input_contract.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_contract.cpp.o": [
+      "include/q4t/server/chat_storage.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/custom_tools.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/custom_regex.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/token_logprobs.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/custom_grammar.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/completion_response.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/completion_plan.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/tool_result_schema.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/tool_result_contracts.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/tool_result_contracts.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_output.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "src/server/responses_output.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_tokens.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_plan.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/moderations_execution.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_input.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/responses_input.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/moderation.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_corpus.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_plan.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_rank.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_query_rewrite.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_execution.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_automation_execution.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_agent_execution.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_context.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_search.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_execution.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_output.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_catalog_history.cpp.o": [
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_search_output.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_output.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/responses_item_shape.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_search_execution.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_execution.cpp.o": [
+      "include/q4t/server/conversation_state.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_file_search_execution.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_view.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_api.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_citations.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_index.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_stores_internal.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_stores.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_files.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_content.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_api.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_file_page.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_batches.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_ingestion_state.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_embedding_execution.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_ingestion.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/embeddings_execution.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/vector_jobs.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_choices.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_moderation.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/state_cipher.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/chat_template.cpp.o": [
+      "include/q4t/server/http_response.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/state_key_cli.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/native_python.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/state_retention_cli.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/state_key_admin.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/native_shell.cpp.o": [
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/program_worker.cpp.o": [
+      "include/q4t/server/object_store.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_plan.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_state.h",
+      "src/server/responses_program_plan.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_output.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_execution.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_state.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/program_vm.cpp.o": [
+      "include/q4t/server/object_store.h",
+      "src/server/program_vm.cpp"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o": [
+      "generated/q4t/server/chat_protocol_identity.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_item_shape.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/tool_result_contracts.h",
+      "src/server/responses_program.cpp"
+    ],
+    "CMakeFiles/q4t.dir/src/main.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/batch_jobs.h",
+      "include/q4t/server/batch_state.h",
+      "include/q4t/server/evals.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/http_response.h",
+      "include/q4t/server/object_store.h",
+      "include/q4t/server/responses_execution.h",
+      "include/q4t/server/responses_jobs.h",
+      "include/q4t/server/responses_state.h",
+      "include/q4t/server/structured_decoder.h"
+    ],
+    "CMakeFiles/q4t_server.dir/src/server/stored_write.cpp.o": [
+      "src/server/stored_write.cpp"
+    ]
+  },
+  "built": {
+    "CMakeFiles/q4t.dir/src/main.cpp.o": "77cfd5316189afd9b0d7d3862701fef2385871ae4f1b2c9b71caecc342340b3f",
+    "CMakeFiles/q4t_server.dir/src/server/agent_artifact_capture.cpp.o": "e0d619934ebcbaa4c22654ef9b26e995deb65f2f8bfd46998e2d4f30ddeb042a",
+    "CMakeFiles/q4t_server.dir/src/server/agent_artifact_http.cpp.o": "8339adfaf6bf1b502e3dffeb5f9645cecc2dd2334306e50cc230cda81b357b28",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_clock.cpp.o": "2bd129842228a28d099111ac470618d3fc4e2fa7991a4074c8ec46d6c876a5a3",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_delivery.cpp.o": "14ab68c6ce42da24ff89a48ab0f9cb15f7b12733d7bb6654564dc0750a34ec25",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_dispatcher.cpp.o": "2a3b491310481a0a4522f76291a464e25fa852e8c4f144e399092ea1c4784df6",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_http.cpp.o": "a0dcee335bca4836145588dd978a47967fc82bd792c5f3b3452b54c51ff2cc54",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_list.cpp.o": "e6a948be2bd94512307675f4a182de2c43610ebc3d1355cb9ebb81e3ab27ca98",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_queue.cpp.o": "acae4fa03b495c91195665b0d764ee0881e39760007b0ec0de40912382207612",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_registry.cpp.o": "7dd01246a0775966fdbb2eee0166786925b38755f38c645e50bade80679579c7",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_target.cpp.o": "ec27aa0cf8d1c0e1e1303f4975fb7ceccc09e4bcd505feb42f3538025fd4071d",
+    "CMakeFiles/q4t_server.dir/src/server/agent_automation_tool.cpp.o": "495b68af599a83d1eca3bdcc9eae156d0b234597a667f217d880bf19d15b3a8e",
+    "CMakeFiles/q4t_server.dir/src/server/agent_definition_cipher.cpp.o": "451b15160c37188bd7d01f43c848a9fc7e05b1cfdfb2840f21c295db44873090",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment.cpp.o": "1ca7a183d0514612e6a2a3c1bd449196e9152a4d160ea92ea7f71cbf2ec34f6d",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_config.cpp.o": "1bfb759f72b704918907750895e855bebda7eb5155b3fd4c81ebc5f5c781400b",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_definition.cpp.o": "6e76373b4b26eee47f2adbf7b18a9b49e7a7b4f697491c4cc3d820411a3561e5",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_files.cpp.o": "b25b09a9878e13f7b660458fe1fa8a315c05110ea24c1736c74131aa6f0e0bad",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_preparer.cpp.o": "5528844c191d47e77432d1fd98023c8523ffa1386063c2f5ae532d588f079c7f",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_template.cpp.o": "9a754c8eb64fd0d3dd8af119f560a18c7afc2ff59e87e0de8114eee030b8b287",
+    "CMakeFiles/q4t_server.dir/src/server/agent_environment_workspace.cpp.o": "f7ee2815bf1717f20a617df72dff71b692662f2ca26159fc7ba62cd9ef98f7aa",
+    "CMakeFiles/q4t_server.dir/src/server/agent_registration.cpp.o": "d6fd64ae99d2d8d2bc2071cea9b684f85e305e33079110eb3f58ffa0a290f216",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session.cpp.o": "29b17f846abea37e20fba8044f6fb962892217645ea51fdaa46e3a9ee81badae",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_cancel.cpp.o": "9fb7fe20592fd0ddf3f1daa72ca79bced9d515cc9ee647f1869293bc5ca17fbf",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_events.cpp.o": "b6f7f62885e80ee2b3f760a82ea722da3fa6183d59b368a327d8359bb200a20e",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_http.cpp.o": "f7837e74110de893e306803e6790c5f5ebdb26bdb92f104c0d745ca08f7d21d7",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_mcp.cpp.o": "eb044cdfcc5b5a0886279970eff043611779b4844dd5badda415d5a0f660ee2f",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_settings.cpp.o": "3e72466a238f219eba3fb803f92b927330aae2d033220b6da5466cb7804ce228",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_tool.cpp.o": "8fa0d1a3f769f15a0003271f0c70952afdf3c9c1f38e8e1aff8eb01390c6550a",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_traces.cpp.o": "9bc61e8e562d6fd9a15b8fbbcd6a4cd08de631fa477844c26f45e373690ecdb7",
+    "CMakeFiles/q4t_server.dir/src/server/agent_session_turn.cpp.o": "4ba01df4d47316570ec3950c53029d2cdc5c39691742e24ddc4e9c4c29483740",
+    "CMakeFiles/q4t_server.dir/src/server/agent_subagent.cpp.o": "28b78605ea17dac38bb58edb918d6dfe4ec6bfc431dcdbd60f560597e7f26ba9",
+    "CMakeFiles/q4t_server.dir/src/server/agent_vault.cpp.o": "ad8b4228979336d7798523dc47ad8e7f23de82789ed1b4ceb6b79c3629885890",
+    "CMakeFiles/q4t_server.dir/src/server/agent_workspace_copy.cpp.o": "44c5fa871dee57430d63b56fd2178907bb48ab6441d07cd91167eeddfdcdff51",
+    "CMakeFiles/q4t_server.dir/src/server/application_payload.cpp.o": "0271ba731b296ba28bc39f677060696569dde1f3f8581254f354133d8e1d6f16",
+    "CMakeFiles/q4t_server.dir/src/server/application_query.cpp.o": "7c495e6acc5e06062c4dea54a22a773ecdbc60eb7ef78dae73a995d610275a7f",
+    "CMakeFiles/q4t_server.dir/src/server/asr_alignment_output.cpp.o": "3f9058c58397929b72d06b85af3d5ca0bd71cd55d3f92522f241b8544f29145e",
+    "CMakeFiles/q4t_server.dir/src/server/asr_chunk_output.cpp.o": "ee9bde64a63005cabe1b0e7b74ad0d04c5cbd9f620244f7a0d9aaa4e2684c4b8",
+    "CMakeFiles/q4t_server.dir/src/server/asr_request.cpp.o": "a29f56683a5305c78f0faf46e4e5f4ad80ccb5f8be8fee99dae585e6abb09bf6",
+    "CMakeFiles/q4t_server.dir/src/server/asr_response.cpp.o": "388a86be7242c718b23caca40057c4ed067884098f93a84f0ae27fadd67bcbac",
+    "CMakeFiles/q4t_server.dir/src/server/asr_statistics.cpp.o": "b7042578cc9fd3266b1bb6b736cd03a81c5b59383046c14a89dced341050c2f0",
+    "CMakeFiles/q4t_server.dir/src/server/asr_stream_output.cpp.o": "53c7efc7f43f96b1de4f6fe5ad42e9581b88be28a5010ef64814b92e063ff01f",
+    "CMakeFiles/q4t_server.dir/src/server/asr_stream_state.cpp.o": "d504aa7acc513767b962bac8d3a249cc860d0d3682e0fd85d47777ca6a234c6e",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_messages.cpp.o": "8ca1b332c0cb7e99d663538b52b933002fcf80342b22925072a61cc7664952d6",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_registry.cpp.o": "efb9e7330a200a4de6887773f512405188b20fa919478a976690e72b736a672d",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_admission.cpp.o": "5768b489f935464480bad4080df8765f07da78f995609e13bb85f1a60188cc88",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_http.cpp.o": "d7d37a19a5ce73680a3287811497e74f9daa141882995897ed48f5428041f601",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_settings.cpp.o": "4aaa3f9be702fff1cd3668657cf8068bae98dc2901e1e0c640347535f522bd0f",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_stream.cpp.o": "10d7351b13e088429b1ccaebecc99dcf8a9fce220b11193ef8ac1f6fef4b8668",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_run_view.cpp.o": "fec7922d51fad313c4d82029c0d1948d66173b67d40863bd8b7cd856d06dacb9",
+    "CMakeFiles/q4t_server.dir/src/server/assistant_threads.cpp.o": "1f58acb66a2a7ec604a62280c1e77e8bd9ada353bde7f38570cdb3fb8c187a55",
+    "CMakeFiles/q4t_server.dir/src/server/audio_transcript.cpp.o": "92bae04d75a180643cd1bff8cbf1dc8d579da38c4b73ae357d6090446fd26c58",
+    "CMakeFiles/q4t_server.dir/src/server/batch_api.cpp.o": "18beeb9d29ebf7589e1e843a4c9280a7307361a94e0e2ecd979e06301c56489d",
+    "CMakeFiles/q4t_server.dir/src/server/batch_budget.cpp.o": "4c58cc170c8fd537d583c7696ff957a12f9915acadfee99a2bc8750e156ddc86",
+    "CMakeFiles/q4t_server.dir/src/server/batch_checkpoint.cpp.o": "f9266d010354bb62df6d20b42d1f656dc8630075a227ed030171cac22c232c2a",
+    "CMakeFiles/q4t_server.dir/src/server/batch_execution.cpp.o": "4a8b43bbc8dd7e85e1f70502f35e9854095571f788e965dc5e873aa92d4e8ac1",
+    "CMakeFiles/q4t_server.dir/src/server/batch_finalization.cpp.o": "ad1f12bb46418e2a28a8bfd9ad9286381f01ee60ca51fcede0af3f5b0f244abb",
+    "CMakeFiles/q4t_server.dir/src/server/batch_input.cpp.o": "2a18828dc5fdd9e1ba6eb37dcff8853e98f2946aec23a25d2de685f2f9dd1a18",
+    "CMakeFiles/q4t_server.dir/src/server/batch_jobs.cpp.o": "a21706c8f647305bdbc791cd72e1baf67ad0b2671a8df15c741cfbe983cfeaae",
+    "CMakeFiles/q4t_server.dir/src/server/batch_preparation.cpp.o": "a467c1fabb6117a2023ae237310aa1162524af073638329cec4cc1bc0b9a77c6",
+    "CMakeFiles/q4t_server.dir/src/server/batch_quota.cpp.o": "f0d0a0b98c7da3957725b3003fb36769273852893f7ba4999a2a3a6fdd561907",
+    "CMakeFiles/q4t_server.dir/src/server/batch_response_link.cpp.o": "310d7915aaabf570db1004df04c01e084655a5f02f79e6776c4b37a0a7ef02ce",
+    "CMakeFiles/q4t_server.dir/src/server/batch_results.cpp.o": "a7cd46f9c93acee58612bfda3ae1edc73780fe4ec7c1f8411291b59c0404ae91",
+    "CMakeFiles/q4t_server.dir/src/server/batch_state.cpp.o": "4df5d584ecd06cee1ddb309deeb2ba02a78dfadc8ff22a1179a5375978229e69",
+    "CMakeFiles/q4t_server.dir/src/server/batch_usage.cpp.o": "0f45cb104cd03584600f5ba222a5834e20e97ca9f33bc53924198d340af9fb3b",
+    "CMakeFiles/q4t_server.dir/src/server/batch_validation.cpp.o": "938a3e542b3fc7d819ffdffe705bddcd48353cc54805ae92c211fd8b01765125",
+    "CMakeFiles/q4t_server.dir/src/server/binary_store.cpp.o": "988c07c9e68bb396b5a371784355ae01ac4c9b1e6e1208fbc081198942866224",
+    "CMakeFiles/q4t_server.dir/src/server/chat_admission.cpp.o": "f78168082213b3c8dd500259856d46326ca450fe60a64b07bb025388f8b5d484",
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_backend.cpp.o": "99cbf5b828cb04dc21853b3c086321326b784ec6f788f0257621f4438412bdcd",
+    "CMakeFiles/q4t_server.dir/src/server/chat_aligner_execution.cpp.o": "009c2d2d68b92ae3dbe1f01e78b6dffe15ac64b36e98a1763d907e6a44a9919d",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr.cpp.o": "79ecfd35f5cdc8f21970089c8a7655026e616845c49996a8a23b7cf9441b1032",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_alignment.cpp.o": "a99b7ec616fb976e3f8d57bff97d908ff596d71b7df0912ec7041554877e7d56",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_backend.cpp.o": "5a0b5d0aed15548a4df4d8162940f12a5860d0e3b62d1fee4069fd339500f70c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_asr_execution.cpp.o": "9d224286003c13180ad4a0c2fe68661bf9166c924b363154d4ff3f16776ff95e",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_execution.cpp.o": "eed21d68fb781f80929dc2b2f7610222e23cadb4f75c0af9e3775f10ac0b12b0",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_history.cpp.o": "7becbce55bb62f8716c1d57df16a250b86aad88a8ab3a4575d95eebc1e82cd5f",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o": "9dbc00a6722e35d1b72851c24264da0d0cecea5dc324fda499c3c960525d0aaa",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_output.cpp.o": "d3e9338e9769926aba390b5e912581735c92d3950805f32d7fbf6daa2edffbeb",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_synthesis.cpp.o": "0a828f0c5f43a8ddf25e75e3b0e4a1242d0e0048e286cbbdcf0c495e4488f46d",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_translation.cpp.o": "2f53de7033939c5be0b4df79d8bf5b491e7eac684519025adbc76afb6713305c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o": "966bb303359904788f5f9ba4192cfd3ffd70d1df3eef1a1b4761d2c84711596a",
+    "CMakeFiles/q4t_server.dir/src/server/chat_choices.cpp.o": "694e46b7154ca32d0d289c99e24325bc75fdb20ea473abd87013b3efcde0a6c0",
+    "CMakeFiles/q4t_server.dir/src/server/chat_contract.cpp.o": "8ecd1c22a137a27b5fae51620ccaba0257434e0d25562ca6f4f4ccea4df4f43c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_decisions.cpp.o": "8878a9378181d414b45ec4a580d23ced88679312dc356d15381ced40590b1329",
+    "CMakeFiles/q4t_server.dir/src/server/chat_device_memory.cpp.o": "ba276eff6e2a8cd8683240535bc88213bafa1f5abcd453e8f93e1f39b8258f78",
+    "CMakeFiles/q4t_server.dir/src/server/chat_embedding_backend.cpp.o": "61b2690779014974e5bcf76f80e0731b55b95351d8c791d306995f135f62caf8",
+    "CMakeFiles/q4t_server.dir/src/server/chat_embeddings.cpp.o": "db761ca7c4f0e69e9dfb70987fc0c639811d95f91daba037e40392bd5cb1025d",
+    "CMakeFiles/q4t_server.dir/src/server/chat_file_inputs.cpp.o": "f22d3d1071b84c70599f43c3949137be70487c8c3e1f283450eceb3a33df714e",
+    "CMakeFiles/q4t_server.dir/src/server/chat_generation.cpp.o": "ad3ae4b3aa26bdae3b840d0fbe1cf406a7483071650be606ee1d707d91492c2f",
+    "CMakeFiles/q4t_server.dir/src/server/chat_health.cpp.o": "c01f06133ce1d752994ae03899fc3fab53741ee294662320ff1f89d888d43492",
+    "CMakeFiles/q4t_server.dir/src/server/chat_http.cpp.o": "5f39865fe97ff11f091c5fc7dbb5484a37b1251a24eebbac23da14f8dbcc7da7",
+    "CMakeFiles/q4t_server.dir/src/server/chat_input.cpp.o": "ce1b2c718d6d4b0524527a48e161826efa6a45ab904ae4dc662680d9499f694f",
+    "CMakeFiles/q4t_server.dir/src/server/chat_input_tokens.cpp.o": "1b2f68c6a6981c75c07a120628687066f3b0ff88502507c9a5fead2c05ef5214",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live.cpp.o": "e6824731c8c413431bb100fd20b70acf24763f276bcfb8f46dee1eaedd7b9035",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_media.cpp.o": "71a1a206e064b02c1af0f0892f05abe9277ab3e8bea683b4cf825d14867a45c9",
+    "CMakeFiles/q4t_server.dir/src/server/chat_live_sideband.cpp.o": "ee311b692b79f3825998b86b8f68b07e484e97c23752e130d2945fe11c0d75f3",
+    "CMakeFiles/q4t_server.dir/src/server/chat_memory.cpp.o": "c4013bfa14b9ab7bfc9717c4f7378b6e24357cb40c2b5e01f276fa4931e83703",
+    "CMakeFiles/q4t_server.dir/src/server/chat_metrics.cpp.o": "f3b3d2e2fe3ad0534d736d3169b9217502b9c82dfb89cc8ebfc49bafb073938c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_model_step.cpp.o": "9657fc443672ee6969f8ac88c1664a5e20f1cfb62341c9d001f8dfc61cbb4c13",
+    "CMakeFiles/q4t_server.dir/src/server/chat_moderations.cpp.o": "cccbf386dd6204e96bff9a84b5d1d8d93861b3bcbcd3dbc607faa345c8c92ae2",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o": "1c3dda5ccd955b6c3834ce3946dda023bf630e765ebcb3ae91812b53b0666e7a",
+    "CMakeFiles/q4t_server.dir/src/server/chat_preflight.cpp.o": "21941b269f746f41cf41977fa2322005def907b45aad0b18b78d94bb3547cc3a",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime.cpp.o": "34fe49c86d00d6c4b82dd40205a0c276af8c337133fe708ffa1190cde511e0b1",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_conversation.cpp.o": "b9294f0eef26e95a639356c442a517132a2afe98d7fd7cbe4c2d7b3f2410ad9b",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_secrets.cpp.o": "51c47367029d709cc7c9515f2af351e6bf3e0e34c164d6ed5ae7caa08ffbc09a",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_stream.cpp.o": "dd9bb779bed51971c500240903e1cba667da266af360fdaf2f79b81cd5af9b88",
+    "CMakeFiles/q4t_server.dir/src/server/chat_realtime_translation.cpp.o": "f2cbaeac9cf5bf9d0a2dd4260818ff9d1ababd99a7e8e8263002e9ac01183bf4",
+    "CMakeFiles/q4t_server.dir/src/server/chat_response_parser.cpp.o": "4d8677e002eb84de69354045b6e34ed266ebd56a6bee2cfe87e4f832ff61caa1",
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses.cpp.o": "d5c51cd37db7cebf0b23d17882c429a687a5cb51289a618cc4a14c1f10d98210",
+    "CMakeFiles/q4t_server.dir/src/server/chat_responses_websocket.cpp.o": "47423d63994e792fd2d3cbf188a39acbb61daa37f718b0b1367e6b74769363c2",
+    "CMakeFiles/q4t_server.dir/src/server/chat_scheduler.cpp.o": "273e8b053d8bfb17e7428bd79dddc06e7c110bc1189d5ca0652bdf0796e52c9c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_backend.cpp.o": "00e3469fae8b08d21e6a7b49001090e136fcd374977db193cce5dc6dfac6c2ab",
+    "CMakeFiles/q4t_server.dir/src/server/chat_separator_execution.cpp.o": "5dd7d8c838981d7fb75bdbe11d6af23c41fad5e36c266cf0dce5320878393ec5",
+    "CMakeFiles/q4t_server.dir/src/server/chat_server.cpp.o": "3d77aa347717d6df7d8f849a9f235ce379e6549f3af411f5475da25404ac0594",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_backend.cpp.o": "cbe47032cbcc2dd9c5a713b16c78ac8b9185dc2aa3a1418c96d19cced5bed2b4",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_execution.cpp.o": "67edd787242fa741998bb9b9d47241decd907ebeb4d0061b800789416143836b",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speaker_turns.cpp.o": "da833fa6c65226e8798152ce87174a8109ae4d89b56ed30bda162d33f5ec8875",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech.cpp.o": "edb3d1c65d5c88ae0c2e26a71daa9e2b30193aee7e4cef4c584f88c5fb5eab6a",
+    "CMakeFiles/q4t_server.dir/src/server/chat_speech_prompt.cpp.o": "4b4ede46f6a898dc0f71ceaf309be227d627749096c9572ff27ac3f120181dcc",
+    "CMakeFiles/q4t_server.dir/src/server/chat_storage.cpp.o": "ceea704df1523ae45ca71cc9cae1c1c765f6c6111791e9f5a12edd285c1ff322",
+    "CMakeFiles/q4t_server.dir/src/server/chat_storage_options.cpp.o": "8589e2b60b785e45edd60590da91d024580e9342250ef0a89df051b34f10a0c8",
+    "CMakeFiles/q4t_server.dir/src/server/chat_template.cpp.o": "a8db09bd4093284810a909fc6274999e42614547d21b92b44cf68cf138b43fee",
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_backend.cpp.o": "095261f745cfb9ec2f027134aed42ff7c4bc61a9eb398a83ae8f3df0fa8edcce",
+    "CMakeFiles/q4t_server.dir/src/server/chat_tts_execution.cpp.o": "4f7cfa4ef4f608cef568e7b8919a339ba23c7b780ec644b71e750b6429a0b84b",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vad_backend.cpp.o": "3749a94e843a319c60122324eb37a6feae28085963f231a38b46ff93802a9216",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_ingestion.cpp.o": "d1002c6a132f42918de915952925dd102f5fd57d1f2177464b07c50a0efd6db0",
+    "CMakeFiles/q4t_server.dir/src/server/chat_vector_search.cpp.o": "2e3a7b3642d5c865561273c723a282b85ece6e4ec769bca8363792979e9de8da",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_backend.cpp.o": "4e45f25c5c93ee71d01749b69779b8fa8b8a1c0a62c10167b1751b27250dfdee",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_design.cpp.o": "ce3828a754a723307754a3c4c2409f676c2b266d335348698031d2c214bd4201",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_evidence.cpp.o": "a51f492146a43556a9cd81a6045d8337676cee485338b8220a82d76d6568b6cf",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voice_execution.cpp.o": "ffa9ae96c3f29ff565951979a983ef6f48e266df1d0b25e576566159da2ad755",
+    "CMakeFiles/q4t_server.dir/src/server/chat_voices.cpp.o": "fa8a646b11ba3c8048a887ea18a9cfdf629f09ee683b1e720589de3d9d41595c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_web_search.cpp.o": "508510e58cdd62a31307b2ede382f0e40d682c364757750dddc944dc1aa4ddba",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_actions.cpp.o": "f493dcdad0d7e57d9a606a5caf70c16fab5e808bc0846b94b44efda606dcb888",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_attachments.cpp.o": "28d87facbe99f895eabddcf932d66bbf7d1393d7be80981356b377bb7ab5c4b0",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_client.cpp.o": "96106fcb0b240e0d0ca8004e4bb0e36c6c2f7f3a962be03456fda8164be694c0",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_credentials.cpp.o": "1a4e3b71e9654bbf82d54d2930f2a5b59f0ce8bb5f7fc741119d285a8f50684a",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_retry.cpp.o": "bbe88255ce9a816cd64c4f9130f95670b57eba00dad32cbfd1bcb23859f45870",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_sessions.cpp.o": "d8e659418d47f479461f514cdfcd6ebf66481dc01b14968fb1ad413228c0e643",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_structured.cpp.o": "55d2414d7b41eccfc4d1e38bef79bde5408b78f653451accf3c92ff1a0b02a1c",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_thread_state.cpp.o": "577d49027c734bc6c8514ad9867e8c80fe40a221af571d4cc04d8a2677d1761c",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_threads.cpp.o": "76f95618c9401c8ae44669d917f7daacf0764ad3f015ec1fe954bdc1a83dca10",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_transcription.cpp.o": "214a13ceb044e1780a7204fe2d697c2cfeef11c2b68bef7a959b79b4965e8619",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_widget_stream.cpp.o": "5821ad1c499068cef25c08cdee4d0909e638dde49a12df902e604ade57a460eb",
+    "CMakeFiles/q4t_server.dir/src/server/chatkit_workflow.cpp.o": "676f30cfc27e368d8e05373d3e6f4074f4059bcf8717eaeab315660df5900fd5",
+    "CMakeFiles/q4t_server.dir/src/server/client_request.cpp.o": "8e429208ede4b8fbdbaaac658525b4337b98035d12963f22f9d7f730918d6752",
+    "CMakeFiles/q4t_server.dir/src/server/completion_plan.cpp.o": "362a546d2974ab2bf37b37fe3625590a827f1a9d411b387a497d6137ddef0857",
+    "CMakeFiles/q4t_server.dir/src/server/completion_response.cpp.o": "3b0b982c02521712d93cb0f4f30d085b85a5bb99df426a38fcf310a57250149e",
+    "CMakeFiles/q4t_server.dir/src/server/container_execution.cpp.o": "671f6b506b87f437f4242a02251535c166ed7f5b615312914c9b23f9042f4297",
+    "CMakeFiles/q4t_server.dir/src/server/container_files.cpp.o": "315c00d8b5b72d45fb85e7a03fdba1840f45b0a0536e96785687a87d6397797f",
+    "CMakeFiles/q4t_server.dir/src/server/container_skills.cpp.o": "c9c0ad9bcb46752497f255a9f603129617a2b311c290e5c80ce50f4da9e69138",
+    "CMakeFiles/q4t_server.dir/src/server/containers.cpp.o": "3fad7b128c794297a8cc6c9f8a3592bd310a3ab6cd4c8345f2309211f89ae053",
+    "CMakeFiles/q4t_server.dir/src/server/conversation_api.cpp.o": "23d3d364af37725c83bafa4a7e6ff38ba28e10ec2f604716b83512635c127ea9",
+    "CMakeFiles/q4t_server.dir/src/server/conversation_state.cpp.o": "c86ef0f18d7e93f134a1aae8594088b233528ff2563de2bf23bf2c10ae7a3efd",
+    "CMakeFiles/q4t_server.dir/src/server/custom_grammar.cpp.o": "6b33c611983cc0169de6d8252174494f7888c084cb4a67ff18d0e3b172f5917d",
+    "CMakeFiles/q4t_server.dir/src/server/custom_regex.cpp.o": "87cff4193da0d3165bdfd6487a5d25168ce48ca7b5a30a91995172bf04817659",
+    "CMakeFiles/q4t_server.dir/src/server/custom_tools.cpp.o": "c19aa0d54728e636d6310abf83aa9982c016c72d1e05e04185f25721d14a6184",
+    "CMakeFiles/q4t_server.dir/src/server/diarized_output.cpp.o": "b0c7fedae4df58564a46d665e595a309bd7b28c5c9d569c4d21acd0806e6f10c",
+    "CMakeFiles/q4t_server.dir/src/server/embeddings_execution.cpp.o": "8e74c9cfe49f8cd32cca3024941dca7c12257d45c5f410847dd3dd6ae468eb80",
+    "CMakeFiles/q4t_server.dir/src/server/eval_dispatcher.cpp.o": "7a6d7ad8c6b27355b261130f3e7782e3c14073cd45347ac7e3c993fd5699ce5c",
+    "CMakeFiles/q4t_server.dir/src/server/eval_execution.cpp.o": "74fc8126e3c71b149c2642c5db5b2aca93e340211bb23d47dac33b43fc1491e9",
+    "CMakeFiles/q4t_server.dir/src/server/eval_grading.cpp.o": "82f0577622ce603ad34e09571c21228dca29743b8a4d684038e60169f4092287",
+    "CMakeFiles/q4t_server.dir/src/server/eval_model_grading.cpp.o": "d3b7dbf0eee66a38b9b5ea61e8ced7d57cd808ecaffae786ab0c9e946e615823",
+    "CMakeFiles/q4t_server.dir/src/server/eval_report.cpp.o": "e34294d876af5b387ec42ac8718cf507f8d6a8029b8f55c11a2ac467d6689498",
+    "CMakeFiles/q4t_server.dir/src/server/eval_runs.cpp.o": "ad05a84b11f7e09cebd81f4ec263e68a73670204c00bb0a2771bc2332679a52d",
+    "CMakeFiles/q4t_server.dir/src/server/eval_sampling.cpp.o": "198b5839029b07bc35e96fbee3fcdb43a44c86c6c85ad1879bb0b4a2bf0e9059",
+    "CMakeFiles/q4t_server.dir/src/server/eval_similarity.cpp.o": "a29db2c7abd23df08c4b80054df9ffcbb8d77a0cf25ac79f5e49f811cbc57551",
+    "CMakeFiles/q4t_server.dir/src/server/eval_stored_inputs.cpp.o": "0f88db027da042809f3676639202c92395a0f9b2947cf68ae2881cffb3128bd4",
+    "CMakeFiles/q4t_server.dir/src/server/eval_tool_credentials.cpp.o": "8f37a5adf44a19665d6e0760692568d84587623b11fba052725c6a306b18e733",
+    "CMakeFiles/q4t_server.dir/src/server/eval_trajectory.cpp.o": "31b2c8aeffcfcdea96a12848962d7afc2314de76d6e2e31c20fd0e47320ec996",
+    "CMakeFiles/q4t_server.dir/src/server/evals.cpp.o": "d72ccebb1baa4c9ffa34586956deeaa517ef4321d0c36c57a7c7a391bff396d5",
+    "CMakeFiles/q4t_server.dir/src/server/file_audio.cpp.o": "f9c917d98d81588939bcf3feaf15223bfebbabf53edce9bf4167fda3acf8d63c",
+    "CMakeFiles/q4t_server.dir/src/server/file_audio_worker.cpp.o": "c9bde8cf6786c0cae941ff4d7bbec06f8ca1bdc11455510db9ae2bd48ac79181",
+    "CMakeFiles/q4t_server.dir/src/server/file_document.cpp.o": "ad32d08834fe4e4322a3f56cc931b0a2488490c3abe9a24dc4809fa9c16c7694",
+    "CMakeFiles/q4t_server.dir/src/server/file_document_sandbox.cpp.o": "365997a152152f620c23e60251b17d509d3cd9026ef8ca5b105d5045f0d8e49b",
+    "CMakeFiles/q4t_server.dir/src/server/file_document_worker.cpp.o": "a6cffb22fcc5ace27a7e909e502897aee36973add75e07d4e1ac98d65c53e053",
+    "CMakeFiles/q4t_server.dir/src/server/file_expansion.cpp.o": "3d3a9fed0a869f6ba9fcbc0dccfd561e697ce5b0fcac9248d50e58535d599b04",
+    "CMakeFiles/q4t_server.dir/src/server/file_extract.cpp.o": "3e1c165e1d4bea24ea8b0467fe4b2434089cedc702b557696711439883a10c67",
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch.cpp.o": "abb771baf470e340933fe3517985d9f9a49096953140041b2fe5f812812a7453",
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch_http.cpp.o": "6a4fb19815688dc492fc20b41c5d5e0e96baaf260a24e9e76c15e02029d5954e",
+    "CMakeFiles/q4t_server.dir/src/server/file_fetch_policy.cpp.o": "403044b5ed3ca4c3c70d193053d3cf4420343b4dd6e743041d6d08c911f5f6ad",
+    "CMakeFiles/q4t_server.dir/src/server/file_image.cpp.o": "72fc0cc594b25fa7ded10f3e16556a7a55eaaa638296bb4940b44585a371fcee",
+    "CMakeFiles/q4t_server.dir/src/server/file_input.cpp.o": "5248e003b86acd2b40ed3f5a51fe058cfa3f014f8a20e0698167f0da7a5f3d53",
+    "CMakeFiles/q4t_server.dir/src/server/file_input_policy.cpp.o": "ee50e2ac8d2ce3b4908ef41cf556267a30a8a09eaabbe7c3548f5cfe0258a7dd",
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy.cpp.o": "f7c7a560f23ea77203bac5430babff49d13038eb8dc6ead6aed9560cc5a860dd",
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy_sandbox.cpp.o": "4ac8b74451fb25992b8aef68a31eec0137827da41680e50bfe1d568595756581",
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy_worker.cpp.o": "8dc4d1f781871a873bcd5794af0b3d40c4158f55802ae4c29d2ec25bc65d787c",
+    "CMakeFiles/q4t_server.dir/src/server/file_office.cpp.o": "edd3e0035861e82bc1636d84b023cf177ad17dfeb5778daadf29927cb8ed2321",
+    "CMakeFiles/q4t_server.dir/src/server/file_office_common.cpp.o": "a462fe11aa3a8a9253e597770e4293f1c628ad572ca9bdb4e674b46feb09035f",
+    "CMakeFiles/q4t_server.dir/src/server/file_office_odf.cpp.o": "26ed1064a1f3c7835dda0d774762dee36611f1bc0b1cb0886552c64f9009b3ea",
+    "CMakeFiles/q4t_server.dir/src/server/file_office_sheet.cpp.o": "6c0b83aac795cd05b1d6c37ea394f9cbca2ae81dbe3a400d3c3761ce18c33972",
+    "CMakeFiles/q4t_server.dir/src/server/file_office_text.cpp.o": "9666c380bda3278cb186332fa18ea60aaa7893b48a36cb0bdc9dfc784c1a6cbf",
+    "CMakeFiles/q4t_server.dir/src/server/file_office_xml.cpp.o": "6b50ead593439a707ba3bc96fd9d9c8e949fc89538b04aced7e51480c195e331",
+    "CMakeFiles/q4t_server.dir/src/server/file_package.cpp.o": "3232793c9f501cf8a23701f9788919e97d9ffb408e6d921ba4a7204f811f8e2b",
+    "CMakeFiles/q4t_server.dir/src/server/file_package_runtime.cpp.o": "f2947e3810d513385e1358de10cb80cd21eb6b81d540000b5fe7784ca80fb27a",
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf.cpp.o": "a7f057fc03f8e0e0561b05c1ade2b5d25ff063be05f5bac74a558bab3cd0d285",
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf_sandbox.cpp.o": "b009b9728bcd366df40f2b6aaa1753c2fc57c1403d854f1ba4222d46d224b5ef",
+    "CMakeFiles/q4t_server.dir/src/server/file_pdf_worker.cpp.o": "f632375ac1cc0bf812b15c0104698d711877ff6db46aebc9b26ca309c92f92bb",
+    "CMakeFiles/q4t_server.dir/src/server/file_rtf.cpp.o": "d1b0e36afb2ade75d2df2f3a27c67a448fd21c923adc08da94af20094b2f208b",
+    "CMakeFiles/q4t_server.dir/src/server/file_rtf_encoding.cpp.o": "5b218557075a3939ca8364afd90c246298fcb76cd1971240559fceab6ad71929",
+    "CMakeFiles/q4t_server.dir/src/server/file_snapshot.cpp.o": "de0f19888d8d722deb321fcf9e1c0f6f50b02d821973878d5bf79d1a8c81e21f",
+    "CMakeFiles/q4t_server.dir/src/server/file_source.cpp.o": "dc18757a5206f4b9f66ecbbc812780d74a47fb8182ee6b49e314247dec6d71dc",
+    "CMakeFiles/q4t_server.dir/src/server/file_video.cpp.o": "d7b98e0c2968dabb05e6a9e3971f2a7cffa140bf4fecc23e13c29bf06bfa490f",
+    "CMakeFiles/q4t_server.dir/src/server/file_video_sandbox.cpp.o": "088d183d12c08984c6b2ff9d257e78d1423eca049835cc36ac84970313edd015",
+    "CMakeFiles/q4t_server.dir/src/server/file_video_worker.cpp.o": "86ffcc2408f05edc9a2254e154d007dcd8de76ea7b40910cbc442c2393edc740",
+    "CMakeFiles/q4t_server.dir/src/server/file_webp.cpp.o": "a142ede908b8503bb976d7dd2e6707fe56d095a341ab17c4da2db4d9d5236337",
+    "CMakeFiles/q4t_server.dir/src/server/file_webp_worker.cpp.o": "a35050c428ab31c9416f50f540f7c3c6e90368d672f292a983b8f3230197b6bb",
+    "CMakeFiles/q4t_server.dir/src/server/files.cpp.o": "fa88b9b0e24dfc48034d422cceabf4cfeb402aa015ccfb241d3bbf0bea97d7d2",
+    "CMakeFiles/q4t_server.dir/src/server/files_http.cpp.o": "414665e481f718f874c344788830bfb071c1af504fd86af464eab3fc2758cf00",
+    "CMakeFiles/q4t_server.dir/src/server/grammar_process.cpp.o": "1bf08d04399cf556baf53dcbc009ca9e94013e0d41badab4bdbc0f00a0b1b400",
+    "CMakeFiles/q4t_server.dir/src/server/grammar_worker.cpp.o": "17a53f3e34d4c25ccc8a25090579be9f02a099aec6344d43411b751c2a96ade0",
+    "CMakeFiles/q4t_server.dir/src/server/http_request.cpp.o": "67d5a2b69c156f21a25fa65b2bc7bc9f76e4232b81f33e7b339934f7ca2d5c7e",
+    "CMakeFiles/q4t_server.dir/src/server/http_response.cpp.o": "84e8ab21a45e717c84a985f225bc84c1594d73829c6d923c37f8f1c609fbbf34",
+    "CMakeFiles/q4t_server.dir/src/server/input_contract.cpp.o": "b074cbad10d278d437f31092ea832b00a750afa28c9f9b3f61a1ad8ab1633958",
+    "CMakeFiles/q4t_server.dir/src/server/input_snapshot.cpp.o": "80b0bdd7e1ad3acee7bfc715c499576cba490c642b51e901c40a2b630e68095a",
+    "CMakeFiles/q4t_server.dir/src/server/input_snapshot_bindings.cpp.o": "bb5dd74ec58c42c2ae28b653272fe09e7eb33ed251980e0f935baf9c6cbb9f64",
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_fixture.cpp.o": "40b3b930511d0f94a686a231f49a85514f2c3a4abff6a7359e0438235f1d7d84",
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_input.cpp.o": "d08944742623fc4b61a239c191bd0f40a73a1d1d3d1e8ecd796b15327ab1ba5c",
+    "CMakeFiles/q4t_server.dir/src/server/live_audio_output.cpp.o": "9c5a256800d6b22f425d52515b312e0195ff6dbed76a09356426da60002c5112",
+    "CMakeFiles/q4t_server.dir/src/server/live_client_context.cpp.o": "af2ef6353a7f85ccb6800eb84437fac73cbde85f45819dddd446f3d71053647c",
+    "CMakeFiles/q4t_server.dir/src/server/live_configuration.cpp.o": "c7aa062904f92531a0393cbc809b4b625e097727c096cf31f3cd43719865fdd3",
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_delegate.cpp.o": "41e2538b6dd4e669c7c53ce85241b6bc0da5cba73b8f778e2fbaac9269adf51c",
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_execution.cpp.o": "5c3b766381e1c36a6df4205e1b0f1b0be5154943ef018a570b50f50f5363e5bc",
+    "CMakeFiles/q4t_server.dir/src/server/live_decision_items.cpp.o": "d2affa0abc2ed35cb592bfd73699dddc87221b60007a1df3287a36512f4ca0f2",
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend.cpp.o": "3beda5a86c6da0ab00d25ffddb5ca5404d86bf5cc91f2498f690207d8726e6b3",
+    "CMakeFiles/q4t_server.dir/src/server/live_frontend_work.cpp.o": "54184460eb3e679d7cd6672c7853f7b3460ec827a0bfb5177d7635f7071df1bd",
+    "CMakeFiles/q4t_server.dir/src/server/live_media_call.cpp.o": "562bdd9378e5fcbb5d0694488c0b2df5f329880397fd341d8b1a6770ed1f0240",
+    "CMakeFiles/q4t_server.dir/src/server/live_media_process.cpp.o": "7694ede19f9a28449f86b8cbea07b3d107452b3c0ba831aa06a18cf40708f65a",
+    "CMakeFiles/q4t_server.dir/src/server/live_native_backend.cpp.o": "dd38539a2cf2b4874b55c2ff6270d6cd76b3496317d8cf2751ec39faf72ec2c4",
+    "CMakeFiles/q4t_server.dir/src/server/live_recording.cpp.o": "add724cdf2c5f61f899e3492e86fae6d3faa74decbf0d543e97ba48740fd17d5",
+    "CMakeFiles/q4t_server.dir/src/server/live_recording_store.cpp.o": "7b1efce69e341018cdc5441ad24d2a824a723c853eb102954a74ba53dda34d9d",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_delegate.cpp.o": "5bd7b102129110ceb64cc1b322bf26fd41e7965eba7e49a53fae351163bf05be",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_execution.cpp.o": "2ec8e7394613136685f91335eb9f61be52a28711f91a52ba6adb19a93425301a",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_settings.cpp.o": "72603507abba7d69a83c3331c1ce4646dee5ae8d70233543204a044f0c9bdcad",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_turn.cpp.o": "0cdf031a0090d359fa196ab7932aa4115d8da2e343db835d8f88514039bbef1b",
+    "CMakeFiles/q4t_server.dir/src/server/live_responses_validation.cpp.o": "c6001b8143ef43fb5679425a5bde13c2c948adefefbcde8616dc1aa4855b93bb",
+    "CMakeFiles/q4t_server.dir/src/server/live_session.cpp.o": "b7d11bc6e4e5aae43b4156e05446c519529e04c42b644e44f331ca1106fc1076",
+    "CMakeFiles/q4t_server.dir/src/server/live_session_pump.cpp.o": "c538d31b16c62bef8d21017a386825f607a01d8538f2caf8bbf4e72279a975c2",
+    "CMakeFiles/q4t_server.dir/src/server/live_sideband.cpp.o": "b12bd2eba7979250a04eb541324d195bc420812d66ce65b9a379f489db23eec6",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_content.cpp.o": "9c700a048e9c349eaa81f7aaa0abe466229b3f48f2a5cd5c6c4bf9ad84434785",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_http.cpp.o": "6ebb7d542b36bcf1e73b422cba21570c6568e7d2bf24aba7eef1a2c50ef2fd51",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_policy.cpp.o": "a418018661834de618bec9c3ae1ccd939d1f1c172d6b0263949457d2b25f574b",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_projection.cpp.o": "7da1e1633b35c7764bf995e28d8bbe24bb2b23b47e1acc1782089eea5f1d033a",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider.cpp.o": "1026ebdffb7981e6913b68ec12eba2f51c19a696ebba146ccc826195d8470848",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_calendar.cpp.o": "097580039fef6a73e3fbf2402ab43867c7bfd4d19ede66d35617d931eaacfb9b",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_common.cpp.o": "374523e26a4a5e1f9f2dbf45b4010d2343889e32d0830556b9c12a6876eaa338",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_drive.cpp.o": "3b3a25b0b735a4748f343455cf7e2dd6279425c4b2b537b6113e8a79318020ab",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_drive_lro.cpp.o": "f8d87ad4402fbc46d1e8a4c192a6e244dcda7a318d23ed31fa30e4e2657d5de0",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_dropbox.cpp.o": "2bf946072eccc3b52146406e30ff04b801ac453f993f09a6f62d43ae59d54fc7",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_gmail.cpp.o": "01af8f0c7e512e221b7baf5d2a76b296d64d7cb777118ae09c7e2e74c3a840e3",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_graph.cpp.o": "61a171f725582fe849c6d0dc96472fe1975d50efb480a9265c9fe1ff420060bb",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_graph_cursor.cpp.o": "d9f8861247f64baf7069ee5fe7c843242b7cbf3c5057018fb90bd4c24e7d5d12",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_mail.cpp.o": "8a680101130c210ddbab1cd2e6c8342a46bb493556dcd2734a39170aa9a615c0",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_outlook.cpp.o": "cb77ec33ceaa1480ad47257f5f8da75a2d9e4eb568a90684ab6cb647807e084a",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_sharepoint.cpp.o": "21dbb081b73e7bee5ae6558f0864b52bcbe8ef060959fb376ed95259e9f95705",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_teams.cpp.o": "4c2e26fe89d2239bab4fa1d538e97ea3c29e7992ebf78ee9ecfdbc13edd27199",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_provider_time.cpp.o": "a442bc660100cd03605aabc8f04a33ac4ce061956c17e66cfc889fc749990c90",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_transport.cpp.o": "928fe5ddd752b5e9b29f8330a934c838d841a1bdaefb681f766bd8cfbed73038",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel.cpp.o": "47430b20a2aff9cb5f9f569430b3a1dd02cbd0971518e523fef19ed6e41c0613",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent.cpp.o": "384a6a150db85a4894bacf1f685bb1e70b47e7c581490ea3a8148685c0a84ff4",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent_config.cpp.o": "ced01b7731ef25d113b52dbc9f4359382d425428b578d21cc7712dea49841b65",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_agent_http.cpp.o": "31b917399438208d9afb060974d76b8241253ef54b7634b14d86d3742e02e519",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_api.cpp.o": "e52c9d489c4d3adc3dd4a88eed60bbe29284560f513bd66a4d3aeff93282db96",
+    "CMakeFiles/q4t_server.dir/src/server/mcp_tunnel_transport.cpp.o": "d172460c95609585855e4bfbab3c9a2cd4ab483a39537af1a04cf0c199a08edd",
+    "CMakeFiles/q4t_server.dir/src/server/model_assets.cpp.o": "79877937dbfc6ec5333b5b0137d8fe8ad3d7ed6aadd2d67a3440d2aed1f27e98",
+    "CMakeFiles/q4t_server.dir/src/server/model_catalog.cpp.o": "897a1ca4cc3e54dff8ac740cf9ecafdf720daa023b751a2c271b221b7fed0756",
+    "CMakeFiles/q4t_server.dir/src/server/model_preparation.cpp.o": "7a110fdc0a90808d2ee4af899360664fbae255f95c9c7650817a0caa08234d44",
+    "CMakeFiles/q4t_server.dir/src/server/moderation.cpp.o": "f9a970657fd10522c89ed7797d907353388a1c843b6e7be6cb3a3ef3b2acedc4",
+    "CMakeFiles/q4t_server.dir/src/server/moderations_execution.cpp.o": "8e1023e8f39453c75a1db29c65a1bbadcb6b2ac0cf00ed045472f141fee6413a",
+    "CMakeFiles/q4t_server.dir/src/server/multipart.cpp.o": "6899898ffbfba687273c922244f5b1a03e09e32607d95463f4d787f65f5b011a",
+    "CMakeFiles/q4t_server.dir/src/server/native_chat_generation.cpp.o": "2f73217ec01b4cfb1c0768c6cca437afb7902bb39f5e84bac9b36bf743e7a4b3",
+    "CMakeFiles/q4t_server.dir/src/server/native_python.cpp.o": "2cabda3d67b5c08b2da1a78e54e04f82b46080e464ffa36b961341f4116e079d",
+    "CMakeFiles/q4t_server.dir/src/server/native_responses_stream.cpp.o": "b557fb7bb47e4f5bed79590872675556da6b2b6170957e5cf3996b2551e73749",
+    "CMakeFiles/q4t_server.dir/src/server/native_shell.cpp.o": "21179a14d61d50b547fc9429f8b7bb7e41ea0d4015674c12eb99dc53ca9c043a",
+    "CMakeFiles/q4t_server.dir/src/server/object_retention.cpp.o": "4e114ff6142ba36e2c5fe17cf23dab8679e2668514f1b10cd53d40cbb60bb772",
+    "CMakeFiles/q4t_server.dir/src/server/object_store.cpp.o": "818b946db58cbf9f93e1f5d95f454927c3a3fe30f423723f29a92c1d8c53e346",
+    "CMakeFiles/q4t_server.dir/src/server/object_store_options.cpp.o": "e9df374290c4c1f3f77c3b024d73a1b4e4b8cfaca7d12eed9e639a29b5fab95c",
+    "CMakeFiles/q4t_server.dir/src/server/object_worker.cpp.o": "78c3fc6b347ce4eca25d5aa0b2826d1f757baf984a281875a3dbea49b1c24111",
+    "CMakeFiles/q4t_server.dir/src/server/output_constraints.cpp.o": "2fab649f72d93ef86c0506997ddaf7f54b8f6f30b88be86c83094138faa76507",
+    "CMakeFiles/q4t_server.dir/src/server/output_schema.cpp.o": "6cab2ad6ccc96bcdb5d56fd433ab3a930c7c611510b56bf70e26ad2613081c26",
+    "CMakeFiles/q4t_server.dir/src/server/overlapping_output.cpp.o": "a2b3ec0cba25b96d80dbde798ffc38ef43a8915d35f84b8d22fa5bed4d1f4133",
+    "CMakeFiles/q4t_server.dir/src/server/program_shell.cpp.o": "56b1559ed0cc0a6a4075c5ceaf35c265f32272a6ee1a5ea8b5ec24d2bb6c8f31",
+    "CMakeFiles/q4t_server.dir/src/server/program_vm.cpp.o": "9791e9b444367fde324296b06a4ee0c1b80a3607987b0d35c7f33e311a0f57f7",
+    "CMakeFiles/q4t_server.dir/src/server/program_worker.cpp.o": "522ec72365f8b886fc8d50dc66409fab736a53fd5d297c47a8e0a6c8e9c7bd01",
+    "CMakeFiles/q4t_server.dir/src/server/prompt_api.cpp.o": "5ab17b8cfe6e50b27c923ec4b7019a2ff0f7354cfe4c71be060afb6f7924f917",
+    "CMakeFiles/q4t_server.dir/src/server/prompt_registry.cpp.o": "22e8656f89915e2a99331dcd98706dd122eefd4c658f9854c7784c48aa5e51f1",
+    "CMakeFiles/q4t_server.dir/src/server/prompt_template.cpp.o": "25ba124150c7c4636013270f033764f4aa43eb01c2c066aeae5a775328a9d725",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_audio_history.cpp.o": "f029fe4330909896ffe018164e7fa9eebcf8ba6caa76a8a6df794febc8e86a11",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_chat_execution.cpp.o": "84edcbbe94850d8e2661e7012f3c358a97f8ee396d3198e1e7dc96d475154840",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_chat_plan.cpp.o": "8ae4f1b9cfab803c3a2553c7778de0f15f192fd1ba4e96af52e6eb2be79aae1e",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_client_secrets.cpp.o": "6aa8190638941058a1a2d177bca12a5c3b6812cb563a4f56c65b979d3ced52a6",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_input.cpp.o": "bd478f8e06a509fe207e0627c06f0a67152ea2be30df90cec8877e3a4a716fdd",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_pump.cpp.o": "1af8705b52e21e611eff0dfac73183896acfdbcc730f21f6827ff2d44cccd9fa",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation_session.cpp.o": "e141275ba7281694205ae03d01e2c13f1e183c9d844f936c70a04bb0406b0c6b",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_duplex_input.cpp.o": "6ba499e1d12103c4ae26a1f1bda8eb2f2106f5ad3a88b34a8fb4be5e887cd061",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_file_inputs.cpp.o": "398fd1c10f2d5260e0bcfbd51dd503a57ebf6331288d77fd276b5252d4805bc6",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_legacy_credentials.cpp.o": "6eb000ad96765eab467f156f969555e48525b00341320b3587e9109b85007b64",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_legacy_events.cpp.o": "dae0ff7d599ec42b89f92d7aa72e4cf7d5841bb10c0237dddd2e9856efdf3ec1",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_calls.cpp.o": "550f37766ce14d4dff96e98cd5af7d348a1ea4156bbd6778634e9f80ac8db6a8",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_catalog.cpp.o": "7082850309b6f7897279eee8f116dd67e53d44b81c46cff83f0a139f4aa17f2e",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_context.cpp.o": "405f928dc7173e18966391d6e37f440fad36b30d6f5c20f9992f838068d6c1a5",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_definitions.cpp.o": "08fd9950afd443a572c654bab62ff9a3ac0c561202d7ec8a5933c7ab22896580",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_execution.cpp.o": "f995a7b6357330007b243c2ee1ae7fba6478a05db9deb2c9a8227ea4c72e416c",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_history.cpp.o": "c5559e69b66227c22d4da2515239e8a197d5b6379b79962151b00654147174c8",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_imports.cpp.o": "1dd49aefd2367eedc92b81650aadd7d9e0606de5bc16ecce1e4c687d29ba402d",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_mcp_item.cpp.o": "ec15a10f5af2762ba603fb72ce80faaa04a313d21d52fa57210f883d3c3815c4",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_media_call.cpp.o": "759c07f423c003b8daa5069b0e89aa1e8b438e2bd357fcbbf95074e743040a68",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_prompt_settings.cpp.o": "b18c3782f69c66c302e9d7839a2bf5581acaa54c8f9c0404c5d76fe1af039271",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_response_output.cpp.o": "b56f98800c1ad9d7460e4a7f4517f10f53f2086ff8b4c0887c4a2357e22a0c93",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_score.cpp.o": "89eb18b71bcf5a4fd5680a06c63ebe6fb33d21006bec45397cd27f651105fa43",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_session.cpp.o": "96e6dc6d877cf45409cd73193df8fb3c92a53e168eaa09517260ed1bf63d78e8",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_session_pump.cpp.o": "9e8ed8173d378a70a79473ac8cd56ea1ad98a97fecec7affad401f6dc5d9c7a5",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_encoder.cpp.o": "63ee9eff0c4a9abe5cd0459c59d5e722c3caf28f0edca71481827a0c3257d43f",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_execution.cpp.o": "e5bf87b6da98d0c8f8e8301cc7f1daaeb0475aa4feaf2d699ad82f3c11d56dc9",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_speech_history.cpp.o": "7adba768792d8984383146a0d90272b01587d5275907fb6ee3ac04613a9514bd",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace.cpp.o": "cdb521aea3b605768ce11738ba08f2a6c63fa922231893aa81840138c4a730f8",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_api.cpp.o": "bd5637de6ca3e97885dab85a8d109acbcbaba4129dea97aac5e6d5118f03efca",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_events.cpp.o": "497de0c87b17a4050ab10ca0f88e1e7db52253be76df9726bbb53a77b3166d72",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_session.cpp.o": "280489949241a98488924d2906956f71c4c7daf1ad37634136290d23aedcb0c4",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_trace_store.cpp.o": "4ba90271cc616d95b6f0eb381ce74ce7cacd5466b17e8bfd88db6bba66eafae6",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcript_history.cpp.o": "567dd6150b61e21aebcf40170aa08cba0fc9394f979f5ca2fd0025397c5dd808",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_protocol.cpp.o": "1f5918fbfd798f9b8a4183e8762e307baf19408347c4176a7e2b0904c5235857",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_pump.cpp.o": "e0dab9fa2b9a21a827049185d5c37c57631a4a62be8dedfe8f631e19faa1578b",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_transcription_session.cpp.o": "29b594d9d1da2a47018ba55d5d113bc883f8383c24179066fcea4b476b64e5e4",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_translation.cpp.o": "33c44329912bc00e350e66c90180bedf5afcfb19933eb0d622b4d4782f38d580",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_translation_session.cpp.o": "d32dae12e8638e7ebe35fc448cde6d68dde722b239f95eb7c794278d5591617e",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_webrtc_request.cpp.o": "b9cb419512aba968c8bb9c25bec443ad8549fcbb8275f145719fedc58af4fbe8",
+    "CMakeFiles/q4t_server.dir/src/server/responses_agent_execution.cpp.o": "342cdf1a5807cf0da12a670194672db23a044574c6d90878cda3090cb8636523",
+    "CMakeFiles/q4t_server.dir/src/server/responses_api.cpp.o": "37f7536efced48870c0c394d48f7664688711e5029a95ba5c4a0388f8f918215",
+    "CMakeFiles/q4t_server.dir/src/server/responses_automation_execution.cpp.o": "879ccf1f72f679a132940888da7ddb034849bd7dc1474ed7578f24a033119d93",
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o": "abc8ef5acbded7defb6f49d265c29e6a8e7970c17f8db99c52cade6e661c0385",
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o": "789802fc00a7bb737adbe25a20b1f6a212d6e7e4f8d00f187b6a638e2f9cbe90",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution.cpp.o": "255ca92d251253a1026523b467f12f2ccc782a389313d6bfb44716ff32629213",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_compaction.cpp.o": "76790eaa62001792d9f38d2dee2d2b754f15eb8beaa0ccc173f7eea13ccedb7a",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_files.cpp.o": "1e5b49b7205308cd4f372660983bd6ed4d6bac2e243e000c82b01dd4405d5e42",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_inputs.cpp.o": "7c2280aab7576b8dd65f8e36a2bcc8fc940d2794b41ad6251076195df6ae0fcf",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_mcp_media.cpp.o": "ceccf3eba7b1eaf591b0761d7131ff43fc4b87032103a4431373a25e0b8345b9",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_moderation.cpp.o": "95e79d6a837145a2f0b1c1bc81e9ae38300c0fc8ac7588a7c7fd7e8a243a4fd3",
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_citations.cpp.o": "2f76a27d45d39c9e8e77756173c87137a882523af54b430f8a20fe0bc3edac7c",
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_execution.cpp.o": "59e06552bb8c3e9bf40421eec60a0b649e682d8e732c503c57fab2fcf00631e0",
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_output.cpp.o": "caeec3548c231e279de98d700ee2cad1e5df7c851c8e6e16fc1c247ff60a8547",
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search_view.cpp.o": "fe106536fd97be7b343675c818014d03b8cffa2e5c1beb2c41c7aa1193f139bb",
+    "CMakeFiles/q4t_server.dir/src/server/responses_input.cpp.o": "1c86b4db1fcc3dfb6c220012bbff4d4c5d64346dc491ad57d9e229c94d557265",
+    "CMakeFiles/q4t_server.dir/src/server/responses_item_shape.cpp.o": "6e02da3fdfe9fdcbfb6ab1fa67b89478ace482060dae09588f510eae044726c5",
+    "CMakeFiles/q4t_server.dir/src/server/responses_jobs.cpp.o": "bd56f16368e0baebab927553e92075bdcab242dc27149f2c87306e1a952fa0b0",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp.cpp.o": "c669835aeeeee6bb2b4fd115d20c985a42c43d070739e90948d80ee52e9d74ee",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_binding.cpp.o": "4d45d4bbcad959cdd9572ac2c8283fbe112cd3598e212fb9221405b67f60bf2a",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_execution.cpp.o": "a314ffe9bcbf221d1cd063e83bc5f5c2318df7b6163c929536e896fbe3f5050d",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_media.cpp.o": "81059806d55be68af95a2c1034e00a1591265da46259a2b70bf775436d5e5501",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_output.cpp.o": "5f508ce17a207ae65daa78f7becf9f858cede8719035660ab66bbc24b32d41d3",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_preparation.cpp.o": "172c1304a4ba1882c5ff82286ac88a6f4823e6893ed4657043f8428e65b1a727",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o": "07dd47a61a3726cd4413ce81e37609e087454f2460cfaee0ec95ee77db7fb646",
+    "CMakeFiles/q4t_server.dir/src/server/responses_output.cpp.o": "5d10ca350bacd77ef50803be05d258c9daeda17f72bf22b8a76df92ee0e969fe",
+    "CMakeFiles/q4t_server.dir/src/server/responses_owner.cpp.o": "f6eff6a46df43ccdfe092071dc98a43b080aa1e75db39e1a53e4bed71ce39c07",
+    "CMakeFiles/q4t_server.dir/src/server/responses_plan.cpp.o": "ef3f5db55985ec62f4be7fce912b8f69bbd85c32aa80a85c8eed97a238fb2263",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o": "ddbba4c5948f4aae7d414784b7cb7ef0625d4c045f1ef5745a38c579ffd27c9e",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_execution.cpp.o": "7e435d42078dee147abe6c0d7727cef9549898aa74a36d1d12e39f6d9da9840e",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_output.cpp.o": "37203efa6d1c7fcf59feb987f064046592e5a00b5e179c3b883777714b40cc4c",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program_plan.cpp.o": "237ba4b4d750925a750fdd440654551df2e6619e41787b1afa8813861a42cf22",
+    "CMakeFiles/q4t_server.dir/src/server/responses_python.cpp.o": "c95a2165aac94f543f5dc636f540b967a2ddc8fa236d66797eeaa289f194011a",
+    "CMakeFiles/q4t_server.dir/src/server/responses_python_execution.cpp.o": "96b43c015b660051307611c31d3e6c7082693d5fd0e331e2911903c56c9482f2",
+    "CMakeFiles/q4t_server.dir/src/server/responses_shell_execution.cpp.o": "c1b03c4630c3d3f4594ca70b3a6b9df062dfffcab1293c7f513f08722337f536",
+    "CMakeFiles/q4t_server.dir/src/server/responses_state.cpp.o": "a457691c2091281d931b5d696cfc8586844cce2ff4363451aa575f38b8807e11",
+    "CMakeFiles/q4t_server.dir/src/server/responses_tokens.cpp.o": "2ac8b524dd0a0986069f274f7261140b7dd7f9751f99cdd8e7c2820381ab9674",
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_catalog_history.cpp.o": "00625b486d1447c3db08ce9ebc49dc1d12763847bf107a418acfcb1718b3b714",
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_search_execution.cpp.o": "4a9becdfaf4a007f88811233403b37a4e4a89ba0d6708ba0f3b538cf65d9795c",
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_search_output.cpp.o": "896005821598bdbd5ce39fdd9f4e62e439c63bb5f4ee6c88e53e0d40a8b68da8",
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_context.cpp.o": "2e4e9f185a45d650d8ded9ada4aa1f2b95ef4e5004b6660bd7a438a4cdb73057",
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_execution.cpp.o": "103d8410572f31fff54d34f4949fd4aa3ea17dc29ed44af6bc7dbadc32ffd87c",
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_output.cpp.o": "d7a21b16636260af3ddfe3a659d419a623af224bcedce1b18b42d45058807a2a",
+    "CMakeFiles/q4t_server.dir/src/server/responses_web_search.cpp.o": "41bf05837903337f002584cfa81cb966db879cb5b5310392465a4144d3831905",
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket.cpp.o": "f0ea6fb7d657845af71a159656e337848b9cd7968071624a8edfe405b4041283",
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket_session.cpp.o": "c749191ba4f4e6c876c10ef9dcde654386e991e9b23da214ec432904e07ac98c",
+    "CMakeFiles/q4t_server.dir/src/server/responses_websocket_steering.cpp.o": "3c2936fef1d637e360c41d8f917d5df4b3a215b08534ae8c82d8799697579bd3",
+    "CMakeFiles/q4t_server.dir/src/server/safety_cli.cpp.o": "59a2ecc4e9e8f2a5de51296f43a82b7551b5136255bd7f07da06766fa626ead0",
+    "CMakeFiles/q4t_server.dir/src/server/safety_records.cpp.o": "4bdf25657e75147d6551ab6eced10f9f4725b5c473bfcc98374c131921f82e0c",
+    "CMakeFiles/q4t_server.dir/src/server/schema_grammar.cpp.o": "bfe2626c0cb38473f3d730aba2b561128cf25469eb467f033688d8e5bfa38965",
+    "CMakeFiles/q4t_server.dir/src/server/schema_idna.cpp.o": "04c581465441334442f4a26c2f7763608afed041e4ecdea849aba823091f645c",
+    "CMakeFiles/q4t_server.dir/src/server/server_options.cpp.o": "ba1e7c0ffdfd4d60649ccb67f5616fc96050dbc5be289a5e3f482c7660f3a63b",
+    "CMakeFiles/q4t_server.dir/src/server/shell_authority.cpp.o": "6db61ae7c99d7a6e9ba581923e1021583d80d0f8ef6214c74e5dc919f77f160a",
+    "CMakeFiles/q4t_server.dir/src/server/shell_network_policy.cpp.o": "b4bea6cf808ddeed44bd34b5d15fe155361d5e14ff1c0e834c0727ac0ebaff58",
+    "CMakeFiles/q4t_server.dir/src/server/shell_resource.cpp.o": "ee8e503f80067bc8c029b90a89afd379dbcd7a3814e3f489ee27c37a901fa547",
+    "CMakeFiles/q4t_server.dir/src/server/sip_child.cpp.o": "78af3283071d2579072a2a665d9384883e559a930eb43e4b1cb765f6f96931e7",
+    "CMakeFiles/q4t_server.dir/src/server/sip_outbound_call.cpp.o": "f6e797b54e794e92cfa292c8e4785c708e37f03cc576851dedf61b87b90fa703",
+    "CMakeFiles/q4t_server.dir/src/server/sip_outbound_request.cpp.o": "b0c0ea86373f982081710f6740305c70f9fb415a2af250bf7d8354f9019ae913",
+    "CMakeFiles/q4t_server.dir/src/server/sip_service.cpp.o": "960b6de68419c1db42e90e35a4c723620650c35d1a0f269950717c26c7b2d333",
+    "CMakeFiles/q4t_server.dir/src/server/sip_webhook.cpp.o": "5227e550b374b3e4d313d2728c7db13f213f81fc61ac50a5f3f67cc1a81f61b8",
+    "CMakeFiles/q4t_server.dir/src/server/skill_bundle.cpp.o": "d5d8e9be90e28a2eb3571b7a98fc152d811a4d5fcf49cacfcd8d48fa38a76326",
+    "CMakeFiles/q4t_server.dir/src/server/skill_manifest.cpp.o": "8d07e919897327318c3615ea4cf0a2f6f9701dfd6720bb5de583ce481f7feb5b",
+    "CMakeFiles/q4t_server.dir/src/server/skill_upload.cpp.o": "cc9fbf953327e439d90d7539d231b9057b98d69c2f96b53e468c7b96ec0b9d60",
+    "CMakeFiles/q4t_server.dir/src/server/skill_worker.cpp.o": "c7ee2cecfb99c23d72e524f551aef0437d579d2b32df6372beffa8861f558b1c",
+    "CMakeFiles/q4t_server.dir/src/server/skills.cpp.o": "073263209074b466fa77a5c6ed887c7eaecb5dfb91b90077ff9197314171d6ec",
+    "CMakeFiles/q4t_server.dir/src/server/speaker_reference.cpp.o": "52756e7392f6cbf5b172fae5061e855957e9e06cde4044f238bc0e833db0d931",
+    "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream.cpp.o": "1cf602335ef0e19e118a1985699d9c0fcda01cc9c07c90408ff8db996dcf6a6c",
+    "CMakeFiles/q4t_server.dir/src/server/speech_codec_stream_worker.cpp.o": "f1d69a1d70e6b9714b4928e76ec5c3bdf513d31ace415de77ead423adeb0c5cd",
+    "CMakeFiles/q4t_server.dir/src/server/speech_encode.cpp.o": "f0f6ba2e81ac0f00f9b337f260db54be2ab7653d09bec5d5085cc70182a464a2",
+    "CMakeFiles/q4t_server.dir/src/server/speech_encode_worker.cpp.o": "ea51bfe7d8b53912f9988230db95ff97d2fb006e289ab49945279df5a9c87eb0",
+    "CMakeFiles/q4t_server.dir/src/server/speech_output.cpp.o": "bf970ecf4ea966a012b40620431e558a29cdd21d4e5b319fe04c964d4dc43674",
+    "CMakeFiles/q4t_server.dir/src/server/speech_request.cpp.o": "0dc4aa92ae16f2fbf3e06ec4c81b62eff64092b69fb1de5281c60f3f8deae6c7",
+    "CMakeFiles/q4t_server.dir/src/server/state_cipher.cpp.o": "9f4c7146dee093e74af31086d918e84e295e32583e7075811b770f009ed85530",
+    "CMakeFiles/q4t_server.dir/src/server/state_key_admin.cpp.o": "2a0e48e893c190f16ece18fd2a293577391d89f0da6f14d8923f52760529e32e",
+    "CMakeFiles/q4t_server.dir/src/server/state_key_cli.cpp.o": "b7239b130690b85a6bb87b26f02c5f57ebcc1668027871fa4433a4d16f11584c",
+    "CMakeFiles/q4t_server.dir/src/server/state_retention_cli.cpp.o": "b8595eb963a2e364ac69c21c6ba1d6e55f5abedfb59a55616ad40e8bd02d6dd0",
+    "CMakeFiles/q4t_server.dir/src/server/stored_write.cpp.o": "2af087dc1e23a99be05a24f0394b628af6c8ed116e4947bf0610c06a37297072",
+    "CMakeFiles/q4t_server.dir/src/server/structured_decoder.cpp.o": "d72c23d9339b7cf35738f5dea0de3d1d991cbb0bd5dccd998083c7cf95ff15f3",
+    "CMakeFiles/q4t_server.dir/src/server/text_stop.cpp.o": "bfc720e7ae62018a40844c76f7d81af4a4ee9837952ae9e16e7f0f9f2a2b8ee9",
+    "CMakeFiles/q4t_server.dir/src/server/token_logprobs.cpp.o": "8a81f56ae66ffb165aecaa06c5107b70c37cfd778f56e0b96fd86265a95d367b",
+    "CMakeFiles/q4t_server.dir/src/server/tool_result_contracts.cpp.o": "abfb0f264b1ddc2173278b8587139f6c5764b390ef4c5b1c521167599f8eb505",
+    "CMakeFiles/q4t_server.dir/src/server/tool_result_schema.cpp.o": "8da32f3eae2742c9c5281c81b2a7857329a112cc681fa90c0e0b3568167b33d9",
+    "CMakeFiles/q4t_server.dir/src/server/translation_media_call.cpp.o": "9e95875d4a8631448a8e63b3829e8fc18a93dc34974642a4718962e93e9cdb70",
+    "CMakeFiles/q4t_server.dir/src/server/tts_upload.cpp.o": "21dfc0e20e6f9e55ba9ef3f9d8f2798a030435cbc179cf5bfd0ca20e463e2e57",
+    "CMakeFiles/q4t_server.dir/src/server/uploads.cpp.o": "0b72702b7a9215e3e91f21d7339a7d2fb72b1071a77aebc5533b10b2692f9008",
+    "CMakeFiles/q4t_server.dir/src/server/vault_credential.cpp.o": "6c832dac1f774e0e2fa549df2663dd67a7386d6204b39518df586260cbe3d052",
+    "CMakeFiles/q4t_server.dir/src/server/vault_credential_auth.cpp.o": "00cc507fc16b737f37e90e4177464b885654392bd8cf2da1d42b795aed18c0ab",
+    "CMakeFiles/q4t_server.dir/src/server/vault_oauth.cpp.o": "9cbf7fad110871961cf2bba6bd064d1665a0cad04cc04e1cad23ac98f0dcc46b",
+    "CMakeFiles/q4t_server.dir/src/server/vector_embedding_execution.cpp.o": "28a54873c830ab37c08cc53a8897a51b9a406138075d54f1faae8c534984da6a",
+    "CMakeFiles/q4t_server.dir/src/server/vector_file_page.cpp.o": "c96c160c9d50d7fe8655b01c2bf7a8582c72e6dd3ee18fe057b51eded5300d68",
+    "CMakeFiles/q4t_server.dir/src/server/vector_index.cpp.o": "265aaeadd1bf03bd2b2f1c3cc3ecb649082560769d38cd478d8bdbaf0e4aac6c",
+    "CMakeFiles/q4t_server.dir/src/server/vector_ingestion.cpp.o": "54b3b58fb2ccd4455a4f01932ccaa95c05817def78835eb1225d584e2a2408f3",
+    "CMakeFiles/q4t_server.dir/src/server/vector_ingestion_state.cpp.o": "8633652e1b6f4d328433df80e3cc150f38a90fa51efdec5dff4fd064f9258a5c",
+    "CMakeFiles/q4t_server.dir/src/server/vector_jobs.cpp.o": "91feb23328b747c55d99d54697f8dc272cdff9499fbeeb30a310b44385e6d478",
+    "CMakeFiles/q4t_server.dir/src/server/vector_query_rewrite.cpp.o": "449f4a724bbde241e634a29832177db92490c678a3d4505faa5816bb2e0ab0a3",
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_api.cpp.o": "d2d1a6f0e423862768a7ffa2cb6cb0d5b8441e4b31354abb4e9e2ae891dde649",
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_corpus.cpp.o": "b03f23a8b2d8168aefcc515bee007250cc6753984677c17a82048daa27a68a00",
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_execution.cpp.o": "f65620870a6ac14fa5a9689f88d90313bb0802807e0aeed67a477b5bb07ed243",
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_plan.cpp.o": "1938f754fe2b461e3df6914a46ebb5a1bc16652778685e8d009dd65b45a3f10c",
+    "CMakeFiles/q4t_server.dir/src/server/vector_search_rank.cpp.o": "7a43ae10e9596fc515371e593fb497c86509df6bfa592b71d71a13d81adbba74",
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_api.cpp.o": "d6cf8b5bb667a598a41d4cd23e7aefd16a03e0347a93b430cb0553d53cad886d",
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_batches.cpp.o": "fd2bcd690540adb77e0ba27009c8bb71e5ccc80585225528feebb29baa13244e",
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_content.cpp.o": "1a00c6248301be1d141505f180e4ebcedea94221794485ce3f8beea88f3f54db",
+    "CMakeFiles/q4t_server.dir/src/server/vector_store_files.cpp.o": "8f45a37e6f06a7b730a38de8dd6debc056a1afa181f06b05948ef09337da8d77",
+    "CMakeFiles/q4t_server.dir/src/server/vector_stores.cpp.o": "86392b74d20914ed0e74e975662b79e4760e895ea0f1d102d1e3454c77b5bba6",
+    "CMakeFiles/q4t_server.dir/src/server/vector_stores_internal.cpp.o": "9fa4e259c0692b4995e386b1cf5e2291fde9a6b4984d378c9f67d23b5220987c",
+    "CMakeFiles/q4t_server.dir/src/server/video_characters.cpp.o": "682aba8fe0f344a90efeef523a9d4924831bd23253588bc30364dba941591f2e",
+    "CMakeFiles/q4t_server.dir/src/server/voice_api.cpp.o": "b77e057af3ab40e3555f0b69bf9395b1a0b0b419731cfabe2ac882c9917adf40",
+    "CMakeFiles/q4t_server.dir/src/server/voice_registry.cpp.o": "302f7aed7b45997aac89309f2d5439ade55a66a8e3a5bdf6fcf2f9d8e3c7ff9e",
+    "CMakeFiles/q4t_server.dir/src/server/voice_request.cpp.o": "27f2ab358aa620f6d9b64f98be4add52dfd8ebdad4d014c65266e76ed370c193",
+    "CMakeFiles/q4t_server.dir/src/server/web_execution.cpp.o": "3da219b38616bfd8a6efb2e95eb8159727d483d04b06ff7cf56ddd9d32b4b4af",
+    "CMakeFiles/q4t_server.dir/src/server/web_index.cpp.o": "2cce416891851e08b197e6b32fce2a40b6c7fa6b6834a209449c3f2ecad3a089",
+    "CMakeFiles/q4t_server.dir/src/server/web_page_html.cpp.o": "32f69e9ec62868838df722c15e8fc7f034c090201b89d46ea3640f85be8b9b16",
+    "CMakeFiles/q4t_server.dir/src/server/web_page_record.cpp.o": "3b9e59d74bb8435cf05ebbdcbb3112a07081d41498d25d10c878e927c28eb976",
+    "CMakeFiles/q4t_server.dir/src/server/web_page_worker.cpp.o": "1803c286aef69459b355c860375eda86d6b7732c25c82e575521c110f38c87d9",
+    "CMakeFiles/q4t_server.dir/src/server/web_policy.cpp.o": "98be6d726940fb596b42047d778d6b33b6c3705b17513f07ae57fb979ad3c6ab",
+    "CMakeFiles/q4t_server.dir/src/server/web_provider.cpp.o": "4d6896bda3993611faa2f38ccf9e783c46cd3cd29e4849ef3e8fd6f7f7ebf986",
+    "CMakeFiles/q4t_server.dir/src/server/web_search_contract.cpp.o": "decb1171c458bd6e1521990d861debb7f228d759e904abc131eaafaabc15a854",
+    "CMakeFiles/q4t_server.dir/src/server/web_search_fetch.cpp.o": "204b7c66efa1d02741ae69e1a6978d206181736ebdadfbc79ebaf4cadf615672",
+    "CMakeFiles/q4t_server.dir/src/server/web_search_rank.cpp.o": "dd9f43ea7c2f50ce69ec473954f3dd29766cae700153b0319dabc15c132d0585",
+    "CMakeFiles/q4t_server.dir/src/server/webhook_dispatcher.cpp.o": "54e5f439e4bb6b461c6b3296bcb00502bfee4a1ebd281684307496a1984e20c1",
+    "CMakeFiles/q4t_server.dir/src/server/webhook_events.cpp.o": "5c46b9da641be302275663bcabb817c02a1a0c21561d51059be78252b3cc2ed7",
+    "CMakeFiles/q4t_server.dir/src/server/webhook_keys.cpp.o": "fbc38db01c57507f6b5dccb6f3769be8c511c384ae01934cdc966b0f5fd001a1",
+    "CMakeFiles/q4t_server.dir/src/server/webhook_registry.cpp.o": "46a82d5e8afda46cd46abcb4cb32dac9f5ff97cfa777345c814c7f6d1134c93e",
+    "CMakeFiles/q4t_server.dir/src/server/webhook_transport.cpp.o": "a07c6161ddd2426f9a1a85b2bb4f4af73730a34954f1586a84c1bddc4833f6e1"
+  },
+  "retained": {
+    "CMakeFiles/q4t.dir/src/runtime/cuda_allocation_quota.cpp.o": "27ad80e42ab5dcad47b87cc76fd86e480d69f4fb2df1000be8dc6bbc50154387",
+    "CMakeFiles/q4t.dir/src/runtime/startup_reservation.cpp.o": "1b6e9c62cf9664be3cc3ad862efb82fb3635533b291f5feb84b96ecc1771e881",
+    "CMakeFiles/q4t.dir/src/server/serve_diagnostics.cpp.o": "86830cea8ba5795a3450a6e523523960787b44d85224ea890b8f41bd0dff47a0",
+    "CMakeFiles/q4t.dir/src/service/live_worker_exec.cpp.o": "7ead2aa5e362b6b6e76c7a3232ffc2d62ffb63e9e5a0be1dacd714871fa5ce56",
+    "CMakeFiles/q4t_server.dir/src/server/agent_cron.cpp.o": "bdb94d6e6499ea8b069d805c4ad6acc8dba9a05ba3ad33010abcb99878c7cfed",
+    "CMakeFiles/q4t_server.dir/src/server/aligner_assets.cpp.o": "3188a0c14530cd28105dd5f0da9912602eb0951c467885244f61c599b4b47ca8",
+    "CMakeFiles/q4t_server.dir/src/server/aligner_service.cpp.o": "42eabedd86ab14586fa01aa12d085e113ffb0e0f0222e415ba6f425af86423f4",
+    "CMakeFiles/q4t_server.dir/src/server/application_owner.cpp.o": "6668124162dcbc217f506e1a309296795d40f3cdebe522d0c3546ed37d62b056",
+    "CMakeFiles/q4t_server.dir/src/server/asr_assets.cpp.o": "7a0d3aeaf53e40894efd9d602291f0c1eed5c0c50c2dcc7367fdb019677c3f42",
+    "CMakeFiles/q4t_server.dir/src/server/asr_service.cpp.o": "3fccadf4b77023c6ccb26bc7057260f94e567d9472e8536fab4cf2f87b265d42",
+    "CMakeFiles/q4t_server.dir/src/server/asr_stream_input.cpp.o": "9676a4ce00ca7a326915475673626e2b8a22e0b57817027431f8af6106b9633c",
+    "CMakeFiles/q4t_server.dir/src/server/cache_io.cpp.o": "9be5896b4c8cdc94843fb35378b8343b758240a4c9bdce00792972043ce5763f",
+    "CMakeFiles/q4t_server.dir/src/server/cache_worker.cpp.o": "356f6a5443acb3c378615a3d2c3a35cea287f152979d5748987c818ed3b72f25",
+    "CMakeFiles/q4t_server.dir/src/server/chat_prompt.cpp.o": "f7aef27467c8033ba43540d0a426c2bec056425e79e3c511233f6c3a4e3e121c",
+    "CMakeFiles/q4t_server.dir/src/server/chat_tool_history.cpp.o": "ad758f3439b45f7f98983688634cf52293429315818e57b16bc5757b03bf5afb",
+    "CMakeFiles/q4t_server.dir/src/server/client_policy.cpp.o": "f3b529f7ecd97fbddce05226a4354e95a9ba04f9483c171c50fe56802294b96a",
+    "CMakeFiles/q4t_server.dir/src/server/client_policy_admin.cpp.o": "c262fda1bd301cf64be34fccaa7a96b796ef19c01421239315a013572bd76891",
+    "CMakeFiles/q4t_server.dir/src/server/client_rate_state.cpp.o": "6a4658a4a3be1b6f70d0d1f669a5fcafeceb8fb2b14fab8cb73510c2bd03174b",
+    "CMakeFiles/q4t_server.dir/src/server/embedding_assets.cpp.o": "9be54970a67bb930c9d088c48cf69ede7ebb71d9376088727116b03e6b3209af",
+    "CMakeFiles/q4t_server.dir/src/server/embedding_metadata.cpp.o": "bfa6aeb3a80f89fed20593952b428a9e63ab92f0ffe991f7955915784e81f4e4",
+    "CMakeFiles/q4t_server.dir/src/server/file_legacy_workspace.cpp.o": "dfd29e4205fc094a064bb39e4b8401dea964862a50be692865b0a4358fd6dbaa",
+    "CMakeFiles/q4t_server.dir/src/server/finite_response.cpp.o": "7d727360afaea8f6287770b1d84ae59c8560b898cc309009211a643d2f81dc9a",
+    "CMakeFiles/q4t_server.dir/src/server/legacy_tools.cpp.o": "0af8615a32c0dbe57874d86ab8b7ca62ca4e3094212d5e303e210f967376b5ae",
+    "CMakeFiles/q4t_server.dir/src/server/live_media_policy.cpp.o": "9c31f4b05fc809825f4d340e51cd2b97b6c023a428c2efc97bdfad9848d2fe59",
+    "CMakeFiles/q4t_server.dir/src/server/managed_chatkit_key.cpp.o": "e497839ed9d52146820bb090c77044938b8397b32c7bbe1aabc6873bf4fb5a6e",
+    "CMakeFiles/q4t_server.dir/src/server/media_admission.cpp.o": "d77907b7de0b108d69df955c5c6aebffd6e738fec0bf339b9ffbe726434b0003",
+    "CMakeFiles/q4t_server.dir/src/server/media_cache.cpp.o": "5cc3d2aa12f071bba74dd3c30077bf0b02479f0d76a2acf3f69230e586731e44",
+    "CMakeFiles/q4t_server.dir/src/server/memory_admission.cpp.o": "1a618bfbe2db657a6c1b04a50a2f13d672f7b61af6be6cdc4b606fed668a3705",
+    "CMakeFiles/q4t_server.dir/src/server/native_crypto.cpp.o": "a87dcfcd24f1f0791113061e5946b4b4729935bac3640b74232b59493d5a772a",
+    "CMakeFiles/q4t_server.dir/src/server/prediction.cpp.o": "6b02bd9c5c6575802aa5274d55647e6216e793024e217a0f630868c1de30e9cb",
+    "CMakeFiles/q4t_server.dir/src/server/progress_transport.cpp.o": "c020055f3cf96094b6d1db863ce63639c311910ae4d6903e61c584b5dac926cd",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_asr_policy.cpp.o": "2394377460d1927f9f8f216f1c12d715a88e8f8b396480310a52d492e6e59df2",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_audio_export.cpp.o": "c5dfca7030063556444b9775c24c0967c32b0147d9cbc6cf0bb757df681bde43",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_audio_queue.cpp.o": "0fe17ecad1a30646732104951f671260385b5a38457b3cd9ad889c70341aefce",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_call_pcm.cpp.o": "13a500c5c9cfbaa8ed720c525dcf0191b03ef5db68b3940227be79f7e3cb0cc5",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_client_ticket.cpp.o": "02e3a989e80be346e8bf8f9742f1fcb970fa6ed33997e09921030d6676c32b00",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_noise_input.cpp.o": "ed9a3e9689e96178a0354d3e67566743586647547e37c6f2ed86a0c65ff1d5bb",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_pcm.cpp.o": "c713bd05a25a82f4f642266ddd2f468ded60c77cfa2930578d5c4ffb879f184e",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_turn.cpp.o": "f49a0263749c33b6cef3ab03364eb482e92a01c25f3428c2ed36654dd7b5ee6d",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_semantic_vad.cpp.o": "77ed492cdd254277096baab31955c41538d416d75d0d187a7fb5b4447c4b1ab2",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_vad.cpp.o": "ed539591a6d826df8a6033ccd4c852416b7bea2e327142caa2e56a0ce47801c3",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_wire_shape.cpp.o": "c7eb2f61bfdc12d8b37014f665587ffce9b017321b77cf977637092eb61828a4",
+    "CMakeFiles/q4t_server.dir/src/server/reasoning_options.cpp.o": "f4197c7891a89cf9c8ac0fe2eda05d1e153546237473061f007cf82204ebeab7",
+    "CMakeFiles/q4t_server.dir/src/server/sampling.cpp.o": "bcef3fe87cf155a49d5d366c8d707488cb22ac36d56ccf90e4d0d4f8aa44da69",
+    "CMakeFiles/q4t_server.dir/src/server/schema_decimal.cpp.o": "3d69ef9bd8ee5edcfc2f3ab439994d895a500fb894abd64e688b39cb049baa7a",
+    "CMakeFiles/q4t_server.dir/src/server/schema_graph.cpp.o": "c686e3b9e22630baf2af636842a5917b47295eba8e6ac11946482506c35f1d4f",
+    "CMakeFiles/q4t_server.dir/src/server/schema_number_grammar.cpp.o": "7c6575ee865e65ba006eb723c313f8285081ccf982350189a878bc5e69bd5279",
+    "CMakeFiles/q4t_server.dir/src/server/schema_prefix.cpp.o": "e90bdcf9ea1ea19085e2fb422f997628ac7871c6fb2afbda4d8cc4476a965b50",
+    "CMakeFiles/q4t_server.dir/src/server/schema_receipt.cpp.o": "2ffc7b8815f5a13d0983a72c93d92caf51cdacc7c89ebecb1ec8686e257c26e2",
+    "CMakeFiles/q4t_server.dir/src/server/schema_string.cpp.o": "05e62552a01c65e43c6f0fb5827f03c8df6a7c0b1d2c5840298bc25de6e03944",
+    "CMakeFiles/q4t_server.dir/src/server/schema_string_grammar.cpp.o": "95ce4264fa311f6635341d46b912ad57e26049ca46240dcc9df194dd691f25a3",
+    "CMakeFiles/q4t_server.dir/src/server/schema_token_guard.cpp.o": "f63c20ee0eb7934885c81d8bc17c27d096b8b2dd2367986a496bfde746c0f6bb",
+    "CMakeFiles/q4t_server.dir/src/server/separator_assets.cpp.o": "bc97d75514d40ae0a1af8ef8df2722793c3bfac269bdd1a9fba24d931efe346b",
+    "CMakeFiles/q4t_server.dir/src/server/separator_service.cpp.o": "acfb3c8d19e4438a8e704c43e5efa425f20426defce52fd6d0923bf41a8f41d3",
+    "CMakeFiles/q4t_server.dir/src/server/session_cache.cpp.o": "440d33be3c4bb1184d93a7ca9bd941db85dabaee6a8770bf8713c97b0ca79531",
+    "CMakeFiles/q4t_server.dir/src/server/session_state.cpp.o": "9d52439e73f4663434599ac25140cc2ca1bb022db89fbce47924b8f301d59844",
+    "CMakeFiles/q4t_server.dir/src/server/speaker_assets.cpp.o": "a26d2e8919e25c8e6ea9b56b989a32b7f289bac2cf727b39c85c5f900ae3d85c",
+    "CMakeFiles/q4t_server.dir/src/server/speaker_service.cpp.o": "3e00e70a48913cefd172fc858110f1d124302b68f6040f46297baff16aebc079",
+    "CMakeFiles/q4t_server.dir/src/server/thinking_budget.cpp.o": "27297ea0f4ff8fef338985733cceae0038138dce2637ab9090b7130e3bc4a923",
+    "CMakeFiles/q4t_server.dir/src/server/tts_assets.cpp.o": "dae24df45496da90d901ab29c3ab0b94ad9af35d58f1e67b75e0f193de2f9fc8",
+    "CMakeFiles/q4t_server.dir/src/server/tts_service.cpp.o": "aee6e4dfd07813429ca82ad03e1c3ee984f860cacb5a62cc36d3b67c41f871d6",
+    "CMakeFiles/q4t_server.dir/src/server/vad_assets.cpp.o": "0787b975855deb8e5081b5604a396b77804a89937a4bb80ca8fbcc1554ea755a",
+    "CMakeFiles/q4t_server.dir/src/server/voice_language.cpp.o": "4913319f8f35cc3ff5fd7117921c4d931105c73925fe2e1d24260efe2883e4da",
+    "CMakeFiles/q4t_server.dir/src/server/voice_verification.cpp.o": "61450d86876ece4529a4e4a80732d05dc3ac7ad4730ea845846335f1303c8db7",
+    "CMakeFiles/q4t_server.dir/src/server/websocket.cpp.o": "21dbddec1cf967880ffb5f46a6db0f1b481185b94bac10a5fdedc445cd386fc7",
+    "CMakeFiles/q4t_server.dir/src/server/websocket_session.cpp.o": "0e3f458701ec62a9fc010603b303a88fb4918be312c91b25ba13cb5e17a7c134",
+    "CMakeFiles/q4t_server.dir/src/server/worker_io_broker.cpp.o": "f6b82f056f3dd1b3f005c17b1d2830bc40c4436a5a60c7161b171349471bec28",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_ple.a": "1cbde43d70e7531433838767e89e6d15b9b86819b7607e79000e67568bf1ae85",
+    "libq4t_program_javascript.a": "2dc18ef97abafba420333e7230818fc70ea3ece1c3a0da9a107855ffe5cf9fc3",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348",
+    "libq4t_service_cli.a": "230e757652a504e9984e94345acb8e685f0e257e2eaebb0f2c2ae67b00c1898a",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "CMakeFiles/q4t_server.dir/src/server/realtime_conversation.cpp.o": "1b6cf8c5c130570643b64a278893cb415cc1ed4702a591cd61f2906b4ca0a945",
+    "CMakeFiles/q4t_server.dir/src/server/prompt_cache_diagnostics.cpp.o": "fef32f40bad5bdcd3a76fd4a079193d60c41d818a848561b4d3a95965bfce480",
+    "CMakeFiles/q4t_server.dir/src/server/prompt_cache_policy.cpp.o": "b483a4842293ed65dea628a001dafe9f972231817aaf0a074c82c37f22e39bf5",
+    "CMakeFiles/q4t_server.dir/src/server/container_tool_credentials.cpp.o": "f7297f889500816ae6f9ff98d7dceac6f61bd727ed4bc4d8990a5a3e62e5450c",
+    "CMakeFiles/q4t_server.dir/src/server/decision_plan.cpp.o": "b23b997e672ad76debbe7a938621f751cbda2c622440cf710e8b0433593133e0",
+    "CMakeFiles/q4t_server.dir/src/server/decision_scoring.cpp.o": "15fb917dcf1d616fa109f7000c0dd3b7cf4dc7fd693dcbbbbf76f86c467245e9",
+    "CMakeFiles/q4t_server.dir/src/server/responses_summary.cpp.o": "6b53880e41f141cf11836d9b1d06514d7582ae337dfd07904bdaf980ebbac910",
+    "CMakeFiles/q4t_server.dir/src/server/responses_reasoning.cpp.o": "62d8ecfe44b2eff34cda3f461a7afc12a99dcbaf97369af189cdcef9a1582ef0",
+    "CMakeFiles/q4t_server.dir/src/server/access_program.cpp.o": "f34248d5d80574487733e77e9e6e70bd5a68f3681bd2c7caed2ceae1e395a7a6",
+    "CMakeFiles/q4t_server.dir/src/server/moderations_plan.cpp.o": "116c573714a350da36f55655e891c0009b9ce89f085ebe62323b015ccfacc7a2",
+    "CMakeFiles/q4t_server.dir/src/server/embeddings_plan.cpp.o": "eae3b9075f0bb30f88b4e0d3ffa3a8e3fac627042190aadc33a53f21efba8ff2",
+    "CMakeFiles/q4t_server.dir/src/server/responses_file_search.cpp.o": "cf86705376f8aa1e68725492e38139fdcf2abe6ca17acf91da0b329fd555ac0d",
+    "CMakeFiles/q4t_server.dir/src/server/responses_tool_search.cpp.o": "6f3b496d01b9cc4b6843c92dfbfa8f1caef19f2aa134c34db2f5fdba5bcfce73",
+    "CMakeFiles/q4t_server.dir/src/server/chat_moderation.cpp.o": "44ba7579667d2f4fbbe4aeaefdb9928c3b8f776fd7fe67013cb58dc0826ad270",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "f223a62b7ad2d50d325086af31de50ccd9d6152d779566b75782a3f72fe9faee",
+    "q4t-regex/libq4t_regex.a": "9dfc73bc2c114c114f44f26cc1f93e9b05a24107f92746a57da97964e02d189c",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "CMakeFiles/q4t_model.dir/src/model/moe.cu.o": "5dd8c63129f525815c637ad5ae04ddb6569cfee1047da35af77219a9332aac77",
+    "CMakeFiles/q4t_quant.dir/src/quant/moe_decode.cu.o": "d14ac19083c0a380dd2491af88214c047d259efa4e76129034beef4f64107264",
+    "CMakeFiles/q4t_quant.dir/src/quant/moe_gemm.cu.o": "8082f094360a4b583f7732e5f165237895283d0a475c51582c06cf3f45c845c3",
+    "CMakeFiles/q4t_server.dir/src/server/responses_agent_tree.cpp.o": "2abed12eba541746cfff878fbeb1f8e3b7aa67719be3b0a8d9b58a147722f72a",
+    "libq4t_model.a": "70479ac78863d33fdba199edb08003f41dec1d8bd385ee6342dfae387355f43d",
+    "libq4t_quant.a": "57805dd9bd5fdbc884a7946033878a7b1aa2f4585fe889fae08666e9c162c3eb"
+  },
+  "changed": {
+    "include/q4t/server/auxiliary_resources.h": "7a5fe4b1c2520dad7f65ebf7785b5c9ef56383e3543c6dd2f35f9b49f0b5a680",
+    "include/q4t/server/batch_api.h": "8489ff887f37ce73f6b498830250220ecf2367a203a19c7cdf230328c3e85353",
+    "include/q4t/server/batch_jobs.h": "4147e6afeb71ea6da635d38a861978c5158717fc669bdf472d944b806ed94659",
+    "include/q4t/server/batch_state.h": "76b244c229d34be9e6d82726341e57457a5ea21798b31b5665c2720fdbfa0d38",
+    "include/q4t/server/chat_storage.h": "da2937a078dfec4a9bdb5b18826bb2a6279b7eded308ef1f73c6f6d054e31714",
+    "include/q4t/server/conversation_api.h": "6943752f9a47060bf7ad3626f47ae3a0e66a5daa200bfe21292bc9a9e12b00b1",
+    "include/q4t/server/conversation_state.h": "a87d8be7b1952d4300c0942a3cb1c17bccb6495053995ad28247ec82a3b374ae",
+    "include/q4t/server/evals.h": "b2a378e7c5a15ef2593d86eda299f3b092d79cda98d29ea036b3c930f1240df6",
+    "include/q4t/server/http_framing.h": "906a1138e42ca468370368007e49118c748eb91d1ff3d1a5b6d84f8d7a17b942",
+    "include/q4t/server/http_request.h": "0073ba49969aa392fd7f714fd356fa7100f585ef013c1a564742f5582b657ce9",
+    "include/q4t/server/http_response.h": "f91c84af61bbe57a90cb4d31a7196de0d74b270418ac242bfc734ed5aabe4fb9",
+    "include/q4t/server/object_store.h": "90f7ab161eb46df9967739e9e6d53c46c6701be514458828cea1fca05028dac6",
+    "include/q4t/server/responses_api.h": "512480aabf68bf098618bfe7b872cd6ab8637520e83a5a26c616aad9abb4af2e",
+    "include/q4t/server/responses_execution.h": "8c2fc056730841390766fb9e0a9178a6b144f003fbc8181d034e851f7ee8d517",
+    "include/q4t/server/responses_item_shape.h": "6377ac88a13c73c6c2c4dd5b78d3cfd5db4720859c466df14c416363eafafa44",
+    "include/q4t/server/responses_jobs.h": "0eade381d4cea8d0486ed72d6879b2a72547f3903ad0c859966ab91d39529173",
+    "include/q4t/server/responses_state.h": "b90c784fc6b2ee993c7be807bde7fe4713c959c122dc04c003bca4a4065f44c9",
+    "include/q4t/server/stored_write.h": "8826474deddc9bb3386682b984eedda3208982a784e25f3538b1dedf3b63ce6e",
+    "include/q4t/server/structured_decoder.h": "bde6eb9c98a8264e61734bec22c4dc879987aff45b0dfaf33666fda72891b84e",
+    "include/q4t/server/tool_result_contracts.h": "e52281880d4a2bf6e88df2a944b4977e75b020ea790da8e6210a87dbdb0a939b",
+    "src/server/batch_api.cpp": "e04e9f1e0d8a76cc92e72a7e56521da58a40fd6d71e84d321be37f13d0eeece7",
+    "src/server/batch_jobs.cpp": "4b103167623eb091c083140e0fc938686fc0959591965bdaf1811bd2b7337fa6",
+    "src/server/batch_state.cpp": "824be75ccc7cdbfebb6d100acf603f304a1cf1c1e2d1476847e82232acdf2361",
+    "src/server/chat_capabilities.cpp": "44043b9eb533626c8074bb5771d168f61db0db7d3aedd32180271113a038c12d",
+    "src/server/chat_generation.cpp": "71c0842012919edef51edd28f931ba8a013af9c7244cb6b00e4fbb9dc81467f6",
+    "src/server/chat_http.cpp": "a0cf6e955596ea2220981125b70c60c8149f17db18a096f8c2e4e18a6b54b9b9",
+    "src/server/chat_storage.cpp": "d403c66a5494a0c751544cbe60fe4fc8cde56b3ada4d12146032539aa8a3d7d3",
+    "src/server/conversation_api.cpp": "bf1635590ae9b9fdee6cdbd1b884461673ebda8d533c0f5376ab0b6e511fe614",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/eval_execution.cpp": "22a5dc8a99f501614f29c7e727d49ff0a427ac1e48c9bda054385237065fad49",
+    "src/server/eval_grading.cpp": "2c3c4d9f1ca19adddf010e1060b9f8b54814d2e5a559bce55fd57aaa4ca212e6",
+    "src/server/eval_grading.h": "312c2c52a809d5a3aec638573306a195fd0eb7e7fbeb3258eb0553c727266c94",
+    "src/server/eval_model_grading.cpp": "dbe73df8961e707c1eb9532c9f7c05c65f528209d0675f5bd568bb724f9819c6",
+    "src/server/eval_model_grading.h": "76dd86e77adb0f649e8718e845e508abda7a9907c95768285f943acfe836ee35",
+    "src/server/eval_runs.cpp": "fedb4ad353c817122c8511110fd32893ebb63d94c91661228df01d92eb574d37",
+    "src/server/eval_runs.h": "0be8bad853f19b65ed89de1832035319ac9d9d8e690a170e00d131eb51f38142",
+    "src/server/eval_similarity.cpp": "bac903778de285967c125ceb168eb7658d2fa3917758da4c41085f7e4c314bf6",
+    "src/server/eval_stored_inputs.cpp": "082843d86f9cde8fab35569198180b8c93adb23f3bdd72385197057e76152e63",
+    "src/server/evals.cpp": "b452dbcbec7f1a8c09c46a223a1ad1be83c356ca4abfd0c2c15564df8ba6b5df",
+    "src/server/http_request.cpp": "87dcb4d7dd95c0759ff971791d3cd1c3772804256e40d383adafa08183a9b8f0",
+    "src/server/http_response.cpp": "79abee588553103beddc5f4a75a13437f41ceec649c31da8c489f815474be3d0",
+    "src/server/object_retention.cpp": "d80dfbe3d567ecbbaba06b758155f53636030ff4022c1fff3a19e428df2fa997",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
+    "src/server/object_worker.cpp": "55e797fd30db8dc26309cb80580b0df5fc9ec4c4c61dc17b0ab0f333f7d853d9",
+    "src/server/program_vm.cpp": "25df8dac7a453c5c40f53536fba577aa2000dfc1dfd0eb4eb33cad156ddaf422",
+    "src/server/response_checkpoint.h": "bb56204da8a9851e9b4d527e61bbd9e887db79a3d1d6c6b60143a866e212fa47",
+    "src/server/responses_api.cpp": "18ea15f843d164a63669ef736013f70a3c96cd18c23fb796ef06bf53217d4af7",
+    "src/server/responses_execution.cpp": "b1cc15f700b3774a3bd0582811c5672672502ccf7072f4393cc55d59cdf8119a",
+    "src/server/responses_file_search_execution.cpp": "e60ffb765a6effa900e26abdc0998330439e9ab423be50f718af4b43fd49a1dc",
+    "src/server/responses_input.cpp": "1319f6769fc8dcd2820324a123c10e934d4e76c6358beb349826ef8c0e8a5c30",
+    "src/server/responses_item_shape.cpp": "d170f50aafc6ad11174bb088c4561de7597aceee5bcee91859dad5f52c13adbd",
+    "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0",
+    "src/server/responses_mcp_binding.cpp": "463023d6ee7d525e61a0d629fc33925a507b6c85b762895941e905051ca83177",
+    "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
+    "src/server/responses_program.cpp": "c37b5d0a8d350690cd95b61ea6e2df0b74d67191f26a07c65aa5de77fbf3055b",
+    "src/server/responses_program_plan.cpp": "ab82734594daf25b986e92d18bb1abfb4f0037a7a050c3a64e1adcd48d6d9823",
+    "src/server/responses_state.cpp": "e9d2f4c052c98410d20906efaf624ec322e0e4829ed7290b2313ab306823c7d4",
+    "src/server/schema_idna.cpp": "0106af43e6f66c258b447646553b41c4ea251cd43315f8921c4be7de30f862d0",
+    "src/server/stored_read.h": "6fa4f8ebb6aa08daa477f49bd13f728c89b9991c034633053a29ba9dfe7757de",
+    "src/server/stored_write.cpp": "26cf467289607ef1a4285db78762f0fe81bb719cf9cb6847e2473209802b262e",
+    "src/server/structured_decoder.cpp": "4bd5a87093e41947055c365b9991b4824e241f7c6bcd7349dc2853dc115ba5cd",
+    "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee"
+  },
+  "rebuilt_ingress": "f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd",
+  "rebuilt_sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+  "ancillary": {
+    "CMakeFiles/q4t_ingress.dir/src/server/http_request.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h",
+      "include/q4t/server/object_store.h",
+      "src/server/http_request.cpp"
+    ],
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_main.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_request.h",
+      "src/service/ingress_main.cpp"
+    ],
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_proxy.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h"
+    ],
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_transport.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h"
+    ],
+    "CMakeFiles/q4t_ingress.dir/src/service/ingress_websocket.cpp.o": [
+      "include/q4t/server/auxiliary_resources.h",
+      "include/q4t/server/http_framing.h",
+      "include/q4t/server/http_request.h"
+    ],
+    "CMakeFiles/q4t_live_sip.dir/src/service/live_sip_dial.cpp.o": [
+      "include/q4t/server/http_framing.h"
+    ],
+    "CMakeFiles/q4t_live_sip.dir/src/service/live_sip_digest.cpp.o": [
+      "include/q4t/server/http_framing.h"
+    ]
+  },
+  "dep_overlay": "70496f44cc2b6ae77c336406191d93e44be4358c3bec9687c9e6bd23e6d6c26b"
+}

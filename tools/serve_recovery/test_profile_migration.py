@@ -28,6 +28,44 @@ def bind_records(registry, records):
     return evidence
 
 
+class StoredWriteHistoryTests(unittest.TestCase):
+    def setUp(self):
+        from tools.serve_recovery import profile_live_reuse as live
+        self.project = live.stored_write_sections
+        self.prior = dict(responses=dict(programmatic_tools=dict(enabled=True)),
+                          evals=dict(metrics=['meteor']), batches=dict(enabled=True),
+                          application_state=dict(isolated_io=True))
+
+    def test_reconstruction_preserves_predecessor_and_rejects_duplicate_additions(self):
+        original = copy.deepcopy(self.prior)
+        current = self.project(self.prior)
+        self.assertEqual(self.prior, original)
+        self.assertEqual(self.project(current, reverse=True), original)
+        with self.assertRaises(ledger.LedgerError):
+            self.project(current)
+        current['evals']['metrics'] = ['unreviewed']
+        self.assertNotEqual(self.project(current, reverse=True), original)
+
+    def test_reverse_requires_complete_receipts_and_exact_json_types(self):
+        for section, item, field, changed in (
+                ('responses', 'programmatic_tools', 'program_state_versions', [True, 2]),
+                ('responses', 'creation_retry', 'status', 409.0),
+                ('responses', 'creation_receipt', 'requires_store', 1),
+                ('batches', 'creation_receipt', 'retention_seconds', 86399),
+                ('evals', 'write_receipts', 'post_paths', []),
+                ('application_state', 'stored_write_receipts', 'lookup_value', 1),
+                ('application_state', 'stored_chat_creation_receipt', 'stream', 'none'),
+                ('application_state', 'stored_chat_creation_retry', 'idempotency_key', False)):
+            with self.subTest(section=section, item=item, field=field):
+                current = self.project(self.prior)
+                current[section][item][field] = changed
+                with self.assertRaises(ledger.LedgerError):
+                    self.project(current, reverse=True)
+                del current[section][item]
+                with self.assertRaises(ledger.LedgerError):
+                    self.project(current, reverse=True)
+
+
 class OutboundSipHistoryTests(unittest.TestCase):
     def test_outgoing_sip_requires_reviewed_durations_trunks_and_receipt(self):
         from tools.serve_recovery import profile_live_reuse as live

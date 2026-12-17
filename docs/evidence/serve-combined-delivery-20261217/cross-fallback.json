@@ -1,0 +1,201 @@
+{
+  "steps": [
+    {
+      "role": "old-fallback",
+      "label": "v1",
+      "mode": "start",
+      "prior": null,
+      "after": "900796444a6589dd5db02b94c10c4f0236a2e406c8920937dbd4008feb1ca8bd",
+      "output": "pending read n=7 calls=1"
+    },
+    {
+      "role": "primary",
+      "label": "v1",
+      "mode": "v1",
+      "prior": "900796444a6589dd5db02b94c10c4f0236a2e406c8920937dbd4008feb1ca8bd",
+      "after": "28480741958c7495510b3a14229a9a2e4a4080c4b4c93089d07990d18efc330b",
+      "output": "pending emitted=0 invalid=400 final=undefined:42 calls=0"
+    },
+    {
+      "role": "fallback",
+      "label": "v1.done",
+      "mode": "replay",
+      "prior": "28480741958c7495510b3a14229a9a2e4a4080c4b4c93089d07990d18efc330b",
+      "after": "28480741958c7495510b3a14229a9a2e4a4080c4b4c93089d07990d18efc330b",
+      "output": "complete emitted=0"
+    },
+    {
+      "role": "old-fallback",
+      "label": "v1.done",
+      "mode": "replay",
+      "prior": "28480741958c7495510b3a14229a9a2e4a4080c4b4c93089d07990d18efc330b",
+      "after": "28480741958c7495510b3a14229a9a2e4a4080c4b4c93089d07990d18efc330b",
+      "output": "complete emitted=0"
+    },
+    {
+      "role": "fallback",
+      "label": "v2",
+      "mode": "start",
+      "prior": null,
+      "after": "cd8a35091ea8ed26481572290a0b2f51a2f534cd47db2bb07815fbfeb8da7ae7",
+      "output": "pending read n=7 calls=1"
+    },
+    {
+      "role": "old-primary",
+      "label": "v2",
+      "mode": "reject",
+      "prior": "cd8a35091ea8ed26481572290a0b2f51a2f534cd47db2bb07815fbfeb8da7ae7",
+      "after": "cd8a35091ea8ed26481572290a0b2f51a2f534cd47db2bb07815fbfeb8da7ae7",
+      "output": "400 invalid_program_state emitted=0"
+    },
+    {
+      "role": "primary",
+      "label": "v2",
+      "mode": "v2",
+      "prior": "cd8a35091ea8ed26481572290a0b2f51a2f534cd47db2bb07815fbfeb8da7ae7",
+      "after": "5ade765d56fd6d9259cd0ca7436bbaefd2ba0f2550da75ac5a7eeeda0c346594",
+      "output": "pending emitted=0 invalid=400 final=function:42 calls=0"
+    },
+    {
+      "role": "fallback",
+      "label": "v2.done",
+      "mode": "replay",
+      "prior": "5ade765d56fd6d9259cd0ca7436bbaefd2ba0f2550da75ac5a7eeeda0c346594",
+      "after": "5ade765d56fd6d9259cd0ca7436bbaefd2ba0f2550da75ac5a7eeeda0c346594",
+      "output": "complete emitted=0"
+    },
+    {
+      "role": "primary",
+      "label": "v2.done",
+      "mode": "replay",
+      "prior": "5ade765d56fd6d9259cd0ca7436bbaefd2ba0f2550da75ac5a7eeeda0c346594",
+      "after": "5ade765d56fd6d9259cd0ca7436bbaefd2ba0f2550da75ac5a7eeeda0c346594",
+      "output": "complete emitted=0"
+    }
+  ],
+  "evals": [
+    {
+      "definition": "eval_17b63b1f5773334e07b27d979b0a15ca",
+      "run": "evalrun_a09502867f933495c105dddba0c5ecdc",
+      "status": 201,
+      "other": 409,
+      "count": 1,
+      "stored": [
+        {
+          "type": "score_model",
+          "name": "Unit",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "pass_threshold": 0.5
+        },
+        {
+          "type": "score_model",
+          "name": "Exact",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "range": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "effective": [
+        0,
+        1
+      ],
+      "half_passed": false
+    },
+    {
+      "definition": "eval_17b63b1f5773334e07b27d979b0a15ca",
+      "run": "evalrun_a09502867f933495c105dddba0c5ecdc",
+      "status": 200,
+      "other": 409,
+      "count": 1,
+      "stored": [
+        {
+          "type": "score_model",
+          "name": "Unit",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "pass_threshold": 0.5
+        },
+        {
+          "type": "score_model",
+          "name": "Exact",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "range": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "effective": [
+        0,
+        1
+      ],
+      "half_passed": false
+    },
+    {
+      "definition": "eval_17b63b1f5773334e07b27d979b0a15ca",
+      "run": "evalrun_a09502867f933495c105dddba0c5ecdc",
+      "status": 200,
+      "other": 409,
+      "count": 1,
+      "stored": [
+        {
+          "type": "score_model",
+          "name": "Unit",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "pass_threshold": 0.5
+        },
+        {
+          "type": "score_model",
+          "name": "Exact",
+          "model": "cpu",
+          "input": [
+            {
+              "role": "user",
+              "content": "Grade"
+            }
+          ],
+          "range": [
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "effective": [
+        0,
+        1
+      ],
+      "half_passed": false
+    }
+  ]
+}
