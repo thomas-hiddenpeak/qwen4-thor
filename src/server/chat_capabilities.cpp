@@ -682,6 +682,9 @@ std::string ChatCapabilitiesJson(
          (native_embedding ? "true" : "false") +
          R"(,"execution_requires_native_embedding":true,)"
          R"("management_requires_native_embedding":false,)"
+         R"("write_retry":{"header":"X-Stainless-Retry-Count",)"
+         R"("positive_count":"stored_write_outcome_unknown",)"
+         R"("search":false,"batch_cancel":false},)"
          R"("scope":"authenticated_client","core_readiness_dependency":false,)"
          R"("max_files_per_store":)" +
          std::to_string(kVectorStoreFiles) + R"(,"search_max_chunks":)" +

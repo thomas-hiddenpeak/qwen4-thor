@@ -5,6 +5,7 @@
 #include "q4t/server/application_routes.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -55,7 +56,7 @@ ObjectReply HandleVectorStoreRequest(
     ObjectStore& objects, ClientAdmission& clients, bool ingestion_configured,
     std::string_view method, std::string_view target, const std::string& body,
     const ClientIdentity& client, const BinaryAccess& access,
-    bool plural_batch_object) {
+    bool plural_batch_object, bool automatic_retry) {
   using Kind = VectorStoreRouteKind;
   const auto route = ParseVectorStoreRoute(target);
   if (route.kind == Kind::kInvalid)
@@ -75,6 +76,8 @@ ObjectReply HandleVectorStoreRequest(
                                      : "local:anonymous";
   if (access.scope != scope)
     return Error(403, "object_scope_mismatch", "Vector store client changed");
+  if (automatic_retry && IsVectorStoreWrite(method, target))
+    return responses_detail::StoredWriteReplay();
   const auto split = target.find('?');
   auto query = ParseApplicationQuery(
       split == target.npos ? "" : target.substr(split + 1));

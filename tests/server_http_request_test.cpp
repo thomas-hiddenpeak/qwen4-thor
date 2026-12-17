@@ -357,6 +357,42 @@ Q4T_TEST(http_application_retries_match_only_the_selected_mutations) {
   return true;
 }
 
+Q4T_TEST(http_vector_writes_preserve_retry_count_on_mutations_only) {
+  using namespace q4t::server;
+  for (auto path : {"/v1/vector_stores", "/v1/vector_stores/vs_a",
+                    "/v1/vector_stores/vs_a/files",
+                    "/v1/vector_stores/vs_a/files/file_a",
+                    "/v1/vector_stores/vs_a/file_batches"}) {
+    Q4T_CHECK(IsVectorStoreWrite("POST", path));
+    Q4T_CHECK(!IsVectorStoreWrite("GET", path));
+  }
+  for (auto path : {"/v1/vector_stores/vs_a/search",
+                    "/v1/vector_stores/vs_a/files/file_a/content",
+                    "/v1/vector_stores/vs_a/file_batches/b_a/cancel",
+                    "/v1/vector_stores/vs_a/file_batches/b_a/files",
+                    "/v1/vector_stores/vs_a//files", "/v1/files/file_a"}) {
+    Q4T_CHECK(!IsVectorStoreWrite("POST", path));
+    Q4T_CHECK(!IsVectorStoreWrite("DELETE", path));
+  }
+  Q4T_CHECK(!IsVectorStoreWrite("DELETE", "/v1/vector_stores/vs_a/files"));
+  HttpRequestHeaders headers;
+  std::string body;
+  for (auto path : {"/v1/vector_stores/vs_a",
+                    "/v1/vector_stores/vs_a/files/file_a"}) {
+    Q4T_CHECK(IsVectorStoreWrite("DELETE", path));
+    const auto start =
+        std::string("DELETE ") + path + " HTTP/1.1\r\nHost: local\r\n";
+    const std::string count = "X-Stainless-Retry-Count: 1\r\n";
+    Q4T_CHECK(Read(start + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 1);
+    Q4T_CHECK(!Read(start + count + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+    Q4T_CHECK(Read(start + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 0);
+  }
+  return true;
+}
+
 Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
   using namespace q4t::server;
   const std::string start = "POST /v1/conversations/conv_x/items HTTP/1.1\r\n"

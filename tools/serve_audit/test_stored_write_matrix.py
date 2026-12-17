@@ -202,7 +202,7 @@ class ApplicationWrites(unittest.TestCase):
         self.assertTrue(all(r['source'] == 'cpu_tls_sdk' and r['retry_counts'] == '0 1'
                             for r in rows[1140:]))
 
-    def test_each_declared_write_has_six_clients(self):
+    def test_published_application_writes_are_retained(self):
         self.assertTrue(self.complete.startswith(self.workspace_table))
         self.assertEqual((matrix.EVIDENCE/matrix.REGISTRIES/'matrix.csv').read_bytes(),
                          self.complete.encode())
@@ -212,17 +212,8 @@ class ApplicationWrites(unittest.TestCase):
                          {'sdk_post':300, 'sdk_delete':100})
         self.assertTrue(all(r['source']=='offline_sdk' and r['outcome']=='409/'+matrix.UNKNOWN
                             for r in rows[1180:]))
-        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
-        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
-            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
-            endpoints = {(method.upper(), path) for path, entries in paths.items()
-                         for method, op in entries.items() if any(
-                             arg.get('in') == 'header' and arg['name'] in
-                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
-                             for arg in op.get('parameters', []))}
-            self.assertEqual(len(endpoints), 63)
-            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
-                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
+        self.assertEqual(len({(r['method'], r['path'], r['sdk']) for r in rows
+                              if r['method'] != 'GET'}), 63*6)
 
     def test_method_source_and_lookup_errors_are_separate(self):
         def rows(**kwargs):
@@ -383,3 +374,57 @@ class RegistryResourceMethods(unittest.TestCase):
         reject(lambda modes, r, a: a[1].update(body='{}'))
         reject(lambda modes, r, a: [attempt.update(body='{}') for attempt in a])
         reject(lambda modes, r, a: modes['async'][13]['attempts'][0].update(body='{}'))
+
+
+class VectorWrites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        e = matrix.EVIDENCE
+        raw = (e/matrix.VECTORS/'tls.json.gz').read_bytes()
+        cls.observed = json.loads(gzip.decompress(raw))
+        cls.table = matrix.with_vectors(observed=cls.observed)
+        with (e/matrix.METHODS).open(newline='') as source:
+            cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                           for r in csv.DictReader(source)}
+
+    def test_each_declared_write_has_six_clients(self):
+        e = matrix.EVIDENCE
+        self.assertTrue(self.table.encode().startswith((e/matrix.RESOURCES/'matrix.csv').read_bytes()))
+        self.assertEqual((e/matrix.VECTORS/'matrix.csv').read_bytes(), self.table.encode())
+        rows = list(csv.DictReader(io.StringIO(self.table)))
+        self.assertEqual(len(rows), 1895)
+        self.assertEqual(Counter(r['method'] for r in rows[1825:]), {'POST':50, 'DELETE':20})
+        self.assertTrue(all(r['source']=='cpu_tls_sdk' and r['sdk_access']=='resource'
+                            and r['retry_counts']=='0 1' and r['outcome']=='409/'+matrix.UNKNOWN
+                            for r in rows[1825:]))
+        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
+        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
+            endpoints = {(method.upper(), path) for path, entries in paths.items()
+                         for method, op in entries.items() if any(
+                             arg.get('in') == 'header' and arg['name'] in
+                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
+                             for arg in op.get('parameters', []))}
+            self.assertEqual(len(endpoints), 70)
+            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
+                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
+
+    def test_vector_retry_cannot_retarget_or_hide_a_failed_delete(self):
+        def reject(mutate):
+            data = deepcopy(self.observed)
+            records = {r['name']:r for r in data['records']}
+            modes = data['clients'][PYTHON]['reports']
+            mutate(records, modes, modes['sync']['detach'])
+            with self.assertRaises(ValueError):
+                list(matrix.vector_rows(matrix.sdk_index(matrix.EVIDENCE), self.methods, data))
+        reject(lambda r, m, a: r['isolated'].update(other=False))
+        reject(lambda r, m, a: r['delayed-delete'].update(stop=[]))
+        reject(lambda r, m, a: r['check-file'].update(wire=r['missing']['wire']))
+        reject(lambda r, m, a: r['remove'].update(count=1))
+        reject(lambda r, m, a: m.pop('async'))
+        reject(lambda r, m, a: m['async'].pop('batch'))
+        reject(lambda r, m, a: a.update(stop='true'))
+        reject(lambda r, m, a: a.update(status=200))
+        reject(lambda r, m, a: a['attempts'][1].update(count='0'))
+        reject(lambda r, m, a: a['attempts'][1].update(path='/v1/vector_stores/other'))
+        reject(lambda r, m, a: m['sync']['change']['attempts'][0].update(sha256='f'*64))

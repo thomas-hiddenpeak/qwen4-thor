@@ -1053,7 +1053,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                   path, body, client,
                   {access.scope, access.deadline, access.cancelled},
                   UsesPluralVectorBatch(headers.sdk_language,
-                                        headers.legacy_sdk_version))
+                                        headers.legacy_sdk_version),
+                  headers.sdk_retry_count != 0)
         : IsEvalTarget(path)
             ? HandleEval(*objects_, access, method, path, body,
                          background_.Get(), report_base, &stored_read_memory,

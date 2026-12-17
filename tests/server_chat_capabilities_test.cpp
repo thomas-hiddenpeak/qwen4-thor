@@ -95,6 +95,12 @@ Q4T_TEST(chat_capabilities_vector_management_and_execution_configuration) {
                               "search", "execution_requires_native_embedding"})
       Q4T_CHECK(stores->GetBool(field));
     Q4T_CHECK(stores->GetBool("native_embedding_configured") == enabled);
+    const auto* retry = stores->Find("write_retry");
+    Q4T_CHECK(retry && retry->GetString("header") == "X-Stainless-Retry-Count");
+    Q4T_CHECK(retry->GetString("positive_count") ==
+              "stored_write_outcome_unknown");
+    Q4T_CHECK(!retry->GetBool("search", true));
+    Q4T_CHECK(!retry->GetBool("batch_cancel", true));
     Q4T_CHECK(!stores->GetBool("management_requires_native_embedding", true));
     Q4T_CHECK(!stores->GetBool("core_readiness_dependency", true));
     Q4T_CHECK(!stores->GetBool("cloud_score_equivalence", true));

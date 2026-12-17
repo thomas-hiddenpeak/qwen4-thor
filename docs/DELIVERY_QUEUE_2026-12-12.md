@@ -6,9 +6,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。依赖自动重试保护的部署需等待下次综合发行。
+**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。[向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)也须关闭自动重试。依赖这些新保护的部署需等待下次综合发行。
 
-**断线处理**　[写入恢复矩阵](evidence/serve-sdk-registry-resources-20261218/matrix.csv)现有 1,825 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,580 行，新增 245 组[专用方法断线回放](evidence/serve-sdk-registry-resources-20261218/README.md)。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
+**断线处理**　[写入恢复矩阵](evidence/serve-vector-write-retry-20261218/matrix.csv)现有 1,895 行，覆盖两套 OpenAPI 声明保护头的 70 个写操作和六版 SDK。保留前 1,825 行，新增 70 组[向量库 TLS 重试](evidence/serve-vector-write-retry-20261218/README.md)。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
 
 **当前独立客户端**　独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。481 项 L1 回归和 792 组 SDK 对照通过。120 组正常调用保持成功，600 组跳转未重发，72 组 Node 配置在发送前被拒绝。可独立交付。
 
@@ -32,6 +32,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
 ### 本组交付与下一次发行
+
+[向量库写入](evidence/serve-vector-write-retry-20261218/README.md)在创建、更新和删除库，挂接、修改和解绑文件及新建批次时识别自动重试。重挂同一文件后，迟到的删除收到 409，新属性和检索内容保留。搜索和批次取消维持原行为。rev794 对这 7 个操作须关闭 SDK 和代理自动重试。下次综合发行在既有存储窗口核对两包与同版入口的重挂、迟到删除、检索和回退。预计增加 5 至 10 分钟，不单独发行。
 
 [40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。一次正常 GPU 租约、51 条原生 TLS 请求通过。迟到更新和删除没有影响新线程状态，正常 Chat 回答 794。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。下次综合发行随既有应用检查抽查线程新修订、自动化触发、Webhook 轮换及回退。只依赖同版候选主备和入口，预计增加 5 至 10 分钟。
 

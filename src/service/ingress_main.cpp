@@ -564,7 +564,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.stored_write_key.empty() ? "" :
                 "Idempotency-Key: " + headers.stored_write_key + "\r\n") +
            (headers.sdk_retry_count &&
-                    (server::IsUnreceiptedApplicationWrite(method, path) ||
+                    (server::IsVectorStoreWrite(method, path) ||
+                     server::IsUnreceiptedApplicationWrite(method, path) ||
                      server::ParseAgentSessionRoute(path).kind !=
                          server::AgentSessionRouteKind::kNone ||
                      server::ParseHostedRoute(path).kind !=

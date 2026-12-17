@@ -653,6 +653,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                 (verb == "DELETE" && (IsStoredChatManagement(verb, target) ||
                                       IsConversationTarget(target) ||
                                       AgentDeleteTarget(target) ||
+                                      IsVectorStoreWrite(verb, target) ||
                                       IsUnreceiptedApplicationWrite(verb,
                                                                     target))))) {
       const auto* end = value.data() + value.size();

@@ -1,0 +1,30 @@
+{
+  "manifest": "359805a5770ab92ad3923d52e6d385b1914549438e29417b62828fbf6339c29c",
+  "engine": "db9132e588cce5f4e0a9d7d2d9e30a95d6b2a058710e19308ae3460b0b012c48",
+  "linked": {
+    "libq4t_server.a": "6cf21a2f8a450ff84dc5e5211940b46917fe18e1ec0b21997460f8094cee4f6e",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": {
+    "entry.cpp": "46b160db2ec0291a61fe7234e7b7fa2c2d23a5d3bfa356bee6967e9647f312a5",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
+    "tests/server_http_request_test.cpp": "3a5bcb34e0a769afe04651dde043280c772df1eee9d115cfbf60c0d211fb2582",
+    "tests/server_chat_capabilities_test.cpp": "9b53a3f0c6b1c0c93d372878e9b7abc7b6ee1b3042f2c50dc21d487a39900ae1",
+    "tests/files_api_fixture.cpp": "fe2ed8a09bacac449b8f7cb4b13407dea2d3c44d05751d839606e86543928f14"
+  },
+  "binary": "14abe16856639a0da7f030009bf81a08a97f57353466c0b055e5666fbb5dc6b1"
+}
