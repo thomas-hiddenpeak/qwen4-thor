@@ -716,6 +716,25 @@ function literalMatches(value, pattern) {
 }
 // END shared receipt strings
 
+function sameJsonValue(value, expected, charge) {
+  charge();
+  if (numeric(value) || numeric(expected)) {
+    if (value instanceof ExactJsonNumber) charge(value.lexeme.length);
+    if (expected instanceof ExactJsonNumber) charge(expected.lexeme.length);
+    return numeric(value) && numeric(expected) && !compare(decimal(value), decimal(expected));
+  }
+  if (Array.isArray(value)) return Array.isArray(expected) && value.length === expected.length &&
+    value.every((v, i) => sameJsonValue(v, expected[i], charge));
+  if (object(value)) {
+    const keys = Object.keys(value);
+    charge(keys.length);
+    return object(expected) && keys.length === Object.keys(expected).length &&
+      keys.every(k => Object.hasOwn(expected, k) && sameJsonValue(value[k], expected[k], charge));
+  }
+  if (typeof value === 'string') charge(value.length);
+  return value === expected;
+}
+
 function schemaCheck(root, reason) {
   const targets = new Map();
   let remaining = 8 << 20;
@@ -731,24 +750,6 @@ function schemaCheck(root, reason) {
     }
     return targets.get(ref);
   }
-  function equal(value, expected) {
-    charge();
-    if (numeric(value) || numeric(expected)) {
-      if (value instanceof ExactJsonNumber) charge(value.lexeme.length);
-      if (expected instanceof ExactJsonNumber) charge(expected.lexeme.length);
-      return numeric(value) && numeric(expected) && !compare(decimal(value), decimal(expected));
-    }
-    if (Array.isArray(value)) return Array.isArray(expected) && value.length === expected.length &&
-      value.every((v, i) => equal(v, expected[i]));
-    if (object(value)) {
-      const keys = Object.keys(value);
-      charge(keys.length);
-      return object(expected) && keys.length === Object.keys(expected).length &&
-        keys.every(k => Object.hasOwn(expected, k) && equal(value[k], expected[k]));
-    }
-    if (typeof value === 'string') charge(value.length);
-    return value === expected;
-  }
   function matches(value, node, hops = 0) {
     charge();
     if (typeof node === 'boolean') return node;
@@ -756,8 +757,8 @@ function schemaCheck(root, reason) {
     if (value instanceof ExactJsonNumber) charge(value.lexeme.length);
     if (Object.hasOwn(node, '$ref') && !matches(value, resolve(node.$ref), hops + 1)) return false;
     if (Object.hasOwn(node, 'anyOf') && !node.anyOf.some(alt => matches(value, alt, hops + 1))) return false;
-    if (Object.hasOwn(node, 'const') && !equal(value, node.const)) return false;
-    if (Object.hasOwn(node, 'enum') && !node.enum.some(v => equal(value, v))) return false;
+    if (Object.hasOwn(node, 'const') && !sameJsonValue(value, node.const, charge)) return false;
+    if (Object.hasOwn(node, 'enum') && !node.enum.some(v => sameJsonValue(value, v, charge))) return false;
     const n = numeric(value) ? decimal(value) : null;
     if (Object.hasOwn(node, 'type')) {
       const types = Array.isArray(node.type) ? node.type : [node.type];
@@ -1755,6 +1756,32 @@ function checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure) {
   requireValue(typeof shrinkOnPressure === 'boolean', 'shrinkOnPressure must be boolean');
 }
 
+// Operate on the request snapshot before any asynchronous transport callback.
+function storedTurnInputs(request, count) {
+  requireValue(object(request), 'expected the original stored Chat request');
+  let source;
+  if (Object.hasOwn(request, 'prompt')) {
+    requireValue(!Object.hasOwn(request, 'messages') && typeof request.prompt === 'string',
+      'invalid stored Chat prompt');
+    source = [{ role: 'user', content: request.prompt }];
+  } else if (Object.hasOwn(request, 'messages')) source = request.messages;
+  else return undefined; // Receipt-only callers can still bind by history ID.
+  requireValue(Array.isArray(source) && source.length && source.length <= 4096 &&
+    (count === undefined || count === source.length), 'invalid stored Chat input count');
+  for (const msg of source) {
+    requireValue(object(msg) && !numeric(msg), 'invalid stored Chat input');
+    if (msg.name == null) delete msg.name;
+    if (!Object.hasOwn(msg, 'content')) msg.content = null;
+    if (msg.role === 'assistant' && Array.isArray(msg.content)) {
+      const parts = msg.content.filter(v => v?.type === 'refusal' && typeof v.refusal === 'string');
+      // PublicStoredMessage synthesizes this field from refusal parts.
+      if (parts.length && (msg.refusal == null || msg.refusal === parts.map(v => v.refusal).join('')))
+        delete msg.refusal;
+    }
+  }
+  return projectSavedHistory(source);
+}
+
 function checkHistoryId(value) {
   requireValue(typeof value === 'string' && /^[0-9a-f]{32}$/.test(value),
     'missing or invalid stored Chat history ID');
@@ -2170,11 +2197,14 @@ export class ChatClient {
   }
 
   // The initial POST may have streamed. Retrieval always returns one final JSON.
-  async storedCompletion(completionId, input,
-    { signal, preserveToolArguments = false, receivedSse, expectedHistoryId } = {}) {
+  async storedCompletion(completionId, input, options = {}) {
+    return this.#storedCompletion(completionId, clone(input), options);
+  }
+
+  async #storedCompletion(completionId, request,
+    { signal, preserveToolArguments = false, receivedSse, expectedHistoryId }) {
     checkStoredId(completionId);
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
-    const request = clone(input);
     requireValue(object(request) && request.store === true && request.model === this.model &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
@@ -2199,13 +2229,18 @@ export class ChatClient {
     checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure);
     const timeout = AbortSignal.timeout(this.timeoutMs);
     const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
-    const completion = await this.storedCompletion(completionId, input,
+    const request = clone(input);
+    const inputs = storedTurnInputs(request, expectedCount);
+    if (inputs) expectedCount = inputs.length;
+    const completion = await this.#storedCompletion(completionId, request,
       { signal: total, preserveToolArguments, receivedSse, expectedHistoryId });
     const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
     requireValue(completeBodyLength(completion.headers, completion.raw.length),
       'inconsistent stored Chat response length');
     const messages = await this.storedMessages(completionId,
       { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId });
+    // Both trees are already bounded by the request and page parsers.
+    requireValue(!inputs || sameJsonValue(inputs, messages, () => {}), 'stored Chat input mismatch');
     return { completion, messages, historyId };
   }
 

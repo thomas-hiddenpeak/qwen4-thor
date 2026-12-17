@@ -2403,6 +2403,35 @@ def _check_history_options(page_size, expected_count, shrink_on_pressure):
     require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
 
 
+def _stored_turn_inputs(request, count):
+    """Pin the caller's inputs before the first callback, matching the stored projection."""
+    require(isinstance(request, dict), "expected the original stored Chat request")
+    if "prompt" in request:
+        require("messages" not in request and isinstance(request["prompt"], str),
+                "invalid stored Chat prompt")
+        source = [{"role": "user", "content": request["prompt"]}]
+    elif "messages" in request:
+        source = request["messages"]
+    else:
+        return None  # Receipt-only callers can still bind by a previously observed history ID.
+    require(isinstance(source, list) and 1 <= len(source) <= 4096 and
+            (count is None or len(source) == count), "invalid stored Chat input count")
+    # Use the same bounded, lossless JSON representation as a submitted request.
+    messages = load_json(dump_json(source), exact_numbers=True)
+    for msg in messages:
+        require(isinstance(msg, dict), "invalid stored Chat input")
+        if msg.get("name") is None:
+            msg.pop("name", None)
+        content = msg.setdefault("content", None)
+        if msg.get("role") == "assistant" and isinstance(content, list):
+            parts = [v["refusal"] for v in content if isinstance(v, dict) and
+                     v.get("type") == "refusal" and isinstance(v.get("refusal"), str)]
+            # PublicStoredMessage synthesizes this field from refusal parts.
+            if parts and msg.get("refusal") in (None, "".join(parts)):
+                msg.pop("refusal", None)
+    return _project_saved_history(messages)
+
+
 def _valid_history_id(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) is not None
 
@@ -2813,10 +2842,14 @@ class ChatClient:
         """Return a matching answer and input history, or fail without exposing a partial turn."""
         deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
         _check_history_options(page_size, expected_count, shrink_on_pressure)
+        inputs = _stored_turn_inputs(request, expected_count)
+        if inputs is not None:
+            expected_count = len(inputs)
         result, tag = self._stored_completion(completion_id, request, preserve_tool_arguments,
                                               received_sse, expected_history_id, deadline=deadline)
         messages = self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
                                          True, tag, deadline)
+        require(inputs is None or same_json_value(inputs, messages), "stored Chat input mismatch")
         return dict(completion=result, messages=messages, history_id=tag)
 
     def _stored_completion(self, completion_id, request, preserve_tool_arguments, received_sse,
