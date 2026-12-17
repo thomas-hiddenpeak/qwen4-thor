@@ -1,0 +1,242 @@
+[
+  {
+    "method": "POST",
+    "template": "/v1/threads/runs",
+    "uri": "/v1/threads/runs",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}/runs/{run_id}/submit_tool_outputs",
+    "uri": "/v1/threads/thread_a/runs/run_a/submit_tool_outputs",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}/runs",
+    "uri": "/v1/threads/thread_a/runs",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}/runs/{run_id}",
+    "uri": "/v1/threads/thread_a/runs/run_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads",
+    "uri": "/v1/threads",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}",
+    "uri": "/v1/threads/thread_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}/messages",
+    "uri": "/v1/threads/thread_a/messages",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/threads/{thread_id}/messages/{message_id}",
+    "uri": "/v1/threads/thread_a/messages/msg_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/assistants",
+    "uri": "/v1/assistants",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/assistants/{assistant_id}",
+    "uri": "/v1/assistants/asst_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents",
+    "uri": "/v1/agents",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/automations",
+    "uri": "/v1/agents/automations",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/automations/{automation_id}",
+    "uri": "/v1/agents/automations/automation_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/automations/{automation_id}/pause",
+    "uri": "/v1/agents/automations/automation_a/pause",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/automations/{automation_id}/resume",
+    "uri": "/v1/agents/automations/automation_a/resume",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/automations/{automation_id}/invocations",
+    "uri": "/v1/agents/automations/automation_a/invocations",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/{agent_id}",
+    "uri": "/v1/agents/agent_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/vaults",
+    "uri": "/v1/vaults",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/vaults/{vault_id}",
+    "uri": "/v1/vaults/vault_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/vaults/{vault_id}/credentials",
+    "uri": "/v1/vaults/vault_a/credentials",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/vaults/{vault_id}/credentials/{credential_id}",
+    "uri": "/v1/vaults/vault_a/credentials/cred_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/environments/templates",
+    "uri": "/v1/agents/environments/templates",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/agents/environments/templates/{environment_template_id}",
+    "uri": "/v1/agents/environments/templates/environment_template_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "POST",
+    "template": "/v1/prompts",
+    "uri": "/v1/prompts",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/prompts/{prompt_id}",
+    "uri": "/v1/prompts/pmpt_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/prompts/{prompt_id}/versions",
+    "uri": "/v1/prompts/pmpt_a/versions",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/webhook_endpoints",
+    "uri": "/v1/webhook_endpoints",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/webhook_endpoints/{webhook_endpoint_id}",
+    "uri": "/v1/webhook_endpoints/whe_a",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/webhook_endpoints/{webhook_endpoint_id}/test",
+    "uri": "/v1/webhook_endpoints/whe_a/test",
+    "beta": null
+  },
+  {
+    "method": "POST",
+    "template": "/v1/webhook_endpoints/{webhook_endpoint_id}/rotate_secret",
+    "uri": "/v1/webhook_endpoints/whe_a/rotate_secret",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/threads/{thread_id}",
+    "uri": "/v1/threads/thread_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/threads/{thread_id}/messages/{message_id}",
+    "uri": "/v1/threads/thread_a/messages/msg_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/assistants/{assistant_id}",
+    "uri": "/v1/assistants/asst_a",
+    "beta": "assistants=v2"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/agents/automations/{automation_id}",
+    "uri": "/v1/agents/automations/automation_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/agents/{agent_id}",
+    "uri": "/v1/agents/agent_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/vaults/{vault_id}",
+    "uri": "/v1/vaults/vault_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/vaults/{vault_id}/credentials/{credential_id}",
+    "uri": "/v1/vaults/vault_a/credentials/cred_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/agents/environments/templates/{environment_template_id}",
+    "uri": "/v1/agents/environments/templates/environment_template_a",
+    "beta": "agents=v1"
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/prompts/{prompt_id}",
+    "uri": "/v1/prompts/pmpt_a",
+    "beta": null
+  },
+  {
+    "method": "DELETE",
+    "template": "/v1/webhook_endpoints/{webhook_endpoint_id}",
+    "uri": "/v1/webhook_endpoints/whe_a",
+    "beta": null
+  }
+]

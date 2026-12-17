@@ -442,6 +442,8 @@ with raw_stream.parse(to=Stream[ProgramStreamEvent]) as events:
 
 ### 可选 nginx 前置
 
+[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。保留请求的重试计数和响应的禁止重试标记，禁用代理自行重发。运行取消和读取保持原处理。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。
+
 新版模板和原生入口还会转发[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)的重试计数，预热同时保留幂等键。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。
 
 [可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。

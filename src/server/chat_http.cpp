@@ -2,6 +2,7 @@
 #include "chat_server_internal.h"
 #include "sip_child.h"
 #include "object_protocol.h"
+#include "stored_read.h"
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/live_media_process.h"
 #include "q4t/server/realtime_client_ticket.h"
@@ -958,6 +959,13 @@ void ChatServer::Dispatch(int fd, const std::string& method,
     if (IsManagedAgentTarget(path) && !context->AgentsBeta()) {
       SendError(fd, 400, "Agents require OpenAI-Beta agents=v1",
                 {}, "beta_required", "OpenAI-Beta");
+      return;
+    }
+    // Check identity and beta selection first. A marked retry cannot reach
+    // registry storage, job creation, tool submission or external delivery.
+    if (headers.sdk_retry_count &&
+        IsUnreceiptedApplicationWrite(method, path)) {
+      SendError(fd, responses_detail::StoredWriteReplay());
       return;
     }
     const auto& client = context->Client();

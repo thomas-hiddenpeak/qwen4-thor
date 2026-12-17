@@ -507,6 +507,57 @@ def with_workspaces(evidence=EVIDENCE, *, observed=None):
     return output.getvalue()
 
 
+REGISTRIES = 'serve-application-write-guard-20261218'
+
+
+def registry_rows(versions, routes, probes, clients):
+    require(len(routes) == 40 and set(versions) == clients.keys(), 'Incomplete application coverage')
+    require(probes['status'] == 'PASS' and not probes['errors'], 'Incomplete application probe')
+    targets = {(r['method'], r['template']) for r in routes}
+    require(len(targets) == 40 and sum(verb == 'POST' for verb, _ in targets) == 30 and
+            all(verb in ('POST', 'DELETE') and not path.endswith('/cancel')
+                for verb, path in targets), 'Unexpected application targets')
+    requests = {r['name']: r for r in probes['requests']}
+    require(len(requests) == len(probes['requests']), 'Duplicate application observation')
+    expected = []
+    for index, route in enumerate(routes):
+        verb, path = route['method'], route['uri']
+        name = 'guard-'+str(index)
+        pattern = re.sub(r'\{\w+\}', r'[a-zA-Z0-9_-]+', route['template'])
+        require(re.fullmatch(pattern, path) and requests.get(name) == dict(
+            name=name, method=verb, path=path, tenant='alpha', count=['1'],
+            beta=route['beta'], status=409, retry=['false']), 'Missing rejection or changed target')
+        expected.append([verb, path, ['0', '1'], 409, UNKNOWN])
+    for sdk in versions:
+        entry = clients[sdk]
+        lang, version = sdk.split('-')
+        modes = {'async', 'sync'} if lang == 'python' else {'async'}
+        require(entry['version'] == version and entry['reports'].keys() == modes,
+                'Missing application SDK mode or version')
+        for mode in sorted(modes):
+            require(entry['reports'][mode] == expected, 'Changed SDK attempts or result')
+            for verb, path in sorted(targets):
+                # All clients used their low-level HTTP methods. A generated
+                # resource method can have additional validation and defaults.
+                yield (verb, path, sdk, 'sdk_'+verb.lower(), 'automatic_retry_'+mode,
+                       'json', 'marked_retry', 'offline_sdk', 2, '0 1', '409/'+UNKNOWN, REGISTRIES)
+
+
+def with_registries(evidence=EVIDENCE, *, observed=None):
+    prefix = with_workspaces(evidence)
+    require(prefix.encode() == (evidence/WORKSPACE/'matrix.csv').read_bytes(),
+            'Published workspace matrix changed')
+    if observed is None:
+        observed = {key: bound_record(evidence, REGISTRIES, filename) for key, filename in (
+            ('routes','routes.json'), ('observation','observation.json.gz'), ('clients','clients.json.gz'))}
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(
+        registry_rows(sdk_index(evidence), observed['routes'],
+                      observed['observation']['after']['business'], observed['clients']))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None):
     output = io.StringIO()
@@ -535,9 +586,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_workspaces()
+    table = with_registries()
     if opts.check:
-        require((EVIDENCE/WORKSPACE/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/REGISTRIES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source), end='')

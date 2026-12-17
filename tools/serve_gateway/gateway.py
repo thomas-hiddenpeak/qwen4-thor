@@ -386,11 +386,22 @@ STORED_POSTS = (
     '/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs',
     '/v1/agents/sessions/{session_id}/events', '/v1/agents/environments',
 )
-RETRY_POSTS = STORED_POSTS + (
+def registry_writes(verb):
+    # Derive templates from the same allowlist that selects the ingress lane.
+    # Sessions and prewarmed environments use the receipt paths above.
+    return tuple(path for method, path, _ in APPLICATION_ROUTES
+                 if method == verb and not path.endswith('/cancel') and (
+                     path in ('/v1/agents', '/v1/agents/{agent_id}') or
+                     path.startswith(('/v1/agents/automations', '/v1/agents/environments/templates',
+                                      '/v1/vaults', '/v1/prompts', '/v1/webhook_endpoints',
+                                      '/v1/threads', '/v1/assistants'))))
+
+
+RETRY_POSTS = STORED_POSTS + registry_writes('POST') + (
     '/v1/agents/sessions', '/v1/agents/sessions/{session_id}',
     '/v1/agents/environments/{environment_id}/files',
 )
-RETRY_DELETES = (
+RETRY_DELETES = registry_writes('DELETE') + (
     '/v1/chat/completions/{completion_id}', '/v1/conversations/{conversation_id}',
     '/v1/conversations/{conversation_id}/items/{item_id}',
     '/v1/agents/sessions/{session_id}',

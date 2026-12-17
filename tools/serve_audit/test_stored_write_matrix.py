@@ -166,6 +166,12 @@ class ApplicationWrites(unittest.TestCase):
         raw = (evidence/matrix.WORKSPACE/'tls.json.gz').read_bytes()
         cls.tls = json.loads(gzip.decompress(raw))
         cls.workspace_table = matrix.with_workspaces(observed=cls.tls)
+        current = evidence/matrix.REGISTRIES
+        cls.registry = dict(
+            routes=json.loads((current/'routes.json').read_bytes()),
+            observation=json.loads(gzip.decompress((current/'observation.json.gz').read_bytes())),
+            clients=json.loads(gzip.decompress((current/'clients.json.gz').read_bytes())))
+        cls.complete = matrix.with_registries(observed=cls.registry)
         cls.warm = json.loads((evidence/matrix.PREWARM/'issued-six-sdk-wire.json').read_bytes())
         cls.session = matrix.bound_record(
             evidence, matrix.AGENTS, 'observation.json.gz')['after']['business']['session']
@@ -183,7 +189,7 @@ class ApplicationWrites(unittest.TestCase):
         self.assertEqual(Counter(r['source'] for r in rows[998:]),
                          dict(offline_sdk=120, cpu_tls_sdk=12, offline_variant=10))
 
-    def test_each_declared_write_has_six_clients(self):
+    def test_published_workspace_writes_are_retained(self):
         full = self.workspace_table
         self.assertTrue(full.startswith(self.table))
         output = matrix.EVIDENCE/matrix.WORKSPACE/'matrix.csv'
@@ -195,6 +201,17 @@ class ApplicationWrites(unittest.TestCase):
                          {'lost_reply': 10, 'lost_before_dispatch': 30})
         self.assertTrue(all(r['source'] == 'cpu_tls_sdk' and r['retry_counts'] == '0 1'
                             for r in rows[1140:]))
+
+    def test_each_declared_write_has_six_clients(self):
+        self.assertTrue(self.complete.startswith(self.workspace_table))
+        self.assertEqual((matrix.EVIDENCE/matrix.REGISTRIES/'matrix.csv').read_bytes(),
+                         self.complete.encode())
+        rows = list(csv.DictReader(io.StringIO(self.complete)))
+        self.assertEqual(len(rows), 1580)
+        self.assertEqual(Counter(r['sdk_access'] for r in rows[1180:]),
+                         {'sdk_post':300, 'sdk_delete':100})
+        self.assertTrue(all(r['source']=='offline_sdk' and r['outcome']=='409/'+matrix.UNKNOWN
+                            for r in rows[1180:]))
         writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
         for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
             paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
@@ -203,7 +220,7 @@ class ApplicationWrites(unittest.TestCase):
                              arg.get('in') == 'header' and arg['name'] in
                              ('X-Stainless-Retry-Count', 'Idempotency-Key')
                              for arg in op.get('parameters', []))}
-            self.assertEqual(len(endpoints), 23)
+            self.assertEqual(len(endpoints), 63)
             self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
                                       for sdk in matrix.sdk_index(matrix.EVIDENCE)})
 
@@ -283,3 +300,20 @@ class ApplicationWrites(unittest.TestCase):
             page['data'].append(page['data'][0])
             listing['wire'] = json.dumps(page)
         mutate(duplicate)
+
+    def test_reject_unverified_registry_attempts(self):
+        def reject(fn):
+            data = deepcopy(self.registry)
+            probes = data['observation']['after']['business']
+            fn(data['routes'], probes['requests'], data['clients'][PYTHON]['reports'])
+            with self.assertRaises(ValueError):
+                list(matrix.registry_rows(matrix.sdk_index(matrix.EVIDENCE), data['routes'],
+                                          probes, data['clients']))
+        reject(lambda r, p, c: r.pop())
+        reject(lambda r, p, c: r[0].update(template='/v1/threads/{thread_id}/runs/{run_id}/cancel'))
+        reject(lambda r, p, c: p[1].update(retry=[]))
+        reject(lambda r, p, c: p[1].update(beta='agents=v1'))
+        reject(lambda r, p, c: p[1].update(tenant='beta'))
+        reject(lambda r, p, c: c['sync'][0][2].append('2'))
+        reject(lambda r, p, c: c['async'][0].__setitem__(1, '/v1/threads'))
+        reject(lambda r, p, c: c.pop('async'))

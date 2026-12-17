@@ -181,7 +181,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 23),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 63),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -197,7 +197,13 @@ class GatewayTests(unittest.TestCase):
                         path = re.sub(r'\{(\w+)\}', lambda m: {
                             'session_id': 'agent_session_1', 'eval_id': 'eval_one',
                             'environment_id': 'environment_a', 'artifact_id': 'artifact_1',
-                            'run_id': 'evalrun_one', 'completion_id': 'chatcmpl-a',
+                            'agent_id': 'agent_a', 'automation_id': 'automation_a',
+                            'environment_template_id': 'environment_template_a',
+                            'vault_id': 'vault_a', 'credential_id': 'cred_a',
+                            'assistant_id': 'asst_a', 'thread_id': 'thread_a',
+                            'message_id': 'msg_a', 'webhook_endpoint_id': 'whe_a',
+                            'run_id': 'evalrun_one' if template.startswith('/v1/evals/') else 'run_one',
+                            'completion_id': 'chatcmpl-a',
                         }.get(m[1], 'obj_1'), template)
                         for method, op in operations.items():
                             if method not in ('get', 'post', 'delete', 'put', 'patch'):
@@ -314,6 +320,14 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('DELETE', session+'/artifacts/artifact_a', retry),
                 ('GET', session+'/artifacts/artifact_a', {}),
                 ('GET', '/v1/agents/environments/environment_a/files', {}),
+                ('POST', '/v1/agents/automations/automation_a/invocations', retry),
+                ('DELETE', '/v1/agents/automations/automation_a', retry),
+                ('POST', '/v1/vaults/vault_a/credentials/cred_a', retry),
+                ('POST', '/v1/webhook_endpoints/whe_a/rotate_secret', retry),
+                ('POST', '/v1/prompts/prompt_a/versions', retry),
+                ('POST', '/v1/threads/thread_a/runs/run_a/submit_tool_outputs', retry),
+                ('POST', '/v1/threads/thread_a/runs/run_a/cancel', {}),
+                ('DELETE', '/v1/assistants/asst_a', retry),
                 ('POST', '/v1/batches', both),
                 ('POST', '/v1/evals', both),
                 ('POST', '/v1/evals/eval_one', both),
@@ -332,8 +346,10 @@ class WriteHeaderRoutes(unittest.TestCase):
                 received.clear()
                 fields = {count: '2', key: 'event-once'}
                 body = b'{}' if method == 'POST' else None
-                if path.startswith('/v1/agents/'):
+                if path.startswith(('/v1/agents/', '/v1/vaults/')):
                     fields['OpenAI-Beta'] = 'agents=v1'
+                elif path.startswith(('/v1/threads/', '/v1/assistants/')):
+                    fields['OpenAI-Beta'] = 'assistants=v2'
                 if path.split('?')[0] == '/v1/files' or '/parts?' in path:
                     fields['Content-Type'] = 'multipart/form-data; boundary=sample'
                     body = (b'--sample\r\nContent-Disposition: form-data; name="file"; '
