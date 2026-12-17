@@ -2,6 +2,8 @@
 from collections import Counter
 from copy import deepcopy
 import csv
+import gzip
+import json
 import io
 import unittest
 
@@ -152,3 +154,90 @@ class StoredWriteMatrix(unittest.TestCase):
                                     ('create-d', 'completion_tokens', 'completion_tokeNs')]:
             with self.subTest(name=name):
                 self.reject(lambda d: corrupt(d, name, before, after))
+
+
+class ApplicationWrites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        evidence = matrix.EVIDENCE
+        output = evidence/matrix.COMPLETE_WRITES
+        cls.observed = json.loads(gzip.decompress((output/'agents.json.gz').read_bytes()))
+        cls.table = matrix.with_applications(observed=cls.observed)
+        cls.warm = json.loads((evidence/matrix.PREWARM/'issued-six-sdk-wire.json').read_bytes())
+        cls.session = matrix.bound_record(
+            evidence, matrix.AGENTS, 'observation.json.gz')['after']['business']['session']
+        with (evidence/matrix.METHODS).open(newline='') as source:
+            cls.methods = {('/v1'+r['path'], r['sdk']): r['sdk_access']
+                           for r in csv.DictReader(source) if r['method'] == 'POST'}
+
+    def test_each_declared_write_has_six_clients(self):
+        prefix = (matrix.EVIDENCE/matrix.CONVERSATION_DELETE/'matrix.csv').read_bytes()
+        self.assertTrue(self.table.encode().startswith(prefix))
+        self.assertEqual((matrix.EVIDENCE/matrix.COMPLETE_WRITES/'matrix.csv').read_bytes(),
+                         self.table.encode())
+        rows = list(csv.DictReader(io.StringIO(self.table)))
+        self.assertEqual(len(rows), 1140)
+        self.assertEqual(Counter(r['source'] for r in rows[998:]),
+                         dict(offline_sdk=120, cpu_tls_sdk=12, offline_variant=10))
+        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
+        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
+            endpoints = {(method.upper(), path) for path, entries in paths.items()
+                         for method, op in entries.items() if any(
+                             arg.get('in') == 'header' and arg['name'] in
+                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
+                             for arg in op.get('parameters', []))}
+            self.assertEqual(len(endpoints), 20)
+            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
+                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
+
+    def test_method_source_and_lookup_errors_are_separate(self):
+        def rows(**kwargs):
+            return list(csv.DictReader(io.StringIO(matrix.select(self.table, **kwargs))))
+        self.assertEqual(len(rows(method='DELETE')), 60)
+        self.assertEqual(len(rows(method='GET')), 50)
+        self.assertFalse(rows(method='GET', path=matrix.EVENTS))
+        tls = rows(method='POST', source='cpu_tls_sdk')
+        self.assertEqual(len(tls), 12)
+        self.assertTrue(all(r['path']=='/v1/batches' and not r['retry_counts'] for r in tls))
+        self.assertEqual(len(rows(path=matrix.RUNS, error_code='stored_result_unavailable')), 10)
+        self.assertEqual(len(rows(path=matrix.EVENTS, error_code=matrix.UNKNOWN)), 20)
+        self.assertEqual({r['sdk_access'] for r in rows(path=matrix.EVENTS, sdk='node-6.34.0')},
+                         {'sdk_post'})
+        self.assertEqual({r['sdk_access'] for r in rows(path=matrix.EVENTS, sdk=NODE)}, {'resource'})
+
+    def test_reject_agent_retargeting_changed_body_and_lost_key(self):
+        def reject(mutation):
+            observations = deepcopy(self.observed)
+            mutation(observations[PYTHON])
+            with self.assertRaises(ValueError):
+                list(matrix.agent_rows(list(observations), self.methods, observations,
+                                       self.warm, self.session))
+        reject(lambda r: r['reports'].pop('sync'))
+        reject(lambda r: r.update(access='generic'))
+        reject(lambda r: r['reports']['async'].pop('cancel'))
+        reject(lambda r: r['reports']['async']['tool'].update(outcome='200/ok'))
+        reject(lambda r: r['reports']['sync']['update']['attempts'].append({}))
+        for change in (dict(key=None), dict(body_sha256='a'*64), dict(path='/v1/other'),
+                       dict(count='0')):
+            reject(lambda r: r['reports']['sync']['tool']['attempts'][1].update(change))
+
+    def test_reject_unbound_task_receipts(self):
+        def read(stage, path):
+            return matrix.bound_record(matrix.EVIDENCE, stage, path)
+        data = dict(versions=matrix.sdk_index(matrix.EVIDENCE),
+                    batches=read(matrix.BATCH, 'clients.json.gz'),
+                    evals=read(matrix.EVAL, 'recovered.json'),
+                    requests=read(matrix.EVAL, 'observation.json.gz')['after']['business']['requests'],
+                    wire=read(matrix.EVAL, 'wire.json.gz'))
+        for change in (lambda d: d['batches']['lookup'][NODE].update(batch='other'),
+                       lambda d: d['batches']['lookup'][PYTHON].update(calls=3),
+                       lambda d: d['evals'][PYTHON]['results']['edit-lookup'].pop(),
+                       lambda d: request(d, 'foreign-lookup').update(tenant='alpha'),
+                       lambda d: request(d, 'deleted').update(should_retry=None),
+                       lambda d: request(d, 'run-final').update(path=matrix.EVALS),
+                       lambda d: d['wire'].update({'run-lookup.request': '{}'})):
+            edited = deepcopy(data)
+            change(edited)
+            with self.assertRaises(ValueError):
+                list(matrix.task_rows(**edited))

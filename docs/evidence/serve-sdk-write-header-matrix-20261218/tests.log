@@ -1,0 +1,19 @@
+test_each_declared_write_has_six_clients (test_stored_write_matrix.ApplicationWrites.test_each_declared_write_has_six_clients) ... ok
+test_method_source_and_lookup_errors_are_separate (test_stored_write_matrix.ApplicationWrites.test_method_source_and_lookup_errors_are_separate) ... ok
+test_reject_agent_retargeting_changed_body_and_lost_key (test_stored_write_matrix.ApplicationWrites.test_reject_agent_retargeting_changed_body_and_lost_key) ... ok
+test_reject_unbound_task_receipts (test_stored_write_matrix.ApplicationWrites.test_reject_unbound_task_receipts) ... ok
+test_complete_index_keeps_published_prefix (test_stored_write_matrix.StoredWriteMatrix.test_complete_index_keeps_published_prefix) ... ok
+test_delete_matrix_preserves_history_and_trace_provenance (test_stored_write_matrix.StoredWriteMatrix.test_delete_matrix_preserves_history_and_trace_provenance) ... ok
+test_delete_matrix_rejects_wrong_mode_version_route_and_extra_retry (test_stored_write_matrix.StoredWriteMatrix.test_delete_matrix_rejects_wrong_mode_version_route_and_extra_retry) ... ok
+test_exact_combined_filters (test_stored_write_matrix.StoredWriteMatrix.test_exact_combined_filters) ... ok
+test_history_binding_before_first_read (test_stored_write_matrix.StoredWriteMatrix.test_history_binding_before_first_read) ... ok
+test_history_wire_content_and_terminal (test_stored_write_matrix.StoredWriteMatrix.test_history_wire_content_and_terminal) ... ok
+test_metadata_condition_and_explicit_nonretry (test_stored_write_matrix.StoredWriteMatrix.test_metadata_condition_and_explicit_nonretry) ... ok
+test_missing_sdk_and_retried_calls (test_stored_write_matrix.StoredWriteMatrix.test_missing_sdk_and_retried_calls) ... ok
+test_original_receipt_requires_key_and_owned_route (test_stored_write_matrix.StoredWriteMatrix.test_original_receipt_requires_key_and_owned_route) ... ok
+test_sdk_modes_and_source_labels (test_stored_write_matrix.StoredWriteMatrix.test_sdk_modes_and_source_labels) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.445s
+
+OK

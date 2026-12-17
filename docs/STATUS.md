@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[写入恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/matrix.csv)现有 1,140 行，覆盖两套 OpenAPI 声明幂等键或重试计数的 20 个写操作和六版 SDK。保留原 998 行，补入 Batch、Evals、Agent 会话和环境预热 142 行。支持按[请求方法和来源等条件](evidence/serve-sdk-write-header-matrix-20261218/README.md)筛选。环境预热只验证客户端加键后的重试行为。rev794 未变。
+
 [可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。
 
 [Agent 会话写入重试](evidence/serve-agent-session-retry-20261218/README.md)通过源码 L2。原生入口已转发重试计数。创建和更新遇到自动重试返回 409，事件只能凭相同会话、相同键和相同内容的成功回执确认。取消回执只指向原轮次。保留首次网关漏传导致重复创建的失败记录。修复后以相同引擎完成 25 次 TLS 请求，单轮只有一次工具回填，回答为 794。rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。

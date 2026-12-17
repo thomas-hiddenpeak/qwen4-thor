@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[写入恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/matrix.csv)现有 1,140 行，覆盖两套 OpenAPI 声明幂等键或重试计数的 20 个写操作和六版 SDK。保留原 998 行，补入 Batch、Evals、Agent 会话和环境预热 142 行。支持按[请求方法和来源等条件](evidence/serve-sdk-write-header-matrix-20261218/README.md)筛选。Batch 和 Evals 的既有观察未记录请求头计数。环境预热只验证客户端加键后的重试行为。rev794 未变。
+
 [20 项受保护写入](evidence/serve-gateway-write-headers-20261218/README.md)中 14 项同时声明键与计数，5 项只声明计数，环境预热只声明键。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
 
 rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。[工具回填与中断恢复](evidence/serve-agent-session-retry-20261218/README.md)。
@@ -12,7 +14,7 @@ rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自�
 
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。服务地址可含网关路径前缀。省略基础地址中的查询串和片段、SDK 默认查询和 Python HTTP 客户端的默认 `params`。读取需要的额外字段时用 `retrieval_include` 或 `retrievalInclude`。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
 
-rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。[写入恢复矩阵](evidence/serve-conversation-delete-retry-20261218/matrix.csv)共 998 行。新增 60 条删除记录来自六版 SDK 的内存传输，保留原 938 行。[查询示例](evidence/serve-conversation-delete-retry-20261218/README.md)。
+rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。[删除回放](evidence/serve-conversation-delete-retry-20261218/README.md)核对了六版 SDK 的 60 条删除记录。
 
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。可使用带前缀的服务地址。基础地址不要带查询串或片段，也不要给 SDK 设置默认查询参数。传入原写入的完整目标、键和正文。设备 rev794 保持停止。主备包尚无 Chat 历史条件和文件创建回执。
 
