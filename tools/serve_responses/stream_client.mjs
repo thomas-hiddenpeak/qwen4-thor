@@ -3934,6 +3934,7 @@ function writeLookup(target, request, key, capabilities) {
   if (path !== writeRoot && !match && !chat) invalid();
   const route = match ? writeItem + (match[2] || '') : chat ? writeChat : writeRoot;
   const append = route === writeItem + '/items';
+  const includes = new Set();
   // Check the selectors without normalizing the query used for identity.
   if (query !== undefined) {
     if (!append || rest.length || query.length > 8192 || !/^[a-zA-Z0-9_%=&.\[\]]+$/.test(query)) invalid();
@@ -3943,7 +3944,9 @@ function writeLookup(target, request, key, capabilities) {
       if (!value || extra.length) invalid();
       try {
         style.add(decodeURIComponent(name));
-        if (!retrievalFields.has(decodeURIComponent(value))) invalid();
+        const selector = decodeURIComponent(value);
+        if (!retrievalFields.has(selector)) invalid();
+        includes.add(selector);
       } catch { invalid(); }
     }
     if (style.size !== 1 || !(style.has('include') || style.has('include[]'))) invalid();
@@ -3969,41 +3972,168 @@ function writeLookup(target, request, key, capabilities) {
       Object.keys(metadata).length > 16 ||
       Object.entries(metadata).some(([k, v]) => codePoints(k) > 64 ||
         typeof v !== 'string' || codePoints(v) > 512))) invalid();
-  return { route, identifier: match?.[1] ?? chat?.[1], original };
+  return { route, identifier: match?.[1] ?? chat?.[1], original, includes };
 }
 
-function writeItemMatches(item, source) {
-  const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
-  if (kind === 'item_reference') return item.id === source.id;
-  if (kind === 'compaction_trigger') return item.type === 'compaction';
-  if (item.type !== kind || ['id', 'role', 'call_id', 'name', 'namespace', 'arguments']
-    .some(k => source[k] != null && !isDeepStrictEqual(item[k], source[k]))) return false;
-  if (kind === 'custom_tool_call' && item.input !== source.input) return false;
-  if (['function_call_output', 'custom_tool_call_output'].includes(kind) &&
-      !isDeepStrictEqual(item.output, source.output)) return false;
-  if (kind !== 'message') return true;
-  const expected = source.content;
-  if (typeof expected === 'string') {
-    return isDeepStrictEqual(item.content, [{ type: 'input_text', text: expected }]);
+function writeTargetMatches(target, source, prior) {
+  if (typeof target !== 'string' || !target) return false;
+  // An existing item's original target takes precedence over new calls.
+  if (source.id != null) return true;
+  const pending = [];
+  for (const row of prior) {
+    if (row.caller?.caller_id !== source.caller?.caller_id) continue;
+    if (row.type === 'function_call' && row.status === 'completed') {
+      if (['name', 'namespace'].every(k => source[k] == null || source[k] === (row[k] ?? ''))) {
+        pending.push(row.call_id);
+      }
+    } else if (row.type === 'function_call_output' && pending.includes(row.call_id)) {
+      pending.splice(pending.indexOf(row.call_id), 1);
+    }
   }
-  return Array.isArray(expected) && Array.isArray(item.content) &&
-    expected.length === item.content.length && Array.from(expected).every((a, i) => {
-      const b = item.content[i];
-      return object(a) && object(b) && a.type &&
-        ['type', 'text', 'refusal'].every(k => (a[k] ?? null) === (b[k] ?? null));
-    });
+  // Earlier conversation history can supply a target absent from this page.
+  if (pending.length) return pending.length === 1 && pending[0] === target;
+  return !prior.some(row => ['function_call', 'function_call_output', 'custom_tool_call'].includes(row.type)
+    && row.call_id === target);
 }
 
-function writeReceipt(reply, { route, identifier, original }) {
+function writeMessageContent(content, includes) {
+  if (typeof content === 'string') return [{ type: 'input_text', text: content }];
+  if (!Array.isArray(content)) return null;
+  const parts = [];
+  for (const part of content) {
+    if (!object(part) || !part.type) return null;
+    const projected = { ...part };
+    if (part.type === 'input_image' && Object.hasOwn(part, 'image_url') &&
+        !includes.has('message.input_image.image_url')) projected.image_url = null;
+    if (part.type === 'output_text' && (!includes.has('message.output_text.logprobs') ||
+        !Object.hasOwn(part, 'logprobs'))) projected.logprobs = [];
+    parts.push(projected);
+  }
+  return parts;
+}
+
+function writePublicTools(tools, top = true) {
+  // Only credential fields on declarations are private. Keep the same
+  // property names inside user schemas.
+  for (const tool of tools) {
+    if (!object(tool)) continue;
+    if (top && tool.type === 'function') {
+      tool.parameters ??= null;
+      tool.strict ??= null;
+    } else if (tool.type === 'mcp') {
+      delete tool.headers;
+      delete tool.authorization;
+    } else if (tool.type === 'namespace' && Array.isArray(tool.tools)) {
+      writePublicTools(tool.tools, false);
+    } else if (tool.type === 'shell' || tool.type === 'code_interpreter') {
+      const box = tool.type === 'shell' ? tool.environment : tool.container;
+      const policy = box?.network_policy;
+      const secrets = policy?.domain_secrets;
+      if (secrets != null && !(Array.isArray(secrets) && !secrets.length)) delete policy.domain_secrets;
+    }
+  }
+}
+
+function writeProjection(expected, includes) {
+  const kind = expected.type;
+  if (kind === 'message' && Object.hasOwn(expected, 'content')) {
+    expected.content = writeMessageContent(expected.content, includes);
+    if (expected.content === null) return false;
+  }
+  if (kind === 'custom_tool_call' || kind === 'custom_tool_call_output') {
+    delete expected.status;
+    delete expected.created_by;
+  }
+  if (['additional_tools', 'tool_search_output'].includes(kind) && Array.isArray(expected.tools)) {
+    expected.tools = structuredClone(expected.tools);
+    writePublicTools(expected.tools);
+  }
+  const fields = { file_search_call: 'results', web_search_call: 'results',
+    code_interpreter_call: 'outputs', reasoning: 'encrypted_content' };
+  if (Object.hasOwn(fields, kind) && Object.hasOwn(expected, fields[kind]) &&
+      !includes.has(kind + '.' + fields[kind])) expected[fields[kind]] = null;
+  if (kind === 'web_search_call' && !includes.has('web_search_call.action.sources') &&
+      object(expected.action)) {
+    expected.action = { ...expected.action };
+    delete expected.action.sources;
+  }
+  if (kind === 'computer_call_output' && !includes.has('computer_call_output.output.image_url') &&
+      object(expected.output)) {
+    expected.output = { ...expected.output };
+    delete expected.output.image_url;
+  }
+  return true;
+}
+
+function writeItemMatches(item, source, includes, prior, sealed) {
+  const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
+  if (kind === 'item_reference') {
+    // A reference only binds the ID. The public view must still be redacted.
+    const visible = { ...item };
+    return item.id === source.id && writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
+  }
+  if (kind === 'compaction_trigger') {
+    return item.type === 'compaction' && typeof item.encrypted_content === 'string' &&
+      item.encrypted_content.startsWith('q4tc1:' + item.id + ':q4t1:');
+  }
+  if (item.type !== kind) return false;
+  // Match CanonicalItem followed by ProjectStoredItem without mutating the SDK request.
+  const expected = { ...source, type: kind, id: source.id ?? item.id };
+  if (['message', 'function_call', 'function_call_output', 'computer_call_output',
+    'tool_search_call', 'tool_search_output', 'shell_call', 'shell_call_output'].includes(kind)) {
+    expected.status ??= 'completed';
+  }
+  if (kind === 'message' && !Object.hasOwn(expected, 'content')) return false;
+  if (kind === 'function_call_output') {
+    for (const key of ['name', 'namespace']) if (expected[key] == null) delete expected[key];
+    if (expected.call_id == null) {
+      if (!writeTargetMatches(item.call_id, source, prior)) return false;
+      expected.call_id = item.call_id;
+    }
+  } else if (kind === 'tool_search_call' || kind === 'tool_search_output') {
+    expected.execution ??= 'client';
+    expected.call_id ??= null;
+  } else if (kind === 'shell_call') {
+    if (!object(source.action)) return false;
+    expected.environment ??= null;
+    expected.action = { max_output_length: null, timeout_ms: null, ...source.action };
+  } else if (kind === 'shell_call_output') {
+    expected.max_output_length ??= null;
+  } else if (kind === 'mcp_approval_response') {
+    if (!Object.hasOwn(expected, 'request_id')) expected.request_id = source.approval_request_id;
+  } else if (kind === 'mcp_call' && sealed && source.status === 'failed' &&
+      typeof source.error === 'string' && object(item.error)) {
+    jsonObject(source.error, null, 'MCP receipt', false);
+    expected.error = JSON.parse(source.error);
+  } else if (kind === 'computer_call_output' && expected.acknowledged_safety_checks == null) {
+    delete expected.acknowledged_safety_checks;
+  } else if (kind === 'local_shell_call_output' && !Object.hasOwn(source, 'call_id')) {
+    // An explicit stored ID can restore a different historical target.
+    if (typeof item.call_id !== 'string' || !item.call_id) return false;
+    expected.call_id = source.id != null ? item.call_id : item.id;
+  } else if (source.id != null && ['code_interpreter_call', 'web_search_call'].includes(kind)) {
+    // A saved item can restore logs or web images absent from the input.
+    const field = kind === 'code_interpreter_call' ? 'outputs' : 'results';
+    if (source[field] == null && Object.hasOwn(item, field)) {
+      if (item[field] != null && !Array.isArray(item[field])) return false;
+      expected[field] = item[field];
+    }
+  }
+  return writeProjection(expected, includes) && isDeepStrictEqual(item, expected);
+}
+
+function writeReceipt(reply, { route, identifier, original, includes }) {
   const invalid = () => { throw new ResponseStreamProtocolError('Stored write receipt differs from operation'); };
   if (!object(reply)) invalid();
   if (route === writeItem + '/items') {
     if (reply.object !== 'list' || reply.has_more !== false || !Array.isArray(reply.data) ||
         reply.data.length !== original.items.length) invalid();
     const ids = [];
+    const lastSeal = original.items.findLastIndex(src => src.type === 'compaction' && src.encrypted_content);
     for (const [i, row] of reply.data.entries()) {
       if (!object(row) || typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) ||
-          ids.includes(row.id) || !shortText(row.type, 128) || !writeItemMatches(row, original.items[i])) invalid();
+          ids.includes(row.id) || !shortText(row.type, 128) ||
+          !writeItemMatches(row, original.items[i], includes, reply.data.slice(0, i), i < lastSeal)) invalid();
       ids.push(row.id);
     }
     if (reply.first_id !== (ids[0] ?? '') || reply.last_id !== (ids.at(-1) ?? '')) invalid();

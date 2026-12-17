@@ -66,8 +66,8 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                             call_id='c', output='42'), dict(role='user', content='ok')])
         reply = dict(object='list', first_id='item_old', last_id='item_b', has_more=False,
                      data=[dict(id='item_old', type='message'),
-                           dict(id='item_a', **request['items'][1]),
-                           dict(id='item_b', type='message', role='user',
+                           dict(id='item_a', status='completed', **request['items'][1]),
+                           dict(id='item_b', type='message', role='user', status='completed',
                                 content=[dict(type='input_text', text='ok')])])
         sdk = client.with_options.return_value
         sdk.post.return_value = reply
@@ -84,6 +84,96 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 recover_stored_write(client, self.target, request, **self.options())
         self.assertNotIn('q4t_replay_only', request)
+
+    def test_append_matches_owner_and_implicit_call_with_history(self):
+        from unittest.mock import Mock
+        client = Mock()
+        call = dict(type='function_call', call_id='one', name='read', arguments='{}',
+                    caller=dict(type='program', caller_id='p'), **{'async': True})
+        out = dict(type='function_call_output', output='42', caller=call['caller'])
+        request = dict(items=[call, out, dict(type=out['type'], output='old')])
+        rows = [dict(call, id='a', status='completed'),
+                dict(out, id='b', call_id='one', status='completed'),
+                dict(request['items'][2], id='c', call_id='prior', status='completed')]
+        reply = dict(object='list', data=rows, has_more=False, first_id='a', last_id='c')
+        sdk = client.with_options.return_value
+        sdk.post.return_value = reply
+        self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), reply)
+        for index, change in [(0, {'async': 1}), (0, dict(caller=dict(type='direct'))),
+                              (1, dict(caller=dict(type='program', caller_id='other'))),
+                              (1, dict(call_id='wrong')), (1, dict(status=None)),
+                              (2, dict(call_id='one')), (2, dict(call_id=''))]:
+            bad = deepcopy(reply)
+            bad['data'][index].update(change)
+            sdk.post.return_value = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, request, **self.options())
+
+    async def test_append_checks_only_public_image_value_and_keeps_file_identity(self):
+        from unittest.mock import AsyncMock, Mock
+        client = Mock()
+        image = dict(type='input_image', detail='auto', image_url='data:image/png;base64,AQ==')
+        file = dict(type='input_file', file_id='file_a')
+        request = dict(items=[dict(role='user', content=[image, file])])
+        original = deepcopy(request)
+        for query in ('', '?include%5B%5D=message.input_image.image_url'):
+            visible = image['image_url'] if query else None
+            row = dict(id='a', type='message', role='user', status='completed',
+                       content=[dict(image, image_url=visible), file])
+            reply = dict(object='list', data=[row], has_more=False, first_id='a', last_id='a')
+            sdk = client.with_options.return_value
+            sdk.post = AsyncMock(return_value=reply)
+            args = client, self.target + query, request
+            self.assertEqual(await recover_stored_write_async(*args, **self.options()), reply)
+            for i, change in [(0, dict(image_url='other')), (1, dict(file_id='file_b'))]:
+                bad = deepcopy(reply)
+                bad['data'][0]['content'][i].update(change)
+                sdk.post.return_value = bad
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await recover_stored_write_async(*args, **self.options())
+            self.assertEqual(request, original)
+
+    def test_append_binds_approval_and_redacts_only_declaration_credentials(self):
+        from unittest.mock import Mock
+        client = Mock()
+        sdk = client.with_options.return_value
+        decision = dict(type='mcp_approval_response', approval_request_id='auth', approve=False)
+        server = dict(type='mcp', server_label='docs', server_url='https://docs.invalid/mcp')
+        fn = dict(type='function', name='read', parameters=dict(properties=dict(headers={})))
+        request = dict(items=[decision, dict(type='additional_tools', role='developer',
+                       tools=[dict(server, headers={'X-Test': 'fixture'}), fn]), dict(id='ref')])
+        original = deepcopy(request)
+        tools = [server, dict(fn, strict=None)]
+        reply = dict(object='list', has_more=False, first_id='approval', last_id='ref',
+                     data=[dict(decision, id='approval', request_id='auth'),
+                           dict(request['items'][1], id='new', tools=deepcopy(tools)),
+                           dict(request['items'][1], id='ref', tools=tools)])
+        sdk.post.return_value = reply
+        self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), reply)
+        for i, change in [(0, dict(approve=True)), (0, dict(request_id='elsewhere')),
+                          (1, dict(headers={'X-Test': 'fixture'})), (2, dict(authorization='fixture'))]:
+            bad = deepcopy(reply)
+            row = bad['data'][i]
+            (row['tools'][0] if i else row).update(change)
+            sdk.post.return_value = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, request, **self.options())
+        self.assertEqual(request, original)
+
+    def test_compaction_trigger_checks_embedded_item_id(self):
+        from unittest.mock import Mock
+        client = Mock()
+        sdk = client.with_options.return_value
+        request = dict(items=[dict(type='compaction_trigger')])
+        for opaque in ('q4tc1:seal:q4t1:fixture', 'q4tc1:other:q4t1:fixture', None):
+            item = dict(type='compaction', id='seal', encrypted_content=opaque)
+            reply = dict(object='list', has_more=False, first_id='seal', last_id='seal', data=[item])
+            sdk.post.return_value = reply
+            if opaque == 'q4tc1:seal:q4t1:fixture':
+                self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), reply)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_write(client, self.target, request, **self.options())
 
     async def test_null_metadata_and_empty_page(self):
         from unittest.mock import Mock, AsyncMock

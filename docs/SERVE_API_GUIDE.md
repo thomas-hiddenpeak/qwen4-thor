@@ -10,6 +10,8 @@
 
 ## 生成、会话与请求参数
 
+[会话追加回执](evidence/serve-recovered-item-identity-20261217/README.md)按原始查询核对调用方、审批、工具结果与可见附件。查回报协议错误时保留操作记录，禁止据此重复写入或执行工具。仅提供引用时须由服务端确认历史内容。
+
 首次写入前保存原始目标、正文及操作键。确认丢失时可用 [recover_stored_write 或 recoverStoredWrite](evidence/serve-stored-write-client-20261217/README.md) 一次查回会话写入或已存 Chat 元数据更新。需要最新状态时另做 GET。
 
 当前源码读取[密集对象](evidence/serve-dense-object-reply-20261217/README.md)时，即使只查会话元数据，也可能因完整历史展开空间不足而返回 `503 object_reply_memory_exhausted`。请等待余量恢复后再查询。写入在入队前因同一原因拒绝会返回 `503 object_write_memory_exhausted`。若收到 `object_commit_unknown`，先核对持久状态或原操作键，避免重复追加。
@@ -109,7 +111,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-inline-output-values-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-recovered-item-identity-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，

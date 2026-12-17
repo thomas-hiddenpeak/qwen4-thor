@@ -4545,6 +4545,7 @@ def _write_lookup(target, request, key, capabilities):
     else:
         raise invalid
     append = route == _WRITE_ITEM + '/items'
+    includes = set()
     if sep:
         if not append or len(query) > 8192 or not re.fullmatch(r'[a-zA-Z0-9_%=&.\[\]]+', query):
             raise invalid
@@ -4552,8 +4553,10 @@ def _write_lookup(target, request, key, capabilities):
         for part in query.split('&'):
             name, _, value = part.partition('=')
             style.add(urllib.parse.unquote(name))
-            if urllib.parse.unquote(value) not in _RETRIEVAL_FIELDS:
+            selector = urllib.parse.unquote(value)
+            if selector not in _RETRIEVAL_FIELDS:
                 raise invalid
+            includes.add(selector)
         if style not in ({'include'}, {'include[]'}):
             raise invalid
     receipt = _field(_field(capabilities, 'application_state'), 'stored_write_receipts')
@@ -4587,39 +4590,184 @@ def _write_lookup(target, request, key, capabilities):
     # without unpacking them as request options or synthesizing defaults.
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
-    return options, (route, identifier, original)
+    return options, (route, identifier, original, includes)
 
 
-def _write_item_matches(item, source):
-    kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
-    if kind == 'item_reference':
-        return item['id'] == source.get('id')
-    if kind == 'compaction_trigger':
-        return item['type'] == 'compaction'
-    if item['type'] != kind:
+def _write_value_matches(actual, expected):
+    # JSON numbers may round-trip as either int or float. True is not 1.
+    if isinstance(expected, Mapping):
+        return (isinstance(actual, Mapping) and actual.keys() == expected.keys() and
+                all(_write_value_matches(actual[k], v) for k, v in expected.items()))
+    if isinstance(expected, (list, tuple)):
+        return (isinstance(actual, list) and len(actual) == len(expected) and
+                all(_write_value_matches(a, b) for a, b in zip(actual, expected)))
+    if type(expected) in (int, float):
+        return type(actual) in (int, float) and actual == expected
+    return type(actual) is type(expected) and actual == expected
+
+
+def _write_target_matches(target, source, prior):
+    if not isinstance(target, str) or not target:
         return False
-    for name in ('id', 'role', 'call_id', 'name', 'namespace', 'arguments'):
-        if source.get(name) is not None and item.get(name) != source[name]:
+    # An existing item's original target takes precedence over new calls.
+    if source.get('id') is not None:
+        return True
+    parent = _field(source.get('caller'), 'caller_id')
+    pending = []
+    for row in prior:
+        if _field(row.get('caller'), 'caller_id') != parent:
+            continue
+        if row['type'] == 'function_call' and row.get('status') == 'completed':
+            if all(source.get(k) is None or source[k] == row.get(k, '') for k in ('name', 'namespace')):
+                pending.append(row.get('call_id'))
+        elif row['type'] == 'function_call_output' and row.get('call_id') in pending:
+            pending.remove(row['call_id'])
+    # Earlier conversation history can supply a target absent from this page.
+    if pending:
+        return pending == [target]
+    return not any(row['type'] in ('function_call', 'function_call_output', 'custom_tool_call')
+                   and row.get('call_id') == target for row in prior)
+
+
+def _write_message_content(content, includes):
+    if isinstance(content, str):
+        return [dict(type='input_text', text=content)]
+    if not isinstance(content, (list, tuple)):
+        return None
+    parts = []
+    for part in content:
+        if not isinstance(part, Mapping) or not part.get('type'):
+            return None
+        projected = dict(part)
+        if (part['type'] == 'input_image' and 'image_url' in part and
+                'message.input_image.image_url' not in includes):
+            projected['image_url'] = None
+        if part['type'] == 'output_text' and (_SCORE_INCLUDE not in includes or 'logprobs' not in part):
+            projected['logprobs'] = []
+        parts.append(projected)
+    return parts
+
+
+def _write_public_tools(tools, top=True):
+    # Only declarations have private fields. Identically named properties
+    # inside a user schema are public and must still compare exactly.
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        family = tool.get('type')
+        if top and family == 'function':
+            tool.setdefault('parameters', None)
+            tool.setdefault('strict', None)
+        elif family == 'mcp':
+            tool.pop('headers', None)
+            tool.pop('authorization', None)
+        elif family == 'namespace' and isinstance(tool.get('tools'), list):
+            _write_public_tools(tool['tools'], False)
+        elif family in ('code_interpreter', 'shell'):
+            box = tool.get('container' if family == 'code_interpreter' else 'environment')
+            policy = _field(box, 'network_policy')
+            if isinstance(policy, dict) and policy.get('domain_secrets') not in (None, []):
+                del policy['domain_secrets']
+
+
+def _write_projection(expected, includes):
+    """Apply the public conversation view to a private copy, also for references."""
+    kind = expected['type']
+    if kind == 'message' and 'content' in expected:
+        expected['content'] = _write_message_content(expected['content'], includes)
+        if expected['content'] is None:
             return False
-    if kind == 'custom_tool_call' and source.get('input') != item.get('input'):
-        return False
-    if kind in ('function_call_output', 'custom_tool_call_output'):
-        if source.get('output') != item.get('output'):
-            return False
-    if kind == 'message':
-        expected, actual = source.get('content'), item.get('content')
-        if isinstance(expected, str):
-            return actual == [dict(type='input_text', text=expected)]
-        if not isinstance(expected, list) or not isinstance(actual, list) or len(expected) != len(actual):
-            return False
-        for a, b in zip(expected, actual):
-            if (not isinstance(a, dict) or not isinstance(b, dict) or not a.get('type') or
-                    any(a.get(k) != b.get(k) for k in ('type', 'text', 'refusal'))):
-                return False
+    if kind in ('custom_tool_call', 'custom_tool_call_output'):
+        expected.pop('status', None)
+        expected.pop('created_by', None)
+    if kind in ('additional_tools', 'tool_search_output') and isinstance(expected.get('tools'), list):
+        expected['tools'] = deepcopy(expected['tools'])
+        _write_public_tools(expected['tools'])
+    field = {'file_search_call': 'results', 'web_search_call': 'results',
+             'code_interpreter_call': 'outputs', 'reasoning': 'encrypted_content'}.get(kind)
+    if field and field in expected and kind + '.' + field not in includes:
+        expected[field] = None
+    if (kind == 'web_search_call' and 'web_search_call.action.sources' not in includes
+            and isinstance(expected.get('action'), Mapping)):
+        expected['action'] = dict(expected['action'])
+        expected['action'].pop('sources', None)
+    if (kind == 'computer_call_output' and 'computer_call_output.output.image_url' not in includes
+            and isinstance(expected.get('output'), Mapping)):
+        expected['output'] = dict(expected['output'])
+        expected['output'].pop('image_url', None)
     return True
 
 
-def _write_receipt(reply, route, identifier, original):
+def _write_item_matches(item, source, includes, prior, sealed):
+    kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
+    if kind == 'item_reference':
+        # A reference only binds the ID. The public view must still be redacted.
+        visible = dict(item)
+        return (item['id'] == source.get('id') and _write_projection(visible, includes)
+                and _write_value_matches(item, visible))
+    if kind == 'compaction_trigger':
+        opaque = item.get('encrypted_content')
+        return (item['type'] == 'compaction' and isinstance(opaque, str)
+                and opaque.startswith('q4tc1:' + item['id'] + ':q4t1:'))
+    if item['type'] != kind:
+        return False
+    # Match CanonicalItem followed by ProjectStoredItem. The original body
+    # also belongs to the SDK and must never be modified during validation.
+    expected = dict(source, type=kind)
+    if expected.get('id') is None:
+        expected['id'] = item['id']
+    if kind in ('message', 'function_call', 'function_call_output', 'computer_call_output',
+                'tool_search_call', 'tool_search_output', 'shell_call', 'shell_call_output'):
+        if expected.get('status') is None:
+            expected['status'] = 'completed'
+    if kind == 'message' and 'content' not in expected:
+        return False
+    if kind == 'function_call_output':
+        for field in ('name', 'namespace'):
+            if expected.get(field) is None:
+                expected.pop(field, None)
+        if expected.get('call_id') is None:
+            if not _write_target_matches(item.get('call_id'), source, prior):
+                return False
+            expected['call_id'] = item['call_id']
+    elif kind in ('tool_search_call', 'tool_search_output'):
+        if expected.get('execution') is None:
+            expected['execution'] = 'client'
+        expected.setdefault('call_id', None)
+    elif kind == 'shell_call':
+        if not isinstance(source.get('action'), Mapping):
+            return False
+        expected.setdefault('environment', None)
+        expected['action'] = dict(source['action'])
+        expected['action'].setdefault('max_output_length', None)
+        expected['action'].setdefault('timeout_ms', None)
+    elif kind == 'shell_call_output':
+        expected.setdefault('max_output_length', None)
+    elif kind == 'mcp_approval_response':
+        expected.setdefault('request_id', source.get('approval_request_id'))
+    elif (kind == 'mcp_call' and sealed and source.get('status') == 'failed'
+          and isinstance(source.get('error'), str) and isinstance(item.get('error'), Mapping)):
+        _json_object(source['error'], None, 'MCP receipt', exact=False)
+        expected['error'] = json.loads(source['error'])
+    elif kind == 'computer_call_output' and expected.get('acknowledged_safety_checks') is None:
+        expected.pop('acknowledged_safety_checks', None)
+    elif kind == 'local_shell_call_output' and 'call_id' not in source:
+        # An explicit stored ID can restore a different historical target.
+        target = item.get('call_id')
+        if not isinstance(target, str) or not target:
+            return False
+        expected['call_id'] = target if source.get('id') is not None else item['id']
+    elif source.get('id') is not None and kind in ('code_interpreter_call', 'web_search_call'):
+        # A saved item can restore logs or web images absent from the input.
+        field = 'outputs' if kind == 'code_interpreter_call' else 'results'
+        if source.get(field) is None and field in item:
+            if item[field] is not None and not isinstance(item[field], list):
+                return False
+            expected[field] = item[field]
+    return _write_projection(expected, includes) and _write_value_matches(item, expected)
+
+
+def _write_receipt(reply, route, identifier, original, includes):
     invalid = ResponseStreamProtocolError('Stored write receipt differs from operation', None)
     if not isinstance(reply, Mapping):
         raise invalid
@@ -4629,10 +4777,13 @@ def _write_receipt(reply, route, identifier, original):
                 or not isinstance(rows, list) or len(rows) != len(original['items'])):
             raise invalid
         ids = []
-        for row, source in zip(rows, original['items']):
+        last_seal = max((i for i, src in enumerate(original['items'])
+                         if src.get('type') == 'compaction' and src.get('encrypted_content')), default=-1)
+        for i, (row, source) in enumerate(zip(rows, original['items'])):
             if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
-                    or not _short_text(row.get('type'), 128) or not _write_item_matches(row, source)):
+                    or not _short_text(row.get('type'), 128)
+                    or not _write_item_matches(row, source, includes, rows[:i], i < last_seal)):
                 raise invalid
             ids.append(row['id'])
         if (reply.get('first_id') != (ids[0] if ids else '') or
