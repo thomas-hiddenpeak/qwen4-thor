@@ -136,6 +136,87 @@ class GenerationSchema(unittest.TestCase):
                 request = {"input": "read", **kwargs}
                 self.assertEqual(self.routes[endpoint].is_valid(request), valid)
 
+    def test_inline_result_selectors_and_reused_ids(self):
+        call = dict(type="function_call", call_id="one", name="read", arguments="{}")
+        other = dict(call, call_id="two", namespace="project")
+        result = dict(type="function_call_output", output="ok")
+        explicit = dict(result, call_id="one")
+        scoped = dict(result, call_id=None, name="read", namespace="project")
+        before = json.dumps([call, other, scoped, result])
+        self.responses(True, input=[call, other, scoped, result])
+        self.assertEqual(json.dumps([call, other, scoped, result]), before)
+        self.responses(True, input=[call, other, explicit, result])
+        for items in ([result], [call], [call, other, result, scoped],
+                      [call, explicit, call, explicit], [call, explicit, result],
+                      [call, dict(explicit, namespace="project")],
+                      [call, dict(explicit, name="write")],
+                      [dict(call, status="incomplete"), result],
+                      [dict(call, id="item"), dict(result, id="item")]):
+            self.responses(False, input=items)
+        for field in ("name", "namespace", "call_id"):
+            item = dict(call, **{field: "中文" * 43})
+            self.responses(False, input=[item, dict(result, call_id=item["call_id"])])
+        for field in ("name", "namespace"):
+            body = dict(input=[call, dict(explicit, **{field: "wrong"})])
+            error = next(self.routes["responses"].iter_errors(body))
+            self.assertEqual(error.validator, "anyOf")  # Public and beta branches.
+            self.assertEqual([list(e.absolute_path) for e in error.context], [["input", 1, field]] * 2)
+
+    def test_parallel_custom_search_and_steering(self):
+        call = dict(type="custom_tool_call", call_id="write", name="save", input="raw")
+        output = dict(type="custom_tool_call_output", call_id="write", output="ok")
+        user = dict(role="user", content="steer")
+        search = dict(type="tool_search_call", call_id="s", arguments={})
+        found = dict(type="tool_search_output", call_id="s", tools=[])
+        self.responses(True, input=[search, call, user, found, output])
+        self.responses(True, input=[search, call, output, found])
+        self.responses(True, input=[dict(search, status=None), dict(found, status=None)])
+        for bad in ([call, dict(output, type="function_call_output")],
+                    [call, dict(user, role="developer"), output],
+                    [call, user, search, found, output],
+                    [call, output, dict(search, call_id="write"), dict(found, call_id="write")]):
+            self.responses(False, input=bad)
+        server = dict(search, call_id=None, execution="server")
+        reply = dict(found, call_id=None, execution="server")
+        self.responses(True, input=[call, server, server, reply, output, reply])
+
+    def test_pending_async_arguments_keep_exact_numbers_and_historical_errors(self):
+        call = dict(type="function_call", name="read", call_id="r", **{"async": True})
+        result = dict(type="function_call_output", call_id="r", output="invalid")
+        self.responses(True, input=[dict(call, arguments='{"n":1e9999}')])
+        for args in ("[]", '{', '{"a":1,"a":0}', '{"x":NaN}', '{"x":' + "["*65 + "]"*65 + "}"):
+            self.responses(False, input=[dict(call, arguments=args)])
+            self.responses(True, input=[dict(call, arguments=args),
+                                         dict(role="user", content="next"), result])
+
+    def test_client_results_cannot_cross_tool_kinds_or_turns(self):
+        patch = dict(type="apply_patch_call", call_id="p", status="completed",
+                     operation=dict(type="delete_file", path="notes.md"))
+        failed = dict(type="apply_patch_call_output", call_id="p", status="failed", output="absent")
+        shell = dict(type="shell_call", call_id="s", action=dict(commands=["read notes"]),
+                     status="completed", environment=dict(type="local"))
+        received = dict(type="shell_call_output", call_id="s", output=[])
+        self.responses(True, input=[patch, shell, received, failed])
+        for bad in ([shell, dict(failed, call_id="s")], [patch, dict(received, call_id="p")],
+                    [shell, dict(received, status="in_progress")], [patch, failed, failed],
+                    [shell, patch, failed, dict(patch, call_id="new"), received, dict(failed, call_id="new")]):
+            self.responses(False, input=bad)
+
+    def test_server_resolved_history_and_archive_do_not_require_local_calls(self):
+        result = dict(type="function_call_output", output="ok", call_id="pending")
+        for prefix in (dict(type="item_reference", id="before"), dict(id="before")):
+            self.responses(True, input=[prefix, result])
+        self.responses(True, input=[result], previous_response_id="resp_before")
+        self.responses(True, input=[result], conversation="conv_before")
+        defs = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        for kind in ("conversation_create", "conversation_items_create"):
+            Validator({"$defs": defs, "$ref": "#/$defs/" + kind}).validate(dict(items=[result]))
+        # Even when collecting all shape errors, malformed selectors and
+        # IDs must never be used as hash keys or trigger type exceptions.
+        for field in ("name", "namespace", "call_id", "caller", "type", "id"):
+            malformed = dict(result, **{field: []})
+            self.assertTrue(list(self.routes["responses"].iter_errors(dict(input=[malformed]))))
+
     def test_discovery_uses_call_ownership_and_only_completed_results(self):
         fn = dict(type="function", name="read")
         search = dict(type="tool_search", execution="client")
