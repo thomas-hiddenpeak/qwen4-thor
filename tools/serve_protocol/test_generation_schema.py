@@ -443,6 +443,74 @@ class GenerationSchema(unittest.TestCase):
                 self.assertFalse(validator.is_valid(dict(tool, output=[hidden])))
                 validator.validate(dict(tool, output=json.dumps([hidden])))
 
+    def test_only_message_urls_can_be_hidden_on_stored_media_pages(self):
+        defs = json.loads((build_contract.ROOT/'docs/serve-application-v1.schema.json').read_bytes())['$defs']
+        image = dict(type='input_image', detail='auto')
+        hidden = dict(image, image_url=None)
+        visible = dict(image, image_url='https://example.invalid/1')
+        file = dict(type='input_file', file_id='file_a')
+
+        for route in ('conversation_item', 'conversation_items', 'input_items_list',
+                      'agent_history_input_items_list'):
+            validator = Validator({'$defs':defs, '$ref':'#/$defs/'+route})
+
+            def accepted(row):
+                if route == 'conversation_item':
+                    return validator.is_valid(row)
+                return validator.is_valid(dict(object='list', first_id='a', last_id='a',
+                                               data=[row], has_more=False))
+
+            row = dict(type='message', id='a', role='user', status='completed')
+            with self.subTest(route=route):
+                for part in (hidden, dict(hidden, file_id=None), dict(hidden, file_id='file_a'),
+                             visible, file):
+                    self.assertTrue(accepted(dict(row, content=[part])))
+                for part in (image, dict(hidden, file_id='invalid/file'),
+                             dict(visible, file_id='duplicate'), dict(file, file_data='AB=='),
+                             dict(type='input_file', file_url='file:///private')):
+                    self.assertFalse(accepted(dict(row, content=[visible, part])))
+                for kind in ('function_call_output', 'custom_tool_call_output'):
+                    tool = dict(type=kind, id='a', call_id='t', status='completed')
+                    if kind == 'custom_tool_call_output' and route.startswith('conversation'):
+                        del tool['status']
+                    self.assertTrue(accepted(dict(tool, output=[visible, file])))
+                    self.assertTrue(accepted(dict(tool, output=json.dumps([hidden]))))
+                    self.assertFalse(accepted(dict(tool, output=[hidden])))
+                    self.assertFalse(accepted(dict(tool, output=[dict(type='input_file')])))
+
+    def test_item_pages_bind_both_cursors_and_append_has_no_next_page(self):
+        defs = json.loads((build_contract.ROOT/'docs/serve-application-v1.schema.json').read_bytes())['$defs']
+        bundle = json.loads((build_contract.ROOT/'docs/serve-openapi-bundle-v1.json').read_bytes())
+        path = bundle['paths']['/v1/conversations/{conversation_id}/items']
+        for method, name in [('get', 'conversation_items'), ('post', 'conversation_append')]:
+            media = path[method]['responses']['200']['content']['application/json']
+            self.assertEqual(media['schema']['$ref'].split('/')[-1], name)
+
+        def row(name):
+            return dict(type='message', role='user', id=name, status='completed',
+                        content=[dict(type='input_text', text='note')])
+
+        empty = dict(object='list', data=[], first_id='', last_id='', has_more=False)
+        page = dict(empty, data=[row('a'), row('b')], first_id='a', last_id='b')
+        for route in ('conversation_items', 'conversation_append', 'input_items_list',
+                      'agent_history_input_items_list'):
+            validator = Validator({'$defs':defs, '$ref':'#/$defs/'+route})
+            append = route == 'conversation_append'
+            with self.subTest(route=route):
+                validator.validate(empty)
+                validator.validate(page)
+                validator.validate(dict(page, data=[row('b'), row('a')], first_id='b', last_id='a'))
+                self.assertEqual(validator.is_valid(dict(page, has_more=True)), not append)
+                for wrong in (dict(empty, has_more=True), dict(empty, first_id=None),
+                              dict(empty, last_id='x'), dict(page, first_id='b'),
+                              dict(page, last_id='a'), dict(page, data=[row('a'), row('a'), row('b')]),
+                              dict(page, data=[row('a'), row('bad/id'), row('b')])):
+                    self.assertFalse(validator.is_valid(wrong))
+                limit = 20 if append else 100
+                rows = [row(str(i)) for i in range(limit + 1)]
+                validator.validate(dict(page, data=rows[:-1], first_id='0', last_id=str(limit - 1)))
+                self.assertFalse(validator.is_valid(dict(page, data=rows, first_id='0', last_id=str(limit))))
+
     def test_conversation_results_use_archival_rules(self):
         fn = dict(type="function", name="read", output_schema=TEXT)
         custom = dict(type="custom", name="read")

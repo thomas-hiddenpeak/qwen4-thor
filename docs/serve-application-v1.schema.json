@@ -15015,7 +15015,57 @@
         "last_id",
         "object"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-stored-page": "response_item",
+      "allOf": [
+        {
+          "properties": {
+            "data": {
+              "items": {
+                "$ref": "#/$defs/public_history_item"
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "first_id": {
+                "const": ""
+              },
+              "last_id": {
+                "const": ""
+              },
+              "has_more": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "first_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "last_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
     },
     "1112": {
       "type": "array",
@@ -15874,7 +15924,57 @@
         "last_id",
         "object"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-stored-page": "response_item",
+      "allOf": [
+        {
+          "properties": {
+            "data": {
+              "items": {
+                "$ref": "#/$defs/public_history_item"
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "first_id": {
+                "const": ""
+              },
+              "last_id": {
+                "const": ""
+              },
+              "has_more": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "first_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "last_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
     },
     "1147": {
       "type": "array",
@@ -16705,7 +16805,14 @@
       "$ref": "#/$defs/555"
     },
     "conversation_item": {
-      "$ref": "#/$defs/622"
+      "allOf": [
+        {
+          "$ref": "#/$defs/622"
+        },
+        {
+          "$ref": "#/$defs/public_history_item"
+        }
+      ]
     },
     "response_create": {
       "$ref": "#/$defs/656"
@@ -69441,7 +69548,7 @@
           "additionalProperties": false
         },
         {
-          "$ref": "#/$defs/conversation_item"
+          "$ref": "#/$defs/622"
         }
       ]
     },
@@ -75987,6 +76094,31 @@
         }
       ]
     },
+    "projected_media_part": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/submitted_media_part"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "image_url"
+          ],
+          "properties": {
+            "type": {
+              "const": "input_image"
+            },
+            "image_url": {
+              "type": "null"
+            },
+            "file_id": {
+              "type": "null"
+            }
+          }
+        }
+      ]
+    },
     "submitted_media_item": {
       "allOf": [
         {
@@ -76048,6 +76180,98 @@
                   "$ref": "#/$defs/submitted_media_part"
                 }
               }
+            }
+          }
+        }
+      ]
+    },
+    "public_history_item": {
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "message"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "role"
+                ],
+                "not": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {}
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "content": {
+                "items": {
+                  "$ref": "#/$defs/projected_media_part"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "function_call_output",
+                  "custom_tool_call_output"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "output": {
+                "items": {
+                  "$ref": "#/$defs/submitted_media_part"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+        }
+      }
+    },
+    "conversation_append": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/conversation_items"
+        },
+        {
+          "properties": {
+            "data": {
+              "maxItems": 20
+            },
+            "has_more": {
+              "const": false
             }
           }
         }
@@ -78103,7 +78327,57 @@
         "last_id",
         "object"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-stored-page": "response_item",
+      "allOf": [
+        {
+          "properties": {
+            "data": {
+              "items": {
+                "$ref": "#/$defs/public_history_item"
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "first_id": {
+                "const": ""
+              },
+              "last_id": {
+                "const": ""
+              },
+              "has_more": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "first_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "last_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
     },
     "agent_response": {
       "type": "object",

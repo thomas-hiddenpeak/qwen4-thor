@@ -441,10 +441,10 @@ class StoredPageError(ValidationError):
     """Page-level errors translated to ValueError by the Python reader."""
 
 
-def stored_cursor_error(page, rows, kind):
+def stored_cursor_error(page, rows, kind, *, empty=None):
     reason = f"stored {kind} page cursors disagree with its entries"
     for key, index in (("first_id", 0), ("last_id", -1)):
-        if page.get(key) != (rows[index]["id"] if rows else None):
+        if page.get(key) != (rows[index]["id"] if rows else empty):
             return StoredPageError(reason, path=[key])
     if not rows and page.get("has_more"):
         return StoredPageError(reason, path=["has_more"])
@@ -453,22 +453,26 @@ def stored_cursor_error(page, rows, kind):
 
 def stored_page(validator, item, page, schema):
     """Check native Page() invariants that need neither the query nor another page."""
-    if item not in ("stored_chat_message", "stored_chat") or not isinstance(page, dict):
+    if item not in ("stored_chat_message", "stored_chat", "response_item") or not isinstance(page, dict):
         return
     rows = page.get("data")
     if (not isinstance(rows, list) or len(rows) > 100 or
             any(not isinstance(r, dict) or not isinstance(r.get("id"), str) for r in rows)):
         return  # Let the structural schema report malformed or oversized pages.
     messages = item == "stored_chat_message"
-    cursor = stored_cursor_error(page, rows, "message" if messages else "completion")
+    if item == "response_item":
+        cursor = stored_cursor_error(page, rows, "item", empty="")
+    else:
+        cursor = stored_cursor_error(page, rows, "message" if messages else "completion")
     if cursor is not None:
         yield cursor
         return
     seen = set()
     for index, row in enumerate(rows):
         if row["id"] in seen:
-            reason = ("wrong stored Chat completion or message position" if messages
-                      else "duplicate stored Chat completion ID")
+            reason = {"stored_chat_message": "wrong stored Chat completion or message position",
+                      "stored_chat": "duplicate stored Chat completion ID",
+                      "response_item": "duplicate stored item ID"}[item]
             yield StoredPageError(reason, path=["data", index, "id"])
             return
         seen.add(row["id"])

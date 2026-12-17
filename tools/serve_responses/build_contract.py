@@ -120,7 +120,7 @@ def text_metadata_bounds(definitions, graph, prefix=''):
 
 
 def history_inputs(definitions):
-    """Specialize only submitted discovery items, retaining both SDK tool unions."""
+    """Specialize writes and the public history view without changing shared SDK types."""
     from tools.serve_protocol.build_contract import present, when
 
     def resolve(item):
@@ -186,13 +186,39 @@ def history_inputs(definitions):
     definitions['submitted_media_part'] = dict(allOf=[
         source('input_image', ('file_id', 'image_url')),
         source('input_file', ('file_id', 'file_url', 'file_data'))])
-    parts = dict(items=ref('submitted_media_part'))
-    definitions['submitted_media_item'] = dict(allOf=[
-        when(dict(anyOf=[present('type', dict(const='message')),
-                         dict(required=['role'], **{'not':present('type')})]),
-             dict(properties=dict(content=parts))),
-        when(present('type', dict(enum=['function_call_output', 'custom_tool_call_output'])),
-             dict(properties=dict(output=parts)))])
+    # ProjectStoredItem replaces a message image URL with explicit null.
+    # A missing address without a file ID is not a projection. Tool results
+    # keep their sources even when the caller did not request message URLs.
+    masked = dict(type='object', required=['type', 'image_url'], properties=dict(
+        type=dict(const='input_image'), image_url=dict(type='null'), file_id=dict(type='null')))
+    definitions['projected_media_part'] = dict(anyOf=[ref('submitted_media_part'), masked])
+
+    def media_item(message_part):
+        return dict(allOf=[
+            when(dict(anyOf=[present('type', dict(const='message')),
+                             dict(required=['role'], **{'not':present('type')})]),
+                 dict(properties=dict(content=dict(items=ref(message_part))))),
+            when(present('type', dict(enum=['function_call_output', 'custom_tool_call_output'])),
+                 dict(properties=dict(output=dict(items=ref('submitted_media_part')))))])
+
+    definitions['submitted_media_item'] = media_item('submitted_media_part')
+    identifier = dict(type='string', pattern=r'^[A-Za-z0-9_-]{1,128}(?![\s\S])')
+    definitions['public_history_item'] = dict(media_item('projected_media_part'),
+        required=['id'], properties=dict(id=identifier))
+    view = ref('public_history_item')
+    definitions['conversation_item'] = dict(allOf=[definitions['conversation_item'], view])
+    empty = dict(const='')
+    for name in ('conversation_items', 'input_items_list'):
+        # The multi-agent input page is copied from this resource below.
+        page = resolve(definitions[name])
+        page['x-q4t-stored-page'] = 'response_item'
+        page.setdefault('allOf', []).extend([
+            dict(properties=dict(data=dict(items=view, maxItems=100))),
+            {'if': present('data', dict(maxItems=0)),
+             'then': dict(properties=dict(first_id=empty, last_id=empty, has_more=dict(const=False))),
+             'else': dict(properties=dict(first_id=identifier, last_id=identifier))}])
+    definitions['conversation_append'] = dict(allOf=[ref('conversation_items'),
+        dict(properties=dict(data=dict(maxItems=20), has_more=dict(const=False)))])
     definitions['conversation_write_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
     definitions['response_request_item'] = dict(anyOf=live, allOf=[ref('submitted_media_item')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,
@@ -698,7 +724,7 @@ def schema(graph):
     message['properties']['id'] = dict(type='string', minLength=1, maxLength=128,
                                        pattern='^[A-Za-z0-9_-]+$')
     message['required'] = ['type', 'id', 'role', 'content', 'status']
-    definitions['retained_input_message'] = dict(allOf=[message, ref('conversation_item')])
+    definitions['retained_input_message'] = dict(allOf=[message, definitions['conversation_item']])
     input_items.append(ref('retained_input_message'))
     # Older readers receive failed MCP errors as serialized objects. Accept
     # this form on replay only in a window containing sealed compaction state.
@@ -1240,7 +1266,7 @@ def add_openapi(paths, response, error):
         ('/v1/conversations/{conversation_id}', 'get', None, 'conversation', None),
         ('/v1/conversations/{conversation_id}', 'post', 'conversation_update', 'conversation', None),
         ('/v1/conversations/{conversation_id}', 'delete', None, 'conversation_deleted', None),
-        ('/v1/conversations/{conversation_id}/items', 'post', 'conversation_items_create', 'conversation_items', 'item_include_query'),
+        ('/v1/conversations/{conversation_id}/items', 'post', 'conversation_items_create', 'conversation_append', 'item_include_query'),
         ('/v1/conversations/{conversation_id}/items', 'get', None, 'conversation_items', 'conversation_items_query'),
         ('/v1/conversations/{conversation_id}/items/{item_id}', 'get', None, 'conversation_item', 'item_include_query'),
         ('/v1/conversations/{conversation_id}/items/{item_id}', 'delete', None, 'conversation', None),
