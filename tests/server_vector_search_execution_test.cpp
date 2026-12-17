@@ -11,6 +11,7 @@
 
 #include "../src/server/object_protocol.h"
 #include "q4t/model/embedding_config.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/files.h"
 #include "q4t/server/vector_search_api.h"
 #include "q4t/server/client_request.h"
@@ -767,6 +768,123 @@ ObjectReply Multi(Fixture& fixture, const std::vector<std::string>& ids,
                                  calls.callbacks, usage);
 }
 }  // namespace
+
+namespace {
+thread_local uint64_t read_limit = 0;
+bool ReadFits(uint64_t bytes) { return bytes <= read_limit; }
+}  // namespace
+
+Q4T_TEST(vector_search_competing_read_budget_precedes_rewrite_and_embedding) {
+  Fixture fixture;
+  fixture.Add(std::string(3400, 'a'));
+  const auto first = fixture.id;
+  fixture.id = NewSearchStore(fixture);
+  fixture.Add(std::string(3400, 'b'));
+  const auto second = fixture.id;
+  OptionalMemoryBudget budget(ReadFits);
+  auto plan = MultiPlan();
+  plan.rewrite_query = true;
+  plan.ranker = "auto";
+  VectorSearchUsage usage;
+  auto run = [&](Calls& calls, OptionalMemoryLease& lease,
+                 std::vector<std::string> ids) {
+    return ExecuteVectorSearchPlan(*fixture.objects, Access(), ids, plan, 32,
+                                   calls.callbacks, &usage, &lease);
+  };
+  uint64_t one = 0, both = 0;
+  std::string reference;
+  read_limit = UINT64_MAX;
+  {
+    Calls calls;
+    OptionalMemoryLease lease(budget);
+    Q4T_CHECK(Ok(run(calls, lease, {first})));
+    one = budget.Used();
+    Q4T_CHECK(one > 0 && calls.rewrites == 1 && calls.embeds == 1);
+  }
+  Q4T_CHECK(!budget.Used());
+  {
+    Calls calls;
+    OptionalMemoryLease lease(budget);
+    auto result = run(calls, lease, {first, second});
+    Q4T_CHECK(Ok(result));
+    reference = OutputJson(result.value);
+    both = budget.Used();
+    Q4T_CHECK(both > one);
+  }
+  Q4T_CHECK(!budget.Used());
+  for (const uint64_t other : {uint64_t{0}, one}) {
+    read_limit = OptionalMemoryBudget::kMargin + both - 1 + other;
+    OptionalMemoryLease peer(budget);
+    if (other) Q4T_CHECK(peer.Acquire(other));
+    {
+      Calls calls;
+      OptionalMemoryLease lease(budget);
+      const auto denied = run(calls, lease, {first, second});
+      Q4T_CHECK(denied.http_status == 503 &&
+                denied.code == "vector_read_memory_exhausted" &&
+                !denied.commit_unknown && !denied.value.Has("data"));
+      Q4T_CHECK(!calls.encodes && !calls.rewrites && !calls.reserves &&
+                !calls.embeds && !usage.committed_input && !usage.unknown);
+    }
+    Q4T_CHECK(budget.Used() == other);
+  }
+  read_limit = OptionalMemoryBudget::kMargin + both;
+  {
+    Calls calls;
+    OptionalMemoryLease lease(budget);
+    auto result = run(calls, lease, {first, second});
+    Q4T_CHECK(Ok(result) && OutputJson(result.value) == reference &&
+              budget.Used() == both);
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
+
+Q4T_TEST(vector_read_memory_filters_scope_cancellation_and_file_content) {
+  Fixture fixture;
+  const auto file = fixture.Add(std::string(23000, 'x'));
+  VectorStores stores(*fixture.objects);
+  OptionalMemoryBudget budget(ReadFits);
+  read_limit = 0;
+  {
+    OptionalMemoryLease lease(budget);
+    const auto hidden =
+        stores.FileContent(Access("other"), fixture.id, file, &lease);
+    Q4T_CHECK(hidden.http_status == 404 && !budget.Used());
+    const auto denied = stores.FileContent(Access(), fixture.id, file, &lease);
+    Q4T_CHECK(denied.code == "vector_read_memory_exhausted" &&
+              denied.http_status == 503 && !denied.value.Has("data"));
+  }
+  auto plan = MultiPlan();
+  VectorSearchUsage usage;
+  Calls calls;
+  {
+    OptionalMemoryLease lease(budget);
+    auto cancelled = Access();
+    cancelled.cancelled = [] { return true; };
+    auto result =
+        ExecuteVectorSearchPlan(*fixture.objects, cancelled, {fixture.id}, plan,
+                                32, calls.callbacks, &usage, &lease);
+    Q4T_CHECK(result.http_status == 499 && !calls.reserves && !budget.Used());
+    plan.filters = Object({{"type", String("eq")},
+                           {"key", String("missing")},
+                           {"value", String("x")}});
+    result = ExecuteVectorSearchPlan(*fixture.objects, Access(), {fixture.id},
+                                     plan, 32, calls.callbacks, &usage, &lease);
+    Q4T_CHECK(Ok(result) && result.value.GetArray("data")->array.empty() &&
+              !calls.embeds && !budget.Used());
+  }
+  read_limit = UINT64_MAX;
+  {
+    OptionalMemoryLease lease(budget);
+    const auto result = stores.FileContent(Access(), fixture.id, file, &lease);
+    Q4T_CHECK(Ok(result) && budget.Used() > 0 &&
+              result.value.GetArray("data")->array.front().GetString("text") ==
+                  std::string(23000, 'x'));
+  }
+  Q4T_CHECK(!budget.Used());
+  return true;
+}
 
 Q4T_TEST(vector_multi_store_global_weighted_rank_and_single_query_admission) {
   Fixture fixture;

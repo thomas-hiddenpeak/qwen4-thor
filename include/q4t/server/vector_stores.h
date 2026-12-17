@@ -5,6 +5,9 @@
 
 namespace q4t::server {
 class OptionalMemoryLease;
+namespace vector_store_detail {
+class ReadBudget;
+}
 inline constexpr size_t kVectorStoreFiles = 10000;
 
 struct VectorIngestionClaim {
@@ -56,15 +59,18 @@ class VectorStores {
                         const io::Json& page,
                         OptionalMemoryLease* memory = nullptr);
   ObjectReply FileContent(const BinaryAccess& access, const std::string& id,
-                          const std::string& file_id);
+                          const std::string& file_id,
+                          OptionalMemoryLease* memory = nullptr);
   // Current complete membership, source existence and immutable index bytes.
   // A concurrent mutation fails instead of returning mixed old/new data.
   ObjectReply ReadIndex(const BinaryAccess& access, const std::string& id,
                         const std::string& file_id, VectorIndex* index,
-                        io::Json* attributes);
-  ObjectReply ReadSearchCorpus(const BinaryAccess& access,
-                               const std::string& id, const io::Json& filters,
-                               size_t dimensions, VectorSearchCorpus* corpus);
+                        io::Json* attributes,
+                        vector_store_detail::ReadBudget* budget = nullptr);
+  ObjectReply ReadSearchCorpus(
+      const BinaryAccess& access, const std::string& id,
+      const io::Json& filters, size_t dimensions, VectorSearchCorpus* corpus,
+      vector_store_detail::ReadBudget* memory = nullptr);
   // After actual query/ranking: current scope/source/index revision and one
   // activity CAS. Conflicts never cause implicit model/query replay.
   ObjectReply TouchSearch(const BinaryAccess& access,

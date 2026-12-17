@@ -144,7 +144,7 @@ ObjectReply HandleVectorStoreRequest(
                  ? stores.Detach(access, id, child)
                  : stores.UpdateFile(access, id, child, request);
     case Kind::kContent:
-      return stores.FileContent(access, id, child);
+      return stores.FileContent(access, id, child, memory);
     case Kind::kBatches:
       return PublicBatch(stores.CreateBatch(access, id, request),
                          plural_batch_object);

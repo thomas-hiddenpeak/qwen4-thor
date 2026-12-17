@@ -10,6 +10,7 @@ inline constexpr std::string_view kVectorQueryInstruction =
     "Instruct: Given a question about this project, retrieve the "
     "documentation passage that answers the question.\nQuery: ";
 
+class OptionalMemoryLease;
 struct VectorSearchCallbacks {
   // Invoked only for rewrite_query=true. Must run the actual primary model
   // and account its prompt/output through the caller's existing request rate.
@@ -34,7 +35,8 @@ struct VectorSearchUsage {
 ObjectReply ExecuteVectorSearchRequest(
     ObjectStore& objects, const BinaryAccess& access, const std::string& id,
     const io::Json& request, size_t dimensions,
-    const VectorSearchCallbacks& callbacks, VectorSearchUsage* usage);
+    const VectorSearchCallbacks& callbacks, VectorSearchUsage* usage,
+    OptionalMemoryLease* memory = nullptr);
 
 // One query embedding set and global ranking across authorized stores. Every
 // input store is checked before model work; every original snapshot/source is
@@ -45,7 +47,7 @@ ObjectReply ExecuteVectorSearchPlan(
     ObjectStore& objects, const BinaryAccess& access,
     const std::vector<std::string>& store_ids, const VectorSearchPlan& plan,
     size_t dimensions, const VectorSearchCallbacks& callbacks,
-    VectorSearchUsage* usage);
+    VectorSearchUsage* usage, OptionalMemoryLease* memory = nullptr);
 
 struct VectorRewritePlan {
   io::Json request;

@@ -1,6 +1,7 @@
 #include "q4t/server/vector_stores.h"
 
 #include <iterator>
+#include <optional>
 
 #include "q4t/model/embedding_config.h"
 #include "q4t/server/files.h"
@@ -42,11 +43,9 @@ ObjectReply VectorStores::CheckSearch(const BinaryAccess& access,
   return root;
 }
 
-ObjectReply VectorStores::ReadSearchCorpus(const BinaryAccess& access,
-                                           const std::string& id,
-                                           const Json& filters,
-                                           size_t dimensions,
-                                           VectorSearchCorpus* corpus) {
+ObjectReply VectorStores::ReadSearchCorpus(
+    const BinaryAccess& access, const std::string& id, const Json& filters,
+    size_t dimensions, VectorSearchCorpus* corpus, ReadBudget* memory) {
   *corpus = {};
   ChatPlanError error;
   const auto checked = ValidateVectorFilter(filters, &error);
@@ -57,6 +56,10 @@ ObjectReply VectorStores::ReadSearchCorpus(const BinaryAccess& access,
                  "Search embedding dimensions are not configured");
   auto root = Read(access, id, true);
   if (!root.ok()) return root;
+  std::optional<ReadBudget> local;
+  auto& budget = memory ? *memory : local.emplace(nullptr);
+  auto reserved = budget.Parent(root.value);
+  if (!reserved.ok()) return reserved;
   VectorSearchCorpus result;
   result.store_id = id;
   result.scope = access.scope;
@@ -79,12 +82,15 @@ ObjectReply VectorStores::ReadSearchCorpus(const BinaryAccess& access,
     if (!matches) continue;  // Scope checked before filtering; no index IO yet.
     VectorIndex index;
     Json actual_attributes;
-    auto loaded = ReadIndex(access, id, file_id, &index, &actual_attributes);
+    auto loaded =
+        ReadIndex(access, id, file_id, &index, &actual_attributes, &budget);
     if (!loaded.ok()) return loaded;
     if (index.identity.dimensions != dimensions ||
         index.identity.backend_sha256 != VectorEmbeddingIdentity(dimensions))
       return Error(503, "vector_search_backend_mismatch",
                    "Index requires its original embedding backend");
+    loaded = budget.Chunks(index, actual_attributes);
+    if (!loaded.ok()) return loaded;
     std::vector<VectorSearchChunk> chunks;
     loaded =
         VectorIndexSearchChunks(index, actual_attributes, control, &chunks);
