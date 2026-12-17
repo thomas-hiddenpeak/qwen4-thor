@@ -5,6 +5,7 @@ import time
 
 from tools.examples.chat_client import ProtocolError, load_json
 from tools.examples.deadline_http import complete_body_length
+from tools.serve_responses.stream_client import _recovery_client
 
 
 def _identity(value):
@@ -127,7 +128,7 @@ def iter_file_pages(client, *, limit=10000, order='desc', purpose=None, after=No
     """Yield checked JSON pages. Only retry a rejected page at a smaller size."""
     from openai import APIStatusError
     pages = _Pages(limit, order, purpose, after)
-    files = client.with_options(max_retries=0).files.with_streaming_response
+    files = _recovery_client(client).files.with_streaming_response
     while True:
         try:
             with files.list(**pages.query) as response:
@@ -153,7 +154,7 @@ async def iter_file_pages_async(client, *, limit=10000, order='desc', purpose=No
     """AsyncOpenAI counterpart. No prefetch or retry on cancellation."""
     from openai import APIStatusError
     pages = _Pages(limit, order, purpose, after)
-    files = client.with_options(max_retries=0).files.with_streaming_response
+    files = _recovery_client(client).files.with_streaming_response
     while True:
         try:
             async with files.list(**pages.query) as response:

@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[文件与已存 Chat 分页](evidence/serve-sdk-page-targets-20261218/README.md)在收到跳转后停止，并在发出请求前拒绝会改变目标的默认配置。普通 Chat 读取保留原重试设置。直接配置最终地址，省略 SDK 和传输层默认查询参数。文件用途和游标显式传给分页助手。Python 助手需要同版 `tools/serve_responses/stream_client.py`。用同版仓库助手即可，独立包 `5cd82af47d1f` 和设备 rev794 保持原状。
+
 独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。直接配置最终服务地址。不要在 Node 的 `fetchOptions` 中覆盖请求方法、正文、请求头和取消信号。取消中断后先按原 ID 读取状态。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
 
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。服务地址可含网关路径前缀。省略基础地址中的查询串和片段、SDK 默认查询和 Python HTTP 客户端的默认 `params`。读取需要的额外字段时用 `retrieval_include` 或 `retrievalInclude`。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。

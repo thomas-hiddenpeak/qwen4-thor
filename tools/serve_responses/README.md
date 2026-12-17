@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+For [Files and stored Chat pagination](../../docs/evidence/serve-sdk-page-targets-20261218/README.md), configure the final base URL and pass filters to the helper. Do not set default queries or override the HTTP method, headers, body or signal through Node fetchOptions. Python page readers need stream_client.py from the same checkout.
+
 [Keyed recovery, Responses retrieval and cancellation](../../docs/evidence/serve-sdk-replay-redirects-20261218/README.md) stop on HTTP redirects. Use the final gateway address. Keep method, body, headers and signal out of Node fetchOptions. If a cancellation result is unknown, read the original ID before taking further action. The Evals helpers ship separately from the Chat and Responses archive.
 
 For [Responses lookup, retrieval and cancellation](../../docs/evidence/serve-response-control-targets-20261218/README.md), omit SDK query defaults and Python HTTP client parameters. Keep the gateway path prefix. Put explicit GET selectors in `retrieval_include` or `retrievalInclude`.
