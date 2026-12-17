@@ -1,0 +1,18 @@
+{
+  "arch": "aarch64",
+  "model": "NVIDIA Jetson AGX Thor Developer Kit",
+  "seconds": 45.53441995661706,
+  "registered_state": "STOPPED",
+  "revision": 794,
+  "active_processes_remaining": 0,
+  "policy_removed": true,
+  "credentials_removed": true,
+  "lease_released": true,
+  "cleanup": {
+    "after": {
+      "ports_free": true,
+      "protected_files": 13,
+      "clean_exit": true
+    }
+  }
+}
