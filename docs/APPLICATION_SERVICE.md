@@ -3,6 +3,10 @@
 从[兼容矩阵](#api-兼容矩阵)查字段和行为，从[设备登记](STATUS.md#当前实际默认)查部署身份，
 从[客户端版本](SDK_METHOD_COMPATIBILITY.md)查随包与独立更新。下文带 rev 的条目保留各版本验收时的结论。
 
+### 会话删除中断
+
+[会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。
+
 ### 文件列表自动缩页
 
 遇到 `503 file_list_memory_exhausted` 时先[核对重试指示](evidence/serve-files-retry-directives-20261217/README.md)。`Retry-After` 的整数秒或 `Retry-After-Ms` 的整数毫秒最多等待 1 秒，单次遍历最多等待五次。等待超过 1 秒、HTTP 日期、重复或冲突的指示直接返回原错误。Python 可取消异步任务，Node 可用 `signal` 中断等待。只有观察到完整的错误正文才会缩页。

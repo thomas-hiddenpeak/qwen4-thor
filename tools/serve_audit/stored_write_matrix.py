@@ -12,7 +12,7 @@ if not __package__:
 
 from tools.serve_audit import file_receipt_matrix as previous
 from tools.serve_audit.creation_recovery_matrix import (
-    CHAT, COLUMNS, EVIDENCE, bound_record, require, sdk_index)
+    CHAT, COLUMNS, EVIDENCE, METHODS, bound_record, require, sdk_index)
 
 DIRECTORY = 'serve-stored-write-matrix-20261218'
 WRITES = 'serve-stored-write-client-20261217'
@@ -24,6 +24,9 @@ DETAIL = CHAT + '/{completion_id}'
 ROOT = '/v1/conversations'
 CONVERSATION = ROOT + '/{conversation_id}'
 APPEND = CONVERSATION + '/items'
+ITEM = APPEND + '/{item_id}'
+CHAT_DELETE = 'serve-chat-delete-retry-20261217'
+CONVERSATION_DELETE = 'serve-conversation-delete-retry-20261218'
 STALE = 'stored_chat_history_changed'
 READS = ['create-a', 'lookup-a', 'create-b', 'detail-b', 'messages-b',
          'create-c', 'detail-c', 'messages-c', 'lookup-c', 'create-d']
@@ -232,6 +235,53 @@ def build(evidence=EVIDENCE):
     return stream.getvalue()
 
 
+def delete_rows(versions, methods, chat, conversations):
+    require(set(versions) == chat.keys() == conversations.keys(), 'Missing delete SDK')
+    for sdk in versions:
+        lang, version = sdk.split('-')
+        modes = ['async', 'sync'] if lang == 'python' else ['async']
+        for name, path, stage in [('chat', DETAIL, CHAT_DELETE),
+                                  ('conversation', CONVERSATION, CONVERSATION_DELETE),
+                                  ('item', ITEM, CONVERSATION_DELETE)]:
+            require(methods.get((path, sdk)) == 'resource', 'Missing SDK delete method')
+            if name == 'chat':
+                entry = chat[sdk]
+                labels = {mode: mode if lang == 'python' else 'node' for mode in modes}
+                expected = set(labels.values())
+            else:
+                entry = conversations[sdk]
+                labels = {mode: name+'-'+mode for mode in modes}
+                expected = {key+'-'+mode for key in ('conversation', 'item') for mode in modes}
+            require(entry['version'] == version and entry['reports'].keys() == expected,
+                    'Unexpected delete SDK version or mode')
+            for mode, label in labels.items():
+                trace = entry['reports'][label]
+                require(trace == {'lost': ['0', '1'], 'conflict': ['0']},
+                        'Unexpected delete retry after interruption or conflict')
+                for case in ('lost', 'conflict'):
+                    counts = trace[case]
+                    yield ('DELETE', path, sdk, 'resource', 'delete_'+mode, 'json', case,
+                           'offline_sdk', len(counts), ' '.join(counts),
+                           '409/stored_write_outcome_unknown', stage)
+
+
+def with_deletes(evidence=EVIDENCE):
+    # Keep build() reproducible for the earlier, independently verified table.
+    prefix = build(evidence)
+    require(prefix.encode() == (evidence/DIRECTORY/'matrix.csv').read_bytes(),
+            'Published write matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {('/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source) if r['method'] == 'DELETE'}
+    stream = io.StringIO()
+    stream.write(prefix)
+    rows = delete_rows(sdk_index(evidence), methods,
+                       bound_record(evidence, CHAT_DELETE, 'sdk.json'),
+                       bound_record(evidence, CONVERSATION_DELETE, 'sdk.json'))
+    csv.writer(stream, lineterminator='\n').writerows(rows)
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None):
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator='\n')
@@ -255,9 +305,9 @@ if __name__ == '__main__':
     opts = cli.parse_args()
     if opts.check and any(v is not None for v in (opts.sdk, opts.path, opts.operation, opts.error_code)):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = build()
+    table = with_deletes()
     if opts.check:
-        require((EVIDENCE/DIRECTORY/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/CONVERSATION_DELETE/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code), end='')

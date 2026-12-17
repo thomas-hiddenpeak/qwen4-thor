@@ -1313,6 +1313,15 @@ def add_openapi(paths, response, error):
                 'default': response(error, 'Native error; unknown/other-client identities return 404')},
             **{'x-q4t-query-contract': query_contract,
                'x-q4t-body-contract': body or 'empty body only'})
+        if method == 'delete' and path.startswith(('/v1/conversations/', '/v1/chat/completions/')):
+            parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
+                schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='SDK attempt count. Omission or zero initiates a delete. A positive count '
+                            'cannot delete a later revision or a reattached conversation item.'))
+            conflict = response(error, 'Marked retries return stored_write_outcome_unknown. '
+                                       'Check the current resource before deciding whether to delete. '
+                                       'A conflicting revision or Chat history condition can also return 409.')
+            operation['responses']['409'] = conflict
         if method == 'get' and query in ('stored_chat_item_query', 'stored_chat_messages_query'):
             history = shape(query)['properties']['q4t_history_id']
             success.setdefault('headers', {})['X-Q4T-Chat-History'] = dict(

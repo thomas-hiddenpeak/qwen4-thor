@@ -789,7 +789,11 @@ def semantics():
         "selector, and commits with the initial queued or in_progress state. "
         "A match reads the original resource or event stream in its current state "
         "without submitting another generation. A different request conflicts. "
-        "Receipts do not pin resources or items."))
+        "Receipts do not pin resources or items. A valid conversation or "
+        "conversation item DELETE with positive X-Stainless-Retry-Count returns "
+        "409 stored_write_outcome_unknown with X-Should-Retry false before "
+        "storage access. Check current membership and revision before deciding "
+        "whether to issue a new delete. An absent or zero count is a new intent."))
     rules.append(("native-responses-conversations", [
         "src/server/responses_plan.cpp", "src/server/responses_execution.cpp",
         "src/server/responses_api.cpp", "src/server/responses_state.cpp",

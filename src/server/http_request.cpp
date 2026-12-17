@@ -644,7 +644,8 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       key = value;
     } else if (name == "x-stainless-retry-count" &&
                (verb == "POST" ||
-                (verb == "DELETE" && IsStoredChatManagement(verb, target)))) {
+                (verb == "DELETE" && (IsStoredChatManagement(verb, target) ||
+                                       IsConversationTarget(target))))) {
       const auto* end = value.data() + value.size();
       const auto parsed =
           std::from_chars(value.data(), end, headers->sdk_retry_count);

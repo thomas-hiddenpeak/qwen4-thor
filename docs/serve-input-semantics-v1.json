@@ -457,7 +457,7 @@
         "src/server/chat_http.cpp",
         "src/server/http_request.cpp"
       ],
-      "contract": "Stored Chat creation and metadata, conversation create, update and append, and POST /v1/responses with storage enabled support 24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true requires the original key, target and body. A missing or expired receipt cannot authorize a new write in lookup-only mode or on marked SDK retries. Chat creation requires store=true. It claims one execution before file or model work. Lookup requires the same private operation ID on the completed resource. Missing, pending, deleted and replaced answers remain unknown. A match returns the current JSON or reconstructs Chat SSE from that answer. For Responses the key requires store=true (default), binds the multi-agent selector, and commits with the initial queued or in_progress state. A match reads the original resource or event stream in its current state without submitting another generation. A different request conflicts. Receipts do not pin resources or items."
+      "contract": "Stored Chat creation and metadata, conversation create, update and append, and POST /v1/responses with storage enabled support 24-hour owner-scoped Idempotency-Key receipts. q4t_replay_only=true requires the original key, target and body. A missing or expired receipt cannot authorize a new write in lookup-only mode or on marked SDK retries. Chat creation requires store=true. It claims one execution before file or model work. Lookup requires the same private operation ID on the completed resource. Missing, pending, deleted and replaced answers remain unknown. A match returns the current JSON or reconstructs Chat SSE from that answer. For Responses the key requires store=true (default), binds the multi-agent selector, and commits with the initial queued or in_progress state. A match reads the original resource or event stream in its current state without submitting another generation. A different request conflicts. Receipts do not pin resources or items. A valid conversation or conversation item DELETE with positive X-Stainless-Retry-Count returns 409 stored_write_outcome_unknown with X-Should-Retry false before storage access. Check current membership and revision before deciding whether to issue a new delete. An absent or zero count is a new intent."
     },
     {
       "id": "native-responses-conversations",
@@ -735,7 +735,7 @@
     "src/server/chat_admission.cpp": "f36462262efd36b205117a855d69ad896a228d1b22e0638a3d96440346aef187",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
-    "src/server/chat_capabilities.cpp": "9b4901b17631eb7bd3881ac2a363c387667da6464e155fac8620b72e7d4c3b40",
+    "src/server/chat_capabilities.cpp": "a14f3a6615166da1eaa8aa0306dca1c3ffacd83c34295cd4846c69f311898f17",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
     "src/server/chat_device_memory.cpp": "09a5e1a1d9c25740a5970cf36a7e27e6fd87110a3ae1a26f5d4cd3c210a5485b",
@@ -743,7 +743,7 @@
     "src/server/chat_file_inputs.cpp": "33ce64cebd2b0da3515a091647ed64f222d4607468d9cfde21e2f7f67cac5a23",
     "src/server/chat_generation.cpp": "360a692fd97d97941a4ed97facb54d0276e413e0f9e37f07987b7d86ee837fd0",
     "src/server/chat_health.cpp": "fac42ce21c8734c7cb17416c9a9f816c7e98032fccb814392ba788889306151f",
-    "src/server/chat_http.cpp": "88b68d60ea3cb7dfe6f9b7eb0831c3fe64a798e820f8f51cfcd374b25ec712c1",
+    "src/server/chat_http.cpp": "e5a904a6283993bfd0289e7ca9f74fca1aa34b180fedf73afb9cb70a51cd3084",
     "src/server/chat_input.cpp": "4c1cea17d0540f5e8e83d7fe4745b41a7a880c55ee092aed78fddde28cef7eae",
     "src/server/chat_input_tokens.cpp": "ffb85b4cfece362a7a4c9ef57d3c956f973522b0684e7098776fb326bff63fdd",
     "src/server/chat_memory.cpp": "e96bf490b378a6e405379d8cc4a4a5c899ce224a52782eb797237c3e64262801",
@@ -768,7 +768,7 @@
     "src/server/client_request.cpp": "3c1a726875365fef1617f82600bd6ea8b405b3c05b965e9334c5ea743e2fe4b4",
     "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
     "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
-    "src/server/conversation_api.cpp": "bf1635590ae9b9fdee6cdbd1b884461673ebda8d533c0f5376ab0b6e511fe614",
+    "src/server/conversation_api.cpp": "aacf4fc1f06b4ceb84f8decb18df5e2587a406ec6b6b1e12facc11ed1942b7c9",
     "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
     "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
@@ -783,7 +783,7 @@
     "src/server/file_expansion.cpp": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
     "src/server/finite_response.cpp": "ce920a476844972506719d688078a3256512024619611d9175cf8b3be38ca7bc",
     "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
-    "src/server/http_request.cpp": "3dad6c8a63d59c3a345ef7f0a5d11ee0ccd1185b19f7833a0864cb9483b91fff",
+    "src/server/http_request.cpp": "bcaff67bef6ccde087c111598d7cb6f23463e68064252df467004a90ac048d8c",
     "src/server/http_response.cpp": "276999234d0eb6c2cc5738adc1b6562a8b3538c5c91ee7a462a53265ef648776",
     "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
     "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",

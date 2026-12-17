@@ -2,9 +2,11 @@
 
 ## 选择和核验客户端
 
+rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。[写入恢复矩阵](evidence/serve-conversation-delete-retry-20261218/matrix.csv)共 998 行。新增 60 条删除记录来自六版 SDK 的内存传输，保留原 938 行。[查询示例](evidence/serve-conversation-delete-retry-20261218/README.md)。
+
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。可使用带前缀的服务地址。基础地址不要带查询串或片段，也不要给 SDK 设置默认查询参数。传入原写入的完整目标、键和正文。设备 rev794 保持停止。主备包尚无 Chat 历史条件和文件创建回执。
 
-按 [SDK、路径、操作和错误码](evidence/serve-stored-write-matrix-20261218/README.md) 可查询 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。使用 `python3 -IB tools/serve_audit/stored_write_matrix.py --error-code stored_chat_history_changed` 可同时查到元数据 POST 和首次 GET 的 20 条冲突记录。
+此前的[创建、读取与写入验证](evidence/serve-stored-write-matrix-20261218/README.md)覆盖前 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。使用 `python3 -IB tools/serve_audit/stored_write_matrix.py --error-code stored_chat_history_changed` 可同时查到元数据 POST 和首次 GET 的 20 条冲突记录。
 
 独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。查回时使用原始 POST 目标、原键和原始元数据。查询串的百分号编码也要保留。409 或断线时禁止去掉条件重试。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。
 

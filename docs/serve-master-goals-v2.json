@@ -338,7 +338,8 @@
         "evidence/serve-chat-store-handoff-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
         "evidence/serve-chat-metadata-readback-20261217/README.md",
-        "evidence/serve-client-control-receipts-20261218/README.md"
+        "evidence/serve-client-control-receipts-20261218/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5676,7 +5677,8 @@
         "evidence/serve-chat-creation-history-20261217/README.md",
         "evidence/serve-chat-metadata-readback-20261217/README.md",
         "evidence/serve-stored-write-matrix-20261218/README.md",
-        "evidence/serve-client-control-receipts-20261218/README.md"
+        "evidence/serve-client-control-receipts-20261218/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12244,7 +12246,8 @@
         "evidence/serve-chat-creation-history-20261217/README.md",
         "evidence/serve-chat-metadata-readback-20261217/README.md",
         "evidence/serve-stored-write-matrix-20261218/README.md",
-        "evidence/serve-client-control-receipts-20261218/README.md"
+        "evidence/serve-client-control-receipts-20261218/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15066,7 +15069,8 @@
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-chat-delete-retry-20261217/README.md",
         "evidence/serve-chat-history-guard-20261217/README.md",
-        "evidence/serve-chat-creation-history-20261217/README.md"
+        "evidence/serve-chat-creation-history-20261217/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18508,7 +18512,8 @@
         "evidence/serve-chat-creation-history-20261217/README.md",
         "evidence/serve-chat-metadata-readback-20261217/README.md",
         "evidence/serve-stored-write-matrix-20261218/README.md",
-        "evidence/serve-client-control-receipts-20261218/README.md"
+        "evidence/serve-client-control-receipts-20261218/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20963,7 +20968,8 @@
         "evidence/serve-chat-store-handoff-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
         "evidence/serve-chat-metadata-readback-20261217/README.md",
-        "evidence/serve-client-control-receipts-20261218/README.md"
+        "evidence/serve-client-control-receipts-20261218/README.md",
+        "evidence/serve-conversation-delete-retry-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32236,6 +32242,17 @@
         "store_handoff_validation": "evidence/serve-chat-store-handoff-20261217/change-validation.json",
         "creation_history_validation": "evidence/serve-chat-creation-history-20261217/change-validation.json",
         "metadata_recovery_client": "evidence/serve-chat-metadata-readback-20261217/change-validation.json"
+      },
+      {
+        "condition": "Deployments allowing automatic retries of conversation or conversation item DELETE requests.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-conversation-delete-retry-20261218/change-validation.json",
+        "remaining": "Disable automatic SDK and proxy DELETE retries on rev794. Ship engine and ingress together. Check retry headers, a reattached tool result, a later conversation revision, ordinary deletion and rollback on both roles."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -36993,6 +37010,33 @@
           "pre_transport_rejections": 80,
           "accepted_exact_targets": 40,
           "malformed_injected_lengths_rejected": 8,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "conversation_delete_retry": {
+          "level": 2,
+          "verification": "evidence/serve-conversation-delete-retry-20261218/change-validation.json",
+          "evidence": "evidence/serve-conversation-delete-retry-20261218/README.md",
+          "source_base": "25c88b80df315bb2975f87ec4fcec9962c1f8ae7",
+          "registered_revision": 794,
+          "model_starts": 1,
+          "real_tls_requests": 19,
+          "real_generations": 2,
+          "native_tests": 25,
+          "contract_tests": 138,
+          "sdk_cases": 40,
+          "sdk_versions": 6,
+          "live_sdk": "python-2.8.1",
+          "index": {
+            "level": 1,
+            "tests": 10,
+            "rows": 998,
+            "retained": 938,
+            "chat_deletes": 20,
+            "conversation_deletes": 40,
+            "evidence": "evidence/serve-conversation-delete-retry-20261218/matrix.csv"
+          },
+          "unmarked_delete": "new intent",
           "installed": false,
           "whole_task_complete": false
         }
