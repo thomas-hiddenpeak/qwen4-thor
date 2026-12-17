@@ -11,6 +11,7 @@
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/schema_graph.h"
+#include "q4t/server/stored_write.h"
 #include "stored_read.h"
 
 namespace q4t::server {
@@ -83,6 +84,35 @@ ObjectReply Checked(const Json& value, const char* root) {
 
 ObjectReply Corrupt() {
   return Error(503, "eval_record_invalid", "Invalid stored evaluation");
+}
+
+// The receipt proves a write committed. Read the current owned resource,
+// including subsequent edits or grading progress, without resolving the
+// original file or capturing the dataset a second time.
+std::optional<ObjectReply> Replay(ObjectStore& objects,
+                                  const StateAccess& access,
+                                  const EvalRoute& route,
+                                  const StoredWrite& write,
+                                  std::string_view report_base,
+                                  OptionalMemoryLease* memory) {
+  const bool update = route.kind == EvalRouteKind::kEval;
+  auto receipt = write.Find(objects, access, update ? route.eval : "");
+  if (!receipt || !receipt->ok()) return receipt;
+  const bool run = route.kind == EvalRouteKind::kRuns;
+  const auto id = receipt->value.GetString("resource_id");
+  const auto* items = receipt->value.GetArray("item_ids");
+  if (!items || !items->array.empty() || !ValidApplicationId(id) ||
+      !id.starts_with(run ? "evalrun_" : "eval_"))
+    return Corrupt();
+  const auto target = run ? "/v1/evals/" + std::string(route.eval) +
+                                "/runs/" + id
+                          : "/v1/evals/" + id;
+  auto result = HandleEval(objects, access, "GET", target, "", nullptr,
+                           report_base, memory);
+  if (result.http_status == 404)
+    return Error(409, "stored_result_unavailable",
+                 "The original evaluation resource is no longer available");
+  return result;
 }
 
 Json Type(std::string name) {
@@ -263,7 +293,8 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
                        std::string_view method, std::string_view target,
                        const std::string& body, ResponsesJobs* jobs,
                        std::string_view report_base,
-                       OptionalMemoryLease* read_memory) {
+                       OptionalMemoryLease* read_memory,
+                       EvalWriteOptions options) {
   const auto route = EvalOperation(method, target);
   if (route.kind == EvalRouteKind::kNone)
     return Error(404, "route_not_found", "Unknown eval route");
@@ -276,6 +307,34 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
         Object({{"allow", String(std::string(EvalAllow(route.kind)))}});
     return error;
   }
+  Json input;
+  StoredWrite write;
+  auto replay = [&] {
+    return Replay(objects, access, route, write, report_base, read_memory);
+  };
+  if (method == "POST" && route.kind != EvalRouteKind::kCancel) {
+    if (split != target.npos &&
+        (route.kind != EvalRouteKind::kRuns || split + 1 != target.size()))
+      return Invalid("query", "Unexpected query");
+    auto parsed = io::ParseJson(body, &input, true, kApplicationJsonLimits);
+    if (!parsed) return Invalid("body", parsed.message());
+    auto ready = write.Prepare(options.key, path, input);
+    if (!ready.ok()) return ready;
+    if (auto prior = replay()) return std::move(*prior);
+    if (options.sdk_retry) return responses_detail::StoredWriteReplay();
+    if (route.kind == EvalRouteKind::kRuns && !options.worker_available)
+      return Error(503, "eval_worker_unavailable",
+                   "Evaluation worker is unavailable");
+  }
+  // A concurrent writer can win between the lookup and atomic publication.
+  // Reconcile a known conflict once. Never resubmit the mutation.
+  auto reconcile = [&](ObjectReply result) {
+    if (write.Enabled() && !result.commit_unknown &&
+        result.code == "object_revision_conflict") {
+      if (auto prior = replay()) return std::move(*prior);
+    }
+    return result;
+  };
   std::optional<OptionalMemoryLease> local;
   eval_detail::ReadView view(
       method == "GET" ? responses_detail::ReadLease(local, read_memory)
@@ -287,7 +346,8 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     constexpr int kMaxCancelAttempts = 8;
     for (int attempt = 0; attempt < kMaxCancelAttempts; ++attempt) {
       reply = eval_detail::RunRequest(objects, access, route, method, query,
-                                      body, jobs, report_base, view);
+                                      body, jobs, report_base, view, input,
+                                      write);
       // The dispatcher can finish sampling cleanup after the cancel commits.
       // Re-read the owned run when a known concurrent revision wins.
       if (route.kind != EvalRouteKind::kCancel || reply.commit_unknown ||
@@ -298,7 +358,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
                        route.kind == EvalRouteKind::kCancel ||
                        (route.kind == EvalRouteKind::kRuns && method == "POST")))
       eval_detail::ProjectRun(&reply.value, report_base);
-    return reply;
+    return reconcile(std::move(reply));
   }
   if (method != "POST" && !body.empty())
     return Invalid("body", "Unexpected body");
@@ -306,10 +366,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     return List(objects, access,
                 split == target.npos ? "" : target.substr(split + 1), view);
   if (split != target.npos) return Invalid("query", "Unexpected query");
-  Json input;
   if (method == "POST") {
-    auto parsed = io::ParseJson(body, &input, true, kApplicationJsonLimits);
-    if (!parsed) return Invalid("body", parsed.message());
     auto checked = Checked(input, collection ? "create" : "update");
     if (!checked.ok()) return checked;
     if (const auto* criteria = input.GetArray("testing_criteria")) {
@@ -383,11 +440,11 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
                          {"created_us", Number(created)},
                          {"updated_us", Number(updated)}});
   if (!runs.IsNull()) Set(&request.data, "run_ids", std::move(runs));
-  auto saved = objects.Execute(request, access.deadline, access.cancelled);
+  auto saved = write.Commit(objects, access, std::move(request));
   if (saved.ok()) {
     saved.http_status = collection ? 201 : 200;
     saved.value = std::move(resource);
   }
-  return saved;
+  return reconcile(std::move(saved));
 }
 }  // namespace q4t::server

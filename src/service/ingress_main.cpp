@@ -565,6 +565,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                 "Idempotency-Key: " + headers.stored_write_key + "\r\n") +
            (headers.sdk_retry_count &&
                     (server::IsConversationTarget(path) ||
+                     server::IsEvalTarget(path) ||
                      path.substr(0, path.find('?')) == "/v1/responses" ||
                      server::IsStoredChatTarget(path))
                 ? "X-Stainless-Retry-Count: " +

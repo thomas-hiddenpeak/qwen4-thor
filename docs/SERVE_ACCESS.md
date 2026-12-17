@@ -329,10 +329,28 @@ sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha2
 
 Node 示例中的第三个参数适用于本次独立包。旧式字符串 `after` 仍可使用。使用自定义 fetch 且响应不含地址时，请显式传入父资源 ID，让客户端从首条记录开始核对。续读可在同一对象中加上 `after`。仅列出运行时传入 `{eval_id: evalId}`。单页 `readEvalPage` 支持相同参数。rev792 随包版请继续用原来的字符串游标，显式归属需要更新独立读取器。
 
+[Evals 写入恢复](evidence/serve-eval-write-recovery-20261217/README.md)需要新版服务和入口。首次调用前从同一服务的 `GET /v1/capabilities` 取得完整 JSON，确认 `evals.write_receipts` 覆盖目标路径。rev792 不提供该保证。创建评测、修改定义和创建运行时，在第一次 POST 前保存原始 JSON、路径和唯一操作键，传入 `Idempotency-Key`。每个新操作独立用键，写入时建议关闭 SDK 自动重试。键使用 1 至 255 个可见 ASCII 字符，排除空格和逗号。
+
+原结果不确定时，使用同一客户、原键和实际发送的 JSON。以下示例只查一次，分别使用 Python 和 Node SDK，`target` 从 `/v1/evals` 开始。
+
+```python
+from tools.serve_responses.eval_client import recover_eval_write
+
+current = recover_eval_write(client, target, original_body, key=key, capabilities=capabilities)
+```
+
+```js
+import {recoverEvalWrite} from './tools/serve_responses/eval_client.mjs';
+
+const current = await recoverEvalWrite(client, target, originalBody, {key, capabilities});
+```
+
+Python 异步客户端用 `await recover_eval_write_async(...)`。这些函数会添加 `q4t_replay_only: true` 并关闭自动重试，返回最新定义或运行。回执保留 24 小时。409 的 `stored_write_outcome_unknown` 要结合列表和业务记录核实，`idempotency_key_conflict` 要核对请求，`stored_result_unavailable` 表示原资源已不可用。不要删除查询标志尝试恢复，也不要将查询失败转成新建。外部代理需保留原键和 `X-Stainless-Retry-Count`。
+
 在对应源码根目录校验四个独立文件。
 
 ```bash
-sha256sum -c docs/evidence/serve-eval-page-identity-20261217/client-files.sha256
+sha256sum -c docs/evidence/serve-eval-write-recovery-20261217/client-files.sha256
 ```
 
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。

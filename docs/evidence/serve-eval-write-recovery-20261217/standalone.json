@@ -1,0 +1,11 @@
+{
+  "package": "q4t-eval-readers.tar.gz",
+  "sha256": "1feb7be08def624d094005fe3cc94516b897efc7507dd95fc9e7737998ac2069",
+  "files": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/serve_responses/eval_client.py": "7b79e7363110bd0293b5fd465d659bda6a14fa01abdb56f0b75f317b33686cd3",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "e882c716e673b3c074a9472c79446476c4c872901bca38835b373da90cc651a3",
+    "tools/serve_responses/eval_client.d.mts": "4afe6160db39e677b53ccfec4f270cb2e7a249508c145f3420ff2ddc0a1868a6"
+  }
+}

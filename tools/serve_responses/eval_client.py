@@ -1,6 +1,8 @@
 """Strict Evals resources and cursor pages for the OpenAI Python SDK."""
+from copy import deepcopy
 from itertools import islice
 from math import isfinite
+import re
 from threading import Lock
 from typing import Generic, Literal, TypeVar
 from urllib.parse import unquote, urlsplit
@@ -95,6 +97,56 @@ class EvalOutputItem(OutputItemRetrieveResponse):
         def _validate_verdict(cls, values):
             _check_verdict(values["status"], values["results"], values["sample"])
             return values
+
+
+def _lookup(target, request, key, capabilities):
+    match = (isinstance(target, str) and
+             re.fullmatch(r"/v1/evals(?:/(eval_[a-zA-Z0-9_-]{1,123})(/runs)?)?", target))
+    if (not match or not isinstance(request, dict) or "q4t_replay_only" in request
+            or not isinstance(key, str) or not re.fullmatch(r"[!-+\--~]{1,255}", key)):
+        raise ValueError("Invalid Evals write lookup")
+    parent, runs = match.groups()
+    route = "/v1/evals" + ("/{eval_id}" if parent else "") + (runs or "")
+    service = capabilities.get("evals") if isinstance(capabilities, dict) else None
+    info = service.get("write_receipts") if isinstance(service, dict) else None
+    if (not isinstance(info, dict) or info.get("header") != "Idempotency-Key"
+            or info.get("lookup_field") != "q4t_replay_only" or info.get("lookup_value") is not True
+            or info.get("match") != "same_client_key_target_and_body"
+            or info.get("replay") != "current_resource"
+            or info.get("missing_receipt") != "stored_write_outcome_unknown"
+            or not isinstance(info.get("post_paths"), list) or route not in info["post_paths"]):
+        raise ValueError("Evals write lookup is unavailable")
+    # Use the SDK's JSON transport directly. Named create methods can drop
+    # extensions or translate fields before constructing their request body.
+    options = dict(cast_to=object, body=dict(deepcopy(request), q4t_replay_only=True),
+                   options={"headers": {"Idempotency-Key": key}})
+    return options, parent, runs is not None
+
+
+def _recovered(value, parent, run):
+    model = EvalRun if run else EvalDefinition
+    result = (model.model_validate(value, strict=True) if hasattr(pydantic, "model_validator")
+              else model.parse_obj(value))
+    if run:
+        if not re.fullmatch(r"evalrun_[a-zA-Z0-9_-]{1,120}", result.id) or result.eval_id != parent:
+            raise ValueError("Wrong Evals run receipt")
+    elif not re.fullmatch(r"eval_[a-zA-Z0-9_-]{1,123}", result.id) or (parent and result.id != parent):
+        raise ValueError("Wrong Evals definition receipt")
+    return result
+
+
+def recover_eval_write(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
+    """Look up an original keyed POST once and return the current owned resource."""
+    options, parent, run = _lookup(target, request, key, capabilities)
+    value = client.with_options(max_retries=0).post(target[3:], **options)
+    return _recovered(value, parent, run)
+
+
+async def recover_eval_write_async(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
+    """Async lookup with no automatic retry or fallback to the original mutation."""
+    options, parent, run = _lookup(target, request, key, capabilities)
+    value = await client.with_options(max_retries=0).post(target[3:], **options)
+    return _recovered(value, parent, run)
 
 
 ItemT = TypeVar("ItemT", bound=EvalDefinition | EvalRun | EvalOutputItem)

@@ -10,6 +10,7 @@
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/files.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/stored_write.h"
 
 namespace q4t::server::eval_detail {
 namespace {
@@ -67,7 +68,7 @@ ObjectReply Public(const Json& item, bool output, ReadView& view,
 }
 ObjectReply Create(ObjectStore& objects, const StateAccess& access,
                    const EvalRoute& route, const Json& definition,
-                   const Json& input) {
+                   const Json& input, const StoredWrite& operation) {
   auto checked = Shape(input, "run_create");
   if (!checked.ok()) return checked;
   const auto* metadata = input.Find("metadata");
@@ -157,14 +158,19 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
         Object({{"format", String("q4t.binary_read.v1")}, {"blob", blob}});
     writes.push_back(std::move(lease));
   }
+  // Publish the receipt with the parent's new run ID and the run itself.
+  // Stored datasets also publish their binary root in this transaction.
+  writes.push_back(std::move(parent));
+  if (operation.Enabled())
+    writes.push_back(operation.Receipt(access, run.id));
   ObjectReply stored;
   if (origin && (origin->GetString("type") == "stored_completions" ||
                  origin->GetString("type") == "responses")) {
-    const auto& source_config = *definition.Find("data")->Find("resource")->Find("data_source_config");
-    stored = PublishStoredRun(objects, access, source_config, *origin,
-                              std::move(run), parent);
+    const auto* definition_data = definition.Find("data")->Find("resource");
+    stored = PublishStoredRun(objects, access,
+                              *definition_data->Find("data_source_config"),
+                              *origin, std::move(run), writes);
   } else {
-    writes.push_back(std::move(parent));
     writes.push_back(std::move(run));
     stored = objects.ExecuteBatch(writes, access.deadline, access.cancelled);
   }
@@ -343,7 +349,8 @@ ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
                        const EvalRoute& route, std::string_view method,
                        std::string_view query, const std::string& body,
                        ResponsesJobs* jobs, std::string_view report_base,
-                       ReadView& view) {
+                       ReadView& view, const Json& input,
+                       const StoredWrite& operation) {
   using Kind = EvalRouteKind;
   const bool list = method == "GET" &&
                     (route.kind == Kind::kRuns || route.kind == Kind::kOutputs);
@@ -356,10 +363,7 @@ ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
     if (list)
       return List(objects, access, route, parent.value, query, false,
                   report_base, view);
-    Json input;
-    auto parsed = io::ParseJson(body, &input, true, kApplicationJsonLimits);
-    if (!parsed) return BadInput("body", parsed.message());
-    return Create(objects, access, route, parent.value, input);
+    return Create(objects, access, route, parent.value, input, operation);
   }
   auto run = Get(objects, access, ObjectKind::kEvalRun, route.run);
   if (!run.ok()) return run;

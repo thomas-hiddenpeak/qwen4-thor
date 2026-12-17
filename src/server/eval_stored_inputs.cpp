@@ -397,7 +397,8 @@ ObjectReply AlignStoredChatSnapshots(const Json& source, Json* row) {
 
 ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
                              const Json& config, const Json& query,
-                             ObjectRequest run, const ObjectRequest& parent) {
+                             ObjectRequest run,
+                             std::span<const ObjectRequest> parents) {
   const bool chat = query.GetString("type") == "stored_completions";
   StoredFilters filters;
   auto parsed = ParseStoredFilters(query, &filters);
@@ -484,6 +485,6 @@ ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
       dependencies.array.push_back(std::move(entry.second));
     Set(&run.data, "input_snapshots", std::move(dependencies));
   }
-  return binary.Publish(auth, &stage, std::move(run), std::span(&parent, 1));
+  return binary.Publish(auth, &stage, std::move(run), parents);
 }
 }  // namespace q4t::server::eval_detail
