@@ -654,6 +654,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                                       IsConversationTarget(target) ||
                                       AgentDeleteTarget(target) ||
                                       IsUnreceiptedFileWrite(verb, target) ||
+                                      IsUnreceiptedMediaWrite(verb, target) ||
                                       IsVectorStoreWrite(verb, target) ||
                                       IsUnreceiptedApplicationWrite(verb,
                                                                     target))))) {

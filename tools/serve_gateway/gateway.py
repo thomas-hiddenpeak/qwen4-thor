@@ -409,8 +409,18 @@ def file_resource_writes(verb):
                       (verb == 'DELETE' and path == '/v1/files/{file_id}')))
 
 
+def session_writes(verb):
+    return tuple(path for method, path, _ in APPLICATION_ROUTES if method == verb and (
+        path.startswith(('/v1/live/sessions', '/v1/realtime/', '/v1/audio/voices',
+                         '/v1/audio/voice_consents')) or
+        path in ('/v1/chatkit/sessions', '/v1/videos/characters') or
+        (verb == 'DELETE' and path.startswith(('/v1/chatkit/threads/', '/v1/evals/',
+                                               '/v1/responses/')))))
+
+
 def unkeyed_writes(verb):
-    return registry_writes(verb) + vector_writes(verb) + file_resource_writes(verb)
+    return (registry_writes(verb) + vector_writes(verb) + file_resource_writes(verb) +
+            session_writes(verb))
 
 
 RETRY_POSTS = STORED_POSTS + unkeyed_writes('POST') + (

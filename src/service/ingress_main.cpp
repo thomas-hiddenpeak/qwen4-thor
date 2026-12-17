@@ -565,6 +565,7 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                 "Idempotency-Key: " + headers.stored_write_key + "\r\n") +
            (headers.sdk_retry_count &&
                     (server::IsUnreceiptedFileWrite(method, path) ||
+                     server::IsUnreceiptedMediaWrite(method, path) ||
                      server::IsVectorStoreWrite(method, path) ||
                      server::IsUnreceiptedApplicationWrite(method, path) ||
                      server::ParseAgentSessionRoute(path).kind !=
@@ -572,7 +573,8 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
                      server::ParseHostedRoute(path).kind !=
                          server::HostedRouteKind::kNone ||
                      server::IsConversationTarget(path) ||
-                     server::IsEvalTarget(path) ||
+                     (method == "POST" && server::IsEvalTarget(path) &&
+                      !server::IsCancellationRequest(method, path)) ||
                      server::IsFileCreationTarget(path) ||
                      path.substr(0, path.find('?')) == "/v1/batches" ||
                      path.substr(0, path.find('?')) == "/v1/responses" ||

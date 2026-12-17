@@ -746,7 +746,11 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
     context.SetKeepAlive(headers.keep_alive && allow_keep_alive &&
                             !stop_requested_.load(), headers.http11);
     dispatch_started = true;
-    if (IsSipReject(method, path))
+    // Authenticate, admit and consume the request first. Reject a repeated
+    // write before issuing a grant, touching storage or contacting a peer.
+    if (headers.sdk_retry_count && IsUnreceiptedMediaWrite(method, path))
+      SendError(fd, responses_detail::StoredWriteReplay());
+    else if (IsSipReject(method, path))
       HandleSipReject(fd, SipRejectId(path), body);
     else if (IsSipHangup(method, path))
       HandleSipControl(fd, SipControlId(path, "/hangup"), body, false);

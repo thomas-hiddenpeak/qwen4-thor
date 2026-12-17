@@ -511,10 +511,14 @@ REGISTRIES = 'serve-application-write-guard-20261218'
 
 
 def registry_rows(versions, routes, probes, clients):
-    require(len(routes) == 40 and set(versions) == clients.keys(), 'Incomplete application coverage')
+    yield from _guarded_rows(versions, routes, probes, clients, REGISTRIES, 40, 30)
+
+
+def _guarded_rows(versions, routes, probes, clients, stage, total, posts):
+    require(len(routes) == total and set(versions) == clients.keys(), 'Incomplete application coverage')
     require(probes['status'] == 'PASS' and not probes['errors'], 'Incomplete application probe')
     targets = {(r['method'], r['template']) for r in routes}
-    require(len(targets) == 40 and sum(verb == 'POST' for verb, _ in targets) == 30 and
+    require(len(targets) == total and sum(verb == 'POST' for verb, _ in targets) == posts and
             all(verb in ('POST', 'DELETE') and not path.endswith('/cancel')
                 for verb, path in targets), 'Unexpected application targets')
     requests = {r['name']: r for r in probes['requests']}
@@ -540,7 +544,7 @@ def registry_rows(versions, routes, probes, clients):
                 # All clients used their low-level HTTP methods. A generated
                 # resource method can have additional validation and defaults.
                 yield (verb, path, sdk, 'sdk_'+verb.lower(), 'automatic_retry_'+mode,
-                       'json', 'marked_retry', 'offline_sdk', 2, '0 1', '409/'+UNKNOWN, REGISTRIES)
+                       'json', 'marked_retry', 'offline_sdk', 2, '0 1', '409/'+UNKNOWN, stage)
 
 
 def with_registries(evidence=EVIDENCE, *, observed=None):
@@ -826,6 +830,72 @@ def with_file_resources(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+SESSION_WRITES = 'serve-session-write-retry-20261218'
+
+
+def session_rows(versions, observed):
+    from hashlib import sha256
+    probes = observed['observation']['after']['business']
+    routes, wire = observed['routes'], observed['wire']
+    for idx, route in enumerate(routes):
+        name = 'guard-'+str(idx)
+        expected_beta = 'chatkit_beta=v1' if route['template'].startswith('/v1/chatkit/') else None
+        require(route['beta'] == expected_beta and
+                json.loads(wire[name+'.wire'])['error']['code'] == UNKNOWN and
+                wire.get(name+'.request') == ('{}' if route['method'] == 'POST' else None),
+                'Changed session guard input or response')
+    yield from _guarded_rows(versions, routes, probes, observed['clients'], SESSION_WRITES, 28, 21)
+
+    # Two generated resource methods also ran through the real server. Bind
+    # each discarded successful reply to the retry of that very same body.
+    requests = {r['name']: r for r in probes['requests']}
+    sdk = 'python-3.55.1'
+    agent = json.loads(wire['agent.wire'])['id']
+    for kind, path, beta, expected in (
+            ('session', '/v1/chatkit/sessions', 'chatkit_beta=v1',
+             {'user':'retry-test', 'workflow':{'id':agent}}),
+            ('secret', '/v1/realtime/client_secrets', None, {'session':{'type':'realtime'}})):
+        report = probes['lost'][kind]
+        require(report['sdk'] == sdk and sdk in versions and report['issued'] is True and
+                report['code'] == UNKNOWN and len(report['attempts']) == 2, 'Incomplete SDK loss probe')
+        base = 'lost-'+kind+'-'
+        body = wire[base+'0.request']
+        require(json.loads(body) == expected and wire[base+'1.request'] == body,
+                'Changed session or credential request')
+        for count, status in enumerate((200, 409)):
+            name = base+str(count)
+            require(requests.get(name) == dict(name=name, method='POST', path=path, tenant='alpha',
+                    count=[str(count)], beta=beta, status=status, retry=['false'] if count else []) and
+                    report['attempts'][count] == dict(sha256=sha256(body.encode()).hexdigest(),
+                                                     count=count, status=status),
+                    'Changed attempt, owner, path or retry policy')
+        issued = json.loads(wire[base+'0.wire'])
+        require(json.loads(wire[base+'1.wire'])['error']['code'] == UNKNOWN and
+                issued.get('expires_at', 0) > 0 and 'value' not in issued and 'client_secret' not in issued,
+                'Missing successful issuance or unsafe receipt')
+        if kind == 'session':
+            require(issued['id'] == report['session_id'] and issued['status'] == 'active' and
+                    issued['workflow']['id'] == agent, 'Lost ChatKit session identity')
+        else:
+            require(issued['session']['type'] == 'realtime', 'Changed Realtime credential')
+        yield ('POST', path, sdk, 'resource', 'automatic_retry_sync', 'json',
+               'lost_reply', 'thor_tls', 2, '0 1', '409/'+UNKNOWN, SESSION_WRITES)
+
+
+def with_sessions(evidence=EVIDENCE, *, observed=None):
+    prefix = with_file_resources(evidence)
+    require(prefix.encode() == (evidence/FILE_RESOURCES/'matrix.csv').read_bytes(),
+            'Published file resource matrix changed')
+    if observed is None:
+        observed = {key: bound_record(evidence, SESSION_WRITES, filename) for key, filename in (
+            ('routes', 'routes.json'), ('observation', 'observation.json.gz'),
+            ('wire', 'wire.json.gz'), ('clients', 'clients.json.gz'))}
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(session_rows(sdk_index(evidence), observed))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -855,9 +925,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_file_resources()
+    table = with_sessions()
     if opts.check:
-        require((EVIDENCE/FILE_RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/SESSION_WRITES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

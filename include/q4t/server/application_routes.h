@@ -1371,6 +1371,20 @@ inline bool IsResponsesObservation(std::string_view method,
          ResponsesMethodAllowed(method, target);
 }
 
+// The media handlers run before application dispatch. Include SIP controls
+// which may send a second command to a peer, but never WebSocket upgrades.
+inline bool IsUnreceiptedMediaWrite(std::string_view method,
+                                    std::string_view target) {
+  if (method == "DELETE")
+    return VoiceMethodAllowed(method, target) ||
+           RealtimeTraceMethodAllowed(method, target);
+  return method == "POST" &&
+         (VoiceMethodAllowed(method, target) ||
+          IsRealtimeCredentialTarget(target) ||
+          IsLiveMediaCreate(method, target) || IsSipReject(method, target) ||
+          IsSipHangup(method, target) || IsSipRefer(method, target));
+}
+
 // These operations can start new work, issue a secret or mutate a newer
 // revision. There is no HTTP receipt to associate a retry with the original
 // write. Keep this decision identical in the parser, ingress and dispatcher.
@@ -1381,6 +1395,13 @@ inline bool IsUnreceiptedApplicationWrite(std::string_view method,
   if (IsAssistantsV2Target(target))
     return AssistantMethodAllowed(method, target) &&
            ParseAssistantRunRoute(target).kind != AssistantRunRouteKind::kCancel;
+  if (method == "DELETE" && (ResponsesMethodAllowed(method, target) ||
+                             EvalMethodAllowed(method, target)))
+    return true;
+  if (method == "POST" && VideoCharacterMethodAllowed(method, target))
+    return true;
+  if (ChatKitMethodAllowed(method, target))
+    return ParseChatKitRoute(target).kind != ChatKitRouteKind::kCancel;
   if (WebhookMethodAllowed(method, target) || PromptMethodAllowed(method, target))
     return true;
   if (IsAgentRegistrationTarget(target) || IsVaultTarget(target) ||

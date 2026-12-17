@@ -3,9 +3,11 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -83,7 +85,6 @@ class GatewayTests(unittest.TestCase):
                 g.validate_routes()
 
     def test_responses_websocket_uses_exact_get_and_separate_post_lane(self):
-        import re
         rules = re.findall(r'^\s*"~(.*?)" ([a-z_]+);$', g.route_map(), re.M)
         def lane(target):
             return next((value for pattern, value in rules
@@ -172,7 +173,6 @@ class GatewayTests(unittest.TestCase):
         with self.assertRaises(ValueError):g.quoted('/tmp/x$var')
 
     def test_stored_write_and_agent_headers_are_scoped_in_both_configs(self):
-        import re
         from tools.serve_recovery import gateway_config
         from tools.serve_recovery.test_gateway import config
         managed = gateway_config.render(config(self.folder), self.folder, 18184, 'b'*64)
@@ -181,7 +181,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 80),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 108),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -200,7 +200,8 @@ class GatewayTests(unittest.TestCase):
                             'agent_id': 'agent_a', 'automation_id': 'automation_a',
                             'environment_template_id': 'environment_template_a',
                             'vault_id': 'vault_a', 'credential_id': 'cred_a',
-                            'assistant_id': 'asst_a', 'thread_id': 'thread_a',
+                            'assistant_id': 'asst_a',
+                            'thread_id': 'cthr_a' if template.startswith('/v1/chatkit/') else 'thread_a',
                             'message_id': 'msg_a', 'webhook_endpoint_id': 'whe_a',
                             'run_id': 'evalrun_one' if template.startswith('/v1/evals/') else 'run_one',
                             'completion_id': 'chatcmpl-a', 'skill_id': 'skill_a',
@@ -330,6 +331,19 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('POST', '/v1/threads/thread_a/runs/run_a/submit_tool_outputs', retry),
                 ('POST', '/v1/threads/thread_a/runs/run_a/cancel', {}),
                 ('DELETE', '/v1/assistants/asst_a', retry),
+                ('POST', '/v1/chatkit/sessions', retry),
+                ('DELETE', '/v1/chatkit/threads/cthr_a', retry),
+                ('POST', '/v1/chatkit/sessions/cksess_a/cancel', {}),
+                ('POST', '/v1/live/sessions/live_a/fork', retry),
+                ('POST', '/v1/realtime/client_secrets', retry),
+                ('POST', '/v1/realtime/calls/rtc_a/refer', retry),
+                ('DELETE', '/v1/realtime/traces/trace_a', retry),
+                ('POST', '/v1/audio/voice_consents/cons_a', retry),
+                ('DELETE', '/v1/audio/voices/voice_a', retry),
+                ('DELETE', '/v1/evals/eval_one/runs/evalrun_a', retry),
+                ('POST', '/v1/evals/eval_one/runs/evalrun_a', {}),
+                ('DELETE', '/v1/responses/resp_a?beta=true', retry),
+                ('POST', '/v1/responses/resp_a/cancel', {}),
                 ('POST', '/v1/skills', retry),
                 ('POST', '/v1/skills/skill_a', retry),
                 ('POST', '/v1/skills/skill_a/versions', retry),
@@ -369,10 +383,17 @@ class WriteHeaderRoutes(unittest.TestCase):
                     fields['OpenAI-Beta'] = 'agents=v1'
                 elif path.startswith(('/v1/threads/', '/v1/assistants/')):
                     fields['OpenAI-Beta'] = 'assistants=v2'
+                elif path.startswith('/v1/chatkit/'):
+                    fields['OpenAI-Beta'] = 'chatkit_beta=v1'
                 if path.split('?')[0] == '/v1/files' or '/parts?' in path:
                     fields['Content-Type'] = 'multipart/form-data; boundary=sample'
                     body = (b'--sample\r\nContent-Disposition: form-data; name="file"; '
                             b'filename="fixture.txt"\r\n\r\nfixture\r\n--sample--\r\n')
+                # Keep this header test below the control lane's 10 r/s.
+                if any(verb == method and lane == 'control' and
+                       re.fullmatch(g.route_pattern(template), path.split('?')[0])
+                       for verb, template, lane in g.APPLICATION_ROUTES):
+                    time.sleep(0.11)
                 status, _, _ = stack.request(body, path=path, method=method, extra=fields)
                 self.assertEqual(status, 200)
                 row = stack.application_requests[-1]
