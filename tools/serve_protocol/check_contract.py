@@ -12,7 +12,7 @@ import sys
 from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.examples.chat_client import ProtocolError, chat_file_size
+from tools.examples.chat_client import ProtocolError, _stored_image, chat_file_size
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.generation_schema import generation_schema, tool_result_schema
@@ -341,33 +341,31 @@ def visual_items(validator, options, messages, schema):
                 return
 
 
-def stored_image_url(image):
-    """Mirror StoredImageUrl without decoding an image or fetching its URL."""
-    if isinstance(image, str):
-        image = {"url": image}
-    if isinstance(image, dict) and isinstance(image.get("url"), str):
-        url = image["url"]
-        for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
-                             ("R0lGOD", "gif"), ("UklGR", "webp")):
-            if url.startswith(prefix):
-                return dict(image, url=f"data:image/{mime};base64,{url}")
-    return image
+def stored_image_url(image, path, *, frame=False):
+    """Use the same lexical checks as full Chat restoration, without fetching."""
+    try:
+        return _stored_image(image, frame=frame)
+    except ProtocolError as error:
+        raise ValidationError(str(error), path=path) from None
 
 
-def visible_parts(source):
+def visible_parts(source, field):
     """PublicStoredMessage expands frames in place and lifts refusal text."""
-    for part in source:
+    for slot, part in enumerate(source):
         if not isinstance(part, dict) or part.get("type") == "refusal":
             continue  # Structural errors are reported by the part schemas.
         frames = part.get("video_frames")
         if isinstance(frames, list):
             for index, frame in enumerate(frames):
-                item = dict(type="image_url", image_url=stored_image_url(frame))
+                path = [field, slot, "video_frames", index]
+                url = stored_image_url(frame, path, frame=True)
+                item = dict(type="image_url", image_url=url)
                 if index + 1 == len(frames) and "prompt_cache_breakpoint" in part:
                     item["prompt_cache_breakpoint"] = part["prompt_cache_breakpoint"]
                 yield item
         elif "image_url" in part:
-            yield dict(part, type="image_url", image_url=stored_image_url(part["image_url"]))
+            url = stored_image_url(part["image_url"], [field, slot, "image_url"])
+            yield dict(part, type="image_url", image_url=url)
         elif "text" in part:
             yield dict(part, type="text")
         else:
@@ -477,7 +475,8 @@ def stored_projection(validator, enabled, row, schema):
         if row.get("audio") is not None:
             yield ValidationError("audio reference requires an assistant message", path=["audio"])
     parts = row.get("content_parts")
-    source = row.get("original_content_parts", parts)
+    field = "original_content_parts" if "original_content_parts" in row else "content_parts"
+    source = row.get(field)
     if not isinstance(source, list):
         # A media-only turn has parts even when its text is null. Assistant
         # payloads and legacy function results allow null. Tool results have
@@ -486,7 +485,6 @@ def stored_projection(validator, enabled, row, schema):
             yield ValidationError("missing stored message content", path=["content"])
         return  # Scalar content has no array projection.
     if not source:
-        field = "original_content_parts" if "original_content_parts" in row else "content_parts"
         yield ValidationError("empty stored content parts", path=[field])
         return
     text = row.get("content")
@@ -502,15 +500,19 @@ def stored_projection(validator, enabled, row, schema):
     if (has_text and offset != len(text)) or (not has_text and text is not None):
         yield ValidationError("stored text differs from its parts", path=["content"])
         return
-    if "original_content_parts" not in row:
-        return
+    # Without a separate original, a public part must already be in wire
+    # form. For example, raw PNG bytes must have gained a data URI prefix.
     count = 0
-    for item in visible_parts(source):
-        if not isinstance(parts, list) or count >= len(parts) or parts[count] != item:
-            yield ValidationError("stored part differs from its source",
-                                  path=["content_parts", count])
-            return
-        count += 1
+    try:
+        for item in visible_parts(source, field):
+            if not isinstance(parts, list) or count >= len(parts) or parts[count] != item:
+                yield ValidationError("stored part differs from its source",
+                                      path=["content_parts", count])
+                return
+            count += 1
+    except ValidationError as error:
+        yield error
+        return
     if (count and count != len(parts)) or (not count and parts is not None):
         yield ValidationError("stored part count differs from source", path=["content_parts"])
 

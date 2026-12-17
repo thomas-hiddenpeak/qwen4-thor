@@ -342,7 +342,8 @@
         "evidence/serve-conversation-delete-retry-20261218/README.md",
         "evidence/serve-item-projection-20261218/README.md",
         "evidence/serve-agent-session-retry-20261218/README.md",
-        "evidence/serve-gateway-write-headers-20261218/README.md"
+        "evidence/serve-gateway-write-headers-20261218/README.md",
+        "evidence/serve-stored-visual-sources-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5698,7 +5699,8 @@
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
-        "evidence/serve-sdk-single-write-20261218/README.md"
+        "evidence/serve-sdk-single-write-20261218/README.md",
+        "evidence/serve-stored-visual-sources-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7482,7 +7484,8 @@
         "evidence/serve-tool-choice-errors-20261217/README.md",
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
-        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-stored-visual-sources-20261218/README.md"
       ],
       "release": null,
       "findings": [
@@ -12285,7 +12288,8 @@
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
-        "evidence/serve-sdk-single-write-20261218/README.md"
+        "evidence/serve-sdk-single-write-20261218/README.md",
+        "evidence/serve-stored-visual-sources-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18569,7 +18573,8 @@
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
-        "evidence/serve-sdk-single-write-20261218/README.md"
+        "evidence/serve-sdk-single-write-20261218/README.md",
+        "evidence/serve-stored-visual-sources-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -37433,6 +37438,24 @@
           "retryable_http_errors": 160,
           "lost_replies": 80,
           "source_files": "evidence/serve-sdk-single-write-20261218/files.json",
+          "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "stored_visual_sources": {
+          "level": 1,
+          "verification": "evidence/serve-stored-visual-sources-20261218/change-validation.json",
+          "evidence": "evidence/serve-stored-visual-sources-20261218/README.md",
+          "source_base": "ba83cd48be0b01de3f4abb7c62c56da41d799d13",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "targeted_checks": 144,
+          "python_sdk_versions": 4,
+          "sdk_read_pairs": 232,
+          "sdk_valid_preserved": 48,
+          "sdk_invalid_corrected": 184,
+          "node_offline_cases": 29,
           "changes_standalone_archive": false,
           "installed": false,
           "whole_task_complete": false
