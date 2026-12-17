@@ -4,6 +4,7 @@
 #include "q4t/server/vector_index.h"
 
 namespace q4t::server {
+class OptionalMemoryLease;
 inline constexpr size_t kVectorStoreFiles = 10000;
 
 struct VectorIngestionClaim {
@@ -34,7 +35,9 @@ class VectorStores {
   ObjectReply Update(const BinaryAccess& access, const std::string& id,
                      const io::Json& request);
   ObjectReply Erase(const BinaryAccess& access, const std::string& id);
-  ObjectReply List(const BinaryAccess& access, ObjectRequest page);
+  // HTTP retains the lease through serialization and the last socket write.
+  ObjectReply List(const BinaryAccess& access, ObjectRequest page,
+                   OptionalMemoryLease* memory = nullptr);
   // Publish the parent update and all newly referenced files in one commit.
   ObjectReply AttachForThread(const BinaryAccess& access, const std::string& id,
                               const std::vector<std::string>& file_ids,
@@ -50,7 +53,8 @@ class VectorStores {
                      const std::string& file_id);
   // Page is an already decoded query (limit is numeric). No private IDs leak.
   ObjectReply ListFiles(const BinaryAccess& access, const std::string& id,
-                        const io::Json& page);
+                        const io::Json& page,
+                        OptionalMemoryLease* memory = nullptr);
   ObjectReply FileContent(const BinaryAccess& access, const std::string& id,
                           const std::string& file_id);
   // Current complete membership, source existence and immutable index bytes.
@@ -74,7 +78,8 @@ class VectorStores {
   ObjectReply CancelBatch(const BinaryAccess& access, const std::string& id,
                           const std::string& batch_id);
   ObjectReply ListBatchFiles(const BinaryAccess& access, const std::string& id,
-                             const std::string& batch_id, const io::Json& page);
+                             const std::string& batch_id, const io::Json& page,
+                             OptionalMemoryLease* memory = nullptr);
 
   // The durable claim survives receipt loss. Expiry never grants permission
   // to race a live owner. Only queued work can be claimed; recovery must prove

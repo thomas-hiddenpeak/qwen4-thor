@@ -21,6 +21,9 @@ std::string Scope(const ClientIdentity& client) {
 ObjectReply Busy() {
   return Error(503, "vector_executor_unavailable", "Ingestion unavailable");
 }
+ObjectReply MemoryWait() {
+  return Error(503, "vector_memory_wait", "Waiting for ingestion memory");
+}
 ObjectReply Interrupted() {
   return Error(503, "vector_execution_interrupted",
                "Ingestion execution ended without a confirmed result");
@@ -51,7 +54,8 @@ bool Removed(const ObjectReply& reply) {
 struct VectorJobs::Job {
   std::string scope, store, file, member;
   size_t scheduling_client = kMaxClients;
-  bool active = false, rate_waiting = false;  // State mutex.
+  // Protected by the state mutex.
+  bool active = false, rate_waiting = false, memory_waiting = false;
   Clock::time_point next;
   size_t errors = 0;
   std::atomic<bool> cancel{false};
@@ -276,6 +280,10 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
   }
   if (job->outcome) return Reconcile(job, access);
   if (state_->stopping) return Busy();
+  // Keep the same durable claim and deadline. A waiting job must not
+  // consume a client lane, token quota or a new execution attempt.
+  if (state_->options.memory_available && !state_->options.memory_available())
+    return MemoryWait();
   ClientLease permit;
   if (!permit.Acquire(state_->clients, job->client, ClientLane::kData))
     return Error(429, "vector_rate_wait", "Client concurrency is busy");
@@ -297,6 +305,13 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
   auto result = PrepareVectorIngestion(state_->objects, execution, job->claim,
                                        state_->options.ingestion,
                                        state_->encode, &prepared);
+  // Available memory may change after preflight. Only repeat read-only
+  // preparation, never a model callback, partial write or unknown receipt.
+  if (!job->invoked && !result.commit_unknown && result.http_status == 503 &&
+      (result.code == "embedding_resource_exhausted" ||
+       result.code == "embedding_retry_pending" ||
+       result.code == "object_reply_memory_exhausted"))
+    return MemoryWait();
   if (result.ok()) {
     job->identity = prepared.identity;
     // Cached before calling potentially throwing code. All exits thereafter
@@ -386,9 +401,16 @@ void VectorJobs::Worker() noexcept {
         job->active = false;
         job->control.reset();
         job->rate_waiting = result.code == "vector_rate_wait";
+        job->memory_waiting = result.code == "vector_memory_wait";
         if (terminal) {
           for (auto& slot : state_->jobs)
             if (slot == job) slot.reset();
+        } else if (job->memory_waiting) {
+          ++state_->counters.memory_deferrals;
+          const auto pause = std::min(state_->options.retry_backoff,
+                                      std::chrono::milliseconds(5000));
+          job->next = Clock::now();
+          if (!job->cancel) job->next += pause;
         } else if (job->rate_waiting) {
           ++state_->counters.rate_deferrals;
           job->next = Clock::now() + state_->options.retry_delay;
@@ -514,6 +536,7 @@ VectorJobsHealth VectorJobs::Health() const {
     ++result.owned;
     result.active += job->active;
     result.rate_waiting += job->rate_waiting;
+    result.memory_waiting += job->memory_waiting;
   }
   result.stopping = state_->stopping;
   result.failed = state_->failed;
@@ -531,6 +554,8 @@ std::string VectorJobsHealthJson(const VectorJobsHealth& health,
               {"active", Number(health.active)},
               {"rate_waiting", Number(health.rate_waiting)},
               {"rate_deferrals", Number(health.rate_deferrals)},
+              {"memory_waiting", Number(health.memory_waiting)},
+              {"memory_deferrals", Number(health.memory_deferrals)},
               {"turns", Number(health.turns)},
               {"errors", Number(health.errors)},
               {"recovered", Number(health.recovered)},

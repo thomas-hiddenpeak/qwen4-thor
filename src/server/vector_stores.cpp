@@ -198,7 +198,8 @@ ObjectReply VectorStores::Erase(const BinaryAccess& access,
   }
   return Error(409, "object_revision_conflict", "Vector store kept changing");
 }
-ObjectReply VectorStores::List(const BinaryAccess& access, ObjectRequest page) {
+ObjectReply VectorStores::List(const BinaryAccess& access, ObjectRequest page,
+                               OptionalMemoryLease* memory) {
   page.operation = ObjectOperation::kList;
   page.kind = ObjectKind::kVectorStore;
   page.scope = access.scope;
@@ -206,9 +207,13 @@ ObjectReply VectorStores::List(const BinaryAccess& access, ObjectRequest page) {
   auto reply = objects_.Execute(page, access.deadline, access.cancelled);
   if (!reply.ok()) return reply;
   auto& rows = Field(reply.value, "data").array;
+  PageBudget budget(memory);
   for (auto& row : rows) {
     if (!ValidateStore(row)) return Corrupt();
-    row = PublicStore(*row.Find("data"));
+    const auto& data = *row.Find("data");
+    auto admitted = budget.Add(*data.Find("vector_store"));
+    if (!admitted.ok()) return admitted;
+    row = PublicStore(data);
   }
   if (rows.empty()) {
     Set(&reply.value, "first_id", String(""));

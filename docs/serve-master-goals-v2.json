@@ -5718,7 +5718,8 @@
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
         "evidence/serve-response-media-views-20261218/README.md",
-        "evidence/serve-sdk-reference-receipts-20261218/README.md"
+        "evidence/serve-sdk-reference-receipts-20261218/README.md",
+        "evidence/serve-vector-page-memory-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10570,7 +10571,8 @@
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
         "evidence/serve-vector-write-retry-20261218/README.md",
-        "evidence/serve-file-resource-retry-20261218/README.md"
+        "evidence/serve-file-resource-retry-20261218/README.md",
+        "evidence/serve-vector-page-memory-20261218/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -17097,7 +17099,8 @@
         "evidence/serve-eval-view-memory-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-file-list-memory-20261217/README.md"
+        "evidence/serve-file-list-memory-20261217/README.md",
+        "evidence/serve-vector-page-memory-20261218/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18612,7 +18615,8 @@
         "evidence/serve-chat-visual-inputs-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
         "evidence/serve-response-media-views-20261218/README.md",
-        "evidence/serve-sdk-reference-receipts-20261218/README.md"
+        "evidence/serve-sdk-reference-receipts-20261218/README.md",
+        "evidence/serve-vector-page-memory-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21086,7 +21090,8 @@
         "evidence/serve-chatkit-browser-retry-20261218/README.md",
         "evidence/serve-sdk-session-resources-20261218/README.md",
         "evidence/serve-response-media-sources-20261218/README.md",
-        "evidence/serve-sdk-reference-receipts-20261218/README.md"
+        "evidence/serve-sdk-reference-receipts-20261218/README.md",
+        "evidence/serve-vector-page-memory-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32448,6 +32453,17 @@
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-response-media-sources-20261218/change-validation.json",
         "remaining": "Prevalidate submitted sources on rev794. Check atomic rejection, masked reads and item references at the next combined release."
+      },
+      {
+        "condition": "Require shared admission for vector pages and defer ingestion before model execution under memory pressure.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-vector-page-memory-20261218/change-validation.json",
+        "remaining": "On rev794 limit page sizes and schedule imports with adequate headroom. Verify both admission errors, wait state and one ingestion on the next combined release."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -37681,6 +37697,23 @@
           "retained_valid": 200,
           "retained_rejections": 20,
           "types": 29,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "vector_page_memory": {
+          "level": 2,
+          "evidence": "evidence/serve-vector-page-memory-20261218/README.md",
+          "verification": "evidence/serve-vector-page-memory-20261218/change-validation.json",
+          "source_base": "03fab75b5a90e5c5ddd998ff6e0291a2ec70b913",
+          "registered_revision": 794,
+          "device": "gpu-lease",
+          "model_starts": 1,
+          "tls_requests": 29,
+          "prior_incomplete_starts": 3,
+          "prior_requests": 26,
+          "source_mutations": 41,
+          "native_tests": 38,
+          "native_pairs": 12,
           "installed": false,
           "whole_task_complete": false
         }

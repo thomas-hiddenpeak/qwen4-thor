@@ -16,7 +16,7 @@ ObjectReply Invalid(std::string message, std::string param) {
   return reply;
 }
 ObjectReply ListStores(VectorStores& stores, const BinaryAccess& access,
-                       const Json& query) {
+                       const Json& query, OptionalMemoryLease* memory) {
   std::string param;
   const auto fields = InputFields(query, {"after", "before", "limit", "order"},
                                   &param, "query");
@@ -42,7 +42,7 @@ ObjectReply ListStores(VectorStores& stores, const BinaryAccess& access,
       return Invalid("order must be asc or desc", "order");
     page.descending = order->str == "desc";
   }
-  return stores.List(access, page);
+  return stores.List(access, page, memory);
 }
 ObjectReply PublicBatch(ObjectReply reply, bool plural) {
   // The persisted discriminator is shared with previous releases.
@@ -56,7 +56,8 @@ ObjectReply HandleVectorStoreRequest(
     ObjectStore& objects, ClientAdmission& clients, bool ingestion_configured,
     std::string_view method, std::string_view target, const std::string& body,
     const ClientIdentity& client, const BinaryAccess& access,
-    bool plural_batch_object, bool automatic_retry) {
+    bool plural_batch_object, bool automatic_retry,
+    OptionalMemoryLease* memory) {
   using Kind = VectorStoreRouteKind;
   const auto route = ParseVectorStoreRoute(target);
   if (route.kind == Kind::kInvalid)
@@ -128,14 +129,14 @@ ObjectReply HandleVectorStoreRequest(
   const std::string id(route.store), child(route.child);
   switch (route.kind) {
     case Kind::kStores:
-      return method == "GET" ? ListStores(stores, access, query.value)
+      return method == "GET" ? ListStores(stores, access, query.value, memory)
                              : stores.Create(access, request);
     case Kind::kStore:
       return method == "GET"      ? stores.Retrieve(access, id)
              : method == "DELETE" ? stores.Erase(access, id)
                                   : stores.Update(access, id, request);
     case Kind::kFiles:
-      return method == "GET" ? stores.ListFiles(access, id, query.value)
+      return method == "GET" ? stores.ListFiles(access, id, query.value, memory)
                              : stores.Attach(access, id, request);
     case Kind::kFile:
       return method == "GET" ? stores.RetrieveFile(access, id, child)
@@ -151,7 +152,7 @@ ObjectReply HandleVectorStoreRequest(
       return PublicBatch(stores.RetrieveBatch(access, id, child),
                          plural_batch_object);
     case Kind::kBatchFiles:
-      return stores.ListBatchFiles(access, id, child, query.value);
+      return stores.ListBatchFiles(access, id, child, query.value, memory);
     case Kind::kBatchCancel:
       return PublicBatch(stores.CancelBatch(access, id, child),
                          plural_batch_object);

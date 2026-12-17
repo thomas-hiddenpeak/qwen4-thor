@@ -90,24 +90,28 @@ const Json* Edge(const Json& data, const std::string& file_id) {
     if (edge.GetString("file_id") == file_id) return &edge;
   return nullptr;
 }
-void Summarize(Json* data) {
-  auto& store = Field(*data, "vector_store");
+namespace {
+void StoreSummary(const std::vector<Json>& members, Json& store) {
   auto counts = Object({{"in_progress", Number(0)},
                         {"completed", Number(0)},
                         {"failed", Number(0)},
                         {"cancelled", Number(0)},
                         {"total", Number(0)}});
   int64_t bytes = 0;
-  for (const auto& edge : Field(*data, "members").array) {
+  for (const auto& edge : members) {
     auto& count = Field(counts, edge.GetString("status"));
     count = Number(count.AsInt() + 1);
     bytes += edge.GetInt("usage_bytes");
   }
-  Set(&counts, "total", Number(Field(*data, "members").array.size()));
+  Set(&counts, "total", Number(members.size()));
   Set(&store, "status",
       String(counts.GetInt("in_progress") > 0 ? "in_progress" : "completed"));
   Set(&store, "file_counts", std::move(counts));
   Set(&store, "usage_bytes", Number(bytes));
+}
+}  // namespace
+void Summarize(Json* data) {
+  StoreSummary(Field(*data, "members").array, Field(*data, "vector_store"));
 }
 void Activity(Json* data) {
   auto& store = Field(*data, "vector_store");
@@ -242,12 +246,11 @@ bool ValidateStore(const Json& record) {
         (!edge.Find("batch_id")->IsString() ||
          !batches.contains(edge.GetString("batch_id"))))
       return false;
-  auto expected = *data;
-  Summarize(&expected);
-  const auto* projection = expected.Find("vector_store");
+  auto expected = Object();
+  StoreSummary(members->array, expected);
   for (const auto* key : {"file_counts", "usage_bytes", "status"})
     if (!store->Find(key) ||
-        OutputJson(*store->Find(key)) != OutputJson(*projection->Find(key)))
+        OutputJson(*store->Find(key)) != OutputJson(*expected.Find(key)))
       return false;
   return true;
 }

@@ -1189,8 +1189,16 @@ void ChatServer::RecoverApplicationJobs() noexcept {
 
   if (!embedding_model_dir_.empty()) {
     vector_jobs_.TryStart([this] {
+      VectorJobsOptions options;
+      options.memory_available = [this] {
+        // Match the native embedding load estimate before reading the file
+        // or entering a paid invocation. Never retain a lease across waits.
+        const auto bytes =
+            embedding_ready_.load() ? 0 : 2 * kNativeEmbeddingFileBytes;
+        return OptionalMemoryLease(optional_memory_).Acquire(bytes);
+      };
       return std::make_unique<VectorJobs>(
-          *objects_, clients_, VectorJobsOptions{},
+          *objects_, clients_, std::move(options),
           [this](auto text, const auto& control, auto* output) {
             return EncodeVectorDocument(text, control, output);
           },

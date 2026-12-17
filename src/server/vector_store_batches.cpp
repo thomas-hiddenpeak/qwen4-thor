@@ -18,26 +18,30 @@ bool Referenced(const Json& data, const std::string& id) {
   return batches && std::any_of(batches->array.begin(), batches->array.end(),
                                 [&](const auto& v) { return v.str == id; });
 }
-void SummarizeBatch(Json* data) {
+void BatchSummary(const std::vector<Json>& members, bool cancelled,
+                  Json& batch) {
   auto counts = Object({{"in_progress", Number(0)},
                         {"completed", Number(0)},
                         {"failed", Number(0)},
                         {"cancelled", Number(0)},
                         {"total", Number(0)}});
-  for (const auto& member : data->GetArray("members")->array) {
+  for (const auto& member : members) {
     const auto state = member.GetString("status");
     Set(&counts, state, Number(counts.GetInt(state) + 1));
     Set(&counts, "total", Number(counts.GetInt("total") + 1));
   }
   const auto* status =
       counts.GetInt("in_progress") ? "in_progress"
-      : data->GetBool("cancel_requested") || counts.GetInt("cancelled")
+      : cancelled || counts.GetInt("cancelled")
           ? "cancelled"
       : counts.GetInt("failed") ? "failed"
                                 : "completed";
-  auto& batch = Field(*data, "batch");
   Set(&batch, "status", String(status));
   Set(&batch, "file_counts", std::move(counts));
+}
+void SummarizeBatch(Json* data) {
+  BatchSummary(data->GetArray("members")->array,
+               data->GetBool("cancel_requested"), Field(*data, "batch"));
 }
 bool ValidateBatch(const Json& record, const std::string& store,
                    const std::string& scope) {
@@ -61,6 +65,7 @@ bool ValidateBatch(const Json& record, const std::string& store,
     const auto status = row.GetString("status");
     ChatPlanError error;
     if (!file || !ValidId(row.GetString("id")) ||
+        !ValidId(row.GetString("file_id")) ||
         !ids.insert(row.GetString("id")).second ||
         !files.insert(row.GetString("file_id")).second ||
         file->GetString("id") != row.GetString("file_id") ||
@@ -76,9 +81,9 @@ bool ValidateBatch(const Json& record, const std::string& store,
         (row.Has("detached") && !row.Find("detached")->IsBool()))
       return false;
   }
-  auto expected = *data;
-  SummarizeBatch(&expected);
-  return OutputJson(*expected.Find("batch")) == OutputJson(*batch);
+  auto expected = *batch;
+  BatchSummary(members->array, data->GetBool("cancel_requested"), expected);
+  return OutputJson(expected) == OutputJson(*batch);
 }
 }  // namespace
 
@@ -367,18 +372,28 @@ ObjectReply VectorStores::CancelBatch(const BinaryAccess& access,
 ObjectReply VectorStores::ListBatchFiles(const BinaryAccess& access,
                                          const std::string& id,
                                          const std::string& batch_id,
-                                         const Json& page) {
+                                         const Json& page,
+                                         OptionalMemoryLease* memory) {
   auto root = Read(access, id, true);
   if (!root.ok()) return root;
+  PageBudget budget(memory);
+  auto retained = budget.RetainParent(root.value);
+  if (!retained.ok()) return retained;
   auto batch = ReadBatch(access, root.value, batch_id);
   if (!batch.ok()) return batch;
-  std::vector<Json> rows;
+  std::vector<const Json*> rows;
   bool more = false;
   auto reply = SelectFilePage(
       batch.value.Find("data")->GetArray("members")->array, page, &rows, &more);
   if (!reply.ok()) return reply;
   auto items = Array();
-  for (auto& row : rows) items.array.push_back(*row.Find("file"));
+  items.array.reserve(rows.size());
+  for (const auto* row : rows) {
+    const auto& file = *row->Find("file");
+    auto admitted = budget.Add(file);
+    if (!admitted.ok()) return admitted;
+    items.array.push_back(file);
+  }
   return FilePage(std::move(items), more);
 }
 }  // namespace q4t::server
