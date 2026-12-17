@@ -103,6 +103,36 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_citation_history_and_generated_output_have_separate_budgets(self):
+        cid, pages, source = self.capture()
+        ref = dict(type="url_citation", url_citation=dict(
+            url="x:doc", title="", start_index=0, end_index=1))
+        refs = [ref] * 4097
+        pages[0]["data"][1]["annotations"] = refs
+        source[1]["annotations"] = refs
+        restored = client.restore_stored_messages(cid, pages)
+        self.assertEqual(restored, source)
+        body = client.make_request(restored, [], json_schema=dict(type="object"))
+        self.assertEqual(json.loads(client.dump_json(body))["messages"][:-1], source[:-1])
+        self.assertTrue(body["messages"][-1]["content"].startswith(source[-1]["content"]))
+        refs[-1] = dict(ref, url_citation=dict(ref["url_citation"], url="relative"))
+        for check in (lambda: client.restore_stored_messages(cid, pages),
+                      lambda: client.make_request(source, [])):
+            with self.assertRaisesRegex(client.ProtocolError, "citation URI"):
+                check()
+        refs[-1] = ref
+        for n in (4096, 4097):
+            msg = dict(role="assistant", content="答", annotations=refs[:n])
+            raw = stream([dict(content="答", annotations=refs[:4096]),
+                          dict(annotations=refs[4096:n])], finish="stop")
+            for read in (lambda: completion(msg, "stop"),
+                         lambda: client.read_sse(io.BytesIO(raw))):
+                if n == 4096:
+                    self.assertEqual(read().message["annotations"], refs[:n])
+                else:
+                    with self.assertRaisesRegex(client.ProtocolError, "annotation"):
+                        read()
+
     def test_stored_turn_binds_detail_before_first_page(self):
         from urllib.parse import parse_qs, urlsplit
 

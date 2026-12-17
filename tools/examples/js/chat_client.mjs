@@ -8,6 +8,11 @@ import { completeBodyLength, nodeFetch } from './node_transport.mjs';
 export const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 export const MAX_EVENT_BYTES = 1024 * 1024;
 export const MAX_TOOL_CALLS = 128;
+const MAX_REQUEST_VALUES = 65536;
+const MAX_GENERATED_CITATIONS = 4096;
+// The minimal Chat envelope costs 10 JSON values and each citation costs
+// 13, counting keys. Check the full outgoing body separately.
+const MAX_HISTORY_CITATIONS = Math.floor((MAX_REQUEST_VALUES - 10) / 13);
 const MAX_REQUEST_TIMEOUT_MS = 10_800_000;
 const NETWORK_GRACE_MS = 10_000;
 
@@ -53,7 +58,7 @@ function decimalIdentity(token) {
     (BigInt(exponent) - BigInt(fraction) + BigInt(zeros));
 }
 
-function clone(value, nodeLimit = 65536) {
+function clone(value, nodeLimit = MAX_REQUEST_VALUES, countKeys = false) {
   let nodes = 0;
   function copy(item, depth) {
     requireValue(depth <= 64 && ++nodes <= nodeLimit, 'JSON complexity limit');
@@ -74,6 +79,7 @@ function clone(value, nodeLimit = 65536) {
       Object.getOwnPropertySymbols(item).length === 0, 'value must be JSON');
     const result = {};
     for (const [key, child] of Object.entries(item)) {
+      if (countKeys) requireValue(++nodes <= nodeLimit, 'JSON complexity limit');
       text(key, 'invalid JSON key');
       Object.defineProperty(result, key, { value: copy(child, depth + 1),
         enumerable: true, writable: true, configurable: true });
@@ -83,8 +89,14 @@ function clone(value, nodeLimit = 65536) {
   return copy(value, 0);
 }
 
+// Native request parsing charges both object keys and values. Keep this
+// separate from the response reader, including token previews.
+function cloneRequest(value, reserved = 0) {
+  return clone(value, MAX_REQUEST_VALUES - reserved, true);
+}
+
 export function stringifyJson(value) {
-  const encoded = JSON.stringify(clone(value));
+  const encoded = JSON.stringify(cloneRequest(value));
   requireValue(Buffer.byteLength(encoded) <= 16 * 1024 * 1024, 'JSON exceeds 16 MiB');
   return encoded;
 }
@@ -286,8 +298,8 @@ function citationLength(content) {
   return length;
 }
 
-function annotations(value, content) {
-  requireValue(Array.isArray(value) && value.length <= 4096, 'invalid annotation list');
+function annotations(value, content, limit = MAX_GENERATED_CITATIONS) {
+  requireValue(Array.isArray(value) && value.length <= limit, 'invalid annotation list');
   const length = value.length ? citationLength(content) : 0;
   for (const annotation of value) {
     fields(annotation, ['type', 'url_citation']);
@@ -1104,7 +1116,7 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
     if (delta.annotations != null) {
       requireValue(Array.isArray(delta.annotations), 'invalid annotation delta');
       state.annotations ??= [];
-      requireValue(state.annotations.length + delta.annotations.length <= 4096, 'annotation capacity exceeded');
+      requireValue(state.annotations.length + delta.annotations.length <= MAX_GENERATED_CITATIONS, 'annotation capacity exceeded');
       state.annotations.push(...clone(delta.annotations));
     }
     for (const key of ['reasoning', 'reasoning_content']) if (delta[key] != null) {
@@ -1306,7 +1318,7 @@ function projectSavedHistory(history) {
   for (const msg of history) {
     if (msg?.annotations != null) {
       requireValue(msg.role === 'assistant', 'citations require an assistant');
-      annotations(msg.annotations, msg.content);
+      annotations(msg.annotations, msg.content, MAX_HISTORY_CITATIONS);
     }
     if (msg?.role !== 'assistant') continue;
     const { audio } = msg;
@@ -2319,9 +2331,9 @@ export class ChatClient {
     protocolSha256 = this.protocolSha256, signal, sink } = {}) {
     requireValue(object(input) && typeof includePrompt === 'boolean' && typeof includeTokenIds === 'boolean',
       'invalid preflight arguments');
-    const request = clone(input);
+    const body = cloneRequest({ request: input, include_prompt: includePrompt, include_token_ids: includeTokenIds });
+    const { request } = body;
     checkRequestOptions(request);
-    const body = { request, include_prompt: includePrompt, include_token_ids: includeTokenIds };
     const response = await this.transaction((sdk, abort) => sdk.post('/chat/preflight',
       { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024, 'application/json');
     const interpreted = { ...response.value };
@@ -2364,7 +2376,8 @@ export class ChatClient {
     }
     requireValue(!Object.hasOwn(options, 'receivedSse'), 'receivedSse requires a recovery request');
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
-    const request = clone(input);
+    // A receipt lookup adds q4t_replay_only and its value after validation.
+    const request = cloneRequest(input, receipt?.lookup ? 2 : 0);
     const credentials = checkRequestOptions(request);
     requireValue(Array.isArray(request.messages) && request.messages.length &&
       (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&

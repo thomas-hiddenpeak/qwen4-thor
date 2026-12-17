@@ -336,6 +336,32 @@ test('stored Chat failures and cancellation never return a partial page or retry
   }
 });
 
+test('historical citations use request capacity while JSON and split SSE keep the generation bound', () => {
+  const { id, pages, source } = storedTrace();
+  const ref = { type: 'url_citation', url_citation: { url: 'x:doc', title: '', start_index: 0, end_index: 1 } };
+  const refs = Array(4097).fill(ref);
+  pages[0].data[1].annotations = source[1].annotations = refs;
+  const restored = restoreStoredMessages(id, pages);
+  assert.deepEqual(restored, source);
+  const body = withJsonSchema(makeRequest(restored), { type: 'object' });
+  assert.deepEqual(JSON.parse(stringifyJson(body)).messages.slice(0, -1), source.slice(0, -1));
+  assert.ok(body.messages.at(-1).content.startsWith(source.at(-1).content));
+  refs[4096] = { ...ref, url_citation: { ...ref.url_citation, url: 'relative' } };
+  assert.throws(() => restoreStoredMessages(id, pages), /citation URI/);
+  assert.throws(() => makeRequest(source), /citation URI/);
+  refs[4096] = ref;
+  for (const n of [4096, 4097]) {
+    const msg = { role: 'assistant', content: '答', annotations: refs.slice(0, n) };
+    const events = streamEvents();
+    events.splice(2, 0, event({ annotations: refs.slice(0, 4096) }), event({ annotations: refs.slice(4096, n) }));
+    for (const parse of [() => parseJsonWire(Buffer.from(JSON.stringify(jsonResponse(msg)))),
+      () => parseSseWire(encode(events))]) {
+      if (n === 4096) assert.deepEqual(parse().result.message.annotations, msg.annotations);
+      else assert.throws(parse, /annotation/);
+    }
+  }
+});
+
 test('citation URI must survive tool dispatch, feedback and split SSE', () => {
   const limit = 'x:' + '界'.repeat(2730);
   const ref = { url: limit, title: '', start_index: 1, end_index: 2 };
@@ -1164,6 +1190,33 @@ test('cancel fails locally on invalid credentials or local abort', async () => {
   }
   await assert.rejects(api.cancel(body, { signal: AbortSignal.abort() }), /aborted/);
   assert.equal(requests.length, 0);
+});
+
+test('Chat charges JSON keys, preflight envelope and recovery marker before network I/O', async () => {
+  const valueCount = x => x === null || typeof x !== 'object' ? 1 :
+    1 + Object.values(x).reduce((sum, v) => sum + valueCount(v) + (Array.isArray(x) ? 0 : 1), 0);
+  const input = { ...request(false), store: true, messages: [{ role: 'user', content: [] }] };
+  const padding = input.messages[0].content;
+  // A type-less text part costs three values. Adjust the remainder with name and user.
+  for (const field of ['name', 'user']) {
+    if ((65536 - valueCount(input)) % 3 === 0) break;
+    (field === 'user' ? input : input.messages[0])[field] = 'test';
+  }
+  const part = { text: 'a' };
+  padding.push(...Array((65536 - valueCount(input)) / 3).fill(part));
+  assert.equal(valueCount(input), 65536);
+  assert.doesNotThrow(() => stringifyJson(input));
+  const { api, requests } = client(Buffer.from(JSON.stringify(jsonResponse())));
+  await assert.rejects(api.preflight(input), /JSON complexity/);
+  await assert.rejects(api.recoverStoredCompletion(input, creationOptions()), /JSON complexity/);
+  padding.push(part);
+  assert.throws(() => stringifyJson(input), /JSON complexity/);
+  await assert.rejects(api.chat(input), /JSON complexity/);
+  assert.equal(requests.length, 0);
+  padding.pop();
+  await api.chat(input);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(JSON.parse(requests[0].body), input);
 });
 
 test('read-only preflight distinguishes exact, pre-ASR and unbound historical plans', async () => {

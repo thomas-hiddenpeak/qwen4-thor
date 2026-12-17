@@ -32,6 +32,11 @@ except ImportError:
 MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 MAX_EVENT_BYTES = 8 * 1024 * 1024
 MAX_TOOL_CALLS = 128
+_MAX_REQUEST_VALUES = 65536
+_MAX_GENERATED_CITATIONS = 4096
+# One minimal Chat envelope costs 10 JSON values, including object keys.
+# Each complete url_citation adds 13. dump_json checks the whole request.
+_MAX_HISTORY_CITATIONS = (_MAX_REQUEST_VALUES - 10) // 13
 MAX_REQUEST_TIMEOUT_MS = 10_800_000
 DEFAULT_REQUEST_TIMEOUT_MS = 120_000
 NETWORK_GRACE_SECONDS = 10
@@ -117,7 +122,7 @@ def dump_json(value, *, max_bytes=16 * 1024 * 1024):
     def encode(item, depth=0):
         nonlocal nodes
         nodes += 1
-        require(depth <= 64 and nodes <= 65536, "JSON complexity limit")
+        require(depth <= 64 and nodes <= _MAX_REQUEST_VALUES, "JSON complexity limit")
         if item is None: return "null"
         if type(item) is bool: return "true" if item else "false"
         if isinstance(item, str):
@@ -319,8 +324,8 @@ def _citation_length(content):
     return length
 
 
-def _annotations(value, content):
-    require(isinstance(value, list) and len(value) <= 4096,
+def _annotations(value, content, *, limit=_MAX_GENERATED_CITATIONS):
+    require(isinstance(value, list) and len(value) <= limit,
             "invalid annotation list")
     length = _citation_length(content) if value else 0
     for annotation in value:
@@ -1499,7 +1504,7 @@ class _ChoiceStream:
             require(isinstance(delta["annotations"], list), "invalid annotation delta")
             if self.annotations is None:
                 self.annotations = []
-            require(len(self.annotations) + len(delta["annotations"]) <= 4096,
+            require(len(self.annotations) + len(delta["annotations"]) <= _MAX_GENERATED_CITATIONS,
                     "annotation capacity exceeded")
             self.annotations.extend(deepcopy(delta["annotations"]))
         if delta.get("refusal") is not None:
@@ -2025,7 +2030,8 @@ def _project_saved_history(history):
             continue
         if message.get("annotations") is not None:
             require(message.get("role") == "assistant", "citations require an assistant")
-            _annotations(message["annotations"], message.get("content"))
+            _annotations(message["annotations"], message.get("content"),
+                         limit=_MAX_HISTORY_CITATIONS)
         if message.get("role") != "assistant":
             continue
         audio = message.get("audio")

@@ -1,0 +1,314 @@
+{
+  "0": {
+    "sha256": "3076f78cf5ca1350de7f7c33c4c0fd3fcfb7593320780dbea7b1916e9a7476e2",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "ok",
+    "before_node": "ok",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "1": {
+    "sha256": "2f36ba007ed441856114a066481be21eaaf310b64d05fae95a698d24a5d33abe",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "ok",
+    "before_node": "ok",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "4096": {
+    "sha256": "b8ca311669f228b9f6f7d0f9d0a4faf2cbc9969674f3851d0df1cdc72a448852",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "ok",
+    "before_node": "ok",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "4097": {
+    "sha256": "398749af98eff40857c1992d9d8806647d44bd320b922dee668c3775405faa20",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "4800": {
+    "sha256": "aeb7bfa56121be0385a73358862d67afc4f3f6447f466e7587e359d5d59b7d48",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "5036": {
+    "sha256": "c5e8c55ec69704c895ee05a0f19ef3e803c8fd53166f04ddd59f49c456a083c6",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "5040": {
+    "sha256": "1714ac3bff52629f43db0e0fb16e7d10e66b4e3cb9b011586bfa7a46d2c3b630",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 489003",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 488989",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "invalid JSON: JSON complexity limit",
+    "after_node": "JSON complexity limit"
+  },
+  "5041": {
+    "sha256": "02dd545f51ee8e4d64b37cc07f051428bb882609d82f353f2a4edb55c4ca61ec",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 488996",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 489000",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "invalid annotation list",
+    "after_node": "invalid annotation list"
+  },
+  "preflight-full": {
+    "sha256": "7184d29631627d73f90829710c8258e939c63f9491572f65cfe253e9d6012984",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "chat-full": {
+    "sha256": "249e1c5f5bdfa3d05345ec4f7c5a92beb02132fed91efc7e9788f3cce8e95e2f",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 488987",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "one-over": {
+    "sha256": "091deca5b418b6cfa89b1e186ae5a7f191df4c70dc8dd39a05ef27c22c1c6cde",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 488989",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 488983",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "invalid JSON: JSON complexity limit",
+    "after_node": "JSON complexity limit"
+  },
+  "split": {
+    "sha256": "2ff11d09b8bb49e360869478a93ebf245102b18d447c7d4cd68f36425f43e02f",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "ok",
+    "before_node": "ok",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "split-over": {
+    "sha256": "de198e9d3659167ddc0ae5ebcfda6d831a4608e0737267abeba893aca32fa7b8",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 489007",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "JSON parse error: JSON value limit at offset 489004",
+          "type": "invalid_request_error",
+          "code": "invalid_json",
+          "param": null
+        }
+      }
+    },
+    "before_python": "invalid JSON: JSON complexity limit",
+    "before_node": "ok",
+    "after_python": "invalid JSON: JSON complexity limit",
+    "after_node": "JSON complexity limit"
+  },
+  "parts": {
+    "sha256": "7edcca3ee5f7ab7faec5067e5ada585eb93117363560cbaacd1813da02a4910d",
+    "chat": {
+      "accepted": true
+    },
+    "preflight": {
+      "accepted": true
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "ok",
+    "after_node": "ok"
+  },
+  "uri": {
+    "sha256": "c257da50ba0bb6965cd36039de84e6509689299e7e4dc427f918f1379cf67ebe",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "citation URL must be a bounded absolute URI",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "messages[0].annotations[4096].url_citation.url"
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "citation URL must be a bounded absolute URI",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "messages[0].annotations[4096].url_citation.url"
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "invalid citation URI",
+    "after_node": "invalid citation URI"
+  },
+  "end": {
+    "sha256": "8376791225109db7477d4fc4395d115d6855894a62c161e89baf1a024c6759d4",
+    "chat": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "citation offset is outside original content characters",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "messages[0].annotations[4096].url_citation.end_index"
+        }
+      }
+    },
+    "preflight": {
+      "accepted": false,
+      "response": {
+        "error": {
+          "message": "citation offset is outside original content characters",
+          "type": "invalid_request_error",
+          "code": "invalid_request",
+          "param": "messages[0].annotations[4096].url_citation.end_index"
+        }
+      }
+    },
+    "before_python": "invalid annotation list",
+    "before_node": "invalid annotation list",
+    "after_python": "citation offsets outside original text",
+    "after_node": "citation offsets outside original text"
+  }
+}
