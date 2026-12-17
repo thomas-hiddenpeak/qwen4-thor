@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "Files read and receipt handoff across two pinned CPU builds over native TLS, no installed pair or runtime change",
+  "inputs": {
+    "docs/evidence/serve-file-list-memory-20261217/change-validation.json": "bfeadaf7037f535d592489217b80ae67ec6759adc1d4965793bdbd600bd47bce",
+    "docs/evidence/serve-file-list-memory-20261217/native.json": "ea14902f4d2b15c40659c39e6bda721b764660a6fb3b9307449f3d7158517ef1",
+    "docs/evidence/serve-file-list-memory-20261217/sources.json.gz": "0199dd11178e37dda6a18bbd05dbcc07bd3c24adf302b3c0214b1aebb9b0c3fd",
+    "docs/evidence/serve-file-list-memory-20261217/unit.json.gz": "9ff2ca230d5295a0eef398b2d9940f01a507b03c06b290c9ea801aa04fe4b037",
+    "docs/evidence/serve-file-receipt-handoff-20261217/change-validation.json": "594e5b10dc9272b31a1311c158cfbf0ede99de877b22f01d9eb749dce14aa771",
+    "docs/evidence/serve-file-receipt-handoff-20261217/driver.py": "6f9c928ab200a7f722185e636efd665bcdd7257c1fc4beb41d9b6a0ee7d96301",
+    "docs/evidence/serve-file-recovery-20261217/build.json.gz": "d3184fae9fd0158c2378ad31380e657f42285e23834df0ee4ffc1278233b6eaf",
+    "docs/evidence/serve-file-recovery-20261217/change-validation.json": "736d8065fefd4bbca269b09b18b429c617807bade56fb15eda3552feb30f4c54",
+    "docs/evidence/serve-file-recovery-20261217/fixture.py": "9d69c9c51874b1275f3daffd6f13174442b94abb387f64fa59443c9611b141d7",
+    "docs/evidence/serve-file-recovery-20261217/host.cpp": "7d52a61273af35633f8065fb7873bbbe3cd4c7023c351e854cd94731154b051f",
+    "docs/evidence/serve-file-recovery-20261217/observation.json.gz": "e56fccd05f2c395949e77c9570ed49ae541cd26d12aab41ac2d3cfd326ccb78a",
+    "tests/files_api_fixture.cpp": "9badcca400818ac7391e71c54dbc2df08a697694f6d5a82f11f96ecd9a3754b1",
+    "tools/ci/release_evidence.py": "a83a067485f01d0e33ecc3c75a09793f064d8e793a18c9c5a87d539c6cdebd65",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/creation_recovery_matrix.py": "883573c48d420c74c0dc2de51024df71d7d89d7916b68a61fca82dde36bccfe0",
+    "tools/serve_audit/file_receipt_handoff.py": "354fda03f00f67b84900f41e85d912b56f5d894f34e75156c59a3e1b128d38d3",
+    "tools/serve_recovery/native_ingress.py": "485e06a25f1faaf8a049a751194a998b936ae2e5a950e188b1f9c7f7d13f8e27",
+    "tools/serve_recovery/test_native_access.py": "74131feb66280716b90f62d08e6bc3c41daa16d4c992ad9931d8396dc6071178",
+    "tools/serve_responses/test_files_transport.py": "543dfda1b0eacb350e1eb8b018698a2242d941a388acf8400af119fcb0292e91"
+  },
+  "artifacts": {
+    "docs/evidence/serve-file-source-handoff-20261217/README.md": "0f0cfebaef85599b4ab1cd317976ac7cf646e5658be08d900f8da3cd6984cb3e",
+    "docs/evidence/serve-file-source-handoff-20261217/base.txt": "58377cd726dfa5aebe85c78a5145ae9890fa29fd8d304445c36e71e6636e9d24",
+    "docs/evidence/serve-file-source-handoff-20261217/build.log": "87f542196555e7c941980b86b720ff2fd518e98abc3635526963371830a96a6a",
+    "docs/evidence/serve-file-source-handoff-20261217/build.py": "f96fc46c9c313c0bad0dbba05d02ef3347a2f3aacc58364693c5c4c5e34235df",
+    "docs/evidence/serve-file-source-handoff-20261217/driver.py": "625c6c21204bf2bf5b320d60e4a0ffa39546e926f8194cab566097124c84483a",
+    "docs/evidence/serve-file-source-handoff-20261217/host-link.json": "0aaf4e126567466933c76d6d3fa8cf49e58a6f10daaece1b2dbcaff8a9a286fe",
+    "docs/evidence/serve-file-source-handoff-20261217/lease.json": "102f136e3a7eeb657e943aed604aea982a963d4e3382ca4fad612118d1fc14b0",
+    "docs/evidence/serve-file-source-handoff-20261217/nvml-queries.jsonl": "8fe8b3f35f54b09673ba0bea1cd402f3688a459f823aff9257e8418eebbaeeb2",
+    "docs/evidence/serve-file-source-handoff-20261217/observations.json.gz": "881bfe4303b5a9c6057c7ad66630cc55d58f8001cdd72e8a3865c25bb72188f8",
+    "docs/evidence/serve-file-source-handoff-20261217/review.json.gz": "ae2827a2ec6e5d284e3037d72b0819356c3d648eb8ef24f9a43798c02eed464f",
+    "docs/evidence/serve-file-source-handoff-20261217/verify.py": "77bd5aba25c2552c18952616b671c0f27e08fd85f1f5431895a3f59de6d17215"
+  },
+  "verify": "docs/evidence/serve-file-source-handoff-20261217/verify.py"
+}
