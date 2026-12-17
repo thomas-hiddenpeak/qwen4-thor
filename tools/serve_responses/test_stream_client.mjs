@@ -60,7 +60,7 @@ test('stored append matches order, function output, references and text without 
   const signal = new AbortController().signal;
   const client = { async post(path, options) {
     assert.equal(path, writePath.slice(3));
-    assert.deepEqual(options, { maxRetries: 0, headers: { 'Idempotency-Key': 'test-key' },
+    assert.deepEqual(options, { maxRetries: 0, fetchOptions: { redirect: 'error' }, headers: { 'Idempotency-Key': 'test-key' },
       signal, body: { ...request, q4t_replay_only: true } });
     return reply;
   } };
@@ -194,6 +194,21 @@ test('Chat metadata receipt preserves raw history selection and never falls back
   }
 });
 
+test('fetch defaults cannot replace a marked request or its cancellation signal', async () => {
+  const body = { background: true, input: 'Q' };
+  const params = { responseId: 'resp_a' };
+  for (const key of ['method', 'headers', 'body', 'signal']) {
+    const stop = () => assert.fail('unexpected transport call');
+    const client = { fetchOptions: { [key]: undefined }, post: stop,
+      responses: { create: stop, retrieve: stop, cancel: stop } };
+    const expected = { name: ResponseStreamProtocolError.name, message: /fetch override/ };
+    await assert.rejects(recoverStoredWrite(client, writePath, {items: []}, writeOptions()), expected);
+    await assert.rejects(recoverStoredResponse(client, body, lookup), expected);
+    await assert.rejects(retrieveStoredResponse(client, body, params), expected);
+    await assert.rejects(cancelBackgroundResponse(client, body, params), expected);
+  }
+});
+
 test('no implicit query or fragment on Responses lookup, retrieval or cancel', async () => {
   const body = { background: true, input: 'Q' };
   const params = { responseId: 'resp_a' };
@@ -299,7 +314,7 @@ test('cancellation returns a checked snapshot or the original error without a fo
     let sent = 0;
     const client = { responses: { cancel: async (...args) => {
       assert.equal(++sent, 1);
-      assert.deepEqual(args, ['resp_a', {maxRetries: 0, signal,
+      assert.deepEqual(args, ['resp_a', {maxRetries: 0, signal, fetchOptions: {redirect: 'error'},
         headers: {'OpenAI-Beta': 'responses_multi_agent=v1'}}]);
       request.metadata.job = 'changed';
       if (failure === lost) throw lost;
@@ -322,6 +337,7 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
     assert.deepEqual(query, {include: ['file_search_call.results']});
     assert.deepEqual(options.headers, {'OpenAI-Beta': 'responses_multi_agent=v1'});
     assert.equal(options.maxRetries, 0);
+    assert.equal(options.fetchOptions.redirect, 'error');
     assert.equal(options.signal, signal);
     request.metadata.job = 'changed';
     return { id, object: 'response', background: true, store: true, status: 'in_progress',
@@ -364,6 +380,7 @@ test('only the original operation can yield a pending ID', async () => {
     const client = { responses: { create: async (body, options) => {
       assert.equal(++attempts, 1);
       assert.equal(options.maxRetries, 0);
+    assert.equal(options.fetchOptions.redirect, 'error');
       assert.deepEqual(body, { ...request, q4t_replay_only: true });
       return { ...pending, ...fields };
     } } };

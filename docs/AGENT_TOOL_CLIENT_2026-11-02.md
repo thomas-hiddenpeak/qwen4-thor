@@ -18,6 +18,8 @@
 
 ## 从已存 Chat 恢复输入历史
 
+独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。直接配置最终服务地址。不要在 Node 的 `fetchOptions` 中覆盖请求方法、正文、请求头和取消信号。取消中断后先按原 ID 读取状态。
+
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。服务地址可含网关路径前缀。省略基础地址中的查询串和片段、SDK 默认查询和 Python HTTP 客户端的默认 `params`。读取需要的额外字段时用 `retrieval_include` 或 `retrievalInclude`。
 
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。可使用带前缀的服务地址。基础地址不要带查询串或片段，也不要给 SDK 设置默认查询参数。传入原写入的完整目标、键和正文。
@@ -80,7 +82,7 @@ const { completion, messages, historyId } = await api.storedTurn(
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-response-control-targets-20261218/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-sdk-replay-redirects-20261218/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

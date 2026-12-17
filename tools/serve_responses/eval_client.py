@@ -119,7 +119,7 @@ def _lookup(target, request, key, capabilities):
     # Use the SDK's JSON transport directly. Named create methods can drop
     # extensions or translate fields before constructing their request body.
     options = dict(cast_to=object, body=dict(deepcopy(request), q4t_replay_only=True),
-                   options={"headers": {"Idempotency-Key": key}})
+                   options={"headers": {"Idempotency-Key": key}, "follow_redirects": False})
     return options, parent, runs is not None
 
 
@@ -135,17 +135,25 @@ def _recovered(value, parent, run):
     return result
 
 
+def _receipt_client(client):
+    lookup = client.with_options(max_retries=0)
+    if ("?" in str(lookup.base_url) or "#" in str(lookup.base_url) or lookup.default_query
+            or getattr(lookup._client, "params", None)):
+        raise ValueError("Unexpected SDK query on Evals lookup")
+    return lookup
+
+
 def recover_eval_write(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Look up an original keyed POST once and return the current owned resource."""
     options, parent, run = _lookup(target, request, key, capabilities)
-    value = client.with_options(max_retries=0).post(target[3:], **options)
+    value = _receipt_client(client).post(target[3:], **options)
     return _recovered(value, parent, run)
 
 
 async def recover_eval_write_async(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Async lookup with no automatic retry or fallback to the original mutation."""
     options, parent, run = _lookup(target, request, key, capabilities)
-    value = await client.with_options(max_retries=0).post(target[3:], **options)
+    value = await _receipt_client(client).post(target[3:], **options)
     return _recovered(value, parent, run)
 
 

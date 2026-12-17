@@ -240,6 +240,38 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                         await recover_stored_write_async(client, target, body, **self.options())
                     lookup.post.assert_not_called()
 
+    async def test_private_request_disables_redirects_without_changing_shared_transport(self):
+        from unittest.mock import AsyncMock, Mock
+        client = Mock()
+        http = SimpleNamespace(params={}, follow_redirects=True)
+        reply = dict(id='conv_test', object='conversation', created_at=1, metadata={})
+        for asynchronous in (False, True):
+            send = (AsyncMock if asynchronous else Mock)(return_value=reply)
+            private = SimpleNamespace(request=send, _client=http)
+            options = SimpleNamespace(follow_redirects=None)
+            private.post = lambda path, **kw: private.request(kw['cast_to'], options, stream=False)
+            client.with_options.return_value = private
+            if asynchronous:
+                value = await recover_stored_write_async(client, self.root, {}, **self.options())
+            else:
+                value = recover_stored_write(client, self.root, {}, **self.options())
+            self.assertEqual(value, reply)
+            self.assertIs(options.follow_redirects, False)
+            send.assert_called_once_with(object, options, stream=False)
+            self.assertIs(http.follow_redirects, True)
+            client.request.assert_not_called()
+
+    def test_refuse_unisolated_sdk_or_unknown_redirect_option(self):
+        from unittest.mock import Mock
+        client = Mock()
+        private = SimpleNamespace(request=Mock())
+        private.post = lambda path, **kw: private.request(kw['cast_to'], object())
+        for copy in (client, private):
+            client.with_options.return_value = copy
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.root, {}, **self.options())
+        client.post.assert_not_called()
+
     async def test_transport_params_cannot_change_a_write_receipt(self):
         from unittest.mock import Mock
         client = Mock()

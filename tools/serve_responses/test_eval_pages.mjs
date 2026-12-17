@@ -25,6 +25,7 @@ function actor(responses) {
     assert.equal(init.method, row.method);
     assert.equal(url.pathname, row.path);
     if (row.lookup) {
+      assert.equal(init.redirect, 'error');
       assert.equal(new Headers(init.headers).get('Idempotency-Key'), 'original-1');
       assert.deepEqual(JSON.parse(init.body), {name: 'first', q4t_replay_only: true});
     }
@@ -201,6 +202,12 @@ const lookup = {key: 'original-1', capabilities: {evals: {write_receipts: receip
 const body = Object.freeze({name: 'first', toJSON() { return {name: this.name}; }});
 const writes = rows.filter(r => r.method === 'POST').slice(0, 3);
 const recover = row => recoverEvalWrite(actor([{...row, lookup: true}]), row.path, body, lookup);
+for (const overrides of [{baseURL: 'http://localhost/v1?tenant=x'}, {defaultQuery: {extra: '1'}},
+    ...['method', 'headers', 'body', 'signal'].map(k => ({fetchOptions: {[k]: undefined}}))]) {
+  const sdk = new OpenAI({apiKey: 'offline', baseURL: 'http://localhost/v1', ...overrides,
+    fetch: () => assert.fail('unexpected request')});
+  await assert.rejects(recoverEvalWrite(sdk, '/v1/evals', body, lookup), /Unexpected SDK override/);
+}
 const beforeLookup = sent;
 for (const row of writes) assert.deepEqual(await recover({...row, status: 200}), row.reply);
 for (const [path, request, override] of [
