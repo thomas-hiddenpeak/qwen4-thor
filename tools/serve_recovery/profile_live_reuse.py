@@ -2219,6 +2219,42 @@ INTEGRATED_RELEASES = {
             'primary': 'c0e538e4b99543f793854a6ada35f9a8563d398fe256f626f23429fc4a4eeb1d',
             'light': 'd784fcdf36c12b7156c2cb73c233e2a9dcb8c55651f8b358369d0e30e6d405f6'
         }
+    },
+    'q4t-profile-business-v226': {
+        'parent': 'q4t-profile-business-v224',
+        'retain_workers': True,
+        'stored_write_receipts': True,
+        'format': 'q4t-combined-delivery-fallback-v1',
+        'label': 'ACCEPT_COMBINED_DELIVERY_FALLBACK_TLS_PRIMARY_LIGHT',
+        'receipt': 'combined-delivery-fallback.json',
+        'acceptance': '0746cd14ae44cb0dfcbd1b11236b07e53be89c9472d7fa1669e068d194dd5ec7',
+        'ingress': 'f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd',
+        'witnesses': {
+            'primary': '6dd78c56621cdae9745eddfaa8166b4c6aadf48074da0dcdc5ab4ffb0d1742c6',
+            'light': '60aff9dbbd92ac70fd2ad6ee78435a1b499bc917388cd5a8b795a64beb162cb2'
+        },
+        'reviewed': {
+            'primary': '3558d0e29a6d3d74e8b010c898d3db4ceb50137511b58ae6e28fba023349cb3c',
+            'light': '6313b5f0e3763ae43b85e4bbff218f185280ad2829cee51dc0842ea66baf0133'
+        }
+    },
+    'q4t-profile-business-v227': {
+        'parent': 'q4t-profile-business-v225',
+        'retain_workers': True,
+        'stored_write_receipts': True,
+        'format': 'q4t-combined-delivery-primary-v1',
+        'label': 'ACCEPT_COMBINED_DELIVERY_PRIMARY_TLS_PRIMARY_LIGHT',
+        'receipt': 'combined-delivery-primary.json',
+        'acceptance': 'e177173a3eaca79ce67e3c2bfae502f77a6ce63efecd0ff3866be711da9819c8',
+        'ingress': 'f31c816467427c9bdb9efb480411cb36a6d32823960a3519ee042ce1823fa2dd',
+        'witnesses': {
+            'primary': '8a6bdfb5acf4bfb22c7b49c46a0398ba26d112487a2b51fe464bd5b613484882',
+            'light': '0d57c2d5f06299d6bf911afee3e62f53adb14c9ab8e0de59cabf0b2397676774'
+        },
+        'reviewed': {
+            'primary': '3fdfe53cad2d893681ea53a49491ebe58feb439fe8c8e85e5d72eaf8e07643fb',
+            'light': '10d9cf7a819edc18ed3756925ac4ccb0370a6e7d7bbb00affefbc7b0fd9c9d25'
+        }
     }
 }
 PACKAGED_RELEASES = CONTAINER_GRANT_PROFILES | INTEGRATED_RELEASES
@@ -3157,6 +3193,59 @@ def layer_file_inputs(previous):
         'timeline': 'movie', 'background': 'black', 'frozen_conversion': 'q4t.cpu_video_png.v9'}))
 
 
+def stored_write_sections(before, *, reverse=False):
+    """Apply or undo exactly the qualified receipt and program declarations."""
+    lookup = dict(header='Idempotency-Key', lookup_field='q4t_replay_only',
+                  lookup_value=True, retention_seconds=86400,
+                  missing_receipt='stored_write_outcome_unknown')
+    keyed = dict(lookup, match='same_client_key_target_and_body')
+    resource = dict(keyed, replay='current_resource')
+    retry = dict(header='X-Stainless-Retry-Count', status=409)
+
+    def extend(section, **fields):
+        ledger.require(type(section) is dict, 'missing stored write or program declaration')
+        if reverse:
+            ledger.require(all(ledger.canonical(section.get(key)) == ledger.canonical(value)
+                               for key, value in fields.items()),
+                           'unreviewed stored write or program state capability change')
+            return {key: value for key, value in section.items() if key not in fields}
+        ledger.require(not fields.keys() & section.keys(),
+                       'expected unextended stored write and program declarations')
+        return dict(section, **fields)
+
+    responses = extend(
+        before.get('responses'),
+        creation_retry=dict(retry, positive_count='stateless_foreground_only',
+                            code='response_creation_outcome_unknown',
+                            request_id_is_response_id=False,
+                            protected=['store', 'background', 'conversation',
+                                       'previous_response_id', 'prompt', 'tools',
+                                       'multi_agent', 'q4t_audio']),
+        creation_receipt=dict(keyed, requires_store=True,
+                              recovery='retrieve_original_resource_or_stream'))
+    responses['programmatic_tools'] = extend(
+        responses.get('programmatic_tools'), inline_file_output='data_url',
+        max_vm_output_bytes=1048576, program_state_versions=[1, 2],
+        new_program_state_version=2)
+    application = extend(
+        before.get('application_state'),
+        stored_chat_creation_retry=dict(
+            retry, condition='positive_count_and_store_true_without_key',
+            code='stored_chat_outcome_unknown', idempotency_key=True,
+            action='retrieve_by_existing_identity_without_replay'),
+        stored_chat_creation_receipt=dict(
+            lookup, requires_store=True, claim_before_preparation=True,
+            replay='stored_completion', stream='reconstructed_deltas'),
+        stored_write_receipts=dict(
+            keyed, post_paths=['/v1/conversations', '/v1/conversations/{conversation_id}',
+                               '/v1/conversations/{conversation_id}/items',
+                               '/v1/chat/completions/{completion_id}']))
+    evals = extend(before.get('evals'), write_receipts=dict(
+        resource, post_paths=['/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs']))
+    return dict(responses=responses, application_state=application, evals=evals,
+                batches=extend(before.get('batches'), creation_receipt=resource))
+
+
 def legacy_parallel_extension(before, after):
     """Keep serial replies by default and change only explicit parallel calls."""
     serial = dict(profile='q4t-legacy-functions-v1', definitions='functions',
@@ -4000,7 +4089,12 @@ def format_for(capabilities, evidence=None):
             same_role = any(measured == digest and
                             previous.get(parent_receipt) == parent_witnesses[role]
                             for role, digest in witnesses.items())
-            ledger.require(same_role and format_for(capabilities, previous) == parent,
+            # Older qualifications compare the entire Evals declaration. Only
+            # the release that introduced these fields can undo its additions.
+            earlier = capabilities
+            if INTEGRATED_RELEASES.get(record, {}).get('stored_write_receipts'):
+                earlier = dict(capabilities, **stored_write_sections(capabilities, reverse=True))
+            ledger.require(same_role and format_for(earlier, previous) == parent,
                            'business updates need their measured predecessor capacity')
             return record
     if EVAL_RUN_FROZEN_RANGE_RECEIPT in (evidence or {}):
@@ -4961,6 +5055,12 @@ def _reuse_envelope(value, prior, prior_digest):
         previous_format, reviewed, added, receipt = predecessors[value['format']]
         changed = {'protocol_source_sha256'}
         release = INTEGRATED_RELEASES.get(value['format'], {})
+        if release.get('stored_write_receipts'):
+            sections = stored_write_sections(before)
+            ledger.require(all(ledger.canonical(after.get(key)) == ledger.canonical(expected)
+                               for key, expected in sections.items()),
+                           'unreviewed stored write or program state capability change')
+            changed.update(sections)
         if 'runtime_workers' in release:
             changed.update(('chat', 'file_inputs'))
             ledger.require(legacy_parallel_extension(before.get('chat'), after.get('chat')) and

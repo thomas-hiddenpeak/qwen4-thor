@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+[写入恢复与工具状态主备候选](evidence/serve-combined-delivery-20261217/README.md)已从登记的两条父链构建。各 93 项合同通过。四次实机启动共 52 条 TLS 请求和 14 次生成，主备能接续 v1、v2，旧包拒绝 v2。候选借助同批回退包恢复。设备保持 rev792 停止态。阶段 CI、封包后查回与调用方、项目六向续读和托管回退通过后才可登记。
+
 [独立回退源码预检](evidence/serve-rollback-sources-20261217/README.md)已核对 #792 合入点 `9d895dd79`。3 个 Evals 文件中的 6 处原有差异完整保留，新版阈值与回执修复同时进入两棵候选树。22 项工具测试通过。两组 CPU 进程双向查回均只保留一次运行。没有构建或切换正式包。设备仍为停止态 rev792。
 
 [Batch 创建与路径前缀恢复](evidence/serve-batch-write-recovery-20261217/README.md)通过 L2。原生对照中 6 个请求从 5 次执行降为 1 次。首次实机 25 条 TLS 验证删文件后查回和 Evals 评分。修复配置前缀丢键后，另用 19 条 TLS 验证 Batch、Chat、Responses 和 Evals 查回。两轮都只计 1 次 Batch 用量。设备 rev792 未变。启用需同时更新引擎和入口，旧写入不补发回执。

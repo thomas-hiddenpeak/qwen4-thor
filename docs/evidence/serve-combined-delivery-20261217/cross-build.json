@@ -1,0 +1,148 @@
+{
+  "primary": {
+    "pending": {
+      "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+      "linked": {
+        "libq4t_server.a": "bedad16d238d22514f1cf149779de2b3934af284f0bf22c78817cb33537637a5",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+        "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "3df7fba4fc14059f25eb5840fc7613bbbebfab68970ca2ec4752d35429d3bd9d",
+      "flags": "140844f22a621713c915f1260213d5801797e4818700c9a50188cdac5a569e70",
+      "source": "b5fc6556a77102551fe49db0fc16a9142651b5ee0fb0b4e64beb85da0c9fef27",
+      "binary": "64defd9e23493226474fa92bed15f02e7766412c7ee5ae3456d6c55dc1b3c3f4"
+    },
+    "handoff": {
+      "engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+      "linked": {
+        "libq4t_server.a": "bedad16d238d22514f1cf149779de2b3934af284f0bf22c78817cb33537637a5",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+        "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "ef8a95a7017c1ed489994919150617651d0c819e7137becabf06d41b7947cf05",
+      "flags": "140844f22a621713c915f1260213d5801797e4818700c9a50188cdac5a569e70",
+      "source": "b5fc6556a77102551fe49db0fc16a9142651b5ee0fb0b4e64beb85da0c9fef27",
+      "binary": "b281778bfe9d7b2b54cc5b1d0d5165a600cbfbd4a7178cfd04f5a2e548f1d9f8"
+    }
+  },
+  "fallback": {
+    "pending": {
+      "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+      "linked": {
+        "libq4t_server.a": "c7ee37ecd3d0546510fc1412a1352a3575b17ff13a27bbcd0eaa2aeb128a7482",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "f223a62b7ad2d50d325086af31de50ccd9d6152d779566b75782a3f72fe9faee",
+        "q4t-regex/libq4t_regex.a": "9dfc73bc2c114c114f44f26cc1f93e9b05a24107f92746a57da97964e02d189c",
+        "libq4t_program_javascript.a": "2dc18ef97abafba420333e7230818fc70ea3ece1c3a0da9a107855ffe5cf9fc3",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "70479ac78863d33fdba199edb08003f41dec1d8bd385ee6342dfae387355f43d",
+        "libq4t_quant.a": "57805dd9bd5fdbc884a7946033878a7b1aa2f4585fe889fae08666e9c162c3eb",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "1cbde43d70e7531433838767e89e6d15b9b86819b7607e79000e67568bf1ae85",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "3df7fba4fc14059f25eb5840fc7613bbbebfab68970ca2ec4752d35429d3bd9d",
+      "flags": "55bd898c82232ce3bc2567597bb7c6d4bbcc64af5f26206f9f961174bede9e8d",
+      "source": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d",
+      "binary": "67c90b589af5fc6a981a2f48ae15c24febb34546f9972596b7902cb54182edb7"
+    },
+    "handoff": {
+      "engine": "5c2b51601fe12310ea1f6cb668dd734ef102c41f363506bc9da96b5a629808be",
+      "linked": {
+        "libq4t_server.a": "c7ee37ecd3d0546510fc1412a1352a3575b17ff13a27bbcd0eaa2aeb128a7482",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "f223a62b7ad2d50d325086af31de50ccd9d6152d779566b75782a3f72fe9faee",
+        "q4t-regex/libq4t_regex.a": "9dfc73bc2c114c114f44f26cc1f93e9b05a24107f92746a57da97964e02d189c",
+        "libq4t_program_javascript.a": "2dc18ef97abafba420333e7230818fc70ea3ece1c3a0da9a107855ffe5cf9fc3",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "70479ac78863d33fdba199edb08003f41dec1d8bd385ee6342dfae387355f43d",
+        "libq4t_quant.a": "57805dd9bd5fdbc884a7946033878a7b1aa2f4585fe889fae08666e9c162c3eb",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "1cbde43d70e7531433838767e89e6d15b9b86819b7607e79000e67568bf1ae85",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "ef8a95a7017c1ed489994919150617651d0c819e7137becabf06d41b7947cf05",
+      "flags": "55bd898c82232ce3bc2567597bb7c6d4bbcc64af5f26206f9f961174bede9e8d",
+      "source": "c5f889d513de393ab35e9c4620c0b49e5220a96de54b1e3d88efdc76b39a2b5d",
+      "binary": "2524140f961572cda21379d2d6bcd2872142938683b159b369f125bb98b9db45"
+    }
+  },
+  "old-primary": {
+    "pending": {
+      "engine": "4db84ea677b2de1daa122d489a899dadad27d51858cdaa1b751e7a61a78bac20",
+      "linked": {
+        "libq4t_server.a": "74a4dbf7b7cc2969830f5df56dee2d171dea8a78171148d0e4927c071d331616",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+        "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+        "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+        "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "3df7fba4fc14059f25eb5840fc7613bbbebfab68970ca2ec4752d35429d3bd9d",
+      "flags": "06311ff370bf9b9e960c39dd8f4959c34ca5268bf2d6f446bd0c487acb3dd21b",
+      "source": "d01a350444d806034bb85726db14ac5d0f595882119c7a0ba298bae5762d305e",
+      "binary": "2fae7314c49a7aefff6de2b3f7d6c7420f289441bf1bc73ad7299af7907d8a51"
+    }
+  },
+  "old-fallback": {
+    "pending": {
+      "engine": "e840a3917938cbc284c4ea42fcce06ceed4d7a2383ac6c8a41e32d1fd15745de",
+      "linked": {
+        "libq4t_server.a": "20019c92f20243b5a5233c80ff7eb40afa7759610dcc1536a70fbf343032a598",
+        "_deps/q4t_xgrammar-build/libxgrammar.a": "f223a62b7ad2d50d325086af31de50ccd9d6152d779566b75782a3f72fe9faee",
+        "q4t-regex/libq4t_regex.a": "9dfc73bc2c114c114f44f26cc1f93e9b05a24107f92746a57da97964e02d189c",
+        "libq4t_program_javascript.a": "2dc18ef97abafba420333e7230818fc70ea3ece1c3a0da9a107855ffe5cf9fc3",
+        "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+        "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+        "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+        "libq4t_model.a": "70479ac78863d33fdba199edb08003f41dec1d8bd385ee6342dfae387355f43d",
+        "libq4t_quant.a": "57805dd9bd5fdbc884a7946033878a7b1aa2f4585fe889fae08666e9c162c3eb",
+        "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+        "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+        "libq4t_ple.a": "1cbde43d70e7531433838767e89e6d15b9b86819b7607e79000e67568bf1ae85",
+        "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+      },
+      "driver": "3df7fba4fc14059f25eb5840fc7613bbbebfab68970ca2ec4752d35429d3bd9d",
+      "flags": "474d64be0bb65b9c6e6a4a52f5c4bea69285ed03714266fce66e82cec46d2ce5",
+      "source": "8cdd24f546bff06f9330f76cfdef57303a6a9b78fb7c130a4967b9d17339d63e",
+      "binary": "410ed3a63de1290d9627447c71cff032b46217bc449eeeed72a2d59c44aa88ba"
+    }
+  }
+}
