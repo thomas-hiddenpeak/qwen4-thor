@@ -104,6 +104,8 @@
 
 ## Responses 断线查询客户端与声明
 
+独立包 `343a729e6835` 支持[按原操作键查回四种写入](evidence/serve-stored-write-client-20261217/README.md)。Python 同步、异步和 Node 可以找回会话创建、元数据更新、追加条目及已存 Chat 元数据更新的结果。六版 SDK 共 400 次模拟查询，每次仅发送一个带查询标记的 POST。L1 通过。依赖服务端声明写回执，设备 rev792 保持原状。
+
 独立包 `99f39a44f7f3` 在[分派函数前检查默认参数](evidence/serve-reader-implicit-arguments-20261217/README.md)，包括命名空间、动态替换和搜索结果。六版 SDK 对照 177 个原生案例，3,540 次普通与流式读取均一致，修复旧版 1,280 次误收。L1 通过。设备 rev792 未变。
 
 [项目回答断线核对](evidence/serve-project-answer-prefix-20261217/README.md)通过 Thor L2。同步 Python 查询在收到 `7` 后退出，换进程以原 ID 取回 `792`，工具只读一次。新任务逐条保存已核对的事件，拒绝改写消息 ID 或文本的结果。旧任务仅能核对当时保存的信息。示例使用完整源码和配套创建回执，设备 rev792 仍为停止态。

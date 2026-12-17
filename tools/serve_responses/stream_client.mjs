@@ -3920,6 +3920,134 @@ const retrievalFields = new Set([
   'code_interpreter_call.outputs', 'reasoning.encrypted_content', 'message.output_text.logprobs',
 ]);
 
+const writeRoot = '/v1/conversations';
+const writeItem = writeRoot + '/{conversation_id}';
+const writeChat = '/v1/chat/completions/{completion_id}';
+
+function writeLookup(target, request, key, capabilities) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid stored write lookup'); };
+  if (typeof target !== 'string' || typeof key !== 'string' || !key.length || key.length > 255 ||
+      /[^!-+\--~]/.test(key)) invalid();
+  const [path, query, ...rest] = target.split('?');
+  const match = /^\/v1\/conversations\/([a-zA-Z0-9_-]{1,128})(\/items)?$/.exec(path);
+  const chat = /^\/v1\/chat\/completions\/([a-zA-Z0-9_-]{1,128})$/.exec(path);
+  if (path !== writeRoot && !match && !chat) invalid();
+  const route = match ? writeItem + (match[2] || '') : chat ? writeChat : writeRoot;
+  const append = route === writeItem + '/items';
+  // Check the selectors without normalizing the query used for identity.
+  if (query !== undefined) {
+    if (!append || rest.length || query.length > 8192 || !/^[a-zA-Z0-9_%=&.\[\]]+$/.test(query)) invalid();
+    const style = new Set();
+    for (const field of query.split('&')) {
+      const [name, value, ...extra] = field.split('=');
+      if (!value || extra.length) invalid();
+      try {
+        style.add(decodeURIComponent(name));
+        if (!retrievalFields.has(decodeURIComponent(value))) invalid();
+      } catch { invalid(); }
+    }
+    if (style.size !== 1 || !(style.has('include') || style.has('include[]'))) invalid();
+  }
+  const receipt = capabilities?.application_state?.stored_write_receipts;
+  if (receipt?.header !== 'Idempotency-Key' || receipt.match !== 'same_client_key_target_and_body' ||
+      receipt.lookup_field !== 'q4t_replay_only' || receipt.lookup_value !== true ||
+      receipt.missing_receipt !== 'stored_write_outcome_unknown' ||
+      !Array.isArray(receipt.post_paths) || !receipt.post_paths.includes(route)) {
+    throw new ResponseStreamProtocolError('Stored write lookup is unavailable');
+  }
+  if (!object(request)) invalid();
+  let original;
+  try { original = structuredClone(request); } catch { invalid(); }
+  if (!object(original) || Object.getPrototypeOf(original) !== Object.prototype ||
+      Object.values(original).some(v => v === undefined)) invalid();
+  if (route === writeRoot ? Object.keys(original).some(k => !['metadata', 'items'].includes(k))
+    : !keys(original, [append ? 'items' : 'metadata'])) invalid();
+  const { items, metadata } = original;
+  if ((append || items != null) && (!Array.isArray(items) || items.length > 20 ||
+      Array.from(items).some(item => !object(item)))) invalid();
+  if (metadata != null && (!object(metadata) || Object.getPrototypeOf(metadata) !== Object.prototype ||
+      Object.keys(metadata).length > 16 ||
+      Object.entries(metadata).some(([k, v]) => codePoints(k) > 64 ||
+        typeof v !== 'string' || codePoints(v) > 512))) invalid();
+  return { route, identifier: match?.[1] ?? chat?.[1], original };
+}
+
+function writeItemMatches(item, source) {
+  const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
+  if (kind === 'item_reference') return item.id === source.id;
+  if (kind === 'compaction_trigger') return item.type === 'compaction';
+  if (item.type !== kind || ['id', 'role', 'call_id', 'name', 'namespace', 'arguments']
+    .some(k => source[k] != null && !isDeepStrictEqual(item[k], source[k]))) return false;
+  if (kind === 'custom_tool_call' && item.input !== source.input) return false;
+  if (['function_call_output', 'custom_tool_call_output'].includes(kind) &&
+      !isDeepStrictEqual(item.output, source.output)) return false;
+  if (kind !== 'message') return true;
+  const expected = source.content;
+  if (typeof expected === 'string') {
+    return isDeepStrictEqual(item.content, [{ type: 'input_text', text: expected }]);
+  }
+  return Array.isArray(expected) && Array.isArray(item.content) &&
+    expected.length === item.content.length && Array.from(expected).every((a, i) => {
+      const b = item.content[i];
+      return object(a) && object(b) && a.type &&
+        ['type', 'text', 'refusal'].every(k => (a[k] ?? null) === (b[k] ?? null));
+    });
+}
+
+function writeReceipt(reply, { route, identifier, original }) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Stored write receipt differs from operation'); };
+  if (!object(reply)) invalid();
+  if (route === writeItem + '/items') {
+    if (reply.object !== 'list' || reply.has_more !== false || !Array.isArray(reply.data) ||
+        reply.data.length !== original.items.length) invalid();
+    const ids = [];
+    for (const [i, row] of reply.data.entries()) {
+      if (!object(row) || typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) ||
+          ids.includes(row.id) || !shortText(row.type, 128) || !writeItemMatches(row, original.items[i])) invalid();
+      ids.push(row.id);
+    }
+    if (reply.first_id !== (ids[0] ?? '') || reply.last_id !== (ids.at(-1) ?? '')) invalid();
+  } else {
+    const chat = route === writeChat;
+    const metadata = original.metadata ?? (chat ? null : {});
+    if (reply.object !== (chat ? 'chat.completion' : 'conversation') ||
+        !validSequence(reply[chat ? 'created' : 'created_at']) ||
+        (chat && (!Array.isArray(reply.choices) || !reply.choices.length)) ||
+        !Object.hasOwn(reply, 'metadata') || !isDeepStrictEqual(reply.metadata, metadata) ||
+        (identifier !== undefined ? reply.id !== identifier
+          : typeof reply.id !== 'string' || !/^conv_[A-Za-z0-9_-]{1,123}$/.test(reply.id))) invalid();
+  }
+  return reply;
+}
+
+/** One keyed lookup of a conversation write or stored Chat metadata update. Return JSON. */
+export async function recoverStoredWrite(client, target, request, { key, capabilities, signal } = {}) {
+  const checks = writeLookup(target, request, key, capabilities);
+  const [path, query] = target.slice(3).split('?');
+  let lookup = client;
+  if (query) {
+    // SDK URL construction collapses repeated selectors and re-encodes
+    // brackets. Append the validated original bytes on a private copy.
+    lookup = client.withOptions?.({ maxRetries: 0 });
+    if (lookup === client || typeof lookup?.buildURL !== 'function') {
+      throw new ResponseStreamProtocolError('Cannot preserve the stored write query');
+    }
+    const build = lookup.buildURL.bind(lookup);
+    lookup.buildURL = (route, ...args) => {
+      const base = build(route, ...args);
+      if (route !== path || /[?#]/.test(base)) {
+        throw new ResponseStreamProtocolError('Unexpected SDK query on stored write lookup');
+      }
+      return base + '?' + query;
+    };
+  }
+  const reply = await lookup.post(path, {
+    headers: { 'Idempotency-Key': key }, maxRetries: 0, signal,
+    body: { ...checks.original, q4t_replay_only: true },
+  });
+  return writeReceipt(reply, checks);
+}
+
 function knownResponse(request, { responseId, multiAgent = false,
   toolHistory, mcpApprovalRequests, signal }) {
   if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {

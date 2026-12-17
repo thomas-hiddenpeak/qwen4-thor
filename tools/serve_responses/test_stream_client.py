@@ -10,8 +10,95 @@ from tools.serve_responses.stream_client import (
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
     response_structured_text, recover_stored_response, recover_stored_response_async,
+    recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
     cancel_background_response, cancel_background_response_async)
+
+
+class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
+    root = '/v1/conversations'
+    target = root + '/conv_x/items'
+    receipt = dict(header='Idempotency-Key', match='same_client_key_target_and_body',
+                   lookup_field='q4t_replay_only', lookup_value=True,
+                   missing_receipt='stored_write_outcome_unknown',
+                   post_paths=[root, root + '/{conversation_id}', root + '/{conversation_id}/items',
+                               '/v1/chat/completions/{completion_id}'])
+
+    def options(self, **overrides):
+        caps = dict(application_state=dict(stored_write_receipts=dict(self.receipt, **overrides)))
+        return dict(capabilities=caps, key='test-key')
+
+    async def test_check_target_capabilities_body_and_key_before_any_sdk_call(self):
+        from unittest.mock import Mock
+        client = Mock()
+        valid = dict(target=self.target, request=dict(items=[]), **self.options())
+        changes = [dict(target=s) for s in (
+            'http://example.invalid/v1/conversations', self.root + '/../../items',
+            self.root + '/%2e%2e/items', self.target + '\n', self.target + '#item',
+            self.target + '?limit=1', self.target + '?include=x', self.target + '?include%ZZ=bad',
+            self.target + '?include=file_search_call.results&include[]=file_search_call.results',
+            '/v1/responses', '/v1/chat/completions')]
+        changes += [dict(key=k) for k in ('', 'bad,duplicate', 'a\n', None, 'a' * 256)]
+        changes += [self.options(**c) for c in (
+            dict(post_paths=[self.root]), dict(post_paths=self.receipt['post_paths'][2]),
+            dict(match='same_key'), dict(lookup_value=1), dict(lookup_field='retry'),
+            dict(header='X-Other'), dict(missing_receipt=None))]
+        changes += [dict(request=r) for r in (
+            None, {}, dict(items=None), dict(items=[{}]*21), dict(items=[None]),
+            dict(items=[], q4t_replay_only=True), dict(items=[], extra_body={}))]
+        changes += [dict(target=self.root, request=dict(metadata=m))
+                    for m in (0, [], {'k': 1}, {'k' * 65: 'v'}, {'k': 'v' * 513})]
+        for change in changes:
+            with self.subTest(change=change):
+                args = valid | change
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_write(client, **args)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await recover_stored_write_async(client, **args)
+        self.assertFalse(client.mock_calls)
+
+    def test_append_binds_order_call_content_and_ids(self):
+        from unittest.mock import Mock
+        client = Mock()
+        request = dict(items=[dict(id='item_old'), dict(type='function_call_output',
+                            call_id='c', output='42'), dict(role='user', content='ok')])
+        reply = dict(object='list', first_id='item_old', last_id='item_b', has_more=False,
+                     data=[dict(id='item_old', type='message'),
+                           dict(id='item_a', **request['items'][1]),
+                           dict(id='item_b', type='message', role='user',
+                                content=[dict(type='input_text', text='ok')])])
+        sdk = client.with_options.return_value
+        sdk.post.return_value = reply
+        self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), reply)
+        client.with_options.assert_called_once_with(max_retries=0)
+        sdk.post.assert_called_once_with(self.target[3:], cast_to=object,
+            body=dict(request, q4t_replay_only=True), options={'headers': {'Idempotency-Key': 'test-key'}})
+        for i, change in [(0, dict(id='other')), (1, dict(id='item_b')), (1, dict(output='43')),
+                          (1, dict(call_id='other')), (2, dict(role='assistant')), (2, dict(content=[]))]:
+            bad = deepcopy(reply)
+            bad['data'][i].update(change)
+            bad['first_id'] = bad['data'][0]['id']
+            sdk.post.return_value = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, request, **self.options())
+        self.assertNotIn('q4t_replay_only', request)
+
+    async def test_null_metadata_and_empty_page(self):
+        from unittest.mock import Mock, AsyncMock
+        client = Mock()
+        sdk = client.with_options.return_value
+        for path, body, reply in [
+            (self.root, {}, dict(object='conversation', id='conv_a', created_at=42, metadata={})),
+            (self.root + '/conv_a', dict(metadata=None),
+             dict(object='conversation', id='conv_a', created_at=42, metadata={})),
+            ('/v1/chat/completions/user_id', dict(metadata=None),
+             dict(object='chat.completion', id='user_id', created=42, metadata=None, choices=[{}])),
+            (self.target, dict(items=[]), dict(object='list', data=[], first_id='', last_id='', has_more=False)),
+        ]:
+            sdk.post = AsyncMock(return_value=reply)
+            self.assertEqual(await recover_stored_write_async(client, path, body, **self.options()), reply)
+            sdk.post.assert_awaited_once()
+            self.assertIs(sdk.post.call_args.kwargs['body']['q4t_replay_only'], True)
 
 
 class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):

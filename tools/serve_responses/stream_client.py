@@ -4523,6 +4523,151 @@ _RETRIEVAL_FIELDS = frozenset((
     'code_interpreter_call.outputs', 'reasoning.encrypted_content', _SCORE_INCLUDE))
 
 
+_WRITE_ROOT = '/v1/conversations'
+_WRITE_ITEM = _WRITE_ROOT + '/{conversation_id}'
+_WRITE_CHAT = '/v1/chat/completions/{completion_id}'
+
+
+def _write_lookup(target, request, key, capabilities):
+    """Keep the wire target intact. The server binds the exact query to the key."""
+    invalid = ResponseStreamProtocolError('Invalid stored write lookup', None)
+    if not isinstance(target, str) or not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key):
+        raise invalid
+    path, sep, query = target.partition('?')
+    match = re.fullmatch(r'/v1/conversations/([a-zA-Z0-9_-]{1,128})(/items)?', path)
+    chat = re.fullmatch(r'/v1/chat/completions/([a-zA-Z0-9_-]{1,128})', path)
+    if path == _WRITE_ROOT:
+        route, identifier = _WRITE_ROOT, None
+    elif match:
+        route, identifier = _WRITE_ITEM + (match[2] or ''), match[1]
+    elif chat:
+        route, identifier = _WRITE_CHAT, chat[1]
+    else:
+        raise invalid
+    append = route == _WRITE_ITEM + '/items'
+    if sep:
+        if not append or len(query) > 8192 or not re.fullmatch(r'[a-zA-Z0-9_%=&.\[\]]+', query):
+            raise invalid
+        style = set()
+        for part in query.split('&'):
+            name, _, value = part.partition('=')
+            style.add(urllib.parse.unquote(name))
+            if urllib.parse.unquote(value) not in _RETRIEVAL_FIELDS:
+                raise invalid
+        if style not in ({'include'}, {'include[]'}):
+            raise invalid
+    receipt = _field(_field(capabilities, 'application_state'), 'stored_write_receipts')
+    routes = _field(receipt, 'post_paths')
+    if (_field(receipt, 'header') != 'Idempotency-Key'
+            or _field(receipt, 'match') != 'same_client_key_target_and_body'
+            or _field(receipt, 'lookup_field') != 'q4t_replay_only'
+            or _field(receipt, 'lookup_value') is not True
+            or _field(receipt, 'missing_receipt') != 'stored_write_outcome_unknown'
+            or not isinstance(routes, list) or route not in routes):
+        raise ResponseStreamProtocolError('Stored write lookup is unavailable', None)
+    if not isinstance(request, Mapping):
+        raise invalid
+    original = deepcopy(dict(request))
+    fields = set(original)
+    if route == _WRITE_ROOT:
+        if fields - {'metadata', 'items'}:
+            raise invalid
+    elif fields != ({'items'} if append else {'metadata'}):
+        raise invalid
+    items, metadata = original.get('items'), original.get('metadata')
+    if append or items is not None:
+        if (not isinstance(items, list) or len(items) > 20 or
+                any(not isinstance(i, dict) for i in items)):
+            raise invalid
+    if metadata is not None and (not isinstance(metadata, dict) or len(metadata) > 16 or
+            any(not isinstance(k, str) or len(k) > 64 or not isinstance(v, str) or len(v) > 512
+                for k, v in metadata.items())):
+        raise invalid
+    # The low-level SDK API sends even older clients' unknown JSON fields
+    # without unpacking them as request options or synthesizing defaults.
+    options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
+                   options={'headers': {'Idempotency-Key': key}})
+    return options, (route, identifier, original)
+
+
+def _write_item_matches(item, source):
+    kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
+    if kind == 'item_reference':
+        return item['id'] == source.get('id')
+    if kind == 'compaction_trigger':
+        return item['type'] == 'compaction'
+    if item['type'] != kind:
+        return False
+    for name in ('id', 'role', 'call_id', 'name', 'namespace', 'arguments'):
+        if source.get(name) is not None and item.get(name) != source[name]:
+            return False
+    if kind == 'custom_tool_call' and source.get('input') != item.get('input'):
+        return False
+    if kind in ('function_call_output', 'custom_tool_call_output'):
+        if source.get('output') != item.get('output'):
+            return False
+    if kind == 'message':
+        expected, actual = source.get('content'), item.get('content')
+        if isinstance(expected, str):
+            return actual == [dict(type='input_text', text=expected)]
+        if not isinstance(expected, list) or not isinstance(actual, list) or len(expected) != len(actual):
+            return False
+        for a, b in zip(expected, actual):
+            if (not isinstance(a, dict) or not isinstance(b, dict) or not a.get('type') or
+                    any(a.get(k) != b.get(k) for k in ('type', 'text', 'refusal'))):
+                return False
+    return True
+
+
+def _write_receipt(reply, route, identifier, original):
+    invalid = ResponseStreamProtocolError('Stored write receipt differs from operation', None)
+    if not isinstance(reply, Mapping):
+        raise invalid
+    if route == _WRITE_ITEM + '/items':
+        rows = reply.get('data')
+        if (reply.get('object') != 'list' or reply.get('has_more') is not False
+                or not isinstance(rows, list) or len(rows) != len(original['items'])):
+            raise invalid
+        ids = []
+        for row, source in zip(rows, original['items']):
+            if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
+                    or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
+                    or not _short_text(row.get('type'), 128) or not _write_item_matches(row, source)):
+                raise invalid
+            ids.append(row['id'])
+        if (reply.get('first_id') != (ids[0] if ids else '') or
+                reply.get('last_id') != (ids[-1] if ids else '')):
+            raise invalid
+    else:
+        chat = route == _WRITE_CHAT
+        metadata = original.get('metadata')
+        if metadata is None and not chat:
+            metadata = {}
+        if (reply.get('object') != ('chat.completion' if chat else 'conversation')
+                or not _valid_sequence(reply.get('created' if chat else 'created_at'))
+                or (chat and (not isinstance(reply.get('choices'), list) or not reply['choices']))
+                or 'metadata' not in reply or reply['metadata'] != metadata
+                or (identifier is not None and reply.get('id') != identifier)
+                or (identifier is None and (not isinstance(reply.get('id'), str)
+                    or not re.fullmatch(r'conv_[A-Za-z0-9_-]{1,123}', reply['id'])))):
+            raise invalid
+    return reply
+
+
+def recover_stored_write(client, target, request, *, key, capabilities):
+    """Query one keyed conversation write or stored Chat metadata update. Return JSON."""
+    options, checks = _write_lookup(target, request, key, capabilities)
+    reply = client.with_options(max_retries=0).post(target[3:], **options)
+    return _write_receipt(reply, *checks)
+
+
+async def recover_stored_write_async(client, target, request, *, key, capabilities):
+    """Async recovery with the same original /v1 target and no unmarked fallback."""
+    options, checks = _write_lookup(target, request, key, capabilities)
+    reply = await client.with_options(max_retries=0).post(target[3:], **options)
+    return _write_receipt(reply, *checks)
+
+
 def _known_response(request, response_id, multi_agent, tool_history, approvals):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ResponseStreamProtocolError('Expected a stored response ID', None)

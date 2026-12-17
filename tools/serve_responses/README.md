@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+For a lost conversation write or stored Chat metadata acknowledgement, use [recover_stored_write, recover_stored_write_async or recoverStoredWrite](../../docs/evidence/serve-stored-write-client-20261217/README.md). Supply the original /v1 path including its query, the JSON body, operation key and native capabilities. Each lookup sends a single marked POST and returns JSON. A missing receipt never falls back to a write.
+
 For [cancelled stream recovery](../../docs/evidence/serve-cancelled-stream-binding-20261217/README.md), supply the original background stream request and a single-ID retrieval callback. A clean EOF can trigger one lookup. Treat a cancelled result as diagnostic, even when a tool argument looks complete.
 
 To [cancel a known background ID once](../../docs/evidence/serve-cancel-recovery-matrix-20261217/README.md), use `cancel_background_response`, `cancel_background_response_async` or `cancelBackgroundResponse` with the original request. Confirm the target ID before calling. Check the returned status and use an explicit GET after a lost reply.

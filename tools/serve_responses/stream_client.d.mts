@@ -228,6 +228,26 @@ export function recoverStoredResponse<R extends Resource = Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
+interface StoredWriteClient {
+  post(path: string, options: {
+    headers: Record<string, string>; maxRetries: number; signal?: AbortSignal; body: object;
+  }): PromiseLike<unknown>;
+  withOptions?(options: { maxRetries: number }): StoredWriteClient;
+}
+
+/** Supply the original /v1 target (including its query), JSON and idempotency key.
+ * The returned receipt describes the original write, even after later updates. */
+export function recoverStoredWrite(
+  client: StoredWriteClient,
+  target: string,
+  request: { metadata?: Record<string, string> | null; items?: readonly object[] | null },
+  options: { key: string; capabilities: object; signal?: AbortSignal },
+): Promise<
+  | { object: 'conversation'; id: string; metadata: Record<string, string> }
+  | { object: 'chat.completion'; id: string; metadata: Record<string, string> | null }
+  | { object: 'list'; data: (Tagged & { id: string })[]; first_id: string; last_id: string; has_more: false }
+>;
+
 /** Read one stored JSON projection. No automatic polling, streaming or submission. */
 export function retrieveStoredResponse<R extends Resource = Resource>(
   client: { responses: { retrieve(id: string, query: object, options: {
