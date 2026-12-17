@@ -3762,6 +3762,42 @@ test('partial terminal does not relax file visibility', () => {
   }
 });
 
+test('file search preserves identity across chunks and searches', () => {
+  const { request, hit, item, end } = fileSearchReceipt();
+  for (const grouped of [true, false]) {
+    const second = { ...hit, text: 'Another chunk', attributes: null, score: 0.85 };
+    const resource = end({ results: [hit] });
+    if (grouped) resource.output[0].results.push(second);
+    else resource.output.push({ ...item, id: 'fs_b', results: [second] });
+    readResponseResource(resource, { request });
+    second.filename = 'different.md';
+    assert.throws(() => readResponseResource(resource, { request }), ResponseStreamProtocolError);
+  }
+});
+
+test('hidden hits preserve native file identity', () => {
+  const { request, end } = fileSearchReceipt();
+  const options = { request: { ...request, include: [] } };
+  const message = (id, file_id, filename) => {
+    const text = '📄 [file:' + file_id + ']';
+    const ref = { type: 'file_citation', file_id, filename, index: [...text].length };
+    return { type: 'message', id, role: 'assistant', status: 'completed',
+      content: [{ type: 'output_text', text, annotations: [ref] }] };
+  };
+  const key = 'file_' + 'x'.repeat(123);
+  const resource = end({ results: null });
+  resource.output.push(message('m1', key, '甲'));
+  for (const [file, name] of [[key, '甲'], ['file_other', '乙']]) {
+    resource.output[2] = message('m2', file, name);
+    readResponseResource(resource, options);
+  }
+  for (const [file, name] of [[key, '乙'], ['vs_a', '甲'], ['file_a/b', '甲'],
+    ['file_文', '甲'], [key + 'x', '甲']]) {
+    resource.output[2] = message('m2', file, name);
+    assert.throws(() => readResponseResource(resource, options), ResponseStreamProtocolError);
+  }
+});
+
 test('file citations use preceding hits and Unicode positions', () => {
   const { request, end } = fileSearchReceipt();
   const text = '📄 模型[file:file_x]。';

@@ -4126,6 +4126,39 @@ class FileSearchReceipts(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(resource, request=self.request, retrieval_include=[])
 
+    def test_consistent_file_identity_across_chunks_and_searches(self):
+        second = dict(self.hit, text='Another chunk', attributes=None, score=0.85)
+        for grouped in (True, False):
+            resource = self.end(results=[self.hit])
+            if grouped:
+                resource['output'][0]['results'].append(second)
+            else:
+                resource['output'].append(dict(self.item, id='fs_b', results=[second]))
+            read_response_resource(resource, request=self.request)
+            bad = deepcopy(resource)
+            bad['output'][-1]['results'][-1]['filename'] = 'different.md'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(bad, request=self.request)
+
+    def test_hidden_hits_preserve_native_file_identity(self):
+        def message(identity, file_id, name):
+            text = '📄 [file:' + file_id + ']'
+            ref = dict(type='file_citation', file_id=file_id, filename=name, index=len(text))
+            part = dict(type='output_text', text=text, annotations=[ref])
+            return dict(type='message', id=identity, role='assistant', status='completed', content=[part])
+        request = dict(self.request, include=[])
+        key = 'file_' + 'x' * 123
+        resource = self.end(results=None)
+        resource['output'].append(message('m1', key, '甲'))
+        for file_id, name in [(key, '甲'), ('file_other', '乙')]:
+            resource['output'][2:] = [message('m2', file_id, name)]
+            read_response_resource(resource, request=request)
+        for file_id, name in [(key, '乙'), ('vs_a', '甲'), ('file_a/b', '甲'),
+                              ('file_文', '甲'), (key+'x', '甲')]:
+            resource['output'][2:] = [message('m2', file_id, name)]
+            with self.subTest(file=file_id), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=request)
+
     def test_file_citations_use_previous_hits_and_unicode_positions(self):
         text = '📄 模型[file:file_x]。'
         ref = dict(type='file_citation', file_id='file_x', filename='模型.md', index=len(text)-1)

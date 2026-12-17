@@ -105,8 +105,10 @@ hidden during creation. Pass the original body and the actual GET selection,
 including `[]` for a redacted read. Use that selection for both stream replay
 and fallback. The reader compares the queries and ordered hits with the final
 response. It checks the Unicode end offset of each native `[file:...]` citation.
-With visible results it also checks the file ID and name against earlier hits.
-A hidden result does not let the reader verify that association.
+The reader checks native file IDs and requires a consistent filename for
+each ID across chunks, calls and citations in the same response. Visible
+results also let it verify that the cited file appeared in an earlier hit.
+That association cannot be verified when the results are hidden.
 
 Pass the original `text` options on every direct read, stream and same-ID lookup.
 The standalone readers check the submitted `format` and any explicit `verbosity`

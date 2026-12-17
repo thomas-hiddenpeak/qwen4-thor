@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+独立包 `d2d0161eb736` 的 [Responses 文件检索](evidence/serve-file-search-identity-20261218/README.md)会拒绝无效文件 ID，以及同一响应内对同一文件的冲突命名。六版 SDK 的 156 组对照修复 72 次误收，480 项回归通过。可配合 rev794 使用，设备包未替换。
+
 [向量内容与检索](evidence/serve-vector-search-memory-20261218/README.md)通过 L2。低余量下，三次大读取在调用模型前返回 503，过滤无匹配仍成功，另一客户的 Chat 回答 42。恢复后内容和命中结果逐字节一致。rev794 仍需限制语料规模和同时检索数。
 
 独立包 `9dadaf19ed9e` 的 [Chat 历史引用](evidence/serve-chat-citation-history-20261218/README.md)按整包预算校验。生成结果仍限每条消息 4,096 条引用。原生 Chat 和预检各 16 组，客户端新旧包 32 组对照，358 项针对性回归通过。rev794 设备包未替换。

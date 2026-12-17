@@ -2070,15 +2070,26 @@ function checkWebCitations(resource, id, catalog) {
   }
 }
 
+function searchFileId(value) {
+  return typeof value === 'string' && value.length <= 128 && /^file_[a-zA-Z0-9_-]*$/.test(value);
+}
+
 function checkFileCitations(resource, id) {
   if (!Array.isArray(resource.output) || !resource.output.some(t => t?.type === 'file_search_call')) return;
+  // Redaction hides membership, but cannot rename a file within one response.
   const sources = new Map();
+  function remember(file, filename) {
+    if (sources.has(file) && sources.get(file) !== filename) {
+      throw new ResponseStreamProtocolError('Conflicting file search names', id);
+    }
+    sources.set(file, filename);
+  }
   let hidden = false;
   for (const item of resource.output) {
     if (item?.type === 'file_search_call' && item.status === 'completed') {
       if (item.results == null) hidden = true;
       else for (const row of item.results) {
-        if (!sources.has(row.file_id)) sources.set(row.file_id, row.filename);
+        remember(row.file_id, row.filename);
       }
     }
     if (item?.type !== 'message' || !Array.isArray(item.content)) continue;
@@ -2090,10 +2101,11 @@ function checkFileCitations(resource, id) {
       for (const ref of part.annotations) {
         if (ref?.type !== 'file_citation') continue;
         const { file_id: file, filename, index: end } = ref;
-        if (typeof text !== 'string' || !shortText(file, 128) || !shortText(filename, 1024) ||
-            !validSequence(end) || end > text.length || (!hidden && sources.get(file) !== filename)) {
+        if (typeof text !== 'string' || !searchFileId(file) || !shortText(filename, 1024) ||
+            !validSequence(end) || end > text.length || (!hidden && !sources.has(file))) {
           throw new ResponseStreamProtocolError('Invalid file search citation', id);
         }
+        remember(file, filename);
         const marker = '[file:' + file + ']';
         const start = end - codePoints(marker);
         while (point < start && offset < text.length) {
@@ -2147,7 +2159,7 @@ function fileReceipt(item, id, catalog, visible) {
     for (const row of results) {
       if (!keys(row, ['file_id', 'filename', 'text', 'score', 'attributes'])) invalid();
       const { file_id: file, filename, score, attributes, text } = row;
-      if (!shortText(file, 128) || !/^file_[a-zA-Z0-9_-]*$/.test(file) ||
+      if (!searchFileId(file) ||
           !shortText(filename, 1024) || !Number.isFinite(score) || score < 0 || score > 1 ||
           !shortText(text, remaining)) invalid();
       if (attributes !== null) {
