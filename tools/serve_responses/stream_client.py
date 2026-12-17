@@ -2355,12 +2355,23 @@ def _check_web_citations(resource, rid, catalog):
                 seen.add(start)
 
 
+def _search_file_id(value):
+    return isinstance(value, str) and re.fullmatch(r'file_[a-zA-Z0-9_-]{0,123}', value) is not None
+
+
 def _check_file_citations(resource, rid):
     """Bind native [file:...] markers to preceding searches in output order."""
     output = _field(resource, 'output')
     if not isinstance(output, list) or not any(_field(t, 'type') == 'file_search_call' for t in output):
         return
+    # A hidden page cannot establish membership. File identity is still
+    # immutable across all visible chunks and citations of this response.
     sources, hidden = {}, False
+
+    def remember(file_id, filename):
+        if sources.setdefault(file_id, filename) != filename:
+            raise ResponseStreamProtocolError('Conflicting file search names', rid)
+
     for item in output:
         kind = _field(item, 'type')
         if kind == 'file_search_call' and _field(item, 'status') == 'completed':
@@ -2369,7 +2380,7 @@ def _check_file_citations(resource, rid):
                 hidden = True
             else:
                 for row in rows:
-                    sources.setdefault(_field(row, 'file_id'), _field(row, 'filename'))
+                    remember(_field(row, 'file_id'), _field(row, 'filename'))
         parts = _field(item, 'content')
         if kind != 'message' or not isinstance(parts, list):
             continue
@@ -2382,10 +2393,11 @@ def _check_file_citations(resource, rid):
                 if _field(ref, 'type') != 'file_citation':
                     continue
                 file_id, filename, end = (_field(ref, k) for k in ('file_id', 'filename', 'index'))
-                if (not isinstance(text, str) or not _short_text(file_id, 128)
+                if (not isinstance(text, str) or not _search_file_id(file_id)
                         or not _short_text(filename, 1024) or not _valid_sequence(end)
-                        or end > len(text) or (not hidden and sources.get(file_id) != filename)):
+                        or end > len(text) or (not hidden and file_id not in sources)):
                     raise ResponseStreamProtocolError('Invalid file search citation', rid)
+                remember(file_id, filename)
                 marker = '[file:' + file_id + ']'
                 start = end - len(marker)
                 if start < last or text[start:end] != marker:
@@ -2442,7 +2454,7 @@ def _file_receipt(item, rid, catalog, visible):
                 invalid()
             file_id, filename, score = row['file_id'], row['filename'], row['score']
             attrs, text = row['attributes'], row['text']
-            if (not isinstance(file_id, str) or not re.fullmatch(r'file_[a-zA-Z0-9_-]{0,123}', file_id)
+            if (not _search_file_id(file_id)
                     or not _short_text(filename, 1024) or type(score) not in (int, float)
                     or not 0 <= score <= 1 or not _short_text(text, remaining)):
                 invalid()
