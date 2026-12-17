@@ -7,6 +7,7 @@
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_program.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -120,7 +121,7 @@ ObjectReply AppendCancelledAgentHistory(const CancelledAgentHistory& prior,
 ObjectReply CancelAgentSessionTurn(ObjectStore& objects, ResponsesJobs* jobs,
                                    const std::string& id, const Json& request,
                                    std::string_view key,
-                                   const StateAccess& access) {
+                                   const StateAccess& access, bool sdk_retry) {
   const auto* events = request.GetArray("events");
   if (request.object.size() != 1 || !events || events->array.empty() ||
       events->array.size() > 256)
@@ -139,6 +140,7 @@ ObjectReply CancelAgentSessionTurn(ObjectStore& objects, ResponsesJobs* jobs,
       return Error(400, "invalid_request",
                    "Submit cancellation separately from new input");
   }
+  if (sdk_retry && key.empty()) return responses_detail::StoredWriteReplay();
   const auto name = key.empty() ? "" : Digest(key);
   std::string digest;
   if (!name.empty() && !InputValueIdentity(request, &digest))
@@ -153,6 +155,9 @@ ObjectReply CancelAgentSessionTurn(ObjectStore& objects, ResponsesJobs* jobs,
   if (receipts && !receipts->IsObject()) return Invalid();
   if (!name.empty() && receipts && receipts->Has(name))
     return Replay(objects, jobs, id, *receipts->Find(name), digest, access);
+  // Only the stored target may be signalled again. A newer turn may have
+  // started since a lost cancellation request.
+  if (sdk_retry) return responses_detail::StoredWriteReplay();
   AgentSessionView view;
   auto projected = agent_detail::ProjectHistory(objects, modified, id, "",
                                                 access, &view, false);

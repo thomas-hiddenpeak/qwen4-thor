@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。[工具回填与中断恢复](evidence/serve-agent-session-retry-20261218/README.md)。
+
 [文件与已存 Chat 分页](evidence/serve-sdk-page-targets-20261218/README.md)在收到跳转后停止，并在发出请求前拒绝会改变目标的默认配置。普通 Chat 读取保留原重试设置。直接配置最终地址，省略 SDK 和传输层默认查询参数。文件用途和游标显式传给分页助手。Python 助手需要同版 `tools/serve_responses/stream_client.py`。用同版仓库助手即可，独立包 `5cd82af47d1f` 和设备 rev794 保持原状。
 
 独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。直接配置最终服务地址。不要在 Node 的 `fetchOptions` 中覆盖请求方法、正文、请求头和取消信号。取消中断后先按原 ID 读取状态。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。

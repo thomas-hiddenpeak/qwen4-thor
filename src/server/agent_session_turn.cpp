@@ -17,6 +17,7 @@
 #include "agent_subagent_internal.h"
 #include "agent_workspace_copy.h"
 #include "object_protocol.h"
+#include "stored_read.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_execution.h"
@@ -710,7 +711,8 @@ ObjectReply PrepareAgentSessionEvents(ObjectStore& objects,
                                       const Json& request, std::string_view key,
                                       const ChatPlanConfig& config,
                                       const StateAccess& access,
-                                      ResponsesExecution& run, bool* replay) {
+                                      ResponsesExecution& run, bool* replay,
+                                      bool sdk_retry) {
   *replay = false;
   const auto* events = request.GetArray("events");
   if (!request.IsObject() || request.object.size() != 1 || !events ||
@@ -727,6 +729,7 @@ ObjectReply PrepareAgentSessionEvents(ObjectStore& objects,
       return reply;
     }
   }
+  if (sdk_retry && key.empty()) return responses_detail::StoredWriteReplay();
   auto saved = ReadRow(objects, id, access);
   if (!saved.ok()) return saved;
   const auto revision = saved.value.GetInt("revision");
@@ -742,6 +745,7 @@ ObjectReply PrepareAgentSessionEvents(ObjectStore& objects,
     if (receipts.IsNull()) receipts = Object();
     auto known = EventReceipt(receipts, name, digest, replay);
     if (!known.ok() || *replay) return known;
+    if (sdk_retry) return responses_detail::StoredWriteReplay();
     Set(&receipts, name, String(digest));
   }
   AgentSessionView view;

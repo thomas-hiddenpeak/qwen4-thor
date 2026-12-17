@@ -11,6 +11,8 @@
 
 ## 原生服务入口与可选前置
 
+rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。见[入口差异与实测](evidence/serve-agent-session-retry-20261218/README.md)。
+
 rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。见[两种断线场景](evidence/serve-conversation-delete-retry-20261218/README.md)。
 
 原生服务现已支持[密钥轮换/撤销、动态客户端限额和重启用量交接](SERVE_ACCESS_CONTROL_2026-11-09.md#操作入口)。

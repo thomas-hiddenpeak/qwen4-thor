@@ -1,0 +1,152 @@
+{
+  "version": "3.55.1",
+  "httpx": "2.16.2",
+  "reports": {
+    "create": [
+      {
+        "path": "/v1/agents/sessions",
+        "key": null,
+        "count": "0",
+        "method": "POST",
+        "body": {
+          "environment": {
+            "type": "none"
+          },
+          "agent": {
+            "model": "qwen3.8-flash-next"
+          }
+        }
+      },
+      {
+        "path": "/v1/agents/sessions",
+        "key": null,
+        "count": "1",
+        "method": "POST",
+        "body": {
+          "environment": {
+            "type": "none"
+          },
+          "agent": {
+            "model": "qwen3.8-flash-next"
+          }
+        }
+      }
+    ],
+    "update": [
+      {
+        "path": "/v1/agents/sessions/as_test",
+        "key": null,
+        "count": "0",
+        "method": "POST",
+        "body": {
+          "metadata": {
+            "stage": "old"
+          }
+        }
+      },
+      {
+        "path": "/v1/agents/sessions/as_test",
+        "key": null,
+        "count": "1",
+        "method": "POST",
+        "body": {
+          "metadata": {
+            "stage": "old"
+          }
+        }
+      }
+    ],
+    "cancel": [
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": null,
+        "count": "0",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.cancel"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": null,
+        "count": "1",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.cancel"
+            }
+          ]
+        }
+      }
+    ],
+    "unknown-cancel": [
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": "unseen",
+        "count": "0",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.cancel"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": "unseen",
+        "count": "1",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.cancel"
+            }
+          ]
+        }
+      }
+    ],
+    "result": [
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": "once",
+        "count": "0",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.tool_result",
+              "turn_id": "turn_one",
+              "call_id": "call_one",
+              "success": true,
+              "output": "794"
+            }
+          ]
+        }
+      },
+      {
+        "path": "/v1/agents/sessions/as_test/events",
+        "key": "once",
+        "count": "1",
+        "method": "POST",
+        "body": {
+          "events": [
+            {
+              "type": "agent.session.input.tool_result",
+              "turn_id": "turn_one",
+              "call_id": "call_one",
+              "success": true,
+              "output": "794"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

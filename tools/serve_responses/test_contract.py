@@ -275,6 +275,24 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(errors(dict(limit=101), 'input_items_query'))
         self.assertTrue(errors(dict(starting_after=1), 'response_retrieve'))
 
+    def test_agent_session_retry_requires_an_existing_event_receipt(self):
+        root = '/v1/agents/sessions'
+        for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((ROOT/'docs'/name).read_bytes())['paths']
+            for suffix in ('', '/{session_id}', '/{session_id}/events'):
+                route = paths[root + suffix]
+                params = route['post']['parameters']
+                retry, = [p for p in params if p['name'] == 'X-Stainless-Retry-Count']
+                self.assertEqual(retry['in'], 'header')
+                self.assertFalse(retry['required'])
+                self.assertEqual(retry['schema'], dict(type='integer', minimum=0, maximum=4294967295))
+                self.assertEqual('original turn' in retry['description'], suffix.endswith('/events'))
+                self.assertEqual(sum(p['name']=='Idempotency-Key' for p in params), int(suffix.endswith('/events')))
+                self.assertFalse(any(p['name']==retry['name'] for p in route['get']['parameters']))
+                conflict = route['post']['responses']['409']
+                self.assertIn('stored_write_outcome_unknown', conflict['description'])
+                self.assertEqual(conflict['headers']['X-Should-Retry']['schema']['enum'], ['false'])
+
     def test_delete_retry_contract_for_conversations_items_and_stored_chat(self):
         header = 'X-Stainless-Retry-Count'
         for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):

@@ -340,7 +340,8 @@
         "evidence/serve-chat-metadata-readback-20261217/README.md",
         "evidence/serve-client-control-receipts-20261218/README.md",
         "evidence/serve-conversation-delete-retry-20261218/README.md",
-        "evidence/serve-item-projection-20261218/README.md"
+        "evidence/serve-item-projection-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5686,7 +5687,8 @@
         "evidence/serve-response-control-targets-20261218/README.md",
         "evidence/serve-item-projection-20261218/README.md",
         "evidence/serve-sdk-replay-redirects-20261218/README.md",
-        "evidence/serve-sdk-page-targets-20261218/README.md"
+        "evidence/serve-sdk-page-targets-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12260,7 +12262,8 @@
         "evidence/serve-response-control-targets-20261218/README.md",
         "evidence/serve-item-projection-20261218/README.md",
         "evidence/serve-sdk-replay-redirects-20261218/README.md",
-        "evidence/serve-sdk-page-targets-20261218/README.md"
+        "evidence/serve-sdk-page-targets-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15083,7 +15086,8 @@
         "evidence/serve-chat-delete-retry-20261217/README.md",
         "evidence/serve-chat-history-guard-20261217/README.md",
         "evidence/serve-chat-creation-history-20261217/README.md",
-        "evidence/serve-conversation-delete-retry-20261218/README.md"
+        "evidence/serve-conversation-delete-retry-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18530,7 +18534,8 @@
         "evidence/serve-response-control-targets-20261218/README.md",
         "evidence/serve-item-projection-20261218/README.md",
         "evidence/serve-sdk-replay-redirects-20261218/README.md",
-        "evidence/serve-sdk-page-targets-20261218/README.md"
+        "evidence/serve-sdk-page-targets-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20990,7 +20995,8 @@
         "evidence/serve-response-control-targets-20261218/README.md",
         "evidence/serve-item-projection-20261218/README.md",
         "evidence/serve-sdk-replay-redirects-20261218/README.md",
-        "evidence/serve-sdk-page-targets-20261218/README.md"
+        "evidence/serve-sdk-page-targets-20261218/README.md",
+        "evidence/serve-agent-session-retry-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32274,6 +32280,17 @@
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-conversation-delete-retry-20261218/change-validation.json",
         "remaining": "Disable automatic SDK and proxy DELETE retries on rev794. Ship engine and ingress together. Check retry headers, a reattached tool result, a later conversation revision, ordinary deletion and rollback on both roles."
+      },
+      {
+        "condition": "Depend on automatic retry protection when creating or updating Agent sessions or submitting session events.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-agent-session-retry-20261218/change-validation.json",
+        "remaining": "Disable automatic SDK and proxy retries on these routes on rev794. Pair the new entrypoint and engine. Verify marked attempts, own event receipts, foreign keys and later turns on both roles."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -37133,6 +37150,30 @@
           "matched_file_scenarios": 336,
           "matched_chat_scenarios": 108,
           "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "agent_session_retry": {
+          "level": 2,
+          "verification": "evidence/serve-agent-session-retry-20261218/change-validation.json",
+          "evidence": "evidence/serve-agent-session-retry-20261218/README.md",
+          "source_base": "958a0051d9d50465b96200b20178fdd842525ecf",
+          "registered_revision": 794,
+          "model_starts": 2,
+          "failed_attempt": {
+            "requests": 3,
+            "duplicate_sessions": 2,
+            "evidence": "evidence/serve-agent-session-retry-20261218/first.json.gz"
+          },
+          "corrected_attempt": {
+            "real_tls_requests": 25,
+            "model_steps": 2,
+            "tool_results": 1,
+            "answer": "794",
+            "live_sdk": "python-3.55.1"
+          },
+          "native_tests": 19,
+          "contract_tests": 140,
           "installed": false,
           "whole_task_complete": false
         }
