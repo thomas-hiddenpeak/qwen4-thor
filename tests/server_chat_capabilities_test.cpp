@@ -776,6 +776,13 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             sessions->GetString("artifact_delete") == "reject" &&
             sessions->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
+  const auto* writes = caps.Find("application_write_retry");
+  Q4T_CHECK(writes &&
+            writes->GetString("header") == "X-Stainless-Retry-Count" &&
+            writes->GetString("positive_count") == "reject" &&
+            writes->GetString("code") == "stored_write_outcome_unknown" &&
+            writes->GetArray("resources")->array.size() == 11 &&
+            writes->GetArray("except")->array.at(0).str == "run_cancel");
   const auto* workspace = caps.Find("agent_workspace_write_retry");
   Q4T_CHECK(workspace &&
             workspace->GetString("header") == "X-Stainless-Retry-Count" &&

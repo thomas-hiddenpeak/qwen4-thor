@@ -1350,6 +1350,25 @@ inline bool IsResponsesObservation(std::string_view method,
          ResponsesMethodAllowed(method, target);
 }
 
+// These operations can start new work, issue a secret or mutate a newer
+// revision. There is no HTTP receipt to associate a retry with the original
+// write. Keep this decision identical in the parser, ingress and dispatcher.
+// Session events and hosted environments have their own receipt semantics.
+inline bool IsUnreceiptedApplicationWrite(std::string_view method,
+                                          std::string_view target) {
+  if (method != "POST" && method != "DELETE") return false;
+  if (IsAssistantsV2Target(target))
+    return AssistantMethodAllowed(method, target) &&
+           ParseAssistantRunRoute(target).kind != AssistantRunRouteKind::kCancel;
+  if (WebhookMethodAllowed(method, target) || PromptMethodAllowed(method, target))
+    return true;
+  if (IsAgentRegistrationTarget(target) || IsVaultTarget(target) ||
+      IsEnvironmentTemplateTarget(target) ||
+      ParseAutomationRoute(target).kind != AutomationRouteKind::kNone)
+    return ManagedAgentMethodAllowed(method, target);
+  return false;
+}
+
 // Shared ingress/backend route recognition. Query semantics remain the native
 // endpoint's responsibility; no normalization changes the forwarded target.
 inline bool ConversationMethodAllowed(std::string_view method,

@@ -1345,6 +1345,19 @@ def add_openapi(paths, response, error):
                                        'Check the current resource before deciding whether to delete. '
                                        'A conflicting revision or Chat history condition can also return 409.')
             operation['responses']['409'] = conflict
+        if method in ('post', 'delete') and not path.endswith('/cancel') and (
+                path in ('/v1/agents', '/v1/agents/{agent_id}') or
+                path.startswith(('/v1/agents/automations', '/v1/agents/environments/templates',
+                                 '/v1/vaults', '/v1/prompts', '/v1/webhook_endpoints',
+                                 '/v1/threads', '/v1/assistants'))):
+            parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
+                schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='Omission or zero is an initial attempt. A positive count is rejected '
+                            'before any mutation, execution, secret issuance or webhook delivery.'))
+            operation['responses']['409'] = response(error,
+                'An automatic retry returns stored_write_outcome_unknown with X-Should-Retry false. '
+                'Check the prior outcome before attempting a new operation. '
+                'Resource conflicts may also return 409.')
         if method == 'get' and query in ('stored_chat_item_query', 'stored_chat_messages_query'):
             history = shape(query)['properties']['q4t_history_id']
             success.setdefault('headers', {})['X-Q4T-Chat-History'] = dict(

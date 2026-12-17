@@ -308,6 +308,55 @@ Q4T_TEST(http_stateful_delete_retries_preserve_counts_for_mutable_targets) {
   return true;
 }
 
+Q4T_TEST(http_application_retries_match_only_the_selected_mutations) {
+  using namespace q4t::server;
+  for (auto path : {"/v1/agents", "/v1/agents/agent_x",
+                    "/v1/agents/automations/automation_x/invocations",
+                    "/v1/agents/automations/automation_x/pause",
+                    "/v1/agents/automations/automation_x/resume",
+                    "/v1/agents/environments/templates/environment_template_a",
+                    "/v1/prompts/pmpt_a/versions",
+                    "/v1/vaults/vault_x/credentials/cred_a",
+                    "/v1/webhook_endpoints/whe_a/rotate_secret",
+                    "/v1/webhook_endpoints/whe_a/test", "/v1/assistants",
+                    "/v1/threads/runs", "/v1/threads/thread_x/messages",
+                    "/v1/threads/thread_x/runs/run_a/submit_tool_outputs"}) {
+    Q4T_CHECK(IsUnreceiptedApplicationWrite("POST", path));
+    Q4T_CHECK(!IsUnreceiptedApplicationWrite("GET", path));
+    Q4T_CHECK(!IsUnreceiptedApplicationWrite("PUT", path));
+  }
+  for (auto path : {"/v1/agents/sessions", "/v1/agents/environments",
+                    "/v1/agents/sessions/agent_session_a/events",
+                    "/v1/threads/thread_x/runs/run_a/cancel",
+                    "/v1/threads/thread_x/runs/run_a/steps",
+                    "/v1/agents/automations/automation_x/invocations/invocation_x",
+                    "/v1/responses", "/v1/requests/cancel", "/v1/evals",
+                    "/v1/chat/completions", "/v1/webhook_event_types"}) {
+    Q4T_CHECK(!IsUnreceiptedApplicationWrite("POST", path));
+    Q4T_CHECK(!IsUnreceiptedApplicationWrite("DELETE", path));
+  }
+  HttpRequestHeaders headers;
+  std::string body;
+  for (auto path : {"/v1/vaults/vault_a", "/v1/vaults/vault_a/credentials/cred_a",
+                    "/v1/agents/agent_a", "/v1/agents/automations/automation_a",
+                    "/v1/agents/environments/templates/environment_template_a",
+                    "/v1/assistants/asst_a", "/v1/threads/thread_x",
+                    "/v1/threads/thread_a/messages/msg_a",
+                    "/v1/webhook_endpoints/whe_a", "/v1/prompts/pmpt_a"}) {
+    Q4T_CHECK(IsUnreceiptedApplicationWrite("DELETE", path));
+    const auto start =
+        std::string("DELETE ") + path + " HTTP/1.1\r\nHost: local\r\n";
+    const std::string count = "X-Stainless-Retry-Count: 2\r\n";
+    Q4T_CHECK(Read(start + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 2 && body.empty());
+    Q4T_CHECK(!Read(start + count + count + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+    Q4T_CHECK(Read(start + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 0);
+  }
+  return true;
+}
+
 Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
   using namespace q4t::server;
   const std::string start = "POST /v1/conversations/conv_x/items HTTP/1.1\r\n"

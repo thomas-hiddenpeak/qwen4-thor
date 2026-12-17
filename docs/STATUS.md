@@ -40,7 +40,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
-[Agent 会话删除和工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)通过 Thor 主机 L2。六版 SDK 经原生 TLS 完成 40 组重试。10 次预热取回原 ID，30 次迟到的删除或写入被拒绝，原会话、工件和文件仍可读取。[写入恢复矩阵](evidence/serve-agent-workspace-retry-20261218/matrix.csv)现有 1,180 行，覆盖两套 OpenAPI 声明保护头的 23 个写操作和六版 SDK。保留前 1,140 行，新增 40 条[真实 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)。rev794 未登记本组保护。删除 Agent 会话或工件、预热环境和写入工作区时须关闭 SDK 及代理自动重试。
+[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。一次正常 GPU 租约、51 条原生 TLS 请求通过。迟到更新和删除没有影响新线程状态，正常 Chat 回答 794。[写入恢复矩阵](evidence/serve-application-write-guard-20261218/matrix.csv)现有 1,580 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,180 行，补入 400 条[通用 SDK 方法回放](evidence/serve-application-write-guard-20261218/README.md)。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。[此前 40 组工作区与会话真实 SDK 断线测试](evidence/serve-agent-workspace-retry-20261218/README.md)保持有效。
 
 [可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。
 

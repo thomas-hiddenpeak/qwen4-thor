@@ -652,7 +652,9 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                (verb == "POST" ||
                 (verb == "DELETE" && (IsStoredChatManagement(verb, target) ||
                                       IsConversationTarget(target) ||
-                                      AgentDeleteTarget(target))))) {
+                                      AgentDeleteTarget(target) ||
+                                      IsUnreceiptedApplicationWrite(verb,
+                                                                    target))))) {
       const auto* end = value.data() + value.size();
       const auto parsed =
           std::from_chars(value.data(), end, headers->sdk_retry_count);
