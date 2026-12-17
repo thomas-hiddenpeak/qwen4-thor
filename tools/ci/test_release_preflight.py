@@ -214,12 +214,12 @@ class TaskTransitionTests(unittest.TestCase):
         lineage = ['-p', parent] if parent else []
         return git('commit-tree', git('write-tree'), *lineage, '-m', 'role')
 
-    def native_fixture(self, *, fallback_header=b'old', retiring=False):
-        self.parents = {'primary': self.native_commit(b'primary'),
-                        'fallback': self.native_commit(b'fallback', header=fallback_header)}
+    def native_fixture(self, *, fallback_header=b'old', retiring=False, suffix=b''):
+        self.parents = {'primary': self.native_commit(b'primary'+suffix),
+                        'fallback': self.native_commit(b'fallback'+suffix, header=fallback_header)}
         self.repos = {role: self.root for role in self.parents}
         pin = lambda data: hashlib.sha256(data).hexdigest()
-        maps = {role: {'src/common': pin(b'old'), 'src/score': pin(role.encode())}
+        maps = {role: {'src/common': pin(b'old'), 'src/score': pin(role.encode()+suffix)}
                 for role in self.parents}
         if retiring:
             for inputs in maps.values():
@@ -231,10 +231,67 @@ class TaskTransitionTests(unittest.TestCase):
         self.tip = self.native_commit(b'primary', parent=self.parents['primary'],
                                       new=True, header=b'new', executable=True)
 
-    def plan(self, *, fallback_manifest=None):
+    def plan(self, *, fallback_manifest=None, fallback_commit=None):
         return preflight.plan_native(self.publication, self.old, self.repos, self.tip,
                                      self.root / 'inputs.json', self.root,
-                                     fallback_manifest=fallback_manifest)
+                                     fallback_manifest=fallback_manifest, fallback_commit=fallback_commit)
+
+    def paired_edit(self, primary=b'primary\nnew\n', fallback=b'fallback\nnew\n',
+                    *, parent='fallback', header=b'new'):
+        self.native_fixture(suffix=b'\nold\n')
+        self.tip = self.native_commit(primary, parent=self.tip, header=b'new', new=True, executable=True)
+        self.write('inputs.json', self.sources | {'src/score': hashlib.sha256(primary).hexdigest()})
+        self.write('alternate.json', self.sources | {'src/score': hashlib.sha256(fallback).hexdigest()})
+        commit = self.native_commit(fallback, parent=self.parents[parent], header=header,
+                                    new=True, executable=True)
+        return dict(fallback_manifest=self.root/'alternate.json', fallback_commit=commit)
+
+    def test_native_independent_commit_preserves_role_edit_next_to_shared_fix(self):
+        options = self.paired_edit()
+        with self.assertRaisesRegex(ValueError, 'role-specific'):
+            self.plan(fallback_manifest=options['fallback_manifest'])
+        with self.assertRaisesRegex(ValueError, 'own CMake'):
+            self.plan(fallback_commit=options['fallback_commit'])
+        plan = self.plan(**options)
+        self.assertEqual(plan['format'], 'q4t-native-source-plan-v2')
+        preview = plan['preview']
+        self.assertFalse(preview['candidate_packages_verified'])
+        self.assertEqual(preview['needs_review'], 6)
+        self.assertEqual(preview['retained_fallback_inputs'], {})
+        row = preview['updated_fallback_inputs']['src/score']
+        self.assertEqual(row['edits'], 1)
+        for field, text in [('before', b'fallback\nold\n'), ('after', b'fallback\nnew\n')]:
+            self.assertEqual(row[field], dict(mode='100644', sha256=hashlib.sha256(text).hexdigest()))
+        p = self.native_commit(b'primary\nnew\n', parent=self.parents['primary'],
+                               header=b'new', new=True, executable=True)
+        preflight.verify_native(plan, 'primary', self.root, p)
+        preflight.verify_native(plan, 'fallback', self.root, options['fallback_commit'])
+        with self.assertRaisesRegex(ValueError, 'reviewed fallback commit'):
+            preflight.verify_native(plan, 'fallback', self.root, p)
+        self.write('alternate.json', self.sources)
+        with self.assertRaisesRegex(ValueError, 'projection'):
+            self.plan(**options)
+
+    def test_native_independent_commit_rejects_missing_or_extra_changes_and_wrong_parent(self):
+        for change in [dict(fallback=b'primary\nnew\n'), dict(fallback=b'fallback\nold\n'),
+                       dict(fallback=b'fallback\nnew\nextra\n'), dict(header=b'unreviewed'),
+                       dict(parent='primary'), dict(primary=b'changed\nnew\n')]:
+            with self.subTest(change=change):
+                options = self.paired_edit(**change)
+                with self.assertRaisesRegex(ValueError, 'reviewed edits|source parent|overlapping'):
+                    self.plan(**options)
+
+    def test_role_specific_changes_need_unambiguous_original_ranges(self):
+        base, other = b'start\nx\nend\n', b'start\ny\nend\n'
+        self.assertEqual(preflight._carry_edits(base, other, b'first\n'+base+b'last\n'),
+                         (b'first\n'+other+b'last\n', 1))
+        self.assertEqual(preflight._carry_edits(base, b'start\nend\n', base+b'more\n'),
+                         (b'start\nend\nmore\n', 1))
+        for old, alt, new in [(base, other, base+b'x\n'), (base+b'x\n', other+b'x\n', base),
+                              (base, other, b'start\nz\nend\n'), (base, other, base+b'\0'),
+                              (base, base+b'insert\n', base+b'more\n')]:
+            with self.subTest(old=old, alt=alt, new=new), self.assertRaises(ValueError):
+                preflight._carry_edits(old, alt, new)
 
     def independent_plan(self, primary, fallback):
         self.write('inputs.json', primary)

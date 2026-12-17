@@ -1,5 +1,6 @@
 """Check release inputs, sealed schemas and directed read-only task transitions."""
 import argparse
+from difflib import SequenceMatcher
 import hashlib
 import json
 import re
@@ -146,7 +147,8 @@ def preview_task_transitions(previous, source_root, manifest, *,
     return _preview(previous, before, current, primary_id, originals, fallback_root, fallback_manifest)
 
 
-def _preview(previous, before, current, primary_id, originals, fallback_root=None, fallback_manifest=None):
+def _preview(previous, before, current, primary_id, originals, fallback_root=None, fallback_manifest=None,
+             *, carried=None):
     if originals is None:
         fallback = package.read(fallback_manifest)
         fallback_id = protocol_hash(fallback, fallback_root)
@@ -159,10 +161,15 @@ def _preview(previous, before, current, primary_id, originals, fallback_root=Non
             raise ValueError('Changed source membership needs independent role manifests')
         separate = {path: pin for path, pin in fallback.items() if primary[path] != pin}
         changes = {path: pin for path, pin in current.items() if primary.get(path) != pin}
-        if any(current.get(path) != primary[path] for path in separate):
+        updated = {path for path in separate if current.get(path) != primary[path]}
+        if updated != set(carried or {}):
             raise ValueError('Changed role-specific source requires separate role trees')
-        scope = dict(mode='incremental', changes=changes, retained_fallback_inputs=separate)
-        projected = current | separate
+        retained = {path: pin for path, pin in separate.items() if path not in updated}
+        scope = dict(mode='incremental', changes=changes, retained_fallback_inputs=retained)
+        projected = current | retained
+        if carried:
+            scope['updated_fallback_inputs'] = carried
+            projected.update({path: row['after']['sha256'] for path, row in carried.items()})
         if fallback_manifest is not None:
             # Both candidate manifests must agree on the entire shared delta.
             # A second manifest cannot authorize loss of a role-specific file.
@@ -216,8 +223,75 @@ def _check_protocol_tree(tree, sources):
             raise ValueError(f'Protocol source differs from committed file: {name}')
 
 
+def _carry_edits(primary, fallback, candidate):
+    """Replay only unique, unchanged line ranges from the registered pair."""
+    if any(b'\0' in raw for raw in (primary, fallback, candidate)):
+        raise ValueError('Binary role-specific input needs independent review')
+    base, other, new = (raw.splitlines(keepends=True) for raw in (primary, fallback, candidate))
+    matches = SequenceMatcher(None, base, new, autojunk=False).get_matching_blocks()
+    edits = []
+    for op, i, j, start, end in SequenceMatcher(None, base, other, autojunk=False).get_opcodes():
+        if op == 'equal':
+            continue
+        # Never search for a nearby occurrence or resolve an overlap by choosing
+        # one side. Pure insertions have no original range to prove ownership.
+        block = next((m for m in matches if m.a <= i and j <= m.a + m.size), None)
+        anchor = base[i:j]
+        if (not anchor or not block or
+                any(sum(lines[k:k+len(anchor)] == anchor for k in range(len(lines))) != 1
+                    for lines in (base, new))):
+            raise ValueError('Ambiguous or overlapping role-specific edit')
+        offset = block.b - block.a
+        edits.append((i + offset, j + offset, other[start:end]))
+    for start, end, replacement in reversed(edits):
+        new[start:end] = replacement
+    return b''.join(new), len(edits)
+
+
+def _direct_child(repository, commit, parent):
+    lineage = subprocess.check_output(['git', 'rev-list', '--parents', '-n', '1', commit, '--'],
+                                      cwd=repository, text=True).split()
+    if lineage != [commit, parent]:
+        raise ValueError('Unexpected native source parent')
+
+
+def _check_fallback_commit(repositories, parents, old, repository, commit, candidate, fallback_commit):
+    """Check a separately assembled fallback tree, including non-protocol inputs."""
+    from tools.ci.release_evidence import Snapshot
+
+    def blob(repo, revision, name):
+        snapshot = Snapshot(repo)
+        oid = snapshot.files(revision, [name])[name]
+        return snapshot.git('cat-file', 'blob', oid.decode())
+
+    tree = native_tree(repositories['fallback'], fallback_commit)
+    _direct_child(repositories['fallback'], fallback_commit, parents['fallback'])
+    expected = candidate.copy()
+    carried = {}
+    for name, prior in old['fallback'].items():
+        primary = old['primary'][name]
+        if primary == prior:
+            continue
+        if name not in candidate or candidate[name]['mode'] != primary['mode'] or primary['mode'] != prior['mode']:
+            raise ValueError('Removed or mode-changed role-specific source')
+        expected[name] = prior
+        if candidate[name] == primary:
+            continue
+        data, count = _carry_edits(
+            blob(repositories['primary'], parents['primary'], name),
+            blob(repositories['fallback'], parents['fallback'], name),
+            blob(repository, commit, name))
+        expected[name] = dict(mode=prior['mode'], sha256=hashlib.sha256(data).hexdigest())
+        if not count or expected[name] in (prior, candidate[name]):
+            raise ValueError('Missing shared or role-specific edits')
+        carried[name] = dict(before=prior, after=expected[name], edits=count)
+    if tree != expected:
+        raise ValueError('Independent fallback tree differs from reviewed edits')
+    return carried
+
+
 def plan_native(registration, packages, repositories, commit, manifest, repository=ROOT,
-                *, fallback_manifest=None):
+                *, fallback_manifest=None, fallback_commit=None):
     """Freeze both native exports without building, granting transitions or touching Git refs."""
     publication = registration.get('publication', registration)
     if package_pins(packages) != {role: publication[role] for role in ('primary', 'fallback')}:
@@ -230,8 +304,20 @@ def plan_native(registration, packages, repositories, commit, manifest, reposito
         _check_protocol_tree(old[role], sources[role])
     candidate = native_tree(repository, commit)
     current = package.read(manifest)
+    primary, fallback = old['primary'], old['fallback']
+    if sources['primary'].keys() != sources['fallback'].keys():
+        raise ValueError('Different registered source membership requires separate role trees')
+    divergent = {k for k in primary.keys() | fallback.keys() if primary.get(k) != fallback.get(k)}
+    if divergent != {k for k in sources['primary'] if sources['primary'][k] != sources['fallback'][k]}:
+        raise ValueError('Unreviewed role-specific source or mode requires independent role trees')
+    carried = {}
+    if fallback_commit is not None:
+        if fallback_manifest is None:
+            raise ValueError('Independent fallback commit requires its own CMake manifest')
+        carried = _check_fallback_commit(repositories, parents, old, repository, commit,
+                                         candidate, fallback_commit)
     preview = _preview(packages, before, current, protocol_hash(current), sources,
-                       fallback_manifest=fallback_manifest)
+                       fallback_manifest=fallback_manifest, carried=carried)
     _check_protocol_tree(candidate, current)
     # A renamed or removed input must actually leave the frozen export.
     # Catch the same omission in both manifests, including a new server header.
@@ -241,22 +327,25 @@ def plan_native(registration, packages, repositories, commit, manifest, reposito
     missing = retained | (required - current.keys())
     if missing:
         raise ValueError(f'Native protocol manifest omits committed inputs: {sorted(missing)}')
-    primary, fallback = old['primary'], old['fallback']
     separate = preview['retained_fallback_inputs']
-    divergent = {k for k in primary.keys() | fallback.keys() if primary.get(k) != fallback.get(k)}
-    if divergent != separate.keys() or any(candidate[k] != primary[k] for k in divergent):
+    if any(candidate[k] != primary[k] for k in separate):
         raise ValueError('Unreviewed role-specific source or mode requires independent role trees')
-    # Both roles share this exact delta. Only the explicitly projected
-    # fallback inputs can differ, and their original modes are retained.
+    # Both roles share the same changes outside the verified fallback edits.
     changes = {k: dict(before=primary.get(k), after=candidate.get(k))
                for k in sorted(primary.keys() | candidate.keys()) if primary.get(k) != candidate.get(k)}
     roles = {}
     for role in ('primary', 'fallback'):
-        tree = candidate if role == 'primary' else candidate | {k: fallback[k] for k in divergent}
+        tree = candidate if role == 'primary' else candidate | {k: fallback[k] for k in separate}
+        if role == 'fallback':
+            tree.update({k: row['after'] for k, row in carried.items()})
         roles[role] = dict(parent=parents[role], previous_files=len(old[role]),
                            previous_sha256=_tree_digest(old[role]), files=len(tree),
                            candidate_sha256=_tree_digest(tree))
-    return dict(format='q4t-native-source-plan-v1', publication_revision=publication['publication_revision'],
+    version = 'q4t-native-source-plan-v1'
+    if fallback_commit is not None:
+        version = 'q4t-native-source-plan-v2'
+        roles['fallback']['reviewed_commit'] = fallback_commit
+    return dict(format=version, publication_revision=publication['publication_revision'],
                 source_commit=commit, roots=list(NATIVE_ROOTS), roles=roles, changes=changes,
                 preview=preview)
 
@@ -294,16 +383,17 @@ def verify_export(root, tree):
 
 def verify_native(plan, role, repository, commit, *, export_root=None):
     """Check the candidate commit and its immediate registered parent before compilation."""
-    if plan.get('format') != 'q4t-native-source-plan-v1' or plan.get('roots') != list(NATIVE_ROOTS):
+    if (plan.get('format') not in ('q4t-native-source-plan-v1', 'q4t-native-source-plan-v2')
+            or plan.get('roots') != list(NATIVE_ROOTS)):
         raise ValueError('Expected a native source plan for these build roots')
     expected = plan['roles'][role]
+    if (plan['format'] == 'q4t-native-source-plan-v2' and role == 'fallback'
+            and expected.get('reviewed_commit') != commit):
+        raise ValueError('Unexpected reviewed fallback commit')
     tree = native_tree(repository, commit)
     parent = expected['parent']
     if commit != parent:
-        lineage = subprocess.check_output(['git', 'rev-list', '--parents', '-n', '1', commit, '--'],
-                                          cwd=repository, text=True).split()
-        if lineage != [commit, parent]:
-            raise ValueError('Unexpected native source parent')
+        _direct_child(repository, commit, parent)
     if len(tree) != expected['files'] or _tree_digest(tree) != expected['candidate_sha256']:
         raise ValueError(f'{role} native export differs from frozen source')
     result = dict(source_commit=commit, role=role, parent=parent, files=len(tree),
@@ -635,6 +725,7 @@ def main():
     native.add_argument('--packages', required=True, type=Path)
     native.add_argument('--primary-repository', required=True, type=Path)
     native.add_argument('--fallback-repository', required=True, type=Path)
+    native.add_argument('--fallback-commit', help='Independent direct child carrying exact registered fallback edits')
     native.add_argument('--source-commit', required=True)
     native.add_argument('--sources', type=Path, required=True, help='Primary CMake protocol manifest')
     native.add_argument('--fallback-sources', type=Path,
@@ -683,7 +774,8 @@ def main():
     elif args.command == 'plan-native':
         repositories = {'primary': args.primary_repository, 'fallback': args.fallback_repository}
         result = plan_native(package.read(args.registration), package.read(args.packages), repositories,
-                             args.source_commit, args.sources, fallback_manifest=args.fallback_sources)
+                             args.source_commit, args.sources, fallback_manifest=args.fallback_sources,
+                             fallback_commit=args.fallback_commit)
     elif args.command == 'verify-native':
         result = verify_native(package.read(checked(args.plan, args.plan_sha256)), args.role,
                                args.repository, args.commit, export_root=args.export_root)

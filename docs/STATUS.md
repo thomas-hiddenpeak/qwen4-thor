@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+[独立回退源码预检](evidence/serve-rollback-sources-20261217/README.md)已核对 #792 合入点 `9d895dd79`。3 个 Evals 文件中的 6 处原有差异完整保留，新版阈值与回执修复同时进入两棵候选树。22 项工具测试通过。两组 CPU 进程双向查回均只保留一次运行。没有构建或切换正式包。设备仍为停止态 rev792。
+
 [Batch 创建与路径前缀恢复](evidence/serve-batch-write-recovery-20261217/README.md)通过 L2。原生对照中 6 个请求从 5 次执行降为 1 次。首次实机 25 条 TLS 验证删文件后查回和 Evals 评分。修复配置前缀丢键后，另用 19 条 TLS 验证 Batch、Chat、Responses 和 Evals 查回。两轮都只计 1 次 Batch 用量。设备 rev792 未变。启用需同时更新引擎和入口，旧写入不补发回执。
 
 [Evals 写入恢复](evidence/serve-eval-write-recovery-20261217/README.md)通过 Thor L2。创建评测、修改定义和提交运行可用原键查回当前资源。一次启动、28 条 TLS 请求中三次丢弃响应正文，最新名称保留，运行只评分一次。六版 SDK 离线回放 70 次查询通过。独立客户端可先更新。设备 rev792 主备都没有这组回执，正式启用需同步更新引擎与入口。
