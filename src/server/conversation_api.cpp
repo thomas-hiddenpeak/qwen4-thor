@@ -42,6 +42,24 @@ ObjectReply ResolveInput(ObjectStore& objects, const Json& input,
   }
   return result;
 }
+
+// A submitted reference exposes no fields of the resolved private item.
+ObjectReply ProjectItemError(ObjectReply reply, const Json* items) {
+  if (reply.http_status != 400 || !items || !items->IsArray()) return reply;
+  const auto path = reply.value.GetString("param");
+  for (size_t i = 0; i < items->array.size(); ++i) {
+    const auto& item = items->array[i];
+    const auto type = item.GetString("type");
+    if (type != "item_reference" && (!type.empty() || item.Has("role")))
+      continue;
+    auto prefix = "items[" + std::to_string(i) + "]";
+    if (path.starts_with(prefix + ".")) {
+      Set(&reply.value, "param", String(std::move(prefix)));
+      break;
+    }
+  }
+  return reply;
+}
 }  // namespace
 
 ObjectReply HandleConversationRequest(ObjectStore& objects,
@@ -138,7 +156,9 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
       return conversations.PlanCompaction({}, normalized.value, *items,
                                           resolved.value, view, access, compact,
                                           write);
-    return conversations.Create(normalized.value, resolved.value, access, write);
+    return ProjectItemError(
+        conversations.Create(normalized.value, resolved.value, access, write),
+        items);
   }
   if (item_collection) {
     if (method == "GET")
@@ -160,7 +180,8 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
     if (trigger(resolved))
       return conversations.PlanCompaction(id, {}, *items, resolved.value,
                                           view, access, compact, write);
-    return conversations.Append(id, resolved.value, view, access, write);
+    return ProjectItemError(
+        conversations.Append(id, resolved.value, view, access, write), items);
   }
   if (!item_id.empty())
     return method == "GET"

@@ -154,6 +154,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+当前源码在[创建和追加会话条目](evidence/serve-conversation-output-contracts-20261217/README.md)前，根据调用发出时的 `output_schema` 检查字符串结果。收到 400 `invalid_tool_output` 时，按 `items[i].output` 更正后可用原键提交。引用只指向 `items[i]`。若写入结果未知，先按原请求查回执。rev792 可能已存入错误结果，需移除该会话中的错误成员，再用新条目提交。
+
 当前源码的 [Responses 工具白名单](evidence/serve-tool-choice-errors-20261217/README.md#客户端如何处理)接受 1 至 128 项。列表为空或模式错误时返回 400 `invalid_request`，原始列表超限返回 503 `tool_resource_exhausted`，请先修正列表再提交。设备 rev792 仍可能把这两种错误归类到 MCP。
 
 [Responses 创建与计数](evidence/serve-responses-generation-graph-20261217/README.md#使用)会核对显式严格参数，即使工具已禁用或延迟加载。请求可省略函数的 `strict` 和 `parameters`，由服务端补齐。同名函数在不同命名空间内用 `project.read` 这类限定名选择。计数不接收 `prompt` 或 `q4t_replay_only`。

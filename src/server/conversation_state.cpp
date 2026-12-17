@@ -343,8 +343,8 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   }
   auto bindings =
       data.Find("input_snapshots") ? *data.Find("input_snapshots") : Json();
-  auto targets = ResolveFunctionOutputIds(items.first(items.size() - added),
-                                          new_items, "items");
+  const auto history = items.first(items.size() - added);
+  auto targets = ResolveFunctionOutputIds(history, new_items, "items");
   if (!targets.ok()) return targets;
   auto checked = MergeInputSnapshots(Json(), *all_items, &bindings);
   if (!checked.ok()) return checked;
@@ -402,6 +402,8 @@ ObjectReply ConversationState::Publish(const std::string& id, int64_t revision,
   // this conversation. Bind at that actual position after all imported
   // invocation contracts have been collected, before publishing any item.
   checked = BindToolResultContracts(Object(), *all_items, &contracts);
+  if (!checked.ok()) return checked;
+  checked = CheckConversationToolResults(history, new_items, contracts, access);
   if (!checked.ok()) return checked;
   size_t index = 0;
   for (const auto& item : new_items) {

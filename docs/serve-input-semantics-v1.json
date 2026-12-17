@@ -472,11 +472,14 @@
         "src/server/conversation_api.cpp",
         "src/server/conversation_state.cpp",
         "src/server/object_store.cpp",
+        "include/q4t/server/tool_result_contracts.h",
+        "src/server/tool_result_contracts.cpp",
+        "src/server/tool_result_schema.cpp",
         "src/server/application_query.cpp",
         "include/q4t/server/application_routes.h",
         "src/server/chat_responses.cpp"
       ],
-      "contract": "Responses share native model execution and preserve item identities, actual token usage/probabilities and original sequenced events; no Chat DONE. Store defaults true, previous instructions do not carry forward, client-scoped history and conversation commits use isolated bounded object I/O and atomic revision-checked transactions. Background owns its admission permit and original deadline independently of subscribers. Serialized retained input is charged once per live job; default512MiB aggregate, configured by --background-max-input-mib from1 to2048MiB, separate from HTTP and persistent storage quotas; this is not a process RSS bound; cancel is idempotent empty POST returning200, with independent bounded cancellation capacity. Temporary background records cover execution then600 seconds. Recovery proves old execution owner death using boot/PID birth/namespace identity: queued may resume original ID, started fails with saved partial output and is never replayed. Storage/monitor failure cannot restart the model or close healthy core readiness. Conversations support CRUD, item append/list/retrieve/delete and include projection. Application queries use closed per-route fields with exact integers, true/false booleans and include arrays; other routes keep prior query rejection. State APIs, shape validation and capability declarations do not complete pending compaction/summary/encryption/file/tool executors."
+      "contract": "Responses share native model execution and preserve item identities, actual token usage/probabilities and original sequenced events; no Chat DONE. Store defaults true, previous instructions do not carry forward, client-scoped history and conversation commits use isolated bounded object I/O and atomic revision-checked transactions. Background owns its admission permit and original deadline independently of subscribers. Serialized retained input is charged once per live job; default512MiB aggregate, configured by --background-max-input-mib from1 to2048MiB, separate from HTTP and persistent storage quotas; this is not a process RSS bound; cancel is idempotent empty POST returning200, with independent bounded cancellation capacity. Temporary background records cover execution then600 seconds. Recovery proves old execution owner death using boot/PID birth/namespace identity: queued may resume original ID, started fails with saved partial output and is never replayed. Storage/monitor failure cannot restart the model or close healthy core readiness. Conversations support CRUD, item append/list/retrieve/delete and include projection. Create and append validate new tool declarations and matched results before committing any items or receipt. String results use the invocation's output_schema. Content arrays and isolated results without a matching call retain their own item contracts. References report only the submitted item index. Application queries use closed per-route fields with exact integers, true/false booleans and include arrays; other routes keep prior query rejection. State APIs, shape validation and capability declarations do not complete pending compaction/summary/encryption/file/tool executors."
     },
     {
       "id": "native-application-retention",
@@ -695,6 +698,7 @@
     "include/q4t/server/session_media.h": "7973093f19264f1860def6b2dc3259b451c242d721cc30ff0eca353f8b46a379",
     "include/q4t/server/startup_admission.h": "8e0f2c482642e3ba226b5b8af6619258e3f7c6a5a1911bd3813916b7769a9f7e",
     "include/q4t/server/stored_write.h": "3f361e2af1f618b6a0d8b2cc4b97e6a3b5eaa66e1fd23feb54be4808b64345dc",
+    "include/q4t/server/tool_result_contracts.h": "e52281880d4a2bf6e88df2a944b4977e75b020ea790da8e6210a87dbdb0a939b",
     "include/q4t/text/tokenizer.h": "7bb4d249805ab904fb5b8717b983d2dd939cf5421a72e9fa67953bd4ebd59f50",
     "include/q4t/vision/configuration.h": "50f4ab0cacc680c48d87450c168cb6d1a5ac57f51cfaff14963c97b2db1e72a9",
     "include/q4t/vision/media_plan.h": "f808faab7c44f85656ab6ace27499ad9658764d3bd37f8e8529869fb47dc129c",
@@ -764,8 +768,8 @@
     "src/server/client_request.cpp": "3c1a726875365fef1617f82600bd6ea8b405b3c05b965e9334c5ea743e2fe4b4",
     "src/server/completion_plan.cpp": "6aa2f4585d2ceac5714ae955622ba54655efa5911018ac0d4416ab4fa53fc5b3",
     "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
-    "src/server/conversation_api.cpp": "a8ba2cd55a6cfc23ace5a70a7311be7e72c692c7523ff70bd52ddae24b29e509",
-    "src/server/conversation_state.cpp": "b4b8c51d0d213e2f9841c89b29493ad35e3abc701dbee2d144a7cbc962f1d237",
+    "src/server/conversation_api.cpp": "bf1635590ae9b9fdee6cdbd1b884461673ebda8d533c0f5376ab0b6e511fe614",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
     "src/server/cuda_memory_backend.h": "9300621a2feadc58af1b3438f0bb2864f6ee27dce967efd2a4d84c1ec91949eb",
     "src/server/custom_grammar.cpp": "6ce06340c9b7348533118c8661210d99623c334b5ff6e70b466574d32f5e2dab",
     "src/server/custom_regex.cpp": "eb8ab53b44dbb9ec2011676a854a18e38244975e76955b74a441829bdd67031a",
@@ -824,6 +828,8 @@
     "src/server/text_stop.cpp": "bcfff59a107286c5ca3328c6f523f576f57df75d0e608c3c60afc537ec100978",
     "src/server/thinking_budget.cpp": "05410d285b3cd6bbdb1d5e19282655f89b5d17a3205a35529e99ec2ec1f60962",
     "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
+    "src/server/tool_result_contracts.cpp": "f2bc7e1cafd8d22c911340161d774ee74863b518dbe6d2a1b4f7cc20d94bb36d",
+    "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
     "src/service/ingress_main.cpp": "32d4b5d6a7351c22543c2f2a7080ad45f2f56548d4b935fc166a9f76e510750e",
     "src/text/tokenizer.cpp": "15159b888fa4d593c1bdce4e402c3c1f88bb0acacfa089a92c25057b1d5dc541",
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
