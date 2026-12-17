@@ -5,7 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {loadSdk} from '../serve_protocol/sdk.mjs';
 import {readEvalPage, readEvalResource} from './eval_client.mjs';
 
-const [directory, version] = process.argv.slice(2);
+const [directory = process.env.Q4T_NODE_SDK_DIR, version = '7.47.0'] = process.argv.slice(2);
 const {OpenAI} = loadSdk(directory, version);
 const fixtures = new URL('../../tests/fixtures/eval_required_response_fields.json', import.meta.url);
 const {required} = JSON.parse(readFileSync(fixtures));
@@ -96,10 +96,27 @@ for (const [candidate, path] of invalidRuns) {
 const nullable = {...run, model: null, name: null, metadata: null, error: null,
   per_model_usage: null, per_testing_criteria_results: null, future_field: {rev: '704'}};
 assert.deepEqual(await get('eval.run', nullable), nullable);
-const future = {...item, future_field: ['extension'], results: [
+const future = {...item, status: 'fail', future_field: ['extension'], results: [
   {name: 'model', passed: false, score: 0, sample: null, new_metric: 2.5}],
   sample: {...item.sample, output: [{}]}};
 assert.deepEqual((await getPage(future)).data, [future]);
+await assert.rejects(getPage({...future, status: 'pass'}), pathError('status'));
+await assert.rejects(get('eval.run.output_item', {...item, status: 'fail'}), pathError('status'));
+await assert.rejects(getPage({...item, status: 'error', sample: {...item.sample, error: null}}),
+                     pathError('sample.error'));
+const partial = {...item, status: 'error',
+                 sample: {...item.sample, error: {code: 'invalid_request', message: 'Missing input'}}};
+assert.deepEqual((await getPage(partial)).data, [partial]);
+const counts = {total: 1, passed: 0, failed: 1, errored: 0};
+const criterion = {testing_criteria: 'check', passed: 1, failed: 0};
+await assert.rejects(get('eval.run', {...run, result_counts: {...counts, total: 2}}),
+                     pathError('result_counts'));
+await assert.rejects(get('eval.run', {...run, result_counts: counts,
+                                      per_testing_criteria_results: [criterion]}),
+                     pathError('per_testing_criteria_results'));
+const incomplete = {...run, result_counts: {...counts, failed: 0, errored: 1},
+  per_testing_criteria_results: [criterion, {...criterion, passed: 0}]};
+assert.deepEqual(await get('eval.run', incomplete), incomplete);
 // Recheck original pages and resources, including running, failed and completed runs.
 function* responses(entry) {
   if (entry === null || typeof entry !== 'object') return;

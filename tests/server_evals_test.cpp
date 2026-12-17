@@ -1490,6 +1490,64 @@ Q4T_TEST(evals_restore_checks_an_unpublished_model_score_without_resampling) {
   return true;
 }
 
+Q4T_TEST(evals_python_compares_the_returned_decimal_and_defaults_to_half) {
+  StateAccess access{
+      "client:alpha", std::chrono::steady_clock::now() + 10s, {}};
+  auto grader =
+      Object({{"type", String("python")},
+              {"name", String("Python")},
+              {"source", String("def grade(sample,item):\n return 0.5")}});
+  auto grade = [&] {
+    return eval_detail::GradePython(grader, Object({{"item", Object()}}),
+                                    access);
+  };
+  const auto implicit = grade();
+  Q4T_CHECK(implicit.ok() && implicit.value.GetBool("passed"));
+  for (const auto* text :
+       {"5e-1", "0.49999999999999999", "0.50000000000000001"}) {
+    Json threshold;
+    Q4T_CHECK(io::ParseJson(text, &threshold, true));
+    Set(&grader, "pass_threshold", threshold);
+    const auto result = grade();
+    Q4T_CHECK(result.ok() && result.value.GetNumber("score") == 0.5 &&
+              result.value.GetBool("passed") ==
+                  (threshold.str != "0.50000000000000001"));
+  }
+  return true;
+}
+
+Q4T_TEST(evals_similarity_compares_the_decimal_score_including_meteor) {
+  StateAccess access{
+      "client:alpha", std::chrono::steady_clock::now() + 10s, {}};
+  for (const auto* metric : {"fuzzy_match", "rouge_l", "meteor"}) {
+    const bool meteor = std::string_view(metric) == "meteor";
+    const bool fuzzy = std::string_view(metric) == "fuzzy_match";
+    const std::string score = meteor ? "0.9375" : "0.5";
+    for (bool above : {false, true}) {
+      Json threshold;
+      Q4T_CHECK(io::ParseJson(score + (above ? "00000000000000001" : "0"),
+                              &threshold, true));
+      auto criterion = Object({{"type", String("text_similarity")},
+                               {"name", String(metric)},
+                               {"evaluation_metric", String(metric)},
+                               {"input", String(meteor  ? "blue car"
+                                                : fuzzy ? "ab"
+                                                        : "a b")},
+                               {"reference", String(meteor  ? "blue auto"
+                                                    : fuzzy ? "ac"
+                                                            : "a c")},
+                               {"pass_threshold", threshold}});
+      size_t bytes = 65536, work = 65536;
+      auto result = eval_detail::GradeSimilarity(criterion, Object(), &bytes,
+                                                 &work, access);
+      Q4T_CHECK(result.ok() &&
+                OutputJson(*result.value.Find("score")) == score &&
+                result.value.GetBool("passed") == !above);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(evals_meteor_uses_scoped_lexical_worker_and_row_budget) {
   auto compare = [](std::string candidate, std::string reference, size_t& work,
                     bool cancelled = false) {
@@ -1655,6 +1713,15 @@ Q4T_TEST(evals_cosine_scores_the_actual_trained_pair_and_counts_usage) {
   Q4T_CHECK(io::ParseJson(OutputJson(grade), &wire) &&
             !wire.GetBool("passed") &&
             std::abs(wire.GetNumber("score") - 0.6) < 1e-12);
+  Json threshold;
+  Q4T_CHECK(io::ParseJson("0.60000000000000001", &threshold, true));
+  Set(&criterion, "pass_threshold", threshold);
+  auto independent = Object();
+  Q4T_CHECK(
+      eval_detail::GradeCosine(criterion, row, embed, &grade, &independent)
+          .ok() &&
+      !grade.GetBool("passed"));
+  Set(&criterion, "pass_threshold", Number(1));
   const auto& usage = resource.GetArray("per_model_usage")->array.front();
   Q4T_CHECK(usage.GetString("model_name") == model::EmbeddingConfig::kModelId &&
             usage.GetInt("invocation_count") == 1 &&
@@ -1685,6 +1752,103 @@ constexpr char kCosineDefinition[] = R"({
 constexpr char kCosineRows[] = R"({"data_source":{"type":"jsonl","source":{
   "type":"file_content","content":[{"item":{"reference":"Project scope"},
   "sample":{"output_text":"Project scope"}}]}}})";
+
+bool CheckPendingCosine(std::string score, std::string status) {
+  StateAccess auth{"client:alpha", std::chrono::steady_clock::now() + 15s, {}};
+  Fixture fixture;
+  ObjectRequest get;
+  get.kind = ObjectKind::kEvalRun;
+  get.scope = auth.scope;
+  std::string path;
+  {
+    ObjectStore store(fixture.options);
+    auto definition = Request(store, "POST", "/v1/evals", R"({
+      "data_source_config":{"type":"custom","item_schema":{"type":"object"}},
+      "testing_criteria":[{"type":"text_similarity","name":"Semantic",
+        "evaluation_metric":"cosine","pass_threshold":0.50000000000000001,
+        "input":"{{sample.output_text}}","reference":"{{item.reference}}"}]})");
+    Q4T_CHECK(definition.ok());
+    auto runs = "/v1/evals/" + definition.value.GetString("id") + "/runs";
+    auto run = Request(store, "POST", runs, kCosineRows);
+    Q4T_CHECK(run.ok());
+    get.id = run.value.GetString("id");
+    path = runs + "/" + get.id;
+    for (int step = 0; step < 2; ++step) {
+      auto record = store.Execute(get, auth.deadline);
+      Q4T_CHECK(record.ok() &&
+                eval_detail::AdvanceRun(store, auth, record.value).ok());
+    }
+    auto record = store.Execute(get, auth.deadline);
+    Q4T_CHECK(record.ok());
+    auto saved = get;
+    saved.operation = ObjectOperation::kPut;
+    saved.expected_revision = record.value.GetInt("revision");
+    saved.data = *record.value.Find("data");
+    Json grade;
+    Q4T_CHECK(io::ParseJson(R"({"type":"text_similarity","name":"Semantic",
+      "score":)" + score + R"(,"passed":true})",
+                            &grade, true));
+    Set(&Field(saved.data, "model_results"), "0", std::move(grade));
+    Q4T_CHECK(store.Execute(saved, auth.deadline).ok());
+  }
+  // Reopen with no sampling owner. A duplicate embedding would fail.
+  ObjectStore store(fixture.options);
+  for (int step = 0; step < 2; ++step) {
+    auto record = store.Execute(get, auth.deadline);
+    Q4T_CHECK(record.ok() &&
+              eval_detail::AdvanceRun(store, auth, record.value).ok());
+  }
+  const auto run = Request(store, "GET", path);
+  const auto page = Request(store, "GET", path + "/output_items");
+  Q4T_CHECK(run.ok() && run.value.GetString("status") == "completed" &&
+            page.ok() && page.value.GetArray("data")->array.size() == 1);
+  const auto& row = page.value.GetArray("data")->array.front();
+  const auto& counts = *run.value.Find("result_counts");
+  const auto& totals =
+      run.value.GetArray("per_testing_criteria_results")->array.front();
+  const bool invalid = status == "error";
+  const bool pass = status == "pass";
+  const bool fail = status == "fail";
+  Q4T_CHECK(
+      counts.GetInt("total") == 1 && counts.GetInt("failed") == fail &&
+      counts.GetInt("passed") == pass && counts.GetInt("errored") == invalid &&
+      totals.GetInt("failed") == fail && totals.GetInt("passed") == pass &&
+      row.GetString("status") == status);
+  const auto& results = row.GetArray("results")->array;
+  if (invalid) {
+    Q4T_CHECK(results.empty() && row.Find("sample")->Find("error")->GetString(
+                                     "code") == "eval_embedding_invalid");
+  } else {
+    Q4T_CHECK(results.size() == 1 &&
+              results.front().GetBool("passed") == pass &&
+              OutputJson(*results.front().Find("score")) == score);
+  }
+  return true;
+}
+
+Q4T_TEST(evals_pending_cosine_uses_frozen_threshold_without_reembedding) {
+  Q4T_CHECK(CheckPendingCosine("0.5", "fail"));
+  Q4T_CHECK(CheckPendingCosine("0.50000000000000001", "pass"));
+  Q4T_CHECK(CheckPendingCosine("1.00000000000000001", "error"));
+  Q4T_CHECK(CheckPendingCosine("null", "error"));
+  return true;
+}
+
+Q4T_TEST(evals_rejects_uncomparable_threshold_before_saving) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto result = Request(store, "POST", "/v1/evals", R"({
+    "data_source_config":{"type":"logs"},
+    "testing_criteria":[{"type":"text_similarity","name":"Match",
+      "evaluation_metric":"fuzzy_match","pass_threshold":0e1000001,
+      "input":"a","reference":"a"}]})");
+  Q4T_CHECK(result.http_status == 400 &&
+            result.value.GetString("param") ==
+                "testing_criteria[0].pass_threshold");
+  const auto page = Request(store, "GET", "/v1/evals");
+  Q4T_CHECK(page.ok() && page.value.GetArray("data")->array.empty());
+  return true;
+}
 
 Q4T_TEST(evals_cosine_dispatcher_cancels_only_the_matching_project_and_run) {
   Fixture f;

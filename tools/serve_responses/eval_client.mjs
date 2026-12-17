@@ -13,6 +13,7 @@ function checkedError(error, field) {
 }
 
 const isString = value => typeof value === 'string';
+const isCount = value => Number.isSafeInteger(value) && value >= 0;
 
 function fields(value, names, valid, prefix = '') {
   for (const name of names) expect(valid(value[name]), prefix + name);
@@ -61,8 +62,9 @@ function checkedRun(value) {
   fields(value, ['eval_id', 'report_url', 'status'], isString);
   expect(record(value.data_source), 'data_source');
   expect(record(value.result_counts), 'result_counts');
-  fields(value.result_counts, ['total', 'errored', 'failed', 'passed'],
-         Number.isInteger, 'result_counts.');
+  const counts = value.result_counts;
+  fields(counts, ['total', 'errored', 'failed', 'passed'], isCount, 'result_counts.');
+  expect(counts.passed + counts.failed + counts.errored === counts.total, 'result_counts');
   checkedError(value.error, 'error');
   for (const key of ['model', 'name']) {
     expect(value[key] === null || isString(value[key]), key);
@@ -74,10 +76,17 @@ function checkedRun(value) {
     });
   }
   if (value.per_testing_criteria_results !== null) {
+    let failed = 0;
     rows(value.per_testing_criteria_results, 'per_testing_criteria_results', (result, path) => {
       expect(isString(result.testing_criteria), path + 'testing_criteria');
-      fields(result, ['passed', 'failed'], Number.isInteger, path);
+      fields(result, ['passed', 'failed'], isCount, path);
+      // An errored row may have finished only a prefix of its graders.
+      const graded = result.passed + result.failed;
+      expect(result.passed >= counts.passed && graded >= counts.total - counts.errored
+             && graded <= counts.total, path + 'passed');
+      failed += result.failed;
     });
+    expect(failed >= counts.failed, 'per_testing_criteria_results');
   }
 }
 
@@ -91,6 +100,11 @@ function checkedResource(kind, value) {
     expect(record(value.datasource_item), 'datasource_item');
     checkedSample(value.sample);
     rows(value.results, 'results', checkedGrade);
+    // Reuse the server's verdicts. The SDK may have rounded a decimal threshold.
+    if (value.status === 'pass' || value.status === 'fail') {
+      expect((value.status === 'pass') === value.results.every(grade => grade.passed), 'status');
+    }
+    if (value.status === 'error') expect(value.sample.error !== null, 'sample.error');
     return value;
   }
   expect(kind === 'eval' || kind === 'eval.run', 'object');

@@ -13,6 +13,8 @@ import tempfile
 import unittest
 
 CHAT_JS_TEST = 'tools/examples/js/test_chat_client.mjs'
+EVAL_JS_TESTS = ('tools/serve_responses/test_eval_pages.mjs',
+                 'tools/serve_responses/test_eval_required_fields.mjs')
 
 
 @contextmanager
@@ -32,7 +34,8 @@ def pinned_node_sdk(existing=None):
 
 @contextmanager
 def node_environment(path):
-    if path.as_posix() != CHAT_JS_TEST or os.environ.get('Q4T_NODE_SDK_DIR'):
+    if (path.as_posix() not in (CHAT_JS_TEST, *EVAL_JS_TESTS)
+            or os.environ.get('Q4T_NODE_SDK_DIR')):
         yield None
         return
     with pinned_node_sdk() as sdk:
@@ -40,6 +43,7 @@ def node_environment(path):
 
 
 RESPONSE_READER_TESTS = {'tools/serve_responses/test_compact_client.py',
+                         'tools/serve_responses/test_eval_client.py',
                          'tools/serve_responses/test_program_client.py'}
 READER_SDK = '2.8.1'
 SCHEMA_REQUIREMENTS = Path('tools/serve_protocol/requirements-schema.txt')
