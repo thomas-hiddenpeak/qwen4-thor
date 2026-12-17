@@ -1016,8 +1016,9 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       return;
     }
     if (ParseAgentSessionRoute(path).kind != AgentSessionRouteKind::kNone) {
-      ServeAgentSession(fd, *objects_, clients_, background_.Get(), method, path, body,
-                        PlanningConfig(fd), access);
+      ServeAgentSession(fd, *objects_, clients_, background_.Get(), method,
+                        path, body, PlanningConfig(fd), access,
+                        headers.sdk_retry_count != 0);
       return;
     }
     std::string report_base;

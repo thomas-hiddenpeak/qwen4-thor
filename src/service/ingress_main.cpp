@@ -564,7 +564,9 @@ bool Handle(Connection& client, const Config& config, Capacity& capacity,
            (headers.stored_write_key.empty() ? "" :
                 "Idempotency-Key: " + headers.stored_write_key + "\r\n") +
            (headers.sdk_retry_count &&
-                    (server::IsConversationTarget(path) ||
+                    (server::ParseAgentSessionRoute(path).kind !=
+                         server::AgentSessionRouteKind::kNone ||
+                     server::IsConversationTarget(path) ||
                      server::IsEvalTarget(path) ||
                      server::IsFileCreationTarget(path) ||
                      path.substr(0, path.find('?')) == "/v1/batches" ||

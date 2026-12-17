@@ -764,6 +764,16 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             chat_receipt->GetInt("retention_seconds") == 86400 &&
             chat_receipt->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
+  const auto* sessions = caps.Find("agent_session_write_retry");
+  Q4T_CHECK(sessions &&
+            sessions->GetString("header") == "X-Stainless-Retry-Count" &&
+            sessions->GetString("create") == "reject" &&
+            sessions->GetString("update") == "reject" &&
+            sessions->GetString("events") == "receipt_only" &&
+            sessions->GetString("event_key") == "Idempotency-Key" &&
+            sessions->GetString("cancel") == "original_target" &&
+            sessions->GetString("missing_receipt") ==
+                "stored_write_outcome_unknown");
   const auto* receipts = objects->Find("stored_write_receipts");
   const auto* batches = caps.Find("batches");
   const auto* create = batches ? batches->Find("creation_receipt") : nullptr;

@@ -473,7 +473,7 @@ Q4T_TEST(agent_session_heartbeat_preserves_the_next_event_boundary) {
   {
     detail::HttpResponseContext http(sockets[0]);
     ServeAgentSession(sockets[0], objects, clients, nullptr, "GET", path, "",
-                      Config(), access);
+                      Config(), access, false);
   }
   ::close(sockets[0]);
   char buffer[1024];
@@ -2357,13 +2357,39 @@ Q4T_TEST(
   Set(&result.object[0].second.array.front(), "turn_id", *view.turn.Find("id"));
   ResponsesExecution partial(store);
   bool replay = false;
+  const auto cancel =
+      Parse(R"({"events":[{"type":"agent.session.input.cancel"}]})");
+  // Neither a lost unkeyed POST nor a key with no recorded outcome can
+  // supply a tool result or cancel a pending turn on an SDK retry.
+  for (const auto* key : {"", "saved"}) {
+    auto failed = PrepareAgentSessionEvents(store, id, result, key, config,
+                                            Access(), partial, &replay, true);
+    Q4T_CHECK(failed.http_status == 409 &&
+              failed.code == "stored_write_outcome_unknown" &&
+              !partial.Prepared() && !replay);
+    auto refused =
+        CancelAgentSessionTurn(store, nullptr, id, cancel, key, Access(), true);
+    Q4T_CHECK(refused.http_status == 409 &&
+              refused.code == "stored_write_outcome_unknown");
+    Q4T_CHECK(Ok(ReadAgentSessionTurn(store, id, turn, Access(), &view)) &&
+              view.turn.GetString("status") == "waiting" &&
+              view.session.GetArray("required_actions")->array.size() == 2);
+  }
   Q4T_CHECK(Ok(PrepareAgentSessionEvents(store, id, result, "saved", config,
                                          Access(), partial, &replay)) &&
             !partial.Prepared());
   AgentEventCursor live;
   Q4T_CHECK(Ok(OpenAgentEventSubscription(store, id, Access(), &live)) &&
             live.waiting);
-  auto cancel = Parse(R"({"events":[{"type":"agent.session.input.cancel"}]})");
+  Q4T_CHECK(Ok(PrepareAgentSessionEvents(store, id, result, "saved", config,
+                                         Access(), partial, &replay, true)) &&
+            replay && !partial.Prepared());
+  Q4T_CHECK(CancelAgentSessionTurn(store, nullptr, id, cancel, "saved",
+                                   Access(), true)
+                .code == "idempotency_key_conflict");
+  Q4T_CHECK(CancelAgentSessionTurn(store, nullptr, id, cancel, "saved",
+                                   Access("client:other"), true)
+                .http_status == 404);
   Q4T_CHECK(CancelAgentSessionTurn(store, nullptr, id, cancel, "stop",
                                    Access("client:other"))
                 .http_status == 404);
@@ -2422,6 +2448,11 @@ Q4T_TEST(
             }));
   Q4T_CHECK(
       Ok(CancelAgentSessionTurn(store, nullptr, id, cancel, "stop", Access())));
+  Q4T_CHECK(Ok(CancelAgentSessionTurn(store, nullptr, id, cancel, "stop",
+                                      Access(), true)));
+  Q4T_CHECK(CancelAgentSessionTurn(store, nullptr, id, cancel, "stop-next",
+                                   Access(), true)
+                .code == "stored_write_outcome_unknown");
   bool cancelled = true;
   Q4T_CHECK(Ok(next.CheckParentCancellation(&cancelled)) && !cancelled);
   // Lose the signalling executor after writing the intent. Restored queued work

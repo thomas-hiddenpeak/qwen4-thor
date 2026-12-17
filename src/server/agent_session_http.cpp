@@ -17,6 +17,7 @@
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_jobs.h"
 #include "q4t/server/responses_output.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -226,7 +227,8 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
                    ResponsesJobs* jobs, std::string_view method,
                    std::string_view target, const std::string& body,
                    const ChatPlanConfig& config, const StateAccess& access,
-                   bool* stream, bool* include_obfuscation, bool* sent) {
+                   bool sdk_retry, bool* stream, bool* include_obfuscation,
+                   bool* sent) {
   const auto route = ParseAgentSessionRoute(target);
   if (route.kind == Kind::kNone)
     return Error(404, "route_not_found", "Session route not found");
@@ -283,6 +285,8 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
       auto parsed = io::ParseJson(body, &request, true, kSchemaJsonLimits);
       if (!parsed) return Invalid(parsed.message(), "body");
     }
+    // A delayed settings write could undo a later revision.
+    if (sdk_retry) return responses_detail::StoredWriteReplay();
     return UpdateAgentSession(objects, std::string(route.session), request,
                               config, access);
   }
@@ -296,13 +300,17 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
                                route.kind == Kind::kCollection
                                    ? kApplicationJsonLimits : kSchemaJsonLimits);
     if (!valid) return Invalid(valid.message(), "body");
+    // Creation has no event receipt to bind a retry to the original session.
+    if (sdk_retry && route.kind == Kind::kCollection)
+      return responses_detail::StoredWriteReplay();
     if (route.kind == Kind::kEvents) {
       const auto* events = request.GetArray("events");
       if (events && std::ranges::any_of(events->array, [](const auto& event) {
             return event.GetString("type") == "agent.session.input.cancel";
           }))
         return CancelAgentSessionTurn(objects, jobs, std::string(route.session),
-                                      request, http->AgentEventKey(), access);
+                                      request, http->AgentEventKey(), access,
+                                      sdk_retry);
     }
     *stream = route.kind == Kind::kCollection && request.GetBool("stream");
     if (const auto* options = request.Find("stream_options"); *stream && options)
@@ -313,7 +321,8 @@ ObjectReply Handle(int fd, ObjectStore& objects, ClientAdmission& clients,
     auto session =
         event ? PrepareAgentSessionEvents(objects, std::string(route.session),
                                           request, http->AgentEventKey(),
-                                          config, access, *run, &replay)
+                                          config, access, *run, &replay,
+                                          sdk_retry)
               : PrepareAgentSessionExecution(objects, request, config, access,
                                              std::time(nullptr), *run);
     // Finishing a pending workspace can win the attachment CAS. A definite
@@ -405,12 +414,12 @@ void ServeAgentSession(int fd, ObjectStore& objects, ClientAdmission& clients,
                        ResponsesJobs* jobs, std::string_view method,
                        std::string_view target, const std::string& body,
                        const ChatPlanConfig& config,
-                       const StateAccess& access) {
+                       const StateAccess& access, bool sdk_retry) {
   bool stream = false;
   bool include_obfuscation = true;
   bool sent = false;
   auto reply = Handle(fd, objects, clients, jobs, method, target, body, config,
-                      access, &stream, &include_obfuscation, &sent);
+                      access, sdk_retry, &stream, &include_obfuscation, &sent);
   if (sent) return;
   if (reply.ok() && stream) {
     Stream(fd, objects, reply.value.GetString("id"), method == "GET",

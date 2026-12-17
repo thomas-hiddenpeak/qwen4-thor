@@ -1,5 +1,9 @@
 # 应用服务层与 OpenAI 兼容矩阵
 
+### Agent 会话断线后的写入
+
+[Agent 会话写入重试](evidence/serve-agent-session-retry-20261218/README.md)通过源码 L2。原生入口已转发重试计数。创建和更新遇到自动重试返回 409，事件只能凭相同会话、相同键和相同内容的成功回执确认。取消回执只指向原轮次。rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。可用 Python 的 `client.with_options(max_retries=0)` 或 Node 的 `client.withOptions({maxRetries: 0})`。正数计数缺少匹配回执时返回 `409 stored_write_outcome_unknown`，响应头 `X-Should-Retry: false`。未标记的请求仍按新提交处理。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。
+
 从[兼容矩阵](#api-兼容矩阵)查字段和行为，从[设备登记](STATUS.md#当前实际默认)查部署身份，
 从[客户端版本](SDK_METHOD_COMPATIBILITY.md)查随包与独立更新。下文带 rev 的条目保留各版本验收时的结论。
 

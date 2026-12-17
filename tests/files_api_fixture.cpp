@@ -401,7 +401,8 @@ int FilesApiFixture(int argc, char** argv) {
                                          [&] { return stopping.load(); }};
                 if (history_fixture) {
                   ServeAgentSession(fd, objects, clients, nullptr, method,
-                                    target, body, {}, access);
+                                    target, body, {}, access,
+                                    headers.sdk_retry_count != 0);
                   return;
                 }
                 if (IsEnvironmentTemplateTarget(target)) {

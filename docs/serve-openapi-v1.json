@@ -15487,6 +15487,17 @@
         "operationId": "post_v1_agents_sessions",
         "parameters": [
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot start another session or overwrite settings."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -15527,6 +15538,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A retry without a matching receipt returns stored_write_outcome_unknown. Reconcile the original operation before submitting new input. A conflicting key or session revision may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -15769,6 +15808,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero is an initial attempt. A positive count cannot start another session or overwrite settings."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -15801,6 +15851,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A retry without a matching receipt returns stored_write_outcome_unknown. Reconcile the original operation before submitting new input. A conflicting key or session revision may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -16031,6 +16109,17 @@
             }
           },
           {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "SDK attempt count. Omission or zero is an initial attempt. Positive counts only recover a committed event with the same tenant, session, Idempotency-Key and payload. A repeated cancellation can only signal the original turn."
+          },
+          {
             "name": "OpenAI-Beta",
             "in": "header",
             "required": true,
@@ -16056,6 +16145,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A retry without a matching receipt returns stored_write_outcome_unknown. Reconcile the original operation before submitting new input. A conflicting key or session revision may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {

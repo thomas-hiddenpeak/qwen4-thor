@@ -68,10 +68,13 @@ ObjectReply ListAgentSessionTraces(ObjectStore& objects, const std::string& id,
                                    const StateAccess& access);
 // Prepare the next model step from authorized session events. A repeated
 // idempotency key with an identical committed payload returns replay=true.
+// An SDK retry can only recover an existing receipt. It must never act on
+// the current turn when the outcome of the original request is unknown.
 ObjectReply PrepareAgentSessionEvents(
     ObjectStore& objects, const std::string& id, const io::Json& events,
     std::string_view key, const ChatPlanConfig& config,
-    const StateAccess& access, ResponsesExecution& run, bool* replay);
+    const StateAccess& access, ResponsesExecution& run, bool* replay,
+    bool sdk_retry = false);
 ObjectReply ReconcileAgentEventReceipt(
     ObjectStore& objects, const std::string& id, const io::Json& request,
     std::string_view key, const StateAccess& access, ObjectReply result);
@@ -85,7 +88,8 @@ class ResponsesJobs;
 ObjectReply CancelAgentSessionTurn(ObjectStore& objects, ResponsesJobs* jobs,
                                    const std::string& id,
                                    const io::Json& events, std::string_view key,
-                                   const StateAccess& access);
+                                   const StateAccess& access,
+                                   bool sdk_retry = false);
 struct AgentEventCursor {
   // A native step finished with outstanding client actions. A later session
   // cancellation can still produce a logical terminal for this step.
@@ -123,5 +127,6 @@ class ClientAdmission;
 void ServeAgentSession(int fd, ObjectStore& objects, ClientAdmission& clients,
                        ResponsesJobs* jobs, std::string_view method,
                        std::string_view target, const std::string& body,
-                       const ChatPlanConfig& config, const StateAccess& access);
+                       const ChatPlanConfig& config, const StateAccess& access,
+                       bool sdk_retry);
 }  // namespace q4t::server

@@ -182,7 +182,9 @@ class GatewayTests(unittest.TestCase):
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for field, expected in (
                     ('x_stainless_retry_count', ['chat/completions', 'responses',
-                        'chat/completions/chatcmpl-a',
+                        'chat/completions/chatcmpl-a', 'agents/sessions',
+                        'agents/sessions/agent_session_example',
+                        'agents/sessions/agent_session_example/events',
                         'conversations', 'conversations/conv_a', 'conversations/conv_a/items']),
                     ('idempotency_key', ['chat/completions', 'responses', 'responses?beta=true',
                         'chat/completions/chatcmpl-a', 'conversations',
@@ -190,11 +192,16 @@ class GatewayTests(unittest.TestCase):
                         'agents/environments',
                         'agents/sessions/agent_session_example/events'])):
                 rules = re.findall(r'"~(.*?)" \$http_' + field + ';', text)
-                self.assertEqual(len(rules), 5 if field == 'idempotency_key' else 3)
+                self.assertEqual(len(rules), 5 if field == 'idempotency_key' else 4)
                 for suffix in expected:
                     self.assertTrue(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
+                if field == 'idempotency_key':
+                    for suffix in ('agents/sessions', 'agents/sessions/agent_session_example'):
+                        self.assertFalse(any(re.fullmatch(r, 'POST:/v1/'+suffix) for r in rules))
                 for path in ('GET:/v1/conversations/conv_a', 'GET:/v1/chat/completions',
-                             'POST:/v1/agents/sessions', 'GET:/v1/responses',
+                             'POST:/v1/agents/sessions/agent_session_example/items',
+                             'POST:/v1/agents/sessions/agent_session_/events',
+                             'GET:/v1/responses',
                              'POST:/v1/chat/preflight', 'POST:/v1/responses/input_tokens',
                              'POST:/v1/responses/resp_a/cancel', 'POST:/v1/responses/compact',
                              'POST:/v1/conversations/conv_a/items/item_a',
@@ -250,6 +257,56 @@ class GatewayTests(unittest.TestCase):
             status['state']='STOPPED'
             with self.assertRaisesRegex(ValueError,'READY'):
                 g.check_backend(self.folder,dict(policy=dict(upstream_port=18124)))
+
+
+class SessionRetryRoutes(unittest.TestCase):
+    """Check the real request received by the CPU peer on both entrypoints."""
+
+    def check_forwarding(self, *, ingress=None, nginx=None):
+        from tools.serve_recovery import test_gateway_nginx as peer
+        fixture = peer.NginxTests()
+        fixture.setUpClass()
+        self.addCleanup(fixture.tearDownClass)
+        with mock.patch.object(peer, 'NGINX', nginx):
+            stack = fixture.stack = peer.Stack(fixture.output, native_ingress=ingress)
+        self.addCleanup(fixture.tearDown)
+        fixture.ready()
+        root = '/v1/agents/sessions'
+        session = root+'/agent_session_1'
+        events = session+'/events'
+        count, key = 'X-Stainless-Retry-Count', 'Idempotency-Key'
+        fields = {'OpenAI-Beta': 'agents=v1', count: '2', key: 'event-once'}
+        received = []
+
+        class Capture(stack.servers[0].RequestHandlerClass):
+            def application(self, method):
+                received.append({k: self.headers.get_all(k) for k in (count, key)
+                                 if k in self.headers})
+                super().application(method)
+
+        for server in stack.servers:
+            server.RequestHandlerClass = Capture
+        for method, path, expected in (
+                ('POST', root, {count: ['2']}),
+                ('POST', session, {count: ['2']}),
+                ('POST', events, {count: ['2'], key: ['event-once']}),
+                ('GET', session, {}),
+                ('GET', session+'/items', {})):
+            with self.subTest(method=method, path=path):
+                received.clear()
+                status, _, _ = stack.request(path=path, method=method, extra=fields)
+                self.assertEqual(status, 200)
+                row = stack.application_requests[-1]
+                self.assertEqual(row['path'], path)
+                self.assertEqual(row['openai_beta'], 'agents=v1')
+                self.assertEqual(received, [expected])
+
+    @unittest.skipUnless(os.environ.get('Q4T_INGRESS'), 'requires a built q4t-ingress')
+    def test_native_session_retry_headers(self):
+        self.check_forwarding(ingress=Path(os.environ['Q4T_INGRESS']).resolve(strict=True))
+
+    def test_nginx_session_retry_headers(self):
+        self.check_forwarding(nginx=optional_nginx_binary())
 
 
 if __name__=='__main__':unittest.main()

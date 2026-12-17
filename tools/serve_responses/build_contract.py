@@ -1313,6 +1313,18 @@ def add_openapi(paths, response, error):
                 'default': response(error, 'Native error; unknown/other-client identities return 404')},
             **{'x-q4t-query-contract': query_contract,
                'x-q4t-body-contract': body or 'empty body only'})
+        if body in ('agent_session_create', 'agent_session_update', 'agent_session_event_batch'):
+            rule = ('Positive counts only recover a committed event with the same tenant, '
+                    'session, Idempotency-Key and payload. A repeated cancellation can '
+                    'only signal the original turn.' if body == 'agent_session_event_batch'
+                    else 'A positive count cannot start another session or overwrite settings.')
+            parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
+                schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='SDK attempt count. Omission or zero is an initial attempt. ' + rule))
+            operation['responses']['409'] = response(error,
+                'A retry without a matching receipt returns stored_write_outcome_unknown. '
+                'Reconcile the original operation before submitting new input. '
+                'A conflicting key or session revision may also return 409.')
         if method == 'delete' and path.startswith(('/v1/conversations/', '/v1/chat/completions/')):
             parameters.append(dict(name='X-Stainless-Retry-Count', **{'in': 'header'}, required=False,
                 schema=dict(type='integer', minimum=0, maximum=4294967295),

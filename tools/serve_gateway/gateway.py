@@ -385,6 +385,7 @@ def retry_maps():
     default "";
     "~^POST:/v1/chat/completions(/[A-Za-z0-9_-]{1,128})?$" $http_x_stainless_retry_count;
     "~^POST:/v1/responses$" $http_x_stainless_retry_count;
+    "~^POST:/v1/agents/sessions(/agent_session_[A-Za-z0-9_-]{1,114}(/events)?)?$" $http_x_stainless_retry_count;
     "~^POST:/v1/conversations(/[A-Za-z0-9_-]{1,128}(/items)?)?$" $http_x_stainless_retry_count;
   }
   map "$request_method:$request_uri" $q4t_write_key {
