@@ -1,0 +1,316 @@
+{
+  "node-6.34.0": {
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ]
+  },
+  "node-7.47.0": {
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ]
+  },
+  "python-2.33.0": {
+    "sync": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ],
+    "history": {
+      "create-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "lookup-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "create-b": "4e57ea4e48d2704ce46c761a57badf5f",
+      "create-c": "3b894b8cb211147a03ad3c56a818d451",
+      "lookup-c": "3b894b8cb211147a03ad3c56a818d451",
+      "create-d": "f38f0796ac6ed420862e55e42089099f"
+    },
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ],
+      [
+        "create-a",
+        200,
+        "0"
+      ],
+      [
+        "lookup-a",
+        200,
+        "0"
+      ],
+      [
+        "create-b",
+        200,
+        "0"
+      ],
+      [
+        "detail-b",
+        200,
+        "0"
+      ],
+      [
+        "messages-b",
+        200,
+        "0"
+      ],
+      [
+        "create-c",
+        200,
+        "0"
+      ],
+      [
+        "detail-c",
+        200,
+        "0"
+      ],
+      [
+        "messages-c",
+        200,
+        "0"
+      ],
+      [
+        "lookup-c",
+        200,
+        "0"
+      ],
+      [
+        "create-d",
+        200,
+        "0"
+      ]
+    ]
+  },
+  "python-2.8.1": {
+    "sync": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ],
+    "history": {
+      "create-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "lookup-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "create-b": "4e57ea4e48d2704ce46c761a57badf5f",
+      "create-c": "3b894b8cb211147a03ad3c56a818d451",
+      "lookup-c": "3b894b8cb211147a03ad3c56a818d451",
+      "create-d": "f38f0796ac6ed420862e55e42089099f"
+    },
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ],
+      [
+        "create-a",
+        200,
+        "0"
+      ],
+      [
+        "lookup-a",
+        200,
+        "0"
+      ],
+      [
+        "create-b",
+        200,
+        "0"
+      ],
+      [
+        "detail-b",
+        200,
+        "0"
+      ],
+      [
+        "messages-b",
+        200,
+        "0"
+      ],
+      [
+        "create-c",
+        200,
+        "0"
+      ],
+      [
+        "detail-c",
+        200,
+        "0"
+      ],
+      [
+        "messages-c",
+        200,
+        "0"
+      ],
+      [
+        "lookup-c",
+        200,
+        "0"
+      ],
+      [
+        "create-d",
+        200,
+        "0"
+      ]
+    ]
+  },
+  "python-3.42.1": {
+    "sync": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ],
+    "history": {
+      "create-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "lookup-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "create-b": "4e57ea4e48d2704ce46c761a57badf5f",
+      "create-c": "3b894b8cb211147a03ad3c56a818d451",
+      "lookup-c": "3b894b8cb211147a03ad3c56a818d451",
+      "create-d": "f38f0796ac6ed420862e55e42089099f"
+    },
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ],
+      [
+        "create-a",
+        200,
+        "0"
+      ],
+      [
+        "lookup-a",
+        200,
+        "0"
+      ],
+      [
+        "create-b",
+        200,
+        "0"
+      ],
+      [
+        "detail-b",
+        200,
+        "0"
+      ],
+      [
+        "messages-b",
+        200,
+        "0"
+      ],
+      [
+        "create-c",
+        200,
+        "0"
+      ],
+      [
+        "detail-c",
+        200,
+        "0"
+      ],
+      [
+        "messages-c",
+        200,
+        "0"
+      ],
+      [
+        "lookup-c",
+        200,
+        "0"
+      ],
+      [
+        "create-d",
+        200,
+        "0"
+      ]
+    ]
+  },
+  "python-3.55.1": {
+    "sync": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ]
+    ],
+    "history": {
+      "create-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "lookup-a": "bc5d20a426ba1f402c17dc4dcb4ec670",
+      "create-b": "4e57ea4e48d2704ce46c761a57badf5f",
+      "create-c": "3b894b8cb211147a03ad3c56a818d451",
+      "lookup-c": "3b894b8cb211147a03ad3c56a818d451",
+      "create-d": "f38f0796ac6ed420862e55e42089099f"
+    },
+    "async": [
+      [
+        "stale-first-detail",
+        409,
+        "0"
+      ],
+      [
+        "create-a",
+        200,
+        "0"
+      ],
+      [
+        "lookup-a",
+        200,
+        "0"
+      ],
+      [
+        "create-b",
+        200,
+        "0"
+      ],
+      [
+        "detail-b",
+        200,
+        "0"
+      ],
+      [
+        "messages-b",
+        200,
+        "0"
+      ],
+      [
+        "create-c",
+        200,
+        "0"
+      ],
+      [
+        "detail-c",
+        200,
+        "0"
+      ],
+      [
+        "messages-c",
+        200,
+        "0"
+      ],
+      [
+        "lookup-c",
+        200,
+        "0"
+      ],
+      [
+        "create-d",
+        200,
+        "0"
+      ]
+    ]
+  }
+}

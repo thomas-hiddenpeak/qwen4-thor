@@ -1,0 +1,117 @@
+"""Contract checks for the SDK recovery index. No live requests."""
+from collections import Counter
+from copy import deepcopy
+import csv
+import io
+import unittest
+
+from tools.serve_audit import stored_write_matrix as matrix
+
+PYTHON = 'python-3.55.1'
+NODE = 'node-7.47.0'
+
+
+def request(data, name, key='requests'):
+    return next(r for r in data[key] if r['name'] == name)
+
+
+class StoredWriteMatrix(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = matrix.inputs(matrix.EVIDENCE)
+        cls.table = matrix.build()
+
+    def reject(self, mutate):
+        data = deepcopy(self.source)
+        mutate(data)
+        with self.assertRaises(ValueError):
+            list(matrix.rows(**data))
+
+    def select(self, **filters):
+        return list(csv.DictReader(io.StringIO(matrix.select(self.table, **filters))))
+
+    def test_complete_index_keeps_published_prefix(self):
+        published = matrix.EVIDENCE/matrix.DIRECTORY/'matrix.csv'
+        self.assertEqual(self.table.encode(), published.read_bytes())
+        self.assertEqual(self.table, matrix.select(self.table))
+        self.assertTrue(self.table.startswith(matrix.previous.build()))
+        rows = self.select()
+        key = ('path', 'sdk', 'operation', 'format', 'case')
+        self.assertEqual(len(rows), 938)
+        self.assertEqual(len({tuple(r[k] for k in key) for r in rows}), len(rows))
+        self.assertEqual(Counter(r['evidence'] for r in rows[358:]),
+                         {matrix.WRITES: 400, matrix.METADATA: 70,
+                          matrix.CREATION: 60, matrix.DIRECTORY: 50})
+
+    def test_sdk_modes_and_source_labels(self):
+        rows = self.select()[358:]
+        for sdk in self.source['versions']:
+            modes = ['async', 'sync'] if sdk.startswith('python-') else ['async']
+            for mode in modes:
+                group = [r for r in rows if r['sdk'] == sdk and r['operation'].endswith('_'+mode)]
+                self.assertEqual(Counter(r['source'] for r in group),
+                                 {'offline_sdk': 31, 'offline_variant': 27})
+                self.assertEqual(Counter(r['sdk_access'] for r in group),
+                                 {'sdk_post': 47, 'resource': 11})
+                self.assertEqual(sum(r['format'] == 'sse' for r in group), 3)
+                for row in group:
+                    self.assertEqual(row['http_attempts'], '1')
+                    self.assertEqual(row['retry_counts'], '' if row['evidence'] == matrix.CREATION else '0')
+
+    def test_exact_combined_filters(self):
+        errors = self.select(error_code=matrix.STALE)
+        self.assertEqual(Counter(r['method'] for r in errors), {'GET': 10, 'POST': 10})
+        match = self.select(sdk=NODE, path=matrix.DETAIL, operation='retrieve_async',
+                            error_code=matrix.STALE)
+        self.assertEqual([r['case'] for r in match], ['stale_first_detail'])
+        self.assertEqual(len(self.select(path=matrix.APPEND)), 160)
+        self.assertEqual(self.select(sdk='node'), [])
+        self.assertEqual(self.select(error_code='history_changed'), [])
+        self.assertEqual(self.select(path=matrix.CHAT+'/'), [])
+        self.assertEqual(self.select(sdk=NODE, operation='lookup_sync'), [])
+
+    def test_missing_sdk_and_retried_calls(self):
+        self.reject(lambda d: d['readers'].pop(NODE))
+        self.reject(lambda d: d['readers'][PYTHON].pop('async'))
+        self.reject(lambda d: d['writes'][PYTHON].pop('sync'))
+        self.reject(lambda d: d['readers'][PYTHON]['async'].pop())
+        self.reject(lambda d: d['readers'][NODE]['async'].append(['detail-b', 200, '1']))
+        self.reject(lambda d: d['writes'][NODE]['node'][0].__setitem__(2, 2))
+        self.reject(lambda d: d['guarded']['after-metadata-'+PYTHON]['cases']['async'].pop())
+
+    def test_original_receipt_requires_key_and_owned_route(self):
+        def lookup(d):
+            return next(r for r in d['original']['requests'] if r['name'].endswith('-lookup'))
+        for change in ({'stored': None}, {'method': 'GET'}, {'body': '{}'},
+                       {'path': matrix.ROOT+'/../items'}, {'path': matrix.CHAT+'/other/messages'}):
+            with self.subTest(change=change):
+                self.reject(lambda d: lookup(d).update(change))
+
+    def test_metadata_condition_and_explicit_nonretry(self):
+        for name, change in [('edit-a', {'keyed': False}), ('lookup-a', {'path': matrix.CHAT}),
+                             ('stale-lookup', {'tenant': 'other'}), ('stale-lookup', {'retry': []}),
+                             ('detail-a', {'history': ['1'*32]})]:
+            with self.subTest(name=name, change=change):
+                self.reject(lambda d: request(d, name, 'guard_requests').update(change))
+        self.reject(lambda d: d['guard_wire'].update({'stale-lookup.request': '{}'}))
+
+    def test_history_binding_before_first_read(self):
+        self.reject(lambda d: d['clients'][NODE]['history'].update({'create-c': '0'*32}))
+        self.reject(lambda d: d['readers'][PYTHON]['history'].pop('lookup-c'))
+        for name, change in [('create-b', {'history': []}), ('create-a', {'history': ['a'*32, 'b'*32]}),
+                             ('lookup-c', {'keyed': 'a'}), ('detail-b', {'tenant': 'other'}),
+                             ('stale-first-detail', {'retry': []}), ('stale-first-detail', {'method': 'POST'}),
+                             ('messages-c', {'path': matrix.CHAT})]:
+            with self.subTest(name=name):
+                self.reject(lambda d: request(d, name).update(change))
+
+    def test_history_wire_content_and_terminal(self):
+        def corrupt(data, name, before, after):
+            key = name+'.wire'
+            self.assertIn(before, data['wire'][key])
+            data['wire'][key] = data['wire'][key].replace(before, after, 1)
+        for name, before, after in [('lookup-a', '42', '41'), ('messages-b', 'user', 'tool'),
+                                    ('create-c', '[DONE]', '[FAIL]'), ('lookup-c', 'thor', 'test'),
+                                    ('create-d', 'completion_tokens', 'completion_tokeNs')]:
+            with self.subTest(name=name):
+                self.reject(lambda d: corrupt(d, name, before, after))
