@@ -150,13 +150,11 @@ ObjectReply GradePython(const io::Json& criterion, const io::Json& row,
   const bool invalid = run.value.GetBool("error");
   const auto value = invalid ? Number(0) : *run.value.Find("score");
   ObjectReply result;
-  result.value = Object(
-      {{"name", String(criterion.GetString("name"))},
-       {"type", String("python")},
-       {"score", value},
-       {"passed",
-        Boolean(!invalid &&
-                value.number >= criterion.GetNumber("pass_threshold", 0.5))}});
+  result.value =
+      Object({{"name", String(criterion.GetString("name"))},
+              {"type", String("python")},
+              {"score", value},
+              {"passed", Boolean(!invalid && PassingScore(criterion, value))}});
   if (invalid)
     Set(&result.value, "error",
         Object({{"code", String("invalid_python_grade")},

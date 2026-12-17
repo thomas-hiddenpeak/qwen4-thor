@@ -263,8 +263,7 @@ ObjectReply GradeCosine(const Json& criterion, const Json& row,
   *grade = Object({{"name", String(criterion.GetString("name"))},
                    {"type", String("text_similarity")},
                    {"score", score},
-                   {"passed", Boolean(score.number >=
-                                      criterion.GetNumber("pass_threshold"))}});
+                   {"passed", Boolean(PassingScore(criterion, score))}});
   RecordModelUsage(resource, response);
   return {};
 }
@@ -298,11 +297,10 @@ ObjectReply GradeSimilarity(const Json& criterion, const Json& row,
   Json value;
   value.type = Json::Type::kNumber;
   value.number = score;
-  result.value = Object(
-      {{"name", String(criterion.GetString("name"))},
-       {"type", String("text_similarity")},
-       {"score", std::move(value)},
-       {"passed", Boolean(score >= criterion.GetNumber("pass_threshold"))}});
+  result.value = Object({{"name", String(criterion.GetString("name"))},
+                         {"type", String("text_similarity")},
+                         {"score", value},
+                         {"passed", Boolean(PassingScore(criterion, value))}});
   return result;
 }
 }  // namespace q4t::server::eval_detail

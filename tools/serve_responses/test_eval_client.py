@@ -57,6 +57,35 @@ class EvalClientTest(unittest.TestCase):
                         item['id'], eval_id=run['eval_id'], run_id=run['id'])
                     self.assertEqual(raw.parse(to=EvalOutputItem).to_dict(), item)
 
+    def test_run_counters_and_item_verdicts_include_partial_errors(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage, EvalRun
+
+        counts = dict(total=1, passed=0, failed=1, errored=0)
+        criterion = dict(testing_criteria="check", passed=1, failed=0)
+        run = dict(self.runs[0], result_counts=counts, per_testing_criteria_results=[criterion])
+        partial = dict(run, result_counts=dict(counts, failed=0, errored=1),
+                       per_testing_criteria_results=[criterion, dict(criterion, passed=0)])
+        self.assertEqual(EvalRun.model_validate(partial, strict=True).to_dict(), partial)
+        for bad in (run, dict(run, result_counts=dict(counts, total=2)),
+                    dict(run, result_counts=dict(counts, passed=-1, failed=2)),
+                    dict(run, result_counts=dict(counts, total=2**53, failed=2**53))):
+            with self.assertRaises(ValidationError):
+                EvalRun.model_validate(bad, strict=True)
+        passed, failed = self.items[:2]
+        error = dict(code="invalid_request", message="Missing input")
+        partial = dict(passed, status="error", sample=dict(passed["sample"], error=error))
+        self.assertEqual(EvalOutputItem.model_validate(partial, strict=True).to_dict(), partial)
+        for bad in (dict(passed, status="fail"), dict(failed, status="pass"),
+                    dict(passed, status="error")):
+            with self.assertRaises(ValidationError):
+                EvalOutputItem.model_validate(bad, strict=True)
+            page = dict(object="list", data=[bad], first_id=bad["id"],
+                        last_id=bad["id"], has_more=False)
+            for page_type in (EvalPage[EvalOutputItem], AsyncEvalPage[EvalOutputItem]):
+                with self.assertRaises(ValidationError):
+                    page_type.model_validate(page, strict=True)
+
     def test_nullable_fields_still_require_the_key_and_error_shape(self):
         from pydantic import ValidationError
         from tools.serve_responses.eval_client import EvalOutputItem, EvalRun

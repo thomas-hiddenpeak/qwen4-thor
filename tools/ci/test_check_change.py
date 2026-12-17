@@ -28,6 +28,21 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual((commands, needs), ([gate.HANDOFF_CHECK], {}))
         self.assertEqual(gate.select(['docs/ARCHITECTURE.md']), ([], set(), {}))
 
+    def test_eval_readers_select_their_pinned_sdks(self):
+        py = 'tools/serve_responses/test_eval_client.py'
+        js = 'tools/serve_responses/eval_client.mjs'
+        self.write(py, '')
+        self.assertIn(py, selected_unit.RESPONSE_READER_TESTS)
+        jobs, _, needs = gate.select([py.replace('test_', ''), js], self.root)
+        self.assertCountEqual(jobs, [gate.unit_for(k) for k in (py, *gate.EVAL_JS_TESTS)])
+        self.assertEqual(needs, {js: 1})
+        with patch.dict(os.environ, Q4T_NODE_SDK_DIR=''), \
+                patch.object(selected_unit, 'pinned_node_sdk') as sdk:
+            sdk.return_value.__enter__.return_value = self.root
+            for test in gate.EVAL_JS_TESTS:
+                with selected_unit.node_environment(Path(test)) as env:
+                    self.assertEqual(env['Q4T_NODE_SDK_DIR'], str(self.root))
+
     def test_handoff_check_follows_release_inputs(self):
         for name in gate.HANDOFF_INPUTS | {'docs/evidence/some-release/issued.json'}:
             self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])

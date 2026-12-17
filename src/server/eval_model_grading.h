@@ -16,7 +16,6 @@ std::optional<ScoreRange> ParseScoreRange(const io::Json& criterion);
 // consulting the issuing server's defaults. Keep the public criteria intact.
 ObjectReply ValidateModelCriteria(const io::Json& criteria,
                                   io::Json* run_criteria = nullptr);
-bool PassingModelScore(const io::Json& criterion, const io::Json& score);
 io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error);
 bool CosineCriterion(const io::Json& criterion);
 bool ModelCriterion(const io::Json& criterion);

@@ -151,21 +151,28 @@ ObjectReply Score(const Json& criteria, const Json& row,
       const auto* grade =
           model_results ? model_results->Find(std::to_string(i)) : nullptr;
       if (!grade || !grade->IsObject()) return InvalidRecord();
-      if (CosineCriterion(grader)) {
-        if (const auto* error = grade->Find("error"))
+      result.value = *grade;
+      // A pending result may have been graded by an older worker. Reuse
+      // its score and usage, never its threshold decision.
+      const bool cosine = CosineCriterion(grader);
+      if (const auto* error = grade->Find("error")) {
+        if (cosine)
           return Error(422, error->GetString("code"),
                        error->GetString("message"));
-      }
-      result.value = *grade;
-      // A pending row can carry a score accepted by an older worker.
-      if (type == "score_model" && !grade->Has("error")) {
-        const auto range = ParseScoreRange(grader);
-        if (!range || !range->Contains(grade->Find("score")))
+        Set(&result.value, "passed", Boolean(false));
+      } else if (type == "score_model" || cosine) {
+        const auto* score = grade->Find("score");
+        const auto range =
+            cosine ? ScoreRange{Number(0), Number(1)} : ParseScoreRange(grader);
+        if (!range || !range->Contains(score)) {
+          if (cosine)
+            return Error(422, "eval_embedding_invalid",
+                         "Invalid stored cosine similarity score");
           result.value = FailedModelGrade(
               grader, BadInput("sample", "Invalid model grader score"));
-        else
-          Set(&result.value, "passed",
-              Boolean(PassingModelScore(grader, *grade->Find("score"))));
+        } else {
+          Set(&result.value, "passed", Boolean(PassingScore(grader, *score)));
+        }
       }
     } else if (type == "string_check")
       result = GradeString(grader, row, &budget);

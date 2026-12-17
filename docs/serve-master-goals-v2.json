@@ -5610,7 +5610,8 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-eval-pass-threshold-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12130,7 +12131,8 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-eval-pass-threshold-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18340,7 +18342,8 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-eval-pass-threshold-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20758,7 +20761,8 @@
         "evidence/serve-inline-output-values-20261217/README.md",
         "evidence/serve-conversation-batch-results-20261217/README.md",
         "evidence/serve-recovered-item-identity-20261217/README.md",
-        "evidence/serve-sealed-mcp-input-20261217/README.md"
+        "evidence/serve-sealed-mcp-input-20261217/README.md",
+        "evidence/serve-eval-pass-threshold-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36141,6 +36145,26 @@
           "tests": 109,
           "model_starts": 0,
           "whole_task_complete": false
+        },
+        "eval_pass_threshold": {
+          "level": 2,
+          "verification": "evidence/serve-eval-pass-threshold-20261217/change-validation.json",
+          "evidence": "evidence/serve-eval-pass-threshold-20261217/README.md",
+          "source_base": "33dcdab3a734cdf01fe7d92a39e185362c55d5bb",
+          "registered_revision": 792,
+          "installed": false,
+          "native_tests": 22,
+          "model_starts": 1,
+          "tls_requests": 20,
+          "standalone": {
+            "level": 1,
+            "versions": 6,
+            "decisions": 228,
+            "package": "q4t-eval-readers.tar.gz",
+            "sha256": "681a6d0a1a4a824f25b19a6b1ae99b5c1a16300f38544e88ea1a4d233c538ad2"
+          },
+          "whole_task_complete": false,
+          "scope": "Use published decimal scores on fresh and resumed grades. Check counters and per-item verdicts in Python and Node."
         }
       }
     },

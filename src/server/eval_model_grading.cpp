@@ -134,7 +134,7 @@ ObjectReply ReadGrade(const Json& criterion, const ScoreRange& range,
     if (!range.Contains(actual) || !value->GetArray("steps"))
       return BadInput("sample", "Invalid model grader score");
     score = *actual;
-    passed = PassingModelScore(criterion, score);
+    passed = PassingScore(criterion, score);
   }
   *out = Object({{"type", String(type)},
                  {"name", String(criterion.GetString("name"))},
@@ -171,6 +171,14 @@ ObjectReply ValidateModelCriteria(const io::Json& criteria,
   for (size_t i = 0; i < criteria.array.size(); ++i) {
     const auto& grader = criteria.array[i];
     const auto type = grader.GetString("type");
+    if (const auto* threshold = grader.Find("pass_threshold")) {
+      SchemaDecimal decimal;
+      if (!threshold->IsNumber() ||
+          !SchemaDecimal::Parse(OutputJson(*threshold), &decimal))
+        return BadInput(
+            "testing_criteria[" + std::to_string(i) + "].pass_threshold",
+            "Expected a supported finite decimal threshold");
+    }
     if (type == "label_model") {
       auto valid =
           ValidateLabels(grader, "testing_criteria[" + std::to_string(i) + "]");
@@ -189,9 +197,15 @@ ObjectReply ValidateModelCriteria(const io::Json& criteria,
   return {};
 }
 
-bool PassingModelScore(const io::Json& criterion, const io::Json& score) {
+bool PassingScore(const io::Json& criterion, const io::Json& score) {
   const auto* threshold = criterion.Find("pass_threshold");
-  return AtMost(threshold ? OutputJson(*threshold) : "0.5", OutputJson(score));
+  // Similarity requires an explicit threshold on the wire. Preserve the
+  // internal zero default for legacy callers and the half-point default for
+  // Python and model graders.
+  const auto fallback =
+      criterion.GetString("type") == "text_similarity" ? "0" : "0.5";
+  return AtMost(threshold ? OutputJson(*threshold) : fallback,
+                OutputJson(score));
 }
 
 io::Json FailedModelGrade(const io::Json& criterion, const ObjectReply& error) {

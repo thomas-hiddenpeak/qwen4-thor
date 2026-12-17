@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {loadSdk} from '../serve_protocol/sdk.mjs';
 import {iterEvalPages, readEvalPage, readEvalResource} from './eval_client.mjs';
 
-const [directory, version] = process.argv.slice(2);
+const [directory = process.env.Q4T_NODE_SDK_DIR, version = '7.47.0'] = process.argv.slice(2);
 const {OpenAI} = loadSdk(directory, version);
 const source = new URL('../../docs/evidence/serve-evals-20261125/issued-six-sdk-wire.json', import.meta.url);
 const rows = JSON.parse(readFileSync(source))['node-' + version].requests;

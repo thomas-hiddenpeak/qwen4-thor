@@ -36,6 +36,8 @@
 
 ## 接续与本轮选择
 
+[Evals 临界评分与恢复](evidence/serve-eval-pass-threshold-20261217/README.md)通过 Thor L2。Python、文本相似度和模型评分按原始十进制阈值比较。未提交的余弦分数恢复时复核，无需再次嵌入。22 项原生用例、一次启动和 20 条 TLS 请求通过。六版 SDK 离线核对详情和分页的 228 次判定均正确。独立 Evals 包已验证，rev792 仍用旧判定，已提交的历史评分保持原样。
+
 从[有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)先看七项待办，再查已登记版本和独立客户端。`python3 -IB tools/ci/serve_handoff.py --check` 按同一提交列出验收级别、依赖、影响和预计工期。R07 已再次确认暂缓，冷启动计划与原摘要保留。
 
 1. 用 `git status -sb` 核对工作区，再读 `python3 -IB tools/ci/serve_handoff.py --check`。

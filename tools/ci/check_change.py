@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.ci import documents, native_relink
 from tools.ci.selected_unit import (
-    CHAT_JS_TEST, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
+    CHAT_JS_TEST, EVAL_JS_TESTS, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
 from tools.serve_protocol.build_probe import PROBE_VARIABLES, temporary_probe
 from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
@@ -180,6 +180,8 @@ def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if DOC_EXAMPLES.intersection(paths):
         jobs.add(unit_for('tools/ci/test_documents.py'))
+    if 'tools/serve_responses/eval_client.mjs' in paths:
+        jobs.update(unit_for(path) for path in EVAL_JS_TESTS)
     if HANDOFF_INPUTS.intersection(paths) or any(
             p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
         jobs.add(HANDOFF_CHECK)
@@ -426,7 +428,8 @@ def verify_receipt(root, name):
 def run_jobs(jobs):
     # Share setup only within this change. Each child gets just its own
     # bindings, and explicitly configured binaries keep their identity.
-    sdk_jobs = {unit_for(path) for path in (CHAT_JS_TEST, BRIDGE_TEST, CLIENT_RECEIPTS_TEST)}
+    sdk_jobs = {unit_for(path) for path in (CHAT_JS_TEST, BRIDGE_TEST, CLIENT_RECEIPTS_TEST,
+                                           *EVAL_JS_TESTS)}
     probe_jobs = {unit_for(path): key for path, key in PROBE_VARIABLES.items()}
     with ExitStack() as resources:
         sdk = probe = schema = None

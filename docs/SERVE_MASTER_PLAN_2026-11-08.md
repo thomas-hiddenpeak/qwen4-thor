@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A12、Q01 和 Q02 的 Evals 评分与读取
+
+[Evals 临界评分与恢复](evidence/serve-eval-pass-threshold-20261217/README.md)通过 Thor L2。Python、文本相似度和模型评分按原始十进制阈值比较。未提交的余弦分数恢复时复核，无需再次嵌入。22 项原生用例、一次启动和 20 条 TLS 请求通过。六版 SDK 离线核对详情和分页的 228 次判定均正确。独立 Evals 包已验证，rev792 仍用旧判定，已提交的历史评分保持原样。
+
 ## A08 和 R08 的取消结果返回
 
 [后台取消持久化](evidence/serve-durable-response-cancel-20261217/README.md)已通过 L2。存储进程在低余量时直接提交当前检查点。两组 CPU 进程替换均未重放排队任务。Thor 上恢复额度前已落盘为 `cancelled`，后台所有权槽归零，恢复后首次 GET 成功。源码已验。设备仍为 rev792。整服务物理内存硬上限继续开放。

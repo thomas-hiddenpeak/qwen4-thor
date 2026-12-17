@@ -1,5 +1,6 @@
 """Strict Evals resources and cursor pages for the OpenAI Python SDK."""
 from itertools import islice
+from math import isfinite
 from threading import Lock
 from typing import Generic, Literal, TypeVar
 
@@ -23,6 +24,28 @@ class EvalDefinition(EvalRetrieveResponse):
     metadata: dict[str, pydantic.StrictStr] | None = pydantic.Field(...)
 
 
+def _check_totals(counts, criteria):
+    # Keep counters lossless across readers, including JavaScript.
+    def counter(value):
+        return type(value) is int and 0 <= value <= 2**53 - 1
+
+    if (not all(map(counter, (counts.total, counts.passed, counts.failed, counts.errored)))
+            or counts.passed + counts.failed + counts.errored != counts.total):
+        raise ValueError("Inconsistent Evals result_counts")
+    if criteria is None:
+        return
+    failed = 0
+    for row in criteria:
+        # An error may occur after some, but not all, graders have finished.
+        if (not counter(row.passed) or not counter(row.failed)
+                or row.passed < counts.passed
+                or not counts.total - counts.errored <= row.passed + row.failed <= counts.total):
+            raise ValueError("Inconsistent Evals per_testing_criteria_results")
+        failed += row.failed
+    if failed < counts.failed:
+        raise ValueError("Evals failed rows lack failed criteria")
+
+
 class EvalRun(RunRetrieveResponse):
     metadata: dict[str, pydantic.StrictStr] | None = pydantic.Field(...)
     error: EvalAPIError | None = pydantic.Field(...)
@@ -31,13 +54,46 @@ class EvalRun(RunRetrieveResponse):
     per_model_usage: list[PerModelUsage] | None = pydantic.Field(...)
     per_testing_criteria_results: list[PerTestingCriteriaResult] | None = pydantic.Field(...)
 
+    if hasattr(pydantic, "model_validator"):
+        @pydantic.model_validator(mode="after")
+        def _validate_totals(self):
+            _check_totals(self.result_counts, self.per_testing_criteria_results)
+            return self
+    else:
+        @pydantic.root_validator(skip_on_failure=True)
+        def _validate_totals(cls, values):
+            _check_totals(values["result_counts"], values["per_testing_criteria_results"])
+            return values
+
 
 class EvalSample(Sample):
     error: EvalAPIError | None = pydantic.Field(...)
 
 
+def _check_verdict(status, results, sample):
+    if any(not isfinite(grade.score) for grade in results):
+        raise ValueError("Non-finite Evals score")
+    # Decimal thresholds may be indistinguishable after SDK parsing.
+    # The server's grade flags are authoritative.
+    if status in ("pass", "fail") and (status == "pass") != all(g.passed for g in results):
+        raise ValueError("Inconsistent Evals output status")
+    if status == "error" and sample.error is None:
+        raise ValueError("Missing Evals sample.error")
+
+
 class EvalOutputItem(OutputItemRetrieveResponse):
     sample: EvalSample
+
+    if hasattr(pydantic, "model_validator"):
+        @pydantic.model_validator(mode="after")
+        def _validate_verdict(self):
+            _check_verdict(self.status, self.results, self.sample)
+            return self
+    else:
+        @pydantic.root_validator(skip_on_failure=True)
+        def _validate_verdict(cls, values):
+            _check_verdict(values["status"], values["results"], values["sample"])
+            return values
 
 
 ItemT = TypeVar("ItemT", bound=EvalDefinition | EvalRun | EvalOutputItem)
