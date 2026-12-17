@@ -92,8 +92,9 @@ void ListReply(int fd, const ObjectReply& reply, const BinaryAccess& access) {
 }
 }  // namespace
 
-FileHttpRequest::FileHttpRequest(ObjectStore& objects, BinaryAccess access)
-    : objects_(objects), access_(std::move(access)) {}
+FileHttpRequest::FileHttpRequest(ObjectStore& objects, BinaryAccess access,
+                                 HttpBodyLease* page_lease)
+    : objects_(objects), access_(std::move(access)), page_lease_(page_lease) {}
 
 FileHttpRequest::~FileHttpRequest() {
   // Known private staging only. A lost publication receipt refuses cleanup;
@@ -256,12 +257,11 @@ ObjectReply FileHttpRequest::Prepare(std::string_view method,
     if (!upload_->Result().ok()) return upload_->Result();
     PrepareFileStream(stream);
   } else {
-    // No body is valid here. A streaming reservation also accounts for the
-    // response working set before any durable list/read work starts.
+    // A list grows the same reservation before retaining each public row.
     stream->max_bytes = 1;
-    stream->reservation_bytes = collection_ ? kFileListWorkingBytes
-                                : content_  ? kFileWorkingBytes
-                                            : 65536;
+    stream->reservation_bytes = collection_ && !page_lease_
+                                    ? kFileListWorkingBytes
+                                    : content_ ? kFileWorkingBytes : 65536;
     stream->failure_status = 400;
     stream->failure_code = "unexpected_body";
     stream->consume = [](auto, auto) { return false; };
@@ -495,7 +495,7 @@ void FileHttpRequest::Serve(int fd) {
     return;
   }
   Files files(objects_);
-  auto reply = collection_        ? files.List(access_, query_)
+  auto reply = collection_        ? files.List(access_, query_, page_lease_)
                : method_ == "GET" ? files.Retrieve(access_, id_)
                                   : files.Erase(access_, id_);
   if (collection_)

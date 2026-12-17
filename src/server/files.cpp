@@ -6,9 +6,11 @@
 
 #include "file_write.h"
 #include "object_protocol.h"
+#include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/request_json.h"
+#include "q4t/server/responses_execution.h"
 
 namespace q4t::server {
 namespace {
@@ -34,8 +36,8 @@ ObjectRequest Request(const BinaryAccess& access, const std::string& id,
   request.ttl_seconds = 0;
   return request;
 }
-ObjectReply Public(const Json& stored, bool* hidden = nullptr,
-                   bool metadata_only = false) {
+ObjectReply Inspect(const Json& stored, const Json** metadata,
+                    bool* hidden = nullptr, bool metadata_only = false) {
   if (hidden) *hidden = false;
   const auto* data = stored.Find("data");
   if (!data || data->GetString("format") != "q4t.file.v1") {
@@ -64,8 +66,13 @@ ObjectReply Public(const Json& stored, bool* hidden = nullptr,
     if (hidden) *hidden = true;
     return Error(404, "file_not_found", "File has expired");
   }
-  ObjectReply reply;
-  reply.value = *file;
+  *metadata = file;
+  return {};
+}
+ObjectReply Public(const Json& stored) {
+  const Json* file = nullptr;
+  auto reply = Inspect(stored, &file);
+  if (reply.ok()) reply.value = *file;
   return reply;
 }
 }  // namespace
@@ -368,7 +375,8 @@ ObjectReply Files::Open(const BinaryAccess& access, const std::string& id,
   if (pinned.ok() && mime_type) *mime_type = mime;
   return pinned.ok() ? metadata : pinned;
 }
-ObjectReply Files::List(const BinaryAccess& access, const Json& query) {
+ObjectReply Files::List(const BinaryAccess& access, const Json& query,
+                        HttpBodyLease* page_lease) {
   std::string param;
   const auto checked =
       InputFields(query, {"after", "limit", "order", "purpose"}, &param);
@@ -384,7 +392,9 @@ ObjectReply Files::List(const BinaryAccess& access, const Json& query) {
       return Invalid(std::string(name) + " requires a string", name);
   auto request = Request(access, "", ObjectOperation::kList);
   request.descending = order == "desc";
-  request.limit = 100;
+  // Ask for a lookahead row. A filter may need the entire scan.
+  request.limit =
+      query.Has("purpose") ? 100 : std::min<int64_t>(limit + 1, 100);
   request.file_metadata_only = true;
   request.after = query.GetString("after");
   if (query.Has("after")) {
@@ -395,8 +405,18 @@ ObjectReply Files::List(const BinaryAccess& access, const Json& query) {
   auto files = Array();
   bool more = false;
   size_t scanned = 0;
+  size_t retained = 4096;  // List envelope and cursors.
+  size_t largest_row = 0;
   for (;;) {
     auto page = objects_.Execute(request, access.deadline, access.cancelled);
+    // A large internal read can exceed the worker reply budget even when
+    // the public projection is tiny. Retry this read at the same cursor,
+    // keeping the smaller batch and the original deadline for later reads.
+    if (page_lease && page.code == "object_reply_memory_exhausted" &&
+        request.limit > 1) {
+      request.limit /= 2;
+      continue;
+    }
     if (!page.ok()) return page;
     const auto* rows = page.value.GetArray("data");
     if (!rows) return Error(503, "file_state_invalid", "Invalid file list");
@@ -404,17 +424,29 @@ ObjectReply Files::List(const BinaryAccess& access, const Json& query) {
       if (++scanned > 100000)
         return Error(503, "file_list_capacity", "File scan capacity exceeded");
       bool hidden = false;
-      auto file = Public(stored, &hidden, true);
+      const Json* file = nullptr;
+      auto checked = Inspect(stored, &file, &hidden, true);
       if (hidden) continue;
-      if (!file.ok()) return file;
+      if (!checked.ok()) return checked;
       if (query.Has("purpose") &&
-          file.value.GetString("purpose") != query.GetString("purpose"))
+          file->GetString("purpose") != query.GetString("purpose"))
         continue;
       if (files.array.size() == static_cast<size_t>(limit)) {
         more = true;
         break;
       }
-      files.array.push_back(std::move(file.value));
+      if (page_lease) {
+        const auto size = responses_detail::MeasureInputJson(*file);
+        // Allow for both arrays during vector growth. ListReply serializes
+        // one row at a time, including temporary strings and framing.
+        retained += size.capacity + 2 * sizeof(Json);
+        largest_row = std::max(largest_row, size.encoded);
+        const auto bytes = retained + 6 * largest_row;
+        if (bytes > 65536 && !page_lease->GrowTo(bytes))
+          return Error(503, "file_list_memory_exhausted",
+                       "Insufficient memory to list files");
+      }
+      files.array.push_back(*file);
     }
     if (more || !page.value.GetBool("has_more")) break;
     const auto next = page.value.GetString("last_id");
@@ -428,10 +460,11 @@ ObjectReply Files::List(const BinaryAccess& access, const Json& query) {
   const auto last =
       files.array.empty() ? "" : files.array.back().GetString("id");
   reply.value = Object({{"object", String("list")},
-                        {"data", std::move(files)},
+                        {"data", Json()},
                         {"has_more", Boolean(more)},
                         {"first_id", String(first)},
                         {"last_id", String(last)}});
+  Set(&reply.value, "data", std::move(files));
   return reply;
 }
 }  // namespace q4t::server

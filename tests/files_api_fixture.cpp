@@ -325,7 +325,8 @@ int FilesApiFixture(int argc, char** argv) {
               BinaryAccess access{"client:" + std::string(identity.Id()),
                                   Clock::now() + 30s,
                                   [&] { return stopping.load(); }};
-              file = std::make_unique<FileHttpRequest>(objects, access);
+              file = std::make_unique<FileHttpRequest>(objects, access,
+                                                       &body_lease);
               preparation = file->Prepare(method, target, headers.content_type,
                                           &stream, headers.accept,
                                           headers.stored_write_key,

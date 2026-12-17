@@ -642,7 +642,8 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
               return (!cancellation && stop_requested_.load()) ||
                      detail::ClientConnectionFailed(fd);
             }};
-        file_request = std::make_unique<FileHttpRequest>(*objects_, access);
+        file_request =
+            std::make_unique<FileHttpRequest>(*objects_, access, &lease);
         const auto ready =
             IsChatKitUpload(method, path)
                 ? file_request->PrepareChatKit(credential, headers.content_type,

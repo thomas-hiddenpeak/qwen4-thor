@@ -197,6 +197,10 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 模型原生file_id/file_data/file_url内容消费已完成实际PDF/表格和历史
 复用验收，见[交付记录](evidence/serve-file-inputs-delivery-20261110/README.md)。
 
+### 余量受限时读取文件列表
+
+已登记 rev794 的 `GET /v1/files` 每次固定预留 32 MiB。采用[新引擎](evidence/serve-file-list-memory-20261217/README.md)后，小页从 64 KiB 起按实际返回的元数据增长。若收到 `503 file_list_memory_exhausted`，保留最后一次成功的 `after` 游标及原筛选条件，减小 `limit` 再读。单条也失败或遇到 `object_reply_memory_exhausted` 时等余量恢复后再请求。总额度不足时仍可在入场时报错。
+
 ### 文件和分片丢失响应后的查回
 
 源码 L2 已通过。已登记 rev794 的主备包均不提供这三项回执，依赖此能力的部署需同时更新入口和引擎。 升级后先向实际入口请求 `GET /v1/capabilities`，核对 `files.creation_receipt`、`uploads.creation_receipt`，以及 `uploads.creation_receipt.operations` 中的 `create` 和 `parts`。代理需原样保留查询参数、`Idempotency-Key` 和 `X-Stainless-Retry-Count`。任一条件不满足时关闭 SDK 自动重试。不要假定旧请求可以查回。
