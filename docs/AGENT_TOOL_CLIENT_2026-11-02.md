@@ -24,7 +24,7 @@
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-reasoning-receipt-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-chat-page-recovery-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)
@@ -39,6 +39,20 @@ const messages = await api.storedMessages(completionId, {
 已有原始 JSON 分页时，按升序交给 Python 的 `restore_stored_messages(completion_id, pages, expected_count=6)` 或 Node 的 `restoreStoredMessages(completionId, pages, { expectedCount: 6 })`。使用从头开始的完整 q4t 消息页，保留原始数值精度。只返回输入消息，不会补入这次生成的答案、调用工具或自动提交新请求。续聊时由应用核实并按需追加已生成的回答及后续消息，重新指定所需请求选项。旧任务继续按原账本恢复。
 
 在线读取按升序分页，共用一个网络时限，每页 1 至 100 条。最多还原 4,096 条，累计限 32 MiB，Node 单次 GET 另限 8 MiB。发起新请求时仍适用原请求大小限制。两端按记录 ID 和序号核对行标识，检查内容投影和跨页工具结果。发现异常不会返回部分历史。若服务恰在合法前缀上提前报告结束，只有提供独立的原始消息数才能查出少行。消息标识不能证明内容可信，媒体和文件引用仍需有效授权。
+
+如需在收到明确的分页内存拒绝时自动减小每页条数，可启用[缩页续读](evidence/serve-chat-page-recovery-20261217/README.md)。默认关闭。
+
+```python
+messages = api.stored_messages(completion_id, expected_count=6, shrink_on_pressure=True)
+```
+
+```js
+const messages = await api.storedMessages(completionId, {
+  expectedCount: 6, shrinkOnPressure: true, signal,
+});
+```
+
+缩页沿用最后核验的游标、总时限和剩余字节额度。页长永不回升，整段最多缩小五次。只有完整的 `503 chat_page_memory_exhausted` 可以触发此行为。若服务禁止重试、要求等待或只剩一条，客户端会直接报告错误。原始消息数未知时省略计数参数。
 
 读取时收到 `503 chat_page_memory_exhausted` 表示当前页展开余量不足。保留原始 completion_id，待余量恢复后再调用读取入口。可缩小每页条数。若是 `object_reply_memory_exhausted`，存储帧可能在分页前就已超过可用余量。两种情况都不要重发原 Chat 或工具操作。见[实机续聊及中断回放](evidence/serve-chat-page-memory-20261216/README.md)。[rev792 主备包](evidence/serve-storage-guard-release-20261216/README.md)均按展开后的页面预留余量，rev790 尚未包含此检查。
 

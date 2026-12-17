@@ -1758,6 +1758,28 @@ class StoredMessages {
     this.more = true;
   }
 
+  reducedLimit(limit, error) {
+    const available = this.expected === undefined ? limit :
+      Math.min(limit, this.expected - this.messages.length);
+    if (available <= 1 || error?.status !== 503 || error.capture?.length !== 1) return;
+    const [{ status, headers, transport_eof: complete, raw }] = error.capture;
+    if (!complete || status !== 503 || raw.length >= 65536) return;
+    const media = headers['content-type'] ?? '';
+    if (media.includes(',') || media.split(';')[0].trim().toLowerCase() !== 'application/json' ||
+        ['content-range', 'retry-after', 'retry-after-ms'].some(key => Object.hasOwn(headers, key)) ||
+        (headers['x-should-retry'] ?? 'true').trim().toLowerCase() !== 'true') return;
+    // SDK error parsing can collapse duplicate JSON keys. Inspect the same
+    // complete bytes that produced the exception before changing the query.
+    try {
+      const json = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
+      if (parseJson(json)?.error?.code !== 'chat_page_memory_exhausted') return;
+    } catch {
+      return;
+    }
+    // Across all pages there can be at most five reductions from 100.
+    return Math.min(16, Math.floor(available / 2));
+  }
+
   add(page, limit = 100) {
     fields(page, ['object', 'data', 'first_id', 'last_id', 'has_more']);
     requireValue(this.more && page.object === 'list' && typeof page.has_more === 'boolean',
@@ -2136,9 +2158,10 @@ export class ChatClient {
     return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments, false, received);
   }
 
-  async storedMessages(completionId, { pageSize = 100, expectedCount, signal } = {}) {
+  async storedMessages(completionId, { pageSize = 100, expectedCount, signal, shrinkOnPressure = false } = {}) {
     const history = new StoredMessages(completionId, expectedCount);
     requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
+    requireValue(typeof shrinkOnPressure === 'boolean', 'shrinkOnPressure must be boolean');
     const timeout = AbortSignal.timeout(this.timeoutMs);
     const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
     let remaining = 32 * 1024 * 1024;
@@ -2146,9 +2169,18 @@ export class ChatClient {
       total.throwIfAborted();
       const query = { order: 'asc', limit: pageSize };
       if (history.after !== undefined) query.after = history.after;
-      const response = await this.transaction((sdk, abort) =>
-        sdk.chat.completions.messages.list(completionId, query, { signal: abort, maxRetries: 0 }),
-      { signal: total }, Math.min(remaining, MAX_RESPONSE_BYTES), 'application/json');
+      let response;
+      try {
+        response = await this.transaction((sdk, abort) =>
+          sdk.chat.completions.messages.list(completionId, query, { signal: abort, maxRetries: 0 }),
+        { signal: total }, Math.min(remaining, MAX_RESPONSE_BYTES), 'application/json');
+      } catch (error) {
+        if (!shrinkOnPressure || total.aborted) throw error;
+        const smaller = history.reducedLimit(pageSize, error);
+        if (smaller === undefined) throw error;
+        pageSize = smaller;
+        continue;
+      }
       remaining -= response.raw.length;
       const source = new TextDecoder('utf-8', { fatal: true }).decode(response.raw);
       const page = parseJson(source, { exactNumbers: true });

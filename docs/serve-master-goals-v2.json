@@ -327,7 +327,8 @@
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-stored-page-cursors-20261217/README.md",
         "evidence/serve-async-stored-history-20261217/README.md",
-        "evidence/serve-sync-stored-budget-20261217/README.md"
+        "evidence/serve-sync-stored-budget-20261217/README.md",
+        "evidence/serve-chat-page-recovery-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5652,7 +5653,8 @@
         "evidence/serve-file-page-recovery-20261217/README.md",
         "evidence/serve-sync-stored-budget-20261217/README.md",
         "evidence/serve-file-source-handoff-20261217/README.md",
-        "evidence/serve-files-complete-pages-20261217/README.md"
+        "evidence/serve-files-complete-pages-20261217/README.md",
+        "evidence/serve-chat-page-recovery-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12206,7 +12208,8 @@
         "evidence/serve-async-stored-history-20261217/README.md",
         "evidence/serve-file-page-recovery-20261217/README.md",
         "evidence/serve-sync-stored-budget-20261217/README.md",
-        "evidence/serve-files-complete-pages-20261217/README.md"
+        "evidence/serve-files-complete-pages-20261217/README.md",
+        "evidence/serve-chat-page-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18453,7 +18456,8 @@
         "evidence/serve-file-page-recovery-20261217/README.md",
         "evidence/serve-sync-stored-budget-20261217/README.md",
         "evidence/serve-file-source-handoff-20261217/README.md",
-        "evidence/serve-files-complete-pages-20261217/README.md"
+        "evidence/serve-files-complete-pages-20261217/README.md",
+        "evidence/serve-chat-page-recovery-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20896,7 +20900,8 @@
         "evidence/serve-file-page-recovery-20261217/README.md",
         "evidence/serve-sync-stored-budget-20261217/README.md",
         "evidence/serve-file-source-handoff-20261217/README.md",
-        "evidence/serve-files-complete-pages-20261217/README.md"
+        "evidence/serve-files-complete-pages-20261217/README.md",
+        "evidence/serve-chat-page-recovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36670,6 +36675,24 @@
           "recovery_controls": 336,
           "full_page_rows": 10000,
           "whole_task_complete": false
+        },
+        "stored_chat_page_recovery": {
+          "level": 1,
+          "verification": "evidence/serve-chat-page-recovery-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-page-recovery-20261217/README.md",
+          "source_base": "7a3891a97164bcea6a368044b1d682bab4f529ba",
+          "registered_revision": 794,
+          "installed": false,
+          "model_starts": 0,
+          "reader_tests": 361,
+          "scenarios": 347,
+          "mock_gets": 920,
+          "exact_histories": 77,
+          "cancellations": 6,
+          "default_controls": 91,
+          "maximum_reductions": 5,
+          "enabled_by_default": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -39178,6 +39201,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-chat-page-recovery-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-reasoning-receipt-20261217/README.md",
+      "prior_sha256": "e553aeb73ebf6b9fd9a7d7cf4d8230eb6ad99943afcf8c42140f217692d157a6",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "88881f8f77fec7e25992ce432cfbb13013fe93ddf2c979109a6922cabeb14220",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 0,
+      "simulated_get": 920,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-reasoning-receipt-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-recovered-item-identity-20261217/README.md",
       "prior_sha256": "4a8a30dfd0f388dd3131fa026188887a93461b97e8f6132a4b9148ceca7060c3",
@@ -39189,24 +39227,6 @@
       "simulated_post": 150,
       "simulated_get": 474,
       "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-recovered-item-identity-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-inline-output-values-20261217/README.md",
-      "prior_sha256": "c34a4616bf54a9c5ac4ed59639e4dee877a58f9cf16537b202e6a0afd96ffb22",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "4a8a30dfd0f388dd3131fa026188887a93461b97e8f6132a4b9148ceca7060c3",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 1920,
-      "simulated_get": 0,
-      "installed": true,
-      "installed_source_files": 7,
-      "installed_revision": 794,
-      "package_comparison": "evidence/serve-combined-delivery-20261217/registration/packages.json"
     },
     "resolved_rev790_conditional_deployment_blockers": [
       {
@@ -39326,7 +39346,8 @@
       "delivery": "standalone",
       "bundled": false,
       "receipts": [
-        "evidence/serve-reasoning-receipt-20261217/change-validation.json"
+        "evidence/serve-reasoning-receipt-20261217/change-validation.json",
+        "evidence/serve-chat-page-recovery-20261217/change-validation.json"
       ],
       "next": "Reconcile later client changes at the next requested deployment."
     }

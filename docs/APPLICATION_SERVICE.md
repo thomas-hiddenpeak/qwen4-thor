@@ -73,6 +73,8 @@ with client.chat.completions.with_streaming_response.create(
 
 ### 分页读取已存 Chat 的文件和录音
 
+完整输入恢复可开启[按需缩页](evidence/serve-chat-page-recovery-20261217/README.md)。在 `restore_stored_history` 或 `restore_stored_history_async` 上传入 `shrink_on_pressure=True`，只对本次读取禁用 SDK 的原样重试。按页展示的 `list_stored_messages` 系列保持指定页长。独立包用法见[恢复输入历史](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。
+
 新版源码按[消息页编码大小和分段展开内存](evidence/serve-dense-chat-page-20261217/README.md)共同检查余量。即使只读取一条消息，分段较多时也可能收到 `503 chat_page_memory_exhausted`。保留最后成功的游标，待余量恢复后再读同一页。需要完整历史的应用应等所有页读取成功后再续聊。rev792 尚未覆盖编码较小但分段密集的情况。
 
 `GET /v1/chat/completions/{completion_id}/messages` 保留输入角色以及

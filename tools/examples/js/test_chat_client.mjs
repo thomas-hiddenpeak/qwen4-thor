@@ -71,6 +71,26 @@ test('stored Chat recovers exact input, including interleaved refusal and comple
   assert.equal(urls.length, 2);
 });
 
+test('stored Chat shrinks only the refused page between a tool call and its result', async () => {
+  const { id, pages, source } = storedTrace();
+  const rows = pages.flatMap(page => page.data), calls = [];
+  const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture',
+    fetchImpl: async (url, init) => {
+      assert.equal(init.method, 'GET');
+      const query = new URL(url).searchParams;
+      calls.push([Number(query.get('limit')), query.get('after')]);
+      if (calls.length === 2)
+        return Response.json({ error: { code: 'chat_page_memory_exhausted' } }, { status: 503 });
+      const data = calls.length === 1 ? rows.slice(0, 4) : [rows[calls.length + 1]];
+      return Response.json({ object: 'list', data, first_id: data[0].id,
+        last_id: data.at(-1).id, has_more: calls.length < 4 });
+    } });
+  assert.deepEqual(await api.storedMessages(id, {
+    pageSize: 4, expectedCount: 6, shrinkOnPressure: true,
+  }), source);
+  assert.deepEqual(calls, [[4, null], [4, rows[3].id], [1, rows[3].id], [1, rows[4].id]]);
+});
+
 test('stored media checks sources and cache markers before replay', () => {
   const { id, pages } = storedTrace();
   const item = pages[0].first_id;
