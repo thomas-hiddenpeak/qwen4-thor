@@ -1,0 +1,30 @@
+{
+  "source_manifest": "340677e1a76af675a539e3297fc7fbfebb5d6da6f7e9a1a2731bf7d3a697333a",
+  "engine": "1f7f4dfe712a2a076100f392c7196201bc27ed3ca437de4db5c68ebaa3f34ce7",
+  "linked": {
+    "libq4t_server.a": "5055abe370eb5a250ad7128b2d0aa483407ef12decfe24143b2436af865730d7",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "75e7436718b31b6da7de5a1e6dc90562327660b4962bc9c6885fa014baa1db56",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": 1157,
+  "binary": "54036ec3b00db4f92e80a8ce71fc7baed3be02762490c87693efa7eb975776d6",
+  "sources": {
+    "tests/files_api_fixture.cpp": "9badcca400818ac7391e71c54dbc2df08a697694f6d5a82f11f96ecd9a3754b1",
+    "docs/evidence/serve-file-recovery-20261217/host.cpp": "7d52a61273af35633f8065fb7873bbbe3cd4c7023c351e854cd94731154b051f"
+  },
+  "objects": {
+    "files_api_fixture.cpp.o": "ff53e5d256aa159e499fd7ee4a69dfe05483dd67caed29a8d44a963fc2aa2db7",
+    "host.cpp.o": "2dd8891e92496ea97caabe51e526b01a785daaffbc1bae810b4201031b21f6b2"
+  }
+}
