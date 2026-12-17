@@ -1,5 +1,6 @@
 // Consume raw pages so the SDK cannot infer a continuation from the last row.
 import {setTimeout as sleep} from 'node:timers/promises';
+import {completeBodyLength} from '../examples/js/node_transport.mjs';
 
 const identity = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
@@ -64,7 +65,7 @@ function fileReader(client) {
         stream.enqueue(chunk);
       },
       flush() {
-        if (size >= bytes.length) return;
+        if (size >= bytes.length || !completeBodyLength(response.headers, size)) return;
         try {
           const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true});
           const error = decodePage(decoder.decode(bytes.subarray(0, size)))?.error;
@@ -85,7 +86,8 @@ async function readPage(response, limit) {
     throw new TypeError('Expected a complete Files JSON page');
   }
   // Allow for six-byte escapes in a native filename of up to 1024 bytes.
-  let remaining = 65536 + 8192 * limit;
+  const maximum = 65536 + 8192 * limit;
+  let remaining = maximum;
   const decoder = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true});
   let source = '';
   for await (const chunk of response.body) {
@@ -93,6 +95,8 @@ async function readPage(response, limit) {
     remaining -= chunk.byteLength;
     source += decoder.decode(chunk, {stream: true});
   }
+  if (!completeBodyLength(response.headers, maximum - remaining))
+    throw new TypeError('Inconsistent Files response length');
   return decodePage(source + decoder.decode());
 }
 

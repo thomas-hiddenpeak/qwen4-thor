@@ -1,5 +1,9 @@
 # A09 原生 Files、Uploads 与 Batch 连续实现计划
 
+## 2026-12-17 Files 响应长度
+
+仓库中的 [Files 读取器](evidence/serve-page-framing-20261217/README.md)在交付页面或根据 503 缩页前核对实际字节数与声明长度。单页错误保留此前已交付的记录。压缩后的传输长度由底层解码器核对。Node 入口按仓库相对路径使用 `tools/examples/js/node_transport.mjs`。
+
 ## 2026-12-17 文件读取中的重试和等待
 
 仓库内的 [Files 分页助手](evidence/serve-files-retry-directives-20261217/README.md)缩页前检查等待指示和完整错误正文。服务要求等待 1 秒以内时按要求等待，指示冲突或等待更长则直接报告原错误。六版 SDK 的 306 项 L1 回放通过，原有 496 项结果一致。设备 rev794 和独立 Chat、Responses 包保持不变。
