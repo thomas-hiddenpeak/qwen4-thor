@@ -60,6 +60,8 @@
 
 ## Responses 历史消息的输入校验
 
+[会话批量回填与已存调用](evidence/serve-conversation-batch-results-20261217/README.md)通过 L1。已知原始约束和所需历史时，482 次判定与错误位置均与原生一致。仅有请求正文时，已存调用的原始约束、待处理历史和程序权限仍需服务端核实。独立客户端及设备 rev792 未变。
+
 [Responses 函数回填值](evidence/serve-inline-output-values-20261217/README.md)按调用时的 `output_schema` 检查。工具更名或替换不改变旧调用的约束。145 个输入的 580 次判定与原生一致，修复 284 次误收，1,284 次原配对回归未变。独立包 `c34a4616bf54` 更新 Python 共享数值比较。配套发送前校验器需从同版仓库使用。L1 通过。设备 rev792 未变。
 
 [工具类型切换时的结果约束](evidence/serve-invocation-type-20261217/README.md)通过 Thor L2。新调用只绑定当时生效的同类型约束，旧调用保留原约束。144 次对照修复 20 次误拒，一次模型启动和 16 条 TLS 请求验证了双租户、真实项目查询和回填重放。未重写旧绑定。设备 rev792 尚未包含此修复。

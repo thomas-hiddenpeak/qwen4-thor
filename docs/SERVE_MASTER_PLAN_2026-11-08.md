@@ -108,6 +108,8 @@ Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-look
 
 ## A01、A08、A12 和 Q02 的已存工具历史
 
+[会话批量回填与已存调用](evidence/serve-conversation-batch-results-20261217/README.md)通过 L1。已知原始约束和所需历史时，482 次判定与错误位置均与原生一致。仅有请求正文时，已存调用的原始约束、待处理历史和程序权限仍需服务端核实。独立客户端及设备 rev792 未变。
+
 仓库内的 [Python SDK 助手](evidence/serve-stored-page-turns-20261216/README.md)核对同页工具回填，并可用 `restore_stored_history` 读取完整续聊输入。四版 SDK 保留 96 个合法页面，拒绝前版放行的 160 个异常页面。整段读取保留 60 条历史，拒绝 168 条，其中 32 条只有联查多页才能识别。51 项定向测试通过，236 次原有读取判断不变。
 
 ## A07、A08、A11、A12、Q01、Q02 的多代理回答

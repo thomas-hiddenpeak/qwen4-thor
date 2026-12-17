@@ -147,6 +147,211 @@ def _parallel_text(item):
                 isinstance(part, dict) and part.get("type") == "output_text" for part in parts))
 
 
+def _result_value(schema, output, path):
+    # Only string results carry JSON. Content arrays use the wire schema.
+    if not isinstance(schema, dict) or not isinstance(output, str):
+        return
+    try:
+        value = _receipt_json(output, None, "tool result", object)
+        _check_schema_value(value, schema, None, "invalid tool result")
+    except ValueError:
+        raise ValidationError("tool result violates output_schema", path=path + ["output"]) from None
+
+
+def _archive_declarations(item, *, initial=False):
+    # An archive may contain a search result without its search call, and a
+    # later declaration in the same batch can replace a public slot.
+    if not initial and not ((item.get("type") == "additional_tools" and item.get("role") == "developer") or
+            (item.get("type") == "tool_search_output" and
+             item.get("status") in (None, "completed"))):
+        return
+    tools = item.get("tools")
+    if not isinstance(tools, list):
+        return
+    for outer in tools:
+        if not isinstance(outer, dict):
+            continue
+        space, group = "", [outer]
+        if outer.get("type") == "namespace":
+            space, group = outer.get("name"), outer.get("tools")
+        if not isinstance(space, str) or not isinstance(group, list):
+            continue
+        for tool in group:
+            if not isinstance(tool, dict) or not isinstance(tool.get("name"), str):
+                continue
+            if initial and tool.get("defer_loading"):
+                continue
+            if tool.get("type") in ("function", "custom"):
+                yield (space, tool["name"]), tool.get("output_schema") if tool["type"] == "function" else None
+
+
+def _parent(item):
+    caller = item.get("caller")
+    return caller.get("caller_id") if isinstance(caller, dict) and caller.get("type") == "program" else ""
+
+
+def _saved_calls(bindings):
+    """Index caller-retained invocation records, never wire-supplied metadata."""
+    result = {}
+    for call, node in bindings:
+        key = call.get("id") if isinstance(call, dict) else None
+        if (not isinstance(key, str) or not key or key in result or len(result) >= 4096 or
+                call.get("type") not in ("function_call", "custom_tool_call") or
+                not isinstance(call.get("call_id"), str) or not call["call_id"] or
+                not isinstance(call.get("name"), str) or not call["name"] or
+                (node is not None and (not isinstance(node, dict) or call["type"] != "function_call"))):
+            raise ValueError("expected unique stored tool calls and their original result schemas")
+        result[key] = (call, node)
+    return result
+
+
+def _saved_invocation(item, saved, path):
+    key = item.get("id")
+    if not isinstance(key, str) or key not in saved:
+        return item, None
+    original, node = saved[key]
+    if item.get("type") == "compaction" or not _opaque(item):
+        if (any(item.get(k) != original.get(k) for k in
+                ("type", "call_id", "name", "namespace", "arguments", "input")) or
+                (item.get("status") or "completed") != (original.get("status") or "completed") or
+                _parent(item) != _parent(original) or
+                (item.get("async") is True) != (original.get("async") is True)):
+            raise ValidationError("stored invocation identity changed", path=path + ["id"])
+    return original, node
+
+
+def validate_stored_results(request, *, history=None, bindings=()):
+    """Supplement the wire check with a complete, oldest-first snapshot if available.
+
+    None means an unknown prefix on append. An empty list means a known empty
+    conversation. For stored calls use (original call, output_schema) pairs
+    from the same owner. No private contract can be inferred from a public ID.
+    Run the ordinary request validator first. Raises ValidationError on a
+    conflict. False means the server must resolve missing state. True refers
+    only to the supplied history and bindings, never to current ownership.
+    """
+    if not isinstance(request, dict) or request.get("q4t_replay_only") is True:
+        return False
+    field = "items" if "items" in request else "input"
+    items = request.get(field)
+    if not isinstance(items, list) or len(items) > (20 if field == "items" else 4096):
+        return False
+    if history is not None and (not isinstance(history, list) or len(history) > 4096 or
+                                not all(isinstance(row, dict) and not _opaque(row) for row in history)):
+        raise ValueError("expected a complete, resolved conversation history")
+    if not all(isinstance(row, dict) for row in items):
+        return False
+    complete = history is not None or (field == "input" and not any(
+        request.get(key) is not None for key in
+        ("prompt", "previous_response_id", "conversation", "multi_agent")))
+    supplied = _saved_calls(bindings)
+    # Explicit IDs can refer to any invocation in the batch, even one later
+    # in an archived fragment. Implicit IDs only see preceding pending calls.
+    catalog, calls, used = {}, {}, set()
+    if field == "input":
+        catalog.update(_archive_declarations(request, initial=True))
+    prior = history or []
+    combined = [*prior, *items]
+    for index, submitted in enumerate(combined, start=-len(prior)):
+        path = [field, index] if index >= 0 else ["history", index + len(prior)]
+        row, node = _saved_invocation(submitted, supplied, path)
+        if _opaque(row):
+            return False  # Only the owner can resolve this reference.
+        combined[index + len(prior)] = row
+        catalog.update(_archive_declarations(row))
+        key = row.get("call_id")
+        kind = row.get("type")
+        if not isinstance(key, str):
+            continue
+        if kind not in ("function_call", "custom_tool_call"):
+            continue
+        slot = row.get("namespace", ""), row.get("name")
+        if (kind == "function_call" and index >= 0 and row.get("id") is None and
+                not _parent(row) and all(isinstance(part, str) for part in slot)):
+            node = catalog.get(slot)
+        item_id = row.get("id")
+        known = (isinstance(item_id, str) and item_id in supplied) or (
+            index >= 0 and item_id is None and not _parent(row))
+        if _parent(row):
+            # Public fragments do not grant the sealed program's authority.
+            # They still participate in caller-specific implicit ID lookup.
+            complete = False
+            if not known:
+                continue
+        calls.setdefault(key, []).append((row, node, known))
+
+    pending, observed, seen = {}, {}, set()
+    consistent = True
+    for i, item in enumerate(combined, start=-len(prior)):
+        kind = item.get("type")
+        key = item.get("call_id")
+        if kind in ("function_call", "custom_tool_call") and isinstance(key, str):
+            consistent &= key not in seen
+            seen.add(key)
+        if kind == "function_call" and isinstance(key, str) and item.get("status") in (None, "completed"):
+            observed[key] = item
+            for selector in _stored_selectors(item):
+                pending.setdefault(selector, set()).add(key)
+        if kind not in ("function_call_output", "custom_tool_call_output"):
+            continue
+        path = [field, i]
+        if i >= 0 and key is None and kind == "function_call_output":
+            if item.get("id") is not None:
+                # A stored projection can restore its original private target.
+                return False
+            selector = _parent(item), item.get("name"), item.get("namespace")
+            if not all(v is None or isinstance(v, str) for v in selector):
+                return False
+            matches = pending.get(selector, ())
+            if not matches and history is None and consistent:
+                complete = False
+                continue
+            if not consistent or len(matches) != 1:
+                raise ValidationError("expected one pending function", path=path + ["call_id"])
+            key = next(iter(matches))
+        if not isinstance(key, str):
+            continue
+        if kind == "function_call_output" and key in observed:
+            invoked = observed.pop(key)
+            consistent &= _parent(invoked) == _parent(item)
+            for selector in _stored_selectors(invoked):
+                pending[selector].discard(key)
+        if key not in calls:
+            continue  # Results without their invocation can be archived.
+        group = calls[key]
+        call, node, known = group[0]
+        if i < 0:
+            used.add(key)
+            continue
+        if key in used or len(group) != 1 or call["type"] + "_output" != kind:
+            raise ValidationError("expected one matching invocation", path=path + ["call_id"])
+        used.add(key)
+        if _parent(call) != _parent(item):
+            raise ValidationError("tool result caller mismatch", path=path + ["caller"])
+        for selector in ("name", "namespace"):
+            if item.get(selector) is not None and item[selector] != call.get(selector, ""):
+                raise ValidationError("tool result " + selector + " mismatch", path=path + [selector])
+        if kind == "function_call_output" and isinstance(item.get("output"), str):
+            complete &= known
+        _result_value(node, item.get("output"), path)
+    return complete
+
+
+def _stored_selectors(call):
+    parent, name, space = _parent(call), call.get("name"), call.get("namespace", "")
+    if all(isinstance(v, str) for v in (parent, name, space)):
+        for selector in (None, name):
+            for scope in (None, space):
+                yield parent, selector, scope
+
+
+def conversation_tools(validator, mode, request, schema):
+    try:
+        validate_stored_results(request, history=[] if mode == "create" else None)
+    except ValidationError as error:
+        yield error
+
+
 class _Calls:
     """Each synchronous call belongs to one turn. Async calls may outlive it."""
 
@@ -218,15 +423,7 @@ class _Calls:
         for field in ("name", "namespace"):
             if item.get(field) is not None and item[field] != call.get(field, ""):
                 raise ValidationError("tool result " + field + " mismatch", path=["input", i, field])
-        output = item.get("output")
-        # Only string results carry JSON. Content arrays use the wire schema.
-        if index in self.bindings and isinstance(output, str):
-            try:
-                value = _receipt_json(output, None, "tool result", object)
-                _check_schema_value(value, self.bindings[index], None, "invalid tool result")
-            except ValueError:
-                raise ValidationError("tool result violates output_schema",
-                                      path=["input", i, "output"]) from None
+        _result_value(self.bindings.get(index), item.get("output"), ["input", i])
         for key in _selectors(call):
             self.by_filter[key].remove(call_id)
         self.synchronous.pop(call_id, None)
@@ -288,9 +485,10 @@ def _history(items, catalog, resolved, bindings):
     complete = True
     for i, item in enumerate(items):
         kind = item.get("type")
-        if resolved and kind == "function_call":
+        if resolved and kind == "function_call" and item.get("id") is None:
             # A later declaration can replace this slot while an async call
             # is still pending. Pin its schema before updating the catalog.
+            # An explicit item ID can carry a different stored binding.
             key = item.get("namespace", ""), item.get("name")
             if all(isinstance(part, str) for part in key) and key in catalog:
                 tool, _ = catalog[key]

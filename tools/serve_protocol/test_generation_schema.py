@@ -3,10 +3,11 @@ from decimal import Decimal
 import json
 import unittest
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.check_contract import Validator, load_validators
 from tools.serve_protocol.generation_schema import generation_schema
+from tools.serve_protocol.response_tools import validate_stored_results
 
 
 def closed(**properties):
@@ -354,6 +355,104 @@ class GenerationSchema(unittest.TestCase):
             check.validate(dict(items=[dict(output, tools=[dict(fn, parameters=MISSING, strict=True)])]))
         # The SDK's returned function still requires the concrete fields.
         self.assertFalse(Validator({"$defs": definitions, "$ref": "#/$defs/input_item"}).is_valid(output))
+
+    def test_conversation_results_use_archival_rules(self):
+        fn = dict(type="function", name="read", output_schema=TEXT)
+        custom = dict(type="custom", name="read")
+        decl = dict(type="additional_tools", role="developer", tools=[fn])
+        call = dict(type="function_call", name="read", call_id="first", arguments="{}")
+        result = dict(type="function_call_output", call_id="first", output="7")
+        good = dict(result, output='"docs"')
+        for route in ("conversation_create", "conversation_items_create"):
+            check = self.routes[route]
+            for items in ([result], [call], [call, decl, result], [decl, call, good],
+                          [dict(decl, tools=[fn, custom]), call, result],
+                          [decl, call, dict(result, output=[dict(type="input_text", text="raw")])]):
+                check.validate(dict(items=items))
+            for items, index, suffix in [([decl, call, result], 2, "output"),
+                                         ([decl, result, call], 1, "output"),
+                                         ([call, good, good], 2, "call_id"),
+                                         ([call, call, good], 2, "call_id"),
+                                         ([call, dict(result, name="other")], 1, "name"),
+                                         ([call, dict(result, type="custom_tool_call_output")], 1, "call_id")]:
+                with self.assertRaises(ValidationError) as caught:
+                    check.validate(dict(items=items))
+                error = caught.exception
+                if route == "conversation_create":
+                    self.assertEqual(error.validator, "anyOf")  # Optional body or null.
+                    error, = (e for e in error.context if e.validator == "x-q4t-conversation-tools")
+                self.assertEqual(list(error.absolute_path), ["items", index, suffix])
+            check.validate(dict(items=[decl, call, result], q4t_replay_only=True))
+
+    def test_append_distinguishes_absent_and_confirmed_empty_history(self):
+        call = dict(type="function_call", name="read", call_id="first", arguments="{}", id="fc_first")
+        result = dict(type="function_call_output", output="7")
+        request = dict(items=[result])
+        self.assertFalse(self.routes["conversation_create"].is_valid(request))
+        self.routes["conversation_items_create"].validate(request)
+        self.assertFalse(validate_stored_results(request))
+        with self.assertRaises(ValidationError):
+            validate_stored_results(request, history=[])
+        self.assertFalse(validate_stored_results(request, history=[call]))
+        self.assertTrue(validate_stored_results(request, history=[call], bindings=[(call, None)]))
+        with self.assertRaises(ValidationError):
+            validate_stored_results(request, history=[call], bindings=[(call, TEXT)])
+        with self.assertRaises(ValidationError):
+            validate_stored_results(request, history=[call, dict(call, call_id="second", id="fc_2")])
+        with self.assertRaises(ValueError):
+            validate_stored_results(request, history=[dict(id="hidden")])
+        done = dict(result, call_id="first")
+        with self.assertRaises(ValidationError):
+            validate_stored_results(dict(items=[done]), history=[call, done])
+        active = dict(type="additional_tools", role="developer", tools=[
+            dict(type="function", name="read", output_schema=TEXT)])
+        fresh = {k: v for k, v in call.items() if k != "id"}
+        with self.assertRaises(ValidationError):
+            validate_stored_results(dict(items=[fresh, result]), history=[active])
+
+    def test_archival_program_fragment_does_not_authorize_execution(self):
+        program = dict(type="program", caller_id="p")
+        call = dict(type="function_call", name="read", call_id="first", arguments="{}", caller=program)
+        result = dict(type="function_call_output", output="raw", caller=program)
+        explicit = dict(result, call_id="first")
+        check = self.routes["conversation_create"]
+        for output in (result, explicit, dict(explicit, name="archival")):
+            request = dict(items=[call, output])
+            check.validate(request)
+            self.assertFalse(validate_stored_results(request, history=[]))
+        self.assertFalse(check.is_valid(dict(items=[call, result, result])))
+        self.assertFalse(check.is_valid(dict(items=[call, dict(result, caller=dict(program, caller_id="other"))])))
+        self.assertFalse(check.is_valid(dict(items=[dict(call, caller=dict(type="direct")), explicit])))
+        saved = dict(call, id="fc_original")
+        with self.assertRaises(ValidationError):
+            validate_stored_results(dict(items=[explicit]), history=[saved],
+                                    bindings=[(saved, dict(type="integer"))])
+
+    def test_import_uses_original_call_record_without_changing_the_request(self):
+        call = dict(type="function_call", name="read", call_id="one", arguments="{}", id="fc_first")
+        fn = dict(type="function", name="read", output_schema=TEXT)
+        result = dict(type="function_call_output", output="792", call_id="one")
+        for item in (call, dict(id="fc_first"), dict(type="item_reference", id="fc_first")):
+            for request in (dict(input=[item, result], tools=[fn]),
+                            dict(items=[dict(type="additional_tools", role="developer", tools=[fn]), item, result])):
+                raw = json.dumps(request)
+                if "input" in request:
+                    self.responses(True, **request)
+                else:
+                    self.routes["conversation_create"].validate(request)
+                self.assertFalse(validate_stored_results(request, history=[]))
+                for schema in (None, dict(type="integer")):
+                    self.assertTrue(validate_stored_results(request, history=[], bindings=[(call, schema)]))
+                with self.assertRaises(ValidationError):
+                    validate_stored_results(request, history=[], bindings=[(call, TEXT)])
+                self.assertEqual(raw, json.dumps(request))
+        body = dict(input=[call, result])
+        for patch in (dict(name="changed"), dict(call_id="other"), dict(arguments="changed"), {"async": True}):
+            with self.assertRaises(ValidationError):
+                validate_stored_results(body, bindings=[(dict(call, **patch), None)])
+        with self.assertRaises(ValueError):
+            validate_stored_results(body, bindings=[(call, TEXT), (call, None)])
+        self.assertFalse(validate_stored_results(dict(body, q4t_replay_only=True), bindings=[(call, TEXT)]))
 
     def test_responses_disabled_deferred_and_namespaced_strict(self):
         fn = dict(type="function", name="read", parameters=MISSING)
