@@ -47,6 +47,13 @@ function retryDelay(headers) {
 // callers still get the original typed error and headers on refusal.
 function fileReader(client) {
   const reader = client.withOptions({maxRetries: 0});
+  // A default purpose or cursor can silently truncate a traversal. Fetch
+  // options are applied after the SDK selects the method and headers.
+  if (/[?#]/.test(reader.baseURL ?? '') ||
+      (typeof reader.buildURL === 'function' && /[?#]/.test(reader.buildURL('/files', {}))) ||
+      ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(reader.fetchOptions ?? {}, key))) {
+    throw new TypeError('Unexpected SDK override on Files list');
+  }
   const state = {reader};
   if (reader === client || typeof reader.fetchWithTimeout !== 'function') return state;
   const fetch = reader.fetchWithTimeout.bind(reader);
@@ -142,7 +149,9 @@ export async function* iterFilePages(client, options = {}) {
     let response;
     state.delay = undefined;
     try {
-      response = await state.reader.files.list({...query}, {maxRetries: 0, signal}).asResponse();
+      response = await state.reader.files.list({...query}, {
+        maxRetries: 0, signal, fetchOptions: {redirect: 'error'},
+      }).asResponse();
     } catch (error) {
       if (error?.status !== 503 || error.code !== 'file_list_memory_exhausted' ||
           state.delay === undefined || query.limit === 1) throw error;

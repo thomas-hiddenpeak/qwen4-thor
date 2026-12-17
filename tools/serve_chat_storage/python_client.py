@@ -9,6 +9,7 @@ import re
 import time
 
 from tools.examples import chat_client as chat
+from tools.serve_responses.stream_client import _recovery_client
 from tools.examples.deadline_http import complete_body_length, remaining as time_left
 
 
@@ -152,6 +153,14 @@ def _bind_page(headers, history, query):
                 raise ValueError('stored Chat history changed')
 
 
+def _page_client(client):
+    # Keep ordinary GET retries for standalone reads. A full turn and
+    # pressure-aware traversal already manage their own request budget.
+    reader = _recovery_client(client)
+    reader.max_retries = client.max_retries
+    return reader
+
+
 def _sync_page(client, completion_id, validator, expected_count, query, remaining, history=None,
                deadline=None):
     _check_target(completion_id, expected_count)
@@ -176,7 +185,9 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     """Check one page and its visible tool turns. Edges can span pages."""
     from tools.examples.chat_client import MAX_RESPONSE_BYTES
 
-    page, _ = _sync_page(client, completion_id, validator, expected_count, query, MAX_RESPONSE_BYTES)
+    _check_target(completion_id, expected_count)
+    page, _ = _sync_page(_page_client(client), completion_id, validator, expected_count,
+                         query, MAX_RESPONSE_BYTES)
     return page
 
 
@@ -206,7 +217,8 @@ async def list_stored_messages_async(client, completion_id, *, validator, expect
     """Read and check one AsyncOpenAI page, retaining the requested order."""
     from tools.examples.chat_client import MAX_RESPONSE_BYTES
 
-    page, _ = await _async_page(client, completion_id, validator, expected_count,
+    _check_target(completion_id, expected_count)
+    page, _ = await _async_page(_page_client(client), completion_id, validator, expected_count,
                                 query, MAX_RESPONSE_BYTES)
     return page
 
@@ -215,7 +227,7 @@ class _HistoryReader:
     """Count received bytes (including whitespace) and re-encoded pages separately."""
 
     def __init__(self, client, completion_id, expected_count, page_size, shrink_on_pressure,
-                 require_history_id, expected_history_id):
+                 require_history_id, expected_history_id, *, from_turn=False):
         from tools.examples.chat_client import MAX_RESPONSE_BYTES, _StoredMessages
 
         if type(page_size) is not int or not 1 <= page_size <= 100:
@@ -226,12 +238,13 @@ class _HistoryReader:
                                        expected_history_id=expected_history_id)
         self.page_size = page_size
         self.wire_left = self.encoded_left = MAX_RESPONSE_BYTES
-        self.client, self.status_errors = client, ()
+        self.client = client
+        if not from_turn:
+            self.client = _recovery_client(client) if shrink_on_pressure else _page_client(client)
+        self.status_errors = ()
         if shrink_on_pressure:
             from openai import APIStatusError
 
-            # Keep the caller's normal SDK retry policy on all other requests.
-            self.client = client.with_options(max_retries=0)
             self.status_errors = (APIStatusError,)
 
     def reduce(self, error):
@@ -352,7 +365,7 @@ class _StoredTurn:
         self.id = completion_id
         self.page_size = page_size
         self.shrink = shrink_on_pressure
-        self.client = client.with_options(max_retries=0)
+        self.client = _recovery_client(client)
 
     def retrieve(self):
         options = {'timeout': _request_timeout(self.client, self.deadline)}
@@ -383,7 +396,7 @@ class _StoredTurn:
         self.completion = chat._checked_completion(self.body, result, self.id, self.preserve)
         chat._check_received_stream(self.received, self.completion)
         return _HistoryReader(self.client, self.id, self.expected_count, self.page_size,
-                              self.shrink, True, self.tag)
+                              self.shrink, True, self.tag, from_turn=True)
 
     def finish(self, messages):
         if self.inputs is not None and not chat.same_json_value(self.inputs, messages):

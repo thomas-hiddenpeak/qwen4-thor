@@ -22,7 +22,8 @@ class PageHeaders(dict):
 
 
 def page_client():
-    client = Mock()
+    client = Mock(max_retries=2)
+    client.with_options.return_value.chat = client.chat
     call = client.chat.completions.messages.with_streaming_response.list
     call.return_value = MagicMock()
     stream = call.return_value.__enter__.return_value
@@ -68,8 +69,7 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
         self.client, self.call, self.response = page_client()
 
     def setup_detail(self):
-        self.client.with_options.return_value = self.client
-        self.client.timeout = 7
+        self.client.with_options.return_value.timeout = self.client.timeout = 7
         detail = self.client.chat.completions.with_streaming_response.retrieve
         detail.return_value = MagicMock()
         stream = detail.return_value.__enter__.return_value
@@ -85,6 +85,22 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
         from tools.serve_chat_storage.python_client import restore_stored_turn
         return restore_stored_turn(self.client, 'chatcmpl_a', self.stored if request is None else request,
                                    validator=self.validator, **options)
+
+    def test_implicit_selectors_never_reach_a_detail_or_message_read(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages, restore_stored_history
+        detail, _ = self.setup_detail()
+        reader = self.client.with_options.return_value
+        for source in (dict(base_url='https://example.invalid/v1?x=1'),
+                       dict(default_query={'after': 'msg_wrong'}),
+                       dict(_client=Mock(params={'limit': '1'}))):
+            with self.subTest(source=source), patch.multiple(reader, **source):
+                for read in (list_stored_messages, restore_stored_history):
+                    with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+                        read(self.client, 'chatcmpl_a', validator=self.validator)
+                with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+                    self.turn()
+        detail.assert_not_called()
+        self.call.assert_not_called()
 
     def test_turn_checks_and_pins_detail_then_input_under_one_budget(self):
         detail, stream = self.setup_detail()
@@ -308,7 +324,8 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
         from tools.serve_chat_storage.python_client import stored_messages_validator
 
         self.validator = stored_messages_validator()
-        self.client = Mock()
+        self.client = Mock(max_retries=2)
+        self.client.with_options.return_value.chat = self.client.chat
         self.calls, self.closed, self.reads = [], [], []
         self.status = 200
         self.histories = []
@@ -354,8 +371,7 @@ class AsyncStoredPages(StoredPageFixture, unittest.IsolatedAsyncioTestCase):
     async def turn(self, **options):
         from tools.serve_chat_storage.python_client import restore_stored_turn_async
 
-        self.client.with_options.return_value = self.client
-        self.client.timeout = 8
+        self.client.with_options.return_value.timeout = self.client.timeout = 8
         self.client.chat.completions.with_streaming_response.retrieve = self.send
         self.histories = [[self.turn_tag]] * 2
         return await restore_stored_turn_async(self.client, 'chatcmpl_a', self.stored,
