@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Align stored Chat page image and frame source checks with history restoration. Four sync and async SDKs, paired traces, Node reader parity and seven affected suites.",
+  "inputs": {
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/serve-application-v1.schema.json": "516d70ea51eacde0b92c05c9e5725b0b302a61bf5de2bf9af7c7e0437ba34ffd",
+    "docs/serve-openapi-bundle-v1.json": "4124ee57fd683975cf65a6b6dddb6d6461b7003b37943831ea6902aecc723eea",
+    "docs/serve-vision-request-v1.schema.json": "7efdc06a4338f50012611d757dff1e3899e8d61cf7fdd08e3f269806d0a8f6b9",
+    "src/server/chat_storage.cpp": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
+    "src/server/file_input.cpp": "068820bb336b73553d954f343df1c0c5eec65ec05923d05127c33f84486673d7",
+    "src/server/media_admission.cpp": "cb8791e4a45118a830b5a094d518886e0cf0f33d88c8683cb4c0ebeea2a18902",
+    "tests/server_chat_message_profile_test.cpp": "80850cafb3cd362f5a31cc9867e99953ae5f0d1467d2ee2af757f6affca33403",
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/examples/chat_client.py": "f7ed572a69f6e4c5d35311944df704cfa8a288f642d94de8bd7386d8bb278da3",
+    "tools/examples/js/chat_client.mjs": "4a4cd378482751b9ddc37327470d5a9253fb78bc91722084645a2cddf6bf0963",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_chat_storage/build_contract.py": "530c4cae9e9de6de986e4b637a12c84434bbe936ba53037ebe9fc8fdfae9c312",
+    "tools/serve_chat_storage/python_client.py": "c517352f76cb854d26f56b0b9d5b11160e0141fa0d9e1830678bba66a2d1a171",
+    "tools/serve_chat_storage/test_contract.py": "6286f7948424f5a2600617ba9f8d3de9ec32a99a2027c4832f77ffe07f59db84",
+    "tools/serve_protocol/build_contract.py": "b53fea5a11efbf7a7252afd22e4bf6f3a7b2903719c16eb838e9d576d03884fb",
+    "tools/serve_protocol/check_contract.py": "597727fa2f72b36694a4baea2c9d4ee2e710593c6e695c698cb66ed4e1836a8d",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_candidate_inputs.py": "72c28bea4bbc21cfd1fd45cc75127581ef996456671641e178d8b42e6570e0d7",
+    "tools/serve_protocol/test_chat_audio.py": "139a90856d3f2b645e182728be3fe40d620ea4daff61bdef7fb3f18e10c41b96",
+    "tools/serve_protocol/test_file_inputs.py": "75dd17b5f727b569cd39975d96f49ad6090c689e2aef2b89a3fea2d55e7cf895",
+    "tools/serve_protocol/test_generation_schema.py": "9e17fe3d569057968d06492ec2de29324a7f8752797f9d00d635fcc393b87ade",
+    "tools/serve_protocol/test_history_association.py": "942654c494c52ca54bfc3e038e9110f05fd46fb3c906c8cf32727057d1c89ae0",
+    "tools/serve_protocol/test_stored_history.py": "b03d8dc874e9bb27a381ca5669b9f6083457963eb0083337b626dda1313df844"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-visual-sources-20261218/README.md": "9bf7ed3522a1d100b6476ba4354df93db5f54802031aa6e58eec95630bfae8d0",
+    "docs/evidence/serve-stored-visual-sources-20261218/base.txt": "17efbc0ea852cb29e8aa5d4d35f8ce41cf077e2ef597b433ad5b9fc461b773c8",
+    "docs/evidence/serve-stored-visual-sources-20261218/node.mjs": "04bda87755344eff51e73b828512134937ac5a1aa337e1f8f40e9ec68d0f578d",
+    "docs/evidence/serve-stored-visual-sources-20261218/observations.json.gz": "6820eee6ffb6daef29c7f46e2779243cd66d60144de9072588d07c375f467af4",
+    "docs/evidence/serve-stored-visual-sources-20261218/pages.py": "3535cb946f6bd661a7c16fd12743ec9dd48d9683b06f7f46088ab9d01d5d9484",
+    "docs/evidence/serve-stored-visual-sources-20261218/sdk.py": "27d1975d80a3b9a1c8c1241a32e8d551928734a71103a034c366021728a9071e",
+    "docs/evidence/serve-stored-visual-sources-20261218/verify.py": "ebb76aecb1fb5176eaa4646ba34956614c3c311cc06f30238e00648fb4705780"
+  },
+  "verify": "docs/evidence/serve-stored-visual-sources-20261218/verify.py"
+}

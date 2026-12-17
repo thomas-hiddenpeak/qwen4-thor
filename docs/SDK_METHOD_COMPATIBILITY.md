@@ -26,6 +26,8 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 ### 按操作选择恢复方式
 
+[已存 Chat 图片与视频帧](evidence/serve-stored-visual-sources-20261218/README.md)在分页读取和整轮恢复时使用相同的来源规则。四版 Python SDK 的 232 次读取中，48 次合法内容保持不变，184 次原先误收的异常被拒绝。单图允许无凭据的 HTTP(S) 地址。视频帧只接受内联来源。使用 `stored_messages_validator()` 核对原始分段及公开分段，收到错误应保留原页并停止拼接。使用同版仓库的分页助手、schema 和扩展校验器即可，无需设备发行。
+
 [技能、容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)在暂存数据或改变状态前拦截带正数计数的重试。首次写入成功后模拟断线，六版 SDK 的 100 组重试均在 409 后停止，迟到的更新和删除保留了默认版本 2。其中 90 组为专用方法，Python 2.8.1 的 10 组技能调用为通用方法。Python 2.33.0 上传技能 ZIP 时用单元素列表传 files，单个元组会丢失文件。rev794 对这 10 个操作须关闭 SDK 和代理自动重试。
 
 [写入恢复矩阵](evidence/serve-file-resource-retry-20261218/matrix.csv)现有 1,995 行，覆盖两套 OpenAPI 声明保护头的 80 个写操作和六版 SDK。保留前 1,895 行，新增 100 组[文件、技能和容器 TLS 重试](evidence/serve-file-resource-retry-20261218/README.md)。[其他 40 项应用写入](evidence/serve-sdk-registry-resources-20261218/README.md)中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。

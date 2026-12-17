@@ -238,9 +238,57 @@ class StoredMessageProjection(unittest.TestCase):
                     self.assertFalse(check.is_valid(dict(page,data=[row,bad])))
                 self.assertFalse(check.is_valid(dict(page,data=[dict(row,role='system'),last])))
 
+    def test_stored_images_validate_sources_even_when_both_views_agree(self):
+        def page(url, original=False):
+            part = dict(type='image_url', image_url=dict(url=url))
+            row = dict(id='m', role='user', content=None, content_parts=[part])
+            if original:
+                row['original_content_parts'] = [dict(image_url=url)]
+            return dict(object='list', data=[row], first_id='m', last_id='m', has_more=False)
+
+        for name, check in self.companions.items():
+            for original in (False, True):
+                field = 'original_content_parts' if original else 'content_parts'
+                with self.subTest(route=name, field=field):
+                    for url in ('https://example.invalid/x?key=@', 'data:image/webp;base64,AA=='):
+                        check.validate(page(url, original))
+                    for url in ('https://a@b.invalid/x', 'https:///x', 'https://a.invalid/ x',
+                                'a', 'data:image/jpeg;base64,', 'data:image/png;base64,AB==',
+                                'data:text/html;base64,AA==', 'https://x/' + '字' * 2730):
+                        with self.assertRaises(ValidationError) as error:
+                            check.validate(page(url, original))
+                        self.assertEqual(list(error.exception.absolute_path),
+                                         ['data', 0, field, 0, 'image_url'])
+            # A valid raw source must be retained separately from its public URI.
+            for raw, mime in [('iVBORw0KGgo=', 'png'), ('/9j/', 'jpeg'),
+                              ('R0lGODlh', 'gif'), ('UklGRg==', 'webp')]:
+                self.assertFalse(check.is_valid(page(raw)))
+                projected = page('data:image/' + mime + ';base64,' + raw)
+                projected['data'][0]['original_content_parts'] = [dict(image_url=raw)]
+                before = deepcopy(projected)
+                check.validate(projected)
+                self.assertEqual(projected, before)
+
+    def test_stored_frames_reject_remote_images_and_invalid_encoded_sources(self):
+        png = 'data:image/png;base64,iVBORw0KGgo='
+        for name, check in self.companions.items():
+            for last in ('https://example.invalid/image', 'data:image/webp;base64,AA==', 'AB=='):
+                frames = [png, dict(url=last, detail='auto')]
+                parts = [dict(type='image_url', image_url=dict(url=png)),
+                         dict(type='image_url', image_url=frames[1])]
+                row = dict(id='m', role='user', content=None, content_parts=parts,
+                           original_content_parts=[dict(video_frames=frames)])
+                page = dict(object='list', data=[row], first_id='m', last_id='m', has_more=False)
+                with self.subTest(route=name, frame=last):
+                    with self.assertRaises(ValidationError) as error:
+                        check.validate(page)
+                    self.assertEqual(list(error.exception.absolute_path),
+                                     ['data', 0, 'original_content_parts', 0, 'video_frames', 1])
+
     def test_stored_video_keeps_one_source_and_checks_original_timeline(self):
-        image = dict(type='image_url', image_url=dict(url='a'))
-        video = dict(video_frames=['a'] * 10, video_timestamps=list(range(10)))
+        url = 'data:image/png;base64,iVBORw0KGgo='
+        image = dict(type='image_url', image_url=dict(url=url))
+        video = dict(video_frames=[url] * 10, video_timestamps=list(range(10)))
         first = dict(id='chatmsg_first', role='user', content=None, content_parts=[image] * 7)
         last = dict(id='chatmsg_last', role='user', content=None, content_parts=[image] * 10,
                     original_content_parts=[video])
