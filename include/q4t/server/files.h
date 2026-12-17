@@ -9,6 +9,7 @@
 
 namespace q4t::server {
 class FileWrite;
+class HttpBodyLease;
 inline constexpr size_t kFileWorkingBytes = 8ULL << 20;
 inline constexpr size_t kFileListWorkingBytes = 32ULL << 20;
 
@@ -61,7 +62,8 @@ class Files {
   ObjectReply Retrieve(const BinaryAccess& access, const std::string& id);
   ObjectReply Erase(const BinaryAccess& access, const std::string& id);
   // Query uses the shared decoded URL object; 1..10000, default10000/desc.
-  ObjectReply List(const BinaryAccess& access, const io::Json& query);
+  ObjectReply List(const BinaryAccess& access, const io::Json& query,
+                   HttpBodyLease* page_lease = nullptr);
   ObjectReply Open(const BinaryAccess& access, const std::string& id,
                    BinaryRead* read, std::string* mime_type = nullptr,
                    uint64_t max_bytes = kBinaryMaxBytes,

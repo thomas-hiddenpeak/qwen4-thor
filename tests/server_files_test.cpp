@@ -271,6 +271,64 @@ Q4T_TEST(files_standard_list_crosses_worker_pages_and_filters_before_limit) {
   return true;
 }
 
+Q4T_TEST(files_http_list_charges_selected_metadata_until_response_finishes) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  std::vector<ObjectRequest> batch;
+  for (int i = 1; i <= 105; ++i)
+    batch.push_back(EmptyFile(i, i == 1 ? "evals" : "user_data"));
+  Q4T_CHECK(Ok(objects.ExecuteBatch(batch, Access().deadline)));
+  constexpr size_t small = 64U << 10;
+  HttpBodyBudget budget(2 * small);
+  const auto serve = [&](std::string_view target, int status,
+                         int expected_rows) {
+    Sockets sockets;
+    detail::HttpResponseContext context(sockets.fd[0]);
+    context.SetKeepAlive(true);
+    const auto before = budget.Used();
+    HttpBodyLease lease(budget);
+    FileHttpRequest request(objects, Access(), &lease);
+    HttpBodyStream stream;
+    Q4T_CHECK(Ok(request.Prepare("GET", target, "", &stream)));
+    Q4T_CHECK(stream.reservation_bytes == small &&
+              lease.Acquire(stream.reservation_bytes));
+    request.Serve(sockets.fd[0]);
+    Q4T_CHECK(context.FinishResponse());
+    Q4T_CHECK(budget.Used() >= before + small);
+    const auto wire = sockets.Take();
+    Q4T_CHECK(wire.starts_with("HTTP/1.1 " + std::to_string(status)));
+    Json page;
+    Q4T_CHECK(q4t::io::ParseJson(wire.substr(wire.find("\r\n\r\n") + 4),
+                                &page));
+    if (status == 503) {
+      Q4T_CHECK(!page.Has("data") && page.Find("error") &&
+                page.Find("error")->GetString("code") ==
+                    "file_list_memory_exhausted");
+    } else {
+      Q4T_CHECK(page.GetArray("data") &&
+                page.GetArray("data")->array.size() ==
+                    static_cast<size_t>(expected_rows));
+      Q4T_CHECK(page.GetBool("has_more") == target.contains("limit="));
+      if (target.ends_with("evals"))
+        Q4T_CHECK(page.GetString("first_id") == "file_1");
+      if (expected_rows > 1) Q4T_CHECK(budget.Used() > before + small);
+    }
+    return true;
+  };
+  Q4T_CHECK(serve("/v1/files", 503, 0) && !budget.Used());
+  {
+    HttpBodyLease peer(budget);
+    Q4T_CHECK(peer.Acquire(small));
+    Q4T_CHECK(serve("/v1/files?limit=1", 200, 1));
+    Q4T_CHECK(serve("/v1/files?purpose=evals", 200, 1));
+    Q4T_CHECK(serve("/v1/files?purpose=missing", 200, 0));
+    Q4T_CHECK(serve("/v1/files?limit=45", 503, 0));
+    Q4T_CHECK(budget.Used() == small);
+  }
+  Q4T_CHECK(serve("/v1/files?limit=45", 200, 45) && !budget.Used());
+  return true;
+}
+
 Q4T_TEST(files_projection_hides_internal_records_and_binary_manifests) {
   Fixture fixture;
   ObjectStore objects(fixture.options);

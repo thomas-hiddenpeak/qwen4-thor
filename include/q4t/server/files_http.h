@@ -19,7 +19,10 @@ void SendPinnedBinary(int fd, BinaryStore& binary, const BinaryAccess& access,
 // actual engine and model-free CPU transport fixtures; no secondary web app.
 class FileHttpRequest {
  public:
-  FileHttpRequest(ObjectStore& objects, BinaryAccess access);
+  // The HTTP handler owns the lease through the last response write.
+  // Without a lease, Prepare reserves the full list working set up front.
+  FileHttpRequest(ObjectStore& objects, BinaryAccess access,
+                  HttpBodyLease* page_lease = nullptr);
   ~FileHttpRequest();
   ObjectReply Prepare(std::string_view method, std::string_view target,
                       std::string_view content_type, HttpBodyStream* stream,
@@ -54,6 +57,7 @@ class FileHttpRequest {
   void ServeUpload(int fd);
   ObjectStore& objects_;
   BinaryAccess access_;
+  HttpBodyLease* page_lease_;
   std::unique_ptr<class FileWrite> write_;
   std::string method_, id_;
   io::Json query_;
