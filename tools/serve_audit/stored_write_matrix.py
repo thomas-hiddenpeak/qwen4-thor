@@ -558,15 +558,77 @@ def with_registries(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+RESOURCES = 'serve-sdk-registry-resources-20261218'
+
+
+def resource_rows(versions, methods, routes, observed):
+    calls, clients = observed['calls'], observed['clients']
+    require(set(versions) == clients.keys(), 'Incomplete resource SDK coverage')
+    covered = set()
+    for sdk in versions:
+        lang, version = sdk.split('-')
+        entry = clients[sdk]
+        modes = {'sync', 'async'} if lang == 'python' else {'async'}
+        require(entry['version'] == version and entry['reports'].keys() == modes,
+                'Missing resource SDK mode or version')
+        expected = [i for i, r in enumerate(routes)
+                    if methods.get((r['method'], r['template'], sdk)) == 'resource']
+        covered.update(map(str, expected))
+        for mode in sorted(modes):
+            results = entry['reports'][mode]
+            require([r['index'] for r in results] == expected,
+                    'Missing, duplicated or unverified resource call')
+            for index, record in zip(expected, results):
+                route = routes[index]
+                require(str(index) in calls, 'Missing resource arguments')
+                name, _, _, fields = calls[str(index)]
+                if lang == 'node':
+                    name = re.sub(r'_([a-z])', lambda m: m[1].upper(), name)
+                attempts = record['attempts']
+                require(record == dict(index=index, resource=name, attempts=attempts,
+                                       status=409, code=UNKNOWN) and len(attempts) == 2,
+                        'Changed resource method, attempt count or rejection')
+                body = attempts[0]['body']
+                require((json.loads(body) == fields if fields else body == ''),
+                        'Changed resource payload')
+                beta = [route['beta']] if route['beta'] else []
+                require(attempts == [dict(method=route['method'], url='https://q4t.invalid'+route['uri'],
+                                          count=[n], beta=beta, body=body) for n in ('0', '1')],
+                        'Changed resource target, beta, retry count or replay body')
+                # The native POST probe sent {}. The public methods sent
+                # populated objects or no bytes. Both DELETE bodies were empty.
+                source = 'offline_variant' if route['method'] == 'POST' else 'offline_sdk'
+                yield (route['method'], route['template'], sdk, 'resource', 'automatic_retry_'+mode,
+                       'json', 'marked_retry', source, 2, '0 1', '409/'+UNKNOWN, RESOURCES)
+    require(covered == calls.keys() and len(covered) == 36, 'Changed resource method set')
+
+
+def with_resources(evidence=EVIDENCE, *, observed=None):
+    prefix = with_registries(evidence)
+    require(prefix.encode() == (evidence/REGISTRIES/'matrix.csv').read_bytes(),
+            'Published application matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source)}
+    routes = bound_record(evidence, REGISTRIES, 'routes.json')
+    if observed is None:
+        observed = bound_record(evidence, RESOURCES, 'resources.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(
+        resource_rows(sdk_index(evidence), methods, routes, observed))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
-           method=None, source=None):
+           method=None, source=None, access=None):
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator='\n')
     writer.writeheader()
     for row in csv.DictReader(io.StringIO(table)):
         if any(value is not None and row[key] != value for key, value in
                [('sdk', sdk), ('path', path), ('operation', operation),
-                ('method', method), ('source', source)]):
+                ('method', method), ('source', source), ('sdk_access', access)]):
             continue
         if error_code is None or row['outcome'].split('/')[-1] == error_code:
             writer.writerow(row)
@@ -578,17 +640,19 @@ if __name__ == '__main__':
     cli.add_argument('--check', action='store_true', help='Verify the entire published table')
     cli.add_argument('--method', type=str.upper)
     cli.add_argument('--source')
+    cli.add_argument('--access', choices=['resource', 'sdk_post', 'sdk_delete'])
     cli.add_argument('--sdk')
     cli.add_argument('--path')
     cli.add_argument('--operation')
     cli.add_argument('--error-code')
     opts = cli.parse_args()
-    filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source)
+    filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_registries()
+    table = with_resources()
     if opts.check:
-        require((EVIDENCE/REGISTRIES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
-                     error_code=opts.error_code, method=opts.method, source=opts.source), end='')
+                     error_code=opts.error_code, method=opts.method, source=opts.source,
+                     access=opts.access), end='')

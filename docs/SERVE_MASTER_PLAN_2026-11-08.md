@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A12、Q01 和 Q02 的 SDK 专用写入方法
+
+[写入恢复矩阵](evidence/serve-sdk-registry-resources-20261218/matrix.csv)现有 1,825 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,580 行，新增 245 组[专用方法断线回放](evidence/serve-sdk-registry-resources-20261218/README.md)。40 项应用写入中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。185 组 POST 使用与原生探针不同的正文，标为 `offline_variant`。另有 30 组零字节 POST 经原生和可选 nginx 入口转发至 CPU 后端，收到 409 后均停止重试。rev794 对上述应用写入仍需关闭自动重试。入口和引擎的安装与回退检查并入后续综合发行。
+
 ## A07、A08、A12、N05、Q01 和 Q02 的应用写入重试保护
 
 [40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。一次正常 GPU 租约、51 条原生 TLS 请求通过。迟到更新和删除没有影响新线程状态，正常 Chat 回答 794。[写入恢复矩阵](evidence/serve-application-write-guard-20261218/matrix.csv)现有 1,580 行，覆盖两套 OpenAPI 声明保护头的 63 个写操作和六版 SDK。保留前 1,180 行，补入 400 条[通用 SDK 方法回放](evidence/serve-application-write-guard-20261218/README.md)。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。下次综合发行随既有应用检查抽查线程新修订、自动化触发、Webhook 轮换及回退。只依赖同版候选主备和入口，预计增加 5 至 10 分钟。
