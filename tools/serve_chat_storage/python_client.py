@@ -185,14 +185,31 @@ async def list_stored_messages_async(client, completion_id, *, validator, expect
 class _HistoryReader:
     """Count received bytes (including whitespace) and re-encoded pages separately."""
 
-    def __init__(self, completion_id, expected_count, page_size):
+    def __init__(self, client, completion_id, expected_count, page_size, shrink_on_pressure):
         from tools.examples.chat_client import MAX_RESPONSE_BYTES, _StoredMessages
 
         if type(page_size) is not int or not 1 <= page_size <= 100:
             raise ValueError('invalid stored message page size')
+        if type(shrink_on_pressure) is not bool:
+            raise ValueError('shrink_on_pressure must be boolean')
         self.history = _StoredMessages(completion_id, expected_count)
         self.page_size = page_size
         self.wire_left = self.encoded_left = MAX_RESPONSE_BYTES
+        self.client, self.status_errors = client, ()
+        if shrink_on_pressure:
+            from openai import APIStatusError
+
+            # Keep the caller's normal SDK retry policy on all other requests.
+            self.client = client.with_options(max_retries=0)
+            self.status_errors = (APIStatusError,)
+
+    def reduce(self, error):
+        size = self.history.reduced_limit(self.page_size, error.status_code,
+                                          error.response.headers, error.response.content)
+        if size is None:
+            return False
+        self.page_size = size
+        return True
 
     def query(self):
         if min(self.wire_left, self.encoded_left) <= 0:
@@ -210,24 +227,35 @@ class _HistoryReader:
         self.history.add(page, self.page_size)
 
 
-def restore_stored_history(client, completion_id, *, validator, expected_count=None, page_size=100):
-    """Read ascending SDK pages and return input history only after all turns match."""
-    reader = _HistoryReader(completion_id, expected_count, page_size)
+def restore_stored_history(client, completion_id, *, validator, expected_count=None, page_size=100,
+                           shrink_on_pressure=False):
+    """Restore complete input turns. Opt in to smaller GETs after page memory refusal."""
+    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure)
     while reader.history.more:
-        page, size = _sync_page(client, completion_id, validator, expected_count,
-                                reader.query(), reader.wire_left)
+        try:
+            page, size = _sync_page(reader.client, completion_id, validator, expected_count,
+                                    reader.query(), reader.wire_left)
+        except reader.status_errors as error:
+            if reader.reduce(error):
+                continue
+            raise
         reader.add(page, size)
         del page
     return reader.history.finish()
 
 
 async def restore_stored_history_async(client, completion_id, *, validator,
-                                       expected_count=None, page_size=100):
+                                       expected_count=None, page_size=100, shrink_on_pressure=False):
     """Read ascending AsyncOpenAI pages without prefetching or exposing a partial history."""
-    reader = _HistoryReader(completion_id, expected_count, page_size)
+    reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure)
     while reader.history.more:
-        page, size = await _async_page(client, completion_id, validator, expected_count,
-                                       reader.query(), reader.wire_left)
+        try:
+            page, size = await _async_page(reader.client, completion_id, validator, expected_count,
+                                           reader.query(), reader.wire_left)
+        except reader.status_errors as error:
+            if reader.reduce(error):
+                continue
+            raise
         reader.add(page, size)
         del page
     return reader.history.finish()

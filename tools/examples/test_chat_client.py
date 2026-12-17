@@ -103,6 +103,36 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_shrink_only_the_refused_message_get_with_one_deadline(self):
+        cid, pages, original = self.capture()
+        agent = client.ChatClient("https://q4t.invalid/v1", timeout=10)
+        rows = pages[0]["data"] + pages[1]["data"]
+        limits = []
+        denied = b'{"error":{"code":"chat_page_memory_exhausted"}}'
+
+        def send(request, timeout):
+            self.assertEqual(request.method, "GET")
+            query = urllib.parse.parse_qs(urllib.parse.urlsplit(request.full_url).query)
+            limits.append((int(query["limit"][0]), query.get("after", [None])[0]))
+            if len(limits) == 2:
+                raise urllib.error.HTTPError(request.full_url, 503, "busy",
+                                             Response(b"", "application/json").headers, io.BytesIO(denied))
+            part = rows[:4] if len(limits) == 1 else [rows[len(limits)+1]]
+            return Response(json.dumps(dict(object="list", data=part, first_id=part[0]["id"],
+                                            last_id=part[-1]["id"], has_more=len(limits) < 4)).encode(),
+                            "application/json")
+
+        with patch.object(agent.opener, "open", side_effect=send):
+            self.assertEqual(agent.stored_messages(cid, page_size=4, expected_count=6,
+                                                   shrink_on_pressure=True), original)
+        self.assertEqual(limits, [(4, None), (4, rows[3]["id"]), (1, rows[3]["id"]), (1, rows[4]["id"])])
+        with patch.object(agent, "_open", side_effect=client.RemoteError(
+                503, denied, headers=Response(b"", "application/json").headers)) as get, \
+                patch.object(client.time, "monotonic", side_effect=[100, 101, 111]):
+            with self.assertRaises(TimeoutError):
+                agent.stored_messages(cid, shrink_on_pressure=True)
+        self.assertEqual(get.call_count, 1)
+
     def test_stored_argument_limits_keep_identified_errors_only(self):
         cid, pages, _ = self.capture()
         ids = [row["id"] for row in pages[0]["data"]]

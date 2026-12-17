@@ -44,8 +44,9 @@ class ProtocolError(ValueError):
 
 
 class RemoteError(RuntimeError):
-    def __init__(self, status, body):
+    def __init__(self, status, body, *, headers=None):
         self.status, self.body = status, body
+        self.headers = headers
         value = body
         if isinstance(value, (str, bytes)):
             try:
@@ -2405,6 +2406,38 @@ class _StoredMessages:
         self.more = True
         self.after = None
 
+    def reduced_limit(self, limit, status, headers, body):
+        """Only a complete, unambiguous page reservation refusal can shrink a GET."""
+        available = limit if self.expected is None else min(limit, self.expected - len(self.messages))
+        if available <= 1 or status != 503 or headers is None or not body:
+            return None
+        # Standard-library HTTPMessage and the SDK's HTTPX headers both
+        # preserve repeated fields. Never short-circuit a requested delay.
+        values = getattr(headers, "get_list", None) or (lambda key: headers.get_all(key, []))
+        media = values("content-type")
+        if (len(media) != 1 or "," in media[0] or
+                media[0].partition(";")[0].strip().lower() != "application/json" or
+                any(values(key) for key in ("content-range", "retry-after", "retry-after-ms")) or
+                [v.strip().lower() for v in values("x-should-retry")] not in ([], ["true"])):
+            return None
+        # _open truncates diagnostic bodies and replaces malformed UTF-8.
+        if isinstance(body, str):
+            if "\ufffd" in body:
+                return None
+            body = body.encode()
+        if len(body) >= 65536:
+            return None
+        try:
+            result = load_json(body)
+        except ProtocolError:
+            return None
+        error = result.get("error") if isinstance(result, dict) else None
+        if not isinstance(error, dict) or error.get("code") != "chat_page_memory_exhausted":
+            return None
+        # Keep this smaller size on subsequent pages. At most five reductions
+        # for the entire traversal, even with the initial 100-message page.
+        return min(16, available // 2)
+
     def add(self, page, limit=100):
         require(self.more and isinstance(page, dict) and page.get("object") == "list"
                 and set(page) == {"object", "data", "first_id", "last_id", "has_more"}
@@ -2725,7 +2758,7 @@ class ChatClient:
         except urllib.error.HTTPError as error:
             with deadline_http.Response(error, deadline) as response:
                 raw = response.read(65536).decode("utf-8", errors="replace")
-            raise RemoteError(error.code, raw) from error
+            raise RemoteError(error.code, raw, headers=error.headers) from error
         except urllib.error.URLError as error:
             if isinstance(error.reason, TimeoutError):
                 raise TimeoutError("request network deadline") from error
@@ -2756,10 +2789,12 @@ class ChatClient:
         _check_received_stream(received, result)
         return result
 
-    def stored_messages(self, completion_id, *, page_size=100, expected_count=None):
-        """Read one completion's original inputs with a single total GET deadline."""
+    def stored_messages(self, completion_id, *, page_size=100, expected_count=None,
+                        shrink_on_pressure=False):
+        """Read inputs under one deadline. Optionally shrink only memory-refused pages."""
         history = _StoredMessages(completion_id, expected_count)
         require(type(page_size) is int and 1 <= page_size <= 100, "invalid page size")
+        require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
         headers = {"Accept": "application/json"}
         if self.api_key:
             headers["Authorization"] = "Bearer " + self.api_key
@@ -2776,7 +2811,17 @@ class ChatClient:
             timeout = deadline - time.monotonic()
             if timeout <= 0:
                 raise TimeoutError("stored Chat network deadline")
-            with self._open(request, timeout) as response:
+            try:
+                opened = self._open(request, timeout)
+            except RemoteError as error:
+                if not shrink_on_pressure:
+                    raise
+                smaller = history.reduced_limit(page_size, error.status, error.headers, error.body)
+                if smaller is None:
+                    raise
+                page_size = smaller
+                continue
+            with opened as response:
                 require(response.status == 200 and _complete_response(response, "application/json"),
                         "unexpected stored Chat response")
                 raw = response.read(remaining + 1)
