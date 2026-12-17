@@ -4346,7 +4346,7 @@ function writeItemMatches(item, source, includes, prior, sealed) {
   return writeProjection(expected, includes) && isDeepStrictEqual(item, expected);
 }
 
-function writeReceipt(reply, { route, identifier, original, includes }) {
+async function writeReceipt(reply, { route, identifier, original, includes }) {
   const invalid = () => { throw new ResponseStreamProtocolError('Stored write receipt differs from operation'); };
   if (!object(reply)) invalid();
   if (route === writeItem + '/items') {
@@ -4366,10 +4366,19 @@ function writeReceipt(reply, { route, identifier, original, includes }) {
     const metadata = original.metadata ?? (chat ? null : {});
     if (reply.object !== (chat ? 'chat.completion' : 'conversation') ||
         !validSequence(reply[chat ? 'created' : 'created_at']) ||
-        (chat && (!Array.isArray(reply.choices) || !reply.choices.length)) ||
         !Object.hasOwn(reply, 'metadata') || !isDeepStrictEqual(reply.metadata, metadata) ||
         (identifier !== undefined ? reply.id !== identifier
           : typeof reply.id !== 'string' || !/^conv_[A-Za-z0-9_-]{1,123}$/.test(reply.id))) invalid();
+    if (chat) {
+      const reader = await import('../examples/js/chat_client.mjs');
+      try {
+        // Preserve the saved arguments without authorizing their execution.
+        reader.parseCompletion(reply, { preserveToolArguments: true });
+      } catch (error) {
+        if (!(error instanceof reader.ProtocolError || error instanceof reader.RemoteError)) throw error;
+        invalid();
+      }
+    }
   }
   return reply;
 }

@@ -5028,6 +5028,24 @@ def _write_item_matches(item, source, includes, prior, sealed):
     return _write_projection(expected, includes) and _write_value_matches(item, expected)
 
 
+def _chat_reader():
+    if __package__ and '.' in __package__:
+        from ..examples import chat_client
+        return chat_client
+    # A standalone import may expose only tools/serve_responses on sys.path.
+    # Resolve both Chat and its relative imports from this same delivery.
+    from importlib import import_module
+    from pathlib import Path
+    from types import ModuleType
+
+    home = Path(__file__).resolve().parents[1] / 'examples'
+    name = '_q4t_examples_' + hashlib.sha256(bytes(home)).hexdigest()
+    package = ModuleType(name)
+    package.__path__ = [str(home)]
+    sys.modules.setdefault(name, package)
+    return import_module('.chat_client', name)
+
+
 def _write_receipt(reply, route, identifier, original, includes):
     invalid = ResponseStreamProtocolError('Stored write receipt differs from operation', None)
     if not isinstance(reply, Mapping):
@@ -5057,12 +5075,19 @@ def _write_receipt(reply, route, identifier, original, includes):
             metadata = {}
         if (reply.get('object') != ('chat.completion' if chat else 'conversation')
                 or not _valid_sequence(reply.get('created' if chat else 'created_at'))
-                or (chat and (not isinstance(reply.get('choices'), list) or not reply['choices']))
                 or 'metadata' not in reply or reply['metadata'] != metadata
                 or (identifier is not None and reply.get('id') != identifier)
                 or (identifier is None and (not isinstance(reply.get('id'), str)
                     or not re.fullmatch(r'conv_[A-Za-z0-9_-]{1,123}', reply['id'])))):
             raise invalid
+        if chat:
+            reader = _chat_reader()
+            try:
+                # Recovery returns the original tool arguments for inspection.
+                # It does not authorize a tool invocation.
+                reader.parse_completion(reply, preserve_tool_arguments=True)
+            except (reader.ProtocolError, reader.RemoteError) as error:
+                raise invalid from error
     return reply
 
 
