@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、R08、Q01 和 Q02 的 Evals 读取
+
+[Evals 查询内存](evidence/serve-eval-view-memory-20261217/README.md)通过 Thor L2。列表、详情和报告按所选数据累计申请共享预留。30 组原生对照和 15 项回归通过。一次启动、16 条 TLS 请求验证低余量下拒绝大读取、小页可用、另一租户 Chat 正常，恢复后记录一致。设备 rev792 尚未包含修复。R08 整服务物理内存硬上限仍待证明。
+
 ## A08、A12、Q01 和 Q02 的 Evals 分页读取
 
 [Evals 分页读取](evidence/serve-eval-page-identity-20261217/README.md)通过 L1。Python 同步、异步和 Node 在交出整页前拒绝重复记录、重复源行和其他运行的结果。六版 SDK 修复 178 次误收，既有评分的 228 次判定保持一致。独立包 `b0c15e5121c8` 可与现有服务搭配。设备 rev792 和回退包未变。

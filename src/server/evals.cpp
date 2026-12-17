@@ -11,8 +11,58 @@
 #include "q4t/server/chat_storage.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/schema_graph.h"
+#include "stored_read.h"
 
 namespace q4t::server {
+namespace eval_detail {
+ObjectReply ReadView::Admit() {
+  const responses_detail::ReadFootprint cost{tree_ + index_, wire_};
+  const auto bytes = cost.GuardedBytes();
+  if (bytes && !memory_->GrowGuardedTo(bytes))
+    return object_detail::Error(503, "eval_read_memory_exhausted",
+                                "Insufficient memory to read evaluation");
+  return {};
+}
+
+ObjectReply ReadView::Index(size_t count, size_t id_bytes) {
+  if (!memory_) return {};
+  // A definition listing retains only its top limit ordered keys. Include
+  // the candidate being inserted before the largest key is evicted.
+  max_id_ = std::max(max_id_, id_bytes);
+  index_ = count * (sizeof(std::pair<int64_t, std::string>) +
+                    6 * sizeof(void*) + 2 * max_id_);
+  return Admit();
+}
+
+ObjectReply ReadView::Add(const io::Json& item, std::string_view report_base) {
+  if (!memory_) return {};
+  const auto size = responses_detail::MeasureInputJson(item);
+  tree_ += size.capacity;
+  wire_ += size.encoded + 1;
+  if (item.GetString("object") == "eval.run") {
+    // PublicRunTemplate wraps string messages in input_text objects.
+    const auto* source = item.Find("data_source");
+    const auto* spec = source ? source->Find("input_messages") : nullptr;
+    const auto* rows = spec ? spec->GetArray("template") : nullptr;
+    if (rows && spec->GetString("type") == "template") {
+      for (const auto& row : rows->array) {
+        const auto* content = row.Find("content");
+        if (content && content->IsString()) {
+          tree_ += 4 * sizeof(io::Json);
+          wire_ += 40;
+        }
+      }
+    }
+    // ProjectRun replaces the stored report URL with the current authority.
+    const auto url = report_base.size() + item.GetString("eval_id").size() +
+                     item.GetString("id").size() + 32;
+    tree_ += 2 * url;
+    wire_ += 2 * url;
+  }
+  return Admit();
+}
+}  // namespace eval_detail
+
 namespace {
 using namespace object_detail;
 using SortKey = std::pair<int64_t, std::string>;
@@ -102,7 +152,7 @@ ObjectReply SourceConfig(const Json& input, Json* out) {
   return {};
 }
 
-ObjectReply Resource(const Json& record) {
+ObjectReply Resource(const Json& record, eval_detail::ReadView& view) {
   const auto* data = record.Find("data");
   const auto* eval = data ? data->Find("resource") : nullptr;
   if (!eval || data->GetInt("created_us") <= 0 ||
@@ -110,13 +160,14 @@ ObjectReply Resource(const Json& record) {
       eval->GetString("id") != record.GetString("id") ||
       !Checked(*eval, "eval").ok())
     return Corrupt();
-  ObjectReply result;
+  auto result = view.Add(*eval);
+  if (!result.ok()) return result;
   result.value = *eval;
   return result;
 }
 
 ObjectReply List(ObjectStore& objects, const StateAccess& access,
-                 std::string_view raw) {
+                 std::string_view raw, eval_detail::ReadView& view) {
   auto query = ParseApplicationQuery(raw);
   if (!query.ok()) return query;
   auto checked = Checked(query.value, "query");
@@ -162,6 +213,8 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
       SortKey key{stored ? stored->GetInt(timestamp) : 0, row.GetString("id")};
       if (key.first <= 0 || key.second.empty()) return Corrupt();
       if (cursor.first && !before(cursor, key)) continue;
+      auto admitted = view.Index(keys.size() + 1, key.second.size());
+      if (!admitted.ok()) return admitted;
       keys.emplace(std::move(key));
       if (keys.size() > static_cast<size_t>(limit)) {
         keys.erase(std::prev(keys.end()));
@@ -181,7 +234,7 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
     auto row = objects.Execute(read, access.deadline, access.cancelled);
     if (row.http_status == 404) continue;
     if (!row.ok()) return row;
-    auto result = Resource(row.value);
+    auto result = Resource(row.value, view);
     if (!result.ok()) return result;
     const auto size = OutputJson(result.value).size();
     if (size > kMaxFrame - bytes && !first.empty()) {
@@ -209,7 +262,8 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
 ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
                        std::string_view method, std::string_view target,
                        const std::string& body, ResponsesJobs* jobs,
-                       std::string_view report_base) {
+                       std::string_view report_base,
+                       OptionalMemoryLease* read_memory) {
   const auto route = EvalOperation(method, target);
   if (route.kind == EvalRouteKind::kNone)
     return Error(404, "route_not_found", "Unknown eval route");
@@ -222,6 +276,10 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
         Object({{"allow", String(std::string(EvalAllow(route.kind)))}});
     return error;
   }
+  std::optional<OptionalMemoryLease> local;
+  eval_detail::ReadView view(
+      method == "GET" ? responses_detail::ReadLease(local, read_memory)
+                      : nullptr);
   if (route.kind != EvalRouteKind::kCollection &&
       route.kind != EvalRouteKind::kEval) {
     const auto query = split == target.npos ? "" : target.substr(split + 1);
@@ -229,7 +287,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     constexpr int kMaxCancelAttempts = 8;
     for (int attempt = 0; attempt < kMaxCancelAttempts; ++attempt) {
       reply = eval_detail::RunRequest(objects, access, route, method, query,
-                                      body, jobs, report_base);
+                                      body, jobs, report_base, view);
       // The dispatcher can finish sampling cleanup after the cancel commits.
       // Re-read the owned run when a known concurrent revision wins.
       if (route.kind != EvalRouteKind::kCancel || reply.commit_unknown ||
@@ -246,7 +304,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     return Invalid("body", "Unexpected body");
   if (collection && method == "GET")
     return List(objects, access,
-                split == target.npos ? "" : target.substr(split + 1));
+                split == target.npos ? "" : target.substr(split + 1), view);
   if (split != target.npos) return Invalid("query", "Unexpected query");
   Json input;
   if (method == "POST") {
@@ -293,7 +351,7 @@ ObjectReply HandleEval(ObjectStore& objects, const StateAccess& access,
     request.id = path.substr(10);
     auto row = objects.Execute(request, access.deadline, access.cancelled);
     if (!row.ok()) return row;
-    auto prior = Resource(row.value);
+    auto prior = Resource(row.value, view);
     if (!prior.ok() || method == "GET") return prior;
     request.expected_revision = row.value.GetInt("revision");
     request.expires_at = row.value.GetInt("expires_at");

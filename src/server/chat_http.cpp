@@ -1048,7 +1048,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                                         headers.legacy_sdk_version))
         : IsEvalTarget(path)
             ? HandleEval(*objects_, access, method, path, body, background_.Get(),
-                         report_base)
+                         report_base, &stored_read_memory)
         : IsChatKitTarget(path)
             ? HandleChatKit(*objects_, access, method, path, body,
                 {headers.gateway_token, headers.authorization.starts_with("Q4T-Issuer ")

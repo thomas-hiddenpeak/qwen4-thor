@@ -5614,7 +5614,8 @@
         "evidence/serve-sealed-mcp-input-20261217/README.md",
         "evidence/serve-eval-pass-threshold-20261217/README.md",
         "evidence/serve-eval-stored-filters-20261217/README.md",
-        "evidence/serve-eval-page-identity-20261217/README.md"
+        "evidence/serve-eval-page-identity-20261217/README.md",
+        "evidence/serve-eval-view-memory-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16888,7 +16889,8 @@
         "evidence/serve-durable-response-cancel-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
-        "evidence/serve-dense-object-reply-20261217/README.md"
+        "evidence/serve-dense-object-reply-20261217/README.md",
+        "evidence/serve-eval-view-memory-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18349,7 +18351,8 @@
         "evidence/serve-sealed-mcp-input-20261217/README.md",
         "evidence/serve-eval-pass-threshold-20261217/README.md",
         "evidence/serve-eval-stored-filters-20261217/README.md",
-        "evidence/serve-eval-page-identity-20261217/README.md"
+        "evidence/serve-eval-page-identity-20261217/README.md",
+        "evidence/serve-eval-view-memory-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20770,7 +20773,8 @@
         "evidence/serve-sealed-mcp-input-20261217/README.md",
         "evidence/serve-eval-pass-threshold-20261217/README.md",
         "evidence/serve-eval-stored-filters-20261217/README.md",
-        "evidence/serve-eval-page-identity-20261217/README.md"
+        "evidence/serve-eval-page-identity-20261217/README.md",
+        "evidence/serve-eval-view-memory-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36204,6 +36208,20 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Reject duplicate, foreign and replayed records before exposing Evals pages. Bind explicit parents for URL-less Node transports."
+        },
+        "eval_view_memory": {
+          "level": 2,
+          "verification": "evidence/serve-eval-view-memory-20261217/change-validation.json",
+          "evidence": "evidence/serve-eval-view-memory-20261217/README.md",
+          "source_base": "9da9619343f77e4853eb8282a6f6e32d153fa34c",
+          "registered_revision": 792,
+          "installed": false,
+          "native_tests": 15,
+          "comparisons": 30,
+          "model_starts": 1,
+          "tls_requests": 16,
+          "whole_task_complete": false,
+          "scope": "Budget the public Evals GET view through HTTP completion. Aggregate physical memory coverage remains open."
         }
       }
     },
