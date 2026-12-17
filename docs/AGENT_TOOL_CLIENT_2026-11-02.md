@@ -18,6 +18,8 @@
 
 ## 从已存 Chat 恢复输入历史
 
+[Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。异步入口需 Python 3.11 及以上。同步入口在分块之间及返回前检查预算，无法抢占忽略超时的底层传输。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
+
 独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。请传入实际发送的 `messages` 或原始字符串 `prompt`，客户端会在读取前留存副本并推导消息数。显式条数冲突会在发出 GET 前失败。缺少这两项时无法核对原始输入。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
 
 独立包 `a83d51109b99` 的 Python `stored_turn` 和 Node `storedTurn` 可一次读取匹配的回答与输入。

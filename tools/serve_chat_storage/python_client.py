@@ -1,11 +1,15 @@
-"""Read stored input messages with OpenAI or AsyncOpenAI and the q4t schema."""
+"""Read stored Chat turns with OpenAI or AsyncOpenAI and the q4t schema."""
+import asyncio
 from decimal import InvalidOperation
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
+import time
 
-from tools.examples.deadline_http import complete_body_length
+from tools.examples import chat_client as chat
+from tools.examples.deadline_http import complete_body_length, remaining as time_left
 
 
 MAX_MESSAGES = 4096  # StoredChats::Save
@@ -148,7 +152,8 @@ def _bind_page(headers, history, query):
                 raise ValueError('stored Chat history changed')
 
 
-def _sync_page(client, completion_id, validator, expected_count, query, remaining, history=None):
+def _sync_page(client, completion_id, validator, expected_count, query, remaining, history=None,
+               deadline=None):
     _check_target(completion_id, expected_count)
     if remaining <= 0:
         raise ValueError('stored Chat history exceeds byte limit')
@@ -158,6 +163,8 @@ def _sync_page(client, completion_id, validator, expected_count, query, remainin
         _check_response(response.http_response)
         _bind_page(response.http_response.headers, history, query)
         for chunk in response.iter_bytes(chunk_size=64 * 1024):
+            if deadline is not None:
+                time_left(deadline)
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
             content.extend(chunk)
@@ -173,7 +180,8 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     return page
 
 
-async def _async_page(client, completion_id, validator, expected_count, query, remaining, history=None):
+async def _async_page(client, completion_id, validator, expected_count, query, remaining, history=None,
+                      deadline=None):
     _check_target(completion_id, expected_count)
     if remaining <= 0:
         raise ValueError('stored Chat history exceeds byte limit')
@@ -185,6 +193,8 @@ async def _async_page(client, completion_id, validator, expected_count, query, r
         _check_response(response.http_response)
         _bind_page(response.http_response.headers, history, query)
         async for chunk in response.iter_bytes(chunk_size=64 * 1024):
+            if deadline is not None:
+                time_left(deadline)
             if len(chunk) > remaining - len(content):
                 raise ValueError('stored Chat history exceeds byte limit')
             content.extend(chunk)
@@ -232,10 +242,12 @@ class _HistoryReader:
         self.page_size = size
         return True
 
-    def query(self):
+    def query(self, deadline):
         if min(self.wire_left, self.encoded_left) <= 0:
             raise ValueError('stored Chat history exceeds byte limit')
         query = dict(order='asc', limit=self.page_size)
+        if deadline is not None:
+            query['timeout'] = _request_timeout(self.client, deadline)
         if self.history.expected_history_id is not None:
             query['extra_query'] = {'q4t_history_id': self.history.expected_history_id}
         if self.history.after is not None:
@@ -255,10 +267,15 @@ def restore_stored_history(client, completion_id, *, validator, expected_count=N
     """Restore complete input turns. Require a history ID to exclude legacy pages."""
     reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure,
                             require_history_id, expected_history_id)
+    return _sync_history(reader, validator)
+
+
+def _sync_history(reader, validator, deadline=None):
+    completion_id, expected_count = reader.history.completion_id, reader.history.expected
     while reader.history.more:
         try:
             page, size = _sync_page(reader.client, completion_id, validator, expected_count,
-                                    reader.query(), reader.wire_left, reader.history)
+                                    reader.query(deadline), reader.wire_left, reader.history, deadline)
         except reader.status_errors as error:
             if reader.reduce(error):
                 continue
@@ -274,10 +291,15 @@ async def restore_stored_history_async(client, completion_id, *, validator,
     """Read ascending AsyncOpenAI pages without prefetching or exposing a partial history."""
     reader = _HistoryReader(client, completion_id, expected_count, page_size, shrink_on_pressure,
                             require_history_id, expected_history_id)
+    return await _async_history(reader, validator)
+
+
+async def _async_history(reader, validator, deadline=None):
+    completion_id, expected_count = reader.history.completion_id, reader.history.expected
     while reader.history.more:
         try:
             page, size = await _async_page(reader.client, completion_id, validator, expected_count,
-                                           reader.query(), reader.wire_left, reader.history)
+                                           reader.query(deadline), reader.wire_left, reader.history, deadline)
         except reader.status_errors as error:
             if reader.reduce(error):
                 continue
@@ -285,3 +307,117 @@ async def restore_stored_history_async(client, completion_id, *, validator,
         reader.add(page, size)
         del page
     return reader.history.finish()
+
+
+def _request_timeout(client, deadline):
+    """Cap each SDK transport phase without increasing stricter client limits."""
+    left = time_left(deadline)
+    previous = client.timeout
+    if previous is None:
+        return left
+    if isinstance(previous, (int, float)):
+        return min(left, previous)
+    return type(previous)(**{phase: min(left, limit) if limit is not None else left
+                             for phase, limit in previous.as_dict().items()})
+
+
+class _StoredTurn:
+    """Pin the original input and verify the detail before requesting any pages."""
+
+    def __init__(self, client, completion_id, request, *, expected_count, page_size,
+                 shrink_on_pressure, expected_history_id, preserve_tool_arguments, received_sse,
+                 timeout):
+        if timeout is None:
+            timeout = chat.DEFAULT_REQUEST_TIMEOUT_MS / 1000
+        if type(timeout) not in (float, int) or not 0 < timeout <= chat.MAX_REQUEST_TIMEOUT_MS / 1000:
+            raise ValueError('invalid stored Chat timeout')
+        self.deadline = time.monotonic() + timeout
+        chat._check_stored_id(completion_id)
+        chat._check_history_options(page_size, expected_count, shrink_on_pressure)
+        if expected_history_id is not None and not chat._valid_history_id(expected_history_id):
+            raise ValueError('invalid expected stored Chat history ID')
+        if type(preserve_tool_arguments) is not bool:
+            raise ValueError('preserve_tool_arguments must be boolean')
+        if (not isinstance(request, dict) or request.get('store') is not True or
+                request.get('parse_response', True) is not True or
+                request.get('request_id', completion_id) != completion_id):
+            raise ValueError('expected the original stored Chat request')
+        chat.validate_model_id(request.get('model'))
+        self.inputs = chat._stored_turn_inputs(request, expected_count)
+        self.body = chat._pin_receipt(request)
+        self.received = chat._received_stream(received_sse, self.body, completion_id)
+        self.expected_count = len(self.inputs) if self.inputs is not None else expected_count
+        self.preserve = preserve_tool_arguments
+        self.condition = expected_history_id
+        self.id = completion_id
+        self.page_size = page_size
+        self.shrink = shrink_on_pressure
+        self.client = client.with_options(max_retries=0)
+
+    def retrieve(self):
+        options = {'timeout': _request_timeout(self.client, self.deadline)}
+        if self.condition is not None:
+            options['extra_query'] = {'q4t_history_id': self.condition}
+        return self.client.chat.completions.with_streaming_response.retrieve(self.id, **options)
+
+    def bind(self, response):
+        _check_response(response)
+        self.headers = response.headers
+        self.tag = chat._history_header(self.headers, True)
+        if self.condition is not None and self.condition != self.tag:
+            raise ValueError('stored Chat history changed')
+        self.content = io.BytesIO()
+
+    def append(self, chunk):
+        time_left(self.deadline)
+        if len(chunk) > chat.MAX_RESPONSE_BYTES - self.content.tell():
+            raise ValueError('stored Chat detail exceeds byte limit')
+        self.content.write(chunk)
+
+    def pages(self):
+        with self.content as data:
+            if not complete_body_length(self.headers, data.tell()):
+                raise ValueError('inconsistent stored Chat response length')
+            data.seek(0)
+            result = chat.read_json(data, preserve_tool_arguments=self.preserve)
+        self.completion = chat._checked_completion(self.body, result, self.id, self.preserve)
+        chat._check_received_stream(self.received, self.completion)
+        return _HistoryReader(self.client, self.id, self.expected_count, self.page_size,
+                              self.shrink, True, self.tag)
+
+    def finish(self, messages):
+        if self.inputs is not None and not chat.same_json_value(self.inputs, messages):
+            raise ValueError('stored Chat input mismatch')
+        time_left(self.deadline)
+        return dict(completion=self.completion, messages=messages, history_id=self.tag)
+
+
+def restore_stored_turn(client, completion_id, request, *, validator, page_size=100,
+                        expected_count=None, shrink_on_pressure=False, expected_history_id=None,
+                        preserve_tool_arguments=False, received_sse=None, timeout=None):
+    """Read one matching answer and input via OpenAI. timeout is in seconds."""
+    turn = _StoredTurn(client, completion_id, request, page_size=page_size,
+                       expected_count=expected_count, shrink_on_pressure=shrink_on_pressure,
+                       expected_history_id=expected_history_id, received_sse=received_sse,
+                       preserve_tool_arguments=preserve_tool_arguments, timeout=timeout)
+    with turn.retrieve() as response:
+        turn.bind(response.http_response)
+        for chunk in response.iter_bytes(chunk_size=64 * 1024):
+            turn.append(chunk)
+    return turn.finish(_sync_history(turn.pages(), validator, turn.deadline))
+
+
+async def restore_stored_turn_async(client, completion_id, request, *, validator, page_size=100,
+                                    expected_count=None, shrink_on_pressure=False, expected_history_id=None,
+                                    preserve_tool_arguments=False, received_sse=None, timeout=None):
+    """AsyncOpenAI equivalent with a shared deadline and cancellation on timeout."""
+    turn = _StoredTurn(client, completion_id, request, page_size=page_size,
+                       expected_count=expected_count, shrink_on_pressure=shrink_on_pressure,
+                       expected_history_id=expected_history_id, received_sse=received_sse,
+                       preserve_tool_arguments=preserve_tool_arguments, timeout=timeout)
+    async with asyncio.timeout(time_left(turn.deadline)):
+        async with turn.retrieve() as response:
+            turn.bind(response.http_response)
+            async for chunk in response.iter_bytes(chunk_size=64 * 1024):
+                turn.append(chunk)
+        return turn.finish(await _async_history(turn.pages(), validator, turn.deadline))

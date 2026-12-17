@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Synchronous and asynchronous Python SDK reads of one stored Chat turn. Validate input, answer, tags, counts, retry suppression and cancellation with bounded transport.",
+  "inputs": {
+    "docs/evidence/serve-chat-history-guard-20261217/requests.json.gz": "d595e14007dcbfac694c73571c161ecdb9c53cb98c4fe73b73dcac2836a7ad30",
+    "docs/evidence/serve-chat-history-guard-20261217/wire.json.gz": "3ab9849892cd61f2a036ac1b5d3904f0b7f26260a5613317eb0f3c5e2cb752f9",
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-dense-chat-page-20261217/wire.json.gz": "f9a21e76b9790eea83880e88f02d17ea734dfb8c56349dd12ee02796c482e7e4",
+    "docs/evidence/serve-stored-turn-inputs-20261217/cases.py": "9fc4141ac6955e2adcda894391ae06133fe83d0e66a19775c09ed624ea5d4edc",
+    "docs/serve-application-v1.schema.json": "65a10027e60012646f18f1fdd7f920ba2b91ec3d3cb69ddaadee76d03a065126",
+    "docs/serve-openapi-bundle-v1.json": "f4311a064a190ade45c6297542a1cd8e6523ef0e499cd035c25a17a2d3295df3",
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/examples/chat_client.py": "9b62b5072a2b3d3415283d5b316789cfcd3c715dd3b68c0877aa3a9d61d411ac",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/serve_chat_storage/build_contract.py": "9a2d6662e84ac5f9fbb3f6259558afb10711d2227faca3993f2699a76e0bb640",
+    "tools/serve_chat_storage/python_client.py": "0bcc56b03da517d35d46b05b96a7aaf7c266b8474901872788abbadfe5398ce4",
+    "tools/serve_chat_storage/test_contract.py": "7abb59dd40904c9e2e3e724661f2805bab20aaa266fc0bb17fe1de248ad3905e",
+    "tools/serve_protocol/build_contract.py": "37e2aa27306da221a3c4c086ac26a0cb41dc88d763be3746ebb339431e742741",
+    "tools/serve_protocol/check_contract.py": "e67e8d597c1e4a8d414244a714ef4b862e2fadaad709bf83e6343eeededaa17f",
+    "tools/serve_protocol/test_stored_history.py": "a4ea52c5b846d914cda5221eea6fed20f32c1b53a202e37158a324ee4bd2d2b6",
+    "tools/serve_responses/test_contract.py": "285d15ab96014db3035535b131ed1e9477d6e72923b4e30a91f96cfbc90ecc8d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-sdk-stored-turn-20261217/README.md": "02b6ec3279f89b6557f91ea0ceb57c211b5a4e7e8d4330c7d74b43fefb073a66",
+    "docs/evidence/serve-sdk-stored-turn-20261217/base.txt": "5ef37183222835b364a3846deb677bd8f82b5369a6efad37fae48a3b3554a8ac",
+    "docs/evidence/serve-sdk-stored-turn-20261217/cases.py": "055be0c0b7d288ac8d2214d345314f925319418a175f258c163a64b0f9c25ae0",
+    "docs/evidence/serve-sdk-stored-turn-20261217/checks.json.gz": "5ceae2bce50b0c6cded2708098b149271c23b281c70c6e86d82d1051ecf87729",
+    "docs/evidence/serve-sdk-stored-turn-20261217/matrix.py": "5ea888eb98fadb31b2f34f037e282d1b7835a0630fd82957e35e79e8a0a737cd",
+    "docs/evidence/serve-sdk-stored-turn-20261217/read.py": "aed4836aa2edf0ab01d6655d615afe6786c7268bc2a265bb6cea521c41b9d439",
+    "docs/evidence/serve-sdk-stored-turn-20261217/results.json.gz": "f4d03289f2d35f25253156d211346217377ad681fa84c2de13c91dfaa3de0929",
+    "docs/evidence/serve-sdk-stored-turn-20261217/verify.py": "7660f34e37e17043a54c7a0c997ac80ddc426d6ddbd80a4c87b2cd246c1a3ad9"
+  },
+  "verify": "docs/evidence/serve-sdk-stored-turn-20261217/verify.py"
+}
