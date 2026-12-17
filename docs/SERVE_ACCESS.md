@@ -11,6 +11,8 @@
 
 ## 原生服务入口与可选前置
 
+部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
+
 rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。见[入口差异与实测](evidence/serve-agent-session-retry-20261218/README.md)。
 
 rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。见[两种断线场景](evidence/serve-conversation-delete-retry-20261218/README.md)。
@@ -231,10 +233,12 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 | `/v1/uploads` | 原创建 JSON，键顺序可变。也可在原 JSON 加 `q4t_replay_only: true` | 同一 Upload 当前状态，已完成时含原 File 信息 |
 | `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
 
-Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
+Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 用 `singleWriteClient(client)` 发起单次写入，在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
 
 ```python
-file = client.with_options(max_retries=0).files.create(
+from tools.serve_responses.write_client import single_write_client
+
+file = single_write_client(client).files.create(
     purpose="user_data", file=("answer.txt", payload, "text/plain"),
     extra_headers={"Idempotency-Key": key},
     extra_query={"q4t_replay_only": "true"},
@@ -254,16 +258,20 @@ file = client.with_options(max_retries=0).files.create(
 首次 POST 到 `/v1/batches` 前，保存实际发送的 JSON 和独立操作键，发送 `Idempotency-Key`，关闭 SDK 自动重试。外部代理需保留此头和 `X-Stainless-Retry-Count`。若回包丢失，在 24 小时内用同一客户、相同操作键和原请求体额外加上 `q4t_replay_only: true`，只查当前任务。例如，以下两种写法都不会新建任务。
 
 ```python
-batch = client.with_options(max_retries=0).batches.create(
+from tools.serve_responses.write_client import single_write_client
+
+batch = single_write_client(client).batches.create(
     **original, extra_headers={"Idempotency-Key": key},
     extra_body={"q4t_replay_only": True},
 )
 ```
 
 ```js
-const batch = await client.batches.create(
+import { singleWriteClient } from './tools/serve_responses/write_client.mjs';
+
+const batch = await singleWriteClient(client).batches.create(
   {...original, q4t_replay_only: true},
-  {headers: {'Idempotency-Key': key}, maxRetries: 0},
+  {headers: {'Idempotency-Key': key}},
 );
 ```
 
@@ -613,5 +621,5 @@ curl -fsS -H "Authorization: Bearer $RELEASE_KEY" https://releases.example.inter
 供应商拒绝凭据并返回 401 时，托管 shell 在发送响应头前返回
 `502 shell_resource_failed`。源码版附带 `X-Should-Retry: false`，
 收到错误的客户端可在更新凭据后重提。rev770 安装包的客户端若需避免自动重提，
-可对该请求设置 Python `max_retries=0` 或 Node `maxRetries: 0`。
+可按[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)防止重试和跳转。
 [SDK 重试合同](SDK_STREAM_COMPATIBILITY.md#推理请求的重试与结果核对)

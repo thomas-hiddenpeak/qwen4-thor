@@ -5697,7 +5697,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
-        "evidence/serve-file-resource-retry-20261218/README.md"
+        "evidence/serve-file-resource-retry-20261218/README.md",
+        "evidence/serve-sdk-single-write-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12283,7 +12284,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
-        "evidence/serve-file-resource-retry-20261218/README.md"
+        "evidence/serve-file-resource-retry-20261218/README.md",
+        "evidence/serve-sdk-single-write-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18566,7 +18568,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
-        "evidence/serve-file-resource-retry-20261218/README.md"
+        "evidence/serve-file-resource-retry-20261218/README.md",
+        "evidence/serve-sdk-single-write-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21034,7 +21037,8 @@
         "evidence/serve-application-write-guard-20261218/README.md",
         "evidence/serve-sdk-registry-resources-20261218/README.md",
         "evidence/serve-vector-write-retry-20261218/README.md",
-        "evidence/serve-file-resource-retry-20261218/README.md"
+        "evidence/serve-file-resource-retry-20261218/README.md",
+        "evidence/serve-sdk-single-write-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37409,6 +37413,27 @@
           "rows": 1995,
           "source": "cpu_tls_sdk",
           "matrix": "evidence/serve-file-resource-retry-20261218/matrix.csv",
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "sdk_single_write": {
+          "level": 1,
+          "verification": "evidence/serve-sdk-single-write-20261218/change-validation.json",
+          "evidence": "evidence/serve-sdk-single-write-20261218/README.md",
+          "source_base": "b7a91b59b83af49775144b573c16a8d156e11d4d",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "targeted_checks": 13,
+          "sdk_versions": 6,
+          "prior_duplicate_writes": 120,
+          "single_dispatches": 720,
+          "accepted": 80,
+          "redirects_stopped": 400,
+          "retryable_http_errors": 160,
+          "lost_replies": 80,
+          "source_files": "evidence/serve-sdk-single-write-20261218/files.json",
+          "changes_standalone_archive": false,
           "installed": false,
           "whole_task_complete": false
         }
