@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、Q01 和 Q02 的存储交接准备
+
+[已存 Chat 存储交接预演](evidence/serve-chat-store-handoff-20261217/README.md)通过 L1。分别链接 rev794 主包、新源码和回退包的原生库，完成升级、回退、再升级共 38 次操作。回退包的普通元数据更新保留了新记录的标识，重新升级后查回历史回执未覆盖该更新。rev794 仍不支持历史条件，需保持 ID 唯一。设备保持停止，两包未替换。
+
 ## A01、A08、A12、Q01 和 Q02 的 Python SDK 整轮恢复
 
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。61 项 L1 回归及四版 SDK 共 272 组模拟传输通过，含取消、超时和旧标识。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
