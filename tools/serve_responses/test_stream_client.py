@@ -322,6 +322,29 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                     create.assert_called_once()
                     self.assertEqual(caught.exception.response_id, None if fields else 'resp_pending')
 
+    async def test_lookup_checks_inference_options_before_returning_a_pending_id(self):
+        from unittest.mock import AsyncMock, Mock
+        options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        request = dict(input='Q', background=True, truncation='auto', reasoning=dict(effort='high'))
+        pending = dict(request, id='resp_pending', object='response', status='queued',
+                       store=True, output=[], metadata={})
+        for change in (dict(reasoning=dict(effort='low')), dict(truncation='disabled')):
+            for asynchronous in (False, True):
+                client = Mock()
+                create = (AsyncMock if asynchronous else Mock)(return_value=dict(pending, **change))
+                client.with_options.return_value.responses.create = create
+                with self.assertRaises(ResponseStreamProtocolError):
+                    if asynchronous:
+                        await recover_stored_response_async(client, request, **options)
+                    else:
+                        recover_stored_response(client, request, **options)
+                create.assert_called_once()
+        for invalid in (dict(reasoning=[]), dict(reasoning=dict(mode=None)),
+                        dict(reasoning=dict(summary='auto', generate_summary='concise')),
+                        dict(reasoning=dict(effort='wrong')), dict(truncation=True)):
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_response(None, dict(request, **invalid), **options)
+
     async def test_unavailable_or_invalid_lookup_never_contacts_sdk(self):
         receipt = self.receipt
         caps = dict(responses=dict(creation_receipt=receipt))
@@ -365,6 +388,62 @@ class PromptBindingTests(unittest.TestCase):
         folder = Path(__file__).resolve().parents[2]/'docs/evidence/serve-prompts-business-20261110'
         return [json.loads(line[5:]) for line in (folder/'background-replay.wire').read_bytes().splitlines()
                 if line.startswith(b'data:')]
+
+    def test_check_inference_settings_before_handing_out_a_tool(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=resource['prompt'], truncation='disabled',
+                       reasoning=dict(effort='none', mode='standard', context='auto'))
+        self.assertEqual(response_client_calls(resource, request=request), resource['output'])
+        for change in (dict(effort=None), dict(mode='pro'), dict(context='auto')):
+            bad = dict(resource, reasoning=dict(resource['reasoning'], **change))
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(resource, truncation='auto'), request=request)
+
+    def test_explicit_generation_settings_on_direct_tools(self):
+        resource = self.frames()[-1]['response']
+        settings = dict(max_output_tokens=32, temperature=0, top_p=1, instructions='查表')
+        resource.update(settings)
+        request = dict(prompt=resource['prompt'], **settings)
+        self.assertEqual(response_client_calls(resource, request=request), resource['output'])
+        for key, value in [('temperature', False), ('top_p', 0.5), ('instructions', None),
+                           ('max_output_tokens', 31)]:
+            with self.subTest(key=key), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls({**resource, key: value}, request=request)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls({k: v for k, v in resource.items() if k != key}, request=request)
+            response_client_calls(resource, request={**request, key: None})
+        for key, value in [('temperature', True), ('temperature', float('nan')), ('top_p', -1),
+                           ('max_output_tokens', 1.5), ('max_output_tokens', 2**31), ('instructions', 1)]:
+            with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls({**resource, key: value}, request={**request, key: value})
+
+    def test_check_sampling_before_acknowledging_snapshot(self):
+        frames = self.frames()
+        cursor = ResponseStreamCursor()
+        request = dict(prompt=frames[0]['response']['prompt'], temperature=2)
+        frames[0]['response']['temperature'] = 2
+        frames[1]['response'].pop('temperature')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'settings'):
+            read_response_terminal(frames, cursor=cursor, request=request)
+        self.assertEqual(cursor.sequence_number, 0)
+
+    def test_freeze_explicit_settings_before_consuming_events(self):
+        frames = self.frames()
+        request = dict(prompt=frames[-1]['response']['prompt'], reasoning=dict(effort='none'))
+        cursor = ResponseStreamCursor()
+
+        def source():
+            request['reasoning']['effort'] = 'high'
+            yield frames[0]
+            frames[1]['response']['reasoning']['effort'] = 'high'
+            yield frames[1]
+            self.fail('Read beyond the mismatched snapshot')
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'reasoning'):
+            read_response_terminal(source(), request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
 
     def test_delivery_requires_the_selected_prompt(self):
         resource = self.frames()[-1]['response']

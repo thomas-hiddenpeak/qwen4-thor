@@ -320,7 +320,8 @@
         "evidence/serve-eval-stored-filters-20261217/README.md",
         "evidence/serve-batch-write-recovery-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
-        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3167,7 +3168,8 @@
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5629,7 +5631,8 @@
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12165,7 +12168,8 @@
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18399,7 +18403,8 @@
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
-        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json"
+        "evidence/serve-combined-delivery-20261217/registration/project-stream-sdks.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20827,7 +20832,8 @@
         "evidence/serve-rollback-sources-20261217/README.md",
         "evidence/serve-combined-continuity-20261217/README.md",
         "evidence/serve-combined-delivery-20261217/issued.json",
-        "evidence/serve-combined-delivery-20261217/registration/conditions.json"
+        "evidence/serve-combined-delivery-20261217/registration/conditions.json",
+        "evidence/serve-reasoning-receipt-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36352,6 +36358,20 @@
           "source_validation": "evidence/serve-storage-task-continuity-20261216/condition-tests.log",
           "installed_revision": 792,
           "installed_preflight": "evidence/serve-storage-guard-release-20261216/registration/installed-task-transitions.json"
+        },
+        "response_inference_options": {
+          "level": 1,
+          "verification": "evidence/serve-reasoning-receipt-20261217/change-validation.json",
+          "evidence": "evidence/serve-reasoning-receipt-20261217/README.md",
+          "registered_revision": 794,
+          "source_base": "6507f16c0f014d3e30592abf3d301cc2b110e2b7",
+          "qualification_base": "8fa0ebd7d3e3e33b64799b00a12616e1381c0f8d",
+          "installed": false,
+          "reader_tests": 423,
+          "sdk_accepted": 120,
+          "sdk_rejected": 408,
+          "scope": "Explicit Responses reasoning, sampling, output limits, instructions and truncation in projected and full reads, dispatch, recovery and replay.",
+          "whole_task_complete": false
         }
       }
     },
@@ -38860,6 +38880,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-reasoning-receipt-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-recovered-item-identity-20261217/README.md",
+      "prior_sha256": "4a8a30dfd0f388dd3131fa026188887a93461b97e8f6132a4b9148ceca7060c3",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "e553aeb73ebf6b9fd9a7d7cf4d8230eb6ad99943afcf8c42140f217692d157a6",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 150,
+      "simulated_get": 474,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-recovered-item-identity-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-inline-output-values-20261217/README.md",
       "prior_sha256": "c34a4616bf54a9c5ac4ed59639e4dee877a58f9cf16537b202e6a0afd96ffb22",
@@ -38874,21 +38909,6 @@
       "installed_source_files": 7,
       "installed_revision": 794,
       "package_comparison": "evidence/serve-combined-delivery-20261217/registration/packages.json"
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-inline-output-values-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-stored-write-client-20261217/README.md",
-      "prior_sha256": "343a729e6835b3f964e001a808741e560efdb9c7c6b4ade91743720e0b3c61ef",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "c34a4616bf54a9c5ac4ed59639e4dee877a58f9cf16537b202e6a0afd96ffb22",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 4,
-      "simulated_post": 0,
-      "simulated_get": 96,
-      "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
       {
@@ -39007,7 +39027,9 @@
       "level": 1,
       "delivery": "standalone",
       "bundled": false,
-      "receipts": [],
+      "receipts": [
+        "evidence/serve-reasoning-receipt-20261217/change-validation.json"
+      ],
       "next": "Reconcile later client changes at the next requested deployment."
     }
   }

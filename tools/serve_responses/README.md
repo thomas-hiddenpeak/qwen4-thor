@@ -292,6 +292,14 @@ Both rev794 packages include the Chat and Responses readers from
 `4a8a30dfd0f3`. For later updates, [verify the standalone readers](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
 against the reviewed Git commit. Keep the original source for existing task journals.
 
+The standalone [Python and Node readers](../../docs/evidence/serve-reasoning-receipt-20261217/README.md) also
+check explicit reasoning, truncation, sampling, output limits and instructions
+against full snapshots and stored results before returning tools or advancing
+the cursor. Pass the trusted original request on every resume, including
+after restoring a `q4t_rc1` checkpoint. It does not store these options.
+A mismatch raises `ResponseStreamProtocolError`. Keep the last verified
+cursor and do not retry the original write or dispatch a tool on that basis.
+
 Before returning a completed response, these readers reconcile function and
 custom calls with the received fragments, argument completion and item events.
 A program child can supply its input in the added item. Older argument events
