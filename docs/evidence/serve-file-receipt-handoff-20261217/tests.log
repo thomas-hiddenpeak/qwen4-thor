@@ -1,0 +1,14 @@
+test_both_directions_and_completed_upload (test_file_receipt_handoff.FileReceiptHandoff.test_both_directions_and_completed_upload) ... ok
+test_conflicts_and_unknown_receipts_cannot_retry (test_file_receipt_handoff.FileReceiptHandoff.test_conflicts_and_unknown_receipts_cannot_retry) ... ok
+test_incomplete_reordered_or_extra_requests (test_file_receipt_handoff.FileReceiptHandoff.test_incomplete_reordered_or_extra_requests) ... ok
+test_missing_capabilities_or_bad_previous_trace_sends_nothing (test_file_receipt_handoff.FileReceiptHandoff.test_missing_capabilities_or_bad_previous_trace_sends_nothing) ... ok
+test_original_and_merged_content_and_repeated_completion (test_file_receipt_handoff.FileReceiptHandoff.test_original_and_merged_content_and_repeated_completion) ... ok
+test_pair_rechecks_actual_capabilities_on_every_start (test_file_receipt_handoff.FileReceiptHandoff.test_pair_rechecks_actual_capabilities_on_every_start) ... ok
+test_pair_requires_two_qualified_manifests_and_three_clean_boots (test_file_receipt_handoff.FileReceiptHandoff.test_pair_requires_two_qualified_manifests_and_three_clean_boots) ... ok
+test_replay_must_keep_selector_owner_body_and_key (test_file_receipt_handoff.FileReceiptHandoff.test_replay_must_keep_selector_owner_body_and_key) ... ok
+test_swapped_identity_and_wrong_parent_fail_either_way (test_file_receipt_handoff.FileReceiptHandoff.test_swapped_identity_and_wrong_parent_fail_either_way) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.026s
+
+OK
