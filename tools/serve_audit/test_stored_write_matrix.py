@@ -317,3 +317,69 @@ class ApplicationWrites(unittest.TestCase):
         reject(lambda r, p, c: c['sync'][0][2].append('2'))
         reject(lambda r, p, c: c['async'][0].__setitem__(1, '/v1/threads'))
         reject(lambda r, p, c: c.pop('async'))
+
+
+class RegistryResourceMethods(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = matrix.EVIDENCE/matrix.RESOURCES
+        cls.observed = json.loads(gzip.decompress((directory/'resources.json.gz').read_bytes()))
+        cls.table = matrix.with_resources(observed=cls.observed)
+        cls.routes = matrix.bound_record(matrix.EVIDENCE, matrix.REGISTRIES, 'routes.json')
+        with (matrix.EVIDENCE/matrix.METHODS).open(newline='') as source:
+            cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                           for r in csv.DictReader(source)}
+
+    def test_preserves_generic_calls_and_adds_only_available_methods(self):
+        self.assertEqual((matrix.EVIDENCE/matrix.RESOURCES/'matrix.csv').read_bytes(),
+                         self.table.encode())
+        previous = matrix.EVIDENCE/matrix.REGISTRIES/'matrix.csv'
+        self.assertTrue(self.table.encode().startswith(previous.read_bytes()))
+        rows = list(csv.DictReader(io.StringIO(self.table)))[1580:]
+        self.assertEqual(len(rows), 245)
+        self.assertEqual(Counter(r['source'] for r in rows),
+                         {'offline_variant': 185, 'offline_sdk': 60})
+        self.assertEqual(Counter(r['sdk'] for r in rows),
+                         {NODE: 36, 'node-6.34.0': 13, PYTHON: 72, 'python-3.42.1': 72,
+                          'python-2.8.1': 26, 'python-2.33.0': 26})
+        self.assertTrue(all(r['sdk_access'] == 'resource' and
+                            self.methods[r['method'],r['path'],r['sdk']] == 'resource'
+                            for r in rows))
+
+    def test_filter_by_access_does_not_relabel_generic_calls(self):
+        def count(path, access, sdk=None, method='POST', source=None):
+            data = matrix.select(self.table, path=path, access=access, sdk=sdk,
+                                 method=method, source=source, error_code=matrix.UNKNOWN)
+            return len(list(csv.DictReader(io.StringIO(data))))
+        self.assertEqual(count('/v1/agents', 'resource', NODE), 1)
+        self.assertEqual(count('/v1/agents', 'sdk_post', NODE), 1)
+        self.assertEqual(count('/v1/agents', 'resource', 'node-6.34.0'), 0)
+        self.assertEqual(count('/v1/prompts', 'resource'), 0)
+        self.assertEqual(count('/v1/prompts', 'sdk_post'), 10)
+        self.assertEqual(count('/v1/threads', 'resource', source='offline_variant'), 10)
+        self.assertEqual(count('/v1/threads', 'resource', source='offline_sdk'), 0)
+        self.assertEqual(count('/v1/threads/{thread_id}', 'sdk_delete', method='DELETE'), 10)
+        self.assertEqual(count('/v1/threads/{thread_id}', 'resource', method='DELETE'), 10)
+
+    def test_reject_resource_retargeting_body_drift_or_additional_retries(self):
+        def reject(mutate):
+            data = deepcopy(self.observed)
+            modes = data['clients'][NODE]['reports']
+            first = modes['async'][0]
+            mutate(modes, first, first['attempts'])
+            with self.assertRaises(ValueError):
+                list(matrix.resource_rows(matrix.sdk_index(matrix.EVIDENCE),
+                                          self.methods, self.routes, data))
+        reject(lambda modes, r, a: modes.update(sync=[]))
+        reject(lambda modes, r, a: modes['async'].pop())
+        reject(lambda modes, r, a: modes['async'].append(r))
+        reject(lambda modes, r, a: r.update(resource='post'))
+        reject(lambda modes, r, a: r.update(code='other'))
+        reject(lambda modes, r, a: r.update(status=200))
+        reject(lambda modes, r, a: a.append(a[-1]))
+        reject(lambda modes, r, a: a[1].update(url='https://q4t.invalid/v1/threads'))
+        reject(lambda modes, r, a: a[1].update(count=['0']))
+        reject(lambda modes, r, a: a[1].update(beta=['agents=v1']))
+        reject(lambda modes, r, a: a[1].update(body='{}'))
+        reject(lambda modes, r, a: [attempt.update(body='{}') for attempt in a])
+        reject(lambda modes, r, a: modes['async'][13]['attempts'][0].update(body='{}'))

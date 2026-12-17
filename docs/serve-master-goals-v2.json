@@ -5694,7 +5694,8 @@
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
-        "evidence/serve-application-write-guard-20261218/README.md"
+        "evidence/serve-application-write-guard-20261218/README.md",
+        "evidence/serve-sdk-registry-resources-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12275,7 +12276,8 @@
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
-        "evidence/serve-application-write-guard-20261218/README.md"
+        "evidence/serve-application-write-guard-20261218/README.md",
+        "evidence/serve-sdk-registry-resources-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18553,7 +18555,8 @@
         "evidence/serve-agent-session-retry-20261218/README.md",
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
-        "evidence/serve-application-write-guard-20261218/README.md"
+        "evidence/serve-application-write-guard-20261218/README.md",
+        "evidence/serve-sdk-registry-resources-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21018,7 +21021,8 @@
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-sdk-write-header-matrix-20261218/README.md",
         "evidence/serve-agent-workspace-retry-20261218/README.md",
-        "evidence/serve-application-write-guard-20261218/README.md"
+        "evidence/serve-application-write-guard-20261218/README.md",
+        "evidence/serve-sdk-registry-resources-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37302,6 +37306,26 @@
           "contracts": 119,
           "source_mutations": 41,
           "matrix": "evidence/serve-application-write-guard-20261218/matrix.csv",
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "sdk_registry_resources": {
+          "level": 1,
+          "evidence": "evidence/serve-sdk-registry-resources-20261218/README.md",
+          "verification": "evidence/serve-sdk-registry-resources-20261218/change-validation.json",
+          "source_base": "37205dbb9cae0964cdac4b7d925f56cf18d9b8d9",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "sdk_versions": 6,
+          "contracts": 21,
+          "retained": 1580,
+          "added": 245,
+          "rows": 1825,
+          "resource_methods": 36,
+          "offline_variant": 185,
+          "offline_sdk": 60,
+          "empty_body_cpu_gateway_chains": 30,
+          "matrix": "evidence/serve-sdk-registry-resources-20261218/matrix.csv",
           "installed": false,
           "whole_task_complete": false
         }
