@@ -210,6 +210,18 @@ class GenerationSchema(unittest.TestCase):
         self.responses(True, tools=[dict(type="namespace", name="项目", description="",
                                          tools=[tool])], tool_choice=dict(tool, name="项目.查询"))
 
+    def test_response_allowlist_capacity_precedes_catalog_resolution(self):
+        # A prompt-supplied catalog is not available to the local checker.
+        # The original public list has a fixed limit before expansion.
+        refs = [dict(type="function", name="t" + str(i)) for i in range(129)]
+        for count in (0, 1, 128, 129):
+            choice = dict(type="allowed_tools", mode="auto", tools=refs[:count])
+            request = dict(input="read", prompt=dict(id="project"), tool_choice=choice)
+            self.assertEqual(self.routes["responses"].is_valid(request), 1 <= count <= 128)
+            request.pop("prompt")
+            request["previous_response_id"] = "resp_project"
+            self.assertEqual(self.routes["input_tokens"].is_valid(request), 1 <= count <= 128)
+
 
 if __name__ == "__main__":
     unittest.main()

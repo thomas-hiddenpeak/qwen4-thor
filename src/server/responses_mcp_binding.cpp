@@ -276,12 +276,17 @@ Status MapResponsesMcpChoice(const Json& choice,
     if (!status) return status;
     const auto* selected = choice.GetArray("tools");
     const auto mode = choice.GetString("mode");
+    // Every allowlist passes through this mapper, even with no MCP tools.
+    // Only expansion or resolution of an MCP member is a binding error.
     if (!selected || selected->array.empty() ||
-        (mode != "auto" && mode != "required"))
-      return Invalid(error, "tool_choice", "Invalid allowed_tools choice");
-    if (selected->array.size() > 128)
-      return Invalid(error, "tool_choice.tools",
-                     "Selected tools exceed capacity", true);
+        (mode != "auto" && mode != "required")) {
+      *error = {"invalid_request", "tool_choice", 400};
+      return Status::Fail("Invalid allowed_tools choice");
+    }
+    if (selected->array.size() > 128) {
+      *error = {"tool_resource_exhausted", "tool_choice.tools", 503};
+      return Status::Fail("Selected tools exceed capacity");
+    }
     for (size_t i = 0; i < selected->array.size(); ++i) {
       auto status =
           expand(selected->array[i],

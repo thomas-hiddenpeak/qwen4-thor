@@ -2634,7 +2634,8 @@
         "evidence/serve-task-reply-integrity-20261216/README.md",
         "evidence/serve-http-framing-20261216/README.md",
         "evidence/serve-nested-chat-fields-20261217/README.md",
-        "evidence/serve-responses-generation-graph-20261217/README.md"
+        "evidence/serve-responses-generation-graph-20261217/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "432584fff5429d810454c13fb4cbdf28682d2fe5c478e9c7314550393190c8ff",
@@ -3143,7 +3144,8 @@
         "evidence/serve-project-turn-recovery-20261217/README.md",
         "evidence/serve-dense-json-admission-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
-        "evidence/serve-responses-generation-graph-20261217/README.md"
+        "evidence/serve-responses-generation-graph-20261217/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -7348,7 +7350,8 @@
         "evidence/serve-realtime-prompt-contract-20261216/README.md",
         "evidence/serve-prompt-receipt-20261216/README.md",
         "evidence/serve-program-inline-files-20261216/README.md",
-        "evidence/serve-program-media-reader-20261216/README.md"
+        "evidence/serve-program-media-reader-20261216/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": null,
       "findings": [
@@ -10398,7 +10401,8 @@
         "evidence/serve-chat-project-recovery-20261217/README.md",
         "evidence/serve-chat-tool-prefix-20261217/README.md",
         "evidence/serve-project-turn-recovery-20261217/README.md",
-        "evidence/serve-project-answer-prefix-20261217/README.md"
+        "evidence/serve-project-answer-prefix-20261217/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12081,7 +12085,8 @@
         "evidence/serve-candidate-inputs-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-nested-chat-fields-20261217/README.md",
-        "evidence/serve-responses-generation-graph-20261217/README.md"
+        "evidence/serve-responses-generation-graph-20261217/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -20687,7 +20692,8 @@
         "evidence/serve-candidate-inputs-20261217/README.md",
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-nested-chat-fields-20261217/README.md",
-        "evidence/serve-responses-generation-graph-20261217/README.md"
+        "evidence/serve-responses-generation-graph-20261217/README.md",
+        "evidence/serve-tool-choice-errors-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35861,6 +35867,25 @@
           "model_starts": 0,
           "whole_task_complete": false,
           "scope": "Responses creation and input counting. Explicit strict argument and text generation graphs, inline namespaces and tool selection. Dynamic catalogs and result validation stay with the native server."
+        },
+        "response_allowlist_errors": {
+          "level": 2,
+          "verification": "evidence/serve-tool-choice-errors-20261217/change-validation.json",
+          "evidence": "evidence/serve-tool-choice-errors-20261217/README.md",
+          "source_base": "c3ad1a3ab97e855b9773657472e33eb1f10d79ed",
+          "registered_revision": 792,
+          "installed": false,
+          "cases": 30,
+          "corrected": 18,
+          "unchanged": 12,
+          "wire_errors": 26,
+          "sdk_versions": 6,
+          "mock_posts": 156,
+          "native_tests": 22,
+          "python_tests": 73,
+          "model_starts": 0,
+          "whole_task_complete": false,
+          "scope": "Classify public allowlist validation and capacity errors independently of MCP expansion. Preserve all HTTP statuses and MCP-specific failures. Thor host with offline SDK transports."
         }
       }
     },

@@ -9257,7 +9257,8 @@
             "tool_choice": {
               "properties": {
                 "tools": {
-                  "minItems": 1
+                  "minItems": 1,
+                  "maxItems": 128
                 }
               }
             },
@@ -16448,7 +16449,8 @@
             "tool_choice": {
               "properties": {
                 "tools": {
-                  "minItems": 1
+                  "minItems": 1,
+                  "maxItems": 128
                 }
               }
             },
@@ -76137,7 +76139,8 @@
             "tool_choice": {
               "properties": {
                 "tools": {
-                  "minItems": 1
+                  "minItems": 1,
+                  "maxItems": 128
                 }
               }
             },
@@ -76410,7 +76413,8 @@
             "tool_choice": {
               "properties": {
                 "tools": {
-                  "minItems": 1
+                  "minItems": 1,
+                  "maxItems": 128
                 }
               }
             },
