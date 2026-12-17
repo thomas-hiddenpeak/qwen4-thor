@@ -1410,6 +1410,18 @@ def add_openapi(paths, response, error):
                    'x-q4t-stream-contract': 'Native sequenced Responses events. No Chat DONE. Persisted original replay with starting_after; background requires original stream=true. Disconnect does not cancel a background job. Cancelled resource retains partial items and ends original events without a fabricated completed/cancelled event.'})
         if path.endswith('/cancel'):
             operation['description'] = 'Idempotent native background cancellation, empty body, 200 real resource. Independent bounded cancellation admission.'
+        if path in ('/v1/chatkit', '/v1/chatkit/attachments') and method == 'post':
+            rule = ('On a validated request a positive count blocks mutations, actions and '
+                    'new generations. threads.list, threads.get_by_id, items.list and '
+                    'input.transcribe are unaffected.' if path == '/v1/chatkit' else
+                    'A positive count blocks direct upload before staging. Reserved PUT '
+                    'uses its single-use file credential.')
+            operation['parameters'].append(dict(name='X-Stainless-Retry-Count', **{'in':'header'},
+                required=False, schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='Omission or zero starts a request. ' + rule))
+            operation['responses']['409'] = response(error,
+                'Marked writes return stored_write_outcome_unknown with X-Should-Retry false '
+                'before streaming. Reconcile the original operation. Other conflicts may return 409.')
         if path == '/v1/chatkit':
             operation['description'] = 'Self-hosted browser endpoint. Requires a session client secret. Message submissions stream ChatKit events, history operations return JSON.'
             event = external('chatkit_browser_output_event')

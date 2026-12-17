@@ -1,5 +1,8 @@
 """CPU configuration, filesystem, certificate and real nginx syntax checks."""
+import base64
 import copy
+import hashlib
+import hmac
 import json
 import os
 from pathlib import Path
@@ -181,7 +184,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 108),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 110),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -313,6 +316,11 @@ class WriteHeaderRoutes(unittest.TestCase):
 
         for server in stack.servers:
             server.RequestHandlerClass = Capture
+        # Browser writes require a session ticket even in the CPU peer.
+        issuer = hashlib.sha256(b'A'*40).hexdigest()
+        ticket = 'cksec_q4t1.alpha.'+str(int(time.time())+120)+'.'+'a'*64
+        signed = ('q4t.realtime.client_secret.v1/'+issuer+'/'+ticket).encode()
+        ticket += '.'+base64.urlsafe_b64encode(hmac.digest(b'e'*64, signed, 'sha256')).decode().rstrip('=')
         for method, path, expected in (
                 ('POST', root, retry),
                 ('POST', session, retry),
@@ -331,6 +339,8 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('POST', '/v1/threads/thread_a/runs/run_a/submit_tool_outputs', retry),
                 ('POST', '/v1/threads/thread_a/runs/run_a/cancel', {}),
                 ('DELETE', '/v1/assistants/asst_a', retry),
+                ('POST', '/v1/chatkit', retry),
+                ('POST', '/v1/chatkit/attachments', retry),
                 ('POST', '/v1/chatkit/sessions', retry),
                 ('DELETE', '/v1/chatkit/threads/cthr_a', retry),
                 ('POST', '/v1/chatkit/sessions/cksess_a/cancel', {}),
@@ -379,13 +389,14 @@ class WriteHeaderRoutes(unittest.TestCase):
                 received.clear()
                 fields = {count: '2', key: 'event-once'}
                 body = b'{}' if method == 'POST' else None
+                browser = path in ('/v1/chatkit', '/v1/chatkit/attachments')
                 if path.startswith(('/v1/agents/', '/v1/vaults/')):
                     fields['OpenAI-Beta'] = 'agents=v1'
                 elif path.startswith(('/v1/threads/', '/v1/assistants/')):
                     fields['OpenAI-Beta'] = 'assistants=v2'
-                elif path.startswith('/v1/chatkit/'):
+                elif not browser and path.startswith('/v1/chatkit/'):
                     fields['OpenAI-Beta'] = 'chatkit_beta=v1'
-                if path.split('?')[0] == '/v1/files' or '/parts?' in path:
+                if path.split('?')[0] in ('/v1/files', '/v1/chatkit/attachments') or '/parts?' in path:
                     fields['Content-Type'] = 'multipart/form-data; boundary=sample'
                     body = (b'--sample\r\nContent-Disposition: form-data; name="file"; '
                             b'filename="fixture.txt"\r\n\r\nfixture\r\n--sample--\r\n')
@@ -394,7 +405,8 @@ class WriteHeaderRoutes(unittest.TestCase):
                        re.fullmatch(g.route_pattern(template), path.split('?')[0])
                        for verb, template, lane in g.APPLICATION_ROUTES):
                     time.sleep(0.11)
-                status, _, _ = stack.request(body, path=path, method=method, extra=fields)
+                status, _, _ = stack.request(body, key=ticket if browser else 'A'*40,
+                                             path=path, method=method, extra=fields)
                 self.assertEqual(status, 200)
                 row = stack.application_requests[-1]
                 self.assertEqual(row['path'], path)

@@ -378,7 +378,11 @@ def current_surface(root):
             (native, 'server::ChatKitMethodAllowed(method, path)'),
             (observation, 'IsChatKitObservation(method, path)'),
             (native, 'server::IsChatKitClient(method, path)'),
-            (dispatch, 'file_request->PrepareChatKit(credential'),
+            (''.join(dispatch.split()), 'file_request->PrepareChatKit(credential,headers.content_type,'
+                                       '&body_stream,ParseChatKitTransfer(method,path),'
+                                       'headers.sdk_retry_count!=0)'),
+            (''.join(dispatch.split()), 'HandleTranscription(fd,{},{},false,&params);},'
+                                       'headers.sdk_retry_count!=0)'),
             (dispatch, 'chatkit_detail::ReadAttachmentPreview('),
             (native, 'server::ClientTicketAudience::kChatKitPreview'),
             (native, 'server::ClientTicketAudience::kChatKit'))):

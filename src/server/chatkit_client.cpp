@@ -22,6 +22,7 @@
 #include "q4t/server/http_response.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_jobs.h"
+#include "stored_read.h"
 
 namespace q4t::server {
 namespace {
@@ -569,7 +570,8 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
                         const ChatPlanConfig& config, const StateAccess& access,
                         std::string_view token, const std::string& body,
                         ChatKitIssuer issuer, std::string_view origin,
-                        const std::function<void(const Json&)>& transcribe) {
+                        const std::function<void(const Json&)>& transcribe,
+                        bool sdk_retry) {
   auto* http = detail::HttpResponseContext::Current(fd);
   if (!http || !http->Client().Allowed()) {
     Fail(fd, access, Error(401, "invalid_client_secret", "Invalid session"));
@@ -599,6 +601,14 @@ void ServeChatKitClient(int fd, ObjectStore& objects, ResponsesJobs* jobs,
   const auto type = input.GetString("type");
   if (type == "input.transcribe") {
     transcribe(params);
+    return;
+  }
+  // Authenticate and validate the envelope before classifying the shared
+  // POST route. Only reads can be replayed here. Transcription returned
+  // above. An explicit retry_after_item is itself a new generation.
+  if (sdk_retry && type != "threads.list" && type != "threads.get_by_id" &&
+      type != "items.list") {
+    Fail(fd, access, responses_detail::StoredWriteReplay());
     return;
   }
   http->SetChatKitStream();
