@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    "docs/evidence/serve-file-recovery-matrix-20261217/driver.py",
+    "async"
+  ],
+  "compute_backend": "nvml",
+  "lock_path": "/home/rm01/models/dev/qwen4-thor/.q4t-work/gpu-exclusive.lock",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 2317912,
+      "request_id": "087bed10c9f75a578ddc2709d04ff330",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0015923846513032913
+    },
+    "worker_pid": 2317912,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 13,
+    "completed_queries": 13
+  },
+  "finished": {
+    "utc": "2026-12-17T10:55:05.030827+00:00",
+    "monotonic": 5694987.547704847,
+    "pid": 2317910
+  }
+}

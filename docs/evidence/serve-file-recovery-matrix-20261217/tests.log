@@ -1,0 +1,11 @@
+test_complete_published_matrix (test_file_receipt_matrix.FileReceipts.test_complete_published_matrix) ... ok
+test_identical_resource_on_each_attempt (test_file_receipt_matrix.FileReceipts.test_identical_resource_on_each_attempt) ... ok
+test_lookup_selector_and_serialization (test_file_receipt_matrix.FileReceipts.test_lookup_selector_and_serialization) ... ok
+test_published_state_and_ownership (test_file_receipt_matrix.FileReceipts.test_published_state_and_ownership) ... ok
+test_refusals_do_not_retry_or_masquerade_as_missing (test_file_receipt_matrix.FileReceipts.test_refusals_do_not_retry_or_masquerade_as_missing) ... ok
+test_require_async_and_node (test_file_receipt_matrix.FileReceipts.test_require_async_and_node) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.065s
+
+OK
