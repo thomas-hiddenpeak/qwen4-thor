@@ -1689,14 +1689,63 @@ class ResponseCallTests(unittest.TestCase):
                       self.response)
         self.assertEqual(cursor.sequence_number, 5)
 
+    def test_implicit_parameters_and_nested_defaults_are_private(self):
+        tool = self.request['tools'][0]
+        self.call['arguments'] = '{"extra":42}'
+        for omitted in ({}, dict(strict=None, parameters=None)):
+            self.request['tools'] = [dict(tool, **omitted)]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(self.response, request=self.request)
+        schema = dict(type='object', properties=dict(
+            files=dict(type='array', items=dict(type='object', properties=dict(path=dict(type='string'))))))
+        tool['parameters'] = schema
+        self.request['tools'] = [tool]
+        original = deepcopy(self.request)
+        for args in ('{}', '{"files":[{}]}', '{"files":[{"path":"a","extra":42}]}'):
+            self.call['arguments'] = args
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(self.response, request=self.request)
+        self.call['arguments'] = '{"files":[{"path":"a"}]}'
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+        self.assertEqual(self.request, original)
+        # An open child disables normalization of the entire schema.
+        schema['properties']['files']['items']['additionalProperties'] = True
+        self.call['arguments'] = '{}'
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+        tool.update(strict=False, parameters=None)
+        self.call['arguments'] = '{"extra":42}'
+        self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+
+    def test_implicit_fallback_keeps_original_fields(self):
+        for child in ({}, {'$ref': '#/$defs/missing'}, dict(type='other'),
+                      dict(type='string', format='unrecognized'), dict(type='string', unknown=1)):
+            self.request['tools'][0]['parameters'] = dict(type='object', properties=dict(path=child))
+            self.assertEqual(response_client_calls(self.response, request=self.request), [self.call])
+        self.request['tools'][0]['parameters'] = dict(
+            type='object', properties=dict(path=dict(type='string')), required=['path'], unknown=1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            response_client_calls(self.response, request=self.request)
+
+    def test_implicit_required_before_cursor_commit(self):
+        self.request['tools'][0]['parameters'] = dict(type='object', properties=dict(path=dict(type='string')))
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_terminal(self.events, request=self.request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+
     def test_live_schema_replacement_and_recursion(self):
         schema = dict(type='object', properties={'n': dict(type=['integer', 'null']),
                                                  'child': {'$ref': '#'}}, required=['n'])
         tool = dict(self.request['tools'][0], parameters=schema)
         self.request['input'] = [dict(type='additional_tools', tools=[tool])]
         self.call['arguments'] = '{"n":null,"child":{"n":20e-1}}'
+        # A direct recursive reference has no finite end under strict defaults.
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+            read_response_resource(self.response, request=self.request)
+        schema['properties']['child'] = {'anyOf': [{'$ref': '#'}, {'type': 'null'}]}
+        self.call['arguments'] = '{"n":null,"child":{"n":20e-1,"child":null}}'
         self.assertIs(read_response_resource(self.response, request=self.request), self.response)
-        self.call['arguments'] = '{"n":null,"child":{"n":2.00000000000000001}}'
+        self.call['arguments'] = '{"n":null,"child":{"n":2.00000000000000001,"child":null}}'
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.response, request=self.request)
         tool['parameters'] = {'$ref': '#'}

@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "scope": "Bind visible default function argument constraints before handing off Responses calls to Python and Node",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-chat-file-sources-20261217/readback.json": "982cb50191a52ea573495cea5d9ea5fcf69e91c9f83e991475e87917eb7e3ab3",
+    "docs/evidence/serve-invocation-type-20261217/native.json": "901a2a9d8c32913f7d6b796485df39aecb71d30d851cb0559e18258dbab2e5fe",
+    "docs/evidence/serve-invocation-type-20261217/unit.json.gz": "93c4ea0ad884015414c066fadc1f079b60bfe8a83027215bd48e30925743700d",
+    "docs/evidence/serve-responses-generation-graph-20261217/recheck-build.json": "f9e0845a571b95f902f2c29d9c9851baa69d0f7a60d761a3c1289cc94e6e6ebc",
+    "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
+    "src/server/responses_input.cpp": "1319f6769fc8dcd2820324a123c10e934d4e76c6358beb349826ef8c0e8a5c30",
+    "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
+    "src/server/schema_graph.cpp": "2f05428a190011fe020ee4d38a0918c9b49e4c13bdd312e4210858e1ae3c3bc0",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/ci/selected_unit.py": "46eeb3d6235f5e3eb2428551cfdf58150c16394020e3562587aa22e23641dfd0",
+    "tools/examples/chat_client.py": "b9a36b32fc8b9886ce075e28ce4efc46ec3dab75bebb8fcdf7f8be45e149f71d",
+    "tools/examples/deadline_http.py": "26a410590c5443b19f2fdf076e289cd900eec3ab62cc453bd72d55b29192e3f7",
+    "tools/examples/js/chat_client.mjs": "f1ce57467618f6abbc795bf43230527f0c231639da8818d816a408eb72bb8872",
+    "tools/examples/js/node_transport.mjs": "d817acba2e063f172cd87f79b860cfb3f6318ec0639cd1c90409c3b798a822ab",
+    "tools/serve_responses/stream_client.d.mts": "bcc599fb43e5fa57b95e8d9e8477ffa7cc02ee77a64389427c1bae1ae1acc43b",
+    "tools/serve_responses/stream_client.mjs": "26fed55aa309e74a362b42f8c0e1dd42021eab491f877491b7a264dee9f8a9b7",
+    "tools/serve_responses/stream_client.py": "40f7ea2483c33cfb15187793301601f98b09c2f69344876b1e7ef85f9c304cb4",
+    "tools/serve_responses/test_stream_client.mjs": "0ec5aaf20faacff61d32836ccdf276d78de102125ad5d9c5cfc362f8493a4a07",
+    "tools/serve_responses/test_stream_client.py": "836e063b6417f75fd5f1f9e729457b7f0acb021df244c5919f5debad85c4aabb"
+  },
+  "artifacts": {
+    "docs/evidence/serve-reader-implicit-arguments-20261217/README.md": "23161c2c4eb8e204d57a8645efd24fd1a75efd0db1c75485208025ef70b8948a",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/base.txt": "4b48e3448a8a8e08658fd2f661cdbed3910b52215f396e5c81806822ebe1f079",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/cases.py": "f5ad83e655c4926e5a502eb50926a143552c5d52324810d87c890c568ececea4",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/link.json": "e2e435e7f550efa6a6fe66bf2711fc2f4cb9c9b36d3c4b7c65fae56bd4fa797d",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/link.py": "dd8b22ca418ad17e73ac044127ed2ab35efef9e35e64d5a487df2fd6d0345a6e",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/probe.cpp": "714cbc36caba8f51e109a6b79dfa96e43816266158e970d79c6a86c5d17bfc6f",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/readback.json": "20e9e42a187006681882e50e42e542d9473da91e96269783f24b6c102b029931",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/results.json.gz": "52294f37c1452e7bc8655f8890a9043ed967723e2f947ae4d87e687fbb3f56ba",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/sdk.mjs": "a89f9fc60d63adf3a36c1e91a7daf088b25b53ea0eb90d574b47219b2be26796",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/sdk.py": "906d314700e3213ce2307ea54077ab4ee365331368b52e8fb19ece43665d0dc1",
+    "docs/evidence/serve-reader-implicit-arguments-20261217/verify.py": "adab4f80331c35c9346d70cbe317f2ec311278e2a9a3316ee7ad395f8518ed5c"
+  },
+  "verify": "docs/evidence/serve-reader-implicit-arguments-20261217/verify.py"
+}

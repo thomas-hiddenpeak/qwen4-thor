@@ -1607,8 +1607,41 @@ function checkNativeBudget(output, limit, id, managed) {
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
 // the application and are never copied into the pending event state.
 // Mirror StrictDefaults on a private copy only when the caller omitted strict.
-function searchDefaults(schema, depth = 0) {
+const defaultKeys = new Set([
+  'type', 'anyOf', '$defs', '$ref', 'title', 'description', '$comment', '$schema',
+  'default', 'examples', 'properties', 'required', 'additionalProperties', 'items',
+  'minItems', 'maxItems', 'minLength', 'maxLength', 'pattern', 'format', 'minimum',
+  'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf', 'enum', 'const',
+]);
+
+function canInferDefaults(schema, root) {
+  // Without an effective declaration, infer only for recognized generation
+  // schemas. On fallback the original submitted constraints remain in force.
+  if (Object.keys(schema).some(k => !defaultKeys.has(k))) return false;
+  if (Object.hasOwn(schema, 'type')) {
+    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+    if (!types.length || new Set(types).size !== types.length ||
+        types.some(t => !['object', 'array', 'integer', 'number', 'string', 'boolean', 'null'].includes(t))) {
+      return false;
+    }
+  } else if (!['$ref', 'anyOf', 'enum', 'const'].some(k => Object.hasOwn(schema, k))) return false;
+  if (Object.hasOwn(schema, 'format') &&
+      !['date', 'time', 'date-time', 'duration', 'uuid', 'ipv4', 'ipv6', 'email', 'hostname']
+        .includes(schema.format)) return false;
+  if (Object.hasOwn(schema, '$ref')) {
+    try {
+      if (!object(schemaRef(root, schema.$ref, () => { throw new TypeError(); }))) return false;
+    } catch (error) {
+      if (error instanceof TypeError) return false;
+      throw error;
+    }
+  }
+  return true;
+}
+
+function searchDefaults(schema, depth = 0, root = null) {
   if (depth > 64 || !object(schema)) return false;
+  if (root && !canInferDefaults(schema, root)) return false;
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
       (Array.isArray(kind) && kind.includes('object'))) {
@@ -1618,7 +1651,7 @@ function searchDefaults(schema, depth = 0) {
     schema.additionalProperties = false;
     schema.required = Object.keys(schema.properties);
   }
-  const child = value => searchDefaults(value, depth + 1);
+  const child = value => searchDefaults(value, depth + 1, root);
   for (const key of ['properties', '$defs']) {
     if (Object.hasOwn(schema, key) &&
         (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
@@ -1628,6 +1661,24 @@ function searchDefaults(schema, depth = 0) {
     if (Object.hasOwn(schema, key) && (!Array.isArray(schema[key]) || !schema[key].every(child))) return false;
   }
   return true;
+}
+
+function argumentBinding(tool, id) {
+  // Derive Responses defaults locally before reading any events. An open
+  // child can stop normalization after other nodes have already changed.
+  if (tool.strict != null && typeof tool.strict !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid function strictness', id);
+  }
+  const params = tool.parameters ?? { type: 'object', properties: {}, additionalProperties: false };
+  if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
+  if (tool.strict == null) {
+    const normalized = structuredClone(params);
+    if ((normalized.type === 'object' || Object.hasOwn(normalized, '$ref')) &&
+        !Object.hasOwn(normalized, 'anyOf') && searchDefaults(normalized, 0, params)) {
+      return { schema: normalized, advisory: false };
+    }
+  }
+  return { schema: structuredClone(params), advisory: tool.strict === false };
 }
 
 // Hash only public constraints. Never retain MCP connection details.
@@ -1685,10 +1736,8 @@ function toolRows(tools, id, discovered = false, schemas = null, deferredRows = 
         throw new ResponseStreamProtocolError('Invalid discovery declaration', id);
       }
       // Never take a replacement schema from a server event.
-      if (schemas && type === 'function' && (tool.parameters != null || tool.strict === true)) {
-        const params = tool.parameters ?? { type: 'object', additionalProperties: false };
-        if (!object(params)) throw new ResponseStreamProtocolError('Invalid function parameters', id);
-        schemas.set(slot({ name, namespace }), { schema: structuredClone(params), advisory: tool.strict === false });
+      if (schemas && type === 'function') {
+        schemas.set(slot({ name, namespace }), argumentBinding(tool, id));
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };

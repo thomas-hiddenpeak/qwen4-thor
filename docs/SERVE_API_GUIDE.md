@@ -105,7 +105,7 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 先在同一租户读取 `GET /v1/capabilities`。只有实际入口支持透传
 `Idempotency-Key` 且 `responses.creation_receipt` 声明支持仅查询时才启用。
-主线源码和[独立客户端](evidence/serve-chat-file-sources-20261217/README.md)
+主线源码和[独立客户端](evidence/serve-reader-implicit-arguments-20261217/README.md)
 支持这项操作，已登记的 rev792 缺少对应的服务端能力。
 
 1. 在应用中保存唯一键、原始 JSON 正文及多代理选项。创建时传入该键，
@@ -153,6 +153,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 ```
 
 ## 工具、推理与多模态输入
+
+分派 Responses 函数前请将原请求传入[独立客户端读取器](evidence/serve-reader-implicit-arguments-20261217/README.md)。省略参数声明时，默认只接受空对象。显式 `strict: false` 的直接调用仍需业务方检查字段。
 
 当前源码按[调用时的工具类型](evidence/serve-invocation-type-20261217/README.md)冻结函数结果约束。同名自定义工具不继承函数的 `output_schema`。替换工具不改变之前发出调用的结果要求。已存入旧版的绑定维持原样。
 
