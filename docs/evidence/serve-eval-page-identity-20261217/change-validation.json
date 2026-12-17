@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "SDK page identity and retry isolation, URL and explicit parent binding, rated result replay and standalone readers",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-eval-client-contract-20261207/wire.json.gz": "7f6a78ef15c2635256057ccf613a0cd9267d3d1fa6604694ed432bf175764645",
+    "docs/evidence/serve-eval-label-selection-20261207/capacity-wire.json.gz": "fafc6bb47e01162c62eafc09bf0bcb0f8a70ac7ab97ddb29e53a9c288e77ed58",
+    "docs/evidence/serve-eval-label-selection-20261207/eval-label-retained-switch-wire.json.gz": "4180b2487cdcccc55cf2f11b5e0ba137e94fd84db0795e3f70d507f74831ad8a",
+    "docs/evidence/serve-eval-pass-threshold-20261217/readers.json.gz": "0804d31696ffaef131baa6089febf8a7234343ff211f6ad9ea979838cbcb809a",
+    "docs/evidence/serve-eval-pass-threshold-20261217/readers.mjs": "c54e0f2049d331df9da653a898250002f14c1d8377605bd281d9e0785230bf7e",
+    "docs/evidence/serve-eval-pass-threshold-20261217/readers.py": "05d84add71dc6cd8f7789d355ecbd2fac5fa8c88ccfd3eee0b64b8966e7cf8cf",
+    "docs/evidence/serve-eval-pass-threshold-20261217/wire.json.gz": "0b4b5fde8b26ae488151cd658ecae26a3746638e23b684c28c05e0ba6f6802e5",
+    "docs/evidence/serve-evals-20261125/issued-six-sdk-wire.json": "8a273c953b5cfdb09bfa25779d66b5584ec65abf8894a1a9af0ca1841f7502eb",
+    "src/server/eval_execution.cpp": "22a5dc8a99f501614f29c7e727d49ff0a427ac1e48c9bda054385237065fad49",
+    "src/server/eval_runs.cpp": "0bd85ac625eb5ec82e9d5b349857e6e2197e643203906525212fde4712dfe8a1",
+    "src/server/evals.cpp": "f12da2e1c1ae2070a81dacd8533bfff5e8700753e4266ffd46d21a69a9214839",
+    "tests/fixtures/eval_required_response_fields.json": "4390ada19e16c71f2d8ae25cca37dceb1cddcab3830185b066cca3798c868d9e",
+    "tests/fixtures/eval_score_reader_records.json": "8c457a047532df2a9ad8ff8c71039a6d751bb6dae6702f992d383ddbe9eb45f6",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/eval_client.d.mts": "ec98b1cede281ecdefc524b4e54bb379ce1d8c7c831601d36774e59875150834",
+    "tools/serve_responses/eval_client.d.ts": "1741d11cf2ccf9c1e16983a6de933aa9eba2d7bd95ce4df47a19f80ebafab4ce",
+    "tools/serve_responses/eval_client.mjs": "7498f8859c0f644ddf5529887a0fa4a32611da81ae09495237c73e0b2ad024ff",
+    "tools/serve_responses/eval_client.py": "6dcd1b8b634b2f69dc0551fff23e590fb036e48ac072f6ffbe8829a7a93e9434",
+    "tools/serve_responses/test_eval_client.py": "3fae9d39ad11a61350113a6322637bbd9ef1fb236dbd57d2e6e95bbba0932dee",
+    "tools/serve_responses/test_eval_pages.mjs": "3f31b934fcf17f7520799423cdadaf57fc8e10e8592b5ebd53289eddadf23caa",
+    "tools/serve_responses/test_eval_required_fields.mjs": "7176d8ef39baf8789353b06af52bde6ed50b9005064845d4d9b8779b77f36664",
+    "tools/serve_responses/test_eval_types.mts": "dfbcd5a9e667d0918f0f2715b00dcafb9b31817a68b40e893b3f4d2dca83fc67"
+  },
+  "artifacts": {
+    "docs/evidence/serve-eval-page-identity-20261217/README.md": "aea7a64ead3e40174b589a4b31edd07fc43270d464725104465770e46b2900a2",
+    "docs/evidence/serve-eval-page-identity-20261217/archive-sdk.json.gz": "7ead2ddc87016ecf0ff23224125849328ad4ae726e09c2e2c5ff91ae96f02f70",
+    "docs/evidence/serve-eval-page-identity-20261217/base.txt": "b45d171289a88f5fc27ed12bfcd674c36cb3d707de6aa6f8e36630d50c48ab74",
+    "docs/evidence/serve-eval-page-identity-20261217/client-files.sha256": "39a9fcce5c7cb2c9072d9cad1f115a074c8f3bc9918f8a037835119d6ca2af7d",
+    "docs/evidence/serve-eval-page-identity-20261217/old-suites.json.gz": "fd3b90b3ed78fc87e217d4baba7cc5a11ef30ce0a1d77e1fcec29e313130f89c",
+    "docs/evidence/serve-eval-page-identity-20261217/reader-suites.json": "d8ed599f0b7951b75d1080b97aecb87e99122ad24d9a96f2b7b27236aa80f7fd",
+    "docs/evidence/serve-eval-page-identity-20261217/standalone.json": "dae206dd5896dda60fa673d719dbbf738e8ecf7ffac3881a3bed26875e6f2196",
+    "docs/evidence/serve-eval-page-identity-20261217/typescript.json": "741716f78ce50f2c54f8e2c584bd01f4072950c55f7529ed7a0cd3616c8fc2a9",
+    "docs/evidence/serve-eval-page-identity-20261217/verify.py": "e4ba3834aceda65dbb4317d53eb215809a6bfc46983b931e4ce0ec715bb1cd38"
+  },
+  "verify": "docs/evidence/serve-eval-page-identity-20261217/verify.py"
+}

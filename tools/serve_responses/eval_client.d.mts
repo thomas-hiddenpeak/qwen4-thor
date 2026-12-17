@@ -20,14 +20,20 @@ interface SdkResources {
 type SdkRequest<T> = PromiseLike<T> & { asResponse(): Promise<Response> };
 type ListRequest<K extends keyof Resources> = SdkRequest<{ data: SdkResources[K][] }>;
 
+interface PageScope {
+  'eval': { after?: string };
+  'eval.run': { eval_id: string; after?: string };
+  'eval.run.output_item': { eval_id: string; run_id: string; after?: string };
+}
+
 export function readEvalResource<K extends keyof Resources>(
   kind: K, request: SdkRequest<SdkResources[K]>
 ): Promise<Resources[K]>;
 
 export function readEvalPage<K extends keyof Resources>(
-  kind: K, request: ListRequest<K>
+  kind: K, request: ListRequest<K>, start?: string | PageScope[K]
 ): Promise<EvalPage<Resources[K]>>;
 
 export function iterEvalPages<K extends keyof Resources>(
-  kind: K, list: (after?: string) => ListRequest<K>, after?: string
+  kind: K, list: (after?: string) => ListRequest<K>, start?: string | PageScope[K]
 ): AsyncGenerator<EvalPage<Resources[K]>>;

@@ -303,7 +303,8 @@ import {iterEvalPages, readEvalResource} from './tools/serve_responses/eval_clie
 
 const run = await readEvalResource('eval.run', client.evals.runs.retrieve(runId, {eval_id: evalId}));
 for await (const page of iterEvalPages('eval.run.output_item', after =>
-  client.evals.runs.outputItems.list(run.id, {eval_id: evalId, limit: 20, after})
+  client.evals.runs.outputItems.list(run.id, {eval_id: evalId, limit: 20, after}),
+  {eval_id: evalId, run_id: run.id}
 )) {
   for (const item of page.data) console.log(item.id, item.status);
 }
@@ -320,10 +321,16 @@ sha256sum -c docs/evidence/serve-eval-client-contract-20261207/client-files.sha2
 
 当前源码可独立搭配这些服务包。Node 读取器检查定义、运行和评分结果的全部顶层必填字段，并核对评分值、通过标志、样本及 token 用量。错误会带上具体字段，例如 `results[0].score`。 [实机回包回放](evidence/serve-eval-node-required-20261207/checks.json)
 
-当前独立 Python 读取器在收到最后一页后会结束分页。手动调用 `get_next_page()` 会在本地抛出 SDK 的 `RuntimeError`。若服务回传已有的续页游标，手动取页和自动迭代都会抛出 `ValueError`，调用方可保留上一次成功的游标。同步和异步客户端行为一致。在当前源码根目录用下面的清单校验四个独立文件。 [分页回归](evidence/serve-eval-python-cursors-20261207/checks.json)
+当前独立 Python 读取器在收到最后一页后会结束分页。手动调用 `get_next_page()` 会在本地抛出 SDK 的 `RuntimeError`。若服务回传已有的续页游标，手动取页和自动迭代都会抛出 `ValueError`，调用方可保留上一次成功的游标。同步和异步客户端行为一致。 [历史分页回归](evidence/serve-eval-python-cursors-20261207/checks.json)
+
+[新版分页读取器](evidence/serve-eval-page-identity-20261217/README.md)在返回一页之前检查每个 ID、父资源和输出源行。遇到重复行或归属不符时，请保留最后成功处理的游标。倒序、按状态筛选和从同页分别重试均可使用。每次遍历独立记录已读 ID 和行号。进程重建后，如需跨断点去重，调用方还需保留此前已处理的记录。
+
+Node 示例中的第三个参数适用于本次独立包。旧式字符串 `after` 仍可使用。使用自定义 fetch 且响应不含地址时，请显式传入父资源 ID，让客户端从首条记录开始核对。续读可在同一对象中加上 `after`。仅列出运行时传入 `{eval_id: evalId}`。单页 `readEvalPage` 支持相同参数。rev792 随包版请继续用原来的字符串游标，显式归属需要更新独立读取器。
+
+在对应源码根目录校验四个独立文件。
 
 ```bash
-sha256sum -c docs/evidence/serve-eval-python-cursors-20261207/client-files.sha256
+sha256sum -c docs/evidence/serve-eval-page-identity-20261217/client-files.sha256
 ```
 
 使用程序化工具的 Python 客户端可以严格校验程序、工具调用来源和结果。

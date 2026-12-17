@@ -153,6 +153,128 @@ class EvalClientTest(unittest.TestCase):
                     with self.subTest(model=model.__name__), self.assertRaises(ValidationError):
                         model.model_validate(value, strict=True)
 
+    def test_one_page_contains_distinct_resources_of_one_parent(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.eval_client import (
+            AsyncEvalPage, EvalDefinition, EvalOutputItem, EvalPage, EvalRun,
+        )
+
+        definition = next(r['reply'] for r in self._exchanges()
+                          if r['path'] == '/v1/evals' and r['method'] == 'POST')
+        first, second, last = self.items[:3]
+        for kind, records in (
+            (EvalDefinition, [definition, definition]),
+            (EvalRun, [self.runs[0], dict(self.runs[1], eval_id='different')]),
+            (EvalRun, [self.runs[0], self.runs[0], self.runs[1]]),
+            (EvalOutputItem, [first, dict(second, id=''), last]),
+            (EvalOutputItem, [first, dict(second, eval_id='different')]),
+            (EvalOutputItem, [first, dict(second, run_id='different')]),
+            (EvalOutputItem, [first, dict(second, datasource_item_id=0)]),
+        ):
+            page = dict(object='list', data=records, has_more=False,
+                        first_id=records[0]['id'], last_id=records[-1]['id'])
+            for model in (EvalPage[kind], AsyncEvalPage[kind]):
+                with self.subTest(page=model), self.assertRaises(ValidationError):
+                    model.model_validate(page, strict=True)
+
+    def test_output_identity_is_checked_before_a_page_is_published(self):
+        import openai
+        from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        first, second, third, last = self.items[:4]
+        cases = (
+            ('filtered descending', None, [[last, third], [first]], 2),
+            ('resumed', first['id'], [[second, third], [last]], 2),
+            ('same page', None, [[first, first, second]], 0),
+            ('wrong initial run', None, [[dict(first, run_id='elsewhere')]], 0),
+            ('wrong initial eval', None, [[dict(first, eval_id='elsewhere')]], 0),
+            ('after in middle', first['id'], [[second, first, last]], 0),
+            ('earlier page', None, [[first, second], [third], [first, last]], 2),
+            ('same ID new index', None, [[first, second], [dict(third, id=first['id']), last]], 1),
+            ('same index new ID', None, [[first, second], [dict(third, datasource_item_id=0), last]], 1),
+            ('wrong next run', None, [[first], [dict(second, run_id='elsewhere')]], 1),
+            ('wrong next eval', None, [[first], [dict(second, eval_id='elsewhere')]], 1),
+            ('negative index', None, [[dict(first, datasource_item_id=-1)]], 0),
+            ('unsafe index', None, [[dict(first, datasource_item_id=2**53)]], 0),
+        )
+        config = dict(api_key='offline', base_url='http://localhost/proxy/v1',
+                      max_retries=0, _strict_response_validation=True)
+        for name, start, pages, accepted in cases:
+            args = dict(eval_id=first['eval_id'], limit=3, order='desc' if 'descending' in name else 'asc')
+            if start:
+                args['after'] = start
+            for asynchronous in (False, True):
+                calls, emitted = [], []
+
+                def reply(request):
+                    i = len(calls)
+                    expected = pages[i - 1][-1]['id'] if i else start
+                    self.assertEqual(request.url.params.get('after'), expected)
+                    self.assertEqual(request.url.params['order'], args['order'])
+                    rows = pages[i]
+                    calls.append(request.url)
+                    return http.Response(200, json=dict(
+                        object='list', first_id=rows[0]['id'], last_id=rows[-1]['id'],
+                        data=rows, has_more=i + 1 < len(pages)))
+
+                async def read_async():
+                    transport = openai.DefaultAsyncHttpxClient(transport=http.MockTransport(reply))
+                    async with openai.AsyncOpenAI(http_client=transport, **config) as client:
+                        api = client.evals.runs.output_items.with_raw_response
+                        raw = await api.list(first['run_id'], **args)
+                        async for page in raw.parse(to=AsyncEvalPage[EvalOutputItem]).iter_pages():
+                            emitted.append(page.to_dict()['data'])
+
+                def read_sync():
+                    transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply))
+                    with openai.OpenAI(http_client=transport, **config) as client:
+                        api = client.evals.runs.output_items.with_raw_response
+                        raw = api.list(first['run_id'], **args)
+                        for page in raw.parse(to=EvalPage[EvalOutputItem]).iter_pages():
+                            emitted.append(page.to_dict()['data'])
+
+                with self.subTest(name=name, asynchronous=asynchronous):
+                    errors = (ValueError, openai.APIResponseValidationError)
+                    with self.assertRaises(errors) if accepted < len(pages) else nullcontext():
+                        if asynchronous:
+                            asyncio.run(read_async())
+                        else:
+                            read_sync()
+                    self.assertEqual(emitted, pages[:accepted])
+                    self.assertEqual(len(calls), len(pages))
+
+    def test_failed_page_does_not_consume_new_ids_on_retry(self):
+        import openai
+        from tools.serve_responses.eval_client import EvalPage, EvalRun
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        a, b, c = self.runs
+        for strict in (True, False):
+            # Changing a previously unseen record before a repeat must not
+            # poison a subsequent retry of the same cursor.
+            pages = iter([[dict(a, eval_id='another')], [a, b], [c, a], [c]])
+
+            def reply(request):
+                data = next(pages)
+                self.assertEqual(request.url.params.get('after'), b['id'] if data[0] is c else None)
+                return http.Response(200, json=dict(
+                    object='list', data=data, first_id=data[0]['id'], last_id=data[-1]['id'],
+                    has_more=len(data) > 1))
+
+            transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply))
+            with self.subTest(strict=strict), openai.OpenAI(
+                    api_key='offline', base_url='http://localhost/v1', max_retries=0,
+                    http_client=transport, _strict_response_validation=strict) as client:
+                api = client.evals.runs.with_raw_response
+                with self.assertRaisesRegex(ValueError, 'requested parent'):
+                    api.list(a['eval_id']).parse(to=EvalPage[EvalRun])
+                first = api.list(a['eval_id']).parse(to=EvalPage[EvalRun])
+                with self.assertRaisesRegex(ValueError, 'repeated continuation cursor'):
+                    first.get_next_page()
+                self.assertEqual(first.get_next_page().data[0].id, c['id'])
+                self.assertIsNone(next(pages, None))
+
     def test_cursor_uses_the_original_sdk_request_sync_and_async(self):
         import openai
         from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage

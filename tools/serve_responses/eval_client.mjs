@@ -126,30 +126,82 @@ export async function readEvalResource(kind, request) {
   return checkedResource(kind, await response.json());
 }
 
-export async function readEvalPage(kind, request) {
+function requestedParent(url) {
+  if (!url) return;
+  const path = url.pathname.replace(/\/+$/, '');
+  const match = /\/evals\/([^/]+)\/runs(?:\/([^/]+)\/output_items)?$/.exec(path);
+  if (match) return match.slice(1).filter(Boolean).map(decodeURIComponent);
+  if (path.endsWith('/evals')) return [];
+}
+
+function parentIds(kind, value) {
+  if (kind === 'eval') return [];
+  expect(isString(value.eval_id) && value.eval_id.length, 'eval_id');
+  if (kind === 'eval.run') return [value.eval_id];
+  expect(isString(value.run_id) && value.run_id.length, 'run_id');
+  return [value.eval_id, value.run_id];
+}
+
+function pageHistory(kind, start) {
   expect(['eval', 'eval.run', 'eval.run.output_item'].includes(kind), 'object');
+  const parent = record(start) ? parentIds(kind, start) : undefined;
+  const after = parent ? start.after : start;
+  expect(after === undefined || isString(after), 'after');
+  return {parent, after, seen: new Set(after ? [after] : [])};
+}
+
+function bindParent(history, parent) {
+  history.parent ??= parent;
+  expect(parent.length === history.parent.length, 'object');
+  for (const [index, id] of parent.entries()) {
+    expect(id === history.parent[index], index ? 'run_id' : 'eval_id');
+  }
+}
+
+async function checkedPage(kind, request, history) {
   const response = await request.asResponse();
   const page = await response.json();
   expect(record(page) && page.object === 'list', 'object');
   expect(Array.isArray(page.data), 'data');
   expect(typeof page.has_more === 'boolean', 'has_more');
-  for (const item of page.data) checkedResource(kind, item);
+  // Bind an explicit scope, the actual URL (when exposed by fetch), and the
+  // records to the same collection for the lifetime of this traversal.
+  const url = response.url ? new URL(response.url) : undefined;
+  const requested = requestedParent(url);
+  if (requested) bindParent(history, requested);
+  const after = url?.searchParams.get('after');
+  if (url && history.after) expect(after === history.after, 'after');
+  const {seen} = history;
+  if (after) seen.add(after);
+  for (const item of page.data) {
+    checkedResource(kind, item);
+    bindParent(history, parentIds(kind, item));
+    expect(!seen.has(item.id), item.id === page.last_id ? 'last_id' : 'id');
+    seen.add(item.id);
+    if (kind === 'eval.run.output_item') {
+      // q4t commits one output per source row. The numeric index and the
+      // string record ID cannot collide in the same Set.
+      expect(isCount(item.datasource_item_id) && !seen.has(item.datasource_item_id), 'datasource_item_id');
+      seen.add(item.datasource_item_id);
+    }
+  }
   expect(page.first_id === (page.data.at(0)?.id ?? ''), 'first_id');
   expect(page.last_id === (page.data.at(-1)?.id ?? ''), 'last_id');
   expect(page.data.length > 0 || !page.has_more, 'has_more');
   return page;
 }
 
-export async function* iterEvalPages(kind, list, after) {
-  const seen = new Set(after === undefined ? [] : [after]);
+export async function readEvalPage(kind, request, start) {
+  return checkedPage(kind, request, pageHistory(kind, start));
+}
+
+export async function* iterEvalPages(kind, list, start) {
+  const history = pageHistory(kind, start);
   for (;;) {
-    const page = await readEvalPage(kind, list(after));
-    if (page.data.length) {
-      expect(!seen.has(page.last_id), 'last_id');
-      seen.add(page.last_id);
-    }
+    const page = await checkedPage(kind, list(history.after), history);
+    const more = page.has_more;
+    history.after = page.last_id;
     yield page;
-    if (!page.has_more) return;
-    after = page.last_id;
+    if (!more) return;
   }
 }

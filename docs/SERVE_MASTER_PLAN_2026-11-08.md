@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A12、Q01 和 Q02 的 Evals 分页读取
+
+[Evals 分页读取](evidence/serve-eval-page-identity-20261217/README.md)通过 L1。Python 同步、异步和 Node 在交出整页前拒绝重复记录、重复源行和其他运行的结果。六版 SDK 修复 178 次误收，既有评分的 228 次判定保持一致。独立包 `b0c15e5121c8` 可与现有服务搭配。设备 rev792 和回退包未变。
+
 ## A01、A08、Q01 和 Q02 的 Evals 数据源过滤
 
 [Evals 存量筛选](evidence/serve-eval-stored-filters-20261217/README.md)通过 Thor L2。非法样本上限和时间戳在查询前拒绝，Responses 的温度和 top_p 按原十进制值匹配。18 项主机回归、一次启动和 20 条原生 TLS 请求通过。已创建的快照保持原样，rev792 尚未包含修复。

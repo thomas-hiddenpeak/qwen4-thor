@@ -69,5 +69,127 @@ await next.next();
 await assert.rejects(next.next(), /last_id/);
 const missing = rows.find(r => r.status === 404 && r.path.endsWith(item.eval_id));
 await assert.rejects(readEvalResource('eval', actor([missing]).evals.retrieve(item.eval_id)), OpenAI.NotFoundError);
+
+const fixture = new URL('../../tests/fixtures/eval_score_reader_records.json', import.meta.url);
+const {runs, output_items: [a, b, c, d]} = JSON.parse(readFileSync(fixture));
+function pageOf(data, has_more = false) {
+  return {object: 'list', data, has_more, first_id: data[0].id, last_id: data.at(-1).id};
+}
+const cases = [
+  ['filtered descending', undefined, [[d, c], [a]], 2],
+  ['resumed', a.id, [[b, c], [d]], 2],
+  ['same page', undefined, [[a, a, b]], 0],
+  ['wrong initial run', undefined, [[{...a, run_id: 'elsewhere'}]], 0],
+  ['wrong initial eval', undefined, [[{...a, eval_id: 'elsewhere'}]], 0],
+  ['after in middle', a.id, [[b, a, d]], 0],
+  ['earlier page', undefined, [[a, b], [c], [a, d]], 2],
+  ['same ID new index', undefined, [[a, b], [{...c, id: a.id}, d]], 1],
+  ['same index new ID', undefined, [[a, b], [{...c, datasource_item_id: 0}, d]], 1],
+  ['wrong next run', undefined, [[a], [{...b, run_id: 'elsewhere'}]], 1],
+  ['wrong next eval', undefined, [[a], [{...b, eval_id: 'elsewhere'}]], 1],
+  ['negative index', undefined, [[{...a, datasource_item_id: -1}]], 0],
+  ['unsafe index', undefined, [[{...a, datasource_item_id: 2**53}]], 0],
+];
+const mismatches = [];
+for (const [name, initial, groups, accepted] of cases) {
+  const received = [];
+  let calls = 0;
+  const items = new OpenAI({apiKey: 'offline', baseURL: 'http://localhost/proxy/v1', maxRetries: 0,
+    fetch: async (input, init) => {
+      const url = new URL(input);
+      if (url.protocol === 'data:') return fetch(input, init);
+      assert.equal(init.method, 'GET');
+      assert.equal(url.pathname, '/proxy/v1/evals/' + a.eval_id + '/runs/' + a.run_id + '/output_items');
+      assert.equal(url.searchParams.get('after'), calls ? groups[calls - 1].at(-1).id : initial ?? null);
+      const body = pageOf(groups[calls++], calls < groups.length);
+      const result = Response.json(body);
+      // Custom fetch implementations may omit the URL. Cover both forms.
+      if (!name.includes('next')) Object.defineProperty(result, 'url', {value: url.href});
+      return result;
+    }}).evals.runs.outputItems;
+  const list = after => items.list(a.run_id, {eval_id: a.eval_id, after, limit: 3,
+    order: name.includes('descending') ? 'desc' : 'asc'});
+  let rejected = false;
+  try {
+    for await (const page of iterEvalPages('eval.run.output_item', list, initial)) received.push(page.data);
+  } catch (error) {
+    if (!(error instanceof TypeError && error.message.startsWith('Invalid Evals response field '))) throw error;
+    rejected = true;
+  }
+  assert.equal(calls, groups.length, name);
+  if (rejected !== (accepted < groups.length)) mismatches.push(name);
+  else assert.deepEqual(received, groups.slice(0, accepted), name);
+}
+const standalone = [
+  ['eval', [definition.reply, definition.reply]],
+  ['eval.run', [runs[0], {...runs[1], eval_id: 'different'}]],
+  ['eval.run', [runs[0], runs[0], runs[1]]],
+  ['eval.run.output_item', [a, {...b, id: ''}, c]],
+  ['eval.run.output_item', [a, {...b, eval_id: 'different'}]],
+  ['eval.run.output_item', [a, {...b, run_id: 'different'}]],
+  ['eval.run.output_item', [a, {...b, datasource_item_id: 0}]],
+];
+for (const [i, [kind, records]] of standalone.entries()) {
+  try {
+    await readEvalPage(kind, {asResponse: async () => Response.json(pageOf(records))});
+    mismatches.push('single page ' + i);
+  } catch (error) {
+    assert.match(error.message, /^Invalid Evals response field /);
+  }
+}
+assert.deepEqual(mismatches, []);
+
+// SDK-compatible fetch responses with and without a final URL.
+const runRequest = (data, more, suffix) => ({asResponse: async () => {
+  const response = Response.json(pageOf(data, more));
+  if (suffix !== undefined) Object.defineProperty(response, 'url', {
+    value: 'http://localhost/prefix/evals/' + a.eval_id + '/runs' + suffix,
+  });
+  return response;
+}});
+await assert.rejects(readEvalPage('eval.run',
+  runRequest([{...runs[0], eval_id: 'other'}], false, '')), /eval_id/);
+await assert.rejects(readEvalPage('eval.run',
+  runRequest(runs, false, '?after=' + runs[1].id)), /field id/);
+const switched = iterEvalPages('eval.run', after => after
+  ? runRequest([{...runs[1], eval_id: 'other'}], false)
+  : runRequest([runs[0]], true));
+await switched.next();
+await assert.rejects(switched.next(), /eval_id/);
+const skipped = iterEvalPages('eval.run', () => runRequest([runs[2]], false, '?after=' + runs[1].id),
+  runs[0].id);
+await assert.rejects(skipped.next(), /after/);
+const scope = {eval_id: a.eval_id, run_id: a.run_id, after: a.id};
+const noUrl = records => ({asResponse: async () => Response.json(pageOf(records))});
+assert.deepEqual(await readEvalPage('eval.run.output_item', noUrl([b]), scope), pageOf([b]));
+await assert.rejects(readEvalPage('eval.run.output_item', noUrl([a, b]), scope), /field id/);
+await assert.rejects(readEvalPage('eval.run.output_item', noUrl([b]), {eval_id: a.eval_id}), /run_id/);
+await assert.rejects(readEvalPage('eval.run', runRequest([runs[0]], false),
+  {eval_id: 'elsewhere'}), /eval_id/);
+for (const field of ['eval_id', 'run_id']) {
+  let requests = 0;
+  const changed = iterEvalPages('eval.run.output_item', after => {
+    assert.equal(after, a.id);
+    requests++;
+    return noUrl([{...b, [field]: 'other'}]);
+  }, scope);
+  await assert.rejects(changed.next(), new RegExp(field));
+  assert.equal(requests, 1);
+}
+const independent = () => iterEvalPages('eval.run', after => after
+  ? runRequest([runs[2]], false, '?after=' + after) : runRequest(runs.slice(0, 2), true, ''));
+const branches = [independent(), independent()];
+for (const branch of branches) {
+  const {value} = await branch.next();
+  assert.equal(value.last_id, runs[1].id);
+  value.last_id = 'changed-by-caller';
+  value.has_more = false;
+}
+for (const branch of branches) {
+  assert.deepEqual((await branch.next()).value, pageOf([runs[2]]));
+  assert.equal((await branch.next()).done, true);
+}
 console.log(JSON.stringify({version, calls: sent, verified_pages: actual.length,
+  identity_scenarios: cases.length + standalone.length,
+  independent_iterators: branches.length, bound_run_requests: true, explicit_scope: true,
   malformed_pages: invalid.length, malformed_posts: 4, repeated_cursor: true, foreign_status: 404}));

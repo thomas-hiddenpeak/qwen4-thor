@@ -3,6 +3,7 @@ from itertools import islice
 from math import isfinite
 from threading import Lock
 from typing import Generic, Literal, TypeVar
+from urllib.parse import unquote, urlsplit
 
 import pydantic
 from openai import BaseModel
@@ -100,12 +101,51 @@ ItemT = TypeVar("ItemT", bound=EvalDefinition | EvalRun | EvalOutputItem)
 _cursor_lock = Lock()
 
 
+def _parent(item):
+    if item.object == "eval":
+        return ()
+    if item.object == "eval.run":
+        return (item.eval_id,)
+    return item.eval_id, item.run_id
+
+
+def _requested_parent(url):
+    # SDK base URLs may include a reverse proxy prefix.
+    parts = urlsplit(str(url)).path.rstrip("/").split("/")
+    if (len(parts) >= 5 and parts[-5] == "evals" and parts[-3] == "runs"
+            and parts[-1] == "output_items"):
+        return unquote(parts[-4]), unquote(parts[-2])
+    if len(parts) >= 3 and parts[-3] == "evals" and parts[-1] == "runs":
+        return (unquote(parts[-2]),)
+    if parts[-1] == "evals":
+        return ()
+    return None
+
+
 def _check_cursors(items, first_id, last_id, has_more):
     if items:
         if not first_id or not last_id or (first_id, last_id) != (items[0].id, items[-1].id):
             raise ValueError("Evals page cursors do not match its first and last records")
     elif first_id or last_id or has_more:
         raise ValueError("An empty Evals page cannot have a continuation or record IDs")
+    parent = _parent(items[0]) if items else ()
+    if not all(parent):
+        raise ValueError("Empty Evals page parent ID")
+    keys = {}
+    for item in items:
+        if _parent(item) != parent:
+            raise ValueError("Inconsistent Evals page parent")
+        if not isinstance(item.id, str) or not item.id or item.id in keys:
+            raise ValueError("Missing or repeated Evals record ID")
+        keys[item.id] = None
+        if item.object == "eval.run.output_item":
+            # q4t atomically commits one output for each source row. The integer
+            # row index and the string resource ID occupy disjoint key spaces.
+            index = item.datasource_item_id
+            if type(index) is not int or not 0 <= index < 2**53 or index in keys:
+                raise ValueError("Invalid or repeated Evals datasource_item_id")
+            keys[index] = None
+    return parent, keys
 
 
 class _EvalCursorFields(BaseModel):
@@ -113,7 +153,8 @@ class _EvalCursorFields(BaseModel):
     first_id: pydantic.StrictStr
     last_id: pydantic.StrictStr
     has_more: pydantic.StrictBool
-    _cursors: dict[str, None] = pydantic.PrivateAttr(default_factory=dict)
+    _parent_ids: tuple[str, ...] = pydantic.PrivateAttr(default=())
+    _cursors: dict[str | int, None] = pydantic.PrivateAttr(default_factory=dict)
     _cursor_count: int = pydantic.PrivateAttr(default=0)
 
     def next_page_info(self):
@@ -124,24 +165,36 @@ class _EvalCursorFields(BaseModel):
     def _set_private_attributes(self, *args, **kwargs):
         # The SDK binds the original request here for both raw and subsequent pages.
         super()._set_private_attributes(*args, **kwargs)
+        # Non-strict SDK construction can skip the pydantic validators.
+        self._parent_ids, self._cursors = _check_cursors(
+            self.data, self.first_id, self.last_id, self.has_more)
+        parent = _requested_parent(self._options.url)
+        if self.data and parent is not None and self._parent_ids != parent:
+            raise ValueError("Evals page does not belong to the requested parent")
         after = (self._options.params or {}).get("after")
-        if self.data and self.last_id == after:
-            raise ValueError("Evals returned a repeated continuation cursor")
-        self._cursors = dict.fromkeys(cursor for cursor in (after, self.last_id)
-                                      if isinstance(cursor, str) and cursor)
+        if isinstance(after, str) and after:
+            if after in self._cursors:
+                raise ValueError("Evals returned a repeated continuation cursor")
+            self._cursors[after] = None
         self._cursor_count = len(self._cursors)
 
     def _continue_with(self, page):
         if not page.data:
             return page
+        if page._parent_ids != self._parent_ids:
+            raise ValueError("Evals page parent changed during pagination")
+        if (page._options.params or {}).get("after") != self.last_id:
+            raise ValueError("Evals continuation lost its previous cursor")
         with _cursor_lock:
             cursors = self._cursors
             if len(cursors) > self._cursor_count:
                 # An explicit retry from an earlier page starts an independent branch.
                 cursors = dict.fromkeys(islice(cursors, self._cursor_count))
-            if page.last_id in cursors:
+            # Only the request's own cursor is expected to be in both maps.
+            # Check the entire page before committing anything to a shared branch.
+            if any(key != self.last_id and key in cursors for key in page._cursors):
                 raise ValueError("Evals returned a repeated continuation cursor")
-            cursors[page.last_id] = None
+            cursors.update(page._cursors)
             page._cursors = cursors
             page._cursor_count = len(cursors)
         return page
