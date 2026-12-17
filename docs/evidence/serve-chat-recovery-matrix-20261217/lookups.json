@@ -1,0 +1,1334 @@
+{
+  "python-2.8.1": {
+    "lookup_sync": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    },
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  },
+  "python-2.33.0": {
+    "lookup_sync": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    },
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  },
+  "python-3.42.1": {
+    "lookup_sync": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    },
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  },
+  "python-3.55.1": {
+    "lookup_sync": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    },
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  },
+  "node-6.34.0": {
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  },
+  "node-7.47.0": {
+    "lookup_async": {
+      "json-explicit": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-276fbd925d44eb5ca4363c50238d5603",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "a56278e5f6af6110e9eb7b04f10dc8ae7864d57ceefa391bb64ef34897ce8ec7"
+      },
+      "sse-explicit": {
+        "calls": [
+          {
+            "body": "a7ec317cc25d0512b9e42738687cb13d297ff45df1e0d76087bc8f3b7970d444",
+            "key": "3041ff3fbbecef339154b96bc590a29d7512de9ac3190241e9f8e9afab6a8f0e",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-1730892f8ca36858c19075d3bb640978",
+          "finish": "stop",
+          "text": "42",
+          "tool": null,
+          "usage": [
+            83,
+            3,
+            86
+          ]
+        },
+        "wire": "49d1ffa6a4a07350a9bb7f5143e01d2917eef331dca1e5be0d1dbcbe8b1d812b"
+      },
+      "tool-lookup": {
+        "calls": [
+          {
+            "body": "ae8ea91011e97862a8a1b0b4ddc19c14e35ae7a504881c8fc51550097779e3b2",
+            "key": "e914227180777de4cfa24c0ec921e4660e07455cfd610fe23fb35690cfa6bff6",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24",
+          "finish": "tool_calls",
+          "text": "",
+          "tool": [
+            "call_chatcmpl-auto-8c6ba71bc193d1c2b3689dcf54fd1c24_0",
+            "read_release_record",
+            "{}"
+          ],
+          "usage": [
+            345,
+            18,
+            363
+          ]
+        },
+        "wire": "b67490417cb66e2bf2d37b1e710ffd10f0b485e27634c959be44bd33ceaab7d7"
+      },
+      "answer-lookup": {
+        "calls": [
+          {
+            "body": "3608020db77a7bd14806d1afc6e3615a7dad772025ebd931f2df526b6472bc2c",
+            "key": "d10790a30a6c9f627b312653a9a115cd844a651751f7fe0769e3555c8dc3c1c5",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "id": "chatcmpl-auto-9b4b4487ad762a9c167334990ec6fc2f",
+          "finish": "stop",
+          "text": "792",
+          "tool": null,
+          "usage": [
+            151,
+            4,
+            155
+          ]
+        },
+        "wire": "d562be4e2da3550df3c1826ec0850a0f01f7e5d27dd5b1233f676cded964d6ed"
+      },
+      "foreign-query": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "missing": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "15dbb2c4361b809a46b847b3b6c071f3c27c096057d31c45351902b79fe39efd",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      },
+      "deleted": {
+        "calls": [
+          {
+            "body": "e83fed13c2a8da95cf462d64191c377b8e27f6b050b77d3857cbe00a86c83a3e",
+            "key": "bb5bd7e9159adc711efe869c33e4733a5b3c292b757500f2806b524b4fa239ff",
+            "retry": "0"
+          }
+        ],
+        "result": {
+          "status": 409,
+          "code": "stored_write_outcome_unknown"
+        },
+        "wire": "36b3dde9dfc683b544742fac2eb3d83327b063449d4b2d61e1d625e61c9b2d4b"
+      }
+    }
+  }
+}

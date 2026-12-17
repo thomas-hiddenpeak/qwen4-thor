@@ -1,5 +1,9 @@
 # 当前状态（2026-12-17）
 
+## Chat 和 Responses 创建恢复矩阵
+
+新版[创建恢复矩阵](evidence/serve-chat-recovery-matrix-20261217/README.md)保留原 176 行，复用 12 组 Chat 带键重试，新增 70 次官方 SDK 显式查询回放。四版 Python 同步、异步和两版 Node 均只发一次请求。30 次正常完成、10 次返回工具、30 次按预期返回 409。本次 L1 未新增设备请求或部署。设备 rev794 和独立客户端 `e553aeb73ebf` 不变。
+
 ## 已存 Chat 消息的角色与正文
 
 仓库内 [Chat 分页校验器](evidence/serve-stored-message-roles-20261217/README.md)拒绝角色不符的拒答或音频引用、缺少正文的普通消息、空分段及超长名称。四版 Python SDK 保留 44 次有效读取，拒绝此前误收的 80 次异常读取。112 项定向合同通过。这是 L1 源码更新，独立八文件包和设备 rev794 保持原样。
