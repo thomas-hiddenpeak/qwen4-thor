@@ -326,7 +326,8 @@
         "evidence/serve-stored-tool-fields-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-stored-page-cursors-20261217/README.md",
-        "evidence/serve-async-stored-history-20261217/README.md"
+        "evidence/serve-async-stored-history-20261217/README.md",
+        "evidence/serve-sync-stored-budget-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5648,7 +5649,8 @@
         "evidence/serve-async-stored-history-20261217/README.md",
         "evidence/serve-file-receipt-handoff-20261217/README.md",
         "evidence/serve-file-list-memory-20261217/README.md",
-        "evidence/serve-file-page-recovery-20261217/README.md"
+        "evidence/serve-file-page-recovery-20261217/README.md",
+        "evidence/serve-sync-stored-budget-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12198,7 +12200,8 @@
         "evidence/serve-file-recovery-matrix-20261217/README.md",
         "evidence/serve-stored-page-cursors-20261217/README.md",
         "evidence/serve-async-stored-history-20261217/README.md",
-        "evidence/serve-file-page-recovery-20261217/README.md"
+        "evidence/serve-file-page-recovery-20261217/README.md",
+        "evidence/serve-sync-stored-budget-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18442,7 +18445,8 @@
         "evidence/serve-async-stored-history-20261217/README.md",
         "evidence/serve-file-receipt-handoff-20261217/README.md",
         "evidence/serve-file-list-memory-20261217/README.md",
-        "evidence/serve-file-page-recovery-20261217/README.md"
+        "evidence/serve-file-page-recovery-20261217/README.md",
+        "evidence/serve-sync-stored-budget-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20882,7 +20886,8 @@
         "evidence/serve-release-receipt-discovery-20261217/README.md",
         "evidence/serve-file-receipt-handoff-20261217/README.md",
         "evidence/serve-file-list-memory-20261217/README.md",
-        "evidence/serve-file-page-recovery-20261217/README.md"
+        "evidence/serve-file-page-recovery-20261217/README.md",
+        "evidence/serve-sync-stored-budget-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36606,6 +36611,22 @@
           "offline_cases": 336,
           "simulated_get_attempts": 432,
           "async_inflight_cancellations": 6,
+          "whole_task_complete": false
+        },
+        "sync_stored_budget": {
+          "level": 1,
+          "verification": "evidence/serve-sync-stored-budget-20261217/change-validation.json",
+          "evidence": "evidence/serve-sync-stored-budget-20261217/README.md",
+          "source_base": "eef15925758ab0c1e4bfc7942b3dd873ed204de1",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "sdk_versions": 4,
+          "reader_tests": 49,
+          "paired_sync_cases": 40,
+          "async_cases": 48,
+          "mock_sync_gets_before": 72,
+          "mock_sync_gets_after": 68,
+          "mock_async_gets": 72,
           "whole_task_complete": false
         }
       }
