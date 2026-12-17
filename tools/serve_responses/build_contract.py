@@ -1451,6 +1451,23 @@ def add_openapi(paths, response, error):
             operation['description'] = 'q4t native Prompt registry, scoped to authenticated client. Immutable versions; revision-conditional append/default selection; durable effective request snapshots. Does not access hosted prompt accounts.'
         paths.setdefault(path, {})[method] = operation
 
+    # Skills and container uploads can start streaming during header admission.
+    # Ordinary file creation keeps its separate receipt protocol.
+    for path, operations in paths.items():
+        if not (path.startswith(('/v1/skills', '/v1/containers')) or path == '/v1/files/{file_id}'):
+            continue
+        for method in ('post', 'delete'):
+            if method not in operations:
+                continue
+            op = operations[method]
+            op['parameters'].append(dict(name='X-Stainless-Retry-Count', **{'in':'header'},
+                required=False, schema=dict(type='integer', minimum=0, maximum=4294967295),
+                description='Omission or zero starts a write. A positive count stops the request '
+                            'before staging file data, publishing a version or deleting a resource.'))
+            op['responses']['409'] = response(error,
+                'Marked retries return stored_write_outcome_unknown with X-Should-Retry false. '
+                'Check the current resource before repeating a write. Other conflicts may also return 409.')
+
     # Keyed creates return the current resource on recovery. This is also a
     # success response when the original creation was acknowledged with 201.
     binary_writes = ('/v1/files', '/v1/uploads', '/v1/uploads/{upload_id}/parts')

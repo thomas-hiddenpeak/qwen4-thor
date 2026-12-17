@@ -403,11 +403,21 @@ def vector_writes(verb):
                  and not path.endswith(('/search', '/cancel')))
 
 
-RETRY_POSTS = STORED_POSTS + registry_writes('POST') + vector_writes('POST') + (
+def file_resource_writes(verb):
+    return tuple(path for method, path, _ in APPLICATION_ROUTES if method == verb
+                 and (path.startswith(('/v1/skills', '/v1/containers')) or
+                      (verb == 'DELETE' and path == '/v1/files/{file_id}')))
+
+
+def unkeyed_writes(verb):
+    return registry_writes(verb) + vector_writes(verb) + file_resource_writes(verb)
+
+
+RETRY_POSTS = STORED_POSTS + unkeyed_writes('POST') + (
     '/v1/agents/sessions', '/v1/agents/sessions/{session_id}',
     '/v1/agents/environments/{environment_id}/files',
 )
-RETRY_DELETES = registry_writes('DELETE') + vector_writes('DELETE') + (
+RETRY_DELETES = unkeyed_writes('DELETE') + (
     '/v1/chat/completions/{completion_id}', '/v1/conversations/{conversation_id}',
     '/v1/conversations/{conversation_id}/items/{item_id}',
     '/v1/agents/sessions/{session_id}',

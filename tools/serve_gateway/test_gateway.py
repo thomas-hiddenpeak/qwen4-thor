@@ -181,7 +181,7 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
             for header, variable, total in (
-                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 70),
+                    ('X-Stainless-Retry-Count', 'x_stainless_retry_count', 80),
                     ('Idempotency-Key', 'idempotency_key', 15)):
                 rules = re.findall(r'"~(.*?)" \$http_' + variable + ';', text)
                 self.assertEqual(len(rules), total)
@@ -203,7 +203,9 @@ class GatewayTests(unittest.TestCase):
                             'assistant_id': 'asst_a', 'thread_id': 'thread_a',
                             'message_id': 'msg_a', 'webhook_endpoint_id': 'whe_a',
                             'run_id': 'evalrun_one' if template.startswith('/v1/evals/') else 'run_one',
-                            'completion_id': 'chatcmpl-a',
+                            'completion_id': 'chatcmpl-a', 'skill_id': 'skill_a',
+                            'container_id': 'cntr_a', 'version': '1',
+                            'file_id': 'cfile_a' if template.startswith('/v1/containers/') else 'file_a',
                         }.get(m[1], 'obj_1'), template)
                         for method, op in operations.items():
                             if method not in ('get', 'post', 'delete', 'put', 'patch'):
@@ -328,6 +330,17 @@ class WriteHeaderRoutes(unittest.TestCase):
                 ('POST', '/v1/threads/thread_a/runs/run_a/submit_tool_outputs', retry),
                 ('POST', '/v1/threads/thread_a/runs/run_a/cancel', {}),
                 ('DELETE', '/v1/assistants/asst_a', retry),
+                ('POST', '/v1/skills', retry),
+                ('POST', '/v1/skills/skill_a', retry),
+                ('POST', '/v1/skills/skill_a/versions', retry),
+                ('DELETE', '/v1/skills/skill_a/versions/1', retry),
+                ('DELETE', '/v1/skills/skill_a', retry),
+                ('POST', '/v1/containers', retry),
+                ('POST', '/v1/containers/cntr_a/files', retry),
+                ('DELETE', '/v1/containers/cntr_a/files/cfile_a', retry),
+                ('DELETE', '/v1/containers/cntr_a', retry),
+                ('DELETE', '/v1/files/file_a', retry),
+                ('GET', '/v1/files/file_a', {}),
                 ('POST', '/v1/vector_stores', retry),
                 ('POST', '/v1/vector_stores/vs_a/files/file_a', retry),
                 ('DELETE', '/v1/vector_stores/vs_a/files/file_a', retry),

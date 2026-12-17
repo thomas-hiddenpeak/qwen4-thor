@@ -222,6 +222,12 @@ Q4T_TEST(chat_capabilities_files_separates_capacity_storage_and_consumption) {
       q4t::server::ChatCapabilitiesJson("m", false, true), &value));
   const auto* files = value.Find("files");
   Q4T_CHECK(files && files->GetString("profile") == "q4t-files-v1");
+  const auto* retry = value.Find("file_resource_retry");
+  Q4T_CHECK(retry && retry->GetString("header") == "X-Stainless-Retry-Count");
+  Q4T_CHECK(retry->GetString("positive_count") ==
+            "stored_write_outcome_unknown");
+  for (auto field : {"file_delete", "skill_writes", "container_writes"})
+    Q4T_CHECK(retry->GetBool(field));
   for (auto section : {"files", "uploads"}) {
     const auto* group = value.Find(section);
     const auto* receipt = group ? group->Find("creation_receipt") : nullptr;

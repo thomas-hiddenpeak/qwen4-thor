@@ -40,9 +40,11 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[技能、容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)在暂存数据或改变状态前拦截带正数计数的重试。首次写入成功后模拟断线，六版 SDK 的 100 组重试均在 409 后停止，迟到的更新和删除保留了默认版本 2。rev794 对这 10 个操作须关闭 SDK 和代理自动重试。
+
 [向量库写入](evidence/serve-vector-write-retry-20261218/README.md)在创建、更新和删除库，挂接、修改和解绑文件及新建批次时识别自动重试。重挂同一文件后，迟到的删除收到 409，新属性和检索内容保留。搜索和批次取消维持原行为。rev794 对这 7 个操作须关闭 SDK 和代理自动重试。
 
-[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。一次正常 GPU 租约、51 条原生 TLS 请求通过。迟到更新和删除没有影响新线程状态，正常 Chat 回答 794。[写入恢复矩阵](evidence/serve-vector-write-retry-20261218/matrix.csv)现有 1,895 行，覆盖两套 OpenAPI 声明保护头的 70 个写操作和六版 SDK。保留前 1,825 行，新增 70 组[向量库 TLS 重试](evidence/serve-vector-write-retry-20261218/README.md)。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。[此前 40 组工作区与会话真实 SDK 断线测试](evidence/serve-agent-workspace-retry-20261218/README.md)保持有效。
+[40 个应用写操作](evidence/serve-application-write-guard-20261218/README.md)在身份和 Beta 校验后、业务执行前拒绝带正数计数的重试，覆盖自动化、凭据、Webhook、提示词、Assistants 和工具结果等操作。一次正常 GPU 租约、51 条原生 TLS 请求通过。迟到更新和删除没有影响新线程状态，正常 Chat 回答 794。[写入恢复矩阵](evidence/serve-file-resource-retry-20261218/matrix.csv)现有 1,995 行，覆盖两套 OpenAPI 声明保护头的 80 个写操作和六版 SDK。保留前 1,895 行，新增 100 组[文件、技能和容器 TLS 重试](evidence/serve-file-resource-retry-20261218/README.md)。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。[此前 40 组工作区与会话真实 SDK 断线测试](evidence/serve-agent-workspace-retry-20261218/README.md)保持有效。
 
 [可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。
 

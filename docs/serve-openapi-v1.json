@@ -5175,6 +5175,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -5199,6 +5210,34 @@
           },
           "default": {
             "description": "JSON response",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -5861,7 +5900,19 @@
       },
       "post": {
         "operationId": "post_v1_skills",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -5884,6 +5935,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6027,6 +6106,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6051,6 +6141,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6105,6 +6223,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6129,6 +6258,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6242,6 +6399,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6266,6 +6434,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6522,6 +6718,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6546,6 +6753,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6753,7 +6988,19 @@
       },
       "post": {
         "operationId": "post_v1_containers",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
+          }
+        ],
         "responses": {
           "200": {
             "description": "JSON response",
@@ -6776,6 +7023,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -6891,6 +7166,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6941,6 +7227,34 @@
               }
             }
           },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           }
@@ -6961,6 +7275,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -6985,6 +7310,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -7238,6 +7591,17 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "X-Stainless-Retry-Count",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "description": "Omission or zero starts a write. A positive count stops the request before staging file data, publishing a version or deleting a resource."
           }
         ],
         "responses": {
@@ -7262,6 +7626,34 @@
           },
           "default": {
             "description": "Native error; unknown/other-client identities return 404",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Should-Retry": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "false"
+                  ]
+                },
+                "description": "Automatic retries are suppressed when the upstream may have executed this request."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "serve-transport-v1.schema.json#/$defs/http_error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Marked retries return stored_write_outcome_unknown with X-Should-Retry false. Check the current resource before repeating a write. Other conflicts may also return 409.",
             "headers": {
               "X-Request-Id": {
                 "schema": {

@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A11、A12、N05、Q01 和 Q02 的文件资源重试保护
+
+[技能、容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)在暂存数据或改变状态前拦截带正数计数的重试。首次写入成功后模拟断线，六版 SDK 的 100 组重试均在 409 后停止，迟到的更新和删除保留了默认版本 2。[写入恢复矩阵](evidence/serve-file-resource-retry-20261218/matrix.csv)现有 1,995 行，覆盖两套 OpenAPI 声明保护头的 80 个写操作和六版 SDK。保留前 1,895 行，新增 100 组[文件、技能和容器 TLS 重试](evidence/serve-file-resource-retry-20261218/README.md)。rev794 对这 10 个操作须关闭 SDK 和代理自动重试。下次综合发行随已有存储检查核对两包与同版入口的版本保留、迟到删除、文件创建回执及回退。预计增加 5 至 10 分钟，无需单独发行。
+
 ## A08、A11、A12、N05、Q01 和 Q02 的向量库写入恢复
 
 [向量库写入](evidence/serve-vector-write-retry-20261218/README.md)在创建、更新和删除库，挂接、修改和解绑文件及新建批次时识别自动重试。重挂同一文件后，迟到的删除收到 409，新属性和检索内容保留。搜索和批次取消维持原行为。[写入恢复矩阵](evidence/serve-vector-write-retry-20261218/matrix.csv)现有 1,895 行，覆盖两套 OpenAPI 声明保护头的 70 个写操作和六版 SDK。保留前 1,825 行，新增 70 组[向量库 TLS 重试](evidence/serve-vector-write-retry-20261218/README.md)。rev794 对这 7 个操作须关闭 SDK 和代理自动重试。下次综合发行在既有存储窗口核对两包与同版入口的重挂、迟到删除、检索和回退。预计增加 5 至 10 分钟，不单独发行。

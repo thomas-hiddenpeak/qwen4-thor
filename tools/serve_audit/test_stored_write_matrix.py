@@ -387,7 +387,7 @@ class VectorWrites(unittest.TestCase):
             cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
                            for r in csv.DictReader(source)}
 
-    def test_each_declared_write_has_six_clients(self):
+    def test_published_vector_writes_are_retained(self):
         e = matrix.EVIDENCE
         self.assertTrue(self.table.encode().startswith((e/matrix.RESOURCES/'matrix.csv').read_bytes()))
         self.assertEqual((e/matrix.VECTORS/'matrix.csv').read_bytes(), self.table.encode())
@@ -397,17 +397,6 @@ class VectorWrites(unittest.TestCase):
         self.assertTrue(all(r['source']=='cpu_tls_sdk' and r['sdk_access']=='resource'
                             and r['retry_counts']=='0 1' and r['outcome']=='409/'+matrix.UNKNOWN
                             for r in rows[1825:]))
-        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
-        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
-            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
-            endpoints = {(method.upper(), path) for path, entries in paths.items()
-                         for method, op in entries.items() if any(
-                             arg.get('in') == 'header' and arg['name'] in
-                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
-                             for arg in op.get('parameters', []))}
-            self.assertEqual(len(endpoints), 70)
-            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
-                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
 
     def test_vector_retry_cannot_retarget_or_hide_a_failed_delete(self):
         def reject(mutate):
@@ -428,3 +417,75 @@ class VectorWrites(unittest.TestCase):
         reject(lambda r, m, a: a['attempts'][1].update(count='0'))
         reject(lambda r, m, a: a['attempts'][1].update(path='/v1/vector_stores/other'))
         reject(lambda r, m, a: m['sync']['change']['attempts'][0].update(sha256='f'*64))
+
+
+class FileResourceWrites(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        e = matrix.EVIDENCE
+        raw = (e/matrix.FILE_RESOURCES/'tls.json.gz').read_bytes()
+        cls.observed = json.loads(gzip.decompress(raw))
+        cls.table = matrix.with_file_resources(observed=cls.observed)
+        with (e/matrix.METHODS).open(newline='') as source:
+            cls.methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                           for r in csv.DictReader(source)}
+
+    def test_each_declared_write_has_six_clients(self):
+        e = matrix.EVIDENCE
+        self.assertTrue(self.table.encode().startswith((e/matrix.VECTORS/'matrix.csv').read_bytes()))
+        self.assertEqual((e/matrix.FILE_RESOURCES/'matrix.csv').read_bytes(), self.table.encode())
+        rows = list(csv.DictReader(io.StringIO(self.table)))
+        self.assertEqual(len(rows), 1995)
+        added = rows[1895:]
+        self.assertEqual(Counter(r['method'] for r in added), {'POST':50, 'DELETE':50})
+        self.assertEqual(Counter(r['format'] for r in added), {'json':74, 'multipart':26})
+        self.assertEqual(Counter(r['sdk_access'] for r in added),
+                         {'resource':90, 'sdk_post':6, 'sdk_delete':4})
+        self.assertTrue(all(r['source']=='cpu_tls_sdk' and r['retry_counts']=='0 1'
+                            and r['outcome']=='409/'+matrix.UNKNOWN for r in added))
+        writes = {(r['method'], r['path'], r['sdk']) for r in rows if r['method'] != 'GET'}
+        for filename in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((matrix.EVIDENCE.parent/filename).read_bytes())['paths']
+            endpoints = {(method.upper(), path) for path, entries in paths.items()
+                         for method, op in entries.items() if any(
+                             arg.get('in') == 'header' and arg['name'] in
+                             ('X-Stainless-Retry-Count', 'Idempotency-Key')
+                             for arg in op.get('parameters', []))}
+            self.assertEqual(len(endpoints), 80)
+            self.assertEqual(writes, {(method, path, sdk) for method, path in endpoints
+                                      for sdk in matrix.sdk_index(matrix.EVIDENCE)})
+
+    def test_reject_missing_attempts_retargeting_and_incorrect_write_results(self):
+        def reject(mutate):
+            data = deepcopy(self.observed)
+            clients = data['sdk-a']['clients']
+            reports = clients[PYTHON]['reports']['async']
+            mutate(clients, reports, reports['remove_copy']['attempts'])
+            with self.assertRaises(ValueError):
+                list(matrix.file_resource_rows(matrix.sdk_index(matrix.EVIDENCE), self.methods, data))
+        reject(lambda c, r, a: c.pop(NODE))
+        reject(lambda c, r, a: r.pop('version'))
+        reject(lambda c, r, a: a.append(a[-1]))
+        reject(lambda c, r, a: a[1].update(count='0'))
+        reject(lambda c, r, a: a[1].update(path='/v1/containers/other/files/id'))
+        reject(lambda c, r, a: a[1].update(stop=[]))
+        reject(lambda c, r, a: a[1].update(status=200))
+        reject(lambda c, r, a: a[1]['reply']['error'].update(code='wrong_error'))
+        reject(lambda c, r, a: a[0]['reply'].update(deleted=False))
+        reject(lambda c, r, a: r['default']['attempts'][0]['reply'].update(default_version='1'))
+        reject(lambda c, r, a: r['default']['attempts'][1].update(body='e30='))
+
+    def test_reject_multipart_field_or_content_drift_on_either_send(self):
+        import base64
+        for name, before, after in [('skill', b'name="files"', b'name="other"'),
+                                    ('version', b'PK', b'XX'), ('copy', b'release.txt', b'bad.txt')]:
+            for index in (0, 1):
+                data = deepcopy(self.observed)
+                reports = data['sdk-a']['clients'][PYTHON]['reports']['sync']
+                attempt = reports[name]['attempts'][index]
+                body = base64.b64decode(attempt['body'])
+                self.assertIn(before, body)
+                attempt['body'] = base64.b64encode(body.replace(before, after, 1)).decode()
+                with self.assertRaises(ValueError):
+                    list(matrix.file_resource_rows(matrix.sdk_index(matrix.EVIDENCE),
+                                                   self.methods, data))

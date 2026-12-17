@@ -703,6 +703,129 @@ def with_vectors(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+FILE_RESOURCES = 'serve-file-resource-retry-20261218'
+SKILL = '/v1/skills/{skill_id}'
+CONTAINER = '/v1/containers/{container_id}'
+FILE_WRITES = {
+    'skill': '/v1/skills', 'version': SKILL+'/versions', 'default': SKILL,
+    'remove_version': SKILL+'/versions/{version}', 'remove_skill': SKILL,
+    'container': '/v1/containers', 'copy': CONTAINER+'/files',
+    'remove_copy': CONTAINER+'/files/{file_id}', 'remove_container': CONTAINER,
+    'remove_file': '/v1/files/{file_id}',
+}
+
+
+def check_upload(attempt, field, filename, content):
+    # MIME boundaries can change on each SDK attempt. Verify the actual part.
+    import base64
+    from email import policy
+    from email.parser import BytesParser
+
+    header = attempt['content_type']
+    require(header.startswith('multipart/form-data;') and '\r' not in header and '\n' not in header,
+            'Expected an SDK multipart upload')
+    message = BytesParser(policy=policy.default).parsebytes(
+        b'Content-Type: '+header.encode()+b'\r\n\r\n'+base64.b64decode(attempt['body'], validate=True))
+    parts = list(message.iter_parts())
+    require(not message.defects and len(parts)==1, 'Incomplete or extra multipart data')
+    part = parts[0]
+    require(not part.defects and part.get_content_disposition()=='form-data' and
+            part.get_param('name', header='content-disposition') == field and
+            part.get_filename()==filename and part.get_payload(decode=True)==content,
+            'Changed SDK upload')
+
+
+def file_resource_rows(versions, methods, observed):
+    import base64
+
+    # The original Python 2.33 call omitted the ZIP. Its corrected resource
+    # call is isolated in sdk-c, with sdk-b preserved exactly as captured.
+    batches = [observed[k] for k in ('sdk-a','sdk-b','sdk-c')]
+    require(all(b['closed'] is True for b in batches) and
+            [b['status'] for b in batches] == ['PASS','PENDING','PASS'] and
+            batches[1]['clients'].get('python-2.33.0', False) is None and
+            batches[2]['clients'].keys()=={'python-2.33.0'}, 'Unreconciled skill upload')
+    passed = [(sdk, client, b['inputs'][sdk]) for b in batches for sdk, client in b['clients'].items()
+              if client is not None]
+    require(len(passed)==len(versions) and {s for s,_,_ in passed}==set(versions),
+            'Incomplete file SDK coverage')
+    for sdk, client, inputs in sorted(passed):
+        lang, version = sdk.split('-')
+        modes = {'sync','async'} if lang=='python' else {'async'}
+        require(client['version']==version and client['reports'].keys()==inputs.keys()==modes,
+                'Unexpected file SDK version or mode')
+        for mode in sorted(modes):
+            data = inputs[mode]
+            reports = client['reports'][mode]
+            require(reports.keys()==FILE_WRITES.keys(), 'Incomplete file writes')
+            require(all(len(r['attempts'])==2 for r in reports.values()), 'Unexpected attempt count')
+            first = {key:r['attempts'][0]['reply'] for key,r in reports.items()}
+            skill, box, copy = (first[key]['id'] for key in ('skill','container','copy'))
+            require(first['skill']['name']==first['version']['name']==first['container']['name']==data['name']
+                    and first['skill']['default_version']=='1' and first['version']['skill_id']==skill
+                    and first['default']['id']==skill and first['default']['default_version']=='2'
+                    and first['default']['latest_version']==first['version']['version']=='2'
+                    and first['copy']['container_id']==box and first['copy']['path']=='/mnt/data/release.txt'
+                    and first['copy']['bytes']==len(data['text'].encode()), 'File publication mismatch')
+            for name, template in FILE_WRITES.items():
+                verb = 'DELETE' if name.startswith('remove_') else 'POST'
+                target = template.format(skill_id=skill, version='1', container_id=box,
+                                         file_id=copy if name=='remove_copy' else data['file'])
+                if verb=='DELETE':
+                    result = first[name]
+                    require(result['deleted'] is True and
+                            (result['version']=='1' if name=='remove_version' else
+                             result['id']==target.rsplit('/',1)[-1]), 'Different resource deleted')
+                access = methods.get((verb, template, sdk))
+                generic = sdk=='python-2.8.1' and template.startswith('/v1/skills')
+                require(access==('generic' if generic else 'resource'), 'Changed file SDK method')
+                report = reports[name]
+                initial, retry = report['attempts']
+                require(initial['status']==200 and retry['status']==409 and retry['stop']==['false']
+                        and retry['reply']['error']['code']==report['code']==UNKNOWN,
+                        'Lost file write was repeated or its outcome changed')
+                style = 'json'
+                for count, attempt in enumerate(report['attempts']):
+                    require(attempt['count']==str(count) and attempt['path']==target and
+                            attempt['method']==verb, 'Changed file retry target or counter')
+                    if verb=='DELETE':
+                        require(not attempt['body'], 'Unexpected delete body')
+                    elif name=='copy':
+                        check_upload(attempt, 'file', 'release.txt', data['text'].encode())
+                        style = 'multipart'
+                    elif name in ('skill','version') and not generic:
+                        archive = data['archives'][int(name=='version')]
+                        field = 'files[]' if sdk=='python-2.33.0' else 'files'
+                        check_upload(attempt, field, 'records.zip', base64.b64decode(archive, validate=True))
+                        style = 'multipart'
+                    else:
+                        expected = {'skill':{'files':data['archives'][0]},
+                                    'version':{'files':data['archives'][1]},
+                                    'default':{'default_version':'2'},
+                                    'container':{'name':data['name']}}[name]
+                        require(json.loads(base64.b64decode(attempt['body'], validate=True))==expected,
+                                'Changed JSON file write')
+                yield (verb, template, sdk, 'sdk_'+verb.lower() if generic else 'resource',
+                       'automatic_retry_'+mode, style, 'lost_reply', 'cpu_tls_sdk', 2, '0 1',
+                       '409/'+UNKNOWN, FILE_RESOURCES)
+
+
+def with_file_resources(evidence=EVIDENCE, *, observed=None):
+    prefix = with_vectors(evidence)
+    require(prefix.encode() == (evidence/VECTORS/'matrix.csv').read_bytes(),
+            'Published vector matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source)}
+    if observed is None:
+        observed = bound_record(evidence, FILE_RESOURCES, 'tls.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(
+        file_resource_rows(sdk_index(evidence), methods, observed))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -732,9 +855,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_vectors()
+    table = with_file_resources()
     if opts.check:
-        require((EVIDENCE/VECTORS/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/FILE_RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,
