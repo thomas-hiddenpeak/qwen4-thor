@@ -849,6 +849,8 @@ def schema(graph):
     create['properties']['items'] = dict(type='array', maxItems=20, items=ref('conversation_write_item'))
     root('conversation_create')['properties']['items'] = nullable(
         dict(type='array', maxItems=20, items=ref('conversation_write_item')))
+    root('conversation_create')['x-q4t-conversation-tools'] = 'create'
+    create['x-q4t-conversation-tools'] = 'append'
     for name in ('conversation_create', 'conversation_update'):
         root(name)['properties']['metadata'] = copy.deepcopy(request['properties']['metadata'])
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),

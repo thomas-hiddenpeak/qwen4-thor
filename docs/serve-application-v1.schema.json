@@ -15733,7 +15733,8 @@
         }
       },
       "required": [],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-conversation-tools": "create"
     },
     "1142": {
       "anyOf": [
@@ -15851,7 +15852,8 @@
       "required": [
         "items"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-conversation-tools": "append"
     },
     "1149": {
       "type": "object",

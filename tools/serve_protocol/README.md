@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+检查[会话创建和追加](../../docs/evidence/serve-conversation-batch-results-20261217/README.md)可用 `conversation_create` 和 `conversation_items_create`。有完整历史或原始调用记录时再用 `validate_stored_results`。返回 `False` 表示仍需原生服务解析，历史未知时请勿传入空列表。
+
 [Responses 创建与计数](../../docs/evidence/serve-responses-generation-graph-20261217/README.md#使用)可用 `load_validators()` 返回的 `responses` 和 `input_tokens` 检查。`x-q4t-response-tools` 核对内联声明、命名空间、动态选择及[直接工具结果配对](../../docs/evidence/serve-inline-tool-pairing-20261217/README.md)。直接函数的字符串结果按[调用时的约束](../../docs/evidence/serve-inline-output-values-20261217/README.md)检查。已存或跨程序历史由服务端解析。
 
 [生成结构校验](../../docs/evidence/serve-nested-chat-fields-20261217/README.md)中的 `x-q4t-generation-schema` 核对当前回答或严格函数自己的引用、必填字段、长度、嵌套深度和枚举总量。普通 JSON Schema 库会忽略此扩展。
