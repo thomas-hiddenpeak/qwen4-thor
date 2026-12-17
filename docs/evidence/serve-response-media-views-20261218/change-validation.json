@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Check public media views, page identity and cursor consistency, and conversation append limits across both OpenAPI documents. Reuse the existing native TLS capture.",
+  "inputs": {
+    "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "docs/evidence/serve-response-media-sources-20261218/change-validation.json": "0951c0f6880cb051d184bac8e8f6f819c1e5af3a3cb969ee3c18d0ea1f52bfa6",
+    "docs/evidence/serve-response-media-sources-20261218/wire.json.gz": "e58711c4e73a8ca892e0c20495972428f14cc95485fb097eb9404afd79bbe98b",
+    "docs/serve-application-v1.schema.json": "380121191ea059bf7d72ad6e0a81d503ea3655516fae6aa38763807b478f0413",
+    "docs/serve-openapi-bundle-v1.json": "38bf6845cb0afbcb66623077e6d0fe60714a8b52d189e6885bf30735e535e5ac",
+    "docs/serve-openapi-v1.json": "0095e4ce1931a6dcc546fcb9a0c279ba64b2af6b6162dd303dd06883d123c404",
+    "include/q4t/server/application_routes.h": "51807832ab2075e48f5d5ab8cbab80937cf8406bcdd3ab2162f049bd33569f64",
+    "src/server/conversation_api.cpp": "aacf4fc1f06b4ceb84f8decb18df5e2587a406ec6b6b1e12facc11ed1942b7c9",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/file_input.cpp": "068820bb336b73553d954f343df1c0c5eec65ec05923d05127c33f84486673d7",
+    "src/server/responses_api.cpp": "18ea15f843d164a63669ef736013f70a3c96cd18c23fb796ef06bf53217d4af7",
+    "src/server/responses_input.cpp": "1319f6769fc8dcd2820324a123c10e934d4e76c6358beb349826ef8c0e8a5c30",
+    "src/server/responses_state.cpp": "2d17a9156bfc919bc29dbc22696a14a87b486a5fb0125ddf1862d05531547538",
+    "tests/server_conversation_state_test.cpp": "6e78f00c351165e39aee9a310ae7c22d8eec1a574120b93d475cc38914cf4cbf",
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/examples/chat_client.py": "f7ed572a69f6e4c5d35311944df704cfa8a288f642d94de8bd7386d8bb278da3",
+    "tools/serve_chat_storage/python_client.py": "c517352f76cb854d26f56b0b9d5b11160e0141fa0d9e1830678bba66a2d1a171",
+    "tools/serve_protocol/build_contract.py": "12fca6f99a6e54de175353b14c3d8c05bbd007c1a4dc612514b2efc8e4a34b0f",
+    "tools/serve_protocol/check_contract.py": "a86378c97452fbf2f1de976549a8d77d7a2bff10026e522b0d7f9d4bf0d5910c",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_candidate_inputs.py": "72c28bea4bbc21cfd1fd45cc75127581ef996456671641e178d8b42e6570e0d7",
+    "tools/serve_protocol/test_chat_audio.py": "b80eccac95cca1b1d037c7fc887ad24186446878ff020d367db8acf675dda21c",
+    "tools/serve_protocol/test_file_inputs.py": "75dd17b5f727b569cd39975d96f49ad6090c689e2aef2b89a3fea2d55e7cf895",
+    "tools/serve_protocol/test_generation_schema.py": "47f98345b781ea8282d98c9d416ce89829a58243a26ef3783a791b8f2b42afb5",
+    "tools/serve_protocol/test_history_association.py": "e582def69e4cb9b0b035a769a3b4442c8fc94bffa01c493abdda8cc97b1710c9",
+    "tools/serve_protocol/test_stored_history.py": "64dd99f455d31a87250d1686b78b082293edf9dab207bd432ff1cb19e9ee57db",
+    "tools/serve_responses/build_contract.py": "c7af4c665aea6638efe09aedfbe10d3083d58089747fb7563f9454ce0910736f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-media-views-20261218/README.md": "83a1b28c8b9da4e655d5556de2bf4d44477a277a0bb8c771419b6e5c2760c780",
+    "docs/evidence/serve-response-media-views-20261218/base.txt": "828a27b9be602a2b415ff6991d2b973d964b9b7f2d573a997341be4636aeb9b4",
+    "docs/evidence/serve-response-media-views-20261218/cursors.py": "4f04cfb206a18ca6de99ba4c6fd6613abf24e46a4911ed2631f2e9279192b788",
+    "docs/evidence/serve-response-media-views-20261218/decisions.json.gz": "a8bef92e6d5684a2d7a5954a6f4b76c66df2596cc38da51d3434bee2ed1de38d",
+    "docs/evidence/serve-response-media-views-20261218/reports.json.gz": "1224e4b0108c7a9f325f087515e6cdee908228a843de93250d815176e753dc5a",
+    "docs/evidence/serve-response-media-views-20261218/verify.py": "2bf6e627904a00547ae8376ad409ddd66f77ce520c8c6ebf65496901d8a93749",
+    "docs/evidence/serve-response-media-views-20261218/views.py": "0e1f3263eb2805979d0f0a804717b6da6ee7af988216f49481cf6c256ebfee85"
+  },
+  "verify": "docs/evidence/serve-response-media-views-20261218/verify.py"
+}

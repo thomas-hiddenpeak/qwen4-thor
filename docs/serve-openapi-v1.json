@@ -22506,7 +22506,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "serve-application-v1.schema.json#/$defs/conversation_items"
+                  "$ref": "serve-application-v1.schema.json#/$defs/conversation_append"
                 }
               }
             }
