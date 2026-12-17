@@ -148,8 +148,14 @@ export async function recoverEvalWrite(client, target, request, {key, capabiliti
   if (!record(original) || Object.hasOwn(original, 'q4t_replay_only')) {
     throw new TypeError('Invalid Evals write lookup');
   }
-  const call = client.post(target.slice(3), {
-    headers: {'Idempotency-Key': key}, maxRetries: 0, signal,
+  const path = target.slice(3);
+  if (/[?#]/.test(client.baseURL ?? '') ||
+      (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {}))) ||
+      ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(client.fetchOptions ?? {}, key))) {
+    throw new TypeError('Unexpected SDK override on Evals lookup');
+  }
+  const call = client.post(path, {
+    headers: {'Idempotency-Key': key}, maxRetries: 0, signal, fetchOptions: {redirect: 'error'},
     body: {...original, q4t_replay_only: true},
   });
   const result = await readEvalResource(runs ? 'eval.run' : 'eval', call);

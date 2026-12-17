@@ -221,6 +221,7 @@ export class ResponsePending extends Error {
 export function recoverStoredResponse<R extends Resource = Resource>(
   client: { responses: { create(body: object, options: {
     headers: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+    fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: object,
   options: Pick<ResponseReadOptions, 'responseId' | 'toolHistory' | 'mcpApprovalRequests'> & {
@@ -230,7 +231,8 @@ export function recoverStoredResponse<R extends Resource = Resource>(
 
 interface StoredWriteClient {
   post(path: string, options: {
-    headers: Record<string, string>; maxRetries: number; signal?: AbortSignal; body: object;
+    headers: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+    fetchOptions: { redirect: 'error' }; body: object;
   }): PromiseLike<unknown>;
   withOptions?(options: { maxRetries: number }): StoredWriteClient;
 }
@@ -253,6 +255,7 @@ export function recoverStoredWrite(
 export function retrieveStoredResponse<R extends Resource = Resource>(
   client: { responses: { retrieve(id: string, query: object, options: {
     headers?: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+    fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: object,
   options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests'> & {
@@ -265,6 +268,7 @@ export function cancelBackgroundResponse<R extends Resource = Resource,
   B extends { background: true } = { background: true; [key: string]: unknown }>(
   client: { responses: { cancel(id: string, options: {
     headers?: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+    fetchOptions: { redirect: 'error' };
   }): PromiseLike<unknown> } },
   request: B,
   options: Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests'> & {

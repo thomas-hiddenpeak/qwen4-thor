@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+独立包 `5cd82af47d1f` 的 [Responses 查询、后台取消、会话和 Chat 元数据查回](evidence/serve-sdk-replay-redirects-20261218/README.md)遇到 HTTP 重定向时在首次响应后停止。同版仓库的 Evals 写入查回也有这项保护。481 项 L1 回归和 792 组 SDK 对照通过。120 组正常调用保持成功，600 组跳转未重发，72 组 Node 配置在发送前被拒绝。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。
+
 [Responses 条目错误定位](evidence/serve-item-projection-20261218/README.md)通过 Thor 主机核对。非法工具调用 ID 和四种消息角色的空类型、空状态均指向出错字段。679 条类型向量和 51 组原生对照保持原有接受与拒绝结论，修正 9 处字段路径。六版 SDK 的 510 次内存回放通过。设备 rev794 保持停止，主备包仍返回旧错误路径。
 
 独立包 `b428eaac668c` 对 [Responses 查回、读取和后台取消](evidence/serve-response-control-targets-20261218/README.md)检查 SDK 的隐式查询参数。Python 还会核对 HTTP 客户端给会话和 Chat 写入查回附加的参数。464 项 L1 回归和 304 组新旧包对照通过。82 组保留预期目标，222 组在发送前拒绝。设备 rev794 保持停止，随包客户端未变。删除会话及条目仍须禁用自动重试。

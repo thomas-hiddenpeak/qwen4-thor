@@ -151,6 +151,8 @@ class EvalClientTest(unittest.TestCase):
             self.assertEqual(request.method, 'POST')
             self.assertEqual(request.headers['Idempotency-Key'], options['key'])
             self.assertEqual(json.loads(request.content), dict(body, q4t_replay_only=True))
+            if status == 307:
+                return http.Response(307, headers={'location': '/v1/evals/eval_other'})
             return http.Response(status, json=value)
 
         args = dict(api_key='offline', base_url='http://localhost/v1', max_retries=2)
@@ -189,6 +191,17 @@ class EvalClientTest(unittest.TestCase):
         status, value = 200, rows[2]['reply']
         self.assertEqual(asyncio.run(lookup()).to_dict(), value)
         self.assertEqual(len(calls), 8)
+        status = 307
+        with self.assertRaises(openai.APIStatusError) as error:
+            asyncio.run(lookup())
+        self.assertEqual(error.exception.status_code, status)
+        self.assertEqual(len(calls), 9)
+        for config in (dict(default_query={'extra': '1'}), dict(base_url='http://localhost/v1#extra')):
+            transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply), trust_env=False)
+            with openai.OpenAI(**(args | config), http_client=transport) as client:
+                with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+                    recover_eval_write(client, rows[0]['path'], body, **options)
+        self.assertEqual(len(calls), 9)
         self.assertEqual(body, {'name': 'first'})
 
     def test_page_requires_typed_cursors_for_all_resources(self):

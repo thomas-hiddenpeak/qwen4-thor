@@ -3956,6 +3956,16 @@ function recoveredResource(resource, original, responseId) {
   return resource;
 }
 
+// Fetch can follow a Location even with zero SDK retries. Global fetch
+// options also override the SDK's serialized body and request headers.
+function recoveryOptions(client, signal, responseId) {
+  const defaults = client.fetchOptions ?? {};
+  if (['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(defaults, key))) {
+    throw new ResponseStreamProtocolError('Unexpected SDK fetch override', responseId);
+  }
+  return { maxRetries: 0, signal, fetchOptions: { redirect: 'error' } };
+}
+
 function checkResponseTarget(client, path, responseId) {
   // Ask the SDK for the unprojected target. Only selectors explicitly
   // validated by the caller below may be added to the GET request.
@@ -3985,7 +3995,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
   checkResponseTarget(client, '/responses', responseId);
   const reply = await client.responses.create({ ...original, q4t_replay_only: true },
-    { headers, maxRetries: 0, signal });
+    { headers, ...recoveryOptions(client, signal, responseId) });
   const resource = original.stream
     ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
   recoveredResource(resource, original, responseId);
@@ -4266,13 +4276,13 @@ export async function recoverStoredWrite(client, target, request, { key, capabil
     };
   }
   const reply = await lookup.post(path, {
-    headers: { 'Idempotency-Key': key }, maxRetries: 0, signal,
+    headers: { 'Idempotency-Key': key }, ...recoveryOptions(lookup, signal),
     body: { ...checks.original, q4t_replay_only: true },
   });
   return writeReceipt(reply, checks);
 }
 
-function knownResponse(request, { responseId, multiAgent = false,
+function knownResponse(client, request, { responseId, multiAgent = false,
   toolHistory, mcpApprovalRequests, signal }) {
   if (typeof responseId !== 'string' || !/^resp_[A-Za-z0-9_-]{1,123}$/.test(responseId)) {
     throw new ResponseStreamProtocolError('Expected a stored response ID');
@@ -4282,14 +4292,14 @@ function knownResponse(request, { responseId, multiAgent = false,
   }
   const checks = { request: storedRequest(request, responseId), responseId,
     toolHistory: structuredClone(toolHistory), mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
-  const options = { maxRetries: 0, signal };
+  const options = recoveryOptions(client, signal, responseId);
   if (multiAgent) options.headers = { 'OpenAI-Beta': 'responses_multi_agent=v1' };
   return { checks, options };
 }
 
 /** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
 export async function retrieveStoredResponse(client, request, params = {}) {
-  const { checks, options } = knownResponse(request, params);
+  const { checks, options } = knownResponse(client, request, params);
   const { responseId } = checks;
   const { retrievalInclude = [] } = params;
   if (!Array.isArray(retrievalInclude) || Array.from(retrievalInclude).some(k => !retrievalFields.has(k))) {
@@ -4305,7 +4315,7 @@ export async function retrieveStoredResponse(client, request, params = {}) {
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */
 export async function cancelBackgroundResponse(client, request, params = {}) {
-  const { checks, options } = knownResponse(request, params);
+  const { checks, options } = knownResponse(client, request, params);
   const { request: original, responseId, toolHistory, mcpApprovalRequests } = checks;
   if (original.background !== true) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);

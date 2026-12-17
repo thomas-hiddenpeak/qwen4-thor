@@ -4570,6 +4570,21 @@ def _recovery_client(client, response_id=None):
     if ('?' in base or '#' in base or
             any(isinstance(params, Mapping) and params for params in (sdk, transport))):
         raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
+    # SDK retries and HTTP redirects are independent. The generated
+    # Responses methods do not expose follow_redirects. Set it at the
+    # common request boundary on the disposable SDK copy, never on the
+    # shared HTTP client. Both sync and async clients use these options.
+    request = getattr(lookup, 'request', None)
+    if lookup is client or not callable(request):
+        raise ResponseStreamProtocolError('Expected a private SDK request client', response_id)
+
+    def send_once(cast_to, options, *args, **kwargs):
+        if not hasattr(options, 'follow_redirects'):
+            raise ResponseStreamProtocolError('Cannot disable SDK redirects', response_id)
+        options.follow_redirects = False
+        return request(cast_to, options, *args, **kwargs)
+
+    lookup.request = send_once
     return lookup
 
 

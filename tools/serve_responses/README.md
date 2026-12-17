@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+[Keyed recovery, Responses retrieval and cancellation](../../docs/evidence/serve-sdk-replay-redirects-20261218/README.md) stop on HTTP redirects. Use the final gateway address. Keep method, body, headers and signal out of Node fetchOptions. If a cancellation result is unknown, read the original ID before taking further action. The Evals helpers ship separately from the Chat and Responses archive.
+
 For [Responses lookup, retrieval and cancellation](../../docs/evidence/serve-response-control-targets-20261218/README.md), omit SDK query defaults and Python HTTP client parameters. Keep the gateway path prefix. Put explicit GET selectors in `retrieval_include` or `retrievalInclude`.
 
 For [stored write recovery](../../docs/evidence/serve-client-control-receipts-20261218/README.md), configure a clean SDK base URL without a query or fragment. Path prefixes are supported. Omit SDK query defaults even for unconditional writes. Pass the original target with its exact query to the recovery helper.
