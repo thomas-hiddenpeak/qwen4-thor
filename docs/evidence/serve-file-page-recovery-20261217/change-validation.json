@@ -1,0 +1,27 @@
+{
+  "level": 1,
+  "scope": "Files SDK paging, specific smaller-page retries, cursor validation and cancellation via recorded and synthetic responses",
+  "inputs": {
+    "docs/evidence/serve-file-list-memory-20261217/change-validation.json": "bfeadaf7037f535d592489217b80ae67ec6759adc1d4965793bdbd600bd47bce",
+    "docs/evidence/serve-file-list-memory-20261217/wire.json.gz": "fc36de97f92218d0d5f576aef76c6844b24669be5ffc828a6b00729b0338e3d9",
+    "include/q4t/server/application_routes.h": "8b63c860ec0fe7ff5a4d91823ebc72ebdf90ac91a0da84237e49e5dce17190ac",
+    "src/server/files.cpp": "bf7e473cd93f3d9a46ac6bf097b320471814fda1905c442dc69ba3b4fdfff176",
+    "src/server/files_http.cpp": "545a041eb729eba66a758df821e8a5845f6e47fd0272250d459091aac08ba80a",
+    "src/server/object_worker.cpp": "55e797fd30db8dc26309cb80580b0df5fc9ec4c4c61dc17b0ab0f333f7d853d9",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/files_client.mjs": "a6d8c2160f614154fd57e606b86220cc7080269944d0997fcb3db52db96ccf9d",
+    "tools/serve_responses/files_client.py": "563bd444475d8c4a9fe7a364261ce86133ee05d59e4db322c44ff2bf270d9b61",
+    "tools/serve_responses/files_contract.py": "c81981a735d9ec7ce3d8efad313e37a74285df26b0c03423d9ebcc4cba382baf"
+  },
+  "artifacts": {
+    "docs/evidence/serve-file-page-recovery-20261217/README.md": "72b3206e57dcef1a42475e5b1ea6103aa68b53e578e5db8267b1c9cb43202796",
+    "docs/evidence/serve-file-page-recovery-20261217/base.txt": "fe2ce6cb1999903b8754450d020da43b80312ee6bad285c6a187ca7b744b1cb6",
+    "docs/evidence/serve-file-page-recovery-20261217/cases.py": "279c771bc46e397446256826ca06b3961915514dedbd78d345146019814d7a27",
+    "docs/evidence/serve-file-page-recovery-20261217/clients.json.gz": "5a585cd55e784fa1d1d1934e73969d776ca84179e66574c33acfe120fc474cbc",
+    "docs/evidence/serve-file-page-recovery-20261217/node_sdk.mjs": "88057463931e4588cd31ea4d84e89370b02f33d5b4efcac8f6608c1856c9c00e",
+    "docs/evidence/serve-file-page-recovery-20261217/python_sdk.py": "d937b94faa2c4083b487683a218eb744edb11d2ad5c2e6d146b3ec5ebc93adcf",
+    "docs/evidence/serve-file-page-recovery-20261217/run.py": "33739f98172d3026d38d6654e95fc542928fd0b262443570c2541af073489940",
+    "docs/evidence/serve-file-page-recovery-20261217/verify.py": "e3fe36181832979b581fb16b0717224f4e7d59329c27210f5416e4255146bac5"
+  },
+  "verify": "docs/evidence/serve-file-page-recovery-20261217/verify.py"
+}

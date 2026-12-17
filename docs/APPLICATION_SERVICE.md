@@ -3,6 +3,36 @@
 从[兼容矩阵](#api-兼容矩阵)查字段和行为，从[设备登记](STATUS.md#当前实际默认)查部署身份，
 从[客户端版本](SDK_METHOD_COMPATIBILITY.md)查随包与独立更新。下文带 rev 的条目保留各版本验收时的结论。
 
+### 文件列表自动缩页
+
+在仓库根目录使用现有 OpenAI 客户端。每页处理成功后再持久化 `last_id`，
+重开时把最后一个成功游标作为 `after`，继续使用相同的租户、用途与排序。
+
+```python
+from tools.serve_responses.files_client import iter_file_pages, iter_file_pages_async
+
+for page in iter_file_pages(client, purpose="user_data", limit=100):
+    print([row["id"] for row in page["data"]])
+
+async def list_ids(async_client):
+    async for page in iter_file_pages_async(async_client, purpose="user_data", limit=100):
+        print([row["id"] for row in page["data"]])
+```
+
+```js
+import {iterFilePages} from './tools/serve_responses/files_client.mjs';
+
+for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100})) {
+  console.log(page.data.map(row => row.id));
+}
+```
+
+这两个[仓库内助手](evidence/serve-file-page-recovery-20261217/README.md)仅为当前读取关闭 SDK 自带重试。收到
+`503 file_list_memory_exhausted` 时，首次将页长减半并限制到最多 16 条，
+此后沿用缩小后的页长，再遇同一错误继续减半。单条失败、明确禁止重试或
+其他错误时直接抛出。不会自动从头读取失效游标。Node 可传 `signal` 取消。
+遍历会保留已见 ID，不能保证跨请求快照。旧包 rev794 未提供此错误码。
+
 ### 取消后台任务时内存不足
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。应用须传入原请求并使用原租户。没有收齐流式事件时，查询仅核对实际观察到的片段。
