@@ -49,6 +49,9 @@ struct ChatCreationClaim {
   std::string scope;
   std::string completion_id;
   std::string nonce;
+  // Minted by the server after admission, also for unkeyed Chat. This public
+  // identity can appear before commit on SSE. It never authorizes a replay.
+  std::string history_id = {};
 };
 
 // An empty successful result allows initial planning. A nonempty one is a
@@ -57,12 +60,14 @@ ObjectReply LookupChatCreation(ObjectStore& objects, const StateAccess& access,
                                const std::string& body, std::string_view key,
                                bool sdk_retry, StoredWrite* write,
                                io::Json* stream_options,
-                               OptionalMemoryLease* memory = nullptr);
+                               OptionalMemoryLease* memory = nullptr,
+                               std::string* history_id = nullptr);
 ObjectReply ClaimChatCreation(ObjectStore& objects, const StateAccess& access,
                               const StoredWrite& write, const std::string& id,
                               ChatCreationClaim* claim);
 void SendChatReplay(int fd, const io::Json& completion,
-                    const io::Json& stream_options, const StateAccess& access);
+                    const io::Json& stream_options, const StateAccess& access,
+                    std::string_view history_id = {});
 
 // Stores only actual complete generation results and the original input
 // messages. It never reserves an incomplete completion, executes a model/tool,
@@ -120,9 +125,15 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view key = {},
                                     std::string* history_id = nullptr);
 
-// Versioned detail and input page reads share a history identifier.
+// Creation, keyed replay and versioned reads share a history identifier.
 // This is independent of the private creation receipt and public message IDs.
 namespace detail {
+enum class ResponseState;
+struct WriteOptions;
+bool BeginChatStream(int fd, ResponseState* state, const WriteOptions& options,
+                     std::string_view history_id);
+bool SendChatJson(int fd, const std::string& body, const WriteOptions& options,
+                  std::string_view history_id, bool replay = false);
 bool SendStoredChatPage(int fd, const std::string& body,
                         const StateAccess& access, std::string_view history_id);
 }  // namespace detail

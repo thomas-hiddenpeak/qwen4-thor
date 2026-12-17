@@ -254,6 +254,22 @@ class StoredMessageProjection(unittest.TestCase):
                     bad = dict(last, original_content_parts=[dict(video, video_timestamps=values)])
                     self.assertFalse(check.is_valid(dict(page, data=[first, bad])))
 
+    def test_stored_chat_creation_and_read_share_an_optional_history_header(self):
+        name = 'X-Q4T-Chat-History'
+        for document in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((DOCS / document).read_bytes())['paths']
+            chat = paths['/v1/chat/completions']
+            post = chat['post']['responses']
+            self.assertIn('text/event-stream', post['200']['content'])
+            header = post['200']['headers'][name]
+            self.assertFalse(header.get('required', False))
+            self.assertNotIn(name, post['default'].get('headers', {}))
+            for path in (ENDPOINT, ENDPOINT.removesuffix('/messages')):
+                get = paths[path]['get']['responses']['200']['headers']
+                self.assertEqual(header['schema'], get[name]['schema'])
+            self.assertNotIn(name, chat['get']['responses']['200'].get('headers', {}))
+            self.assertNotIn(name, paths['/v1/completions']['post']['responses']['200']['headers'])
+
     def test_history_condition_only_selects_an_existing_record(self):
         for name in ('stored_chat_item_query', 'stored_chat_messages_query', 'stored_chat_query'):
             validate = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))

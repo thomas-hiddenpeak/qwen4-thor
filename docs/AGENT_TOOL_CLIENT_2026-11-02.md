@@ -18,6 +18,28 @@
 
 ## 从已存 Chat 恢复输入历史
 
+独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。检查 `/v1/capabilities` 中的 `stored_chat.history.create` 和 `keyed_replay`。保存 `X-Q4T-Chat-History`，从首次读取起传 `q4t_history_id`。SSE 响应头只标识拟保存的记录，收到成功终态和 EOF 或核对查回结果后再使用回答。代理需透传该响应头，跨域时在允许的来源下显式暴露它。
+
+下面两段分别演示同一流程。先保存原始 `store=true` 请求和唯一幂等键，`caps` 为已核对的服务能力。把返回的 ID 和历史标识一起存入业务记录。
+
+```python
+saved = api.create_stored_completion(
+    request, key=key, capabilities=caps, with_history_id=True)
+turn = api.stored_turn(saved["completion"].id, request,
+                       expected_history_id=saved["history_id"])
+```
+
+```js
+const saved = await api.createStoredCompletion(request, {
+  key, capabilities: caps, withHistoryId: true,
+});
+const turn = await api.storedTurn(saved.completion.id, request, {
+  expectedHistoryId: saved.historyId,
+});
+```
+
+需要按键查回时分别使用 `recover_stored_completion` 和 `recoverStoredCompletion`。可用同一开关取得历史标识。已知可信标识时再传 `expected_history_id` 或 `expectedHistoryId`。未收到标识、标识不匹配或流不完整时不能据此重发创建。默认不启用新返回格式。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
+
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。异步入口需 Python 3.11 及以上。同步入口在分块之间及返回前检查预算，无法抢占忽略超时的底层传输。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
 
 独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。请传入实际发送的 `messages` 或原始字符串 `prompt`，客户端会在读取前留存副本并推导消息数。显式条数冲突会在发出 GET 前失败。缺少这两项时无法核对原始输入。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
@@ -50,7 +72,7 @@ const { completion, messages, historyId } = await api.storedTurn(
 
 整段历史合计最多 8 个图片或视频项。视频按原始分段计数，帧必须内联。音频另计。读取器只检查图片地址和编码，不访问外部图片。
 
-使用[当前独立包](evidence/serve-stored-turn-inputs-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
+使用[当前独立包](evidence/serve-chat-creation-history-20261217/README.md)或对应源码。以下示例中 api 是已配置的 ChatClient，原请求以 store=true 保存了六条输入。实际调用请传自己的消息数。没有可靠计数时省略该参数。
 
 ```python
 messages = api.stored_messages(completion_id, page_size=3, expected_count=6)

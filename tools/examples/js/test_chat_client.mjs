@@ -722,6 +722,39 @@ test('stored Chat creation and explicit recovery keep the same key and request',
   }
 });
 
+test('creation history requires one header and a complete answer before use', async () => {
+  const tag = 'ab'.repeat(16);
+  for (const stream of [false, true]) {
+    const input = { ...request(stream), store: true };
+    const wire = stream ? encode(streamEvents()) : Buffer.from(JSON.stringify(jsonResponse()));
+    const make = (tags, length = wire.length, data = wire) => client(data, { stream, extraHeaders: [
+      ...tags.map(t => ['x-q4t-chat-history', t]), ['content-length', String(length)],
+    ] });
+    for (const method of ['chat', 'createStoredCompletion', 'recoverStoredCompletion']) {
+      const options = { ...(method === 'chat' ? {} : creationOptions()), withHistoryId: true };
+      const send = ({ api }) => api[method](input, options);
+      const answer = await send(make([tag]));
+      assert.equal(answer.historyId, tag);
+      assert.equal(answer.completion.message.content, '中文710003');
+      for (const tags of [[], [tag, tag], ['A'.repeat(32)], ['bad']]) {
+        const fixture = make(tags);
+        await assert.rejects(send(fixture), ProtocolError);
+        assert.equal(fixture.requests.length, 1);
+      }
+      await assert.rejects(send(make([tag], wire.length + 1)), ProtocolError);
+      await assert.rejects(send(make([tag], wire.length - 6, wire.subarray(0, -6))));
+    }
+    const options = { ...creationOptions(), expectedHistoryId: tag };
+    assert.equal((await make([tag]).api.recoverStoredCompletion(input, options)).message.content, '中文710003');
+    await assert.rejects(make(['b'.repeat(32)]).api.recoverStoredCompletion(input, options), ProtocolError);
+    const { api, requests } = make([tag]);
+    await assert.rejects(api.chat({ ...input, store: false }, { withHistoryId: true }), ProtocolError);
+    await assert.rejects(api.createStoredCompletion(input, options), ProtocolError);
+    await assert.rejects(api.recoverStoredCompletion(input, { ...options, expectedHistoryId: 'bad' }), ProtocolError);
+    assert.equal(requests.length, 0);
+  }
+});
+
 test('Chat recovery compares complete received events before returning a replay or a GET', async () => {
   const input = { ...request(true), store: true };
   const parts = [event({ role: 'assistant' }), event({ content: '中' })];

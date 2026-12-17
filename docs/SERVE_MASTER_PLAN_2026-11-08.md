@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A12、N01、Q01 和 Q02 的首次读取保护
+
+[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
+
 ## A01、A08、Q01 和 Q02 的存储交接准备
 
 [已存 Chat 存储交接预演](evidence/serve-chat-store-handoff-20261217/README.md)通过 L1。分别链接 rev794 主包、新源码和回退包的原生库，完成升级、回退、再升级共 38 次操作。回退包的普通元数据更新保留了新记录的标识，重新升级后查回历史回执未覆盖该更新。rev794 仍不支持历史条件，需保持 ID 唯一。设备保持停止，两包未替换。

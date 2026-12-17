@@ -729,6 +729,8 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
   Q4T_CHECK(history && history->GetString("header") == "X-Q4T-Chat-History" &&
             history->GetString("query") == "q4t_history_id" &&
             !history->GetBool("legacy_tagged", true) &&
+            history->GetBool("create") && history->GetBool("keyed_replay") &&
+            !history->GetBool("sse_header_confirms_commit", true) &&
             history->GetString("mismatch") == "stored_chat_history_changed" &&
             history->GetString("automatic_delete_retry") ==
                 "stored_write_outcome_unknown");

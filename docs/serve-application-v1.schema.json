@@ -71276,7 +71276,7 @@
           "minLength": 32,
           "maxLength": 32,
           "pattern": "^[0-9a-f]{32}$",
-          "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+          "description": "Optional q4t history ID from creation, keyed replay or a stored Chat GET. A different or untagged history returns 409 before mutation."
         }
       },
       "required": [],
@@ -71311,7 +71311,7 @@
           "minLength": 32,
           "maxLength": 32,
           "pattern": "^[0-9a-f]{32}$",
-          "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+          "description": "Optional q4t history ID from creation, keyed replay or a stored Chat GET. A different or untagged history returns 409 before mutation."
         }
       },
       "required": [],

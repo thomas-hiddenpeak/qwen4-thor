@@ -1266,9 +1266,11 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       OptionalMemoryLease memory(optional_memory_);
       auto write = std::make_shared<StoredWrite>();
       io::Json options;
+      std::string history_id;
       auto result = LookupChatCreation(
           *objects_, access, body, headers.stored_write_key,
-          headers.sdk_retry_count != 0, write.get(), &options, &memory);
+          headers.sdk_retry_count != 0, write.get(), &options, &memory,
+          &history_id);
       if (!result.ok()) {
         SendError(fd, result.http_status, result.ClientMessage(),
                   {.suppress_automatic_retry = true}, result.ClientCode(),
@@ -1276,7 +1278,7 @@ void ChatServer::Dispatch(int fd, const std::string& method,
         return;
       }
       if (!result.value.IsNull()) {
-        SendChatReplay(fd, result.value, options, access);
+        SendChatReplay(fd, result.value, options, access, history_id);
         return;
       }
       http->SetResponseWrite(std::move(write));

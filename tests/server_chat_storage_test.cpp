@@ -1627,6 +1627,61 @@ Q4T_TEST(chat_history_legacy_reads_and_receipt_binding) {
   return true;
 }
 
+Q4T_TEST(chat_creation_history_is_bound_before_first_read) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  StoredChats chats(objects);
+  const std::string id = "test_chat", tag(32, 'a');
+  const auto answer = Output(id);
+  ChatCreationClaim claim{Access().scope, id, {}, tag};
+  for (auto bad : {ChatCreationClaim{"client:b", id, {}, tag},
+                   ChatCreationClaim{Access().scope, "other", {}, tag},
+                   ChatCreationClaim{Access().scope, id, {}, "bad"}}) {
+    Q4T_CHECK(!chats.Save(Input(), answer, Access(), {}, nullptr, bad).ok());
+    Q4T_CHECK(chats.Retrieve(id, Access()).http_status == 404);
+  }
+  Q4T_CHECK(Ok(chats.Save(Input(), answer, Access(), {}, nullptr, claim)));
+  std::string actual;
+  Q4T_CHECK(Ok(chats.Retrieve(id, Access(), nullptr, {}, &actual, tag)) &&
+            actual == tag);
+  Q4T_CHECK(Ok(chats.Erase(id, Access())));
+  Q4T_CHECK(Ok(chats.Save(Input(), answer, Access())));
+  Q4T_CHECK(chats.Retrieve(id, Access(), nullptr, {}, &actual, tag).code ==
+                "stored_chat_history_changed" &&
+            actual.empty());
+  return true;
+}
+
+Q4T_TEST(chat_creation_history_header_never_substitutes_for_commit) {
+  const std::string tag(32, 'a');
+  for (bool stream : {true, false}) {
+    const auto capture = [&](std::string_view history) {
+      return CaptureErrorWire(false, [&](int fd) {
+        if (!stream) {
+          detail::SendChatJson(fd, "{}", {}, history);
+          return;
+        }
+        auto* context = detail::HttpResponseContext::Current(fd);
+        if (detail::BeginChatStream(fd, context->State(), {}, history))
+          SendChatStorageError(fd, 503, "uncertain", "object_commit_unknown");
+      });
+    };
+    Q4T_CHECK(capture(tag + "\r\nX-Test: bad").empty());
+    Q4T_CHECK(!capture({}).contains("X-Q4T-Chat-History"));
+    const auto wire = capture(tag);
+    Q4T_CHECK(wire.contains("X-Q4T-Chat-History: " + tag + "\r\n") &&
+              wire.find(tag) == wire.rfind(tag) &&
+              wire.find(tag) < wire.find("\r\n\r\n"));
+    if (stream) {
+      Q4T_CHECK(wire.contains("object_commit_unknown") &&
+                !wire.contains("finish_reason"));
+    } else {
+      Q4T_CHECK(wire.ends_with("\r\n\r\n{}"));
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(chat_creation_claim_survives_restart_and_id_reuse) {
   Fixture f;
   const auto source = Input();
@@ -1653,6 +1708,7 @@ Q4T_TEST(chat_creation_claim_survives_restart_and_id_reuse) {
     Q4T_CHECK(write.Enabled());
     Q4T_CHECK(Ok(ClaimChatCreation(objects, Access(), write, id, &claim)));
     Q4T_CHECK(!claim.nonce.empty() && claim.completion_id == id);
+    claim.history_id = detail::NewRequestId("");
     auto marker = write.Find(objects, Access());
     Q4T_CHECK(marker && Ok(*marker));
     const auto raw = OutputJson(marker->value);
@@ -1682,15 +1738,25 @@ Q4T_TEST(chat_creation_claim_survives_restart_and_id_reuse) {
   }
   ObjectStore objects(f.options);
   for (bool retry : {true, false}) {
+    std::string history;
     auto result = LookupChatCreation(objects, Access(), retry ? body : lookup,
-                                     key, retry, &write, &options);
+                                     key, retry, &write, &options, nullptr,
+                                     &history);
+    Q4T_CHECK(history == claim.history_id && history.size() == 32);
+    const auto replay = CaptureErrorWire(false, [&](int fd) {
+      SendChatReplay(fd, result.value, options, Access(), history);
+    });
+    Q4T_CHECK(replay.contains("X-Q4T-Chat-History: " + history + "\r\n") &&
+              !replay.contains(claim.nonce) &&
+              replay.ends_with("\r\n\r\n" + OutputJson(result.value)));
     Q4T_CHECK(Ok(result) && !write.Enabled() && options.IsNull() &&
               result.value.GetString("id") == id &&
               result.value.Find("metadata")->GetString("project") == "new");
     Q4T_CHECK(!OutputJson(result.value).contains(claim.nonce));
     Q4T_CHECK(LookupChatCreation(objects, Access("client:b"), lookup, key,
-                                 retry, &write, &options)
+                                 retry, &write, &options, nullptr, &history)
                   .code == "stored_write_outcome_unknown");
+    Q4T_CHECK(history.empty());
   }
   Q4T_CHECK(LookupChatCreation(objects, Access(), OutputJson(Input("null")),
                                key, false, &write, &options)
@@ -1860,14 +1926,18 @@ Q4T_TEST(chat_creation_stream_recovers_tools_and_original_usage) {
       StoredChats(objects).Save(request, answer, Access(), {}, nullptr, claim);
   Q4T_CHECK(Ok(stored));
   Set(&request, "q4t_replay_only", Parse("true"));
+  std::string history;
   auto result = LookupChatCreation(objects, Access(), OutputJson(request),
-                                   "chat", false, &write, &options);
+                                   "chat", false, &write, &options, nullptr,
+                                   &history);
+  Q4T_CHECK(history.size() == 32);
   Q4T_CHECK(Ok(result) && !write.Enabled() && options.GetBool("include_usage"));
   Q4T_CHECK(OutputJson(result.value) == OutputJson(stored.value));
   const auto wire = CaptureErrorWire(false, [&](int fd) {
-    SendChatReplay(fd, result.value, options, Access());
+    SendChatReplay(fd, result.value, options, Access(), history);
   });
-  Q4T_CHECK(wire.contains("text/event-stream") &&
+  Q4T_CHECK(wire.contains("X-Q4T-Chat-History: " + history + "\r\n") &&
+            wire.contains("text/event-stream") &&
             !wire.contains("obfuscation") && !wire.contains(claim.nonce) &&
             wire.ends_with("data: [DONE]\r\n\r\n"));
   Q4T_CHECK(wire.contains(R"("index":0,"function":)") &&

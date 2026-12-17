@@ -3066,26 +3066,34 @@ class ChatClient:
                     "invalid preflight token IDs")
         return result
 
-    def complete(self, body, *, sink=None, preserve_tool_arguments=False):
-        return self._complete(body, sink, preserve_tool_arguments)
+    def complete(self, body, *, sink=None, preserve_tool_arguments=False, with_history_id=False):
+        """For store=true, opt into a verified {completion, history_id} after terminal and EOF."""
+        return self._complete(body, sink, preserve_tool_arguments, with_history_id=with_history_id)
 
     def create_stored_completion(self, body, *, key, capabilities, sink=None,
-                                 preserve_tool_arguments=False):
+                                 preserve_tool_arguments=False, with_history_id=False):
         """Send the initial stored Chat once. Persist the key and body before calling."""
         _check_creation_receipt(body, key, capabilities, None)
-        return self._complete(body, sink, preserve_tool_arguments, key=key)
+        return self._complete(body, sink, preserve_tool_arguments, key=key,
+                              with_history_id=with_history_id)
 
     def recover_stored_completion(self, body, *, key, capabilities, completion_id=None,
-                                  sink=None, preserve_tool_arguments=False, received_sse=None):
+                                  sink=None, preserve_tool_arguments=False, received_sse=None,
+                                  with_history_id=False, expected_history_id=None):
         """Only look up the original stored Chat. A stream starts at its first chunk."""
         _check_creation_receipt(body, key, capabilities, completion_id)
         received = _received_stream(received_sse, body, body.get("request_id", completion_id))
-        result = self._complete(dict(body, q4t_replay_only=True), sink, preserve_tool_arguments,
-                                key=key, expected_id=completion_id)
-        _check_received_stream(received, result)
-        return result
+        return self._complete(dict(body, q4t_replay_only=True), sink, preserve_tool_arguments,
+                              key=key, expected_id=completion_id, received=received,
+                              with_history_id=with_history_id, expected_history_id=expected_history_id)
 
-    def _complete(self, body, sink, preserve_tool_arguments, *, key=None, expected_id=None):
+    def _complete(self, body, sink, preserve_tool_arguments, *, key=None, expected_id=None,
+                  received=None, with_history_id=False, expected_history_id=None):
+        require(type(with_history_id) is bool and (not with_history_id or body.get("store") is True),
+                "with_history_id requires store=true")
+        require(expected_history_id is None or _valid_history_id(expected_history_id),
+                "invalid expected Chat history ID")
+        bind = with_history_id or expected_history_id is not None
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         credentials = request_credentials(body)
         require(body.get("parse_response", True) is True and
@@ -3101,16 +3109,32 @@ class ChatClient:
             expected = "text/event-stream" if stream else "application/json"
             require(_complete_response(response, expected),
                     "unexpected response content type")
+            tag = _history_header(response.headers, True) if bind else None
+            require(expected_history_id is None or tag == expected_history_id, "stored Chat history changed")
+            total = 0
+
+            def capture(raw):
+                nonlocal total
+                total += len(raw)
+                if sink:
+                    sink(raw)
+
+            consume = capture if bind else sink
             if stream:
-                result = read_sse(response, sink=sink, require_usage=require_usage,
+                result = read_sse(response, sink=consume, require_usage=require_usage,
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
-                result = read_json(response, sink=sink, preserve_tool_arguments=preserve_tool_arguments)
+                result = read_json(response, sink=consume, preserve_tool_arguments=preserve_tool_arguments)
+            if bind:
+                require(deadline_http.complete_body_length(response.headers, total),
+                        "inconsistent stored Chat response length")
         if key is not None and not credentials:
             require(re.fullmatch(r"chatcmpl-auto-[0-9a-f]{32}", result.id),
                     "unexpected generated Chat ID")
-        return _checked_completion(body, result, credentials[0] if credentials else expected_id,
-                                   preserve_tool_arguments)
+        result = _checked_completion(body, result, credentials[0] if credentials else expected_id,
+                                     preserve_tool_arguments)
+        _check_received_stream(received, result)
+        return dict(completion=result, history_id=tag) if with_history_id else result
 
     def cancel(self, body):
         """Explicit cancellation only; 202 is acceptance, not completed cleanup."""

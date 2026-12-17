@@ -867,6 +867,13 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                            admitted.ClientCode());
       return;
     }
+    // Mint once for all choices and both publication paths. Never derive this
+    // from the client's ID, the input or the private creation receipt.
+    if (chat_claim.nonce.empty()) {
+      chat_claim.scope = chat_state_access.scope;
+      chat_claim.completion_id = request_id;
+    }
+    chat_claim.history_id = detail::NewRequestId("");
   }
   if (responses)
     responses->BindCancellation(deadline, [control, fd] {
@@ -1550,8 +1557,9 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
     stop_heartbeat.Run();
     if (stream) {
       if (!headers_started &&
-          !detail::BeginStreamingResponse(fd, response_state,
-                                          {.control = control.get()}))
+          !detail::BeginChatStream(fd, response_state,
+                                   {.control = control.get()},
+                                   chat_claim.history_id))
         return false;
       std::string held;
       if (chat_moderation.Enabled() && !audio_output.enabled &&
@@ -1591,8 +1599,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
       if (http) http->BeforeTerminal();
       *response_state = detail::ResponseState::kTerminal;
       if (!write_stream(terminal)) return false;
-    } else if (!SendSimple(fd, 200, "OK", result, "application/json",
-                           {.control = control.get()})) {
+    } else if (!detail::SendChatJson(fd, result, {.control = control.get()},
+                                     chat_claim.history_id)) {
       control->Cancel(RequestControl::State::kDisconnect);
       count_abort();
       return false;
@@ -2295,7 +2303,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                                          : WriteAll(fd, value, options);
       };
       if ((!headers_started &&
-           !detail::BeginStreamingResponse(fd, response_state, options)) ||
+           !detail::BeginChatStream(fd, response_state, options,
+                                    chat_claim.history_id)) ||
           !write_start(
               responses ? response_start
               : completion
@@ -5563,8 +5572,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
         SendError(fd, 503, s.message(), {}, "response_storage_exhausted");
         return;
       }
-      if (!SendSimple(fd, 200, "OK", resp, "application/json",
-                      {.control = control.get()})) {
+      if (!detail::SendChatJson(fd, resp, {.control = control.get()},
+                                chat_claim.history_id)) {
         client_disconnected = true;
         control->Cancel(RequestControl::State::kDisconnect);
         count_abort();
