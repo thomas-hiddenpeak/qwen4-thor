@@ -52,6 +52,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 已核验的源码与独立客户端
 
+**异步读取**　仓库内 Python 助手支持[异步读取已存 Chat 输入](evidence/serve-async-stored-history-20261217/README.md)。四版 AsyncOpenAI 离线回放 48 个场景、72 次 GET，所有响应流均关闭一次。第二页取消后停止读取，同一客户端可重新恢复六条输入。跨页工具 ID 错配和累计超额均被拒绝。45 项 L1 合同通过，独立包 `e553aeb73ebf` 和设备 rev794 保持原样。
+
 **已存 Chat 游标**　已存 Chat 完成列表与消息页的[共享校验器](evidence/serve-stored-page-cursors-20261217/README.md)核对首尾游标、空页和重复 ID。四版 Python SDK 的消息页对照保留 20 次合法读取，拒绝此前直接校验误收的 40 次异常读取。分页助手的判定及错误文本保持一致。L1 通过，无需重新部署。
 
 **文件恢复矩阵**　新版[创建恢复矩阵](evidence/serve-file-recovery-matrix-20261217/README.md)保留 258 行 Chat 和 Responses 记录，增加 100 行文件、上传会话和分片组合。复用同步 Python 和 Node 的 78 次请求，新验四版异步 Python 的 52 次请求。30 组自动重试、30 组只查均保留原 ID，40 次拒绝均未触发额外重试。L1 无模型 TLS 合同通过。文件写入回执仍需升级入口与引擎，rev794 主备包保持原样。

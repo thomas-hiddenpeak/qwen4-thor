@@ -325,7 +325,8 @@
         "evidence/serve-stored-message-roles-20261217/README.md",
         "evidence/serve-stored-tool-fields-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
-        "evidence/serve-stored-page-cursors-20261217/README.md"
+        "evidence/serve-stored-page-cursors-20261217/README.md",
+        "evidence/serve-async-stored-history-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5643,7 +5644,8 @@
         "evidence/serve-stored-tool-fields-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-file-recovery-matrix-20261217/README.md",
-        "evidence/serve-stored-page-cursors-20261217/README.md"
+        "evidence/serve-stored-page-cursors-20261217/README.md",
+        "evidence/serve-async-stored-history-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12188,7 +12190,8 @@
         "evidence/serve-stored-tool-fields-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-file-recovery-matrix-20261217/README.md",
-        "evidence/serve-stored-page-cursors-20261217/README.md"
+        "evidence/serve-stored-page-cursors-20261217/README.md",
+        "evidence/serve-async-stored-history-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18427,7 +18430,8 @@
         "evidence/serve-reasoning-receipt-20261217/README.md",
         "evidence/serve-chat-recovery-matrix-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
-        "evidence/serve-file-recovery-matrix-20261217/README.md"
+        "evidence/serve-file-recovery-matrix-20261217/README.md",
+        "evidence/serve-async-stored-history-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20862,7 +20866,8 @@
         "evidence/serve-stored-tool-fields-20261217/README.md",
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-file-recovery-matrix-20261217/README.md",
-        "evidence/serve-stored-page-cursors-20261217/README.md"
+        "evidence/serve-stored-page-cursors-20261217/README.md",
+        "evidence/serve-async-stored-history-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36508,6 +36513,22 @@
           "accepted_pages": 20,
           "rejected_pages": 40,
           "sdk_reader_decisions_changed": 0,
+          "whole_task_complete": false
+        },
+        "async_stored_history": {
+          "level": 1,
+          "verification": "evidence/serve-async-stored-history-20261217/change-validation.json",
+          "evidence": "evidence/serve-async-stored-history-20261217/README.md",
+          "registered_revision": 794,
+          "source_base": "60fa7fb9be42095b4bf75a5d29ce39232e94932a",
+          "delivery": "in_tree_async_python_helper",
+          "model_starts": 0,
+          "sdk_versions": 4,
+          "reader_tests": 45,
+          "offline_scenarios": 48,
+          "mock_gets": 72,
+          "closed_streams": 72,
+          "cancelled_second_page": 4,
           "whole_task_complete": false
         }
       }

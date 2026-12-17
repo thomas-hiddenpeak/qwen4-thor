@@ -135,6 +135,24 @@ Python 3.42.1、3.55.1 与 Node 7.47.0 均可通过类型化方法发出冻结�
 
 ## Python 读取已保存的 Chat 输入
 
+使用 AsyncOpenAI 时，下面两种[异步读取方式](evidence/serve-async-stored-history-20261217/README.md)按需选用。`client` 为已配置超时及重试次数的异步 SDK 客户端。需要限定整段读取耗时时，可在调用方用 `asyncio.wait_for` 包裹恢复操作。取消后不会返回部分历史。
+
+~~~python
+from tools.serve_chat_storage.python_client import (
+    list_stored_messages_async, restore_stored_history_async, stored_messages_validator,
+)
+
+validator = stored_messages_validator()
+# 仅展示一页
+page = await list_stored_messages_async(client, completion_id, validator=validator,
+                                        expected_count=original_input_count, order="desc", limit=20)
+# 需要续聊时，从头按升序合并整段输入
+history = await restore_stored_history_async(client, completion_id, validator=validator,
+                                             expected_count=original_input_count, page_size=20)
+~~~
+
+异步恢复每次只读取一页，响应正文和重编码 JSON 分别累计最多 32 MiB。核对完所有工具回合后才返回历史。
+
 单页的[游标检查](evidence/serve-stored-page-cursors-20261217/README.md)适用于完成列表和消息列表。空页必须没有后续页且两个游标都为 null。非空页的首尾 ID 必须与实际顺序一致，页内不允许重复 ID。通用 JSON Schema 库会忽略 `x-q4t-stored-page`。
 
 使用同一提交的[校验器和分页助手](evidence/serve-stored-tool-fields-20261217/README.md)。单行校验能发现角色和工具字段错配或同批调用 ID 重复。完整工具回合仍需用 `restore_stored_history` 核对。
