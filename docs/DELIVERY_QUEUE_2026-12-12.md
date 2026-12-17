@@ -49,6 +49,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 已核验的源码与独立客户端
 
+**带键查回**　新版[创建恢复矩阵](evidence/serve-chat-recovery-matrix-20261217/README.md)保留原 176 行，复用 12 组 Chat 带键重试，新增 70 次官方 SDK 显式查询回放。四版 Python 同步、异步和两版 Node 均只发一次请求。30 次正常完成、10 次返回工具、30 次按预期返回 409。L1 已通过，六项覆盖与反例检查均通过。无需升级设备。
+
 下列条目保留各次核验时的设备版本和当时的待办。判断是否仍需单独部署，以[当前登记](#已登记版本与使用限制)和[三组实际装包核对](evidence/serve-combined-delivery-20261217/registration/conditions.json)为准。
 
 **主备源码**　[独立回退源码预检](evidence/serve-rollback-sources-20261217/README.md)已核对 #792 合入点 `9d895dd79`。3 个 Evals 文件中的 6 处原有差异完整保留，新版阈值与回执修复同时进入两棵候选树。22 项工具测试通过。两组 CPU 进程双向查回均只保留一次运行。没有构建或切换正式包。设备仍为停止态 rev792。

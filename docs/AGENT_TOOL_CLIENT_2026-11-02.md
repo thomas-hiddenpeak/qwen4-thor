@@ -2,6 +2,8 @@
 
 ## 找回未收到 ID 的 Chat
 
+按[组合表](evidence/serve-chat-recovery-matrix-20261217/matrix.csv)选择 `/v1/chat/completions` 和 `lookup_sync` 或 `lookup_async`。仅查询时关闭自动重试。已删除、缺少键记录或其他租户的答复均不能触发自动重建。
+
 [项目查询示例](evidence/serve-project-turn-recovery-20261217/README.md)会在连续中断后保留已核对且信息更完整的工具事件。保留整个私有目录。单份 `received` 文件上限 1 MiB，替换时需为新旧两份留足空间。冲突时停止分派并核对原操作。旧任务可续接，无法补回过去未保存的片段。
 
 如果在断线前已收到完整的 Chat SSE 事件，用[新客户端](evidence/serve-chat-prefix-recovery-20261217/README.md)查询时传入原始正文前缀 `received_sse` 或 `receivedSse`。客户端在返回完整回答前核对已收事件，末尾未分发的半个事件不计。省略参数时无法核对旧片段。校验失败时不要执行工具。已知 ID 可用原有 GET，按键查询需创建回执。[rev794 主备包](evidence/serve-combined-delivery-20261217/registration/README.md)均支持该能力，rev792 不支持。

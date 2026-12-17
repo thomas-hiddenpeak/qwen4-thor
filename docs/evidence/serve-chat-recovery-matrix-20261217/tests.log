@@ -1,0 +1,11 @@
+test_changed_device_retry_or_token_count (test_chat_receipt_matrix.ChatReceipts.test_changed_device_retry_or_token_count) ... ok
+test_exact_sdk_set_and_modes (test_chat_receipt_matrix.ChatReceipts.test_exact_sdk_set_and_modes) ... ok
+test_one_attempt_and_original_wire (test_chat_receipt_matrix.ChatReceipts.test_one_attempt_and_original_wire) ... ok
+test_only_the_same_request_may_be_looked_up (test_chat_receipt_matrix.ChatReceipts.test_only_the_same_request_may_be_looked_up) ... ok
+test_published_coverage (test_chat_receipt_matrix.ChatReceipts.test_published_coverage) ... ok
+test_reconstructed_stream_must_still_be_complete (test_chat_receipt_matrix.ChatReceipts.test_reconstructed_stream_must_still_be_complete) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.061s
+
+OK

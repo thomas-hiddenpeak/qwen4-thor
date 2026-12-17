@@ -17,6 +17,8 @@ python3 -B -m tools.serve_audit.scope_methods /path/to/official-openapi.json \
 
 ## 历史探针与源码清单
 
+用 `python3 -IB tools/serve_audit/chat_receipt_matrix.py --check` 复核[Chat 与 Responses 创建恢复矩阵](../../docs/evidence/serve-chat-recovery-matrix-20261217/README.md)。不加 `--check` 时输出 CSV。保留前版所有行，区分实机、模拟传输和反例。
+
 [2026-11-04 合同复核](../../docs/SERVE_CONTRACT_REAUDIT_2026-11-04.md)保存当时的结果。
 
 `inventory.json`的实际字段、路由和源码数量由下述检查命令输出；
