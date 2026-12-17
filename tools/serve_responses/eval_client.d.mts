@@ -1,3 +1,4 @@
+import type OpenAI from 'openai';
 import type { EvalRetrieveResponse } from 'openai/resources/evals/evals';
 import type { RunRetrieveResponse } from 'openai/resources/evals/runs/runs';
 import type { OutputItemRetrieveResponse } from 'openai/resources/evals/runs/output-items';
@@ -29,6 +30,21 @@ interface PageScope {
 export function readEvalResource<K extends keyof Resources>(
   kind: K, request: SdkRequest<SdkResources[K]>
 ): Promise<Resources[K]>;
+
+interface LookupOptions {
+  key: string;
+  capabilities: unknown;
+  signal?: AbortSignal;
+}
+
+export function recoverEvalWrite(
+  client: Pick<OpenAI, 'post'>, target: `/v1/evals/eval_${string}/runs`,
+  request: object, options: LookupOptions
+): Promise<EvalRun>;
+export function recoverEvalWrite(
+  client: Pick<OpenAI, 'post'>, target: '/v1/evals' | `/v1/evals/eval_${string}`,
+  request: object, options: LookupOptions
+): Promise<EvalDefinition>;
 
 export function readEvalPage<K extends keyof Resources>(
   kind: K, request: ListRequest<K>, start?: string | PageScope[K]

@@ -131,6 +131,66 @@ class EvalClientTest(unittest.TestCase):
         path = FIXTURE.parents[2] / 'docs/evidence/serve-evals-20261125/issued-six-sdk-wire.json'
         return json.loads(path.read_bytes())['python-3.55.1']['requests']
 
+    def test_write_recovery_is_a_single_marked_lookup(self):
+        import openai
+        from tools.serve_responses.eval_client import recover_eval_write, recover_eval_write_async
+
+        rows = [r for r in self._exchanges() if r['method'] == 'POST'][:3]
+        info = dict(header='Idempotency-Key', lookup_field='q4t_replay_only', lookup_value=True,
+                    match='same_client_key_target_and_body', replay='current_resource',
+                    missing_receipt='stored_write_outcome_unknown',
+                    post_paths=['/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs'])
+        caps = dict(evals=dict(write_receipts=info))
+        options = dict(key='original-1', capabilities=caps)
+        body = {'name': 'first'}
+        calls = []
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+
+        def reply(request):
+            calls.append(request.url.path)
+            self.assertEqual(request.method, 'POST')
+            self.assertEqual(request.headers['Idempotency-Key'], options['key'])
+            self.assertEqual(json.loads(request.content), dict(body, q4t_replay_only=True))
+            return http.Response(status, json=value)
+
+        args = dict(api_key='offline', base_url='http://localhost/v1', max_retries=2)
+        transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply), trust_env=False)
+        with openai.OpenAI(**args, http_client=transport) as client:
+            status = 200
+            for row in rows:
+                value = row['reply']
+                result = recover_eval_write(client, row['path'], body, **options)
+                self.assertEqual(result.to_dict(), value)
+            self.assertEqual(calls, [r['path'] for r in rows])
+            for target, key, original, capabilities in (
+                ('/v1/evals', 'ok', body, {}), ('/v1/evals', 'a,b', body, caps),
+                ('/v1/evals', 'ok', {'q4t_replay_only': False}, caps),
+                ('/v1/evals/eval_1/../runs', 'ok', body, caps),
+                ('/v1/evals', 'ok', body, dict(evals=dict(write_receipts=dict(info, post_paths=[])))),
+            ):
+                with self.assertRaises(ValueError):
+                    recover_eval_write(client, target, original, key=key, capabilities=capabilities)
+            self.assertEqual(len(calls), 3)
+            for row, field in [(rows[1], 'id'), (rows[2], 'eval_id')]:
+                value = dict(row['reply'], **{field: 'eval_other'})
+                with self.assertRaises(ValueError):
+                    recover_eval_write(client, row['path'], body, **options)
+            for status in (409, 503):
+                value = {'error': {'message': 'unknown'}}
+                with self.assertRaises(openai.APIStatusError):
+                    recover_eval_write(client, rows[0]['path'], body, **options)
+            self.assertEqual(len(calls), 7)
+
+        async def lookup():
+            transport = openai.DefaultAsyncHttpxClient(transport=http.MockTransport(reply), trust_env=False)
+            async with openai.AsyncOpenAI(**args, http_client=transport) as client:
+                return await recover_eval_write_async(client, rows[2]['path'], body, **options)
+
+        status, value = 200, rows[2]['reply']
+        self.assertEqual(asyncio.run(lookup()).to_dict(), value)
+        self.assertEqual(len(calls), 8)
+        self.assertEqual(body, {'name': 'first'})
+
     def test_page_requires_typed_cursors_for_all_resources(self):
         from pydantic import ValidationError
         from tools.serve_responses.eval_client import AsyncEvalPage, EvalDefinition, EvalOutputItem, EvalPage, EvalRun

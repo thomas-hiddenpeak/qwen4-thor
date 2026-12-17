@@ -1,10 +1,17 @@
 import OpenAI from 'openai';
-import {iterEvalPages, readEvalPage, readEvalResource} from './eval_client.mjs';
+import {iterEvalPages, readEvalPage, readEvalResource, recoverEvalWrite} from './eval_client.mjs';
 import type {EvalDefinition, EvalOutputItem, EvalPage, EvalRun} from './eval_client.mjs';
 
 declare const client: OpenAI;
 declare const definitionInput: Parameters<typeof client.evals.create>[0];
 declare const runInput: Parameters<typeof client.evals.runs.create>[1];
+const lookup = {key: 'operation', capabilities: {}};
+const restoredDefinition: EvalDefinition = await recoverEvalWrite(client, '/v1/evals', definitionInput, lookup);
+const restoredRun: EvalRun = await recoverEvalWrite(client, '/v1/evals/eval_id/runs', runInput, lookup);
+// @ts-expect-error Recovery needs the original key and a reviewed capability.
+await recoverEvalWrite(client, '/v1/evals', definitionInput, {capabilities: {}});
+// @ts-expect-error Only Evals create, definition update and run creation are supported.
+await recoverEvalWrite(client, '/v1/responses', {}, lookup);
 const defs = client.evals;
 const runs = defs.runs;
 const args = {eval_id: 'eval_id'};

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadSdk} from '../serve_protocol/sdk.mjs';
-import {iterEvalPages, readEvalPage, readEvalResource} from './eval_client.mjs';
+import {iterEvalPages, readEvalPage, readEvalResource, recoverEvalWrite} from './eval_client.mjs';
 
 const [directory = process.env.Q4T_NODE_SDK_DIR, version = '7.47.0'] = process.argv.slice(2);
 const {OpenAI} = loadSdk(directory, version);
@@ -24,6 +24,10 @@ function actor(responses) {
     assert.ok(row, 'Unexpected additional SDK request');
     assert.equal(init.method, row.method);
     assert.equal(url.pathname, row.path);
+    if (row.lookup) {
+      assert.equal(new Headers(init.headers).get('Idempotency-Key'), 'original-1');
+      assert.deepEqual(JSON.parse(init.body), {name: 'first', q4t_replay_only: true});
+    }
     assert.deepEqual([...url.searchParams].sort(), [...new URLSearchParams(row.query)].sort());
     sent++;
     return Response.json(row.reply, {status: row.status});
@@ -189,7 +193,32 @@ for (const branch of branches) {
   assert.deepEqual((await branch.next()).value, pageOf([runs[2]]));
   assert.equal((await branch.next()).done, true);
 }
-console.log(JSON.stringify({version, calls: sent, verified_pages: actual.length,
+const receipts = {header: 'Idempotency-Key', lookup_field: 'q4t_replay_only', lookup_value: true,
+  match: 'same_client_key_target_and_body', replay: 'current_resource',
+  missing_receipt: 'stored_write_outcome_unknown',
+  post_paths: ['/v1/evals', '/v1/evals/{eval_id}', '/v1/evals/{eval_id}/runs']};
+const lookup = {key: 'original-1', capabilities: {evals: {write_receipts: receipts}}};
+const body = Object.freeze({name: 'first', toJSON() { return {name: this.name}; }});
+const writes = rows.filter(r => r.method === 'POST').slice(0, 3);
+const recover = row => recoverEvalWrite(actor([{...row, lookup: true}]), row.path, body, lookup);
+const beforeLookup = sent;
+for (const row of writes) assert.deepEqual(await recover({...row, status: 200}), row.reply);
+for (const [path, request, override] of [
+  ['/v1/evals', body, {capabilities: {}}], ['/v1/evals', body, {key: 'a,b'}],
+  ['/v1/evals', {q4t_replay_only: false}, {}], ['/v1/evals/eval_a/../runs', body, {}],
+  ['/v1/evals', body, {capabilities: {evals: {write_receipts: {...receipts, post_paths: []}}}}],
+]) {
+  await assert.rejects(recoverEvalWrite(actor([]), path, request, {...lookup, ...override}), TypeError);
+}
+for (const [row, field] of [[writes[1], 'id'], [writes[2], 'eval_id']]) {
+  await assert.rejects(recover({...row, reply: {...row.reply, [field]: 'eval_other'}}), TypeError);
+}
+for (const status of [409, 503]) {
+  const error = {...definition, status, reply: {error: {message: 'unknown'}}};
+  await assert.rejects(recover(error), e => e.status === status);
+}
+assert.equal(sent - beforeLookup, 7);
+console.log(JSON.stringify({version, calls: sent, write_lookups: sent - beforeLookup, verified_pages: actual.length,
   identity_scenarios: cases.length + standalone.length,
   independent_iterators: branches.length, bound_run_requests: true, explicit_scope: true,
   malformed_pages: invalid.length, malformed_posts: 4, repeated_cursor: true, foreign_status: 404}));

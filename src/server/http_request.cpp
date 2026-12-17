@@ -25,6 +25,11 @@
 
 namespace q4t::server {
 namespace {
+bool EvalWriteTarget(std::string_view target) {
+  const auto kind = ParseEvalRoute(target).kind;
+  return kind == EvalRouteKind::kCollection || kind == EvalRouteKind::kEval ||
+         kind == EvalRouteKind::kRuns;
+}
 
 using http::IsToken;
 using http::Trim;
@@ -595,6 +600,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
       field.append(value);
     } else if (name == "idempotency-key" && verb == "POST" &&
                (ConversationMethodAllowed(verb, target) ||
+                EvalWriteTarget(target) ||
                 target == "/v1/chat/completions" ||
                 IsStoredChatManagement(verb, target) ||
                 target.substr(0, target.find('?')) == "/v1/responses" ||
@@ -603,6 +609,7 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
                 target == kHostedEnvironmentsPath)) {
       const bool environment = target == kHostedEnvironmentsPath;
       const bool stored = IsConversationTarget(target) ||
+                          EvalWriteTarget(target) ||
                           IsStoredChatTarget(target) ||
                           IsResponsesTarget(target);
       auto& key = stored ? headers->stored_write_key : headers->agent_event_key;

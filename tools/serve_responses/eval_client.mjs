@@ -126,6 +126,42 @@ export async function readEvalResource(kind, request) {
   return checkedResource(kind, await response.json());
 }
 
+// Only a marked lookup may leave this helper, including on legacy SDKs.
+export async function recoverEvalWrite(client, target, request, {key, capabilities, signal} = {}) {
+  const match = isString(target) && /^\/v1\/evals(?:\/(eval_[a-zA-Z0-9_-]{1,123})(\/runs)?)?$/.exec(target);
+  if (!match || !record(request) || Object.hasOwn(request, 'q4t_replay_only') ||
+      !isString(key) || !/^[!-+\--~]{1,255}$/.test(key)) {
+    throw new TypeError('Invalid Evals write lookup');
+  }
+  const [, parent, runs] = match;
+  const route = '/v1/evals' + (parent ? '/{eval_id}' : '') + (runs ?? '');
+  const info = capabilities?.evals?.write_receipts;
+  if (info?.header !== 'Idempotency-Key' || info.lookup_field !== 'q4t_replay_only' ||
+      info.lookup_value !== true || info.match !== 'same_client_key_target_and_body' ||
+      info.replay !== 'current_resource' || info.missing_receipt !== 'stored_write_outcome_unknown' ||
+      !Array.isArray(info.post_paths) || !info.post_paths.includes(route)) {
+    throw new TypeError('Evals write lookup is unavailable');
+  }
+  // Snapshot JSON before adding the marker. A custom toJSON must never be
+  // able to strip the lookup flag when the SDK serializes its body.
+  const original = JSON.parse(JSON.stringify(request));
+  if (!record(original) || Object.hasOwn(original, 'q4t_replay_only')) {
+    throw new TypeError('Invalid Evals write lookup');
+  }
+  const call = client.post(target.slice(3), {
+    headers: {'Idempotency-Key': key}, maxRetries: 0, signal,
+    body: {...original, q4t_replay_only: true},
+  });
+  const result = await readEvalResource(runs ? 'eval.run' : 'eval', call);
+  if (runs) {
+    expect(/^evalrun_[a-zA-Z0-9_-]{1,120}$/.test(result.id), 'id');
+    expect(result.eval_id === parent, 'eval_id');
+  } else {
+    expect(/^eval_[a-zA-Z0-9_-]{1,123}$/.test(result.id) && (!parent || result.id === parent), 'id');
+  }
+  return result;
+}
+
 function requestedParent(url) {
   if (!url) return;
   const path = url.pathname.replace(/\/+$/, '');

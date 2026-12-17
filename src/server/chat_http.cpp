@@ -970,11 +970,6 @@ void ChatServer::Dispatch(int fd, const std::string& method,
         }};
     const bool create_eval_run = method == "POST" &&
         ParseEvalRoute(path).kind == EvalRouteKind::kRuns;
-    if (create_eval_run && !eval_dispatcher_) {
-      SendError(fd, 503, "Evaluation worker is unavailable", {},
-                "eval_worker_unavailable");
-      return;
-    }
     if (const auto preview = ParseChatKitPreview(method, path);
         !preview.file.empty()) {
       if (!body.empty()) {
@@ -1047,8 +1042,11 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                   UsesPluralVectorBatch(headers.sdk_language,
                                         headers.legacy_sdk_version))
         : IsEvalTarget(path)
-            ? HandleEval(*objects_, access, method, path, body, background_.Get(),
-                         report_base, &stored_read_memory)
+            ? HandleEval(*objects_, access, method, path, body,
+                         background_.Get(), report_base, &stored_read_memory,
+                         {headers.stored_write_key,
+                          headers.sdk_retry_count != 0,
+                          static_cast<bool>(eval_dispatcher_)})
         : IsChatKitTarget(path)
             ? HandleChatKit(*objects_, access, method, path, body,
                 {headers.gateway_token, headers.authorization.starts_with("Q4T-Issuer ")
@@ -1111,7 +1109,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
                                  eval_route.kind == EvalRouteKind::kEval)))) {
       eval_dispatcher_->CancelEmbedding(scope, eval_route.eval, eval_route.run);
     }
-    if (create_eval_run && (reply.ok() || reply.commit_unknown))
+    if (create_eval_run && eval_dispatcher_ &&
+        (reply.http_status == 201 || reply.commit_unknown))
       eval_dispatcher_->Wake();
     if (reply.ok() && eval_route.kind == EvalRouteKind::kReport)
       SendSimple(fd, 200, "OK", reply.value.str, "text/html; charset=utf-8",
@@ -1125,7 +1124,9 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       // the original conflict or refusal visible to the application.
       detail::WriteOptions options{access.deadline};
       options.suppress_automatic_retry = method == "POST" &&
-          (IsStoredChatTarget(path) || IsConversationTarget(path)) &&
+          (IsStoredChatTarget(path) || IsConversationTarget(path) ||
+           eval_route.kind == EvalRouteKind::kCollection ||
+           eval_route.kind == EvalRouteKind::kEval || create_eval_run) &&
           (reply.http_status == 408 || reply.http_status == 409 ||
            reply.http_status == 429 || reply.http_status >= 500);
       SendError(fd, reply.http_status, reply.ClientMessage(),

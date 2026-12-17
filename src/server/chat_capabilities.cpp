@@ -590,6 +590,13 @@ std::string ChatCapabilitiesJson(
          R"("frozen_replay_requires_codec":false,"shared_work_budget":true,)"
          R"("core_readiness_dependency":false}})"
          R"(,"evals":{"endpoint":"/v1/evals",)"
+         R"("write_receipts":{"header":"Idempotency-Key",)"
+         R"("lookup_field":"q4t_replay_only","lookup_value":true,)"
+         R"("match":"same_client_key_target_and_body","retention_seconds":)" +
+         std::to_string(StoredWrite::kReceiptSeconds) +
+         R"(,"post_paths":["/v1/evals","/v1/evals/{eval_id}",)"
+         R"("/v1/evals/{eval_id}/runs"],"replay":"current_resource",)"
+         R"("missing_receipt":"stored_write_outcome_unknown"},)"
          R"("run_sources":["jsonl","completions","responses"],)"
          R"("stored_sources":["stored_completions","responses"],)"
          R"("graders":["string_check","text_similarity","python","label_model","score_model"],)"

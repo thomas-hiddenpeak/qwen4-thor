@@ -1,10 +1,13 @@
 #pragma once
 
+#include <span>
+
 #include "q4t/server/application_routes.h"
 #include "q4t/server/evals.h"
 
 namespace q4t::server {
 class ResponsesJobs;
+class StoredWrite;
 }
 namespace q4t::server::eval_detail {
 // Object-store reservations end at IPC decode. One HTTP view can retain
@@ -32,12 +35,14 @@ std::string RenderRunReport(const io::Json& run);
 void ProjectRun(io::Json* run, std::string_view base);
 ObjectReply PublishStoredRun(ObjectStore& objects, const StateAccess& access,
                              const io::Json& config, const io::Json& query,
-                             ObjectRequest run, const ObjectRequest& parent);
+                             ObjectRequest run,
+                             std::span<const ObjectRequest> parents);
 ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
                        const EvalRoute& route, std::string_view method,
                        std::string_view query, const std::string& body,
                        ResponsesJobs* jobs, std::string_view report_base,
-                       ReadView& view);
+                       ReadView& view, const io::Json& input,
+                       const StoredWrite& write);
 ObjectReply RemoveChildren(ObjectStore& objects, const StateAccess& access,
                            ObjectRequest* parent, io::Json* record,
                            ResponsesJobs* jobs);

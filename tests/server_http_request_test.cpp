@@ -161,6 +161,7 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
   const std::string name = "Idempotency-Key: ";
   const std::string key(255, 'x');
   for (auto path : {"/v1/chat/completions", "/v1/chat/completions/chatcmpl_a",
+                    "/v1/evals", "/v1/evals/eval_a", "/v1/evals/eval_a/runs",
                     "/v1/conversations", "/v1/responses",
                     "/v1/responses?beta=true", "/v1/conversations/conv_a",
                     "/v1/conversations/conv_a/items?include[]=example"}) {
@@ -177,6 +178,8 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
   }
   for (auto path :
        {"/v1/chat/completions/a/messages", "/v1/responses/input_tokens",
+        "/v1/evals/eval_a/runs/evalrun_b",
+        "/v1/evals/eval_a/runs/evalrun_b/cancel",
         "/v1/responses/resp_a/cancel", "/v1/responses/compact",
         "/v1/conversations/c/items/x", "/v1/chat/preflight"}) {
     Q4T_CHECK(send(path, name + key));

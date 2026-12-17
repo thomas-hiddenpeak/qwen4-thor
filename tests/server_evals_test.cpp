@@ -74,6 +74,138 @@ ObjectReply FilteredRun(ObjectStore& store, const std::string& path, bool chat,
                      R"(",)" + fields + "}}}");
 }
 
+ObjectReply WriteEval(ObjectStore& store, const std::string& path,
+                      const std::string& body, EvalWriteOptions options,
+                      std::string owner = "client:alpha") {
+  StateAccess access{std::move(owner), std::chrono::steady_clock::now() + 10s,
+                     {}};
+  return HandleEval(store, access, "POST", path, body, nullptr,
+                    "https://internal.example", nullptr, options);
+}
+
+std::string LookupEval(std::string body) {
+  return body.insert(1, R"("q4t_replay_only":true,)");
+}
+
+Q4T_TEST(evals_receipts_bind_the_owner_operation_and_current_definition) {
+  Fixture f;
+  const std::string root = "/v1/evals";
+  const std::string update = R"({"name":"v1","metadata":{"note":"one"}})";
+  std::string path;
+  {
+    ObjectStore store(f.options);
+    auto lookup = LookupEval(kDefinition);
+    Q4T_CHECK(WriteEval(store, root, lookup, {}).http_status == 400);
+    Q4T_CHECK(WriteEval(store, root, R"({"q4t_replay_only":false})", {"bad"})
+                  .http_status == 400);
+    Q4T_CHECK(WriteEval(store, root, lookup, {"first"}).code ==
+              "stored_write_outcome_unknown");
+    Q4T_CHECK(WriteEval(store, root, kDefinition, {"", true}).code ==
+              "stored_write_outcome_unknown");
+    auto saved = WriteEval(store, root, kDefinition, {"first"});
+    Q4T_CHECK(saved.http_status == 201);
+    path = root + "/" + saved.value.GetString("id");
+    auto foreign = WriteEval(store, root, lookup, {"first"}, "client:b");
+    Q4T_CHECK(foreign.code == "stored_write_outcome_unknown");
+    auto other = WriteEval(store, root, kDefinition, {"first"}, "client:b");
+    Q4T_CHECK(other.http_status == 201 &&
+              other.value.GetString("id") != saved.value.GetString("id"));
+    Q4T_CHECK(WriteEval(store, path, update, {"first"}).code ==
+              "idempotency_key_conflict");
+    Q4T_CHECK(WriteEval(store, path, update, {"edit"}).ok());
+    Q4T_CHECK(WriteEval(store, path, R"({"name":"other"})", {"edit"}).code ==
+              "idempotency_key_conflict");
+    Q4T_CHECK(WriteEval(store, path, R"({"name":"v2"})", {"next"}).ok());
+  }
+  ObjectStore store(f.options);
+  const auto late = WriteEval(store, path, LookupEval(update), {"edit"});
+  Q4T_CHECK(late.ok() && late.value.GetString("name") == "v2");
+  auto retry = WriteEval(store, root, kDefinition, {"first", true});
+  Q4T_CHECK(retry.http_status == 200 && retry.value.GetString("name") == "v2");
+  Q4T_CHECK(Request(store, "GET", root).value.GetArray("data")->array.size() ==
+            1);
+  Q4T_CHECK(Request(store, "DELETE", path).ok());
+  Q4T_CHECK(WriteEval(store, root, kDefinition, {"first"}).code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(WriteEval(store, path, LookupEval(update), {"edit"}).code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(Request(store, "GET", root).value.GetArray("data")->array.empty());
+  return true;
+}
+
+Q4T_TEST(evals_run_receipt_is_atomic_with_concurrent_publication) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto def = Request(store, "POST", "/v1/evals", kDefinition);
+  Q4T_CHECK(def.ok());
+  const auto runs = "/v1/evals/" + def.value.GetString("id") + "/runs";
+  const std::string body = R"({"data_source":{"type":"jsonl","source":{
+    "type":"file_content","content":[{"item":{"count":1},
+    "sample":{"output_text":"1"}}]}}})";
+  Q4T_CHECK(WriteEval(store, runs, body, {"run", false, false}).code ==
+            "eval_worker_unavailable");
+  Q4T_CHECK(WriteEval(store, runs, body, {"run", true}).code ==
+            "stored_write_outcome_unknown");
+  std::array<ObjectReply, 6> replies;
+  std::barrier start(replies.size());
+  std::vector<std::jthread> clients;
+  for (auto& row : replies)
+    clients.emplace_back([&start, &row, &store, &runs, &body] {
+      start.arrive_and_wait();
+      row = WriteEval(store, runs, body, {"run"});
+    });
+  clients.clear();
+  int created = 0;
+  const auto id = replies[0].value.GetString("id");
+  for (const auto& row : replies) {
+    Q4T_CHECK(row.ok() && row.value.GetString("id") == id && !id.empty());
+    created += row.http_status == 201;
+  }
+  Q4T_CHECK(created == 1);
+  Q4T_CHECK(Request(store, "GET", runs).value.GetArray("data")->array.size() ==
+            1);
+  const auto path = runs + "/" + id;
+  Q4T_CHECK(Request(store, "POST", path + "/cancel", "{}").ok());
+  auto read = WriteEval(store, runs, LookupEval(body), {"run", true, false});
+  Q4T_CHECK(read.http_status == 200 && read.value.GetString("id") == id &&
+            read.value.GetString("status") == "canceled" &&
+            read.value.GetString("report_url") ==
+                "https://internal.example" + path + "/report");
+  Q4T_CHECK(Request(store, "DELETE", path).ok());
+  Q4T_CHECK(WriteEval(store, runs, body, {"run"}).code ==
+            "stored_result_unavailable");
+  Q4T_CHECK(Request(store, "GET", runs).value.GetArray("data")->array.empty());
+  return true;
+}
+
+Q4T_TEST(evals_stored_run_receipt_is_atomic_with_snapshot_publication) {
+  Fixture f;
+  ObjectStore store(f.options);
+  auto def = Request(store, "POST", "/v1/evals",
+                     R"({"data_source_config":{"type":"logs"},
+                         "testing_criteria":[]})");
+  Q4T_CHECK(def.ok());
+  const auto runs = "/v1/evals/" + def.value.GetString("id") + "/runs";
+  for (bool chat : {true, false}) {
+    const auto* key = chat ? "stored-chat" : "stored-responses";
+    const std::string body =
+        chat ? R"({"data_source":{"type":"completions","model":"cpu",
+               "source":{"type":"stored_completions","limit":0}}})"
+             : R"({"data_source":{"type":"responses","model":"cpu",
+               "source":{"type":"responses","top_p":0.75}}})";
+    auto saved = WriteEval(store, runs, body, {key});
+    Q4T_CHECK(saved.http_status == 201);
+    auto replay = WriteEval(store, runs, LookupEval(body), {key, false, false});
+    Q4T_CHECK(replay.http_status == 200 &&
+              replay.value.GetString("id") == saved.value.GetString("id"));
+    Q4T_CHECK(WriteEval(store, runs, LookupEval(body), {key}, "client:b")
+                  .code == "stored_write_outcome_unknown");
+  }
+  Q4T_CHECK(Request(store, "GET", runs).value.GetArray("data")->array.size() ==
+            2);
+  return true;
+}
+
 Q4T_TEST(evals_page_preserves_the_claim_during_http_encoding) {
   Fixture fixture;
   ObjectStore store(fixture.options);
@@ -2273,6 +2405,43 @@ Q4T_TEST(evals_runs_persist_real_pass_fail_outputs_and_filter_by_parent) {
   read.kind = ObjectKind::kEvalRun;
   read.id = another.value.GetString("id");
   Q4T_CHECK(store.Execute(read, access.deadline).http_status == 404);
+  return true;
+}
+
+Q4T_TEST(evals_lookup_does_not_reopen_the_original_input_file) {
+  Fixture fixture;
+  std::string runs, body, id;
+  {
+    ObjectStore store(fixture.options);
+    auto def = Request(store, "POST", "/v1/evals", kDefinition);
+    Q4T_CHECK(def.ok());
+    runs = "/v1/evals/" + def.value.GetString("id") + "/runs";
+    BinaryAccess access{"client:alpha", std::chrono::steady_clock::now() + 10s,
+                        {}};
+    FileUpload upload(store, access, "multipart/form-data; boundary=f");
+    const std::string wire =
+        "--f\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\nevals"
+        "\r\n--f\r\nContent-Disposition: form-data; name=\"file\"; "
+        "filename=\"records.jsonl\"\r\n\r\n"
+        "{\"item\":{\"count\":1},\"sample\":{\"output_text\":\"1\"}}\r\n"
+        "--f--\r\n";
+    Q4T_CHECK(upload.Feed(wire, access.deadline).ok());
+    auto done = upload.Finish();
+    Q4T_CHECK(done.ok());
+    const auto file = done.value.GetString("id");
+    body = R"({"data_source":{"type":"jsonl","source":{"type":"file_id",)"
+           R"("id":")" + file + R"("}}})";
+    auto run = WriteEval(store, runs, body, {"from-file"});
+    Q4T_CHECK(run.http_status == 201);
+    id = run.value.GetString("id");
+    Q4T_CHECK(Files(store).Erase(access, file).ok());
+  }
+  ObjectStore reopened(fixture.options);
+  Q4T_CHECK(WriteEval(reopened, runs, body, {"new"}).http_status == 404);
+  auto result = WriteEval(reopened, runs, LookupEval(body), {"from-file"});
+  Q4T_CHECK(result.http_status == 200 && result.value.GetString("id") == id);
+  Q4T_CHECK(WriteEval(reopened, runs, LookupEval(body), {"new"}).code ==
+            "stored_write_outcome_unknown");
   return true;
 }
 

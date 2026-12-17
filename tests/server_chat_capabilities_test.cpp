@@ -735,6 +735,21 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             chat_receipt->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
   const auto* receipts = objects->Find("stored_write_receipts");
+  const auto* evals = caps.Find("evals");
+  const auto* eval_writes = evals ? evals->Find("write_receipts") : nullptr;
+  Q4T_CHECK(eval_writes &&
+            eval_writes->GetString("header") == "Idempotency-Key" &&
+            eval_writes->GetString("lookup_field") == "q4t_replay_only" &&
+            eval_writes->GetBool("lookup_value") &&
+            eval_writes->GetInt("retention_seconds") == 86400 &&
+            eval_writes->GetString("replay") == "current_resource" &&
+            eval_writes->GetString("missing_receipt") ==
+                "stored_write_outcome_unknown");
+  const auto* targets = eval_writes->GetArray("post_paths");
+  Q4T_CHECK(targets && targets->array.size() == 3 &&
+            targets->array[0].str == "/v1/evals" &&
+            targets->array[1].str == "/v1/evals/{eval_id}" &&
+            targets->array[2].str == "/v1/evals/{eval_id}/runs");
   Q4T_CHECK(receipts && receipts->GetString("header") == "Idempotency-Key" &&
             receipts->GetString("lookup_field") == "q4t_replay_only" &&
             receipts->GetBool("lookup_value") &&
