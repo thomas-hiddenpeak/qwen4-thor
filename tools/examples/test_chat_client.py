@@ -477,6 +477,31 @@ class ClientContracts(unittest.TestCase):
                                  dict(original, q4t_replay_only=True) if lookup else original)
                 self.assertEqual(body, original)
 
+    def test_chat_framing_does_not_depend_on_history_selection(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        for stream_mode in (False, True):
+            body = dict(model="qwen3.8-flash-next", store=True, stream=stream_mode,
+                        messages=[dict(role="user", content="q")], tools=deepcopy(LOOKUP_TOOLS),
+                        request_id="request-1", cancel_token="a"*64)
+            wire = stream(tool_deltas()) if stream_mode else json.dumps(whole()).encode()
+            for delta in (-1, 0, 1):
+                for method in (api.complete, api.create_stored_completion, api.recover_stored_completion,
+                               *(() if stream_mode else (api.stored_completion,))):
+                    api.opener.reset_mock()
+                    response = Response(wire, "text/event-stream" if stream_mode else "application/json")
+                    response.headers["Content-Length"] = str(len(wire)+delta)
+                    api.opener.open.return_value = response
+                    args = ("request-1", body) if method == api.stored_completion else (body,)
+                    options = self.creation_options() if method in (
+                        api.create_stored_completion, api.recover_stored_completion) else {}
+                    if delta:
+                        with self.assertRaisesRegex(client.ProtocolError, "response length"):
+                            method(*args, **options)
+                    else:
+                        self.assertEqual(method(*args, **options).message["tool_calls"], [CALL])
+                    api.opener.open.assert_called_once()
+
     def test_creation_history_requires_one_header_and_a_complete_answer(self):
         tag = "ab" * 16
         api = client.ChatClient("https://q4t.invalid/v1")

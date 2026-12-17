@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+For a [guarded Chat metadata receipt](../../docs/evidence/serve-chat-metadata-readback-20261217/README.md), pass the exact original target including the `q4t_history_id` query and its original escaping. Keep the original key and metadata. After a conflict or a lost reply, never drop the condition or submit a new write.
+
 For [conversation append receipts](../../docs/evidence/serve-recovered-item-identity-20261217/README.md), keep the exact original query and JSON body. The readers check the public item view, including tool ownership, approval decisions, attachments and redaction. Treat a mismatched receipt as unresolved. Never dispatch a tool or repeat a write on that basis.
 
 For a lost conversation write or stored Chat metadata acknowledgement, use [recover_stored_write, recover_stored_write_async or recoverStoredWrite](../../docs/evidence/serve-stored-write-client-20261217/README.md). Supply the original /v1 path including its query, the JSON body, operation key and native capabilities. Each lookup sends a single marked POST and returns JSON. A missing receipt never falls back to a write.

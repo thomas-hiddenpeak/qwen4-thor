@@ -4004,7 +4004,22 @@ function writeLookup(target, request, key, capabilities) {
   const append = route === writeItem + '/items';
   const includes = new Set();
   // Check the selectors without normalizing the query used for identity.
-  if (query !== undefined) {
+  if (query !== undefined && chat) {
+    if (rest.length || query.length > 8192) invalid();
+    const [name, value, ...extra] = query.split('=');
+    if (!value || extra.length) invalid();
+    let field, tag;
+    try {
+      field = decodeURIComponent(name);
+      tag = decodeURIComponent(value);
+    } catch { invalid(); }
+    if (field !== 'q4t_history_id' || tag.length !== 32 || /[^0-9a-f]/.test(tag)) invalid();
+    const history = capabilities?.stored_chat?.history;
+    if (history?.query !== field || history.mismatch !== 'stored_chat_history_changed' ||
+        !Array.isArray(history.operations) || !history.operations.includes('metadata_update')) {
+      throw new ResponseStreamProtocolError('Stored Chat history condition is unavailable');
+    }
+  } else if (query !== undefined) {
     if (!append || rest.length || query.length > 8192 || !/^[a-zA-Z0-9_%=&.\[\]]+$/.test(query)) invalid();
     const style = new Set();
     for (const field of query.split('&')) {

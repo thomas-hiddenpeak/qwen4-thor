@@ -175,6 +175,53 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     recover_stored_write(client, self.target, request, **self.options())
 
+    async def test_chat_metadata_history_condition_keeps_exact_target_and_never_falls_back(self):
+        from unittest.mock import AsyncMock, Mock
+        path = '/v1/chat/completions/user_id'
+        options = self.options()
+        history = dict(query='q4t_history_id', mismatch='stored_chat_history_changed',
+                       operations=['metadata_update'])
+        options['capabilities']['stored_chat'] = dict(history=history)
+        body = dict(metadata={'test': 'edited'})
+        reply = dict(object='chat.completion', id='user_id', created=42,
+                     metadata=body['metadata'], choices=[{}])
+        tag = 'ab' * 16
+        target = path + '?q4t_history_id=' + tag
+        client = Mock()
+        for changed, opts in [
+                *[(path + '?' + q, options) for q in (
+                    '', 'q4t_history_id=', 'q4t_history_id=' + tag.upper(), 'q4t_history_id=' + tag + '%0a',
+                    'q4t_history_id=' + tag + '&q4t_history_id=' + tag, 'q4t_history_id=' + tag + '&',
+                    'q4t_history_id=' + tag + '#', 'q4t_history_id=' + tag + '?', 'extra=' + tag,
+                    'q4t_history_id=%zz', 'q4t_history_id=%2561' + tag[1:])],
+                (self.root + '/conv_a?q4t_history_id=' + tag, options),
+                (target, self.options()),
+                *[(target, dict(options, capabilities=dict(options['capabilities'],
+                    stored_chat=dict(history=dict(history, **change))))) for change in (
+                        dict(query='version'), dict(mismatch='other'), dict(operations='metadata_update'),
+                        dict(operations=['retrieve']))]]:
+            with self.subTest(target=changed), self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, changed, body, **opts)
+            with self.assertRaises(ResponseStreamProtocolError):
+                await recover_stored_write_async(client, changed, body, **opts)
+        self.assertFalse(client.mock_calls)
+        for query in ('q4t_history_id=' + tag, '%714t_history_id=%61' + tag[1:]):
+            for sync in (True, False):
+                sdk = client.with_options.return_value
+                sdk.default_query = {}
+                sdk.post = (Mock if sync else AsyncMock)(return_value=reply)
+                args = client, path + '?' + query, body
+                result = (recover_stored_write(*args, **options) if sync else
+                          await recover_stored_write_async(*args, **options))
+                self.assertEqual(result, reply)
+                sdk.post.assert_called_once_with(args[1][3:], cast_to=object,
+                    body=dict(body, q4t_replay_only=True), options={'headers': {'Idempotency-Key': 'test-key'}})
+                sdk.post.reset_mock()
+                sdk.default_query = dict(q4t_history_id='0' * 32)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    recover_stored_write(*args, **options)
+                sdk.post.assert_not_called()
+
     async def test_null_metadata_and_empty_page(self):
         from unittest.mock import Mock, AsyncMock
         client = Mock()

@@ -2889,7 +2889,7 @@ class ChatClient:
                         "inconsistent stored Chat response length")
 
             result = read_json(response, preserve_tool_arguments=preserve_tool_arguments,
-                               sink=check_length if require_history else None)
+                               sink=check_length)
         result = _checked_completion(body, result, completion_id, preserve_tool_arguments)
         _check_received_stream(received, result)
         return result, tag
@@ -3119,15 +3119,13 @@ class ChatClient:
                 if sink:
                     sink(raw)
 
-            consume = capture if bind else sink
             if stream:
-                result = read_sse(response, sink=consume, require_usage=require_usage,
+                result = read_sse(response, sink=capture, require_usage=require_usage,
                                   preserve_tool_arguments=preserve_tool_arguments)
             else:
-                result = read_json(response, sink=consume, preserve_tool_arguments=preserve_tool_arguments)
-            if bind:
-                require(deadline_http.complete_body_length(response.headers, total),
-                        "inconsistent stored Chat response length")
+                result = read_json(response, sink=capture, preserve_tool_arguments=preserve_tool_arguments)
+            require(deadline_http.complete_body_length(response.headers, total),
+                    "inconsistent Chat response length")
         if key is not None and not credentials:
             require(re.fullmatch(r"chatcmpl-auto-[0-9a-f]{32}", result.id),
                     "unexpected generated Chat ID")

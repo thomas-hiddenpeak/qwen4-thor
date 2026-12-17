@@ -722,6 +722,24 @@ test('stored Chat creation and explicit recovery keep the same key and request',
   }
 });
 
+test('Chat framing does not depend on history selection', async () => {
+  for (const stream of [false, true]) {
+    const input = { ...request(stream), store: true };
+    const wire = stream ? encode(streamEvents()) : Buffer.from(JSON.stringify(jsonResponse()));
+    for (const delta of [-1, 0, 1]) {
+      for (const method of ['chat', 'createStoredCompletion', 'recoverStoredCompletion',
+        ...(stream ? [] : ['storedCompletion'])]) {
+        const { api, requests } = client(wire, { stream, extraHeaders: [['content-length', String(wire.length + delta)]] });
+        const result = method === 'storedCompletion' ? api.storedCompletion(ID, input)
+          : method === 'chat' ? api.chat(input) : api[method](input, creationOptions());
+        if (delta) await assert.rejects(result, /response length/);
+        else assert.equal((await result).message.content, '中文710003');
+        assert.equal(requests.length, 1);
+      }
+    }
+  }
+});
+
 test('creation history requires one header and a complete answer before use', async () => {
   const tag = 'ab'.repeat(16);
   for (const stream of [false, true]) {

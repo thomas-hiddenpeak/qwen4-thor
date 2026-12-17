@@ -236,6 +236,7 @@ interface StoredWriteClient {
 }
 
 /** Supply the original /v1 target (including its query), JSON and idempotency key.
+ * Retain the original q4t_history_id query on a guarded Chat metadata write.
  * The returned receipt describes the original write, even after later updates. */
 export function recoverStoredWrite(
   client: StoredWriteClient,
