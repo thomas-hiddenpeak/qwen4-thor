@@ -254,6 +254,15 @@ class StoredMessageProjection(unittest.TestCase):
                     bad = dict(last, original_content_parts=[dict(video, video_timestamps=values)])
                     self.assertFalse(check.is_valid(dict(page, data=[first, bad])))
 
+    def test_history_condition_only_selects_an_existing_record(self):
+        for name in ('stored_chat_item_query', 'stored_chat_messages_query', 'stored_chat_query'):
+            validate = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))
+            validate.validate({})
+            valid = '0a' * 16
+            self.assertEqual(validate.is_valid(dict(q4t_history_id=valid)), name != 'stored_chat_query')
+            for value in (None, 1, '0', 'A' * 32, valid + '\n', valid + '0'):
+                self.assertFalse(validate.is_valid(dict(q4t_history_id=value)))
+
     def test_file_and_paging_fields_reject_terminal_line_feeds(self):
         for name in ('stored_chat_query', 'stored_chat_messages_query'):
             validator = Draft202012Validator(dict(self.document, **{'$ref': '#/$defs/' + name}))

@@ -1138,9 +1138,11 @@ void ChatServer::Dispatch(int fd, const std::string& method,
             path.substr(0, path.find('?')) == "/v1/batches" ||
             eval_route.kind == EvalRouteKind::kCollection ||
             eval_route.kind == EvalRouteKind::kEval || create_eval_run));
-      options.suppress_automatic_retry = stored_write &&
-          (reply.http_status == 408 || reply.http_status == 409 ||
-           reply.http_status == 429 || reply.http_status >= 500);
+      options.suppress_automatic_retry =
+          reply.code == "stored_chat_history_changed" ||
+          (stored_write &&
+           (reply.http_status == 408 || reply.http_status == 409 ||
+            reply.http_status == 429 || reply.http_status >= 500));
       SendError(fd, reply.http_status, reply.ClientMessage(),
                 options, reply.ClientCode(),
                 reply.value.GetString("param"),

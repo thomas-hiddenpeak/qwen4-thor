@@ -331,7 +331,8 @@
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-page-framing-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5661,7 +5662,8 @@
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-page-framing-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12222,7 +12224,8 @@
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-page-framing-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15042,7 +15045,8 @@
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18476,7 +18480,8 @@
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-page-framing-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20924,7 +20929,8 @@
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
         "evidence/serve-page-framing-20261217/README.md",
-        "evidence/serve-chat-delete-retry-20261217/README.md"
+        "evidence/serve-chat-delete-retry-20261217/README.md",
+        "evidence/serve-chat-history-guard-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32191,8 +32197,9 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-chat-incarnation-20261217/change-validation.json",
-        "remaining": "Upgrade the engine and ingress together. Require the history header in whole-history readers, forward SDK delete retry counts and preserve X-Should-Retry. Check both roles, old records, SDK retries and rollback before reusing IDs. Keep IDs unique on rev794.",
-        "delete_retry_validation": "evidence/serve-chat-delete-retry-20261217/change-validation.json"
+        "remaining": "Upgrade engine and ingress together. Bind detail, pages and mutations to one history before reusing IDs. Forward q4t_history_id, X-Q4T-Chat-History, SDK delete retry counts and X-Should-Retry. Check both roles, old records, SDK retries and rollback. Keep IDs unique on rev794.",
+        "delete_retry_validation": "evidence/serve-chat-delete-retry-20261217/change-validation.json",
+        "history_condition_validation": "evidence/serve-chat-history-guard-20261217/change-validation.json"
       }
     ],
     "delegated_probabilities_20261215": {
@@ -36799,6 +36806,27 @@
           "unmarked_delete": "new intent",
           "installed": false,
           "whole_task_complete": false
+        },
+        "stored_chat_history_guard": {
+          "level": 2,
+          "verification": "evidence/serve-chat-history-guard-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-history-guard-20261217/README.md",
+          "source_base": "a077396b5ce20d54c843d93585b4c61a54ca59e3",
+          "registered_revision": 794,
+          "model_starts": 1,
+          "real_tls_requests": 21,
+          "real_generations": 2,
+          "native_tests": 23,
+          "targeted_protocol_and_client_tests": 436,
+          "inventory_mutations": 41,
+          "sdk_cases": 132,
+          "sdk_versions": 6,
+          "simulated_get": 209,
+          "stale_conflicts": 5,
+          "conditional_query": "q4t_history_id",
+          "unconditional": "current record at request time",
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -39307,6 +39335,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-chat-history-guard-20261217/README.md",
+      "prior_reader_delivery": "evidence/serve-page-framing-20261217/README.md",
+      "prior_sha256": "782f5967924e32189023c23451f5cf59e11d7cb67b2962d02b6284e6a8f4647f",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "a83d51109b99abbc889a48cb7c8d187e3ad46dcd8c2366184e35864861f63885",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "sdk_versions": 6,
+      "simulated_post": 0,
+      "simulated_get": 209,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-page-framing-20261217/README.md",
       "prior_reader_delivery": "evidence/serve-chat-incarnation-20261217/README.md",
       "prior_sha256": "5197bf4287eba066332bce42c439c2496348057fea3211b2f01a1dc72de87cd5",
@@ -39317,21 +39360,6 @@
       "sdk_versions": 6,
       "simulated_post": 0,
       "simulated_get": 660,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-chat-incarnation-20261217/README.md",
-      "prior_reader_delivery": "evidence/serve-chat-page-recovery-20261217/README.md",
-      "prior_sha256": "88881f8f77fec7e25992ce432cfbb13013fe93ddf2c979109a6922cabeb14220",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "5197bf4287eba066332bce42c439c2496348057fea3211b2f01a1dc72de87cd5",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "sdk_versions": 6,
-      "simulated_post": 0,
-      "simulated_get": 440,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -39455,7 +39483,8 @@
         "evidence/serve-reasoning-receipt-20261217/change-validation.json",
         "evidence/serve-chat-page-recovery-20261217/change-validation.json",
         "evidence/serve-chat-incarnation-20261217/change-validation.json",
-        "evidence/serve-page-framing-20261217/change-validation.json"
+        "evidence/serve-page-framing-20261217/change-validation.json",
+        "evidence/serve-chat-history-guard-20261217/change-validation.json"
       ],
       "next": "Reconcile later client changes at the next requested deployment."
     }

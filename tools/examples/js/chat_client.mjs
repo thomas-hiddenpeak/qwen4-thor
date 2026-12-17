@@ -1744,11 +1744,28 @@ function checkCreationReceipt(request, key, caps, completionId) {
   }
 }
 
+function checkHistoryCount(count) {
+  requireValue(count === undefined || (integer(count) && count >= 1 && count <= 4096),
+    'invalid expected message count');
+}
+
+function checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure) {
+  checkHistoryCount(expectedCount);
+  requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
+  requireValue(typeof shrinkOnPressure === 'boolean', 'shrinkOnPressure must be boolean');
+}
+
+function checkHistoryId(value) {
+  requireValue(typeof value === 'string' && /^[0-9a-f]{32}$/.test(value),
+    'missing or invalid stored Chat history ID');
+  return value;
+}
+
 class StoredMessages {
-  constructor(completionId, expectedCount) {
+  constructor(completionId, expectedCount, expectedHistoryId) {
+    if (expectedHistoryId !== undefined) this.expectedHistoryId = checkHistoryId(expectedHistoryId);
     checkStoredId(completionId);
-    requireValue(expectedCount === undefined || (integer(expectedCount) && expectedCount >= 1 && expectedCount <= 4096),
-      'invalid expected message count');
+    checkHistoryCount(expectedCount);
     this.completionId = completionId;
     this.expected = expectedCount;
     this.messages = [];
@@ -1761,10 +1778,10 @@ class StoredMessages {
   bindPage(headers, requireHistoryId) {
     // Headers joins duplicate fields with commas. Only one nonce is valid.
     const current = headers['x-q4t-chat-history'];
-    requireValue((current === undefined && !requireHistoryId) ||
-      (typeof current === 'string' && /^[0-9a-f]{32}$/.test(current)),
-    'missing or invalid stored Chat history ID');
-    requireValue(this.after === undefined || current === this.historyId, 'stored Chat history changed');
+    if (current !== undefined || requireHistoryId || this.expectedHistoryId !== undefined) checkHistoryId(current);
+    if (this.expectedHistoryId !== undefined || this.after !== undefined) {
+      requireValue(current === (this.expectedHistoryId ?? this.historyId), 'stored Chat history changed');
+    }
     this.historyId = current;
   }
 
@@ -2153,7 +2170,8 @@ export class ChatClient {
   }
 
   // The initial POST may have streamed. Retrieval always returns one final JSON.
-  async storedCompletion(completionId, input, { signal, preserveToolArguments = false, receivedSse } = {}) {
+  async storedCompletion(completionId, input,
+    { signal, preserveToolArguments = false, receivedSse, expectedHistoryId } = {}) {
     checkStoredId(completionId);
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
@@ -2162,24 +2180,47 @@ export class ChatClient {
       (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
     'expected the original stored Chat request');
     const received = receivedStream(receivedSse, request, completionId);
+    const query = expectedHistoryId === undefined ? undefined :
+      { q4t_history_id: checkHistoryId(expectedHistoryId) };
     const response = await this.transaction((sdk, abort) =>
-      sdk.chat.completions.retrieve(completionId, { signal: abort, maxRetries: 0 }),
+      sdk.chat.completions.retrieve(completionId, { signal: abort, maxRetries: 0, query }),
     { signal }, MAX_RESPONSE_BYTES, 'application/json');
+    if (expectedHistoryId !== undefined) {
+      requireValue(checkHistoryId(response.headers['x-q4t-chat-history']) === expectedHistoryId,
+        'stored Chat history changed');
+      requireValue(completeBodyLength(response.headers, response.raw.length),
+        'inconsistent stored Chat response length');
+    }
     return this.#checkedCompletion(request, response, completionId, false, preserveToolArguments, false, received);
   }
 
+  async storedTurn(completionId, input, { pageSize = 100, expectedCount, signal,
+    shrinkOnPressure = false, preserveToolArguments = false, receivedSse, expectedHistoryId } = {}) {
+    checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure);
+    const timeout = AbortSignal.timeout(this.timeoutMs);
+    const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
+    const completion = await this.storedCompletion(completionId, input,
+      { signal: total, preserveToolArguments, receivedSse, expectedHistoryId });
+    const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
+    requireValue(completeBodyLength(completion.headers, completion.raw.length),
+      'inconsistent stored Chat response length');
+    const messages = await this.storedMessages(completionId,
+      { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId });
+    return { completion, messages, historyId };
+  }
+
   async storedMessages(completionId, { pageSize = 100, expectedCount, signal,
-    shrinkOnPressure = false, requireHistoryId = false } = {}) {
-    const history = new StoredMessages(completionId, expectedCount);
+    shrinkOnPressure = false, requireHistoryId = false, expectedHistoryId } = {}) {
+    const history = new StoredMessages(completionId, expectedCount, expectedHistoryId);
     requireValue(typeof requireHistoryId === 'boolean', 'requireHistoryId must be boolean');
-    requireValue(integer(pageSize) && pageSize >= 1 && pageSize <= 100, 'invalid page size');
-    requireValue(typeof shrinkOnPressure === 'boolean', 'shrinkOnPressure must be boolean');
+    checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure);
     const timeout = AbortSignal.timeout(this.timeoutMs);
     const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
     let remaining = 32 * 1024 * 1024;
     while (history.more) {
       total.throwIfAborted();
       const query = { order: 'asc', limit: pageSize };
+      if (expectedHistoryId !== undefined) query.q4t_history_id = expectedHistoryId;
       if (history.after !== undefined) query.after = history.after;
       let response;
       try {

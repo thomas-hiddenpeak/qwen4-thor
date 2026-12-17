@@ -78,21 +78,27 @@ class StoredChats {
                    const ChatCreationClaim& claim = {});
   ObjectReply Retrieve(const std::string& id, const StateAccess& access,
                        OptionalMemoryLease* page_memory = nullptr,
-                       std::string_view creation_nonce = {});
+                       std::string_view creation_nonce = {},
+                       std::string* history_id = nullptr,
+                       std::string_view expected_history = {});
   ObjectReply Update(const std::string& id, const io::Json& metadata,
                      const StateAccess& access,
                      OptionalMemoryLease* memory = nullptr,
-                     bool sdk_retry = false, const StoredWrite& key = {});
-  ObjectReply Erase(const std::string& id, const StateAccess& access);
+                     bool sdk_retry = false, const StoredWrite& key = {},
+                     std::string_view expected_history = {});
+  ObjectReply Erase(const std::string& id, const StateAccess& access,
+                    std::string_view expected_history = {});
   ObjectReply List(const ChatListOptions& options, const StateAccess& access,
                    OptionalMemoryLease* page_memory = nullptr);
   ObjectReply Messages(const std::string& id, const ChatListOptions& options,
                        const StateAccess& access,
                        OptionalMemoryLease* page_memory = nullptr,
-                       std::string* history_id = nullptr);
+                       std::string* history_id = nullptr,
+                       std::string_view expected_history = {});
 
  private:
-  ObjectReply Read(const std::string& id, const StateAccess& access);
+  ObjectReply Read(const std::string& id, const StateAccess& access,
+                   std::string_view expected_history);
   ObjectStore& objects_;
 };
 
@@ -114,7 +120,7 @@ ObjectReply HandleStoredChatRequest(ObjectStore& objects,
                                     std::string_view key = {},
                                     std::string* history_id = nullptr);
 
-// Only a successful, versioned input page carries a history identifier.
+// Versioned detail and input page reads share a history identifier.
 // This is independent of the private creation receipt and public message IDs.
 namespace detail {
 bool SendStoredChatPage(int fd, const std::string& body,

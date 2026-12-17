@@ -724,6 +724,14 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
   const auto* objects = caps.Find("application_state");
   Q4T_CHECK(objects && objects->GetBool("isolated_io") &&
             !objects->GetBool("core_readiness_dependency", true));
+  const auto* stored_chat = caps.Find("stored_chat");
+  const auto* history = stored_chat ? stored_chat->Find("history") : nullptr;
+  Q4T_CHECK(history && history->GetString("header") == "X-Q4T-Chat-History" &&
+            history->GetString("query") == "q4t_history_id" &&
+            !history->GetBool("legacy_tagged", true) &&
+            history->GetString("mismatch") == "stored_chat_history_changed" &&
+            history->GetString("automatic_delete_retry") ==
+                "stored_write_outcome_unknown");
   const auto* retry = objects->Find("stored_chat_creation_retry");
   Q4T_CHECK(retry && retry->GetString("header") == "X-Stainless-Retry-Count" &&
             retry->GetString("condition") ==

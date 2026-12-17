@@ -103,6 +103,46 @@ class StoredChatRecovery(unittest.TestCase):
         history[3]["tool_calls"][0]["id"] = "edited"
         self.assertEqual(pages, untouched)
 
+    def test_stored_turn_binds_detail_before_first_page(self):
+        from urllib.parse import parse_qs, urlsplit
+
+        cid, pages, original = self.capture()
+        body = dict(model="qwen3.8-flash-next", store=True, request_id=cid,
+                    tools=deepcopy(LOOKUP_TOOLS))
+        agent = client.ChatClient("https://q4t.invalid/v1")
+        tag, other = "0" * 32, "1" * 32
+        for expected, tags, calls in [
+                (None, [tag, tag, tag], 3), (tag, [tag, tag, tag], 3),
+                (None, [None], 1), (tag, [other], 1), (None, [tag, None], 2),
+                (None, [tag, other], 2), (tag, [tag, tag, other], 3)]:
+            replies = []
+            for value, header in zip([whole(identifier=cid), *pages], tags):
+                response = Response(json.dumps(value).encode(), "application/json")
+                if header is not None:
+                    response.headers["X-Q4T-Chat-History"] = header
+                replies.append(response)
+            with self.subTest(tags=tags, expected=expected), patch.object(agent, "_open", side_effect=replies) as send:
+                if tags == [tag, tag, tag]:
+                    turn = agent.stored_turn(cid, body, expected_history_id=expected)
+                    self.assertEqual(turn["completion"].message, MESSAGE)
+                    self.assertEqual(turn["messages"], original)
+                    self.assertEqual(turn["history_id"], tag)
+                else:
+                    with self.assertRaises(client.ProtocolError):
+                        agent.stored_turn(cid, body, expected_history_id=expected)
+                self.assertEqual(send.call_count, calls)
+                for i, call in enumerate(send.call_args_list):
+                    request = call.args[0]
+                    self.assertEqual(request.get_method(), "GET")
+                    query = parse_qs(urlsplit(request.full_url).query)
+                    self.assertEqual(query.get("q4t_history_id"), [tag] if expected or i else None)
+        with patch.object(agent, "_open") as send:
+            for options in (dict(expected_history_id="bad"), dict(page_size=0),
+                            dict(expected_count=True), dict(shrink_on_pressure=1)):
+                with self.assertRaises(client.ProtocolError):
+                    agent.stored_turn(cid, body, **options)
+            send.assert_not_called()
+
     def test_stored_history_is_bound_before_exposing_a_tool_turn(self):
         cid, pages, original = self.capture()
         agent = client.ChatClient("https://q4t.invalid/v1")

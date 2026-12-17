@@ -19882,6 +19882,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "q4t_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+            },
+            "style": "form",
+            "explode": true
           }
         ],
         "responses": {
@@ -19894,6 +19908,15 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Q4T-Chat-History": {
+                "description": "Stable across metadata updates. Absent for legacy records.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 32,
+                  "maxLength": 32,
+                  "pattern": "^[0-9a-f]{32}$"
+                }
               }
             },
             "content": {
@@ -19927,7 +19950,7 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         },
-        "x-q4t-query-contract": "no query",
+        "x-q4t-query-contract": "stored_chat_item_query",
         "x-q4t-body-contract": "empty body only"
       },
       "post": {
@@ -19941,6 +19964,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "q4t_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+            },
+            "style": "form",
+            "explode": true
           },
           {
             "name": "Idempotency-Key",
@@ -20009,7 +20046,7 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         },
-        "x-q4t-query-contract": "no query",
+        "x-q4t-query-contract": "stored_chat_item_query",
         "x-q4t-body-contract": "stored_chat_update",
         "requestBody": {
           "required": true,
@@ -20033,6 +20070,20 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          {
+            "name": "q4t_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+            },
+            "style": "form",
+            "explode": true
           }
         ],
         "responses": {
@@ -20087,7 +20138,7 @@
             "$ref": "#/components/responses/Unauthorized"
           }
         },
-        "x-q4t-query-contract": "no query",
+        "x-q4t-query-contract": "stored_chat_item_query",
         "x-q4t-body-contract": "empty body only"
       }
     },
@@ -20145,6 +20196,20 @@
             },
             "style": "form",
             "explode": true
+          },
+          {
+            "name": "q4t_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 32,
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]{32}$",
+              "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+            },
+            "style": "form",
+            "explode": true
           }
         ],
         "responses": {
@@ -20157,6 +20222,15 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "X-Q4T-Chat-History": {
+                "description": "Stable across metadata updates. Absent for legacy records.",
+                "schema": {
+                  "type": "string",
+                  "minLength": 32,
+                  "maxLength": 32,
+                  "pattern": "^[0-9a-f]{32}$"
+                }
               }
             },
             "content": {
@@ -105499,6 +105573,20 @@
             "required": [],
             "additionalProperties": false
           },
+          "stored_chat_item_query": {
+            "type": "object",
+            "properties": {
+              "q4t_history_id": {
+                "type": "string",
+                "minLength": 32,
+                "maxLength": 32,
+                "pattern": "^[0-9a-f]{32}$",
+                "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
           "stored_chat_messages_query": {
             "type": "object",
             "properties": {
@@ -105522,6 +105610,13 @@
                   "desc"
                 ],
                 "default": "asc"
+              },
+              "q4t_history_id": {
+                "type": "string",
+                "minLength": 32,
+                "maxLength": 32,
+                "pattern": "^[0-9a-f]{32}$",
+                "description": "Optional q4t history ID from a stored completion or messages GET. A different or untagged history returns 409 before mutation."
               }
             },
             "required": [],

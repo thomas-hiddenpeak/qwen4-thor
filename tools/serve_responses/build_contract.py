@@ -1221,9 +1221,9 @@ def add_openapi(paths, response, error):
         ('/v1/conversations/{conversation_id}/items/{item_id}', 'get', None, 'conversation_item', 'item_include_query'),
         ('/v1/conversations/{conversation_id}/items/{item_id}', 'delete', None, 'conversation', None),
         ('/v1/chat/completions', 'get', None, 'stored_chat_list', 'stored_chat_query'),
-        ('/v1/chat/completions/{completion_id}', 'get', None, 'stored_chat', None),
-        ('/v1/chat/completions/{completion_id}', 'post', 'stored_chat_update', 'stored_chat', None),
-        ('/v1/chat/completions/{completion_id}', 'delete', None, 'stored_chat_deleted', None),
+        ('/v1/chat/completions/{completion_id}', 'get', None, 'stored_chat', 'stored_chat_item_query'),
+        ('/v1/chat/completions/{completion_id}', 'post', 'stored_chat_update', 'stored_chat', 'stored_chat_item_query'),
+        ('/v1/chat/completions/{completion_id}', 'delete', None, 'stored_chat_deleted', 'stored_chat_item_query'),
         ('/v1/chat/completions/{completion_id}/messages', 'get', None, 'stored_chat_messages', 'stored_chat_messages_query')]
     for path, method, body, result, query in endpoints:
         parameters = [dict(name=part[1:-1], **{'in': 'path'}, required=True,
@@ -1313,6 +1313,11 @@ def add_openapi(paths, response, error):
                 'default': response(error, 'Native error; unknown/other-client identities return 404')},
             **{'x-q4t-query-contract': query_contract,
                'x-q4t-body-contract': body or 'empty body only'})
+        if method == 'get' and query in ('stored_chat_item_query', 'stored_chat_messages_query'):
+            history = shape(query)['properties']['q4t_history_id']
+            success.setdefault('headers', {})['X-Q4T-Chat-History'] = dict(
+                description='Stable across metadata updates. Absent for legacy records.',
+                schema={k: v for k, v in history.items() if k != 'description'})
         if path.startswith(('/v1/assistants', '/v1/threads')):
             parameters.append(dict(name='OpenAI-Beta', **{'in':'header'}, required=True,
                 schema=dict(type='string', pattern=r'(^|,)[ \t]*assistants=v2[ \t]*(,|$)'),
