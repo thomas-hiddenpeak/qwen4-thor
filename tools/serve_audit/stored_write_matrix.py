@@ -565,7 +565,7 @@ def with_registries(evidence=EVIDENCE, *, observed=None):
 RESOURCES = 'serve-sdk-registry-resources-20261218'
 
 
-def resource_rows(versions, methods, routes, observed):
+def _resource_records(versions, methods, routes, observed, total):
     calls, clients = observed['calls'], observed['clients']
     require(set(versions) == clients.keys(), 'Incomplete resource SDK coverage')
     covered = set()
@@ -592,19 +592,26 @@ def resource_rows(versions, methods, routes, observed):
                 require(record == dict(index=index, resource=name, attempts=attempts,
                                        status=409, code=UNKNOWN) and len(attempts) == 2,
                         'Changed resource method, attempt count or rejection')
-                body = attempts[0]['body']
-                require((json.loads(body) == fields if fields else body == ''),
-                        'Changed resource payload')
-                beta = [route['beta']] if route['beta'] else []
-                require(attempts == [dict(method=route['method'], url='https://q4t.invalid'+route['uri'],
-                                          count=[n], beta=beta, body=body) for n in ('0', '1')],
-                        'Changed resource target, beta, retry count or replay body')
-                # The native POST probe sent {}. The public methods sent
-                # populated objects or no bytes. Both DELETE bodies were empty.
-                source = 'offline_variant' if route['method'] == 'POST' else 'offline_sdk'
-                yield (route['method'], route['template'], sdk, 'resource', 'automatic_retry_'+mode,
-                       'json', 'marked_retry', source, 2, '0 1', '409/'+UNKNOWN, RESOURCES)
-    require(covered == calls.keys() and len(covered) == 36, 'Changed resource method set')
+                yield sdk, mode, route, fields, attempts
+    require(covered == calls.keys() and len(covered) == total, 'Changed resource method set')
+
+
+def resource_rows(versions, methods, routes, observed):
+    records = _resource_records(versions, methods, routes, observed, 36)
+    for sdk, mode, route, fields, attempts in records:
+        body = attempts[0]['body']
+        require((json.loads(body) == fields if fields else body == ''),
+                'Changed resource payload')
+        beta = [route['beta']] if route['beta'] else []
+        require(attempts == [dict(method=route['method'], url='https://q4t.invalid'+route['uri'],
+                                  count=[n], beta=beta, body=body) for n in ('0', '1')],
+                'Changed resource target, beta, retry count or replay body')
+        # The native POST probe sent {}. The public methods sent
+        # populated objects or no bytes. Both DELETE bodies were empty.
+        source = 'offline_variant' if route['method'] == 'POST' else 'offline_sdk'
+        yield (route['method'], route['template'], sdk, 'resource', 'automatic_retry_'+mode,
+               'json', 'marked_retry', source, 2, '0 1', '409/'+UNKNOWN, RESOURCES)
+
 
 
 def with_resources(evidence=EVIDENCE, *, observed=None):
@@ -719,19 +726,24 @@ FILE_WRITES = {
 }
 
 
-def check_upload(attempt, field, filename, content):
+def _upload_parts(header, body):
     # MIME boundaries can change on each SDK attempt. Verify the actual part.
     import base64
     from email import policy
     from email.parser import BytesParser
 
-    header = attempt['content_type']
     require(header.startswith('multipart/form-data;') and '\r' not in header and '\n' not in header,
             'Expected an SDK multipart upload')
     message = BytesParser(policy=policy.default).parsebytes(
-        b'Content-Type: '+header.encode()+b'\r\n\r\n'+base64.b64decode(attempt['body'], validate=True))
+        b'Content-Type: '+header.encode()+b'\r\n\r\n'+base64.b64decode(body, validate=True))
     parts = list(message.iter_parts())
-    require(not message.defects and len(parts)==1, 'Incomplete or extra multipart data')
+    require(not message.defects and parts, 'Malformed SDK multipart body')
+    return parts
+
+
+def check_upload(attempt, field, filename, content):
+    parts = _upload_parts(attempt['content_type'], attempt['body'])
+    require(len(parts)==1, 'Incomplete or extra multipart data')
     part = parts[0]
     require(not part.defects and part.get_content_disposition()=='form-data' and
             part.get_param('name', header='content-disposition') == field and
@@ -964,6 +976,177 @@ def with_browser(evidence=EVIDENCE, *, observed=None):
     return stream.getvalue()
 
 
+SESSION_RESOURCES = 'serve-sdk-session-resources-20261218'
+
+
+def _session_upload(fields, media, body):
+    require(len(media) == 1, 'Missing or duplicate multipart type')
+    parts = _upload_parts(media[0], body)
+    pending = dict(fields)
+    for part in parts:
+        field = part.get_param('name', header='content-disposition')
+        require(not part.defects and part.get_content_disposition() == 'form-data'
+                and field in pending, 'Invalid or repeated session field')
+        value = pending.pop(field)
+        if isinstance(value, dict):
+            filename, mime = value['fixture_file']
+            require(part.get_filename() == filename and part.get_content_type() == mime
+                    and part.get_payload(decode=True) == b'q4t fixture',
+                    'Changed synthetic media part')
+        else:
+            require(part.get_filename() is None and part.get_payload(decode=True) == value.encode(),
+                    'Changed multipart argument')
+    require(not pending, 'Missing multipart field')
+
+
+def _session_format(route, fields, sdk, attempts):
+    import base64
+
+    path = route['template']
+    beta = [route['beta']] if route['beta'] else []
+    # Both SDK families attach this legacy beta to just these two routes.
+    if path in ('/v1/realtime/transcription_sessions', '/v1/realtime/sessions'):
+        beta = ['assistants=v2']
+    multipart = any(isinstance(v, dict) and 'fixture_file' in v for v in fields.values())
+    for n, attempt in enumerate(attempts):
+        media, body = attempt['media'], attempt['body']
+        require(attempt == dict(method=route['method'], url='https://q4t.invalid'+route['uri'],
+                                count=[str(n)], beta=beta, body=body, media=media),
+                'Changed resource target, beta or retry count')
+        if multipart:
+            _session_upload(fields, media, body)
+            style = 'multipart'
+            continue
+        require(body == attempts[0]['body'], 'Changed session replay body')
+        raw = base64.b64decode(body, validate=True)
+        if route['method'] == 'DELETE' or path.endswith('/hangup'):
+            require(not raw and not fields and
+                    media == ([] if sdk.startswith('node-') else ['application/json']),
+                    'Unexpected payload on a zero-byte method')
+            style = 'empty'
+        elif path == '/v1/realtime/calls':
+            require(media == ['application/sdp'] and raw == fields['sdp'].encode(),
+                    'Changed Realtime SDP')
+            style = 'sdp'
+        else:
+            require(media == ['application/json'] and
+                    raw == json.dumps(fields, separators=(',', ':')).encode(),
+                    'Changed session JSON')
+            style = 'json'
+    # Match the captured POST probe only for literal {}, including beta.
+    same = (style == 'empty' and route['method'] == 'DELETE') or (
+        style == 'json' and raw == b'{}' and not beta)
+    return style, 'offline_sdk' if same else 'offline_variant'
+
+
+def session_resource_rows(versions, methods, routes, observed):
+    records = _resource_records(versions, methods, routes, observed, 26)
+    for sdk, mode, route, fields, attempts in records:
+        style, source = _session_format(route, fields, sdk, attempts)
+        yield (route['method'], route['template'], sdk, 'resource', 'automatic_retry_'+mode,
+               style, 'marked_retry', source, 2, '0 1', '409/'+UNKNOWN, SESSION_RESOURCES)
+
+
+def receipt_cases(evidence=EVIDENCE):
+    """Use the exact URI, key, JSON and result of each earlier receipt lookup."""
+    def business(stage):
+        data = bound_record(evidence, stage, 'observation.json.gz')['after']['business']
+        require(data['status'] == 'PASS', 'Unqualified receipt inputs')
+        return data
+
+    stored, evals = business(ORIGINAL), business(EVAL)
+    wire = bound_record(evidence, EVAL, 'wire.json.gz')
+    targets = {
+        DETAIL: 'chat.completions.update', ROOT: 'conversations.create',
+        CONVERSATION: 'conversations.update', APPEND: 'conversations.items.create',
+        EVALS: 'evals.create', DEFINITION: 'evals.update', RUNS: 'evals.runs.create',
+    }
+    keys = ('id', 'object', 'eval_id', 'metadata', 'name', 'status', 'first_id', 'last_id', 'has_more')
+    rows = []
+    for group in (stored, evals):
+        for req in group['requests']:
+            name = req['name']
+            if group is stored:
+                if not (name.endswith('-lookup') or req['status'] == 409):
+                    continue
+                body, key, reply = req['body'], req['stored'], stored['wire'][name]
+                stop = req['headers'].get('x-should-retry')
+            else:
+                if name not in ('no-receipt', 'create-lookup', 'foreign-lookup', 'edit-lookup',
+                                'run-lookup', 'run-final', 'deleted'):
+                    continue
+                body, key, reply = wire[name+'.request'], req['test_key'], wire[name+'.wire']
+                stop = req['should_retry']
+            path, status = req['path'], req['status']
+            payload, result = json.loads(body), json.loads(reply)
+            require(key and req['method'] == 'POST' and payload.get('q4t_replay_only') is True and
+                    (status == 200 or (status == 409 and stop == 'false')), 'Unsafe lookup fixture')
+            for template, method in targets.items():
+                match = re.fullmatch(re.sub(r'\{\w+\}', r'([a-zA-Z0-9_-]+)', template), path)
+                if match:
+                    rows.append(dict(case=name, path=path, template=template, resource=method,
+                                     args=list(match.groups()), key=key, body=payload, reply=reply,
+                                     status=status, fields=[k for k in keys if k in result]))
+                    break
+            else:
+                raise ValueError('Unexpected receipt path')
+    require(len({r['case'] for r in rows}) == len(rows) == 25 and
+            {r['template'] for r in rows} == targets.keys(), 'Incomplete SDK receipt cases')
+    return rows
+
+
+def receipt_resource_rows(versions, methods, cases, clients):
+    require(clients.keys() == set(versions), 'Missing receipt SDK')
+    for sdk in versions:
+        entry = clients[sdk]
+        modes = {'sync', 'async'} if sdk.startswith('python-') else {'async'}
+        require(entry['version'] == sdk.split('-')[1] and entry['reports'].keys() == modes,
+                'Wrong SDK version or receipt modes')
+        for mode in sorted(modes):
+            reports = entry['reports'][mode]
+            require(len(reports) == len(cases), 'Missing or extra receipt call')
+            for row, report in zip(cases, reports):
+                path = row['template']
+                require(methods.get(('POST', path, sdk)) == 'resource', 'Missing SDK receipt method')
+                attempt = dict(method='POST', url='https://q4t.invalid'+row['path'], body=row['body'],
+                               key=[row['key']], count=['0'], beta=[], media=['application/json'])
+                expected = dict(case=row['case'], resource=row['resource'], attempts=[attempt])
+                result = json.loads(row['reply'])
+                if row['status'] == 409:
+                    expected.update(status=409, code=result['error']['code'])
+                    outcome = '409/'+expected['code']
+                else:
+                    expected['identity'] = {k: result[k] for k in row['fields']}
+                    if 'first_id' in row['fields']:
+                        expected['items'] = [item['id'] for item in result['data']]
+                    outcome = '200/ok'
+                require(report == expected and report['attempts'][0]['body'].get('q4t_replay_only')
+                        is True, 'Changed receipt identity, request, outcome or attempt count')
+                yield ('POST', path, sdk, 'resource', 'lookup_'+mode, 'json', row['case'],
+                       'offline_sdk', 1, '0', outcome, SESSION_RESOURCES)
+
+
+def with_session_resources(evidence=EVIDENCE, *, observed=None, lookups=None):
+    prefix = with_browser(evidence)
+    require(prefix.encode() == (evidence/BROWSER/'matrix.csv').read_bytes(),
+            'Published ChatKit matrix changed')
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {(r['method'], '/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source)}
+    routes = bound_record(evidence, SESSION_WRITES, 'routes.json')
+    if observed is None:
+        observed = bound_record(evidence, SESSION_RESOURCES, 'resources.json.gz')
+    if lookups is None:
+        lookups = bound_record(evidence, SESSION_RESOURCES, 'lookups.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    writer = csv.writer(stream, lineterminator='\n')
+    versions = sdk_index(evidence)
+    writer.writerows(session_resource_rows(versions, methods, routes, observed))
+    writer.writerows(receipt_resource_rows(versions, methods, receipt_cases(evidence), lookups))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -993,9 +1176,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_browser()
+    table = with_session_resources()
     if opts.check:
-        require((EVIDENCE/BROWSER/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/SESSION_RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A10、A12、N05、Q01 和 Q02 的 SDK 写入入口核对
+
+[写入恢复矩阵](evidence/serve-sdk-session-resources-20261218/matrix.csv)现有 2,744 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,297 行，新增[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)共 447 组。[SDK 专用方法](evidence/serve-sdk-session-resources-20261218/README.md)在 660 个写操作与版本组合中覆盖索引声明的全部 479 个专用入口。另 133 个仅有通用方法，48 个属于索引外扩展。本次 L1 复用实机回包，新增断线重试 197 组、带键查回 250 组，另有 32 次本机入口转发。127 组回放与原探针的正文或 Beta 不同，单独标记。保留不同来源的验证边界。rev794 继续关闭自动写重试和跳转。后续核对流式和故障组合，本次无需发行。
+
 ## A01、A08、A12、N05、Q01 和 Q02 的 ChatKit 浏览器重试保护
 
 [ChatKit 浏览器](evidence/serve-chatkit-browser-retry-20261218/README.md)对 12 类写操作和直接上传拦截带计数的重试，三类读取和转写保持原行为。六版 SDK 的 20 次真实丢包未重复写入。旧请求没有覆盖新标题。流式回答与分页读回均为 794。[写入恢复矩阵](evidence/serve-chatkit-browser-retry-20261218/matrix.csv)现有 2,297 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,277 行，新增 20 组[ChatKit 浏览器实机丢包](evidence/serve-chatkit-browser-retry-20261218/README.md)。rev794 使用方须关闭写重试与自动跳转。下次综合发行随同会话签发核对浏览器更新、上传、会话撤销和回退，预计增加 5 分钟。

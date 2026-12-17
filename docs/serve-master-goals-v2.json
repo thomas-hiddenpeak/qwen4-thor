@@ -345,7 +345,8 @@
         "evidence/serve-gateway-write-headers-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5705,7 +5706,8 @@
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -7491,7 +7493,8 @@
         "evidence/serve-combined-delivery-20261217/issued.json",
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
         "evidence/serve-stored-visual-sources-20261218/README.md",
-        "evidence/serve-session-write-retry-20261218/README.md"
+        "evidence/serve-session-write-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": null,
       "findings": [
@@ -12297,7 +12300,8 @@
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15377,7 +15381,8 @@
         "evidence/serve-vector-write-retry-20261218/README.md",
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": {
         "manifest_sha256": "e5a14e1d8d17755c2b991feec3c40a5d495c1712cc57895b526bd645e39ec1dd",
@@ -18586,7 +18591,8 @@
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-stored-visual-sources-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21057,7 +21063,8 @@
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-sdk-single-write-20261218/README.md",
         "evidence/serve-session-write-retry-20261218/README.md",
-        "evidence/serve-chatkit-browser-retry-20261218/README.md"
+        "evidence/serve-chatkit-browser-retry-20261218/README.md",
+        "evidence/serve-sdk-session-resources-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37543,6 +37550,32 @@
           "operations_preserved": 4,
           "rows": 2297,
           "matrix": "evidence/serve-chatkit-browser-retry-20261218/matrix.csv",
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "sdk_session_and_receipt_methods": {
+          "level": 1,
+          "evidence": "evidence/serve-sdk-session-resources-20261218/README.md",
+          "verification": "evidence/serve-sdk-session-resources-20261218/change-validation.json",
+          "source_base": "bce38fffb1e52fb8106eafae4d7efb31a1fc17ab",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "contracts": 35,
+          "retained": 2297,
+          "added": 447,
+          "rows": 2744,
+          "resource_methods_added": 33,
+          "retry_replays": 197,
+          "receipt_replays": 250,
+          "offline_variant": 127,
+          "offline_sdk": 320,
+          "cpu_gateway_forwards": 32,
+          "declared_write_operations": 110,
+          "sdk_versions": 6,
+          "indexed_resource_pairs": 479,
+          "indexed_generic_pairs": 133,
+          "nonindex_pairs": 48,
+          "matrix": "evidence/serve-sdk-session-resources-20261218/matrix.csv",
           "installed": false,
           "whole_task_complete": false
         }
