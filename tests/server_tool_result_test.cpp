@@ -6,6 +6,7 @@
 #include <memory>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/conversation_api.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_tokens.h"
@@ -387,5 +388,166 @@ Q4T_TEST(tool_result_schema_content_array_and_legacy_unbound_are_independent) {
   Set(&follow, "previous_response_id", String(legacy.Id()));
   ResponsesExecution unbound(objects);
   Q4T_CHECK(Ok(unbound.Prepare(follow, Config(), Access(), 44)));
+  return true;
+}
+
+namespace {
+constexpr auto kConversations = "/v1/conversations";
+ObjectReply PostItems(ObjectStore& objects, const std::string& path,
+                      const Json& items, std::string_view key = {},
+                      bool replay = false) {
+  auto body = Object({{"items", items}});
+  if (replay) Set(&body, "q4t_replay_only", Boolean(true));
+  return HandleConversationRequest(objects, "POST", path, OutputJson(body),
+                                   Access(), nullptr, nullptr, false, key);
+}
+Json LookupItems() {
+  return Parse(R"([
+    {"type":"additional_tools","role":"developer","tools":[
+      {"type":"function","name":"lookup","output_schema":{"type":"integer"}}]},
+    {"type":"function_call","name":"lookup","call_id":"c","arguments":"{}"},
+    {"type":"function_call_output","call_id":"c","output":"7"}
+  ])");
+}
+}  // namespace
+
+Q4T_TEST(tool_result_conversation_rejects_batch_before_items_and_receipt) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = LookupItems();
+  Set(&items.array[1], "id", String("fc_batch"));
+  Set(&items.array[2], "id", String("fco_batch"));
+  Set(&items.array[2], "output", String("false"));
+  auto rejected = PostItems(objects, kConversations, items, "batch");
+  Q4T_CHECK(rejected.http_status == 400 &&
+            rejected.code == "invalid_tool_output" &&
+            rejected.value.GetString("param") == "items[2].output");
+  Q4T_CHECK(PostItems(objects, kConversations, items, "batch", true).code ==
+            "stored_write_outcome_unknown");
+  for (const auto* id : {"fc_batch", "fco_batch"})
+    Q4T_CHECK(ResponsesState(objects)
+                  .ResolveItems(Array({Object({{"id", String(id)}})}), Access())
+                  .http_status == 404);
+  Set(&items.array[2], "output", String("7"));
+  auto saved = PostItems(objects, kConversations, items, "batch");
+  auto replay = PostItems(objects, kConversations, items, "batch", true);
+  Q4T_CHECK(Ok(saved) && Ok(replay) &&
+            saved.value.GetString("id") == replay.value.GetString("id"));
+  return true;
+}
+
+Q4T_TEST(tool_result_conversation_original_schema_and_referenced_errors) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(Request(), Config(), Access(), 42)) && Emit(&run));
+  auto response = ResponsesState(objects).Retrieve(run.Id(), Access());
+  Q4T_CHECK(Ok(response));
+  auto call = response.value.GetArray("output")->array[0];
+  auto created = PostItems(objects, kConversations,
+                           Array({Object({{"id", *call.Find("id")}})}));
+  Q4T_CHECK(Ok(created));
+  const auto id = created.value.GetString("id");
+  const auto path = "/v1/conversations/" + id + "/items";
+  auto output = Follow("\"wrong\"").GetArray("input")->array[0];
+  Set(&output, "id", String("fco_fragment"));
+  // Storing an isolated fragment is legal. Its reference in this conversation
+  // must honor the actual invocation without exposing private result fields.
+  Q4T_CHECK(Ok(PostItems(objects, kConversations, Array({output}))));
+  auto ref = Object({{"id", String("fco_fragment")}});
+  for (const auto& type : {Json(), String("item_reference")}) {
+    Set(&ref, "type", type);
+    auto reply = PostItems(objects, path, Array({ref}));
+    Q4T_CHECK(reply.code == "invalid_tool_output" &&
+              reply.value.GetString("param") == "items[0]");
+  }
+  Set(&output, "call_id", Json());
+  Set(&output, "id", String("fco_valid"));
+  auto reply = PostItems(objects, path, Array({output}), "correct");
+  Q4T_CHECK(reply.code == "invalid_tool_output" &&
+            reply.value.GetString("param") == "items[0].output");
+  Set(&output, "output", String("[792]"));
+  Q4T_CHECK(Ok(PostItems(objects, path, Array({output}), "correct")));
+  Q4T_CHECK(Ok(PostItems(objects, path, Array({output}), "correct", true)));
+  auto list = ConversationState(objects).ListItems(id, {}, Access());
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data")->array.size() == 2);
+  auto request = Request();
+  Set(&request, "conversation", String(id));
+  ResponsesExecution next(objects);
+  Q4T_CHECK(Ok(next.Prepare(request, Config(), Access(), 44, true)));
+  return true;
+}
+
+Q4T_TEST(tool_result_conversation_discovery_and_invocation_identity) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = LookupItems();
+  for (auto [key, value] : std::vector<std::pair<std::string, Json>>{
+           {"name", String("other")},
+           {"namespace", String("other")},
+           {"caller", Parse(R"({"type":"program","caller_id":"p"})")},
+           {"type", String("custom_tool_call_output")}}) {
+    auto copy = items;
+    Set(&copy.array.back(), key, value);
+    auto reply = PostItems(objects, kConversations, copy);
+    Q4T_CHECK(reply.http_status == 400 && reply.code == "invalid_request" &&
+              reply.value.GetString("param") ==
+                  "items[2]." + (key == "type" ? "call_id" : key));
+  }
+  for (auto index : {1, 2}) {
+    auto copy = items;
+    copy.array.insert(copy.array.begin() + 2, items.array[index]);
+    auto reply = PostItems(objects, kConversations, copy);
+    Q4T_CHECK(reply.code == "invalid_request" &&
+              reply.value.GetString("param") == "items[3].call_id");
+  }
+  auto declaration = items.array.front();
+  auto& tool = Field(declaration, "tools").array[0];
+  Set(&tool, "output_schema", Parse(R"({"type":"broken"})"));
+  auto invalid = PostItems(objects, kConversations, Array({declaration}));
+  Q4T_CHECK(invalid.code == "invalid_tool_output_schema" &&
+            invalid.value.GetString("param") ==
+                "items[0].tools[0].output_schema.type");
+  Set(&tool, "output_schema", Parse(R"({"type":"string"})"));
+  auto search = Parse(R"({"type":"tool_search_output","call_id":"search",
+    "execution":"client","status":"completed"})");
+  Set(&search, "tools", *items.array[0].Find("tools"));
+  auto saved = PostItems(objects, kConversations,
+                         Array({search, items.array[1], declaration}));
+  Q4T_CHECK(Ok(saved));
+  auto path = "/v1/conversations/" + saved.value.GetString("id") + "/items";
+  auto output = items.array[2];
+  Set(&output, "output", String("\"new\""));
+  Q4T_CHECK(PostItems(objects, path, Array({output})).code ==
+            "invalid_tool_output");
+  Q4T_CHECK(Ok(PostItems(objects, path, Array({items.array[2]}))));
+  Q4T_CHECK(PostItems(objects, path, Array({items.array[2]})).code ==
+            "invalid_request");
+  return true;
+}
+
+Q4T_TEST(tool_result_conversation_validator_failure_is_local) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto items = LookupItems();
+  auto saved = PostItems(objects, kConversations,
+                         Array({items.array[0], items.array[1]}));
+  Q4T_CHECK(Ok(saved));
+  auto path = "/v1/conversations/" + saved.value.GetString("id") + "/items";
+  GrammarControl control;
+  control.domain = IsolatedWorkerDomain::kToolResults;
+  std::unique_ptr<detail::GrammarProcess> occupied;
+  Q4T_CHECK(detail::GrammarProcess::Start("--tool-result-worker", control,
+                                          &occupied));
+  auto reply = PostItems(objects, path, Array({items.array[2]}));
+  Q4T_CHECK(reply.http_status == 503 &&
+            reply.code.starts_with("tool_result_validation_"));
+  Q4T_CHECK(Ok(PostItems(objects, kConversations,
+                         Parse(R"([{"role":"user","content":"ok"}])"))));
+  auto output = items.array[2];
+  Set(&output, "output", Parse(R"([{"type":"input_text","text":"no JSON"}])"));
+  Q4T_CHECK(Ok(PostItems(objects, path, Array({output}))));
+  occupied.reset();
+  Q4T_CHECK(Ok(PostItems(objects, kConversations, items)));
   return true;
 }

@@ -158,6 +158,31 @@ void SearchSchemaChecks(const Json& tools, const std::string& prefix,
             String(prefix + '[' + std::to_string(i) + "].parameters")}}));
   }
 }
+void DeclarationChecks(const Json& tools, const std::string& path,
+                       Json* checks) {
+  SearchSchemaChecks(tools, path, checks);
+  // Even deferred declarations must be valid before activation.
+  ToolDeclarations declared;
+  AddDeclarations(tools, path, false, &declared);
+  for (const auto& [name, declaration] : declared)
+    if (!declaration.schema.IsNull())
+      checks->array.push_back(Object({{"schema", declaration.schema},
+                                      {"param", String(declaration.param)}}));
+}
+bool IsOutput(const Json& item) {
+  const auto type = item.GetString("type");
+  return type == "function_call_output" || type == "custom_tool_call_output";
+}
+void OutputCheck(const Json& binding, const Json& item, const std::string& path,
+                 Json* checks) {
+  const auto* schema = binding.Find("schema");
+  const auto* output = item.Find("output");
+  // Standard content arrays are deliberately outside output_schema.
+  if (schema && !schema->IsNull() && output && output->IsString())
+    checks->array.push_back(Object({{"schema", *schema},
+                                    {"output", *output},
+                                    {"param", String(path + ".output")}}));
+}
 Json Binding(const Json& item, const Json& schema) {
   auto result = Object({{"item_id", String(item.GetString("id"))},
                         {"call_id", String(item.GetString("call_id"))},
@@ -300,6 +325,64 @@ ObjectReply BindToolResultContracts(const Json& request, const Json& items,
   return reply;
 }
 
+ObjectReply CheckConversationToolResults(std::span<const Json> history,
+                                         std::span<const Json> incoming,
+                                         const Json& contracts,
+                                         const StateAccess& access) {
+  // Most writes carry neither a declaration nor a result. Avoid indexing
+  // unrelated history and never revalidate or rewrite older stored results.
+  const bool has_output = std::ranges::any_of(incoming, IsOutput);
+  if (!has_output && std::ranges::none_of(incoming, ActivatesTools)) return {};
+  // A null entry marks an ambiguous ID or an already answered invocation.
+  std::unordered_map<std::string_view, const Json*> calls;
+  if (has_output) {
+    for (const auto& binding : contracts.array) {
+      const auto id = Text(binding, "call_id");
+      if (!id) return Invalid();
+      auto [it, unique] = calls.emplace(*id, &binding);
+      if (!unique) it->second = nullptr;
+    }
+    for (const auto& item : history) {
+      if (!IsOutput(item)) continue;
+      const auto it = calls.find(Text(item, "call_id").value_or(""));
+      if (it != calls.end()) it->second = nullptr;
+    }
+  }
+  auto checks = Array();
+  for (size_t i = 0; i < incoming.size(); ++i) {
+    const auto& item = incoming[i];
+    const auto path = "items[" + std::to_string(i) + "]";
+    if (ActivatesTools(item)) {
+      if (const auto* tools = item.GetArray("tools"))
+        DeclarationChecks(*tools, path + ".tools", &checks);
+    }
+    if (!IsOutput(item)) continue;
+    const auto id = Text(item, "call_id");
+    if (!id) continue;
+    const auto call = calls.find(*id);
+    // Archival fragments can contain a result without the original call.
+    if (call == calls.end()) continue;
+    auto mismatch = [&](const char* field) {
+      auto reply = Error(400, "invalid_request",
+                         "Expected one matching tool invocation");
+      reply.value = Object({{"param", String(path + "." + field)}});
+      return reply;
+    };
+    const auto* binding = call->second;
+    if (!binding ||
+        binding->GetString("type") + "_output" != item.GetString("type"))
+      return mismatch("call_id");
+    call->second = nullptr;
+    if (Parent(item) != Parent(*binding)) return mismatch("caller");
+    for (const auto* key : {"name", "namespace"})
+      if (Nonnull(item, key) && Text(item, key) != Text(*binding, key))
+        return mismatch(key);
+    OutputCheck(*binding, item, path, &checks);
+  }
+  return ValidateToolResultSchemas(
+      checks, {access.scope, access.deadline, access.cancelled});
+}
+
 ObjectReply CheckToolResultContracts(const Json& request, const Json& history,
                                      const Json& contracts,
                                      const StateAccess& access) {
@@ -312,47 +395,20 @@ ObjectReply CheckToolResultContracts(const Json& request, const Json& history,
       return Invalid();
   }
   auto checks = Array();
-  ToolDeclarations declared;
-  if (const auto* tools = request.GetArray("tools")) {
-    SearchSchemaChecks(*tools, "tools", &checks);
-    // Validate all declarations before execution, including deferred ones.
-    // Visibility controls binding/dispatch, not validity of their contracts.
-    AddDeclarations(*tools, "tools", false, &declared);
-  }
-  for (const auto& [name, declaration] : declared) {
-    if (!declaration.schema.IsNull())
-      checks.array.push_back(Object({{"schema", declaration.schema},
-                                     {"param", String(declaration.param)}}));
-  }
+  if (const auto* tools = request.GetArray("tools"))
+    DeclarationChecks(*tools, "tools", &checks);
   for (size_t i = 0; i < history.array.size(); ++i) {
     const auto& item = history.array[i];
     if (ActivatesTools(item)) {
-      ToolDeclarations loaded;
-      if (const auto* definitions = item.GetArray("tools"))
-        AddDeclarations(*definitions, "input[" + std::to_string(i) + "].tools",
-                        false, &loaded);
-      if (const auto* definitions = item.GetArray("tools"))
-        SearchSchemaChecks(*definitions,
-                           "input[" + std::to_string(i) + "].tools", &checks);
-      for (const auto& [name, declaration] : loaded)
-        if (!declaration.schema.IsNull())
-          checks.array.push_back(
-              Object({{"schema", declaration.schema},
-                      {"param", String(declaration.param)}}));
+      if (const auto* tools = item.GetArray("tools"))
+        DeclarationChecks(*tools, "input[" + std::to_string(i) + "].tools",
+                          &checks);
     }
-    const auto type = item.GetString("type");
-    if (type != "function_call_output" && type != "custom_tool_call_output")
-      continue;
+    if (!IsOutput(item)) continue;
     const auto call = calls.find(item.GetString("call_id"));
     if (call == calls.end()) return Invalid();
-    const auto* schema = call->second->Find("schema");
-    const auto* output = item.Find("output");
-    // Standard content arrays are deliberately outside output_schema.
-    if (schema && !schema->IsNull() && output && output->IsString())
-      checks.array.push_back(Object(
-          {{"schema", *schema},
-           {"output", *output},
-           {"param", String("input[" + std::to_string(i) + "].output")}}));
+    OutputCheck(*call->second, item, "input[" + std::to_string(i) + "]",
+                &checks);
   }
   return ValidateToolResultSchemas(
       checks, {access.scope, access.deadline, access.cancelled});

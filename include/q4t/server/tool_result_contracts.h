@@ -21,6 +21,12 @@ ObjectReply MergeToolResultContracts(const io::Json& source,
 ObjectReply BindToolResultContracts(const io::Json& request,
                                     const io::Json& items, io::Json* contracts,
                                     bool authenticated_program = false);
+// Before committing a conversation, check only new declarations and outputs
+// against the merged, invocation-time bindings. Storage allows partial history.
+ObjectReply CheckConversationToolResults(std::span<const io::Json> history,
+                                         std::span<const io::Json> incoming,
+                                         const io::Json& contracts,
+                                         const StateAccess& access);
 ObjectReply CheckToolResultContracts(const io::Json& request,
                                      const io::Json& history,
                                      const io::Json& contracts,
