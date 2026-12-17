@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Discover and compare changed validation receipts between immutable Git trees. Keep acceptance levels and deployment requirements separate.",
+  "inputs": {
+    "docs/evidence/serve-async-stored-history-20261217/change-validation.json": "d37b590238b507b12713157afdf5f75cba2f9af159900fcfae9acd98a229375b",
+    "docs/evidence/serve-chat-recovery-matrix-20261217/change-validation.json": "9ecee48822dcf31ab784146ded0aea57f2be37561bf98f395554e05879c70bcd",
+    "docs/evidence/serve-combined-continuity-20261217/change-validation.json": "89f328ff7aa3950b82cf4a87bb29a043719f97ea841b4a91e68374733c42d897",
+    "docs/evidence/serve-combined-delivery-20261217/registration/change-validation.json": "a070cf350b9729e84de1c12a0d60b1e796d7a571dca8313bb1e082465fade769",
+    "docs/evidence/serve-file-recovery-20261217/change-validation.json": "736d8065fefd4bbca269b09b18b429c617807bade56fb15eda3552feb30f4c54",
+    "docs/evidence/serve-file-recovery-matrix-20261217/change-validation.json": "004d59806f2c3b7dbd28c2df7803617e8e911bafa07ae26f8702abd3d9bf551b",
+    "docs/evidence/serve-reasoning-receipt-20261217/change-validation.json": "3a79733507de91a7361e390864fd11181daaec81d2683781b77545fee2ff7bd3",
+    "docs/evidence/serve-stored-message-roles-20261217/change-validation.json": "820d0d3a42b2b0c140dfd500b1c1e3ea8cfbcbef5eb1ed4d0659b964090a09ef",
+    "docs/evidence/serve-stored-page-cursors-20261217/change-validation.json": "9bd57a69f5a45027b1a42bbb3c9f18d20a90e6aad65085bfa1ac3d8c05542330",
+    "docs/evidence/serve-stored-tool-fields-20261217/change-validation.json": "f258f9893b680bea8041b520caac466fb1bf200092d4aa3e564aebf5d3f0dcf5",
+    "docs/serve-application-v1.schema.json": "c08f94980f24cb78459ec67daaf7ac80d389c2bfcd2f114bc49f0bd40242ba59",
+    "docs/serve-openapi-bundle-v1.json": "c898d45e17b89f6d3b47e6ab9af7c92eb9dacc3592fe6642c08bbae956e2d949",
+    "tools/ci/check_change.py": "8812ed518adbb0010e57d9343c07689f431e1d8f75289ae25927d0d0a3a1b374",
+    "tools/ci/release_evidence.py": "a83a067485f01d0e33ecc3c75a09793f064d8e793a18c9c5a87d539c6cdebd65",
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/ci/test_release_evidence.py": "33fe4403a1a8ad0c8073392db70002285dea2c4bf2d64ec82f8c04eb857173df",
+    "tools/serve_chat_storage/build_contract.py": "415017f1ce306dd0b51c94266f7471218a9a64e7359ff42344b447568c630040"
+  },
+  "artifacts": {
+    "docs/evidence/serve-release-receipt-discovery-20261217/README.md": "e78b859dc94389f4c17daf0c1b168601e02f2e412cceced8c7ce719b712db7e0",
+    "docs/evidence/serve-release-receipt-discovery-20261217/base.txt": "e7bb93bc8153012475e55fbe080f4eee7041453c0a92e9373e11f00dead7df81",
+    "docs/evidence/serve-release-receipt-discovery-20261217/compare.py": "cb4e2dd476e1c1348dd08366bcc9d2a1b98ffa4ae01267ea586743abdc5fe946",
+    "docs/evidence/serve-release-receipt-discovery-20261217/definitions.json": "12319f644a1a6e4bc16cec9045debb961d3b53fbbd7b23647306d51e424fcff4",
+    "docs/evidence/serve-release-receipt-discovery-20261217/manual-paths.txt": "850386d4d5ddbd4b2d90180310e76448bd2663c8d1df86f144c07879d128af20",
+    "docs/evidence/serve-release-receipt-discovery-20261217/reports.json.gz": "49b0b444b6ccff37fd46bb427319fa6082ee49d1dfd6bb66043581aa5acb4fe0",
+    "docs/evidence/serve-release-receipt-discovery-20261217/tip.txt": "bbe9442f52449017925cf9abadf5979270a9f534f04ab1c5b442d54d1738dfa4",
+    "docs/evidence/serve-release-receipt-discovery-20261217/units.log": "c31b2ce40400e6fed0dbedb8f314f7f9a6da51e78a60f73f3907104d6ff5beee",
+    "docs/evidence/serve-release-receipt-discovery-20261217/verify.py": "19dc8479d65edc0379ec8a723a6012470ba112e6a9aeb6be3abbc8a46bc72c2f"
+  },
+  "verify": "docs/evidence/serve-release-receipt-discovery-20261217/verify.py"
+}

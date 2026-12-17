@@ -1,0 +1,10 @@
+docs/evidence/serve-async-stored-history-20261217/change-validation.json
+docs/evidence/serve-chat-recovery-matrix-20261217/change-validation.json
+docs/evidence/serve-combined-continuity-20261217/change-validation.json
+docs/evidence/serve-combined-delivery-20261217/registration/change-validation.json
+docs/evidence/serve-file-recovery-20261217/change-validation.json
+docs/evidence/serve-file-recovery-matrix-20261217/change-validation.json
+docs/evidence/serve-reasoning-receipt-20261217/change-validation.json
+docs/evidence/serve-stored-message-roles-20261217/change-validation.json
+docs/evidence/serve-stored-page-cursors-20261217/change-validation.json
+docs/evidence/serve-stored-tool-fields-20261217/change-validation.json

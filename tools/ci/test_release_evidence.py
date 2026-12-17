@@ -69,6 +69,93 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'full Git history'):
             evidence.review(clone, tip)
 
+    def discover(self, tip, *, base=None, extras=()):
+        return evidence.review(self.repo, tip, extras, since_commit=base or self.base,
+                               discover_receipts=True)
+
+    def test_automatic_review_is_opt_in_and_requires_a_frozen_base(self):
+        self.write(self.other, self.row)
+        tip = self.commit()
+        with self.assertRaisesRegex(ValueError, 'since-commit'):
+            evidence.review(self.repo, tip, discover_receipts=True)
+        without = evidence.review(self.repo, tip, since_commit=self.base)
+        self.assertEqual(set(without['receipts']), {self.first})
+        self.assertNotIn('receipts', without['source_delta'])
+        self.assertNotIn('source_inputs', evidence.impact(without))
+        same = self.discover(tip, base=tip)
+        self.assertEqual(same['source_delta']['receipts'], dict(added=[], modified=[], removed=[]))
+        self.assertEqual(set(same['receipts']), {self.first})
+
+    def test_finds_nested_receipts_independently_of_the_working_tree(self):
+        nested = 'docs/evidence/new stage [2]/registration/change-validation.json'
+        self.write(nested, self.row)
+        self.write(self.other, self.row)
+        self.write('docs/evidence/ignored/change-validation.json.bak', b'ignored')
+        self.write('docs/log/stage/change-validation.json', b'ignored')
+        tip = self.commit()
+        self.write(nested, b'corrupt working copy')
+        self.write('docs/evidence/local/change-validation.json', b'not committed')
+        automatic = self.discover(tip, extras=[self.other])
+        manual = evidence.review(self.repo, tip, [self.other, nested], since_commit=self.base)
+        self.assertEqual(automatic['receipts'], manual['receipts'])
+        self.assertEqual(automatic['source_delta']['receipts'],
+                         dict(added=sorted([nested, self.other]), modified=[], removed=[]))
+        self.assertEqual(automatic['groups'], manual['groups'])
+        self.assertEqual(automatic['supplements'], [self.other])
+
+    def test_reissued_moved_and_removed_receipts_never_replace_required_groups(self):
+        self.write(self.other, self.row)
+        base = self.commit()
+        moved = 'docs/evidence/moved/change-validation.json'
+        (self.repo/self.other).unlink()
+        self.write(moved, self.row)
+        self.write(self.first, dict(self.row, scope='new scope'))
+        tip = self.commit()
+        result = self.discover(tip, base=base)
+        self.assertEqual(result['source_delta']['receipts'],
+                         dict(added=[moved], modified=[self.first], removed=[self.other]))
+        self.assertEqual(set(result['receipts']), {self.first, moved})
+        self.assertEqual(result['groups'][0]['receipts'], [self.first])
+        self.assertEqual(result['receipts'][self.first]['commit'], tip)
+        with self.assertRaisesRegex(ValueError, 'Missing record'):
+            self.discover(tip, base=base, extras=[self.other])
+        (self.repo/self.first).unlink()
+        with self.assertRaisesRegex(ValueError, 'Missing record'):
+            self.discover(self.commit(), base=base)
+
+    def test_discovery_keeps_intact_receipts_separate_from_file_references(self):
+        same = 'tools/a.py'
+        changed = 'tools/b.py'
+        worker = 'src/server/worker.cpp'
+        other = 'docs/evidence/three/change-validation.json'
+        self.write(self.other, dict(self.row, inputs={same: self.write(same, b'A'),
+                                                     worker: self.write(worker, b'C')}, level=1))
+        self.write(other, dict(self.row, inputs={changed:self.write(changed, b'B'), self.name:self.pin}))
+        self.commit()
+        self.write(self.name, b'new dependency')
+        report = self.discover(self.commit())
+        self.assertEqual(evidence.impact(report)['source_inputs'], dict(
+            unchanged_receipt=[same], reference_only=[changed],
+            without_level_reference=sorted([self.name, worker])))
+        self.write(self.proof, b'replaced')
+        result = self.discover(self.commit())
+        self.assertEqual(evidence.impact(result)['source_inputs']['without_level_reference'],
+                         sorted([same, changed, self.name, worker]))
+
+    def test_unlisted_bad_receipts_are_refused_without_executing_code(self):
+        for receipt in (None, {}, dict(self.row, level=True), dict(self.row, artifacts=[])):
+            self.write(self.other, receipt)
+            with self.subTest(receipt=receipt), self.assertRaisesRegex(ValueError, 'Malformed evidence'):
+                self.discover(self.commit())
+        self.write(self.other, dict(self.row, inputs={self.name:'0' * 64}))
+        with self.assertRaisesRegex(ValueError, 'Original input'):
+            self.discover(self.commit())
+        path = self.repo/self.other
+        path.unlink()
+        path.symlink_to('../one/change-validation.json')
+        with self.assertRaisesRegex(ValueError, 'regular file'):
+            self.discover(self.commit())
+
     def test_tree_delta_discovers_unrecorded_additions_and_schema_changes(self):
         worker = 'src/service/new_worker.h'
         schema = 'docs/new.schema.json'

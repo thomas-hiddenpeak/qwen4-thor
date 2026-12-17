@@ -256,6 +256,15 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ### 验收依赖与排期
 
+**冻结候选时**　[核对基线到候选之间的验收记录](evidence/serve-release-receipt-discovery-20261217/README.md)。把 `base` 和 `candidate` 设成上次发行基线和本次候选的完整提交 ID。可在构建或排队期间独立执行。
+
+~~~sh
+python3 -IB tools/ci/release_evidence.py --since-commit "$base" \
+  --source-commit "$candidate" --discover-receipts --impact
+~~~
+
+按 `impact.source_inputs` 优先检查缺少同级引用和只有文件级引用的路径。对整份回执未变的项目，仍要核对业务范围。区间外需要复用的旧证据可用 `--supplement` 指定。此检查不会执行历史脚本或修改部署条件。
+
 写入停止态交接资料前，工具会复核主备与容量选择版本、在机服务描述和实际停止状态。[过期回执反例与原机只读检查](evidence/serve-stopped-handoff-20261215/observed.json)已通过。若服务已启动或仍在切换，保留上一份资料和原设备状态，按实际部署时点安排核对。
 
 局部变更执行 L1，运行时及恢复风险走 L2，阶段发行集中执行 L3。源码工作和迁移预演可以与构建、CI 并行。实机续答需要四包实际身份与设备租约。登记依赖签封业务、合并保护、阶段 CI、受保护状态复核和可回退方案。长稳另行排期。
