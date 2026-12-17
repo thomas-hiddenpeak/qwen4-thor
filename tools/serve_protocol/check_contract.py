@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -373,9 +374,61 @@ def visible_parts(source):
             yield part
 
 
+def _call_slots(calls):
+    """Index one identified batch. Unlabelled native calls have no slots."""
+    if not any("id" in call for call in calls):
+        return None, None
+    slots = {}
+    for slot, call in enumerate(calls):
+        key = call.get("id")
+        if not isinstance(key, str) or key in slots:
+            return None, slot
+        slots[key] = slot
+    return slots, None
+
+
+class StoredToolFieldError(ValidationError):
+    """The SDK page reader has historically reported these as ValueError."""
+
+
+def stored_tool_field_error(row):
+    """Check what a single public row can prove, regardless of page order."""
+    role = row.get("role")
+    if role != "assistant":
+        for key in ("tool_calls", "function_call"):
+            if key in row:
+                return StoredToolFieldError("stored calls require an assistant message", path=[key])
+    if role != "tool" and "tool_call_id" in row:
+        return StoredToolFieldError("stored result ID requires a tool message", path=["tool_call_id"])
+    if role == "tool" and row.get("content") is None and row.get("content_parts") is None:
+        return StoredToolFieldError("missing stored tool result", path=["content"])
+    if role == "function":
+        # NormalizeLegacyTools accepts only a named scalar result, including null.
+        name = row.get("name")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", name):
+            return StoredToolFieldError("invalid stored function result", path=["name"])
+        if row.get("content_parts") is not None:
+            return StoredToolFieldError("invalid stored function result", path=["content_parts"])
+        for key in row:
+            if key not in ("id", "role", "name", "content", "content_parts"):
+                return StoredToolFieldError("invalid stored function result", path=[key])
+    calls = row.get("tool_calls")
+    if (isinstance(calls, list) and 0 < len(calls) <= 128 and
+            all(isinstance(call, dict) for call in calls)):
+        _, bad = _call_slots(calls)
+        if bad is not None:
+            return StoredToolFieldError("invalid stored Chat history: expected a unique ID within the batch",
+                                        path=["tool_calls", bad, "id"])
+    return None
+
+
 def stored_projection(validator, enabled, row, schema):
     """Check both public views before exposing any part of a stored turn."""
     if not enabled or not isinstance(row, dict):
+        return
+    error = stored_tool_field_error(row)
+    if error is not None:
+        yield error
         return
     role = row.get("role")
     name = row.get("name")
@@ -390,8 +443,8 @@ def stored_projection(validator, enabled, row, schema):
     source = row.get("original_content_parts", parts)
     if not isinstance(source, list):
         # A media-only turn has parts even when its text is null. Assistant
-        # payloads and legacy function results allow null. The page reader
-        # checks tool results together with the visible call batch.
+        # payloads and legacy function results allow null. Tool results have
+        # already been checked above.
         if role in ("user", "system", "developer") and row.get("content") is None:
             yield ValidationError("missing stored message content", path=["content"])
         return  # Scalar content has no array projection.
@@ -547,17 +600,12 @@ def tool_history_errors(messages, *, earlier=False, later=0):
             continue
         if len(calls) > 128 or not all(isinstance(call, dict) for call in calls):
             return  # Invalid shape, never allocate an oversized batch.
-        if not any("id" in call for call in calls):
-            continue
-        pending = {}
         batch = index
-        for slot, call in enumerate(calls):
-            key = call.get("id")
-            if not isinstance(key, str) or key in pending:
-                yield ValidationError("expected a unique ID within the batch",
-                                      path=[batch, "tool_calls", slot, "id"])
-                return
-            pending[key] = slot
+        pending, bad = _call_slots(calls)
+        if bad is not None:
+            yield ValidationError("expected a unique ID within the batch",
+                                  path=[batch, "tool_calls", bad, "id"])
+            return
     if pending and len(pending) > later:
         yield ValidationError("missing tool result",
                               path=[batch, "tool_calls", next(iter(pending.values())), "id"])

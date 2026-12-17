@@ -49,6 +49,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 已核验的源码与独立客户端
 
+**已存工具字段**　已存 Chat 的[共享校验器](evidence/serve-stored-tool-fields-20261217/README.md)现按角色检查调用字段、工具结果和旧式函数返回值，并拒绝同批重复 ID。四版 Python SDK 的单页对照保留 32 次合法读取，拒绝此前直接校验误收的 52 次异常读取。分页助手原有判定和错误文本保持一致。L1 通过，无需重新部署。
+
 **带键查回**　新版[创建恢复矩阵](evidence/serve-chat-recovery-matrix-20261217/README.md)保留原 176 行，复用 12 组 Chat 带键重试，新增 70 次官方 SDK 显式查询回放。四版 Python 同步、异步和两版 Node 均只发一次请求。30 次正常完成、10 次返回工具、30 次按预期返回 409。L1 已通过，六项覆盖与反例检查均通过。无需升级设备。
 
 下列条目保留各次核验时的设备版本和当时的待办。判断是否仍需单独部署，以[当前登记](#已登记版本与使用限制)和[三组实际装包核对](evidence/serve-combined-delivery-20261217/registration/conditions.json)为准。

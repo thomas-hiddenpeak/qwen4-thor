@@ -86,6 +86,23 @@ class StoredToolPages(unittest.TestCase):
                 read(*messages)
         self.assertEqual(read(dict(role='function', name='find', content=None))['data'][0]['name'], 'find')
 
+    def test_tool_field_errors_keep_the_sdk_contract_with_either_validator(self):
+        from tools.serve_chat_storage.python_client import list_stored_messages
+
+        for validator in (self.validator, Draft202012Validator(self.validator.schema)):
+            for row, reason in (
+                    (dict(role='user', content='x', function_call=None), 'stored calls require'),
+                    (dict(role='assistant', content='', tool_call_id='a'), 'stored result ID'),
+                    (dict(self.result, content=None), 'missing stored tool result'),
+                    (dict(role='function', name='find', content=None, audio=None), 'invalid stored function'),
+                    (dict(self.assistant, tool_calls=[self.assistant['tool_calls'][0]] * 2),
+                     'invalid stored Chat history: expected a unique ID')):
+                self.response.content = self.page(1, row)
+                with self.subTest(validator=type(validator).__name__, reason=reason):
+                    with self.assertRaisesRegex(ValueError, reason):
+                        list_stored_messages(self.client, 'chatcmpl_a', validator=validator,
+                                             after=self.key(0))
+
     def test_restore_waits_for_complete_batch_across_pages(self):
         from tools.serve_chat_storage.python_client import restore_stored_history
 

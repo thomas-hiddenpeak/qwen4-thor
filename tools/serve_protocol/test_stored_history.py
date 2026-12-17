@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 from tools.serve_chat_storage.build_contract import definitions
 from tools.serve_chat_storage.python_client import stored_messages_validator
@@ -106,6 +106,44 @@ class StoredMessageProjection(unittest.TestCase):
                 check.validate(page)
                 page['data'][0].update(role='function', name='lookup', content_parts=None)
                 check.validate(page)
+
+    def test_stored_tool_fields_match_role_on_either_page_edge(self):
+        def page(role, **fields):
+            row = dict(id='m', role=role, content='ok', content_parts=None)
+            row.update(fields)
+            return dict(object='list', data=[row], first_id='m', last_id='m', has_more=True)
+
+        call = dict(id='a', type='function', function=dict(name='read', arguments='{}'))
+        other = dict(id='b', type='custom', custom=dict(name='query', input='record'))
+        parts = [dict(type='text', text='ok')]
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                # Results may precede their calls in descending pagination.
+                check.validate(page('tool', tool_call_id='a', content=''))
+                check.validate(page('tool', content_parts=parts))
+                check.validate(page('assistant', content=None, tool_calls=[call, other]))
+                check.validate(page('assistant', tool_calls=None, function_call=None))
+                check.validate(page('assistant', tool_calls=[call['function']] * 2))
+                check.validate(page('function', name='a-' * 32, content=None))
+            for field, invalid in [
+                    (['tool_calls'], page('user', tool_calls=[call])),
+                    (['tool_calls'], page('tool', tool_calls=None)),
+                    (['function_call'], page('developer', function_call=None)),
+                    (['function_call'], page('system', function_call=call['function'])),
+                    (['tool_call_id'], page('assistant', tool_call_id='a')),
+                    (['content'], page('tool', content=None)),
+                    (['name'], page('function')),
+                    (['name'], page('function', name=None)),
+                    (['name'], page('function', name='a' * 65)),
+                    (['name'], page('function', name='bad\n')),
+                    (['content_parts'], page('function', name='read', content_parts=parts)),
+                    (['audio'], page('function', name='read', audio=None)),
+                    (['annotations'], page('function', name='read', annotations=None)),
+                    (['tool_calls', 1, 'id'], page('assistant', tool_calls=[call, dict(other, id='a')]))]:
+                with self.subTest(route=name, field=field, row=invalid['data'][0]):
+                    with self.assertRaises(ValidationError) as error:
+                        check.validate(invalid)
+                    self.assertEqual(list(error.exception.absolute_path), ['data', 0, *field])
 
     def test_projected_video_preserves_image_urls_frame_order_and_last_marker(self):
         marker = dict(mode='explicit', ttl='30m')

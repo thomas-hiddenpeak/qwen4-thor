@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Shared stored Chat tool role, result fields, legacy function results and within-batch identity checks, including SDK error preservation",
+  "inputs": {
+    "docs/evidence/serve-chat-mixed-history-20261212/change-validation.json": "26687c767b0d86806cb2102a9f95344401ca7b38b8da3d859a5191e47642d620",
+    "docs/evidence/serve-chat-mixed-history-20261212/http.json.gz": "cdca7b81b7198ba0b48837216b5c3b98e8d6e002ffd2dfd6fa057ca93faec18e",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/durable/requests.jsonl": "5e4b53238d875d428bce65c892eb56b66bbf6267f1f4a6d3bd790f039c6765ce",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/errors/requests.jsonl": "018997353844cb617f1064785e3c12f066c3cb0f16ab107a2216be8de46b87b0",
+    "docs/evidence/serve-chat-storage-20261109/sdk-01/native/stream/requests.jsonl": "8a8d3f47f3f4bbd940145202d83ba214cbb588af193e581ce5339848a99f1afb",
+    "docs/evidence/serve-chat-storage-20261109/sdk-03/native/pagination/requests.jsonl": "b654c781d9df72496eb84930f4ed26e9914445c968e579a789ce2214946cc823",
+    "docs/evidence/serve-stored-message-roles-20261217/change-validation.json": "820d0d3a42b2b0c140dfd500b1c1e3ea8cfbcbef5eb1ed4d0659b964090a09ef",
+    "docs/serve-application-v1.schema.json": "af5d34e0fb04170ff4e792eb344b024d4a3a7a692fa78a3550be62cb0a9720ba",
+    "docs/serve-openapi-bundle-v1.json": "b7f2ea4bd079eb22d422ef3a082c8651841e83404047b98a1393a7fb84fd66f5",
+    "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
+    "src/server/chat_contract.cpp": "342268718532bcd4756d761196425ca432ca83b74576ed3dd714054d35473625",
+    "src/server/chat_storage.cpp": "d403c66a5494a0c751544cbe60fe4fc8cde56b3ada4d12146032539aa8a3d7d3",
+    "src/server/chat_template.cpp": "d79795deb5ac52a6ba559a673439b440d5e6c9168a3f02e2fec67878d58b874d",
+    "src/server/chat_tool_history.cpp": "9359ee234cc4d8fe382bcfef3fd6a59d733bfb3eea2470d153bad99fa979d189",
+    "src/server/legacy_tools.cpp": "7ab2e1452bdec6aa336463534a46645f94b0854531ecbd859d79ac420066802c",
+    "tools/ci/selected_unit.py": "30e741eb07439861552d7586625fb7dee59d69034c87dcb5dce7521db473e701",
+    "tools/examples/chat_client.py": "b9a36b32fc8b9886ce075e28ce4efc46ec3dab75bebb8fcdf7f8be45e149f71d",
+    "tools/serve_chat_storage/build_contract.py": "8f587c4cb7504feb993305c115670ed9661330e2a7a4e0fdb984c28b77d2355a",
+    "tools/serve_chat_storage/python_client.py": "b0df55df3c4b9ec6b186c53698c83239610c9985c61806b0c49e159d34d1ae90",
+    "tools/serve_chat_storage/test_contract.py": "8ae8dffaa11da902b76ab04aaa6eaa3b8e9437cf1a454c933d8f919f0f6c4ae7",
+    "tools/serve_protocol/check_contract.py": "5d6faa598ff6ba6482ee6183a6b45cf2de3a4398487b64a4d6d186adc3b368a6",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/test_candidate_inputs.py": "72c28bea4bbc21cfd1fd45cc75127581ef996456671641e178d8b42e6570e0d7",
+    "tools/serve_protocol/test_chat_audio.py": "139a90856d3f2b645e182728be3fe40d620ea4daff61bdef7fb3f18e10c41b96",
+    "tools/serve_protocol/test_file_inputs.py": "75dd17b5f727b569cd39975d96f49ad6090c689e2aef2b89a3fea2d55e7cf895",
+    "tools/serve_protocol/test_generation_schema.py": "9e17fe3d569057968d06492ec2de29324a7f8752797f9d00d635fcc393b87ade",
+    "tools/serve_protocol/test_history_association.py": "942654c494c52ca54bfc3e038e9110f05fd46fb3c906c8cf32727057d1c89ae0",
+    "tools/serve_protocol/test_stored_history.py": "43be852d24e041a324fd8a8080f58a809174ea0bbae2dced221eb53c69d4a832"
+  },
+  "artifacts": {
+    "docs/evidence/serve-stored-tool-fields-20261217/README.md": "7cf49f1957199cde57b93da1d0437caa0074d39bd8005680a6b7721e76e0c5fd",
+    "docs/evidence/serve-stored-tool-fields-20261217/base.txt": "833bd7d0c2c834f1a9f8501311d7a7f07198abb72684dc7e8172523acb96e8df",
+    "docs/evidence/serve-stored-tool-fields-20261217/observations.json.gz": "4f1372b980d8494767cdac476c49d5fe7ecc4b146bc6f04b82884fb02baceb98",
+    "docs/evidence/serve-stored-tool-fields-20261217/pages.py": "b79647ae524649c0ed4a4ef90da66f5347232e2c7cda7ff779f75dd7c60bc92f",
+    "docs/evidence/serve-stored-tool-fields-20261217/verify.py": "9a9ab2975187458a4575a2a51ab47fb18aebd8dcfed5319ec98ec43aa47e3b7b"
+  },
+  "verify": "docs/evidence/serve-stored-tool-fields-20261217/verify.py"
+}

@@ -40,7 +40,7 @@ def _read_page(response):
 
 
 def _check_slice(page, completion_id, query, expected_count):
-    from tools.serve_protocol.check_contract import tool_history_errors
+    from tools.serve_protocol.check_contract import stored_tool_field_error, tool_history_errors
 
     # Match StoredChatMessageId and StoredChats::Messages. A self-consistent
     # pair of page cursors alone cannot identify the requested completion.
@@ -86,18 +86,10 @@ def _check_slice(page, completion_id, query, expected_count):
     for offset, row in enumerate(rows):
         if row['id'] != identity(start + step * offset):
             raise ValueError('wrong stored Chat completion or message position')
-        role = row['role']
-        if role != 'assistant' and ('tool_calls' in row or 'function_call' in row):
-            raise ValueError('stored calls require an assistant message')
-        if role != 'tool' and 'tool_call_id' in row:
-            raise ValueError('stored result ID requires a tool message')
-        if role == 'tool' and row['content'] is None and row['content_parts'] is None:
-            raise ValueError('missing stored tool result')
-        if role == 'function' and (
-                not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', row.get('name') or '') or
-                row['content_parts'] is not None or
-                row.keys() - {'id', 'role', 'name', 'content', 'content_parts'}):
-            raise ValueError('invalid stored function result')
+        # Callers may supply a standard validator that ignores q4t keywords.
+        error = stored_tool_field_error(row)
+        if error is not None:
+            raise ValueError(error.message)
 
     # has_more is relative to the requested order. In descending order
     # the after cursor, not has_more, tells us about newer messages.
@@ -114,6 +106,8 @@ def _check_slice(page, completion_id, query, expected_count):
 
 def list_stored_messages(client, completion_id, *, validator, expected_count=None, **query):
     """Check one page and its visible tool turns. Edges can span pages."""
+    from tools.serve_protocol.check_contract import StoredToolFieldError
+
     if not isinstance(completion_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', completion_id):
         raise ValueError('invalid stored completion ID')
     if expected_count is not None and (type(expected_count) is not int or
@@ -122,7 +116,10 @@ def list_stored_messages(client, completion_id, *, validator, expected_count=Non
     response = client.chat.completions.messages.with_raw_response.list(
         completion_id, **query).http_response
     page = _read_page(response)
-    validator.validate(page)
+    try:
+        validator.validate(page)
+    except StoredToolFieldError as exc:
+        raise ValueError(exc.message) from None
     data = page['data']
     first = data[0]['id'] if data else None
     last = data[-1]['id'] if data else None
