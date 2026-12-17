@@ -40,7 +40,8 @@ void PublicRunTemplate(Json* run) {
   }
 }
 
-ObjectReply Public(const Json& record, const EvalRoute& route, bool output) {
+ObjectReply Inspect(const Json& record, const EvalRoute& route, bool output,
+                    const Json** resource) {
   const auto* data = record.Find("data");
   const auto* item = data ? data->Find("resource") : nullptr;
   if (!item || item->GetString("id") != record.GetString("id"))
@@ -51,8 +52,15 @@ ObjectReply Public(const Json& record, const EvalRoute& route, bool output) {
     return NotFound();
   if (!Shape(*item, output ? "output_item" : "run").ok())
     return InvalidRecord();
-  ObjectReply result;
-  result.value = *item;
+  *resource = item;
+  return {};
+}
+
+ObjectReply Public(const Json& item, bool output, ReadView& view,
+                   std::string_view report_base) {
+  auto result = view.Add(item, report_base);
+  if (!result.ok()) return result;
+  result.value = item;
   CleanEvalResource(result.value);
   if (!output) PublicRunTemplate(&result.value);
   return result;
@@ -175,7 +183,8 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
 }
 ObjectReply List(ObjectStore& objects, const StateAccess& access,
                  const EvalRoute& route, const Json& parent,
-                 std::string_view raw, bool output, std::string_view report_base) {
+                 std::string_view raw, bool output,
+                 std::string_view report_base, ReadView& view) {
   auto query = ParseApplicationQuery(raw);
   if (!query.ok()) return query;
   auto valid = Shape(query.value, output ? "output_query" : "run_query");
@@ -205,15 +214,23 @@ ObjectReply List(ObjectStore& objects, const StateAccess& access,
             output ? ObjectKind::kEvalOutput : ObjectKind::kEvalRun, id.str);
     if (row.http_status == 404) continue;
     if (!row.ok()) return row;
-    auto item = Public(row.value, route, output);
-    if (item.http_status == 404) continue;
+    const Json* resource = nullptr;
+    auto checked = Inspect(row.value, route, output, &resource);
+    if (checked.http_status == 404) continue;
+    if (!checked.ok()) return checked;
+    if (!filter.empty() && resource->GetString("status") != filter) continue;
+    // The first matching row beyond the limit proves has_more. It is not
+    // part of this view and must not consume the current page's budget.
+    if (items.array.size() >= static_cast<size_t>(limit)) {
+      more = !items.array.empty();
+      break;
+    }
+    auto item = Public(*resource, output, view, report_base);
     if (!item.ok()) return item;
-    if (!filter.empty() && item.value.GetString("status") != filter) continue;
     if (!output) ProjectRun(&item.value, report_base);
     auto size = OutputJson(item.value).size();
-    if (items.array.size() >= static_cast<size_t>(limit) ||
-        size > kMaxFrame - bytes) {
-      if (items.array.empty() && limit > 0)
+    if (size > kMaxFrame - bytes) {
+      if (items.array.empty())
         return Error(413, "eval_record_too_large",
                      "Evaluation exceeds page budget");
       more = !items.array.empty();
@@ -325,7 +342,8 @@ ObjectReply RemoveChildren(ObjectStore& objects, const StateAccess& access,
 ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
                        const EvalRoute& route, std::string_view method,
                        std::string_view query, const std::string& body,
-                       ResponsesJobs* jobs, std::string_view report_base) {
+                       ResponsesJobs* jobs, std::string_view report_base,
+                       ReadView& view) {
   using Kind = EvalRouteKind;
   const bool list = method == "GET" &&
                     (route.kind == Kind::kRuns || route.kind == Kind::kOutputs);
@@ -335,7 +353,9 @@ ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
   auto parent = Get(objects, access, ObjectKind::kEval, route.eval);
   if (!parent.ok()) return parent;
   if (route.kind == Kind::kRuns) {
-    if (list) return List(objects, access, route, parent.value, query, false, report_base);
+    if (list)
+      return List(objects, access, route, parent.value, query, false,
+                  report_base, view);
     Json input;
     auto parsed = io::ParseJson(body, &input, true, kApplicationJsonLimits);
     if (!parsed) return BadInput("body", parsed.message());
@@ -345,19 +365,28 @@ ObjectReply RunRequest(ObjectStore& objects, const StateAccess& access,
   if (!run.ok()) return run;
   if (method == "DELETE")
     return DeleteRun(objects, access, parent.value, run.value, jobs);
-  auto result = Public(run.value, route, false);
+  const Json* resource = nullptr;
+  auto checked = Inspect(run.value, route, false, &resource);
+  if (!checked.ok()) return checked;
+  // Verify the owning run, but avoid projecting its full dataset when only
+  // the output items have been requested.
+  if (route.kind == Kind::kOutputs)
+    return List(objects, access, route, run.value, query, true, report_base,
+                view);
+  if (route.kind == Kind::kOutput) {
+    auto row = Get(objects, access, ObjectKind::kEvalOutput, route.output);
+    if (!row.ok()) return row;
+    auto valid = Inspect(row.value, route, true, &resource);
+    if (!valid.ok()) return valid;
+    return Public(*resource, true, view, report_base);
+  }
+  auto result = Public(*resource, false, view, report_base);
   if (!result.ok()) return result;
   if (route.kind == Kind::kReport) {
     result.value = String(RenderRunReport(result.value));
     return result;
   }
   if (route.kind == Kind::kRun) return result;
-  if (route.kind == Kind::kOutputs)
-    return List(objects, access, route, run.value, query, true, report_base);
-  if (route.kind == Kind::kOutput) {
-    auto row = Get(objects, access, ObjectKind::kEvalOutput, route.output);
-    return row.ok() ? Public(row.value, route, true) : row;
-  }
   if (!body.empty() && body != "{}") {
     Json parsed;
     if (!io::ParseJson(body, &parsed, true, kApplicationJsonLimits) ||

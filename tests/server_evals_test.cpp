@@ -17,6 +17,7 @@
 #include "../src/server/eval_tool_credentials.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/application_routes.h"
+#include "q4t/server/auxiliary_resources.h"
 #include "q4t/server/http_connection.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/chat_file_inputs.h"
@@ -71,6 +72,41 @@ ObjectReply FilteredRun(ObjectStore& store, const std::string& path, bool chat,
                  R"({"data_source":{"type":")" + std::string(type) +
                      R"(","model":"cpu","source":{"type":")" + source +
                      R"(",)" + fields + "}}}");
+}
+
+Q4T_TEST(evals_page_preserves_the_claim_during_http_encoding) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  for (int i = 0; i < 9; ++i)
+    Q4T_CHECK(Request(store, "POST", "/v1/evals", kDefinition).ok());
+  StateAccess access{"client:alpha", std::chrono::steady_clock::now() + 10s,
+                     {}};
+  OptionalMemoryBudget denied([](uint64_t) { return false; });
+  {
+    OptionalMemoryLease lease(denied);
+    auto short_page = HandleEval(store, access, "GET", "/v1/evals?limit=1", "",
+                                 nullptr, {}, &lease);
+    Q4T_CHECK(short_page.ok() && short_page.value.GetBool("has_more") &&
+              denied.Used() == 0);
+    auto full = HandleEval(store, access, "GET", "/v1/evals", "", nullptr,
+                           {}, &lease);
+    Q4T_CHECK(full.http_status == 503 &&
+              full.code == "eval_read_memory_exhausted" &&
+              !full.value.Has("data"));
+  }
+  Q4T_CHECK(denied.Used() == 0);
+  OptionalMemoryBudget available([](uint64_t) { return true; });
+  {
+    OptionalMemoryLease lease(available);
+    auto full = HandleEval(store, access, "GET", "/v1/evals", "", nullptr,
+                           {}, &lease);
+    Q4T_CHECK(full.ok() && full.value.GetArray("data")->array.size() == 9);
+    const auto reserved = available.Used();
+    Q4T_CHECK(reserved > 0 && !OutputJson(full.value).empty() &&
+              available.Used() == reserved);
+  }
+  Q4T_CHECK(available.Used() == 0);
+  return true;
 }
 
 Q4T_TEST(evals_invalid_stored_bounds_never_publish_an_unfiltered_run) {
