@@ -49566,7 +49566,55 @@
                     "type": "array",
                     "maxItems": 20,
                     "items": {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                        },
+                        {
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                        }
+                      ]
+                    },
+                    "if": {
+                      "contains": {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "error"
+                        ],
+                        "properties": {
+                          "type": {
+                            "const": "mcp_call"
+                          },
+                          "error": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "then": {
+                      "contains": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "const": "compaction"
+                          },
+                          "encrypted_content": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "encrypted_content"
+                        ]
+                      }
+                    },
+                    "x-q4t-sealed-mcp-errors": {
+                      "error": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                      },
+                      "stored": true
                     }
                   },
                   {
@@ -49706,7 +49754,55 @@
                 "type": "array",
                 "maxItems": 20,
                 "items": {
-                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
+                    }
+                  ]
+                },
+                "if": {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "error"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "mcp_call"
+                      },
+                      "error": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "contains": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "const": "compaction"
+                      },
+                      "encrypted_content": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "encrypted_content"
+                    ]
+                  }
+                },
+                "x-q4t-sealed-mcp-errors": {
+                  "error": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                  },
+                  "stored": true
                 }
               },
               "q4t_replay_only": {
@@ -103272,6 +103368,12 @@
                 "type",
                 "encrypted_content"
               ]
+            },
+            "x-q4t-sealed-mcp-errors": {
+              "error": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+              },
+              "stored": false
             }
           },
           "response_create_replay_input": {
@@ -109833,6 +109935,12 @@
                 "type",
                 "encrypted_content"
               ]
+            },
+            "x-q4t-sealed-mcp-errors": {
+              "error": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+              },
+              "stored": false
             }
           },
           "response_generation_format": {
@@ -110872,6 +110980,12 @@
                         "type",
                         "encrypted_content"
                       ]
+                    },
+                    "x-q4t-sealed-mcp-errors": {
+                      "error": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                      },
+                      "stored": false
                     }
                   }
                 ]
@@ -111355,6 +111469,12 @@
                         "type",
                         "encrypted_content"
                       ]
+                    },
+                    "x-q4t-sealed-mcp-errors": {
+                      "error": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                      },
+                      "stored": false
                     }
                   }
                 ]
@@ -111464,6 +111584,12 @@
                         "type",
                         "encrypted_content"
                       ]
+                    },
+                    "x-q4t-sealed-mcp-errors": {
+                      "error": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/523"
+                      },
+                      "stored": false
                     }
                   }
                 ]

@@ -60,6 +60,8 @@
 
 ## Responses 历史消息的输入校验
 
+[压缩历史中的旧版 MCP 错误](evidence/serve-sealed-mcp-input-20261217/README.md)通过 L1。49 组输入在 8 个入口的 392 次判定与原生一致，修复 126 次误收和 28 次误拒。解析与持久化分别核对容量，密文真实性和执行权限仍由原生服务确认。独立包和设备 rev792 未变。
+
 [会话批量回填与已存调用](evidence/serve-conversation-batch-results-20261217/README.md)通过 L1。已知原始约束和所需历史时，482 次判定与错误位置均与原生一致。仅有请求正文时，已存调用的原始约束、待处理历史和程序权限仍需服务端核实。独立客户端及设备 rev792 未变。
 
 [Responses 函数回填值](evidence/serve-inline-output-values-20261217/README.md)按调用时的 `output_schema` 检查。工具更名或替换不改变旧调用的约束。145 个输入的 580 次判定与原生一致，修复 284 次误收，1,284 次原配对回归未变。独立包 `c34a4616bf54` 更新 Python 共享数值比较。配套发送前校验器需从同版仓库使用。L1 通过。设备 rev792 未变。

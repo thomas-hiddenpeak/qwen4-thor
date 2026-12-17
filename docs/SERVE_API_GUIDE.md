@@ -160,6 +160,8 @@ Responses新请求省略/null推理级别为medium，旧queued任务恢复保留
 
 ## 工具、推理与多模态输入
 
+使用 `load_validators()["response_compact"]` 检查压缩请求。[旧版 MCP 字符串错误](evidence/serve-sealed-mcp-input-20261217/README.md)只有在失败调用之后还有带密文的压缩条目时才能恢复。保留原始输入，勿把合成密文用于续答。
+
 检查[会话创建和追加](evidence/serve-conversation-batch-results-20261217/README.md)可用 `conversation_create` 和 `conversation_items_create`。有完整历史或原始调用记录时再用 `validate_stored_results`。返回 `False` 表示仍需原生服务解析，历史未知时请勿传入空列表。
 
 对声明了 `output_schema` 的函数，字符串回填要编码一个合法 JSON 值。可在创建或计数前用[同版校验器](evidence/serve-inline-output-values-20261217/README.md)检查。异步调用按发起时的约束检查，内容分段数组仍遵循消息格式。
