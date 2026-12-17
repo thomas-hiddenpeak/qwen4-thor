@@ -377,10 +377,28 @@ def stored_projection(validator, enabled, row, schema):
     """Check both public views before exposing any part of a stored turn."""
     if not enabled or not isinstance(row, dict):
         return
+    role = row.get("role")
+    name = row.get("name")
+    if isinstance(name, str) and (len(name) > 4096 or len(name.encode("utf-8")) > 4096):
+        yield ValidationError("stored message name exceeds 4096 bytes", path=["name"])
+    if role != "assistant":
+        if "refusal" in row:
+            yield ValidationError("refusal requires an assistant message", path=["refusal"])
+        if row.get("audio") is not None:
+            yield ValidationError("audio reference requires an assistant message", path=["audio"])
     parts = row.get("content_parts")
     source = row.get("original_content_parts", parts)
     if not isinstance(source, list):
+        # A media-only turn has parts even when its text is null. Assistant
+        # payloads and legacy function results allow null. The page reader
+        # checks tool results together with the visible call batch.
+        if role in ("user", "system", "developer") and row.get("content") is None:
+            yield ValidationError("missing stored message content", path=["content"])
         return  # Scalar content has no array projection.
+    if not source:
+        field = "original_content_parts" if "original_content_parts" in row else "content_parts"
+        yield ValidationError("empty stored content parts", path=[field])
+        return
     text = row.get("content")
     offset = 0
     has_text = False

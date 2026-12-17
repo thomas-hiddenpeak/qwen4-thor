@@ -74,6 +74,39 @@ class StoredMessageProjection(unittest.TestCase):
                 parts = [dict(type='text', text=t) for t in ('x', '', '😀')]
                 check.validate(dict(page, data=[dict(row, content='x😀', content_parts=parts)]))
 
+    def test_stored_payload_matches_the_message_role(self):
+        voice = dict(id='audio_saved')
+        limit = '字' * 1365 + 'a'
+        for name, check in self.companions.items():
+            for role in ('user', 'system', 'developer', 'assistant'):
+                with self.subTest(route=name, role=role):
+                    page = deepcopy(self.first)
+                    row = page['data'][0]
+                    row.update(role=role, content='', audio=None, name=limit)
+                    check.validate(page)
+                    changed = [dict(name=limit + 'a'), dict(content=None, content_parts=[])]
+                    if role == 'assistant':
+                        row.update(content=None, audio=voice, refusal=None)
+                        check.validate(page)
+                    else:
+                        changed.extend([dict(content=None), dict(refusal=None),
+                                        dict(refusal='no'), dict(audio=voice)])
+                    for patch in changed:
+                        with self.subTest(field=list(patch)):
+                            bad = deepcopy(page)
+                            bad['data'][0].update(patch)
+                            self.assertFalse(check.is_valid(bad))
+
+    def test_stored_null_text_accepts_media_and_legacy_results(self):
+        image = dict(type='image_url', image_url=dict(url='https://example.invalid/frame'))
+        for name, check in self.companions.items():
+            with self.subTest(route=name):
+                page = deepcopy(self.first)
+                page['data'][0].update(content=None, content_parts=[image])
+                check.validate(page)
+                page['data'][0].update(role='function', name='lookup', content_parts=None)
+                check.validate(page)
+
     def test_projected_video_preserves_image_urls_frame_order_and_last_marker(self):
         marker = dict(mode='explicit', ttl='30m')
         frame = dict(url='data:image/jpeg;base64,/9j/', detail='auto')
