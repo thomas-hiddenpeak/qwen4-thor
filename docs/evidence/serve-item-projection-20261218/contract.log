@@ -1,0 +1,7 @@
+[PASS] responses_history_citations_are_relative_to_each_text_part
+[PASS] responses_history_checks_multi_agent_output_before_replay
+[PASS] responses_history_checks_sampled_and_alternative_tokens
+[PASS] responses_item_errors_prefer_the_declared_type
+Item vectors: 679 matched, 0 differed, 3 HTTP-only
+[PASS] responses_item_shape_matches_actual_sdk_type_oracle
+5 tests, 5 passed, 0 failed, 0 skipped

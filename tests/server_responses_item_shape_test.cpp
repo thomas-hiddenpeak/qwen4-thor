@@ -98,6 +98,43 @@ Q4T_TEST(responses_history_checks_sampled_and_alternative_tokens) {
   return true;
 }
 
+Q4T_TEST(responses_item_errors_prefer_the_declared_type) {
+  using namespace q4t::server;
+  const auto rejected = [](const char* text, ResponsesItemShape shape,
+                           const char* field) {
+    q4t::io::Json item;
+    Q4T_CHECK(q4t::io::ParseJson(text, &item));
+    ChatPlanError error;
+    Q4T_CHECK(!ValidateResponsesItemShape(item, shape, &error, "items[0]"));
+    Q4T_CHECK(error.http_status == 400 && error.code == "invalid_request");
+    Q4T_CHECK(error.param == std::string("items[0].") + field);
+    return true;
+  };
+  for (const auto shape :
+       {ResponsesItemShape::kInput, ResponsesItemShape::kOutput,
+        ResponsesItemShape::kConversation}) {
+    Q4T_CHECK(rejected(
+        R"({"type":"function_call","name":"read","arguments":"{}",
+            "call_id":"call_a","id":null,"status":"completed"})",
+        shape, "id"));
+    Q4T_CHECK(rejected(
+        R"({"id":null,"name":"read","arguments":"{}","call_id":"call_a",
+            "status":"completed","type":"function_call"})",
+        shape, "id"));
+    Q4T_CHECK(rejected(
+        R"({"type":"function_call","name":"read","arguments":"{}",
+            "id":"fc_a","call_id":"a","caller":{"type":"program",
+            "caller_id":false},"status":"completed"})",
+        shape, "caller.caller_id"));
+  }
+  Q4T_CHECK(rejected(
+      R"({"role":"user","content":"hello","type":"message","status":null})",
+      ResponsesItemShape::kInput, "status"));
+  Q4T_CHECK(rejected(R"({"role":"user","content":"hello","type":null})",
+                     ResponsesItemShape::kInput, "type"));
+  return true;
+}
+
 Q4T_TEST(responses_item_shape_matches_actual_sdk_type_oracle) {
   namespace fs = std::filesystem;
   using namespace q4t::server;

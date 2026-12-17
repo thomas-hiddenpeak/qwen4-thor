@@ -200,6 +200,8 @@ Chat 的文件部件只接受 PDF。使用同一租户的 file_id，或在 file_
 
 ## Responses 中断后查询失败
 
+[Responses 条目错误定位](evidence/serve-item-projection-20261218/README.md)通过 Thor 主机核对。非法工具调用 ID 和四种消息角色的空类型、空状态均指向出错字段。处理 `400 invalid_request` 时先看 `param`，再核对原始消息与调用 ID。设备 rev794 保持停止，主备包仍返回旧错误路径。
+
 主线源码新增 [Responses 读取余量错误](evidence/serve-responses-read-memory-20261216/README.md)。收到 `503 response_read_memory_exhausted` 后，保留响应 ID、原请求和最后核验的事件序号。已开流时先处理 `error`，不能据此判断生成失败。余量恢复后用同一租户重新 GET，流式请求带 `starting_after`。请勿重发创建请求或重新执行工具。本次六版 SDK 回放关闭自动重试，使用本机真实错误体。这项保护已进入 rev794，旧版 rev792 缺少此项保护。
 
 [六版 SDK 的查询失败矩阵](evidence/serve-response-lookup-errors-20261215/lookup.csv)覆盖主备两份项目资料业务回包。两次原始跨租户查询均返回 404，主包使用 Python 2.8.1，回退包使用 Python 2.33.0。其余版本的实机错误栏留空。

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <tuple>
 #include <unordered_set>
 
 #include "q4t/io/base64.h"
@@ -47,13 +48,14 @@ using io::Json;
 struct Graph {
   Json value;
   Status status;
-  Graph(std::string_view data, std::string_view profile) {
+  const bool item_types;
+  Graph(std::string_view data, std::string_view profile)
+      : item_types(profile == "q4t-openai-item-types-v1") {
     io::JsonParseLimits limits;
     limits.max_values = 100000;
     limits.max_string_bytes = 1024 * 1024;
     limits.reject_duplicate_keys = true;
-    status =
-        io::ParseJson(std::string(data), &value, false, limits);
+    status = io::ParseJson(std::string(data), &value, false, limits);
     const auto* nodes = value.GetArray("nodes");
     if (status &&
         (value.GetString("profile") != profile || !nodes ||
@@ -93,10 +95,12 @@ struct Failure {
 };
 class Validator {
  public:
-  Validator(const Json& nodes, bool field_bounds)
-      : nodes_(nodes.array), field_bounds_(field_bounds) {}
+  Validator(const Graph& graph, bool field_bounds)
+      : nodes_(graph.value.GetArray("nodes")->array),
+        field_bounds_(field_bounds),
+        item_types_(graph.item_types) {}
   bool Match(int64_t index, const Json& value, const std::string& path,
-             size_t depth, Failure* failure) {
+             size_t depth, Failure* failure, size_t* matched_fields = nullptr) {
     if (++work_ > 2 * 1024 * 1024 || depth > 64)
       return Fail(path, "Item validation resource limit exceeded", failure,
                   true);
@@ -131,15 +135,32 @@ class Validator {
     if (kind == "union") {
       const auto* variants = node.GetArray("variants");
       if (!variants || variants->array.empty()) return Internal(path, failure);
+      // Field name length must not let a different item's "type" error
+      // obscure e.g. a bad "id". Rank failures only. A valid alternative
+      // still wins, and resource or contract failures still stop validation.
+      const auto* tag =
+          item_types_ && value.IsObject() ? value.Find("type") : nullptr;
       Failure best;
+      std::tuple<bool, size_t, size_t> best_rank{};
       for (const auto& variant : variants->array) {
         Failure attempt;
-        if (Match(variant.AsInt(-1), value, path, depth, &attempt)) return true;
+        size_t matched = 0;
+        if (Match(variant.AsInt(-1), value, path, depth, &attempt,
+                  tag ? &matched : nullptr))
+          return true;
         if (attempt.resource || attempt.internal) {
           *failure = std::move(attempt);
           return false;
         }
-        if (attempt.path.size() >= best.path.size()) best = std::move(attempt);
+        const bool same_tag =
+            tag && tag->IsString() && DeclaresType(variant.AsInt(-1), tag->str);
+        // Several message variants share a tag. Prefer the variant
+        // that validated more of this object's fields before failing.
+        const auto rank = std::tuple{same_tag, matched, attempt.path.size()};
+        if (rank >= best_rank) {
+          best_rank = rank;
+          best = std::move(attempt);
+        }
       }
       *failure = std::move(best);
       return false;
@@ -190,6 +211,7 @@ class Validator {
         }
         if (!Match(child, item, FieldPath(path, name), depth + 1, failure))
           return false;
+        if (matched_fields) ++*matched_fields;
       }
       for (const auto& field : fields->array) {
         const auto name = field.GetString("name");
@@ -203,6 +225,34 @@ class Validator {
   }
 
  private:
+  bool DeclaresType(int64_t index, std::string_view tag) const {
+    // Match already checked the variant index. The type child may not
+    // have been visited if another field failed first.
+    const auto* fields = nodes_[index].GetArray("fields");
+    if (!fields) return false;
+    for (const auto& field : fields->array) {
+      if (field.GetString("name") != "type") continue;
+      const auto child = field.GetInt("type", -1);
+      if (child < 0 || static_cast<size_t>(child) >= nodes_.size())
+        return false;
+      const auto& type = nodes_[child];
+      if (type.GetString("kind") == "literal")
+        return type.GetString("value") == tag;
+      // Optional discriminators are represented by a union of literals.
+      const auto* choices = type.GetArray("variants");
+      if (!choices) return false;
+      for (const auto& choice : choices->array) {
+        const auto id = choice.AsInt(-1);
+        if (id >= 0 && static_cast<size_t>(id) < nodes_.size() &&
+            nodes_[id].GetString("kind") == "literal" &&
+            nodes_[id].GetString("value") == tag)
+          return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
   static bool TextWithinBounds(std::string_view text, const Json& bounds) {
     // UTF-8 was validated by the request parser. Schema lengths count scalars.
     const auto count = std::count_if(text.begin(), text.end(),
@@ -254,6 +304,7 @@ class Validator {
   }
   const std::vector<Json>& nodes_;
   bool field_bounds_;
+  bool item_types_;
   size_t work_ = 0;
 };
 Status InvalidMetadata(ChatPlanError* error, std::string path,
@@ -390,7 +441,7 @@ Status Validate(const Graph& graph, const Json& item, const char* root,
     *error = {"item_contract_unavailable", std::string(path), 503};
     return graph.status;
   }
-  Validator validator(*graph.value.GetArray("nodes"), field_bounds);
+  Validator validator(graph, field_bounds);
   Failure failure;
   if (validator.Match(graph.value.Find("roots")->GetInt(root, -1), item,
                       std::string(path), 0, &failure))
