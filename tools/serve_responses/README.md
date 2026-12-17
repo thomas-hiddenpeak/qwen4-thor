@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+[Stored Chat metadata recovery](../../docs/evidence/serve-sdk-chat-receipts-20261218/README.md) checks every choice and the usage record with the bundled Chat reader. Keep the examples and Responses directories together. A protocol error leaves the write outcome uncertain. Retain the original key and inspect the resource before writing again.
+
 [Stored write recovery](../../docs/evidence/serve-sdk-reference-receipts-20261218/README.md) checks required fields and media projections when an append references prior items. On a protocol error keep the original key and inspect the conversation before attempting another write.
 
 For [Files and stored Chat pagination](../../docs/evidence/serve-sdk-page-targets-20261218/README.md), configure the final base URL and pass filters to the helper. Do not set default queries or override the HTTP method, headers, body or signal through Node fetchOptions. Python page readers need stream_client.py from the same checkout.

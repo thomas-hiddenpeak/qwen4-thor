@@ -1024,8 +1024,13 @@ function envelope(value, kind) {
 export function parseJsonWire(raw, { preserveToolArguments = false } = {}) {
   requireValue(raw.length <= MAX_RESPONSE_BYTES, 'response byte limit');
   const event = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(raw));
+  return { result: parseCompletion(event, { preserveToolArguments }), events: [event] };
+}
+
+/** Validate a decoded Chat completion. Sorting must never change the caller's choices. */
+export function parseCompletion(event, { preserveToolArguments = false } = {}) {
   envelope(event, 'chat.completion');
-  return { result: choiceResults(event.id, event.model, clone(event.choices), event.usage, event, { preserveToolArguments }), events: [event] };
+  return choiceResults(event.id, event.model, clone(event.choices), event.usage, event, { preserveToolArguments });
 }
 
 export function parseSseWire(raw, { requireUsage = true, preserveToolArguments = false } = {}) {

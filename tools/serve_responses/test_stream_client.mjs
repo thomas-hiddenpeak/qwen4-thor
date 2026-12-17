@@ -179,6 +179,29 @@ test('stored compaction trigger checks the embedded item ID', async () => {
   }
 });
 
+function chatReply(metadata) {
+  return { object: 'chat.completion', id: 'user_id', created: 42, model: 'fixture', metadata,
+    usage: { prompt_tokens: 2, completion_tokens: 1, total_tokens: 3 },
+    choices: [{ index: 0, message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }] };
+}
+
+test('Chat metadata lookup checks every choice without mutating the receipt', async () => {
+  const path = '/v1/chat/completions/user_id', body = { metadata: { k: 'v' } };
+  const reply = chatReply(body.metadata), [choice] = reply.choices;
+  for (const patch of [{ choices: [{}] }, { choices: [choice, { index: 1 }] }, { choices: [choice, choice] },
+    { choices: [{ ...choice, finish_reason: 'tool_calls' }] }, { model: null },
+    { usage: { ...reply.usage, total_tokens: 42 } }, { error: {} }]) {
+    let posted = 0;
+    const sdk = { post: async () => { posted++; return { ...reply, ...patch }; } };
+    await assert.rejects(recoverStoredWrite(sdk, path, body, writeOptions()), ResponseStreamProtocolError);
+    assert.equal(posted, 1);
+  }
+  const unordered = { ...reply, choices: [{ ...choice, index: 1 }, choice] };
+  const result = await recoverStoredWrite({ post: async () => unordered }, path, body, writeOptions());
+  assert.equal(result, unordered);
+  assert.deepEqual(result.choices.map(c => c.index), [1, 0]);
+});
+
 test('Chat metadata receipt preserves raw history selection and never falls back', async () => {
   const path = '/v1/chat/completions/user_id', tag = 'ab'.repeat(16);
   const target = path + '?q4t_history_id=' + tag;
@@ -186,7 +209,7 @@ test('Chat metadata receipt preserves raw history selection and never falls back
   const history = { query: 'q4t_history_id', operations: ['metadata_update'], mismatch: 'stored_chat_history_changed' };
   options.capabilities.stored_chat = { history };
   const body = { metadata: { k: 'v' } };
-  const reply = { object: 'chat.completion', id: 'user_id', created: 42, metadata: body.metadata, choices: [{}] };
+  const reply = chatReply(body.metadata);
   let sent = 0;
   const sdk = { withOptions() { sent++; } };
   const reject = (target, opts) =>
@@ -284,7 +307,7 @@ test('stored write preserves null Chat metadata and conversation normalization',
     [receiptPaths[0] + '/conv_a', { metadata: null },
       { object: 'conversation', id: 'conv_a', created_at: 42, metadata: {} }],
     ['/v1/chat/completions/user_id', { metadata: null },
-      { object: 'chat.completion', id: 'user_id', created: 42, metadata: null, choices: [{}] }],
+      chatReply(null)],
     [writePath, { items: [] }, { object: 'list', first_id: '', last_id: '', has_more: false, data: [] }],
   ]) {
     const result = await recoverStoredWrite({ post: async () => reply }, path, body, writeOptions());

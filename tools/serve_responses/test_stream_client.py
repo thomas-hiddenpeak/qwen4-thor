@@ -217,6 +217,40 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     recover_stored_write(client, self.target, request, **self.options())
 
+    @staticmethod
+    def chat_reply(metadata):
+        return dict(object='chat.completion', id='user_id', created=42, model='fixture',
+                    metadata=metadata, usage=dict(prompt_tokens=2, completion_tokens=1, total_tokens=3),
+                    choices=[dict(index=0, message=dict(role='assistant', content='OK'), finish_reason='stop')])
+
+    async def test_chat_metadata_lookup_checks_every_choice_without_mutating_the_receipt(self):
+        from unittest.mock import AsyncMock, Mock
+
+        client = Mock()
+        sdk = client.with_options.return_value
+        path = '/v1/chat/completions/user_id'
+        body = dict(metadata={'k': 'v'})
+        reply = self.chat_reply(body['metadata'])
+        choice = reply['choices'][0]
+        unordered = dict(reply, choices=[dict(choice, index=1), choice])
+        for sync in (True, False):
+            for patch in [dict(choices=[{}]), dict(choices=[choice, dict(index=1)]),
+                          dict(choices=[choice, choice]), dict(choices=[dict(choice, finish_reason='tool_calls')]),
+                          dict(model=None), dict(usage=dict(reply['usage'], total_tokens=42)), dict(error={})]:
+                sdk.post = (Mock if sync else AsyncMock)(return_value=dict(reply, **patch))
+                with self.subTest(patch=patch, sync=sync), self.assertRaises(ResponseStreamProtocolError):
+                    if sync:
+                        recover_stored_write(client, path, body, **self.options())
+                    else:
+                        await recover_stored_write_async(client, path, body, **self.options())
+                sdk.post.assert_called_once()
+            sdk.post = (Mock if sync else AsyncMock)(return_value=unordered)
+            result = (recover_stored_write(client, path, body, **self.options()) if sync else
+                      await recover_stored_write_async(client, path, body, **self.options()))
+            self.assertIs(result, unordered)
+            self.assertEqual([row['index'] for row in result['choices']], [1, 0])
+            sdk.post.assert_called_once()
+
     async def test_chat_metadata_history_condition_keeps_exact_target_and_never_falls_back(self):
         from unittest.mock import AsyncMock, Mock
         path = '/v1/chat/completions/user_id'
@@ -225,8 +259,7 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                        operations=['metadata_update'])
         options['capabilities']['stored_chat'] = dict(history=history)
         body = dict(metadata={'test': 'edited'})
-        reply = dict(object='chat.completion', id='user_id', created=42,
-                     metadata=body['metadata'], choices=[{}])
+        reply = self.chat_reply(body['metadata'])
         tag = 'ab' * 16
         target = path + '?q4t_history_id=' + tag
         client = Mock()
@@ -338,7 +371,7 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             (self.root + '/conv_a', dict(metadata=None),
              dict(object='conversation', id='conv_a', created_at=42, metadata={})),
             ('/v1/chat/completions/user_id', dict(metadata=None),
-             dict(object='chat.completion', id='user_id', created=42, metadata=None, choices=[{}])),
+             self.chat_reply(None)),
             (self.target, dict(items=[]), dict(object='list', data=[], first_id='', last_id='', has_more=False)),
         ]:
             sdk.post = AsyncMock(return_value=reply)

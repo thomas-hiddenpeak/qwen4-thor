@@ -1918,7 +1918,11 @@ def read_json(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES, preserve_too
     require(len(raw) <= max_bytes, "response byte budget exceeded")
     if sink:
         sink(raw)
-    event = _wire_event(raw)
+    return parse_completion(_wire_event(raw), preserve_tool_arguments=preserve_tool_arguments)
+
+
+def parse_completion(event, *, preserve_tool_arguments=False):
+    """Validate one decoded Chat completion without a JSON round trip."""
     _envelope(event, "chat.completion")
     return _choices_completion(event["id"], event["model"], event["choices"],
                                event.get("usage"), event.get("moderation"),
