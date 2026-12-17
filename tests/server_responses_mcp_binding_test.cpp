@@ -387,6 +387,48 @@ Q4T_TEST(responses_mcp_binding_choice_named_server_and_allowed_set) {
   return true;
 }
 
+Q4T_TEST(responses_allowlist_errors_distinguish_request_from_mcp) {
+  const auto choice = Value(R"({"type":"allowed_tools","mode":"auto",
+    "tools":[{"type":"function","name":"local"}]})");
+  auto large = Array();
+  for (int i = 0; i < 129; ++i)
+    large.array.push_back(choice.GetArray("tools")->array.front());
+  const auto declarations = Array();
+  for (bool preview : {false, true}) {
+    const auto* policy = preview ? &declarations : nullptr;
+    Json mapped;
+    ChatPlanError error;
+    const auto missing = Value(R"({"type":"allowed_tools","mode":"required",
+      "tools":[{"type":"mcp","server_label":"missing"}]})");
+    Q4T_CHECK(!MapResponsesMcpChoice(missing, {}, &mapped, &error, policy));
+    Q4T_CHECK(error.http_status == 400 && error.code == "invalid_mcp_binding" &&
+              error.param == "tool_choice.tools[0]" && mapped.IsNull());
+    for (const auto* invalid :
+         {R"({"type":"allowed_tools","mode":"auto"})",
+          R"({"type":"allowed_tools","mode":"required","tools":[]})",
+          R"({"type":"allowed_tools","mode":"wrong","tools":[{}]})"}) {
+      mapped = choice;
+      Q4T_CHECK(
+          !MapResponsesMcpChoice(Value(invalid), {}, &mapped, &error, policy));
+      Q4T_CHECK(error.http_status == 400 && error.code == "invalid_request" &&
+                error.param == "tool_choice" && mapped.IsNull());
+    }
+    auto limit = choice;
+    Set(&limit, "tools", large);
+    Q4T_CHECK(!MapResponsesMcpChoice(limit, {}, &mapped, &error, policy));
+    Q4T_CHECK(error.http_status == 503 &&
+              error.code == "tool_resource_exhausted" &&
+              error.param == "tool_choice.tools" && mapped.IsNull());
+    // Duplicate references are checked later by the output planner.
+    auto full = large;
+    full.array.pop_back();
+    Set(&limit, "tools", std::move(full));
+    Q4T_CHECK(MapResponsesMcpChoice(limit, {}, &mapped, &error, policy));
+    Q4T_CHECK(OutputJson(mapped) == OutputJson(limit));
+  }
+  return true;
+}
+
 Q4T_TEST(responses_mcp_bindings_require_unambiguous_validated_catalogs) {
   std::vector<ResponsesMcpBinding> bindings;
   ChatPlanError error;
@@ -437,6 +479,7 @@ Q4T_TEST(responses_mcp_binding_budgets_reject_expansion_without_truncation) {
     "tools":[{"type":"mcp","server_label":"project docs"},
              {"type":"function","name":"local"}]})"),
                              bindings, &mapped, &error));
-  Q4T_CHECK(error.http_status == 503 && mapped.IsNull());
+  Q4T_CHECK(error.http_status == 503 && error.code == "mcp_binding_capacity" &&
+            mapped.IsNull());
   return true;
 }

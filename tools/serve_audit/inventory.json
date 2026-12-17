@@ -4987,7 +4987,7 @@
     "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0",
     "src/server/responses_json.h": "4dcfe61b01c45b882ea670c4c216b1f8f5fa6767fd76c67088f08b56addf6437",
     "src/server/responses_mcp.cpp": "5fa0ce764003189499c5101fce75d20917240d4ef89f0ba71302de4629c22f04",
-    "src/server/responses_mcp_binding.cpp": "1c2336a1458e9feb90a4dd7af51f019fcf38ca00771f410f11b69b13a2bfeded",
+    "src/server/responses_mcp_binding.cpp": "463023d6ee7d525e61a0d629fc33925a507b6c85b762895941e905051ca83177",
     "src/server/responses_mcp_execution.cpp": "034ea15bc5acfbf05853ee88ef014a32e6011b3786441d898277e8f14b805600",
     "src/server/responses_mcp_media.cpp": "7b037e05661daebaa36b89e7cdccf810a3ed647184ca72a1528bad1f722db74f",
     "src/server/responses_mcp_output.cpp": "bfa34595df96c00a98fc0322077796604cd86c6934adf2ddeeae525dbdbc76de",

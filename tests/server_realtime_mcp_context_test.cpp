@@ -168,6 +168,29 @@ Q4T_TEST(realtime_mcp_context_mixed_functions_and_same_named_remote_tools) {
                 ->GetString("name") == "read");
   return true;
 }
+Q4T_TEST(realtime_allowlist_error_keeps_context_and_request_intact) {
+  Fixture f;
+  Q4T_CHECK(f.Capture());
+  auto request =
+      Object({{"tools", f.context->tools},
+              {"tool_choice", Object({{"type", String("allowed_tools")},
+                                      {"mode", String("auto")},
+                                      {"tools", Array()}})}});
+  const auto original = OutputJson(request);
+  for (bool preview : {true, false}) {
+    Q4T_CHECK(!MapRealtimeMcpTools(*f.context, &request, preview, &f.error));
+    Q4T_CHECK(f.error.http_status == 400 && f.error.code == "invalid_request" &&
+              f.error.param == "tool_choice" &&
+              OutputJson(request) == original);
+  }
+  RealtimeChatPlan plan;
+  Q4T_CHECK(f.Plan(Object({{"type", String("mcp")},
+                           {"server_label", String("docs")},
+                           {"name", String("read")}}),
+                   &plan));
+  return true;
+}
+
 Q4T_TEST(realtime_mcp_context_request_mismatch_is_atomic) {
   Fixture f;
   Q4T_CHECK(f.Capture());

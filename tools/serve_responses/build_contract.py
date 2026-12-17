@@ -175,7 +175,7 @@ def generation_inputs(definitions, create, count):
     for body in (create, count):
         body['x-q4t-response-tools'] = True
         body['allOf'].append(dict(properties=dict(
-            tool_choice=dict(properties=dict(tools=dict(minItems=1))),
+            tool_choice=dict(properties=dict(tools=dict(minItems=1, maxItems=128))),
             text=dict(properties=dict(format=ref('response_generation_format'))))))
 
 
