@@ -2355,7 +2355,13 @@ export class ChatClient {
   }
 
   async #chat(input, options, receipt) {
-    const { preserveToolArguments = false } = options;
+    const { preserveToolArguments = false, withHistoryId = false, expectedHistoryId } = options;
+    requireValue(typeof withHistoryId === 'boolean' && (!withHistoryId || input?.store === true),
+      'withHistoryId requires store=true');
+    if (expectedHistoryId !== undefined) {
+      requireValue(receipt?.lookup === true, 'expectedHistoryId requires a recovery request');
+      checkHistoryId(expectedHistoryId);
+    }
     requireValue(!Object.hasOwn(options, 'receivedSse'), 'receivedSse requires a recovery request');
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     const request = clone(input);
@@ -2379,8 +2385,14 @@ export class ChatClient {
       for await (const event of result) events.push(event);
       return events;
     }, options, MAX_RESPONSE_BYTES, request.stream ? 'text/event-stream' : 'application/json');
-    return this.#checkedCompletion(request, response, expectedId, request.stream, preserveToolArguments,
-      receipt !== undefined && !credentials, received);
+    const completion = this.#checkedCompletion(request, response, expectedId, request.stream,
+      preserveToolArguments, receipt !== undefined && !credentials, received);
+    if (!withHistoryId && expectedHistoryId === undefined) return completion;
+    const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
+    requireValue(expectedHistoryId === undefined || historyId === expectedHistoryId, 'stored Chat history changed');
+    requireValue(completeBodyLength(completion.headers, completion.raw.length),
+      'inconsistent stored Chat response length');
+    return withHistoryId ? { completion, historyId } : completion;
   }
 
   #checkedCompletion(request, response, expectedId, stream, preserveToolArguments, generatedId, received) {

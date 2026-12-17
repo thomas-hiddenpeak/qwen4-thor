@@ -43,7 +43,7 @@ def definitions():
     result['stored_chat_query'] = obj(dict(query, model=dict(type='string'),
                                           metadata=metadata()))
     condition = dict(type='string', minLength=32, maxLength=32, pattern='^[0-9a-f]{32}$',
-                     description='Optional q4t history ID from a stored completion or messages GET. '
+                     description='Optional q4t history ID from creation, keyed replay or a stored Chat GET. '
                                  'A different or untagged history returns 409 before mutation.')
     result['stored_chat_item_query'] = obj(dict(q4t_history_id=condition))
     result['stored_chat_messages_query'] = obj(dict(query, q4t_history_id=condition))

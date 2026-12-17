@@ -358,7 +358,9 @@ ObjectReply LookupChatCreation(ObjectStore& objects, const StateAccess& access,
                                const std::string& body, std::string_view key,
                                bool sdk_retry, StoredWrite* write,
                                Json* stream_options,
-                               OptionalMemoryLease* memory) {
+                               OptionalMemoryLease* memory,
+                               std::string* history_id) {
+  if (history_id) history_id->clear();
   *write = {};
   *stream_options = {};
   if (key.empty()) return Invalid("Missing Idempotency-Key", "Idempotency-Key");
@@ -391,8 +393,8 @@ ObjectReply LookupChatCreation(ObjectStore& objects, const StateAccess& access,
     const auto* options = request.Find("stream_options");
     *stream_options = options && options->IsObject() ? *options : Object({});
   }
-  auto result = StoredChats(objects).Retrieve(id, access, memory,
-                                              items->array.front().str);
+  auto result = StoredChats(objects).Retrieve(
+      id, access, memory, items->array.front().str, history_id);
   // No public completion exists while generating, after failure or deletion.
   // None of these states grants a new execution under the existing key.
   if (result.http_status == 404) return StoredWriteReplay();
@@ -435,11 +437,11 @@ ObjectReply ClaimChatCreation(ObjectStore& objects, const StateAccess& access,
 // message, not token arrival times. Keep individual deltas bounded even when
 // the original message, audio or tool arguments span many events.
 void SendChatReplay(int fd, const Json& completion, const Json& stream_options,
-                    const StateAccess& access) {
+                    const StateAccess& access, std::string_view history_id) {
   const detail::WriteOptions options{access.deadline};
   if (stream_options.IsNull()) {
-    detail::SendSimple(fd, 200, "OK", OutputJson(completion),
-                       "application/json", options, {}, {}, true);
+    detail::SendChatJson(fd, OutputJson(completion), options, history_id,
+                         /*replay=*/true);
     return;
   }
   auto* http = detail::HttpResponseContext::Current(fd);
@@ -458,7 +460,7 @@ void SendChatReplay(int fd, const Json& completion, const Json& stream_options,
     return (!access.cancelled || !access.cancelled()) &&
            detail::WriteAll(fd, bytes, options);
   };
-  if (!detail::BeginStreamingResponse(fd, http->State(), options)) return;
+  if (!detail::BeginChatStream(fd, http->State(), options, history_id)) return;
   for (const auto& choice : choices->array) {
     const int index = choice.GetInt("index", -1);
     const auto* message = choice.Find("message");
@@ -667,15 +669,18 @@ ObjectReply StoredChats::Save(const Json& request, const Json& response,
   Set(&resource, "metadata", options.metadata);
   auto write = Request(ObjectOperation::kPut, id, access);
   write.created_at = created->AsInt();
-  // A client-selected ID, creation second and revision can all recur after
-  // deletion. Mint a fresh identity even for an unkeyed generation.
+  // A streaming caller may already have received this identity. Reuse it
+  // only within the admitted scope and completion. Direct saves mint here.
+  if ((!claim.nonce.empty() || !claim.history_id.empty()) &&
+      (claim.scope != access.scope || claim.completion_id != id))
+    return StateError();
+  auto history = claim.history_id.empty() ? detail::NewRequestId("")
+                                          : claim.history_id;
+  if (!http::ValidChatHistoryId(history)) return StateError();
   write.data = Object({{"version", Number(1)},
-                       {"history_id", String(detail::NewRequestId(""))}});
-  if (!claim.nonce.empty()) {
-    if (claim.scope != access.scope || claim.completion_id != id)
-      return StateError();
+                       {"history_id", String(std::move(history))}});
+  if (!claim.nonce.empty())
     Set(&write.data, "creation_id", String(claim.nonce));
-  }
   Set(&write.data, "response", resource);
   Set(&write.data, "messages", std::move(stored_messages));
   Json attribution =

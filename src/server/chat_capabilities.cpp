@@ -835,6 +835,8 @@ std::string ChatCapabilitiesJson(
          R"("messages_list":true,"messages":"original_input_with_stable_ids",)"
          R"("history":{"header":"X-Q4T-Chat-History",)"
          R"("query":"q4t_history_id","legacy_tagged":false,)"
+         R"("create":true,"keyed_replay":true,)"
+         R"("sse_header_confirms_commit":false,)"
          R"("operations":["retrieve","messages","metadata_update","delete"],)"
          R"("mismatch":"stored_chat_history_changed",)"
          R"("automatic_delete_retry":"stored_write_outcome_unknown"},)"

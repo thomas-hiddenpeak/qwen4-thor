@@ -698,8 +698,15 @@ bool WriteAll(int fd, const char* data, size_t len,
   return WriteAllImpl(fd, data, len, options, nullptr);
 }
 
-bool BeginStreamingResponse(int fd, ResponseState* state,
-                            const WriteOptions& options, StreamStatus status) {
+namespace {
+std::string ChatHistoryHeader(std::string_view id) {
+  return id.empty() ? "" : "X-Q4T-Chat-History: " + std::string(id) + "\r\n";
+}
+
+bool StartStream(int fd, ResponseState* state, const WriteOptions& options,
+                 StreamStatus status, std::string_view history_id) {
+  if (!history_id.empty() && !http::ValidChatHistoryId(history_id))
+    return false;
   auto* context = HttpResponseContext::Current(fd);
   if (context && context->CapturesResponses()) {
     if (state != context->State() ||
@@ -722,7 +729,7 @@ bool BeginStreamingResponse(int fd, ResponseState* state,
   const std::string header = status_line +
       "Content-Type: text/event-stream\r\n"
       "Cache-Control: no-cache\r\nX-Accel-Buffering: no\r\n" +
-      RequestHeaders(fd) +
+      ChatHistoryHeader(history_id) + RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (persistent ? "Connection: keep-alive\r\nTransfer-Encoding: chunked\r\n\r\n"
                   : "Connection: close\r\n\r\n");
@@ -735,6 +742,17 @@ bool BeginStreamingResponse(int fd, ResponseState* state,
   if (context) context->StartChunkedBody();
   ServeFaultPoint("handler.after_header");
   return true;
+}
+}  // namespace
+
+bool BeginStreamingResponse(int fd, ResponseState* state,
+                            const WriteOptions& options, StreamStatus status) {
+  return StartStream(fd, state, options, status, {});
+}
+
+bool BeginChatStream(int fd, ResponseState* state, const WriteOptions& options,
+                     std::string_view history_id) {
+  return StartStream(fd, state, options, StreamStatus::kOk, history_id);
 }
 
 bool WriteAll(int fd, const std::string& s, const WriteOptions& options) {
@@ -774,6 +792,8 @@ bool SendFixedResponse(int fd, int code, const char* status,
                        const WriteOptions& options, std::string_view allow,
                        std::string_view location, bool no_store,
                        bool suppress_retry, std::string_view history_id = {}) {
+  if (!history_id.empty() && !http::ValidChatHistoryId(history_id))
+    return false;
   if (!location.empty() &&
       (code != 201 || !SipControlId(location, {}).starts_with("rtc_")))
     return false;
@@ -811,8 +831,7 @@ bool SendFixedResponse(int fd, int code, const char* status,
       RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
       (no_store ? "Cache-Control: no-store\r\n" : "") +
-      (history_id.empty() ? "" : "X-Q4T-Chat-History: " +
-                                     std::string(history_id) + "\r\n") +
+      ChatHistoryHeader(history_id) +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
       retry_header +
       (allow.empty() ? "" : "Allow: " + std::string(allow) + "\r\n") +
@@ -828,9 +847,15 @@ bool SendFixedResponse(int fd, int code, const char* status,
 
 bool SendStoredChatPage(int fd, const std::string& body,
                         const StateAccess& access, std::string_view history_id) {
-  if (!http::ValidChatHistoryId(history_id)) return false;
-  return SendFixedResponse(fd, 200, "OK", body, "application/json",
-                           {access.deadline}, {}, {}, true, false, history_id);
+  return !history_id.empty() &&
+         SendChatJson(fd, body, {access.deadline}, history_id);
+}
+
+bool SendChatJson(int fd, const std::string& body, const WriteOptions& options,
+                  std::string_view history_id, bool replay) {
+  const bool no_store = replay || !history_id.empty();
+  return SendFixedResponse(fd, 200, "OK", body, "application/json", options, {},
+                           {}, no_store, false, history_id);
 }
 
 bool SendSimple(int fd, int code, const char* status, const std::string& body,

@@ -477,6 +477,51 @@ class ClientContracts(unittest.TestCase):
                                  dict(original, q4t_replay_only=True) if lookup else original)
                 self.assertEqual(body, original)
 
+    def test_creation_history_requires_one_header_and_a_complete_answer(self):
+        tag = "ab" * 16
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        for use_stream in (False, True):
+            body = dict(model="qwen3.8-flash-next", store=True, stream=use_stream,
+                        messages=[dict(role="user", content="q")], tools=deepcopy(LOOKUP_TOOLS),
+                        request_id="request-1", cancel_token="a"*64)
+            wire = stream(tool_deltas()) if use_stream else json.dumps(whole()).encode()
+
+            def send(method, tags, length=len(wire), data=wire, **extra):
+                api.opener.reset_mock()
+                response = Response(data, "text/event-stream" if use_stream else "application/json")
+                for value in tags:
+                    response.headers["X-Q4T-Chat-History"] = value
+                response.headers["Content-Length"] = str(length)
+                api.opener.open.return_value = response
+                options = {} if method == api.complete else self.creation_options()
+                return method(body, with_history_id=True, **options, **extra)
+
+            for method in (api.complete, api.create_stored_completion, api.recover_stored_completion):
+                captured = []
+                answer = send(method, [tag], sink=captured.append)
+                self.assertEqual(answer["completion"].message["tool_calls"], [CALL])
+                self.assertEqual(answer["history_id"], tag)
+                self.assertEqual(b"".join(captured), wire)
+                for tags in ([], [tag, tag], ["A"*32], ["bad"]):
+                    with self.assertRaises(client.ProtocolError):
+                        send(method, tags)
+                    api.opener.open.assert_called_once()
+                with self.assertRaises(client.ProtocolError):
+                    send(method, [tag], length=len(wire)+1)
+                with self.assertRaises(client.ProtocolError):
+                    send(method, [tag], length=len(wire)-6, data=wire[:-6])
+            send(api.recover_stored_completion, [tag], expected_history_id=tag)
+            with self.assertRaises(client.ProtocolError):
+                send(api.recover_stored_completion, ["b"*32], expected_history_id=tag)
+            api.opener.open.assert_called_once()
+            api.opener.reset_mock()
+            with self.assertRaises(client.ProtocolError):
+                api.complete(dict(body, store=False), with_history_id=True)
+            with self.assertRaises(client.ProtocolError):
+                api.recover_stored_completion(body, **self.creation_options(), expected_history_id="bad")
+            api.opener.open.assert_not_called()
+
     def test_chat_recovery_matches_received_arguments_across_different_splits(self):
         api = client.ChatClient("https://q4t.invalid/v1")
         api.opener = MagicMock()
