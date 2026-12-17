@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A08、A09、A12、Q01 和 Q02 的 SDK 写入恢复覆盖
+
+[写入恢复矩阵](evidence/serve-sdk-write-header-matrix-20261218/matrix.csv)现有 1,140 行，覆盖两套 OpenAPI 声明幂等键或重试计数的 20 个写操作和六版 SDK。保留原 998 行，补入 Batch、Evals、Agent 会话和环境预热 142 行。支持按[请求方法和来源等条件](evidence/serve-sdk-write-header-matrix-20261218/README.md)筛选。保留 CPU TLS、内存回放和变体的来源区分。环境预热只验证客户端加键后的重试行为。rev794 未变。
+
 ## A01、A08、A09、A12、N05 和 Q02 的可选网关写入合同
 
 [可选网关写入请求头](evidence/serve-gateway-write-headers-20261218/README.md)已补齐文件、上传、Batch、Evals 和三种删除操作的转发。33 组 CPU 实测中，旧模板 15 组漏传，修正后均与主线原生入口一致。两套 OpenAPI 的 19 个计数入口和 15 个键入口均与生成配置对齐。原生部署无需 nginx。rev794 和既有配置保持原样，旧引擎的写入限制仍适用。

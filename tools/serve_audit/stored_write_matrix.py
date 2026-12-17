@@ -282,13 +282,150 @@ def with_deletes(evidence=EVIDENCE):
     return stream.getvalue()
 
 
-def select(table, *, sdk=None, path=None, operation=None, error_code=None):
+BATCH = 'serve-batch-write-recovery-20261217'
+EVAL = 'serve-eval-write-recovery-20261217'
+AGENTS = 'serve-agent-session-retry-20261218'
+PREWARM = 'serve-environment-sdk-20261130'
+COMPLETE_WRITES = 'serve-sdk-write-header-matrix-20261218'
+SESSIONS = '/v1/agents/sessions'
+SESSION = SESSIONS+'/{session_id}'
+EVENTS = SESSION+'/events'
+ENVIRONMENTS = '/v1/agents/environments'
+EVALS = '/v1/evals'
+DEFINITION = EVALS+'/{eval_id}'
+RUNS = DEFINITION+'/runs'
+UNKNOWN = 'stored_write_outcome_unknown'
+
+
+def task_rows(versions, batches, evals, requests, wire):
+    require(batches['closed'] and batches['model_starts'] == 0 and
+            batches['first']['id'] == batches['done']['id'] and
+            batches['done']['status'] == 'completed', 'Missing completed Batch')
+    require(batches['lookup'].keys() == evals.keys() == set(versions), 'Missing task SDK')
+    cases = {'no-receipt': EVALS, 'create-lookup': EVALS, 'foreign-lookup': EVALS,
+             'edit-lookup': DEFINITION, 'run-lookup': RUNS, 'run-final': RUNS, 'deleted': RUNS}
+    errors = {'no-receipt': UNKNOWN, 'foreign-lookup': UNKNOWN, 'deleted': 'stored_result_unavailable'}
+    rows = {r['name']: r for r in requests}
+    require(len(rows) == len(requests) and cases.keys() <= rows.keys(), 'Missing Eval operation')
+    definition = json.loads(wire['create-lookup.wire'])['id']
+    run = json.loads(wire['run-lookup.wire'])['id']
+    require(definition.startswith('eval_') and run.startswith('evalrun_'), 'Wrong Eval identifiers')
+    for name, path in cases.items():
+        row = rows[name]
+        owner = 'beta' if name == 'foreign-lookup' else 'alpha'
+        require(row['path'] == path.replace('{eval_id}', definition) and row['method'] == 'POST'
+                and row['test_key'] and row['tenant'] == owner and
+                json.loads(wire[name+'.request']).get('q4t_replay_only') is True,
+                'Wrong Eval receipt binding')
+        reply = json.loads(wire[name+'.wire'])
+        if name in errors:
+            require(row['status'] == 409 and row['should_retry'] == 'false' and
+                    reply['error']['code'] == errors[name], 'Unexpected Eval error')
+        else:
+            require(row['status'] == 200 and reply['id'] == (run if path == RUNS else definition),
+                    'Unexpected recovered Eval')
+    for sdk in versions:
+        version = sdk.split('-')[1]
+        modes = ['sync', 'async'] if sdk.startswith('python-') else ['async']
+        require(batches['lookup'][sdk] == dict(version=version, calls=2, foreign=409,
+                                               batch=batches['done']['id']), 'Wrong Batch lookup')
+        # Batch probes used the actual resource method on a private CPU TLS
+        # server. They counted requests but did not capture the retry header.
+        for case, result in [('owner', '200/ok'), ('foreign', '409/'+UNKNOWN)]:
+            yield ('POST', '/v1/batches', sdk, 'resource', 'lookup_'+modes[0], 'json',
+                   case, 'cpu_tls_sdk', 1, '', result, BATCH)
+        records = evals[sdk]
+        require(records['version'] == version and records['calls'] == len(modes)*len(cases)
+                and records['results'].keys() == cases.keys(), 'Missing Eval SDK lookup')
+        for name, path in cases.items():
+            expected = errors.get(name, run if path == RUNS else definition)
+            require(records['results'][name] == [expected]*len(modes), 'Wrong Eval projection')
+            outcome = '409/'+errors[name] if name in errors else '200/ok'
+            for mode in modes:
+                yield ('POST', path, sdk, 'sdk_post', 'lookup_'+mode, 'json', name,
+                       'offline_sdk', 1, '', outcome, EVAL)
+
+
+def agent_rows(versions, methods, observed, prewarm, session):
+    require(observed.keys() == set(versions), 'Missing Agent SDK')
+    require(re.fullmatch('agent_session_[A-Za-z0-9_-]{1,114}', session), 'Bad session identity')
+    cases = {'create': (SESSIONS, None), 'update': (SESSION, None), 'cancel': (EVENTS, None),
+             'unseen': (EVENTS, 'once'), 'tool': (EVENTS, 'once'),
+             'prewarm': (ENVIRONMENTS, 'stable-prewarm')}
+    for sdk in versions:
+        history = prewarm[sdk]
+        warms = [r for r in history['requests'] if r['path'] == ENVIRONMENTS and
+                 r['role'] == 'owner' and r['status'] == 201 and r['method'] == 'POST']
+        require(len(warms) == 1 and warms[0]['reply']['id'] == history['ids']['environment_id']
+                and warms[0]['beta'] == 'agents=v1', 'Unverified prewarm fixture')
+        result = observed[sdk]
+        modes = {'sync', 'async'} if sdk.startswith('python-') else {'async'}
+        require(result['version'] == sdk.split('-')[1] and result['reports'].keys() == modes,
+                'Missing Agent mode or version')
+        for mode in sorted(modes):
+            reports = result['reports'][mode]
+            require(reports.keys() == cases.keys(), 'Missing Agent case')
+            for name, (path, key) in cases.items():
+                access = methods.get((path, sdk))
+                require(access in ('resource', 'generic') and result['access'] == access == history['mode'],
+                        'Wrong SDK method classification')
+                entry = reports[name]
+                pair = entry['attempts']
+                require(len(pair) == 2 and pair[1] == dict(pair[0], count='1') and
+                        pair[0]['count'] == '0' and pair[0]['key'] == key and
+                        pair[0]['path'] == path.replace('{session_id}', session) and
+                        re.fullmatch('[0-9a-f]{64}', pair[0]['body_sha256']),
+                        'Changed Agent request or extra retry')
+                expected = {'prewarm': '201/'+history['ids']['environment_id'],
+                            'tool': '202/accepted'}.get(name, '409/'+UNKNOWN)
+                require(entry['outcome'] == expected, 'Wrong Agent retry result')
+                # Prewarm supplies a key to a previously recorded success
+                # fixture. That variant does not prove server deduplication.
+                variant = name == 'prewarm'
+                yield ('POST', path, sdk, 'resource' if access == 'resource' else 'sdk_post',
+                       'automatic_retry_'+mode, 'empty' if name == 'tool' else 'json', name,
+                       'offline_variant' if variant else 'offline_sdk', 2, '0 1',
+                       '201/ok' if variant else expected, COMPLETE_WRITES)
+
+
+def with_applications(evidence=EVIDENCE, *, observed=None):
+    from hashlib import sha256
+    prefix = with_deletes(evidence)
+    require(prefix.encode() == (evidence/CONVERSATION_DELETE/'matrix.csv').read_bytes(),
+            'Published delete matrix changed')
+    versions = sdk_index(evidence)
+    with (evidence/METHODS).open(newline='') as source:
+        methods = {('/v1'+r['path'], r['sdk']): r['sdk_access']
+                   for r in csv.DictReader(source) if r['method'] == 'POST'}
+    stream = io.StringIO()
+    stream.write(prefix)
+    writer = csv.writer(stream, lineterminator='\n')
+    business = bound_record(evidence, EVAL, 'observation.json.gz')['after']['business']
+    require(business['status'] == 'PASS', 'Missing Eval acceptance')
+    writer.writerows(task_rows(versions, bound_record(evidence, BATCH, 'clients.json.gz'),
+                               bound_record(evidence, EVAL, 'recovered.json'), business['requests'],
+                               bound_record(evidence, EVAL, 'wire.json.gz')))
+    warm = (evidence/PREWARM/'issued-six-sdk-wire.json').read_bytes()
+    record = json.loads((evidence/PREWARM/'issued-six-sdk.json').read_bytes())
+    require(record['status'] == 'PASS' and sha256(warm).hexdigest() == record['wire_sha256'],
+            'Changed environment response')
+    if observed is None:
+        observed = bound_record(evidence, COMPLETE_WRITES, 'agents.json.gz')
+    business = bound_record(evidence, AGENTS, 'observation.json.gz')['after']['business']
+    require(business['status'] == 'PASS', 'Missing Agent acceptance')
+    writer.writerows(agent_rows(versions, methods, observed, json.loads(warm), business['session']))
+    return stream.getvalue()
+
+
+def select(table, *, sdk=None, path=None, operation=None, error_code=None,
+           method=None, source=None):
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=COLUMNS, lineterminator='\n')
     writer.writeheader()
     for row in csv.DictReader(io.StringIO(table)):
         if any(value is not None and row[key] != value for key, value in
-               [('sdk', sdk), ('path', path), ('operation', operation)]):
+               [('sdk', sdk), ('path', path), ('operation', operation),
+                ('method', method), ('source', source)]):
             continue
         if error_code is None or row['outcome'].split('/')[-1] == error_code:
             writer.writerow(row)
@@ -298,16 +435,19 @@ def select(table, *, sdk=None, path=None, operation=None, error_code=None):
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--check', action='store_true', help='Verify the entire published table')
+    cli.add_argument('--method', type=str.upper)
+    cli.add_argument('--source')
     cli.add_argument('--sdk')
     cli.add_argument('--path')
     cli.add_argument('--operation')
     cli.add_argument('--error-code')
     opts = cli.parse_args()
-    if opts.check and any(v is not None for v in (opts.sdk, opts.path, opts.operation, opts.error_code)):
+    filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source)
+    if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_deletes()
+    table = with_applications()
     if opts.check:
-        require((EVIDENCE/CONVERSATION_DELETE/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/COMPLETE_WRITES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
-                     error_code=opts.error_code), end='')
+                     error_code=opts.error_code, method=opts.method, source=opts.source), end='')
