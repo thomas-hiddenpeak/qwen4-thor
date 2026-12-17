@@ -75,6 +75,8 @@ with client.chat.completions.with_streaming_response.create(
 
 ### 分页读取已存 Chat 的文件和录音
 
+[已存 Chat 删除重试](evidence/serve-chat-delete-retry-20261217/README.md)通过源码 L2。官方 SDK 在删除确认丢失后自动重试，服务返回 409，保留使用原 ID 重建的记录。外部代理须保留请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。收到 `409 stored_write_outcome_unknown` 后请重新读取并核实业务归属。计数缺失或为零时按新请求处理，不要自动重发 DELETE。
+
 [同名重建后恢复历史](evidence/serve-chat-incarnation-20261217/README.md)时，`restore_stored_history` 和 `restore_stored_history_async` 共用整段校验。只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。单页读取和只有正文的离线记录无法独立发现历史切换。
 
 完整输入恢复可开启[按需缩页](evidence/serve-chat-page-recovery-20261217/README.md)。在 `restore_stored_history` 或 `restore_stored_history_async` 上传入 `shrink_on_pressure=True`，只对本次读取禁用 SDK 的原样重试。按页展示的 `list_stored_messages` 系列保持指定页长。独立包用法见[恢复输入历史](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。

@@ -1131,11 +1131,14 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       // Do not let a stale write retry against a newly read revision. Keep
       // the original conflict or refusal visible to the application.
       detail::WriteOptions options{access.deadline};
-      options.suppress_automatic_retry = method == "POST" &&
-          (IsStoredChatTarget(path) || IsConversationTarget(path) ||
-           path.substr(0, path.find('?')) == "/v1/batches" ||
-           eval_route.kind == EvalRouteKind::kCollection ||
-           eval_route.kind == EvalRouteKind::kEval || create_eval_run) &&
+      const bool stored_write =
+          (method == "DELETE" && IsStoredChatManagement(method, path)) ||
+          (method == "POST" &&
+           (IsStoredChatTarget(path) || IsConversationTarget(path) ||
+            path.substr(0, path.find('?')) == "/v1/batches" ||
+            eval_route.kind == EvalRouteKind::kCollection ||
+            eval_route.kind == EvalRouteKind::kEval || create_eval_run));
+      options.suppress_automatic_retry = stored_write &&
           (reply.http_status == 408 || reply.http_status == 409 ||
            reply.http_status == 429 || reply.http_status >= 500);
       SendError(fd, reply.http_status, reply.ClientMessage(),

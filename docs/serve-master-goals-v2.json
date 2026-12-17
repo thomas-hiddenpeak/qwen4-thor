@@ -330,7 +330,8 @@
         "evidence/serve-sync-stored-budget-20261217/README.md",
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-page-framing-20261217/README.md"
+        "evidence/serve-page-framing-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -5659,7 +5660,8 @@
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-page-framing-20261217/README.md"
+        "evidence/serve-page-framing-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12219,7 +12221,8 @@
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-page-framing-20261217/README.md"
+        "evidence/serve-page-framing-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -15038,7 +15041,8 @@
         "evidence/serve-response-creation-replay-20261217/README.md",
         "evidence/serve-responses-creation-receipt-20261217/README.md",
         "evidence/serve-chat-creation-receipt-20261217/README.md",
-        "evidence/serve-chat-incarnation-20261217/README.md"
+        "evidence/serve-chat-incarnation-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": {
         "manifest_sha256": "cc32f970a2e40566f7b3d68ed3c1fb7909bc3a4109d7832fe6bc9424411ea570",
@@ -18471,7 +18475,8 @@
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-page-framing-20261217/README.md"
+        "evidence/serve-page-framing-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20918,7 +20923,8 @@
         "evidence/serve-chat-page-recovery-20261217/README.md",
         "evidence/serve-files-retry-directives-20261217/README.md",
         "evidence/serve-chat-incarnation-20261217/README.md",
-        "evidence/serve-page-framing-20261217/README.md"
+        "evidence/serve-page-framing-20261217/README.md",
+        "evidence/serve-chat-delete-retry-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32185,7 +32191,8 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-chat-incarnation-20261217/change-validation.json",
-        "remaining": "Upgrade the engine, forward the history header and require it in whole-history readers. Check both roles, old records and rollback before allowing ID reuse. Keep IDs unique on rev794."
+        "remaining": "Upgrade the engine and ingress together. Require the history header in whole-history readers, forward SDK delete retry counts and preserve X-Should-Retry. Check both roles, old records, SDK retries and rollback before reusing IDs. Keep IDs unique on rev794.",
+        "delete_retry_validation": "evidence/serve-chat-delete-retry-20261217/change-validation.json"
       }
     ],
     "delegated_probabilities_20261215": {
@@ -36774,6 +36781,23 @@
           "old_gets": 1284,
           "existing_controls": 465,
           "transparent_compression_count": "transport",
+          "whole_task_complete": false
+        },
+        "stored_chat_delete_retry": {
+          "level": 2,
+          "verification": "evidence/serve-chat-delete-retry-20261217/change-validation.json",
+          "evidence": "evidence/serve-chat-delete-retry-20261217/README.md",
+          "source_base": "16057078a7a7f2e0a6e3562c7793e147f921eda3",
+          "registered_revision": 794,
+          "model_starts": 1,
+          "real_tls_requests": 9,
+          "real_generations": 2,
+          "native_tests": 18,
+          "sdk_cases": 20,
+          "sdk_versions": 6,
+          "live_sdk": "python-2.8.1",
+          "unmarked_delete": "new intent",
+          "installed": false,
           "whole_task_complete": false
         }
       }

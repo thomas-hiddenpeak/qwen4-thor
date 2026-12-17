@@ -243,6 +243,37 @@ Q4T_TEST(http_stored_write_key_is_bounded_and_scoped_to_mutations) {
   return true;
 }
 
+Q4T_TEST(http_stored_chat_delete_preserves_only_unambiguous_retry_counts) {
+  using namespace q4t::server;
+  const std::string start =
+      "DELETE /v1/chat/completions/chatcmpl_test HTTP/1.1\r\nHost: local\r\n";
+  const std::string name = "X-Stainless-Retry-Count: ";
+  HttpRequestHeaders headers;
+  std::string body;
+  for (const auto count : {0u, 1u, 2u, 4294967295u}) {
+    Q4T_CHECK(Read(start + name + std::to_string(count) + "\r\n\r\n", &body,
+                   &headers));
+    Q4T_CHECK(headers.sdk_retry_count == count && body.empty());
+  }
+  Q4T_CHECK(Read(start + "\r\n", &body, &headers));
+  Q4T_CHECK(headers.sdk_retry_count == 0);
+  for (auto value : {"", "-1", "+1", "0, 1", "1x", "4294967296",
+                     "0\r\nx-stainless-retry-count: 1"}) {
+    Q4T_CHECK(!Read(start + name + value + "\r\n\r\n", &body, &headers));
+    Q4T_CHECK(headers.error_code == "invalid_sdk_retry_count");
+  }
+  Q4T_CHECK(!Read(start + "Connection: x-stainless-retry-count\r\n" +
+                      name + "1\r\n\r\n", &body));
+  for (auto other : {"GET /v1/chat/completions/chatcmpl_test",
+                     "DELETE /v1/files/file_test"}) {
+    Q4T_CHECK(Read(std::string(other) + " HTTP/1.1\r\nHost: local\r\n" +
+                       name + "1\r\n\r\n",
+                   &body, &headers));
+    Q4T_CHECK(headers.sdk_retry_count == 0);
+  }
+  return true;
+}
+
 Q4T_TEST(http_stored_write_retry_count_is_unambiguous_and_request_local) {
   using namespace q4t::server;
   const std::string start = "POST /v1/conversations/conv_x/items HTTP/1.1\r\n"

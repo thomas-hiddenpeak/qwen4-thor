@@ -37,6 +37,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ### 本组交付与下一次发行
 
+**删除重试与同名重建**　[已存 Chat 删除重试](evidence/serve-chat-delete-retry-20261217/README.md)通过源码 L2。官方 SDK 在删除确认丢失后自动重试，服务返回 409，保留使用原 ID 重建的记录。已登记 rev794 的主备包保持停止，仍需使用唯一 ID。下次 L3 在同一存储窗口核对两包的删除计数、拒绝重试和读回，与下述 15 至 30 分钟合并安排。无需单列启动。
+
 **需要复用完成 ID 的部署**　需同时更新引擎、透传 `X-Q4T-Chat-History` 的网关以及[严格读取端](evidence/serve-chat-incarnation-20261217/README.md)。下一次 L3 在已有存储窗口内预留 15 至 30 分钟，核对主备两包的旧记录读取、同名重建和回退。使用唯一 ID 的部署和其他研发可独立推进。
 
 [已存 Chat 的可选缩页续读](evidence/serve-chat-page-recovery-20261217/README.md)已完成 L1，独立包可直接使用。下次随服务分发时复核装包摘要。
