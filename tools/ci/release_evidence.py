@@ -104,7 +104,7 @@ def require_commit(repo, commit):
         raise ValueError('Expected an exact source commit')
 
 
-def source_delta(repo, base, commit):
+def source_delta(repo, base, commit, *, discover_receipts=False):
     """Discover inputs independently of what older receipts happened to name."""
     require_commit(repo, base)
     if repo.git('rev-list', '--max-count=1', base, '--not', commit, '--'):
@@ -113,7 +113,8 @@ def source_delta(repo, base, commit):
                    base, commit, '--')
     # Keep both sides of moves, fixtures and declarations. Historical results
     # are checked by receipt below. Keep prose separate as in check_change.
-    names = sorted(safe_path(p.decode()) for p in raw.split(b'\0')
+    changed = raw.split(b'\0')
+    names = sorted(safe_path(p.decode()) for p in changed
                    if p and not p.startswith((b'docs/evidence/', b'docs/log/')))
     docs = [p for p in names if p.endswith('.md') or p == 'LICENSE']
     inputs = sorted(set(names).difference(docs))
@@ -124,18 +125,33 @@ def source_delta(repo, base, commit):
         return {p: dict(sha256=pin, mode=modes[p]) for p, pin in pins.items()}
 
     old, new = identities(base), identities(commit)
-    return dict(base_commit=base, documentation=docs,
-                inputs={p: dict(before=old.get(p), after=new.get(p)) for p in inputs})
+    delta = dict(base_commit=base, documentation=docs,
+                 inputs={p: dict(before=old.get(p), after=new.get(p)) for p in inputs})
+    if discover_receipts:
+        # Use the same immutable endpoints and no rename detection. In
+        # particular, report the old name even when a receipt moved.
+        paths = {safe_path(p.decode()) for p in changed
+                 if p.startswith(b'docs/evidence/') and p.endswith(b'/change-validation.json')}
+        before = set(repo.files(base, paths))
+        after = set(repo.files(commit, paths))
+        if before | after != paths:
+            raise ValueError('Expected regular evidence receipts at the comparison endpoints')
+        delta['receipts'] = dict(added=sorted(after - before), modified=sorted(before & after),
+                                 removed=sorted(before - after))
+    return delta
 
 
-def review(repository, commit, supplements=(), *, since_commit=None):
+def review(repository, commit, supplements=(), *, since_commit=None, discover_receipts=False):
     repo = Snapshot(repository)
     require_commit(repo, commit)
     # A shallow boundary looks like the introduction of every unchanged
     # receipt. Its tree may even have matching pins but the issuer is wrong.
     if repo.git('rev-parse', '--is-shallow-repository').strip() != b'false':
         raise ValueError('Receipt attribution requires full Git history')
-    delta = source_delta(repo, since_commit, commit) if since_commit is not None else None
+    if discover_receipts and since_commit is None:
+        raise ValueError('Receipt discovery requires --since-commit')
+    delta = (source_delta(repo, since_commit, commit, discover_receipts=discover_receipts)
+             if since_commit is not None else None)
     queue = repo.read(commit, GOALS)['execution_queue']
     groups = []
     for condition in queue['conditional_deployment_blockers']:
@@ -154,16 +170,22 @@ def review(repository, commit, supplements=(), *, since_commit=None):
             raise ValueError('Expected a project evidence receipt')
         safe_path(path)
     paths = {p for group in groups for p in group['receipts']} | set(extra)
+    if discover_receipts:
+        # Never discard an explicitly required path, even when it was removed.
+        # Discovery contributes references only, not deployment qualifications.
+        paths.update(delta['receipts']['added'], delta['receipts']['modified'])
     observed, matches = {}, {}
     for path in sorted(paths):
         row = repo.read(commit, path)
-        issued = repo.git('log', '-1', '--no-renames', '--format=%H', commit, '--', path).decode().strip()
-        expected = row['inputs'] | row['artifacts']
-        if (not row['inputs'] or len(row['artifacts']) < 2 or
+        if (not isinstance(row, dict) or not isinstance(row.get('inputs'), dict) or
+                not isinstance(row.get('artifacts'), dict) or not isinstance(row.get('verify'), str) or
+                not row['inputs'] or len(row['artifacts']) < 2 or
                 row['verify'] not in row['artifacts'] or not row['verify'].endswith('.py') or
                 row['inputs'].keys() & row['artifacts'].keys() or
-                type(row['level']) is not int or row['level'] not in (1, 2)):
+                type(row.get('level')) is not int or row['level'] not in (1, 2)):
             raise ValueError('Malformed evidence mapping: ' + path)
+        issued = repo.git('log', '-1', '--no-renames', '--format=%H', commit, '--', path).decode().strip()
+        expected = row['inputs'] | row['artifacts']
         original_modes, current_modes = {}, {}
         pins = repo.hashes(issued, {*expected, path}, modes=original_modes)
         receipt = repo.hashes(commit, [path])[path]
@@ -236,10 +258,18 @@ def impact(report):
             without_level_reference=sorted(n for n in changed if not inputs[n]['references_at_level']),
             outside_group_only=sorted(n for n in changed if inputs[n]['references_at_level']
                                       and own.isdisjoint(inputs[n]['references_at_level']))))
-    return dict(unchanged_receipts=sorted(intact),
-                changed_input_receipts=sorted(p for p, r in records.items() if r['changed_inputs']),
-                changed_artifact_receipts=sorted(p for p, r in records.items() if r['changed_artifacts']),
-                inputs=inputs, groups=groups)
+    result = dict(unchanged_receipts=sorted(intact),
+                  changed_input_receipts=sorted(p for p, r in records.items() if r['changed_inputs']),
+                  changed_artifact_receipts=sorted(p for p, r in records.items() if r['changed_artifacts']),
+                  inputs=inputs, groups=groups)
+    if 'receipts' in report.get('source_delta', {}):
+        files = report['source_delta']['inputs']
+        result['source_inputs'] = dict(
+            unchanged_receipt=sorted(n for n, row in files.items() if row['unchanged_at_level']),
+            reference_only=sorted(n for n, row in files.items()
+                                  if row['references_at_level'] and not row['unchanged_at_level']),
+            without_level_reference=sorted(n for n, row in files.items() if not row['references_at_level']))
+    return result
 
 
 if __name__ == '__main__':
@@ -249,10 +279,15 @@ if __name__ == '__main__':
                         'including inputs missing from older receipts, except evidence and logs')
     parser.add_argument('--supplement', action='append', default=[],
                         help='Repository-relative receipt from a shared dependency')
+    parser.add_argument('--discover-receipts', action='store_true',
+                        help='Include added or changed receipts since --since-commit and list removals')
     parser.add_argument('--impact', action='store_true',
                         help='List changed inputs by deployment condition and path level for review')
     args = parser.parse_args()
-    report = review(ROOT, args.source_commit, args.supplement, since_commit=args.since_commit)
+    if args.discover_receipts and not args.since_commit:
+        parser.error('--discover-receipts requires --since-commit')
+    report = review(ROOT, args.source_commit, args.supplement, since_commit=args.since_commit,
+                    discover_receipts=args.discover_receipts)
     if args.impact:
         report['impact'] = impact(report)
     print(json.dumps(report, indent=2, ensure_ascii=False))

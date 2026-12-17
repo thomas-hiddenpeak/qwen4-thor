@@ -1,0 +1,23 @@
+{
+  "docs/serve-application-v1.schema.json": {
+    "before": "0ffff111b9d48263edae74d880df0da6c840f3ea40d13f460e6cc05897c0cbe8",
+    "after": "c08f94980f24cb78459ec67daaf7ac80d389c2bfcd2f114bc49f0bd40242ba59",
+    "added": {
+      "stored_chat_list": "stored_chat",
+      "stored_chat_messages": "stored_chat_message"
+    }
+  },
+  "docs/serve-openapi-bundle-v1.json": {
+    "before": "732b9dfa22355b4e49ab54ee5230386ee829db50023da51873f51f54de323fd2",
+    "after": "c898d45e17b89f6d3b47e6ab9af7c92eb9dacc3592fe6642c08bbae956e2d949",
+    "added": {
+      "stored_chat_list": "stored_chat",
+      "stored_chat_messages": "stored_chat_message"
+    }
+  },
+  "tools/serve_chat_storage/build_contract.py": {
+    "before": "8f587c4cb7504feb993305c115670ed9661330e2a7a4e0fdb984c28b77d2355a",
+    "after": "415017f1ce306dd0b51c94266f7471218a9a64e7359ff42344b447568c630040",
+    "added": "        result[name]['x-q4t-stored-page'] = item\n"
+  }
+}

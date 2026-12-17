@@ -20867,7 +20867,8 @@
         "evidence/serve-file-recovery-20261217/README.md",
         "evidence/serve-file-recovery-matrix-20261217/README.md",
         "evidence/serve-stored-page-cursors-20261217/README.md",
-        "evidence/serve-async-stored-history-20261217/README.md"
+        "evidence/serve-async-stored-history-20261217/README.md",
+        "evidence/serve-release-receipt-discovery-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -36529,6 +36530,21 @@
           "mock_gets": 72,
           "closed_streams": 72,
           "cancelled_second_page": 4,
+          "whole_task_complete": false
+        },
+        "release_receipt_discovery": {
+          "level": 1,
+          "verification": "evidence/serve-release-receipt-discovery-20261217/change-validation.json",
+          "evidence": "evidence/serve-release-receipt-discovery-20261217/README.md",
+          "registered_revision": 794,
+          "interval_start": "389545e93ecaf46113274932813be566398f22e1",
+          "interval_end": "8402c5d00bf8a2fdb534b5837d02592b2c6aea78",
+          "model_starts": 0,
+          "tests": 23,
+          "discovered": 10,
+          "unchanged_receipts": 4,
+          "changed_input_receipts": 6,
+          "changed_artifact_receipts": 0,
           "whole_task_complete": false
         }
       }
