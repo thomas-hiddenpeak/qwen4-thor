@@ -1,4 +1,6 @@
 // Consume raw pages so the SDK cannot infer a continuation from the last row.
+import {setTimeout as sleep} from 'node:timers/promises';
+
 const identity = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
 function decodePage(source) {
@@ -21,10 +23,64 @@ function decodePage(source) {
   return page;
 }
 
+function completeJson(headers) {
+  const media = headers.get('content-type');
+  return !headers.has('content-range') && !!media && !media.includes(',') &&
+    media.split(';')[0].trim().toLowerCase() === 'application/json';
+}
+
+function retryDelay(headers) {
+  if (!completeJson(headers) || (headers.get('x-should-retry') ?? 'true').trim().toLowerCase() !== 'true')
+    return;
+  const seconds = headers.get('retry-after'), millis = headers.get('retry-after-ms');
+  if (seconds === null && millis === null) return 0;
+  if (seconds !== null && millis !== null) return;
+  const hint = (seconds ?? millis).trim();
+  if (!/^[0-9]{1,4}$/.test(hint)) return;
+  const ms = Number(hint) * (seconds === null ? 1 : 1000);
+  if (ms <= 1000) return ms;
+}
+
+// The SDK parses errors before asResponse() returns, losing duplicate keys.
+// Observe only 503s on a private reader. Pass the bytes on to the SDK so
+// callers still get the original typed error and headers on refusal.
+function fileReader(client) {
+  const reader = client.withOptions({maxRetries: 0});
+  const state = {reader};
+  if (reader === client || typeof reader.fetchWithTimeout !== 'function') return state;
+  const fetch = reader.fetchWithTimeout.bind(reader);
+  reader.fetchWithTimeout = async (...args) => {
+    state.delay = undefined;
+    const response = await fetch(...args);
+    if (response.status !== 503 || !response.body) return response;
+    const delay = retryDelay(response.headers);
+    if (delay === undefined) return response;
+    const bytes = new Uint8Array(65536);
+    let size = 0;
+    const body = response.body.pipeThrough(new TransformStream({
+      transform(chunk, stream) {
+        if (size + chunk.byteLength < bytes.length) bytes.set(chunk, size);
+        size += chunk.byteLength;
+        stream.enqueue(chunk);
+      },
+      flush() {
+        if (size >= bytes.length) return;
+        try {
+          const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true});
+          const error = decodePage(decoder.decode(bytes.subarray(0, size)))?.error;
+          if (error?.code === 'file_list_memory_exhausted') state.delay = delay;
+        } catch {
+          // A malformed error never authorizes another GET.
+        }
+      },
+    }));
+    return new Response(body, {status:503, statusText:response.statusText, headers:response.headers});
+  };
+  return state;
+}
+
 async function readPage(response, limit) {
-  const media = response.headers.get('content-type');
-  if (response.status !== 200 || response.headers.has('content-range') ||
-      !media || media.includes(',') || media.split(';')[0].trim().toLowerCase() !== 'application/json') {
+  if (response.status !== 200 || !completeJson(response.headers)) {
     await response.body?.cancel();
     throw new TypeError('Expected a complete Files JSON page');
   }
@@ -75,15 +131,21 @@ export async function* iterFilePages(client, options = {}) {
   if (purpose !== undefined) query.purpose = purpose;
   if (after !== undefined) query.after = after;
   const seen = new Set(after === undefined ? [] : [after]);
+  const state = fileReader(client);
   let previous;
   for (;;) {
     signal?.throwIfAborted();
     let response;
+    state.delay = undefined;
     try {
-      response = await client.files.list({...query}, {maxRetries: 0, signal}).asResponse();
+      response = await state.reader.files.list({...query}, {maxRetries: 0, signal}).asResponse();
     } catch (error) {
       if (error?.status !== 503 || error.code !== 'file_list_memory_exhausted' ||
-          error.headers?.get('x-should-retry') === 'false' || query.limit === 1) throw error;
+          state.delay === undefined || query.limit === 1) throw error;
+      // Timers may fire just short of the requested interval.
+      const until = performance.now() + state.delay;
+      for (let ms = state.delay; ms > 0; ms = until - performance.now())
+        await sleep(Math.ceil(ms), undefined, {signal});
       // At most five reductions per traversal, including from 10,000.
       query.limit = Math.min(16, Math.floor(query.limit / 2));
       continue;
