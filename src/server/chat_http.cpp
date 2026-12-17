@@ -1132,7 +1132,8 @@ void ChatServer::Dispatch(int fd, const std::string& method,
       // the original conflict or refusal visible to the application.
       detail::WriteOptions options{access.deadline};
       const bool stored_write =
-          (method == "DELETE" && IsStoredChatManagement(method, path)) ||
+          (method == "DELETE" && (IsStoredChatManagement(method, path) ||
+                                  IsConversationTarget(path))) ||
           (method == "POST" &&
            (IsStoredChatTarget(path) || IsConversationTarget(path) ||
             path.substr(0, path.find('?')) == "/v1/batches" ||

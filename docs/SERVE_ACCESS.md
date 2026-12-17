@@ -11,6 +11,8 @@
 
 ## 原生服务入口与可选前置
 
+rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。启用前检查 `conversations.delete_retry`。外部入口应透传请求头 `X-Stainless-Retry-Count` 和响应头 `X-Should-Retry`。缺失或零计数视为新的删除请求。见[两种断线场景](evidence/serve-conversation-delete-retry-20261218/README.md)。
+
 原生服务现已支持[密钥轮换/撤销、动态客户端限额和重启用量交接](SERVE_ACCESS_CONTROL_2026-11-09.md#操作入口)。
 配置修改区分持久提交与运行中实际生效；辅助文件失能保留已生效策略，
 正常停止可精确交接，未知交接等待完整配额窗口。兼容包切换保留当前

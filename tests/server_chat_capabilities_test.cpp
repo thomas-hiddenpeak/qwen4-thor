@@ -721,6 +721,16 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
   const auto* conversations = caps.Find("conversations");
   Q4T_CHECK(conversations && conversations->GetBool("items_append") &&
             conversations->GetString("retention") == "until_explicit_delete");
+  const auto* delete_retry = conversations->Find("delete_retry");
+  const auto* deletes =
+      delete_retry ? delete_retry->GetArray("operations") : nullptr;
+  Q4T_CHECK(deletes && deletes->array.size() == 2 &&
+            deletes->array[0].str == "delete" &&
+            deletes->array[1].str == "item_delete");
+  Q4T_CHECK(delete_retry->GetString("header") == "X-Stainless-Retry-Count" &&
+            delete_retry->GetInt("positive_count_status") == 409 &&
+            delete_retry->GetString("code") == "stored_write_outcome_unknown" &&
+            !delete_retry->GetBool("automatic_retry", true));
   const auto* objects = caps.Find("application_state");
   Q4T_CHECK(objects && objects->GetBool("isolated_io") &&
             !objects->GetBool("core_readiness_dependency", true));

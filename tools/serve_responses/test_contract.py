@@ -275,6 +275,23 @@ class ApplicationContract(unittest.TestCase):
         self.assertTrue(errors(dict(limit=101), 'input_items_query'))
         self.assertTrue(errors(dict(starting_after=1), 'response_retrieve'))
 
+    def test_delete_retry_contract_for_conversations_items_and_stored_chat(self):
+        header = 'X-Stainless-Retry-Count'
+        for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((ROOT/'docs'/name).read_bytes())['paths']
+            for path in ('/v1/conversations/{conversation_id}',
+                         '/v1/conversations/{conversation_id}/items/{item_id}',
+                         '/v1/chat/completions/{completion_id}'):
+                route = paths[path]
+                retry, = [p for p in route['delete']['parameters'] if p['name'] == header]
+                self.assertEqual(retry['in'], 'header')
+                self.assertFalse(retry['required'])
+                self.assertEqual(retry['schema'], dict(type='integer', minimum=0, maximum=4294967295))
+                conflict = route['delete']['responses']['409']
+                self.assertIn('stored_write_outcome_unknown', conflict['description'])
+                self.assertEqual(conflict['headers']['X-Should-Retry']['schema']['enum'], ['false'])
+                self.assertFalse(any(p['name'] == header for p in route['get']['parameters']))
+
     def test_response_receipt_lookup_requires_storage_and_create_route(self):
         lookup = dict(input='hi', q4t_replay_only=True)
         for name in ('response_create', 'agent_history_response_create'):

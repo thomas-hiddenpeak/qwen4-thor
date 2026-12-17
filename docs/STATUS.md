@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。[写入恢复矩阵](evidence/serve-conversation-delete-retry-20261218/matrix.csv)共 998 行。新增 60 条删除记录来自六版 SDK 的内存传输，保留原 938 行。
+
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。668 项 L1 回归通过。40 次查回保留原路径，80 次目标变化在发送前被拒绝，另有 8 份替换传输的长度异常被拦截。设备 rev794 保持停止。主备包尚无 Chat 历史条件和文件创建回执。
 
 按 [SDK、路径、操作和错误码](evidence/serve-stored-write-matrix-20261218/README.md) 可查询 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。这是 L1 客户端核验。设备 rev794 主备包和独立包 `bbd385eaf801` 均未更换。

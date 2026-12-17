@@ -70,6 +70,43 @@ class StoredWriteMatrix(unittest.TestCase):
         self.assertEqual(self.select(path=matrix.CHAT+'/'), [])
         self.assertEqual(self.select(sdk=NODE, operation='lookup_sync'), [])
 
+    def test_delete_matrix_preserves_history_and_trace_provenance(self):
+        table = matrix.with_deletes()
+        self.assertTrue(table.startswith(self.table))
+        self.assertEqual(table.encode(), (matrix.EVIDENCE/matrix.CONVERSATION_DELETE/'matrix.csv').read_bytes())
+        rows = list(csv.DictReader(io.StringIO(table)))[938:]
+        self.assertEqual(len(rows), 60)
+        self.assertEqual(sum(int(r['http_attempts']) for r in rows), 90)
+        self.assertEqual(Counter(r['path'] for r in rows),
+                         {matrix.DETAIL: 20, matrix.CONVERSATION: 20, matrix.ITEM: 20})
+        for row in rows:
+            self.assertEqual(row['method'], 'DELETE')
+            self.assertEqual(row['source'], 'offline_sdk')
+            self.assertEqual(row['evidence'], matrix.CHAT_DELETE if row['path'] == matrix.DETAIL
+                             else matrix.CONVERSATION_DELETE)
+            self.assertEqual(row['retry_counts'], '0 1' if row['case'] == 'lost' else '0')
+        selected = matrix.select(table, sdk=NODE, path=matrix.ITEM, operation='delete_async',
+                                 error_code='stored_write_outcome_unknown')
+        self.assertEqual([r['case'] for r in csv.DictReader(io.StringIO(selected))], ['lost', 'conflict'])
+
+    def test_delete_matrix_rejects_wrong_mode_version_route_and_extra_retry(self):
+        methods = {(p, NODE): 'resource' for p in (matrix.DETAIL, matrix.CONVERSATION, matrix.ITEM)}
+        def one(stage):
+            return {NODE: matrix.bound_record(matrix.EVIDENCE, stage, 'sdk.json')[NODE]}
+        chat = one(matrix.CHAT_DELETE)
+        original = one(matrix.CONVERSATION_DELETE)
+        for mutate in (lambda x: x.update(version='6.34.0'),
+                       lambda x: x['reports'].pop('conversation-async'),
+                       lambda x: x['reports']['item-async']['conflict'].append('1'),
+                       lambda x: x['reports']['conversation-async'].update(lost=['0', '0'])):
+            data = deepcopy(original)
+            mutate(data[NODE])
+            with self.assertRaises(ValueError):
+                list(matrix.delete_rows([NODE], methods, chat, data))
+        methods[(matrix.ITEM, NODE)] = 'generic'
+        with self.assertRaises(ValueError):
+            list(matrix.delete_rows([NODE], methods, chat, original))
+
     def test_missing_sdk_and_retried_calls(self):
         self.reject(lambda d: d['readers'].pop(NODE))
         self.reject(lambda d: d['readers'][PYTHON].pop('async'))

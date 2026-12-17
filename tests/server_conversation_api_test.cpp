@@ -112,6 +112,83 @@ Q4T_TEST(conversation_api_rejects_invalid_wire_contract_before_storage) {
   return true;
 }
 
+Q4T_TEST(conversation_delete_retry_is_checked_before_opening_storage) {
+  ObjectStoreOptions options;
+  options.directory = "/unconfigured/not-opened";
+  ObjectStore objects(options);
+  auto retry = [&](const std::string& path, const std::string& body = "") {
+    return HandleConversationRequest(objects, "DELETE", path, body, Access(),
+                                     nullptr, nullptr, true);
+  };
+  const std::string path = "/v1/conversations/conv_1";
+  for (const auto& target : {path, path + "/items/msg_1"}) {
+    auto result = retry(target);
+    Q4T_CHECK(result.http_status == 409);
+    Q4T_CHECK(result.code == "stored_write_outcome_unknown");
+    Q4T_CHECK(retry(target, "{}").http_status == 400);
+    Q4T_CHECK(retry(target + "?extra=1").http_status == 400);
+  }
+  Q4T_CHECK(retry(path + "/items").http_status == 405);
+  Q4T_CHECK(retry(path + "/items/bad/id").http_status == 400);
+  Q4T_CHECK(retry(path + "/other").http_status == 404);
+  Q4T_CHECK(objects.Health().workers_started == 0);
+  return true;
+}
+
+Q4T_TEST(conversation_delete_retry_preserves_reattached_item_and_new_revision) {
+  const char* env = std::getenv("Q4T_TEST_OUTPUT_DIR");
+  const auto root = fs::absolute(env ? env : ".q4t-work/conversation-delete");
+  fs::create_directories(root);
+  auto dir = (root / "membership-XXXXXX").string();
+  Q4T_CHECK(mkdtemp(dir.data()) != nullptr);
+  ObjectStoreOptions options;
+  options.directory = dir + "/objects";
+  auto request = [](ObjectStore& objects, const char* method,
+                    const std::string& target, const std::string& body = "",
+                    bool retry = false) {
+    return HandleConversationRequest(objects, method, target, body, Access(),
+                                     nullptr, nullptr, retry);
+  };
+  const std::string root_path = "/v1/conversations";
+  std::string path, item, id;
+  {
+    ObjectStore objects(options);
+    auto created = request(objects, "POST", root_path, "{}");
+    Q4T_CHECK(created.ok());
+    path = root_path + "/" + created.value.GetString("id");
+    auto append =
+        request(objects, "POST", path + "/items",
+                R"({"items":[{"role":"user","content":"remember 42"}]})");
+    Q4T_CHECK(append.ok());
+    id = append.value.GetString("first_id");
+    Q4T_CHECK(!id.empty());
+    item = path + "/items/" + id;
+    Q4T_CHECK(request(objects, "DELETE", item).ok());
+    Q4T_CHECK(request(objects, "GET", item).http_status == 404);
+    auto rejoin = request(
+        objects, "POST", path + "/items",
+        R"({"items":[{"type":"item_reference","id":")" + id + R"("}]})");
+    Q4T_CHECK(rejoin.ok() && rejoin.value.GetString("first_id") == id);
+    Q4T_CHECK(
+        request(objects, "POST", path, R"({"metadata":{"key":"new"}})").ok());
+  }
+  ObjectStore objects(options);
+  for (const auto& target : {item, path}) {
+    const auto result = request(objects, "DELETE", target, "", true);
+    Q4T_CHECK(result.http_status == 409);
+    Q4T_CHECK(result.code == "stored_write_outcome_unknown");
+  }
+  const auto kept = request(objects, "GET", item);
+  Q4T_CHECK(kept.ok() && kept.value.GetString("id") == id);
+  const auto conv = request(objects, "GET", path);
+  const auto* metadata = conv.value.Find("metadata");
+  Q4T_CHECK(conv.ok() && metadata && metadata->GetString("key") == "new");
+  Q4T_CHECK(request(objects, "DELETE", item).ok());
+  Q4T_CHECK(request(objects, "DELETE", path).ok());
+  Q4T_CHECK(request(objects, "GET", path).http_status == 404);
+  return true;
+}
+
 Q4T_TEST(conversation_api_large_inline_body_round_trips_after_store_restart) {
   const char* env = std::getenv("Q4T_TEST_OUTPUT_DIR");
   const auto root = fs::absolute(env ? env : ".q4t-work/conversation-capacity");

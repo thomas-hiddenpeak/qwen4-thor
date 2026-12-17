@@ -6,9 +6,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 当前有限队列
 
-**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。
+**现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话和会话条目还须关闭 SDK 与代理的自动重试，依赖自动重试保护的部署需等待下次综合发行。
 
-**断线处理**　[写入恢复矩阵](evidence/serve-stored-write-matrix-20261218/README.md)可按 SDK、路径、操作和错误码筛选。首次读取旧历史时十个入口均在 409 后停止。L1 已验，可直接查阅，无需发行。
+**断线处理**　[写入恢复矩阵](evidence/serve-conversation-delete-retry-20261218/matrix.csv)共 998 行。新增 60 条删除记录来自六版 SDK 的内存传输，保留原 938 行。可按 [SDK、路径、操作和错误码](evidence/serve-conversation-delete-retry-20261218/README.md)筛选。首次读取旧历史时十个入口均在 409 后停止。L1 已验，可直接查阅，无需发行。
 
 **当前独立客户端**　独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。668 项 L1 回归通过。40 次查回保留原路径，80 次目标变化在发送前被拒绝，另有 8 份替换传输的长度异常被拦截。可独立交付。
 
@@ -32,6 +32,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
 ### 本组交付与下一次发行
+
+**会话与会话条目删除**　[会话删除重试保护](evidence/serve-conversation-delete-retry-20261218/README.md)通过源码 L2。两次迟到的 DELETE 均收到 409，重新加入的工具结果和更新后的会话仍可读取。模型据此回答了实际发行号 794。下次 L3 并入既有 15 至 30 分钟存储检查。入口和引擎同步更新后，在两包上核对重试计数、禁止重试响应头、工具回填、新会话修订、主动删除和回退。无需独立发行。
 
 **首次读取**　合入已有 15 至 30 分钟的 L3 存储检查。两包各自核对创建与查回的标识透传、旧标识的首次 GET 拒绝、旧记录和回退。依赖引擎、入口、客户端配套及明确部署需求。未单独安排发行。
 
@@ -61,7 +63,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **可部署范围**　rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包均支持写入结果查回、程序工具调用方约束和新版挂起状态。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
 
-原生 TLS、独立密钥、Chat、Responses、工具回填与同机回退可用。已验内网部署当前未发现必须等待下一次综合发行的阻塞项。
+原生 TLS、独立密钥、Chat、Responses、工具回填与同机回退可用。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。
 
 主备包的七个 Chat 和 Responses 客户端文件与独立包 `4a8a30dfd0f3` 一致。服务源码取自 `9d895dd79`，管理程序固定在 `389545e93`。下一次综合发行未排期。
 

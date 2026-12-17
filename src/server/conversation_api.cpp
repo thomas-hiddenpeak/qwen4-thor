@@ -118,6 +118,10 @@ ObjectReply HandleConversationRequest(ObjectStore& objects,
   } else if (!query.value.object.empty()) {
     return Invalid("Query is not allowed on this operation", "query");
   }
+  // A removed item can be attached again by reference. A delayed retry
+  // must not remove that new membership or a later conversation revision.
+  if (method == "DELETE" && sdk_retry) return StoredWriteReplay();
+
   Json request = Object();
   if (method == "POST" && !body.empty()) {
     auto status = io::ParseJson(body, &request, true, kApplicationJsonLimits);
