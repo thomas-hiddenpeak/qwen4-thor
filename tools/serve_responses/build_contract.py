@@ -169,8 +169,32 @@ def history_inputs(definitions):
             body['properties']['tools'] = collection
             definitions[name] = body
             dest.append(ref(name))
-    definitions['conversation_write_item'] = dict(anyOf=stored)
-    definitions['response_request_item'] = dict(anyOf=live)
+    # Request parts need a concrete source. Do not constrain the shared
+    # SDK graph: public reads may deliberately mask the original image URL.
+    def source(kind, selectors):
+        fields = dict(file_id=dict(pattern=r'^[A-Za-z0-9_-]{1,128}(?![\s\S])'))
+        if kind == 'input_file':
+            fields.update(filename=dict(minLength=1, maxLength=1024,
+                pattern=r'^[^\x00-\x1f\x7f]+(?![\s\S])', **{'x-q4t-max-utf8-bytes':1024}),
+                file_url=dict(pattern=r'^https?://', **{'x-q4t-max-utf8-bytes':8192}))
+        else:
+            fields.update(image_url=dict(minLength=1))
+        return when(present('type', dict(const=kind)), dict(properties=fields,
+            oneOf=[present(key, dict(type='string')) for key in selectors],
+            **{'x-q4t-response-media':kind}))
+
+    definitions['submitted_media_part'] = dict(allOf=[
+        source('input_image', ('file_id', 'image_url')),
+        source('input_file', ('file_id', 'file_url', 'file_data'))])
+    parts = dict(items=ref('submitted_media_part'))
+    definitions['submitted_media_item'] = dict(allOf=[
+        when(dict(anyOf=[present('type', dict(const='message')),
+                         dict(required=['role'], **{'not':present('type')})]),
+             dict(properties=dict(content=parts))),
+        when(present('type', dict(enum=['function_call_output', 'custom_tool_call_output'])),
+             dict(properties=dict(output=parts)))])
+    definitions['conversation_write_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
+    definitions['response_request_item'] = dict(anyOf=live, allOf=[ref('submitted_media_item')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,
         items=ref('response_request_item'))
     definitions['response_request_window'] = dict(definitions['compact_replay_input'],

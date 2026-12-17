@@ -100,6 +100,8 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 ### 各次独立客户端验证
 
+[Responses 与会话输入](evidence/serve-response-media-sources-20261218/README.md)已修复 8 种图片或文件来源误收。五个请求入口的预检与原生会话写入一致。实机确认错误批次没有写入首项，图片地址默认隐藏，按引用读取的发行号与另一租户的 Chat 均为 794。rev794 仍需客户端在写入前核对来源。图片选 file_id 或 image_url，文件选 file_id、file_url 或 file_data 之一。重新使用已隐藏地址的记录时优先传所属 item_reference。
+
 [Chat 视觉输入与预检](evidence/serve-chat-visual-inputs-20261218/README.md)已在请求前核对图片和帧来源。图片与视频带缓存断点时须显式写出分段类型，文本仍可省略。已存消息的原始分段遵守同一约束。视频帧不能使用远程地址或 WebP data URI。配套使用同版 schema 和扩展校验器即可。实际解码、像素及网络策略仍由服务端检查。设备 rev794 不变。
 
 独立包 `4a8a30dfd0f3` 加强[会话追加回执核对](evidence/serve-recovered-item-identity-20261217/README.md)。Python 同步、异步和 Node 检查调用归属、隐式配对、附件、审批决定、工具结果及按查询公开的字段。46 组原生写入和查回一致，106 组变造全部拒绝，修复旧版 103 组误收。六版 SDK 最终包 1,920 次模拟查询通过。L1 通过。服务端需声明写入回执能力。设备 rev792 和回退包未变。

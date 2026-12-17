@@ -5005,7 +5005,7 @@
     "src/server/responses_python_execution.cpp": "3d43f2cfc94bec0139fcc1b09a24614e1a9814840ff89fac5ea8e82f0dc724d0",
     "src/server/responses_reasoning.cpp": "d05e3c2d3aead4ee7d2dead0c67c98be562899e55876aac01375dc3a58fed1e9",
     "src/server/responses_shell_execution.cpp": "bda8c5b93abaffd28009568a948af395d0c1b219a13bdd6c664cb599a9303740",
-    "src/server/responses_state.cpp": "e9d2f4c052c98410d20906efaf624ec322e0e4829ed7290b2313ab306823c7d4",
+    "src/server/responses_state.cpp": "2d17a9156bfc919bc29dbc22696a14a87b486a5fb0125ddf1862d05531547538",
     "src/server/responses_summary.cpp": "c9ddf70b2de5aae3ba85dfc52885b581d48158f68372d4aae940a9acd375721a",
     "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",

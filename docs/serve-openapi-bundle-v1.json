@@ -114171,6 +114171,183 @@
               }
             }
           },
+          "submitted_media_part": {
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "input_image"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "file_id": {
+                      "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+                    },
+                    "image_url": {
+                      "minLength": 1
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "file_id"
+                      ],
+                      "properties": {
+                        "file_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "image_url"
+                      ],
+                      "properties": {
+                        "image_url": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ],
+                  "x-q4t-response-media": "input_image"
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "const": "input_file"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "file_id": {
+                      "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+                    },
+                    "filename": {
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "pattern": "^[^\\x00-\\x1f\\x7f]+(?![\\s\\S])",
+                      "x-q4t-max-utf8-bytes": 1024
+                    },
+                    "file_url": {
+                      "pattern": "^https?://",
+                      "x-q4t-max-utf8-bytes": 8192
+                    }
+                  },
+                  "oneOf": [
+                    {
+                      "required": [
+                        "file_id"
+                      ],
+                      "properties": {
+                        "file_id": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "file_url"
+                      ],
+                      "properties": {
+                        "file_url": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "file_data"
+                      ],
+                      "properties": {
+                        "file_data": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  ],
+                  "x-q4t-response-media": "input_file"
+                }
+              }
+            ]
+          },
+          "submitted_media_item": {
+            "allOf": [
+              {
+                "if": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "message"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "role"
+                      ],
+                      "not": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {}
+                        }
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "content": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_part"
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "function_call_output",
+                        "custom_tool_call_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "output": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_part"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
           "conversation_write_item": {
             "anyOf": [
               {
@@ -114274,6 +114451,11 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              }
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_item"
               }
             ]
           },
@@ -114380,6 +114562,11 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              }
+            ],
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_item"
               }
             ]
           },

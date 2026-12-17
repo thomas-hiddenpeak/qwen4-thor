@@ -112,6 +112,64 @@ Q4T_TEST(conversation_api_rejects_invalid_wire_contract_before_storage) {
   return true;
 }
 
+Q4T_TEST(conversation_media_source_errors_do_not_write_a_valid_prefix) {
+  const char* env = std::getenv("Q4T_TEST_OUTPUT_DIR");
+  const auto root = fs::absolute(env ? env : ".q4t-work/conversations-host");
+  fs::create_directories(root);
+  auto dir = (root / "media-XXXXXX").string();
+  Q4T_CHECK(mkdtemp(dir.data()) != nullptr);
+  ObjectStoreOptions options;
+  options.directory = dir + "/store";
+  const std::string bad =
+      R"({"items":[{"role":"user","content":"discard"},)"
+      R"({"role":"user","content":[{"type":"input_text","text":"q"},)"
+      R"({"type":"input_file","file_url":"https://example.invalid/a",)"
+      R"("file_id":"file_a"}]}]})";
+  const std::string url = "https://example.invalid/test";
+  std::string path, first;
+  {
+    ObjectStore store(options);
+    const auto rejected = HandleConversationRequest(
+        store, "POST", "/v1/conversations", bad, Access());
+    Q4T_CHECK(rejected.http_status == 400 &&
+              rejected.value.GetString("param") == "items[1].content[1]");
+    Q4T_CHECK(store.Health().workers_started == 0);
+    auto created = HandleConversationRequest(store, "POST", "/v1/conversations",
+                                             "{}", Access());
+    Q4T_CHECK(created.ok());
+    path = "/v1/conversations/" + created.value.GetString("id") + "/items";
+    auto prior = HandleConversationRequest(
+        store, "POST", path,
+        R"({"items":[{"role":"user","content":[{"type":"input_image",)"
+        R"("detail":"auto","file_id":null,"image_url":")" + url + R"("}]}]})",
+        Access());
+    Q4T_CHECK(prior.ok());
+    first = prior.value.GetString("first_id");
+    Q4T_CHECK(!first.empty());
+    auto failed = HandleConversationRequest(store, "POST", path, bad, Access());
+    Q4T_CHECK(failed.http_status == 400 &&
+              failed.value.GetString("param") == "items[1].content[1]");
+  }
+  ObjectStore reopened(options);
+  auto page = HandleConversationRequest(reopened, "GET", path, "", Access());
+  Q4T_CHECK(page.ok() && page.value.GetString("first_id") == first &&
+            page.value.GetString("last_id") == first &&
+            page.value.GetArray("data") &&
+            page.value.GetArray("data")->array.size() == 1);
+  auto item = HandleConversationRequest(reopened, "GET", path + "/" + first,
+                                        "", Access());
+  Q4T_CHECK(item.ok() && item.value.GetArray("content") &&
+            item.value.GetArray("content")->array.at(0).Find("image_url") &&
+            item.value.GetArray("content")->array.at(0).Find("image_url")
+                ->IsNull());
+  auto next = HandleConversationRequest(
+      reopened, "POST", path,
+      R"({"items":[{"role":"user","content":"continue"}]})", Access());
+  Q4T_CHECK(next.ok() && !next.value.GetString("first_id").empty() &&
+            next.value.GetString("first_id") != first);
+  return true;
+}
+
 Q4T_TEST(conversation_delete_retry_is_checked_before_opening_storage) {
   ObjectStoreOptions options;
   options.directory = "/unconfigured/not-opened";

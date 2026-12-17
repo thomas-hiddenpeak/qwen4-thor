@@ -19,7 +19,9 @@
 #include "object_protocol.h"
 #include "response_checkpoint.h"
 #include "container_tool_credentials.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/application_routes.h"
+#include "q4t/server/file_input.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/batch_state.h"
@@ -244,6 +246,41 @@ ObjectReply Shape(const Json& item, ResponsesItemShape shape,
   auto result = Error(error.http_status, error.code, status.message());
   result.value = Object({{"param", String(error.param)}});
   return result;
+}
+// Check submitted sources once, after resolving references and before any
+// write. Returned messages may hide URLs. Never validate those projections as
+// input, retrieve external bytes, or walk arbitrary tool payloads here.
+ObjectReply CheckInputMedia(const Json& item, size_t index) {
+  const auto type = item.GetString("type");
+  const bool message = type == "message";
+  if (!message && type != "function_call_output" &&
+      type != "custom_tool_call_output")
+    return {};
+  const auto* parts = item.GetArray(message ? "content" : "output");
+  if (!parts) return {};
+  for (size_t i = 0; i < parts->array.size(); ++i) {
+    const auto& part = parts->array[i];
+    const auto kind = part.GetString("type");
+    if (kind != "input_image" && kind != "input_file") continue;
+    const auto path = "input[" + std::to_string(index) +
+                      (message ? "].content[" : "].output[") +
+                      std::to_string(i) + "]";
+    constexpr auto profile = FileInputProfile::kResponsesStored;
+    FileInputSource source;
+    auto parsed = kind == "input_image"
+                      ? ParseImageInputSource(part, profile, path, &source)
+                      : ParseFileInputSource(part, profile, path, &source);
+    if (!parsed.ok()) return parsed;
+    if (source.kind != FileInputSource::Kind::kInline) continue;
+    size_t size = 0;
+    if (!io::Base64DecodedSize(source.value, &size) ||
+        (kind == "input_image" && !size)) {
+      auto result = Error(400, "invalid_request", "Invalid inline media data");
+      result.value = Object({{"param", String(source.param)}});
+      return result;
+    }
+  }
+  return {};
 }
 void Default(Json* item, const std::string& key, Json value) {
   if (!Nonnull(*item, key)) Set(item, key, std::move(value));
@@ -470,7 +507,8 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
   auto snapshots = Array();
   auto contracts = Array();
   auto web = Array();
-  for (auto& item : items.array) {
+  for (size_t i = 0; i < items.array.size(); ++i) {
+    auto& item = items.array[i];
     // The SDK allows an omitted or null discriminator for ItemReference.
     const auto type = item.GetString("type");
     const bool explicit_item = Nonnull(item, "id") &&
@@ -520,6 +558,8 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
         Set(&item, "id", String(std::move(id)));
       }
     }
+    auto media = CheckInputMedia(item, i);
+    if (!media.ok()) return media;
     const auto id = item.GetString("id");
     if (!ValidId(id) || !ids.insert(id).second)
       return Error(400, "invalid_request", "Invalid or repeated input item ID");

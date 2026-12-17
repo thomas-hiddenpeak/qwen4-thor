@@ -396,6 +396,53 @@ class GenerationSchema(unittest.TestCase):
         # The SDK's returned function still requires the concrete fields.
         self.assertFalse(Validator({"$defs": definitions, "$ref": "#/$defs/input_item"}).is_valid(output))
 
+    def test_response_and_conversation_sources_have_single_live_selector(self):
+        image = dict(type='input_image', detail='auto')
+        file = dict(type='input_file')
+        remote = 'https://example.invalid/pic?who=@'
+        good = [dict(image, file_id='file_1', image_url=None),
+                dict(image, file_id=None, image_url=remote),
+                dict(image, image_url='data:image/png;base64,YQ=='),
+                dict(file, file_data='data:text/plain;charset=utf-8;base64,YQ==', file_id=None),
+                dict(file, file_id='file_a', filename='笔记.txt'), dict(file, file_url=remote)]
+        bad = [image, dict(image, image_url=None, file_id=None),
+               dict(image, file_id='file', image_url=remote),
+               dict(image, image_url='https://user@example.invalid/image'),
+               dict(image, image_url='AB=='), dict(image, file_id='../file'),
+               file, dict(file, file_id=None), dict(file, file_data=None, file_id='file'),
+               dict(file, file_data='YQ==', file_url=remote), dict(file, file_url='file:///a'),
+               dict(file, file_url='https://x/a b'), dict(file, file_data='YQ='),
+               dict(file, file_data='data:text/plain;charset=ascii;base64,YQ=='),
+               dict(file, filename='图'*342, file_id='file')]
+        for name in ('responses', 'response_compact', 'input_tokens',
+                     'conversation_create', 'conversation_items_create'):
+            key = 'items' if name.startswith('conversation') else 'input'
+            defaults = {'model':'q4t'} if name=='response_compact' else {}
+            for part in good + bad:
+                with self.subTest(route=name, part=part):
+                    body = dict(defaults, **{key:[dict(role='user', content=[part])]})
+                    self.assertEqual(self.routes[name].is_valid(body), part in good)
+
+    def test_media_sources_only_constrain_submitted_content_and_tool_results(self):
+        defs = json.loads((build_contract.ROOT/'docs/serve-application-v1.schema.json').read_bytes())['$defs']
+        def check(name):
+            return Validator({'$defs':defs, '$ref':'#/$defs/'+name})
+
+        hidden = dict(type='input_image', detail='auto', image_url=None)
+        visible = dict(hidden, image_url='https://example.invalid/photo')
+        row = dict(type='message', role='user', id='msg_1', status='completed', content=[hidden])
+        check('conversation_item').validate(row)
+        for name in ('response_request_item', 'conversation_write_item'):
+            validator = check(name)
+            self.assertFalse(validator.is_valid(row))
+            validator.validate(dict(row, content=[visible]))
+            validator.validate(dict(type='item_reference', id='msg_1'))
+            for kind in ('function_call_output', 'custom_tool_call_output'):
+                tool = dict(type=kind, call_id='a', output=[visible])
+                validator.validate(tool)
+                self.assertFalse(validator.is_valid(dict(tool, output=[hidden])))
+                validator.validate(dict(tool, output=json.dumps([hidden])))
+
     def test_conversation_results_use_archival_rules(self):
         fn = dict(type="function", name="read", output_schema=TEXT)
         custom = dict(type="custom", name="read")

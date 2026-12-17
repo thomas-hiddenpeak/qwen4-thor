@@ -12,7 +12,7 @@ import sys
 from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.examples.chat_client import ProtocolError, _stored_image, chat_file_size
+from tools.examples.chat_client import ProtocolError, _stored_image, canonical_media_size, chat_file_size
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.generation_schema import generation_schema, tool_result_schema
@@ -276,6 +276,41 @@ def video_timeline(validator, enabled, part, schema):
                                   path=["video_timestamps", index])
             return
         previous = current
+
+
+def response_media(validator, kind, part, schema):
+    """Check submitted sources locally, without resolving IDs or opening URLs."""
+    if not isinstance(part, dict) or part.get("type") != kind:
+        return
+    field = "image_url" if kind == "input_image" else "file_url"
+    url = part.get(field)
+    if isinstance(url, str):
+        try:
+            if field == "file_url" and not url.startswith(("http://", "https://")):
+                raise ProtocolError("expected HTTP(S) file URL")
+            visual_source_url(url, [field])
+        except (ProtocolError, ValidationError):
+            yield ValidationError("invalid media source", path=[field])
+        return
+    data = part.get("file_data")
+    if kind != "input_file" or not isinstance(data, str):
+        return
+    start = 0
+    if data.startswith("data:"):
+        end = data.find(",", 5, 321)
+        header = end != -1 and re.fullmatch(
+            r"([a-z0-9+.-]+/[a-z0-9+.-]+)(?:;charset=utf-8)?;base64",
+            data[5:end], re.ASCII | re.IGNORECASE)
+        if not header or len(header[1]) > 255:
+            yield ValidationError("invalid file data URI", path=["file_data"])
+            return
+        start = end + 1
+    # A zero-byte file can be represented by an empty Base64 payload.
+    if start < len(data):
+        try:
+            canonical_media_size(data, start)
+        except ProtocolError:
+            yield ValidationError("invalid file base64", path=["file_data"])
 
 
 def file_sources(validator, options, messages, schema):
@@ -682,6 +717,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-json-object-text": object_text,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
+                "x-q4t-response-media": response_media,
                 "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-page": stored_page,
