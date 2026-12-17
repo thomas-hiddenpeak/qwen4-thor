@@ -143,14 +143,17 @@ struct ReplyWorkspace {
   }
 
   bool PrepareWrite(std::string_view wire) {
-    if (wire.size() <= kSmallObjectFrame) return true;
     const auto budget = OptionalMemoryBudget::Service();
     if (!budget) return true;
     // Put and batch return the submitted data once, without the owner,
     // write options or internal webhook notices. Estimate both frames
     // plus envelope space. The queued request bounds the receipt trees.
-    return frame.emplace(budget).Acquire(2 * wire.size() + 4096) &&
-           ReserveTrees(*budget, wire);
+    if (wire.size() > kSmallObjectFrame &&
+        !frame.emplace(budget).Acquire(2 * wire.size() + 4096))
+      return false;
+    // A small frame can still expand into two large trees. Check before
+    // publishing even when only the combined batch exceeds the tree limit.
+    return ReserveTrees(*budget, wire);
   }
 };
 
@@ -357,16 +360,16 @@ struct ObjectStore::State {
                    job.mutation);
     // Once a mutation is sent we need its actual acknowledgement. A read
     // can be declined locally, but only after consuming the complete frame.
-    const auto budget = !job.mutation && response.bytes > kSmallObjectFrame
-                            ? OptionalMemoryBudget::Service()
-                            : nullptr;
+    const auto budget =
+        job.mutation ? nullptr : OptionalMemoryBudget::Service();
     const auto decline = [&] {
       job.declined_read = true;
       return Error(503, "object_reply_memory_exhausted",
                    "Insufficient memory to read object data");
     };
     ReplyWorkspace read;
-    if (budget && !read.frame.emplace(budget).Acquire(response.bytes + 1)) {
+    if (budget && response.bytes > kSmallObjectFrame &&
+        !read.frame.emplace(budget).Acquire(response.bytes + 1)) {
       std::array<char, 16U << 10> scratch;
       for (size_t left = response.bytes; left;) {
         const size_t chunk = std::min(left, scratch.size());

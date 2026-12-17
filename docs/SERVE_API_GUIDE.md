@@ -10,6 +10,8 @@
 
 ## 生成、会话与请求参数
 
+当前源码读取[密集对象](evidence/serve-dense-object-reply-20261217/README.md)时，即使只查会话元数据，也可能因完整历史展开空间不足而返回 `503 object_reply_memory_exhausted`。请等待余量恢复后再查询。写入在入队前因同一原因拒绝会返回 `503 object_write_memory_exhausted`。若收到 `object_commit_unknown`，先核对持久状态或原操作键，避免重复追加。
+
 当前源码会在解析前核对[密集 JSON 的内存余量](evidence/serve-dense-json-admission-20261217/README.md)。即使正文小于 64 KiB，大量短分段或数字也可能触发 `503 body_capacity_exhausted`。请先降低并发或等余量恢复。已有创建请求的结果不明时，保留原操作键，先只查询。
 
 [注册音色](evidence/serve-voice-delivery-20261119/README.md)已进入默认：

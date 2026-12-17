@@ -5595,7 +5595,8 @@
         "evidence/serve-inline-discovery-20261217/README.md",
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
-        "evidence/serve-reader-implicit-arguments-20261217/README.md"
+        "evidence/serve-reader-implicit-arguments-20261217/README.md",
+        "evidence/serve-dense-object-reply-20261217/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -16857,7 +16858,8 @@
         "evidence/serve-owned-response-cancel-20261217/README.md",
         "evidence/serve-durable-response-cancel-20261217/README.md",
         "evidence/serve-dense-chat-page-20261217/README.md",
-        "evidence/serve-dense-json-admission-20261217/README.md"
+        "evidence/serve-dense-json-admission-20261217/README.md",
+        "evidence/serve-dense-object-reply-20261217/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18309,7 +18311,8 @@
         "evidence/serve-project-answer-prefix-20261217/README.md",
         "evidence/serve-conversation-output-contracts-20261217/README.md",
         "evidence/serve-inline-tool-pairing-20261217/README.md",
-        "evidence/serve-invocation-type-20261217/README.md"
+        "evidence/serve-invocation-type-20261217/README.md",
+        "evidence/serve-dense-object-reply-20261217/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -20721,7 +20724,8 @@
         "evidence/serve-inline-discovery-20261217/README.md",
         "evidence/serve-inline-tool-pairing-20261217/README.md",
         "evidence/serve-invocation-type-20261217/README.md",
-        "evidence/serve-reader-implicit-arguments-20261217/README.md"
+        "evidence/serve-reader-implicit-arguments-20261217/README.md",
+        "evidence/serve-dense-object-reply-20261217/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -35997,6 +36001,21 @@
           "live_requests": 0,
           "model_starts": 0,
           "whole_task_complete": false
+        },
+        "dense_object_reply": {
+          "level": 2,
+          "verification": "evidence/serve-dense-object-reply-20261217/change-validation.json",
+          "evidence": "evidence/serve-dense-object-reply-20261217/README.md",
+          "source_base": "b319c2a8050d8d09543dcf15ef7c91d3483d768e",
+          "registered_revision": 792,
+          "installed": false,
+          "native_tests": 100,
+          "storage_cases": 18,
+          "model_starts": 1,
+          "tls_requests": 12,
+          "whole_task_complete": false,
+          "physical_service_limit_proven": false,
+          "scope": "Reserve parsed and decoded trees even for compact dense frames. Reject writes before dispatch and reads after consuming the frame."
         }
       }
     },
