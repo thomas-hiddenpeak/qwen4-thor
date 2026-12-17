@@ -222,6 +222,24 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     recover_stored_write(*args, **options)
                 sdk.post.assert_not_called()
 
+    async def test_unconditional_write_lookup_must_stay_unconditional(self):
+        from unittest.mock import Mock
+        for base, defaults in [('https://q4t.invalid/v1', dict(include='file_search_call.results')),
+                               ('https://q4t.invalid/v1?extra=1', {}),
+                               ('https://q4t.invalid/v1#other', {})]:
+            client = Mock()
+            lookup = client.with_options.return_value
+            lookup.base_url, lookup.default_query = base, defaults
+            for target, body in [(self.root, {}), (self.root+'/conv_a', dict(metadata={})),
+                                 (self.target, dict(items=[])),
+                                 ('/v1/chat/completions/user_id', dict(metadata=None))]:
+                with self.subTest(base=base, target=target):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                        recover_stored_write(client, target, body, **self.options())
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                        await recover_stored_write_async(client, target, body, **self.options())
+                    lookup.post.assert_not_called()
+
     async def test_null_metadata_and_empty_page(self):
         from unittest.mock import Mock, AsyncMock
         client = Mock()
