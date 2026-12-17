@@ -1,5 +1,9 @@
 # A09 原生 Files、Uploads 与 Batch 连续实现计划
 
+## 2026-12-17 文件读取中的重试和等待
+
+仓库内的 [Files 分页助手](evidence/serve-files-retry-directives-20261217/README.md)缩页前检查等待指示和完整错误正文。服务要求等待 1 秒以内时按要求等待，指示冲突或等待更长则直接报告原错误。六版 SDK 的 306 项 L1 回放通过，原有 496 项结果一致。设备 rev794 和独立 Chat、Responses 包保持不变。
+
 ## 2026-12-17 只交出完整文件页
 
 仓库内的 [Files 助手](evidence/serve-files-complete-pages-20261217/README.md)在交出一页前核对完整响应、字节上限、UTF‑8 和重复字段。十个 Python 和 Node 入口通过 160 项传输检查，10,000 条长文件名大页均完整读取。原 336 项续读回归结果未变。L1 离线回放通过。已登记 rev794 和独立客户端包未变。

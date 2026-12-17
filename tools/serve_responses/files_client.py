@@ -1,21 +1,42 @@
 """Read q4t Files pages with OpenAI or AsyncOpenAI, preserving the last cursor."""
+import asyncio
 import re
+import time
 
-from tools.examples.chat_client import load_json
+from tools.examples.chat_client import ProtocolError, load_json
 
 
 def _identity(value):
     return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value)
 
 
+def _complete_json(headers):
+    media = headers.get_list('content-type')
+    return ('content-range' not in headers and len(media) == 1 and ',' not in media[0]
+            and media[0].partition(';')[0].strip().lower() == 'application/json')
+
+
+def _retry_delay(headers):
+    """Return seconds, or None to leave the timing decision to the caller."""
+    if [s.strip().lower() for s in headers.get_list('x-should-retry')] not in ([], ['true']):
+        return None
+    hints = [(value.strip(), scale) for name, scale in (('retry-after', 1000), ('retry-after-ms', 1))
+             for value in headers.get_list(name)]
+    if not hints:
+        return 0
+    if len(hints) != 1 or not re.fullmatch(r'[0-9]{1,4}', hints[0][0]):
+        return None
+    value, scale = hints[0]
+    ms = int(value) * scale
+    # Never shorten the server's requested delay. At most five one-second waits.
+    return ms / 1000 if ms <= 1000 else None
+
+
 class _Body:
     """Account for decoded bytes, including whitespace and escaped filenames."""
 
     def __init__(self, response, limit):
-        media = response.headers.get_list('content-type')
-        if (response.status_code != 200 or 'content-range' in response.headers
-                or len(media) != 1 or ',' in media[0]
-                or media[0].partition(';')[0].strip().lower() != 'application/json'):
+        if response.status_code != 200 or not _complete_json(response.headers):
             raise ValueError('Expected a complete Files JSON page')
         # A native 1024-byte filename can expand sixfold in JSON.
         self.remaining = 65536 + 8192 * limit
@@ -47,13 +68,23 @@ class _Pages:
     def reduce(self, error):
         # Only the public-page reservation can be fixed by reducing limit.
         if (error.status_code != 503 or error.code != 'file_list_memory_exhausted'
-                or error.response.headers.get('x-should-retry') == 'false'
-                or self.query['limit'] == 1):
-            return False
+                or self.query['limit'] == 1 or not _complete_json(error.response.headers)):
+            return None
+        delay = _retry_delay(error.response.headers)
+        if delay is None or len(error.response.content) >= 65536:
+            return None
+        # The SDK also accepts top-level codes and JSON with duplicate keys.
+        try:
+            envelope = load_json(error.response.content)
+        except ProtocolError:
+            return None
+        detail = envelope.get('error') if isinstance(envelope, dict) else None
+        if not isinstance(detail, dict) or detail.get('code') != error.code:
+            return None
         # Enter the small-page range directly, even from the 10,000 default.
         # Subsequent failures can only shrink the same traversal to one.
         self.query['limit'] = min(16, self.query['limit'] // 2)
-        return True
+        return delay
 
     def accept(self, content):
         page = load_json(content)
@@ -97,9 +128,12 @@ def iter_file_pages(client, *, limit=10000, order='desc', purpose=None, after=No
                 for chunk in response.iter_bytes():
                     body.append(chunk)
         except APIStatusError as error:
-            if pages.reduce(error):
-                continue
-            raise
+            delay = pages.reduce(error)
+            if delay is None:
+                raise
+            if delay:
+                time.sleep(delay)
+            continue
         page, more = pages.accept(body.content)
         del body
         yield page
@@ -119,9 +153,12 @@ async def iter_file_pages_async(client, *, limit=10000, order='desc', purpose=No
                 async for chunk in response.iter_bytes():
                     body.append(chunk)
         except APIStatusError as error:
-            if pages.reduce(error):
-                continue
-            raise
+            delay = pages.reduce(error)
+            if delay is None:
+                raise
+            if delay:
+                await asyncio.sleep(delay)
+            continue
         page, more = pages.accept(body.content)
         del body
         yield page
