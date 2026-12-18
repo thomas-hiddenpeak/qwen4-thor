@@ -638,7 +638,11 @@ arguments against your own function schema before dispatch.
 For a complete q4t stream leg, the readers match text and refusal fragments
 to each final message by message ID and content index. They also check file
 citations and paths against the streamed file ID, label and Unicode character
-range. Image URL and file references are compared without fetching content.
+range. Native citations must cover the matching `[file:FILE_ID]` marker.
+An older empty label must point just past that marker. Repeated mentions
+at distinct offsets are valid. Duplicate citation ends and duplicate export
+starts within one part are rejected. These checks do not establish file
+ownership. Image URL and file references are compared without fetching content.
 Keep the original SDK events in order, including annotation-only deltas.
 An inconsistent stream raises Python `ValueError` or Node `Error`. SDK errors
 propagate unchanged. In particular, an invalid final content index may cause

@@ -4605,8 +4605,11 @@ function assistantAnnotation(ref) {
       || !validSequence(end) || typeof text !== 'string' || end - start !== [...text].length) {
     throw new Error('Invalid Assistant file annotation');
   }
-  const id = assistantId(ref[type]?.file_id);
-  if (type === 'file_citation' && text.startsWith('[file:') && text !== '[file:' + id + ']') {
+  const id = ref[type]?.file_id;
+  if (!searchFileId(id) || (type === 'file_path' && !text)) {
+    throw new Error('Invalid Assistant annotation file reference');
+  }
+  if (type === 'file_citation' && text && text !== '[file:' + id + ']') {
     throw new Error('Assistant citation differs from its file marker');
   }
   return {type, id, start, end, text};
@@ -4680,12 +4683,24 @@ class AssistantContent {
         throw new Error('Missing or extra Assistant annotations');
       }
       const points = annotations.length ? [...value] : [];
+      const positions = new Set();
       for (const [i, ref] of annotations.entries()) {
         const entry = assistantAnnotation(ref);
         if (!isDeepStrictEqual(slot.refs.get(i), entry) || entry.end > points.length
             || points.slice(entry.start, entry.end).join('') !== entry.text) {
           throw new Error('Assistant annotation differs from stream or text');
         }
+        const citation = entry.type === 'file_citation';
+        // A legacy point immediately follows the ASCII marker in Unicode text.
+        if (citation && !entry.text) {
+          const marker = '[file:' + entry.id + ']';
+          if (entry.end < marker.length || points.slice(entry.end - marker.length, entry.end).join('') !== marker) {
+            throw new Error('Invalid Assistant citation position');
+          }
+        }
+        const position = entry.type + ':' + (citation ? entry.end : entry.start);
+        if (positions.has(position)) throw new Error('Duplicate Assistant file annotation');
+        positions.add(position);
       }
     }
   }
