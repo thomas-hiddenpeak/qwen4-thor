@@ -4266,16 +4266,66 @@ function referenceMedia(part, mask) {
   return referenceData(value, image);
 }
 
+// Optional public fields complement referenceFields. Archives need not
+// contain executable names or JSON argument strings.
+const writeToolOptional = new Map([
+  ['function_call', ['async', 'caller', 'created_by', 'namespace']],
+  ['function_call_output', ['call_id', 'caller', 'created_by', 'name', 'namespace']],
+  ['custom_tool_call', ['async', 'caller', 'namespace']],
+  ['custom_tool_call_output', ['caller']],
+  ['mcp_approval_request', []],
+  ['mcp_approval_response', ['reason']],
+]);
+
+function writeToolFields(item, required) {
+  const allowed = ['id', 'type', ...required, ...writeToolOptional.get(item.type)];
+  if (Object.keys(item).some(k => !allowed.includes(k))) return false;
+  for (const key of ['arguments', 'input', 'name', 'namespace', 'created_by', 'server_label']) {
+    if (Object.hasOwn(item, key) && typeof item[key] !== 'string') return false;
+  }
+  if (item.type === 'mcp_approval_request') return true;
+  if (item.type === 'mcp_approval_response') {
+    return typeof item.approval_request_id === 'string' && item.request_id === item.approval_request_id &&
+      typeof item.approve === 'boolean' && (item.reason == null || typeof item.reason === 'string');
+  }
+  // Storage resolves omitted function output IDs before publishing results.
+  if (typeof item.call_id !== 'string' || (Object.hasOwn(item, 'async') && typeof item.async !== 'boolean')) return false;
+  if (Object.hasOwn(item, 'status') && !['completed','incomplete','in_progress'].includes(item.status)) return false;
+  const { caller } = item;
+  return caller == null || (keys(caller, ['type']) && caller.type === 'direct') ||
+    (keys(caller, ['type','caller_id']) && caller.type === 'program' && typeof caller.caller_id === 'string');
+}
+
+function writeToolPairs(rows) {
+  // Explicit outputs can precede their calls. Program ownership needs
+  // private sealed state, so only direct calls bind on the public page.
+  const calls = new Map();
+  for (const row of rows) {
+    if (callTypes.includes(row.type) && row.caller?.type !== 'program') {
+      calls.set(row.call_id, calls.has(row.call_id) ? null : row);
+    }
+  }
+  for (const row of rows) {
+    if (!['function_call_output', 'custom_tool_call_output'].includes(row.type)) continue;
+    if (!calls.has(row.call_id)) continue;  // Archival fragment.
+    const call = calls.get(row.call_id);
+    if (!call || row.type !== call.type + '_output' || row.caller?.type === 'program' ||
+        ['name','namespace'].some(k => Object.hasOwn(row, k) && row[k] !== (call[k] ?? ''))) return false;
+    calls.set(row.call_id, null);  // Ambiguous and already answered IDs cannot bind.
+  }
+  return true;
+}
+
 function writeReference(item, includes) {
   const required = referenceFields.get(item.type);
   if (!required || !required.every(k => Object.hasOwn(item, k))) return false;
+  if (writeToolOptional.has(item.type) && !writeToolFields(item, required)) return false;
   const message = item.type === 'message';
   if (message) {
     if (!['user','assistant','developer','system','unknown','critic','discriminator','tool'].includes(item.role) ||
         (item.phase != null && !['commentary','final_answer'].includes(item.phase))) return false;
   } else if (!['function_call_output','custom_tool_call_output'].includes(item.type)) return true;
-  if (item.type !== 'custom_tool_call_output' &&
-      !['completed','incomplete','in_progress'].includes(item.status)) return false;
+  if (message && !['completed','incomplete','in_progress'].includes(item.status)) return false;
   const parts = message ? item.content : item.output;
   if (!message && typeof parts === 'string') return true;
   if (!Array.isArray(parts)) return false;
@@ -4291,6 +4341,7 @@ function writeReference(item, includes) {
     if (['input_image','input_file'].includes(part.type)) return referenceMedia(part, mask);
     if (part.type === 'input_text' || (message &&
         ['text','summary_text','reasoning_text','output_text'].includes(part.type))) {
+      if (!message && Object.keys(part).some(k => !['type','text','prompt_cache_breakpoint'].includes(k))) return false;
       return typeof part.text === 'string' && (part.type !== 'output_text' || Array.isArray(part.annotations));
     }
     if (message && part.type === 'refusal') return typeof part.refusal === 'string';
@@ -4302,10 +4353,11 @@ function writeReference(item, includes) {
 
 function writeItemMatches(item, source, includes, prior, sealed) {
   const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
+  if ((kind === 'item_reference' || writeToolOptional.has(item.type)) && !writeReference(item, includes)) return false;
   if (kind === 'item_reference') {
     // A reference only binds the ID. The public view must still be redacted.
     const visible = { ...item };
-    return item.id === source.id && writeReference(item, includes) &&
+    return item.id === source.id &&
       writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
   }
   if (kind === 'compaction_trigger') {
@@ -4372,7 +4424,8 @@ async function writeReceipt(reply, { route, identifier, original, includes }) {
           !writeItemMatches(row, original.items[i], includes, reply.data.slice(0, i), i < lastSeal)) invalid();
       ids.push(row.id);
     }
-    if (reply.first_id !== (ids[0] ?? '') || reply.last_id !== (ids.at(-1) ?? '')) invalid();
+    if (!writeToolPairs(reply.data) || reply.first_id !== (ids[0] ?? '') ||
+        reply.last_id !== (ids.at(-1) ?? '')) invalid();
   } else {
     const chat = route === writeChat;
     const metadata = original.metadata ?? (chat ? null : {});

@@ -4917,10 +4917,74 @@ def _reference_media(part, mask):
     return _reference_data(value, image)
 
 
+# Optional public fields complement _REFERENCE_FIELDS. A stored write is an
+# archive, so names and argument strings need not be executable.
+_WRITE_TOOL_OPTIONAL = {
+    'function_call': ('async', 'caller', 'created_by', 'namespace'),
+    'function_call_output': ('call_id', 'caller', 'created_by', 'name', 'namespace'),
+    'custom_tool_call': ('async', 'caller', 'namespace'),
+    'custom_tool_call_output': ('caller',),
+    'mcp_approval_request': (),
+    'mcp_approval_response': ('reason',),
+}
+
+
+def _write_tool_fields(item, required):
+    kind = item['type']
+    allowed = ('id', 'type', *required, *_WRITE_TOOL_OPTIONAL[kind])
+    if any(k not in allowed for k in item):
+        return False
+    for key in ('arguments', 'input', 'name', 'namespace', 'created_by', 'server_label'):
+        if key in item and not isinstance(item[key], str):
+            return False
+    if kind == 'mcp_approval_request':
+        return True
+    if kind == 'mcp_approval_response':
+        return (isinstance(item['approval_request_id'], str)
+                and item['request_id'] == item['approval_request_id']
+                and type(item['approve']) is bool
+                and (item.get('reason') is None or isinstance(item['reason'], str)))
+    # A function output may omit call_id on input. Storage resolves it before
+    # publishing the result, even when the original call predates this page.
+    if not isinstance(item.get('call_id'), str) or ('async' in item and type(item['async']) is not bool):
+        return False
+    if 'status' in item and item['status'] not in ('completed', 'incomplete', 'in_progress'):
+        return False
+    caller = item.get('caller')
+    return (caller is None or caller == {'type': 'direct'} or
+            (isinstance(caller, Mapping) and set(caller) == {'type', 'caller_id'}
+             and caller['type'] == 'program' and isinstance(caller['caller_id'], str)))
+
+
+def _write_tool_pairs(rows):
+    # Explicit outputs can precede their calls. Only direct invocations are
+    # bound by the public page. Program ownership needs private sealed state.
+    calls = {}
+    for row in rows:
+        if row['type'] in _CALL_TYPES and _field(row.get('caller'), 'type') != 'program':
+            key = row['call_id']
+            calls[key] = None if key in calls else row
+    for row in rows:
+        if row['type'] not in ('function_call_output', 'custom_tool_call_output'):
+            continue
+        key = row['call_id']
+        if key not in calls:
+            continue  # Archival fragments need not include the original call.
+        call = calls[key]
+        if (call is None or row['type'] != call['type'] + '_output'
+                or _field(row.get('caller'), 'type') == 'program'
+                or any(k in row and row[k] != call.get(k, '') for k in ('name', 'namespace'))):
+            return False
+        calls[key] = None  # Ambiguous and already answered IDs cannot bind.
+    return True
+
+
 def _write_reference(item, includes):
     kind = item['type']
     required = _REFERENCE_FIELDS.get(kind)
     if required is None or any(name not in item for name in required):
+        return False
+    if kind in _WRITE_TOOL_OPTIONAL and not _write_tool_fields(item, required):
         return False
     message = kind == 'message'
     if message:
@@ -4933,7 +4997,7 @@ def _write_reference(item, includes):
         parts = item['output']
     else:
         return True
-    if kind != 'custom_tool_call_output' and item['status'] not in ('completed', 'incomplete', 'in_progress'):
+    if message and item['status'] not in ('completed', 'incomplete', 'in_progress'):
         return False
     if not message and isinstance(parts, str):
         return True
@@ -4953,6 +5017,8 @@ def _write_reference(item, includes):
             if not _reference_media(part, mask):
                 return False
         elif tag == 'input_text' or (message and tag in ('text', 'summary_text', 'reasoning_text', 'output_text')):
+            if not message and set(part) - {'type', 'text', 'prompt_cache_breakpoint'}:
+                return False
             if not isinstance(part.get('text'), str):
                 return False
             if tag == 'output_text' and not isinstance(part.get('annotations'), list):
@@ -4972,10 +5038,12 @@ def _write_reference(item, includes):
 
 def _write_item_matches(item, source, includes, prior, sealed):
     kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
+    if (kind == 'item_reference' or item['type'] in _WRITE_TOOL_OPTIONAL) and not _write_reference(item, includes):
+        return False
     if kind == 'item_reference':
         # A reference only binds the ID. The public view must still be redacted.
         visible = dict(item)
-        return (item['id'] == source.get('id') and _write_reference(item, includes)
+        return (item['id'] == source.get('id')
                 and _write_projection(visible, includes)
                 and _write_value_matches(item, visible))
     if kind == 'compaction_trigger':
@@ -5077,7 +5145,7 @@ def _write_receipt(reply, route, identifier, original, includes):
                     or not _write_item_matches(row, source, includes, rows[:i], i < last_seal)):
                 raise invalid
             ids.append(row['id'])
-        if (reply.get('first_id') != (ids[0] if ids else '') or
+        if (not _write_tool_pairs(rows) or reply.get('first_id') != (ids[0] if ids else '') or
                 reply.get('last_id') != (ids[-1] if ids else '')):
             raise invalid
     else:
