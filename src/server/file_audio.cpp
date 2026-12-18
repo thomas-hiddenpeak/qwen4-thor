@@ -44,7 +44,36 @@ uint64_t Little(std::string_view bytes) {
 }
 }  // namespace
 namespace audio_detail {
-Container Detect(std::string_view source) {
+namespace {
+// ID3 identifies metadata, not the stream. Skip only complete v2.2/3/4
+// envelopes. Never scan their bodies for a plausible MPEG sync word.
+std::string_view SkipTags(std::string_view bytes) {
+  size_t count = 0;
+  while (bytes.starts_with("ID3")) {
+    if (++count > 4096 || bytes.size() < 10) return {};
+    const auto version = static_cast<unsigned char>(bytes[3]);
+    const auto flags = static_cast<unsigned char>(bytes[5]);
+    if (version < 2 || version > 4 ||
+        static_cast<unsigned char>(bytes[4]) == 0xff ||
+        (flags & (0xff >> version)))
+      return {};
+    size_t size = 0;
+    for (unsigned char byte : bytes.substr(6, 4)) {
+      if (byte & 0x80) return {};
+      size = (size << 7) | byte;
+    }
+    if (size > bytes.size() - 10) return {};
+    const auto header = bytes.substr(3, 7);
+    bytes.remove_prefix(10 + size);
+    if (version == 4 && (flags & 0x10)) {
+      if (!bytes.starts_with("3DI") || bytes.substr(3, 7) != header) return {};
+      bytes.remove_prefix(10);
+    }
+  }
+  return bytes;
+}
+
+Container Classify(std::string_view source) {
   if (source.size() < 12) return Container::kUnknown;
   if (source.substr(0, 4) == "RIFF" && source.substr(8, 4) == "WAVE")
     return Container::kWave;
@@ -52,13 +81,26 @@ Container Detect(std::string_view source) {
   if (source.starts_with("OggS")) return Container::kOgg;
   if (source.substr(4, 4) == "ftyp") return Container::kMp4;
   if (source.starts_with("\x1a\x45\xdf\xa3")) return Container::kWebm;
-  if (source.starts_with("ID3")) return Container::kMpeg;
   const auto a = static_cast<unsigned char>(source[0]);
   const auto b = static_cast<unsigned char>(source[1]);
   if (a == 0xff && (b & 0xf6) == 0xf0) return Container::kAdts;
   if (a == 0xff && (b & 0xe0) == 0xe0 && (b & 0x06)) return Container::kMpeg;
   return Container::kUnknown;
 }
+}  // namespace
+
+Container Detect(std::string_view source, std::string_view* payload) {
+  const auto bytes = SkipTags(source);
+  const auto kind = Classify(bytes);
+  // Only elementary streams can carry this prefix. Demuxers need their
+  // original container offsets.
+  if (bytes.size() != source.size() && kind != Container::kMpeg &&
+      kind != Container::kAdts && kind != Container::kFlac)
+    return Container::kUnknown;
+  if (payload) *payload = bytes;
+  return kind;
+}
+
 uint16_t WaveTag(std::string_view source) {
   if (Detect(source) != Container::kWave ||
       Little(source.substr(4, 4)) != source.size() - 8)

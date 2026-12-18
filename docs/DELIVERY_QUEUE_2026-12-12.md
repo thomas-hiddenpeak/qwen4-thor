@@ -10,7 +10,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)可在 rev794 同时拦截 SDK 重试和 HTTP 跳转。[写入恢复矩阵](evidence/serve-sdk-session-resources-20261218/matrix.csv)现有 2,744 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,297 行，新增[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)共 447 组。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
 
-**当前独立客户端**　独立包 `c27d2eaf93ed` 的 [Assistants 流式读取器](evidence/serve-assistant-file-integrity-20261218/README.md)会拒绝普通正文冒充文件引用、无效文件 ID 和重复标注。六版 SDK 的 210 组对照修正 130 次误收，590 次历史回放结果一致，484 项测试通过。旧式空标注必须紧接对应文件标记。允许同一文件在不同位置出现。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
+**当前独立客户端**　独立包 `175179841a66` 的 [Chat 读取器](evidence/serve-audio-source-routing-20261218/README.md)核对标签后的音频格式，拒绝将 AAC 或 FLAC 当作 MP3。六版 SDK 的 200 组对照中，120 次误收已修正。可以独立更新读取器。实际解码仍依赖服务端。核验包摘要约 1 分钟。
 
 **先选交付路径**　已登记的能力见[可部署范围](#已登记版本与使用限制)。
 需要独立客户端时，按[交接记录](#已核验的源码与独立客户端)选择版本。
@@ -32,6 +32,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 **并行与发行。** 各项满足表中条件后即可单独推进。短验和长稳如共用设备，按 GPU 租约错开。35B-A3B 按用户决定暂缓。非核心应用接口不阻塞其他研发。
 
 ### 本组交付与下一次发行
+
+[音频来源与首条音轨](evidence/serve-audio-source-routing-20261218/README.md)通过 L2。带 ID3 的 FLAC 和 AAC 现按实际编码解码。无音轨的 MP4、WebM 和 MKV 返回 400。两条音轨中首条为 FLAC 时可保留原语音。rev794 仍需提供无前置标签的录音，事先确认视频有音轨，并避开 Matroska 和 Ogg 中的 FLAC。下次综合发行在现有语音检查内复核两包的转录、拒绝与读回，预计增加 2 至 3 分钟。
 
 [向量入库的分词后复查](evidence/serve-vector-ingestion-recheck-20261218/README.md)通过 L2。余量在准备期间跌破要求时，任务等待且模型计费为零。同一客户仍可使用 Chat，恢复后原任务只执行一次。rev794 仍应避开低余量时段导入。下次综合发行在原入库压力项内增加分词后等待和取消，预留约 2 分钟。整服务物理内存硬上限仍待证明。
 
@@ -104,6 +106,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 231 个方法中，217 个成功码声明与参考完全一致。另有两项 Evals 创建首次返回 201，凭原键查回返回 200。12 个媒体及来源方法仍待后端，不能从声明推断所有业务兼容。私有供应商、R07 冷启动、R08 物理内存硬上限、R09 宿主重启、语音听感和用户长稳保留。语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
 
 ## 已核验的源码与独立客户端
+
+**Assistants 文件标注**　独立包 `c27d2eaf93ed` 的 [Assistants 流式读取器](evidence/serve-assistant-file-integrity-20261218/README.md)会拒绝普通正文冒充文件引用、无效文件 ID 和重复标注。六版 SDK 的 210 组对照修正 130 次误收，590 次历史回放结果一致，484 项测试通过。旧式空标注必须紧接对应文件标记。允许同一文件在不同位置出现。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
 
 **Responses 文件检索**　独立包 `d2d0161eb736` 的 [Responses 文件检索](evidence/serve-file-search-identity-20261218/README.md)会拒绝无效文件 ID，以及同一响应内对同一文件的冲突命名。六版 SDK 的 156 组对照修复 72 次误收，480 项回归通过。隐藏结果时仍核对标记和名称。核查引用是否来自先前命中需要选择 `file_search_call.results`。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
 

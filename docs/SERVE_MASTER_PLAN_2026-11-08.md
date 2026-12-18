@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A10、A12、Q01 和 Q02 的音频路由与已存消息
+
+[音频来源与首条音轨](evidence/serve-audio-source-routing-20261218/README.md)通过 L2。带 ID3 的 FLAC 和 AAC 现按实际编码解码。无音轨的 MP4、WebM 和 MKV 返回 400。两条音轨中首条为 FLAC 时可保留原语音。一次私有启动的 12 个 TLS 请求通过，5 次转录一致，已存 Chat 保留原音频。独立包 `175179841a66` 的 [Chat 读取器](evidence/serve-audio-source-routing-20261218/README.md)核对标签后的音频格式，拒绝将 AAC 或 FLAC 当作 MP3。六版 SDK 的 200 组对照中，120 次误收已修正。rev794 仍需提供无前置标签的录音，事先确认视频有音轨，并避开 Matroska 和 Ogg 中的 FLAC。下次综合发行在现有语音检查内复核两包的转录、拒绝与读回，预计增加 2 至 3 分钟。
+
 ## A08、A11、A12、Q01 和 Q02 的 Assistants 文件引用
 
 独立包 `c27d2eaf93ed` 的 [Assistants 流式读取器](evidence/serve-assistant-file-integrity-20261218/README.md)会拒绝普通正文冒充文件引用、无效文件 ID 和重复标注。六版 SDK 的 210 组对照修正 130 次误收，590 次历史回放结果一致，484 项测试通过。旧式空标注必须紧接对应文件标记。允许同一文件在不同位置出现。可配合 rev794 使用，设备包未替换。

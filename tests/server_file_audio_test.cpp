@@ -63,6 +63,15 @@ void Capture(const char* name, const FileAudioPcm& pcm) {
               pcm.samples.size() * sizeof(float));
   std::ofstream(base.string() + ".json") << OutputJson(pcm.conversion);
 }
+std::string Id3(int version, std::string body, bool footer = false) {
+  std::string header = "ID3";
+  header += char(version);
+  header += char(0);
+  header += char(footer ? 0x10 : 0);
+  for (int shift : {21, 14, 7, 0})
+    header += char((body.size() >> shift) & 127);
+  return header + body + (footer ? "3DI" + header.substr(3) : "");
+}
 bool Tone(const char* name) {
   FileAudioPcm pcm;
   Q4T_CHECK(Load(name, &pcm));
@@ -210,6 +219,91 @@ Q4T_TEST(file_audio_flac_lossless_matches_pcm16) {
   }
   return true;
 }
+Q4T_TEST(file_audio_id3_payload_matches_original_pcm_and_binds_all_bytes) {
+  // The tag itself contains a different, decodable MPEG stream.
+  const auto prefix =
+      Id3(2, "artist") + Id3(3, Bytes("tone.mp3")) + Id3(4, "title", true);
+  for (const char* name : {"tone.aac", "tone.flac", "tone.mp3"}) {
+    const auto raw = Bytes(name);
+    const auto tagged = prefix + raw;
+    Q4T_CHECK(audio_detail::Detect(tagged) == audio_detail::Detect(raw));
+    for (const auto rate : {16000u, 24000u}) {
+      FileAudioLimits limits;
+      limits.output_sample_rate = rate;
+      FileAudioPcm pcm, clean;
+      auto control = Control();
+      Q4T_CHECK(
+          Ok(DecodeAudioContainer(raw, limits, Access(), &clean, control)));
+      Q4T_CHECK(
+          Ok(DecodeAudioContainer(tagged, limits, Access(), &pcm, control)));
+      Q4T_CHECK(pcm.samples == clean.samples &&
+                pcm.duration_ns == clean.duration_ns);
+      Q4T_CHECK(ValidateAudioPcm(tagged, limits, pcm).ok());
+      Q4T_CHECK(!ValidateAudioPcm(raw, limits, pcm).ok());
+      limits.max_source_bytes = tagged.size() - 1;
+      Q4T_CHECK(DecodeAudioContainer(tagged, limits, Access(), &pcm, control)
+                    .http_status == 413);
+      Q4T_CHECK(Clean(control, 2));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(file_audio_id3_malformed_tags_are_rejected_before_codec_admission) {
+  const auto raw = Bytes("tone.mp3");
+  const auto good = Id3(4, "text", true);
+  std::vector<std::string> invalid{good, good.substr(0, 16), Id3(5, "x"),
+                                   Id3(4, raw) + "junk"};
+  for (const auto i : {4, 5, 6, 7, 8, 9, 14, 21}) {
+    auto changed = good;
+    changed[i] = char(0xff);
+    invalid.push_back(changed + raw);
+  }
+  // A claimed body extending beyond EOF must not fall back to byte scanning.
+  invalid.push_back(Id3(3, std::string(32768, 'x')).substr(0, 10) + raw);
+  invalid.push_back(Id3(4, "x") + Bytes("mono16.wav"));
+  std::string tags;
+  for (int i = 0; i < 4096; ++i) tags += Id3(3, "x");
+  Q4T_CHECK(IsAudioContainer(tags + raw));
+  invalid.push_back(tags + Id3(4, "x") + raw);
+  auto control = Control();
+  for (const auto& bytes : invalid) {
+    FileAudioPcm pcm;
+    const auto result =
+        DecodeAudioContainer(bytes, {}, Access(), &pcm, control);
+    Q4T_CHECK(!IsAudioContainer(bytes) && result.http_status == 400);
+    Q4T_CHECK(result.code == "invalid_file_audio" && pcm.samples.empty());
+  }
+  Q4T_CHECK(Clean(control, 0));
+  return true;
+}
+
+Q4T_TEST(file_audio_first_flac_track_precedes_default_aac_without_mixing) {
+  FileAudioPcm original, multi, alternate;
+  Q4T_CHECK(Load("tone.flac", &original));
+  Q4T_CHECK(Load("tone.m4a", &alternate));
+  Q4T_CHECK(Load("first-flac.mka", &multi));
+  Q4T_CHECK(multi.samples == original.samples);
+  Q4T_CHECK(multi.samples != alternate.samples);
+  Q4T_CHECK(multi.conversion.GetString("track_policy") == "first-audio-track");
+  return true;
+}
+
+Q4T_TEST(file_audio_demux_without_audio_returns_input_error_and_frees_slot) {
+  for (const char* file : {"../file_video/h264.mp4", "../file_video/vp8.webm",
+                           "../file_video/h264.mkv"}) {
+    FileAudioPcm pcm;
+    auto control = Control();
+    const auto result =
+        DecodeAudioContainer(Bytes(file), {}, Access(), &pcm, control);
+    Q4T_CHECK(result.http_status == 400 && result.code == "invalid_file_audio");
+    Q4T_CHECK(pcm.samples.empty() && Clean(control));
+  }
+  FileAudioPcm pcm;
+  Q4T_CHECK(Load("../file_video/audio-only.mkv", &pcm));
+  return true;
+}
+
 Q4T_TEST(file_audio_mp3_decodes_real_signal) { return Tone("tone.mp3"); }
 Q4T_TEST(file_audio_m4a_and_adts_aac_decode_real_signal) {
   const bool mp4 = Tone("tone.m4a");

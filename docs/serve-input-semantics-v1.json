@@ -19,6 +19,9 @@
         "include/q4t/server/chat_audio_inputs.h",
         "src/server/chat_audio_inputs.cpp",
         "src/server/chat_audio_execution.cpp",
+        "src/server/file_audio.cpp",
+        "src/server/file_audio_protocol.h",
+        "src/server/file_audio_worker.cpp",
         "src/server/chat_generation.cpp",
         "src/server/chat_choices.cpp",
         "src/server/chat_preflight.cpp",
@@ -26,7 +29,7 @@
         "src/server/batch_preparation.cpp",
         "src/server/asr_service.cpp"
       ],
-      "contract": "User input_audio requires canonical inline base64 with matching wav/mp3 headers and the configured native ASR backend. Up to8 clips share25MiB source bytes, the configured audio duration and ASR output budget, one request deadline and RPM lease. All real transcripts replace their source parts atomically as source-tagged JSON data frames in original order, preserving neighboring media/files and cache markers. The frame retains the audio modality and part boundary; recognized control-like strings are escaped as data. The main model consumes text transcripts, not acoustic features. Preparation input/output are charged once across choices and reported in q4t_audio_preparation; prompt audio_tokens are actual encoder positions, not duration estimates. JSON/SSE expose the same final-answer protocol; transcript chunks are not leaked as answer deltas. Batch reserves an explicitly inexact input upper bound, executes ASR only after durable start and never replays started work on recovery. Preflight validates sources and files but reports unresolved audio preparation and no exact context/usage claim. Audio-derived web search follows transcription. Chat output uses the configured native speech engine. Assistant audio IDs resolve an unexpired transcript in the requesting client scope before prompt rendering."
+      "contract": "User input_audio requires canonical inline base64 with matching wav/mp3 headers and the configured native ASR backend. For mp3, skip up to 4096 leading ID3v2.2/3/4 envelopes with bounded sizes and matching declared footers before checking the MPEG header. Metadata alone is not a codec. The original source including tags counts toward the byte limit and is retained on storage. Up to8 clips share25MiB source bytes, the configured audio duration and ASR output budget, one request deadline and RPM lease. All real transcripts replace their source parts atomically as source-tagged JSON data frames in original order, preserving neighboring media/files and cache markers. The frame retains the audio modality and part boundary; recognized control-like strings are escaped as data. The main model consumes text transcripts, not acoustic features. Preparation input/output are charged once across choices and reported in q4t_audio_preparation; prompt audio_tokens are actual encoder positions, not duration estimates. JSON/SSE expose the same final-answer protocol; transcript chunks are not leaked as answer deltas. Batch reserves an explicitly inexact input upper bound, executes ASR only after durable start and never replays started work on recovery. Preflight validates sources and files but reports unresolved audio preparation and no exact context/usage claim. Audio-derived web search follows transcription. Chat output uses the configured native speech engine. Assistant audio IDs resolve an unexpired transcript in the requesting client scope before prompt rendering."
     },
     {
       "id": "chat-prompt-cache-controls",
@@ -780,6 +783,9 @@
     "src/server/eval_sampling.cpp": "65f149712733d91a075bd1671719b88504b6e3a7a966072b20ec3e3686ba16c6",
     "src/server/eval_stored_inputs.cpp": "082843d86f9cde8fab35569198180b8c93adb23f3bdd72385197057e76152e63",
     "src/server/eval_trajectory.cpp": "f682583212454982d03b1b55b57c22dd3ba8de9141ce96964dcca4becefedb8c",
+    "src/server/file_audio.cpp": "69e365874fb1750cf970cd04c70da8493c14becdc7aec8823c0d92124ccd35e9",
+    "src/server/file_audio_protocol.h": "f6779390c66f75d9b10df9958231bf3b9a5381a50ea50a8b3b2d5a0c06a3ef5c",
+    "src/server/file_audio_worker.cpp": "dc1d64c9e56ccd463d3b21aa9ea3ca287cc220d0ebd21427022b5f171ff7d3ec",
     "src/server/file_expansion.cpp": "5acf8599b7d6874e00a5ab318c6ac150735bac7b31c4793b4e2282cfaad3b5f7",
     "src/server/finite_response.cpp": "ce920a476844972506719d688078a3256512024619611d9175cf8b3be38ca7bc",
     "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
@@ -835,8 +841,8 @@
     "src/vision/media_plan.cpp": "08358a12f3fffa7837e629058ab7a16718d28f1dcfb7ffdb596ca0ec33303283",
     "src/vision/processor.cpp": "77ab978cb844941681b834d1fd242d8d5348d19c9422f656bb0596341572d58f",
     "src/vision/vision.cu": "58d471a4cdfd47f9d9d8efd7eb92ec0a66ccc8cf7a69c523442d2b370170fe36",
-    "tools/examples/chat_client.py": "6498035d1e9864d9733189dd52fa7e88acb439b06f752156e9f6727a968a2b14",
-    "tools/examples/js/chat_client.mjs": "9a1b83076def5463e0db05c11e2709c381a7bc53101b9c5fbb69b952d61ed522",
+    "tools/examples/chat_client.py": "f5c4b79e7192e81c611cecaaa1cac119217a12ba734ae0483bfae917223a1836",
+    "tools/examples/js/chat_client.mjs": "47ad3648018565d0ac825f598c904bdc757445c999641e0d7aaac97d923adc6a",
     "tools/serve_ops/contracts.py": "45838ad3aa306dc8255c57ed010db6687cd2b3b82274952e173165eef6052f8b",
     "tools/serve_service/capacity.py": "91ca73765a7f088ae24a5fac7470b3da3a463a08aee00b6ff88104af3fc3e499"
   }

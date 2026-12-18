@@ -61,8 +61,22 @@ Q4T_TEST(chatkit_composer_audio_uses_native_asr_and_preserves_failed_input) {
   };
   AsrRequest request;
   ChatPlanError error;
-  Q4T_CHECK(ParseChatKitTranscription(params(wav, "audio/wav"), &request,
-                                      &error));
+  const std::string tag("ID3\3\0\0\0\0\0\0", 10);
+  const auto flac = tag + "fLaCabcdefghijk";
+  const auto aac = tag +
+                   "\xff\xf1"
+                   "abcdefghijk";
+  Q4T_CHECK(
+      ParseChatKitTranscription(params(flac, "audio/flac"), &request, &error));
+  Q4T_CHECK(request.file == flac);
+  Q4T_CHECK(
+      ParseChatKitTranscription(params(aac, "audio/aac"), &request, &error));
+  Q4T_CHECK(request.file == aac);
+  Q4T_CHECK(
+      !ParseChatKitTranscription(params(aac, "audio/mpeg"), &request, &error));
+  Q4T_CHECK(error.http_status == 415 && request.file == aac);
+  Q4T_CHECK(
+      ParseChatKitTranscription(params(wav, "audio/wav"), &request, &error));
   Q4T_CHECK(request.file == wav && request.model == "qwen3-asr-0.6b" &&
             request.format == AsrFormat::kText && !request.stream);
   Q4T_CHECK(ParseChatKitTranscription(params(webm, "audio/webm;codecs=opus"),

@@ -16,7 +16,7 @@ from tools.serve_protocol.check_contract import Validator
 ROOT = Path(__file__).resolve().parents[2]
 WAV = ('UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICA'
        'gICAgICAgICAgICAgICAgA==')
-MP3_HEADER = 'SUQzAAAAAAAAAAAA'
+MP3_HEADER = '//OYxAAhgG6oP08A'
 
 
 def request():
@@ -86,6 +86,21 @@ class ChatAudio(unittest.TestCase):
         limits['max_bytes'] -= 1
         error = next(Validator(schema).iter_errors(body))
         self.assertEqual(list(error.absolute_path), ['messages', 1, 'content', 1])
+
+    def test_id3_requires_mpeg_after_the_entire_tag(self):
+        mpeg = b64decode(MP3_HEADER)
+        # A sync word in the body must not be mistaken for the actual codec.
+        tag = b'ID3\x03\0\0\0\0\x02\0' + mpeg + bytes(256 - len(mpeg))
+        body = request()
+        part = body['messages'][0]['content'][1]['input_audio']
+        check = Validator(chat_schema())
+        for raw, ok in [(tag + mpeg, True), (tag + tag + mpeg, True),
+                        (tag + b'fLaCabcdefghijk', False), (tag + b'\xff\xf1abcdefghijk', False),
+                        (tag[:-1] + mpeg, False), (tag[:6] + b'\x80' + tag[7:] + mpeg, False)]:
+            part.update(data=b64encode(raw).decode(), format='mp3')
+            with patch.object(chat_client.base64, 'b64decode', wraps=b64decode) as decode:
+                self.assertEqual(check.is_valid(body), ok)
+                self.assertLessEqual(max(len(call.args[0]) for call in decode.call_args_list), 20)
 
     def test_container_is_checked_after_strict_base64(self):
         valid = b64decode(WAV)

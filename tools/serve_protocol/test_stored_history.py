@@ -224,8 +224,8 @@ class StoredMessageProjection(unittest.TestCase):
     def test_media_projection_checks_passthrough_and_malformed_sources(self):
         for kind, original, replacement in (
                 ('file', dict(file_id='file_a'), dict(file_id='file_b')),
-                ('input_audio', dict(format='mp3', data='SUQzAAAAAAAAAAAA'),
-                 dict(format='mp3', data='SUQzAAAAAAAAAAAB'))):
+                ('input_audio', dict(format='mp3', data='//OYxAAhgG6oP08A'),
+                 dict(format='mp3', data='//OYxAAhgG6oP08B'))):
             media = {'type': kind, kind: original}
             text = dict(type='text', text='t')
             row = dict(id='msg_1', role='user', content='t', content_parts=[text, media],
@@ -241,7 +241,7 @@ class StoredMessageProjection(unittest.TestCase):
                         self.assertTrue(list(check.iter_errors(dict(page, data=[bad]))))
 
     def test_stored_audio_checks_original_once_and_rejects_non_users(self):
-        audio = dict(type='input_audio', input_audio=dict(format='mp3',data='SUQzAAAAAAAAAAAA'))
+        audio = dict(type='input_audio', input_audio=dict(format='mp3',data='//OYxAAhgG6oP08A'))
         row = dict(id='msg_1', role='user', content=None, content_parts=[audio]*4,
                    original_content_parts=[audio]*4)
         last = dict(id='msg_2', role='user', content=None, content_parts=[audio]*4)

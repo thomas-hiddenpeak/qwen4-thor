@@ -52,6 +52,10 @@ std::string Wave() {
   number(1234, 2);
   return bytes;
 }
+std::string TaggedMpeg() {
+  return std::string(
+      "ID3\4\0\0\0\0\0\0\xff\xf3\x98\xc4\x00\x21\x80\x6e\xa8\x3f\x4f\x00", 22);
+}
 Json Audio(std::string bytes = Wave(), std::string format = "wav") {
   return Object({{"type", String("input_audio")},
                  {"input_audio", Object({{"data", String(Base64(bytes))},
@@ -82,7 +86,7 @@ Json TranscriptPart(const Json& part) {
 }  // namespace
 
 Q4T_TEST(chat_audio_sources_keep_exact_binary_and_original_coordinates) {
-  const std::string mpeg("ID3\4\0\0\0\0\0\0unit", 14);
+  const auto mpeg = TaggedMpeg();
   auto request = Request(
       Array({Text("before"), Audio(), Text("middle"), Audio(mpeg, "mp3")}));
   const auto original = OutputJson(request);
@@ -164,6 +168,11 @@ Q4T_TEST(chat_audio_format_mismatch_cannot_select_another_codec) {
   for (const auto& part :
        {Audio(Wave(), "mp3"), Audio("ID3abcdefghijk", "wav"),
         Audio("fLaCabcdefghijk", "mp3"), Audio("not a wave file", "wav"),
+        Audio("ID3abcdefghijk", "mp3"),
+        Audio(TaggedMpeg().substr(0, 10) + "fLaCabcdefghijk", "mp3"),
+        Audio(TaggedMpeg().substr(0, 10) + "\xff\xf1"
+                                           "abcdefghijk",
+              "mp3"),
         Audio(Wave(), "flac")}) {
     ChatAudioInputs owner;
     const auto reply = owner.Prepare(Request(Array({part})), Access());
@@ -507,7 +516,7 @@ Q4T_TEST(chat_audio_usage_rejects_unknown_double_or_overflow_accounting) {
 Q4T_TEST(
     chat_audio_expansion_preserves_original_paths_without_weakening_binding) {
   const auto request = Request(
-      Array({Text("original file"), Audio(), Audio("ID3abcdefghijk", "mp3")}));
+      Array({Text("original file"), Audio(), Audio(TaggedMpeg(), "mp3")}));
   ChatAudioInputs owner;
   Q4T_CHECK(owner.Prepare(request, Access()).ok());
   Q4T_CHECK(owner.Complete(0, "one").ok() && owner.Complete(1, "two").ok());

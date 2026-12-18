@@ -1,0 +1,63 @@
+{
+  "source": "46dbc998c9d1d48111267c40741dd3200f2e5bcf4075f8c4c97f4451160dce50",
+  "files": {
+    "movie.mp4": {
+      "bytes": 4820,
+      "sha256": "7cc7159d0226f43795e06e80e2694f6aa8dd783b57e1b181cd8b9bccc2288ec7"
+    },
+    "movie.webm": {
+      "bytes": 9855,
+      "sha256": "1f4e6317f60bf29f6de59d6494091ecdb7d921121e4b75ad20631bd08b656a9a"
+    },
+    "tag.aac": {
+      "bytes": 3046,
+      "sha256": "b305e9c44da962bafffa07c26d1b372b7873360be5f348fc36129a946db1912c"
+    },
+    "tag.flac": {
+      "bytes": 9612,
+      "sha256": "adb04b9b3d18825885216201f035f57b7ddc047d9067129790878231adcc078b"
+    },
+    "tag.mp3": {
+      "bytes": 3698,
+      "sha256": "154d8d77e116a8efff1063e58b4c5084666e4ae1803ff3d4b0900d75ee1d20f1"
+    },
+    "tagged.aac": {
+      "bytes": 12117,
+      "sha256": "e308c855d6aef92ad6c806b19a0edcbaf6b11195fc48d2e19763ce81c9c28c3b"
+    },
+    "tagged.flac": {
+      "bytes": 58947,
+      "sha256": "6083eb48ed6328604f0f675620c4277de84a2821467b15d284f7f8304b269389"
+    },
+    "tagged.mp3": {
+      "bytes": 24732,
+      "sha256": "8a3746955fee589c343eabdf98119f0090c5987131567e3e4f7cbb248faf06db"
+    },
+    "two.mkv": {
+      "bytes": 69083,
+      "sha256": "d70018e9aea3761cc3f7a8d86375145a94147751f01f073135a9e0308cc1df57"
+    },
+    "voice.aac": {
+      "bytes": 12081,
+      "sha256": "5f865b2d9fd0230c6e3dfda0dcf18aa77668bf82f374edc9988cad1df0f3ab35"
+    },
+    "voice.flac": {
+      "bytes": 58911,
+      "sha256": "978a47b12b5ed355670acf00f4c764dc2761796398ce098e7adc933c7422bd5b"
+    },
+    "voice.mp3": {
+      "bytes": 24696,
+      "sha256": "e96b7cc45b54ca88cae1f2aec2833233e827fcf6acd93f2eaab2cb01ce26bd83"
+    }
+  },
+  "plugin_hashes": {
+    "libgstcoreelements.so": "57edab6d67f277537cffb2c2f0e5448392541298412a0693651365f4f0206be0",
+    "libgstaudioparsers.so": "3e1a24dd54a21c685192990723e92ba2006df6b59489a7ea5d8e8d0149c942c4",
+    "libgstlame.so": "45d024fc3211a0163790990d5f152bdf0aba63261f3bd3f7434ecc21491607fa",
+    "libgstaudioconvert.so": "7704e780e4235315539cb2a7b06ae15a224b1b351a20ac8f0991bcbd4b4d27f3",
+    "libgstvoaacenc.so": "76e7d58379c470f2116fea92f5640a37d0db769ef86f8f094c38e6cf4fcb4d98",
+    "libgstwavparse.so": "1267875e3ddaa314310aa8d526d01faf8ae40eafcf758fe3c0edb1d876103d9a",
+    "libgstflac.so": "1f984cfdff1f5e4aa08cecc6a091854f322a0e3093c6e0414d546636bd334103"
+  },
+  "fixture_muxer": "ffmpeg version n8.0.1-17-gaecde76799-1ubuntu0.1 Copyright (c) 2000-2025 the FFmpeg developers"
+}
