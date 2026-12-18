@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A01、A08、A10、A12 和 Q02 的 Chat 图片与 PDF 共用输入预算
+
+[Chat 图片与 PDF 的共享预算](evidence/serve-chat-history-media-budgets-20261218/README.md)已通过 L1。显式声明的内联图片和 PDF 按原始字节计入同一个 50,000,000 字节上限。视频展开的展示帧不会重复计入。99 次判定均与原生来源检查一致，修复 44 次误收，113 项回归通过。更新仓库内配套校验器即可，独立包和 rev794 不变。远程地址、文件 ID 的实际字节数与部署方收紧的额度仍由服务端检查。
+
 ## A01、A08、A10、A12、Q01 和 Q02 的音频路由与已存消息
 
 [音频来源与首条音轨](evidence/serve-audio-source-routing-20261218/README.md)通过 L2。带 ID3 的 FLAC 和 AAC 现按实际编码解码。无音轨的 MP4、WebM 和 MKV 返回 400。两条音轨中首条为 FLAC 时可保留原语音。一次私有启动的 12 个 TLS 请求通过，5 次转录一致，已存 Chat 保留原音频。独立包 `175179841a66` 的 [Chat 读取器](evidence/serve-audio-source-routing-20261218/README.md)核对标签后的音频格式，拒绝将 AAC 或 FLAC 当作 MP3。六版 SDK 的 200 组对照中，120 次误收已修正。rev794 仍需提供无前置标签的录音，事先确认视频有音轨，并避开 Matroska 和 Ogg 中的 FLAC。下次综合发行在现有语音检查内复核两包的转录、拒绝与读回，预计增加 2 至 3 分钟。

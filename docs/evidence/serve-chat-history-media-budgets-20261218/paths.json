@@ -1,0 +1,60 @@
+{
+  "chat-file": [
+    [
+      "messages",
+      0,
+      "content",
+      1,
+      "file",
+      "file_data"
+    ],
+    [
+      "messages",
+      0,
+      "content",
+      1,
+      "file",
+      "file_data"
+    ]
+  ],
+  "chat-image_url": [
+    [
+      "messages",
+      0,
+      "content",
+      1,
+      "image_url",
+      "url"
+    ],
+    [
+      "messages",
+      0,
+      "content",
+      1,
+      "image_url",
+      "url"
+    ]
+  ],
+  "preflight-file": [
+    [
+      "request",
+      "messages",
+      0,
+      "content",
+      1,
+      "file",
+      "file_data"
+    ]
+  ],
+  "preflight-image_url": [
+    [
+      "request",
+      "messages",
+      0,
+      "content",
+      1,
+      "image_url",
+      "url"
+    ]
+  ]
+}
