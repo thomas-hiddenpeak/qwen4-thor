@@ -1147,6 +1147,53 @@ def with_session_resources(evidence=EVIDENCE, *, observed=None, lookups=None):
     return stream.getvalue()
 
 
+BATCH_RECEIPTS = 'serve-sdk-batch-receipts-20261218'
+
+
+def batch_lookup_rows(versions, clients, wire):
+    """Only index native replies. Historical GETs and controls are separate."""
+    original = json.loads(wire['create.request'])
+    expected = dict(original, q4t_replay_only=True)
+    initial = json.loads(wire['lookup.wire'])
+    final = json.loads(wire['final.wire'])
+    require(initial['id'] == final['id'] and initial['status'] == 'validating'
+            and final['status'] == 'completed' and
+            all(view[k] == v for view in (initial, final) for k, v in original.items()),
+            'Batch identity or status changed')
+    cases = [('lookup', 'accept', None), ('final', 'accept', None), ('foreign-lookup', '409', UNKNOWN)]
+    require(all(json.loads(wire[name+'.request']) == expected for name, _, _ in cases) and
+            json.loads(wire['foreign-lookup.wire'])['error']['code'] == UNKNOWN,
+            'Batch lookup fixture changed')
+    require(set(versions) == clients.keys(), 'Missing Batch lookup SDK')
+    for sdk in versions:
+        client = clients[sdk]
+        modes = ('async_',) if sdk.startswith('node-') else ('sync', 'async_')
+        require(client.keys() == set(modes) | {'version'} and client['version'] == sdk.partition('-')[2],
+                'Wrong SDK or execution mode')
+        for mode in modes:
+            observed = [r for r in client[mode] if r[0].startswith('wire/')]
+            require(observed == [['wire/'+name, verdict, 1, '0', error] for name, verdict, error in cases],
+                    'Batch lookup coverage, outcome or retry count changed')
+            for name, _, attempts, count, error in observed:
+                yield ('POST', '/v1/batches', sdk, 'sdk_post', 'lookup_'+mode.rstrip('_'), 'json',
+                       name.split('/')[1], 'offline_sdk', attempts, count,
+                       '409/'+error if error else '200/ok', BATCH_RECEIPTS)
+
+
+def with_batch_receipts(evidence=EVIDENCE, *, clients=None):
+    prefix = with_session_resources(evidence)
+    require(prefix.encode() == (evidence/SESSION_RESOURCES/'matrix.csv').read_bytes(),
+            'Published SDK resource matrix changed')
+    if clients is None:
+        clients = bound_record(evidence, BATCH_RECEIPTS, 'results.json.gz')['new']
+    wire = bound_record(evidence, BATCH, 'wire.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    writer = csv.writer(stream, lineterminator='\n')
+    writer.writerows(batch_lookup_rows(sdk_index(evidence), clients, wire))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1176,9 +1223,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_session_resources()
+    table = with_batch_receipts()
     if opts.check:
-        require((EVIDENCE/SESSION_RESOURCES/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/BATCH_RECEIPTS/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

@@ -255,25 +255,25 @@ file = single_write_client(client).files.create(
 
 [创建回执](evidence/serve-batch-write-recovery-20261217/README.md)要求引擎和接入层均已升级。先从实际服务的 `GET /v1/capabilities` 确认存在 `batches.creation_receipt`，核对键名、查询字段和保留时间。rev792 不提供 Batch 或 Evals 创建回执。旧版配置路径前缀时，也不能假定其他接口的写入键已送达。已知 ID 时优先按 ID 查询，未确认结果前不要重发创建请求。
 
-首次 POST 到 `/v1/batches` 前，保存实际发送的 JSON 和独立操作键，发送 `Idempotency-Key`，关闭 SDK 自动重试。外部代理需保留此头和 `X-Stainless-Retry-Count`。若回包丢失，在 24 小时内用同一客户、相同操作键和原请求体额外加上 `q4t_replay_only: true`，只查当前任务。例如，以下两种写法都不会新建任务。
+rev794 可使用[单次查回助手](evidence/serve-sdk-batch-receipts-20261218/README.md)。首次 POST 到 `/v1/batches` 前，保存实际发送的 JSON 和独立操作键。用[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)发送 `Idempotency-Key`，关闭自动重试和重定向。代理也须关闭重发并保留该头和 `X-Stainless-Retry-Count`。
+
+仅在创建回包丢失时，在 24 小时内用同一客户、目标、键和原请求体查回。下面的 `capabilities` 为实际入口返回的完整 JSON。保留 `original` 中字段的省略和显式空值，助手仅添加 `q4t_replay_only: true`。选择一种调用方式即可。
 
 ```python
-from tools.serve_responses.write_client import single_write_client
+from tools.serve_responses.write_client import recover_batch_write, recover_batch_write_async
 
-batch = single_write_client(client).batches.create(
-    **original, extra_headers={"Idempotency-Key": key},
-    extra_body={"q4t_replay_only": True},
-)
+batch = recover_batch_write(client, original, key=key, capabilities=capabilities)
+# 异步可改用以下一行
+# batch = await recover_batch_write_async(async_client, original, key=key, capabilities=capabilities)
 ```
 
 ```js
-import { singleWriteClient } from './tools/serve_responses/write_client.mjs';
+import { recoverBatchWrite } from './tools/serve_responses/write_client.mjs';
 
-const batch = await singleWriteClient(client).batches.create(
-  {...original, q4t_replay_only: true},
-  {headers: {'Idempotency-Key': key}},
-);
+const batch = await recoverBatchWrite(client, original, {key, capabilities});
 ```
+
+返回当前任务的原始对象。Python 使用 `batch["id"]`，Node 使用 `batch.id`。成功查回后检查 `status`、`errors` 和两类文件。即使 HTTP 成功，任务仍可能失败、取消或只有部分结果。能力不符、原请求不合法或回执冲突会抛出 Python `ValueError` 或 Node `TypeError`。HTTP 与连接错误保留 SDK 异常。不要自动重建任务。
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 

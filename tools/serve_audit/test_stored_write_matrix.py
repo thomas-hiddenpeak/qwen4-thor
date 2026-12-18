@@ -675,3 +675,46 @@ class SessionResourceMethods(unittest.TestCase):
         reject('route', lambda r, a: r.update(code=matrix.UNKNOWN))
         reject('other-owner', lambda r, a: r.update(status=200))
         reject('gone', lambda r, a: r['attempts'].append(a))
+
+
+class BatchLookup(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        directory = matrix.EVIDENCE/matrix.BATCH_RECEIPTS
+        cls.clients = json.loads(gzip.decompress((directory/'results.json.gz').read_bytes()))['new']
+        cls.versions = matrix.sdk_index(matrix.EVIDENCE)
+        cls.wire = matrix.bound_record(matrix.EVIDENCE, matrix.BATCH, 'wire.json.gz')
+
+    def test_only_keyed_replies_enter_the_matrix(self):
+        table = matrix.with_batch_receipts(clients=self.clients)
+        self.assertEqual(table.encode(), (matrix.EVIDENCE/matrix.BATCH_RECEIPTS/'matrix.csv').read_bytes())
+        self.assertTrue(table.encode().startswith(
+            (matrix.EVIDENCE/matrix.SESSION_RESOURCES/'matrix.csv').read_bytes()))
+        batch = matrix.select(table, path='/v1/batches', method='POST')
+        rows = list(csv.DictReader(io.StringIO(batch)))
+        self.assertEqual(len(rows), 42)
+        self.assertTrue(all(row['source']=='cpu_tls_sdk' and not row['retry_counts'] for row in rows[:12]))
+        self.assertTrue(all(row['source']=='offline_sdk' and row['retry_counts']=='0' and
+                            row['http_attempts']=='1' and row['sdk_access']=='sdk_post' for row in rows[12:]))
+        cases = matrix.select(batch, error_code=matrix.UNKNOWN, access='sdk_post')
+        self.assertEqual(Counter(r['operation'] for r in csv.DictReader(io.StringIO(cases))),
+                         {'lookup_async':6, 'lookup_sync':4})
+
+    def test_status_identity_and_keyed_body_cannot_drift(self):
+        for case, change in [('final.wire', dict(id='other')), ('lookup.wire', dict(status='failed')),
+                             ('lookup.request', dict(q4t_replay_only=False)),
+                             ('foreign-lookup.wire', dict(error=dict(code='other')))]:
+            wire = dict(self.wire)
+            wire[case] = json.dumps(dict(json.loads(wire[case]), **change))
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                list(matrix.batch_lookup_rows(self.versions, self.clients, wire))
+
+    def test_missing_or_retried_probe_is_not_evidence(self):
+        for mutate in (lambda x:x.pop(NODE), lambda x:x[PYTHON].pop('sync'),
+                       lambda x:x[NODE]['async_'][0].__setitem__(3, '1'),
+                       lambda x:x[NODE]['async_'][0].__setitem__(2, 2),
+                       lambda x:x[PYTHON]['sync'].pop(1)):
+            data = deepcopy(self.clients)
+            mutate(data)
+            with self.assertRaises(ValueError):
+                list(matrix.batch_lookup_rows(self.versions, data, self.wire))

@@ -2,3 +2,44 @@
 export declare function singleWriteClient<T extends {withOptions(...args: never[]): unknown}>(
   client: T,
 ): Omit<T, 'withOptions'>;
+
+/** The Batch view from the server at lookup time, including any partial files. */
+export interface RecoveredBatch {
+  id: string;
+  object: 'batch';
+  input_file_id: string;
+  endpoint: string;
+  completion_window: '24h';
+  created_at: number;
+  expires_at: number;
+  metadata: Record<string, string> | null;
+  status: 'validating' | 'in_progress' | 'finalizing' | 'completed' | 'failed' | 'expired' | 'cancelling' | 'cancelled';
+  model?: string;
+  request_counts: {total: number; completed: number; failed: number};
+  output_file_id: string | null;
+  error_file_id: string | null;
+  errors: {object: 'list'; data: Array<{code: string; message: string; line?: number | null; param?: string | null}>} | null;
+  usage?: {
+    input_tokens: number; output_tokens: number; total_tokens: number;
+    input_tokens_details: {cached_tokens: number};
+    output_tokens_details: {reasoning_tokens: number};
+  };
+  in_progress_at?: number;
+  finalizing_at?: number;
+  cancelling_at?: number;
+  completed_at?: number;
+  cancelled_at?: number;
+  failed_at?: number;
+  expired_at?: number;
+}
+
+/** Pass the exact original wire body and the live service capabilities. */
+export declare function recoverBatchWrite(
+  client: {withOptions(...args: never[]): unknown},
+  request: {
+    input_file_id: string; endpoint: string; completion_window: '24h';
+    metadata?: Record<string, string> | null;
+    output_expires_after?: {anchor: 'created_at'; seconds: number};
+  },
+  options: {key: string; capabilities: unknown; signal?: AbortSignal},
+): Promise<RecoveredBatch>;

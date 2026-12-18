@@ -1,4 +1,5 @@
 """Make one SDK write without following redirects or retrying a lost response."""
+import re
 from threading import Lock
 from typing import TypeVar
 
@@ -49,3 +50,158 @@ def single_write_client(client: _Client) -> _Client:
     scoped.copy = scoped.with_options = reject_copy
     scoped.request = write
     return scoped
+
+
+_BATCH_ENDPOINTS = (
+    '/v1/responses', '/v1/chat/completions', '/v1/completions', '/v1/embeddings',
+    '/v1/moderations', '/v1/images/generations', '/v1/images/edits', '/v1/videos',
+)
+_BATCH_TERMINAL = ('completed', 'cancelled', 'expired', 'failed')
+
+
+def _batch_count(value, maximum=(1 << 53) - 1):
+    return type(value) is int and 0 <= value <= maximum
+
+
+def _batch_text(value, maximum):
+    return isinstance(value, str) and len(value) <= maximum and not re.search(r'[\ud800-\udfff]', value)
+
+
+def _batch_lookup(request, key, capabilities):
+    service = capabilities.get('batches') if isinstance(capabilities, dict) else None
+    info = service.get('creation_receipt') if isinstance(service, dict) else None
+    if (not isinstance(info, dict) or service.get('endpoint') != '/v1/batches'
+            or info.get('header') != 'Idempotency-Key' or info.get('lookup_field') != 'q4t_replay_only'
+            or info.get('lookup_value') is not True or info.get('retention_seconds') != 86400
+            or info.get('match') != 'same_client_key_target_and_body'
+            or info.get('replay') != 'current_resource'
+            or info.get('missing_receipt') != 'stored_write_outcome_unknown'):
+        raise ValueError('Batch creation lookup is unavailable')
+    if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
+            or not isinstance(request, dict)):
+        raise ValueError('Invalid Batch lookup')
+    # Snapshot only the original wire fields. Omission and explicit null can
+    # have different receipt hashes, even when the resulting resource agrees.
+    body = dict(request)
+    if (body.keys() - {'input_file_id', 'endpoint', 'completion_window', 'metadata', 'output_expires_after'}
+            or not isinstance(body.get('input_file_id'), str)
+            or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', body['input_file_id'])
+            or body.get('endpoint') not in _BATCH_ENDPOINTS or body.get('completion_window') != '24h'):
+        raise ValueError('Invalid original Batch body')
+    metadata = body.get('metadata')
+    if metadata is not None:
+        if (not isinstance(metadata, dict) or len(metadata) > 16
+                or any(not _batch_text(k, 64) or not _batch_text(v, 512) for k, v in metadata.items())):
+            raise ValueError('Invalid Batch metadata')
+        body['metadata'] = dict(metadata)
+    if 'output_expires_after' in body:
+        expiry = body['output_expires_after']
+        if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
+                or expiry['anchor'] != 'created_at' or not _batch_count(expiry['seconds'], 2592000)
+                or expiry['seconds'] < 3600):
+            raise ValueError('Invalid Batch file expiry')
+        body['output_expires_after'] = dict(expiry)
+    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
+                options={'headers': {'Idempotency-Key': key}, 'follow_redirects': False})
+
+
+def _batch_usage(usage):
+    if not isinstance(usage, dict):
+        return False
+    incoming, outgoing = usage.get('input_tokens'), usage.get('output_tokens')
+    ins, outs = usage.get('input_tokens_details'), usage.get('output_tokens_details')
+    return (_batch_count(incoming) and _batch_count(outgoing) and _batch_count(usage.get('total_tokens'))
+            and usage['total_tokens'] == incoming + outgoing
+            and isinstance(ins, dict) and _batch_count(ins.get('cached_tokens'), incoming)
+            and isinstance(outs, dict) and _batch_count(outs.get('reasoning_tokens'), outgoing))
+
+
+def _batch_receipt(value, body):
+    invalid = ValueError('Inconsistent Batch creation receipt')
+    if (not isinstance(value, dict) or value.get('object') != 'batch'
+            or not isinstance(value.get('id'), str) or not re.fullmatch('batch_[0-9a-f]{32}', value['id'])
+            or any(value.get(k) != body[k] for k in ('input_file_id', 'endpoint', 'completion_window'))
+            or 'metadata' not in value or value['metadata'] != body.get('metadata')
+            or not _batch_count(value.get('created_at')) or not value['created_at']
+            or not _batch_count(value.get('expires_at')) or value['expires_at'] != value['created_at'] + 86400):
+        raise invalid
+    counts, status = value.get('request_counts'), value.get('status')
+    if (status not in (*_BATCH_TERMINAL, 'validating', 'in_progress', 'finalizing', 'cancelling')
+            or not isinstance(counts, dict) or counts.keys() != {'total', 'completed', 'failed'}
+            or not all(_batch_count(n, 50000) for n in counts.values())):
+        raise invalid
+    total = counts['total']
+    done = counts['completed'] + counts['failed']
+    terminal = status in _BATCH_TERMINAL
+    if (done > total or (terminal and done != total) or (status == 'validating' and total)
+            or (status in ('in_progress', 'finalizing', 'completed') and not total)
+            or ('model' in value) != bool(total)
+            or (total and (not _batch_text(value['model'], 256) or not value['model']
+                           or len(value['model'].encode()) > 256))
+            or ('usage' in value and (not done or not _batch_usage(value['usage'])))):
+        raise invalid
+    for phase in (*_BATCH_TERMINAL, 'in_progress', 'finalizing', 'cancelling'):
+        field = phase + '_at'
+        if field in value and (not _batch_count(value[field]) or not value[field]):
+            raise invalid
+        if phase in _BATCH_TERMINAL and (field in value) != (status == phase):
+            raise invalid
+    # A cancel can arrive during finalization. The server keeps finalizing_at
+    # while it drains and begins finalization again for the cancelled rows.
+    if (('in_progress_at' in value) != bool(total)
+            or (status == 'cancelling' and not total and 'finalizing_at' in value)
+            or (status != 'cancelling' and ('finalizing_at' in value) !=
+                (status == 'finalizing' or (terminal and total > 0)))
+            or (status in ('cancelling', 'cancelled') and 'cancelling_at' not in value)
+            or ('cancelling_at' in value and status not in ('cancelling', 'cancelled')
+                and not (total and status in ('finalizing', 'failed')))):
+        raise invalid
+    if 'errors' not in value:
+        raise invalid
+    errors = value['errors']
+    if status == 'failed':
+        if (not isinstance(errors, dict) or errors.get('object') != 'list'
+                or not isinstance(errors.get('data'), list) or not errors['data']):
+            raise invalid
+        for error in errors['data']:
+            if (not isinstance(error, dict) or not isinstance(error.get('code'), str)
+                    or not isinstance(error.get('message'), str)
+                    or (error.get('param') is not None and not isinstance(error['param'], str))
+                    or (error.get('line') is not None and
+                        (not _batch_count(error['line']) or not error['line']))):
+                raise invalid
+        if total and (len(errors['data']) != 1
+                      or error['code'] != 'batch_output_capacity_exceeded'
+                      or error.get('line') is None or error['line'] > total):
+            raise invalid
+    elif errors is not None:
+        raise invalid
+    # A failed finalization can publish only a prefix of the output files.
+    # Cancellation after execution can still return both output lanes.
+    seen = {body['input_file_id']}
+    for field, lane in (('output_file_id', 'completed'), ('error_file_id', 'failed')):
+        if field not in value:
+            raise invalid
+        file = value[field]
+        if file is None:
+            if terminal and status != 'failed' and counts[lane]:
+                raise invalid
+        elif (not terminal or not counts[lane] or not isinstance(file, str)
+              or not re.fullmatch('file_[0-9a-f]{32}', file) or file in seen):
+            raise invalid
+        else:
+            seen.add(file)
+    return value
+
+
+def recover_batch_write(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    """Look up a lost Batch creation reply once. Return the current raw Batch."""
+    options = _batch_lookup(request, key, capabilities)
+    return _batch_receipt(single_write_client(client).post('/batches', **options), options['body'])
+
+
+async def recover_batch_write_async(client, request: dict, *, key: str, capabilities: dict) -> dict:
+    """Async lookup without re-uploading the input or resubmitting the job."""
+    options = _batch_lookup(request, key, capabilities)
+    result = await single_write_client(client).post('/batches', **options)
+    return _batch_receipt(result, options['body'])

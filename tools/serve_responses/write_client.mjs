@@ -46,3 +46,129 @@ function checkFetchOptions(options = {}) {
     throw new TypeError('Unexpected SDK fetch override');
   }
 }
+
+const batchEndpoints = [
+  '/v1/responses', '/v1/chat/completions', '/v1/completions', '/v1/embeddings',
+  '/v1/moderations', '/v1/images/generations', '/v1/images/edits', '/v1/videos',
+];
+const terminalStates = ['completed', 'cancelled', 'expired', 'failed'];
+const record = v => v !== null && typeof v === 'object' &&
+  [null, Object.prototype].includes(Object.getPrototypeOf(v));
+const count = (v, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(v) && v >= 0 && v <= max;
+const text = (v, max) => typeof v === 'string' && v.length <= 2 * max &&
+  !/[\uD800-\uDFFF]/u.test(v) && Array.from(v).length <= max;
+
+function batchLookup(request, key, capabilities) {
+  const service = capabilities?.batches;
+  const info = service?.creation_receipt;
+  if (service?.endpoint !== '/v1/batches' || info?.header !== 'Idempotency-Key' ||
+      info.lookup_field !== 'q4t_replay_only' || info.lookup_value !== true || info.retention_seconds !== 86400 ||
+      info.match !== 'same_client_key_target_and_body' || info.replay !== 'current_resource' ||
+      info.missing_receipt !== 'stored_write_outcome_unknown') {
+    throw new TypeError('Batch creation lookup is unavailable');
+  }
+  if (typeof key !== 'string' || !/^[!-+\--~]{1,255}$/.test(key) ||
+      !record(request) || Object.hasOwn(request, 'q4t_replay_only')) {
+    throw new TypeError('Invalid Batch lookup');
+  }
+  // Copy wire fields only. No caller-defined toJSON can remove the marker.
+  const body = {...request};
+  if (Object.keys(body).some(k => !['input_file_id', 'endpoint', 'completion_window',
+      'metadata', 'output_expires_after'].includes(k)) || typeof body.input_file_id !== 'string' ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(body.input_file_id) || !batchEndpoints.includes(body.endpoint) ||
+      body.completion_window !== '24h') throw new TypeError('Invalid original Batch body');
+  if (Object.hasOwn(body, 'metadata') && body.metadata !== null) {
+    if (!record(body.metadata)) throw new TypeError('Invalid Batch metadata');
+    const entries = Object.entries(body.metadata);
+    if (entries.length > 16 || entries.some(([k, v]) => !text(k, 64) || !text(v, 512))) {
+      throw new TypeError('Invalid Batch metadata');
+    }
+    body.metadata = Object.fromEntries(entries);
+  }
+  if (Object.hasOwn(body, 'output_expires_after')) {
+    const raw = body.output_expires_after;
+    const expiry = {...raw};
+    if (!record(raw) || Object.keys(expiry).length !== 2 || expiry.anchor !== 'created_at' ||
+        !count(expiry.seconds, 2592000) || expiry.seconds < 3600) throw new TypeError('Invalid Batch file expiry');
+    body.output_expires_after = expiry;
+  }
+  return {...body, q4t_replay_only: true};
+}
+
+function batchUsage(usage) {
+  if (!record(usage)) return false;
+  const {input_tokens: incoming, output_tokens: outgoing, total_tokens: total} = usage;
+  return count(incoming) && count(outgoing) && count(total) && total === incoming + outgoing &&
+    count(usage.input_tokens_details?.cached_tokens, incoming) &&
+    count(usage.output_tokens_details?.reasoning_tokens, outgoing);
+}
+
+function batchReceipt(value, body) {
+  const invalid = () => { throw new TypeError('Inconsistent Batch creation receipt'); };
+  if (!record(value) || value.object !== 'batch' || typeof value.id !== 'string' ||
+      !/^batch_[0-9a-f]{32}$/.test(value.id) ||
+      ['input_file_id', 'endpoint', 'completion_window'].some(k => value[k] !== body[k]) ||
+      !count(value.created_at) || !value.created_at || !count(value.expires_at) ||
+      value.expires_at !== value.created_at + 86400) invalid();
+  const metadata = body.metadata ?? null;
+  if (metadata === null ? value.metadata !== null :
+      !record(value.metadata) || Object.keys(metadata).length !== Object.keys(value.metadata).length ||
+      Object.keys(metadata).some(k => !Object.hasOwn(value.metadata, k) || value.metadata[k] !== metadata[k])) invalid();
+  const {request_counts: counts, status} = value;
+  if (![...terminalStates, 'validating', 'in_progress', 'finalizing', 'cancelling'].includes(status) ||
+      !record(counts) || Object.keys(counts).length !== 3 ||
+      !['total','completed','failed'].every(k => count(counts[k], 50000))) invalid();
+  const total = counts.total, done = counts.completed + counts.failed;
+  const terminal = terminalStates.includes(status);
+  if (done > total || (terminal && done !== total) || (status === 'validating' && total) ||
+      (['in_progress','finalizing','completed'].includes(status) && !total) ||
+      Object.hasOwn(value, 'model') !== Boolean(total) ||
+      (total && (!text(value.model, 256) || !value.model ||
+        new TextEncoder().encode(value.model).length > 256)) ||
+      (Object.hasOwn(value, 'usage') && (!done || !batchUsage(value.usage)))) invalid();
+  for (const phase of [...terminalStates, 'in_progress', 'finalizing', 'cancelling']) {
+    const field = phase + '_at', present = Object.hasOwn(value, field);
+    if (present && (!count(value[field]) || !value[field])) invalid();
+    if (terminalStates.includes(phase) && present !== (phase === status)) invalid();
+  }
+  // Cancellation during finalization retains the first finalizing_at.
+  const cancelling = Object.hasOwn(value, 'cancelling_at');
+  const finishing = Object.hasOwn(value, 'finalizing_at');
+  if (Object.hasOwn(value, 'in_progress_at') !== Boolean(total) ||
+      (status === 'cancelling' && !total && finishing) ||
+      (status !== 'cancelling' && finishing !== (status === 'finalizing' || (terminal && total > 0))) ||
+      (['cancelling','cancelled'].includes(status) && !cancelling) ||
+      (cancelling && !['cancelling','cancelled'].includes(status) &&
+        !(total && ['finalizing','failed'].includes(status)))) invalid();
+  if (status === 'failed') {
+    const errors = value.errors;
+    if (errors?.object !== 'list' || !Array.isArray(errors.data) || !errors.data.length ||
+        errors.data.some(e => !record(e) || typeof e.code !== 'string' || typeof e.message !== 'string' ||
+          (e.param != null && typeof e.param !== 'string') || (e.line != null && (!count(e.line) || !e.line)))) invalid();
+    if (total && (errors.data.length !== 1 || errors.data[0].code !== 'batch_output_capacity_exceeded' ||
+        errors.data[0].line == null || errors.data[0].line > total)) invalid();
+  } else if (value.errors !== null) invalid();
+  // A failed finalization can expose a prefix. A cancelled task may still
+  // have completed rows, and therefore one or both output files.
+  const seen = new Set([body.input_file_id]);
+  for (const [field, lane] of [['output_file_id','completed'], ['error_file_id','failed']]) {
+    const file = value[field];
+    if (file === null) {
+      if (terminal && status !== 'failed' && counts[lane]) invalid();
+    } else {
+      if (!terminal || !counts[lane] || typeof file !== 'string' ||
+          !/^file_[0-9a-f]{32}$/.test(file) || seen.has(file)) invalid();
+      seen.add(file);
+    }
+  }
+  return value;
+}
+
+/** Look up a lost creation response once, without re-uploading or resubmitting. */
+export async function recoverBatchWrite(client, request, {key, capabilities, signal} = {}) {
+  const body = batchLookup(request, key, capabilities);
+  const result = await singleWriteClient(client).post('/batches', {
+    headers: {'Idempotency-Key': key}, body, signal,
+  });
+  return batchReceipt(result, body);
+}

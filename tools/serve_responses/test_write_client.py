@@ -2,9 +2,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
-from tools.serve_responses.write_client import single_write_client
+from tools.serve_responses.write_client import (
+    recover_batch_write, recover_batch_write_async, single_write_client,
+)
 
 
 def options(method='post', path='/containers'):
@@ -93,3 +95,84 @@ class SingleWrite(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'private SDK'):
             single_write_client(source)
         self.assertIs(source.request, send)
+
+
+class BatchLookup(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.info = dict(header='Idempotency-Key', lookup_field='q4t_replay_only',
+                         lookup_value=True, retention_seconds=86400, replay='current_resource',
+                         match='same_client_key_target_and_body',
+                         missing_receipt='stored_write_outcome_unknown')
+        self.caps = dict(batches=dict(endpoint='/v1/batches', creation_receipt=self.info))
+        self.request = dict(input_file_id='file_'+'a'*32, endpoint='/v1/responses', completion_window='24h')
+        self.initial = dict(self.request, id='batch_'+'b'*32, object='batch', created_at=1, expires_at=86401,
+                            status='validating', request_counts=dict(total=0, completed=0, failed=0),
+                            errors=None, output_file_id=None, error_file_id=None, metadata=None)
+
+    def lookup(self, reply, request=None):
+        post = Mock(return_value=reply)
+        source, _ = client(post=post)
+        return recover_batch_write(source, request or self.request, key='job', capabilities=self.caps)
+
+    def test_invalid_lookup_never_opens_a_write_view(self):
+        source, _ = client()
+        for field in self.info:
+            caps = dict(batches=dict(self.caps['batches'], creation_receipt=dict(self.info, **{field:None})))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                recover_batch_write(source, self.request, key='job', capabilities=caps)
+        for key in (None, '', 'a,b', 'a\n', ' ', 'x'*256, '例'):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                recover_batch_write(source, self.request, key=key, capabilities=self.caps)
+        for delta in (dict(q4t_replay_only=False), dict(extra_body={}), dict(input_file_id='../x'),
+                      dict(endpoint='/batches'), dict(completion_window='1h'), dict(metadata={'x':1}),
+                      dict(metadata={'a':'x'*513}), dict(metadata={str(i):'' for i in range(17)}),
+                      dict(metadata={'\udfff':'x'}), dict(output_expires_after=None),
+                      *(dict(output_expires_after=dict(anchor='created_at', seconds=n))
+                        for n in (True, 3599, 3600.1, 2592001))):
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                recover_batch_write(source, dict(self.request, **delta), key='job', capabilities=self.caps)
+        source.with_options.assert_not_called()
+
+    async def test_snapshot_and_caller_owned_options(self):
+        metadata = {'📋'*64:'📝'*512}
+        expiry = dict(anchor='created_at', seconds=2592000)
+        request = dict(self.request, metadata=metadata, output_expires_after=expiry)
+        response = dict(self.initial, metadata=metadata.copy())
+
+        async def send(path, **opts):
+            self.assertIsNot(opts['body']['metadata'], metadata)
+            self.assertIsNot(opts['body']['output_expires_after'], expiry)
+            return response
+
+        post = AsyncMock(side_effect=send)
+        source, _ = client(post=post)
+        reply = await recover_batch_write_async(source, request, key='!'*255, capabilities=self.caps)
+        self.assertIs(reply, response)
+        post.assert_awaited_once_with('/batches', cast_to=object, body=dict(request, q4t_replay_only=True),
+                                     options=dict(headers={'Idempotency-Key':'!'*255}, follow_redirects=False))
+        self.assertNotIn('q4t_replay_only', request)
+
+    def test_cancel_during_finalization_and_capacity_failure(self):
+        running = dict(self.initial, model='q4t', in_progress_at=2, request_counts=dict(total=1, completed=1, failed=0))
+        cancelling = dict(running, status='cancelling', finalizing_at=3, cancelling_at=4)
+        self.assertIs(self.lookup(cancelling), cancelling)
+        self.assertEqual(self.lookup(dict(cancelling, status='finalizing'))['cancelling_at'], 4)
+        err = dict(code='batch_output_capacity_exceeded', line=1, message='full')
+        failed = dict(cancelling, status='failed', failed_at=5, errors=dict(object='list', data=[err]))
+        self.assertIs(self.lookup(failed), failed)
+        for invalid in (dict(self.initial, model=False), dict(self.initial, cancelling_at=2),
+                        dict(cancelling, status='completed', completed_at=5, output_file_id='file_'+'c'*32),
+                        dict(failed, errors=dict(object='list', data=[dict(err, line=2)])),
+                        dict(failed, errors=dict(object='list', data=[dict(err, code='conflict')]))):
+            with self.assertRaisesRegex(ValueError, 'Inconsistent'):
+                self.lookup(invalid)
+
+    def test_transport_error_preserved_without_a_second_attempt(self):
+        failure = TimeoutError('outcome unknown')
+        post = Mock(side_effect=failure)
+        source, _ = client(post=post)
+        with self.assertRaises(TimeoutError) as exc:
+            recover_batch_write(source, self.request, key='job', capabilities=self.caps)
+        self.assertIs(exc.exception, failure)
+        post.assert_called_once()
+        source.with_options.assert_called_once()
