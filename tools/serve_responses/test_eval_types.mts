@@ -47,3 +47,10 @@ const numeric: EvalDefinition = {...saved, metadata: {revision: 702}};
 const missingCursor: EvalPage<EvalRun> = {data: [run], object: 'list', has_more: false, last_id: run.id};
 // @ts-expect-error The discriminator selects the response type of the named SDK call.
 await readEvalResource('eval.run.output_item', defs.retrieve(saved.id));
+
+const runState: 'queued' | 'in_progress' | 'completed' | 'failed' | 'canceled' = run.status;
+const itemState: 'pass' | 'fail' | 'error' = item.status;
+// @ts-expect-error An output verdict is not a run state.
+const verdictAsState: EvalRun['status'] = 'pass';
+// @ts-expect-error An unrecognized status cannot be used as a grade.
+const invalidVerdict: EvalOutputItem['status'] = 'other';

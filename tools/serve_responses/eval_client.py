@@ -27,12 +27,53 @@ class EvalDefinition(EvalRetrieveResponse):
     metadata: dict[str, pydantic.StrictStr] | None = pydantic.Field(...)
 
 
-def _check_totals(counts, criteria):
-    # Keep counters lossless across readers, including JavaScript.
-    def counter(value):
-        return type(value) is int and 0 <= value <= 2**53 - 1
+def _counter(value):
+    return type(value) is int and 0 <= value <= 2**53 - 1
 
-    if (not all(map(counter, (counts.total, counts.passed, counts.failed, counts.errored)))
+
+def _check_run_wire(data):
+    # Inspect original JSON before the SDK can convert True or "1" to 1.
+    if not isinstance(data, dict):
+        return data
+    counts = data.get("result_counts")
+    if isinstance(counts, dict) and not all(_counter(counts.get(k)) for k in
+                                            ("total", "passed", "failed", "errored")):
+        raise ValueError("Invalid Evals result_counts")
+    criteria = data.get("per_testing_criteria_results")
+    if isinstance(criteria, list):
+        for row in criteria:
+            if isinstance(row, dict) and not all(_counter(row.get(k)) for k in ("passed", "failed")):
+                raise ValueError("Invalid Evals per_testing_criteria_results")
+
+    # The server groups sampling, model grading and embeddings by model.
+    # It can account a call before the associated result is committed.
+    usage = data.get("per_model_usage")
+    if usage is None:
+        return data
+    if not isinstance(usage, list):
+        raise ValueError("Invalid Evals per_model_usage")
+    seen = set()
+    for entry in usage:
+        row = entry.to_dict() if isinstance(entry, PerModelUsage) else entry
+        if not isinstance(row, dict):
+            raise ValueError("Invalid Evals model usage")
+        name = row.get("model_name")
+        # The Python SDK aliases model_name to run_model_name internally.
+        if (not isinstance(name, str) or not name or name in seen
+                or "run_model_name" in row and row["run_model_name"] != name):
+            raise ValueError("Invalid or duplicate Evals model_name")
+        seen.add(name)
+        if (not all(_counter(row.get(k)) for k in ("invocation_count", "prompt_tokens",
+                    "completion_tokens", "total_tokens", "cached_tokens"))
+                or row["invocation_count"] == 0
+                or row["total_tokens"] != row["prompt_tokens"] + row["completion_tokens"]
+                or row["cached_tokens"] > row["prompt_tokens"]):
+            raise ValueError("Inconsistent Evals per_model_usage")
+    return data
+
+
+def _check_totals(counts, criteria):
+    if (not all(map(_counter, (counts.total, counts.passed, counts.failed, counts.errored)))
             or counts.passed + counts.failed + counts.errored != counts.total):
         raise ValueError("Inconsistent Evals result_counts")
     if criteria is None:
@@ -40,7 +81,7 @@ def _check_totals(counts, criteria):
     failed = 0
     for row in criteria:
         # An error may occur after some, but not all, graders have finished.
-        if (not counter(row.passed) or not counter(row.failed)
+        if (not _counter(row.passed) or not _counter(row.failed)
                 or row.passed < counts.passed
                 or not counts.total - counts.errored <= row.passed + row.failed <= counts.total):
             raise ValueError("Inconsistent Evals per_testing_criteria_results")
@@ -50,6 +91,7 @@ def _check_totals(counts, criteria):
 
 
 class EvalRun(RunRetrieveResponse):
+    status: Literal["queued", "in_progress", "completed", "failed", "canceled"]
     metadata: dict[str, pydantic.StrictStr] | None = pydantic.Field(...)
     error: EvalAPIError | None = pydantic.Field(...)
     model: str | None = pydantic.Field(...)
@@ -58,11 +100,20 @@ class EvalRun(RunRetrieveResponse):
     per_testing_criteria_results: list[PerTestingCriteriaResult] | None = pydantic.Field(...)
 
     if hasattr(pydantic, "model_validator"):
+        @pydantic.model_validator(mode="before")
+        @classmethod
+        def _validate_wire(cls, data):
+            return _check_run_wire(data)
+
         @pydantic.model_validator(mode="after")
         def _validate_totals(self):
             _check_totals(self.result_counts, self.per_testing_criteria_results)
             return self
     else:
+        @pydantic.root_validator(pre=True)
+        def _validate_wire(cls, values):
+            return _check_run_wire(values)
+
         @pydantic.root_validator(skip_on_failure=True)
         def _validate_totals(cls, values):
             _check_totals(values["result_counts"], values["per_testing_criteria_results"])
@@ -84,15 +135,36 @@ def _check_verdict(status, results, sample):
         raise ValueError("Missing Evals sample.error")
 
 
+def _check_grade_wire(data):
+    # A truthy string or numeric flag must not turn into a passing grade.
+    results = data.get("results") if isinstance(data, dict) else None
+    if isinstance(results, list):
+        for grade in results:
+            if isinstance(grade, dict) and (type(grade.get("passed")) is not bool
+                                            or type(grade.get("score")) not in (int, float)):
+                raise ValueError("Invalid Evals grade")
+    return data
+
+
 class EvalOutputItem(OutputItemRetrieveResponse):
+    status: Literal["pass", "fail", "error"]
     sample: EvalSample
 
     if hasattr(pydantic, "model_validator"):
+        @pydantic.model_validator(mode="before")
+        @classmethod
+        def _validate_grade(cls, data):
+            return _check_grade_wire(data)
+
         @pydantic.model_validator(mode="after")
         def _validate_verdict(self):
             _check_verdict(self.status, self.results, self.sample)
             return self
     else:
+        @pydantic.root_validator(pre=True)
+        def _validate_grade(cls, values):
+            return _check_grade_wire(values)
+
         @pydantic.root_validator(skip_on_failure=True)
         def _validate_verdict(cls, values):
             _check_verdict(values["status"], values["results"], values["sample"])

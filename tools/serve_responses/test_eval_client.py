@@ -86,6 +86,62 @@ class EvalClientTest(unittest.TestCase):
                 with self.assertRaises(ValidationError):
                     page_type.model_validate(page, strict=True)
 
+    def test_model_usage_and_uncoerced_run_counters(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.eval_client import AsyncEvalPage, EvalPage, EvalRun
+
+        run = self.runs[0]
+        used, = run["per_model_usage"]
+        # A grader may run several models for one source row, or finish
+        # a call while the first result is still pending.
+        embed = dict(model_name="embed", invocation_count=2, prompt_tokens=17,
+                     cached_tokens=17, completion_tokens=0, total_tokens=17)
+        for models in (None, [], [used, embed], [dict(embed, extra="extension")]):
+            valid = dict(run, per_model_usage=models)
+            self.assertEqual(EvalRun.model_validate(valid).to_dict(), valid)
+        for invalid in ([used, dict(used)], [used, dict(embed, cached_tokens=18)],
+                        [dict(embed, model_name="")], [dict(embed, run_model_name="shadow")],
+                        [dict(embed, total_tokens=16)], [dict(embed, invocation_count=0)],
+                        [dict(embed, cached_tokens=-1)], [dict(embed, invocation_count=True)],
+                        [dict(embed, invocation_count=2**53)], [dict(embed, invocation_count="1")]):
+            value = dict(run, per_model_usage=invalid)
+            page = dict(object="list", data=[value], first_id=value["id"], last_id=value["id"], has_more=False)
+            with self.subTest(models=invalid):
+                with self.assertRaises(ValidationError):
+                    EvalRun.model_validate(value)
+                for cls in (EvalPage[EvalRun], AsyncEvalPage[EvalRun]):
+                    with self.assertRaises(ValidationError):
+                        cls.model_validate(page)
+
+    def test_raw_result_counters_are_not_boolean_or_text(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.eval_client import EvalRun
+        run = self.runs[0]
+        # raw.parse(to=EvalRun) delegates to the SDK's default Pydantic
+        # conversions even when strict HTTP response validation is enabled.
+        for raw in (True, "1"):
+            for name in ("passed", "total", "criterion"):
+                value = dict(run, result_counts=dict(total=1, passed=1, failed=0, errored=0),
+                             per_testing_criteria_results=[dict(testing_criteria="grade", passed=1, failed=0)])
+                if name == "criterion":
+                    value["per_testing_criteria_results"][0]["passed"] = raw
+                else:
+                    value["result_counts"][name] = raw
+                with self.subTest(field=name, raw=raw), self.assertRaises(ValidationError):
+                    EvalRun.model_validate(value)
+
+    def test_status_and_grade_types_cannot_bypass_verdict_checks(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.eval_client import EvalOutputItem, EvalRun
+        item = self.items[0]
+        for model, body in [(EvalRun, self.runs[0]), (EvalOutputItem, item)]:
+            with self.assertRaises(ValidationError):
+                model.model_validate(dict(body, status="other"))
+        for changes in (dict(passed="true"), dict(passed=1), dict(score=True), dict(score="1")):
+            results = [dict(item["results"][0], **changes)]
+            with self.subTest(changes=changes), self.assertRaises(ValidationError):
+                EvalOutputItem.model_validate(dict(item, results=results))
+
     def test_nullable_fields_still_require_the_key_and_error_shape(self):
         from pydantic import ValidationError
         from tools.serve_responses.eval_client import EvalOutputItem, EvalRun

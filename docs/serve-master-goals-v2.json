@@ -5740,7 +5740,8 @@
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
         "evidence/serve-conversation-tool-receipts-20261218/README.md",
         "evidence/serve-conversation-public-shapes-20261218/README.md",
-        "evidence/serve-sdk-batch-receipts-20261218/README.md"
+        "evidence/serve-sdk-batch-receipts-20261218/README.md",
+        "evidence/serve-eval-model-usage-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12358,7 +12359,8 @@
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
         "evidence/serve-conversation-tool-receipts-20261218/README.md",
         "evidence/serve-conversation-public-shapes-20261218/README.md",
-        "evidence/serve-sdk-batch-receipts-20261218/README.md"
+        "evidence/serve-sdk-batch-receipts-20261218/README.md",
+        "evidence/serve-eval-model-usage-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18667,7 +18669,8 @@
         "evidence/serve-audio-source-routing-20261218/README.md",
         "evidence/serve-conversation-tool-receipts-20261218/README.md",
         "evidence/serve-conversation-public-shapes-20261218/README.md",
-        "evidence/serve-sdk-batch-receipts-20261218/README.md"
+        "evidence/serve-sdk-batch-receipts-20261218/README.md",
+        "evidence/serve-eval-model-usage-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21153,7 +21156,8 @@
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
         "evidence/serve-conversation-tool-receipts-20261218/README.md",
         "evidence/serve-conversation-public-shapes-20261218/README.md",
-        "evidence/serve-sdk-batch-receipts-20261218/README.md"
+        "evidence/serve-sdk-batch-receipts-20261218/README.md",
+        "evidence/serve-eval-model-usage-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37988,6 +37992,29 @@
           "requires_live_creation_receipt": true,
           "compatible_revision": 794,
           "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "eval_model_usage": {
+          "level": 1,
+          "evidence": "evidence/serve-eval-model-usage-20261218/README.md",
+          "receipt": "evidence/serve-eval-model-usage-20261218/change-validation.json",
+          "reader": "evidence/serve-eval-model-usage-20261218/reader.json",
+          "sdk_versions": 6,
+          "sdk_modes": 10,
+          "paired_observations": 2310,
+          "fixed_false_acceptances": 784,
+          "retained_valid": 1380,
+          "rejected_invalid": 930,
+          "original_run_views": 99,
+          "distinct_run_views": 53,
+          "archive": "q4t-eval-readers.tar.gz",
+          "sha256": "20f793f7d67a795895a26777e126e93b70e70930365094db338093f464586cfe",
+          "python_tests": 15,
+          "node_contract_suites": 2,
+          "typescript_sdk_versions": 2,
+          "compatible_revision": 794,
+          "changes_chat_responses_archive": false,
           "installed": false,
           "whole_task_complete": false
         }
