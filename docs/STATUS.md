@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+公开应用合同、生成器或任一读取器单独改动时，合并前会[核对两端会话引用表](evidence/serve-conversation-shape-selection-20261218/README.md)。七组变更选择保留了原检查及风险等级。独立包仍为 `01ffa746ff19`。R07 维护按 12 月 18 日决定继续暂缓。
+
 独立包 `01ffa746ff19` 统一检查[会话引用回执的 29 类公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)，包括内建工具、消息标注和推理记录的嵌套字段。六版 SDK 的 6,200 组对照修正 2,110 次误收，494 项针对性测试通过。可配合 rev794 使用，设备包未替换。
 
 独立包 `878d1ee655ef` 的[会话追加查回](evidence/serve-conversation-tool-receipts-20261218/README.md)会拒绝直接调用与结果串配、重复答复及 MCP 审批标识不一致。六版 SDK 的 1,520 组对照修正 480 次误收，488 项针对性测试通过。可配合 rev794 使用，设备包未替换。

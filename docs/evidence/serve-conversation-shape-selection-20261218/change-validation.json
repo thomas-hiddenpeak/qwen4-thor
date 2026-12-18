@@ -1,0 +1,23 @@
+{
+  "level": 1,
+  "scope": "Keep standalone conversation receipt tables synchronized on one-sided edits while preserving existing checks and risk levels.",
+  "inputs": {
+    "docs/serve-application-v1.schema.json": "380121191ea059bf7d72ad6e0a81d503ea3655516fae6aa38763807b478f0413",
+    "tests/fixtures/responses_items/sdk_vectors.json": "901074871eeb9c2a02d75499b1ede05a1a3f31fc3f33ad83dbe00af7e0b091d2",
+    "tools/ci/check_change.py": "58794152192f185ffacfc894717c2627897684065f6c3650119322df3b6a6f46",
+    "tools/ci/test_check_change.py": "01514090ddbf6eb765cd2dce4095ede1e0e1ad054c8a2dac4b2fcc23cbe96127",
+    "tools/serve_responses/receipt_shapes.py": "6630b0b84b87655ebd74e10b513afe230b93f9c3bc28d2cd555e86ead98a86e6",
+    "tools/serve_responses/stream_client.mjs": "53de56606e94b76d2e9df21f1239f1e768225d3978bbd5a8a2f95ee5d2bf2830",
+    "tools/serve_responses/stream_client.py": "fca84de6f7c6069618f6af212d84933628db870befe1a816a5c654901e9ddfdb",
+    "tools/serve_responses/test_receipt_shapes.py": "27b9ef4756416b918646e8b64f4d702397e89c86bb482fe5b17a647b63704815"
+  },
+  "artifacts": {
+    "docs/evidence/serve-conversation-shape-selection-20261218/README.md": "e001f597cfe005cb0e9bd1adc22281f8dc9d3865b7bcf3603cb8c6f729319c63",
+    "docs/evidence/serve-conversation-shape-selection-20261218/after.json": "8364a04cad0f3255c7d3d04d922d94d0832fc2cbb6c161aac5dffa7e798847cb",
+    "docs/evidence/serve-conversation-shape-selection-20261218/before.json": "47a0169caa094bf1b4502c660953782dafae618e27a7b213909637e5feab94d8",
+    "docs/evidence/serve-conversation-shape-selection-20261218/drift.txt": "5bc96673b0cf466610380c3834dbae01218f735078af39030e0197d0de5e95da",
+    "docs/evidence/serve-conversation-shape-selection-20261218/policy.txt": "01c444b2f19540d9c9cc75d9cdf171496eb66be89e1d9aa35fb0f662397d3844",
+    "docs/evidence/serve-conversation-shape-selection-20261218/verify.py": "d916f19a3934c7a52d1102de852f5cd3007c46a0a6235888af5cc47e21dba212"
+  },
+  "verify": "docs/evidence/serve-conversation-shape-selection-20261218/verify.py"
+}
