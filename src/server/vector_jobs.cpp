@@ -282,8 +282,11 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
   if (state_->stopping) return Busy();
   // Keep the same durable claim and deadline. A waiting job must not
   // consume a client lane, token quota or a new execution attempt.
-  if (state_->options.memory_available && !state_->options.memory_available())
-    return MemoryWait();
+  const auto memory_available = [&] {
+    return !state_->options.memory_available ||
+           state_->options.memory_available();
+  };
+  if (!memory_available()) return MemoryWait();
   ClientLease permit;
   if (!permit.Acquire(state_->clients, job->client, ClientLane::kData))
     return Error(429, "vector_rate_wait", "Client concurrency is busy");
@@ -313,7 +316,11 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
        result.code == "object_reply_memory_exhausted"))
     return MemoryWait();
   if (result.ok()) {
+    // Tokenization can load a tokenizer and change available memory. Do not
+    // reserve TPM for a document that must wait after preparation.
+    if (!memory_available()) return MemoryWait();
     job->identity = prepared.identity;
+    bool deferred = false;
     // Cached before calling potentially throwing code. All exits thereafter
     // reconcile this invocation, except explicit pre-invocation quota waits.
     job->outcome = Interrupted();
@@ -328,8 +335,15 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
                 !state_->clients.OwnsIdentity(job->client))
               return Error(499, "vector_ingestion_cancelled",
                            "Ingestion owner cancelled or revoked");
-            if (!job->invoked && !control->ClaimInvocation())
-              return Interrupted();
+            if (!job->invoked) {
+              // Claim validation can block on storage after TPM admission.
+              // Only our own refusal proves no callback has run.
+              if (!memory_available()) {
+                deferred = true;
+                return MemoryWait();
+              }
+              if (!control->ClaimInvocation()) return Interrupted();
+            }
             job->invoked = true;
             return state_->embed(tokens, job->client, permit, control, output);
           },
@@ -339,6 +353,12 @@ ObjectReply VectorJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
       // The callback contract requires complete unwind/drain on exceptions.
       // A receipt may already exist; reconcile it instead of replaying work.
       result.commit_unknown = !job->result.snapshot.id.empty();
+    }
+    if (deferred && !job->invoked && !result.commit_unknown &&
+        result.code == "vector_memory_wait" && !job->result.usage_unknown &&
+        !job->result.committed_input) {
+      job->outcome.reset();
+      return result;  // The internal reservation has settled with zero usage.
     }
     if (!job->invoked && (result.code == "client_tpm_exhausted" ||
                           result.code == "service_draining")) {

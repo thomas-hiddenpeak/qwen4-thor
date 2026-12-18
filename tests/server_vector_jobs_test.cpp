@@ -394,6 +394,75 @@ Q4T_TEST(vector_jobs_retry_only_known_preparation_memory_errors) {
   return true;
 }
 
+namespace {
+// Inject a competing allocation during tokenization, or after the exact TPM
+// reservation but before the first embedding callback. A zero-token failure
+// from the callback itself must never be treated as an admission decision.
+bool CheckIngestionPressure(bool after_quota, bool cancel) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto seed = Seed(objects);
+  std::atomic<int> reads{0}, calls{0};
+  std::atomic<bool> pressure{false}, restored{false};
+  f.jobs.memory_available = [&] {
+    if (restored.load()) return true;
+    if (after_quota && f.clients.RateUsage(0).reserved) pressure = true;
+    return !pressure.load();
+  };
+  auto encode = [&](auto text, const auto& control, auto* output) {
+    ++reads;
+    auto result = Encode(text, control, output);
+    if (!after_quota && !restored) pressure = true;
+    return result;
+  };
+  VectorJobs jobs(objects, f.clients, f.jobs, encode, Embed(calls));
+  Q4T_CHECK(Wait([&] {
+    return jobs.Health().memory_deferrals >= 2 || calls.load() != 0;
+  }));
+  Q4T_CHECK(calls == 0 && pressure && reads == 1);
+  Q4T_CHECK(jobs.Health().memory_waiting == 1 && !jobs.Health().errors);
+  const auto waiting = f.clients.RateUsage(0);
+  Q4T_CHECK(!waiting.requests && !waiting.tokens && !waiting.reserved &&
+            !waiting.settled_tokens);
+  VectorStores stores(objects);
+  const auto first = stores.LoadRecord(Access(), seed.store, seed.file);
+  Q4T_CHECK(Ok(first) && Status(objects, seed) == "in_progress");
+  const auto& claim = *first.value.Find("data")->Find("job");
+  {
+    ClientLease lane;
+    const auto client = f.clients.Authenticate("alpha", std::string(64, 'a'));
+    Q4T_CHECK(lane.Acquire(f.clients, client, ClientLane::kData));
+  }
+  if (cancel) {
+    Q4T_CHECK(Ok(jobs.Cancel(Access(), seed.store, seed.file)));
+  } else {
+    restored = true;
+  }
+  Q4T_CHECK(Wait([&] { return jobs.Health().owned == 0; }));
+  Q4T_CHECK(calls == (cancel ? 0 : 1) && reads == (cancel ? 1 : 2));
+  Q4T_CHECK(Status(objects, seed) == (cancel ? "cancelled" : "completed"));
+  const auto usage = f.clients.RateUsage(0);
+  Q4T_CHECK(!usage.reserved && !usage.requests &&
+            usage.settled_tokens == (cancel ? 0U : 17U));
+  const auto last = stores.LoadRecord(Access(), seed.store, seed.file);
+  Q4T_CHECK(Ok(last));
+  const auto& end = *last.value.Find("data")->Find("job");
+  Q4T_CHECK(end.GetInt("attempts") == 1 &&
+            end.GetString("token") == claim.GetString("token") &&
+            end.GetInt("deadline_at") == claim.GetInt("deadline_at"));
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(vector_jobs_pressure_during_encoding_precedes_token_reservation) {
+  return CheckIngestionPressure(false, false);
+}
+
+Q4T_TEST(vector_jobs_pressure_after_quota_releases_before_invocation) {
+  return CheckIngestionPressure(true, false) &&
+         CheckIngestionPressure(true, true);
+}
+
 Q4T_TEST(vector_jobs_shared_tpm_wait_is_fair_and_does_not_spend_attempts) {
   Fixture f(1);
   ObjectStore objects(f.objects);
