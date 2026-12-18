@@ -171,8 +171,58 @@ class ImpactTests(unittest.TestCase):
         self.assertIn(gate.ITEM_CONTRACT, jobs)
         self.assertEqual(needs[source], gate.level_for(source))
         jobs, _, needs = gate.select(list(gate.ITEM_FIXTURES), self.root)
-        self.assertEqual(jobs, [gate.ITEM_CONTRACT])
+        self.assertCountEqual(jobs, [gate.ITEM_CONTRACT,
+                                     gate.unit_for('tools/serve_responses/test_receipt_shapes.py')])
         self.assertFalse(needs)
+
+    def test_conversation_shape_check_tracks_both_readers_and_their_inputs(self):
+        paths = ['docs/serve-application-v1.schema.json', 'tools/serve_responses/receipt_shapes.py',
+                 'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs']
+        command = ('python3', '-IB', paths[1], '--check')
+        for changed in [[p] for p in paths] + [paths]:
+            with self.subTest(changed=changed):
+                jobs, _, needs = gate.select(changed, self.root)
+                self.assertEqual(jobs.count(command), 1)
+                self.assertEqual(needs, dict.fromkeys(changed, 1))
+        jobs, _, _ = gate.select(['docs/STATUS.md', 'tools/examples/chat_client.py'], self.root)
+        self.assertNotIn(command, jobs)
+        jobs, _, _ = gate.select(['tests/fixtures/responses_items/sdk_vectors.json'], self.root)
+        self.assertCountEqual(jobs, [gate.ITEM_CONTRACT,
+                                     gate.unit_for('tools/serve_responses/test_receipt_shapes.py')])
+
+    def test_conversation_shape_check_rejects_stale_readers_without_rewriting(self):
+        script = gate.RECEIPT_SHAPES
+        schema = 'docs/serve-application-v1.schema.json'
+        readers = ['tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs']
+        originals = {name: (gate.ROOT/name).read_text() for name in [script, schema, *readers]}
+        for name, data in originals.items():
+            self.write(name, data)
+
+        def check():
+            return subprocess.run(gate.RECEIPT_SHAPE_CHECK, cwd=self.root, capture_output=True,
+                                  text=True, timeout=15)
+
+        self.assertEqual(check().returncode, 0)
+        for name in [schema, *readers]:
+            with self.subTest(changed=name):
+                if name == schema:
+                    source = json.loads(originals[name])
+                    defs = source['$defs']
+                    union = defs['conversation_item']['allOf'][0]['$ref'].split('/')[-1]
+                    first = defs[union]['anyOf'][0]['$ref'].split('/')[-1]
+                    defs[first]['properties']['future_field'] = {'type': 'string'}
+                    changed = json.dumps(source)
+                else:
+                    prefix, marker, table = originals[name].partition('BEGIN generated conversation shapes')
+                    self.assertTrue(marker)
+                    changed = prefix + marker + table.replace("'function_call': ", "'wrong_tag': ", 1)
+                self.assertNotEqual(changed, originals[name])
+                self.write(name, changed)
+                result = check()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('Run python3 -IB ' + script, result.stderr)
+                self.assertEqual((self.root/name).read_text(), changed)
+                self.write(name, originals[name])
 
     def test_state_and_recovery_need_device_even_when_unit_exists(self):
         self.write('tools/serve_recovery/test_ledger.py', '')

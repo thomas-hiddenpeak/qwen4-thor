@@ -1,0 +1,105 @@
+{
+  "docs/serve-application-v1.schema.json": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_protocol/test_generation_schema.py"
+      ],
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_protocol/test_stored_history.py"
+      ],
+      [
+        "python3",
+        "-IB",
+        "tools/serve_protocol/build_contract.py",
+        "--check"
+      ]
+    ],
+    {
+      "docs/serve-application-v1.schema.json": 1
+    }
+  ],
+  "tools/serve_responses/receipt_shapes.py": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_responses/test_receipt_shapes.py"
+      ]
+    ],
+    {}
+  ],
+  "tools/serve_responses/stream_client.py": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_protocol/test_generation_schema.py"
+      ],
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_responses/test_stream_client.py"
+      ]
+    ],
+    {}
+  ],
+  "tools/serve_responses/stream_client.mjs": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/selected_unit.py",
+        "tools/serve_responses/test_stream_client.mjs"
+      ]
+    ],
+    {}
+  ],
+  "tests/fixtures/responses_items/sdk_vectors.json": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/responses_item_contract.py"
+      ]
+    ],
+    {}
+  ],
+  "docs/STATUS.md": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/serve_handoff.py",
+        "--check"
+      ]
+    ],
+    {}
+  ],
+  "src/server/responses_item_shape.cpp": [
+    [
+      [
+        "python3",
+        "-IB",
+        "tools/ci/responses_item_contract.py"
+      ],
+      [
+        "python3",
+        "-IB",
+        "tools/serve_audit/check_inventory.py",
+        "--self-check"
+      ]
+    ],
+    {
+      "src/server/responses_item_shape.cpp": 2
+    }
+  ]
+}

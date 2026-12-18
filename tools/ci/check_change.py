@@ -79,8 +79,15 @@ PARSER_CONTRACT = ('python3', '-IB', 'tools/ci/chat_parser_contract.py')
 PARSER_PATHS = {'src/server/chat_response_parser.cpp', 'include/q4t/server/chat_response_parser.h',
                 'tests/server_chat_response_parser_test.cpp', 'tools/ci/chat_parser_contract.py'}
 ITEM_CONTRACT = ('python3', '-IB', 'tools/ci/responses_item_contract.py')
+RECEIPT_SHAPES = 'tools/serve_responses/receipt_shapes.py'
+RECEIPT_SHAPE_CHECK = ('python3', '-IB', RECEIPT_SHAPES, '--check')
+RECEIPT_INPUTS = {
+    RECEIPT_SHAPES, 'docs/serve-application-v1.schema.json',
+    'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
+}
+ITEM_VECTORS = 'tests/fixtures/responses_items/sdk_vectors.json'
 ITEM_FIXTURES = {
-    'tests/fixtures/responses_items/sdk_vectors.json',
+    ITEM_VECTORS,
     'tests/server_responses_item_shape_test.cpp',
     'tools/ci/responses_item_contract.py',
 }
@@ -233,6 +240,12 @@ def select(paths, root=ROOT):
         jobs.add(SEMANTIC_CHECK)
     if {'tools/serve_protocol/check_contract.py', 'tools/serve_protocol/cases.py'}.intersection(paths):
         jobs.add(unit_for(HISTORY_SUITE))
+    # A schema-only or Node-only change need not select the Python reader.
+    # Check both embedded tables directly, without provisioning either SDK.
+    if RECEIPT_INPUTS.intersection(paths):
+        jobs.add(RECEIPT_SHAPE_CHECK)
+    if ITEM_VECTORS in paths:
+        jobs.add(unit_for('tools/serve_responses/test_receipt_shapes.py'))
     if (ITEM_FIXTURES | ITEM_SOURCES).intersection(paths):
         jobs.add(ITEM_CONTRACT)
     if PREFLIGHT_AUDIO_WIRE in paths:
