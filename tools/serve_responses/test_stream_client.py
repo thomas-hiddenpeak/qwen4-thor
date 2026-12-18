@@ -88,7 +88,7 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
 
     def test_referenced_item_fields_follow_the_published_union(self):
         from pathlib import Path
-        from tools.serve_responses.stream_client import _REFERENCE_FIELDS
+        from tools.serve_responses.stream_client import _REFERENCE_FIELDS, _WRITE_TOOL_OPTIONAL
         path = Path(__file__).resolve().parents[2]/'docs/serve-application-v1.schema.json'
         defs = json.loads(path.read_bytes())['$defs']
 
@@ -101,6 +101,9 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             item = resolve(variant)
             kind = resolve(item['properties']['type'])['const']
             required[kind] = tuple(k for k in item['required'] if k not in ('type', 'id'))
+            if kind in _WRITE_TOOL_OPTIONAL:
+                optional = set(item['properties']) - set(item['required']) - {'id', 'type'}
+                self.assertEqual(set(_WRITE_TOOL_OPTIONAL[kind]), optional, kind)
         self.assertEqual(_REFERENCE_FIELDS, required)
 
     def test_reference_requires_real_content_and_requested_source(self):
@@ -126,6 +129,62 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 recover_stored_write(client, target, request, **self.options())
             post.assert_called_once()
         self.assertEqual(request, dict(items=[dict(type='item_reference', id='a')]))
+
+    def test_referenced_tools_bind_only_direct_calls_in_the_page(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+
+        def read(*rows):
+            request = dict(items=[dict(id=row['id']) for row in rows])
+            page = dict(object='list', data=list(rows), has_more=False,
+                        first_id=rows[0]['id'], last_id=rows[-1]['id'])
+            post.return_value = page
+            self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), page)
+
+        call = dict(id='a', type='function_call', call_id='__proto__', name='read',
+                    arguments='{"partial":', namespace='docs', status='incomplete')
+        out = dict(id='b', type='function_call_output', call_id=call['call_id'], name='read',
+                   namespace='docs', output='ok', caller=None, status='in_progress')
+        custom = dict(id='c', type='custom_tool_call', call_id='two', input='q', name='get')
+        result = dict(id='d', type='custom_tool_call_output', call_id='two',
+                      output=[dict(type='input_text', text='ok')])
+        program = dict(type='program', caller_id='owner')
+        read(out, call, result, custom)
+        read(out, dict(out, id='old'))
+        read(call, dict(call, id='other'))
+        read(dict(call, caller=program), dict(out, name='other'))
+        for changes in (dict(call_id=[]), dict(name=None), dict(arguments={}), dict(status='bad'),
+                        {'async': 1}, dict(async_=False), dict(caller=dict(type='direct', caller_id='p')),
+                        dict(caller=dict(type='program')), dict(namespace=None), dict(created_by=2)):
+            with self.subTest(changes=changes), self.assertRaises(ResponseStreamProtocolError):
+                read(dict(call, **changes))
+        for rows in ((call, dict(out, name='other')), (dict(out, namespace='other'), call),
+                     (call, dict(out, caller=program)), (custom, dict(out, call_id='two')),
+                     (dict(result, call_id=call['call_id']), call), (out, dict(out, id='old'), call),
+                     (call, out, dict(call, id='other')), (dict(custom, input=[]),),
+                     (dict(out, call_id=None),), (dict(result, output=[dict(result['output'][0], extra=0)]),)):
+            with self.subTest(rows=rows), self.assertRaises(ResponseStreamProtocolError):
+                read(*rows)
+
+    def test_referenced_mcp_approval_preserves_false_and_checks_alias(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+        request = dict(items=[dict(id='ask', type=None), dict(id='reply', type='item_reference')])
+        ask = dict(id='ask', type='mcp_approval_request', arguments='{}', name='read', server_label='docs')
+        reply = dict(id='reply', type='mcp_approval_response', approval_request_id='ask',
+                     request_id='ask', approve=False, reason=None)
+        page = dict(object='list', data=[ask, reply], has_more=False, first_id='ask', last_id='reply')
+        post.return_value = page
+        self.assertEqual(recover_stored_write(client, self.target, request, **self.options()), page)
+        for index, change in ((0, dict(arguments={})), (0, dict(server_label=None)),
+                              (1, dict(approve=0)), (1, dict(request_id='other')), (1, dict(reason=[]))):
+            bad = deepcopy(page)
+            bad['data'][index].update(change)
+            post.return_value = bad
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, request, **self.options())
 
     def test_append_matches_owner_and_implicit_call_with_history(self):
         from unittest.mock import Mock

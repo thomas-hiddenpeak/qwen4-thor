@@ -101,6 +101,55 @@ test('stored references require complete items and requested media on a single P
   assert.deepEqual(request, { items: [{ type: 'item_reference', id: 'a' }] });
 });
 
+test('referenced tools bind only direct calls in the page, in either order', async () => {
+  const read = async (...data) => {
+    const request = { items: data.map(({ id }) => ({ id })) };
+    const page = { object: 'list', data, has_more: false, first_id: data[0].id, last_id: data.at(-1).id };
+    const result = await recoverStoredWrite({ post: async () => page }, writePath, request, writeOptions());
+    assert.deepEqual(result, page);
+  };
+  const call = { id: 'a', type: 'function_call', call_id: '__proto__', name: 'read',
+    arguments: '{"partial":', namespace: 'docs', status: 'incomplete' };
+  const out = { id: 'b', type: 'function_call_output', call_id: call.call_id, name: 'read',
+    namespace: 'docs', output: 'ok', caller: null, status: 'in_progress' };
+  const custom = { id: 'c', type: 'custom_tool_call', call_id: 'two', input: 'q', name: 'get' };
+  const result = { id: 'd', type: 'custom_tool_call_output', call_id: 'two',
+    output: [{ type: 'input_text', text: 'ok' }] };
+  const program = { type: 'program', caller_id: 'owner' };
+  await read(out, call, result, custom);
+  await read(out, { ...out, id: 'old' });
+  await read(call, { ...call, id: 'other' });
+  await read({ ...call, caller: program }, { ...out, name: 'other' });
+  for (const change of [{ call_id: [] }, { name: null }, { arguments: {} }, { status: 'bad' },
+    { async: 1 }, { async_: false }, { caller: { type: 'direct', caller_id: 'p' } },
+    { caller: { type: 'program' } }, { namespace: null }, { created_by: 2 }]) {
+    await assert.rejects(read({ ...call, ...change }), ResponseStreamProtocolError);
+  }
+  for (const rows of [[call, { ...out, name: 'other' }], [{ ...out, namespace: 'other' }, call],
+    [call, { ...out, caller: program }], [custom, { ...out, call_id: 'two' }],
+    [{ ...result, call_id: call.call_id }, call], [out, { ...out, id: 'old' }, call],
+    [call, out, { ...call, id: 'other' }], [{ ...custom, input: [] }],
+    [{ ...out, call_id: null }], [{ ...result, output: [{ ...result.output[0], extra: 0 }] }]]) {
+    await assert.rejects(read(...rows), ResponseStreamProtocolError);
+  }
+});
+
+test('referenced MCP approvals preserve false and check the request alias', async () => {
+  const request = { items: [{ id: 'ask', type: null }, { id: 'reply', type: 'item_reference' }] };
+  const ask = { id: 'ask', type: 'mcp_approval_request', arguments: '{}', name: 'read', server_label: 'docs' };
+  const reply = { id: 'reply', type: 'mcp_approval_response', approval_request_id: 'ask',
+    request_id: 'ask', approve: false, reason: null };
+  const page = { object: 'list', data: [ask, reply], has_more: false, first_id: 'ask', last_id: 'reply' };
+  const read = body => recoverStoredWrite({ post: async () => body }, writePath, request, writeOptions());
+  assert.deepEqual(await read(page), page);
+  for (const [index, change] of [[0, { arguments: {} }], [0, { server_label: null }],
+    [1, { approve: 0 }], [1, { request_id: 'other' }], [1, { reason: [] }]]) {
+    const bad = structuredClone(page);
+    Object.assign(bad.data[index], change);
+    await assert.rejects(read(bad), ResponseStreamProtocolError);
+  }
+});
+
 test('stored append matches the owner and implicit call with earlier history', async () => {
   const caller = { type: 'program', caller_id: 'p' };
   const call = { type: 'function_call', call_id: 'one', name: 'read', arguments: '{}', caller, async: true };
