@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import re
 import socket
 import unicodedata
@@ -4822,40 +4823,562 @@ def _write_projection(expected, includes):
     return True
 
 
-# Required fields of the public conversation item union. The surrounding
-# receipt check already binds the type and resource ID. A reference supplies
-# no other bytes to compare, so keep this table aligned with the wire schema.
-_REFERENCE_FIELDS = {
-    'additional_tools': ('role', 'tools'),
-    'apply_patch_call': ('call_id', 'operation', 'status'),
-    'apply_patch_call_output': ('call_id', 'status'),
-    'code_interpreter_call': ('code', 'container_id', 'outputs', 'status'),
-    'compaction': ('encrypted_content',),
-    'computer_call': ('call_id', 'pending_safety_checks', 'status'),
-    'computer_call_output': ('call_id', 'output', 'status'),
-    'configuration_update': (),
-    'custom_tool_call': ('call_id', 'input', 'name'),
-    'custom_tool_call_output': ('call_id', 'output'),
-    'file_search_call': ('queries', 'status'),
-    'function_call': ('arguments', 'call_id', 'name', 'status'),
-    'function_call_output': ('output', 'status'),
-    'image_generation_call': ('result', 'status'),
-    'local_shell_call': ('action', 'call_id', 'status'),
-    'local_shell_call_output': ('output', 'call_id'),
-    'mcp_approval_request': ('arguments', 'name', 'server_label'),
-    'mcp_approval_response': ('approval_request_id', 'approve', 'request_id'),
-    'mcp_call': ('arguments', 'name', 'server_label'),
-    'mcp_list_tools': ('server_label', 'tools'),
-    'message': ('content', 'role', 'status'),
-    'program': ('call_id', 'code', 'fingerprint'),
-    'program_output': ('call_id', 'result', 'status'),
-    'reasoning': ('summary',),
-    'shell_call': ('action', 'call_id', 'environment', 'status'),
-    'shell_call_output': ('call_id', 'max_output_length', 'output', 'status'),
-    'tool_search_call': ('arguments', 'call_id', 'execution', 'status'),
-    'tool_search_output': ('call_id', 'execution', 'status', 'tools'),
-    'web_search_call': ('action', 'status'),
+# BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
+_CONVERSATION_SHAPES = {
+  'additional_tools': 424,
+  'apply_patch_call': 349,
+  'apply_patch_call_output': 352,
+  'code_interpreter_call': 85,
+  'compaction': 324,
+  'computer_call': 54,
+  'computer_call_output': 122,
+  'configuration_update': 434,
+  'custom_tool_call': 115,
+  'custom_tool_call_output': 112,
+  'file_search_call': 19,
+  'function_call': 408,
+  'function_call_output': 117,
+  'image_generation_call': 422,
+  'local_shell_call': 442,
+  'local_shell_call_output': 446,
+  'mcp_approval_request': 452,
+  'mcp_approval_response': 454,
+  'mcp_call': 465,
+  'mcp_list_tools': 450,
+  'message': 406,
+  'program': 435,
+  'program_output': 438,
+  'reasoning': 74,
+  'shell_call': 330,
+  'shell_call_output': 339,
+  'tool_search_call': 128,
+  'tool_search_output': 322,
+  'web_search_call': 66,
 }
+_CONVERSATION_NODES = (
+  {'type': 'string'},  # 0
+  {'type': 'array', 'items': 0},  # 1
+  {'type': 'null'},  # 2
+  {'type': 'number'},  # 3
+  {'const': False},  # 4
+  {'const': True},  # 5
+  {'anyOf': [0, 3, 4, 5]},  # 6
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 6},  # 7
+  {'anyOf': [2, 7]},  # 8
+  {'type': 'object', 'properties': {'attributes': 8, 'file_id': 0, 'filename': 0, 'score': 3, 'text': 0}, 'required': [], 'additionalProperties': False},  # 9
+  {'type': 'array', 'items': 9},  # 10
+  {'anyOf': [2, 10]},  # 11
+  {'const': 'in_progress'},  # 12
+  {'const': 'completed'},  # 13
+  {'const': 'incomplete'},  # 14
+  {'const': 'searching'},  # 15
+  {'const': 'failed'},  # 16
+  {'enum': ['in_progress', 'completed', 'incomplete', 'searching', 'failed']},  # 17
+  {'const': 'file_search_call'},  # 18
+  {'type': 'object', 'properties': {'id': 0, 'queries': 1, 'results': 11, 'status': 17, 'type': 18}, 'required': ['id', 'queries', 'status', 'type'], 'additionalProperties': False},  # 19
+  {'const': 'left'},  # 20
+  {'const': 'right'},  # 21
+  {'const': 'wheel'},  # 22
+  {'const': 'back'},  # 23
+  {'const': 'forward'},  # 24
+  {'enum': ['left', 'right', 'wheel', 'back', 'forward']},  # 25
+  {'anyOf': [2, 1]},  # 26
+  {'const': 'click'},  # 27
+  {'type': 'object', 'properties': {'button': 25, 'keys': 26, 'type': 27, 'x': 3, 'y': 3}, 'required': ['button', 'type', 'x', 'y'], 'additionalProperties': False},  # 28
+  {'const': 'double_click'},  # 29
+  {'type': 'object', 'properties': {'keys': 26, 'type': 29, 'x': 3, 'y': 3}, 'required': ['keys', 'type', 'x', 'y'], 'additionalProperties': False},  # 30
+  {'type': 'object', 'properties': {'x': 3, 'y': 3}, 'required': ['x', 'y'], 'additionalProperties': False},  # 31
+  {'type': 'array', 'items': 31},  # 32
+  {'const': 'drag'},  # 33
+  {'type': 'object', 'properties': {'keys': 26, 'path': 32, 'type': 33}, 'required': ['path', 'type'], 'additionalProperties': False},  # 34
+  {'const': 'keypress'},  # 35
+  {'type': 'object', 'properties': {'keys': 1, 'type': 35}, 'required': ['keys', 'type'], 'additionalProperties': False},  # 36
+  {'const': 'move'},  # 37
+  {'type': 'object', 'properties': {'keys': 26, 'type': 37, 'x': 3, 'y': 3}, 'required': ['type', 'x', 'y'], 'additionalProperties': False},  # 38
+  {'const': 'screenshot'},  # 39
+  {'type': 'object', 'properties': {'type': 39}, 'required': ['type'], 'additionalProperties': False},  # 40
+  {'const': 'scroll'},  # 41
+  {'type': 'object', 'properties': {'keys': 26, 'scroll_x': 3, 'scroll_y': 3, 'type': 41, 'x': 3, 'y': 3}, 'required': ['scroll_x', 'scroll_y', 'type', 'x', 'y'], 'additionalProperties': False},  # 42
+  {'const': 'type'},  # 43
+  {'type': 'object', 'properties': {'text': 0, 'type': 43}, 'required': ['text', 'type'], 'additionalProperties': False},  # 44
+  {'const': 'wait'},  # 45
+  {'type': 'object', 'properties': {'type': 45}, 'required': ['type'], 'additionalProperties': False},  # 46
+  {'anyOf': [28, 30, 34, 36, 38, 40, 42, 44, 46]},  # 47
+  {'type': 'array', 'items': 47},  # 48
+  {'anyOf': [2, 0]},  # 49
+  {'type': 'object', 'properties': {'code': 49, 'id': 0, 'message': 49}, 'required': ['id'], 'additionalProperties': False},  # 50
+  {'type': 'array', 'items': 50},  # 51
+  {'enum': ['in_progress', 'completed', 'incomplete']},  # 52
+  {'const': 'computer_call'},  # 53
+  {'type': 'object', 'properties': {'action': 47, 'actions': 48, 'call_id': 0, 'id': 0, 'pending_safety_checks': 51, 'status': 52, 'type': 53}, 'required': ['call_id', 'id', 'pending_safety_checks', 'status', 'type'], 'additionalProperties': False},  # 54
+  {'const': 'url'},  # 55
+  {'type': 'object', 'properties': {'type': 55, 'url': 0}, 'required': ['type', 'url'], 'additionalProperties': False},  # 56
+  {'type': 'array', 'items': 56},  # 57
+  {'const': 'search'},  # 58
+  {'type': 'object', 'properties': {'queries': 1, 'query': 0, 'sources': 57, 'type': 58}, 'required': ['type'], 'additionalProperties': False},  # 59
+  {'const': 'open_page'},  # 60
+  {'type': 'object', 'properties': {'type': 60, 'url': 49}, 'required': ['type'], 'additionalProperties': False},  # 61
+  {'const': 'find_in_page'},  # 62
+  {'type': 'object', 'properties': {'pattern': 0, 'type': 62, 'url': 0}, 'required': ['pattern', 'type', 'url'], 'additionalProperties': False},  # 63
+  {'anyOf': [59, 61, 63]},  # 64
+  {'const': 'web_search_call'},  # 65
+  {'type': 'object', 'properties': {'action': 64, 'id': 0, 'status': 17, 'type': 65}, 'required': ['action', 'id', 'status', 'type'], 'additionalProperties': False},  # 66
+  {'const': 'reasoning_text'},  # 67
+  {'type': 'object', 'properties': {'text': 0, 'type': 67}, 'required': ['text', 'type'], 'additionalProperties': False},  # 68
+  {'type': 'array', 'items': 68},  # 69
+  {'const': 'summary_text'},  # 70
+  {'type': 'object', 'properties': {'text': 0, 'type': 70}, 'required': ['text', 'type'], 'additionalProperties': False},  # 71
+  {'type': 'array', 'items': 71},  # 72
+  {'const': 'reasoning'},  # 73
+  {'type': 'object', 'properties': {'content': 69, 'encrypted_content': 49, 'id': 0, 'status': 52, 'summary': 72, 'type': 73}, 'required': ['id', 'summary', 'type'], 'additionalProperties': False},  # 74
+  {'const': 'logs'},  # 75
+  {'type': 'object', 'properties': {'logs': 0, 'type': 75}, 'required': ['logs', 'type'], 'additionalProperties': False},  # 76
+  {'const': 'image'},  # 77
+  {'type': 'object', 'properties': {'type': 77, 'url': 0}, 'required': ['type', 'url'], 'additionalProperties': False},  # 78
+  {'anyOf': [76, 78]},  # 79
+  {'type': 'array', 'items': 79},  # 80
+  {'anyOf': [2, 80]},  # 81
+  {'const': 'interpreting'},  # 82
+  {'enum': ['in_progress', 'completed', 'incomplete', 'failed', 'interpreting']},  # 83
+  {'const': 'code_interpreter_call'},  # 84
+  {'type': 'object', 'properties': {'code': 49, 'container_id': 0, 'id': 0, 'outputs': 81, 'status': 83, 'type': 84}, 'required': ['code', 'container_id', 'id', 'outputs', 'status', 'type'], 'additionalProperties': False},  # 85
+  {'const': 'direct'},  # 86
+  {'type': 'object', 'properties': {'type': 86}, 'required': ['type'], 'additionalProperties': False},  # 87
+  {'const': 'program'},  # 88
+  {'type': 'object', 'properties': {'caller_id': 0, 'type': 88}, 'required': ['caller_id', 'type'], 'additionalProperties': False},  # 89
+  {'anyOf': [2, 87, 89]},  # 90
+  {'const': 'explicit'},  # 91
+  {'const': '30m'},  # 92
+  {'const': '12h'},  # 93
+  {'enum': ['30m', '12h']},  # 94
+  {'type': 'object', 'properties': {'mode': 91, 'ttl': 94}, 'required': ['mode'], 'additionalProperties': False},  # 95
+  {'const': 'input_text'},  # 96
+  {'type': 'object', 'properties': {'prompt_cache_breakpoint': 95, 'text': 0, 'type': 96}, 'required': ['text', 'type'], 'additionalProperties': False},  # 97
+  {'const': 'low'},  # 98
+  {'const': 'high'},  # 99
+  {'const': 'auto'},  # 100
+  {'const': 'original'},  # 101
+  {'enum': ['low', 'high', 'auto', 'original']},  # 102
+  {'const': 'input_image'},  # 103
+  {'type': 'object', 'properties': {'detail': 102, 'file_id': 49, 'image_url': 49, 'prompt_cache_breakpoint': 95, 'type': 103}, 'required': ['detail', 'type'], 'additionalProperties': False},  # 104
+  {'enum': ['low', 'high', 'auto']},  # 105
+  {'const': 'input_file'},  # 106
+  {'type': 'object', 'properties': {'detail': 105, 'file_data': 0, 'file_id': 49, 'file_url': 0, 'filename': 0, 'prompt_cache_breakpoint': 95, 'type': 106}, 'required': ['type'], 'additionalProperties': False},  # 107
+  {'anyOf': [97, 104, 107]},  # 108
+  {'type': 'array', 'items': 108},  # 109
+  {'anyOf': [0, 109]},  # 110
+  {'const': 'custom_tool_call_output'},  # 111
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 90, 'id': 0, 'output': 110, 'type': 111}, 'required': ['call_id', 'output', 'type'], 'additionalProperties': False},  # 112
+  {'enum': [False, True]},  # 113
+  {'const': 'custom_tool_call'},  # 114
+  {'type': 'object', 'properties': {'async': 113, 'call_id': 0, 'caller': 90, 'id': 0, 'input': 0, 'name': 0, 'namespace': 0, 'type': 114}, 'required': ['call_id', 'input', 'name', 'type'], 'additionalProperties': False},  # 115
+  {'const': 'function_call_output'},  # 116
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 90, 'created_by': 0, 'id': 0, 'name': 0, 'namespace': 0, 'output': 110, 'status': 52, 'type': 116}, 'required': ['id', 'output', 'status', 'type'], 'additionalProperties': False},  # 117
+  {'const': 'computer_screenshot'},  # 118
+  {'type': 'object', 'properties': {'file_id': 0, 'image_url': 0, 'type': 118}, 'required': ['type'], 'additionalProperties': False},  # 119
+  {'enum': ['in_progress', 'completed', 'incomplete', 'failed']},  # 120
+  {'const': 'computer_call_output'},  # 121
+  {'type': 'object', 'properties': {'acknowledged_safety_checks': 51, 'call_id': 0, 'created_by': 0, 'id': 0, 'output': 119, 'status': 120, 'type': 121}, 'required': ['call_id', 'id', 'output', 'status', 'type'], 'additionalProperties': False},  # 122
+  {},  # 123
+  {'const': 'server'},  # 124
+  {'const': 'client'},  # 125
+  {'enum': ['server', 'client']},  # 126
+  {'const': 'tool_search_call'},  # 127
+  {'type': 'object', 'properties': {'arguments': 123, 'call_id': 49, 'created_by': 0, 'execution': 126, 'id': 0, 'status': 52, 'type': 127}, 'required': ['arguments', 'call_id', 'execution', 'id', 'status', 'type'], 'additionalProperties': False},  # 128
+  {'const': 'programmatic'},  # 129
+  {'enum': ['direct', 'programmatic']},  # 130
+  {'type': 'array', 'items': 130},  # 131
+  {'anyOf': [2, 131]},  # 132
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 123},  # 133
+  {'anyOf': [2, 133]},  # 134
+  {'anyOf': [2, 4, 5]},  # 135
+  {'const': 'function'},  # 136
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'async': 113, 'defer_loading': 113, 'description': 49, 'name': 0, 'output_schema': 134, 'parameters': 134, 'strict': 135, 'type': 136}, 'required': ['name', 'parameters', 'strict', 'type'], 'additionalProperties': False},  # 137
+  {'const': 'eq'},  # 138
+  {'const': 'ne'},  # 139
+  {'const': 'gt'},  # 140
+  {'const': 'gte'},  # 141
+  {'const': 'lt'},  # 142
+  {'const': 'lte'},  # 143
+  {'const': 'in'},  # 144
+  {'const': 'nin'},  # 145
+  {'enum': ['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin']},  # 146
+  {'anyOf': [0, 3]},  # 147
+  {'type': 'array', 'items': 147},  # 148
+  {'anyOf': [0, 3, 4, 5, 148]},  # 149
+  {'type': 'object', 'properties': {'key': 0, 'type': 146, 'value': 149}, 'required': ['key', 'type', 'value'], 'additionalProperties': False},  # 150
+  {'type': 'array', 'items': 123},  # 151
+  {'const': 'and'},  # 152
+  {'const': 'or'},  # 153
+  {'enum': ['and', 'or']},  # 154
+  {'type': 'object', 'properties': {'filters': 151, 'type': 154}, 'required': ['filters', 'type'], 'additionalProperties': False},  # 155
+  {'anyOf': [2, 150, 155]},  # 156
+  {'type': 'object', 'properties': {'embedding_weight': 3, 'text_weight': 3}, 'required': ['embedding_weight', 'text_weight'], 'additionalProperties': False},  # 157
+  {'const': 'default-2024-11-15'},  # 158
+  {'enum': ['auto', 'default-2024-11-15']},  # 159
+  {'type': 'object', 'properties': {'hybrid_search': 157, 'ranker': 159, 'score_threshold': 3}, 'required': [], 'additionalProperties': False},  # 160
+  {'const': 'file_search'},  # 161
+  {'type': 'object', 'properties': {'filters': 156, 'max_num_results': 3, 'ranking_options': 160, 'type': 161, 'vector_store_ids': 1}, 'required': ['type', 'vector_store_ids'], 'additionalProperties': False},  # 162
+  {'const': 'computer'},  # 163
+  {'type': 'object', 'properties': {'type': 163}, 'required': ['type'], 'additionalProperties': False},  # 164
+  {'const': 'windows'},  # 165
+  {'const': 'mac'},  # 166
+  {'const': 'linux'},  # 167
+  {'const': 'ubuntu'},  # 168
+  {'const': 'browser'},  # 169
+  {'enum': ['windows', 'mac', 'linux', 'ubuntu', 'browser']},  # 170
+  {'const': 'computer_use_preview'},  # 171
+  {'type': 'object', 'properties': {'display_height': 3, 'display_width': 3, 'environment': 170, 'type': 171}, 'required': ['display_height', 'display_width', 'environment', 'type'], 'additionalProperties': False},  # 172
+  {'type': 'boolean'},  # 173
+  {'type': 'string', 'minLength': 1, 'pattern': '^[^/:?#@%\\[\\]\\s]+$'},  # 174
+  {'type': 'array', 'maxItems': 100, 'items': 174},  # 175
+  {'anyOf': [175, 2]},  # 176
+  {'type': 'object', 'properties': {'allowed_domains': 176, 'blocked_domains': 176}, 'required': [], 'additionalProperties': False},  # 177
+  {'anyOf': [177, 2]},  # 178
+  {'const': 'medium'},  # 179
+  {'enum': ['low', 'high', 'medium']},  # 180
+  {'const': 'web_search'},  # 181
+  {'const': 'web_search_2025_08_26'},  # 182
+  {'enum': ['web_search', 'web_search_2025_08_26']},  # 183
+  {'const': 'approximate'},  # 184
+  {'type': 'string', 'pattern': '^[^\\r\\n\\u0000]*$', 'x-q4t-max-utf8-bytes': 256},  # 185
+  {'anyOf': [185, 2]},  # 186
+  {'type': 'string', 'pattern': '^[A-Z]{2}$'},  # 187
+  {'anyOf': [187, 2]},  # 188
+  {'type': 'object', 'properties': {'type': 184, 'city': 186, 'country': 188, 'region': 186, 'timezone': 186}, 'required': [], 'additionalProperties': False},  # 189
+  {'anyOf': [189, 2]},  # 190
+  {'enum': ['default', 'unlimited']},  # 191
+  {'enum': ['text', 'image']},  # 192
+  {'type': 'array', 'minItems': 1, 'maxItems': 2, 'uniqueItems': True, 'items': 192},  # 193
+  {'type': 'integer', 'minimum': 1, 'maximum': 128},  # 194
+  {'type': 'object', 'properties': {'max_results': 194, 'caption': 173}, 'required': [], 'additionalProperties': False},  # 195
+  {'required': ['image_settings']},  # 196
+  {'contains': 77},  # 197
+  {'required': ['search_content_types'], 'properties': {'search_content_types': 197}},  # 198
+  {'if': 196, 'then': 198},  # 199
+  {'type': 'object', 'properties': {'external_web_access': 173, 'filters': 178, 'search_context_size': 180, 'type': 183, 'user_location': 190, 'return_token_budget': 191, 'search_content_types': 193, 'image_settings': 195}, 'required': ['type'], 'additionalProperties': False, 'allOf': [199]},  # 200
+  {'const': '1g'},  # 201
+  {'const': '4g'},  # 202
+  {'const': '16g'},  # 203
+  {'const': '64g'},  # 204
+  {'anyOf': [2, 201, 202, 203, 204]},  # 205
+  {'const': 'disabled'},  # 206
+  {'type': 'object', 'properties': {'type': 206}, 'required': ['type'], 'additionalProperties': False},  # 207
+  {'type': 'object', 'properties': {'domain': 0, 'name': 0, 'value': 0}, 'required': ['domain', 'name', 'value'], 'additionalProperties': False},  # 208
+  {'type': 'array', 'items': 208},  # 209
+  {'const': 'allowlist'},  # 210
+  {'type': 'object', 'properties': {'allowed_domains': 1, 'domain_secrets': 209, 'type': 210}, 'required': ['allowed_domains', 'type'], 'additionalProperties': False},  # 211
+  {'anyOf': [207, 211]},  # 212
+  {'const': 'skill_reference'},  # 213
+  {'type': 'object', 'properties': {'skill_id': 0, 'type': 213, 'version': 0}, 'required': ['skill_id', 'type'], 'additionalProperties': False},  # 214
+  {'const': 'application/zip'},  # 215
+  {'const': 'base64'},  # 216
+  {'type': 'object', 'properties': {'data': 0, 'media_type': 215, 'type': 216}, 'required': ['data', 'media_type', 'type'], 'additionalProperties': False},  # 217
+  {'const': 'inline'},  # 218
+  {'type': 'object', 'properties': {'description': 0, 'name': 0, 'source': 217, 'type': 218}, 'required': ['description', 'name', 'source', 'type'], 'additionalProperties': False},  # 219
+  {'anyOf': [214, 219]},  # 220
+  {'type': 'array', 'items': 220},  # 221
+  {'const': 'container_auto'},  # 222
+  {'type': 'object', 'properties': {'file_ids': 1, 'memory_limit': 205, 'network_policy': 212, 'skills': 221, 'type': 222}, 'required': ['type'], 'additionalProperties': False},  # 223
+  {'type': 'object', 'properties': {'description': 0, 'name': 0, 'path': 0}, 'required': ['description', 'name', 'path'], 'additionalProperties': False},  # 224
+  {'type': 'array', 'items': 224},  # 225
+  {'const': 'local'},  # 226
+  {'type': 'object', 'properties': {'skills': 225, 'type': 226}, 'required': ['type'], 'additionalProperties': False},  # 227
+  {'const': 'container_reference'},  # 228
+  {'type': 'object', 'properties': {'container_id': 0, 'type': 228}, 'required': ['container_id', 'type'], 'additionalProperties': False},  # 229
+  {'anyOf': [2, 223, 227, 229]},  # 230
+  {'const': 'shell'},  # 231
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'environment': 230, 'type': 231}, 'required': ['type'], 'additionalProperties': False},  # 232
+  {'const': 'text'},  # 233
+  {'type': 'object', 'properties': {'type': 233}, 'required': ['type'], 'additionalProperties': False},  # 234
+  {'const': 'lark'},  # 235
+  {'const': 'regex'},  # 236
+  {'enum': ['lark', 'regex']},  # 237
+  {'const': 'grammar'},  # 238
+  {'type': 'object', 'properties': {'definition': 0, 'syntax': 237, 'type': 238}, 'required': ['definition', 'syntax', 'type'], 'additionalProperties': False},  # 239
+  {'anyOf': [234, 239]},  # 240
+  {'const': 'custom'},  # 241
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'async': 113, 'defer_loading': 113, 'description': 0, 'format': 240, 'name': 0, 'type': 241}, 'required': ['name', 'type'], 'additionalProperties': False},  # 242
+  {'const': 'tool_search'},  # 243
+  {'type': 'object', 'properties': {'description': 49, 'execution': 126, 'parameters': 123, 'type': 243}, 'required': ['type'], 'additionalProperties': False},  # 244
+  {'type': 'array', 'items': 192},  # 245
+  {'const': 'web_search_preview'},  # 246
+  {'const': 'web_search_preview_2025_03_11'},  # 247
+  {'enum': ['web_search_preview', 'web_search_preview_2025_03_11']},  # 248
+  {'type': 'object', 'properties': {'type': 184, 'city': 186, 'country': 188, 'region': 186, 'timezone': 186}, 'required': ['type'], 'additionalProperties': False},  # 249
+  {'anyOf': [249, 2]},  # 250
+  {'type': 'object', 'properties': {'search_content_types': 245, 'search_context_size': 180, 'type': 248, 'user_location': 250}, 'required': ['type'], 'additionalProperties': False},  # 251
+  {'const': 'apply_patch'},  # 252
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'type': 252}, 'required': ['type'], 'additionalProperties': False},  # 253
+  {'type': 'object', 'properties': {'read_only': 113, 'tool_names': 1}, 'required': [], 'additionalProperties': False},  # 254
+  {'anyOf': [2, 1, 254]},  # 255
+  {'const': 'connector_dropbox'},  # 256
+  {'const': 'connector_gmail'},  # 257
+  {'const': 'connector_googlecalendar'},  # 258
+  {'const': 'connector_googledrive'},  # 259
+  {'const': 'connector_microsoftteams'},  # 260
+  {'const': 'connector_outlookcalendar'},  # 261
+  {'const': 'connector_outlookemail'},  # 262
+  {'const': 'connector_sharepoint'},  # 263
+  {'enum': ['connector_dropbox', 'connector_gmail', 'connector_googlecalendar', 'connector_googledrive', 'connector_microsoftteams', 'connector_outlookcalendar', 'connector_outlookemail', 'connector_sharepoint']},  # 264
+  {'type': 'object', 'properties': {}, 'required': [], 'additionalProperties': 0},  # 265
+  {'anyOf': [2, 265]},  # 266
+  {'const': 'always'},  # 267
+  {'const': 'never'},  # 268
+  {'type': 'object', 'properties': {'always': 254, 'never': 254}, 'required': [], 'additionalProperties': False},  # 269
+  {'anyOf': [2, 267, 268, 269]},  # 270
+  {'const': 'mcp'},  # 271
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'allowed_tools': 255, 'authorization': 0, 'connector_id': 264, 'defer_loading': 113, 'headers': 266, 'require_approval': 270, 'server_description': 0, 'server_label': 0, 'server_url': 0, 'tunnel_id': 0, 'type': 271}, 'required': ['server_label', 'type'], 'additionalProperties': False},  # 272
+  {'type': 'object', 'properties': {'file_ids': 1, 'memory_limit': 205, 'network_policy': 212, 'type': 100}, 'required': ['type'], 'additionalProperties': False},  # 273
+  {'anyOf': [0, 273]},  # 274
+  {'const': 'code_interpreter'},  # 275
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'container': 274, 'type': 275}, 'required': ['container', 'type'], 'additionalProperties': False},  # 276
+  {'const': 'programmatic_tool_calling'},  # 277
+  {'type': 'object', 'properties': {'type': 277}, 'required': ['type'], 'additionalProperties': False},  # 278
+  {'const': 'generate'},  # 279
+  {'const': 'edit'},  # 280
+  {'enum': ['auto', 'generate', 'edit']},  # 281
+  {'const': 'transparent'},  # 282
+  {'const': 'opaque'},  # 283
+  {'enum': ['auto', 'transparent', 'opaque']},  # 284
+  {'anyOf': [2, 98, 99]},  # 285
+  {'type': 'object', 'properties': {'file_id': 0, 'image_url': 0}, 'required': [], 'additionalProperties': False},  # 286
+  {'const': 'gpt-image-1'},  # 287
+  {'const': 'gpt-image-1-mini'},  # 288
+  {'const': 'gpt-image-2'},  # 289
+  {'const': 'gpt-image-2-2026-04-21'},  # 290
+  {'const': 'gpt-image-2.5-sunburst'},  # 291
+  {'const': 'gpt-image-2.5-sunburst-2026-09-08'},  # 292
+  {'const': 'gpt-image-2.5-flare'},  # 293
+  {'const': 'gpt-image-2.5-flare-2026-09-08'},  # 294
+  {'const': 'gpt-image-1.5'},  # 295
+  {'const': 'chatgpt-image-latest'},  # 296
+  {'anyOf': [0, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296]},  # 297
+  {'enum': ['low', 'auto']},  # 298
+  {'const': 'png'},  # 299
+  {'const': 'webp'},  # 300
+  {'const': 'jpeg'},  # 301
+  {'enum': ['png', 'webp', 'jpeg']},  # 302
+  {'const': 'xhigh'},  # 303
+  {'const': 'max'},  # 304
+  {'enum': ['low', 'high', 'auto', 'medium', 'xhigh', 'max']},  # 305
+  {'const': '1024x1024'},  # 306
+  {'const': '1024x1536'},  # 307
+  {'const': '1536x1024'},  # 308
+  {'anyOf': [100, 0, 306, 307, 308]},  # 309
+  {'const': 'image_generation'},  # 310
+  {'type': 'object', 'properties': {'action': 281, 'background': 284, 'input_fidelity': 285, 'input_image_mask': 286, 'model': 297, 'moderation': 298, 'output_compression': 3, 'output_format': 302, 'partial_images': 3, 'quality': 305, 'size': 309, 'type': 310}, 'required': ['type'], 'additionalProperties': False},  # 311
+  {'const': 'local_shell'},  # 312
+  {'type': 'object', 'properties': {'type': 312}, 'required': ['type'], 'additionalProperties': False},  # 313
+  {'type': 'object', 'properties': {'allowed_callers': 132, 'async': 113, 'defer_loading': 113, 'description': 49, 'name': 0, 'output_schema': 134, 'parameters': 123, 'strict': 135, 'type': 136}, 'required': ['name', 'type'], 'additionalProperties': False},  # 314
+  {'anyOf': [242, 314]},  # 315
+  {'type': 'array', 'items': 315},  # 316
+  {'const': 'namespace'},  # 317
+  {'type': 'object', 'properties': {'description': 0, 'name': 0, 'tools': 316, 'type': 317}, 'required': ['description', 'name', 'tools', 'type'], 'additionalProperties': False},  # 318
+  {'anyOf': [137, 162, 164, 172, 200, 232, 242, 244, 251, 253, 272, 276, 278, 311, 313, 318]},  # 319
+  {'type': 'array', 'items': 319},  # 320
+  {'const': 'tool_search_output'},  # 321
+  {'type': 'object', 'properties': {'call_id': 49, 'created_by': 0, 'execution': 126, 'id': 0, 'status': 52, 'tools': 320, 'type': 321}, 'required': ['call_id', 'execution', 'id', 'status', 'tools', 'type'], 'additionalProperties': False},  # 322
+  {'const': 'compaction'},  # 323
+  {'type': 'object', 'properties': {'created_by': 0, 'encrypted_content': 0, 'id': 0, 'type': 323}, 'required': ['encrypted_content', 'id', 'type'], 'additionalProperties': False},  # 324
+  {'anyOf': [2, 3]},  # 325
+  {'type': 'object', 'properties': {'commands': 1, 'max_output_length': 325, 'timeout_ms': 325}, 'required': ['commands', 'max_output_length', 'timeout_ms'], 'additionalProperties': False},  # 326
+  {'type': 'object', 'properties': {'type': 226}, 'required': ['type'], 'additionalProperties': False},  # 327
+  {'anyOf': [2, 327, 229]},  # 328
+  {'const': 'shell_call'},  # 329
+  {'type': 'object', 'properties': {'action': 326, 'call_id': 0, 'caller': 90, 'created_by': 0, 'environment': 328, 'id': 0, 'status': 52, 'type': 329}, 'required': ['action', 'call_id', 'environment', 'id', 'status', 'type'], 'additionalProperties': False},  # 330
+  {'const': 'timeout'},  # 331
+  {'type': 'object', 'properties': {'type': 331}, 'required': ['type'], 'additionalProperties': False},  # 332
+  {'const': 'exit'},  # 333
+  {'type': 'object', 'properties': {'exit_code': 3, 'type': 333}, 'required': ['exit_code', 'type'], 'additionalProperties': False},  # 334
+  {'anyOf': [332, 334]},  # 335
+  {'type': 'object', 'properties': {'created_by': 0, 'outcome': 335, 'stderr': 0, 'stdout': 0}, 'required': ['outcome', 'stderr', 'stdout'], 'additionalProperties': False},  # 336
+  {'type': 'array', 'items': 336},  # 337
+  {'const': 'shell_call_output'},  # 338
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 90, 'created_by': 0, 'id': 0, 'max_output_length': 325, 'output': 337, 'status': 52, 'type': 338}, 'required': ['call_id', 'id', 'max_output_length', 'output', 'status', 'type'], 'additionalProperties': False},  # 339
+  {'const': 'create_file'},  # 340
+  {'type': 'object', 'properties': {'diff': 0, 'path': 0, 'type': 340}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 341
+  {'const': 'delete_file'},  # 342
+  {'type': 'object', 'properties': {'path': 0, 'type': 342}, 'required': ['path', 'type'], 'additionalProperties': False},  # 343
+  {'const': 'update_file'},  # 344
+  {'type': 'object', 'properties': {'diff': 0, 'path': 0, 'type': 344}, 'required': ['diff', 'path', 'type'], 'additionalProperties': False},  # 345
+  {'anyOf': [341, 343, 345]},  # 346
+  {'enum': ['in_progress', 'completed']},  # 347
+  {'const': 'apply_patch_call'},  # 348
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 90, 'created_by': 0, 'id': 0, 'operation': 346, 'status': 347, 'type': 348}, 'required': ['call_id', 'id', 'operation', 'status', 'type'], 'additionalProperties': False},  # 349
+  {'enum': ['completed', 'failed']},  # 350
+  {'const': 'apply_patch_call_output'},  # 351
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 90, 'created_by': 0, 'id': 0, 'output': 49, 'status': 350, 'type': 351}, 'required': ['call_id', 'id', 'status', 'type'], 'additionalProperties': False},  # 352
+  {'minLength': 1},  # 353
+  {'allOf': [0, 353]},  # 354
+  {'type': 'integer', 'minimum': 0},  # 355
+  {'allOf': [3, 355]},  # 356
+  {'const': 'file_citation'},  # 357
+  {'type': 'object', 'properties': {'file_id': 354, 'filename': 354, 'index': 356, 'type': 357}, 'required': ['file_id', 'filename', 'index', 'type'], 'additionalProperties': False},  # 358
+  {'type': 'integer', 'minimum': 1},  # 359
+  {'allOf': [3, 359]},  # 360
+  {'const': 'url_citation'},  # 361
+  {'pattern': '^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 8192},  # 362
+  {'allOf': [0, 362]},  # 363
+  {'type': 'object', 'properties': {'end_index': 360, 'start_index': 356, 'title': 0, 'type': 361, 'url': 363}, 'required': ['end_index', 'start_index', 'title', 'type', 'url'], 'additionalProperties': False},  # 364
+  {'minLength': 1, 'pattern': '^[A-Za-z0-9_-]{1,128}(?![\\s\\S])'},  # 365
+  {'allOf': [0, 365]},  # 366
+  {'minLength': 1, 'pattern': '^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 1024},  # 367
+  {'allOf': [0, 367]},  # 368
+  {'const': 'container_file_citation'},  # 369
+  {'type': 'object', 'properties': {'container_id': 366, 'end_index': 360, 'file_id': 366, 'filename': 368, 'start_index': 356, 'type': 369}, 'required': ['container_id', 'end_index', 'file_id', 'filename', 'start_index', 'type'], 'additionalProperties': False},  # 370
+  {'const': 'file_path'},  # 371
+  {'type': 'object', 'properties': {'file_id': 354, 'index': 356, 'type': 371}, 'required': ['file_id', 'index', 'type'], 'additionalProperties': False},  # 372
+  {'anyOf': [358, 364, 370, 372]},  # 373
+  {'type': 'array', 'items': 373},  # 374
+  {'type': 'array', 'items': 3},  # 375
+  {'type': 'integer', 'minimum': 0, 'maximum': 255},  # 376
+  {'items': 376},  # 377
+  {'allOf': [375, 377]},  # 378
+  {'maximum': 0},  # 379
+  {'allOf': [3, 379]},  # 380
+  {'type': 'object', 'properties': {'bytes': 378, 'logprob': 380, 'token': 0}, 'required': ['bytes', 'logprob', 'token'], 'additionalProperties': False},  # 381
+  {'type': 'array', 'items': 381},  # 382
+  {'type': 'object', 'properties': {'bytes': 378, 'logprob': 380, 'token': 0, 'top_logprobs': 382}, 'required': ['bytes', 'logprob', 'token', 'top_logprobs'], 'additionalProperties': False},  # 383
+  {'type': 'array', 'items': 383},  # 384
+  {'const': 'output_text'},  # 385
+  {'type': 'object', 'properties': {'annotations': 374, 'logprobs': 384, 'text': 0, 'type': 385}, 'required': ['annotations', 'text', 'type'], 'additionalProperties': False},  # 386
+  {'const': 'refusal'},  # 387
+  {'type': 'object', 'properties': {'refusal': 0, 'type': 387}, 'required': ['refusal', 'type'], 'additionalProperties': False},  # 388
+  {'type': 'object', 'properties': {'text': 0, 'type': 233}, 'required': ['text', 'type'], 'additionalProperties': False},  # 389
+  {'type': 'object', 'properties': {'detail': 102, 'file_id': 49, 'image_url': 49, 'prompt_cache_breakpoint': 95, 'type': 118}, 'required': ['detail', 'file_id', 'image_url', 'type'], 'additionalProperties': False},  # 390
+  {'anyOf': [97, 104, 107, 386, 388, 389, 71, 68, 390]},  # 391
+  {'type': 'array', 'items': 391},  # 392
+  {'const': 'commentary'},  # 393
+  {'const': 'final_answer'},  # 394
+  {'anyOf': [2, 393, 394]},  # 395
+  {'const': 'user'},  # 396
+  {'const': 'assistant'},  # 397
+  {'const': 'system'},  # 398
+  {'const': 'developer'},  # 399
+  {'const': 'unknown'},  # 400
+  {'const': 'critic'},  # 401
+  {'const': 'discriminator'},  # 402
+  {'const': 'tool'},  # 403
+  {'enum': ['user', 'assistant', 'system', 'developer', 'unknown', 'critic', 'discriminator', 'tool']},  # 404
+  {'const': 'message'},  # 405
+  {'type': 'object', 'properties': {'content': 392, 'id': 0, 'phase': 395, 'role': 404, 'status': 52, 'type': 405}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 406
+  {'const': 'function_call'},  # 407
+  {'type': 'object', 'properties': {'arguments': 0, 'async': 113, 'call_id': 0, 'caller': 90, 'created_by': 0, 'id': 0, 'name': 0, 'namespace': 0, 'status': 52, 'type': 407}, 'required': ['arguments', 'call_id', 'id', 'name', 'status', 'type'], 'additionalProperties': False},  # 408
+  {'anyOf': [2, 100, 279, 280]},  # 409
+  {'anyOf': [2, 100, 282, 283]},  # 410
+  {'const': 'input'},  # 411
+  {'const': 'output'},  # 412
+  {'enum': ['input', 'output', 'unknown']},  # 413
+  {'type': 'object', 'properties': {'categories': 1, 'moderation_stage': 413}, 'required': ['categories', 'moderation_stage'], 'additionalProperties': False},  # 414
+  {'type': 'object', 'properties': {'code': 49, 'message': 0, 'moderation_details': 414, 'param': 49, 'type': 0}, 'required': ['code', 'message', 'param', 'type'], 'additionalProperties': False},  # 415
+  {'anyOf': [2, 299, 300, 301]},  # 416
+  {'anyOf': [2, 98, 99, 100, 179, 303, 304]},  # 417
+  {'anyOf': [2, 0, 306, 307, 308]},  # 418
+  {'const': 'generating'},  # 419
+  {'enum': ['in_progress', 'completed', 'failed', 'generating']},  # 420
+  {'const': 'image_generation_call'},  # 421
+  {'type': 'object', 'properties': {'action': 409, 'background': 410, 'error': 415, 'id': 0, 'output_format': 416, 'quality': 417, 'result': 49, 'revised_prompt': 49, 'size': 418, 'status': 420, 'type': 421}, 'required': ['id', 'result', 'status', 'type'], 'additionalProperties': False},  # 422
+  {'const': 'additional_tools'},  # 423
+  {'type': 'object', 'properties': {'id': 0, 'role': 404, 'tools': 320, 'type': 423}, 'required': ['id', 'role', 'tools', 'type'], 'additionalProperties': False},  # 424
+  {'const': 'none'},  # 425
+  {'const': 'minimal'},  # 426
+  {'anyOf': [2, 98, 99, 179, 303, 304, 425, 426]},  # 427
+  {'type': 'object', 'properties': {'effort': 427}, 'required': [], 'additionalProperties': False},  # 428
+  {'const': 'json_schema'},  # 429
+  {'type': 'object', 'properties': {'description': 0, 'name': 0, 'schema': 133, 'strict': 135, 'type': 429}, 'required': ['name', 'schema', 'type'], 'additionalProperties': False},  # 430
+  {'anyOf': [234, 430]},  # 431
+  {'type': 'object', 'properties': {'format': 431}, 'required': ['format'], 'additionalProperties': False},  # 432
+  {'const': 'configuration_update'},  # 433
+  {'type': 'object', 'properties': {'id': 0, 'reasoning': 428, 'text': 432, 'type': 433}, 'required': ['id', 'type'], 'additionalProperties': False},  # 434
+  {'type': 'object', 'properties': {'call_id': 0, 'code': 0, 'fingerprint': 0, 'id': 0, 'type': 88}, 'required': ['call_id', 'code', 'fingerprint', 'id', 'type'], 'additionalProperties': False},  # 435
+  {'enum': ['completed', 'incomplete']},  # 436
+  {'const': 'program_output'},  # 437
+  {'type': 'object', 'properties': {'call_id': 0, 'id': 0, 'result': 0, 'status': 436, 'type': 437}, 'required': ['call_id', 'id', 'result', 'status', 'type'], 'additionalProperties': False},  # 438
+  {'const': 'exec'},  # 439
+  {'type': 'object', 'properties': {'command': 1, 'env': 265, 'timeout_ms': 325, 'type': 439, 'user': 49, 'working_directory': 49}, 'required': ['command', 'env', 'type'], 'additionalProperties': False},  # 440
+  {'const': 'local_shell_call'},  # 441
+  {'type': 'object', 'properties': {'action': 440, 'call_id': 0, 'id': 0, 'status': 52, 'type': 441}, 'required': ['action', 'call_id', 'id', 'status', 'type'], 'additionalProperties': False},  # 442
+  {'anyOf': [2, 12, 13, 14]},  # 443
+  {'const': 'local_shell_call_output'},  # 444
+  {'type': 'string', 'minLength': 1},  # 445
+  {'type': 'object', 'properties': {'id': 0, 'output': 0, 'status': 443, 'type': 444, 'call_id': 445}, 'required': ['id', 'output', 'type', 'call_id'], 'additionalProperties': False},  # 446
+  {'type': 'object', 'properties': {'annotations': 123, 'description': 49, 'input_schema': 123, 'name': 0}, 'required': ['input_schema', 'name'], 'additionalProperties': False},  # 447
+  {'type': 'array', 'items': 447},  # 448
+  {'const': 'mcp_list_tools'},  # 449
+  {'type': 'object', 'properties': {'error': 49, 'id': 0, 'server_label': 0, 'tools': 448, 'type': 449}, 'required': ['id', 'server_label', 'tools', 'type'], 'additionalProperties': False},  # 450
+  {'const': 'mcp_approval_request'},  # 451
+  {'type': 'object', 'properties': {'arguments': 0, 'id': 0, 'name': 0, 'server_label': 0, 'type': 451}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 452
+  {'const': 'mcp_approval_response'},  # 453
+  {'type': 'object', 'properties': {'approval_request_id': 0, 'approve': 173, 'id': 0, 'reason': 49, 'type': 453, 'request_id': 0}, 'required': ['approval_request_id', 'approve', 'id', 'type', 'request_id'], 'additionalProperties': False},  # 454
+  {'const': 'mcp_protocol_error'},  # 455
+  {'type': 'object', 'properties': {'code': 3, 'message': 0, 'type': 455}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 456
+  {'const': 'mcp_tool_execution_error'},  # 457
+  {'type': 'object', 'properties': {'content': 123, 'type': 457}, 'required': ['content', 'type'], 'additionalProperties': False},  # 458
+  {'const': 'http_error'},  # 459
+  {'type': 'object', 'properties': {'code': 3, 'message': 0, 'type': 459}, 'required': ['code', 'message', 'type'], 'additionalProperties': False},  # 460
+  {'anyOf': [2, 456, 458, 460]},  # 461
+  {'const': 'calling'},  # 462
+  {'enum': ['in_progress', 'completed', 'incomplete', 'failed', 'calling']},  # 463
+  {'const': 'mcp_call'},  # 464
+  {'type': 'object', 'properties': {'approval_request_id': 49, 'arguments': 0, 'error': 461, 'id': 0, 'name': 0, 'output': 49, 'server_label': 0, 'status': 463, 'type': 464}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 465
+)
+# END generated conversation shapes
+
+
+def _conversation_shape(value, index):
+    """Follow the static, acyclic wire union. Never interpret a supplied schema."""
+    node = _CONVERSATION_NODES[index]
+    if not node:
+        return True  # Arbitrary JSON, including tool-defined payloads.
+    if 'const' in node:
+        return _write_value_matches(value, node['const'])
+    if 'enum' in node and not any(_write_value_matches(value, v) for v in node['enum']):
+        return False
+    if 'anyOf' in node and not any(_conversation_shape(value, i) for i in node['anyOf']):
+        return False
+    if 'allOf' in node and not all(_conversation_shape(value, i) for i in node['allOf']):
+        return False
+    if 'if' in node and _conversation_shape(value, node['if']):
+        return _conversation_shape(value, node['then'])
+    kind = node.get('type')
+    if isinstance(value, Mapping):
+        if kind not in (None, 'object') or any(k not in value for k in node.get('required', ())):
+            return False
+        props = node.get('properties', {})
+        if 'type' in props and 'type' in value and not _conversation_shape(value['type'], props['type']):
+            return False
+        for key, child in value.items():
+            if key == 'type' and key in props:
+                continue
+            rule = props.get(key, node.get('additionalProperties'))
+            if rule is False or (rule is not None and not _conversation_shape(child, rule)):
+                return False
+        return True
+    if isinstance(value, list):
+        if kind not in (None, 'array') or not node.get('minItems', 0) <= len(value) <= node.get('maxItems', len(value)):
+            return False
+        if 'items' in node and not all(_conversation_shape(v, node['items']) for v in value):
+            return False
+        if node.get('uniqueItems') and len(value) != len(set(value)):
+            return False  # The generator restricts this to scalar enums.
+        return 'contains' not in node or any(_conversation_shape(v, node['contains']) for v in value)
+    if isinstance(value, str):
+        if kind not in (None, 'string') or len(value) < node.get('minLength', 0):
+            return False
+        limit = node.get('x-q4t-max-utf8-bytes')
+        if limit is not None and (len(value) > limit or re.search(r'[\ud800-\udfff]', value)
+                                  or len(value.encode()) > limit):
+            return False
+        return 'pattern' not in node or re.fullmatch(node['pattern'], value) is not None
+    if type(value) in (float, int):
+        if kind not in (None, 'number', 'integer') or (type(value) is float and not math.isfinite(value)):
+            return False
+        return ((kind != 'integer' or type(value) is int or value.is_integer())
+                and node.get('minimum', value) <= value <= node.get('maximum', value))
+    return (value is None and kind in (None, 'null')) or (type(value) is bool and kind in (None, 'boolean'))
+
+
 _REFERENCE_BASE64 = re.compile(r'[A-Za-z0-9+/]*={0,2}')
 
 
@@ -4917,43 +5440,8 @@ def _reference_media(part, mask):
     return _reference_data(value, image)
 
 
-# Optional public fields complement _REFERENCE_FIELDS. A stored write is an
-# archive, so names and argument strings need not be executable.
-_WRITE_TOOL_OPTIONAL = {
-    'function_call': ('async', 'caller', 'created_by', 'namespace'),
-    'function_call_output': ('call_id', 'caller', 'created_by', 'name', 'namespace'),
-    'custom_tool_call': ('async', 'caller', 'namespace'),
-    'custom_tool_call_output': ('caller',),
-    'mcp_approval_request': (),
-    'mcp_approval_response': ('reason',),
-}
-
-
-def _write_tool_fields(item, required):
-    kind = item['type']
-    allowed = ('id', 'type', *required, *_WRITE_TOOL_OPTIONAL[kind])
-    if any(k not in allowed for k in item):
-        return False
-    for key in ('arguments', 'input', 'name', 'namespace', 'created_by', 'server_label'):
-        if key in item and not isinstance(item[key], str):
-            return False
-    if kind == 'mcp_approval_request':
-        return True
-    if kind == 'mcp_approval_response':
-        return (isinstance(item['approval_request_id'], str)
-                and item['request_id'] == item['approval_request_id']
-                and type(item['approve']) is bool
-                and (item.get('reason') is None or isinstance(item['reason'], str)))
-    # A function output may omit call_id on input. Storage resolves it before
-    # publishing the result, even when the original call predates this page.
-    if not isinstance(item.get('call_id'), str) or ('async' in item and type(item['async']) is not bool):
-        return False
-    if 'status' in item and item['status'] not in ('completed', 'incomplete', 'in_progress'):
-        return False
-    caller = item.get('caller')
-    return (caller is None or caller == {'type': 'direct'} or
-            (isinstance(caller, Mapping) and set(caller) == {'type', 'caller_id'}
-             and caller['type'] == 'program' and isinstance(caller['caller_id'], str)))
+_WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
+                'mcp_approval_request', 'mcp_approval_response')
 
 
 def _write_tool_pairs(rows):
@@ -4981,64 +5469,28 @@ def _write_tool_pairs(rows):
 
 def _write_reference(item, includes):
     kind = item['type']
-    required = _REFERENCE_FIELDS.get(kind)
-    if required is None or any(name not in item for name in required):
+    shape = _CONVERSATION_SHAPES.get(kind)
+    if shape is None or not _conversation_shape(item, shape):
         return False
-    if kind in _WRITE_TOOL_OPTIONAL and not _write_tool_fields(item, required):
-        return False
-    message = kind == 'message'
-    if message:
-        if (item.get('role') not in ('user', 'assistant', 'developer', 'system', 'unknown',
-                                     'critic', 'discriminator', 'tool')
-                or item.get('phase') not in (None, 'commentary', 'final_answer')):
-            return False
-        parts = item['content']
-    elif kind in ('function_call_output', 'custom_tool_call_output'):
-        parts = item['output']
-    else:
+    # Receipt-specific invariants beyond the generic SDK shapes.
+    if kind == 'mcp_approval_response':
+        return item['request_id'] == item['approval_request_id']
+    if kind == 'function_call_output' and 'call_id' not in item:
+        return False  # Storage resolves the target before publication.
+    if kind not in ('message', 'function_call_output', 'custom_tool_call_output'):
         return True
-    if message and item['status'] not in ('completed', 'incomplete', 'in_progress'):
-        return False
-    if not message and isinstance(parts, str):
+    parts = item['content'] if kind == 'message' else item['output']
+    if isinstance(parts, str):
         return True
-    if not isinstance(parts, list):
-        return False
-    mask = message and 'message.input_image.image_url' not in includes
-    for part in parts:
-        if not isinstance(part, Mapping):
-            return False
-        tag = part.get('type')
-        if 'prompt_cache_breakpoint' in part:
-            point = part['prompt_cache_breakpoint']
-            if (not isinstance(point, Mapping) or point.get('mode') != 'explicit' or
-                    point.get('ttl', '30m') not in ('30m', '12h') or set(point) - {'mode', 'ttl'}):
-                return False
-        if tag in ('input_image', 'input_file'):
-            if not _reference_media(part, mask):
-                return False
-        elif tag == 'input_text' or (message and tag in ('text', 'summary_text', 'reasoning_text', 'output_text')):
-            if not message and set(part) - {'type', 'text', 'prompt_cache_breakpoint'}:
-                return False
-            if not isinstance(part.get('text'), str):
-                return False
-            if tag == 'output_text' and not isinstance(part.get('annotations'), list):
-                return False
-        elif message and tag == 'refusal':
-            if not isinstance(part.get('refusal'), str):
-                return False
-        elif message and tag == 'computer_screenshot':
-            if (part.get('detail') not in ('auto', 'low', 'high', 'original') or
-                    any(k not in part or (part[k] is not None and not isinstance(part[k], str))
-                        for k in ('file_id', 'image_url'))):
-                return False
-        else:
-            return False
-    return True
+    mask = kind == 'message' and 'message.input_image.image_url' not in includes
+    return all(_reference_media(part, mask) for part in parts
+               if part['type'] in ('input_image', 'input_file'))
 
 
 def _write_item_matches(item, source, includes, prior, sealed):
     kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
-    if (kind == 'item_reference' or item['type'] in _WRITE_TOOL_OPTIONAL) and not _write_reference(item, includes):
+    if ((kind == 'item_reference' or item['type'] in _WRITE_TOOLS)
+            and not _write_reference(item, includes)):
         return False
     if kind == 'item_reference':
         # A reference only binds the ID. The public view must still be redacted.

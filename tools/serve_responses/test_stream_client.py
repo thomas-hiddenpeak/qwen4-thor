@@ -87,24 +87,14 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn('q4t_replay_only', request)
 
     def test_referenced_item_fields_follow_the_published_union(self):
-        from pathlib import Path
-        from tools.serve_responses.stream_client import _REFERENCE_FIELDS, _WRITE_TOOL_OPTIONAL
-        path = Path(__file__).resolve().parents[2]/'docs/serve-application-v1.schema.json'
-        defs = json.loads(path.read_bytes())['$defs']
-
-        def resolve(ref):
-            return defs[ref['$ref'].split('/')[-1]]
-
-        variants = resolve(defs['conversation_item']['allOf'][0])['anyOf']
-        required = {}
-        for variant in variants:
-            item = resolve(variant)
-            kind = resolve(item['properties']['type'])['const']
-            required[kind] = tuple(k for k in item['required'] if k not in ('type', 'id'))
-            if kind in _WRITE_TOOL_OPTIONAL:
-                optional = set(item['properties']) - set(item['required']) - {'id', 'type'}
-                self.assertEqual(set(_WRITE_TOOL_OPTIONAL[kind]), optional, kind)
-        self.assertEqual(_REFERENCE_FIELDS, required)
+        from tools.serve_responses import receipt_shapes
+        from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES
+        defs = json.loads(receipt_shapes.SCHEMA.read_bytes())['$defs']
+        roots, nodes = receipt_shapes.graph(defs)
+        self.assertEqual(len(roots), 29)
+        self.assertEqual(_CONVERSATION_SHAPES, roots)
+        self.assertEqual(_CONVERSATION_NODES, tuple(nodes))
+        receipt_shapes.generate(check=True)
 
     def test_reference_requires_real_content_and_requested_source(self):
         from unittest.mock import Mock
