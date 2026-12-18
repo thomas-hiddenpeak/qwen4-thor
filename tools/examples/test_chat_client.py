@@ -19,7 +19,7 @@ from test_deadline_http import DeadlineTests
 
 
 WAV = "UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICAgICAgICAgICAgICAgICAgA=="
-MP3_HEADER = "SUQzAAAAAAAAAAAA"
+MP3_HEADER = "//OYxAAhgG6oP08A"
 USAGE = dict(prompt_tokens=10, completion_tokens=4, total_tokens=14,
              prompt_tokens_details=dict(cached_tokens=3))
 LOOKUP_TOOLS = [dict(type="function", function=dict(name="lookup"))]
@@ -312,6 +312,18 @@ class StoredChatRecovery(unittest.TestCase):
         marker = dict(mode="explicit", ttl="12h")
         audio = dict(type="input_audio", input_audio=dict(data=WAV, format="wav"))
         restore(dict(audio, prompt_cache_breakpoint=marker))
+        prefix = b"ID3\x04\0\x10\0\0\0\1X3DI\x04\0\x10\0\0\0\1"
+        mpeg = client.base64.b64decode(MP3_HEADER)
+
+        def replay(raw):
+            part = dict(format="mp3", data=client.base64.b64encode(raw).decode())
+            restore(dict(type="input_audio", input_audio=part))
+
+        replay(prefix + mpeg)
+        for raw in (prefix, prefix + b"fLaCabcdefghijk", prefix + b"\xff\xf1abcdefghijk",
+                    prefix[:-1] + b"0" + mpeg, b"ID3" + bytes(9)):
+            with self.assertRaises(client.ProtocolError):
+                replay(raw)
         restore(dict(type="file", file=dict(file_id="f-1", filename="资料.pdf")))
         restore(dict(type="file", file=dict(file_data="data:application/pdf;base64,AAA=")))
         for value in ({}, dict(file_id="f", file_data="AQ=="), dict(file_id="f", filename="中"*342),

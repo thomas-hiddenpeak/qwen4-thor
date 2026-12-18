@@ -24,7 +24,7 @@ using media_detail::Runtime;
 struct Pipeline {
   Runtime& api;
   const Request& request;
-  const std::string& source;
+  std::string_view source;
   GstElement* pipeline = nullptr;
   GstElement* convert = nullptr;
   std::atomic<Failure> failure{Failure::kNone};
@@ -37,7 +37,7 @@ struct Pipeline {
   std::atomic<uint64_t> target_frames{UINT64_MAX};
   bool end_seen = false;
 
-  Pipeline(Runtime& runtime, const Request& options, const std::string& bytes)
+  Pipeline(Runtime& runtime, const Request& options, std::string_view bytes)
       : api(runtime), request(options), source(bytes) {}
 
   static void Need(GstAppSrc* src, guint requested, gpointer opaque) noexcept {
@@ -226,6 +226,12 @@ struct Pipeline {
       self.failure = Failure::kCapacity;
     }
   }
+  static void PadsReady(GstElement*, gpointer opaque) noexcept {
+    auto& self = *static_cast<Pipeline*>(opaque);
+    // With no audio pad the unlinked appsink will never receive EOS.
+    if (!self.connected && self.failure == Failure::kNone)
+      self.failure = Failure::kInvalid;
+  }
   void Connect(GstPad* pad) {
     auto* caps = api.gst_pad_get_current_caps_fn(pad);
     if (!caps) {
@@ -246,9 +252,11 @@ struct Pipeline {
       decoder = "opusdec";
     else if (type == "audio/x-vorbis")
       decoder = "vorbisdec";
-    else if (type == "audio/x-flac")
+    else if (type == "audio/x-flac") {
+      // Matroska and Ogg can expose unframed FLAC on a demuxed pad.
+      parser = "flacparse";
       decoder = "flacdec";
-    else if (type == "audio/x-alaw")
+    } else if (type == "audio/x-alaw")
       decoder = "alawdec";
     else if (type == "audio/x-mulaw")
       decoder = "mulawdec";
@@ -320,7 +328,8 @@ struct Pipeline {
 
 Failure Decode(Runtime& api, const Request& request, const std::string& source,
                FileAudioPcm* output) {
-  const auto kind = Detect(source);
+  std::string_view payload;
+  const auto kind = Detect(source, &payload);
   std::vector<const char*> names{"appsrc"};
   bool dynamic = false;
   switch (kind) {
@@ -380,7 +389,7 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
     }
     nodes.push_back(node);
   }
-  Pipeline state{api, request, source};
+  Pipeline state{api, request, payload};
   state.pipeline = pipeline;
   state.convert = nodes[convert_index];
   ScopeExit stop(
@@ -392,7 +401,7 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
                                    &callbacks, &state, nullptr);
   api.g_object_set_fn(
       nodes[0], "stream-type", GST_APP_STREAM_TYPE_RANDOM_ACCESS, "format",
-      GST_FORMAT_BYTES, "size", static_cast<gint64>(source.size()), "block",
+      GST_FORMAT_BYTES, "size", static_cast<gint64>(payload.size()), "block",
       TRUE, "max-bytes", guint64{131072}, nullptr);
   api.g_object_set_fn(nodes.back(), "sync", FALSE, "max-buffers", guint{1},
                       "drop", FALSE, "wait-on-eos", FALSE, nullptr);
@@ -411,6 +420,10 @@ Failure Decode(Runtime& api, const Request& request, const std::string& source,
     api.g_signal_connect_data_fn(nodes[1], "pad-added",
                                  reinterpret_cast<GCallback>(Pipeline::Pad),
                                  &state, nullptr, GConnectFlags(0));
+    api.g_signal_connect_data_fn(
+        nodes[1], "no-more-pads",
+        reinterpret_cast<GCallback>(Pipeline::PadsReady), &state, nullptr,
+        GConnectFlags(0));
   } else {
     auto* raw =
         api.gst_element_get_static_pad_fn(nodes[convert_index - 1], "src");

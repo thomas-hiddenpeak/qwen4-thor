@@ -15,7 +15,7 @@ import { ChatClient, restoreStoredMessages, MAX_EVENT_BYTES, MAX_RESPONSE_BYTES,
 
 const { OpenAI } = loadSdk(process.env.Q4T_NODE_SDK_DIR, process.env.Q4T_NODE_SDK_VERSION);
 const MODEL = 'qwen3.8-flash-next', ID = 'js-unit', HEX = 'a'.repeat(64);
-const WAV = 'UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICAgICAgICAgICAgICAgICAgA==', MP3_HEADER = 'SUQzAAAAAAAAAAAA';
+const WAV = 'UklGRjgAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YRQAAACAgICAgICAgICAgICAgICAgICAgA==', MP3_HEADER = '//OYxAAhgG6oP08A';
 const COUNTS = { prompt_tokens: 10, completion_tokens: 2, total_tokens: 12 };
 const request = stream => makeRequest([{ role: 'user', content: 'q' }], {
   stream, request_id: ID, cancel_token: HEX, max_completion_tokens: 128 });
@@ -197,6 +197,15 @@ test('stored media checks sources and cache markers before replay', () => {
   const marker = { mode: 'explicit', ttl: '12h' };
   const audio = { type: 'input_audio', input_audio: { data: WAV, format: 'wav' } };
   restore({ ...audio, prompt_cache_breakpoint: marker });
+  const prefix = Buffer.from('494433040010000000015833444904001000000001', 'hex');
+  const mpeg = Buffer.from(MP3_HEADER, 'base64');
+  const replay = (...chunks) => restore({ type: 'input_audio',
+    input_audio: { format: 'mp3', data: Buffer.concat(chunks).toString('base64') } });
+  replay(prefix, mpeg);
+  for (const chunks of [[prefix], [prefix, Buffer.from('fLaCabcdefghijk')],
+    [prefix, Buffer.from('fff16270163ffc01484006f9', 'hex')],
+    [prefix.subarray(0, -1), Buffer.from('0'), mpeg], [Buffer.from('ID3'), Buffer.alloc(9)]])
+    assert.throws(() => replay(...chunks), ProtocolError);
   restore({ type: 'file', file: { file_id: 'f-1', filename: '资料.pdf' } });
   restore({ type: 'file', file: { file_data: 'data:application/pdf;base64,AAA=' } });
   for (const file of [{}, { file_id: 'f', file_data: 'AQ==' }, { file_id: 'f', filename: '中'.repeat(342) },

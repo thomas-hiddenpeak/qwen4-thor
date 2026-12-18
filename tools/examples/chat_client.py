@@ -2120,11 +2120,29 @@ def matches_audio_container(data, size, fmt):
         return False
     header = _media_header(data, 0, 12)
     if fmt == "mp3":
-        if header[4:8] == b"ftyp":
-            return False
-        return header.startswith(b"ID3") or (
-            header[0] == 0xff and header[1] & 0xe0 == 0xe0
-            and header[1] & 0xf6 != 0xf0 and header[1] & 0x06 != 0)
+        # ID3 may precede AAC or FLAC too. Skip metadata without decoding it.
+        offset = tags = 0
+        while header.startswith(b"ID3"):
+            tags += 1
+            version, revision, flags = header[3:6]
+            if (tags > 4096 or not 2 <= version <= 4 or revision == 255
+                    or flags & (0xff >> version)):
+                return False
+            length = 0
+            for byte in header[6:10]:
+                if byte & 0x80:
+                    return False
+                length = (length << 7) | byte
+            offset += 10 + length
+            if version == 4 and flags & 0x10:
+                if offset + 10 > size or _media_header(data, offset, 10) != b"3DI" + header[3:10]:
+                    return False
+                offset += 10
+            if offset + 12 > size:
+                return False
+            header = _media_header(data, offset, 12)
+        return (header[4:8] != b"ftyp" and header[0] == 0xff and header[1] & 0xe0 == 0xe0
+                and header[1] & 0xf6 != 0xf0 and header[1] & 0x06 != 0)
     if (header[:4] != b"RIFF" or header[8:] != b"WAVE"
             or _audio_little(header[4:8]) != size - 8):
         return False

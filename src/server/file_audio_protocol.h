@@ -33,7 +33,9 @@ struct Result {
   Failure failure = Failure::kNone;
   uint64_t metadata_bytes = 0, samples = 0;
 };
-Container Detect(std::string_view source);
+// The optional payload borrows source. Only the codec skips leading ID3
+// tags. Source limits and the conversion receipt cover the original bytes.
+Container Detect(std::string_view source, std::string_view* payload = nullptr);
 // Zero is malformed/absent; validates RIFF chunk extents before decoding.
 uint16_t WaveTag(std::string_view source);
 }  // namespace q4t::server::audio_detail

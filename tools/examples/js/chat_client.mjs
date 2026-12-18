@@ -1507,12 +1507,33 @@ function mediaHeader(data, offset, count) {
 // Mirror audio_detail::Detect and WaveTag.
 function matchesAudioContainer(data, size, format) {
   if (size < 12) return false;
-  const header = mediaHeader(data, 0, 12);
+  let header = mediaHeader(data, 0, 12);
   if (format === 'mp3') {
-    if (header.toString('latin1', 4, 8) === 'ftyp') return false;
-    return header.toString('latin1', 0, 3) === 'ID3' ||
-      (header[0] === 0xff && (header[1] & 0xe0) === 0xe0 &&
-        (header[1] & 0xf6) !== 0xf0 && (header[1] & 0x06) !== 0);
+    // ID3 may precede AAC or FLAC too. Only read the framing bytes.
+    let tags = 0, offset = 0;
+    while (header.toString('latin1', 0, 3) === 'ID3') {
+      const version = header[3], flags = header[5];
+      if (++tags > 4096 || version < 2 || version > 4 || header[4] === 255 ||
+          (flags & (0xff >> version))) return false;
+      let length = 0;
+      for (const byte of header.subarray(6, 10)) {
+        if (byte & 0x80) return false;
+        length = (length << 7) | byte;
+      }
+      offset += 10 + length;
+      if (version === 4 && (flags & 0x10)) {
+        if (offset + 10 > size) return false;
+        const footer = mediaHeader(data, offset, 10);
+        if (footer.toString('latin1', 0, 3) !== '3DI' ||
+            !footer.subarray(3).equals(header.subarray(3, 10))) return false;
+        offset += 10;
+      }
+      if (offset + 12 > size) return false;
+      header = mediaHeader(data, offset, 12);
+    }
+    return header.toString('latin1', 4, 8) !== 'ftyp' &&
+      header[0] === 0xff && (header[1] & 0xe0) === 0xe0 &&
+      (header[1] & 0xf6) !== 0xf0 && (header[1] & 0x06) !== 0;
   }
   if (header.toString('latin1', 0, 4) !== 'RIFF' || header.toString('latin1', 8) !== 'WAVE' ||
     header.readUInt32LE(4) !== size - 8) return false;

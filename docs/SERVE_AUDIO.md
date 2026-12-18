@@ -7,6 +7,10 @@
 
 ## 原生音频
 
+[音频来源与首条音轨](evidence/serve-audio-source-routing-20261218/README.md)通过 L2。带 ID3 的 FLAC 和 AAC 现按实际编码解码。无音轨的 MP4、WebM 和 MKV 返回 400。两条音轨中首条为 FLAC 时可保留原语音。一次私有启动的 12 个 TLS 请求通过，5 次转录一致，已存 Chat 保留原音频。rev794 仍需提供无前置标签的录音，事先确认视频有音轨，并避开 Matroska 和 Ogg 中的 FLAC。
+
+Chat 仍只接受 WAV 和 MP3。声明 MP3 时，预检、原生入口和历史读取器均检查标签后的帧头。文件转录还支持前置 ID3 的裸 FLAC 与 ADTS AAC。最多跳过 4,096 个完整的 v2.2、v2.3 或 v2.4 标签，按 [ID3v2.4 结构](https://github.com/id3/ID3v2.4/blob/master/id3v2.40-structure.txt)核对大小与声明的页脚。输入限额、摘要和历史仍按完整原件计算。标签内的字节不参与音频探测。容器按首条音轨解码，后续默认音轨不覆盖它。仅视频轨先到时会等待 [GStreamer 完成分轨](https://gstreamer.freedesktop.org/documentation/gstreamer/gstelement.html#GstElement-no-more-pads)。头部预检不能代替完整解码。
+
 原生转录、词时间戳、完整segment统计、SRT/VTT、VAD切片和说话人
 标注已在[rev296可回退交付](evidence/serve-speaker-delivery-20261118/README.md)。
 支持multipart、JSON/text/SSE、实际usage/logprobs、language/prompt、
