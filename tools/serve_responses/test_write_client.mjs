@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {singleWriteClient} from './write_client.mjs';
+import {recoverBatchWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -86,4 +86,76 @@ test('reject a shared client and refuse to lose the guard on a new copy', () => 
   const view = singleWriteClient(client);
   assert.throws(()=>view.withOptions({maxRetries:2}), /Configure options/);
   assert.throws(()=>singleWriteClient(view), /Configure options/);
+});
+
+const info = {
+  header:'Idempotency-Key', lookup_field:'q4t_replay_only', lookup_value:true,
+  retention_seconds:86400, replay:'current_resource', match:'same_client_key_target_and_body',
+  missing_receipt:'stored_write_outcome_unknown',
+};
+const capabilities = {batches:{endpoint:'/v1/batches', creation_receipt:info}};
+const batch = {input_file_id:'file_'+'a'.repeat(32), endpoint:'/v1/responses', completion_window:'24h'};
+const initial = {...batch, id:'batch_'+'b'.repeat(32), object:'batch', created_at:1, expires_at:86401,
+  status:'validating', request_counts:{total:0, completed:0, failed:0},
+  errors:null, output_file_id:null, error_file_id:null, metadata:null};
+const lookup = reply => recoverBatchWrite(fixture({post:()=>reply}).client, batch, {key:'job', capabilities});
+
+test('invalid lookup does not create a write view', async () => {
+  const client = {withOptions() { assert.fail('opened a write view'); }};
+  for (const field in info) {
+    const caps = {batches:{...capabilities.batches, creation_receipt:{...info, [field]:null}}};
+    await assert.rejects(recoverBatchWrite(client, batch, {key:'job', capabilities:caps}), /unavailable/);
+  }
+  for (const key of [null,'','a,b','a\n',' ','x'.repeat(256),'例']) {
+    await assert.rejects(recoverBatchWrite(client, batch, {key, capabilities}), /Invalid Batch lookup/);
+  }
+  for (const delta of [{q4t_replay_only:false}, {toJSON:()=>batch}, {input_file_id:'../x'},
+    {endpoint:'/batches'}, {completion_window:'1h'}, {metadata:{x:1}}, {metadata:{a:'x'.repeat(513)}},
+    {metadata:Object.fromEntries(Array.from({length:17}, (_,i)=>[i,'']))}, {metadata:{'\udfff':'x'}},
+    {output_expires_after:null}, ...[true,3599,3600.1,2592001].map(seconds=>({
+      output_expires_after:{anchor:'created_at', seconds}}))]) {
+    await assert.rejects(recoverBatchWrite(client, {...batch, ...delta}, {key:'job', capabilities}), /Invalid/);
+  }
+});
+
+test('send a detached snapshot of the original body with the lookup marker', async () => {
+  const metadata = {['📋'.repeat(64)]:'📝'.repeat(512)};
+  const request = {...batch, metadata, output_expires_after:{anchor:'created_at', seconds:2592000}};
+  const signal = new AbortController().signal;
+  const key = '!'.repeat(255);
+  const {client} = fixture({post(path, options) {
+    assert.equal(path, '/batches');
+    assert.equal(options.signal, signal);
+    assert.deepEqual(options.headers, {'Idempotency-Key':key});
+    assert.deepEqual(options.body, {...request, q4t_replay_only:true});
+    assert.notEqual(options.body.metadata, metadata);
+    assert.notEqual(options.body.output_expires_after, request.output_expires_after);
+    return {...initial, metadata};
+  }});
+  assert.deepEqual(await recoverBatchWrite(client, request, {key, capabilities, signal}), {...initial, metadata});
+  assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
+});
+
+test('cancel during finalization and preserve partial capacity failure', async () => {
+  const cancelling = {...initial, model:'q4t', in_progress_at:2, request_counts:{total:1, completed:1, failed:0},
+    status:'cancelling', finalizing_at:3, cancelling_at:4};
+  assert.equal(await lookup(cancelling), cancelling);
+  assert.equal((await lookup({...cancelling, status:'finalizing'})).cancelling_at, 4);
+  const error = {code:'batch_output_capacity_exceeded', line:1, message:'full'};
+  const failed = {...cancelling, status:'failed', failed_at:5, errors:{object:'list', data:[error]}};
+  assert.equal(await lookup(failed), failed);
+  for (const invalid of [{...initial, model:false}, {...initial, cancelling_at:2},
+    {...cancelling, status:'completed', completed_at:5, output_file_id:'file_'+'c'.repeat(32)},
+    {...failed, errors:{object:'list', data:[{...error, line:2}]}},
+    {...failed, errors:{object:'list', data:[{...error, code:'conflict'}]}}]) {
+    await assert.rejects(lookup(invalid), /Inconsistent/);
+  }
+});
+
+test('forward an interrupted lookup without a second attempt', async () => {
+  const failure = new Error('outcome unknown');
+  let calls = 0;
+  const {client} = fixture({post() { ++calls; throw failure; }});
+  await assert.rejects(recoverBatchWrite(client, batch, {key:'job', capabilities}), err=>err === failure);
+  assert.equal(calls, 1);
 });

@@ -42,6 +42,8 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 ### 按操作选择恢复方式
 
+[Batch 单次查回](evidence/serve-sdk-batch-receipts-20261218/README.md)可配合 rev794 使用。Python 同步、异步及 Node 客户端用原键和原请求核对当前任务。六版 SDK 的 1,150 组新旧对照中，390 次异常回执误收已修正。[调用示例](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)会核对服务能力、任务、计数、文件和用量。返回原始 Batch 对象，调用者仍须按任务状态处理失败和部分文件。
+
 [SDK 专用方法](evidence/serve-sdk-session-resources-20261218/README.md)在 660 个写操作与版本组合中覆盖索引声明的全部 479 个专用入口。另 133 个仅有通用方法，48 个属于索引外扩展。本次 L1 复用实机回包，新增断线重试 197 组、带键查回 250 组，另有 32 次本机入口转发。127 组回放与原探针的正文或 Beta 不同，单独标记。查回请求保留原始目标、键和字段，并设置布尔值为真的 q4t_replay_only。两个旧版 Realtime 签发方法带有 assistants=v2，原生和可选入口都会移除该无关请求头。保留不同来源的验证边界。rev794 继续关闭自动写重试和跳转。后续核对流式和故障组合，本次无需发行。
 
 [ChatKit 浏览器](evidence/serve-chatkit-browser-retry-20261218/README.md)对 12 类写操作和直接上传拦截带计数的重试，三类读取和转写保持原行为。六版 SDK 的 20 次真实丢包未重复写入。旧请求没有覆盖新标题。流式回答与分页读回均为 794。rev794 使用方须关闭写重试与自动跳转。首次请求丢失确认时先核对线程和附件状态。已预约文件的 PUT 仍由一次性上传凭据控制。
@@ -52,11 +54,11 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 [技能、容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)在暂存数据或改变状态前拦截带正数计数的重试。首次写入成功后模拟断线，六版 SDK 的 100 组重试均在 409 后停止，迟到的更新和删除保留了默认版本 2。其中 90 组为专用方法，Python 2.8.1 的 10 组技能调用为通用方法。Python 2.33.0 上传技能 ZIP 时用单元素列表传 files，单个元组会丢失文件。rev794 对这 10 个操作须关闭 SDK 和代理自动重试。
 
-[写入恢复矩阵](evidence/serve-sdk-session-resources-20261218/matrix.csv)现有 2,744 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,297 行，新增[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)共 447 组。[其他 40 项应用写入](evidence/serve-sdk-registry-resources-20261218/README.md)中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。
+[写入恢复矩阵](evidence/serve-sdk-batch-receipts-20261218/matrix.csv)现有 2,774 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。原 2,744 行完整保留，包含[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)的 447 组。另列 30 条 Batch 离线查回，计数均为 0。[其他 40 项应用写入](evidence/serve-sdk-registry-resources-20261218/README.md)中，13 项六版都有专用方法，23 项仅较新三版有，4 项提示词操作只保留通用调用证据。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。
 
 上述 40 项的专用方法中，185 组 POST 使用与原生探针不同的正文，标为 `offline_variant`。另有 30 组零字节 POST 经原生和可选 nginx 入口转发至 CPU 后端，收到 409 后均停止重试。
 
-在这 110 个操作中，15 个同时声明键与计数，95 个只声明计数。Batch 和 Evals 的既有观察未记录计数。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。删除 Agent 会话或工件、预热环境和写入工作区时的[原生 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)另列。
+在这 110 个操作中，15 个同时声明键与计数，95 个只声明计数。Batch 和 Evals 的早期 TLS 观察没有记录计数，后续 SDK 回放另列。设备 rev794 对这些操作须关闭 SDK 和代理自动重试。只有同版入口与引擎一起更新后才有新保护。删除 Agent 会话或工件、预热环境和写入工作区时的[原生 TLS 观测](evidence/serve-agent-workspace-retry-20261218/README.md)另列。
 
 [可选网关](evidence/serve-gateway-write-headers-20261218/README.md)可独立配置。无状态 Chat 或 Responses 仍可能再次执行。使用项目生成的独立或受管理 nginx 配置时，需要用同版模板重新生成。自有网关保留请求的 `Idempotency-Key` 和 `X-Stainless-Retry-Count`、原始查询串及响应的 `X-Should-Retry`。
 
