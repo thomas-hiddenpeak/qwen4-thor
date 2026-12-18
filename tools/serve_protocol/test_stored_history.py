@@ -240,6 +240,30 @@ class StoredMessageProjection(unittest.TestCase):
                         bad = dict(row, original_content_parts=malformed)
                         self.assertTrue(list(check.iter_errors(dict(page, data=[bad]))))
 
+    def test_stored_files_count_typed_sources_once_before_video_projection(self):
+        document = deepcopy(self.document)
+        options = document['$defs']['stored_chat_messages']['properties']['data']['x-q4t-file-sources']
+        self.assertEqual(options, dict(source='stored', limit=32, max_bytes=50000000))
+        pdf = dict(type='file', file=dict(file_data='JVBERi0='))
+        image = dict(type='image_url', image_url=dict(url='YQ=='))
+        video = dict(type='video_frames', video_frames=['YQ==', 'YQ=='])
+        first = dict(id='msg_1', role='user', content=None, content_parts=[image, image, pdf],
+                     original_content_parts=[video, pdf])
+        last = dict(id='msg_2', role='user', content=None, content_parts=[image])
+        page = dict(object='list', data=[first, last], first_id='msg_1', last_id='msg_2', has_more=False)
+        for field in ('content_parts', 'original_content_parts'):
+            with self.subTest(source=field):
+                last[field] = [image]
+                options['max_bytes'] = 6
+                check = Validator(dict(document, **{'$ref': '#/$defs/stored_chat_messages'}))
+                check.validate(page)
+                options['max_bytes'] = 5
+                error, = check.iter_errors(page)
+                self.assertEqual(list(error.absolute_path), ['data', 1, field, 0, 'image_url', 'url'])
+        # A type inferred only during public projection was never a FileExpansion source.
+        last['original_content_parts'] = [dict(image_url='YQ==')]
+        check.validate(page)
+
     def test_stored_audio_checks_original_once_and_rejects_non_users(self):
         audio = dict(type='input_audio', input_audio=dict(format='mp3',data='//OYxAAhgG6oP08A'))
         row = dict(id='msg_1', role='user', content=None, content_parts=[audio]*4,

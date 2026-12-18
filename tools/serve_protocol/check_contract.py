@@ -313,6 +313,17 @@ def response_media(validator, kind, part, schema):
             yield ValidationError("invalid file base64", path=["file_data"])
 
 
+def inline_image_bytes(url):
+    """Known bytes in a typed Chat image. Visual validation checks the encoding."""
+    if not isinstance(url, str) or url.startswith(("https://", "http://")):
+        return 0
+    # The URL may be a bare Base64 string. Do not copy, decode or rescan
+    # the payload while counting it, including on a stored page.
+    start = url.find(",", 5, 32) + 1 if url.startswith("data:") else 0
+    padding = int(url.endswith("=")) + int(url.endswith("=="))
+    return max(0, (len(url) - start) // 4 * 3 - padding)
+
+
 def file_sources(validator, options, messages, schema):
     """Check the source before rendering. Only the server can resolve file IDs."""
     if not isinstance(messages, list):
@@ -335,18 +346,27 @@ def file_sources(validator, options, messages, schema):
             if count > options["limit"]:
                 yield ValidationError("file source capacity exceeded", path=path)
                 return
+            # FileExpansion uses one source budget for typed images and PDFs.
+            # A video expands into public images only after source admission.
             if part["type"] == "image_url":
-                continue  # Image acquisition has its own validation path.
-            if message.get("role") != "user":
-                yield ValidationError("file input requires a user message", path=path)
-                return
-            try:
-                remaining -= chat_file_size(part.get("file"))
-            except ProtocolError as error:
-                yield ValidationError(str(error), path=path + ["file"])
-                return
+                path.append("image_url")
+                image = part.get("image_url")
+                if isinstance(image, dict):
+                    path.append("url")
+                    image = image.get("url")
+                remaining -= inline_image_bytes(image)
+            else:
+                if message.get("role") != "user":
+                    yield ValidationError("file input requires a user message", path=path)
+                    return
+                try:
+                    remaining -= chat_file_size(part.get("file"))
+                except ProtocolError as error:
+                    yield ValidationError(str(error), path=path + ["file"])
+                    return
+                path.extend(["file", "file_data"])
             if remaining < 0:
-                yield ValidationError("file input shared budget exceeded", path=path + ["file", "file_data"])
+                yield ValidationError("file input shared budget exceeded", path=path)
                 return
 
 

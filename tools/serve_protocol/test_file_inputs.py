@@ -46,6 +46,39 @@ class ChatFileContract(unittest.TestCase):
         error = next(Validator(schema).iter_errors(split))
         self.assertEqual(list(error.absolute_path), ['messages', 1, 'content', 0, 'file', 'file_data'])
 
+    def test_inline_images_share_pdf_budget_across_messages(self):
+        pdf = dict(type='file', file=dict(file_data='JVBERi0='))
+        remote = dict(type='image_url', image_url=dict(url='https://example.invalid/i.png'))
+        ref = dict(type='file', file=dict(file_id='file_1'))
+        for size, data in [(1, 'YQ=='), (2, 'YWI='), (3, 'YWJj')]:
+            for url in (data, 'data:image/jpeg;base64,' + data):
+                for value, suffix in [(url, []), (dict(url=url), ['url'])]:
+                    image = dict(type='image_url', image_url=value)
+                    for first, last, field in [(image, pdf, ['file', 'file_data']),
+                                               (pdf, image, ['image_url', *suffix])]:
+                        with self.subTest(size=size, value=value, field=field):
+                            schema = vision_schema()
+                            options = schema['properties']['messages']['x-q4t-file-sources']
+                            body = dict(messages=[dict(role='user', content=[first, remote, ref]),
+                                                  dict(role='user', content=[last])])
+                            options['max_bytes'] = 5 + size
+                            Validator(schema).validate(body)
+                            options['max_bytes'] -= 1
+                            error, = Validator(schema).iter_errors(body)
+                            self.assertEqual(list(error.absolute_path),
+                                             ['messages', 1, 'content', 0, *field])
+
+    def test_repeated_images_charge_each_occurrence_and_keep_source_order(self):
+        schema = vision_schema()
+        options = schema['properties']['messages']['x-q4t-file-sources']
+        options['max_bytes'] = 2
+        image = dict(type='image_url', image_url='data:image/png;base64,YQ==')
+        row = dict(role='user', content=[image, image])
+        Validator(schema).validate(dict(messages=[row]))
+        row['content'].append(image)
+        error, = Validator(schema).iter_errors(dict(messages=[row]))
+        self.assertEqual(list(error.absolute_path), ['messages', 0, 'content', 2, 'image_url'])
+
     def test_pdf_source_exclusivity_and_role(self):
         validator = Draft202012Validator(vision_schema())
         request = {'messages': [{'role': 'user', 'content': [

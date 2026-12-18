@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+[Chat 图片与 PDF 的共享预算](../../docs/evidence/serve-chat-history-media-budgets-20261218/README.md)已通过 L1。显式声明的内联图片和 PDF 按原始字节计入同一个 50,000,000 字节上限。视频展开的展示帧不会重复计入。远程地址、文件 ID 的实际字节数与部署方收紧的额度仍由服务端检查。使用同版 Validator 执行 x-q4t-file-sources。读回时只核对当前页，优先使用 original_content_parts。OpenAPI 联合类型的超额字段位置见 ValidationError.context。
+
 使用 `load_validators()["response_compact"]` 检查压缩请求。[旧版 MCP 字符串错误](../../docs/evidence/serve-sealed-mcp-input-20261217/README.md)只有在失败调用之后还有带密文的压缩条目时才能恢复。保留原始输入，勿把合成密文用于续答。
 
 检查[会话创建和追加](../../docs/evidence/serve-conversation-batch-results-20261217/README.md)可用 `conversation_create` 和 `conversation_items_create`。有完整历史或原始调用记录时再用 `validate_stored_results`。返回 `False` 表示仍需原生服务解析，历史未知时请勿传入空列表。

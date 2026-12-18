@@ -107,6 +107,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 ## 已核验的源码与独立客户端
 
+[Chat 图片与 PDF 的共享预算](evidence/serve-chat-history-media-budgets-20261218/README.md)已通过 L1。显式声明的内联图片和 PDF 按原始字节计入同一个 50,000,000 字节上限。视频展开的展示帧不会重复计入。99 次判定均与原生来源检查一致，修复 44 次误收，113 项回归通过。更新仓库内配套校验器即可，独立包和 rev794 不变。远程地址、文件 ID 的实际字节数与部署方收紧的额度仍由服务端检查。可独立取用，复核单份回执约 1 分钟。
+
 **Assistants 文件标注**　独立包 `c27d2eaf93ed` 的 [Assistants 流式读取器](evidence/serve-assistant-file-integrity-20261218/README.md)会拒绝普通正文冒充文件引用、无效文件 ID 和重复标注。六版 SDK 的 210 组对照修正 130 次误收，590 次历史回放结果一致，484 项测试通过。旧式空标注必须紧接对应文件标记。允许同一文件在不同位置出现。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
 
 **Responses 文件检索**　独立包 `d2d0161eb736` 的 [Responses 文件检索](evidence/serve-file-search-identity-20261218/README.md)会拒绝无效文件 ID，以及同一响应内对同一文件的冲突命名。六版 SDK 的 156 组对照修复 72 次误收，480 项回归通过。隐藏结果时仍核对标记和名称。核查引用是否来自先前命中需要选择 `file_search_call.results`。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
