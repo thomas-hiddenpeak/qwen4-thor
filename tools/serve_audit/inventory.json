@@ -5103,7 +5103,7 @@
     "src/server/vector_index.cpp": "32d944cde078a73951c18e5b15c72576d836858c0f8b3b37e7ea40a2ce71df0f",
     "src/server/vector_ingestion.cpp": "78faf40161a72cc6d1048be2492abdefb732b9510ea0e584ce4c89374f965f99",
     "src/server/vector_ingestion_state.cpp": "1867446631c51e8f94f5e599e152108fe20793175d2974e21666a5ff6d2e528d",
-    "src/server/vector_jobs.cpp": "658e24acec0647ef5bda84b8ef0daa455331ebf9cae47d0b13c4aa93a5d31e4f",
+    "src/server/vector_jobs.cpp": "571bd9b903ced1c80e08d7b489c6f814950c91626509e5e1d235411bc4fe9521",
     "src/server/vector_query_rewrite.cpp": "4bbe453babee944abcc9059a1319f6e1a971ea70902e00c3eca03671fc061731",
     "src/server/vector_search_api.cpp": "95bb26212cf32231280aa3df4562d22f7264322d16d9b4259d4df58d14a752c8",
     "src/server/vector_search_corpus.cpp": "1dc77fe2dc7e72aff630ba277d059af9ca16563c135fa4b8c8bdb69bb0a14925",

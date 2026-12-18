@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[向量入库的分词后复查](evidence/serve-vector-ingestion-recheck-20261218/README.md)通过 L2。余量在准备期间跌破要求时，任务等待且模型计费为零。同一客户仍可使用 Chat，恢复后原任务只执行一次。rev794 仍应避开低余量时段导入。
+
 独立包 `d2d0161eb736` 的 [Responses 文件检索](evidence/serve-file-search-identity-20261218/README.md)会拒绝无效文件 ID，以及同一响应内对同一文件的冲突命名。六版 SDK 的 156 组对照修复 72 次误收，480 项回归通过。可配合 rev794 使用，设备包未替换。
 
 [向量内容与检索](evidence/serve-vector-search-memory-20261218/README.md)通过 L2。低余量下，三次大读取在调用模型前返回 503，过滤无匹配仍成功，另一客户的 Chat 回答 42。恢复后内容和命中结果逐字节一致。rev794 仍需限制语料规模和同时检索数。

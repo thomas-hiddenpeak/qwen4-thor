@@ -5728,7 +5728,8 @@
         "evidence/serve-sdk-chat-receipts-20261218/README.md",
         "evidence/serve-chat-citation-history-20261218/README.md",
         "evidence/serve-vector-search-memory-20261218/README.md",
-        "evidence/serve-file-search-identity-20261218/README.md"
+        "evidence/serve-file-search-identity-20261218/README.md",
+        "evidence/serve-vector-ingestion-recheck-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10583,7 +10584,8 @@
         "evidence/serve-file-resource-retry-20261218/README.md",
         "evidence/serve-vector-page-memory-20261218/README.md",
         "evidence/serve-vector-search-memory-20261218/README.md",
-        "evidence/serve-file-search-identity-20261218/README.md"
+        "evidence/serve-file-search-identity-20261218/README.md",
+        "evidence/serve-vector-ingestion-recheck-20261218/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -17115,7 +17117,8 @@
         "evidence/serve-combined-delivery-20261217/registration/conditions.json",
         "evidence/serve-file-list-memory-20261217/README.md",
         "evidence/serve-vector-page-memory-20261218/README.md",
-        "evidence/serve-vector-search-memory-20261218/README.md"
+        "evidence/serve-vector-search-memory-20261218/README.md",
+        "evidence/serve-vector-ingestion-recheck-20261218/README.md"
       ],
       "release": null,
       "plan": "SERVE_RESOURCE_DOMAIN_2026-11-12.md",
@@ -18635,7 +18638,8 @@
         "evidence/serve-sdk-chat-receipts-20261218/README.md",
         "evidence/serve-chat-citation-history-20261218/README.md",
         "evidence/serve-vector-search-memory-20261218/README.md",
-        "evidence/serve-file-search-identity-20261218/README.md"
+        "evidence/serve-file-search-identity-20261218/README.md",
+        "evidence/serve-vector-ingestion-recheck-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21114,7 +21118,8 @@
         "evidence/serve-sdk-chat-receipts-20261218/README.md",
         "evidence/serve-chat-citation-history-20261218/README.md",
         "evidence/serve-vector-search-memory-20261218/README.md",
-        "evidence/serve-file-search-identity-20261218/README.md"
+        "evidence/serve-file-search-identity-20261218/README.md",
+        "evidence/serve-vector-ingestion-recheck-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -32486,7 +32491,8 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-vector-page-memory-20261218/change-validation.json",
-        "remaining": "On rev794 limit page sizes and schedule imports with adequate headroom. Verify both admission errors, wait state and one ingestion on the next combined release."
+        "remaining": "On rev794 limit page sizes and schedule imports with adequate headroom. Verify both admission errors, wait state and one ingestion on the next combined release. Include pressure after tokenization, zero-cost cancellation and single-attempt completion under the original claim.",
+        "post_tokenization_check": "evidence/serve-vector-ingestion-recheck-20261218/change-validation.json"
       },
       {
         "condition": "Require shared memory admission for vector content, multi-store search and ranking before model work.",
@@ -37813,6 +37819,21 @@
           "paired_client_checks": 156,
           "sdk_versions": 6,
           "invalid_accepts_fixed": 72,
+          "installed": false,
+          "whole_task_complete": false
+        },
+        "vector_ingestion_recheck": {
+          "level": 2,
+          "evidence": "evidence/serve-vector-ingestion-recheck-20261218/README.md",
+          "verification": "evidence/serve-vector-ingestion-recheck-20261218/change-validation.json",
+          "source_base": "1d66297dde328fc5748b3888e6833200022cea2a",
+          "registered_revision": 794,
+          "device": "gpu-lease",
+          "model_starts": 1,
+          "tls_requests": 6,
+          "source_mutations": 41,
+          "native_tests": 20,
+          "prior_failures": 2,
           "installed": false,
           "whole_task_complete": false
         }
