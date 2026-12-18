@@ -2216,6 +2216,38 @@ test('Assistant file paths use Unicode positions and snapshots survive SDK mutat
   await assert.rejects(readAssistantMessages(events), /Assistant annotation/);
 });
 
+test('Assistant citations bind matching deltas to the native file marker', async () => {
+  const marker = '[file:file_x]';
+  const end = 1 + marker.length;
+  const ref = { type: 'file_citation', start_index: 1, end_index: end, text: marker,
+    file_citation: { file_id: 'file_x' } };
+  const point = { ...ref, start_index: end, text: '' };
+  const later = { ...ref, start_index: end, end_index: end + marker.length };
+  function read(...refs) {
+    const events = annotatedAssistant();
+    events[1].data.delta.content[1].text.value = marker.repeat(2);
+    events[2].data.delta.content[0].text.annotations = refs.map((r, index) => ({ ...r, index }));
+    events[3].data.content[0].text = { value: '😀' + marker.repeat(2), annotations: refs };
+    return readAssistantMessages(events);
+  }
+  assert.equal((await read(later, point)).length, 1);
+  for (const refs of [[ref, ref], [point, ref], [{ ...point, start_index: 1, end_index: 1 }],
+    [{ ...point, file_citation: { file_id: 'file_y' } }],
+    [{ ...ref, start_index: 2, text: marker.slice(1) }]]) {
+    await assert.rejects(read(...refs), /Assistant/);
+  }
+});
+
+test('Assistant matching invalid file paths are rejected', async () => {
+  for (const key of ['thread_a', 'file_a/b', 'file_' + 'x'.repeat(124)]) {
+    const events = annotatedAssistant();
+    for (const part of [events[2].data.delta.content[0], events[3].data.content[0]]) {
+      part.text.annotations[0].file_path.file_id = key;
+    }
+    await assert.rejects(readAssistantMessages(events), /Assistant/);
+  }
+});
+
 test('Assistant fragments stay with their message and part across interleaving', async () => {
   const first = annotatedAssistant();
   const second = annotatedAssistant('two', 'x');

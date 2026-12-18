@@ -5330,8 +5330,10 @@ def _assistant_annotation(ref):
     if (kind not in ('file_citation', 'file_path') or not _valid_sequence(start)
             or not _valid_sequence(end) or not isinstance(label, str) or end - start != len(label)):
         raise ValueError('Invalid Assistant file annotation')
-    file_id = _assistant_id(_field(_field(ref, kind), 'file_id'))
-    if kind == 'file_citation' and label.startswith('[file:') and label != '[file:' + file_id + ']':
+    file_id = _field(_field(ref, kind), 'file_id')
+    if not _search_file_id(file_id) or (kind == 'file_path' and not label):
+        raise ValueError('Invalid Assistant annotation file reference')
+    if kind == 'file_citation' and label and label != '[file:' + file_id + ']':
         raise ValueError('Assistant citation differs from its file marker')
     return kind, file_id, start, end, label
 
@@ -5401,11 +5403,20 @@ class _AssistantContent:
                 raise ValueError('Assistant message differs from streamed content')
             if not isinstance(annotations, list) or len(annotations) != len(refs):
                 raise ValueError('Missing or extra Assistant annotations')
+            positions = set()
             for index, ref in enumerate(annotations):
                 entry = _assistant_annotation(ref)
-                _, _, start, end, label = entry
+                annotation, file_id, start, end, label = entry
                 if refs.get(index) != entry or end > len(value) or value[start:end] != label:
                     raise ValueError('Assistant annotation differs from stream or text')
+                # Older messages store only the position after the native marker.
+                if annotation == 'file_citation' and not label:
+                    if not value.endswith('[file:' + file_id + ']', 0, end):
+                        raise ValueError('Invalid Assistant citation position')
+                position = (annotation, end if annotation == 'file_citation' else start)
+                if position in positions:
+                    raise ValueError('Duplicate Assistant file annotation')
+                positions.add(position)
 
 
 class _AssistantMessages:

@@ -3427,6 +3427,37 @@ class AssistantMessageTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, 'Assistant annotation'):
             read_assistant_messages(events)
 
+    def test_native_citations_bind_matching_deltas_to_the_file_marker(self):
+        marker = '[file:file_x]'
+        end = 1 + len(marker)
+        ref = dict(type='file_citation', start_index=1, end_index=end, text=marker,
+                   file_citation=dict(file_id='file_x'))
+        point = dict(ref, start_index=end, text='')
+        later = dict(ref, start_index=end, end_index=end+len(marker))
+
+        def read(*refs):
+            events = self.annotated()
+            events[1]['data']['delta']['content'][1]['text']['value'] = marker * 2
+            events[2]['data']['delta']['content'][0]['text']['annotations'] = [
+                dict(r, index=i) for i, r in enumerate(refs)]
+            events[3]['data']['content'][0]['text'] = dict(value='😀'+marker*2, annotations=list(refs))
+            return read_assistant_messages(events)
+
+        self.assertEqual(len(read(later, point)), 1)
+        for refs in ([ref, ref], [point, ref], [dict(point, start_index=1, end_index=1)],
+                     [dict(point, file_citation=dict(file_id='file_y'))],
+                     [dict(ref, start_index=2, text=marker[1:])]):
+            with self.subTest(refs=refs), self.assertRaisesRegex(ValueError, 'Assistant'):
+                read(*refs)
+
+    def test_matching_invalid_file_paths_are_rejected(self):
+        for key in ('thread_a', 'file_a/b', 'file_' + 'x' * 124):
+            events = self.annotated()
+            for part in (events[2]['data']['delta']['content'][0], events[3]['data']['content'][0]):
+                part['text']['annotations'][0]['file_path']['file_id'] = key
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'Assistant'):
+                read_assistant_messages(events)
+
     def test_message_fragments_are_scoped_by_message_and_part(self):
         events = self.annotated()
         other = deepcopy(events)
