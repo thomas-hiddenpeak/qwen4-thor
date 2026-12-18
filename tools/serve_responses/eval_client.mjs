@@ -59,7 +59,8 @@ function checkedGrade(grade, path) {
 }
 
 function checkedRun(value) {
-  fields(value, ['eval_id', 'report_url', 'status'], isString);
+  fields(value, ['eval_id', 'report_url'], isString);
+  expect(['queued', 'in_progress', 'completed', 'failed', 'canceled'].includes(value.status), 'status');
   expect(record(value.data_source), 'data_source');
   expect(record(value.result_counts), 'result_counts');
   const counts = value.result_counts;
@@ -70,9 +71,18 @@ function checkedRun(value) {
     expect(value[key] === null || isString(value[key]), key);
   }
   if (value.per_model_usage !== null) {
+    // Sampling, graders and embeddings share a per-model aggregate. Calls
+    // can be committed before the corresponding result becomes visible.
+    const names = new Set();
     rows(value.per_model_usage, 'per_model_usage', (usage, path) => {
-      expect(isString(usage.model_name), path + 'model_name');
-      fields(usage, ['invocation_count', ...tokenCounts], Number.isInteger, path);
+      const name = usage.model_name;
+      expect(isString(name) && name.length && !names.has(name) &&
+        (!Object.hasOwn(usage, 'run_model_name') || usage.run_model_name === name), path + 'model_name');
+      names.add(name);
+      fields(usage, ['invocation_count', ...tokenCounts], isCount, path);
+      expect(usage.invocation_count > 0, path + 'invocation_count');
+      expect(usage.total_tokens === usage.prompt_tokens + usage.completion_tokens, path + 'total_tokens');
+      expect(usage.cached_tokens <= usage.prompt_tokens, path + 'cached_tokens');
     });
   }
   if (value.per_testing_criteria_results !== null) {
@@ -95,7 +105,8 @@ function checkedResource(kind, value) {
   expect(isString(value.id) && value.id.length > 0, 'id');
   expect(Number.isInteger(value.created_at), 'created_at');
   if (kind === 'eval.run.output_item') {
-    fields(value, ['run_id', 'eval_id', 'status'], isString);
+    fields(value, ['run_id', 'eval_id'], isString);
+    expect(['pass', 'fail', 'error'].includes(value.status), 'status');
     expect(Number.isInteger(value.datasource_item_id), 'datasource_item_id');
     expect(record(value.datasource_item), 'datasource_item');
     checkedSample(value.sample);

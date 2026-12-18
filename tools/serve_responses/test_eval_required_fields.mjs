@@ -65,6 +65,7 @@ const run = rows['eval.run'].reply;
 const pathError = path => error => error instanceof TypeError &&
   error.message === 'Invalid Evals response field ' + path;
 const invalidItems = [
+  [{...item, status:'other'}, 'status'],
   [{...item, datasource_item_id: '0'}, 'datasource_item_id'],
   [{...item, created_at: 1.5}, 'created_at'],
   [{...item, datasource_item: []}, 'datasource_item'],
@@ -82,7 +83,22 @@ for (const [candidate, path] of invalidItems) {
   await assert.rejects(get('eval.run.output_item', candidate), pathError(path));
   await assert.rejects(getPage(candidate), pathError(path));
 }
+const embed = {model_name:'embedding', invocation_count:2, prompt_tokens:17,
+  cached_tokens:17, completion_tokens:0, total_tokens:17};
+const sample = {...embed, model_name:'sample', completion_tokens:1, total_tokens:18};
+for (const usage of [[], [sample, embed], [{...embed, future_field:true}]]) {
+  const mixed = {...run, per_model_usage:usage};
+  assert.deepEqual(await get('eval.run', mixed), mixed);
+}
 const invalidRuns = [
+  [{...run, status:'other'}, 'status'],
+  [{...run, per_model_usage:[sample, sample]}, 'per_model_usage[1].model_name'],
+  [{...run, per_model_usage:[{...embed, run_model_name:'other'}]}, 'per_model_usage[0].model_name'],
+  [{...run, per_model_usage:[{...embed, model_name:''}]}, 'per_model_usage[0].model_name'],
+  [{...run, per_model_usage:[sample, {...embed, cached_tokens:18}]}, 'per_model_usage[1].cached_tokens'],
+  [{...run, per_model_usage:[{...embed, total_tokens:16}]}, 'per_model_usage[0].total_tokens'],
+  ...[0, -1, true, '1', 2**53].map(invocation_count => [
+    {...run, per_model_usage:[{...embed, invocation_count}]}, 'per_model_usage[0].invocation_count']),
   [{...run, data_source: []}, 'data_source'],
   [{...run, result_counts: {...run.result_counts, total: '3'}}, 'result_counts.total'],
   [{...run, per_model_usage: [null]}, 'per_model_usage[0]'],

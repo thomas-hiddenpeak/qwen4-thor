@@ -11,11 +11,12 @@ type WithMetadata<T> = Omit<T, 'metadata'> & { metadata: Record<string, string> 
 export type EvalDefinition = WithMetadata<EvalRetrieveResponse>;
 
 export type EvalRun = NullableFields<
-  WithMetadata<RunRetrieveResponse>,
+  Omit<WithMetadata<RunRetrieveResponse>, 'status'>,
   'error' | 'model' | 'name' | 'per_model_usage' | 'per_testing_criteria_results'
->;
+> & { status: 'queued' | 'in_progress' | 'completed' | 'failed' | 'canceled' };
 
-export type EvalOutputItem = Omit<OutputItemRetrieveResponse, 'sample'> & {
+export type EvalOutputItem = Omit<OutputItemRetrieveResponse, 'sample' | 'status'> & {
+  status: 'pass' | 'fail' | 'error';
   sample: NullableFields<OutputItemRetrieveResponse['sample'], 'error'>;
 };
 

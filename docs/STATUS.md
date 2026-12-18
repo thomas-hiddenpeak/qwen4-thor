@@ -40,6 +40,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 ## 接续与本轮选择
 
+[Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。L1 已通过。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。
+
 [Batch 单次查回](evidence/serve-sdk-batch-receipts-20261218/README.md)可配合 rev794 使用。Python 同步、异步及 Node 客户端用原键和原请求核对当前任务。六版 SDK 的 1,150 组新旧对照中，390 次异常回执误收已修正。59 项针对性测试及两版 TypeScript 合同通过。已完成 L1，按仓库单文件更新即可。设备包与 Chat、Responses 独立包未变。
 
 公开应用合同、生成器或任一读取器单独改动时，合并前会[核对两端会话引用表](evidence/serve-conversation-shape-selection-20261218/README.md)。七组变更选择保留了原检查及风险等级。独立包仍为 `01ffa746ff19`。R07 维护按 12 月 18 日决定继续暂缓。
