@@ -1,0 +1,132 @@
+"""Build both standalone conversation readers from the public wire union.
+
+References become indexes and identical shapes share one entry. The
+additional public history rules (media selectors, IDs and redaction) remain
+in the readers because they also depend on the original request.
+"""
+import argparse
+import json
+from pathlib import Path
+
+HOME = Path(__file__).resolve().parent
+SCHEMA = HOME.parents[1]/'docs/serve-application-v1.schema.json'
+START = 'BEGIN generated conversation shapes'
+END = 'END generated conversation shapes'
+READERS = ('stream_client.py', 'stream_client.mjs')
+PATTERNS = {r'^[A-Za-z0-9_-]{1,128}(?![\s\S])',
+            r'^(?!\.{1,2}$)[^\\:/\x00-\x1f\x7f]+(?![\s\S])',
+            r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*(?![\s\S])',
+            r'^[^/:?#@%\[\]\s]+$', r'^[^\r\n\u0000]*$', r'^[A-Z]{2}$'}
+
+
+def graph(defs):
+    nodes, indexes, active = [], {}, set()
+
+    def resolve(ref):
+        if set(ref) != {'$ref'} or not ref['$ref'].startswith('#/$defs/'):
+            raise ValueError(f'Expected a local reference, got {ref}')
+        return defs[ref['$ref'].split('/')[-1]]
+
+    def intern(schema):
+        if '$ref' in schema:
+            key = schema['$ref']
+            if key in active:
+                raise ValueError('Recursive conversation shapes need a bounded reader')
+            active.add(key)
+            target = resolve({'$ref': key})
+            extra = {k: v for k, v in schema.items() if k != '$ref'}
+            index = intern({'allOf': [target, extra]} if extra else target)
+            active.remove(key)
+            return index
+        if 'const' in schema and (len(schema) != 1 or type(schema['const']) not in (str, bool)):
+            raise ValueError('Review non-scalar or combined const rules')
+        if 'enum' in schema and not all(isinstance(v, str) for v in schema['enum']):
+            raise ValueError('Review non-string enum rules')
+        if 'minLength' in schema and schema['minLength'] != 1:
+            raise ValueError('Review string length in both readers')
+        if ('if' in schema or 'then' in schema) and set(schema) != {'if', 'then'}:
+            raise ValueError('Review combined conditional rules')
+        row = {}
+        for key, value in schema.items():
+            if key == 'properties':
+                row[key] = {name: intern(prop) for name, prop in value.items()}
+            elif key in ('anyOf', 'allOf'):
+                row[key] = [intern(choice) for choice in value]
+            elif key in ('items', 'contains', 'if', 'then'):
+                row[key] = intern(value)
+            elif key == 'additionalProperties':
+                row[key] = False if value is False else intern(value)
+            elif key == 'type' and value in ('string', 'number', 'integer', 'boolean', 'object', 'array', 'null'):
+                row[key] = value
+            elif key == 'pattern' and value in PATTERNS:
+                row[key] = value
+            elif key in ('const', 'enum', 'required', 'minimum', 'maximum', 'minLength',
+                         'x-q4t-max-utf8-bytes', 'minItems', 'maxItems', 'uniqueItems'):
+                row[key] = value
+            else:
+                raise ValueError(f'Unsupported conversation rule {key}={value!r}')
+        if row.get('uniqueItems') and 'enum' not in nodes[row['items']]:
+            raise ValueError('Only scalar enumeration uniqueness is supported')
+        if set(row) == {'anyOf'}:
+            choices = list(dict.fromkeys(row['anyOf']))
+            if len(choices) == 1:
+                return choices[0]
+            if all('const' in nodes[i] for i in choices):
+                row = {'enum': [nodes[i]['const'] for i in choices]}
+            else:
+                row = {'anyOf': choices}
+        frozen = json.dumps(row, sort_keys=True)
+        if frozen not in indexes:
+            indexes[frozen] = len(nodes)
+            nodes.append(row)
+        return indexes[frozen]
+
+    union, public = defs['conversation_item']['allOf']
+    if public != {'$ref': '#/$defs/public_history_item'}:
+        raise ValueError('Review the public history projection')
+    roots = {}
+    for ref in resolve(union)['anyOf']:
+        item = resolve(ref)
+        kind = resolve(item['properties']['type'])['const']
+        if kind in roots:
+            raise ValueError(f'Duplicate conversation type {kind}')
+        roots[kind] = intern(item)
+    return roots, nodes
+
+
+def render(name, roots, nodes):
+    js = name.endswith('.mjs')
+    comment = '//' if js else '#'
+    start = 'const conversationShapes = {' if js else '_CONVERSATION_SHAPES = {'
+    table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
+    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)', start]
+    lines.extend(f"  '{key}': {value}," for key, value in sorted(roots.items()))
+    lines.extend(['};' if js else '}', table])
+    for index, node in enumerate(nodes):
+        body = json.dumps(node, separators=(',', ':')) if js else repr(node)
+        lines.append(f'  {body},  {comment} {index}')
+    lines.extend(['];' if js else ')', f'{comment} {END}'])
+    return '\n'.join(lines)
+
+
+def generate(check=True):
+    roots, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
+    for name in READERS:
+        path = HOME/name
+        source = path.read_text()
+        lines = source.splitlines()
+        begin, = [i for i, line in enumerate(lines) if START in line]
+        end, = [i for i, line in enumerate(lines) if END in line]
+        lines[begin:end+1] = [render(name, roots, nodes)]
+        expected = '\n'.join(lines)+'\n'
+        if source != expected:
+            if check:
+                raise ValueError(f'Run python3 -IB tools/serve_responses/receipt_shapes.py for {name}')
+            path.write_text(expected)
+    return len(roots), len(nodes)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    print('Conversation variants and nodes', generate(parser.parse_args().check))

@@ -354,7 +354,8 @@
         "evidence/serve-sdk-chat-receipts-20261218/README.md",
         "evidence/serve-chat-citation-history-20261218/README.md",
         "evidence/serve-audio-source-routing-20261218/README.md",
-        "evidence/serve-chat-history-media-budgets-20261218/README.md"
+        "evidence/serve-chat-history-media-budgets-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": null,
       "accepted_subsets": [
@@ -3215,7 +3216,8 @@
         "evidence/serve-sdk-chat-receipts-20261218/README.md",
         "evidence/serve-vector-search-memory-20261218/README.md",
         "evidence/serve-file-search-identity-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5736,7 +5738,8 @@
         "evidence/serve-assistant-file-integrity-20261218/README.md",
         "evidence/serve-audio-source-routing-20261218/README.md",
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -10596,7 +10599,8 @@
         "evidence/serve-file-search-identity-20261218/README.md",
         "evidence/serve-vector-ingestion-recheck-20261218/README.md",
         "evidence/serve-assistant-file-integrity-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": null,
       "security_requirements": [
@@ -12350,7 +12354,8 @@
         "evidence/serve-assistant-file-integrity-20261218/README.md",
         "evidence/serve-audio-source-routing-20261218/README.md",
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18657,7 +18662,8 @@
         "evidence/serve-vector-ingestion-recheck-20261218/README.md",
         "evidence/serve-assistant-file-integrity-20261218/README.md",
         "evidence/serve-audio-source-routing-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": null,
       "mcp_business_progress": {
@@ -21141,7 +21147,8 @@
         "evidence/serve-assistant-file-integrity-20261218/README.md",
         "evidence/serve-audio-source-routing-20261218/README.md",
         "evidence/serve-chat-history-media-budgets-20261218/README.md",
-        "evidence/serve-conversation-tool-receipts-20261218/README.md"
+        "evidence/serve-conversation-tool-receipts-20261218/README.md",
+        "evidence/serve-conversation-public-shapes-20261218/README.md"
       ],
       "release": {
         "binary_sha256": "0851dab3568ae05f401156270ccaafb4ffa1eb1871c684de71ae626cf4244fcf",
@@ -37937,6 +37944,24 @@
           "invalid_accepts_fixed": 480,
           "installed": false,
           "whole_task_complete": false
+        },
+        "conversation_public_shapes": {
+          "level": 1,
+          "verification": "evidence/serve-conversation-public-shapes-20261218/change-validation.json",
+          "evidence": "evidence/serve-conversation-public-shapes-20261218/README.md",
+          "source_base": "ee6377593d0b49afea91f4733d308f10405be1c4",
+          "registered_revision": 794,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "native_handler_observations": 225,
+          "original_and_replay_pairs": 41,
+          "targeted_protocol_and_client_tests": 494,
+          "conversation_types": 29,
+          "paired_client_checks": 6200,
+          "sdk_versions": 6,
+          "invalid_accepts_fixed": 2110,
+          "installed": false,
+          "whole_task_complete": false
         }
       }
     },
@@ -40445,6 +40470,21 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-conversation-public-shapes-20261218/README.md",
+      "prior_reader_delivery": "evidence/serve-conversation-tool-receipts-20261218/README.md",
+      "prior_sha256": "878d1ee655ef6635d33e1a18cee50b83731e9e24d51d3d974304f6b03ab3cf57",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "01ffa746ff197c789dc10542d532f36c94cb0f03307e6bb6bdf3bd12aba3d38a",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "paired_client_checks": 6200,
+      "sdk_versions": 6,
+      "conversation_public_shapes": true,
+      "installed": false
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-conversation-tool-receipts-20261218/README.md",
       "prior_reader_delivery": "evidence/serve-audio-source-routing-20261218/README.md",
       "prior_sha256": "175179841a6662c92a280f7659d699782d76a5dc1be7e106fcdfe326543c69a2",
@@ -40455,21 +40495,6 @@
       "paired_client_checks": 1520,
       "sdk_versions": 6,
       "conversation_tool_receipts": true,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-audio-source-routing-20261218/README.md",
-      "prior_reader_delivery": "evidence/serve-assistant-file-integrity-20261218/README.md",
-      "prior_sha256": "c27d2eaf93edba644ba60458fe2c2fd072e9aa4493dc6ca39077ae0ebcb3aed0",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "175179841a6662c92a280f7659d699782d76a5dc1be7e106fcdfe326543c69a2",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "paired_client_checks": 200,
-      "sdk_versions": 6,
-      "stored_audio_routing": true,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
@@ -40607,7 +40632,8 @@
         "evidence/serve-file-search-identity-20261218/change-validation.json",
         "evidence/serve-assistant-file-integrity-20261218/change-validation.json",
         "evidence/serve-audio-source-routing-20261218/change-validation.json",
-        "evidence/serve-conversation-tool-receipts-20261218/change-validation.json"
+        "evidence/serve-conversation-tool-receipts-20261218/change-validation.json",
+        "evidence/serve-conversation-public-shapes-20261218/change-validation.json"
       ],
       "next": "Reconcile later client changes at the next requested deployment."
     }

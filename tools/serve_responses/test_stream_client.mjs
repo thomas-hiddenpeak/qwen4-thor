@@ -101,6 +101,46 @@ test('stored references require complete items and requested media on a single P
   assert.deepEqual(request, { items: [{ type: 'item_reference', id: 'a' }] });
 });
 
+test('stored builtins check closed declarations without interpreting user schemas', async () => {
+  const check = tool => {
+    const row = { id: 'a', type: 'additional_tools', role: 'developer', tools: [tool] };
+    const page = { object: 'list', has_more: false, first_id: 'a', last_id: 'a', data: [row] };
+    return recoverStoredWrite({ post: async () => page }, writePath, { items: [{ id: 'a' }] }, writeOptions());
+  };
+  const fn = { type: 'function', name: 'find', strict: false,
+    parameters: { properties: { constructor: { type: 'integer' } } } };
+  await check(fn);
+  await assert.rejects(check({ ...fn, constructor: 1 }), ResponseStreamProtocolError);
+  const web = { type: 'web_search', search_content_types: ['image'], image_settings: { max_results: 128 } };
+  await check(web);
+  for (const change of [{ search_content_types: ['text'] }, { search_content_types: ['image','image'] },
+    { image_settings: { max_results: 129 } }, { image_settings: { max_results: true } },
+    { filters: { allowed_domains: ['bad/domain'] } }]) {
+    await assert.rejects(check({ ...web, ...change }), ResponseStreamProtocolError);
+  }
+});
+
+test('stored output text checks numeric bounds adjacent to schema references', async () => {
+  const mark = { type: 'file_citation', index: 0, filename: 'notes.md', file_id: 'f' };
+  const token = { token: 'A', logprob: -0.5, bytes: [0, 255], top_logprobs: [] };
+  const read = (annotation, score) => {
+    const part = { type: 'output_text', text: 'A', annotations: [annotation], logprobs: [score] };
+    const row = { id: 'm', type: 'message', role: 'assistant', status: 'completed', content: [part] };
+    const page = { object: 'list', has_more: false, first_id: 'm', last_id: 'm', data: [row] };
+    const post = async () => page;
+    const client = { post, withOptions: () => ({ post, buildURL: path => path }) };
+    return recoverStoredWrite(client, writePath + '?include=message.output_text.logprobs',
+      { items: [{ id: 'm' }] }, writeOptions());
+  };
+  await read(mark, token);
+  for (const change of [{ index: -1 }, { index: true }, { index: 0.5 }, { file_id: '' }]) {
+    await assert.rejects(read({ ...mark, ...change }, token), ResponseStreamProtocolError);
+  }
+  for (const change of [{ logprob: 1 }, { logprob: '0' }, { bytes: [256] }, { bytes: [true] }]) {
+    await assert.rejects(read(mark, { ...token, ...change }), ResponseStreamProtocolError);
+  }
+});
+
 test('referenced tools bind only direct calls in the page, in either order', async () => {
   const read = async (...data) => {
     const request = { items: data.map(({ id }) => ({ id })) };

@@ -1,5 +1,7 @@
 # Native Responses acceptance and declarations
 
+[Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
+
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 
 [Stored Chat metadata recovery](../../docs/evidence/serve-sdk-chat-receipts-20261218/README.md) checks every choice and the usage record with the bundled Chat reader. Keep the examples and Responses directories together. A protocol error leaves the write outcome uncertain. Retain the original key and inspect the resource before writing again.
