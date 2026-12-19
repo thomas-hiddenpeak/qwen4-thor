@@ -130,41 +130,55 @@ def sdk_checks(sdk, rid, answer):
     assert count == 80
 
 def prompt_checks():
-    directory = HERE/'prompt'
-    old, new = read(HERE/'native.json'), read(directory/'native.json')
-    host = read(directory/'host.json.gz')
-    assert host['arch']=='aarch64' and 'Thor' in host['model']
-    assert 'Prompt requires request and variable types' in host['setup']
-    assert '5 tests, 3 passed, 2 failed, 0 skipped' in host['first']
-    assert '5 tests, 5 passed, 0 failed, 0 skipped' in host['units']
-    assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
-    for name in ('responses_missing_parallel_result_locates_previous_or_reference',
-                 'responses_parallel_errors_exclude_registered_prompt_prefix'):
-        assert '[FAIL] '+name in host['first'] and '[PASS] '+name in host['units']
-    for key, source in host['drivers'].items():
-        compile(source, key, 'exec')
-    assert (new['prior'],new['prior_server'],new['prior_protocol']) == (
-        old['engine'],old['server'],old['protocol'])
-    before, after = read(HERE/'sources.json.gz'), read(directory/'sources.json.gz')
-    assert digest(gzip.decompress((directory/'sources.json.gz').read_bytes()))==new['source_manifest']
-    assert set(before)==set(after)
-    assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
-    assert set(new['changed']) == {'include/q4t/server/responses_execution.h',
-                                   'include/q4t/server/responses_input.h',
-                                   'src/server/responses_execution.cpp','src/server/responses_input.cpp'}
-    for key in new['changed']:
+    stages = [HERE/'prompt', HERE/'fields']
+    hosts = [read(d/'host.json.gz') for d in stages]
+    assert 'Prompt requires request and variable types' in hosts[0]['setup']
+    assert '5 tests, 3 passed, 2 failed, 0 skipped' in hosts[0]['first']
+    assert '5 tests, 4 passed, 1 failed, 0 skipped' in hosts[1]['first']
+    assert 'input[0].id' in hosts[1]['first']
+    test = 'tests/server_responses_async_test.cpp'
+    current = (ROOT/test).read_bytes()
+    previous = HERE
+    for i, directory in enumerate(stages):
+        host = hosts[i]
+        assert host['arch']=='aarch64' and 'Thor' in host['model']
+        assert '5 tests, 5 passed, 0 failed, 0 skipped' in host['units']
+        assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
+        for name in ('responses_missing_parallel_result_locates_previous_or_reference',
+                     'responses_parallel_errors_exclude_registered_prompt_prefix')[i:]:
+            assert '[FAIL] '+name in host['first'] and '[PASS] '+name in host['units']
+        for key, source in host['drivers'].items():
+            compile(source, key, 'exec')
+        old, new = read(previous/'native.json'), read(directory/'native.json')
+        assert (new['prior'],new['prior_server'],new['prior_protocol']) == (
+            old['engine'],old['server'],old['protocol'])
+        before, after = read(previous/'sources.json.gz'), read(directory/'sources.json.gz')
+        assert digest(gzip.decompress((directory/'sources.json.gz').read_bytes()))==new['source_manifest']
+        assert set(before)==set(after)
+        assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
+        expected = {'src/server/responses_execution.cpp'}
+        if i==0:
+            expected.update({'include/q4t/server/responses_execution.h',
+                             'include/q4t/server/responses_input.h','src/server/responses_input.cpp'})
+        assert set(new['changed']) == expected
+        for key in expected:
+            if key.endswith('.cpp'):
+                assert 'CMakeFiles/q4t_server.dir/'+key+'.o' in new['objects']
+        main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+        assert new['retained'] == {**old['retained'], 'libq4t_server.a':new['server'],main:new['objects'][main]}
+        for label, pin in [('first',old),('units',new)]:
+            link = read(directory/(label+'-link.json'))
+            assert (link['manifest'], link['engine']) == (pin['source_manifest'],pin['engine'])
+            for key,value in link['inputs'].items():
+                if key == test:
+                    assert digest(hosts[1]['prior_test'].encode() if i==0 else current) == value
+                else:
+                    assert digest(((ROOT if '/' in key else directory)/key).read_bytes()) == value
+            assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
+        previous=directory
+    for key in read(stages[0]/'native.json')['changed']:
         assert digest((ROOT/key).read_bytes()) == after[key]
-        if key.endswith('.cpp'):
-            assert 'CMakeFiles/q4t_server.dir/'+key+'.o' in new['objects']
-    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
-    assert new['retained'] == {**old['retained'], 'libq4t_server.a':new['server'],main:new['objects'][main]}
-    for label, pin in [('first',old),('units',new)]:
-        link = read(directory/(label+'-link.json'))
-        assert (link['manifest'], link['engine']) == (pin['source_manifest'],pin['engine'])
-        for key,value in link['inputs'].items():
-            assert digest(((ROOT if '/' in key else directory)/key).read_bytes()) == value
-        assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
-    return host
+    return hosts[0]
 
 
 def https(obs, sdk, binaries):
@@ -277,4 +291,4 @@ if __name__ == '__main__':
     records = read(HERE/'device.json.gz')
     https(records,host['sdk'],identity(prompt_checks()))
     check_lease(records)
-    print('PASS 60 native tests, 39 paired inputs and reopen, 23 HTTPS, 29 events, 80 SDK replays, 5 prompt and history regressions')
+    print('PASS 60 native tests, 39 paired inputs and reopen, 23 HTTPS, 29 events, 80 SDK replays, 5 prompt and history regressions across 2 fixes')

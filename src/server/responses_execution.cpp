@@ -5,6 +5,7 @@
 #include "q4t/server/tool_result_contracts.h"
 
 #include <algorithm>
+#include <charconv>
 #include <map>
 #include <cstring>
 #include <ctime>
@@ -42,6 +43,26 @@ namespace {
 using namespace object_detail;
 ObjectReply OutputError(const Status& status) {
   return Error(503, "response_storage_exhausted", status.message());
+}
+
+// Resolution reports public fields before references or files are expanded.
+// Only the template's leading items can move these fields.
+void ProjectPromptField(size_t prefix, bool scalar, std::string* param) {
+  constexpr std::string_view input = "input[";
+  if (!param->starts_with(input)) return;
+  const auto end = param->find(']', input.size());
+  if (end == param->npos) return;
+  size_t index = 0;
+  const auto parsed =
+      std::from_chars(param->data() + input.size(), param->data() + end, index);
+  if (parsed.ec != std::errc{} || parsed.ptr != param->data() + end) return;
+  if (index < prefix)
+    *param = "prompt";
+  else if (scalar)
+    *param = "input";
+  else
+    param->replace(input.size(), end - input.size(),
+                   std::to_string(index - prefix));
 }
 }  // namespace
 
@@ -486,20 +507,14 @@ ObjectReply ResponsesExecution::Prepare(
   }
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
-  if (!resolved.ok()) {
-    // Resolution can reject an ambiguous result before item IDs exist.
+  if (!resolved.ok() && prompt_prefix_) {
     auto param = resolved.value.GetString("param");
-    if (prompt_prefix_ && param.starts_with("input[")) {
-      const auto& input = expanded_request.GetArray("input")->array;
-      std::vector<ResponsesInputOrigin> origins;
-      origins.reserve(input.size());
-      for (size_t i = 0; i < input.size(); ++i)
-        origins.push_back(SubmittedOrigin(input[i], i));
-      ProjectResponsesInputParam(origins, &param);
+    if (!param.empty()) {
+      ProjectPromptField(*prompt_prefix_, prompt_scalar_, &param);
       Set(&resolved.value, "param", String(std::move(param)));
     }
-    return resolved;
   }
+  if (!resolved.ok()) return resolved;
   if (!container_tool_credentials_.object.empty()) {
     auto plain = OutputJson(container_tool_credentials_);
     auto sealed = cipher_.Seal(plain, ShellAuthorityBinding(plan_.id), access_,

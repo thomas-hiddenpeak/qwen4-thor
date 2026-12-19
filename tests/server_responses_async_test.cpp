@@ -304,9 +304,11 @@ Q4T_TEST(responses_parallel_errors_exclude_registered_prompt_prefix) {
   Set(&b, "call_id", String("second"));
   const auto query = Read(R"({"role":"user","content":"Check records"})");
   const auto where = [&](Json prefix, Json items) {
+    auto body = prefix.IsNull()
+                    ? Object({{"instructions", String("Review the history")}})
+                    : Object({{"input", std::move(prefix)}});
     auto created = prompts.Create(
-        Object({{"request", Object({{"input", std::move(prefix)}})},
-                {"variables", Object()}}),
+        Object({{"request", std::move(body)}, {"variables", Object()}}),
         Config(), Access());
     if (!Ok(created)) return std::string();
     const auto request =
@@ -324,6 +326,11 @@ Q4T_TEST(responses_parallel_errors_exclude_registered_prompt_prefix) {
   Set(&ambiguous, "call_id", Json());
   Q4T_CHECK(where(Array({query}), Array({a, b, ambiguous})) ==
             "input[2].call_id");
+  const auto bad_ref = Read(R"({"type":"item_reference","id":42})");
+  const auto bad_summary = Read(R"({"type":"reasoning","summary":42})");
+  Q4T_CHECK(where(Json(), Array({bad_ref})) == "input[0].id");
+  Q4T_CHECK(where(Array({query}), Array({query, bad_ref})) == "input[1].id");
+  Q4T_CHECK(where(Array({query}), Array({bad_summary})) == "input[0].summary");
   return true;
 }
 
