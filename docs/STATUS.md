@@ -51,7 +51,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 保留失败诊断与已见消息、中断工具回执、Chat 工具名称和进度断点校验。
 [项目工具中断对账](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)从源码使用，正常退出仍须核对报告状态。
 [两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码，建任务前拒绝旧读取器。
-[差异检查](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)已覆盖读取器与业务套件的依赖。下一组核对 Responses 多轮消息和工具结果的投影。R07 维护继续暂缓。
+[差异检查](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)覆盖读取器、业务样本和共享测试夹具。下一组核对 Responses 多轮消息和工具结果的投影。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

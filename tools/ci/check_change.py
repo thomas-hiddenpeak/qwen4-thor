@@ -46,13 +46,16 @@ PROJECT_QUERY_INPUTS = {
 # The three offline applications consume the Python readers independently of
 # the SDK bridge. Keep normal sibling tests and any device evidence obligations.
 PROJECT_CHAT_INPUTS = {'tools/examples/chat_client.py', 'tools/examples/deadline_http.py'}
+# Both suites import fixtures from test_chat_client, which loads the demo
+# and DeadlineTests even when running only a journal or project query.
 PROJECT_JOURNAL_INPUTS = PROJECT_CHAT_INPUTS | {
+    'tools/examples/agent_tools_demo.py', 'tools/examples/test_deadline_http.py',
     'tools/examples/test_chat_client.py', 'tools/examples/tool_recovery.py',
 }
 PROJECT_APP_INPUTS = {
     'tools/examples/test_tool_recovery.py': PROJECT_JOURNAL_INPUTS,
     'tools/examples/test_project_query.py': PROJECT_JOURNAL_INPUTS | {
-        'tools/examples/agent_tools_demo.py', 'tools/examples/project_records.py',
+        'tools/examples/project_records.py',
     },
     'tools/examples/test_response_project_receipt.py': PROJECT_CHAT_INPUTS | {
         'tools/serve_responses/stream_client.py', 'tools/examples/project_records.py',
