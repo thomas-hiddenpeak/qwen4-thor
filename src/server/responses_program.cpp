@@ -12,6 +12,8 @@
 #include "program_shell.h"
 #include "shell_authority.h"
 #include "q4t/server/chat_protocol_identity.h"
+#include "q4t/server/file_expansion.h"
+#include "q4t/server/file_video.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
 #include "q4t/server/responses_input.h"
@@ -115,7 +117,8 @@ const Json* FindTool(const Json& tools, std::string_view key) {
     if (tool.GetString("key") == key) return &tool;
   return nullptr;
 }
-ObjectReply Shape(const Json& item, const std::string& path) {
+ObjectReply Shape(const Json& item, const std::string& path,
+                  bool prepared_file_media = false) {
   auto projected = item;
   const auto type = item.GetString("type");
   if (type == "custom_tool_call" || type == "custom_tool_call_output") {
@@ -134,8 +137,8 @@ ObjectReply Shape(const Json& item, const std::string& path) {
     });
   }
   ChatPlanError error;
-  auto status = ValidateResponsesItemShape(
-      projected, ResponsesItemShape::kInput, &error, path);
+  auto status = ValidateProgramItemShape(std::move(projected),
+                                         prepared_file_media, &error, path);
   return status ? ObjectReply{} : Invalid(status.message(), error.param);
 }
 Json Child(const Json& program, const Json& tool, const Json& call,
@@ -258,6 +261,35 @@ ObjectReply CallsContract(const ResponsesProgramState& program,
       checks, {access.scope, access.deadline, access.cancelled});
 }
 }  // namespace
+
+Status ValidateProgramItemShape(Json projected, bool prepared_file_media,
+                                ChatPlanError* error, const std::string& path) {
+  const auto type = projected.GetString("type");
+  const auto* caller = projected.Find("caller");
+  if (prepared_file_media && caller && caller->GetString("type") == "program" &&
+      (type == "function_call_output" || type == "custom_tool_call_output") &&
+      projected.GetArray("output")) {
+    // The public schema covers all other parts. Keep the validated frames
+    // intact in the original item for execution and result identity.
+    auto& parts = Field(projected, "output").array;
+    for (size_t i = 0; i < parts.size(); ++i) {
+      if (parts[i].GetString("type") != "input_video_frames") continue;
+      Json mapped;
+      std::string field;
+      auto status = MapPreparedVideoContent(parts[i], &mapped, &field);
+      if (!status) {
+        *error = {"invalid_request",
+                  path + ".output[" + std::to_string(i) + "]", 400};
+        return status;
+      }
+    }
+    std::erase_if(parts, [](const auto& part) {
+      return part.GetString("type") == "input_video_frames";
+    });
+  }
+  return ValidateResponsesItemShape(projected, ResponsesItemShape::kInput,
+                                    error, path);
+}
 
 bool ResponsesProgramsEnabled(const Json& declarations) {
   return std::ranges::any_of(declarations.array, [](const Json& tool) {
@@ -481,16 +513,21 @@ ObjectReply CreateResponsesProgram(
   return {};
 }
 
-ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
-                                  const ChatPlanConfig& config,
-                                  const StateAccess& access,
-                                  std::vector<ResponsesProgramState>* programs,
-                                  ResponsesMcpState* mcp,
-                                  std::string_view application_owner,
-                                  ObjectStore* objects) {
-  if (!programs || !history.IsArray() || history.array.size() > 4096 ||
+ObjectReply CheckResponsesProgramHistory(const Json& history) {
+  if (!history.IsArray() || history.array.size() > 4096 ||
       OutputJson(history).size() > kHistoryBytes)
     return Invalid("Program history exceeds working set");
+  return {};
+}
+
+ObjectReply OpenResponsesPrograms(
+    StateCipher& cipher, const Json& history, const ChatPlanConfig& config,
+    const StateAccess& access, std::vector<ResponsesProgramState>* programs,
+    ResponsesMcpState* mcp, std::string_view application_owner,
+    ObjectStore* objects, const Json* snapshots, bool prepared_file_media) {
+  if (!programs) return Invalid("Missing program state");
+  auto bound = CheckResponsesProgramHistory(history);
+  if (!bound.ok()) return bound;
   std::vector<ResponsesProgramState> states;
   std::unordered_map<std::string, size_t> owners;
   std::unordered_map<std::string, std::pair<size_t, size_t>> calls;
@@ -576,6 +613,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
   }
   auto checks = Array();
   size_t decoded_bytes = 0;
+  size_t rendered_bytes = 0;
   for (size_t i = 0; i < history.array.size(); ++i) {
     auto active = Active(access);
     if (!active.ok()) return active;
@@ -791,7 +829,7 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
     auto& state = states[owner->second];
     if (!Same(*caller, Caller(state.program)) || !state.terminal.IsNull())
       return Invalid("Program caller changed or program already ended", path);
-    auto shape = Shape(item, path);
+    auto shape = Shape(item, path, prepared_file_media);
     if (!shape.ok()) return shape;
     if (invocation) {
       const auto index = state.calls.size();
@@ -920,6 +958,52 @@ ObjectReply OpenResponsesPrograms(StateCipher& cipher, const Json& history,
                                        {"output", *output_value},
                                        {"param", String(path + ".output")}}));
       auto value = *output_value;
+      // Later child IDs bind the exact values seen by the worker. Public
+      // history still holds the file descriptors. Recover the immutable
+      // results before checking those IDs, never fetch or decode new input
+      // while opening a program. Fresh results are prepared after admission.
+      if (!prepared_file_media && snapshots && value.IsArray() &&
+          HasFileInputs(value) &&
+          std::ranges::any_of(snapshots->array, [&](const auto& binding) {
+            return binding.GetString("item_id") == item.GetString("id");
+          })) {
+        FileExpansion frozen(objects, config.file_inputs
+                                          ? *config.file_inputs
+                                          : FileExpansionOptions{});
+        const auto source = Array({item});
+        Json selected;
+        auto reply = SelectInputSnapshots(*snapshots, source, &selected);
+        if (!reply.ok()) return reply;
+        reply =
+            frozen.Prepare(source, FileInputProfile::kResponsesStored, selected,
+                           {access.scope, access.deadline, access.cancelled},
+                           true, {}, "input");
+        const auto project = [&](ObjectReply error) {
+          // This expansion contains a single item. Restore its history index
+          // before the caller projects it onto the original request.
+          const auto param = error.value.GetString("param");
+          constexpr std::string_view prefix = "input[0]";
+          if (param.starts_with(prefix)) {
+            Set(&error.value, "param",
+                String(path + param.substr(prefix.size())));
+          } else if (error.http_status == 413 && param.empty()) {
+            if (!error.value.IsObject()) error.value = Object();
+            Set(&error.value, "param", String(path));
+          }
+          return error;
+        };
+        if (!reply.ok()) return project(std::move(reply));
+        if (!frozen.PendingSheets()) {
+          Json rendered;
+          reply = frozen.Render(source, &rendered);
+          if (!reply.ok()) return project(std::move(reply));
+          value = std::move(Field(rendered.array.front(), "output"));
+          const auto bytes = OutputJson(value).size();
+          if (bytes > kHistoryBytes - rendered_bytes)
+            return Invalid("Program media exceeds working set", path);
+          rendered_bytes += bytes;
+        }
+      }
       if (!custom && output_value->IsString()) {
         Json decoded;
         if (io::ParseJson(output_value->str, &decoded, true, kSchemaJsonLimits))

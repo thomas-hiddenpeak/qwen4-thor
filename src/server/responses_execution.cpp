@@ -737,9 +737,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            (caller && caller->GetString("type") == "program");
                   })) {
     ResponsesMcpState authority(objects_, config, plan_.id);
-    auto opened = OpenResponsesPrograms(cipher_, generation_history_, config,
-                                        access_, &programs_, &authority,
-                                        ProgramOwner(), &objects_);
+    auto opened = OpenResponsesPrograms(
+        cipher_, generation_history_, config, access_, &programs_, &authority,
+        ProgramOwner(), &objects_, &plan_.input_snapshots);
     if (!opened.ok())
       return ProjectInputError(std::move(opened), generation_history_);
     for (const auto& program : programs_) {

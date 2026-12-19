@@ -28,6 +28,10 @@ ObjectReply ResponsesExecution::BuildPreparedGeneration(
   if (files_) {
     reply = files_->Render(file_history_, &generation_history_, &parts);
     if (!reply.ok()) return reply;
+    if (PendingProgramResume()) {
+      reply = CheckResponsesProgramHistory(generation_history_);
+      if (!reply.ok()) return reply;
+    }
     envelope_.prepared_file_media = true;
     // Authorization/order/schema were checked against the original input.
     // Only tool result values are replaced by immutable prepared content.
