@@ -1,0 +1,244 @@
+{
+  "first": {
+    "conversation_create": {
+      "user-commentary-new": false,
+      "user-commentary-lookup": false,
+      "user-final_answer-new": false,
+      "user-final_answer-lookup": false,
+      "developer-commentary-new": false,
+      "developer-commentary-lookup": false,
+      "developer-final_answer-new": false,
+      "developer-final_answer-lookup": false,
+      "system-commentary-new": false,
+      "system-commentary-lookup": false,
+      "system-final_answer-new": false,
+      "system-final_answer-lookup": false,
+      "ending": [
+        true,
+        false,
+        true,
+        false
+      ]
+    },
+    "conversation_items_create": {
+      "user-commentary-new": false,
+      "user-commentary-lookup": false,
+      "user-final_answer-new": false,
+      "user-final_answer-lookup": false,
+      "developer-commentary-new": false,
+      "developer-commentary-lookup": false,
+      "developer-final_answer-new": false,
+      "developer-final_answer-lookup": false,
+      "system-commentary-new": false,
+      "system-commentary-lookup": false,
+      "system-final_answer-new": false,
+      "system-final_answer-lookup": false,
+      "ending": [
+        true,
+        false,
+        true,
+        false
+      ]
+    }
+  },
+  "final": {
+    "conversation_create": {
+      "user-commentary-new": false,
+      "user-commentary-lookup": true,
+      "user-final_answer-new": false,
+      "user-final_answer-lookup": true,
+      "developer-commentary-new": false,
+      "developer-commentary-lookup": true,
+      "developer-final_answer-new": false,
+      "developer-final_answer-lookup": true,
+      "system-commentary-new": false,
+      "system-commentary-lookup": true,
+      "system-final_answer-new": false,
+      "system-final_answer-lookup": true,
+      "ending": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    "conversation_items_create": {
+      "user-commentary-new": false,
+      "user-commentary-lookup": true,
+      "user-final_answer-new": false,
+      "user-final_answer-lookup": true,
+      "developer-commentary-new": false,
+      "developer-commentary-lookup": true,
+      "developer-final_answer-new": false,
+      "developer-final_answer-lookup": true,
+      "system-commentary-new": false,
+      "system-commentary-lookup": true,
+      "system-final_answer-new": false,
+      "system-final_answer-lookup": true,
+      "ending": [
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "native": {
+    "created": {
+      "id": "conv_392989682e12374b715de7d2e8aa7103",
+      "object": "conversation",
+      "created_at": 1797696169,
+      "metadata": {}
+    },
+    "appended": {
+      "object": "list",
+      "data": [
+        {
+          "role": "user",
+          "phase": "commentary",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "retained"
+            }
+          ],
+          "type": "message",
+          "status": "completed",
+          "id": "item_b5425e529f3ea33378bffea9d03092b8"
+        }
+      ],
+      "first_id": "item_b5425e529f3ea33378bffea9d03092b8",
+      "last_id": "item_b5425e529f3ea33378bffea9d03092b8",
+      "has_more": false
+    },
+    "create": {
+      "found": {
+        "status": 200,
+        "code": "",
+        "value": {
+          "id": "conv_392989682e12374b715de7d2e8aa7103",
+          "object": "conversation",
+          "created_at": 1797696169,
+          "metadata": {}
+        }
+      },
+      "missing": {
+        "status": 409,
+        "code": "stored_write_outcome_unknown",
+        "value": null
+      },
+      "unkeyed": {
+        "status": 400,
+        "code": "invalid_request",
+        "value": {
+          "param": "q4t_replay_only"
+        }
+      },
+      "fresh": {
+        "status": 400,
+        "code": "invalid_request",
+        "value": {
+          "param": "items[0].phase"
+        }
+      },
+      "changed": {
+        "status": 409,
+        "code": "idempotency_key_conflict",
+        "value": null
+      }
+    },
+    "append": {
+      "found": {
+        "status": 200,
+        "code": "",
+        "value": {
+          "object": "list",
+          "data": [
+            {
+              "role": "user",
+              "phase": "commentary",
+              "content": [
+                {
+                  "type": "input_text",
+                  "text": "retained"
+                }
+              ],
+              "type": "message",
+              "status": "completed",
+              "id": "item_b5425e529f3ea33378bffea9d03092b8"
+            }
+          ],
+          "first_id": "item_b5425e529f3ea33378bffea9d03092b8",
+          "last_id": "item_b5425e529f3ea33378bffea9d03092b8",
+          "has_more": false
+        }
+      },
+      "missing": {
+        "status": 409,
+        "code": "stored_write_outcome_unknown",
+        "value": null
+      },
+      "unkeyed": {
+        "status": 400,
+        "code": "invalid_request",
+        "value": {
+          "param": "q4t_replay_only"
+        }
+      },
+      "fresh": {
+        "status": 400,
+        "code": "invalid_request",
+        "value": {
+          "param": "items[0].phase"
+        }
+      },
+      "changed": {
+        "status": 409,
+        "code": "idempotency_key_conflict",
+        "value": null
+      }
+    },
+    "page": {
+      "object": "list",
+      "data": [
+        {
+          "role": "user",
+          "phase": "commentary",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "retained"
+            }
+          ],
+          "type": "message",
+          "status": "completed",
+          "id": "item_b5425e529f3ea33378bffea9d03092b8"
+        }
+      ],
+      "first_id": "item_b5425e529f3ea33378bffea9d03092b8",
+      "last_id": "item_b5425e529f3ea33378bffea9d03092b8",
+      "has_more": false
+    },
+    "original": {
+      "object": "list",
+      "data": [
+        {
+          "role": "user",
+          "phase": "commentary",
+          "content": [
+            {
+              "type": "input_text",
+              "text": "retained"
+            }
+          ],
+          "type": "message",
+          "status": "completed",
+          "id": "item_2a9f25de86257c7d74202d059b92aa74"
+        }
+      ],
+      "first_id": "item_2a9f25de86257c7d74202d059b92aa74",
+      "last_id": "item_2a9f25de86257c7d74202d059b92aa74",
+      "has_more": false
+    }
+  }
+}

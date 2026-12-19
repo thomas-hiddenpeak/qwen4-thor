@@ -434,6 +434,53 @@ class GenerationSchema(unittest.TestCase):
             self.assertTrue(self.routes["responses"].is_valid(dict(context, input=[ref])))
             self.assertFalse(self.routes["responses"].is_valid(dict(context, input=[ref, ref])))
 
+    def test_message_phase_on_incoming_and_retained_text(self):
+        for route in ("responses", "input_tokens", "response_compact",
+                      "conversation_create", "conversation_items_create"):
+            def check(row):
+                request = (dict(items=[row]) if route.startswith("conversation")
+                           else dict(model="cpu", input=[row]))
+                return self.routes[route].is_valid(request)
+
+            for role in ("assistant", "developer", "system", "user"):
+                for phase in (None, "commentary", "final_answer", "other", False):
+                    short = dict(role=role, phase=phase, content="792")
+                    row = dict(short, type="message", id="msg_a", status="completed",
+                               content=[dict(type="input_text", text="792")])
+                    valid = phase is None or (role == "assistant" and phase in ("commentary", "final_answer"))
+                    with self.subTest(route=route, role=role, phase=phase):
+                        self.assertEqual(check(short), valid)
+                        self.assertEqual(check(row), valid)
+            row = dict(role="assistant", type="message", id="msg_a", status="completed",
+                       content=[dict(type="input_text", text="792")], phase="final_answer")
+            for patch in (dict(status="unknown"), dict(id="bad/id"), dict(agent=dict(agent_name="x")),
+                          dict(content=[dict(type="input_image", image_url="https://example.test/test.png")]),
+                          dict(content=row["content"] + [dict(type="refusal", refusal="declined")])):
+                self.assertFalse(check(dict(row, **patch)))
+
+    def test_legacy_phase_allowed_only_for_conversation_receipt_lookup(self):
+        defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        for key in ("conversation_create", "conversation_items_create"):
+            plain = Draft202012Validator({"$defs": defs, "$ref": "#/$defs/" + key})
+            for check in (plain, self.routes[key]):
+                for role in ("developer", "user", "system"):
+                    for phase in ("commentary", "final_answer"):
+                        row = dict(role=role, content="retained", phase=phase)
+                        lookup = dict(items=[row], q4t_replay_only=True)
+                        with self.subTest(route=key, role=role, phase=phase):
+                            check.validate(lookup)
+                            self.assertFalse(check.is_valid(dict(items=[row])))
+                            for flag in (None, False, 1, "true"):
+                                self.assertFalse(check.is_valid(dict(lookup, q4t_replay_only=flag)))
+                            for invalid in (dict(row, phase="other"), dict(row, content=1)):
+                                self.assertFalse(check.is_valid(dict(lookup, items=[invalid])))
+                retained = dict(type="message", role="assistant", status="completed", id="a",
+                                content=[dict(type="input_text", text="792")])
+                for options in ({}, {"q4t_replay_only": True}):
+                    check.validate(dict(items=[retained], **options))
+                    self.assertFalse(check.is_valid(dict(items=[dict(retained, id="a\n")], **options)))
+                    self.assertFalse(check.is_valid(dict(items=[row] * 21, **options)))
+
     def test_agent_history_allows_omitted_scores_without_changing_http_output(self):
         defs = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         output = Validator({"$defs": defs, "$ref": "#/$defs/agent_output_message"})

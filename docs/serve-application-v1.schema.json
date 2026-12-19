@@ -105,6 +105,9 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ]
     },
@@ -15755,7 +15758,7 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/conversation_write_item"
+                    "$ref": "#/$defs/conversation_receipt_item"
                   },
                   {
                     "$ref": "#/$defs/compact_legacy_mcp_call"
@@ -15835,6 +15838,29 @@
       "required": [],
       "additionalProperties": false,
       "x-q4t-conversation-tools": "create",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ],
+            "properties": {
+              "q4t_replay_only": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/submitted_message_phase"
+                }
+              }
+            }
+          }
+        }
+      ],
       "x-q4t-history-item-ids": "items",
       "x-q4t-history-citations": "items"
     },
@@ -15995,7 +16021,7 @@
           "items": {
             "anyOf": [
               {
-                "$ref": "#/$defs/conversation_write_item"
+                "$ref": "#/$defs/conversation_receipt_item"
               },
               {
                 "$ref": "#/$defs/compact_legacy_mcp_call"
@@ -16054,6 +16080,29 @@
       ],
       "additionalProperties": false,
       "x-q4t-conversation-tools": "append",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ],
+            "properties": {
+              "q4t_replay_only": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/submitted_message_phase"
+                }
+              }
+            }
+          }
+        }
+      ],
       "x-q4t-history-item-ids": "items",
       "x-q4t-history-citations": "items"
     },
@@ -69545,7 +69594,66 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+            },
+            "phase": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "role",
+            "content",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/622"
+        }
+      ]
+    },
+    "retained_assistant_input": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "content": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/4"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "properties": {
+                      "type": {
+                        "const": "input_text"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "role": {
+              "const": "assistant"
+            },
+            "status": {
+              "$ref": "#/$defs/43"
+            },
+            "type": {
+              "$ref": "#/$defs/39"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+            },
+            "phase": {
+              "$ref": "#/$defs/31"
             }
           },
           "required": [
@@ -76287,7 +76395,30 @@
         }
       ]
     },
-    "conversation_write_item": {
+    "submitted_message_phase": {
+      "if": {
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "user",
+              "developer",
+              "system"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "conversation_receipt_item": {
       "anyOf": [
         {
           "$ref": "#/$defs/1"
@@ -76390,11 +76521,24 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ],
       "allOf": [
         {
           "$ref": "#/$defs/submitted_media_item"
+        }
+      ]
+    },
+    "conversation_write_item": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/conversation_receipt_item"
+        },
+        {
+          "$ref": "#/$defs/submitted_message_phase"
         }
       ]
     },
@@ -76501,11 +76645,17 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ],
       "allOf": [
         {
           "$ref": "#/$defs/submitted_media_item"
+        },
+        {
+          "$ref": "#/$defs/submitted_message_phase"
         }
       ]
     },

@@ -10,6 +10,35 @@
 #include "q4t/trace/sha256.h"
 #include "q4t/test.h"
 
+Q4T_TEST(responses_history_message_phase_and_retained_text) {
+  using namespace q4t::server;
+  for (const auto shape :
+       {ResponsesItemShape::kInput, ResponsesItemShape::kConversation}) {
+    for (const std::string role : {"user", "system", "developer", "assistant"}) {
+      for (const std::string phase :
+           {"null", R"("commentary")", R"("final_answer")"}) {
+        const auto body =
+            R"({"type":"message","id":"msg_1","status":"completed","role":")" +
+            role + R"(","phase":)" + phase +
+            R"(,"content":[{"type":"input_text","text":"792"}]})";
+        q4t::io::Json item;
+        Q4T_CHECK(q4t::io::ParseJson(body, &item, true));
+        ChatPlanError error;
+        const auto status =
+            ValidateResponsesItemShape(item, shape, &error, "items[1]");
+        Q4T_CHECK(status.ok() == (role == "assistant" || phase == "null"));
+        if (!status) {
+          Q4T_CHECK(error.param == "items[1].phase" &&
+                    error.http_status == 400);
+        }
+        Q4T_CHECK(!ValidateResponsesItemShape(
+            item, ResponsesItemShape::kOutput, &error, "output[0]"));
+      }
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_history_citations_are_relative_to_each_text_part) {
   using namespace q4t::server;
   for (const auto shape :

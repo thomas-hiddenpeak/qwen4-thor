@@ -219,8 +219,15 @@ def history_inputs(definitions):
              'else': dict(properties=dict(first_id=identifier, last_id=identifier))}])
     definitions['conversation_append'] = dict(allOf=[ref('conversation_items'),
         dict(properties=dict(data=dict(maxItems=20), has_more=dict(const=False)))])
-    definitions['conversation_write_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
-    definitions['response_request_item'] = dict(anyOf=live, allOf=[ref('submitted_media_item')])
+    # Constrain new submissions only. Older stored records remain readable.
+    definitions['submitted_message_phase'] = when(
+        present('role', dict(enum=['user', 'developer', 'system'])),
+        dict(properties=dict(phase=dict(type='null'))))
+    definitions['conversation_receipt_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
+    definitions['conversation_write_item'] = dict(allOf=[
+        ref('conversation_receipt_item'), ref('submitted_message_phase')])
+    definitions['response_request_item'] = dict(anyOf=live, allOf=[
+        ref('submitted_media_item'), ref('submitted_message_phase')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,
         items=ref('response_request_item'))
     definitions['response_request_window'] = dict(definitions['compact_replay_input'],
@@ -714,18 +721,28 @@ def schema(graph):
     def root(name):
         return definitions[str(graph['roots'][name])]
 
-    # ItemField uses resource-shaped messages in compact responses. The same
-    # window is also valid input, including the original non-assistant IDs.
+    # A page retains the original input text and adds a resource ID/status.
+    # Public input_text is distinct from generated output_text and refusal.
     input_items = root('input_item')['anyOf']
     variants = [definitions[item['$ref'].rsplit('/', 1)[1]] for item in input_items]
     input_message, = [variant for variant in variants
                       if set(variant.get('properties', {})) == {'role', 'type', 'status', 'content'}]
     message = copy.deepcopy(input_message)
     message['properties']['id'] = dict(type='string', minLength=1, maxLength=128,
-                                       pattern='^[A-Za-z0-9_-]+$')
+                                       pattern=r'^[A-Za-z0-9_-]+(?![\s\S])')
     message['required'] = ['type', 'id', 'role', 'content', 'status']
+    message['properties']['phase'] = dict(type='null')
     definitions['retained_input_message'] = dict(allOf=[message, definitions['conversation_item']])
     input_items.append(ref('retained_input_message'))
+    easy, = [variant for variant in variants
+             if set(variant.get('properties', {})) == {'role', 'type', 'phase', 'content'}]
+    assistant = copy.deepcopy(message)
+    assistant['properties'].update(role=dict(const='assistant'), phase=easy['properties']['phase'])
+    assistant['properties']['content'] = dict(allOf=[
+        message['properties']['content'], dict(type='array', minItems=1,
+        items=dict(properties=dict(type=dict(const='input_text'))))])
+    definitions['retained_assistant_input'] = dict(allOf=[assistant, definitions['conversation_item']])
+    input_items.append(ref('retained_assistant_input'))
     # Older readers receive failed MCP errors as serialized objects. Accept
     # this form on replay only in a window containing sealed compaction state.
     input_call, = [variant for variant in variants
@@ -905,7 +922,7 @@ def schema(graph):
     # Stored batches share ResolveItems with live requests, but retain their
     # own declaration rules, persistence budget and twenty-item limit.
     batch = dict(type='array', maxItems=20, items=dict(anyOf=[
-        ref('conversation_write_item'), ref('compact_legacy_mcp_call')]))
+        ref('conversation_receipt_item'), ref('compact_legacy_mcp_call')]))
     batch['if'] = dict(contains=dict(type='object', required=['type', 'error'],
         properties=dict(type=dict(const='mcp_call'), error=dict(type='string'))))
     batch['then'] = dict(contains=definitions['compact_replay_input']['contains'])
@@ -914,7 +931,13 @@ def schema(graph):
     root('conversation_create')['properties']['items'] = nullable(copy.deepcopy(batch))
     root('conversation_create')['x-q4t-conversation-tools'] = 'create'
     create['x-q4t-conversation-tools'] = 'append'
+
+    # Find reads an existing receipt before ResolveItems. The lookup must
+    # reproduce the original body, even if the role once had a legacy phase.
     for name in ('conversation_create', 'conversation_items_create'):
+        root(name).setdefault('allOf', []).append({
+            'if': dict(required=['q4t_replay_only'], properties=dict(q4t_replay_only=dict(const=True))),
+            'else': dict(properties=dict(items=dict(items=ref('submitted_message_phase'))))})
         root(name)['x-q4t-history-item-ids'] = 'items'
         root(name)['x-q4t-history-citations'] = 'items'
     for name in ('conversation_create', 'conversation_update'):

@@ -38400,6 +38400,9 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_assistant_input"
               }
             ]
           },
@@ -54050,7 +54053,7 @@
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
@@ -54130,6 +54133,29 @@
             "required": [],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "create",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ],
+                  "properties": {
+                    "q4t_replay_only": {
+                      "const": true
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
@@ -54290,7 +54316,7 @@
                 "items": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
                     },
                     {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
@@ -54349,6 +54375,29 @@
             ],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "append",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ],
+                  "properties": {
+                    "q4t_replay_only": {
+                      "const": true
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
@@ -107840,7 +107889,66 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
+                    "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+                  },
+                  "phase": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "type",
+                  "id",
+                  "role",
+                  "content",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/622"
+              }
+            ]
+          },
+          "retained_assistant_input": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "content": {
+                    "allOf": [
+                      {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/4"
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "properties": {
+                            "type": {
+                              "const": "input_text"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "role": {
+                    "const": "assistant"
+                  },
+                  "status": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/43"
+                  },
+                  "type": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/39"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+                  },
+                  "phase": {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/31"
                   }
                 },
                 "required": [
@@ -114582,7 +114690,30 @@
               }
             ]
           },
-          "conversation_write_item": {
+          "submitted_message_phase": {
+            "if": {
+              "required": [
+                "role"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "user",
+                    "developer",
+                    "system"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "phase": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          "conversation_receipt_item": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1"
@@ -114685,11 +114816,24 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_assistant_input"
               }
             ],
             "allOf": [
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_item"
+              }
+            ]
+          },
+          "conversation_write_item": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
               }
             ]
           },
@@ -114796,11 +114940,17 @@
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_input_message"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/retained_assistant_input"
               }
             ],
             "allOf": [
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_item"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
               }
             ]
           },
