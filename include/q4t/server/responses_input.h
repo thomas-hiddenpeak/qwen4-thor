@@ -1,5 +1,6 @@
 #pragma once
 
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -18,6 +19,25 @@ io::Json ResponsesShellFunction(const io::Json& tool);
 Status ParseResponsesShellAction(const std::string& arguments,
                                  io::Json* action);
 
+// One entry per resolved item. Late errors may arrive after the execution
+// owner has gone away (notably on the input_tokens route).
+struct ResponsesInputOrigin {
+  enum class Kind {
+    kUnmapped,
+    kMessage,
+    kToolOutput,
+    kReference,
+    kInput,
+    kConversation,
+    kPrevious
+  };
+  Kind kind = Kind::kUnmapped;
+  size_t index = 0;
+};
+
+void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
+                                std::string* param);
+
 struct ResponsesInputPlan {
   io::Json items;     // Original canonical items, including metadata for A08.
   io::Json messages;  // Native model adapter; no internal HTTP request.
@@ -29,6 +49,7 @@ struct ResponsesInputPlan {
     bool scalar_content;
   };
   std::vector<PhaseOrigin> phase_origins;
+  std::vector<ResponsesInputOrigin> public_origins;
   bool prepended_guidance = false;
   std::vector<PromptCacheInputBoundary> cache_boundaries;
   // Bound to historical call items, never inferred from today's tools.

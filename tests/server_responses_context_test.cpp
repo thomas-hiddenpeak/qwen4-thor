@@ -227,6 +227,24 @@ Q4T_TEST(responses_context_preserves_source_parts_through_phase_and_guidance) {
       },
       &f.plan, &f.error));
   Q4T_CHECK(calls == 2 && f.error.param == "input[1].content[0].text");
+  // Simulate a prior turn plus an item reference. If measurement discovers
+  // the problem after a cut, the reference still exposes no private parts.
+  using Kind = ResponsesInputOrigin::Kind;
+  f.plan.input.public_origins = {{Kind::kConversation}, {Kind::kReference, 0},
+                                {Kind::kMessage, 1}, {Kind::kMessage, 2}};
+  calls = 0;
+  Q4T_CHECK(FitResponsesContext(
+      f.envelope, f.config,
+      [&](const auto&, auto* error) -> q4t::Status {
+        if (++calls == 2) return {};
+        *error = {"context_length_exceeded", "input"};
+        return q4t::Status::Fail("fixture measurement");
+      },
+      &f.plan, &f.error));
+  Q4T_CHECK(f.plan.truncated_items == 1);
+  Q4T_CHECK(map("messages[2].content[1].text") == "input[0]");
+  Q4T_CHECK(map("messages[3].content[1].text") == "input[1].content");
+  Q4T_CHECK(map("messages[4].content[0].text") == "input[2].content[0].text");
   return true;
 }
 

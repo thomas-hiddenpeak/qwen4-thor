@@ -68,6 +68,7 @@ ObjectReply ResponsesExecution::BuildPreparedGeneration(
     reply.value = Object({{"param", String(error.param)}});
     return ProjectInputError(std::move(reply), generation_history_);
   }
+  generation_.input.public_origins = InputOrigins(generation_history_);
   generation_ready_ = true;
   return {};
 }

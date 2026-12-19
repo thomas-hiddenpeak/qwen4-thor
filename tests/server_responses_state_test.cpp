@@ -827,6 +827,10 @@ Q4T_TEST(responses_state_media_errors_refer_to_submitted_fields) {
   Q4T_CHECK(param(ref, "conv_1") == "input[0]");
   Q4T_CHECK(param(String("next"), saved.value.GetString("id")) ==
             "conversation");
+  const auto invalid = Parse(R"([{"role":"assistant","phase":"commentary",
+      "content":[{"type":"input_image","detail":"auto",
+                  "image_url":"data:image/png;base64,YQ=="}]}])");
+  Q4T_CHECK(param(invalid, "conv_1") == "input[0].content[0].image_url");
   parts.array.pop_back();
   Set(&input.array.front(), "content", parts);
   input.array.push_back(Parse(R"({"type":"function_call","call_id":"a",

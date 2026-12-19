@@ -998,6 +998,9 @@ Status FitResponsesContext(const ResponsesEnvelope& envelope,
     // Preserve paths into the original resolved input, including failures
     // discovered while measuring a retained candidate.
     candidate.input_source_indices = indices;
+    // The paths below refer to the original resolved list. Its projection
+    // must survive both a failed measurement and a successful prefix cut.
+    candidate.input.public_origins = plan->input.public_origins;
     for (auto& path : candidate.input.message_paths) {
       if (!path.starts_with("input[")) continue;
       const auto end = path.find(']', 6);

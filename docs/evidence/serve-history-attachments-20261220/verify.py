@@ -112,6 +112,16 @@ def clients(host):
     assert host['audit']['mutation_checks'] == 41
     assert 'Ran 5 tests' in (HERE / 'schema.log').read_text() and (HERE / 'schema.log').read_text().endswith('OK\n')
 
+def previous_test(k):
+    prior = {'tests/server_responses_state_test.cpp':
+             '2abbade66978158784a824f74a707d77cf4f0063f50684b70234457e71e4c7d8',
+             'tests/server_responses_context_test.cpp':
+             'a367ba91a325289611d2d4528e14d8ff4b79f9eda1d0bc2ea1eb20c1f9c9b56f'}
+    if k in prior:
+        return prior[k]
+    return digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes())
+
+
 def identity(device, history):
     prior = json.loads((PRIOR / 'native.json').read_text())
     sources = zipped(PRIOR / 'sources.json.gz')
@@ -140,7 +150,7 @@ def identity(device, history):
                 'include/q4t/server/responses_input.h', 'src/server/responses_execution.cpp',
                 'src/server/responses_plan.cpp', 'src/server/responses_input.cpp'}
             for k, sha in data['units']['inputs'].items():
-                assert digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes()) == sha
+                assert previous_test(k) == sha
         for link in (data['probe'], data['units']):
             assert link['engine'] == native['engine'] and link['manifest'] == native['source_manifest']
             assert link['linked']['libq4t_server.a'] == native['server']
@@ -265,7 +275,7 @@ def review_checks(record, device):
         'src/server/responses_execution_files.cpp', 'src/server/responses_state.cpp'}
     assert digest(final['sources'].encode()) == final['native']['source_manifest']
     for k, (_, sha) in final['native']['changed'].items():
-        assert new[k] == digest((ROOT / k).read_bytes()) == sha
+        assert new[k] == sha
     assert final['native']['prior'] == device['indexes']['native']['prior']
     for link in [final['units'], final['probe']]:
         assert link['engine'] == final['native']['engine']
@@ -273,7 +283,7 @@ def review_checks(record, device):
         assert link['linked']['libq4t_server.a'] == final['native']['server']
     assert final['probe']['inputs'] == device['indexes']['probe']['inputs']
     for k, sha in final['units']['inputs'].items():
-        assert digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes()) == sha
+        assert previous_test(k) == sha
     assert '158 tests, 158 passed, 0 failed, 0 skipped' in final['tests']
     assert '[PASS] responses_state_media_identity_survives_removing_the_last_image' in final['tests']
     assert '[PASS] responses_state_media_errors_refer_to_submitted_fields' in final['tests']
@@ -336,11 +346,70 @@ def review_checks(record, device):
     assert answers['after']['prompt'] == replies['count-original']['input_tokens'] == 276
 
 
+def expansion_checks(expansion, record):
+    review = record['device']
+    old = json.loads(review['sources'])
+    sources = json.loads(expansion['sources'])
+    native = expansion['native']
+    assert sources.keys() == old.keys()
+    assert {k for k in sources if sources[k] != old[k]} == {
+        'include/q4t/server/file_expansion.h', 'include/q4t/server/responses_execution.h',
+        'include/q4t/server/responses_input.h', 'src/server/file_expansion.cpp',
+        'src/server/responses_execution.cpp', 'src/server/responses_execution_compaction.cpp',
+        'src/server/responses_execution_files.cpp', 'src/server/responses_input.cpp',
+        'src/server/responses_plan.cpp'}
+    assert digest(expansion['sources'].encode()) == native['source_manifest']
+    prior = zipped(PRIOR / 'sources.json.gz')
+    assert native['changed'] == {k: [prior[k], v] for k, v in sources.items() if prior[k] != v}
+    for k, (_, sha) in native['changed'].items():
+        assert digest((ROOT / k).read_bytes()) == sha
+    assert expansion['audit']['inventory_current'] and not expansion['audit']['errors']
+    assert '165 tests, 165 passed, 0 failed, 0 skipped' in expansion['tests']
+    for k, sha in expansion['units']['inputs'].items():
+        assert digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes()) == sha
+    assert '[PASS] input_binding_paths_identity_conflicts_and_atomic_subsets' in expansion['tests']
+    for link in [expansion['units'], expansion['history']['after']['link'], expansion['probes'][1]]:
+        assert link['engine'] == native['engine'] and link['manifest'] == native['source_manifest']
+        assert link['linked']['libq4t_server.a'] == native['server']
+    assert expansion['history']['after']['link']['binary'] == expansion['limits']['probe']
+    assert expansion['limits']['rows'] == review['limits']['rows']
+    history_checks(expansion['history'])
+    assert record['after']['positions'] == expansion['bounds']['positions']
+    for k, row in expansion['bounds']['history']['rows'].items():
+        def status(batch):
+            return [[r['status'], r['code']] for r in batch['replies']]
+        assert status(row) == status(record['after']['history']['rows'][k])
+    expected = dict(own='input[0].content[0].image_url', ref='input[0]',
+                    inherited='conversation', tool='input[1].output[0].image_url')
+    for key, probe, build in zip(('before', 'after'), expansion['probes'], (review['native'], native)):
+        assert probe['inputs'] == {'probe.cpp': digest((HERE / 'geometry.cpp').read_bytes())}
+        assert probe['engine'] == build['engine'] and probe['manifest'] == build['source_manifest']
+        assert probe['linked']['libq4t_server.a'] == build['server']
+        assert probe['binary'] == expansion[key]['binary']
+        rows = expansion[key]['results']
+        assert len(rows) == 48
+        assert {tuple(r[:4]) for r in rows} == set(product(['header', 'geometry', 'valid'], expected,
+                                                         ['disabled', 'auto'], ['prepare', 'count']))
+        for case, name, _, _, status, code, path in rows:
+            if case == 'valid':
+                assert (status, code, path) == (200, '', None)
+            else:
+                assert status == 400
+                assert code == ('invalid_file_image' if case == 'header' else 'media_geometry_invalid')
+                assert (path == expected[name]) == (key == 'after')
+
+
 if __name__ == '__main__':
+    # Retain both earlier candidates, including the original negative observations.
+    assert digest((HERE / 'host.json.gz').read_bytes()) == 'f012ca6021e54c615a7a2e445fd4e562087e2b8306885cc50bf3667a3c2877c5'
+    assert digest((HERE / 'device.json.gz').read_bytes()) == '2a18f8e40731f77e9a84db797d92b3ee4dfd866f9674f72a04b22b938fe80888'
+    assert digest((HERE / 'review.json.gz').read_bytes()) == '019556c317583200978dcb17358c60ab37a9e7542dfb6b6fa856759c935fc5a3'
     host, device = [zipped(HERE / (name + '.json.gz')) for name in ('host', 'device')]
     history_checks(host['history'])
     clients(host)
     identity(device, host['history'])
     business_checks(device)
-    review_checks(zipped(HERE / 'review.json.gz'), device)
-    print('PASS history, six SDKs, five routes, 158 native tests, 48 + 56 part controls, 31 + 8 + 21 HTTPS calls')
+    review = zipped(HERE / 'review.json.gz')
+    review_checks(review, device)
+    expansion_checks(zipped(HERE / 'expansion.json.gz'), review)
+    print('PASS history, six SDKs, five routes, 165 native tests, 48 + 56 + 48 part controls, 31 + 8 + 21 HTTPS calls')

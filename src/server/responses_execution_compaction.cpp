@@ -131,8 +131,14 @@ ObjectReply ResponsesExecution::CompleteCompaction(
   auto status = PrepareResponsesGeneration(continuation, expanded, config,
                                            &generation, &error);
   size_t tokens = 0;
-  if (status) status = measure(generation, &tokens, &error);
-  if (!status) return Failure(status, error);
+  if (!status)
+    return ProjectInputError(Failure(status, error), expanded);
+  generation.input.public_origins = InputOrigins(expanded);
+  status = measure(generation, &tokens, &error);
+  if (!status) {
+    ResponsesInputErrorParam(generation.input, &error.param);
+    return Failure(status, error);
+  }
   if (compaction_.compacted_items && tokens >= compaction_source_tokens_)
     return Error(502, "compaction_not_reduced",
                  "Generated memory did not reduce the rendered context");
