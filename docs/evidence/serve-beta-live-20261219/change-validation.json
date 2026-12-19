@@ -1,0 +1,32 @@
+{
+  "level": 2,
+  "scope": "Python 3.55.1 synchronous beta receipt loss, cross-tenant denial, native ingress replacement with zero cursor, cancellation and exactly one settlement per generation on private rev794.",
+  "inputs": {
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-combined-delivery-20261217/registration/packages.json": "978d92de33ba3a4a04da835d3b425b68a8b6bf53b92f5d356309ca7178f88d00",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/helpers.json": "9ccd5ac26d9e0fc7b0de256901797a493568e6d4b9cd550c1ce2afdcba619fe7",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/readback.json": "5f7f803b7c68ba0cff2f30b099eee6d97d09c95da9dee8ac6dc13c03b43be96f",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/sdk.csv": "c43f798b3bc6094788720397c33e027b7169fa90f6601517af23054d05e811c0",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/refresh_release_handoff.py": "24bcfe1861cf74b03b0dea337846fbdcca62555e538d47f136162c079784b738",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/usage_control.py": "a6b31714fe67974473911f6bddab33f6687c7a0e4ccf920d3409fe6962994fbc",
+    "tools/serve_responses/stream_client.py": "810a560a073711d65de557f1b909f360be4ec0e69ddb1d6b5a6668e15761e2ef",
+    "tools/serve_responses/write_client.py": "f492a493e1ab435fa00d2d6fda9915730755b48a8fa3897c12506350ed106d8f",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-beta-live-20261219/README.md": "97591302a97cf93eb1f61b68ee5489469c167712a3bd30630bce91701fef26c1",
+    "docs/evidence/serve-beta-live-20261219/driver.py": "66c3f504b79d01ec313ad2db64b011c1634f40bbe3fc0342c2e73f6a4e6f63c5",
+    "docs/evidence/serve-beta-live-20261219/exercise.py": "f89629cd0eadf3d0bc88f666fae1a42c5584849e173c5894c151c9fe7dcde0b8",
+    "docs/evidence/serve-beta-live-20261219/lease.json": "9320c6586f8e9875e5175bf7d0c3b92dde6276856a5a4f48aac9bc31039058e5",
+    "docs/evidence/serve-beta-live-20261219/observation.json.gz": "07e22428fc12707e91dd7d07e5f7d26dacb1942b4759ffff24ab78482e23c5c2",
+    "docs/evidence/serve-beta-live-20261219/verify.py": "93cdcec36e46c7ebe5488359cf0aa4d67fb473e90aca4200179f89a257ea9f61"
+  },
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-beta-live-20261219/lease.json"
+  },
+  "verify": "docs/evidence/serve-beta-live-20261219/verify.py"
+}
