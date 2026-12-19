@@ -1,0 +1,49 @@
+{
+  "level": 2,
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-scheduler-argmax-20261220/lease.json"
+  },
+  "scope": "Thor greedy argmax borrowed workspace. Allocation failure and growth controls, boundary checks, CUDA graph replay and one private no-MTP TLS service with three generated answers and read-back. Server shutdown zero tracked CUDA bytes. Registered rev794 unchanged.",
+  "inputs": {
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-history-attachments-20261220/device.json.gz": "2a18f8e40731f77e9a84db797d92b3ee4dfd866f9674f72a04b22b938fe80888",
+    "docs/evidence/serve-history-attachments-20261220/expansion.json.gz": "dfa72033256cd4cb32649012347c7ef606cdaed40b91586f4ee9d6b1ff15e72f",
+    "docs/evidence/serve-history-attachments-20261220/review.json.gz": "019556c317583200978dcb17358c60ab37a9e7542dfb6b6fa856759c935fc5a3",
+    "docs/serve-input-semantics-v1.json": "1e494d8be40bab5eaba01f0fc86af05e211efb6744dfddaaacf682afddb111dd",
+    "include/q4t/model/model.h": "d64cf284cffe511b107c3996bf89330c664efe6b24ea6dd1be97fd3d202ed743",
+    "include/q4t/model/model_head.h": "a6ac6f7e3b90d5ed8d43075322b1bb4ec2cd927fa44da62397f9f6fcc1fa9733",
+    "include/q4t/runtime/cuda_allocation_quota.h": "6a510cf29c3c282a09eb49002e4d90069f75c19566eaf3bad3cc22e2126d6c14",
+    "src/model/model.cu": "9cfc328c2ed41e651d40d8a834f359d639fa5bcfa2c3392dde6c9f57925ad03f",
+    "src/model/model_head.cu": "a14d811cff1ef692f6179be723779ea8b06525e4c160beafc7c3d3e337377f83",
+    "src/runtime/cuda_allocation_quota.cpp": "01062c36e3c91cb5c4b0dd4ac96698a082953d7ae74a834cbf8ab98a08f3d734",
+    "src/server/chat_generation.cpp": "360a692fd97d97941a4ed97facb54d0276e413e0f9e37f07987b7d86ee837fd0",
+    "src/server/chat_scheduler.cpp": "0bae3c58c3471ca267196db1e93a475c2e78ba0a0a8a6c57ab4d5e9f4ae96bd4",
+    "src/server/chat_server.cpp": "838d7d07967c597169f06ff7820701a1a7d0ed3c15ed7ad20694afd21bf8efe3",
+    "tests/model_head_test.cpp": "9c16ae9cba19d15be52705206553eab3701c639bb249b5b38f2d9fe574981d26",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/serve_audit/check_inventory.py": "3d90677bca552811e1e434e19f3243f55cdfdd34a2a88673f58f4d43636f7419",
+    "tools/serve_audit/inventory.json": "76e06721148f8db1e55ec28b8eb125d494ca483e12b69ae3752fb0aeca4198ae",
+    "tools/serve_audit/refresh_release_handoff.py": "24bcfe1861cf74b03b0dea337846fbdcca62555e538d47f136162c079784b738",
+    "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+    "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
+  },
+  "artifacts": {
+    "docs/evidence/serve-scheduler-argmax-20261220/README.md": "9f9e9c55627c82681c9e39feec0c970c2422ab8fe87b4280ea44f7bd81a2c58a",
+    "docs/evidence/serve-scheduler-argmax-20261220/business.py": "a5a95c96195ff97e474bdb305ac5a0cec35bf062ab40452d04208a9265c0b1b1",
+    "docs/evidence/serve-scheduler-argmax-20261220/candidate-link.json": "6a25491f01a519908541aef0909f37fd2e4aada79ec2091dbe3d0fd28feb9834",
+    "docs/evidence/serve-scheduler-argmax-20261220/drivers.json.gz": "e4ff359b72da427c8d86ac06b7060b06c6e38b625ae8842bddb918e4b702ac79",
+    "docs/evidence/serve-scheduler-argmax-20261220/entry.cpp": "680d4020449a2b94066ba6bbed828ecd190112b6b17f12e6f5e5ab26724689ec",
+    "docs/evidence/serve-scheduler-argmax-20261220/lease.json": "c714a93896002c3969826893e3096b94dae60cb97f823099e5d775098ab2061c",
+    "docs/evidence/serve-scheduler-argmax-20261220/ledger.cpp": "a5d1051dbc4c9d31369e9d5aa86333e5cd0bff53e720bb8599187f1bb9ee11e4",
+    "docs/evidence/serve-scheduler-argmax-20261220/native.json": "1f5f934e3fd8033b73f8a710007614f7aee6d47260b2dccbcc3092502d3c0b92",
+    "docs/evidence/serve-scheduler-argmax-20261220/observations.json.gz": "e98e7c9f1c5d10396c956e0851a198288e884b265a66bab43ff57c8f03628148",
+    "docs/evidence/serve-scheduler-argmax-20261220/prior-link.json": "8149fd58c2c00e40839d4dcfdad3d16657be84fd07a6500cf6af372796c473a7",
+    "docs/evidence/serve-scheduler-argmax-20261220/sources.json.gz": "c81136c968a813a9d1ed495257b969b76a52f26a2051ceb791cd296833776cfa",
+    "docs/evidence/serve-scheduler-argmax-20261220/units-link.json": "a6477dc507ff331d78650f7b48547e89ca98ade8e994c1fc157ba2a10f8c8698",
+    "docs/evidence/serve-scheduler-argmax-20261220/verify.py": "9dd720b16d309f7ebd5acc12e53ea03d1490ccde5bfa41452bd5caa7559405a6"
+  },
+  "verify": "docs/evidence/serve-scheduler-argmax-20261220/verify.py"
+}

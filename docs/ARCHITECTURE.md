@@ -26,6 +26,9 @@
 - `chat_scheduler.cpp`提供批处理/多序列调度与MTP批量步骤。实现存在
   不代表所有并发配置已获验收；托管包的默认档为单槽媒体及文本 k=3，轻量档关闭 MTP，
   有视觉token的请求使用普通解码；并发扩展仍须对应证据。
+  普通贪心解码的两步归约在同一流上接续前向，借用模型的 `d_ws`，
+  与 logits 和输出 ID 分开。调度器持有模型锁直至回读排空，模型负责释放工作区。
+  [生命周期验证](evidence/serve-scheduler-argmax-20261220/README.md)覆盖分配失败对照和图重放。
 - `src/model/`实现48层主模型：36层linear attention、12层full attention，
   含QSA、HyperConnection、MoE和第2层PLE（0-indexed layer 1）。
 - [MTP](../src/mtp/mtp.cu) 实现一层草稿与 T>1 批量验证。草稿维护独立
