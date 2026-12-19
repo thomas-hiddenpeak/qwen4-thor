@@ -3663,6 +3663,18 @@ test('MCP selectors and approval precedence preserve program children', () => {
   const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
   assert.equal(read(listing, program, proposal), response);
   assert.throws(() => read(listing, result), /selector/);
+  assert.equal(read(listing, program, result), response);
+  server.require_approval = 'always';
+  for (const status of ['completed', 'incomplete', 'failed', 'cancelled']) {
+    const saved = { ...response, status, output: [listing, program, result] };
+    assert.throws(() => readResponseResource(saved, { request }), /program call/);
+    assert.throws(() => readResponseResource(saved, {
+      request: { input: 'query', tools: [server] } }), /Unexpected new program/);
+    saved.output[2] = proposal;
+    assert.equal(readResponseResource(saved, { request }), saved);
+    saved.output.push({ type: 'message', id: 'a', role: 'assistant', status: 'completed', content: [] });
+    assert.throws(() => readResponseResource(saved, { request }), /Duplicate output item ID/);
+  }
 });
 
 test('MCP listing SSE failure and immutable done snapshot', async () => {

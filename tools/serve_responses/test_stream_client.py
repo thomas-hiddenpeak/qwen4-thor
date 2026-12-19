@@ -3511,6 +3511,19 @@ class HostedCallTests(unittest.TestCase):
         self.assertIs(self.read(listing, program, proposal), self.response)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
             self.read(listing, result)
+        self.assertIs(self.read(listing, program, result), self.response)
+        server['require_approval'] = 'always'
+        for status in ('completed', 'incomplete', 'failed', 'cancelled'):
+            saved = dict(self.response, status=status, output=[listing, program, result])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'program call'):
+                read_response_resource(saved, request=self.request)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected new program'):
+                read_response_resource(saved, request=dict(input='query', tools=[server]))
+            saved['output'][2] = proposal
+            self.assertIs(read_response_resource(saved, request=self.request), saved)
+            saved['output'].append(dict(type='message', id='a', role='assistant', status='completed', content=[]))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate output item ID'):
+                read_response_resource(saved, request=self.request)
 
     def test_mcp_listing_sse_failure_and_immutable_done(self):
         start = dict(type='mcp_list_tools', id='l', server_label='docs', tools=[])

@@ -110,6 +110,38 @@ def fixtures():
             dict(type='response.output_item.done', output_index=1, item=fresh)]
         add('fresh-fragment', direct, prior, direct_events, [listing, fresh], status='incomplete')
         add('fresh-disallowed', initial, prior, direct_events, [listing, fresh], status='incomplete', conflict=True)
+        denial = dict(type='mcp_tool_execution_error', content=dict(code='mcp_approval_denied'))
+        refused = dict(call, status='failed', output=None, error=denial)
+        add('denial-no-id', direct, prior, directory, [listing, dict(refused, approval_request_id=None)],
+            lookup=True, conflict=True)
+        add('denial-hidden-history', {}, source, frames[:1], [refused], lookup=True)
+        # A program owns the selection only while that program is open.
+        direct_call = dict(call, approval_request_id=None)
+        program = dict(type='program', id='p', call_id='parent', code='pass', fingerprint='fp')
+        end = dict(type='program_output', id='po', call_id='parent', result='ok', status='completed')
+        module = dict(type='programmatic_tool_calling')
+        child = [listing, program, direct_call]
+
+        def configuration(caller='programmatic', approval='never'):
+            tools = [dict(t, allowed_callers=[caller], require_approval=approval) for t in initial['tools']]
+            return (dict(initial, tools=tools + [module], tool_choice=module),
+                    dict(prior, tools=tools + [module], tool_choice=module))
+
+        enabled, echoed = configuration()
+        add('program-child', enabled, echoed, directory, child, lookup=True)
+        add('stricter-proposal', enabled, echoed, directory, [listing, program, proposal], lookup=True)
+        for state in ('failed', 'incomplete', 'cancelled'):
+            opts = dict(status=state, lookup=True, conflict=True)
+            add('undeclared-' + state, initial, prior, directory, child, **opts)
+            add('malformed-' + state, enabled, echoed, directory,
+                [listing, dict(type='program', call_id=''), direct_call], **opts)
+            add('closed-' + state, enabled, echoed, directory,
+                [listing, program, end, dict(program, id='again'), direct_call], **opts)
+            add('id-clash-' + state, initial, prior, directory,
+                [listing, proposal, dict(type='message', id=proposal['id'], role='assistant',
+                                        status='completed', content=[])], **opts)
+            add('wrong-caller-' + state, *configuration('direct'), directory, child, **opts)
+            add('needs-approval-' + state, *configuration(approval='always'), directory, child, **opts)
     return cases
 
 

@@ -493,6 +493,9 @@ approval policy. Approval is required by default. When both filters
 match, `always` takes precedence over `never`. A decision already supplied
 in the input can resume an earlier call even with `tool_choice: 'none'`.
 The direct selector does not apply to actions owned by an open program.
+For a visible program, the MCP declaration must permit programmatic calls.
+A program can request stricter approval. It must honor required approvals.
+A denial receipt must identify the corresponding approval request.
 
 ### Checking an MCP approval result
 
