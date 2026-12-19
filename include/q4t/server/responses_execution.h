@@ -99,6 +99,9 @@ class ResponsesExecution {
   ObjectReply BindAssistantRun(std::string thread_id, std::string run_id,
                                std::vector<ObjectRequest> writes);
   bool GenerationReady() const { return generation_ready_; }
+  // Private proof of a prior child, before publication or admission of any
+  // new source. The owner can only advance the sheet preparation here.
+  bool PendingProgramReplay() const { return replay_.has_value(); }
   bool PendingFileSheets() const {
     return (files_ && files_->PendingSheets()) ||
            (mcp_media_ && mcp_media_->PendingSheets());
@@ -136,7 +139,8 @@ class ResponsesExecution {
   // publishing a Response or granting any new tools/call.
   ObjectReply PrepareInputSheets(
       const ChatPlanConfig& config,
-      const std::function<ObjectReply(FileExpansion&)>& prepare);
+      const std::function<ObjectReply(FileExpansion&)>& prepare,
+      const McpTranscribe& transcribe = {});
   ObjectReply FitContext(const ChatPlanConfig& config,
                          const ResponsesContextCheck& check);
   ObjectReply Begin(std::string* wire);
@@ -349,7 +353,16 @@ class ResponsesExecution {
                                      : agent_session_id_;
   }
   ObjectReply PlanGeneration(const ChatPlanConfig& config, int64_t created,
-                             const char* frozen_input_error = nullptr);
+                             const char* frozen_input_error = nullptr,
+                             bool allow_sheet_replay = false);
+  struct ProgramReplay {
+    int64_t created;
+    bool encrypted_input;
+    bool allow_sheet_replay;
+  };
+  ObjectReply PlanProgramHistory(const ChatPlanConfig& config,
+                                 ProgramReplay context,
+                                 const char* frozen_input_error = nullptr);
   ObjectReply BuildPreparedGeneration(const ChatPlanConfig& config);
   ResponsesInputOrigin SubmittedOrigin(const io::Json& source,
                                        size_t index) const;
@@ -414,6 +427,7 @@ class ResponsesExecution {
   Status ApplyActualUsage(ResponsesOutput* output) const;
   ObjectStore& objects_;
   std::unique_ptr<FileExpansion> files_;
+  std::optional<ProgramReplay> replay_;
   io::Json file_history_;
   bool require_frozen_inputs_ = false;
   bool generation_ready_ = false;

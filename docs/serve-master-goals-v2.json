@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_program_sheet_replay": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 924,
+      "scope": "Stored program CSV snapshot and foreground inline replay. Real summary, input token count, usage and rejection after restart. Queue recovery for stored inputs verified with a step fixture. New background submissions needing a historical summary remain open.",
+      "evidence": "evidence/serve-program-sheets-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_program_inline_replay": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

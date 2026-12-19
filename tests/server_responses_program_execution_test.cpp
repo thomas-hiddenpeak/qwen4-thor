@@ -13,6 +13,7 @@
 #include "q4t/server/files.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
+#include "q4t/server/batch_preparation.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_item_shape.h"
@@ -830,6 +831,333 @@ Q4T_TEST(responses_program_api_stateless_video_result_binds_child) {
     Q4T_CHECK(ResponsesState(objects)
                   .Retrieve(value->GetString("id"), Access())
                   .http_status == 404);
+  return true;
+}
+
+namespace {
+// Project rows from the rev794 combined delivery receipt. The summary and
+// usage in these tests are explicit step fixtures, not inference evidence.
+constexpr auto kProgramCsv =
+    "metric,methods\nrequired,231\ndeclared,219\nexact,217\n";
+constexpr auto kProgramSheet =
+    R"({"summary":"fixture rev794","headers":["metric","methods"]})";
+constexpr auto kProgramReadsSheet =
+    "const r=await tools.read({path:'release.csv'});"
+    "const t=JSON.parse(r[0].text.split('\\n')[1]).sheets[0];"
+    "const a=t.augmentation;"
+    "const s=await tools.read({path:t.rows[2][0]});"
+    "text([t.rows[2][1],a.summary,a.headers.join('-'),s.value].join('/'));";
+
+Json SheetResult(const Json& first) {
+  auto item = Result(first);
+  std::string encoded;
+  if (!q4t::io::EncodeBase64(kProgramCsv, 1024, &encoded))
+    throw std::runtime_error("CSV encoding failed");
+  Set(&item, "output",
+      Array({Object({{"type", String("input_file")},
+                     {"filename", String("release.csv")},
+                     {"file_data", String(encoded)}})}));
+  return item;
+}
+
+Json SheetAnswer(const Json& first, const Json& second) {
+  auto item = Result(first);
+  Set(&item, "call_id",
+      *second.GetArray("output")->array.at(0).Find("call_id"));
+  return item;
+}
+
+Json SheetCount(Json req) {
+  std::erase_if(req.object, [](const auto& field) {
+    return field.first == "max_output_tokens" || field.first == "store";
+  });
+  return req;
+}
+
+bool FinishSheetProgram(ResponsesExecution& run, bool suspended,
+                        Json* response) {
+  std::string wire;
+  bool waiting = false;
+  if (!run.Begun() && !Ok(run.Begin(&wire))) return false;
+  if (!Ok(run.RunPrograms(0, &waiting, Silent)) || waiting != suspended ||
+      !Ok(run.Finish(false, 0, {}, 49, &wire)))
+    return false;
+  *response = run.PublicResponse();
+  const auto& items = response->GetArray("output")->array;
+  if (items.size() != 1) return false;
+  const auto& item = items.front();
+  return suspended ? item.GetString("arguments") == R"({"path":"declared"})"
+                   : item.GetString("result") ==
+                         "219/fixture rev794/metric-methods/21";
+}
+}  // namespace
+
+Q4T_TEST(responses_program_api_sheet_checkpoint_continuation) {
+  Fixture f;
+  auto config = Config();
+  auto limits = std::make_shared<FileExpansionOptions>();
+  limits->summary_output_tokens = 64;
+  limits->total_summary_output_tokens = 64;
+  config.file_inputs = limits;
+  Json first, second;
+  std::string id, raw;
+  {
+    ObjectStore objects(f.options);
+    first = Pending(objects, Request(), kProgramReadsSheet);
+    auto req = Request();
+    Set(&req, "previous_response_id", *first.Find("id"));
+    Set(&req, "background", Boolean(true));
+    Set(&req, "input", Array({SheetResult(first)}));
+    ResponsesExecution queued(objects);
+    std::string wire;
+    Q4T_CHECK(Ok(queued.Prepare(req, config, Access(), 45, true)) &&
+              queued.PendingFileSheets() && !queued.GenerationReady() &&
+              queued.FileOutputBudget() == 64 && Ok(queued.Begin(&wire)));
+    id = queued.Id();
+    const auto record = ResponsesState(objects).ReadRecord(id, Access());
+    Q4T_CHECK(Ok(record) && record.value.GetArray("input_snapshots"));
+    raw = OutputJson(*record.value.GetArray("input_snapshots"));
+  }
+  {
+    ObjectStore objects(f.options);
+    ResponsesExecution resumed(objects);
+    std::string wire;
+    Q4T_CHECK(Ok(resumed.RestoreQueued(id, config, Access())) &&
+              resumed.PendingFileSheets() && !resumed.GenerationReady() &&
+              Ok(resumed.StartRunning(&wire)));
+    FileSheetStep step;
+    Q4T_CHECK(Ok(resumed.NextFileSheet(config, &step)));
+    Q4T_CHECK(step.request.GetInt("max_completion_tokens") == 64 &&
+              OutputJson(step.request).find("declared") != std::string::npos);
+    const auto complete = [&](const std::string& text, uint64_t tokens) {
+      return resumed.CompleteFileSheet(step, text, "stop", 237, tokens, config);
+    };
+    Q4T_CHECK(complete(R"({"summary":"bad","headers":["only"]})", 17).code ==
+              "file_augmentation_invalid");
+    Q4T_CHECK(complete(kProgramSheet, 65).code ==
+              "file_augmentation_incomplete");
+    Q4T_CHECK(!resumed.GenerationReady() && resumed.PendingFileSheets());
+    Q4T_CHECK(Ok(complete(kProgramSheet, 22)) && resumed.GenerationReady() &&
+              !resumed.PendingFileSheets() && resumed.FileOutputBudget() == 0);
+    const auto* usage = resumed.FileUsage();
+    Q4T_CHECK(usage->model_steps == 1 && usage->model_input_tokens == 237 &&
+              usage->model_output_tokens == 22);
+    auto saved = ResponsesState(objects).ReadRecord(id, Access());
+    Q4T_CHECK(Ok(saved) &&
+              OutputJson(*saved.value.GetArray("input_snapshots")) != raw);
+    Q4T_CHECK(FinishSheetProgram(resumed, true, &second));
+  }
+  ObjectStore objects(f.options);
+  auto req = Request();
+  Set(&req, "previous_response_id", *second.Find("id"));
+  auto answer = SheetAnswer(first, second);
+  Set(&req, "input", Array({answer}));
+  auto counting = config;
+  counting.count_input_only = true;
+  ResponsesGenerationPlan tally;
+  ResponsesEnvelope envelope;
+  FileExpansionUsage usage;
+  uint64_t budget = 123;
+  Q4T_CHECK(Ok(PrepareResponsesTokenCount(SheetCount(req), counting, objects,
+                                          Access(), &envelope, &tally, {},
+                                          &usage, nullptr, false, &budget)));
+  Q4T_CHECK(!budget && !usage.model_steps && !usage.model_input_tokens &&
+            !usage.model_output_tokens &&
+            OutputJson(tally.input.items).find("fixture rev794") !=
+                std::string::npos);
+  ResponsesExecution next(objects);
+  Q4T_CHECK(Ok(next.Prepare(req, config, Access(), 47)) &&
+            next.GenerationReady() && !next.PendingFileSheets() &&
+            !next.FileUsage()->model_steps);
+  Json frozen;
+  Q4T_CHECK(Ok(next.FreezeInputs(&frozen)));
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.RestoreInputs(frozen, config, Access(), 48)) &&
+            !restored.PendingFileSheets() &&
+            !restored.FileUsage()->model_steps);
+  Json final;
+  Q4T_CHECK(FinishSheetProgram(restored, false, &final));
+  return true;
+}
+
+Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  auto first = Pending(objects, req, kProgramReadsSheet);
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+  for (const auto& item : first.GetArray("output")->array)
+    items.array.push_back(item);
+  items.array.push_back(SheetResult(first));
+  Set(&req, "input", items);
+  auto config = Config();
+  auto limits = std::make_shared<FileExpansionOptions>();
+  limits->summary_output_tokens = 64;
+  limits->total_summary_output_tokens = 64;
+  limits->max_files = 1;
+  limits->max_source_bytes = std::string_view(kProgramCsv).size();
+  config.file_inputs = limits;
+  ResponsesExecution second(objects);
+  FileSheetStep step;
+  std::string wire;
+  Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+            Ok(second.NextFileSheet(config, &step)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                        config)));
+  Json intermediate;
+  Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+  items.array.push_back(intermediate.GetArray("output")->array.at(0));
+  items.array.push_back(SheetAnswer(first, intermediate));
+  Set(&req, "input", items);
+  ResponsesExecution third(objects);
+  const auto prepared = third.Prepare(req, config, Access(), 47);
+  auto counting = config;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan tally;
+  FileExpansionUsage usage;
+  uint64_t budget = 0;
+  int invocations = 0;
+  const auto count = [&](std::string_view output) {
+    return PrepareResponsesTokenCount(
+        SheetCount(req), counting, objects, Access(), &envelope, &tally,
+        [&](FileExpansion& files) {
+          ++invocations;
+          FileSheetStep work;
+          auto opened = files.NextSheet(config, &work);
+          if (!opened.ok()) return opened;
+          return files.CompleteSheet(work, output, "stop", 237, 22);
+        },
+        &usage, nullptr, false, &budget);
+  };
+  Q4T_CHECK(Ok(prepared) && third.PendingProgramReplay() && !third.Prepared() &&
+            !third.GenerationReady());
+  // Batch validation has no model owner. A retryable storage error here
+  // would keep validating this same row until the whole batch expires.
+  const auto access = Access();
+  BatchInputRow row;
+  row.line = 1;
+  row.custom_id = "sheet";
+  row.body = req;
+  BatchPreparedInput batch;
+  const auto validation = BatchPreparation(objects).Prepare(
+      {access.scope, access.deadline, access.cancelled}, "batch_sheet",
+      "/v1/responses", row, config, &batch);
+  auto different = Access();
+  different.scope = "client:other";
+  ResponsesExecution clean(objects);
+  Json other_inputs;
+  Q4T_CHECK(Ok(clean.Prepare(Request(), config, different, 40)) &&
+            Ok(clean.FreezeInputs(&other_inputs)));
+  const auto original_id = third.Id();
+  const auto frozen_restore =
+      third.RestoreInputs(other_inputs, config, different, 47);
+  ResponsesExecution pending(objects);
+  Q4T_CHECK(Ok(pending.Prepare(req, config, Access(), 47)) &&
+            pending.PendingProgramReplay());
+  const auto queued_restore =
+      pending.RestoreQueued("resp_missing", config, different);
+  Q4T_CHECK(validation.http_status == 400 &&
+            validation.code == "invalid_program_state" &&
+            validation.value.GetString("param") == "input[3]" &&
+            !validation.commit_unknown && batch.reference.id.empty() &&
+            batch.hold.id.empty() && batch.inline_input.IsNull());
+  Set(&row.body, "background", Boolean(false));
+  const auto explicit_row = BatchPreparation(objects).Prepare(
+      {access.scope, access.deadline, access.cancelled}, "batch_sheet",
+      "/v1/responses", row, config, &batch);
+  Q4T_CHECK(explicit_row.http_status == 400 &&
+            explicit_row.code == validation.code &&
+            explicit_row.value.GetString("param") == "input[3]" &&
+            !explicit_row.commit_unknown && batch.reference.id.empty());
+  Q4T_CHECK(!frozen_restore.ok() && !queued_restore.ok() &&
+            third.Id() == original_id && third.Scope() == access.scope &&
+            pending.Scope() == access.scope && pending.PendingProgramReplay());
+  Q4T_CHECK(Ok(pending.NextFileSheet(config, &step)) &&
+            Ok(pending.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                         config)) &&
+            pending.GenerationReady());
+  Json frozen;
+  Q4T_CHECK(!third.Begin(&wire).ok() && wire.empty() &&
+            !third.FreezeInputs(&frozen).ok());
+  Q4T_CHECK(Ok(count(kProgramSheet)) && invocations == 1 && budget == 64 &&
+            usage.model_steps == 1 && usage.model_input_tokens == 237 &&
+            usage.model_output_tokens == 22 && usage.files == 1 &&
+            usage.source_bytes == limits->max_source_bytes);
+  Q4T_CHECK(
+      Ok(third.NextFileSheet(config, &step)) &&
+      Ok(third.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                 config)) &&
+      third.Prepared() && third.GenerationReady() &&
+      !third.PendingProgramReplay() && !third.PendingFileSheets() &&
+      third.FileUsage()->model_steps == 1 &&
+      third.FileUsage()->model_output_tokens == 22 &&
+      third.FileUsage()->source_bytes == limits->max_source_bytes &&
+      !third.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22, config)
+           .ok());
+  Json final;
+  Q4T_CHECK(FinishSheetProgram(third, false, &final));
+  for (const auto* value : {&first, &intermediate, &final})
+    Q4T_CHECK(ResponsesState(objects)
+                  .Retrieve(value->GetString("id"), Access())
+                  .http_status == 404);
+
+  // Even a well-formed new summary cannot replace what the next call saw.
+  constexpr auto changed =
+      R"({"summary":"different","headers":["metric","methods"]})";
+  const auto mismatch = count(changed);
+  Q4T_CHECK(
+      mismatch.http_status == 400 && mismatch.code == "invalid_program_state" &&
+      mismatch.value.GetString("param") == "input[4]" && invocations == 2);
+  // The exact original prompt, including the summary token budget, is
+  // authenticated even if the text returned by the model is identical.
+  counting.file_inputs.reset();
+  const auto policy_change = count(kProgramSheet);
+  Q4T_CHECK(policy_change.http_status == 400 &&
+            policy_change.code == mismatch.code && invocations == 3);
+  counting.file_inputs = limits;
+  auto submitted = req;
+  Set(&submitted, "store", Boolean(true));
+  // A new file must not be opened, nor a public write begun, on a mismatch.
+  Field(submitted, "input")
+      .array.push_back(Parse(
+          R"({"role":"user","content":[{"type":"input_file","file_id":"file_missing"}]})"));
+  ResponsesExecution invalid(objects);
+  Q4T_CHECK(Ok(invalid.Prepare(submitted, config, Access(), 47)) &&
+            Ok(invalid.NextFileSheet(config, &step)));
+  const auto rejected =
+      invalid.CompleteFileSheet(step, changed, "stop", 237, 22, config);
+  Q4T_CHECK(
+      rejected.http_status == 400 && rejected.code == mismatch.code &&
+      rejected.value.GetString("param") == "input[4]" &&
+      !invalid.PendingProgramReplay() && !invalid.Prepared() &&
+      !invalid.Begin(&wire).ok() && !invalid.FreezeInputs(&frozen).ok() &&
+      ResponsesState(objects).Retrieve(invalid.Id(), Access()).http_status ==
+          404);
+  auto other = Access();
+  other.scope = "client:other";
+  ResponsesExecution foreign(objects);
+  Q4T_CHECK(!foreign.Prepare(req, config, other, 47).ok() &&
+            !foreign.PendingProgramReplay());
+  auto altered = items;
+  Field(altered.array[3], "output").array.front() =
+      Parse(R"({"type":"input_file","file_id":"file_missing"})");
+  Set(&req, "input", altered);
+  const auto missing = count(kProgramSheet);
+  Q4T_CHECK(missing.http_status == 400 && invocations == 3 &&
+            missing.code == "invalid_program_state" &&
+            missing.value.GetString("param") == "input[3].output[0].file_id");
+  auto wrong = items.array[4].GetString("call_id");
+  wrong.back() = wrong.back() == 'a' ? 'b' : 'a';
+  Set(&items.array[4], "call_id", String(wrong));
+  Set(&items.array[5], "call_id", String(wrong));
+  Set(&req, "input", items);
+  const auto forged = count(kProgramSheet);
+  Q4T_CHECK(forged.http_status == 400 && forged.code == mismatch.code &&
+            forged.value.GetString("param") == "input[4]");
   return true;
 }
 

@@ -445,48 +445,51 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
                               ? 0
                               : envelope.options.GetInt("max_output_tokens"),
                           auxiliary, responses->FileOutputBudget());
-      if (responses->PendingMcpAudio()) {
-        auto reply = responses->PrepareMcpAudio(
-            planning_config,
-            [&](const auto& input, const McpAudioBudget& budget,
-                McpAudioTranscript* out) {
-              return TranscribeMcpClip(fd, input, preparation_control,
-                                       diagnostic, *preparation, budget, out);
-            });
-        if (!reply.ok()) {
-          SendError(fd, reply.http_status, reply.ClientMessage(), {},
-                    reply.ClientCode(), reply.value.GetString("param"));
-          return;
-        }
-      }
-      while (responses->PendingFileSheets()) {
-        FileSheetStep sheet;
-        auto reply = responses->NextFileSheet(planning_config, &sheet);
-        if (reply.ok()) {
-          InternalModelStep work{
-              sheet.request,
+      while (responses->PendingModelPreparation()) {
+        if (responses->PendingMcpAudio()) {
+          auto reply = responses->PrepareMcpAudio(
               planning_config,
-              *preparation,
-              [&] {
-                return responses->Begun() ? ObjectReply{}
-                                          : responses->Begin(&preparation_wire);
-              },
-              {},
-              false,
-              {},
-              {},
-              0,
-              0};
-          reply = RunInternalModelStep(fd, &work, preparation_control);
-          if (reply.ok())
-            reply = responses->CompleteFileSheet(
-                sheet, work.content, work.finish_reason, work.input_tokens,
-                work.output_tokens, planning_config);
+              [&](const auto& input, const McpAudioBudget& budget,
+                  McpAudioTranscript* out) {
+                return TranscribeMcpClip(fd, input, preparation_control,
+                                         diagnostic, *preparation, budget, out);
+              });
+          if (!reply.ok()) {
+            SendError(fd, reply.http_status, reply.ClientMessage(), {},
+                      reply.ClientCode(), reply.value.GetString("param"));
+            return;
+          }
         }
-        if (!reply.ok()) {
-          SendError(fd, reply.http_status, reply.ClientMessage(), {},
-                    reply.ClientCode(), reply.value.GetString("param"));
-          return;
+        if (responses->PendingFileSheets()) {
+          FileSheetStep sheet;
+          auto reply = responses->NextFileSheet(planning_config, &sheet);
+          if (reply.ok()) {
+            InternalModelStep work{
+                sheet.request,
+                planning_config,
+                *preparation,
+                [&] {
+                  return responses->PendingProgramReplay() || responses->Begun()
+                             ? ObjectReply{}
+                             : responses->Begin(&preparation_wire);
+                },
+                {},
+                false,
+                {},
+                {},
+                0,
+                0};
+            reply = RunInternalModelStep(fd, &work, preparation_control);
+            if (reply.ok())
+              reply = responses->CompleteFileSheet(
+                  sheet, work.content, work.finish_reason, work.input_tokens,
+                  work.output_tokens, planning_config);
+          }
+          if (!reply.ok()) {
+            SendError(fd, reply.http_status, reply.ClientMessage(), {},
+                      reply.ClientCode(), reply.value.GetString("param"));
+            return;
+          }
         }
       }
     }

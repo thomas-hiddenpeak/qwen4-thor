@@ -353,26 +353,41 @@ ObjectReply FileExpansion::StageProgramResult(const Json& item,
                                               const BinaryAccess& access,
                                               Json* value) {
   if (!value || !item.GetArray("output") || prepared_ || commit_unknown_ ||
-      (!scope_.empty() && scope_ != access.scope))
+      PendingSheets() || (!scope_.empty() && scope_ != access.scope))
     return Invalid();
   const auto source = Array({item});
   FileExpansion local(objects_, options_);
   local.usage_ = usage_;
+  // A sheet may suspend the proof at a later child. On the next pass
+  // recheck the same identities through Prepare, without another acquisition
+  // or another charge for any of this result's parts.
+  local.scope_ = scope_;
+  const auto id = item.GetString("id");
+  for (auto it = entries_.begin(); it != entries_.end();) {
+    if (it->item_id == id) {
+      local.entries_.push_back(std::move(*it));
+      it = entries_.erase(it);
+    } else {
+      ++it;
+    }
+  }
   auto reply =
       local.Prepare(source, FileInputProfile::kResponsesStored, Array(), access,
                     false, {}, "input", FileSourceAccess::kInlineOnly);
   if (!reply.ok()) return reply;
-  if (local.PendingSheets())
-    return Error(400, "invalid_program_state",
-                 "Program replay requires stored sheet summaries");
-  Json rendered;
-  reply = local.Render(source, &rendered);
-  if (!reply.ok()) return reply;
-  *value = std::move(Field(rendered.array.front(), "output"));
+  if (local.PendingSheets()) {
+    reply = Error(400, "invalid_program_state",
+                  "Program replay requires verified sheet summaries");
+  } else {
+    Json rendered;
+    reply = local.Render(source, &rendered);
+    if (!reply.ok()) return reply;
+    *value = std::move(Field(rendered.array.front(), "output"));
+  }
   scope_ = access.scope;
   usage_ = local.usage_;
   for (auto& entry : local.entries_) entries_.push_back(std::move(entry));
-  return {};
+  return reply;
 }
 
 ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
@@ -630,7 +645,9 @@ ObjectReply FileExpansion::NextSheet(const ChatPlanConfig& config,
                                      FileSheetStep* step) {
   if (!step) return Invalid();
   *step = {};
-  if (!prepared_ || !PendingSheets()) return Invalid("No pending spreadsheet");
+  // Staged inline program results can run a private step before the whole
+  // request is admitted. Neither Persist nor Render is enabled by staging.
+  if (!PendingSheets()) return Invalid("No pending spreadsheet");
   const auto output_budget =
       std::min<uint64_t>(options_.summary_output_tokens, PendingOutputBudget());
   if (!output_budget)
@@ -717,7 +734,7 @@ ObjectReply FileExpansion::CompleteSheet(const FileSheetStep& step,
                                          std::string_view finish_reason,
                                          uint64_t input_tokens,
                                          uint64_t output_tokens) {
-  if (!prepared_ || step.file_index >= entries_.size()) return Invalid();
+  if (step.file_index >= entries_.size()) return Invalid();
   auto& entry = entries_[step.file_index];
   if (step.sheet_index >= entry.snapshot.document.sheets.size() ||
       Summary(entry.snapshot, step.sheet_index) ||

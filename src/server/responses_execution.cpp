@@ -453,7 +453,7 @@ ObjectReply ResponsesExecution::Prepare(
     const CancelledAgentHistory* cancelled, const Json* frozen_eval_parts,
     const chatkit_detail::RetryHistory* retry, std::string_view chatkit_thread,
     std::string_view chatkit_mcp_session) {
-  if (prepared_ || begun_)
+  if (prepared_ || begun_ || files_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
   ChatPlanError error;
@@ -573,7 +573,10 @@ ObjectReply ResponsesExecution::Prepare(
   const char* frozen_input_error = nullptr;
   if (frozen_eval_parts) frozen_input_error = "eval_frozen_input_invalid";
   if (retry) frozen_input_error = "chatkit_retry_input_invalid";
-  return PlanGeneration(config, created, frozen_input_error);
+  // Batch validation also uses the queue executor for foreground rows.
+  // It cannot run a model before freezing, even with background=false.
+  return PlanGeneration(config, created, frozen_input_error,
+                        !background_executor);
 }
 
 ObjectReply ResponsesExecution::RequiredExecutors(
@@ -647,7 +650,8 @@ ObjectReply ResponsesExecution::FitContext(const ChatPlanConfig& config,
 
 ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                int64_t created,
-                                               const char* frozen_input_error) {
+                                               const char* frozen_input_error,
+                                               bool allow_sheet_replay) {
   envelope_.managed_agent_tools =
       !agent_session_id_.empty() || !plan_.chatkit_thread_id.empty();
   envelope_.chatkit_tool_result =
@@ -729,7 +733,18 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                          &generation_history_);
     if (!bound.ok()) return bound;
   }
-  std::unique_ptr<FileExpansion> replay_files;
+  program_file_options_ =
+      config.file_inputs ? *config.file_inputs : FileExpansionOptions{};
+  return PlanProgramHistory(config,
+                            {created, encrypted_input, allow_sheet_replay},
+                            frozen_input_error);
+}
+
+ObjectReply ResponsesExecution::PlanProgramHistory(
+    const ChatPlanConfig& config, ProgramReplay context,
+    const char* frozen_input_error) {
+  replay_.reset();
+  const auto* declarations = envelope_.request.GetArray("tools");
   if (std::any_of(generation_history_.array.begin(),
                   generation_history_.array.end(), [](const auto& item) {
                     const auto* caller = item.Find("caller");
@@ -737,16 +752,22 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            item.GetString("type") == "program_output" ||
                            (caller && caller->GetString("type") == "program");
                   })) {
-    if (!require_frozen_inputs_ && !frozen_input_error &&
+    if (!files_ && !require_frozen_inputs_ && !frozen_input_error &&
         HasFileInputs(generation_history_))
-      replay_files = std::make_unique<FileExpansion>(
-          &objects_,
-          config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
+      files_ =
+          std::make_unique<FileExpansion>(&objects_, program_file_options_);
     ResponsesMcpState authority(objects_, config, plan_.id);
     auto opened = OpenResponsesPrograms(
         cipher_, generation_history_, config, access_, &programs_, &authority,
-        ProgramOwner(), &objects_, &plan_.input_snapshots, false,
-        replay_files.get());
+        ProgramOwner(), &objects_, &plan_.input_snapshots, false, files_.get());
+    // An inline sheet has no persisted summary. Run only that prerequisite,
+    // then authenticate the entire history again. No discovery, new file
+    // access, output initialization or queued write before this proof.
+    if (!opened.ok() && context.allow_sheet_replay && files_ &&
+        files_->PendingSheets()) {
+      replay_ = context;
+      return {};
+    }
     if (!opened.ok())
       return ProjectInputError(std::move(opened), generation_history_);
     for (const auto& program : programs_) {
@@ -787,7 +808,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   status = BindActiveTools(tools.active, &error);
   if (!status) return Error(error.http_status, error.code, status.message());
   auto result_contracts = plan_.tool_contracts;
-  if (encrypted_input) {
+  if (context.encrypted_input) {
     // Opening an authenticated compaction may expand consumed historical
     // calls. Their results were checked before sealing, and cannot acquire
     // today's tool definitions. Newly supplied calls retain bound schemas.
@@ -801,11 +822,9 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
     return ProjectInputError(std::move(result_contract), generation_history_);
   if (HasFileInputs(generation_history_)) {
     file_history_ = std::move(generation_history_);
-    files_ = std::move(replay_files);
     if (!files_)
-      files_ = std::make_unique<FileExpansion>(
-          &objects_,
-          config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
+      files_ =
+          std::make_unique<FileExpansion>(&objects_, program_file_options_);
     auto prepared = files_->Prepare(
         file_history_, FileInputProfile::kResponsesStored,
         plan_.input_snapshots,
@@ -817,8 +836,6 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
     if (!prepared.ok())
       return ProjectInputError(std::move(prepared), file_history_);
   }
-  program_file_options_ =
-      config.file_inputs ? *config.file_inputs : FileExpansionOptions{};
   auto media = PrepareMcpMedia(config, files_ ? file_history_ : generation_history_);
   if (!media.ok()) return media;
   if (!PendingModelPreparation()) {
@@ -847,8 +864,8 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   Set(&envelope_.options, "tool_choice", std::move(public_choice));
   // The local scheduler reports the tier actually used.
   Set(&envelope_.options, "service_tier", String("default"));
-  status =
-      output_.Init(envelope_.options, plan_.id, created, envelope_.obfuscation);
+  status = output_.Init(envelope_.options, plan_.id, context.created,
+                        envelope_.obfuscation);
   if (!status) return OutputError(status);
   status = output_.BindTools(tools.active);
   if (!status) return OutputError(status);
@@ -860,7 +877,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
 ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
                                               const ChatPlanConfig& config,
                                               StateAccess access) {
-  if (prepared_ || begun_)
+  if (prepared_ || begun_ || files_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
   auto restored = state_.LoadPlan(id, access_, &plan_, true);

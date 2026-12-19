@@ -87,7 +87,7 @@ ObjectReply ResponsesExecution::RestoreInputs(
     const Json& inputs, const ChatPlanConfig& config, StateAccess access,
     int64_t created, const BatchResponseLink* batch_parent,
     const Json* credential_source) {
-  if (prepared_ || begun_ || standalone_compaction_ || created <= 0 ||
+  if (prepared_ || begun_ || files_ || standalone_compaction_ || created <= 0 ||
       inputs.GetString("format") != "q4t.responses_prepared.v1" ||
       inputs.GetString("scope") != access.scope || access.scope.empty())
     return Invalid();
