@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_program_input_positions": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 917,
+      "scope": "Program child schema and caller failures use submitted input positions at create and count. Prior response and conversation reopen, unchanged history and successful correction. Video child result rejection retained in #918.",
+      "evidence": "evidence/serve-program-input-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_mcp_video_continuation": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,
