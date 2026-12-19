@@ -64,6 +64,10 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 四个 Python 入口均提供同名加 `_async` 的异步函数。以下示例分别演示不同中断点，假定已有客户端及原始请求 `body`。从实际服务读取 `capabilities`，使用原来的 `key`。查回失败或 409 结果未知时不重建任务。已知 ID 时请直接读取。
 
+后台任务仍处于 queued 或 in_progress 时，Python 和 Node 查回助手会抛出
+`ResponsePending`。保存异常的 `response_id`，按应用的时间预算用同一租户和选择器查询该 ID。
+不要重新提交创建。本次实机查回发生在后台完成后。
+
 ```python
 from tools.serve_responses.stream_client import recover_stored_response
 

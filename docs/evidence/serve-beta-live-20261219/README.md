@@ -29,7 +29,7 @@
 ## 复核
 
 从仓库根执行 `python3 -IB docs/evidence/serve-beta-live-20261219/verify.py`。
-[复核程序](verify.py)使用 Python 标准库，包含 8 个反例。PR 同时用[验收回执](change-validation.json)
+[复核程序](verify.py)使用 Python 标准库，包含 14 个反例。PR 同时用[验收回执](change-validation.json)
 核对本次工具、SDK 助手和实物证据身份。
 
 需要重做 L2 时，准备独立且可信的已登记 rev794 停止态工作区与 OpenAI Python SDK 3.55.1 环境。

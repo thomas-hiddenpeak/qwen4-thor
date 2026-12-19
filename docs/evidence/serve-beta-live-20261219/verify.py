@@ -4,9 +4,13 @@ import csv
 import gzip
 import hashlib
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2]))
+from tools.evalscope.nvml_process_query import verify_lease_samples
+
 SDK = HERE.parent / 'serve-sdk-beta-recovery-20261219'
 ISSUE = HERE.parent / 'serve-combined-delivery-20261217'
 
@@ -34,10 +38,7 @@ def verify(data):
     lease = load(HERE / 'lease.json')
     assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
     assert lease['lease_inherited_by_child'] and lease['compute_backend'] == 'nvml'
-    session = lease['nvml_session']
-    assert session['worker_reaped'] and session['status'] == 'OK'
-    assert len(data['queries']) == session['queries'] == session['completed_queries'] > 0
-    assert all(q['worker_pid'] == session['worker_pid'] and q['status'] == 'OK' for q in data['queries'])
+    verify_lease_samples(lease, data['queries'])
     assert {tuple(q['pids']) for q in data['queries']} == {(), (r['pid'],)}
     events = data['events']
     assert events[0]['event'] == 'lease_acquired' and events[-1]['event'] == 'lease_released'
@@ -54,14 +55,20 @@ def verify(data):
     assert [row['status'] for row in results] == ['completed', 'completed', 'cancelled']
     assert all(row['output'][0]['content'][0]['text'] == '42' for row in results[:2])
     assert len(data['ends']) == 3
+    for row, expected in zip(results, (88, 88, 95)):
+        usage = row['usage']
+        assert usage['input_tokens'] > 0 and usage['output_tokens'] > 0
+        assert usage['total_tokens'] == usage['input_tokens'] + usage['output_tokens'] == expected
     for line, rid, reason in zip(data['ends'], ids, ('completed', 'completed', 'explicit_cancel')):
         assert f' id={rid} event=end ' in line and ' released=1 ' in line and f' reason={reason} ' in line
     for frames, rid in [(r['zero'], ids[1]), (r['partial'], ids[2])]:
         assert frames[0]['type'] == 'response.created' and frames[0]['response']['id'] == rid
         assert [f['sequence_number'] for f in frames] == list(range(len(frames)))
-    assert len(r['zero']) == 1 and r['terminal'] and r['sequence'] > 0
+    assert len(r['zero']) == 1 and r['terminal'] and r['sequence'] == 10
     delta = r['partial'][-1]
     assert delta['type'] == 'response.output_text.delta' and delta['delta']
+    assert delta['item_id'] == r['confirmed']['output'][0]['id']
+    assert delta['output_index'] == delta['content_index'] == 0
     assert r['confirmed']['output'][0]['content'][0]['text'].startswith(delta['delta'])
     assert r['receipt']['lookup_field'] == 'q4t_replay_only' and r['receipt']['requires_store']
 
@@ -102,7 +109,7 @@ def verify(data):
         active = a['label'] == 'active'
         assert a['running'] == a['owned'] == int(active)
         assert a['alpha']['admitted'] == count + int(active)
-        assert (a['alpha']['reserved'] > 0) == active
+        assert a['alpha']['reserved'] > 0 if active else a['alpha']['reserved'] == 0
         assert a['beta'] == dict(admitted=0, tokens=0, reserved=0)
         assert a['alpha']['tokens'] == sum(t['usage']['total_tokens'] for t in results[:count])
         if not active:
@@ -119,7 +126,9 @@ def main():
         (('requests', 1, 'key'), 'changed'), (('requests', 5, 'status'), 200),
         (('requests', 7, 'path'), '/v1/responses?beta=true'), (('gateways', 1), data['result']['gateways'][0]),
         (('cancel', 'status'), 'completed'), (('observations', 5, 'running'), 0),
-        (('observations', 7, 'alpha', 'tokens'), 1000), (('unchanged',), False)
+        (('observations', 7, 'alpha', 'tokens'), 1000), (('unchanged',), False),
+        (('sequence',), 10000), (('observations', 7, 'alpha', 'reserved'), -1),
+        (('partial', -1, 'item_id'), 'msg_foreign')
     ]
     for path, value in changes:
         mutated = copy.deepcopy(data)
@@ -132,7 +141,26 @@ def main():
         except AssertionError:
             continue
         raise AssertionError(f'Accepted invalid evidence at {path}')
-    print('Beta recovery L2: 3 creations, 12 SDK requests, 8 rejected mutations')
+    for key, value in [('request_id', data['queries'][0]['request_id']), ('api_calls', [])]:
+        mutated = copy.deepcopy(data)
+        mutated['queries'][1][key] = value
+        try:
+            verify(mutated)
+        except ValueError:
+            continue
+        raise AssertionError(f'Accepted invalid query {key}')
+    missing = copy.deepcopy(data)
+    for name in ('cancel', 'confirmed'):
+        missing['result'][name]['usage']['total_tokens'] = 0
+    for row in missing['result']['observations'][-2:]:
+        row['alpha']['tokens'] = 176
+    try:
+        verify(missing)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError('Accepted missing cancellation charge')
+    print('Beta recovery L2: 3 creations, 12 SDK requests, 14 rejected mutations')
 
 
 if __name__ == '__main__':
