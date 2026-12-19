@@ -951,7 +951,7 @@ def _shell_environment(catalog, parent, owner, rid):
         raise ResponseStreamProtocolError('Shell environment differs from request', rid)
 
 
-def _shell_result(item, source, rid, *, historical=False):
+def _shell_result(item, source, rid, *, historical=False, partial=False):
     parent, _ = _shell_source(item)
     if source is None or source[0] != parent:
         raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
@@ -961,9 +961,13 @@ def _shell_result(item, source, rid, *, historical=False):
         # An input result may omit its status or nullable budget.
         if _field(item, 'status') not in (None, 'completed'):
             raise ResponseStreamProtocolError('Uncommitted program shell result', rid)
-        _shell_output(item, rid)
-    if (len(rows) != count or ((not historical or _progress_has(item, 'max_output_length'))
-                               and _field(item, 'max_output_length') != limit)
+        if _progress_has(item, 'max_output_length'):
+            _shell_output(item, rid)
+        else:
+            _shell_output(dict(output=rows, status='completed', max_output_length=limit), rid)
+    if (len(rows) > count or (not partial and len(rows) != count)
+            or ((not historical or _progress_has(item, 'max_output_length'))
+                and _field(item, 'max_output_length') != limit)
             or (not timed and any(_field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
         raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
 
@@ -979,7 +983,7 @@ class _ShellHistory:
             return
         declared = {_field(t, 'call_id') for t in items if _field(t, 'type') == 'program'
                     and isinstance(_field(t, 'call_id'), str)}
-        opened = set()
+        opened, ended, parents = set(), set(), {}
         for index, item in enumerate(items):
             if _opaque_tools(item, index):
                 # A gap can contain a result or an extra child for prior
@@ -990,31 +994,55 @@ class _ShellHistory:
                 continue
             kind, call = _field(item, 'type'), _field(item, 'call_id')
             if not isinstance(call, str):
+                if kind in ('shell_call', 'shell_call_output'):
+                    raise ResponseStreamProtocolError('Missing historical shell identity', rid)
                 continue
             if kind == 'program':
                 self.visible.add(call)
                 opened.add(call)
-            elif kind == 'shell_call':
+            elif kind == 'program_output':
+                ended.add(call)
+            elif kind in ('shell_call', 'shell_call_output'):
                 parent, owner = _shell_source(item)
-                _shell_workspace(self.workspaces, parent, owner, rid)
-                source = _shell_contract(item)
-                if (call in self.calls or not _short_text(parent, 256) or
-                        (parent not in opened and (parent in declared or not opaque_prefix))):
-                    source = None
-                self.calls[call] = source
-                if source:
-                    self.pending[call] = parent
-            elif kind == 'shell_call_output':
-                source = self.calls.get(call)
-                if source is not None:
-                    _shell_result(item, source, rid, historical=True)
+                if (not _short_text(call, 256) or
+                        (_field(_field(item, 'caller'), 'type') == 'program' and
+                         (not _short_text(parent, 256) or parent in ended or
+                          (parent not in opened and (parent in declared or not opaque_prefix))))):
+                    raise ResponseStreamProtocolError('Invalid historical shell identity', rid)
+                if kind == 'shell_call':
+                    if call in self.calls:
+                        raise ResponseStreamProtocolError('Repeated historical shell call', rid)
+                    # ProgramShellEnvironment resolves even an automatic
+                    # declaration. Only a direct archive can omit the field.
+                    env = _field(item, 'environment')
+                    if parent is not None:
+                        fields = _supplied_fields(env, rid, 'program shell environment')
+                        if fields != {'type': 'local'} and (not _short_text(owner, 1024)
+                                or set(fields) != {'type', 'container_id'}):
+                            raise ResponseStreamProtocolError('Invalid program shell environment', rid)
+                    _shell_workspace(self.workspaces, parent, owner, rid)
+                    source = _shell_contract(item)
+                    if _field(env, 'type') == 'container_reference' and not source:
+                        raise ResponseStreamProtocolError('Invalid historical shell contract', rid)
+                    parents[call] = parent  # Visible local calls have no hosted budget.
+                    self.calls[call] = source
+                    if source and parent:
+                        self.pending[call] = parent
+                    continue
+                if call in self.calls:
+                    if call not in parents or parents.pop(call) != parent:
+                        raise ResponseStreamProtocolError('Invalid historical shell result', rid)
+                    if self.calls[call] is not None:
+                        _shell_result(item, self.calls[call], rid, historical=True)
+                elif not opaque_prefix or parent in self.visible:
+                    raise ResponseStreamProtocolError('Missing historical shell call', rid)
                 self.calls[call] = None
                 self.pending.pop(call, None)
-            elif kind != 'program_output':
+            else:
                 self.other.add(call)
 
 
-def _check_shell_pairs(output, catalog, declared, rid, interrupted):
+def _check_shell_pairs(output, catalog, declared, rid, interrupted, events):
     history = catalog.shells
     if not history.pending and not any(_field(t, 'type') in ('shell_call', 'shell_call_output') for t in output):
         return
@@ -1032,7 +1060,7 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
         parent, _ = _shell_source(item)
         if isinstance(parent, str):
             reserved.add(parent)
-    for item in output:
+    for index, item in enumerate(output):
         kind, call = _field(item, 'type'), _field(item, 'call_id')
         if kind == 'program_output' and isinstance(call, str):
             if _field(item, 'status') == 'completed' and pending.get(call):
@@ -1040,15 +1068,17 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             ended.add(call)
         if kind not in ('shell_call', 'shell_call_output'):
             continue
-        if _field(item, 'status') != 'completed':
-            if interrupted:
-                continue
+        partial = interrupted and _field(item, 'status') == 'incomplete'
+        if not partial and _field(item, 'status') != 'completed':
             raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
         if not _short_text(call, 256) or call in consumed or call in reserved:
             raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
         if kind == 'shell_call':
             if call in current or call in history.calls:
                 raise ResponseStreamProtocolError('Duplicate hosted shell call', rid)
+            if partial:
+                current[call] = None  # A proposal cannot authorize a result.
+                continue
             parent, owner = _shell_source(item)
             _shell_workspace(workspaces, parent, owner, rid)
             _shell_environment(catalog, parent, owner, rid)
@@ -1081,7 +1111,12 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             source = history.calls.get(call)
             if source is not None:
                 _shell_environment(catalog, parent, source[1], rid)
-        _shell_result(item, source, rid)
+        _shell_result(item, source, rid, partial=partial)
+        if partial:
+            phases = events.get(index, {}).get('phases')
+            if phases and phases[-1]['index'] >= source[2]:
+                raise ResponseStreamProtocolError('Unexpected unfinished shell command', rid)
+            continue  # An interrupted result cannot settle its parent.
         if parent in pending:
             pending[parent].discard(call)
     if not interrupted and any(current.values()):
@@ -1809,11 +1844,23 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
     replay = _field(_field(item, 'caller'), 'type') == 'program'
     if not seen and not begins:
         return  # The response was resumed after all command events.
+    # ShellOutput stores a command row only on content.done. A final
+    # uncommitted fragment can be absent from an interrupted item.
+    partial = _field(item, 'status') == 'incomplete'
+    tail = (partial and seen and seen[-1]['done'] is None and seen[-1]['index'] == len(rows))
+    complete = seen and seen[-1]['done'] is not None and seen[-1]['index'] == len(rows) - 1
     if ((begins and seen and seen[0]['index'] != 0)
-            or (ends and (not seen or seen[-1]['index'] != len(rows) - 1 or seen[-1]['done'] is None))):
+            or (ends and not (complete or tail or (partial and not seen and not rows)))):
         raise ResponseStreamProtocolError('Missing shell command output', rid)
     for pos, part in enumerate(seen):
         index = part['index']
+        if tail and pos == len(seen) - 1:
+            used = sum(len(text) for channel in ('stdout', 'stderr') for text in part[channel])
+            prior = sum(len(_field(row, k)) for row in rows for k in ('stdout', 'stderr'))
+            limit = _field(item, 'max_output_length')
+            if used + prior > 65536 or (limit is not None and used > limit):
+                raise ResponseStreamProtocolError('Shell fragment exceeded character limit', rid)
+            continue
         if index >= len(rows) or (part['done'] is not None and part['done'] != digests[index]):
             raise ResponseStreamProtocolError('Shell result differs from terminal', rid)
         if replay and not part['stdout'] and not part['stderr']:
@@ -1940,7 +1987,11 @@ def _hosted_event(row, event, tool, step, rid):
     if tool == 'shell_call':
         index = _field(event, 'command_index')
         data = _field(event, 'delta' if step == 'delta' else 'command')
-        if not _valid_sequence(index) or not isinstance(data, str):
+        # SDK 2.x can decode a command as an audio event, retaining the
+        # supplied item_id only in model_extra, outside model_fields_set.
+        extra = None if isinstance(event, Mapping) else getattr(event, 'model_extra', None)
+        if (_progress_has(event, 'item_id') or (isinstance(extra, Mapping) and 'item_id' in extra)
+                or not _valid_sequence(index) or not isinstance(data, str)):
             raise ResponseStreamProtocolError('Invalid command event', rid)
         phases.append((index, step, data))
         return data
@@ -1961,6 +2012,18 @@ def _hosted_event(row, event, tool, step, rid):
     return data
 
 
+_EXECUTION_ITEMS = ('shell_call', 'shell_call_output', 'code_interpreter_call')
+
+
+def _execution_start(snapshot):
+    identity, data = snapshot[5]
+    if snapshot[0] == 'code_interpreter_call':
+        initial = ('', None)
+    else:
+        initial = () if snapshot[0] == 'shell_call' else (data[0], ())
+    return snapshot[:4] + ('in_progress', (identity, initial))
+
+
 def _verify_hosted(row, snapshot, item, rid):
     kind, identifier, _, _, status, (_, data) = snapshot
     identity = (kind, None if kind == 'shell_call' else identifier)
@@ -1974,7 +2037,8 @@ def _verify_hosted(row, snapshot, item, rid):
         # Native shell emits each added/delta pair before the ordered done events.
         expected = [(i, phase, cmd if phase == 'delta' else '')
                     for i, cmd in enumerate(data) for phase in ('added', 'delta')]
-        expected.extend((i, 'done', cmd) for i, cmd in enumerate(data))
+        if status != 'incomplete':
+            expected.extend((i, 'done', cmd) for i, cmd in enumerate(data))
     elif kind in _HOSTED_SEARCH:
         expected = ['in_progress'] + (['searching', 'completed'] if status == 'completed' else [])
     elif kind == 'mcp_list_tools':
@@ -1996,8 +2060,10 @@ def _verify_hosted(row, snapshot, item, rid):
             data = data[0]
             if begins:
                 initial = initial[0]
+        # A numeric resume can see the code start without output_item.added.
+        anchored = begins or (kind == 'code_interpreter_call' and 'in_progress' in seen)
         if (row.get('end', data) != data or not _matches_segment(
-                initial + ''.join(row['parts']), data, begins=begins,
+                initial + ''.join(row['parts']), data, begins=anchored,
                 ends='end' in row or (kind == 'mcp_call' and ends))):
             raise ResponseStreamProtocolError('Hosted input differs from terminal', rid)
     else:
@@ -3544,6 +3610,13 @@ class _Calls:
                 if (kind not in _SNAPSHOT_TYPES or row.get('hosted', owner) != owner
                         or 'start' in row and row['start'][:2] != (kind, identifier)):
                     raise ResponseStreamProtocolError('Interrupted tool identity changed', rid)
+                if kind in _EXECUTION_ITEMS:
+                    snapshot = _snapshot_item(item, rid, self.catalog, self.projection)
+                    if (row.get('done', snapshot) != snapshot
+                            or ('start' in row and row['start'] != _execution_start(snapshot))):
+                        raise ResponseStreamProtocolError('Interrupted execution item changed', rid)
+                    _verify_hosted(row, snapshot, item, rid)
+                    continue
                 immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output')
                 expected = row.get('done', row.get('start') if immutable else None)
                 if expected is not None and expected != _snapshot_item(item, rid, self.catalog, self.projection):
@@ -3622,6 +3695,9 @@ class _Calls:
             row = self.rows.get(index)
             if interrupted:
                 kind = _field(item, 'type')
+                if kind == 'code_interpreter_call' and _field(item, 'status') not in (
+                        'completed', 'failed', 'incomplete'):
+                    raise ResponseStreamProtocolError('Unfinished interpreter in terminal', response_id)
                 if check_program and kind in _PROGRAM_TYPES:
                     snapshot = _snapshot_item(item, response_id, self.catalog, self.projection)
                     if row and (not row.get('snapshot') or any(
@@ -3697,18 +3773,14 @@ class _Calls:
                         start = snapshot[:4] + ('in_progress', snapshot[5])
                     elif kind == 'tool_search_call':
                         start = snapshot[:4] + ('in_progress', '{}')
+                    elif kind in _EXECUTION_ITEMS:
+                        start = _execution_start(snapshot)
                     elif kind in _HOSTED_RUNNING:
                         identity, data = snapshot[5]
                         if kind == 'file_search_call':
                             data = None
                         elif kind == 'web_search_call':
                             data = (data[0], None)
-                        elif kind == 'shell_call':
-                            data = ()
-                        elif kind == 'shell_call_output':
-                            data = (data[0], ())
-                        elif kind == 'code_interpreter_call':
-                            data = ('', None)
                         elif kind == 'mcp_call' and 'start' in row and row['start'][0] == kind:
                             data = row['start'][5][1]  # Resumed calls can start with complete arguments.
                         start = snapshot[:4] + ('in_progress', (identity, data))
@@ -3769,7 +3841,7 @@ class _Calls:
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
-        _check_shell_pairs(output, self.catalog, declared, response_id, interrupted)
+        _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
         if interrupted:
             return
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:

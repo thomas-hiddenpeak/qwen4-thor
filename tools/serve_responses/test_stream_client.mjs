@@ -4780,6 +4780,103 @@ test('shell receipts bind command count, timeout and character budget', () => {
   assert.throws(read, ResponseStreamProtocolError);
 });
 
+test('interrupted shell keeps seen commands and committed channels', async () => {
+  const { request, response, call, item, rows } = executionReceipt();
+  const output = { ...item, status: 'incomplete', output: [] };
+  const partial = { ...response, status: 'failed', output: [call, output],
+    error: { code: 'server_error', message: 'stopped' } };
+  const fragment = { type: 'response.shell_call_output_content.delta', item_id: 'o', output_index: 1,
+    command_index: 0, sequence_number: 9, delta: { stdout: 'Q', stderr: '!' } };
+  const row = { type: 'response.shell_call_output_content.done', item_id: 'o', output_index: 1,
+    command_index: 0, sequence_number: 10, output: rows.slice(0, 1) };
+  const close = { type: 'response.output_item.done', output_index: 1, item: output, sequence_number: 10 };
+  const retained = { ...partial, output: [call, { ...output, output: rows.slice(0, 1) }] };
+  async function read(events, resource, bad = false) {
+    const cursor = new ResponseStreamCursor('r', 8);
+    const lookup = () => readResponseTerminal(events, { request, cursor, retrieveStored: () => resource });
+    if (bad) await assert.rejects(lookup(), ResponseStreamProtocolError);
+    else assert.equal(await lookup(), resource);
+    assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, 8]);
+  }
+  await read([fragment], partial);
+  await read([{ ...fragment, delta: { stdout: '📄Q', stderr: '!!' } }], partial, true);
+  const single = { ...call, action: { ...call.action, commands: ['only'] } };
+  const extra = { ...fragment, command_index: 1, sequence_number: 11 };
+  await read([fragment, row, extra], { ...retained, output: [single, retained.output[1]] }, true);
+  await read([fragment], { ...partial, output: [call, { ...output, max_output_length: 4 }] }, true);
+  await read([fragment, close], partial);
+  await read([fragment, row], retained);
+  await read([fragment, row], partial, true);
+  await read([{ ...fragment, command_index: 1 }], partial, true);
+  await read([fragment, row, { ...fragment, command_index: 1, sequence_number: 11 }], retained);
+  await read([{ ...fragment, delta: { stderr: '?' } }, row], retained, true);
+  await read([{ ...fragment, delta: { stdout: 'wrong' } }], retained, true);
+  const opened = { type: 'response.output_item.added', output_index: 1, sequence_number: 9,
+    item: { ...output, status: 'in_progress', call_id: 'wrong' } };
+  await read([opened], partial, true);
+  const command = { type: 'response.shell_call_command.delta', output_index: 0,
+    command_index: 0, sequence_number: 9, delta: 'one' };
+  await read([command], partial);
+  await read([{ ...command, delta: 'wrong' }], partial, true);
+  for (const item_id of [null, 'other']) await read([{ ...command, item_id }], partial, true);
+});
+
+test('interrupted execution cannot still be running', () => {
+  const { response, call, item } = executionReceipt();
+  const partial = { ...response, status: 'failed', error: { code: 'server_error', message: 'stopped' } };
+  const code = { type: 'code_interpreter_call', id: 'ci', container_id: 'box', code: 'value', outputs: null };
+  for (const output of [[{ ...call, status: 'in_progress' }],
+    [call, { ...item, status: 'in_progress', call_id: 'other' }],
+    [{ ...code, status: 'in_progress' }], [{ ...code, status: 'interpreting' }]]) {
+    assert.throws(() => readResponseResource({ ...partial, output }), ResponseStreamProtocolError);
+  }
+});
+
+test('consumed program output inherits its budget and settles once', () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  item.caller = call.caller = { type: 'program', caller_id: 'run' };
+  delete item.max_output_length;
+  response.output = [{ type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' }];
+  const history = [parent, call, item];
+  assert.equal(readResponseResource(response, { request: { input: history } }), response);
+  const smaller = { ...call, action: { ...call.action, max_output_length: 2 } };
+  const local = { ...smaller, environment: { type: 'local' } };
+  const direct = { ...smaller, caller: { type: 'direct' } }, directResult = { ...item, caller: { type: 'direct' } };
+  const ref = { type: 'item_reference', id: 'hidden' };
+  for (const input of [[parent, local, item], [ref, item], [ref, call, item]]) {
+    assert.equal(readResponseResource(response, { request: { input } }), response);
+  }
+  for (const input of [[parent, smaller, item], [...history, { ...item, id: 'again' }],
+    [parent, smaller, { ...smaller, id: 'again' }, item],
+    [parent, { ...call, call_id: null }, item], [parent, call, { ...item, call_id: null }],
+    [parent, item], [call, parent, item], [direct, directResult, parent],
+    [direct, directResult, { ...directResult, id: 'again' }, parent],
+    [parent, call, item, { ...call, id: 'again' }], [parent, call, directResult],
+    [parent, ref, item, { ...item, id: 'again' }],
+    [...history, { ...item, id: 'again', caller: { type: 'program', caller_id: 'other' } }]]) {
+    assert.throws(() => readResponseResource(response, { request: { input } }), ResponseStreamProtocolError);
+  }
+});
+
+test('program shell history distinguishes local and missing environment', () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  const caller = { type: 'program', caller_id: 'run' };
+  const result = { ...item, caller };
+  response.output = [{ type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' }];
+  delete call.environment;
+  const base = { ...call, caller };
+  for (const row of [base, { ...base, environment: null }, { ...base, environment: { type: 'auto' } },
+    { ...base, environment: { type: 'local', container_id: 'box' } }]) {
+    const request = { input: [parent, row, result] };
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  for (const row of [call, { ...call, environment: null }]) {
+    assert.equal(readResponseResource(response, { request: { input: [row, item, parent] } }), response);
+  }
+});
+
 test('resume inside a shell command and check both channels across fallback', async () => {
   const { request, response, item, rows } = executionReceipt();
   const frame = (step, sequence_number, command_index, data) => ({
@@ -4800,6 +4897,38 @@ test('resume inside a shell command and check both channels across fallback', as
     await assert.rejects(readResponseTerminal([{ ...events[0], delta }, ...events.slice(1)], { request, cursor }),
       ResponseStreamProtocolError);
     assert.equal(cursor.sequence_number, 8);
+  }
+});
+
+test('interrupted interpreter checks code and identity', async () => {
+  const request = { input: 'read', tools: [{ type: 'code_interpreter', container: { type: 'auto' } }] };
+  const item = { type: 'code_interpreter_call', id: 'ci', container_id: 'box', code: 'value', outputs: null,
+    status: 'incomplete' };
+  const saved = { object: 'response', id: 'r', status: 'failed', output: [item],
+    error: { code: 'server_error', message: 'error' } };
+  const opening = { ...item, status: 'in_progress', code: null };
+  const start = { type: 'response.output_item.added', item: opening, sequence_number: 4, output_index: 0 };
+  const progress = { type: 'response.code_interpreter_call.in_progress', item_id: 'ci', output_index: 0,
+    sequence_number: 5 };
+  const delta = { ...progress, type: 'response.code_interpreter_call_code.delta', sequence_number: 6, delta: 'value' };
+  const end = { ...progress, type: 'response.code_interpreter_call_code.done', sequence_number: 7, code: 'value' };
+  async function read(events) {
+    const previous = events[0].sequence_number - 1;
+    const cursor = new ResponseStreamCursor('r', previous);
+    try {
+      return await readResponseTerminal(events, { request, cursor, retrieveStored: () => saved });
+    } finally {
+      assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, previous]);
+    }
+  }
+  assert.equal(await read([start, progress, delta, end]), saved);
+  assert.equal(await read([progress, delta, end]), saved);
+  assert.equal(await read([{ ...delta, delta: 'alue' }, end]), saved);
+  for (const events of [[start, progress, { ...delta, delta: 'wrong' }],
+    [progress, { ...delta, delta: 'alue' }], [progress, { ...delta, delta: 'alue' }, end],
+    [start, progress, delta, { ...end, code: 'other' }], [{ ...start, item: { ...opening, container_id: 'other' } }],
+    [start, { ...progress, type: 'response.code_interpreter_call.completed' }]]) {
+    await assert.rejects(read(events), ResponseStreamProtocolError);
   }
 });
 
