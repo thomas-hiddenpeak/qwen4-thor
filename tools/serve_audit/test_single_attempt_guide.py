@@ -83,7 +83,11 @@ class SingleAttemptGuideTests(unittest.TestCase):
                 list(guide.classify(altered, self.versions))
 
     def test_no_upload_or_session_get_on_either_package(self):
+        recorded = bound_record(EVIDENCE, guide.CANCEL_LOOKUP, 'observation.json.gz')['result']
+        self.assertEqual(set(recorded['reopened']['clients']), set(self.versions))
         for row in self.rows:
+            cancelled = row['target'] == '/v1/uploads/{upload_id}/cancel'
+            self.assertEqual(row['newer_cancelled_upload_evidence'], guide.CANCEL_LOOKUP if cancelled else '')
             completed = row['target'] == '/v1/uploads/{upload_id}/complete'
             self.assertEqual(row['newer_completed_upload_evidence'], guide.files.STAGE if completed else '')
             if row['next_step'] == 'unconfirmed':

@@ -76,7 +76,29 @@ rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk
 确认新服务[支持创建回执](SERVE_ACCESS.md#文件和分片丢失响应后的查回)，且首次创建已留键后，
 在有效期内以原键、原创建 JSON 和 `q4t_replay_only=true` 查询 `POST /v1/uploads`。
 核对原 Upload ID、当前状态和已完成文件。离线表的 `newer_completed_upload_evidence` 仅指这项新版观测。该状态不能证明调用者提交的分片顺序。
-[实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。取消后的同类组合仍需另验。
+[实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。[六版 SDK 取消后查回](evidence/serve-upload-cancel-lookup-20261219/README.md)对应
+`newer_cancelled_upload_evidence`。限定于验证过的新版原生存储和入口，Python 为同步调用。
+取消回包丢失时只查创建回执。预先确认[服务支持、操作键与时效](SERVE_ACCESS.md#文件和分片丢失响应后的查回)，
+保留原租户和原始创建参数。以下使用同版单次写入助手，`create_key` 为**创建时**使用的键。
+
+```python
+current = single_write_client(client).uploads.create(
+    **original_create_body, extra_headers={"Idempotency-Key": create_key},
+    extra_query={"q4t_replay_only": "true"})
+if current.id != upload_id or current.status != "cancelled" or current.file is not None:
+    raise ValueError("Upload cancellation unconfirmed")
+```
+
+```js
+const current = await singleWriteClient(client).uploads.create(originalCreateBody, {
+  headers: {"Idempotency-Key": createKey}, query: {q4t_replay_only: "true"}
+});
+if (current.id !== uploadId || current.status !== "cancelled" || current.file != null) {
+  throw new Error("Upload cancellation unconfirmed");
+}
+```
+
+只在返回原 ID、已取消且无文件时确认取消状态。仍为 pending、已完成、已过期或报错均不能判定取消成功。
 没有为 `complete` 或 `cancel` 增加回执。混用旧包、回退或能力不明时停用此查询。
 离线工具随仓库交付，停用时仍可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。独立客户端包不含该工具，也不会改变服务端能力。
 

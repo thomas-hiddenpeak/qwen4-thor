@@ -45,7 +45,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [SDK 的 beta 恢复](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)已完成 Python 同步 L2，
 [20 个方法的断线处理](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)可离线核对。重搜向量库可能延长保留期。
 [整服务内存上限](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md)缺少可强制执行的资源组接口，平台变化后复核。回执损坏时结果未知。
-R07 维护继续暂缓。上传取消后按创建键核实状态可独立推进。
+[上传取消后按创建键查询](evidence/serve-upload-cancel-lookup-20261219/README.md)已验六版客户端与新版原生存储，rev794 不适用。
+下一次综合发行核对双包。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 
