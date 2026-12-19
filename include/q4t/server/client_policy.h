@@ -304,6 +304,11 @@ class ClientRateLease {
   void Completion(uint64_t count) noexcept { completion_ = count; }
   uint64_t AdmittedPromptTokens() const noexcept { return admitted_prompt_; }
   uint64_t CompletionTokens() const noexcept { return completion_; }
+  // Settled work still counts toward this job's input limit. It must not
+  // be charged again by StartPrompt or completion settlement.
+  bool FitsPrompt(uint64_t input, uint64_t limit) const noexcept {
+    return input <= limit && settled_input_ <= limit - input;
+  }
   bool StartedFor(const ClientAdmission& admission,
                   const ClientIdentity& identity) const {
     return started_ && admission_ == &admission &&

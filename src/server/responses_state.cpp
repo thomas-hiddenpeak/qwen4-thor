@@ -1142,6 +1142,14 @@ ObjectReply ResponsesState::Interrupt(
     Set(&snapshot, "usage", CancelUsage(*cancel));
     plan.eval_shutdown = cancel->eval_shutdown;
   } else {
+    // For a still-queued job all known work was completed by its submitter.
+    // Once execution starts the checkpoint cannot prove the entire usage.
+    if (plan.accepted_sheet_steps && snapshot.GetString("status") == "queued") {
+      const auto& v = plan.accepted_sheet_usage;
+      Set(&snapshot, "usage",
+          ResponseTokenUsage(v.input, v.cached, v.output, v.reasoning,
+                             v.cache_write));
+    }
     Set(&snapshot, "status", String("failed"));
     Set(&snapshot, "error",
         Object({{"code", String(std::string(code))},

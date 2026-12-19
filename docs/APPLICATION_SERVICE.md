@@ -251,7 +251,10 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 超时预算要覆盖受理前的摘要步骤。若连接在收到 ID 前断开，先按[写入恢复规则](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)
 核对结果，避免重复创建。已存回答用 `previous_response_id` 续答可省去这次摘要。
 
-受理前执行的摘要用量见 `X-Q4T-Preparation-*` 响应头。已执行步骤即使后来校验失败
+全局文本容量已满时，摘要准备会返回 503 `capacity_exhausted`。
+受理前若设置了 `request_id` 和 `cancel_token`，可用 `POST /v1/requests/cancel` 取消。
+已返回回答 ID 后改用 `POST /v1/responses/{response_id}/cancel`。
+已执行的摘要用量见 `X-Q4T-Preparation-*` 响应头。已执行步骤即使后来校验失败
 也计入配额。已接收任务的终态用量包含这些 token，无需另加。入队和后台执行合计占用一次 RPM。
 rev794 和 Batch 仍请使用已存回答。Batch 校验阶段不运行模型，需要补历史摘要的行会报告
 `invalid_program_state` 和原文件位置。[后台接收和配额实测](evidence/serve-program-background-20261220/README.md)

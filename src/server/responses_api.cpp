@@ -38,8 +38,15 @@ void ServeBackgroundResponse(
   auto run = std::make_unique<ResponsesExecution>(objects, &jobs, true);
   const bool can_verify =
       verify_history && http->RateDomain() == ClientRateDomain::kOnline;
-  auto result = run->Prepare(request, config, access, std::time(nullptr), true,
-                             nullptr, nullptr, nullptr, {}, {}, can_verify);
+  auto admission = access;
+  const auto timeout = request.GetInt("request_timeout_ms");
+  if (can_verify && timeout >= 1 && timeout <= 10800000)
+    admission.deadline =
+        std::min(access.deadline, std::chrono::steady_clock::now() +
+                                      std::chrono::milliseconds(timeout));
+  auto result =
+      run->Prepare(request, config, admission, std::time(nullptr), true,
+                   nullptr, nullptr, nullptr, {}, {}, can_verify);
   if (result.ok() && !result.commit_unknown && can_verify &&
       run->PendingProgramReplay())
     result = verify_history(*run);

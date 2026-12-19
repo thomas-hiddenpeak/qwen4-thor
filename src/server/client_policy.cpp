@@ -528,8 +528,7 @@ ClientRateResult ClientRateLease::Reserve(ClientAdmission& admission,
       identity.Id() != policy->clients[identity.index_].id)
     return ClientRateResult::kInvalid;
   const auto* limits = &policy->clients[identity.index_];
-  if (prompt > limits->max_prompt_tokens ||
-      settled_input_ > limits->max_prompt_tokens - prompt ||
+  if (!FitsPrompt(prompt, limits->max_prompt_tokens) ||
       output > limits->max_output_tokens)
     return ClientRateResult::kInvalid;
   // v3 records usage even while enforcement is disabled. Re-enabling a quota
@@ -660,8 +659,7 @@ ClientRateResult ClientRateLease::ExtendPrompt(ClientAdmission& admission,
     return ClientRateResult::kInvalid;
   const auto& limits = policy->clients[identity.index_];
   if (additional > limits.max_prompt_tokens ||
-      prompt_ > limits.max_prompt_tokens - additional ||
-      settled_input_ > limits.max_prompt_tokens - additional - prompt_)
+      !FitsPrompt(prompt_, limits.max_prompt_tokens - additional))
     return ClientRateResult::kInvalid;
   if (!counters_) {
     if (policy->version >= 3 || limits.requests_per_minute ||
@@ -715,8 +713,7 @@ ClientRateResult ClientRateLease::ReplacePendingPrompt(
     return ClientRateResult::kInvalid;
   const auto& limits = policy->clients[client_];
   const auto total = admitted_prompt_ + pending;
-  if (total > limits.max_prompt_tokens ||
-      settled_input_ > limits.max_prompt_tokens - total)
+  if (!FitsPrompt(total, limits.max_prompt_tokens))
     return ClientRateResult::kInvalid;
   if (!counters_) {
     if (policy->version >= 3 || limits.requests_per_minute ||

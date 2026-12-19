@@ -6,6 +6,7 @@
 #include <fstream>
 #include <stdexcept>
 
+#include "../src/server/chat_model_step.h"
 #include "../src/server/object_protocol.h"
 #include "../src/server/program_shell.h"
 #include "q4t/io/base64.h"
@@ -1161,12 +1162,58 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
   return true;
 }
 
+Q4T_TEST(responses_program_api_background_sheet_transfer) {
+  std::atomic<int> active{1};
+  RequestRegistry registry;
+  auto control = registry.Register("sheet", "token", Access().deadline);
+  Q4T_CHECK(control);
+  int calls = 0;
+  const auto verify = [&]() -> ObjectReply {
+    ++calls;
+    if (active.load() != 1) return Error(500, "missing_slot", "missing slot");
+    return {};
+  };
+  const auto full = VerifyBackgroundHistory(active, 1, *control, {}, verify);
+  Q4T_CHECK(full.http_status == 503 && full.code == "capacity_exhausted" &&
+            calls == 0 && active.load() == 1);
+  registry.Remove(control);
+  active.store(0);
+  RequestControl expired("late", "token", Clock::now());
+  const auto late = VerifyBackgroundHistory(active, 1, expired, {}, verify);
+  Q4T_CHECK(late.http_status == 408 &&
+            late.code == "request_deadline_exceeded" && calls == 0 &&
+            active.load() == 0);
+  control = registry.Register("sheet", "token", Access().deadline);
+  Q4T_CHECK(control);
+  bool accepted = false;
+  // The registry accepts cancellation after the last control poll, just
+  // before the serialized transfer. The peer itself stays connected.
+  const auto interrupted = VerifyBackgroundHistory(
+      active, 1, *control,
+      [&] {
+        if (calls == 1) accepted = registry.Cancel("sheet", "token");
+        return false;
+      },
+      verify);
+  Q4T_CHECK(accepted && interrupted.http_status == 499 &&
+            interrupted.code == "request_cancelled" && !control->Finish() &&
+            active.load() == 0 && calls == 1);
+  registry.Remove(control);
+  control = registry.Register("sheet", "token", Access().deadline);
+  Q4T_CHECK(control);
+  Q4T_CHECK(Ok(VerifyBackgroundHistory(active, 1, *control, {}, verify)) &&
+            !registry.Cancel("sheet", "token") && active.load() == 0 &&
+            calls == 2);
+  registry.Remove(control);
+  return true;
+}
+
 Q4T_TEST(responses_program_api_background_sheet_admission) {
   Fixture f;
   auto config = Config();
   auto req = Request();
   Set(&req, "store", Boolean(false));
-  std::string wire, id, cancelled;
+  std::string wire, id, cancelled, expired;
   {
     ObjectStore objects(f.options);
     const auto first = Pending(objects, req, kProgramReadsSheet);
@@ -1220,7 +1267,7 @@ Q4T_TEST(responses_program_api_background_sheet_admission) {
                         .ReadRecord(rejected.Id(), Access())
                         .http_status == 404);
     }
-    for (auto* result : {&id, &cancelled}) {
+    for (auto* result : {&id, &cancelled, &expired}) {
       ResponsesExecution queued(objects);
       Q4T_CHECK(Ok(online(queued)) && queued.PendingProgramReplay() &&
                 !queued.Prepared());
@@ -1240,6 +1287,19 @@ Q4T_TEST(responses_program_api_background_sheet_admission) {
     return used && used->GetInt("input_tokens") == 237 &&
            used->GetInt("output_tokens") == 22;
   };
+  ResponsesState state(objects);
+  const auto failed = state.Interrupt(expired, Access(), "deadline_exceeded",
+                                      "Queued response expired");
+  const auto record = state.ReadRecord(expired, Access());
+  const auto* events = record.value.GetArray("events");
+  Q4T_CHECK(Ok(failed) && failed.value.GetString("status") == "failed" &&
+            usage(failed.value) && Ok(record) && events &&
+            !events->array.empty());
+  const auto& last = events->array.back();
+  Q4T_CHECK(last.GetString("type") == "response.failed" &&
+            last.Find("response") && usage(*last.Find("response")) &&
+            usage(state.Retrieve(expired, Access()).value) &&
+            usage(state.Interrupt(expired, Access(), "retry", "retry").value));
   ResponsesExecution resume(objects);
   Q4T_CHECK(Ok(resume.RestoreQueued(id, config, Access())) &&
             resume.GenerationReady() && !resume.PendingModelPreparation() &&
@@ -1275,9 +1335,14 @@ Q4T_TEST(responses_program_api_background_sheet_admission) {
             !resume.BindAcceptedSheetRate(batch, alpha) &&
             !resume.BindAcceptedSheetRate(prior, alpha) &&
             resume.BindAcceptedSheetRate(lease, alpha) &&
-            !resume.BindAcceptedSheetRate(another, alpha) &&
-            lease.Reserve(admission, alpha, 10, 10, now) ==
-                ClientRateResult::kAllowed);
+            !resume.BindAcceptedSheetRate(another, alpha));
+  ModelPreparation additional(admission, alpha, lease, 10, 0, 64);
+  const auto too_many = additional.ReservePrompt(30);
+  Q4T_CHECK(too_many.http_status == 400 &&
+            too_many.code == "client_prompt_limit_exceeded" &&
+            !admission.RateUsage(0, now).reserved);
+  Q4T_CHECK(lease.Reserve(admission, alpha, 10, 10, now) ==
+            ClientRateResult::kAllowed);
   lease.Start();
   Q4T_CHECK(lease.ExtendPrompt(admission, alpha, 10, now) ==
                 ClientRateResult::kInvalid &&
