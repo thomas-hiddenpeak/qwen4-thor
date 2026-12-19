@@ -65,6 +65,9 @@ ObjectReply CreateResponsesProgram(
     bool parallel = true, const std::vector<ResponsesMcpBinding>* mcp = nullptr,
     std::string_view application_owner = {},
     const io::Json* shell_authority = nullptr);
+// The initial request and the replay must fit the same working set, even
+// when rendering a compact file descriptor expands its JSON considerably.
+ObjectReply CheckResponsesProgramHistory(const io::Json& history);
 // Opens code/authority and collects exactly linked child calls and ordered
 // result events. This does not execute JavaScript or perform external tools.
 ObjectReply OpenResponsesPrograms(

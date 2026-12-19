@@ -567,6 +567,43 @@ Q4T_TEST(responses_program_api_video_child_result_reaches_program_once) {
   const auto& output = response.GetArray("output")->array;
   Q4T_CHECK(output.size() == 1 &&
             output.front().GetString("result") == "true/6/2.5/end");
+  // A reduced budget can reject replay. The caller did not submit the
+  // stored video's internal part path in this request.
+  auto next_request = Request();
+  Set(&next_request, "previous_response_id", *response.Find("id"));
+  budget->max_files = 32;
+  budget->max_source_bytes = 256;
+  ResponsesExecution blocked(objects);
+  const auto failed = blocked.Prepare(next_request, limited, Access(), 47);
+  std::erase_if(next_request.object, [](const auto& field) {
+    return field.first == "max_output_tokens";
+  });
+  limited.count_input_only = true;
+  const auto count_failed = PrepareResponsesTokenCount(
+      next_request, limited, objects, Access(), &envelope, &ignored);
+  // Escaping the document as text and then serializing the entire history
+  // expands a small inline source beyond the program worker's 8 MiB limit.
+  std::string encoded;
+  Q4T_CHECK(
+      q4t::io::EncodeBase64(std::string(2 << 20, '\\'), 4 << 20, &encoded));
+  Set(&parts.array.front(), "file_data", String(std::move(encoded)));
+  Set(&result, "output", std::move(parts));
+  Set(&request, "input", Array({result}));
+  Set(&api_count, "input", Array({result}));
+  ResponsesExecution oversized(objects);
+  const auto prepare = oversized.Prepare(request, config, Access(), 48);
+  const auto tally = PrepareResponsesTokenCount(api_count, counting, objects,
+                                                Access(), &envelope, &ignored);
+  for (const auto* error : {&prepare, &tally}) {
+    Q4T_CHECK(error->http_status == 400 &&
+              error->code == "invalid_program_state" && !error->commit_unknown);
+  }
+  Q4T_CHECK(!oversized.Prepared());
+  for (const auto* error : {&failed, &count_failed}) {
+    Q4T_CHECK(error->http_status == 413 &&
+              error->code == "file_input_capacity_exceeded");
+    Q4T_CHECK(error->value.GetString("param") == "previous_response_id");
+  }
   return true;
 }
 
@@ -577,8 +614,13 @@ Q4T_TEST(responses_program_api_video_result_binds_the_next_child) {
   Json first, branches = Array();
   {
     ObjectStore objects(f.options);
+    // Preserve an unrelated snapshot on a different input item.
+    auto initial = Request();
+    Set(&initial, "input", Parse(R"([{"role":"user","content":[
+      {"type":"input_file","filename":"intro.txt","file_data":"aGVsbG8="},
+      {"type":"input_text","text":"Lookup video"}]}])"));
     first = Pending(
-        objects, Request(),
+        objects, initial,
         "const r=await tools.read({path:'docs/MODEL.md'});"
         "const v=r.find(p=>p.type==='input_video_frames');"
         "const s=await tools.read({path:'next'});"

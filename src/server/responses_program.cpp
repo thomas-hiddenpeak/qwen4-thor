@@ -513,14 +513,21 @@ ObjectReply CreateResponsesProgram(
   return {};
 }
 
+ObjectReply CheckResponsesProgramHistory(const Json& history) {
+  if (!history.IsArray() || history.array.size() > 4096 ||
+      OutputJson(history).size() > kHistoryBytes)
+    return Invalid("Program history exceeds working set");
+  return {};
+}
+
 ObjectReply OpenResponsesPrograms(
     StateCipher& cipher, const Json& history, const ChatPlanConfig& config,
     const StateAccess& access, std::vector<ResponsesProgramState>* programs,
     ResponsesMcpState* mcp, std::string_view application_owner,
     ObjectStore* objects, const Json* snapshots, bool prepared_file_media) {
-  if (!programs || !history.IsArray() || history.array.size() > 4096 ||
-      OutputJson(history).size() > kHistoryBytes)
-    return Invalid("Program history exceeds working set");
+  if (!programs) return Invalid("Missing program state");
+  auto bound = CheckResponsesProgramHistory(history);
+  if (!bound.ok()) return bound;
   std::vector<ResponsesProgramState> states;
   std::unordered_map<std::string, size_t> owners;
   std::unordered_map<std::string, std::pair<size_t, size_t>> calls;
@@ -964,10 +971,21 @@ ObjectReply OpenResponsesPrograms(
                                           ? *config.file_inputs
                                           : FileExpansionOptions{});
         const auto source = Array({item});
-        auto reply = frozen.Prepare(
-            source, FileInputProfile::kResponsesStored, *snapshots,
-            {access.scope, access.deadline, access.cancelled}, true);
+        Json selected;
+        auto reply = SelectInputSnapshots(*snapshots, source, &selected);
         if (!reply.ok()) return reply;
+        reply =
+            frozen.Prepare(source, FileInputProfile::kResponsesStored, selected,
+                           {access.scope, access.deadline, access.cancelled},
+                           true, {}, "input");
+        if (!reply.ok()) {
+          // This expansion contains a single item. Restore its history index
+          // before the caller projects it onto the original request.
+          const auto param = reply.value.GetString("param");
+          if (param.starts_with("input[0]"))
+            Set(&reply.value, "param", String(path + param.substr(8)));
+          return reply;
+        }
         if (!frozen.PendingSheets()) {
           Json rendered;
           reply = frozen.Render(source, &rendered);
