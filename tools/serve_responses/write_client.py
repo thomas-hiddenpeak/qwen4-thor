@@ -6,6 +6,18 @@ from typing import TypeVar
 _Client = TypeVar('_Client')
 
 
+def _beta_write(method, path, params):
+    # Named beta resources embed the selector in the path. Do not allow a
+    # second source of query parameters to replace it or add another one.
+    if params:
+        return False
+    if method == 'DELETE':
+        return re.fullmatch(r'/responses/resp_[A-Za-z0-9_-]{1,123}\?beta=true', path)
+    return method == 'POST' and re.fullmatch(
+        r'/responses(?:/compact|/input_tokens|/resp_[A-Za-z0-9_-]{1,123}/cancel)?\?beta=true',
+        path)
+
+
 def single_write_client(client: _Client) -> _Client:
     """Return a disposable OpenAI or AsyncOpenAI view for one write.
 
@@ -29,11 +41,13 @@ def single_write_client(client: _Client) -> _Client:
     def write(cast_to, options, *args, **kwargs):
         if not used.acquire(blocking=False):
             raise ValueError('Single-write client already used')
-        if str(options.method).upper() not in ('POST', 'PUT', 'PATCH', 'DELETE'):
+        method = str(options.method).upper()
+        if method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
             raise ValueError('Expected an SDK write')
         path = options.url
         if (not isinstance(path, str) or not path.startswith('/') or path.startswith('//')
-                or any(ch in path for ch in ('?', '#', '\\'))):
+                or '?' in path and not _beta_write(method, path, getattr(options, 'params', None))
+                or any(ch in path for ch in ('#', '\\'))):
             raise ValueError('Expected a relative SDK resource path')
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):

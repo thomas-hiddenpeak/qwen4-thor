@@ -8,9 +8,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **现有部署**　rev794 的原生 TLS、独立密钥、Chat、Responses 和工具回填可用。需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。[向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)也须关闭自动重试。[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)同样适用。[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)同样适用。[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)也须关闭写重试。依赖这些新保护的部署需等待下次综合发行。
 
-**断线处理**　[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)可在 rev794 同时拦截 SDK 重试和 HTTP 跳转。[写入恢复矩阵](evidence/serve-sdk-batch-receipts-20261218/matrix.csv)现有 2,774 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。原 2,744 行完整保留，包含[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)的 447 组。另列 30 条 Batch 离线查回，计数均为 0。用 `--access resource`、`--access sdk_post` 或 `--access sdk_delete` 区分调用入口。可按 SDK、路径、请求方法、来源、操作和错误码筛选。
+**断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　独立包 `01ffa746ff19` 统一检查[会话引用回执的 29 类公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)，包括内建工具、消息标注和推理记录的嵌套字段。六版 SDK 的 6,200 组对照修正 2,110 次误收，494 项针对性测试通过。保留可扩展的工具参数、媒体脱敏和调用绑定。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
+**当前独立客户端**　[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 
 **先选交付路径**　已登记的能力见[可部署范围](#已登记版本与使用限制)。
 需要独立客户端时，按[交接记录](#已核验的源码与独立客户端)选择版本。
@@ -110,6 +110,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 231 个方法中，217 个成功码声明与参考完全一致。另有两项 Evals 创建首次返回 201，凭原键查回返回 200。12 个媒体及来源方法仍待后端，不能从声明推断所有业务兼容。私有供应商、R07 冷启动、R08 物理内存硬上限、R09 宿主重启、语音听感和用户长稳保留。语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
 
 ## 已核验的源码与独立客户端
+
+**会话引用检查**　独立包 `01ffa746ff19` 统一检查[会话引用回执的 29 类公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)，包括内建工具、消息标注和推理记录的嵌套字段。六版 SDK 的 6,200 组对照修正 2,110 次误收，494 项针对性测试通过。保留可扩展的工具参数、媒体脱敏和调用绑定。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
 
 **会话工具与审批回执**　独立包 `878d1ee655ef` 的[会话追加查回](evidence/serve-conversation-tool-receipts-20261218/README.md)会拒绝直接调用与结果串配、重复答复及 MCP 审批标识不一致。六版 SDK 的 1,520 组对照修正 480 次误收，488 项针对性测试通过。允许只归档结果或先给出显式结果。查回成功不授予工具执行权限。可配合 rev794 使用，设备包未替换。核验包摘要约 1 分钟。
 

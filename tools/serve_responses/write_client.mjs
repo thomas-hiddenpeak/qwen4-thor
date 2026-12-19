@@ -1,3 +1,10 @@
+// The embedded selector is part of the named beta resource path.
+function betaWrite(method, path, query) {
+  if (query != null && (typeof query !== 'object' || Object.keys(query).length)) return false;
+  return method === 'DELETE' ? /^\/responses\/resp_[A-Za-z0-9_-]{1,123}\?beta=true$/.test(path) :
+    method === 'POST' && /^\/responses(?:\/compact|\/input_tokens|\/resp_[A-Za-z0-9_-]{1,123}\/cancel)?\?beta=true$/.test(path);
+}
+
 /** Use one generated SDK write with retries and redirect following disabled.
  * Keep the original client for reads. If the reply is lost, reconcile before
  * submitting another write. Only the disposable view is consumed.
@@ -25,11 +32,13 @@ export function singleWriteClient(client) {
     // the original APIPromise so callers retain asResponse() and withResponse().
     const guarded = Promise.resolve(options).then(opts => {
       if (reused) throw new TypeError('Single-write client already used');
-      if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(String(opts.method).toUpperCase())) {
+      const method = String(opts.method).toUpperCase();
+      if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
         throw new TypeError('Expected an SDK write');
       }
       if (typeof opts.path !== 'string' || !opts.path.startsWith('/') ||
-          opts.path.startsWith('//') || /[?#\\]/.test(opts.path)) {
+          opts.path.startsWith('//') || (opts.path.includes('?') && !betaWrite(method, opts.path, opts.query)) ||
+          /[#\\]/.test(opts.path)) {
         throw new TypeError('Expected a relative SDK resource path');
       }
       checkFetchOptions(opts.fetchOptions);

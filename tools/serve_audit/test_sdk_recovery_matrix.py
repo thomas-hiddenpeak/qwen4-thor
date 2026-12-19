@@ -1,0 +1,144 @@
+"""No ordinary Responses control may stand in for an explicit beta request."""
+import csv
+from copy import deepcopy
+import io
+import unittest
+
+from tools.serve_audit import sdk_recovery_matrix as matrix
+from tools.serve_audit import stored_write_matrix as recovery
+
+
+def rows(raw):
+    return list(csv.DictReader(io.StringIO(raw)))
+
+
+class SDKRecoveryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.inputs = matrix.inputs()
+        root = matrix.EVIDENCE / recovery.BETA_RECOVERY
+        cls.traces = recovery.bound_record(matrix.EVIDENCE, recovery.BETA_RECOVERY, 'results.json.gz')['new']
+        cls.events = recovery.with_beta_recovery(clients=cls.traces)
+        cls.sdk = matrix.join(observations=cls.events, **cls.inputs)
+        cls.published = root
+
+    def test_publication_preserves_original_tables(self):
+        prior = (matrix.EVIDENCE / recovery.BATCH_RECEIPTS / 'matrix.csv').read_bytes()
+        self.assertTrue(self.events.encode().startswith(prior))
+        self.assertEqual(self.events.encode(), (self.published/'matrix.csv').read_bytes())
+        self.assertEqual(self.sdk.encode(), (self.published/'sdk.csv').read_bytes())
+        base = rows(self.inputs['business'])
+        sdk = rows(matrix.select(self.sdk, scope='official'))
+        self.assertEqual(base, [{k: row[k] for k in base[0]} for row in sdk])
+        extensions = rows(matrix.select(self.sdk, scope='extension'))
+        self.assertEqual(len(extensions), 8 * 6)
+        self.assertTrue(all(not r['sdk_access'] and r['declaration'] == 'outside_reference'
+                            and int(r['observations']) for r in extensions))
+        report = matrix.summary(self.sdk)
+        self.assertEqual(report['observations'], len(rows(self.events)))
+        self.assertEqual((report['beta_rows'], report['beta_observations']), (42, 360))
+        self.assertEqual(report['declarations_by_sdk_row'],
+                         dict(exact_success=217*6, pending=12*6, additional_keyed_success=2*6,
+                              outside_reference=8*6))
+        self.assertTrue(all(r['observations'] == '0' for r in sdk if r['declaration'] == 'pending'))
+
+    def test_query_and_source_remain_explicit(self):
+        for sdk in self.inputs['versions']:
+            beta = rows(matrix.select(self.sdk, path='/responses?beta=true', method='POST', sdk=sdk))
+            self.assertEqual(len(beta), 1)
+            record = beta[0]
+            self.assertEqual(record['sources'], 'offline_variant')
+            self.assertEqual(record['source_headers'], 'Idempotency-Key X-Stainless-Retry-Count')
+            access = 'resource' if record['sdk_access'] == 'resource' else 'resource_query sdk_post'
+            self.assertEqual(record['observed_access'], access)
+            ordinary = rows(matrix.select(self.sdk, path='/v1/responses', method='POST', sdk=sdk))
+            self.assertEqual(len(ordinary), 1)
+            self.assertNotEqual(record['observations'], ordinary[0]['observations'])
+            self.assertNotIn('beta', ordinary[0]['target'])
+            self.assertEqual(rows(matrix.select(self.sdk, path='/responses?beta=false', sdk=sdk)), [])
+        get = '/v1/responses/{response_id}?beta=true'
+        self.assertEqual(len(rows(recovery.select(self.events, method='GET', path=get,
+                                                  operation='resume_async'))), 60)
+        self.assertEqual(len(rows(recovery.select(self.events, method='DELETE', path=get))), 10)
+        self.assertEqual(len(rows(recovery.select(self.events, access='sdk_get'))), 10)
+
+    def test_single_attempts_are_not_counted_as_receipt_lookups(self):
+        selected = rows(matrix.select(self.sdk, single_attempt_only=True))
+        self.assertEqual(len(selected), 120)
+        self.assertTrue(all(r['sources'] == 'offline_variant' and
+                            all(k.startswith('single_write_') for k in r['operations'].split())
+                            for r in selected))
+        for sdk in ('python-2.8.1', 'python-2.33.0', 'node-6.34.0'):
+            row, = rows(matrix.select(self.sdk, sdk=sdk, path='/evals/{eval_id}/runs/{run_id}/cancel'))
+            self.assertEqual((row['sdk_access'], row['observed_access']), ('legacy_cancel', 'sdk_post'))
+        self.assertFalse(matrix.summary(self.sdk)['declared_non_get_without_observations'])
+
+    def test_single_post_rejects_path_alias_retry_and_mismatched_payload(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.BETA_RECOVERY, 'results.json.gz')['post']
+        for action, field, value in [('evals', 1, '/gateway/v1/evals/eval_a/runs/run_a'),
+                                     ('batch', 2, '1'), ('vector', 3, None),
+                                     ('transcriptions', 5, {}), ('complete', 5, {'part_ids': ['part_b']})]:
+            clients = deepcopy(original)
+            row = next(r for r in clients['node-6.34.0']['async_'] if r[0] == action)
+            row[4][0][field] = value
+            with self.assertRaises(ValueError):
+                list(recovery.single_post_rows(matrix.EVIDENCE, clients))
+
+    def test_no_unmatched_or_missing_controls(self):
+        path = '/v1/responses?beta=true'
+        with self.assertRaises(ValueError):
+            matrix.join(observations=recovery.with_batch_receipts(), **self.inputs)
+        for altered in (path+'&beta=true', path+'#suffix', '/v1/responses?beta=1'):
+            with self.assertRaises(ValueError):
+                matrix.join(observations=self.events.replace(path, altered, 1), **self.inputs)
+        for key in ('observations', 'business'):
+            values = dict(self.inputs, observations=self.events)
+            with self.assertRaises(ValueError):
+                matrix.join(**dict(values, **{key: values[key].replace('node-6.34.0', 'unknown', 1)}))
+        original = self.inputs['business']
+        with self.assertRaises(ValueError):
+            matrix.join(observations=self.events, **dict(self.inputs, business=original+original.splitlines()[1]))
+        with self.assertRaises(ValueError):
+            matrix.join(observations=self.events, **dict(self.inputs, business=original.rsplit('\n', 2)[0]))
+        declared = self.inputs['declared'].copy()
+        del declared['POST', path]
+        with self.assertRaises(ValueError):
+            matrix.join(observations=self.events, **dict(self.inputs, declared=declared))
+
+    def test_wrong_wire_parameters_never_publish(self):
+        for name, field, change in [
+                ('recover', 0, lambda _: 'GET'), ('recover', 1, lambda p: p.partition('?')[0]),
+                ('project', 1, lambda p: p+'&beta=true'), ('items', 1, lambda p: p+'&q=x'),
+                ('next', 1, lambda p: p.replace('after=', 'before=')),
+                ('resume-zero', 1, lambda p: p.replace('after=0', 'after=1')),
+                ('resume', 1, lambda p: p+'&starting_after=0'),
+                ('resume-project', 1, lambda p: p.replace('include', 'x')),
+                ('resume-multi', 3, lambda _: None), ('stream', 2, lambda _: '1'),
+                ('cancel', 4, lambda _: 'original'), ('cancel', 5, lambda _: {}),
+                ('stream', 5, lambda b: dict(b, q4t_replay_only=1)),
+                ('create', 5, lambda b: dict(b, q4t_replay_only=True)),
+                ('delete', 1, lambda p: p.replace('resp_', 'resp_other'))]:
+            with self.subTest(name=name, field=field):
+                data = deepcopy(self.traces)
+                attempt = next(r for r in data['node-7.47.0']['async_'] if r[0] == name)[3][0]
+                attempt[field] = change(attempt[field])
+                with self.assertRaises(ValueError):
+                    list(recovery.beta_rows(matrix.EVIDENCE, data))
+
+    def test_no_extra_attempt_or_false_terminal(self):
+        for change in ('retry', 'accepted', 'missing', 'mode', 'access'):
+            data = deepcopy(self.traces)
+            client = data['python-2.8.1']
+            row = next(r for r in client['sync'] if r[0] == 'resume-foreign')
+            if change == 'retry':
+                row[3] *= 2
+            elif change == 'accepted':
+                row[2] = 'completed'
+            elif change == 'mode':
+                del client['async_']
+            elif change == 'access':
+                row[1] = 'resource'
+            else:
+                client['sync'].pop()
+            with self.assertRaises(ValueError):
+                list(recovery.beta_rows(matrix.EVIDENCE, data))

@@ -1,0 +1,17 @@
+{
+  "official_methods": 231,
+  "extension_methods": 8,
+  "sdk_rows": 1434,
+  "observations": 3704,
+  "with_observations": 828,
+  "beta_rows": 42,
+  "beta_observations": 360,
+  "single_attempt_only": 120,
+  "declarations_by_sdk_row": {
+    "exact_success": 1302,
+    "pending": 72,
+    "additional_keyed_success": 12,
+    "outside_reference": 48
+  },
+  "declared_non_get_without_observations": []
+}

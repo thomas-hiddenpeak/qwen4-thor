@@ -4500,7 +4500,7 @@ def _stored_request(request, response_id):
     if (not isinstance(request, Mapping) or request.get('store') is not None
             and request['store'] is not True
             or request.get('stream') is not None and type(request['stream']) is not bool
-            or {'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
+            or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
     _inference_settings(request, response_id)
     return deepcopy(dict(request))
@@ -4554,8 +4554,14 @@ def _check_recovery_binding(resource, original, response_id):
 
 
 def _recovery_event(event, original, response_id):
-    if _field(event, 'type') in ('response.created', 'response.queued', 'response.in_progress'):
-        _check_recovery_binding(_field(event, 'response'), original, response_id)
+    kind = _field(event, 'type')
+    terminal = isinstance(kind, str) and kind in _TERMINALS
+    if terminal or kind in ('response.created', 'response.queued', 'response.in_progress'):
+        # Validate the stored snapshot before the reader commits a terminal cursor.
+        resource = _field(event, 'response')
+        if terminal and _field(resource, 'object') != 'response':
+            raise ResponseStreamProtocolError('Invalid stored Response identity', response_id)
+        _check_recovery_binding(resource, original, response_id)
     return event
 
 
@@ -4601,13 +4607,27 @@ def _recovery_client(client, response_id=None):
     return lookup
 
 
-def recover_stored_response(client, request, *, key, capabilities, multi_agent=False,
+def _response_api(client, response_id, beta, options):
+    if type(beta) is not bool:
+        raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
+    lookup = _recovery_client(client, response_id)
+    if beta:
+        named = getattr(getattr(lookup, 'beta', None), 'responses', None)
+        if named is not None:
+            return named
+        # Older SDKs have no beta resource. Merge the selector with any
+        # projection via the SDK instead of embedding it in the URL.
+        options['extra_query'] = {'beta': 'true'}
+    return lookup.responses
+
+
+def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
                             response_id=None, tool_history=None, mcp_approval_requests=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = dict(request=original, response_id=response_id, tool_history=tool_history,
                   mcp_approval_requests=mcp_approval_requests)
-    reply = _recovery_client(client, response_id).responses.create(**options)
+    reply = _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         with reply as events:
             checked = (_recovery_event(event, original, response_id) for event in events)
@@ -4615,13 +4635,13 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     return read_response_resource(_recovered(reply, original, response_id), **checks)
 
 
-async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False,
+async def recover_stored_response_async(client, request, *, key, capabilities, multi_agent=False, beta=False,
                                         response_id=None, tool_history=None, mcp_approval_requests=None):
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = dict(request=original, response_id=response_id, tool_history=tool_history,
                   mcp_approval_requests=mcp_approval_requests)
-    reply = await _recovery_client(client, response_id).responses.create(**options)
+    reply = await _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         async with reply as events:
             checked = (_recovery_event(event, original, response_id) async for event in events)
@@ -5669,22 +5689,58 @@ def _retrieved(reply, checks):
     return read_response_resource(resource, **checks)
 
 
-def retrieve_stored_response(client, request, *, response_id, multi_agent=False,
+def retrieve_stored_response(client, request, *, response_id, multi_agent=False, beta=False,
                              retrieval_include=(), tool_history=None, mcp_approval_requests=None):
     """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = _recovery_client(client, response_id).responses.retrieve(response_id, **options)
+    reply = _response_api(client, response_id, beta, options).retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
-async def retrieve_stored_response_async(client, request, *, response_id, multi_agent=False,
+async def retrieve_stored_response_async(client, request, *, response_id, multi_agent=False, beta=False,
                                          retrieval_include=(), tool_history=None, mcp_approval_requests=None):
     """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = await _recovery_client(client, response_id).responses.retrieve(response_id, **options)
+    reply = await _response_api(client, response_id, beta, options).retrieve(response_id, **options)
     return _retrieved(reply, checks)
+
+
+def _resume(request, cursor, multi_agent, include, tool_history, approvals):
+    if not isinstance(cursor, ResponseStreamCursor):
+        raise ResponseStreamProtocolError('Expected a stored Response cursor', None)
+    rid = cursor.response_id
+    options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals)
+    if cursor.terminal or checks['request'].get('stream') is not True:
+        raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
+    options['stream'] = True
+    if cursor.sequence_number is not None:
+        options['starting_after'] = cursor.sequence_number
+    checks['cursor'] = cursor
+    return rid, options, checks
+
+
+def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=False,
+                           retrieval_include=(), tool_history=None, mcp_approval_requests=None):
+    """Read one GET stream from the last verified cursor. Never reissue the POST."""
+    rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
+                                   tool_history, mcp_approval_requests)
+    reply = _response_api(client, rid, beta, options).retrieve(rid, **options)
+    with reply as events:
+        checked = (_recovery_event(event, checks['request'], rid) for event in events)
+        return read_response_terminal(checked, **checks)
+
+
+async def resume_stored_response_async(client, request, *, cursor, multi_agent=False, beta=False,
+                                       retrieval_include=(), tool_history=None, mcp_approval_requests=None):
+    """Async variant of resume_stored_response. No implicit polling or tool execution."""
+    rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
+                                   tool_history, mcp_approval_requests)
+    reply = await _response_api(client, rid, beta, options).retrieve(rid, **options)
+    async with reply as events:
+        checked = (_recovery_event(event, checks['request'], rid) async for event in events)
+        return await read_response_terminal_async(checked, **checks)
 
 
 def _cancellation(request, response_id, multi_agent, tool_history, approvals):
@@ -5697,19 +5753,19 @@ def _cancellation(request, response_id, multi_agent, tool_history, approvals):
     return options, checks
 
 
-def cancel_background_response(client, request, *, response_id, multi_agent=False,
+def cancel_background_response(client, request, *, response_id, multi_agent=False, beta=False,
                                tool_history=None, mcp_approval_requests=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = _recovery_client(client, response_id).responses.cancel(response_id, **options)
+    reply = _response_api(client, response_id, beta, options).cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
-async def cancel_background_response_async(client, request, *, response_id, multi_agent=False,
+async def cancel_background_response_async(client, request, *, response_id, multi_agent=False, beta=False,
                                            tool_history=None, mcp_approval_requests=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = await _recovery_client(client, response_id).responses.cancel(response_id, **options)
+    reply = await _response_api(client, response_id, beta, options).cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 

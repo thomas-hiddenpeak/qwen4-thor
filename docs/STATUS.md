@@ -1,4 +1,4 @@
-# 当前状态（2026-12-18）
+# 当前状态（2026-12-19）
 
 ## 当前实际默认
 
@@ -39,6 +39,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 由用户开展。
 
 ## 接续与本轮选择
+
+[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。六版 SDK 通过 L1，未改动设备 rev794 或主备包。总表保留 13 项开放工作，R07 继续暂缓。
 
 [Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。L1 已通过。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。
 
@@ -108,7 +110,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 独立包 `8965e0303fce` 在[查回会话和 Chat 写入](evidence/serve-client-control-receipts-20261218/README.md)前拦截 SDK 附加的查询参数。Python 客户端还会校验能力、配置、预检和取消确认的正文长度。668 项 L1 回归通过。40 次查回保留原路径，80 次目标变化在发送前被拒绝，另有 8 份替换传输的长度异常被拦截。设备 rev794 保持停止。主备包尚无 Chat 历史条件和文件创建回执。
 
-按 [SDK、路径、操作和错误码](evidence/serve-stored-write-matrix-20261218/README.md) 可查询 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。这是 L1 客户端核验。设备 rev794 主备包和独立包 `bbd385eaf801` 均未更换。
+按 [SDK、路径、操作和错误码](evidence/serve-stored-write-matrix-20261218/README.md) 可查询早期 938 条恢复记录。原有 358 行逐字节保留，复用 530 条既有 SDK 结果，新增 50 次内存回放。十个入口首次读取旧历史时均只发一次 GET，收到 409 后停止。这是 L1 客户端核验。设备 rev794 主备包和独立包 `bbd385eaf801` 均未更换。
 
 独立包 `bbd385eaf801` 可[按原条件查回 Chat 元数据写入](evidence/serve-chat-metadata-readback-20261217/README.md)。Python 和 Node 保留完整查询串，默认 Chat 读取也核对可见的响应长度。802 项 L1 回归和 97 组新旧包对照通过，复用实机回包，未启动模型。设备 rev794 保持停止，主备包不支持历史条件，仍须使用唯一完成 ID。
 

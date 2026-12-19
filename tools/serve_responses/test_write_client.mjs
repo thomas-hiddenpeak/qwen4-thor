@@ -38,6 +38,26 @@ test('per-request options do not re-enable retries or redirect following', async
   }
 });
 
+test('only exact named beta write paths may carry a query', async () => {
+  for (const [method, target] of [['POST',''], ['DELETE','/resp_x'],
+    ['POST','/compact'], ['POST','/input_tokens'], ['POST','/resp_x/cancel']]) {
+    const {client, attempts} = fixture();
+    const path = '/responses'+target+'?beta=true';
+    await singleWriteClient(client).request({method, path});
+    assert.deepEqual(attempts, [{method, path, maxRetries:0, fetchOptions:{redirect:'error'}}]);
+  }
+  for (const [method, path, query] of [
+    ['POST','/responses?beta=true',{beta:'false'}], ['PATCH','/responses?beta=true'],
+    ['POST','/responses?beta=false'], ['POST','/responses?beta=true&beta=true'],
+    ['POST','/responses?beta=true#'], ['POST','/responses?beta=true\n'],
+    ['DELETE','/responses?beta=true'], ['POST','/batches?beta=true'],
+    ['POST','/responses/resp_x?beta=true'], ['POST','/responses/resp_%2F/cancel?beta=true']]) {
+    const {client, attempts} = fixture();
+    await assert.rejects(singleWriteClient(client).request({method, path, query}), /relative SDK/);
+    assert.equal(attempts.length, 0);
+  }
+});
+
 test('a second pending request cannot overtake multipart preparation', async () => {
   const {client, attempts} = fixture();
   const view = singleWriteClient(client);
