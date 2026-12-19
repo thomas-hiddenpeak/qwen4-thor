@@ -119,7 +119,36 @@ def upgrade(data, clients):
     print('Thor reopen, original references, full page and conversation, compaction plan, six SDKs')
 
 
+def receipt_lookup(result):
+    for stage in ('first', 'final'):
+        assert set(result[stage]) == {'conversation_create', 'conversation_items_create'}
+        for observed in result[stage].values():
+            expected = {f'{role}-{phase}-{op}': stage == 'final' and op == 'lookup'
+                        for role in ('user', 'developer', 'system')
+                        for phase in ('commentary', 'final_answer') for op in ('new', 'lookup')}
+            expected['ending'] = [stage == 'first', False] * 2
+            assert observed == expected
+    native = result['native']
+    for op, name in [('create', 'created'), ('append', 'appended')]:
+        assert native[op] == dict(
+            found=dict(status=200, code='', value=native[name]),
+            missing=dict(status=409, code='stored_write_outcome_unknown', value=None),
+            unkeyed=dict(status=400, code='invalid_request', value=dict(param='q4t_replay_only')),
+            fresh=dict(status=400, code='invalid_request', value=dict(param='items[0].phase')),
+            changed=dict(status=409, code='idempotency_key_conflict', value=None))
+    assert native['page'] == native['appended']
+    assert native['created']['object'] == 'conversation'
+    for key in ('page', 'original'):
+        page = native[key]
+        item, = page['data']
+        assert page['first_id'] == item['id'] == page['last_id'] and not page['has_more']
+        assert item == dict(role='user', type='message', id=item['id'], status='completed',
+                            phase='commentary', content=[dict(type='input_text', text='retained')])
+    print('Two conversation routes, 12 old-body lookups restored, two matching original receipts')
+
+
 if __name__ == '__main__':
     result = json.loads(gzip.decompress((HERE / 'observations.json.gz').read_bytes()))
     checks(result)
     upgrade(result['native']['upgrade'], result['sdk'])
+    receipt_lookup(json.loads((HERE / 'lookup.json').read_bytes()))

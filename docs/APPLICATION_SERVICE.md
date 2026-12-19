@@ -63,6 +63,8 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 [新版原生实现与声明](evidence/serve-history-phases-20261219/README.md)支持原样重交带 ID、状态和纯
 `input_text` 的助手消息，以及阶段为 `null` 的其他角色公开输入。混合输入与生成片段仍会失败。
 已有不合法阶段的条目可查阅，无法直接续聊。请核对原始数据，保留旧记录。
+旧版创建或追加后若未收到结果，沿用原键和原正文[只查回执](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)。
+即便正文含旧阶段也要原样保留，查询时只增加 `q4t_replay_only: true`。查不到回执时结果仍未知。
 rev794 尚无此修复。使用已保存的合法文本时，可以在同一租户下用 `{"type":"item_reference","id":"item_…"}` 引用。
 
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。该次验收时设备为 rev792。

@@ -223,9 +223,11 @@ def history_inputs(definitions):
     definitions['submitted_message_phase'] = when(
         present('role', dict(enum=['user', 'developer', 'system'])),
         dict(properties=dict(phase=dict(type='null'))))
-    for name, variants in (('conversation_write_item', stored), ('response_request_item', live)):
-        definitions[name] = dict(anyOf=variants, allOf=[
-            ref('submitted_media_item'), ref('submitted_message_phase')])
+    definitions['conversation_receipt_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
+    definitions['conversation_write_item'] = dict(allOf=[
+        ref('conversation_receipt_item'), ref('submitted_message_phase')])
+    definitions['response_request_item'] = dict(anyOf=live, allOf=[
+        ref('submitted_media_item'), ref('submitted_message_phase')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,
         items=ref('response_request_item'))
     definitions['response_request_window'] = dict(definitions['compact_replay_input'],
@@ -727,7 +729,7 @@ def schema(graph):
                       if set(variant.get('properties', {})) == {'role', 'type', 'status', 'content'}]
     message = copy.deepcopy(input_message)
     message['properties']['id'] = dict(type='string', minLength=1, maxLength=128,
-                                       pattern='^[A-Za-z0-9_-]+$')
+                                       pattern=r'^[A-Za-z0-9_-]+(?![\s\S])')
     message['required'] = ['type', 'id', 'role', 'content', 'status']
     message['properties']['phase'] = dict(type='null')
     definitions['retained_input_message'] = dict(allOf=[message, definitions['conversation_item']])
@@ -920,7 +922,7 @@ def schema(graph):
     # Stored batches share ResolveItems with live requests, but retain their
     # own declaration rules, persistence budget and twenty-item limit.
     batch = dict(type='array', maxItems=20, items=dict(anyOf=[
-        ref('conversation_write_item'), ref('compact_legacy_mcp_call')]))
+        ref('conversation_receipt_item'), ref('compact_legacy_mcp_call')]))
     batch['if'] = dict(contains=dict(type='object', required=['type', 'error'],
         properties=dict(type=dict(const='mcp_call'), error=dict(type='string'))))
     batch['then'] = dict(contains=definitions['compact_replay_input']['contains'])
@@ -929,7 +931,13 @@ def schema(graph):
     root('conversation_create')['properties']['items'] = nullable(copy.deepcopy(batch))
     root('conversation_create')['x-q4t-conversation-tools'] = 'create'
     create['x-q4t-conversation-tools'] = 'append'
+
+    # Find reads an existing receipt before ResolveItems. The lookup must
+    # reproduce the original body, even if the role once had a legacy phase.
     for name in ('conversation_create', 'conversation_items_create'):
+        root(name).setdefault('allOf', []).append({
+            'if': dict(required=['q4t_replay_only'], properties=dict(q4t_replay_only=dict(const=True))),
+            'else': dict(properties=dict(items=dict(items=ref('submitted_message_phase'))))})
         root(name)['x-q4t-history-item-ids'] = 'items'
         root(name)['x-q4t-history-citations'] = 'items'
     for name in ('conversation_create', 'conversation_update'):

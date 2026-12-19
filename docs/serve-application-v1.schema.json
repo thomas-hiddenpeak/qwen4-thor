@@ -15758,7 +15758,7 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/conversation_write_item"
+                    "$ref": "#/$defs/conversation_receipt_item"
                   },
                   {
                     "$ref": "#/$defs/compact_legacy_mcp_call"
@@ -15838,6 +15838,29 @@
       "required": [],
       "additionalProperties": false,
       "x-q4t-conversation-tools": "create",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ],
+            "properties": {
+              "q4t_replay_only": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/submitted_message_phase"
+                }
+              }
+            }
+          }
+        }
+      ],
       "x-q4t-history-item-ids": "items",
       "x-q4t-history-citations": "items"
     },
@@ -15998,7 +16021,7 @@
           "items": {
             "anyOf": [
               {
-                "$ref": "#/$defs/conversation_write_item"
+                "$ref": "#/$defs/conversation_receipt_item"
               },
               {
                 "$ref": "#/$defs/compact_legacy_mcp_call"
@@ -16057,6 +16080,29 @@
       ],
       "additionalProperties": false,
       "x-q4t-conversation-tools": "append",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "q4t_replay_only"
+            ],
+            "properties": {
+              "q4t_replay_only": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/$defs/submitted_message_phase"
+                }
+              }
+            }
+          }
+        }
+      ],
       "x-q4t-history-item-ids": "items",
       "x-q4t-history-citations": "items"
     },
@@ -69548,7 +69594,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             },
             "phase": {
               "type": "null"
@@ -69604,7 +69650,7 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_-]+$"
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             },
             "phase": {
               "$ref": "#/$defs/31"
@@ -76372,7 +76418,7 @@
         }
       }
     },
-    "conversation_write_item": {
+    "conversation_receipt_item": {
       "anyOf": [
         {
           "$ref": "#/$defs/1"
@@ -76483,6 +76529,13 @@
       "allOf": [
         {
           "$ref": "#/$defs/submitted_media_item"
+        }
+      ]
+    },
+    "conversation_write_item": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/conversation_receipt_item"
         },
         {
           "$ref": "#/$defs/submitted_message_phase"

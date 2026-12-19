@@ -54053,7 +54053,7 @@
                     "items": {
                       "anyOf": [
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
                         },
                         {
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
@@ -54133,6 +54133,29 @@
             "required": [],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "create",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ],
+                  "properties": {
+                    "q4t_replay_only": {
+                      "const": true
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
@@ -54293,7 +54316,7 @@
                 "items": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_write_item"
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
                     },
                     {
                       "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/compact_legacy_mcp_call"
@@ -54352,6 +54375,29 @@
             ],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "append",
+            "allOf": [
+              {
+                "if": {
+                  "required": [
+                    "q4t_replay_only"
+                  ],
+                  "properties": {
+                    "q4t_replay_only": {
+                      "const": true
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
@@ -107843,7 +107889,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
+                    "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
                   },
                   "phase": {
                     "type": "null"
@@ -107899,7 +107945,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_-]+$"
+                    "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
                   },
                   "phase": {
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/31"
@@ -114667,7 +114713,7 @@
               }
             }
           },
-          "conversation_write_item": {
+          "conversation_receipt_item": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1"
@@ -114778,6 +114824,13 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_media_item"
+              }
+            ]
+          },
+          "conversation_write_item": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/conversation_receipt_item"
               },
               {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/submitted_message_phase"

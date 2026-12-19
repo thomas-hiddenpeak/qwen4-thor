@@ -40562,7 +40562,7 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 903,
-      "scope": "Incoming message phases and text-only retained assistant input. Thor write, reopen, count and generation preparation, compaction plan, six SDKs.",
+      "scope": "Incoming message phases and text-only retained assistant input. Thor write, reopen, legacy creation and append receipt lookup, count and generation preparation, compaction plan, six SDKs.",
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
