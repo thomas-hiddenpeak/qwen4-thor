@@ -650,7 +650,7 @@ class Probabilities {
   }
 
   verify(resource, id) {
-    if (resource.status !== 'completed' && !(resource.status === 'incomplete' && this.rows.size)) return;
+    if (resource.status !== 'completed' && !this.rows.size) return;
     this.checkTop(resource, id);
     if (!Array.isArray(resource.output)) {
       if (this.visible) throw new ResponseStreamProtocolError('Missing probability output', id);
@@ -995,14 +995,16 @@ class Messages {
   }
 
   verify(resource, id, stored) {
-    // A cancelled checkpoint can still have an open item. Bind the interval
-    // we actually received even though there is no final SSE event.
-    const cancelled = stored && resource.status === 'cancelled' && this.rows.size > 0;
-    const partial = cancelled || resource.status === 'incomplete';
+    // Fail() leaves open parts without done events. A cancelled lookup
+    // can also stop mid-item. Both must preserve the observed interval.
+    const interrupted = this.rows.size > 0 &&
+      (resource.status === 'failed' || (stored && resource.status === 'cancelled'));
+    const partial = interrupted || resource.status === 'incomplete';
     if (!partial && resource.status !== 'completed') return;
     // Older notifications can stop mid-part. Native budget exhaustion
     // closes every visible text item before publishing the terminal.
-    const prefix = stored || (partial && !Object.hasOwn(resource, 'created_at'));
+    const native = Object.hasOwn(resource, 'created_at');
+    const prefix = stored || interrupted || (partial && !native);
     if (partial && prefix && !this.rows.size) return new ProjectedAnnotations(false).verify(resource, id);
     if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing message output', id);
     const seen = new Set();
@@ -1020,10 +1022,11 @@ class Messages {
       const parts = snapshot[3];
       const reasoning = item.type === 'reasoning';
       const closed = item.status === 'completed' || (partial && item.status === 'incomplete');
-      if (cancelled && !['in_progress', 'incomplete', 'completed'].includes(item.status)) {
-        throw new ResponseStreamProtocolError('Invalid cancelled item status', id);
+      const projected = resource.status === 'failed' && !native && !Object.hasOwn(item, 'status');
+      if (interrupted && !projected && !['in_progress', 'incomplete', 'completed'].includes(item.status)) {
+        throw new ResponseStreamProtocolError(`Invalid ${resource.status} item status`, id);
       }
-      if (!cancelled && reasoning && (!closed || !parts.length)) {
+      if (!interrupted && reasoning && (!closed || !parts.length)) {
         throw new ResponseStreamProtocolError('Invalid terminal reasoning', id);
       }
       if (reasoning && !partial && this.sealed !== (snapshot[2] !== null)) {
@@ -1090,11 +1093,22 @@ class ProjectedAnnotations extends Messages {
         throw new ResponseStreamProtocolError('Invalid projected citation position', id);
       }
       const key = [index, position, number].join('/');
+      // Older projections omit the speaker. Never forget an explicit one.
+      let speaker = this.speaker(event, id);
+      if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
+        const nested = this.speaker(item, id);
+        if (nested && speaker && nested !== speaker) {
+          throw new ResponseStreamProtocolError('Conflicting citation speakers', id);
+        }
+        speaker ??= nested;
+      }
       const value = [this.value(owner, id), ref];
-      if (this.rows.has(key) && !isDeepStrictEqual(this.rows.get(key), value)) {
+      const previous = this.rows.get(key);
+      if (previous && (!isDeepStrictEqual(previous.value, value) ||
+          (previous.speaker && speaker && previous.speaker !== speaker))) {
         throw new ResponseStreamProtocolError('Conflicting projected citations', id);
       }
-      this.rows.set(key, value);
+      this.rows.set(key, { value, speaker: previous?.speaker ?? speaker });
     };
     if (kind === 'response.output_text.annotation.added') {
       save(event.item_id, event.content_index, event.annotation_index, this.annotation(event.annotation, id));
@@ -1107,7 +1121,7 @@ class ProjectedAnnotations extends Messages {
   }
 
   verify(resource, id) {
-    if (!['completed', 'incomplete'].includes(resource.status)) return;
+    if (!['completed', 'incomplete'].includes(resource.status) && !this.rows.size) return;
     let matched = 0;
     if (Array.isArray(resource.output)) {
       for (const [i, item] of resource.output.entries()) {
@@ -1115,7 +1129,8 @@ class ProjectedAnnotations extends Messages {
         for (const [p, n, ref] of this.parts(item.content, id)) {
           const expected = this.rows.get([i, p, n].join('/'));
           if (expected) {
-            if (!isDeepStrictEqual(expected, [item.id, ref])) {
+            if (!isDeepStrictEqual(expected.value, [item.id, ref]) ||
+                (expected.speaker && this.speaker(item, id) !== expected.speaker)) {
               throw new ResponseStreamProtocolError('Projected citation changed', id);
             }
             matched++;

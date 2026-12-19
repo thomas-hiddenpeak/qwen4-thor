@@ -1121,6 +1121,86 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
     def test_message_resume_from_progress_needs_full_output(self):
         check_progress_resume(self, self.events, self.request)
 
+    def test_failure_preserves_partial_messages_and_refusals(self):
+        prefix = self.events[:8]
+        saved = dict(self.response, status='failed')
+        final = dict(type='response.failed', sequence_number=len(prefix), response=saved)
+        for change in ('text', 'refusal', 'id', 'agent', 'role', 'drop', 'position'):
+            other = deepcopy(saved)
+            message = other['output'][1]
+            if change == 'text':
+                message['content'][0]['text'] = '改写'
+            elif change == 'refusal':
+                message['content'][1]['refusal'] = '改写'
+            elif change == 'drop':
+                other['output'] = []
+            elif change == 'position':
+                other['output'].reverse()
+            else:
+                message[change] = dict(agent_name='worker') if change == 'agent' else 'other'
+            for lookup in (False, True):
+                cursor = ResponseStreamCursor()
+                events = prefix if lookup else prefix + [dict(final, response=other)]
+                with self.subTest(change=change, lookup=lookup), self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(events, request=self.request, cursor=cursor,
+                        retrieve_stored=lambda _: other if lookup else self.fail('unexpected GET'))
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+                self.assertIs(read_response_terminal(prefix[1:] + [final], request=self.request,
+                                                      cursor=cursor), saved)
+                self.assertTrue(cursor.terminal)
+        # A separate minimal failure has no observed interval to bind.
+        saved['output'] = []
+        self.assertIs(read_response_resource(saved, request=self.request), saved)
+
+    def test_failure_preserves_scores_and_projected_citations(self):
+        self.scores()
+        self.events[1]['item']['status'] = 'in_progress'
+        self.response['output'][1]['status'] = 'incomplete'
+        result = dict(self.response, status='failed')
+        events = self.events[:4] + [dict(type='response.failed', sequence_number=4, response=result)]
+        cancelled = dict(result, status='cancelled')
+
+        def lookup():
+            return read_response_terminal(events[:-1], request=self.request, retrieve_stored=lambda _: cancelled)
+
+        self.assertIs(read_response_terminal(events, request=self.request), result)
+        self.assertIs(lookup(), cancelled)
+        result['output'][1]['content'][0]['logprobs'][0]['logprob'] = -2
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            lookup()
+        ref = dict(type='url_citation', url='https://q4t.invalid/a', title='原文', start_index=0, end_index=1)
+        result['output'][1]['content'][0]['annotations'] = [ref]
+        notice = dict(type='response.output_text.annotation.added', output_index=1, content_index=0,
+                      annotation_index=0, item_id='msg_a', annotation=deepcopy(ref), sequence_number=3)
+        sequence = [notice, events[-1]]
+        self.assertIs(read_response_terminal(sequence, cursor=ResponseStreamCursor('resp_a', 2)), result)
+
+        def projected_lookup():
+            return read_response_terminal([notice], cursor=ResponseStreamCursor('resp_a', 2),
+                                          retrieve_stored=lambda _: cancelled)
+
+        self.assertIs(projected_lookup(), cancelled)
+        item = result['output'][1]
+        item['agent'] = dict(agent_name='root/child')
+        self.assertIs(projected_lookup(), cancelled)  # Legacy notice omits the speaker.
+        notice['agent'] = dict(item['agent'])
+        self.assertIs(projected_lookup(), cancelled)
+        item['agent'] = dict(agent_name='root/other')
+        cursor = ResponseStreamCursor('resp_a', 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(sequence, cursor=cursor, request={})
+        self.assertEqual(cursor.sequence_number, 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            projected_lookup()
+        item['agent'] = notice['agent']
+        ref['title'] = '改写'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(sequence, cursor=ResponseStreamCursor('resp_a', 2))
+        with self.assertRaises(ResponseStreamProtocolError):
+            projected_lookup()
+
     def test_cancelled_lookup_preserves_the_observed_interval(self):
         self.events[1]['item']['status'] = 'in_progress'
         self.response['status'] = 'cancelled'

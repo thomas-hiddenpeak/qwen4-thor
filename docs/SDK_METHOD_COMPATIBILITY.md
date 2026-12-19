@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `8f15aaca9f96` 核对 [Responses 非成功终态中的工具](#失败或截断时核对已见调用)。
+当前独立包 `b0ac63a4f440` 核对 [Responses 失败前的消息](#已收到文字后响应失败)，
+保留 `8f15aaca9f96` 的[非成功终态工具检查](#失败或截断时核对已见调用)。
 保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
 和 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
 
@@ -174,6 +175,16 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 
 若读到冲突，保留原检查点和原始事件，先对账。只拿到独立的最小失败记录时，仍可查看错误，
 但没有足够的证据证明之前看见的调用与结果一致。详见[两版对照与回退](evidence/serve-interrupted-call-20261219/README.md)。
+
+### 已收到文字后响应失败
+
+用原始请求并传入 `stream=true`，让 Python 的 `read_response_terminal`、异步版本或
+Node 的 `readResponseTerminal` 核对已经收到的正文、拒答、推理与摘要、引用及归属。
+失败可能发生在任意片段，不要求补齐结束事件。读到一致的 `failed` 仍表示业务失败，
+不要把部分输出当成完整回答。若记录冲突，保留原流和检查点，不把冲突内容写入历史。
+
+裁剪后的引用若附有发言者，终态须与其一致。旧事件没提供姓名时，只核对可见字段。单独读取最小失败记录不能还原历史。
+对已见的引用和请求返回的词元概率，取消查回也会核对。见[错误对照与回退](evidence/serve-failed-messages-20261219/README.md)。
 
 ```bash
 python3 -IB tools/serve_audit/sdk_recovery_matrix.py --summary
