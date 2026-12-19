@@ -500,6 +500,59 @@ Q4T_TEST(chat_audio_history_refusal_parts_remain_renderable) {
   return true;
 }
 
+namespace {
+bool CheckCitedRefusal(const std::string& spoken) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto id = NewObjectId(ObjectKind::kAudio);
+  Q4T_CHECK(PublishChatAudioHistory(objects, Access(), id, std::time(nullptr),
+                                    spoken, SpeechFormat::kWav, Receipt())
+                .ok());
+  auto request = History(id);
+  auto& message = Field(request, "messages").array.front();
+  const auto parts = Parse(R"([{"type":"refusal","refusal":"请勿修改😀"}])");
+  const auto citations = Parse(R"([{"type":"url_citation","url_citation":{
+    "start_index":2,"end_index":5,"title":"Rule","url":"https://example.org/"}}])");
+  Set(&message, "content", parts);
+  Set(&message, "annotations", citations);
+  Set(&message, "refusal", String("Read only."));
+  const auto original = OutputJson(request);
+  ChatRequestPlan plan;
+  ChatPlanError error;
+  Q4T_CHECK(PlanChatRequest(request, {}, &plan, &error));
+  Json resolved;
+  Q4T_CHECK(
+      ResolveChatAudioHistory(&objects, Access(), request, &resolved).ok());
+  Q4T_CHECK(OutputJson(request) == original);
+  std::string prompt, param;
+  std::vector<VisionItem> media;
+  Q4T_CHECK(PrepareChatPrompt(resolved, {}, &prompt, &media, &param));
+  const auto& result = resolved.GetArray("messages")->array.front();
+  Q4T_CHECK(OutputJson(*result.Find("annotations")) == OutputJson(citations));
+  const auto* content = result.GetArray("content");
+  Q4T_CHECK(content && !content->array.empty());
+  Q4T_CHECK(OutputJson(content->array.front()) == OutputJson(parts.array[0]));
+  const std::string prefix = "请勿修改😀";
+  const auto expected = prefix == spoken ? prefix : prefix + "\n" + spoken;
+  Q4T_CHECK(prompt.find(expected + "\n\nRead only.\n\n[Assistant message") !=
+            prompt.npos);
+  Q4T_CHECK(prompt.find(spoken) == prompt.rfind(spoken));
+  auto& annotation = Field(message, "annotations").array.front();
+  Set(&Field(annotation, "url_citation"), "end_index", Number(6));
+  Q4T_CHECK(!PlanChatRequest(request, {}, &plan, &error));
+  Q4T_CHECK(error.param == "messages[0].annotations[0].url_citation.end_index");
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(chat_audio_history_short_transcript_keeps_refusal_range) {
+  return CheckCitedRefusal("Hi.");
+}
+
+Q4T_TEST(chat_audio_history_citation_stays_on_original_refusal) {
+  return CheckCitedRefusal("请勿修改😀") && CheckCitedRefusal("Release 794.");
+}
+
 Q4T_TEST(
     chat_audio_output_history_rejects_incomplete_receipt_and_expired_publish) {
   Fixture fixture;

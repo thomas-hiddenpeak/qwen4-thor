@@ -43,6 +43,7 @@
 | [#934 新网址和文档快捷方式](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/934) | A07、A08、A09、A11、Q01。依赖 #935 和受控来源。[L1 调用归属、L2 重开后下载与策略拒绝](evidence/serve-batch-network-20261220/README.md)已验。排空后回退至 #935 | 最终短验约 2 分钟，离线复核约 1 分钟 |
 | [#936 异步 Python 与 Node 断线](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/936) | A07、A08、A12、Q01。[原键查回、序号零续读和取消计量 L2](evidence/serve-beta-async-20261220/README.md)已验。依赖当前独立包和 rev794，回退只涉及证据和文档 | 实际 GPU 租约约 60 秒 |
 | [#938 beta 两轮项目查询](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/938) | A07、A08、A12、Q01。依赖 #887 和 #936。[L1 选择器与 L2 真实项目查询](evidence/serve-project-beta-20261220/README.md)已验。回退前保留可读源码与操作目录 | 实际租约约 48 秒 |
+| [#941 语音续聊的拒答引用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/941) | A01、A08、A12、Q01。依赖同客户未过期的语音 ID。[L1 引用及 L2 原生语音、续聊与查回](evidence/serve-audio-refusal-citations-20261220/README.md)已验。服务源码可用，随综合发行换包。回退到 #940 | 实际租约约 60 秒 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

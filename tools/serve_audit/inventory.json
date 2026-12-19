@@ -4594,7 +4594,7 @@
     "src/server/chat_asr_backend.cpp": "8ad66164df692470ade29109761f7db9b3ae03e49d23a78e0225954cacdd6a81",
     "src/server/chat_asr_execution.cpp": "9e5c5c1baae88a1dc188373b8efbf161e4bbd8b1d94ce21b9fcb6b368185a328",
     "src/server/chat_audio_execution.cpp": "f773890e03b4c83ce10e8b91749f098fac1d778808dc9ebba455b8d24d0a035f",
-    "src/server/chat_audio_history.cpp": "c15587499dcca709eb07638bdb9357512954355a66ea22a3898eafd9e7ebd33b",
+    "src/server/chat_audio_history.cpp": "4217bca479569a629ca37b7bf3705a7cc1beb6396557931944b7fcca80fc16e0",
     "src/server/chat_audio_inputs.cpp": "660ac5840005e4d4dd9ac108f528ee142c27a41b0114f19b5022b6cbd5b75fba",
     "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
     "src/server/chat_audio_synthesis.cpp": "6cb38946de41583488313c38b232cd21b37e44b905ff9a9955ae95a2799922fa",

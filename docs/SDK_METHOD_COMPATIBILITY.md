@@ -738,6 +738,15 @@ const stored = readResponseResource(await client.responses.retrieve(response.id)
 
 直接使用官方 SDK 或 rev780 随包客户端时，引用以前的语音可写成 `{"role":"assistant","audio":{"id":"audio_example"}}`，将示例 ID 替换为同一客户实际取得且未过期的 ID。引用失效或无权访问会得到 404 `audio_not_found`。应用应保留本地原件，不能自动重放先前执行的工具。[JSON、SSE、工具、双候选和历史回包](evidence/serve-audio-history-client-20261214/README.md)
 
+同一助手消息有 `audio.id` 和带引用的单段拒答时，引用的起止位置按原片段的 Unicode 字符计算。
+例如“只读😀”的最后两个字符对应区间 `[1, 3)`。新版服务把不同的转写附在原文之后。
+rev794 在这个组合下可能把位置套用到转写，或拒绝合法的引用。尚未换包时，先保留原文与引用，
+将不同的转写作为单独一条助手消息发送。不要通过修改偏移来适配旧程序。
+
+恢复历史时，使用 `original_content_parts` 还原原文。原请求中 `refusal: null` 会在公开页上显示为合并后的拒答文字。
+Python 与 Node 读取器恢复片段后省略重复字段，保留不同的独立说明和原音频 ID。
+[两种长度的原生验收与六版 SDK 对照](evidence/serve-audio-refusal-citations-20261220/README.md)
+
 ## Chat 名称与能力发现
 
 使用主名时，源码版 Python 和 Node 都能读取 rev780 的能力文档。rev780 两份包内的 Node 读取器只接受旧模板。rev782 随包及源码读取器还识别 `qwen3.8-openai-v4`，同时核对其 JSON 和流式拒答声明。
