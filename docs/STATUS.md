@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 跟踪源码验收记录在交接与双包核对中的覆盖。可并行准备 Chat 原键查回和 Responses 工具历史的定向对照。
+* 接着核对 [#947 Chat 原键查回](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/947)和 Responses 工具历史。[#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 已将 18 条待发行记录纳入[随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)，核实实际 L2 回执后仍须按部署场景验包。
 * rev794 的写请求同时关闭自动重试和 HTTP 跳转，见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)。
 * [独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)与设备内置文件有版本差异。两轮项目查询的 [beta 示例](evidence/serve-project-beta-20261220/README.md)需要同版源码。最新[语音历史引用](evidence/serve-audio-refusal-citations-20261220/README.md)修复尚未随设备包交付。
 * [#865 整服务物理内存硬上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)等待可强制覆盖导入、服务器和驱动的机制。R07 与 35B-A3B 暂缓。用户负责[长稳实跑](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)，运行前须重新检查空间。

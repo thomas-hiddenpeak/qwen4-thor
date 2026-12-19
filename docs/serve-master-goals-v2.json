@@ -32411,6 +32411,7 @@
       "installed_publication": 768,
       "receipt": "evidence/serve-container-count-release-20261212/issued.json"
     },
+    "source_condition_version": 1,
     "conditional_deployment_blockers": [
       {
         "condition": "Deployments relying on keyed File, Upload or Part creation after a lost response.",
@@ -32422,7 +32423,8 @@
         "package_status": "observed_on_installed_pair",
         "readback": "evidence/serve-file-recovery-20261217/readback.json",
         "source_qualified": "evidence/serve-file-recovery-20261217/change-validation.json",
-        "remaining": "Ship engine, ingress and declarations together. Exercise cross-package retrieval of all three resources, conflicts and fallback at the next applicable integrated release. Do not enable these retries on rev794."
+        "cancel_lookup_validation": "evidence/serve-upload-cancel-lookup-20261219/change-validation.json",
+        "remaining": "Ship engine, ingress and declarations together. Exercise cross-package retrieval of all three resources, lookup after lost cancellation, conflicts and fallback at the next applicable integrated release. Do not enable these retries on rev794."
       },
       {
         "condition": "Deployments reusing stored Chat IDs across deletion, metadata retries or paginated reads.",
@@ -32562,6 +32564,108 @@
         "package_status": "source_qualified_not_in_registered_pair",
         "source_qualified": "evidence/serve-audio-source-routing-20261218/change-validation.json",
         "remaining": "On rev794 send untagged recordings and confirm an audio track before transcription. Avoid Matroska and Ogg FLAC. Check both combined packages for transcription, rejection and stored Chat readback."
+      },
+      {
+        "condition": "Retain Responses message phases or attachments across roles, stored inputs and conversation history.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "903": "evidence/serve-history-phases-20261219/change-validation.json",
+          "905": "evidence/serve-history-attachments-20261220/change-validation.json",
+          "909": "evidence/serve-file-history-20261220/change-validation.json",
+          "911": "evidence/serve-video-history-20261220/change-validation.json"
+        },
+        "remaining": "On both packages compare visible and redacted pages, owner isolation, reopened input, token counts and generation with the applicable text, image, document or video history."
+      },
+      {
+        "condition": "Use video with tool outputs or MCP, or submit nested program calls with tool and file history.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "913": "evidence/serve-tool-video-20261220/change-validation.json",
+          "914": "evidence/serve-mcp-video-20261220/change-validation.json",
+          "917": "evidence/serve-program-input-20261220/change-validation.json",
+          "918": "evidence/serve-program-child-video-20261220/change-validation.json"
+        },
+        "remaining": "Verify tool ownership, validation locations and prepared frames on both packages. Check count and generation with inherited calls and program child inputs."
+      },
+      {
+        "condition": "Replay inline program results or spreadsheet summaries in foreground or background Responses.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "920": "evidence/serve-program-inline-replay-20261220/change-validation.json",
+          "924": "evidence/serve-program-sheets-20261220/change-validation.json",
+          "926": "evidence/serve-program-background-20261220/change-validation.json"
+        },
+        "remaining": "On both packages verify the prior result before work transfer. Check token accounting, rejection of altered inputs and recovery without reexecuting the child."
+      },
+      {
+        "condition": "Resume Batch program rows with frozen local files, inline results or remote fetch policies.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "928": "evidence/serve-program-batch-20261220/change-validation.json",
+          "930": "evidence/serve-batch-files-20261220/change-validation.json",
+          "934": "evidence/serve-batch-network-20261220/change-validation.json"
+        },
+        "remaining": "Check the original row, scoped manifests, current fetch restrictions, replay and terminal or expired jobs after reopening on each package."
+      },
+      {
+        "condition": "Keep pending Batch defaults and quota accounting across client policy updates or managed worker recovery.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "931": "evidence/serve-batch-policy-20261220/change-validation.json",
+          "933": "evidence/serve-batch-policy-20261220/change-validation.json"
+        },
+        "remaining": "On both packages confirm effective defaults, current execution limits and self-check and quota restoration before durable work. Check that recovery does not duplicate charges."
+      },
+      {
+        "condition": "Rely on forward scratch reuse in ordinary packed greedy decoding.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "906": "evidence/serve-scheduler-argmax-20261220/change-validation.json"
+        },
+        "remaining": "Verify scratch growth, reuse, failure handling and teardown on both packages. This does not establish the independent system memory bound in R08."
+      },
+      {
+        "condition": "Continue stored Chat with a cited refusal and a separate audio transcript.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "941": "evidence/serve-audio-refusal-citations-20261220/change-validation.json"
+        },
+        "remaining": "On both packages verify original citation offsets, message readback, JSON and SSE continuations, invalid ranges and owner isolation."
       }
     ],
     "delegated_probabilities_20261215": {

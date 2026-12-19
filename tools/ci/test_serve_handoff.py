@@ -195,6 +195,32 @@ class ServeHandoffTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Q03'):
             handoff.check_identity(self.ledger, self.record)
 
+    def test_source_cases_remain_separate_from_installed_observations(self):
+        before = self.commit()
+        path = 'evidence/test/change-validation.json'
+        self.write('docs/' + path, '{"level":2}')
+        item = dict(state='source_verified_pending_integrated_release', evidence=path,
+                    level=2, installed=False)
+        self.queue.update(source_condition_version=1, first=dict(item, issue=7),
+                          second=dict(item, issue=8))
+        cases = {'7': path, '8': path}
+        self.pending.update(source_cases=cases, package_status='source_qualified_not_in_registered_pair')
+        view = handoff.snapshot(self.root, self.commit(), check=True)
+        condition, = view['deployment_conditions']
+        self.assertEqual(condition['source_cases'], cases)
+        self.assertEqual(condition['evidence'], ['docs/' + path])
+        with redirect_stdout(StringIO()) as out:
+            handoff.describe(view)
+        self.assertIn('#7 #8', out.getvalue())
+        self.write('docs/' + path, '{"level":1}')
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+        del cases['8']
+        with self.assertRaisesRegex(ValueError, 'Unassigned.*8'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+        old = handoff.snapshot(self.root, before, check=True)
+        self.assertNotIn('source_cases', old['deployment_conditions'][0])
+
     def test_no_claim_for_missing_deployment_evidence(self):
         self.pending.update(source_qualified='evidence/missing/change-validation.json')
         self.commit()

@@ -53,6 +53,60 @@ class EvidenceTests(unittest.TestCase):
         self.write(evidence.GOALS, dict(execution_queue=dict(
             conditional_deployment_blockers=[self.queue])))
 
+    def test_frozen_case_coverage_uses_both_issues_for_one_receipt(self):
+        ref = 'evidence/pair/issued.json'
+        pair = dict(primary='a' * 64, fallback='b' * 64)
+        pub = dict(status='PASS', publication_revision=4, **pair)
+        record = dict(status='PASS', publication=pub)
+        self.write('docs/' + ref, record)
+        path = self.first[5:]
+        cases = {'11': path, '12': path}
+        row = dict(condition='resume', source_cases=cases, observed_on_revision=4,
+                   observed_packages=pair, package_status='source_qualified_not_in_registered_pair')
+        item = dict(state='source_verified_pending_integrated_release', installed=False,
+                    level=2, evidence=path, issue=11)
+        queue = dict(source_condition_version=1, registration=ref, registered_baseline=4,
+                     conditional_deployment_blockers=[row], first=item, second=dict(item, issue=12),
+                     example=dict(item, state='accepted_source_example', issue=13))
+        self.write(evidence.GOALS, dict(execution_queue=queue))
+        good = self.commit()
+        expected = [dict(condition='resume', receipts=[self.first], source_cases=cases)]
+        self.assertEqual(evidence.review(self.repo, good)['groups'], expected)
+        self.write(self.first, dict(self.row, level=1))
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            evidence.review(self.repo, self.commit())
+        self.write(self.first, self.row)
+
+        def validate(plan):
+            return evidence.deployment_conditions(plan, record, lambda name: self.row)
+
+        for bad in ({}, {'11': path}, {'11': path, '12': self.other[5:]},
+                    dict(cases, **{'13': path}), [path]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate(dict(queue, conditional_deployment_blockers=[dict(row, source_cases=bad)]))
+        for overrides in (dict(registered_baseline=3), dict(source_condition_version=True),
+                          dict(source_condition_version=2), dict(second=item),
+                          dict(first=dict(item, issue=True)), dict(first=dict(item, installed=True)),
+                          dict(first=dict(item, level=1)), dict(first=dict(item, evidence='other')),
+                          dict(conditional_deployment_blockers=[]),
+                          dict(conditional_deployment_blockers=[row, row]),
+                          dict(conditional_deployment_blockers=[
+                              dict(row, source_cases={key: path}) for key in cases])):
+            with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                validate(dict(queue, **overrides))
+        for change in (dict(observed_on_revision=5), dict(observed_packages=pair | {'primary': 'b'*64}),
+                       dict(package_status='observed_on_installed_pair')):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                validate(dict(queue, conditional_deployment_blockers=[dict(row, **change)]))
+        del queue['source_condition_version']
+        with self.assertRaisesRegex(ValueError, 'version'):
+            validate(queue)
+        pub['publication_revision'] = 6
+        self.write('docs/' + ref, record)
+        with self.assertRaisesRegex(ValueError, 'revision'):
+            evidence.review(self.repo, self.commit())
+        self.assertEqual(evidence.review(self.repo, good)['groups'], expected)
+
     def test_nested_duplicates_and_working_copy_are_independent(self):
         self.write(self.name, b'not committed')
         result = evidence.review(self.repo, self.base)

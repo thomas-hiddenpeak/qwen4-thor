@@ -11,8 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from tools.ci.release_conditions import digest, publication
-from tools.ci.release_evidence import GOALS, Snapshot, receipts
+from tools.ci.release_evidence import GOALS, Snapshot, deployment_conditions, digest, publication, receipts
 from tools.serve_audit.refresh_release_handoff import verify_registration
 from tools.serve_service.package import decode_metadata
 
@@ -140,7 +139,7 @@ def snapshot(root, ref, *, check=False, installed=None):
         verify_registration(installed, pub, stopped_handoff=True)
 
     scope = queue['bounded_next']
-    pending = queue.get('conditional_deployment_blockers', [])
+    pending = deployment_conditions(queue, record, lambda path: repo.read(commit, path))
     proof_paths = set(receipts(pending))
     missing = proof_paths - repo.files(commit, proof_paths).keys()
     if missing:
@@ -148,6 +147,9 @@ def snapshot(root, ref, *, check=False, installed=None):
     changes = [dict(condition=p['condition'], remaining=p.get('remaining'),
                     package_status=p.get('package_status'), evidence=sorted(set(receipts(p))))
                for p in pending]
+    for row, item in zip(pending, changes):
+        if 'source_cases' in row:
+            item['source_cases'] = row['source_cases']
     tracks = [{key: t[key] for key in ('task', 'level', 'depends_on', 'estimate',
                                        'blocks', 'user_window') if key in t}
               for t in scope['tracks']]
@@ -218,6 +220,8 @@ def describe(view):
             print(' ', item['dependency'])
     for item in view['deployment_conditions']:
         print('-', item['condition'], item['package_status'])
+        if 'source_cases' in item:
+            print('  来源 Issue ·', ' '.join('#' + issue for issue in item['source_cases']))
         print(' ', item['remaining'])
         for path, age in item.get('evidence_age', {}).items():
             label = '未知' if age is None else f"{age['seconds'] // 60} 分钟"

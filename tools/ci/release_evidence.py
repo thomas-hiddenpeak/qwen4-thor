@@ -14,8 +14,27 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.ci.check_change import level_for, safe_path
+from tools.serve_service.package import decode_metadata
 
 GOALS = 'docs/serve-master-goals-v2.json'
+ROLES = ('primary', 'fallback')
+
+
+def digest(value):
+    if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{64}', value):
+        raise ValueError('Expected a SHA-256 identity')
+    return value
+
+
+def publication(record):
+    pub = record['publication']
+    if (record['status'] != 'PASS' or pub['status'] != 'PASS' or
+            type(pub['publication_revision']) is not int or pub['publication_revision'] <= 0):
+        raise ValueError('Expected a successful publication')
+    manifests = {k: digest(pub[k]) for k in ROLES}
+    if manifests['primary'] == manifests['fallback']:
+        raise ValueError('Expected two independent package manifests')
+    return manifests
 
 
 def receipts(value):
@@ -29,6 +48,61 @@ def receipts(value):
     elif isinstance(value, list):
         for child in value:
             yield from receipts(child)
+
+
+def deployment_conditions(queue, record, read_receipt):
+    """Bind pending source cases to one scenario each, independently of receipt deduplication."""
+    groups = queue.get('conditional_deployment_blockers', [])
+    if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
+        raise ValueError('Expected a list of deployment conditions')
+    if 'source_condition_version' not in queue and not any('source_cases' in g for g in groups):
+        return groups  # Historical queues did not yet record the case-to-condition mapping.
+    version = queue.get('source_condition_version')
+    if type(version) is not int or version != 1:
+        raise ValueError('Expected source condition version 1')
+    pair = publication(record)
+    revision = record['publication']['publication_revision']
+    if type(queue.get('registered_baseline')) is not int or queue['registered_baseline'] != revision:
+        raise ValueError('Deployment queue differs from the publication revision')
+
+    expected = {}
+    for item in queue.values():
+        if not isinstance(item, dict) or item.get('state') != 'source_verified_pending_integrated_release':
+            continue
+        issue, path = item.get('issue'), item.get('evidence')
+        if (type(issue) is not int or issue <= 0 or str(issue) in expected or
+                type(item.get('level')) is not int or item['level'] != 2 or
+                item.get('installed') is not False or not isinstance(path, str) or
+                not list(receipts(path))):
+            raise ValueError(f'Invalid pending source case: {issue}')
+        expected[str(issue)] = path
+
+    mapped, assigned = set(), set()
+    for row in groups:
+        status = row.get('package_status')
+        if status != 'requires_package_review':
+            if (status not in ('source_qualified_not_in_registered_pair', 'observed_on_installed_pair')
+                    or type(row.get('observed_on_revision')) is not int
+                    or row['observed_on_revision'] != revision or row.get('observed_packages') != pair):
+                raise ValueError('Deployment condition differs from the registered pair or revision')
+        if 'source_cases' not in row:
+            continue
+        cases = row['source_cases']
+        if status == 'observed_on_installed_pair' or not isinstance(cases, dict) or not cases:
+            raise ValueError('Expected pending source cases without installed qualification')
+        for issue, path in cases.items():
+            if issue in mapped or issue not in expected or expected[issue] != path or path in assigned:
+                raise ValueError(f'Duplicate or mismatched deployment case: {issue}')
+            mapped.add(issue)
+        # One test can cover multiple cases in the same package proof.
+        assigned.update(cases.values())
+    if mapped != expected.keys():
+        raise ValueError(f'Unassigned deployment cases: {sorted(expected.keys() - mapped)}')
+    for path in sorted(assigned):
+        proof = read_receipt('docs/' + path)
+        if not isinstance(proof, dict) or type(proof.get('level')) is not int or proof['level'] != 2:
+            raise ValueError(f'Expected an L2 receipt for the pending source case: {path}')
+    return groups
 
 
 class Snapshot:
@@ -95,7 +169,7 @@ class Snapshot:
         oid = self.files(commit, [path]).get(path)
         if not oid:
             raise ValueError(f'Missing record at {commit}: {path}')
-        return json.loads(self.git('cat-file', 'blob', oid.decode()))
+        return decode_metadata(self.git('cat-file', 'blob', oid.decode()))
 
 
 def require_commit(repo, commit):
@@ -153,12 +227,23 @@ def review(repository, commit, supplements=(), *, since_commit=None, discover_re
     delta = (source_delta(repo, since_commit, commit, discover_receipts=discover_receipts)
              if since_commit is not None else None)
     queue = repo.read(commit, GOALS)['execution_queue']
+    if 'conditional_deployment_blockers' not in queue:
+        raise ValueError('Missing deployment conditions')
+    record = None
+    if 'source_condition_version' in queue:
+        origin = safe_path('docs/' + queue['registration'])
+        if not origin.startswith('docs/evidence/') or not origin.endswith('/issued.json'):
+            raise ValueError('Expected a project issuance receipt')
+        record = repo.read(commit, origin)
     groups = []
-    for condition in queue['conditional_deployment_blockers']:
+    for condition in deployment_conditions(queue, record, lambda path: repo.read(commit, path)):
         paths = sorted(set(receipts(condition)))
         if not paths:
             raise ValueError('No source qualification for ' + condition['condition'])
-        groups.append(dict(condition=condition['condition'], receipts=paths))
+        group = dict(condition=condition['condition'], receipts=paths)
+        if 'source_cases' in condition:
+            group['source_cases'] = condition['source_cases']
+        groups.append(group)
     # Read the shared checks from the same frozen revision as the groups.
     # Older queues rely on the explicit --supplement arguments alone.
     planned = queue.get('next_integrated_release', {}).get('evidence_supplements', [])

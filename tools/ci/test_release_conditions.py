@@ -204,6 +204,45 @@ class ConditionTests(unittest.TestCase):
         self.assertIsNone(report['issued_revision'])
         self.assertEqual(self.check(issued=True)['issued_revision'], 10)
 
+    def test_grouped_cases_must_agree_before_matching_both_package_proofs(self):
+        row = self.queue[0]
+        path = row.pop('source_qualified')
+        item = dict(state='source_verified_pending_integrated_release', installed=False,
+                    level=2, evidence=path)
+        for group in self.queue:
+            group['package_status'] = 'source_qualified_not_in_registered_pair'
+        row['source_cases'] = {'1': path, '2': path}
+        queue = dict(registered_baseline=8, source_condition_version=1,
+                     conditional_deployment_blockers=self.queue,
+                     stream=dict(item, issue=1), restart=dict(item, issue=2))
+        queue['registration'] = 'evidence/stream/issued.json'
+        (self.root / 'docs' / queue['registration']).write_text(json.dumps(self.prior))
+
+        def active():
+            (self.root / audit.GOALS).write_text(json.dumps(dict(execution_queue=queue)))
+            return audit.active_conditions(self.root, self.prior)
+
+        receipt = self.root / 'docs' / path
+        receipt.write_text('{"level":1}')
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            active()
+        receipt.write_text('{"level":2}')
+        self.pins['docs/' + path] = sha(receipt.read_text())
+        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
+        self.assertEqual(active(), self.queue)
+        report = self.check(issued=True)
+        self.assertEqual(report['issued_revision'], 10)
+        self.assertEqual(report['groups'][0]['source_cases'], row['source_cases'])
+        del row['source_cases']['1']
+        with self.assertRaisesRegex(ValueError, 'Unassigned'):
+            active()
+        row['source_cases']['1'] = path
+        row['package_status'] = 'requires_package_review'
+        row['observed_on_revision'] = 7
+        self.assertEqual(active(), self.queue)
+        with self.assertRaisesRegex(ValueError, 'another package pair'):
+            self.check()
+
     def test_uncovered_item(self):
         self.proofs.pop()
         with self.assertRaisesRegex(ValueError, 'unique package proof'):

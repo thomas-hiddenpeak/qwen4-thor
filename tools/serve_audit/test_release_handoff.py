@@ -70,6 +70,22 @@ class ReleaseHandoffTest(unittest.TestCase):
                 expected = "requires_package_review" if role else "observed_on_installed_pair"
                 self.assertEqual(actual, [dict(condition, package_status=expected), legacy])
 
+    def test_refresh_does_not_promote_source_or_pending_review(self):
+        path = self.docs / 'serve-master-goals-v2.json'
+        source, pending = 'source_qualified_not_in_registered_pair', 'requires_package_review'
+        pair = dict(primary=self.primary, fallback=self.fallback)
+        row = dict(condition='source case', observed_on_revision=24,
+                   observed_packages=pair, package_status=source)
+        rows = [row, dict(row, observed_on_revision=22), dict(row, package_status=pending)]
+        for role in pair:
+            rows.append(dict(row, observed_packages=pair | {role: 'f' * 64}))
+        queue = dict(registered_baseline=24, conditional_deployment_blockers=rows)
+        path.write_text(json.dumps(dict(tasks=[dict(id='Q02')], execution_queue=queue)))
+        for _ in range(2):
+            self.run_refresh()
+            actual = json.loads(path.read_text())['execution_queue']['conditional_deployment_blockers']
+            self.assertEqual([r['package_status'] for r in actual], [source] + [pending] * 4)
+
     def test_all_issued_receipts_refresh_idempotently(self):
         for stage in ('issued', 'device_issued_handoffs_prepared', 'stopped_default_and_operator_handoff'):
             with self.subTest(stage=stage):
