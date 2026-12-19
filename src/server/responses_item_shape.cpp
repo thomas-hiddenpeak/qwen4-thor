@@ -818,19 +818,19 @@ Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
       return ValidateResponsesHistoryMetadata(item, path, error);
     }
   }
-  // Public pages can retain input_text on a submitted assistant message.
-  // Output messages still use the output_text/refusal graph, including
-  // annotations. Never widen the input form to mixed or media parts.
+  // An assistant's submitted text and images remain input parts on public
+  // pages. Do not mix them with generated output_text/refusal parts.
   const auto* parts = item.GetArray("content");
   const bool assistant = item.GetString("role") == "assistant";
-  const bool retained_text =
+  const bool retained_input =
       assistant && parts && !parts->array.empty() &&
       std::ranges::all_of(parts->array, [](const Json& part) {
-        return part.GetString("type") == "input_text";
+        const auto kind = part.GetString("type");
+        return kind == "input_text" || kind == "input_image";
       });
   if (shape == ResponsesItemShape::kInput && item.Has("id") &&
       item.GetString("type") == "message" &&
-      (!assistant || retained_text)) {
+      (!assistant || retained_input)) {
     if (!ValidApplicationId(item.GetString("id"))) {
       *error = {"invalid_request", FieldPath(path, "id"), 400};
       return Status::Fail("Invalid input message ID");

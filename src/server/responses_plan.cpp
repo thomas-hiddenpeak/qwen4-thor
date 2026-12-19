@@ -876,6 +876,7 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
       messages.insert(
           messages.begin(),
           Object({{"role", String("system")}, {"content", String(guidance)}}));
+      result.input.prepended_guidance = true;
       for (auto& boundary : result.input.cache_boundaries)
         ++boundary.message_index;
     }
@@ -899,12 +900,7 @@ Status PrepareResponsesGeneration(const ResponsesEnvelope& envelope,
   generation_config.responses_tool_media = true;
   status = PlanChatRequest(chat, generation_config, &result.chat, error);
   if (!status) {
-    if (!guidance.empty() && error->param.starts_with("messages[")) {
-      // Model-adaptation instructions are not caller-controlled input.
-      error->param = "input";
-    } else {
-      ResponsesInputErrorParam(result.input, &error->param);
-    }
+    ResponsesInputErrorParam(result.input, &error->param);
     OptionErrorParam(error);
     return status;
   }

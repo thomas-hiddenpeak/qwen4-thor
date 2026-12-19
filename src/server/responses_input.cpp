@@ -1053,6 +1053,9 @@ Status NormalizeResponsesInput(const io::Json& request,
           return Invalid(error, path + ".phase", "invalid assistant phase");
         // Qwen has no phase token. Preserve the semantic tag as assistant
         // content, without promoting it to an instruction/participant role.
+        if (!batch_text)
+          plan.phase_origins.push_back(
+              {plan.messages.array.size(), content.IsString()});
         if (content.IsString())
           content =
               Array({Object({{"type", String("text")}, {"text", content}})});
@@ -1499,9 +1502,39 @@ void ResponsesInputErrorParam(const ResponsesInputPlan& plan,
   size_t index = 0;
   const auto parsed = std::from_chars(param->data() + prefix.size(),
                                       param->data() + end, index);
-  if (parsed.ec != std::errc() || index >= plan.message_paths.size()) return;
+  if (parsed.ec != std::errc{} || parsed.ptr != param->data() + end) return;
+  if (plan.prepended_guidance) {
+    if (index == 0) {
+      *param = "input";
+      return;
+    }
+    --index;
+  }
+  if (index >= plan.message_paths.size()) return;
   const auto& path = plan.message_paths[index];
-  const auto suffix = param->substr(end + 1);
+  auto suffix = param->substr(end + 1);
+  constexpr std::string_view content = ".content[";
+  if (suffix.starts_with(content)) {
+    const auto phase = std::ranges::find(
+        plan.phase_origins, index,
+        &ResponsesInputPlan::PhaseOrigin::message_index);
+    const auto close = suffix.find(']', content.size());
+    if (phase != plan.phase_origins.end() && close != suffix.npos) {
+      size_t part = 0;
+      const auto part_index = std::from_chars(
+          suffix.data() + content.size(), suffix.data() + close, part);
+      if (part_index.ec == std::errc{} &&
+          part_index.ptr == suffix.data() + close) {
+        if (part == 0)
+          suffix = ".phase";
+        else if (phase->scalar_content)
+          suffix = ".content";
+        else
+          suffix.replace(content.size(), close - content.size(),
+                         std::to_string(part - 1));
+      }
+    }
+  }
   *param = path == "instructions" || path == "input" ? path : path + suffix;
 }
 

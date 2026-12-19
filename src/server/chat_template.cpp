@@ -579,6 +579,13 @@ bool IsChatInstructionRole(std::string_view role) {
   return role == "system" || role == "developer";
 }
 
+bool AllowsChatMedia(std::string_view role, bool image, bool responses) {
+  if (role == "user") return true;
+  if (!responses) return false;
+  return role == "tool" ||
+         (image && (role == "assistant" || IsChatInstructionRole(role)));
+}
+
 bool ChatContentMatches(const io::Json& content, std::string_view expected,
                         std::string_view part_type) {
   if (content.IsString())
@@ -599,7 +606,8 @@ bool ChatContentMatches(const io::Json& content, std::string_view expected,
 }
 
 Status ValidateChatMessageProfile(const io::Json& messages,
-                                  std::string* error_param, bool allow_empty) {
+                                  std::string* error_param, bool allow_empty,
+                                  bool responses_images) {
   io::Json request;
   request.type = io::Json::Type::kObject;
   // Avoid copying ordinary histories on this shared validation path.
@@ -614,7 +622,8 @@ Status ValidateChatMessageProfile(const io::Json& messages,
     auto status = NormalizeLegacyTools(request, &normalized, error_param);
     if (status)
       status = ValidateChatMessageProfile(*normalized.request.Find("messages"),
-                                          error_param, allow_empty);
+                                          error_param, allow_empty,
+                                          responses_images);
     if (!status) LegacyToolErrorParam(request, error_param);
     return status;
   }
@@ -695,6 +704,18 @@ Status ValidateChatMessageProfile(const io::Json& messages,
     for (size_t j = 0; j < content->array.size(); ++j) {
       const auto& part = content->array[j];
       const auto part_path = path + ".content[" + std::to_string(j) + "]";
+      // Keep a normalized Responses image at its original position within
+      // the instruction, including in the leading system header.
+      if (responses_images && part.GetString("type") == "image_url") {
+        auto fields = InputFields(
+            part, {"type", "image_url", "prompt_cache_breakpoint"},
+            error_param, part_path);
+        if (!fields) return fields;
+        const auto* image = part.Find("image_url");
+        if (!image || image->GetString("url").empty())
+          return invalid(part_path + ".image_url", "Missing image URL");
+        continue;
+      }
       auto fields =
           InputFields(part, {"type", "text", "prompt_cache_breakpoint"},
                       error_param, part_path);
@@ -723,7 +744,7 @@ Status RenderChatPrompt(const io::Json& request,
                         std::span<const io::Json> historical_tools,
                         const io::Json* header_tools,
                         std::span<const ChatToolCallFormat> call_formats,
-                        bool prepared_source_data) {
+                        bool prepared_source_data, bool responses_images) {
   prompt->clear();
   if (spans) spans->clear();
   if (HasLegacyTools(request)) {
@@ -732,7 +753,8 @@ Status RenderChatPrompt(const io::Json& request,
     return status ? RenderChatPrompt(normalized.request, contents, prompt,
                                      spans, allow_empty, async_call_ids,
                                      historical_tools, header_tools,
-                                     call_formats, prepared_source_data)
+                                     call_formats, prepared_source_data,
+                                     responses_images)
                   : status;
   }
   auto definitions = ValidateToolDefinitions(request);
@@ -743,7 +765,8 @@ Status RenderChatPrompt(const io::Json& request,
       messages->array.size() != contents.size()) {
     return Status::Fail("messages must be a nonempty array");
   }
-  auto profile = ValidateChatMessageProfile(*messages, nullptr, allow_empty);
+  auto profile = ValidateChatMessageProfile(*messages, nullptr, allow_empty,
+                                            responses_images);
   if (!profile) return profile;
   for (const auto& message : messages->array) {
     const auto* audio = message.Find("audio");

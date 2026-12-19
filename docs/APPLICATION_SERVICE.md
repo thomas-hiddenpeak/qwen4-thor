@@ -67,6 +67,23 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 即便正文含旧阶段也要原样保留，查询时只增加 `q4t_replay_only: true`。查不到回执时结果仍未知。
 rev794 尚无此修复。使用已保存的合法文本时，可以在同一租户下用 `{"type":"item_reference","id":"item_…"}` 引用。
 
+#### 在新一轮继续使用图片
+
+启用媒体的[新版 Responses 源码](evidence/serve-history-attachments-20261220/README.md)允许
+`user`、`assistant`、`system`、`developer` 的历史消息同时包含 `input_text` 和 `input_image`。
+助手消息保留 `phase`，同一条消息中不要混入生成的 `output_text` 或拒答。按以下方式续聊。
+
+- 已有会话可以在 `conversation` 填原会话 ID，仅提交新问题。选用个别历史条目时，传上面的 `item_reference`。
+- 需要重交完整消息时，列出会话条目并传 `include=["message.input_image.image_url"]`。
+  HTTP 查询参数为 `include%5B%5D=message.input_image.image_url`。同一 ID 须保留原角色、文本和图片。
+  默认页可能返回 `image_url: null`。没有有效图片来源时，改用引用或重新读取完整页。
+- 计数和生成都按原请求定位超限片段。例如九张图直接排列时，最后一张对应 `input[0].content[8]`，
+  即使助手带阶段、请求还设置了 `instructions` 和 `text.verbosity`。
+
+这是 q4t 原生模板的扩展。系统和开发者消息使用各自的系统指令段，勿将不可信图片放入指令。
+直接 Chat 仍只接受用户角色图片。当前设备 rev794 未包含此扩展。本轮实机覆盖内嵌 PNG，
+文件 ID 的实际加载、文档和视频历史需分别验证。
+
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。该次验收时设备为 rev792。
 
 使用完整源码的[发送前校验器](evidence/serve-history-citations-20261219/README.md)检查已读消息时，

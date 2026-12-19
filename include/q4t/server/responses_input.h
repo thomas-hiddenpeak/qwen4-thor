@@ -22,6 +22,14 @@ struct ResponsesInputPlan {
   io::Json items;     // Original canonical items, including metadata for A08.
   io::Json messages;  // Native model adapter; no internal HTTP request.
   std::vector<std::string> message_paths;
+  // Index in messages, before optional guidance. Paths may later be remapped
+  // to an earlier, untruncated request and cannot serve as array indices.
+  struct PhaseOrigin {
+    size_t message_index;
+    bool scalar_content;
+  };
+  std::vector<PhaseOrigin> phase_origins;
+  bool prepended_guidance = false;
   std::vector<PromptCacheInputBoundary> cache_boundaries;
   // Bound to historical call items, never inferred from today's tools.
   std::vector<std::string> async_tool_call_ids;

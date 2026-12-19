@@ -324,6 +324,8 @@ size_t ResponsesExecution::RetainedInputBytes(size_t* reservation) const {
   if (compaction_.chat.normalized_request)
     bytes += json_bytes(*compaction_.chat.normalized_request);
   for (const auto& path : generation_.input.message_paths) bytes += path.size();
+  bytes += generation_.input.phase_origins.size() *
+           sizeof(ResponsesInputPlan::PhaseOrigin);
   bytes += generation_.input.cache_boundaries.size() *
            sizeof(PromptCacheInputBoundary);
   bytes += generation_.input_source_indices.size() * sizeof(size_t);

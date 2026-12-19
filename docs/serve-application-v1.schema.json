@@ -69630,7 +69630,10 @@
                   "items": {
                     "properties": {
                       "type": {
-                        "const": "input_text"
+                        "enum": [
+                          "input_text",
+                          "input_image"
+                        ]
                       }
                     }
                   }

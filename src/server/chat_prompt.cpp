@@ -38,8 +38,7 @@ std::string RenderContent(const io::Json& m, std::vector<VisionItem>* items,
                    std::to_string(part_index) + "]";
     const io::Json* iu = part.Find("image_url");
     if (iu != nullptr) {
-      if (m.GetString("role") != "user" &&
-          !(responses_tool_media && m.GetString("role") == "tool")) {
+      if (!AllowsChatMedia(m.GetString("role"), true, responses_tool_media)) {
         *err = "Only user messages may contain images.";
         return {};
       }
@@ -91,8 +90,7 @@ std::string RenderContent(const io::Json& m, std::vector<VisionItem>* items,
     }
     const io::Json* vf = part.Find("video_frames");
     if (vf != nullptr) {
-      if (m.GetString("role") != "user" &&
-          !(responses_tool_media && m.GetString("role") == "tool")) {
+      if (!AllowsChatMedia(m.GetString("role"), false, responses_tool_media)) {
         *err = "Video requires a user or prepared Responses tool message.";
         return {};
       }
@@ -227,8 +225,8 @@ Status PrepareChatPrompt(
   std::string& prompt = *prompt_out;
   std::vector<VisionItem>& items = *items_out;
   if (const auto* messages = req.Find("messages")) {
-    const auto profile =
-        ValidateChatMessageProfile(*messages, error_param, allow_empty);
+    const auto profile = ValidateChatMessageProfile(
+        *messages, error_param, allow_empty, responses_tool_media);
     if (!profile) return profile;
     const auto* options = req.Find("chat_template_kwargs");
     const auto* vision_id = options ? options->Find("add_vision_id") : nullptr;
@@ -288,7 +286,8 @@ Status PrepareChatPrompt(
         req, contents, &prompt, layout ? &layout->messages : nullptr,
         allow_empty, async_call_ids,
         history_tools ? history_tools->array : std::span<const io::Json>{},
-        selected_header, call_formats, prepared_source_data);
+        selected_header, call_formats, prepared_source_data,
+        responses_tool_media);
     if (!rendered) return fail(rendered.message());
   } else {
     prompt = req.GetString("prompt");

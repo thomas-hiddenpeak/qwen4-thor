@@ -721,8 +721,8 @@ def schema(graph):
     def root(name):
         return definitions[str(graph['roots'][name])]
 
-    # A page retains the original input text and adds a resource ID/status.
-    # Public input_text is distinct from generated output_text and refusal.
+    # A page retains the original input parts and adds a resource ID/status.
+    # Never mix submitted text/images with generated output_text or refusal.
     input_items = root('input_item')['anyOf']
     variants = [definitions[item['$ref'].rsplit('/', 1)[1]] for item in input_items]
     input_message, = [variant for variant in variants
@@ -740,7 +740,7 @@ def schema(graph):
     assistant['properties'].update(role=dict(const='assistant'), phase=easy['properties']['phase'])
     assistant['properties']['content'] = dict(allOf=[
         message['properties']['content'], dict(type='array', minItems=1,
-        items=dict(properties=dict(type=dict(const='input_text'))))])
+        items=dict(properties=dict(type=dict(enum=['input_text', 'input_image']))))])
     definitions['retained_assistant_input'] = dict(allOf=[assistant, definitions['conversation_item']])
     input_items.append(ref('retained_assistant_input'))
     # Older readers receive failed MCP errors as serialized objects. Accept

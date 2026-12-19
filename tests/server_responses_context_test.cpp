@@ -196,6 +196,40 @@ Q4T_TEST(responses_context_callback_error_does_not_partially_replace_plan) {
   return true;
 }
 
+Q4T_TEST(responses_context_preserves_source_parts_through_phase_and_guidance) {
+  Fixture f;
+  Q4T_CHECK(f.Prepare(R"([{"role":"user","content":"old"},
+      {"role":"assistant","phase":"commentary",
+       "content":[{"type":"input_text","text":"progress"}]},
+      {"role":"assistant","phase":"final_answer","content":"done"},
+      {"role":"user","content":[{"type":"input_text",
+       "text":"[Response phase: commentary]\n"}]}])",
+      R"(,"instructions":"Read carefully","text":{"verbosity":"low"})"));
+  const auto map = [&](std::string param) {
+    ResponsesInputErrorParam(f.plan.input, &param);
+    return param;
+  };
+  Q4T_CHECK(map("messages[0].content") == "input");
+  Q4T_CHECK(map("messages[1].content") == "instructions");
+  Q4T_CHECK(map("messages[3].content[0].text") == "input[1].phase");
+  Q4T_CHECK(map("messages[3].content[1].text") == "input[1].content[0].text");
+  Q4T_CHECK(map("messages[4].content[1].text") == "input[2].content");
+  Q4T_CHECK(map("messages[5].content[0]") == "input[3].content[0]");
+  int calls = 0;
+  Q4T_CHECK(!FitResponsesContext(
+      f.envelope, f.config,
+      [&](const auto&, auto* error) {
+        if (++calls == 1)
+          *error = {"context_length_exceeded", "input"};
+        else
+          *error = {"invalid_request", "messages[2].content[1].text"};
+        return q4t::Status::Fail("fixture measurement");
+      },
+      &f.plan, &f.error));
+  Q4T_CHECK(calls == 2 && f.error.param == "input[1].content[0].text");
+  return true;
+}
+
 Q4T_TEST(responses_context_removes_a_patch_call_with_its_failed_result) {
   Fixture f;
   Q4T_CHECK(f.Prepare(R"([{"type":"apply_patch_call","call_id":"patch",
