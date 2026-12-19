@@ -352,9 +352,9 @@ FileExpansion::~FileExpansion() {
 ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                                    const Json& bindings,
                                    const BinaryAccess& access,
-                                   bool require_frozen,
-                                   GrammarControl control,
-                                   std::string_view items_param) {
+                                   bool require_frozen, GrammarControl control,
+                                   std::string_view items_param,
+                                   FileSourceAccess policy) {
   if (prepared_ || commit_unknown_ || !ValidFileExpansionOptions(options_) ||
       !items.IsArray() || items.array.size() > 4096 || access.scope.empty())
     return Invalid();
@@ -433,6 +433,11 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
         return At(
             Invalid("Queued file input is missing its immutable snapshot"),
             param);
+      if (policy == FileSourceAccess::kInlineOnly &&
+          candidate.source.kind != FileInputSource::Kind::kInline)
+        return At(Error(400, "invalid_program_state",
+                        "Program replay requires immutable or inline content"),
+                  param);
       if (candidate.image) {
         reply =
             ReadFileImage(objects_, access, candidate.source, options_.fetch,
@@ -441,7 +446,10 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
       } else {
         reply =
             ResolveFileInput(objects_, access, candidate.source, options_.fetch,
-                             &budget, &entry.snapshot.source, control);
+                             &budget, &entry.snapshot.source, control, policy);
+        if (!reply.ok() && policy == FileSourceAccess::kInlineOnly &&
+            reply.value.GetString("param").empty())
+          return At(std::move(reply), param);
         if (!reply.ok()) return reply;
         entry.snapshot.detail = candidate.source.detail;
         auto extraction = options_.extraction;

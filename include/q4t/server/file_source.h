@@ -6,6 +6,8 @@
 #include "q4t/server/file_fetch.h"
 
 namespace q4t::server {
+// Reconstructing a prior program result must not trigger new acquisitions.
+enum class FileSourceAccess { kNormal, kInlineOnly };
 struct FileSourceReceipt {
   FileInputContent content;
   // For a Google shortcut, retain its original bytes/identity separately from
@@ -21,9 +23,10 @@ struct GoogleDocumentExport {
 // Only standard HTTPS docs.google.com view/edit links are adapted.
 ObjectReply PlanGoogleDocumentExport(std::string_view url,
                                      GoogleDocumentExport* output);
-ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
-                             const FileInputSource& source,
-                             const FileFetchOptions& fetch,
-                             FileInputBudget* budget, FileSourceReceipt* output,
-                             GrammarControl control = {});
+ObjectReply ResolveFileInput(
+    ObjectStore* objects, const BinaryAccess& access,
+    const FileInputSource& source, const FileFetchOptions& fetch,
+    FileInputBudget* budget, FileSourceReceipt* output,
+    GrammarControl control = {},
+    FileSourceAccess policy = FileSourceAccess::kNormal);
 }  // namespace q4t::server

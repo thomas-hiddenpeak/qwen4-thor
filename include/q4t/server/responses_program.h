@@ -68,6 +68,13 @@ ObjectReply CreateResponsesProgram(
 // The initial request and the replay must fit the same working set, even
 // when rendering a compact file descriptor expands its JSON considerably.
 ObjectReply CheckResponsesProgramHistory(const io::Json& history);
+// A later child may depend on inline content already seen by the worker.
+// Request one local preparation at that point. Only the internally rendered
+// results participate in identity checks, never in public shape validation.
+struct ResponsesProgramReplay {
+  bool required = false;
+  io::Json rendered;
+};
 // Opens code/authority and collects exactly linked child calls and ordered
 // result events. This does not execute JavaScript or perform external tools.
 ObjectReply OpenResponsesPrograms(
@@ -75,7 +82,7 @@ ObjectReply OpenResponsesPrograms(
     const StateAccess& access, std::vector<ResponsesProgramState>* programs,
     ResponsesMcpState* mcp = nullptr, std::string_view application_owner = {},
     ObjectStore* objects = nullptr, const io::Json* snapshots = nullptr,
-    bool prepared_file_media = false);
+    bool prepared_file_media = false, ResponsesProgramReplay* replay = nullptr);
 // Replays only local computation. Emits only NEW client dispatches or the
 // terminal result; previously returned calls never become external work again.
 ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,

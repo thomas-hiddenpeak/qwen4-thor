@@ -227,8 +227,14 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 新的来源字节、文件数量或渲染预算，错误会指向 `previous_response_id`。
 有待恢复的程序时，文件展开后的完整历史也须符合 8 MiB 上限。若文本转义导致超限，
 请减少随本次结果提交的内容。程序结束后的普通续聊继续使用原有文件预算。
-没有保留响应时，显式重交这段视频历史仍可能收到 `invalid_program_state`，
-见 [#920](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/920)。
+
+使用 `store=false` 时，按顺序保留原输入、程序、调用和回填。每轮完整提交，
+包括原来的内联文件、`caller` 和每次调用自己的 `call_id`。计数请求省略 `store`
+与 `max_output_tokens`。在[原生回放](evidence/serve-program-inline-replay-20261220/README.md)中，
+程序会用实际读取的文件内容核对后续调用。为此需要重建历史时，请使用内联文件或已有快照。
+验证归属前不会主动打开新文件 ID、网址或文档快捷方式。
+调用 ID 或先前结果错配会在准备时拒绝。仅替换调用参数可能通过计数，
+程序执行时仍会核对原调用轨迹，发现变化就停止并返回 `invalid_program_state`。
 
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 

@@ -524,7 +524,8 @@ ObjectReply OpenResponsesPrograms(
     StateCipher& cipher, const Json& history, const ChatPlanConfig& config,
     const StateAccess& access, std::vector<ResponsesProgramState>* programs,
     ResponsesMcpState* mcp, std::string_view application_owner,
-    ObjectStore* objects, const Json* snapshots, bool prepared_file_media) {
+    ObjectStore* objects, const Json* snapshots, bool prepared_file_media,
+    ResponsesProgramReplay* replay) {
   if (!programs) return Invalid("Missing program state");
   auto bound = CheckResponsesProgramHistory(history);
   if (!bound.ok()) return bound;
@@ -614,6 +615,20 @@ ObjectReply OpenResponsesPrograms(
   auto checks = Array();
   size_t decoded_bytes = 0;
   size_t rendered_bytes = 0;
+  std::unordered_map<size_t, size_t> first_unprepared;
+  const auto result_context =
+      [&](size_t owner, const Json& call) -> std::optional<std::string_view> {
+    const auto context = ResultContext(states[owner], call);
+    const auto first = first_unprepared.find(owner);
+    if (context && replay && first != first_unprepared.end() &&
+        static_cast<size_t>(call.GetInt("after_results")) > first->second) {
+      // This call observes a file from a previously submitted result.
+      // A sibling dispatched before that result needs no reconstruction.
+      replay->required = true;
+      return std::nullopt;
+    }
+    return context;
+  };
   for (size_t i = 0; i < history.array.size(); ++i) {
     auto active = Active(access);
     if (!active.ok()) return active;
@@ -684,7 +699,7 @@ ObjectReply OpenResponsesPrograms(
       auto& state = states[owner->second];
       const auto& call = *intent.Find("invocation");
       const auto* tool = FindTool(state.tools, call.GetString("key"));
-      const auto context = ResultContext(state, call);
+      const auto context = result_context(owner->second, call);
       const auto index = state.calls.size();
       if (!state.terminal.IsNull() || !context || index >= kCalls ||
           intent.GetInt("index", -1) != static_cast<int64_t>(index) || !tool ||
@@ -744,7 +759,8 @@ ObjectReply OpenResponsesPrograms(
       const auto* call = origin.Find("call");
       const auto* tool =
           call ? FindTool(state.tools, call->GetString("key")) : nullptr;
-      const auto context = call ? ResultContext(state, *call) : std::nullopt;
+      const auto context =
+          call ? result_context(owner->second, *call) : std::nullopt;
       if (!context) return Invalid("Invalid program result position", path);
       const auto bound = origin.GetString("result_context");
       if (bound != *context && !(bound.empty() && state.legacy_child_ids))
@@ -885,7 +901,7 @@ ObjectReply OpenResponsesPrograms(
             !Same(*intent.Find("call"), canonical))
           return Invalid("Shell call differs from its program receipt", path);
       }
-      const auto context = ResultContext(state, call);
+      const auto context = result_context(owner->second, call);
       if (!context) return Invalid("Invalid program result position", path);
       const bool matches =
           Same(Child(state.program, *tool, call, index, *context), canonical);
@@ -962,11 +978,23 @@ ObjectReply OpenResponsesPrograms(
       // history still holds the file descriptors. Recover the immutable
       // results before checking those IDs, never fetch or decode new input
       // while opening a program. Fresh results are prepared after admission.
-      if (!prepared_file_media && snapshots && value.IsArray() &&
-          HasFileInputs(value) &&
-          std::ranges::any_of(snapshots->array, [&](const auto& binding) {
-            return binding.GetString("item_id") == item.GetString("id");
-          })) {
+      const bool media =
+          !prepared_file_media && value.IsArray() && HasFileInputs(value);
+      if (media && replay && replay->rendered.IsArray()) {
+        if (replay->rendered.array.size() != history.array.size())
+          return Invalid("Program replay history changed", path);
+        const auto& rendered = replay->rendered.array[i];
+        if (rendered.GetString("id") != item.GetString("id") ||
+            rendered.GetString("call_id") != item.GetString("call_id") ||
+            rendered.GetString("type") != type || !rendered.GetArray("output"))
+          return Invalid("Program replay result changed", path);
+        value = *rendered.GetArray("output");
+      } else if (media && snapshots &&
+                 std::ranges::any_of(snapshots->array,
+                                     [&](const auto& binding) {
+                                       return binding.GetString("item_id") ==
+                                              item.GetString("id");
+                                     })) {
         FileExpansion frozen(objects, config.file_inputs
                                           ? *config.file_inputs
                                           : FileExpansionOptions{});
@@ -998,11 +1026,16 @@ ObjectReply OpenResponsesPrograms(
           reply = frozen.Render(source, &rendered);
           if (!reply.ok()) return project(std::move(reply));
           value = std::move(Field(rendered.array.front(), "output"));
-          const auto bytes = OutputJson(value).size();
-          if (bytes > kHistoryBytes - rendered_bytes)
-            return Invalid("Program media exceeds working set", path);
-          rendered_bytes += bytes;
         }
+      } else if (media && replay) {
+        first_unprepared.try_emplace(owner->second,
+                                     state.result_contexts.size());
+      }
+      if (media) {
+        const auto bytes = OutputJson(value).size();
+        if (bytes > kHistoryBytes - rendered_bytes)
+          return Invalid("Program media exceeds working set", path);
+        rendered_bytes += bytes;
       }
       if (!custom && output_value->IsString()) {
         Json decoded;

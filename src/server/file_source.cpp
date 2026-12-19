@@ -158,7 +158,7 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
                              const FileInputSource& source,
                              const FileFetchOptions& fetch,
                              FileInputBudget* budget, FileSourceReceipt* output,
-                             GrammarControl control) {
+                             GrammarControl control, FileSourceAccess policy) {
   if (!output || !budget)
     return Error(500, "file_source_state_invalid", "Missing source state");
   *output = {};
@@ -175,6 +175,10 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
   if (std::chrono::steady_clock::now() >= access.deadline)
     return Error(408, "request_deadline_exceeded",
                  "File acquisition timed out");
+  if (policy == FileSourceAccess::kInlineOnly &&
+      source.kind != FileInputSource::Kind::kInline)
+    return Error(400, "invalid_program_state",
+                 "Program replay requires immutable or inline content");
   if (source.pdf_only && source.kind == FileInputSource::Kind::kUrl)
     return Error(400, "invalid_file_source",
                  "Chat file input requires local PDF content");
@@ -200,6 +204,9 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
     if (ShortcutKind(content).empty()) {
       next.content = std::move(content);
     } else {
+      if (policy == FileSourceAccess::kInlineOnly)
+        return Error(400, "invalid_program_state",
+                     "Program replay cannot follow a document shortcut");
       GoogleDocumentExport plan;
       std::string original;
       reply = Shortcut(content, &plan, &original);

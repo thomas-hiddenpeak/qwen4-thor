@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_program_inline_replay": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 920,
+      "scope": "Stateless program child inline text and video replay, input tokens and generation. Prior result and call identity checks, VM argument mismatch before new dispatch. Mixed new sources and model-generated sheet summaries remain separate.",
+      "evidence": "evidence/serve-program-inline-replay-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_program_child_video": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

@@ -58,7 +58,8 @@ class FileExpansion {
   ObjectReply Prepare(const io::Json& items, FileInputProfile profile,
                       const io::Json& bindings, const BinaryAccess& access,
                       bool require_frozen = false, GrammarControl control = {},
-                      std::string_view items_param = {});
+                      std::string_view items_param = {},
+                      FileSourceAccess policy = FileSourceAccess::kNormal);
   // Queued work can persist raw extraction before it owns a model slot.
   // After actual augmentation, Persist publishes new immutable versions;
   // caller must checkpoint Bindings() before releasing preparation holds.
