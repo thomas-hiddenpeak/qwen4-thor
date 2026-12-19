@@ -63,7 +63,7 @@ test('stored append keeps retained result checks local and immutable across awai
     assert.deepEqual(options.body, { ...request, q4t_replay_only: true });
     if (change) saved[0].output[0].text = 'later';
     return result;
-  } }, writePath, request, { ...writeOptions(), storedOutputs: saved });
+  } }, writePath, request, { ...writeOptions(), storedToolItems: saved });
   assert.deepEqual(await call(page), page);
   assert.deepEqual(saved, [row]);
   for (const patch of [{ call_id: 'other' }, { output: 'changed' }, { status: 'incomplete' }]) {
@@ -79,9 +79,11 @@ test('invalid, repeated or conflicting original outputs fail before lookup', asy
   const ref = { id: row.id };
   let sent = 0;
   const client = { async post() { sent++; } };
-  const reject = (items, storedOutputs, path = writePath) => assert.rejects(
-    recoverStoredWrite(client, path, { items }, { ...writeOptions(), storedOutputs }), ResponseStreamProtocolError);
-  for (const saved of [[], [null], {}, [{ ...row, call_id: '' }], [{ ...row, call_id: 'a'.repeat(257) }],
+  const reject = (items, storedToolItems, path = writePath) => assert.rejects(
+    recoverStoredWrite(client, path, { items }, { ...writeOptions(), storedToolItems }), ResponseStreamProtocolError);
+  for (const saved of [[], [null], {}, [{ ...row, call_id: '' }], [{ ...row, call_id: 1 }],
+      [{ ...row, output: Array(1) }], [{ ...row, output: '\ud800' }],
+      [{ ...row, output: [{ type: 'input_text', text: '\udfff' }] }],
       [{ ...row, output: 42 }], [{ ...row, id: 'unknown' }], [{ ...row, type: 'function_call' }]]) {
     await reject([ref], saved);
   }
@@ -92,6 +94,36 @@ test('invalid, repeated or conflicting original outputs fail before lookup', asy
   await reject([{ ...row, call_id: 'wrong' }], [row]);
   await reject([ref], [row], '/v1/conversations');
   assert.equal(sent, 0);
+});
+
+test('stored append binds approvals and custom results only for retained IDs', async () => {
+  const ask = { type: 'mcp_approval_request', id: 'a', server_label: 'project', name: 'read', arguments: '{}' };
+  const decision = { type: 'mcp_approval_response', id: 'b', approval_request_id: 'a', request_id: 'a',
+    approve: false, reason: null };
+  const tool = { type: 'custom_tool_call', id: 'c', call_id: 'a'.repeat(257), input: 'version', name: 'read' };
+  const result = { type: 'custom_tool_call_output', id: 'd', call_id: tool.call_id, output: '794' };
+  const rows = [ask, decision, tool, result];
+  const body = { items: rows.map(({ id }) => ({ id })) };
+  const page = { object: 'list', data: rows, has_more: false, first_id: 'a', last_id: 'd' };
+  let sent = 0;
+  const lookup = (storedToolItems, data) => recoverStoredWrite({ async post() {
+    sent++;
+    return { ...page, data };
+  } }, writePath, body, { ...writeOptions(), storedToolItems });
+  for (const bad of [{ ...decision, approve: 1 }, { ...decision, request_id: 'other' },
+    { ...ask, arguments: '\ud800' }, { ...result, status: 'completed' }]) {
+    await assert.rejects(lookup([bad], rows), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 0);
+  assert.deepEqual(await lookup([...rows].reverse(), rows), page);
+  for (const [index, change] of [[0, { name: 'other' }], [1, { approve: true }],
+    [1, { approval_request_id: 'other', request_id: 'other' }], [2, { input: 'tests' }], [3, { output: 'other' }]]) {
+    const altered = structuredClone(rows);
+    Object.assign(altered[index], change);
+    await assert.rejects(lookup(rows, altered), ResponseStreamProtocolError);
+    assert.deepEqual((await lookup([rows[(index + 1) % 4]], altered)).data, altered);
+  }
+  assert.equal(sent, 11);
 });
 
 test('stored append matches order, function output, references and text without dispatching', async () => {

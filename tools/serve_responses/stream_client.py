@@ -4757,7 +4757,7 @@ _WRITE_ITEM = _WRITE_ROOT + '/{conversation_id}'
 _WRITE_CHAT = '/v1/chat/completions/{completion_id}'
 
 
-def _write_lookup(target, request, key, capabilities, stored_outputs=None):
+def _write_lookup(target, request, key, capabilities, stored_tool_items=None):
     """Keep the wire target intact. The server binds the exact query to the key."""
     invalid = ResponseStreamProtocolError('Invalid stored write lookup', None)
     if not isinstance(target, str) or not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key):
@@ -4832,7 +4832,7 @@ def _write_lookup(target, request, key, capabilities, stored_outputs=None):
     # without unpacking them as request options or synthesizing defaults.
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
-    saved = _write_outputs(append, items, stored_outputs, includes)
+    saved = _write_original_tools(append, items, stored_tool_items, includes)
     return options, (route, identifier, original, includes, saved)
 
 
@@ -5696,25 +5696,40 @@ def _chat_reader():
     return import_module('.chat_client', name)
 
 
-def _stored_function_result(item):
-    """A saved function result must have a concrete, server-resolved target."""
-    return (isinstance(item, dict) and item.get('type') == 'function_call_output'
-            and isinstance(item.get('id'), str) and re.fullmatch(r'[A-Za-z0-9_-]{1,128}', item['id'])
-            and _short_text(item.get('call_id'), 256)
-            and _write_reference(item, ()))
+def _stored_tool_text(value):
+    # Public tool shapes only contain bounded-depth objects with fixed keys.
+    if isinstance(value, str):
+        return not re.search(r'[\ud800-\udfff]', value)
+    if isinstance(value, Mapping):
+        return all(_stored_tool_text(v) for v in value.values())
+    return not isinstance(value, list) or all(_stored_tool_text(v) for v in value)
 
 
-def _write_outputs(append, items, outputs, includes):
-    if outputs is None:
+def _stored_tool_item(item):
+    """Require the public conversation view and a resolved tool target."""
+    if (not isinstance(item, dict) or item.get('type') not in _WRITE_TOOLS
+            or not isinstance(item.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', item['id'])
+            or not _write_reference(item, ()) or not _stored_tool_text(item)):
+        return False
+    if item['type'] == 'mcp_approval_request':
+        return True
+    if item['type'] == 'mcp_approval_response':
+        return bool(item['approval_request_id'])
+    # Historical targets are not subject to the generation input byte limit.
+    return bool(item['call_id'])
+
+
+def _write_original_tools(append, items, originals, includes):
+    if originals is None:
         return {}
-    invalid = ResponseStreamProtocolError('Invalid original function results for append lookup', None)
-    if not append or not isinstance(outputs, (list, tuple)) or not 1 <= len(outputs) <= len(items):
+    invalid = ResponseStreamProtocolError('Invalid original tool items for append lookup', None)
+    if not append or not isinstance(originals, (list, tuple)) or not 1 <= len(originals) <= len(items):
         raise invalid
     # Only caller-retained rows for this append. A lookup cannot authenticate
     # the caller's local history or supply an original record to itself.
     saved = {}
-    for row in outputs:
-        if not _stored_function_result(row) or row['id'] in saved:
+    for row in originals:
+        if not _stored_tool_item(row) or row['id'] in saved:
             raise invalid
         matches = [source for source in items if source.get('id') == row['id']]
         if len(matches) != 1:
@@ -5723,8 +5738,7 @@ def _write_outputs(append, items, outputs, includes):
         if source.get('type') in (None, 'item_reference'):
             if set(source) - {'type', 'id'}:
                 raise invalid
-        elif (source.get('type') != 'function_call_output' or
-              not _write_item_matches(row, source, includes, (), False)):
+        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, (), False):
             raise invalid
         saved[row['id']] = deepcopy(row)
     return saved
@@ -5776,16 +5790,16 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
     return reply
 
 
-def recover_stored_write(client, target, request, *, key, capabilities, stored_outputs=None):
-    """Keep the exact /v1 target. Bind append results to caller-retained rows locally."""
-    options, checks = _write_lookup(target, request, key, capabilities, stored_outputs)
+def recover_stored_write(client, target, request, *, key, capabilities, stored_tool_items=None):
+    """Keep the exact /v1 target. Bind tool items to caller-retained rows locally."""
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
     reply = _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
-async def recover_stored_write_async(client, target, request, *, key, capabilities, stored_outputs=None):
+async def recover_stored_write_async(client, target, request, *, key, capabilities, stored_tool_items=None):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
-    options, checks = _write_lookup(target, request, key, capabilities, stored_outputs)
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
     reply = await _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 

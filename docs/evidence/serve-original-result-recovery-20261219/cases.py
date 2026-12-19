@@ -6,7 +6,8 @@ import sys
 
 def rows(samples):
     original = samples["explicit"]["reply"]["data"][2:]
-    for kind, fixture in samples.items():
+    for kind in ("explicit", "omitted", "null", "reference", "implicit", "reversed"):
+        fixture = samples[kind]
         for name in ("ok", "swap", "retarget", "text", "parts", "status", "missing", "type", "duplicate"):
             page = deepcopy(fixture["reply"])
             x, y = sorted(page["data"][2:], key=lambda row: row["id"])
@@ -37,6 +38,50 @@ def rows(samples):
                           ("wrong_type", [dict(b, type="custom_tool_call_output")]),
                           ("too_many", [a] * 21)):
         yield dict(name="local/" + name, **samples["explicit"], local=records, valid=False, posts=0)
+
+    tools = samples["tools"]["reply"]["data"]
+    changes = (
+        ("ok", 0, {}),
+        ("ask", 0, dict(name="other")),
+        ("arguments", 0, dict(arguments='{"limit":2}')),
+        ("server", 2, dict(server_label="other")),
+        ("allow", 1, dict(approve=True)),
+        ("deny", 3, dict(approve=False)),
+        ("reason", 1, dict(reason=None)),
+        ("target", 1, dict(approval_request_id="ask_b", request_id="ask_b")),
+        ("alias", 1, dict(request_id="ask_b")),
+        ("number", 3, dict(approve=1)),
+        ("input", 4, dict(input="tests")),
+        ("tool-name", 4, dict(name="other")),
+        ("custom", 5, dict(output="795")),
+        ("custom-target", 5, dict(call_id="other")),
+        ("custom-status", 5, dict(status="completed")),
+        ("function", 6, dict(arguments='{"key":1}')),
+        ("async", 6, {"async": True}),
+        ("result", 7, dict(output=[dict(type="input_text", text="变更")])),
+        ("identity", 7, dict(id="other")),
+        ("conflicting-pair", 7, dict(call_id=tools[4]["call_id"])),
+    )
+    for kind in ("tools", "refs", "ids", "mixed"):
+        fixture = samples[kind]
+        for name, index, update in changes:
+            page = deepcopy(fixture["reply"])
+            page["data"][index].update(update)
+            yield dict(name=kind + "/" + name, reply=page, body=fixture["body"],
+                       local=tools[::-1], valid=name == "ok", posts=1)
+    for name, item in (("missing-alias", {k: v for k, v in tools[1].items() if k != "request_id"}),
+                       ("foreign-alias", dict(tools[1], request_id="other")),
+                       ("approve-number", dict(tools[1], approve=0)),
+                       ("empty-approval", dict(tools[1], request_id="", approval_request_id="")),
+                       ("proposal", dict(tools[0], arguments={})),
+                       ("flipped", dict(tools[1], approve=True)),
+                       ("private-status", dict(tools[5], status="completed")),
+                       ("missing-input", {k: v for k, v in tools[4].items() if k != "input"}),
+                       ("different-input", dict(tools[4], input="changed")),
+                       ("missing-name", {k: v for k, v in tools[6].items() if k != "name"})):
+        fixture = samples["tools"]
+        yield dict(name="local/" + name, body=fixture["body"], reply=fixture["reply"],
+                   local=[item], valid=False, posts=0)
 
 
 def fixtures(samples):

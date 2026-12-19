@@ -237,29 +237,42 @@ interface StoredWriteClient {
   withOptions?(options: { maxRetries: number }): StoredWriteClient;
 }
 
-/** An original function result retained by the caller for an append lookup. */
-export interface StoredFunctionResult {
-  readonly type: 'function_call_output';
+interface StoredInvocation {
   readonly id: string;
   readonly call_id: string;
-  readonly status: string;
-  readonly output: string | readonly object[];
-  readonly name?: string;
-  readonly namespace?: string;
   readonly caller?: object | null;
+}
+
+interface StoredFunction extends StoredInvocation {
+  readonly namespace?: string;
+  readonly status: 'completed' | 'incomplete' | 'in_progress';
   readonly created_by?: string;
 }
 
+/** Public tool entries retained by the caller for a conversation append lookup. */
+export type StoredToolItem =
+  | (StoredFunction & { readonly type: 'function_call'; readonly name: string;
+      readonly arguments: string; readonly async?: boolean })
+  | (StoredFunction & { readonly type: 'function_call_output'; readonly name?: string;
+      readonly output: string | readonly object[] })
+  | (StoredInvocation & { readonly type: 'custom_tool_call'; readonly name: string;
+      readonly input: string; readonly namespace?: string; readonly async?: boolean })
+  | (StoredInvocation & { readonly type: 'custom_tool_call_output'; readonly output: string | readonly object[] })
+  | { readonly type: 'mcp_approval_request'; readonly id: string; readonly name: string;
+      readonly server_label: string; readonly arguments: string }
+  | { readonly type: 'mcp_approval_response'; readonly id: string; readonly approve: boolean;
+      readonly approval_request_id: string; readonly request_id: string; readonly reason?: string | null };
+
 /** Supply the original /v1 target (including its query), JSON and idempotency key.
  * Retain the original q4t_history_id query on a guarded Chat metadata write.
- * For appends, storedOutputs checks only the supplied original results locally.
+ * For appends, storedToolItems checks only the supplied original tool entries locally.
  * The returned receipt describes the original write, even after later updates. */
 export function recoverStoredWrite(
   client: StoredWriteClient,
   target: string,
   request: { metadata?: Record<string, string> | null; items?: readonly object[] | null },
   options: { key: string; capabilities: object; signal?: AbortSignal;
-    storedOutputs?: readonly StoredFunctionResult[] | null },
+    storedToolItems?: readonly StoredToolItem[] | null },
 ): Promise<
   | { object: 'conversation'; id: string; metadata: Record<string, string> }
   | { object: 'chat.completion'; id: string; metadata: Record<string, string> | null }

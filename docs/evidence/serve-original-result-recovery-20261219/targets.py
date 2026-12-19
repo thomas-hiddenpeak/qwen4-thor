@@ -36,7 +36,7 @@ async def check(client, mode):
         if not bound and not case["posts"]:
             continue
         saved = deepcopy(case["local"])
-        context = dict(stored_outputs=case["local"]) if bound else {}
+        context = dict(stored_tool_items=case["local"]) if bound else {}
         try:
             actual=call(client,case['target'],case['body'],key=case['key'],capabilities=fixture['writes'], **context)
             if mode=='async':actual=await actual

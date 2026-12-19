@@ -13,7 +13,7 @@ for (const row of rows) {
   const bound = mode === 'bound';
   if (!bound && !row.posts) continue;
   const snapshot = structuredClone(row.local);
-  const context = bound ? { storedOutputs: row.local } : {};
+  const context = bound ? { storedToolItems: row.local } : {};
   let sent = 0;
   const original = structuredClone(row.body);
   const client = new OpenAI({ apiKey:'fixture', maxRetries:2, baseURL:'https://q4t.invalid/gateway/v1',

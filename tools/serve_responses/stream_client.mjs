@@ -4129,7 +4129,7 @@ const writeRoot = '/v1/conversations';
 const writeItem = writeRoot + '/{conversation_id}';
 const writeChat = '/v1/chat/completions/{completion_id}';
 
-function writeLookup(target, request, key, capabilities, storedOutputs) {
+function writeLookup(target, request, key, capabilities, storedToolItems) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid stored write lookup'); };
   if (typeof target !== 'string' || typeof key !== 'string' || !key.length || key.length > 255 ||
       /[^!-+\--~]/.test(key)) invalid();
@@ -4192,7 +4192,7 @@ function writeLookup(target, request, key, capabilities, storedOutputs) {
       Object.keys(metadata).length > 16 ||
       Object.entries(metadata).some(([k, v]) => codePoints(k) > 64 ||
         typeof v !== 'string' || codePoints(v) > 512))) invalid();
-  const saved = writeOutputs(append, items, storedOutputs, includes);
+  const saved = writeOriginalTools(append, items, storedToolItems, includes);
   return { route, identifier: match?.[1] ?? chat?.[1], original, includes, saved };
 }
 
@@ -4974,25 +4974,38 @@ function writeItemMatches(item, source, includes, prior, sealed) {
   return writeProjection(expected, includes) && isDeepStrictEqual(item, expected);
 }
 
-function writeOutputs(append, items, outputs, includes) {
+function storedToolText(value) {
+  if (typeof value === 'string') return !/[\uD800-\uDFFF]/u.test(value);
+  if (object(value)) return Object.values(value).every(storedToolText);
+  if (Array.isArray(value)) {
+    // Unlike Array.every, iteration also visits holes in caller-built arrays.
+    for (const part of value) if (!storedToolText(part)) return false;
+  }
+  return value !== undefined;
+}
+
+function writeOriginalTools(append, items, originals, includes) {
   const saved = new Map();
-  if (outputs == null) return saved;
-  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original function results for append lookup'); };
-  if (!append || !Array.isArray(outputs) || !outputs.length || outputs.length > items.length) invalid();
+  if (originals == null) return saved;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original tool items for append lookup'); };
+  if (!append || !Array.isArray(originals) || !originals.length || originals.length > items.length) invalid();
   // Keep the original caller's records off the wire and stable across await.
-  for (const row of outputs) {
-    if (!object(row) || row.type !== 'function_call_output' ||
+  for (const item of originals) {
+    let row;
+    try { row = structuredClone(item); } catch { invalid(); }
+    if (!object(row) || !writeTools.includes(row.type) ||
         typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) || saved.has(row.id) ||
-        !shortText(row.call_id, 256) ||
-        !writeReference(row, includes)) invalid();
+        !writeReference(row, includes) || !storedToolText(row)) invalid();
+    if (row.type === 'mcp_approval_response') {
+      if (!row.approval_request_id) invalid();
+    } else if (row.type !== 'mcp_approval_request' && !row.call_id) invalid();
     const matches = items.filter(source => source.id === row.id);
     if (matches.length !== 1) invalid();
     const [source] = matches;
     if (source.type == null || source.type === 'item_reference') {
       if (Object.keys(source).some(k => !['type', 'id'].includes(k))) invalid();
-    } else if (source.type !== 'function_call_output' ||
-               !writeItemMatches(row, source, includes, [], false)) invalid();
-    try { saved.set(row.id, structuredClone(row)); } catch { invalid(); }
+    } else if (source.type !== row.type || !writeItemMatches(row, source, includes, [], false)) invalid();
+    saved.set(row.id, row);
   }
   return saved;
 }
@@ -5038,8 +5051,8 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
 
 /** One keyed lookup of a conversation write or stored Chat metadata update. Return JSON. */
 export async function recoverStoredWrite(client, target, request,
-  { key, capabilities, signal, storedOutputs } = {}) {
-  const checks = writeLookup(target, request, key, capabilities, storedOutputs);
+  { key, capabilities, signal, storedToolItems } = {}) {
+  const checks = writeLookup(target, request, key, capabilities, storedToolItems);
   const [path, query] = target.slice(3).split('?');
   let lookup = client;
   if (query || typeof client.buildURL === 'function') {
