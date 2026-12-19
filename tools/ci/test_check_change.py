@@ -540,6 +540,28 @@ class ImpactTests(unittest.TestCase):
                                     cwd=self.root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_collaboration_binds_tip_issue_and_risk(self):
+        def commit(message):
+            subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+                            'commit', '-q', '--allow-empty', '-m', message], cwd=self.root, check=True)
+            return gate.git('rev-parse', 'HEAD', root=self.root).decode().strip()
+
+        subprocess.run(['git', 'init', '-q'], cwd=self.root, check=True)
+        subject = commit('Refs: #6')
+        wrong = commit('Change one field\n\nRefs: #7')
+        tip = commit('Fix cancellation\n\nRefs: #6\nQ4T-Evidence: receipt')
+        body = 'Refs: #6\r\nQ4T-Level: L2\r\n\r\nScope'
+        pr = dict(number=9, head=dict(sha=tip), body=body)
+        gate.check_collaboration(pr, 2, self.root)
+        for value in (None, '', 'See #6', body.replace('L2', 'L1'), body.replace('L2', 'L4'),
+                      body.replace('#6', '#0'), body.replace('#6', '#9'),
+                      body + '\nRefs: #7', body + '\nQ4T-Level: L1', '```\n' + body + '\n```'):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                gate.check_collaboration(dict(pr, body=value), 2, self.root)
+        for sha in (subject, wrong, 'HEAD'):
+            with self.subTest(sha=sha), self.assertRaises(ValueError):
+                gate.check_collaboration(dict(pr, head=dict(sha=sha)), 2, self.root)
+
     def test_execution_modes_preserve_phase_checks(self):
         full = (gate.ROOT / '.github/workflows/host-checks.yml').read_text()
         header, jobs = full.split('\njobs:', 1)
