@@ -1,5 +1,12 @@
 # 官方 SDK 的流式兼容记录
 
+### Responses beta 从首事件恢复
+
+在 rev794 的私有服务中，[同步 Python](evidence/serve-beta-live-20261219/README.md)和
+[异步 Python 与 Node](evidence/serve-beta-async-20261220/README.md)分别验证过收到事件 0 后断流，
+待后台生成结束再替换入口。续读请求须保留 `beta=true`、`stream=true` 与 `starting_after=0`。
+两种 SDK 的查询字段顺序不同，均能取到原终态。取包和调用方式见[断点续读](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+
 ### 工具流接入
 
 [推理与截断选项核对](evidence/serve-reasoning-receipt-20261217/README.md)覆盖工具交接、直返、进度快照、终态、断流查回与后缀续读。省略的字段由服务或模板决定，应用须保存原请求。

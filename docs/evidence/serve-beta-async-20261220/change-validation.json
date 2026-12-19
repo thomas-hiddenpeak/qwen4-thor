@@ -1,0 +1,46 @@
+{
+  "level": 2,
+  "scope": "Stored beta Responses receipt recovery, foreign identity, zero cursor resume across native TLS gateway replacements and cancellation accounting. Async Python 3.55.1 and Node 7.47.0 on the verified standalone client archive and an isolated rev794 Thor service, no production or deployment changes.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-combined-delivery-20261217/registration/packages.json": "978d92de33ba3a4a04da835d3b425b68a8b6bf53b92f5d356309ca7178f88d00",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/helpers.json": "9ccd5ac26d9e0fc7b0de256901797a493568e6d4b9cd550c1ce2afdcba619fe7",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/matrix.csv": "3f8a4a479a7e7d999deb1bad6c8429d057c2583310c33acf96e8d2eafcfcdf36",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/sdk.csv": "c43f798b3bc6094788720397c33e027b7169fa90f6601517af23054d05e811c0",
+    "docs/evidence/serve-structured-phase-20261219/readback.json": "4ed835657acb7c3d883c23c2e96304d8f6e56293fd2d0484abfb1b5e23c003b5",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
+    "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_audit/refresh_release_handoff.py": "24bcfe1861cf74b03b0dea337846fbdcca62555e538d47f136162c079784b738",
+    "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
+    "tools/serve_recovery/child.py": "a7225c67a067e8a28b2d92bc063f7d6ef6c3d04995ba21cc2d973e21ce214b3a",
+    "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
+    "tools/serve_recovery/quota_control.py": "5c1852d88c00af0de630c0fefaf9f161b96bc724d8e09b6f96efee226b7bb0df",
+    "tools/serve_recovery/usage_control.py": "a6b31714fe67974473911f6bddab33f6687c7a0e4ccf920d3409fe6962994fbc",
+    "tools/serve_responses/stream_client.d.mts": "7b3e3e87ae1cbc7e9bcd2b86de47b9a454d74c40c50d6745f84ebef3dd4707f8",
+    "tools/serve_responses/stream_client.mjs": "e509e06ffccc2eefc80762d8c3eb08c983b40279a21d81737b9e617811cdf780",
+    "tools/serve_responses/stream_client.py": "146796437b17ec249edcf46b6749f91ff053958cf0853d526b01f04418d38f0e",
+    "tools/serve_responses/write_client.mjs": "368a23faddb42073ae96a82f5768abaf595d1bc689b3a801862cdaae56294479",
+    "tools/serve_responses/write_client.py": "f492a493e1ab435fa00d2d6fda9915730755b48a8fa3897c12506350ed106d8f",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-beta-async-20261220/README.md": "587f57afebd457671174cae06bd2b9c19387e591fdc208c5de3f5375e4eb8cd9",
+    "docs/evidence/serve-beta-async-20261220/driver.py": "bc299e570a4ce715cbec03725672095d480d61c26907b599b68af952c763cab3",
+    "docs/evidence/serve-beta-async-20261220/exercise.py": "797a369ef63e36889a3bd60c1a50c1288b51cbae6acbebfdeb2b9af703c47d87",
+    "docs/evidence/serve-beta-async-20261220/lease.json": "e3cb6592adfffe93a791bcff9c3c1de17cb1e4eb9d0f13d013951053cead1fc7",
+    "docs/evidence/serve-beta-async-20261220/node.mjs": "22e66f4fe1e330cdd418de929b940f89754138b6e36d794e044aa13f0124f19f",
+    "docs/evidence/serve-beta-async-20261220/observation.json.gz": "400c68ab3279b76305a0d262c250516c8843cfcad8025c3e835ed71d47a39dbb",
+    "docs/evidence/serve-beta-async-20261220/verify.py": "be6270144c38624ca8276909d2e442aac4e25d58cdf1765cb8ab8b09b7b2b2c2"
+  },
+  "device": {
+    "kind": "gpu-lease",
+    "record": "docs/evidence/serve-beta-async-20261220/lease.json"
+  },
+  "verify": "docs/evidence/serve-beta-async-20261220/verify.py"
+}

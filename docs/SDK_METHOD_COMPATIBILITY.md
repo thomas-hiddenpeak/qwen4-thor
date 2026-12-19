@@ -125,7 +125,12 @@ if (current.id !== uploadId || current.status !== "cancelled" || current.file !=
 [实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、
 核验过的独立包和 rev794 主服务的私有实例。拿到 HTTP 头后未读到创建正文时，使用原键查回。
 已收到首事件时保存序号 0，入口更换后用同一响应的游标继续。取消后按 ID 复核真实终态，
-若原任务已完成，保留 completed 结果。模型重启、其他 SDK 和设备内置旧客户端需另查对应证据。
+若原任务已完成，保留 completed 结果。
+
+[异步实机对照](evidence/serve-beta-async-20261220/README.md)覆盖 OpenAI Python SDK 3.55.1
+异步客户端和 Node SDK 7.47.0，使用独立包 `259d2e7fea06` 与 rev794 私有实例。
+两端均核对了未读正文的按键查回、序号 0 续读、运行中取消、事后取消和跨客户拒绝。
+写入使用同一源码中的单次助手。模型重启、其他版本及设备内置旧客户端需另查对应证据。
 
 普通调用仍用默认参数。使用 beta 的应用要在首次提交前记下原客户端身份、幂等键、完整请求体、查询选择器和多代理设置。查询参数 `beta=true` 与请求头 `OpenAI-Beta: responses_multi_agent=v1` 各自生效。后者由 `multi_agent=True` 或 `multiAgent: true` 指定。两项都放在调用选项里。切换 beta 不会分配新的创建回执。
 

@@ -40590,6 +40590,16 @@
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
       "installed": false
     },
+    "beta_async_live_recovery": {
+      "level": 2,
+      "state": "accepted_on_rev794_private_primary_with_standalone_readers",
+      "issue": 936,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "sdk": ["python-3.55.1-async", "node-7.47.0"],
+      "scope": "Beta JSON readback after completion, zero sequence resume after TLS replacement, cancellation, cross-tenant denial and accounting. One model, three gateways, 24 SDK calls plus two capability reads.",
+      "evidence": "evidence/serve-beta-async-20261220/change-validation.json",
+      "installed": false
+    },
     "batch_program_output_network": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,
