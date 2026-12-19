@@ -16,6 +16,7 @@
 #include "q4t/server/agent_session.h"
 #include "q4t/server/batch_preparation.h"
 #include "q4t/server/batch_validation.h"
+#include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/prompt_registry.h"
@@ -1351,6 +1352,195 @@ Q4T_TEST(responses_program_api_batch_sheet_prompt_origin) {
               result.code == "invalid_program_state" &&
               result.value.GetString("param") == expected);
     BatchPreparation(objects).Published(access, &batch, false);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_program_api_batch_remote_after_proof) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto options = std::make_shared<FileExpansionOptions>();
+  // No network IO. Reaching the unchanged destination check proves that a
+  // known-good history got past replay. The real fetch uses the Thor fixture.
+  options->fetch.public_networks = false;
+  options->fetch.allowed_hosts = {"files.invalid"};
+  config.file_inputs = options;
+  const BinaryAccess access{Access().scope, Access().deadline, {}};
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  Set(&req, "model", String(config.model));
+  const auto first = Pending(objects, req, kProgramReadsSheet);
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+  for (const auto& item : first.GetArray("output")->array)
+    items.array.push_back(item);
+  items.array.push_back(SheetResult(first));
+  Set(&req, "input", items);
+  ResponsesExecution second(objects);
+  std::string wire, shortcut;
+  FileSheetStep step;
+  Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+            Ok(second.NextFileSheet(config, &step)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                        config)));
+  Json intermediate;
+  Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+  items.array.push_back(intermediate.GetArray("output")->array.at(0));
+  items.array.push_back(SheetAnswer(first, intermediate));
+  Set(&req, "input", items);
+  Json finished;
+  ResponsesExecution terminal(objects);
+  Q4T_CHECK(Ok(terminal.Prepare(req, config, Access(), 46)) &&
+            Ok(terminal.NextFileSheet(config, &step)) &&
+            Ok(terminal.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                          config)) &&
+            FinishSheetProgram(terminal, false, &finished));
+  const auto other = Pending(objects);
+  Q4T_CHECK(q4t::io::EncodeBase64(
+      R"({"url":"https://docs.google.com/document/d/fixture/edit"})", 1024,
+      &shortcut));
+  for (const auto& part :
+       {Object({{"type", String("input_file")},
+                {"file_url", String("https://denied.invalid/doc.txt")}}),
+        Object({{"type", String("input_image")},
+                {"image_url", String("https://denied.invalid/image.png")}}),
+        Object({{"type", String("input_file")},
+                {"filename", String("test.gdoc")},
+                {"file_data", String(shortcut)}})}) {
+    Set(&items.array.back(), "output", Array({part}));
+    Set(&req, "input", items);
+    const auto field = part.Has("file_url")    ? "file_url"
+                       : part.Has("image_url") ? "image_url"
+                                               : "file_data";
+    const auto param = std::string("input[5].output[0].") + field;
+    BatchInputRow row;
+    row.line = 1;
+    row.custom_id = "network";
+    row.body = req;
+    BatchPreparedInput batch;
+    Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+        access, "batch_network", "/v1/responses", row, config, &batch)));
+    const auto checkpoint = [](const BatchPreparedInput& value) {
+      return value.inline_input.IsNull()
+                 ? Object({{"input_snapshots",
+                            Array({Object({{"snapshot", InputSnapshotReference(
+                                                            value.reference)},
+                                           {"binding_sha256",
+                                            String(value.binding_sha256)}})})}})
+                 : Object({{"prepared_inline", value.inline_input}});
+    };
+    Json frozen;
+    Q4T_CHECK(Ok(BatchPreparation(objects).Read(access, "batch_network",
+                                                "/v1/responses", row,
+                                                checkpoint(batch), &frozen)));
+    for (int mode : {0, 1, 2, 3}) {
+      auto copy = frozen;
+      if (mode == 1)
+        std::erase_if(copy.object, [](const auto& f) {
+          return f.first == "batch_fetch_sha256";
+        });
+      auto current = config;
+      if (mode == 2) {
+        auto changed = std::make_shared<FileExpansionOptions>(*options);
+        changed->fetch.max_redirects = 0;
+        current.file_inputs = changed;
+      }
+      ResponsesExecution execution(objects);
+      Q4T_CHECK(Ok(execution.RestoreInputs(copy, current, Access(), 46, nullptr,
+                                           &row.body)) &&
+                execution.PendingProgramReplay() &&
+                Ok(execution.NextFileSheet(current, &step)));
+      const auto proof = execution.CompleteFileSheet(
+          step,
+          mode == 0
+              ? R"({"summary":"different","headers":["metric","methods"]})"
+              : kProgramSheet,
+          "stop", 237, 22, current);
+      Q4T_CHECK(!execution.Prepared() && !execution.Begun());
+      if (mode == 3) {
+        if (proof.http_status != 403) Ok(proof);
+        Q4T_CHECK(proof.http_status == 403 &&
+                  proof.code == "file_fetch_target_denied" &&
+                  proof.value.GetString("param") == param);
+      } else {
+        Q4T_CHECK(
+            proof.http_status == 400 && proof.code == "invalid_program_state" &&
+            proof.value.GetString("param") == (mode == 0 ? "input[4]" : param));
+      }
+    }
+    auto prior = items;
+    Set(&prior.array[3], "output", Array({part}));
+    Set(&row.body, "input", prior);
+    BatchPreparedInput invalid;
+    const auto rejected = BatchPreparation(objects).Prepare(
+        access, "batch_network", "/v1/responses", row, config, &invalid);
+    Q4T_CHECK(rejected.http_status == 400 &&
+              rejected.code == "invalid_program_state" &&
+              rejected.value.GetString("param") ==
+                  std::string("input[3].output[0].") + field);
+    BatchPreparation(objects).Published(access, &batch, false);
+    // This last result has no later child to bind it. A terminal program
+    // must never authorize downloading it, even next to a live program.
+    for (int mode : {0, 1, 2, 3, 4}) {
+      auto closed = items;
+      // Exercise a real authenticated fixture whose continuation expired
+      // before the row was restored. Terminal history remains readable.
+      if (mode >= 3) {
+        auto& parent = closed.array[1];
+        const StateCipherBinding binding{
+            config.model,
+            Digest(std::string(identity::kTemplateReference) + ':' +
+                   identity::kRenderer),
+            "responses.program.v1", parent.GetString("id")};
+        StateCipher cipher(objects);
+        std::string plain, sealed;
+        Q4T_CHECK(Ok(cipher.Open(parent.GetString("fingerprint"), binding,
+                                 Access(), &plain)));
+        auto payload = Parse(plain);
+        Set(&payload, "expires_at", Number(1));
+        Q4T_CHECK(
+            Ok(cipher.Seal(OutputJson(payload), binding, Access(), &sealed)));
+        Set(&parent, "fingerprint", String(sealed));
+      }
+      if (mode != 3) {
+        closed.array.push_back(finished.GetArray("output")->array.at(0));
+        if (mode == 1)
+          Set(&closed.array.back(), "status", String("incomplete"));
+        closed.array.push_back(Object(
+            {{"role", String("user")}, {"content", String("Continue")}}));
+      }
+      if (mode == 2) {
+        for (const auto& value : other.GetArray("output")->array)
+          closed.array.push_back(value);
+        closed.array.push_back(Result(other));
+      }
+      Set(&row.body, "input", closed);
+      BatchPreparedInput old;
+      Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+          access, "batch_ended", "/v1/responses", row, config, &old)));
+      Json saved;
+      Q4T_CHECK(Ok(BatchPreparation(objects).Read(access, "batch_ended",
+                                                  "/v1/responses", row,
+                                                  checkpoint(old), &saved)));
+      ResponsesExecution restored(objects);
+      Q4T_CHECK(Ok(restored.RestoreInputs(saved, config, Access(), 46, nullptr,
+                                          &row.body)) &&
+                restored.PendingProgramReplay() &&
+                Ok(restored.NextFileSheet(config, &step)));
+      const auto result = restored.CompleteFileSheet(step, kProgramSheet,
+                                                     "stop", 237, 22, config);
+      const auto expected = mode == 3 ? "input[1].fingerprint" : param;
+      if (result.http_status != 400 ||
+          result.value.GetString("param") != expected)
+        Ok(result);
+      Q4T_CHECK(result.http_status == 400 &&
+                result.code == "invalid_program_state" &&
+                result.value.GetString("param") == expected);
+      BatchPreparation(objects).Published(access, &old, false);
+    }
   }
   return true;
 }

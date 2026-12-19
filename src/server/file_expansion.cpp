@@ -4,6 +4,7 @@
 #include <memory>
 #include <set>
 
+#include "file_fetch_internal.h"
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/file_input_policy.h"
@@ -227,6 +228,50 @@ std::string BatchBinding(std::string_view row, const std::string& id,
   return Digest(OutputJson(Array(
       {String(std::string(row)), String(id), String(path), String(part)})));
 }
+// Bind the current deployment policy (including host/network lists) and
+// each eligible output to the frozen row. A shortcut can be recognized only
+// after opening the raw bytes, so include local parts too. No fetch or file
+// read here, even when a later call still has to prove an earlier result.
+ObjectReply BatchFetchProof(const Json& inputs, const Json& history,
+                            const std::vector<Candidate>& candidates,
+                            const FileFetchOptions& options,
+                            std::set<std::string>* parts, std::string* proof) {
+  const auto* own = inputs.GetArray("own_input");
+  if (!own) return Invalid();
+  // A complete resubmission also owns historical results. A program's
+  // last result has no later child to stage it during proof. It cannot
+  // authorize a new download once that program has ended.
+  std::set<std::string> ended;
+  for (const auto& item : history.array)
+    if (item.GetString("type") == "program_output")
+      ended.insert(item.GetString("call_id"));
+  std::set<std::string> outputs;
+  for (const auto& item : own->array) {
+    const auto type = item.GetString("type");
+    const auto* caller = item.Find("caller");
+    if (caller && caller->GetString("type") == "program" &&
+        !ended.contains(caller->GetString("caller_id")) &&
+        (type == "function_call_output" || type == "custom_tool_call_output"))
+      outputs.insert(item.GetString("id"));
+  }
+  const auto row = inputs.GetString("batch_row_sha256");
+  auto bindings = Array();
+  for (const auto& candidate : candidates) {
+    const auto id = candidate.item->GetString("id");
+    if (!outputs.contains(id) || !candidate.path.starts_with("/output/"))
+      continue;
+    std::string identity;
+    if (!InputValueIdentity(*candidate.part, &identity))
+      return At(Capacity(), candidate.source.param);
+    auto digest = BatchBinding(row, id, candidate.path, identity);
+    if (parts) parts->insert(digest);
+    bindings.array.push_back(String(std::move(digest)));
+  }
+  *proof = Digest(OutputJson(
+      Array({String("q4t.batch_program_fetch.v1"), String(row),
+             file_detail::OptionsJson(options), std::move(bindings)})));
+  return {};
+}
 const FileSheetAugmentation* Summary(const FileInputSnapshot& file,
                                      size_t index) {
   for (const auto& generated : file.augmentations)
@@ -423,8 +468,7 @@ ObjectReply FileExpansion::StageProgramResult(const Json& item,
 ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
                                               const Json& bindings,
                                               const BinaryAccess& access,
-                                              std::string_view row_sha256,
-                                              Json* sources) {
+                                              Json* inputs) {
   if (!objects_ || prepared_ || commit_unknown_ || !PendingSheets() ||
       !items.IsArray() || items.array.size() > 4096 || access.scope != scope_)
     return Invalid();
@@ -435,7 +479,13 @@ ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
   reply = Candidates(items, FileInputProfile::kResponsesStored, "input",
                      options_.max_files, &candidates);
   if (!reply.ok()) return reply;
-  *sources = Array();
+  std::string proof;
+  reply = BatchFetchProof(*inputs, items, candidates, options_.fetch, nullptr,
+                          &proof);
+  if (!reply.ok()) return reply;
+  Set(inputs, "batch_fetch_sha256", String(std::move(proof)));
+  const auto row_sha256 = inputs->GetString("batch_row_sha256");
+  auto sources = Array();
   auto total = usage_.source_bytes;
   for (const auto& candidate : candidates) {
     const auto& source = candidate.source;
@@ -466,12 +516,13 @@ ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
     }
     if (!reply.ok()) return At(std::move(reply), source.param);
     total += bytes;
-    sources->array.push_back(
+    sources.array.push_back(
         Object({{"item_id", String(id)},
                 {"path", String(candidate.path)},
                 {"binding_sha256", String(binding)},
                 {"snapshot", InputSnapshotReference(reference)}}));
   }
+  if (!sources.array.empty()) Set(inputs, "batch_sources", std::move(sources));
   return {};
 }
 ObjectReply FileExpansion::RestoreBatchSources(const Json& inputs,
@@ -504,6 +555,17 @@ ObjectReply FileExpansion::RestoreBatchSources(const Json& inputs,
   if (!reply.ok()) return reply;
   if (stored) batch_sources_ = *stored;
   batch_row_sha256_ = inputs.GetString("batch_row_sha256");
+  // Old rows and changed policies keep the local-only contract. Never
+  // silently expand the reach of a queued request on restart.
+  if (inputs.Has("batch_fetch_sha256")) {
+    std::set<std::string> parts;
+    std::string proof;
+    reply = BatchFetchProof(inputs, items, candidates, options_.fetch, &parts,
+                            &proof);
+    if (!reply.ok()) return reply;
+    if (proof == inputs.GetString("batch_fetch_sha256"))
+      batch_fetch_parts_ = std::move(parts);
+  }
   return {};
 }
 
@@ -607,8 +669,17 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
           return At(Invalid("Queued source binding changed"), param);
         source.batch_source = &pinned;
       }
+      const bool may_fetch =
+          policy == FileSourceAccess::kBatchReplay &&
+          !batch_fetch_parts_.empty() &&
+          batch_fetch_parts_.contains(BatchBinding(
+              batch_row_sha256_, entry.item_id, entry.path, entry.identity));
+      // Even a shortcut must use its pinned original. Never grant a lookup
+      // of a public file ID when its frozen reference is missing.
       if (policy != FileSourceAccess::kNormal &&
-          source.kind != FileInputSource::Kind::kInline && !source.batch_source)
+          source.kind != FileInputSource::Kind::kInline &&
+          !source.batch_source &&
+          !(may_fetch && source.kind == FileInputSource::Kind::kUrl))
         return At(Error(400, "invalid_program_state",
                         "Program replay requires immutable or inline content"),
                   param);
@@ -619,7 +690,8 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
       } else {
         reply =
             ResolveFileInput(objects_, access, source, options_.fetch, &budget,
-                             &entry.snapshot.source, control, policy);
+                             &entry.snapshot.source, control,
+                             may_fetch ? FileSourceAccess::kNormal : policy);
         if (!reply.ok() && policy != FileSourceAccess::kNormal &&
             reply.value.GetString("param").empty())
           return At(std::move(reply), param);
@@ -666,6 +738,7 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   if (used_sources != batch_sources_.array.size()) return Invalid();
   batch_sources_ = {};
   batch_row_sha256_.clear();
+  batch_fetch_parts_.clear();
   entries_ = std::move(prepared);
   bindings_ = std::move(verified);
   usage_ = usage;

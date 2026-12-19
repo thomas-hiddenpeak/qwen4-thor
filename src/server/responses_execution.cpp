@@ -764,6 +764,17 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
     if (!opened.ok())
       return ProjectInputError(std::move(opened), generation_history_);
     for (const auto& program : programs_) {
+      // The row may have waited past the continuation lifetime. Check
+      // before granting file access and again at actual program execution.
+      if (batch_replay_ && program.terminal.IsNull() &&
+          program.worker_input.GetInt("expires_at") <= std::time(nullptr)) {
+        auto expired = Error(400, "invalid_program_state",
+                             "Program continuation has expired");
+        expired.value = Object(
+            {{"param", String("input[" + std::to_string(program.input_index) +
+                              "].fingerprint")}});
+        return ProjectInputError(std::move(expired), generation_history_);
+      }
       auto bound = BindResponsesProgramContracts(program, generation_history_,
                                                  &plan_.tool_contracts);
       if (!bound.ok()) return bound;

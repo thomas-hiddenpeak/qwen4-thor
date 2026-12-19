@@ -1,6 +1,8 @@
 // One request-owned file preparation path for generation, counting and replay.
 #pragma once
 
+#include <set>
+
 #include "q4t/server/chat_plan.h"
 #include "q4t/server/file_snapshot.h"
 #include "q4t/server/file_image.h"
@@ -96,9 +98,7 @@ class FileExpansion {
   // result. Only the final pass after program verification can consume it.
   ObjectReply FreezeBatchSources(const io::Json& items,
                                  const io::Json& bindings,
-                                 const BinaryAccess& access,
-                                 std::string_view row_sha256,
-                                 io::Json* sources);
+                                 const BinaryAccess& access, io::Json* inputs);
   ObjectReply RestoreBatchSources(const io::Json& inputs,
                                   const io::Json& items);
   struct Entry {
@@ -116,6 +116,9 @@ class FileExpansion {
   io::Json bindings_;
   io::Json batch_sources_;
   std::string batch_row_sha256_;
+  // Only the original program's submitted tool results can resolve a new
+  // remote source, and only in the final pass after history verification.
+  std::set<std::string> batch_fetch_parts_;
   std::vector<Entry> entries_;
   std::vector<InputSnapshotHold> holds_;
   FileExpansionUsage usage_;

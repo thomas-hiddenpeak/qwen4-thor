@@ -90,10 +90,9 @@ ObjectReply ResponsesExecution::FreezeInputsImpl(Json* inputs,
                    "Batch row exceeds identity limits");
     Set(inputs, "format", String("q4t.responses_program_replay.v1"));
     Set(inputs, "batch_row_sha256", String(source));
-    Json sources;
     auto frozen = files_->FreezeBatchSources(
         generation_history_, plan_.input_snapshots,
-        {access_.scope, access_.deadline, access_.cancelled}, source, &sources);
+        {access_.scope, access_.deadline, access_.cancelled}, inputs);
     if (!frozen.ok()) {
       if (frozen.commit_unknown) {
         commit_unknown_ = true;
@@ -101,8 +100,6 @@ ObjectReply ResponsesExecution::FreezeInputsImpl(Json* inputs,
       }
       return ProjectInputError(std::move(frozen), generation_history_);
     }
-    if (!sources.array.empty())
-      Set(inputs, "batch_sources", std::move(sources));
   }
   if (plan_.multi_agent_beta) Set(inputs, "multi_agent_beta", Boolean(true));
   if (!plan_.shell_authority.empty())
@@ -297,7 +294,8 @@ ObjectReply ResponsesExecution::RestoreInputs(
     return Error(409, "response_prepared_policy_changed",
                  "Queued response treatment changed since validation");
   }
-  if (pending || inputs.Has("batch_sources")) {
+  if (pending || inputs.Has("batch_sources") ||
+      inputs.Has("batch_fetch_sha256")) {
     reply = pending && files_
                 ? files_->RestoreBatchSources(inputs, generation_history_)
                 : Invalid();
