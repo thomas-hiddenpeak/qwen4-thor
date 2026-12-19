@@ -327,13 +327,20 @@ def main():
     parser.add_argument("--directory", required=True, type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    result = inspect_recovery(args.directory)
+    try:
+        result = inspect_recovery(args.directory)
+    except (OSError, ValueError, RuntimeError):
+        parser.exit(1, "Cannot open --directory. Check the run path and permissions.\n")
     if args.output:
-        output = args.output.resolve()
-        require(output.is_relative_to(ROOT / ".q4t-work") and
-                not output.is_relative_to(args.directory.resolve()),
-                "write recovery plans outside the source journal in .q4t-work")
-        save_receipt(output, result)
+        try:
+            output = args.output.resolve()
+            if (not output.is_relative_to(ROOT / ".q4t-work") or
+                    output.is_relative_to(args.directory.resolve())):
+                parser.exit(1, "Choose --output in .q4t-work outside the run directory.\n")
+            save_receipt(output, result)
+        except (OSError, ValueError, RuntimeError):
+            # Failure can also occur during fsync after a complete file was linked.
+            parser.exit(1, "Cannot confirm --output. Check the destination before retrying.\n")
     # Only fixed guidance and counts are public. Even exception text may
     # contain a private file name or a field read from the journal.
     public = {key: result[key] for key in (

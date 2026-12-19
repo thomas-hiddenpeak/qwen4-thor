@@ -1,5 +1,5 @@
 """Offline crash-boundary contracts. No requests or tool dispatch."""
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import asdict
 from decimal import Decimal
@@ -600,6 +600,35 @@ class RecoveryContracts(unittest.TestCase):
             recovery.main()
         self.assertNotIn(name, stdout.getvalue())
         self.assertEqual(json.loads(stdout.getvalue())["state"], "RECORDS_INVALID")
+
+    def test_cli_path_errors_do_not_echo_private_arguments(self):
+        with tempfile.TemporaryDirectory(dir=self.directory.parent) as folder:
+            work = Path(folder) / ".q4t-work"
+            work.mkdir()
+            existing = work / "private-receipt.json"
+            existing.write_bytes(b"unchanged")
+            missing = work / "private-run"
+            before = {p.name: p.read_bytes() for p in self.directory.iterdir()}
+            for source, output in ((missing, None), (self.directory, existing),
+                                   (self.directory, missing / "plan.json"),
+                                   (self.directory, self.directory / "private.json")):
+                args = ["tool_recovery.py", "--directory", str(source)]
+                if output is not None:
+                    args.extend(["--output", str(output)])
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with patch.object(recovery, "ROOT", Path(folder)), \
+                        patch("sys.argv", args), redirect_stdout(stdout), redirect_stderr(stderr), \
+                        self.assertRaises(SystemExit) as failure:
+                    recovery.main()
+                self.assertNotEqual(failure.exception.code, 0)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertNotIn("private", stderr.getvalue())
+                self.assertNotIn("Traceback", stderr.getvalue())
+                self.assertNotIn(str(self.directory.parent), stderr.getvalue())
+                self.assertIn("--directory" if output is None else "--output", stderr.getvalue())
+            self.assertEqual(existing.read_bytes(), b"unchanged")
+            self.assertEqual(list(work.iterdir()), [existing])
+            self.assertEqual(before, {p.name: p.read_bytes() for p in self.directory.iterdir()})
 
     def test_batch_is_private_and_budget_exhaustion_does_not_permit_execution(self):
         (self.directory / "run-started.json").unlink()
