@@ -1103,6 +1103,24 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
                                    storage, codec, &estimate, &reserve)) &&
               !estimate.exact && !reserve.input_exact &&
               reserve.preparation_output == 64 && encoded == 0);
+    // No client limit was supplied. Later results and tools are still
+    // hidden behind the first pending proof, so a bound on the currently
+    // visible sheet alone is insufficient.
+    auto multi = config;
+    auto expanded = std::make_shared<FileExpansionOptions>(*limits);
+    expanded->max_files = 32;
+    expanded->max_source_bytes = kFileInputBytes;
+    expanded->total_summary_output_tokens = 8192;
+    expanded->extraction.document.max_sheets = 190;
+    multi.file_inputs = expanded;
+    BatchRateBudget local;
+    Q4T_CHECK(Ok(MeasureBatchInput(objects, "/v1/responses", row, input, multi,
+                                   storage, codec, &estimate, &local)) &&
+              !local.input_exact && local.preparation_output == 8192 &&
+              local.prompt_capacity >=
+                  (expanded->extraction.document.max_sheets + 6) *
+                      multi.max_len &&
+              local.Total() <= kBatchTokenLimit && encoded == 0);
     ResponsesExecution execution(objects);
     auto other_body = row.body;
     Set(&other_body, "temperature", Number(1));

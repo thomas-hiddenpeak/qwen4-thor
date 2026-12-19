@@ -367,9 +367,13 @@ ObjectReply BatchJobs::RunRow(const std::shared_ptr<Job>& job, const Json& data,
                                 config, bounded, &budget);
     }
     if (!planned.ok()) {
+      // A treatment mismatch is final for this immutable row. A storage
+      // conflict or uncertain write still requires reconciliation.
+      const bool changed = planned.http_status == 409 &&
+                           planned.code == "response_prepared_policy_changed";
       if (planned.commit_unknown ||
           (planned.http_status != 400 && planned.http_status != 403 &&
-           planned.http_status != 422))
+           planned.http_status != 422 && !changed))
         return planned;
       row_error = std::move(planned);
     } else if (!budget.prompt_capacity ||
@@ -485,6 +489,9 @@ ObjectReply BatchJobs::RunRow(const std::shared_ptr<Job>& job, const Json& data,
   try {
     if (!row_error.ok()) {
       job->result->error = std::move(row_error);
+      // Planning rejected the row before any model permit or invocation.
+      // This zero is known. An interruption after dispatch remains unknown.
+      job->result->actual_usage = ActualUsage{};
     } else if (control->Cancelled()) {
       job->result->error = Error(499, "batch_cancelled",
                                  "Execution was cancelled before invocation");

@@ -258,6 +258,15 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 也计入配额。已接收任务的终态用量包含这些 token，无需另加。入队和后台执行合计占用一次 RPM。
 [后台接收和配额实测](evidence/serve-program-background-20261220/README.md)
 
+#### 已排队的 Responses 行遇到限额变更
+
+源码版在行校验时确定 `max_output_tokens`。省略或显式设为 `null` 时，
+服务会保留当时的默认值。随后提额不会扩大该行的输出预算。若执行时已降额且无法满足原预算，
+该行在错误文件中返回 `client_output_limit_exceeded`。可按 `custom_id` 选出这些行，
+把上限调到当前允许范围后重新提交。其余行继续执行，无需重新提交整批。
+策略发生变化且无法沿用原处理方式时，查看 `response_prepared_policy_changed`。
+[五行实机对照与用量](evidence/serve-batch-policy-20261220/README.md)对应新版源码，rev794 尚未包含。
+
 #### 在 Batch 中重交程序的表格历史
 
 源码版的 Batch 行也能将内联 CSV 随完整历史提交到 `/v1/responses`。

@@ -10,6 +10,7 @@
 #include "q4t/server/chat_web_search.h"
 #include "q4t/server/completion_plan.h"
 #include "q4t/server/embeddings_plan.h"
+#include "q4t/server/input_contract.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/moderations_plan.h"
@@ -222,6 +223,24 @@ ObjectReply BatchPreparation::Read(
       (endpoint == "/v1/embeddings" &&
        candidate.GetString("kind") != "embedding"))
     return Invalid();
+  if (endpoint == "/v1/responses") {
+    // Apply the validated default only to this working copy, after checking
+    // the immutable checkpoint and original row. This also covers old rows
+    // and queue recounts. RestoreInputs still checks the current client cap
+    // and compares the full result against the original treatment.
+    const auto* request = candidate.Find("request");
+    const auto* options = candidate.Find("options");
+    if (!request || !request->IsObject() || !options || !options->IsObject())
+      return Invalid();
+    const auto* output = request->Find("max_output_tokens");
+    if (!output || output->IsNull()) {
+      const auto* frozen = options->Find("max_output_tokens");
+      if (!frozen || !IsInputInteger(*frozen) || frozen->AsInt() < 1 ||
+          frozen->AsInt() > INT32_MAX)
+        return Invalid();
+      Set(&Field(candidate, "request"), "max_output_tokens", *frozen);
+    }
+  }
   *prepared = std::move(candidate);
   return {};
 }

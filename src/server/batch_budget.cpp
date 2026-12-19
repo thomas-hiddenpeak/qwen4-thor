@@ -146,23 +146,31 @@ ObjectReply MeasureResponse(ResponsesExecution& response,
       budget.prompt_capacity = config.client_limits->max_prompt_tokens;
     } else {
       // Anonymous operation has no minute quota. Still expose a finite bound:
-      // Each known sheet, primary/pro/summary/compaction/two reviews, and
+      // Each possible sheet, primary/pro/summary/compaction/two reviews, and
       // every possible native search continuation and query embedding.
+      // A program can pause at its first sheet before later results and
+      // tool bindings are visible. Use the same aggregate sheet ceiling
+      // enforced by FileExpansion, and allow the remaining native steps.
+      const bool replay = response.PendingProgramReplay();
       const auto* files = response.FileUsage();
-      const uint64_t sheets = files ? files->sheets : 0;
+      const uint64_t sheet_limit =
+          config.file_inputs
+              ? config.file_inputs->extraction.document.max_sheets
+              : FileDocumentLimits{}.max_sheets;
+      const uint64_t sheets = replay ? sheet_limit : files ? files->sheets : 0;
       const uint64_t calls =
-          response.HasNativeTools() && !envelope.cache.prewarm
+          (replay || response.HasNativeTools()) && !envelope.cache.prewarm
               ? std::min<uint64_t>(
                     envelope.options.GetInt("max_tool_calls", INT64_MAX),
                     ResponsesExecution::kMaxNativeToolCalls)
               : 0;
-      const uint64_t queries = response.HasFileSearch()
+      const uint64_t queries = (replay || response.HasFileSearch())
                                    ? calls * kVectorSearchQueries *
                                          model::EmbeddingConfig::kInputTokens
                                    : 0;
       const auto steps = (kBatchTokenLimit - queries) / config.max_len;
       const uint64_t async =
-          (response.HasAsyncTools() || response.HasToolSearch()) &&
+          (replay || response.HasAsyncTools() || response.HasToolSearch()) &&
                   !envelope.cache.prewarm
               ? 1
               : 0;
