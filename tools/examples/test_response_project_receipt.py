@@ -8,6 +8,7 @@ import io
 import json
 import os
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import urllib.error
@@ -283,7 +284,22 @@ class RecordedResponses:
 
     def with_options(self, *, max_retries):
         assert max_retries == 0
-        return self
+
+        def request(endpoint, options, *args, **kwargs):
+            assert options.follow_redirects is False
+            return endpoint(*args, **kwargs)
+
+        client = SimpleNamespace(request=request, base_url=self.base_url,
+                                 default_query=getattr(self, "default_query", {}))
+
+        def send(endpoint, *args, **kwargs):
+            return client.request(endpoint, SimpleNamespace(follow_redirects=True),
+                                  *args, **kwargs)
+
+        client.responses = SimpleNamespace(
+            create=lambda **kw: send(self.create, **kw),
+            retrieve=lambda rid, **kw: send(self.retrieve, rid, **kw))
+        return client
 
     @staticmethod
     def progress(obj, status):
@@ -414,6 +430,33 @@ class ResponsesRecoveryTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self.job().start(capabilities=self.caps)
         self.assertEqual(len(self.api.requests), 1)
+        self.read.assert_not_called()
+
+    def test_default_query_stops_before_initial_or_recovery_post(self):
+        self.api.default_query = {"beta": "true"}
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError,
+                                    "Unexpected SDK query"):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse(self.root.exists())
+        lookup._begin(self.root, self.job()._expected("a" * 32))
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError,
+                                    "Unexpected SDK query"):
+            self.resume()
+        self.assertEqual(self.api.requests, [])
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+
+    def test_reader_without_single_request_support_stops_before_creation(self):
+        def retries_only(api):
+            return api.with_options(max_retries=0)
+
+        for helper in (None, retries_only):
+            with self.subTest(helper=helper), patch.multiple(
+                    lookup.responses, _recovery_client=helper, _response_api=None):
+                with self.assertRaisesRegex(ValueError, "same source checkout"):
+                    self.job().start(capabilities=self.caps)
+        self.assertFalse(self.root.exists())
+        self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
 
     def test_unrelated_polling_record_and_unknown_read(self):
@@ -591,9 +634,12 @@ class ReleaseLookup(unittest.TestCase):
         self.first = lookup.prepare(self.root, **self.options)
         self.call = dict(type="function_call", id="fc_1", call_id="call_1",
                          name="read_release_record", arguments="{}", status="completed")
-        self.resource = dict(object="response", id="resp_one", model="fixture",
-                             output=[self.call], status="completed", background=True,
-                             store=True, metadata=self.first["body"]["metadata"])
+        echo = ("model", "background", "store", "metadata", "temperature",
+                "max_output_tokens", "instructions", "reasoning", "tool_choice",
+                "parallel_tool_calls")
+        self.resource = dict(object="response", id="resp_one", output=[self.call],
+                             status="completed", **{k: deepcopy(self.first["body"][k])
+                                                    for k in echo})
 
     def dispatch(self, resource=None):
         return lookup.answer_request(self.root, scope=self.scope,
@@ -638,6 +684,19 @@ class ReleaseLookup(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.dispatch(other)
         self.read.assert_called_once()
+
+    def test_missing_or_changed_settings_never_claim_a_read(self):
+        for key, wrong in (("temperature", 1), ("max_output_tokens", 129),
+                           ("instructions", "different"), ("reasoning", {"effort": "high"})):
+            for missing in (True, False):
+                resource = dict(self.resource, **{key: wrong})
+                if missing:
+                    del resource[key]
+                with self.subTest(key=key, missing=missing), self.assertRaises(
+                        lookup.responses.ResponseStreamProtocolError):
+                    self.dispatch(resource)
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
 
     def test_process_exit_during_read(self):
         pid = os.fork()

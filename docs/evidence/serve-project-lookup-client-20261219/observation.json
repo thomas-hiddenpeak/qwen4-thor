@@ -1,0 +1,679 @@
+{
+  "base": "58603bdea93ac3b22586bc722373c857d4e1c079",
+  "before_suite": {
+    "tests": 32,
+    "errors": 13,
+    "failures": 5,
+    "diagnostics": [
+      "ERROR: test_changed_publication_preserves_claim (test_response_project_receipt.ReleaseLookup.test_changed_publication_preserves_claim)",
+      "ERROR: test_concurrent_writer (test_response_project_receipt.ReleaseLookup.test_concurrent_writer)",
+      "ERROR: test_identity_bound_even_after_restart (test_response_project_receipt.ReleaseLookup.test_identity_bound_even_after_restart)",
+      "ERROR: test_no_follow_on_torn_or_aliased_files (test_response_project_receipt.ReleaseLookup.test_no_follow_on_torn_or_aliased_files)",
+      "ERROR: test_no_replay_on_corruption_or_lost_claim (test_response_project_receipt.ReleaseLookup.test_no_replay_on_corruption_or_lost_claim)",
+      "ERROR: test_reject_foreign_result (test_response_project_receipt.ReleaseLookup.test_reject_foreign_result)",
+      "ERROR: test_two_independent_keys_and_one_read (test_response_project_receipt.ReleaseLookup.test_two_independent_keys_and_one_read)",
+      "ERROR: test_missing_damaged_or_oversize_log_stops_before_io (test_response_project_receipt.ResponsesRecoveryTests.test_missing_damaged_or_oversize_log_stops_before_io)",
+      "ERROR: test_pending_lookup_id_then_answer_cut_and_local_proof (test_response_project_receipt.ResponsesRecoveryTests.test_pending_lookup_id_then_answer_cut_and_local_proof)",
+      "ERROR: test_received_text_and_item_are_bound_before_retrieval (test_response_project_receipt.ResponsesRecoveryTests.test_received_text_and_item_are_bound_before_retrieval) (label='prefix')",
+      "ERROR: test_synced_creation_survives_exit_before_id_receipt (test_response_project_receipt.ResponsesRecoveryTests.test_synced_creation_survives_exit_before_id_receipt)",
+      "ERROR: test_unrelated_polling_record_and_unknown_read (test_response_project_receipt.ResponsesRecoveryTests.test_unrelated_polling_record_and_unknown_read)",
+      "ERROR: test_v1_known_id_still_resumes_without_inventing_events (test_response_project_receipt.ResponsesRecoveryTests.test_v1_known_id_still_resumes_without_inventing_events)",
+      "FAIL: test_process_exit_during_read (test_response_project_receipt.ReleaseLookup.test_process_exit_during_read)",
+      "FAIL: test_received_text_and_item_are_bound_before_retrieval (test_response_project_receipt.ResponsesRecoveryTests.test_received_text_and_item_are_bound_before_retrieval) (label='changed')",
+      "FAIL: test_received_text_and_item_are_bound_before_retrieval (test_response_project_receipt.ResponsesRecoveryTests.test_received_text_and_item_are_bound_before_retrieval) (label='different-item')",
+      "FAIL: test_received_text_and_item_are_bound_before_retrieval (test_response_project_receipt.ResponsesRecoveryTests.test_received_text_and_item_are_bound_before_retrieval) (label='done')",
+      "FAIL: test_wrong_answer_then_changed_parent_never_commit (test_response_project_receipt.ResponsesRecoveryTests.test_wrong_answer_then_changed_parent_never_commit)"
+    ]
+  },
+  "after_suite": {
+    "tests": 35,
+    "errors": 0,
+    "failures": 0
+  },
+  "sdk": [
+    {
+      "version": "2.33.0",
+      "before": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [
+            "POST",
+            "POST"
+          ],
+          "outcomes": [
+            400,
+            400
+          ],
+          "reads": 0
+        }
+      },
+      "after": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            307,
+            307,
+            "pending",
+            307,
+            307,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            308,
+            308,
+            "pending",
+            308,
+            308,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [],
+          "outcomes": [
+            "query",
+            "query"
+          ],
+          "reads": 0
+        }
+      }
+    },
+    {
+      "version": "2.8.1",
+      "before": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [
+            "POST",
+            "POST"
+          ],
+          "outcomes": [
+            400,
+            400
+          ],
+          "reads": 0
+        }
+      },
+      "after": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            307,
+            307,
+            "pending",
+            307,
+            307,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            308,
+            308,
+            "pending",
+            308,
+            308,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [],
+          "outcomes": [
+            "query",
+            "query"
+          ],
+          "reads": 0
+        }
+      }
+    },
+    {
+      "version": "3.42.1",
+      "before": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [
+            "POST",
+            "POST"
+          ],
+          "outcomes": [
+            400,
+            400
+          ],
+          "reads": 0
+        }
+      },
+      "after": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            307,
+            307,
+            "pending",
+            307,
+            307,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            308,
+            308,
+            "pending",
+            308,
+            308,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [],
+          "outcomes": [
+            "query",
+            "query"
+          ],
+          "reads": 0
+        }
+      }
+    },
+    {
+      "version": "3.55.1",
+      "before": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            400,
+            400,
+            "pending",
+            400,
+            400,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [
+            "POST",
+            "POST"
+          ],
+          "outcomes": [
+            400,
+            400
+          ],
+          "reads": 0
+        }
+      },
+      "after": {
+        "307": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            307,
+            307,
+            "pending",
+            307,
+            307,
+            "cut",
+            307,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "308": {
+          "sends": [
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "POST",
+            "POST",
+            "POST",
+            "GET",
+            "GET"
+          ],
+          "outcomes": [
+            308,
+            308,
+            "pending",
+            308,
+            308,
+            "cut",
+            308,
+            "proof",
+            "proof"
+          ],
+          "reads": 1
+        },
+        "query": {
+          "sends": [],
+          "outcomes": [
+            "query",
+            "query"
+          ],
+          "reads": 0
+        }
+      }
+    }
+  ],
+  "package": {
+    "archive": "9e86911565933e2043020a2a6af0d79857e19c1fea347bc08a7037c4bce747a5",
+    "suites": {
+      "project_query": 11,
+      "tool_recovery": 50,
+      "response_project_receipt": 35
+    }
+  },
+  "installed": {
+    "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+    "responses": "632b8ed69dfdb7a2840df04db11008eaea947f725e5c21100549613ac63fe40a",
+    "outcome": "rejected before creation"
+  },
+  "legacy_reader": {
+    "sha256": "59ff8d8349aa0ddb2d5a8f085b1109feff2957ed64d6cc471e90a387a75c56fe",
+    "first_candidate": "546a6e42b885fa225decabfcd0cd996c19d60caa",
+    "traces": [
+      [
+        "2.33.0",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.33.0",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.8.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.8.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.42.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.42.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.55.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.55.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ]
+    ]
+  }
+}

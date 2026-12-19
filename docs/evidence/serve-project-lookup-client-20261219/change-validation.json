@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "Two-turn source example. Single POST and private reader defaults, archived responses via four synchronous Python SDK transports and local application contracts. Device files checked read-only. No server, durable format or package change.",
+  "inputs": {
+    "docs/evidence/serve-response-control-targets-20261218/readback.json": "5c2479232611324c734e13649b0b21b0f6aefb8584fec9baf5b0201e54193d91",
+    "tools/examples/response_project_receipt.py": "181aae958c174f8895d7c4e15df3d0994696c09838084b4b4f856c42fb32f82c",
+    "tools/examples/test_response_project_receipt.py": "b042b29bda40008623e58ff8643cdedd53e5a55aeec4d02be7c4f882f9787662",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/test_project_query.py": "ab61037e7453d6d275c2060afbc4e16320141f7fc35cefb75a9522538ac44e83",
+    "tools/examples/tool_recovery.py": "e0b7f547d8f7c7e666c0aeae2178108921d7398824ddf5c45779cddc3cac0da7",
+    "tools/examples/test_tool_recovery.py": "a5374257111b12e35295d2a0ccf3b4c34ba009a58691fb66d23956332d81b57c",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "docs/evidence/serve-mcp-interrupted-20261219/readback.json": "ad1d873d8053c3e003489080a000cd5519d92a8cdcf53e0d44ead3065f32f823",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "72ca4549016e805c01806aafc0d5f394edd22d7331547dc0706a66392f454985",
+    "tools/serve_responses/stream_client.mjs": "bf11c881b192f09a37eaf6a8961e3ac4035f896db366e3679481bd464fc04ace",
+    "tools/serve_responses/stream_client.py": "342b856ed3f1ccb1a183c268db14df446bf15d40ab235bc4d4483bd909a6b8df"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-lookup-client-20261219/README.md": "55c8716e222481be84c6164eb5330deb412efd3edf9fd590b9d230d4319e5588",
+    "docs/evidence/serve-project-lookup-client-20261219/observation.json": "037a11ea828107aa6cfa677f952e2eb0e5818ae6efaba8976416155777300c04",
+    "docs/evidence/serve-project-lookup-client-20261219/replay.py": "e40302b50082e66b5b623c26c5be2a2faacd701549a419ddd5db33eb6f1a105e",
+    "docs/evidence/serve-project-lookup-client-20261219/verify.py": "45616ad5560c8b60f7ed496065466c9e11882efecaf1f697e590fd717aad40e5"
+  },
+  "verify": "docs/evidence/serve-project-lookup-client-20261219/verify.py"
+}
