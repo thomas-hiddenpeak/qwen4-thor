@@ -16,7 +16,7 @@ from tools.examples.chat_client import ProtocolError, _stored_image, canonical_m
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.generation_schema import generation_schema, tool_result_schema
-from tools.serve_protocol.response_tools import conversation_tools, response_tools
+from tools.serve_protocol.response_tools import conversation_tools, history_item_ids, response_tools
 from tools.serve_protocol.prompt_validation import prompt_search_history, prompt_variables
 
 ROOT = build_contract.ROOT
@@ -787,6 +787,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-visual-items": visual_items,
                 "x-q4t-response-media": response_media,
                 "x-q4t-history-citations": history_citations,
+                "x-q4t-history-item-ids": history_item_ids,
                 "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-page": stored_page,

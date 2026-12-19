@@ -329,6 +329,11 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 [六版 SDK 读回再提交](evidence/serve-history-citations-20261219/README.md)均保留原消息。
 SDK 和通用 JSON Schema 工具不会自动执行此扩展。服务端仍在写入和复用时独立核对。
 
+同一批中所有引用和工具条目的 `id` 不能重复，调用和结果的 `call_id` 保持配对。
+多代理助理历史可省略文本的 `logprobs`，返回值仍应为数组。
+[六版 SDK 单条读写对照](evidence/serve-history-item-ids-20261219/README.md)中，Python 会把正分数 `1` 写成 `1.0`。
+两者都不合法。发送前请对组装好的整批正文使用同版校验器，单条读写不能发现批内冲突。
+
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。六版 SDK 各端共 210 组对照，旧包误收的 130 组冲突均被拒绝，另 470 组取消和查询与先前一致。L1 通过。设备仍为 rev792。
 
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。六版 SDK 离线回放 260 组，每组只发一次取消，另 210 组 GET 与上一版一致。L1 通过，可独立使用。设备仍为 rev792。

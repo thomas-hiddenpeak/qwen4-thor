@@ -47494,6 +47494,7 @@
             },
             "required": [],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input",
             "dependentRequired": {
               "request_id": [
@@ -54129,6 +54130,7 @@
             "required": [],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "create",
+            "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
           "1142": {
@@ -54347,6 +54349,7 @@
             ],
             "additionalProperties": false,
             "x-q4t-conversation-tools": "append",
+            "x-q4t-history-item-ids": "items",
             "x-q4t-history-citations": "items"
           },
           "1149": {
@@ -54406,6 +54409,7 @@
               "model"
             ],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input"
           },
           "1151": {
@@ -54920,6 +54924,7 @@
             },
             "required": [],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input",
             "allOf": [
               {
@@ -115793,6 +115798,73 @@
           "agent_output_message": {
             "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_55"
           },
+          "agent_submitted_text": {
+            "type": "object",
+            "properties": {
+              "annotations": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_42"
+              },
+              "logprobs": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_49"
+              },
+              "text": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_32"
+              }
+            },
+            "required": [
+              "annotations",
+              "text",
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          "agent_submitted_message": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_56"
+              },
+              "content": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_text"
+                    },
+                    {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_60"
+                    }
+                  ]
+                }
+              },
+              "id": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_15"
+              },
+              "phase": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_62"
+              },
+              "role": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_65"
+              },
+              "status": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_66"
+              },
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_70"
+              }
+            },
+            "required": [
+              "content",
+              "id",
+              "role",
+              "status",
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "agent_history_response_create": {
             "type": "object",
             "properties": {
@@ -115833,7 +115905,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     }
@@ -115860,7 +115932,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     },
@@ -116204,6 +116276,7 @@
             },
             "required": [],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input",
             "dependentRequired": {
               "request_id": [
@@ -116323,7 +116396,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     }
@@ -116350,7 +116423,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     },
@@ -116408,6 +116481,7 @@
               "model"
             ],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input"
           },
           "agent_history_input_tokens_request": {
@@ -116439,7 +116513,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     }
@@ -116466,7 +116540,7 @@
                           "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_input_result"
                         },
                         {
-                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_output_message"
+                          "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/agent_submitted_message"
                         }
                       ]
                     },
@@ -116540,6 +116614,7 @@
             },
             "required": [],
             "additionalProperties": false,
+            "x-q4t-history-item-ids": "input",
             "x-q4t-history-citations": "input",
             "allOf": [
               {
