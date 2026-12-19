@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `9e8691156593` 支持[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
+当前独立包 `f4366c62ec53` 支持[会话追加查回与原结果核对](#会话追加查回与原结果)。
+沿用 `9e8691156593` 的[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
 沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
 保留 `8f15aaca9f96` 的[非成功终态工具检查](#失败或截断时核对已见调用)。
 保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
@@ -223,6 +224,50 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method GET \
   --path '/v1/responses/{response_id}?beta=true' --operation resume_async
 python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk node-7.47.0
 ```
+
+### 会话追加查回与原结果
+
+向 `/v1/conversations/{conversation_id}/items` 追加已存工具条目后断线，
+先核对服务已声明支持该路径的 `stored_write_receipts`。沿用原客户端身份、完整目标
+（含查询串）、正文和操作键。若只提交了条目 ID 或省略了 `call_id`，可额外核对同一所有者
+此前已确认的公开记录。用[独立包](#生成与复核独立包)中的读取器执行一次查回。
+按运行环境选择下面一个入口。
+
+```python
+from tools.serve_responses.stream_client import recover_stored_write
+
+page = recover_stored_write(
+    client, target, body, key=original_key, capabilities=capabilities,
+    stored_tool_items=original_items,
+)
+```
+
+Python 异步调用改为导入并 `await recover_stored_write_async(...)`，参数相同。
+
+```js
+import { recoverStoredWrite } from './tools/serve_responses/stream_client.mjs'
+
+const page = await recoverStoredWrite(client, target, body, {
+  key: originalKey, capabilities, storedToolItems: originalItems
+})
+```
+
+原记录只在本地使用，不能从待核对的回执反推。提供 1 至 20 条完整的会话公开记录，
+每个 ID 只出现一次且在本次请求中可找到。可混合以下六类。
+
+| 原记录 | 核对内容 |
+|---|---|
+| `function_call` 和 `function_call_output` | 原 ID、`call_id`、状态、参数或结果、其他原字段。保留已存的调用方与异步标记 |
+| `custom_tool_call` 和 `custom_tool_call_output` | 调用、输入和结果。使用会话页，勿添加该视图没有的 `status` 和 `created_by` |
+| `mcp_approval_request` 和 `mcp_approval_response` | 服务器、工具与参数、同意或拒绝及原因。保留决定中的 `request_id` 和 `approval_request_id`，二者必须相同 |
+
+函数和自定义工具原记录需有非空的 `call_id`。查回按原值核对，勿截断或改写。
+会话存储可保留超过 256 字节的调用 ID，继续生成时仍受 256 字节限制。
+仅提供的条目会按原记录核对。若要同时确认审批请求和决定，请两条都提供。
+省略此选项或传空值时仍只核对可见字段，无法从 ID 推知原目标。记录冲突会抛出
+`ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
+不要再次追加或执行工具。[六版 SDK 对照](evidence/serve-original-result-recovery-20261219/README.md)
+使用 `f4366c62ec53`。旧包 `9e8691156593` 的 Node 会忽略新选项，Python 不接受该参数。
 
 ### 按操作选择恢复方式
 

@@ -4757,7 +4757,7 @@ _WRITE_ITEM = _WRITE_ROOT + '/{conversation_id}'
 _WRITE_CHAT = '/v1/chat/completions/{completion_id}'
 
 
-def _write_lookup(target, request, key, capabilities):
+def _write_lookup(target, request, key, capabilities, stored_tool_items=None):
     """Keep the wire target intact. The server binds the exact query to the key."""
     invalid = ResponseStreamProtocolError('Invalid stored write lookup', None)
     if not isinstance(target, str) or not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key):
@@ -4832,7 +4832,8 @@ def _write_lookup(target, request, key, capabilities):
     # without unpacking them as request options or synthesizing defaults.
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
-    return options, (route, identifier, original, includes)
+    saved = _write_original_tools(append, items, stored_tool_items, includes)
+    return options, (route, identifier, original, includes, saved)
 
 
 def _write_value_matches(actual, expected):
@@ -5695,7 +5696,57 @@ def _chat_reader():
     return import_module('.chat_client', name)
 
 
-def _write_receipt(reply, route, identifier, original, includes):
+def _stored_tool_text(value):
+    # Public tool shapes only contain bounded-depth objects with fixed keys.
+    if isinstance(value, str):
+        return not re.search(r'[\ud800-\udfff]', value)
+    if isinstance(value, Mapping):
+        return all(_stored_tool_text(v) for v in value.values())
+    return not isinstance(value, list) or all(_stored_tool_text(v) for v in value)
+
+
+def _stored_tool_item(item):
+    """Require the public conversation view and a resolved tool target."""
+    if (not isinstance(item, dict) or item.get('type') not in _WRITE_TOOLS
+            or not isinstance(item.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', item['id'])
+            or not _write_reference(item, ()) or not _stored_tool_text(item)):
+        return False
+    if item['type'] == 'mcp_approval_request':
+        return True
+    if item['type'] == 'mcp_approval_response':
+        return bool(item['approval_request_id'])
+    # Historical targets are not subject to the generation input byte limit.
+    return bool(item['call_id'])
+
+
+def _write_original_tools(append, items, originals, includes):
+    if originals is None:
+        return {}
+    invalid = ResponseStreamProtocolError('Invalid original tool items for append lookup', None)
+    if not append or not isinstance(originals, (list, tuple)) or not 1 <= len(originals) <= len(items):
+        raise invalid
+    # Only caller-retained rows for this append. A lookup cannot authenticate
+    # the caller's local history or supply an original record to itself.
+    saved = {}
+    for row in originals:
+        if not _stored_tool_item(row) or row['id'] in saved:
+            raise invalid
+        matches = [source for source in items if source.get('id') == row['id']]
+        if len(matches) != 1:
+            raise invalid
+        source = matches[0]
+        if source.get('type') in (None, 'item_reference'):
+            if set(source) - {'type', 'id'}:
+                raise invalid
+        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, (), False):
+            raise invalid
+        saved[row['id']] = deepcopy(row)
+    if not _write_tool_pairs(list(saved.values())):
+        raise invalid
+    return saved
+
+
+def _write_receipt(reply, route, identifier, original, includes, saved=None):
     invalid = ResponseStreamProtocolError('Stored write receipt differs from operation', None)
     if not isinstance(reply, Mapping):
         raise invalid
@@ -5711,7 +5762,8 @@ def _write_receipt(reply, route, identifier, original, includes):
             if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
                     or not _short_text(row.get('type'), 128)
-                    or not _write_item_matches(row, source, includes, rows[:i], i < last_seal)):
+                    or not _write_item_matches(row, source, includes, rows[:i], i < last_seal)
+                    or (saved and row['id'] in saved and not _write_value_matches(row, saved[row['id']]))):
                 raise invalid
             ids.append(row['id'])
         if (not _write_tool_pairs(rows) or reply.get('first_id') != (ids[0] if ids else '') or
@@ -5740,16 +5792,16 @@ def _write_receipt(reply, route, identifier, original, includes):
     return reply
 
 
-def recover_stored_write(client, target, request, *, key, capabilities):
-    """Look up the original write. Preserve any q4t_history_id in the exact /v1 target."""
-    options, checks = _write_lookup(target, request, key, capabilities)
+def recover_stored_write(client, target, request, *, key, capabilities, stored_tool_items=None):
+    """Keep the exact /v1 target. Bind tool items to caller-retained rows locally."""
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
     reply = _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
-async def recover_stored_write_async(client, target, request, *, key, capabilities):
+async def recover_stored_write_async(client, target, request, *, key, capabilities, stored_tool_items=None):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
-    options, checks = _write_lookup(target, request, key, capabilities)
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
     reply = await _recovery_client(client).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
