@@ -5,10 +5,11 @@ import json
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
 import uuid
 
-from tools.serve_recovery import journal, ledger, quota_control, quota_policy
+from tools.serve_recovery import child, journal, ledger, quota_control, quota_policy
 from tools.serve_recovery.test_gateway import config
 from tools.serve_recovery.test_quota_admin import ROOT, Server
 
@@ -45,9 +46,18 @@ class UsageAdminTests(unittest.TestCase):
         self.assertIsNone(direct.initial)
         self.assertTrue(direct.command('recover_jobs')['ok'])
         service = str(uuid.uuid4())
-        env.update(Q4T_SERVICE_ID=service, Q4T_MODEL_GENERATION='7',
-                   Q4T_POLICY_PARENT_PID=str(os.getpid()),
-                   Q4T_POLICY_PARENT_START=str(journal.process_start(os.getpid())))
+        args = SimpleNamespace(service_id=service, parent_pid=os.getpid(),
+                               parent_start=journal.process_start(os.getpid()),
+                               progress_fd=None, controller_generation=1,
+                               restore_client_usage=False)
+        # nginx with a v3 backend has the same service identity but no writer.
+        self.assertEqual(self.policy['version'], 3)
+        legacy = self.server(mode='environment',
+                             env=child.progress_environment(args, {'model_generation': 7}))
+        self.assertIsNone(legacy.initial)
+        self.assertTrue(legacy.command('recover_jobs')['ok'])
+        args.restore_client_usage = True
+        env = child.progress_environment(args, {'model_generation': 7})
         address = quota_control.address(service, 7)
         managed = self.server(mode='environment', env=env, address=address)
         self.assertFalse(managed.command('recover_jobs')['ok'])

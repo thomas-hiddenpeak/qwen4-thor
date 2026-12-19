@@ -325,6 +325,10 @@ def verify_followup(stage, previous, changed, objects):
         assert admin['inputs']=={test:digest((ROOT/test).read_bytes())}
         assert 'Ran 11 tests' in host['admin'] and host['admin'].strip().endswith('OK')
         assert 'test_managed_jobs_wait_across_bad_restore_and_admin_loss' in host['admin']
+        admission = (stage/'admission.txt').read_text()
+        assert 'Ran 30 tests' in admission and admission.strip().endswith('OK')
+        assert 'test_legacy_gateway_keeps_progress_without_advertising_usage_restore' in admission
+        assert 'test_managed_jobs_wait_across_bad_restore_and_admin_loss' in admission
     ingress = read(stage/'ingress.json')
     assert ingress==read(HERE/'ingress.json')
     check_http(final, ingress, stage)

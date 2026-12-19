@@ -71,15 +71,18 @@
     "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759",
     "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
     "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
-    "tools/serve_recovery/child.py": "ec09bd36fd3b909fe5e93a9637927e9b2952d47ba91a676938b35931ebf8ad27",
-    "tools/serve_recovery/controller.py": "03d819860c0889b27f6e7d5f40b7e7945360026d7809a125c227f35d89d60c34",
+    "tools/serve_recovery/bundle.py": "8b3d01bef725673126638829bc835e64a2de450470de4e0f394e5053aa6cc4d8",
+    "tools/serve_recovery/child.py": "a7225c67a067e8a28b2d92bc063f7d6ef6c3d04995ba21cc2d973e21ce214b3a",
+    "tools/serve_recovery/controller.py": "c7a8878a0be1546432ffbc25fb1aa92e3424669ffe971721af2f03e9bdd5d754",
     "tools/serve_recovery/core_http.py": "91ed363e9aa38b14b643aab9b21dcd7d5bb5f3b5ef91cc6750d873f288d42c4c",
+    "tools/serve_recovery/gateway_config.py": "d1f4c39bb1eb93e123b66e216c6f1b46b001a43beaa5688037491343d8215783",
     "tools/serve_recovery/journal.py": "e3558909f26202d9867899132dc397776e1579a3c88ced6535dd5851619f92b8",
     "tools/serve_recovery/quota_control.py": "5c1852d88c00af0de630c0fefaf9f161b96bc724d8e09b6f96efee226b7bb0df",
     "tools/serve_recovery/quota_policy.py": "65aa19785e2c952e251b1f893f5ec89894dfec6449020d9892d7fdf10d407134",
+    "tools/serve_recovery/test_child.py": "9915708eb363cdcc3d11a4a6458f26075546f2ed3bc873dcdce66108ed54aba8",
     "tools/serve_recovery/test_quota_admin.py": "27f97423f865f31f97d3c3446f79044828d0183287685eb7774a1a1d57621205",
     "tools/serve_recovery/test_quota_runtime.py": "162627ad755358421860981b7f7bc5654362b880ec6f7a0c647f7b949d84639c",
-    "tools/serve_recovery/test_quota_usage_admin.py": "12c491d8fc70f44f5cc57b280b4c0bd7876d0959e64076cd94d346d31e969154",
+    "tools/serve_recovery/test_quota_usage_admin.py": "4caf7b778e5f69d4384dd00c50b5ee8f64df47653bba4e501bc5e6cc9b458b27",
     "tools/serve_recovery/usage_control.py": "a6b31714fe67974473911f6bddab33f6687c7a0e4ccf920d3409fe6962994fbc",
     "tools/serve_recovery/usage_runtime.py": "b1110f7f69102db7e99339d46b2db2d477413a04c4cd2e0dc46300aa81b2e2c0",
     "tools/serve_responses/batches_acceptance.py": "a30f0b93e8b53401c801198c287ab833a736f983ded17e9ca665086692e3105a",
@@ -88,13 +91,14 @@
     "tools/serve_startup_memory/native_pool_stage.py": "eadaf20d60cfca746bc589829ccbf95000c80fd43327c36534e1574564e3913d"
   },
   "artifacts": {
-    "docs/evidence/serve-batch-policy-20261220/README.md": "42dda7665c3d13489402407fa4db43aa4ae23a710cfa759d611ba32f9a802428",
+    "docs/evidence/serve-batch-policy-20261220/README.md": "66bc73040aaefcad863e1f8358e9d74ab5e854b06f508387bed0db1ddb18c0e7",
     "docs/evidence/serve-batch-policy-20261220/business.py": "0f354a5b9f940d5e69414b9d97fba802db2c4eae5994de6746914ffb95aeb9bf",
     "docs/evidence/serve-batch-policy-20261220/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
     "docs/evidence/serve-batch-policy-20261220/entry.cpp": "eeadc7f6ba2dbcc067eacf10f21a1be84180394e80795b076eb5a78c798d26e4",
     "docs/evidence/serve-batch-policy-20261220/first-entry.cpp": "eeadc7f6ba2dbcc067eacf10f21a1be84180394e80795b076eb5a78c798d26e4",
     "docs/evidence/serve-batch-policy-20261220/first-link.json": "81a23554e6c4e556b5cac1eaf84dd4391e845d9e315357c126106fc7c66c598f",
     "docs/evidence/serve-batch-policy-20261220/handoff/admin.py": "cdf16ad03c3e096476fc4f43856fb9d5fb75488092407e74e76f75bc96a2944d",
+    "docs/evidence/serve-batch-policy-20261220/handoff/admission.txt": "34d73c13fbe083b3e3b65381ac2b94ead21a9408f1e8d121050fc80a70894680",
     "docs/evidence/serve-batch-policy-20261220/handoff/after-link.json": "d737ddd083174904dc2d38d0fe915ba81238260cae5d624ca8f0fcef8d51cdbb",
     "docs/evidence/serve-batch-policy-20261220/handoff/before-link.json": "76dd5700921eecf2709db9dc45d9a596eb405477bce37f3f0a8a63c5f20ec1c4",
     "docs/evidence/serve-batch-policy-20261220/handoff/business.py": "b10634117f1311255e6f7eee537b5b7f938892354a9d4f7282406bff238f7db1",
@@ -140,7 +144,7 @@
     "docs/evidence/serve-batch-policy-20261220/review/units-link.json": "bbb982e16fde83d0d991e0743d79fbe51e92edd45c426f40f17622a9ef0c8039",
     "docs/evidence/serve-batch-policy-20261220/sources.json.gz": "ec5e0461ea728f5c543a5c93e832543ca369b28d61ff149cf84f81d1e06d3f82",
     "docs/evidence/serve-batch-policy-20261220/units-link.json": "61091b7d43e0628345310e10150af0b2b4ff83eb6a2d86d9ae45856d0030de5b",
-    "docs/evidence/serve-batch-policy-20261220/verify.py": "e112b72a4d23f1c770735b757fc156e1e3763d8d0b755fccf9731dfc9f0fbb5a"
+    "docs/evidence/serve-batch-policy-20261220/verify.py": "29a356ed0fb1d3d07194197f76ee6bbbea5744ecb4b9f1ddd2a630cbdee75700"
   },
   "verify": "docs/evidence/serve-batch-policy-20261220/verify.py"
 }

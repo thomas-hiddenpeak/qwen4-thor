@@ -13,7 +13,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.serve_recovery import child, control, journal, ledger
+from tools.serve_recovery import child, control, controller, journal, ledger
 
 
 class ChildTests(unittest.TestCase):
@@ -126,7 +126,7 @@ class ChildTests(unittest.TestCase):
         self.barrier(dict(version=1, ticket=str(uuid.uuid4()), controller_generation=3,
                           model_generation=1, discard_output="true"))
 
-    def observed_exec(self, progress_fd, extra=()):
+    def observed_exec(self, progress_fd, extra=(), *, restore_usage=True):
         parent, endpoint = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
         service_id = str(uuid.uuid4())
         code = '''import json,os,socket,sys
@@ -153,7 +153,8 @@ print(json.dumps(value))
             '--parent-pid', str(os.getpid()), '--parent-start',
             str(journal.process_start(os.getpid())), '--lease-fd', str(self.fd),
             '--lease-path', str(self.path), '--controller-generation', '3',
-            '--progress-fd', str(progress_fd), '--service-id', service_id, '--',
+            '--progress-fd', str(progress_fd),
+            *controller.model_identity_args(service_id, object() if restore_usage else None), '--',
             sys.executable, '-I', '-B', '-c', code, str(endpoint.fileno()), str(self.fd), *extra],
             env=dict(os.environ, Q4T_PROGRESS_FD='999', Q4T_PROGRESS_PARENT_START='999',
                      Q4T_SERVICE_ID='stale', Q4T_POLICY_PARENT_PID='999', Q4T_POLICY_PARENT_START='999',
@@ -174,8 +175,9 @@ print(json.dumps(value))
             self.assertTrue(value['lease_open'])
             self.assertEqual((value['controller'], value['model']), ('3', '7'))
             self.assertEqual(value['service'], service_id)
-            self.assertEqual(value['policy_parent'], str(os.getpid()))
-            self.assertEqual(value['policy_start'], str(journal.process_start(os.getpid())))
+            self.assertEqual(value['policy_parent'], str(os.getpid()) if restore_usage else None)
+            self.assertEqual(value['policy_start'], str(journal.process_start(os.getpid()))
+                             if restore_usage else None)
             child.verify_lease(self.fd, self.path)
             return value, service_id
         finally:
@@ -183,6 +185,14 @@ print(json.dumps(value))
             if process.poll() is None:
                 process.kill()
                 process.communicate(timeout=3)
+
+    def test_legacy_gateway_keeps_progress_without_advertising_usage_restore(self):
+        observer, publisher = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+        with observer, publisher:
+            value, _ = self.observed_exec(publisher.fileno(), restore_usage=False)
+            self.assertEqual(value['progress_fd'], str(publisher.fileno()))
+            observer.settimeout(1)
+            self.assertEqual(observer.recv(128), b'actual-exec-private-progress')
 
     def test_actual_exec_carries_only_bound_progress_and_lease(self):
         observer, publisher = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)

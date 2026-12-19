@@ -44,9 +44,11 @@ def progress_environment(args, permit):
     # management must not depend on the optional progress socket succeeding.
     env.pop('Q4T_SERVICE_ID', None)
     if type(args.service_id) is str and progress.UUID.fullmatch(args.service_id):
-        env.update(Q4T_SERVICE_ID=args.service_id,
-            Q4T_POLICY_PARENT_PID=str(args.parent_pid),
-            Q4T_POLICY_PARENT_START=str(args.parent_start))
+        env['Q4T_SERVICE_ID'] = args.service_id
+    if args.restore_client_usage:
+        ledger.require('Q4T_SERVICE_ID' in env, 'invalid usage restoration service identity')
+        env.update(Q4T_POLICY_PARENT_PID=str(args.parent_pid),
+                   Q4T_POLICY_PARENT_START=str(args.parent_start))
     fd = args.progress_fd
     if fd is None or fd < 3 or fd in (args.fd, args.lease_fd):
         return env
@@ -166,6 +168,7 @@ def main():
     parser.add_argument('--controller-generation', type=int, required=True)
     parser.add_argument('--progress-fd', type=int)
     parser.add_argument('--service-id')
+    parser.add_argument('--restore-client-usage', action='store_true')
     parser.add_argument('command', nargs=argparse.REMAINDER)
     run(parser.parse_args())
 
