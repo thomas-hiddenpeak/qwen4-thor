@@ -143,10 +143,10 @@ def _inspect(directory):
     completed_tools = attempted_tools = requests = 0
     request_ids, cancel_tokens = set(), set()
 
-    def finish(state, action, *, pending=None, results=None):
+    def finish(state, action, *, pending=None, results=None, batch=None):
         require(set(files) <= seen, "unexpected or out-of-order journal files: " +
                 ", ".join(sorted(set(files) - seen)))
-        return dict(state=state, next_action=action, automatic_retry=False,
+        report = dict(state=state, next_action=action, automatic_retry=False,
             requests=requests, completed_tool_calls=completed_tools,
             attempted_tool_calls=attempted_tools,
             remaining_requests=limit - requests,
@@ -155,6 +155,9 @@ def _inspect(directory):
             known_results=results or {},
             cancellation_note="202 accepts cancellation only; 404 does not "
                               "prove no execution. Never reuse request IDs.")
+        if batch is not None:
+            report["incomplete_tool_batch"] = batch
+        return report
 
     for turn in range(limit):
         label = f"round-{turn:02d}"
@@ -206,6 +209,7 @@ def _inspect(directory):
         require(completion.id == request.get("request_id") and
                 completion.model == request.get("model"),
                 "saved response identity mismatch")
+        choice_index = 0
         if isinstance(completion, MultiCompletion):
             choice = read(label + "-choice.json", exact_numbers=True)
             if choice is None:
@@ -218,7 +222,8 @@ def _inspect(directory):
             require(isinstance(choice, dict) and
                     choice == choice_receipt(completion, wire, choice.get("index")),
                     "choice does not match saved response")
-            completion = completion.select(choice["index"])
+            choice_index = choice["index"]
+            completion = completion.select(choice_index)
         saved_history = _history(read(label + "-history.json", exact_numbers=True))
         if completion.finish_reason == "content_filter":
             require(saved_history is None, "filtered turn was committed")
@@ -251,7 +256,7 @@ def _inspect(directory):
             for call in _invocation_calls(completion.message)]
         plan = read(label + "-plan.json", exact_numbers=True)
         require(plan is None or same_json_value(plan, invocations), "tool plan mismatch")
-        results, pending, unknown = {}, [], []
+        results, pending, unknown = {}, [], set()
         for index, invocation in enumerate(invocations):
             tool_label = f"{label}-tool-{index:03d}"
             started = read(tool_label + "-started.json", exact_numbers=True)
@@ -271,21 +276,30 @@ def _inspect(directory):
             else:
                 pending.append(invocation)
                 if started is not None:
-                    unknown.append(invocation["call_id"])
+                    unknown.add(invocation["call_id"])
         require(completed_tools + len(pending) <= tool_limit,
                 "recorded tool batch exceeds execution budget")
         if pending:
             require(saved_history is None, "incomplete tool batch was committed")
+            # pending_tool_calls historically includes both unknown and
+            # never-started calls. Keep that view, but make the distinction
+            # explicit for reconciliation, scoped to this round and choice.
+            batch = dict(round_index=turn, choice_index=choice_index, calls=[])
+            for index, invocation in enumerate(invocations):
+                key = invocation["call_id"]
+                status = ("RESULT_RECORDED" if key in results else
+                          "OUTCOME_UNKNOWN" if key in unknown else "NOT_STARTED")
+                batch["calls"].append(dict(index=index, call_id=key, state=status))
             if not unknown and requests >= limit:
                 return finish("REQUEST_BUDGET_EXHAUSTED", "No request budget "
                     "remains to submit tool results; do not start more tools.",
-                    pending=pending, results=results)
+                    pending=pending, results=results, batch=batch)
             return finish("TOOL_OUTCOME_UNKNOWN" if unknown else "TOOLS_PENDING",
                 "Reconcile started calls without results; never automatically "
                 "replay them." if unknown else "Revalidate the complete batch "
                 "against the current allowlist and remaining budgets before "
                 "explicitly executing only calls that never started.",
-                pending=pending, results=results)
+                pending=pending, results=results, batch=batch)
         history = append_tool_results(history, completion, results)
         require(saved_history is None or same_json_value(saved_history, history),
                 "tool history mismatch")
@@ -320,10 +334,15 @@ def main():
                 not output.is_relative_to(args.directory.resolve()),
                 "write recovery plans outside the source journal in .q4t-work")
         save_receipt(output, result)
-    # Keep messages, tool results and cancellation credentials off the terminal.
-    print(json.dumps({k: v for k, v in result.items() if k not in
-                      ("messages", "known_results", "pending_tool_calls")},
-                     ensure_ascii=False, indent=2))
+    # Only fixed guidance and counts are public. Even exception text may
+    # contain a private file name or a field read from the journal.
+    public = {key: result[key] for key in (
+        "state", "next_action", "automatic_retry", "requests", "completed_tool_calls",
+        "attempted_tool_calls", "remaining_requests", "remaining_tool_calls",
+        "choice_count", "cancellation_note") if key in result}
+    if "error" in result:
+        public["error"] = "Invalid records. Use --output for private diagnostics."
+    print(json.dumps(public, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

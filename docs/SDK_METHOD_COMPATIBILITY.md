@@ -490,6 +490,30 @@ Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错
 
 Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID 或类型会沿用首次值，改写身份，或把 ID、类型或载荷设为 `null`，会使整个批次被拒绝。使用 Node 流式回包执行工具时，请使用源码客户端。rev782 两份包内的读取器仍有此问题。 客户端接收空工具项或无效选择项时返回 `ProtocolError`，不重试，不交付部分工具计划。[单工具与并行工具回放](evidence/serve-chat-stream-identity-20261214/README.md)
 
+## 项目工具中断后逐项对账
+
+对 [project_query.py](../tools/examples/project_query.py) 等使用同一格式的本地工具日志，
+从源码执行[只读检查](../tools/examples/tool_recovery.py)。将 `RUN` 指向已停止的任务目录。
+私有报告放在原目录以外，选择尚不存在的输出文件。
+
+```sh
+python3 -B tools/examples/tool_recovery.py --directory "$RUN" --output .q4t-work/recovery-private.json
+```
+
+先看顶层状态和预算。仅当原请求、回复和已有执行记录核对无误且当前批次还有缺项时，
+私有报告才有 `incomplete_tool_batch`。其中 `round_index`、`choice_index` 和每个调用的
+`index` 均从 0 开始。凭这三个位置和 `call_id` 对账，后续轮次可能重用相同的 ID。
+
+| `calls[].state` | 依据和操作 |
+|---|---|
+| `RESULT_RECORDED` | 已有匹配结果，按 ID 查 `known_results`。工具返回的错误也属于结果，不能据此判定业务成功。 |
+| `OUTCOME_UNKNOWN` | 有开始记录但无结果。先与实际执行方对账，禁止自动重放。 |
+| `NOT_STARTED` | 未见开始记录。仍须确认日志完整、核实其他未知结果、当前授权和预算。预算耗尽时不要执行。 |
+
+`pending_tool_calls` 保留全部缺结果的调用，不能当成可执行列表。旧版清单缺少上述明细时，
+用新版源码复核原始记录。终端只给状态、预算和操作提示，具体错误与工具明细留在私有报告。
+此工具不改日志、不发请求、不执行工具，未包含在八文件独立包中。
+
 ## Chat 流式工具的名称绑定
 
 建议使用新版 Python 或 Node 的 `ChatClient`，随后对完整结果调用 `prepare_tool_calls` 或 `prepareToolCalls`。
