@@ -86,7 +86,7 @@ def report():
     try:
         result = screen(**platform_inputs())
         result['historical_examples'] = counterexamples()
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as exc:
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, IndexError) as exc:
         result = dict(status='UNKNOWN', reason=str(exc))
     result['aggregate_limit_verified'] = False
     result['device_accessed'] = False

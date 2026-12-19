@@ -74,6 +74,15 @@ class PhysicalLimitTests(unittest.TestCase):
             self.assertFalse(result['aggregate_limit_verified'])
             self.assertFalse(result['device_accessed'])
 
+    def test_bad_receipt_shape_is_unknown(self):
+        for raw in (b'[]', b'{"artifacts":null}'):
+            with patch.object(audit, 'platform_inputs', return_value=fixture()), \
+                    patch.object(audit.Path, 'read_bytes', return_value=raw):
+                result = audit.report()
+            self.assertEqual(result['status'], 'UNKNOWN')
+            self.assertEqual(audit.EXIT[result['status']], 3)
+            self.assertFalse(result['aggregate_limit_verified'])
+
     def test_missing_or_unreadable_inputs_never_qualify(self):
         for fn, error in [('platform_inputs', FileNotFoundError()),
                           ('platform_inputs', subprocess.TimeoutExpired('readelf', 5)),

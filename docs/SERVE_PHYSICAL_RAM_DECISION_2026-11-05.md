@@ -22,8 +22,9 @@ python3 -IB tools/serve_audit/physical_limit_preflight.py
 | `L2_REQUIRED`（0） | 静态候选，仍须在目标部署确认实际加载的库、驱动、设备模式和资源组绑定，再做下述 L2 |
 
 本机 cgroup v2、默认 CUDA 13.3 头文件、r595 驱动。系统缓存中的 NVML（SHA-256 前缀 `e3acf1b05bf5`）
-有 `nvmlDeviceGetMemoryInfo_v2`，缺 `nvmlDeviceGetMemoryLimits_v1` 与 `nvmlDeviceSetMemoryLimits_v1`。
-本次退出 2。默认头文件与动态库缓存只能说明所查路径，不能代替正在运行的进程所加载的版本。
+导出 `nvmlDeviceGetMemoryInfo_v2`，缺 `nvmlDeviceGetMemoryLimits_v1` 与 `nvmlDeviceSetMemoryLimits_v1`。
+本次退出 2。符号存在不保证调用成功。[历史观测](evidence/serve-mps-server-custody-20261213/README.md)中设备总内存查询返回 `NOT_SUPPORTED`，进程查询可用。
+默认头文件与动态库缓存只能说明所查路径，不能代替正在运行的进程所加载的版本。
 [NVIDIA 的 MPS v3 说明](https://docs.nvidia.com/deploy/mps/latest/mpsv3-memory-partitioning.html)要求
 CUDA 13.4 起、cgroup v2 和非 MIG 设备。没有 `dmem` 时还可能使用驱动内部的后端，不能单凭控制器清单排除。
 新接口即使可见也不代表 Thor 上的所有物理分配均已受限。
