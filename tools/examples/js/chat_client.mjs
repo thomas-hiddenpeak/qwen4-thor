@@ -466,12 +466,18 @@ function moderationMetadata(value = {}) {
   return result;
 }
 
-// Check the whole batch before exposing any complete reply to the application.
-// Business validation and execution rights still belong to prepareToolCalls.
-export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
+// Preserve fragment boundaries for validation without adding wire fields.
+const extendedNames = new WeakMap();
+
+function checkStreamNames(names, declared) {
+  for (const [kind, name] of names ?? [])
+    requireValue(declared.get(name) !== kind, 'declared tool name changed after input began');
+}
+
+function toolDeclarations(request) {
   const legacy = request.functions != null || request.function_call != null;
   requireValue(!legacy || (request.tools == null && request.tool_choice == null), 'mixed tool controls');
-  let parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
+  const parallel = Object.hasOwn(request, 'parallel_tool_calls') ? request.parallel_tool_calls : !legacy;
   requireValue(typeof parallel === 'boolean', 'invalid tool parallelism');
   const legacyOutput = legacy && !parallel;
 
@@ -484,8 +490,17 @@ export function validateToolSelection(request, result, { preserveToolArguments =
   requireValue(Array.isArray(definitions), 'invalid tool declarations');
   const tools = legacy ? definitions.map(t => ({ type: 'function', function: t })) : definitions;
   const declared = new Map(tools.map(reference));
-  const byName = new Map(tools.map(t => [t[t.type].name, t[t.type]])), checks = new Map();
   requireValue(declared.size === definitions.length, 'ambiguous tool names');
+  return { legacy, legacyOutput, parallel, reference, tools, declared };
+}
+
+// Check the whole batch before exposing any complete reply to the application.
+// Business validation and execution rights still belong to prepareToolCalls.
+export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
+  const declarations = toolDeclarations(request);
+  const { legacy, legacyOutput, reference, tools, declared } = declarations;
+  let { parallel } = declarations;
+  const byName = new Map(tools.map(t => [t[t.type].name, t[t.type]])), checks = new Map();
   let selected = legacy ? request.function_call : request.tool_choice;
   if (legacy && object(selected)) selected = {type:'function', function:selected};
   let allowed, required;
@@ -508,6 +523,7 @@ export function validateToolSelection(request, result, { preserveToolArguments =
   for (const [name, type] of allowed) requireValue(declared.get(name) === type, 'unknown selected tool');
   requireValue(!required || allowed.size > 0, 'missing required tool declaration');
   for (const {message, finish_reason:finish} of result.choices ?? [result]) {
+    checkStreamNames(extendedNames.get(message), declared);
     if (['length', 'content_filter'].includes(finish) || message.refusal != null) continue;
     if (finish === 'stop') {
       requireValue(!required, 'missing required tool call');
@@ -1142,14 +1158,19 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
       if (!Object.hasOwn(tool, kind)) continue;
       const part = tool[kind];
       fields(part, ['name', key]);
-      if (Object.hasOwn(part, 'name'))
-        call[kind].name = toolName(call[kind].name + text(part.name, 'invalid tool delta'), kind);
+      if (Object.hasOwn(part, 'name')) {
+        const suffix = text(part.name, 'invalid tool delta');
+        if (suffix && call[kind][key]) (state.extended ??= []).push([kind, call[kind].name]);
+        call[kind].name = toolName(call[kind].name + suffix, kind);
+      }
       if (Object.hasOwn(part, key)) call[kind][key] += text(part[key], 'invalid tool delta');
     }
     if (delta.function_call != null) {
       requireValue(!calls.length, 'mixed call dialects');
       fields(delta.function_call, ['name', 'arguments']);
       state.functionCall ??= { name: '', arguments: '' };
+      if (delta.function_call.name && state.functionCall.arguments && state.functionCall.name)
+        (state.extended ??= []).push(['function', state.functionCall.name]);
       for (const key of ['name', 'arguments']) if (Object.hasOwn(delta.function_call, key))
         state.functionCall[key] += text(delta.function_call[key], 'invalid legacy function delta');
       if (state.functionCall.name) toolName(state.functionCall.name, 'legacy');
@@ -1197,7 +1218,12 @@ function readStream(raw, requireUsage, preserveToolArguments, prefix) {
   });
   metadata.created = identity[2];
   if (serviceTier !== undefined) metadata.service_tier = serviceTier;
-  return { result: choiceResults(identity[0], identity[1], choices, counts, metadata, { requireUsage, preserveToolArguments }), events };
+  const result = choiceResults(identity[0], identity[1], choices, counts, metadata,
+    { requireUsage, preserveToolArguments });
+  for (const [index, part] of states) {
+    if (part.extended) extendedNames.set((result.choices?.[index] ?? result).message, part.extended);
+  }
+  return { result, events };
 }
 
 function streamMessage(state) {
@@ -1229,6 +1255,10 @@ function receivedStream(raw, request, expectedId) {
   const count = request.n ?? 1;
   requireValue(integer(count) && Math.max(...states.keys()) < count && count <= 128 &&
     (!(counts || done || metadata.moderation) || states.size === count), 'received Chat choice mismatch');
+  if ([...states.values()].some(part => part.extended)) {
+    const { declared } = toolDeclarations(request);
+    for (const part of states.values()) checkStreamNames(part.extended, declared);
+  }
   return state;
 }
 
@@ -1282,6 +1312,10 @@ function checkReceivedStream(state, result) {
 }
 
 export function prepareToolCalls(result, validators, customValidators = {}) {
+  for (const [kind, name] of extendedNames.get(result.message) ?? []) {
+    requireValue(!Object.hasOwn(kind === 'custom' ? customValidators : validators, name),
+      'registered tool name changed after input began');
+  }
   return invocationCalls(toolTurnMessage(result, argumentsObject)).map(call => {
     if (call.type === 'custom') {
       const { name, input } = call.custom;

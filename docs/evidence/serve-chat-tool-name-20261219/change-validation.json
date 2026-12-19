@@ -1,0 +1,28 @@
+{
+  "level": 1,
+  "scope": "Bind Chat SSE tool names at validation, prefix recovery and plan preparation. Six offline SDKs, previous and current eight-file packages. No change to service, real execution or persistent state.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "c507aab39e8a99e28d4941ee53c9ea860f84c183bd45eb7fa99b94453c2d58ca",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "ad5a38c3658fe6f0d6a03ca08662e9decdda378a1bf44f752d727c6d48ccb118",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "72ca4549016e805c01806aafc0d5f394edd22d7331547dc0706a66392f454985",
+    "tools/serve_responses/stream_client.mjs": "ac44d16262514ae923ac852884ce8b45131c3d5992ea37a07f9f7b9305c293db",
+    "tools/serve_responses/stream_client.py": "810a560a073711d65de557f1b909f360be4ec0e69ddb1d6b5a6668e15761e2ef",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/readback.json": "5f7f803b7c68ba0cff2f30b099eee6d97d09c95da9dee8ac6dc13c03b43be96f",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/examples/js/test_chat_client.mjs": "2f482cb4cff17b9547d4762225e0f07fefa5d88d5127b879bcb1fe729cec4895",
+    "tools/examples/test_chat_client.py": "b5045d383fe7b6c249f1a9c7443be076f3c24faf5438bd91bf9c19c6b3424716",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-tool-name-20261219/README.md": "10e995152251ea96b712dbab8a10ba1918d16c30c463454d4d41a780c53729a8",
+    "docs/evidence/serve-chat-tool-name-20261219/node_stream.mjs": "67d18572377a5d3e629785c51f0a1a8d14048104a08ba054910ae9a98a235039",
+    "docs/evidence/serve-chat-tool-name-20261219/observation.json.gz": "88582126dd845333ec05fc58230671d4f142df020b5d1f87c8c020f3f1de789f",
+    "docs/evidence/serve-chat-tool-name-20261219/python_stream.py": "8b3e6063a6af4251b183631e2c40d79dafc9f4cf6df1d895e433a000cbad7111",
+    "docs/evidence/serve-chat-tool-name-20261219/readback.json": "f52a9767acea36f28217c44e557f5112ed617395bbbfbc23f98131d34b1c2a78",
+    "docs/evidence/serve-chat-tool-name-20261219/verify.py": "d24373f1361c38d3f640f4597acda125dad4ecd526aed6bd882559d31e753c91"
+  },
+  "verify": "docs/evidence/serve-chat-tool-name-20261219/verify.py"
+}

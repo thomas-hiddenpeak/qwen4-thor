@@ -1440,6 +1440,58 @@ test('refusal truncation or mixed tool output cannot be executed', async () => {
     jsonResponse({ role: 'assistant', content: null, refusal: false })))), ProtocolError);
 });
 
+test('SSE cannot redirect a started tool on receipt, dispatch or prefix recovery', async () => {
+  for (const kind of ['function', 'custom', 'legacy']) {
+    const key = kind === 'custom' ? 'input' : 'arguments';
+    const finish = kind === 'legacy' ? 'function_call' : 'tool_calls';
+    const defs = [{ name: 'read' }, { name: 'read_more' }];
+    const body = { ...request(true), store: true, ...(kind === 'legacy' ? { functions: defs } :
+      { tools: defs.map(item => ({ type: kind, [kind]: item })) }) };
+    function parts(first, second) {
+      return [event({ role: 'assistant' }), ...[first, second].map((payload, index) =>
+        event(kind === 'legacy' ? { function_call: payload } :
+          { tool_calls: [{ index: 0, ...(index ? {} : { id: 'c', type: kind }), [kind]: payload }] }))];
+    }
+    const wire = parts => encode([...parts, event({}, finish), streamEvents().at(-1)]);
+    const prefix = parts({ [key]: '{', name: 'read' }, { name: '_more', [key]: '}' });
+    const bytes = wire(prefix);
+    const { result } = parseSseWire(bytes);
+    let count = 0;
+    const registry = { read: () => { count++; }, read_more: () => { count++; } };
+    assert.throws(() => prepareToolCalls(result, registry, registry), /name changed/);
+    assert.equal(count, 0);
+    assert.throws(() => validateToolSelection(body, result, { preserveToolArguments: true }), /name changed/);
+    const { api, requests } = client(bytes, { stream: true });
+    await assert.rejects(api.chat(body), /name changed/);
+    assert.equal(requests.length, 1);
+    await assert.rejects(api.storedCompletion(ID, body, { receivedSse: encode(prefix, false) }), /name changed/);
+    assert.equal(requests.length, 1);
+    for (const valid of [
+      parts({ name: 'read', [key]: '' }, { [key]: '{}', name: '_more' }),
+      parts({ name: 'rea', [key]: '{' }, { name: 'd_more', [key]: '}' }),
+      parts({ name: 'read_more', [key]: '{' }, { name: '', [key]: '}' })]) {
+      const accepted = await client(wire(valid), { stream: true }).api.chat(body);
+      assert.equal(prepareToolCalls(accepted, registry, registry)[0].name, 'read_more');
+    }
+  }
+});
+
+test('SSE tool name evidence stays with the correct choice and blocks the whole batch', () => {
+  const calls = ['{}', '{'].map((args, index) => ({ index, id: 'c' + index, type: 'function',
+    function: { name: 'read', arguments: args } }));
+  const events = [event({ role: 'assistant' }), event({ tool_calls: calls }),
+    event({ tool_calls: [{ index: 1, function: { name: '_more', arguments: '}' } }] }),
+    event({}, 'tool_calls')];
+  for (const e of events) e.choices[0].index = 1;
+  events[0].choices.push(event({ role: 'assistant', content: 'ok' }, 'stop').choices[0]);
+  const { result } = parseSseWire(encode(events), { requireUsage: false });
+  assert.equal(result.choices[0].message.content, 'ok');
+  let count = 0;
+  const registry = { read: () => { count++; }, read_more: () => { count++; } };
+  assert.throws(() => prepareToolCalls(result.choices[1], registry), /name changed/);
+  assert.equal(count, 0);
+});
+
 test('legacy function JSON and incremental SSE SDK roundtrip', async () => {
   const fn = { name: 'read', arguments: '{"path":"中国/MODEL.md"}' };
   const message = { role: 'assistant', content: null, function_call: fn };

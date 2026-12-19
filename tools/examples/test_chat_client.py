@@ -1641,6 +1641,73 @@ class ClientContracts(unittest.TestCase):
         self.assertEqual(json.loads(calls[1]["function"]["arguments"]),
                          {"key": "第二个"})
 
+    def test_sse_does_not_redirect_started_tools(self):
+        for kind in ("function", "custom", "legacy"):
+            key = "input" if kind == "custom" else "arguments"
+            finish = "function_call" if kind == "legacy" else "tool_calls"
+            definitions = [dict(name="read"), dict(name="read_more")]
+            request = dict(model="qwen3.8-flash-next", stream=True, store=True)
+            if kind == "legacy":
+                request["functions"] = definitions
+            else:
+                request["tools"] = [dict(type=kind, **{kind: d}) for d in definitions]
+
+            def wire(first, second):
+                deltas = []
+                for i, payload in enumerate((first, second)):
+                    if kind == "legacy":
+                        deltas.append(dict(function_call=payload))
+                    else:
+                        call = dict(index=0, **{kind: payload})
+                        if not i:
+                            call.update(id="id", type=kind)
+                        deltas.append(dict(tool_calls=[call]))
+                return stream(deltas, finish=finish)
+
+            with self.subTest(kind=kind):
+                raw = wire({key: "{", "name": "read"}, {"name": "_more", key: "}"})
+                result = client.read_sse(io.BytesIO(raw))
+                check = MagicMock(return_value=None)
+                validators = {"read": check, "read_more": check}
+                with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+                    client.prepare_tool_calls(result, validators, custom_validators=validators)
+                check.assert_not_called()
+                with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+                    client.validate_tool_selection(request, result, preserve_tool_arguments=True)
+                api = client.ChatClient("https://q4t.invalid/v1")
+                api.opener = MagicMock()
+                prefix = raw.split(b'"finish_reason": "' + finish.encode())[0]
+                with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+                    api.stored_completion("request-1", request, received_sse=prefix)
+                api.opener.open.assert_not_called()
+                for first, second in (
+                        ({"name": "read", key: ""}, {key: "{}", "name": "_more"}),
+                        ({"name": "rea", key: "{"}, {"name": "d_more", key: "}"}),
+                        ({"name": "read_more", key: "{"}, {"name": "", key: "}"})):
+                    valid = client.read_sse(io.BytesIO(wire(first, second)))
+                    client.validate_tool_selection(request, valid)
+                    plan = client.prepare_tool_calls(valid, validators, custom_validators=validators)
+                    self.assertEqual(plan[0].name, "read_more")
+
+    def test_sse_name_change_invalidates_batch_and_survives_choice_selection(self):
+        first = dict(index=0, id="first", type="function", function=dict(name="read", arguments="{}"))
+        second = dict(index=1, id="second", type="function", function=dict(name="read", arguments="{"))
+        extra = dict(index=1, function=dict(name="_more", arguments="}"))
+        events = [chunk(dict(role="assistant")), chunk(dict(tool_calls=[first, second])),
+                  chunk(dict(tool_calls=[extra])), chunk({}, "tool_calls")]
+        for event in events:
+            choice = dict(event["choices"][0], index=1)
+            event["choices"] = [choice]
+        events[0]["choices"].append(dict(index=0, delta=dict(role="assistant", content="ok"),
+                                         finish_reason="stop"))
+        result = client.read_sse(io.BytesIO(b"".join(map(frame, events)) + b"data: [DONE]\n\n"),
+                                 require_usage=False)
+        self.assertEqual(result.select(0).message["content"], "ok")
+        check = MagicMock(return_value=None)
+        with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+            client.prepare_tool_calls(result.select(1), {"read": check, "read_more": check})
+        check.assert_not_called()
+
     def test_lf_multiline_data_and_comments(self):
         raw = stream([{"content": "你好"}], finish="stop").replace(b"\r\n", b"\n")
         first, rest = raw.split(b"\n\n", 1)

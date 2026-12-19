@@ -8,7 +8,8 @@
 | 业务结果 | 验收与真实依赖 | 预计投入 |
 |---|---|---|
 | [#872 Chat 多轮历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/872) | A01、A07、A12。[六版 SDK 与两个入口的 L1 记录](evidence/serve-chat-conditional-history-20261219/README.md)覆盖空值、工具格式及回填。源码合同与示例可独立复核 | 复查约 2 分钟 |
-| 流式工具与结构化输出中断处理 | A07、A12、Q01。先用六版 SDK 做 L1，核对终态前不得执行、回填归属和断线后重放。存储与执行路径变动另做 L2，依赖隔离服务和租约 | 首轮约半天，按实测重估 |
+| [#874 流式工具名称绑定](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/874) | A07、A12、Q01。[六版 SDK 的 108 组 L1 对照](evidence/serve-chat-tool-name-20261219/README.md)覆盖变名、截断、流内报错与结构化输出。使用新独立客户端 | 离线复查约 1 分钟 |
+| 项目资料查询中断后恢复 | A07、A12、Q01。用已存输入、原始流和执行记录先做 L1，检查多候选、工具归属和结果回填。改动实际存储与执行路径时追加 L2，依赖隔离服务和租约 | 首轮约半天，按实测重估 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |
@@ -27,7 +28,9 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
+**当前独立客户端**　[新包](evidence/serve-chat-tool-name-20261219/README.md) `35c7a76f68c0` 防止流式工具在输入开始后改投另一已声明工具。
+沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。
+单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 
 **先选交付路径**　已登记的能力见[可部署范围](#已登记版本与使用限制)。
 需要独立客户端时，按[交接记录](#已核验的源码与独立客户端)选择版本。

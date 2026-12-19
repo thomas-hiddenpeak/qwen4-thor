@@ -609,12 +609,13 @@ class MultiCompletion:
         require(type(index) is int and 0 <= index < len(self.choices),
                 "invalid choice selection")
         choice = self.choices[index]
-        return _completion(self.id, self.model, choice["message"],
+        result = _completion(self.id, self.model, choice["message"],
                            choice["finish_reason"], self.usage,
                            choice["logprobs"], len(self.choices), self.moderation,
                            self.q4t_moderation_usage, created=self.created,
                            service_tier=self.service_tier, metadata=self.metadata,
                            preserve_tool_arguments=preserve_tool_arguments)
+        return _bind_stream_names(result, {0: getattr(self, "_extended_names", {}).get(index)})
 
 
 def validate_choice_count(request, result):
@@ -1162,18 +1163,21 @@ def validate_audio_receipt(request, result):
         require(identities, "audio usage without spoken output")
 
 
-def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
-    """Bind each completed tool turn to its parsed Chat request.
+def _bind_stream_names(result, by_choice):
+    # Private parse evidence, not reply fields. Journal recovery reconstructs
+    # it from the wire before validating the saved completion.
+    names = {i: frozenset(v) for i, v in by_choice.items() if v}
+    if names:
+        object.__setattr__(result, "_extended_names", names)
+    return result
 
-    Check the whole batch. Applications still authorize execution and check
-    domain-specific constraints through prepare_tool_calls.
-    """
+
+def _tool_declarations(request):
     legacy = request.get("functions") is not None or request.get("function_call") is not None
     require(not legacy or (request.get("tools") is None and request.get("tool_choice") is None),
             "mixed tool controls")
     parallel = request.get("parallel_tool_calls", not legacy)
     require(type(parallel) is bool, "invalid tool parallelism")
-    legacy_output = legacy and not parallel
 
     def reference(tool):
         require(isinstance(tool, dict), "invalid tool declaration")
@@ -1189,8 +1193,28 @@ def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
     tools = [dict(type="function", function=t) if legacy else t for t in definitions]
     by_name = {reference(tool): tool[tool["type"]] for tool in tools}
     declared = set(by_name)
-    checks = {}
     require(len({name for _, name in declared}) == len(definitions), "ambiguous tool names")
+    return legacy, parallel, reference, by_name
+
+
+def _check_stream_names(extensions, declared):
+    # A split name can overlap argument fragments. Once it matches a
+    # declared tool and its input has started, it cannot change targets.
+    require(extensions.isdisjoint(declared), "declared tool name changed after input began")
+
+
+def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
+    """Bind each completed tool turn to its parsed Chat request.
+
+    Check the whole batch. Applications still authorize execution and check
+    domain-specific constraints through prepare_tool_calls.
+    """
+    legacy, parallel, reference, by_name = _tool_declarations(request)
+    legacy_output = legacy and not parallel
+    declared = set(by_name)
+    for names in getattr(result, "_extended_names", {}).values():
+        _check_stream_names(names, declared)
+    checks = {}
     selected = request.get("function_call" if legacy else "tool_choice")
     if legacy and isinstance(selected, dict):
         selected = dict(type="function", function=selected)
@@ -1451,6 +1475,7 @@ class _ChoiceStream:
         self.logprobs = None
         self.reasoning_field = None
         self.content, self.reasoning, self.calls = [], [], []
+        self.extended_names = set()
         self.refusal = None
         self.function_call = None
         self.annotations = None
@@ -1528,12 +1553,16 @@ class _ChoiceStream:
                     not (set(function) - {"name", "arguments"}), "invalid legacy function delta")
             if self.function_call is None:
                 self.function_call = dict(name="", arguments=[])
-            for name, value in function.items():
-                _text(value, "invalid function " + name)
-                if name == "arguments":
-                    self.function_call[name].append(value)
-                elif value:
-                    self.function_call[name] = _tool_name(self.function_call[name] + value, "legacy")
+            # Members of one delta arrive together regardless of JSON order.
+            call = self.function_call
+            name = _text(function.get("name", ""), "invalid function name")
+            if name:
+                if call["arguments"] and call["name"]:
+                    self.extended_names.add(("function", call["name"]))
+                call["name"] = _tool_name(call["name"] + name, "legacy")
+            args = _text(function.get("arguments", ""), "invalid function arguments")
+            if args:
+                call["arguments"].append(args)
         finish = choice.get("finish_reason")
         if finish is not None:
             require(finish in ("stop", "tool_calls", "function_call", "length", "content_filter"),
@@ -1566,9 +1595,13 @@ class _ChoiceStream:
                 "invalid tool delta fields")
         if "name" in definition:
             part = _text(definition["name"], "invalid tool name")
+            if part and call["value"]:
+                self.extended_names.add((kind, call["name"]))
             call["name"] = _tool_name(call["name"] + part, kind)
         if value_field in definition:
-            call["value"].append(_text(definition[value_field], "invalid tool " + value_field))
+            value = _text(definition[value_field], "invalid tool " + value_field)
+            if value:
+                call["value"].append(value)
 
     def message(self, *, partial=False):
         require(self.role and (partial or self.finish is not None),
@@ -1663,11 +1696,12 @@ class _Stream:
         for index, state in self.choices.items():
             values.append(dict(index=index, message=state.message(),
                                finish_reason=state.finish, logprobs=state.logprobs))
-        return _choices_completion(*self.identity[:2], values, self.usage,
+        result = _choices_completion(*self.identity[:2], values, self.usage,
                                    self.moderation, self.moderation_usage,
                                    require_usage=require_usage,
                                    created=self.identity[2], service_tier=self.service_tier,
                                    preserve_tool_arguments=preserve_tool_arguments)
+        return _bind_stream_names(result, {i: c.extended_names for i, c in self.choices.items()})
 
 
 def _sse_lines(response, max_bytes, max_event_bytes):
@@ -1805,6 +1839,9 @@ def _received_stream(raw, request, expected_id):
             and int(count) == count and
             (not (done or state.usage or state.moderation) or len(state.choices) == count),
             "received Chat choice mismatch")
+    extensions = set().union(*(part.extended_names for part in state.choices.values()))
+    if extensions:
+        _check_stream_names(extensions, _tool_declarations(request)[-1])
     return state
 
 
@@ -3216,6 +3253,9 @@ def prepare_tool_calls(completion, validators, *, custom_validators=None):
     The application, not this helper, owns execution and any side effects.
     """
     calls = _invocation_calls(_tool_turn_message(completion, _arguments))
+    for kind, name in getattr(completion, "_extended_names", {}).get(0, ()):
+        registry = (custom_validators or {}) if kind == "custom" else validators
+        require(name not in registry, "registered tool name changed after input began")
     planned = []
     for call in calls:
         if call["type"] == "custom":
