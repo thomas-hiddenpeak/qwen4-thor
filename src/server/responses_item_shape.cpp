@@ -818,15 +818,16 @@ Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
       return ValidateResponsesHistoryMetadata(item, path, error);
     }
   }
-  // An assistant's submitted text and images remain input parts on public
-  // pages. Do not mix them with generated output_text/refusal parts.
+  // An assistant's submitted text, images and files remain input parts on
+  // public pages. Never mix them with generated output_text/refusal parts.
   const auto* parts = item.GetArray("content");
   const bool assistant = item.GetString("role") == "assistant";
   const bool retained_input =
       assistant && parts && !parts->array.empty() &&
       std::ranges::all_of(parts->array, [](const Json& part) {
         const auto kind = part.GetString("type");
-        return kind == "input_text" || kind == "input_image";
+        return kind == "input_text" || kind == "input_image" ||
+               kind == "input_file";
       });
   if (shape == ResponsesItemShape::kInput && item.Has("id") &&
       item.GetString("type") == "message" &&

@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_history_files": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 909,
+      "scope": "Retained assistant input_file messages and six SDKs. Native host tests covered TXT, PDF and PNG, including unbound historical items and references after source deletion. HTTPS tested TXT and PNG with saved inference snapshots and rejected fresh messages using only deleted file IDs. Video remains separate.",
+      "evidence": "evidence/serve-file-history-20261220/change-validation.json",
+      "installed": false
+    },
     "scheduler_argmax_workspace": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

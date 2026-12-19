@@ -458,6 +458,30 @@ class GenerationSchema(unittest.TestCase):
                           dict(content=row["content"] + [dict(type="refusal", refusal="declined")])):
                 self.assertFalse(check(dict(row, **patch)))
 
+    def test_assistant_file_history_requires_a_single_source_and_input_parts(self):
+        file = dict(type="input_file", filename="note.txt", file_data="QUJD")
+        uploaded = dict(type="input_file", file_id="file_1")
+        page = dict(type="message", id="msg_1", role="assistant",
+                    phase="commentary", status="completed")
+        for route in ("responses", "input_tokens", "response_compact",
+                      "conversation_create", "conversation_items_create"):
+            def valid(parts):
+                row = dict(page, content=parts)
+                body = (dict(items=[row]) if route.startswith("conversation")
+                        else dict(model="cpu", input=[row]))
+                return self.routes[route].is_valid(body)
+
+            with self.subTest(route=route):
+                self.assertTrue(valid([file]))
+                self.assertTrue(valid([uploaded]))
+                self.assertTrue(valid([dict(type="input_text", text="notes"), file,
+                                       dict(type="input_image", detail="low", file_id="img_1")]))
+                for part in (dict(type="input_file"), dict(file, file_id="file_1"),
+                             dict(uploaded, file_id="bad/id"), dict(file, file_data="!"),
+                             dict(type="output_text", text="no", annotations=[]),
+                             dict(type="refusal", refusal="no")):
+                    self.assertFalse(valid([file, part]))
+
     def test_history_images_preserve_roles_and_require_live_sources(self):
         image = dict(type="input_image", detail="low", image_url="data:image/png;base64,YQ==")
         text = dict(type="input_text", text="look")
