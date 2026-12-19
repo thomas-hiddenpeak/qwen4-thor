@@ -1561,6 +1561,7 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
       return;
     case Kind::kToolCall:
     case Kind::kToolOutput:
+    case Kind::kProgramOutput:
     case Kind::kMessage:
     case Kind::kReference:
       break;
@@ -1568,6 +1569,11 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
   auto path = "input[" + std::to_string(origin.index) + "]";
   if (origin.kind != Kind::kReference) {
     auto suffix = param->substr(end + 1);
+    // A program publishes one encoded result string, including for media.
+    if (origin.kind == Kind::kProgramOutput &&
+        (suffix == ".content" || suffix.starts_with(".content[") ||
+         suffix.starts_with(".result[")))
+      suffix = ".result";
     if (origin.kind == Kind::kToolOutput &&
         (suffix == ".content" || suffix.starts_with(".content[")))
       suffix.replace(0, 8, ".output");

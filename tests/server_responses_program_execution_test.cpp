@@ -391,6 +391,86 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(responses_program_api_resume_errors_address_submitted_results) {
+  bool matched = true;
+  for (const bool shared : {false, true}) {
+    Fixture f;
+    Json pending;
+    auto req = Request();
+    {
+      ObjectStore objects(f.options);
+      if (shared) {
+        auto created =
+            ConversationState(objects).Create(Object(), Array(), Access());
+        Q4T_CHECK(Ok(created));
+        Set(&req, "conversation", *created.value.Find("id"));
+      }
+      pending = Pending(objects, req);
+    }
+    ObjectStore objects(f.options);
+    if (!shared) Set(&req, "previous_response_id", *pending.Find("id"));
+    const auto history = [&] {
+      return shared ? ConversationState(objects).ListItems(
+                          req.GetString("conversation"), {}, Access())
+                    : ResponsesState(objects).Retrieve(pending.GetString("id"),
+                                                       Access());
+    };
+    auto before = history();
+    Q4T_CHECK(Ok(before));
+    // A new definition cannot replace the live program's original contract.
+    Set(&Field(req, "tools").array[1], "output_schema", Object());
+    for (bool schema : {true, false}) {
+      auto result =
+          Result(pending, schema ? R"({"value":"wrong"})" : R"({"value":21})");
+      if (!schema)
+        Set(&Field(result, "caller"), "caller_id", String("unrelated"));
+      Set(&req, "input", Array({result}));
+      ResponsesExecution rejected(objects);
+      const auto error = rejected.Prepare(req, Config(), Access(), 45);
+      auto count = req;
+      std::erase_if(count.object, [](const auto& p) {
+        return p.first == "max_output_tokens";
+      });
+      auto config = Config();
+      config.count_input_only = true;
+      ResponsesEnvelope envelope;
+      ResponsesGenerationPlan generation;
+      const auto counted = PrepareResponsesTokenCount(
+          count, config, objects, Access(), &envelope, &generation);
+      for (const auto* failure : {&error, &counted}) {
+        Q4T_CHECK(failure->http_status == 400 && !failure->commit_unknown);
+        Q4T_CHECK(failure->code ==
+                  (schema ? "invalid_tool_output" : "invalid_program_state"));
+        const auto path = failure->value.GetString("param");
+        if (path != (schema ? "input[0].output" : "input[0]")) {
+          std::fprintf(stderr, "%s %s %s %s\n",
+                       shared ? "conversation" : "previous",
+                       failure == &error ? "create" : "count",
+                       failure->code.c_str(), path.c_str());
+          matched = false;
+        }
+      }
+      Q4T_CHECK(!rejected.Prepared());
+      auto after = history();
+      Q4T_CHECK(Ok(after) &&
+                OutputJson(before.value) == OutputJson(after.value));
+    }
+    Set(&req, "input", Array({Result(pending)}));
+    ResponsesExecution resumed(objects);
+    std::string wire;
+    bool waiting;
+    Q4T_CHECK(Ok(resumed.Prepare(req, Config(), Access(), 46)) &&
+              Ok(resumed.Begin(&wire)) &&
+              Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting &&
+              Ok(resumed.Finish(false, 0, {}, 47, &wire)));
+    const auto response = resumed.PublicResponse();
+    const auto& output = response.GetArray("output")->array;
+    Q4T_CHECK(output.size() == 1 && output.front().GetString("result") == "42");
+  }
+  Q4T_CHECK(matched);
+  return true;
+}
+
 Q4T_TEST(responses_program_api_stored_resume_sse_and_final_answer) {
   Fixture f;
   ObjectStore objects(f.options);
@@ -466,8 +546,9 @@ Q4T_TEST(
   Set(&Field(request, "tools").array[1], "output_schema", Object());
   Set(&request, "input", history);
   ResponsesExecution rejected(objects);
-  Q4T_CHECK(rejected.Prepare(request, Config(), Access(), 45).code ==
-            "invalid_tool_output");
+  const auto invalid = rejected.Prepare(request, Config(), Access(), 45);
+  Q4T_CHECK(invalid.code == "invalid_tool_output" &&
+            invalid.value.GetString("param") == "input[3].output");
   Set(&history.array.back(), "output", String("{\"value\":5}"));
   Set(&request, "input", history);
   ResponsesExecution valid(objects);
@@ -849,8 +930,39 @@ Q4T_TEST(responses_program_api_media_is_prepared_reviewed_and_replayable) {
             media.size() == 1);
   Q4T_CHECK(Ok(run.Finish(false, 1, {}, 44, &wire)));
   const auto response = run.PublicResponse();
+  // An encoded program result has no public content array.
+  auto replay = Request();
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *replay.Find("input")}})});
+  for (const auto& item : response.GetArray("output")->array)
+    items.array.push_back(item);
+  Set(&replay, "input", items);
+  auto disabled = config;
+  disabled.allow_media = false;
+  ResponsesExecution denied(objects);
+  const auto explicit_error = denied.Prepare(replay, disabled, Access(), 45);
+  Q4T_CHECK(explicit_error.http_status == 400 && !denied.Prepared());
+  const auto field = explicit_error.value.GetString("param");
+  if (field != "input[2].result")
+    std::fprintf(stderr, "Program image error field: %s\n", field.c_str());
+  Q4T_CHECK(field == "input[2].result");
+  auto counting = disabled;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan generation;
+  std::erase_if(replay.object, [](const auto& part) {
+    return part.first == "max_output_tokens";
+  });
+  const auto count_error = PrepareResponsesTokenCount(
+      replay, counting, objects, Access(), &envelope, &generation);
+  Q4T_CHECK(count_error.http_status == 400 &&
+            count_error.value.GetString("param") == field);
   Set(&request, "previous_response_id", *response.Find("id"));
   Set(&request, "input", String("Describe that image"));
+  ResponsesExecution prior(objects);
+  const auto inherited_error = prior.Prepare(request, disabled, Access(), 45);
+  Q4T_CHECK(inherited_error.http_status == 400 &&
+            inherited_error.value.GetString("param") == "previous_response_id");
   ResponsesExecution restored(objects);
   Q4T_CHECK(Ok(restored.Prepare(request, config, Access(), 45)) &&
             !restored.PendingProgramResume());

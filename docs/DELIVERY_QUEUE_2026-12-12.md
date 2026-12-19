@@ -30,6 +30,8 @@
 | [#911 视频历史续聊](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/911) | A01、A07、A08、A12、Q01。[L1 六版 SDK 和 L2 视频历史](evidence/serve-video-history-20261220/README.md)验证四种角色、原条目、引用、同会话及原输入位置。依赖启用媒体的新版源码。设备随综合发行，回退本项前源码 | 离线复查约 1 分钟 |
 | [#913 类型化结果与视频回填](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/913) | A01、A07、A08、A12、Q01。[L1 六版 SDK 与 L2 视频回填](evidence/serve-tool-video-20261220/README.md)已验缺失结果的原调用位置、版本及颜色、断线续读。依赖原调用和启用媒体的新版源码。回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
 | [#914 MCP 与视频续答](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/914) | A07、A08、A11、Q01。[L1 公开输入与 L2 原生续答](evidence/serve-mcp-video-20261220/README.md)已验证目录重开、本地工具发现后的两次预检及复制内部帧的拒绝。依赖新版媒体处理，回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
+| [#917 程序化回填定位](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/917) | A01、A07、A08、A11、A12、Q01。[L1 原字段与 L2 重开](evidence/serve-program-input-20261220/README.md)已验类型错误、调用归属与拒绝后续答。依赖原程序及本地存储，回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
+| [#918 程序子调用的视频结果](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/918) | A07、A08、A11、Q01。已复现客户端视频结果展开后被拒绝。L1 公开字段及反例，L2 原生媒体与程序恢复，核对后续子调用绑定。依赖工作进程与文件处理，回退本项前源码 | 首轮约 1 小时 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

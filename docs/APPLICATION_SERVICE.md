@@ -207,6 +207,14 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 请替换示例 ID。为版本工具绑定的 `output_schema` 校验字符串中的 JSON。媒体内容数组走独立的文件检查。
 [版本与视频回填短验](evidence/serve-tool-video-20261220/README.md)覆盖错误类型、缺项、逆序回填和首次事件后断线续读。
 
+程序发起的子调用须保留原 `caller`，建议显式保留 `call_id`。同一程序下能唯一匹配的函数结果可以省略
+`call_id`，无法匹配时错误指向该字段。仅提交一个带原 ID 的结果续答时，
+原程序约定的 JSON 类型不符会指向 `input[0].output`，程序归属不符会指向 `input[0]`。
+程序自身的图文结果是单个 `result` 字符串。显式重交时若服务关闭了媒体，错误指向该字段。
+请按原始约定修正结果，改动本轮声明无法替代原合同。
+[程序化回填验证](evidence/serve-program-input-20261220/README.md)覆盖已存回答和会话。
+程序读取客户端回填的视频仍有[已知问题](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/918)。
+
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 
 ### Chat 工具调用与严格 Python 客户端
