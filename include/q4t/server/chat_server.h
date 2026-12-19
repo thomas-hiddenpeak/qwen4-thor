@@ -526,6 +526,10 @@ class ChatServer {
   ObjectReply RunInternalModelStep(int fd, InternalModelStep* step,
                                    std::shared_ptr<RequestControl> control);
   bool TryHandleBackgroundResponse(int fd, const std::string& body);
+  ObjectReply VerifyBackgroundProgram(
+      int fd, ResponsesExecution& run, const ChatPlanConfig& planning,
+      const std::shared_ptr<RequestControl>& control,
+      const std::function<bool()>& cancelled);
   void RunBackgroundResponse(ResponsesJobs::Job& job);
   void RecoverApplicationJobs() noexcept;
 

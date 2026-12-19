@@ -21,8 +21,15 @@ bool Same(const Json& left, const Json& right) {
 }  // namespace
 
 ObjectReply ResponsesExecution::FreezeInputs(Json* inputs) {
-  if (!inputs || !prepared_ || begun_ || commit_unknown_ || plan_.finished ||
-      standalone_compaction_)
+  return FreezeInputsImpl(inputs, nullptr);
+}
+
+ObjectReply ResponsesExecution::FreezeInputsImpl(Json* inputs,
+                                                 const Json* batch_row) {
+  const bool pending = batch_row && PendingProgramReplay() && !prepared_ &&
+                       files_ && files_->PendingSheets();
+  if (!inputs || (!prepared_ && !pending) || begun_ || commit_unknown_ ||
+      plan_.finished || standalone_compaction_ || batch_replay_)
     return Invalid();
   if (access_.cancelled && access_.cancelled())
     return Error(499, "request_cancelled", "Input freezing cancelled");
@@ -30,7 +37,9 @@ ObjectReply ResponsesExecution::FreezeInputs(Json* inputs) {
     return Error(408, "request_deadline_exceeded", "Input freezing expired");
   // Queue inputs must survive even with public store=false. No model step,
   // Response record or event is published here; pending sheets stay pending.
-  if (files_) {
+  // Pending entries contain only decoded, inline row data. Never persist
+  // them as completed snapshots or publish an unverified Response.
+  if (files_ && !pending) {
     auto reply = files_->Persist(
         {access_.scope, access_.deadline, access_.cancelled});
     if (!reply.ok()) {
@@ -61,6 +70,14 @@ ObjectReply ResponsesExecution::FreezeInputs(Json* inputs) {
               {"conversation_id", String(plan_.conversation_id)},
               {"conversation_revision", Number(plan_.conversation_revision)},
               {"conversation", plan_.conversation}});
+  if (pending) {
+    std::string source;
+    if (!InputValueIdentity(*batch_row, &source))
+      return Error(413, "batch_prepared_input_capacity",
+                   "Batch row exceeds identity limits");
+    Set(inputs, "format", String("q4t.responses_program_replay.v1"));
+    Set(inputs, "batch_row_sha256", String(source));
+  }
   if (plan_.multi_agent_beta) Set(inputs, "multi_agent_beta", Boolean(true));
   if (!plan_.shell_authority.empty())
     Set(inputs, "shell_authority", String(plan_.shell_authority));
@@ -87,10 +104,19 @@ ObjectReply ResponsesExecution::RestoreInputs(
     const Json& inputs, const ChatPlanConfig& config, StateAccess access,
     int64_t created, const BatchResponseLink* batch_parent,
     const Json* credential_source) {
+  const auto format = inputs.GetString("format");
+  const bool pending = format == "q4t.responses_program_replay.v1";
   if (prepared_ || begun_ || files_ || standalone_compaction_ || created <= 0 ||
-      inputs.GetString("format") != "q4t.responses_prepared.v1" ||
+      (!pending && format != "q4t.responses_prepared.v1") ||
       inputs.GetString("scope") != access.scope || access.scope.empty())
     return Invalid();
+  if (pending) {
+    std::string source;
+    if (!credential_source ||
+        !InputValueIdentity(*credential_source, &source) ||
+        source != inputs.GetString("batch_row_sha256"))
+      return Invalid();
+  }
   const auto* request = inputs.Find("request");
   const auto* options = inputs.Find("options");
   const auto* history = inputs.GetArray("history");
@@ -213,15 +239,29 @@ ObjectReply ResponsesExecution::RestoreInputs(
       mcp_credentials_ = std::move(credentials);
     }
   }
-  // Never Resolve, Expand a prompt, fetch a URL or publish a queued Response.
-  // FileExpansion may only read the immutable snapshots saved at validation.
-  reply = PlanGeneration(config, created);
+  // Do not repeat resolution or access a new file or URL. Only the original
+  // immutable row can supply inline bytes missing from saved snapshots.
+  batch_replay_ = pending;
+  if (pending) plan_.rate_domain = ClientRateDomain::kBatch;
+  reply = PlanGeneration(config, created, nullptr, pending);
   if (!reply.ok()) return reply;
+  if (pending != PendingProgramReplay()) {
+    prepared_ = false;
+    replay_.reset();
+    return Invalid();
+  }
   auto public_options = *options;
+  // CaptureMcpCredentials projects the sanitized declarations before
+  // history validation. Effective tools are only known after proof.
+  if (pending) {
+    if (const auto* tools = envelope_.request.Find("tools"))
+      Set(&envelope_.options, "tools", *tools);
+  }
   RemoveContainerToolSecrets(public_options);
   RemoveContainerToolSecrets(envelope_.options);
   if (!Same(public_options, envelope_.options)) {
     prepared_ = false;
+    replay_.reset();
     return Error(409, "response_prepared_policy_changed",
                  "Queued response treatment changed since validation");
   }

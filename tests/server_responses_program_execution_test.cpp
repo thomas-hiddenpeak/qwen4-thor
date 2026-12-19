@@ -15,6 +15,7 @@
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
 #include "q4t/server/batch_preparation.h"
+#include "q4t/server/batch_validation.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_item_shape.h"
@@ -1036,8 +1037,8 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
   };
   Q4T_CHECK(Ok(prepared) && third.PendingProgramReplay() && !third.Prepared() &&
             !third.GenerationReady());
-  // Batch validation has no model owner. A retryable storage error here
-  // would keep validating this same row until the whole batch expires.
+  // Validation freezes private row data only. Execution must still prove
+  // the old call before it can begin, publish or claim a later tool.
   const auto access = Access();
   BatchInputRow row;
   row.line = 1;
@@ -1061,19 +1062,87 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
             pending.PendingProgramReplay());
   const auto queued_restore =
       pending.RestoreQueued("resp_missing", config, different);
-  Q4T_CHECK(validation.http_status == 400 &&
-            validation.code == "invalid_program_state" &&
-            validation.value.GetString("param") == "input[3]" &&
-            !validation.commit_unknown && batch.reference.id.empty() &&
-            batch.hold.id.empty() && batch.inline_input.IsNull());
-  Set(&row.body, "background", Boolean(false));
-  const auto explicit_row = BatchPreparation(objects).Prepare(
-      {access.scope, access.deadline, access.cancelled}, "batch_sheet",
-      "/v1/responses", row, config, &batch);
-  Q4T_CHECK(explicit_row.http_status == 400 &&
-            explicit_row.code == validation.code &&
-            explicit_row.value.GetString("param") == "input[3]" &&
-            !explicit_row.commit_unknown && batch.reference.id.empty());
+  Q4T_CHECK(Ok(validation) && !validation.commit_unknown);
+  const BinaryAccess storage{access.scope, access.deadline, access.cancelled};
+  BatchTokenCodec codec;
+  int encoded = 0;
+  codec.encode = [&](auto, auto*) {
+    ++encoded;
+    return q4t::Status{};
+  };
+  codec.decode = [](const auto&, auto*) { return q4t::Status{}; };
+  for (int mode : {0, 1, 2}) {
+    if (mode) {
+      batch = {};
+      Set(&row.body, "background", Boolean(mode == 2));
+      if (mode == 2) Set(&row.body, "store", Boolean(true));
+      Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+          storage, "batch_sheet", "/v1/responses", row, config, &batch)));
+    }
+    auto checkpoint =
+        batch.inline_input.IsNull()
+            ? Object(
+                  {{"input_snapshots",
+                    Array({Object(
+                        {{"snapshot", InputSnapshotReference(batch.reference)},
+                         {"binding_sha256", String(batch.binding_sha256)}})})}})
+            : Object({{"prepared_inline", batch.inline_input}});
+    auto altered = row;
+    altered.custom_id = "other";
+    Json input;
+    Q4T_CHECK(!BatchPreparation(objects)
+                   .Read(storage, "batch_sheet", "/v1/responses", altered,
+                         checkpoint, &input)
+                   .ok());
+    Q4T_CHECK(Ok(BatchPreparation(objects).Read(
+        storage, "batch_sheet", "/v1/responses", row, checkpoint, &input)));
+    BatchInputBudget estimate;
+    BatchRateBudget reserve;
+    Q4T_CHECK(Ok(MeasureBatchInput(objects, "/v1/responses", row, input, config,
+                                   storage, codec, &estimate, &reserve)) &&
+              !estimate.exact && !reserve.input_exact &&
+              reserve.preparation_output == 64 && encoded == 0);
+    ResponsesExecution execution(objects);
+    auto other_body = row.body;
+    Set(&other_body, "temperature", Number(1));
+    ResponsesExecution other(objects);
+    Q4T_CHECK(
+        !other.RestoreInputs(input, config, access, 48, nullptr, &other_body)
+             .ok());
+    ResponsesExecution no_source(objects), foreign_row(objects),
+        changed_policy(objects);
+    auto wrong_options = input;
+    Set(&Field(wrong_options, "options"), "tools", Array());
+    Q4T_CHECK(
+        !no_source.RestoreInputs(input, config, access, 48).ok() &&
+        !foreign_row
+             .RestoreInputs(input, config, different, 48, nullptr, &row.body)
+             .ok() &&
+        changed_policy
+                .RestoreInputs(wrong_options, config, access, 48, nullptr,
+                               &row.body)
+                .code == "response_prepared_policy_changed" &&
+        !changed_policy.PendingProgramReplay() && !changed_policy.Prepared() &&
+        !changed_policy.Begin(&wire).ok());
+    Q4T_CHECK(Ok(execution.RestoreInputs(input, config, access, 48, nullptr,
+                                         &row.body)) &&
+              !execution.Prepared() && execution.PendingProgramReplay() &&
+              execution.BindRateDomain(ClientRateDomain::kBatch) &&
+              !execution.Begin(&wire).ok() && wire.empty() &&
+              Ok(execution.NextFileSheet(config, &step)));
+    auto reply = execution.CompleteFileSheet(step, kProgramSheet, "stop", 237,
+                                             22, config);
+    Q4T_CHECK(Ok(reply) && execution.Prepared() &&
+              execution.GenerationReady() && !execution.Begun() &&
+              execution.FileUsage()->model_steps == 1);
+    if (mode != 2) {
+      Json final;
+      Q4T_CHECK(FinishSheetProgram(execution, false, &final));
+    } else {
+      Q4T_CHECK(!execution.Begin(&wire).ok() && wire.empty());
+    }
+    BatchPreparation(objects).Published(storage, &batch, false);
+  }
   Q4T_CHECK(!frozen_restore.ok() && !queued_restore.ok() &&
             third.Id() == original_id && third.Scope() == access.scope &&
             pending.Scope() == access.scope && pending.PendingProgramReplay());
@@ -1159,6 +1228,156 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
   const auto forged = count(kProgramSheet);
   Q4T_CHECK(forged.http_status == 400 && forged.code == mismatch.code &&
             forged.value.GetString("param") == "input[4]");
+  return true;
+}
+
+Q4T_TEST(responses_program_api_batch_program_sheet_recovery) {
+  Fixture f;
+  auto config = Config();
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  Set(&req, "model", String(config.model));
+  const auto binary = [] {
+    return BinaryAccess{Access().scope, Access().deadline, {}};
+  };
+  BatchResponseLink link;
+  link.index = 0;
+  link.scope = Access().scope;
+  std::string wire;
+  {
+    ObjectStore objects(f.options);
+    const auto first = Pending(objects, req, kProgramReadsSheet);
+    auto items = Array(
+        {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+    for (const auto& item : first.GetArray("output")->array)
+      items.array.push_back(item);
+    items.array.push_back(SheetResult(first));
+    Set(&req, "input", items);
+    ResponsesExecution second(objects);
+    FileSheetStep step;
+    Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+              Ok(second.NextFileSheet(config, &step)) &&
+              Ok(second.Begin(&wire)) &&
+              Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                          config)));
+    Json intermediate;
+    Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+    items.array.push_back(intermediate.GetArray("output")->array.at(0));
+    items.array.push_back(SheetAnswer(first, intermediate));
+    Set(&req, "input", items);
+    Set(&req, "store", Boolean(true));
+    Set(&req, "background", Boolean(true));
+    const auto row = Object({{"custom_id", String("sheet")},
+                             {"method", String("POST")},
+                             {"url", String("/v1/responses")},
+                             {"body", req}});
+    FileUpload upload(objects, binary(), "multipart/form-data; boundary=proof");
+    const auto data =
+        "--proof\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+        "batch\r\n--proof\r\nContent-Disposition: form-data; "
+        "name=\"file\"; filename=\"row.jsonl\"\r\n\r\n" +
+        OutputJson(row) + "\n\r\n--proof--\r\n";
+    Q4T_CHECK(Ok(upload.Feed(data, Access().deadline)));
+    const auto file = upload.Finish();
+    Q4T_CHECK(Ok(file));
+    auto batch = BatchState(objects).Create(
+        binary(), {file.value.GetString("id"), "/v1/responses", Object()});
+    Q4T_CHECK(Ok(batch));
+    link.batch_id = batch.value.GetString("id");
+    BatchValidation validation(objects, link.batch_id, config);
+    for (int i = 0; i < 8 && !validation.Complete(); ++i)
+      Q4T_CHECK(Ok(validation.Step(binary())));
+    Q4T_CHECK(validation.Complete());
+  }
+  GatewayClientPolicy policy;
+  const std::string secret(64, 'a');
+  Q4T_CHECK(ParseGatewayClientPolicy(
+      R"({"version":1,"gateway_token":")" + secret +
+          R"(","clients":[{"id":"program-api","max_inflight":2,"max_control_inflight":1,"max_prompt_tokens":4096,"max_output_tokens":512,"max_body_bytes":1048576}]})",
+      &policy));
+  policy.version = 2;
+  policy.clients.front().requests_per_minute = 1;
+  policy.clients.front().tokens_per_minute = 20000;
+  ClientAdmission admission;
+  Q4T_CHECK(admission.Configure(std::move(policy)));
+  auto alpha = admission.Authenticate("program-api", secret);
+  config.client_limits = alpha.Limits();
+  const auto domain = ClientRateDomain::kBatch;
+  const auto usage = [&] {
+    return admission.RateUsage(0, ClientClock::now(), domain);
+  };
+  {
+    ObjectStore objects(f.options);
+    BatchState state(objects);
+    const auto checkpoint = state.Row(binary(), link.batch_id, 0);
+    BatchInputRow input;
+    Json frozen;
+    Q4T_CHECK(Ok(checkpoint) &&
+              Ok(state.ReadInputRow(binary(), link.batch_id, 0, &input)) &&
+              Ok(BatchPreparation(objects).Read(binary(), link.batch_id,
+                                                "/v1/responses", input,
+                                                checkpoint.value, &frozen)));
+    link.response_id = frozen.GetString("id");
+    link.request_id = "req_" + NewObjectId(ObjectKind::kToolRun);
+    Q4T_CHECK(
+        Ok(state.StartRow(binary(), link.batch_id, 0, link.request_id, &link)));
+    ResponsesExecution queued(objects);
+    FileSheetStep step;
+    Q4T_CHECK(Ok(queued.RestoreInputs(frozen, config, Access(), 46, &link,
+                                      &input.body)) &&
+              queued.PendingProgramReplay() && !queued.Prepared() &&
+              !queued.BindRateDomain(ClientRateDomain::kOnline) &&
+              Ok(queued.NextFileSheet(config, &step)));
+    ClientRateLease rate(domain);
+    const auto capacity = queued.FileOutputBudget();
+    Q4T_CHECK(rate.PrechargeBatch(admission, alpha, 4096, 128,
+                                  ClientClock::now(), 0,
+                                  capacity) == ClientRateResult::kAllowed);
+    const auto reserved = usage().reserved;
+    ModelPreparation cost(admission, alpha, rate, 0, 0, capacity);
+    Q4T_CHECK(Ok(cost.ReservePrompt(237)) && cost.StartStep());
+    cost.ObserveOutput(22);
+    cost.CloseStep();
+    Q4T_CHECK(Ok(queued.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                          config)));
+    ClientRateLease unrelated(domain);
+    Q4T_CHECK(!queued.TransferBatchSheetRate(unrelated, alpha) &&
+              queued.TransferBatchSheetRate(rate, alpha) &&
+              !queued.TransferBatchSheetRate(rate, alpha) &&
+              usage().requests == 1 && usage().tokens == 259 &&
+              usage().reserved == reserved - 259 && Ok(queued.Begin(&wire)));
+    Q4T_CHECK(queued.BindAcceptedSheetRate(rate, alpha) &&
+              rate.Reserve(admission, alpha, 10, 10) ==
+                  ClientRateResult::kAllowed);
+    rate.Settle();
+    Q4T_CHECK(!usage().reserved && usage().tokens == 259 &&
+              admission.RateUsage(0).admitted == 0);
+  }
+  ObjectStore objects(f.options);
+  ResponsesExecution restored(objects);
+  Q4T_CHECK(Ok(restored.RestoreQueued(link.response_id, config, Access())) &&
+            restored.RateDomain() == domain && restored.GenerationReady() &&
+            !restored.PendingModelPreparation() &&
+            restored.AcceptedSheetUsage().input == 237 &&
+            !restored.BindRateDomain(ClientRateDomain::kOnline));
+  auto tight = *config.client_limits;
+  tight.max_prompt_tokens = 237;
+  config.client_limits = &tight;
+  BatchTokenCodec codec;
+  int encoded = 0;
+  codec.encode = [&](auto, auto*) {
+    ++encoded;
+    return q4t::Status{};
+  };
+  codec.decode = [](const auto&, auto*) { return q4t::Status{}; };
+  BatchRateBudget budget;
+  Q4T_CHECK(MeasureBatchResponseRate(restored, config, binary(), codec, &budget)
+                    .code == "client_prompt_limit_exceeded" &&
+            encoded == 0 && Ok(restored.Cancel()));
+  const auto snapshot = restored.PublicResponse();
+  Q4T_CHECK(snapshot.GetString("status") == "cancelled" &&
+            snapshot.Find("usage") &&
+            snapshot.Find("usage")->GetInt("total_tokens") == 259);
   return true;
 }
 

@@ -52,55 +52,77 @@ bool ChatServer::TryHandleBackgroundResponse(int fd, const std::string& body) {
     run.BindCancellation(deadline, [control, cancelled = access.cancelled] {
       return control->Cancelled() || (cancelled && cancelled());
     });
-    const auto verify = [&]() -> ObjectReply {
-      ClientRateLease rate;
-      ModelPreparation cost(clients_, client, rate, 0, 0,
-                            run.FileOutputBudget());
-      uint64_t completed = 0;
-      ScopeExit report([&] {
-        http->SetPreparationUsage(
-            {cost.InputTokens(), cost.OutputTokens(), completed});
-      });
-      while (run.PendingProgramReplay()) {
-        FileSheetStep sheet;
-        auto reply = run.NextFileSheet(planning, &sheet);
-        if (!reply.ok()) return reply;
-        InternalModelStep step{sheet.request,
-                               planning,
-                               cost,
-                               [] { return ObjectReply{}; },
-                               {},
-                               false,
-                               {},
-                               {},
-                               0,
-                               0};
-        const auto before = cost.InputTokens();
-        reply = RunInternalModelStep(fd, &step, control);
-        if (cost.InputTokens() > before) ++completed;
-        if (!reply.ok()) return reply;
-        reply = run.CompleteFileSheet(sheet, step.content, step.finish_reason,
-                                      step.input_tokens, step.output_tokens,
-                                      planning);
-        if (!reply.ok() || reply.commit_unknown) return reply;
-      }
-      if (!run.Prepared() ||
-          run.AcceptedSheetUsage().input != cost.InputTokens() ||
-          run.AcceptedSheetUsage().output != cost.OutputTokens())
-        return object_detail::Error(500, "background_rate_invalid",
-                                    "Queued preparation accounting changed");
-      return {};
-    };
-    auto result =
-        VerifyBackgroundHistory(active_chats_, admission_limits_.inflight,
-                                *control, access.cancelled, verify);
-    if (result.code == "capacity_exhausted")
-      metrics_.text_admission_rejected.fetch_add(1, std::memory_order_relaxed);
-    return result;
+    return VerifyBackgroundProgram(fd, run, planning, control,
+                                   access.cancelled);
   };
   ServeBackgroundResponse(fd, *objects_, *background_, request, planning,
                           access, verify_history);
   return true;
+}
+
+ObjectReply ChatServer::VerifyBackgroundProgram(
+    int fd, ResponsesExecution& run, const ChatPlanConfig& planning,
+    const std::shared_ptr<RequestControl>& control,
+    const std::function<bool()>& cancelled) {
+  auto* http = detail::HttpResponseContext::Current(fd);
+  if (!control || !http || !run.PendingProgramReplay() ||
+      !run.Envelope().background || run.RateDomain() != http->RateDomain())
+    return object_detail::Error(500, "background_rate_invalid",
+                                "Missing history verification owner");
+  const auto client = http->Client();
+  const auto& batch = http->BatchRate();
+  if ((http->RateDomain() == ClientRateDomain::kBatch) != bool(batch) ||
+      (batch && !batch->PrechargedFor(client)))
+    return object_detail::Error(500, "batch_execution_rate_invalid",
+                                "Missing Batch reservation");
+  ClientRateLease online;
+  auto& rate = batch ? *batch : online;
+  const auto verify = [&]() -> ObjectReply {
+    ModelPreparation cost(clients_, client, rate, 0, 0, run.FileOutputBudget());
+    uint64_t completed = 0;
+    ScopeExit report([&] {
+      http->SetPreparationUsage(
+          {cost.InputTokens(), cost.OutputTokens(), completed});
+    });
+    while (run.PendingProgramReplay()) {
+      FileSheetStep sheet;
+      auto reply = run.NextFileSheet(planning, &sheet);
+      if (!reply.ok()) return reply;
+      InternalModelStep step{sheet.request,
+                             planning,
+                             cost,
+                             [] { return ObjectReply{}; },
+                             {},
+                             false,
+                             {},
+                             {},
+                             0,
+                             0};
+      const auto before = cost.InputTokens();
+      reply = RunInternalModelStep(fd, &step, control);
+      if (cost.InputTokens() > before) ++completed;
+      if (!reply.ok()) return reply;
+      reply = run.CompleteFileSheet(sheet, step.content, step.finish_reason,
+                                    step.input_tokens, step.output_tokens,
+                                    planning);
+      if (!reply.ok() || reply.commit_unknown) return reply;
+    }
+    if (!run.Prepared() ||
+        run.AcceptedSheetUsage().input != cost.InputTokens() ||
+        run.AcceptedSheetUsage().output != cost.OutputTokens())
+      return object_detail::Error(500, "background_rate_invalid",
+                                  "Queued preparation accounting changed");
+    return {};
+  };
+  auto result = VerifyBackgroundHistory(
+      active_chats_, admission_limits_.inflight, *control, cancelled, verify);
+  if (result.code == "capacity_exhausted")
+    metrics_.text_admission_rejected.fetch_add(1, std::memory_order_relaxed);
+  if (result.ok() && !result.commit_unknown && batch &&
+      !run.TransferBatchSheetRate(rate, client))
+    return object_detail::Error(500, "batch_execution_rate_invalid",
+                                "Batch preparation transfer failed");
+  return result;
 }
 
 void ChatServer::RunBackgroundResponse(ResponsesJobs::Job& job) {

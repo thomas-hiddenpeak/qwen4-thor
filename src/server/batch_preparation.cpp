@@ -90,8 +90,13 @@ ObjectReply BatchPreparation::Prepare(const BinaryAccess& access,
     responses.emplace(objects_);
     reply = responses->Prepare(
         row.body, config, {access.scope, access.deadline, access.cancelled},
-        std::time(nullptr), true);
-    if (reply.ok()) reply = responses->FreezeInputs(&prepared);
+        std::time(nullptr), true, nullptr, nullptr, nullptr, {}, {}, true);
+    if (reply.ok() && !reply.commit_unknown)
+      reply = responses->FreezeInputsImpl(&prepared, &row.body);
+    if (reply.commit_unknown) {
+      uncertain = true;
+      return reply;
+    }
     if (reply.ok()) dependencies = *prepared.Find("input_snapshots");
   } else if (endpoint == "/v1/completions") {
     CompletionRequestPlan plan;
@@ -206,7 +211,8 @@ ObjectReply BatchPreparation::Read(
   if (!io::ParseJson(text, &candidate, true, limits) || !candidate.IsObject())
     return Invalid();
   if ((endpoint == "/v1/responses" &&
-       candidate.GetString("format") != "q4t.responses_prepared.v1") ||
+       candidate.GetString("format") != "q4t.responses_prepared.v1" &&
+       candidate.GetString("format") != "q4t.responses_program_replay.v1") ||
       (endpoint == "/v1/chat/completions" &&
        candidate.GetString("kind") != "chat") ||
       (endpoint == "/v1/completions" &&

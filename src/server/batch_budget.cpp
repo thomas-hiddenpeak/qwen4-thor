@@ -90,7 +90,9 @@ struct NativeMeter {
 ObjectReply MeasureResponse(ResponsesExecution& response,
                             const ChatPlanConfig& config, NativeMeter* meter,
                             BatchRateBudget* rate) {
-  if (!response.Prepared() || response.Finished()) return Invalid();
+  if ((!response.Prepared() && !response.PendingProgramReplay()) ||
+      response.Finished())
+    return Invalid();
   auto planning = config;
   planning.prewarm_only = response.Envelope().cache.prewarm;
   if (response.PendingModelPreparation()) {
@@ -349,7 +351,18 @@ ObjectReply MeasureBatchResponseRate(ResponsesExecution& response,
     return Invalid();
   NativeMeter meter{access, codec, {}, 0};
   BatchRateBudget budget;
-  auto reply = MeasureResponse(response, config, &meter, &budget);
+  auto remaining = config;
+  ClientLimits limits;
+  if (config.client_limits && response.AcceptedSheetUsage().input) {
+    limits = *config.client_limits;
+    const auto prior = response.AcceptedSheetUsage().input;
+    if (prior >= limits.max_prompt_tokens)
+      return Error(400, "client_prompt_limit_exceeded",
+                   "Queued preparation exhausted prompt limit");
+    limits.max_prompt_tokens -= prior;
+    remaining.client_limits = &limits;
+  }
+  auto reply = MeasureResponse(response, remaining, &meter, &budget);
   active = Active(access);
   if (!active.ok()) return active;
   if (!reply.ok()) return reply;

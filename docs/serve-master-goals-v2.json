@@ -40578,8 +40578,16 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 926,
-      "scope": "Direct online Responses creation. Verify stateless inline CSV history before queue transfer, carry settled token usage across the same job, preserve one online RPM. Real TLS submission and rejection, native queued restore and cancellation with explicit step fixtures. Batch replay without a stored summary remains open.",
+      "scope": "Direct online Responses creation. Verify stateless inline CSV history before queue transfer, carry settled token usage across the same job, preserve one online RPM. Real TLS submission and rejection, native queued restore and cancellation with explicit step fixtures. Batch replay is recorded separately in #928.",
       "evidence": "evidence/serve-program-background-20261220/change-validation.json",
+      "installed": false
+    },
+    "responses_program_batch_sheet_replay": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 928,
+      "scope": "Batch freezes the original row without inferring a summary. Foreground and background execution verify stateless inline CSV history in the Batch domain. Five real rows including two mismatches. Native queued restore and cancellation use explicit step fixtures. New external inputs alongside pending history still require separate work.",
+      "evidence": "evidence/serve-program-batch-20261220/change-validation.json",
       "installed": false
     },
     "responses_program_inline_replay": {

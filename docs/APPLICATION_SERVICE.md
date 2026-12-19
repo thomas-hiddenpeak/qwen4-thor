@@ -256,8 +256,17 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 已返回回答 ID 后改用 `POST /v1/responses/{response_id}/cancel`。
 已执行的摘要用量见 `X-Q4T-Preparation-*` 响应头。已执行步骤即使后来校验失败
 也计入配额。已接收任务的终态用量包含这些 token，无需另加。入队和后台执行合计占用一次 RPM。
-rev794 和 Batch 仍请使用已存回答。Batch 校验阶段不运行模型，需要补历史摘要的行会报告
-`invalid_program_state` 和原文件位置。[后台接收和配额实测](evidence/serve-program-background-20261220/README.md)
+[后台接收和配额实测](evidence/serve-program-background-20261220/README.md)
+
+#### 在 Batch 中重交程序的表格历史
+
+源码版的 Batch 行也能将内联 CSV 随完整历史提交到 `/v1/responses`。
+校验时只冻结输入，执行该行时才重建摘要。即使批次状态为 `completed`，
+仍请核对 `request_counts.failed` 并按 `custom_id` 查错误文件。
+若改过表格，后续调用验证失败会返回 400 `invalid_program_state`。
+已经执行的步骤计入 Batch 用量，在线用量独立。
+需要补历史摘要的行只使用内联内容或原有快照，避免混入需要新下载的文件。
+已登记的 rev794 仍请使用已存回答。[五行对照与恢复记录](evidence/serve-program-batch-20261220/README.md)
 
 调用 ID 或先前结果错配会在准备时拒绝。程序单次子调用的参数串上限是 128 KiB。
 函数按完整 JSON 字符串的字节数计，含括号和引号，超限时计数和准备都会拒绝。

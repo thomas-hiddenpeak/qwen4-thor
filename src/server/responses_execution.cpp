@@ -452,7 +452,7 @@ ObjectReply ResponsesExecution::Prepare(
     int64_t created, bool background_executor,
     const CancelledAgentHistory* cancelled, const Json* frozen_eval_parts,
     const chatkit_detail::RetryHistory* retry, std::string_view chatkit_thread,
-    std::string_view chatkit_mcp_session, bool online_sheet_owner) {
+    std::string_view chatkit_mcp_session, bool allow_history_preparation) {
   if (prepared_ || begun_ || files_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
@@ -573,11 +573,10 @@ ObjectReply ResponsesExecution::Prepare(
   const char* frozen_input_error = nullptr;
   if (frozen_eval_parts) frozen_input_error = "eval_frozen_input_invalid";
   if (retry) frozen_input_error = "chatkit_retry_input_invalid";
-  // Batch validation also uses the queue executor for foreground rows.
-  // It cannot run a model before freezing, even with background=false.
-  return PlanGeneration(
-      config, created, frozen_input_error,
-      !background_executor || (online_sheet_owner && envelope_.background));
+  // The online owner can prove the history here. Batch validation can
+  // only freeze the original immutable row for its later execution.
+  return PlanGeneration(config, created, frozen_input_error,
+                        !background_executor || allow_history_preparation);
 }
 
 ObjectReply ResponsesExecution::RequiredExecutors(
@@ -753,8 +752,8 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
                            item.GetString("type") == "program_output" ||
                            (caller && caller->GetString("type") == "program");
                   })) {
-    if (!files_ && !require_frozen_inputs_ && !frozen_input_error &&
-        HasFileInputs(generation_history_))
+    if (!files_ && (!require_frozen_inputs_ || batch_replay_) &&
+        !frozen_input_error && HasFileInputs(generation_history_))
       files_ =
           std::make_unique<FileExpansion>(&objects_, program_file_options_);
     ResponsesMcpState authority(objects_, config, plan_.id);
@@ -830,7 +829,10 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
         file_history_, FileInputProfile::kResponsesStored,
         plan_.input_snapshots,
         {access_.scope, access_.deadline, access_.cancelled},
-        require_frozen_inputs_ || frozen_input_error, {}, "input");
+        (require_frozen_inputs_ && !batch_replay_) || frozen_input_error, {},
+        "input",
+        batch_replay_ ? FileSourceAccess::kInlineOnly
+                      : FileSourceAccess::kNormal);
     if (frozen_input_error && prepared.code == "file_expansion_invalid")
       return Error(422, frozen_input_error,
                    "Stored file input has no matching immutable snapshot");
@@ -1049,6 +1051,9 @@ Status ResponsesExecution::Capture(std::string_view wire, Json* events,
 
 ObjectReply ResponsesExecution::Begin(std::string* wire) {
   wire->clear();
+  if (batch_replay_ && envelope_.background && !plan_.batch_parent)
+    return Error(500, "batch_execution_owner_invalid",
+                 "Missing original Batch response owner");
   if (!prepared_ || begun_ || commit_unknown_)
     return Error(500, "response_state_invalid", "Invalid response begin");
   if (!plan_.chatkit_mcp_session_id.empty() && !plan_.chatkit_thread_write)
