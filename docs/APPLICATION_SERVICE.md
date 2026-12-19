@@ -508,6 +508,10 @@ while True:
 
 rev504 按公开字段 `refusal` 返回拒答消息。调用方原先提供拒答数组时，读取结果在 `original_content_parts` 中保留原数组；若输入还提供了独立的 `refusal` 字段，该值也予以保留。[发行回执](evidence/serve-stored-message-projection-20261125/delivery.json)
 
+如果单个拒答片段还附有引用和语音 ID，需要保留原片段的位置。
+新版 Chat 和 preflight 会把不同的转写追加在片段之后，保留原文上的引用。
+设备 rev794 尚未包含这项修复。详见[带引用的语音续聊](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)。
+
 ## 2026-11-08 文本与视觉 v1 验收范围
 
 当时验收了文本 Chat、只读项目资料查询、工具调用、结构化输出、错误与取消，以及分阶段的运行保障与任务恢复。

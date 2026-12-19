@@ -75,6 +75,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [异步 Python 和 Node 的 beta 恢复](evidence/serve-beta-async-20261220/README.md)已核对续读、取消与跨客户错误。
 [两轮项目查询](evidence/serve-project-beta-20261220/README.md)用四版同步 Python SDK 跨进程查回在途工具、只读一次发行记录并从保存的回答前缀恢复。需完整源码示例。rev794 未换包，R07 继续暂缓。
 
+[语音续聊的拒答引用](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)已验证原文位置、查回与六版 SDK 重交。服务端修复在源码中，设备待综合发行。
+
 ## 查找交付差异与历史
 
 * [当前可用渠道和部署限制](DELIVERY_QUEUE_2026-12-12.md#当前有限队列) · [独立客户端核验命令](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)

@@ -40590,6 +40590,15 @@
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
       "installed": false
     },
+    "chat_audio_cited_refusal": {
+      "level": 2,
+      "state": "source_verified_pending_integrated_release",
+      "issue": 941,
+      "tasks": ["A01", "A08", "A12", "Q01"],
+      "scope": "A single cited refusal keeps its original offsets when a different audio transcript is resolved. Native TLS Chat, preflight, both stored pages, tenant denial, and six offline SDK replays.",
+      "evidence": "evidence/serve-audio-refusal-citations-20261220/change-validation.json",
+      "installed": false
+    },
     "project_beta_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",

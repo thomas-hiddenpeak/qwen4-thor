@@ -38,7 +38,11 @@ ObjectReply MergeTranscript(Json& message, const std::string& transcript,
         ChatContentMatches(content, transcript, "refusal"))))
     return {};
 
-  if (content.IsArray() && content.array.size() == 1) {
+  // Citation offsets refer to the original content, including refusal parts.
+  // Keep that prefix intact even if the transcript would fit every offset.
+  const auto* annotations = message.GetArray("annotations");
+  if (content.IsArray() && content.array.size() == 1 &&
+      (!annotations || annotations->array.empty())) {
     const auto& part = content.array.front();
     const auto* text = part.Find("refusal");
     if (part.GetString("type") == "refusal" && part.object.size() == 2 &&
