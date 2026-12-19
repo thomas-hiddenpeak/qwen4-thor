@@ -7,7 +7,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.check_contract import Validator, load_validators
 from tools.serve_protocol.generation_schema import generation_schema
-from tools.serve_protocol.response_tools import validate_stored_results
+from tools.serve_protocol.response_tools import validate_stored_request, validate_stored_results
 
 
 def closed(**properties):
@@ -653,6 +653,102 @@ class GenerationSchema(unittest.TestCase):
                     error, = (e for e in error.context if e.validator == "x-q4t-conversation-tools")
                 self.assertEqual(list(error.absolute_path), ["items", index, suffix])
             check.validate(dict(items=[decl, call, result], q4t_replay_only=True))
+
+    def test_saved_results_restore_only_the_original_target(self):
+        a = dict(type="function_call", id="fc_a", name="read", call_id="a", arguments="{}")
+        b = dict(a, id="fc_b", call_id="b")
+        x = dict(type="function_call_output", id="out_a", output="794", status="completed")
+        y = dict(x, id="out_b", output=[dict(type="input_text", text="ok")])
+        saved = [dict(x, call_id="a"), dict(y, call_id="b")]
+        bindings = [(a, dict(type="integer")), (b, TEXT)]
+        before = json.dumps([saved, bindings])
+        for key in ("responses", "input_tokens", "response_compact",
+                    "conversation_create", "conversation_items_create"):
+            field = "items" if key.startswith("conversation") else "input"
+            reader = self.routes[key]
+
+            def check(*rows, originals=saved, calls=bindings):
+                request = {field: [a, b, *rows]}
+                if field == "input":
+                    request["model"] = "cpu"
+                raw = json.dumps(request)
+                try:
+                    return validate_stored_request(reader, request, outputs=originals,
+                                                   bindings=calls, history=[])
+                finally:
+                    self.assertEqual(json.dumps(request), raw)
+                    self.assertEqual(json.dumps([saved, bindings]), before)
+
+            with self.subTest(route=key):
+                self.assertTrue(check(y, dict(x, call_id=None, name=None, namespace=None)))
+                self.assertTrue(check(*saved))
+                self.assertFalse(check(y, x, calls=[]))  # Original output_schema unknown.
+                with self.assertRaises(ValidationError) as schema:
+                    check(y, x, calls=[(a, TEXT), (b, TEXT)])
+                self.assertEqual(list(schema.exception.absolute_path), [field, 3, "output"])
+                with self.assertRaises(ValidationError) as repeated:
+                    check(x, x)
+                if key == "conversation_items_create":
+                    self.assertEqual(list(repeated.exception.absolute_path), [field, 3, "id"])
+                for conflict in (dict(x, call_id="b"), dict(x, output="0794"),
+                                 dict(x, name="read"), dict(x, caller=dict(type="direct")),
+                                 dict(x, status="incomplete"), dict(x, type="custom_tool_call_output")):
+                    with self.assertRaises(ValidationError) as error:
+                        check(y, conflict)
+                    self.assertEqual(list(error.exception.absolute_path), [field, 3, "id"])
+                with self.assertRaises(ValidationError):
+                    check(x, dict(y, output=[dict(type="input_text", text="changed")]))
+                if key in ("responses", "input_tokens"):
+                    with self.assertRaises(ValidationError):
+                        check(x, y, originals=[])
+                    with self.assertRaises(ValidationError):
+                        check(dict(x, id="new"), dict(y, id="also_new"))
+                else:
+                    self.assertFalse(check(x, y, originals=[]))
+
+    def test_saved_function_calls_keep_explicit_caller_and_async_fields(self):
+        call = dict(type="function_call", id="fc", name="read", call_id="one", arguments="{}")
+        saved = dict(type="function_call_output", id="out", call_id="one",
+                     output="794", status="completed")
+        projected = dict(saved, call_id=None)
+        for key in ("responses", "input_tokens", "response_compact",
+                    "conversation_create", "conversation_items_create"):
+            field = "items" if key.startswith("conversation") else "input"
+
+            def check(item, original):
+                body = {field: [item, projected]}
+                if field == "input":
+                    body["model"] = "cpu"
+                return validate_stored_request(self.routes[key], body, outputs=[saved],
+                                               history=[], bindings=[(original, None)])
+
+            self.assertTrue(check(call, dict(call, status="completed")))
+            for patch in (dict(caller=dict(type="direct")), dict(caller=None), {"async": False}):
+                changed = dict(call, **patch)
+                self.assertTrue(check(changed, changed))
+                self.assertTrue(check(dict(id="fc"), changed))
+                for row, original in ((call, changed), (changed, call)):
+                    with self.assertRaises(ValidationError) as error:
+                        check(row, original)
+                    self.assertEqual(list(error.exception.absolute_path), [field, 0, "id"])
+
+    def test_saved_result_context_is_bounded_and_not_a_wire_credential(self):
+        item = dict(type="function_call_output", id="out", call_id="first",
+                    output="ok", status="completed")
+        reader = self.routes["conversation_items_create"]
+        request = dict(items=[dict(id="out")])
+        self.assertFalse(validate_stored_request(reader, request, outputs=[item]))
+        for invalid in (None, {}, dict(item, id="new/invalid"), dict(item, call_id=None),
+                        dict(item, call_id=""), dict(item, call_id="a" * 257),
+                        dict(item, status=None), dict(item, output=[{}]),
+                        dict(item, type="custom_tool_call_output")):
+            with self.assertRaises(ValueError):
+                validate_stored_request(reader, request, outputs=[invalid])
+        for originals in ([item, item], (dict(item, id=str(i)) for i in range(4097))):
+            with self.assertRaises(ValueError):
+                validate_stored_request(reader, request, outputs=originals)
+        with self.assertRaises(ValidationError):
+            validate_stored_request(reader, dict(request, outputs=[item]), outputs=[])
 
     def test_append_distinguishes_absent_and_confirmed_empty_history(self):
         call = dict(type="function_call", name="read", call_id="first", arguments="{}", id="fc_first")

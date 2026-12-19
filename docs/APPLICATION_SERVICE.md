@@ -88,6 +88,34 @@ validators["responses"].validate(strict_json(raw_json))
 此类历史的 `output_text` 可省略 `logprobs`，显式提供时要求数组，不能传 `null`。
 HTTP 返回的同类消息和输入条目页仍要求数组，无分数时为 `[]`。
 
+### 已存函数结果的续聊
+
+并行函数调用建议保留每条结果的 `call_id`。应用重新组装已存结果时，若省略或清空了该字段，
+普通正文检查可能发现多个同名候选。若已保留同一用户原来的输入条目页或会话页，可以直接用下面的
+[完整源码入口](evidence/serve-projected-results-20261219/README.md)。它内部会检查正文，无需提前对原文调用 `validate`。
+
+```python
+from tools.serve_protocol.check_contract import load_validators, strict_json
+from tools.serve_protocol.response_tools import validate_stored_request
+
+body = strict_json(raw_json)
+saved = [row for row in original_page["data"] if row["type"] == "function_call_output"]
+resolved = validate_stored_request(
+    load_validators()["responses"], body, outputs=saved, bindings=original_bindings
+)
+```
+
+`original_page` 来自同一所有者此前确认的记录，不能从待提交正文构造。`outputs` 最多包含 4,096 条完整、
+ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的配对，只有确认当时没有约束才把对应值写为
+`None`。缺少原调用记录可省略 `bindings`。追加会话时另按[历史说明](evidence/serve-conversation-batch-results-20261217/README.md)
+提供 `history`。历史未知时请省略。
+
+完整复用已存的 `function_call` 时请保留原字段。已完成状态可以省略，但补写或删除
+`caller`、`async` 可能改变条目身份，即使写入的是 `null`、直接调用或 `false`。
+结果正文、调用者或显式目标冲突会抛出 `ValidationError`，本地原记录不完整会抛出 `ValueError`。
+返回 `False` 表示还要由服务端解析，`True` 只确认所提供记录的可见关系。校验器仅在本地副本上补齐目标。
+发送时保留原正文，勿附加本地记录。计数不会保存结果，显式改动目标或正文可能直到保存原条目时才报 409。
+
 ### Responses 并行工具的图像与视频结果
 
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
