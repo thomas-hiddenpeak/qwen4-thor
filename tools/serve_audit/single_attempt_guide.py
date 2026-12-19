@@ -23,6 +23,7 @@ DELETE = '/v1/responses/{response_id}?beta=true'
 CHATKIT = '/v1/chatkit/sessions/{session_id}/cancel'
 UPLOAD = '/v1/uploads/{upload_id}/'
 STORE = '/v1/vector_stores/{vector_store_id}'
+CANCEL_LOOKUP = 'serve-upload-cancel-lookup-20261219'
 COMPUTE = (
     '/v1/audio/speech', '/v1/audio/transcriptions', '/v1/audio/translations',
     '/v1/completions', '/v1/decisions', '/v1/embeddings', '/v1/moderations',
@@ -77,7 +78,8 @@ def classify(rows, versions):
         yield dict(result, next_step=action, original_result_receipt='no', get_target=get, get_access=read.get('sdk_access', ''),
                    get_history=read.get('historical_http_status_counts', ''),
                    cancelled_status=CANCEL.get(get, ''), resend_risk=risk, automatic_retry='no',
-                   newer_completed_upload_evidence=files.STAGE if target == UPLOAD + 'complete' else '')
+                   newer_completed_upload_evidence=files.STAGE if target == UPLOAD + 'complete' else '',
+                   newer_cancelled_upload_evidence=CANCEL_LOOKUP if target == UPLOAD + 'cancel' else '')
 
 
 def build():
