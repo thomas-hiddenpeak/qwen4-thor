@@ -80,11 +80,7 @@ ObjectReply PrepareResponsesTokenCount(
   if (!result.ok() || result.commit_unknown) return result;
   if (preparation_output_budget)
     *preparation_output_budget = execution.FileOutputBudget();
-  if (execution.PendingMcpAudio()) {
-    result = execution.PrepareMcpAudio(config, transcribe);
-    if (!result.ok() || result.commit_unknown) return result;
-  }
-  result = execution.PrepareInputSheets(config, prepare);
+  result = execution.PrepareInputSheets(config, prepare, transcribe);
   if (!result.ok() || result.commit_unknown) return result;
   if (file_usage) *file_usage = *execution.FileUsage();
   *envelope = execution.Envelope();

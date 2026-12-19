@@ -111,7 +111,8 @@ void ResponsesExecution::ReleasePreparedInputs() noexcept {
 
 ObjectReply ResponsesExecution::NextFileSheet(const ChatPlanConfig& config,
                                               FileSheetStep* step) {
-  if (!prepared_ || !PendingFileSheets() || plan_.finished || commit_unknown_)
+  if ((!prepared_ && !replay_) || !PendingFileSheets() || plan_.finished ||
+      commit_unknown_)
     return FileState();
   auto reply = Active(access_);
   if (!reply.ok()) return reply;
@@ -122,20 +123,36 @@ ObjectReply ResponsesExecution::NextFileSheet(const ChatPlanConfig& config,
 
 ObjectReply ResponsesExecution::PrepareInputSheets(
     const ChatPlanConfig& config,
-    const std::function<ObjectReply(FileExpansion&)>& prepare) {
-  if (!prepared_ || begun_ || plan_.finished || commit_unknown_)
+    const std::function<ObjectReply(FileExpansion&)>& prepare,
+    const McpTranscribe& transcribe) {
+  if ((!prepared_ && !replay_) || begun_ || plan_.finished || commit_unknown_)
     return FileState();
   auto result = Active(access_);
   if (!result.ok()) return result;
-  if (files_ && files_->PendingSheets()) {
+  const auto sheets = [&]() -> ObjectReply {
     if (!prepare)
       return Error(503, "file_preparation_unavailable",
                    "Input count requires native sheet preparation");
-    result = prepare(*files_);
-    if (!result.ok()) return result;
+    auto completed = prepare(*files_);
+    if (!completed.ok() || completed.commit_unknown) return completed;
     if (files_->PendingSheets())
       return Error(503, "file_preparation_incomplete",
                    "Input count preparation did not complete");
+    return {};
+  };
+  while (replay_) {
+    result = sheets();
+    if (!result.ok() || result.commit_unknown) return result;
+    result = PlanProgramHistory(config, *replay_);
+    if (!result.ok() || result.commit_unknown) return result;
+  }
+  if (PendingMcpAudio()) {
+    result = PrepareMcpAudio(config, transcribe);
+    if (!result.ok() || result.commit_unknown) return result;
+  }
+  if (files_ && files_->PendingSheets()) {
+    result = sheets();
+    if (!result.ok() || result.commit_unknown) return result;
   }
   if (mcp_media_) {
     result = mcp_media_->PrepareSheets(prepare);
@@ -153,7 +170,8 @@ ObjectReply ResponsesExecution::CompleteFileSheet(
     const FileSheetStep& step, std::string_view output,
     std::string_view finish_reason, uint64_t input_tokens,
     uint64_t output_tokens, const ChatPlanConfig& config) {
-  if (!prepared_ || !PendingFileSheets() || plan_.finished || commit_unknown_)
+  if ((!prepared_ && !replay_) || !PendingFileSheets() || plan_.finished ||
+      commit_unknown_)
     return FileState();
   auto reply = Active(access_);
   if (!reply.ok()) return reply;
@@ -163,6 +181,8 @@ ObjectReply ResponsesExecution::CompleteFileSheet(
               : files_->CompleteSheet(step, output, finish_reason, input_tokens,
                                       output_tokens);
   if (!reply.ok()) return reply;
+  if (replay_ && !files_->PendingSheets())
+    return PlanProgramHistory(config, *replay_);
   if (mcp_media_) {
     auto budget = OtherMcpMediaBudget();
     AddResponsesMediaBudget(mcp_media_->Budget(), &budget);
