@@ -1309,6 +1309,13 @@ function checkReceivedStream(state, result) {
       checkCall(other[kind], call[kind]);
     }
   }
+  // A GET or replay may assemble the same name using different fragments.
+  // Keep both sets of boundaries for the eventual execution registry.
+  for (const [index, part] of state.states) {
+    if (!part.extended) continue;
+    const msg = choices[index].message;
+    extendedNames.set(msg, [...(extendedNames.get(msg) ?? []), ...part.extended]);
+  }
 }
 
 export function prepareToolCalls(result, validators, customValidators = {}) {

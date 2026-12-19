@@ -1166,7 +1166,10 @@ def validate_audio_receipt(request, result):
 def _bind_stream_names(result, by_choice):
     # Private parse evidence, not reply fields. Journal recovery reconstructs
     # it from the wire before validating the saved completion.
-    names = {i: frozenset(v) for i, v in by_choice.items() if v}
+    names = dict(getattr(result, "_extended_names", {}))
+    for index, values in by_choice.items():
+        if values:
+            names[index] = names.get(index, frozenset()).union(values)
     if names:
         object.__setattr__(result, "_extended_names", names)
     return result
@@ -1914,6 +1917,10 @@ def _check_received_stream(state, result):
             require(pos < len(calls) and calls[pos]["id"] == call["id"] and
                     calls[pos]["type"] == kind, mismatch)
             check_call(calls[pos][kind], call[kind])
+
+    # The execution registry may contain names absent from the request.
+    # A GET or a differently fragmented replay cannot erase the original split.
+    _bind_stream_names(result, {i: part.extended_names for i, part in state.choices.items()})
 
 
 class _ChunkInput(io.RawIOBase):

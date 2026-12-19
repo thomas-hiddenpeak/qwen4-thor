@@ -1689,6 +1689,80 @@ class ClientContracts(unittest.TestCase):
                     plan = client.prepare_tool_calls(valid, validators, custom_validators=validators)
                     self.assertEqual(plan[0].name, "read_more")
 
+    def test_prefix_and_replay_keep_both_name_boundaries_until_dispatch(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        for kind in ("function", "legacy", "custom"):
+            key = "input" if kind == "custom" else "arguments"
+            finish = "function_call" if kind == "legacy" else "tool_calls"
+            spec = dict(name="read_more")
+            body = dict(model="qwen3.8-flash-next", stream=True, store=True, request_id="request-1",
+                        cancel_token="a"*64, messages=[dict(role="user", content="q")])
+            if kind == "legacy":
+                body["functions"] = [spec]
+            else:
+                body["tools"] = [dict(type=kind, **{kind: spec})]
+
+            def fields(payload, index=None):
+                if kind == "legacy":
+                    return dict(function_call=payload)
+                call = {kind: payload}
+                if index is not None:
+                    call["index"] = 0
+                if index != 1:
+                    call.update(type=kind, id="c")
+                return dict(tool_calls=[call])
+
+            prefix = stream([fields({"name": "read", key: "{"}, 0),
+                             fields({"name": "_more", key: "}"}, 1)], finish=finish)
+            replay = stream([fields({"name": "read_", key: "{"}, 0),
+                             fields({"name": "more", key: "}"}, 1)], finish=finish)
+            msg = dict(role="assistant", content=None, **fields({"name": "read_more", key: "{}"}))
+            for get in (True, False):
+                with self.subTest(kind=kind, get=get):
+                    captured = prefix.split(b"\r\n\r\n")
+                    seen = b"\r\n\r\n".join(captured[:3]) + b"\r\n\r\n"
+                    if get:
+                        api.opener.open.return_value = Response(
+                            json.dumps(whole(msg, finish)).encode(), "application/json")
+                        result = api.stored_completion("request-1", body, received_sse=seen)
+                    else:
+                        api.opener.open.return_value = Response(replay)
+                        result = api.recover_stored_completion(body, received_sse=seen, **self.creation_options())
+                    check = MagicMock(return_value=None)
+                    for name in (["read"] if get else ["read", "read_"]):
+                        validators = {name: check, "read_more": check}
+                        with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+                            client.prepare_tool_calls(result, validators, custom_validators=validators)
+                    check.assert_not_called()
+                    valid = {"read_more": check}
+                    client.prepare_tool_calls(result, valid, custom_validators=valid)
+                    check.assert_called_once()
+
+    def test_recovered_name_boundary_only_affects_its_own_choice(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        api.opener = MagicMock()
+        body = dict(model="qwen3.8-flash-next", stream=True, store=True, n=2,
+                    tools=[dict(type="function", function=dict(name="read_more"))])
+        call = dict(id="one", type="function", function=dict(name="read_more", arguments="{}"))
+        msg = dict(role="assistant", content=None, tool_calls=[call])
+        saved = whole(msg)
+        saved["choices"].insert(0, dict(saved["choices"][0], index=1))
+        api.opener.open.return_value = Response(json.dumps(saved).encode(), "application/json")
+        events = [chunk(dict(role="assistant")),
+                  chunk(dict(tool_calls=[dict(call, index=0, function=dict(name="read", arguments="{"))])),
+                  chunk(dict(tool_calls=[dict(index=0, function=dict(name="_more", arguments="}"))]))]
+        for event in events:
+            event["choices"][0]["index"] = 1
+        result = api.stored_completion("request-1", body, received_sse=b"".join(map(frame, events)))
+        check = MagicMock(return_value=None)
+        registry = {"read": check, "read_more": check}
+        with self.assertRaisesRegex(client.ProtocolError, "name changed"):
+            client.prepare_tool_calls(result.select(1), registry)
+        check.assert_not_called()
+        client.prepare_tool_calls(result.select(0), registry)
+        check.assert_called_once()
+
     def test_sse_name_change_invalidates_batch_and_survives_choice_selection(self):
         first = dict(index=0, id="first", type="function", function=dict(name="read", arguments="{}"))
         second = dict(index=1, id="second", type="function", function=dict(name="read", arguments="{"))

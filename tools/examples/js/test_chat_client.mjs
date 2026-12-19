@@ -1476,6 +1476,59 @@ test('SSE cannot redirect a started tool on receipt, dispatch or prefix recovery
   }
 });
 
+test('Chat GET and replay keep both name boundaries until dispatch', async () => {
+  for (const kind of ['function', 'legacy', 'custom']) {
+    const key = kind === 'custom' ? 'input' : 'arguments';
+    const finish = kind === 'legacy' ? 'function_call' : 'tool_calls';
+    const defs = [{ name: 'read_more' }];
+    const body = { ...request(true), store: true, ...(kind === 'legacy' ? { functions: defs } :
+      { tools: defs.map(item => ({ type: kind, [kind]: item })) }) };
+    const fields = (payload, index) => kind === 'legacy' ? { function_call: payload } :
+      { tool_calls: [{ ...(index === undefined ? {} : { index: 0 }),
+        ...(index === 1 ? {} : { id: 'c', type: kind }), [kind]: payload }] };
+    const parts = (first, suffix) => [event({ role: 'assistant' }),
+      event(fields({ name: first, [key]: '{' }, 0)), event(fields({ name: suffix, [key]: '}' }, 1))];
+    const receivedSse = encode(parts('read', '_more'), false);
+    const replay = encode([...parts('read_', 'more'), event({}, finish), streamEvents().at(-1)]);
+    const msg = { role: 'assistant', content: null, ...fields({ name: 'read_more', [key]: '{}' }) };
+    for (const lookup of [false, true]) {
+      const { api } = client(lookup ? replay : Buffer.from(JSON.stringify(jsonResponse(msg, finish))),
+        { stream: lookup });
+      const result = lookup ? await api.recoverStoredCompletion(body, { ...creationOptions(), receivedSse }) :
+        await api.storedCompletion(ID, body, { receivedSse });
+      let count = 0;
+      const check = () => { count++; };
+      for (const name of lookup ? ['read', 'read_'] : ['read']) {
+        const registry = { [name]: check, read_more: check };
+        assert.throws(() => prepareToolCalls(result, registry, registry), /name changed/);
+      }
+      assert.equal(count, 0);
+      prepareToolCalls(result, { read_more: check }, { read_more: check });
+      assert.equal(count, 1);
+    }
+  }
+});
+
+test('Chat GET only binds a name boundary to its original choice', async () => {
+  const input = { ...request(true), store: true, n: 2,
+    tools: [{ type: 'function', function: { name: 'read_more' } }] };
+  const call = { id: 'one', type: 'function', function: { name: 'read_more', arguments: '{}' } };
+  const saved = jsonResponse({ role: 'assistant', content: null, tool_calls: [call] }, 'tool_calls');
+  saved.choices.unshift({ ...saved.choices[0], index: 1 });
+  const events = [event({ role: 'assistant' }),
+    event({ tool_calls: [{ ...call, index: 0, function: { name: 'read', arguments: '{' } }] }),
+    event({ tool_calls: [{ index: 0, function: { name: '_more', arguments: '}' } }] })];
+  for (const e of events) e.choices[0].index = 1;
+  const { api } = client(Buffer.from(JSON.stringify(saved)));
+  const result = await api.storedCompletion(ID, input, { receivedSse: encode(events, false) });
+  let count = 0;
+  const registry = { read: () => { count++; }, read_more: () => { count++; } };
+  assert.throws(() => prepareToolCalls(result.choices[1], registry), /name changed/);
+  assert.equal(count, 0);
+  prepareToolCalls(result.choices[0], registry);
+  assert.equal(count, 1);
+});
+
 test('SSE tool name evidence stays with the correct choice and blocks the whole batch', () => {
   const calls = ['{}', '{'].map((args, index) => ({ index, id: 'c' + index, type: 'function',
     function: { name: 'read', arguments: args } }));
