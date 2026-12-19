@@ -38,6 +38,7 @@ struct Execution {
   size_t bytes = 0;
   size_t jobs = 0;
   size_t result_events = 0;
+  bool replay_mismatch = false;
   size_t progress_count = 0;
   const ProgramFrameSink* progress = nullptr;
   std::string fault;
@@ -128,8 +129,10 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
          history[ordinal].GetString("arguments") != arguments ||
          (history[ordinal].Has("after_results") &&
           history[ordinal].GetInt("after_results", -1) !=
-              static_cast<int64_t>(run.result_events))))
+              static_cast<int64_t>(run.result_events)))) {
+      run.replay_mismatch = true;
       return Fail(context, "program_replay_mismatch");
+    }
     JSValue resolving[2];
     auto promise = JS_NewPromiseCapability(context, resolving);
     if (JS_IsException(promise)) return promise;
@@ -515,6 +518,9 @@ io::Json EvaluateProgram(const io::Json& input,
   if (run.fault.empty() &&
       run.calls.array.size() < input.GetArray("calls")->array.size())
     run.fault = "program_replay_mismatch";
+  // Catch handlers may call another native function and replace the JS
+  // exception. A detected divergence still invalidates the entire replay.
+  if (run.replay_mismatch) run.fault = "program_replay_mismatch";
   auto state = JS_PromiseState(context, root);
   if (run.fault.empty() && state == JS_PROMISE_REJECTED)
     run.fault = "program_exception";

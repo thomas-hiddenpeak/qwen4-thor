@@ -40570,7 +40570,7 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 920,
-      "scope": "Stateless program child inline text and video replay, input tokens and generation. Prior result and call identity checks, VM argument mismatch before new dispatch. Mixed new sources and model-generated sheet summaries remain separate.",
+      "scope": "Stateless program child inline text and video replay, input tokens and generation. Prior result and call identity checks, VM argument mismatch before new dispatch even when caught. New scoped uploads and combined budgets verified with #923. Model-generated sheet summaries and new remote sources remain separate.",
       "evidence": "evidence/serve-program-inline-replay-20261220/change-validation.json",
       "installed": false
     },

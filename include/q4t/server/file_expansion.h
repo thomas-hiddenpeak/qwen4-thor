@@ -55,6 +55,11 @@ class FileExpansion {
   ~FileExpansion();
   FileExpansion(const FileExpansion&) = delete;
   FileExpansion& operator=(const FileExpansion&) = delete;
+  // Before admitting new sources, reconstruct one inline result which a
+  // subsequent program call observed. Prepare must consume the same items
+  // under this scope, sharing the acquired bytes and the request budget.
+  ObjectReply StageProgramResult(const io::Json& item,
+                                 const BinaryAccess& access, io::Json* value);
   ObjectReply Prepare(const io::Json& items, FileInputProfile profile,
                       const io::Json& bindings, const BinaryAccess& access,
                       bool require_frozen = false, GrammarControl control = {},

@@ -65,7 +65,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [MCP 目录和视频续答](evidence/serve-mcp-video-20261220/README.md)已在 Thor 原生工具发现后复核。首次提交内部帧仍被拒绝。
 [程序子调用回填](evidence/serve-program-input-20261220/README.md)的类型和归属错误已按本次条目定位。原历史重开、正确续答和程序图文结果的公开字段已验。
 [程序读取视频结果](evidence/serve-program-child-video-20261220/README.md)已验证跨消息附件、冻结恢复、超限拒绝和结束后的普通续聊。
-[无存储完整重交](evidence/serve-program-inline-replay-20261220/README.md)已核对内联文件、调用身份和执行轨迹。下一步检查新文件来源与重交历史混用。R07 维护继续暂缓。
+[无存储完整重交](evidence/serve-program-inline-replay-20261220/README.md)已核对内联历史、新上传结果、共同预算和程序异常。后续关注需要模型摘要的文件与多轮恢复。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

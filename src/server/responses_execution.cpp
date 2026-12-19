@@ -737,35 +737,16 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            item.GetString("type") == "program_output" ||
                            (caller && caller->GetString("type") == "program");
                   })) {
-    ResponsesProgramReplay replay;
-    const auto open = [&] {
-      ResponsesMcpState authority(objects_, config, plan_.id);
-      return OpenResponsesPrograms(
-          cipher_, generation_history_, config, access_, &programs_, &authority,
-          ProgramOwner(), &objects_, &plan_.input_snapshots, false,
-          require_frozen_inputs_ || frozen_input_error ? nullptr : &replay);
-    };
-    auto opened = open();
-    if (replay.required) {
-      // The caller resubmitted descriptors instead of a stored result. Do
-      // not open new URLs, file IDs or shortcuts while checking authority.
-      // Keep this preparation for generation so it is charged and decoded
-      // only once. Shape and schema checks still see the original items.
+    if (!require_frozen_inputs_ && !frozen_input_error &&
+        HasFileInputs(generation_history_))
       replay_files = std::make_unique<FileExpansion>(
           &objects_,
           config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
-      opened = replay_files->Prepare(
-          generation_history_, FileInputProfile::kResponsesStored,
-          plan_.input_snapshots,
-          {access_.scope, access_.deadline, access_.cancelled}, false, {},
-          "input", FileSourceAccess::kInlineOnly);
-      if (opened.ok() && replay_files->PendingSheets())
-        return Error(400, "invalid_program_state",
-                     "Program replay requires stored sheet summaries");
-      if (opened.ok())
-        opened = replay_files->Render(generation_history_, &replay.rendered);
-      if (opened.ok()) opened = open();
-    }
+    ResponsesMcpState authority(objects_, config, plan_.id);
+    auto opened = OpenResponsesPrograms(
+        cipher_, generation_history_, config, access_, &programs_, &authority,
+        ProgramOwner(), &objects_, &plan_.input_snapshots, false,
+        replay_files.get());
     if (!opened.ok())
       return ProjectInputError(std::move(opened), generation_history_);
     for (const auto& program : programs_) {
@@ -820,23 +801,21 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
     return ProjectInputError(std::move(result_contract), generation_history_);
   if (HasFileInputs(generation_history_)) {
     file_history_ = std::move(generation_history_);
-    if (replay_files) {
-      files_ = std::move(replay_files);
-    } else {
+    files_ = std::move(replay_files);
+    if (!files_)
       files_ = std::make_unique<FileExpansion>(
           &objects_,
           config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
-      auto prepared = files_->Prepare(
-          file_history_, FileInputProfile::kResponsesStored,
-          plan_.input_snapshots,
-          {access_.scope, access_.deadline, access_.cancelled},
-          require_frozen_inputs_ || frozen_input_error, {}, "input");
-      if (frozen_input_error && prepared.code == "file_expansion_invalid")
-        return Error(422, frozen_input_error,
-                     "Stored file input has no matching immutable snapshot");
-      if (!prepared.ok())
-        return ProjectInputError(std::move(prepared), file_history_);
-    }
+    auto prepared = files_->Prepare(
+        file_history_, FileInputProfile::kResponsesStored,
+        plan_.input_snapshots,
+        {access_.scope, access_.deadline, access_.cancelled},
+        require_frozen_inputs_ || frozen_input_error, {}, "input");
+    if (frozen_input_error && prepared.code == "file_expansion_invalid")
+      return Error(422, frozen_input_error,
+                   "Stored file input has no matching immutable snapshot");
+    if (!prepared.ok())
+      return ProjectInputError(std::move(prepared), file_history_);
   }
   program_file_options_ =
       config.file_inputs ? *config.file_inputs : FileExpansionOptions{};
