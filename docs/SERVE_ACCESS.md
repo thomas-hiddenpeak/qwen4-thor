@@ -11,6 +11,8 @@
 
 ## 原生服务入口与可选前置
 
+代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。设备上的服务包未包含本次独立客户端更新。
+
 部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
 
 rev794 主备包尚无此保护。Agent 会话写入须关闭 SDK 和代理自动重试，断线后先查会话、轮次和条目。同版原生入口和可选 nginx 配置均已验证。自有入口须透传 `X-Stainless-Retry-Count`、事件的 `Idempotency-Key` 及响应的 `X-Should-Retry`。仅看能力字段 `agent_session_write_retry` 无法排除旧入口漏传。见[入口差异与实测](evidence/serve-agent-session-retry-20261218/README.md)。

@@ -1,5 +1,9 @@
 # Serve 总计划与验收条件
 
+## A07、A08、A12、Q01 和 Q02 的 SDK 恢复核对
+
+[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。六版 SDK 通过 L1，未改动设备 rev794 或主备包。7 个 beta 方法各覆盖 6 个 SDK 版本。实机业务、自动重试、回执查回与单次发送的证据各有边界。保留 12 个待真实后端的方法与原有总目标。
+
 ## A08、A12、Q01 和 Q02 的 Evals 运行用量与评分
 
 [Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。其他模型评分后端和故障组合仍在计划中。
@@ -70,7 +74,7 @@
 
 ## A01、A08、A10、A12、N05、Q01 和 Q02 的 SDK 写入入口核对
 
-[写入恢复矩阵](evidence/serve-sdk-session-resources-20261218/matrix.csv)现有 2,744 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,297 行，新增[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)共 447 组。[SDK 专用方法](evidence/serve-sdk-session-resources-20261218/README.md)在 660 个写操作与版本组合中覆盖索引声明的全部 479 个专用入口。另 133 个仅有通用方法，48 个属于索引外扩展。本次 L1 复用实机回包，新增断线重试 197 组、带键查回 250 组，另有 32 次本机入口转发。127 组回放与原探针的正文或 Beta 不同，单独标记。保留不同来源的验证边界。rev794 继续关闭自动写重试和跳转。后续核对流式和故障组合，本次无需发行。
+[写入恢复矩阵](evidence/serve-sdk-session-resources-20261218/matrix.csv)当时有 2,744 行，覆盖两套 OpenAPI 声明保护头的 110 个写操作和六版 SDK。保留前 2,297 行，新增[专用方法回放](evidence/serve-sdk-session-resources-20261218/README.md)共 447 组。[SDK 专用方法](evidence/serve-sdk-session-resources-20261218/README.md)在 660 个写操作与版本组合中覆盖索引声明的全部 479 个专用入口。另 133 个仅有通用方法，48 个属于索引外扩展。本次 L1 复用实机回包，新增断线重试 197 组、带键查回 250 组，另有 32 次本机入口转发。127 组回放与原探针的正文或 Beta 不同，单独标记。保留不同来源的验证边界。rev794 继续关闭自动写重试和跳转。后续核对流式和故障组合，本次无需发行。
 
 ## A01、A08、A12、N05、Q01 和 Q02 的 ChatKit 浏览器重试保护
 

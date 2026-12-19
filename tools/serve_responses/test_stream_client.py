@@ -14,6 +14,7 @@ from tools.serve_responses.stream_client import (
     response_structured_text, recover_stored_response, recover_stored_response_async,
     recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
+    resume_stored_response, resume_stored_response_async,
     cancel_background_response, cancel_background_response_async)
 
 
@@ -433,6 +434,69 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
     receipt = dict(header='Idempotency-Key', requires_store=True, lookup_field='q4t_replay_only',
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
+
+    async def test_resume_requires_an_unfinished_single_target(self):
+        from unittest.mock import Mock
+        request = dict(stream=True, input='Q')
+        valid = ResponseStreamCursor('resp_a', 0)
+        finished = ResponseStreamCursor('resp_a')
+        terminal = dict(object='response', id='resp_a', status='completed', output=[])
+        read_response_terminal([dict(type='response.completed', sequence_number=0, response=terminal)],
+                               cursor=finished)
+        client = Mock()
+        for cursor, body, extra in [
+                (None, request, {}), (ResponseStreamCursor(), request, {}),
+                (ResponseStreamCursor('resp_a?beta=true'), request, {}),
+                (finished, request, {}), (valid, dict(request, stream=False), {}),
+                (valid, request, dict(beta='true')), (valid, request, dict(multi_agent=1)),
+                (valid, request, dict(retrieval_include=['unknown']))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                resume_stored_response(client, body, cursor=cursor, **extra)
+            with self.assertRaises(ResponseStreamProtocolError):
+                await resume_stored_response_async(client, body, cursor=cursor, **extra)
+        client.with_options.assert_not_called()
+        scoped = client.with_options.return_value
+        scoped.beta = None
+        scoped.responses.retrieve.side_effect = TimeoutError
+        with self.assertRaises(TimeoutError):
+            resume_stored_response(client, request, cursor=valid, beta=True)
+        scoped.responses.retrieve.assert_called_once_with(
+            'resp_a', starting_after=0, stream=True, extra_query={'beta': 'true'})
+        self.assertEqual(valid.sequence_number, 0)
+        self.assertFalse(valid.terminal)
+
+    async def test_beta_is_an_explicit_boolean_not_a_wire_field(self):
+        from unittest.mock import Mock
+        request = dict(background=True, input='Q')
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        known = dict(response_id='resp_a')
+        for sync, asynchronous, opts in [
+                (recover_stored_response, recover_stored_response_async, lookup),
+                (retrieve_stored_response, retrieve_stored_response_async, known),
+                (cancel_background_response, cancel_background_response_async, known)]:
+            for body, beta in [(request, 'true'), (request, 1), (request, None),
+                               (dict(request, beta=True), False), (dict(request, betas=[]), True)]:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    sync(None, body, beta=beta, **opts)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await asynchronous(None, body, beta=beta, **opts)
+            for named in (False, True):
+                client = Mock()
+                copy = client.with_options.return_value
+                if not named:
+                    copy.beta = None
+                api = copy.beta.responses if named else copy.responses
+                send = (api.create if opts is lookup else api.retrieve
+                        if sync is retrieve_stored_response else api.cancel)
+                send.side_effect = TimeoutError
+                with self.assertRaises(TimeoutError):
+                    sync(client, request, beta=True, multi_agent=True, **opts)
+                send.assert_called_once()
+                kwargs = send.call_args.kwargs
+                self.assertEqual(kwargs.get('extra_query'), None if named else {'beta': 'true'})
+                self.assertEqual(kwargs['extra_headers']['OpenAI-Beta'], 'responses_multi_agent=v1')
+                self.assertNotIn('beta', kwargs.get('extra_body', {}))
+                client.with_options.assert_called_once_with(max_retries=0)
 
     async def test_recovery_rejects_implicit_selectors_before_transport(self):
         from unittest.mock import Mock

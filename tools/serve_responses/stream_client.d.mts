@@ -225,7 +225,7 @@ export function recoverStoredResponse<R extends Resource = Resource>(
   }): PromiseLike<unknown> } },
   request: object,
   options: Pick<ResponseReadOptions, 'responseId' | 'toolHistory' | 'mcpApprovalRequests'> & {
-    key: string; capabilities: object; multiAgent?: boolean; signal?: AbortSignal;
+    key: string; capabilities: object; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
@@ -259,7 +259,19 @@ export function retrieveStoredResponse<R extends Resource = Resource>(
   }): PromiseLike<unknown> } },
   request: object,
   options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests'> & {
-    responseId: string; multiAgent?: boolean; signal?: AbortSignal;
+    responseId: string; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
+  },
+): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
+
+/** Read one streaming GET, with the target and starting position taken from the cursor. */
+export function resumeStoredResponse<R extends Resource = Resource>(
+  client: { responses: { retrieve(id: string, query: object, options: {
+    headers?: Record<string, string>; maxRetries: number; signal?: AbortSignal;
+    fetchOptions: { redirect: 'error' };
+  }): PromiseLike<unknown> } },
+  request: object,
+  options: Pick<ResponseReadOptions, 'retrievalInclude' | 'toolHistory' | 'mcpApprovalRequests'> & {
+    cursor: ResponseStreamCursor; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
@@ -272,7 +284,7 @@ export function cancelBackgroundResponse<R extends Resource = Resource,
   }): PromiseLike<unknown> } },
   request: B,
   options: Pick<ResponseReadOptions, 'toolHistory' | 'mcpApprovalRequests'> & {
-    responseId: string; multiAgent?: boolean; signal?: AbortSignal;
+    responseId: string; multiAgent?: boolean; beta?: boolean; signal?: AbortSignal;
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & {
   object: 'response'; store: true; background: true;

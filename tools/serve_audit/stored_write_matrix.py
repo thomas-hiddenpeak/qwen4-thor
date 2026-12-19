@@ -3,16 +3,18 @@ import argparse
 import csv
 import io
 import json
+from hashlib import sha256
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlencode
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tools.serve_audit import file_receipt_matrix as previous
 from tools.serve_audit.creation_recovery_matrix import (
-    CHAT, COLUMNS, EVIDENCE, METHODS, bound_record, require, sdk_index)
+    CHAT, COLUMNS, EVIDENCE, METHODS, STAGES, bound_record, fingerprint, require, sdk_index)
 
 DIRECTORY = 'serve-stored-write-matrix-20261218'
 WRITES = 'serve-stored-write-client-20261217'
@@ -1194,6 +1196,215 @@ def with_batch_receipts(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+BETA_RECOVERY = 'serve-sdk-beta-recovery-20261219'
+BETA_SUFFIX = '?beta=true'
+
+
+def _beta_inputs(evidence):
+    # Derive expected IDs and original bodies independently of the SDK traces.
+    wire = bound_record(evidence, STAGES['keyed'], 'observation.json.gz')['after']['business']
+    require(wire['status'] == 'PASS', 'Missing original Response wire data')
+    requests = {r['name']: r for r in wire['requests']}
+    original = {kind: json.loads(requests[kind+'-0']['body']) for kind in ('background', 'sse')}
+    stage = evidence/'serve-responses-sdk-business-20261128'
+    raw = (stage/'requests.json').read_bytes()
+    require(sha256(raw).hexdigest() == json.loads((stage/'business.json').read_bytes())[
+        'request_evidence_sha256'], 'Changed beta paging evidence')
+    page = next(c['reader'] for c in json.loads(raw) if c['reader']['beta'])
+    rid = page['requests'][2]['path'].split('/')[3]
+    cursor = page['pages'][0]['id']
+    require(page['pages'][0]['more'] and not page['pages'][1]['more']
+            and 'after='+cursor in page['requests'][3]['query'], 'Changed page cursor')
+    return original, wire['ids'], rid, cursor
+
+
+def _beta_cases():
+    for action in ('recover', 'stream', 'retrieve', 'project', 'cancel'):
+        for suffix in ('', '-multi', '-regular', '-redirect'):
+            yield action+suffix, action, '307' if suffix == '-redirect' else 'completed'
+    yield 'unconfirmed', 'recover', '409/'+UNKNOWN
+    yield 'not-found', 'retrieve', '404/object_not_found'
+    yield 'rate', 'recover', '429'
+    yield 'cancel-lost', 'cancel', 'disconnect'
+    for action in ('items', 'next'):
+        yield action, action, 'page'
+    for action in ('create', 'direct-cancel', 'compact', 'count', 'delete'):
+        yield action, action, 'disconnect' if action in ('create', 'delete') else '503'
+    for suffix in ('', '-zero', '-project', '-regular', '-multi'):
+        yield 'resume'+suffix, 'resume', 'completed'
+    yield 'resume-redirect', 'resume', '307'
+    yield 'resume-lost', 'resume', 'disconnect'
+    yield 'resume-not-found', 'resume', '404/object_not_found'
+    for suffix in ('-gap', '-truncated', '-foreign'):
+        yield 'resume'+suffix, 'resume', 'rejected'
+
+
+def _beta_attempt(name, action, attempt, inputs):
+    original, ids, page_id, cursor = inputs
+    rid = ids['sse' if action == 'resume' else 'background']
+    method, target, count, header, key, body = attempt
+    marked = action in ('recover', 'stream')
+    beta = not name.endswith('-regular')
+    multi = 'responses_multi_agent=v1' if name.endswith('-multi') else None
+    expected_key = 'original' if marked or action == 'create' else None
+    require((count, header, key) == ('0', multi, expected_key), 'Wrong retry count, beta header or key')
+    expected_method = 'POST'
+    expected_body = None
+    route = '/v1/responses'
+    query = [('beta', 'true')] if beta else []
+    if marked:
+        expected_body = dict(original['sse' if action == 'stream' else 'background'], q4t_replay_only=True)
+        operation = 'lookup'
+    elif action == 'create':
+        expected_body = original['background']
+        operation = 'single_write'
+    elif action in ('compact', 'count'):
+        route += '/compact' if action == 'compact' else '/input_tokens'
+        expected_body = dict(model=original['background']['model'], input=[dict(role='user', content='42')])
+        operation = 'single_write'
+    else:
+        route += '/{response_id}'
+        if action in ('cancel', 'direct-cancel'):
+            route += '/cancel'
+            operation = 'single_write' if action == 'direct-cancel' else 'cancel'
+        elif action == 'delete':
+            expected_method, operation = 'DELETE', 'single_write'
+        else:
+            expected_method, operation = 'GET', 'retrieve'
+            if action == 'resume':
+                operation = 'resume'
+                query.append(('stream', 'true'))
+                if name != 'resume':
+                    query.append(('starting_after', '0' if name == 'resume-zero' else '1'))
+            if action == 'project' or name == 'resume-project':
+                query += [('include[]', 'file_search_call.results'), ('include[]', 'web_search_call.results')]
+            elif action in ('items', 'next'):
+                operation = 'page'
+                route += '/input_items'
+                rid = page_id
+                query += [('limit', '1'), ('order', 'asc')]
+                if action == 'next':
+                    query.append(('after', cursor))
+    path, sep, raw = target.partition('?')
+    require(method == expected_method and path == '/gateway'+route.format(response_id=rid)
+            and bool(sep) == bool(query) and sorted(raw.split('&') if sep else []) ==
+            sorted(urlencode([kv]) for kv in query), 'Changed beta method, target or query')
+    require(fingerprint(body) == fingerprint(expected_body), 'Changed Response body or lookup marker')
+    return route+(BETA_SUFFIX if beta else ''), operation
+
+
+def beta_rows(evidence, clients):
+    versions = sdk_index(evidence)
+    require(set(versions) == clients.keys(), 'Missing beta SDK')
+    inputs = _beta_inputs(evidence)
+    with (evidence/METHODS).open(newline='') as source:
+        resources = {(r['sdk'], r['method'], '/v1'+r['path']): r['sdk_access']
+                     for r in csv.DictReader(source) if r['path'].startswith('/responses')}
+    cases = list(_beta_cases())
+    for sdk in versions:
+        node = sdk.startswith('node-')
+        modes = ('async_',) if node else ('sync', 'async_')
+        client = clients[sdk]
+        require(client.keys() == set(modes) | {'version'} and client['version'] == sdk.partition('-')[2],
+                'Wrong beta SDK or execution mode')
+        for mode in modes:
+            require(len(client[mode]) == len(cases), 'Incomplete beta controls')
+            for row, (name, action, expected) in zip(client[mode], cases):
+                case, access, outcome, attempts = row
+                if node and expected == '307':
+                    expected = 'redirect_error'
+                require(case == name and outcome == expected and len(attempts) == 1,
+                        'Changed beta case, outcome or attempts')
+                path, operation = _beta_attempt(name, action, attempts[0], inputs)
+                method = attempts[0][0]
+                sdk_access = resources.get((sdk, method, path))
+                generic = 'sdk_'+method.lower() if operation in ('page', 'single_write') else 'resource_query'
+                require(sdk_access in ('generic', 'resource') and
+                        access == ('resource' if sdk_access == 'resource' else generic), 'Wrong beta accessor')
+                result = {'completed': '200/completed', 'page': '200/page'}.get(outcome, outcome)
+                yield (method, path, sdk, access, operation+'_'+mode.rstrip('_'),
+                       'sse' if action in ('stream', 'resume') else 'json', name, 'offline_variant',
+                       len(attempts), attempts[0][2], result, BETA_RECOVERY)
+
+
+def _single_posts():
+    text = dict(input='42', model='q4t')
+    return {
+        'speech': ('/audio/speech', dict(text, voice='alloy')),
+        'transcriptions': ('/audio/transcriptions', 'multipart'),
+        'translations': ('/audio/translations', 'multipart'),
+        'batch': ('/batches/{batch_id}/cancel', None),
+        'chatkit': ('/chatkit/sessions/{session_id}/cancel', None),
+        'completions': ('/completions', dict(prompt='42', model='q4t')),
+        'decisions': ('/decisions', dict(text, questions=[
+            dict(type='predicate', name='check', instructions='True?')])),
+        'embeddings': ('/embeddings', dict(text, encoding_format='base64')),
+        'evals': ('/evals/{eval_id}/runs/{run_id}/cancel', None),
+        'moderations': ('/moderations', text),
+        'compact': ('/responses/compact', text),
+        'count': ('/responses/input_tokens', text),
+        'thread': ('/threads/{thread_id}/runs/{run_id}/cancel', None),
+        'cancel': ('/uploads/{upload_id}/cancel', None),
+        'complete': ('/uploads/{upload_id}/complete', dict(part_ids=['part_a'])),
+        'vector': ('/vector_stores/{vector_store_id}/file_batches/{batch_id}/cancel', None),
+        'search': ('/vector_stores/{vector_store_id}/search', dict(query='42')),
+    }
+
+
+def single_post_rows(evidence, clients):
+    """These are sender controls only. They do not establish server-side recovery."""
+    versions = sdk_index(evidence)
+    require(set(versions) == clients.keys(), 'Missing single POST SDK')
+    ids = dict(batch_id='batch_a', eval_id='eval_a', run_id='run_a', session_id='session_a',
+               thread_id='thread_a', upload_id='upload_a', vector_store_id='vs_a')
+    with (evidence/METHODS).open(newline='') as source:
+        resources = {(r['sdk'], r['path']): r['sdk_access'] for r in csv.DictReader(source)
+                     if r['method'] == 'POST'}
+    cases = [(action, path, payload, fault) for action, (path, payload) in _single_posts().items()
+             for fault in (307, 503, 'lost')]
+    for sdk in versions:
+        node = sdk.startswith('node-')
+        modes = ('async_',) if node else ('sync', 'async_')
+        client = clients[sdk]
+        require(client.keys() == set(modes) | {'version'} and client['version'] == sdk.partition('-')[2],
+                'Wrong single POST SDK or execution mode')
+        for mode in modes:
+            require(len(client[mode]) == len(cases), 'Missing single POST control')
+            for observed, (action, path, payload, fault) in zip(client[mode], cases):
+                name, access, case, outcome, attempts = observed
+                # Legacy evals.runs.cancel omits /cancel. Use a generic POST
+                # for the canonical path instead of attributing an alias to it.
+                entry = 'resource' if resources[sdk, path] == 'resource' else 'sdk_post'
+                expected = {307: 'redirect_error' if node else '307', 503: '503', 'lost': 'disconnect'}
+                require([name, access, case, outcome] == [action, entry, fault, expected[fault]],
+                        'Wrong POST fault or SDK accessor')
+                beta = ('assistants=v2' if action in ('thread', 'vector', 'search') else
+                        'chatkit_beta=v1' if action == 'chatkit' else None)
+                wire = ['POST', '/gateway/v1'+path.format(**ids), '0', beta, None, payload]
+                require(fingerprint(attempts) == fingerprint([wire]), 'Changed single POST attempt')
+                style = 'multipart' if payload == 'multipart' else 'empty' if payload is None else 'json'
+                yield ('POST', '/v1'+path, sdk, entry, 'single_write_'+mode.rstrip('_'),
+                       style, action+'-'+str(fault), 'offline_variant', 1, '0', outcome, BETA_RECOVERY)
+
+
+def with_beta_recovery(evidence=EVIDENCE, *, clients=None, posts=None):
+    prefix = with_batch_receipts(evidence)
+    require(prefix.encode() == (evidence/BATCH_RECEIPTS/'matrix.csv').read_bytes(),
+            'Published Batch recovery matrix changed')
+    if clients is None or posts is None:
+        data = bound_record(evidence, BETA_RECOVERY, 'results.json.gz')
+        if clients is None:
+            clients = data['new']
+        if posts is None:
+            posts = data['post']
+    stream = io.StringIO()
+    stream.write(prefix)
+    writer = csv.writer(stream, lineterminator='\n')
+    writer.writerows(beta_rows(evidence, clients))
+    writer.writerows(single_post_rows(evidence, posts))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1214,7 +1425,7 @@ if __name__ == '__main__':
     cli.add_argument('--check', action='store_true', help='Verify the entire published table')
     cli.add_argument('--method', type=str.upper)
     cli.add_argument('--source')
-    cli.add_argument('--access', choices=['resource', 'sdk_post', 'sdk_delete'])
+    cli.add_argument('--access', choices=['resource', 'resource_query', 'sdk_get', 'sdk_post', 'sdk_delete'])
     cli.add_argument('--sdk')
     cli.add_argument('--path')
     cli.add_argument('--operation')
@@ -1223,9 +1434,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_batch_receipts()
+    table = with_beta_recovery()
     if opts.check:
-        require((EVIDENCE/BATCH_RECEIPTS/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/BETA_RECOVERY/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

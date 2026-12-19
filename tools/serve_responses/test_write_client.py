@@ -67,6 +67,29 @@ class SingleWrite(unittest.TestCase):
                 single_write_client(source)
             send.assert_not_called()
 
+    def test_only_fixed_beta_write_targets_can_embed_queries(self):
+        for method, path in [('POST', '/responses'), ('DELETE', '/responses/resp_x'),
+                             ('POST', '/responses/compact'), ('POST', '/responses/input_tokens'),
+                             ('POST', '/responses/resp_x/cancel')]:
+            source, send = client()
+            req = options(method, path+'?beta=true')
+            single_write_client(source).request(str, req)
+            self.assertFalse(req.follow_redirects)
+            self.assertEqual(req.max_retries, 0)
+            send.assert_called_once()
+        for method, path, params in [
+                ('DELETE', '/responses', {}), ('PATCH', '/responses', {}),
+                ('POST', '/responses/resp_x', {}), ('POST', '/responses/a/cancel', {}),
+                ('POST', '/responses/resp_a%2Fb/cancel', {}), ('POST', '/batches', {}),
+                ('POST', '/responses?beta=true', {}), ('POST', '/responses', {'beta': 'false'}),
+                ('POST', '/responses?beta=false&', {}), ('POST', '/responses#frag', {})]:
+            source, send = client()
+            req = options(method, path+'?beta=true')
+            req.params = params
+            with self.assertRaisesRegex(ValueError, 'relative SDK'):
+                single_write_client(source).request(str, req)
+            send.assert_not_called()
+
     def test_no_read_retarget_or_unsupported_transport(self):
         for req in [options('GET'), options(path='https://other.invalid/'),
                     options(path='//other.invalid'), options(path='/x?arg=1'),

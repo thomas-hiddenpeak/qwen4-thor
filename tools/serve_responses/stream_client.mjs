@@ -3937,7 +3937,13 @@ function checkRecoveryBinding(resource, original, responseId) {
 
 async function* recoveryEvents(events, original, responseId) {
   for await (const event of events) {
-    if (snapshots.has(event?.type)) checkRecoveryBinding(event.response, original, responseId);
+    if (snapshots.has(event?.type) || terminals.has(event?.type)) {
+      // A rejected terminal must not advance a resumable cursor.
+      if (terminals.has(event.type) && event.response?.object !== 'response') {
+        throw new ResponseStreamProtocolError('Invalid stored Response identity', responseId);
+      }
+      checkRecoveryBinding(event.response, original, responseId);
+    }
     yield event;
   }
 }
@@ -3946,7 +3952,7 @@ function storedRequest(request, responseId) {
   if (!request || typeof request !== 'object' || Array.isArray(request) ||
       (request.store != null && request.store !== true) ||
       (request.stream != null && typeof request.stream !== 'boolean') ||
-      ['q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
+      ['beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'].some(k => Object.hasOwn(request, k))) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
   inferenceSettings(request, responseId);
@@ -3978,17 +3984,22 @@ function recoveryOptions(client, signal, responseId) {
   return { maxRetries: 0, signal, fetchOptions: { redirect: 'error' } };
 }
 
-function checkResponseTarget(client, path, responseId) {
+function responseAPI(client, path, responseId, beta = false) {
+  if (typeof beta !== 'boolean') {
+    throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
+  }
   // Ask the SDK for the unprojected target. Only selectors explicitly
   // validated by the caller below may be added to the GET request.
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
     throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);
   }
+  const named = beta && client.beta?.responses;
+  return { api: named || client.responses, named, query: beta && !named ? { beta: 'true' } : undefined };
 }
 
 /** Send one marked SDK lookup. Never recreate a missing resource or dispatch tools. */
-export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false,
+export async function recoverStoredResponse(client, request, { key, capabilities, multiAgent = false, beta,
   responseId, toolHistory, mcpApprovalRequests, signal } = {}) {
   const receipt = capabilities?.responses?.creation_receipt;
   if (receipt?.header !== 'Idempotency-Key' || receipt.requires_store !== true ||
@@ -4005,9 +4016,10 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   if (multiAgent) headers['OpenAI-Beta'] = 'responses_multi_agent=v1';
   const original = storedRequest(request, responseId);
   const checks = { request: original, responseId, toolHistory, mcpApprovalRequests };
-  checkResponseTarget(client, '/responses', responseId);
-  const reply = await client.responses.create({ ...original, q4t_replay_only: true },
-    { headers, ...recoveryOptions(client, signal, responseId) });
+  const { api, query } = responseAPI(client, '/responses', responseId, beta);
+  const options = { headers, ...recoveryOptions(client, signal, responseId) };
+  if (query) options.query = query;
+  const reply = await api.create({ ...original, q4t_replay_only: true }, options);
   const resource = original.stream
     ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
   recoveredResource(resource, original, responseId);
@@ -4950,8 +4962,7 @@ function knownResponse(client, request, { responseId, multiAgent = false,
   return { checks, options };
 }
 
-/** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
-export async function retrieveStoredResponse(client, request, params = {}) {
+function retrieval(client, request, params) {
   const { checks, options } = knownResponse(client, request, params);
   const { responseId } = checks;
   const { retrievalInclude = [] } = params;
@@ -4961,9 +4972,33 @@ export async function retrieveStoredResponse(client, request, params = {}) {
   const selectors = [...new Set(retrievalInclude)];
   checks.retrievalInclude = selectors;
   const query = selectors.length ? { include: [...selectors] } : {};
-  checkResponseTarget(client, `/responses/${responseId}`, responseId);
-  const reply = await client.responses.retrieve(responseId, query, options);
+  const route = responseAPI(client, `/responses/${responseId}`, responseId, params.beta);
+  return { checks, api: route.api, query: { ...query, ...route.query }, options };
+}
+
+/** One JSON GET. A pending response, retryable error or lost connection never initiates a write. */
+export async function retrieveStoredResponse(client, request, params = {}) {
+  const { checks, api, query, options } = retrieval(client, request, params);
+  const { responseId } = checks;
+  const reply = await api.retrieve(responseId, query, options);
   return readResponseResource(recoveredResource(reply, checks.request, responseId), checks);
+}
+
+/** One streaming GET from the last verified event. No re-creation or automatic retries. */
+export async function resumeStoredResponse(client, request, params = {}) {
+  const { cursor } = params;
+  if (!(cursor instanceof ResponseStreamCursor) || Object.hasOwn(params, 'responseId')) {
+    throw new ResponseStreamProtocolError('Expected a stored Response cursor');
+  }
+  const responseId = cursor.response_id;
+  const { checks, api, query, options } = retrieval(client, request, { ...params, responseId });
+  if (cursor.terminal || checks.request.stream !== true) {
+    throw new ResponseStreamProtocolError('Expected an unfinished streaming Response', responseId);
+  }
+  query.stream = true;
+  if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
+  const events = await api.retrieve(responseId, query, options);
+  return readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor });
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */
@@ -4974,8 +5009,10 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests);
-  checkResponseTarget(client, `/responses/${responseId}/cancel`, responseId);
-  const reply = await client.responses.cancel(responseId, options);
+  const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta);
+  if (query) options.query = query;
+  // The named beta resource takes header parameters before the SDK options.
+  const reply = await (named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options));
   return readResponseResource(recoveredResource(reply, original, responseId), checks);
 }
 

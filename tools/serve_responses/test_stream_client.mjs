@@ -4,7 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
-  recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+  recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
   lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
@@ -328,6 +328,63 @@ test('Chat metadata receipt preserves raw history selection and never falls back
     assert.deepEqual(await recoverStoredWrite(client, path + '?' + q, body, options), reply);
     assert.deepEqual(calls, [[path + '?' + q, { ...body, q4t_replay_only: true }, 0]]);
     assert.equal(client.buildURL, undefined);
+  }
+});
+
+test('resume uses one trusted unfinished cursor and never resends the body', async () => {
+  const body = {stream:true, input:'Q'};
+  const cursor = new ResponseStreamCursor('resp_a', 0);
+  const finished = new ResponseStreamCursor('resp_a');
+  await readResponseTerminal([{type:'response.completed', sequence_number:0,
+    response:{object:'response', id:'resp_a', status:'completed', output:[]}}], {cursor:finished});
+  const calls = [];
+  const client = {responses: {retrieve(...args) { calls.push(args); throw Error('lost'); }}};
+  for (const params of [{}, {cursor: {}}, {cursor: finished}, {cursor: new ResponseStreamCursor()},
+    {cursor: new ResponseStreamCursor('resp_a?beta=true')}, {cursor, responseId: 'resp_b'},
+    {cursor, beta: 'true'}, {cursor, multiAgent: 1}, {cursor, retrievalInclude: ['unknown']}]) {
+    await assert.rejects(resumeStoredResponse(client, body, params), ResponseStreamProtocolError);
+  }
+  await assert.rejects(resumeStoredResponse(client, {stream:false}, {cursor}), ResponseStreamProtocolError);
+  assert.equal(calls.length, 0);
+  await assert.rejects(resumeStoredResponse(client, body, {cursor, beta:true}), /lost/);
+  assert.deepEqual(calls, [['resp_a', {stream:true, starting_after:0, beta:'true'},
+    {maxRetries:0, signal:undefined, fetchOptions:{redirect:'error'}}]]);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
+test('beta routes keep the SDK options separate from the body and projection', async () => {
+  const body = { background: true, input: 'Q' };
+  const known = { responseId: 'resp_a' };
+  const projection = ['web_search_call.results'];
+  for (const [fn, params] of [[recoverStoredResponse, lookup],
+    [retrieveStoredResponse, {...known, retrievalInclude: projection}], [cancelBackgroundResponse, known]]) {
+    for (const [request, beta] of [[body, 1], [body, 'true'], [body, null],
+      [{...body, beta: true}, false], [{...body, betas: []}, true]]) {
+      await assert.rejects(fn({}, request, {...params, beta}), ResponseStreamProtocolError);
+    }
+    for (const named of [true, false]) {
+      const calls = [];
+      const send = (...args) => { calls.push(args); throw Error('lost'); };
+      const responses = {create: send, retrieve: send, cancel: send};
+      const client = named ? {beta: {responses}} : {responses};
+      const signal = new AbortController().signal;
+      await assert.rejects(fn(client, body, {...params, beta: true, multiAgent: true, signal}), /lost/);
+      assert.equal(calls.length, 1);
+      const options = calls[0].pop();
+      assert.equal(options.signal, signal);
+      assert.equal(options.headers['OpenAI-Beta'], 'responses_multi_agent=v1');
+      assert.equal(options.maxRetries, 0);
+      assert.equal(options.fetchOptions.redirect, 'error');
+      assert.deepEqual(options.query, named || fn === retrieveStoredResponse ? undefined : {beta: 'true'});
+      if (fn === retrieveStoredResponse) {
+        assert.deepEqual(calls[0], ['resp_a', {include: projection, ...(named ? {} : {beta: 'true'})}]);
+      } else if (fn === cancelBackgroundResponse) {
+        assert.deepEqual(calls[0], named ? ['resp_a', {}] : ['resp_a']);
+      } else {
+        assert.deepEqual(calls[0], [{...body, q4t_replay_only: true}]);
+      }
+    }
   }
 });
 
