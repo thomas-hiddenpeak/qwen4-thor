@@ -122,12 +122,17 @@ function toolPin(request, id, history, proposals) {
   if (Array.isArray(input)) {
     const sources = [];
     for (const [index, item] of input.entries()) {
-      if (programTypes.includes(item?.type)) {
+      if (item?.type === 'shell_call') {
+        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.environment, item.action]);
+      } else if (programTypes.includes(item?.type)) {
         // Program results may include complete video frames.
         sources.push([item.type, item.id, item.call_id]);
       } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
         'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
         sources.push(item);
+      } else if (typeof item?.call_id === 'string') {
+        // Bind consumed shell IDs and collisions without retaining result bodies.
+        sources.push([item.type, item.id, item.call_id]);
       }
     }
     if (sources.length) values.history = sources;
@@ -812,35 +817,86 @@ function shellContract(item) {
   return { parent, owner, count: commands.length, limit: limit ?? null, timed: timeout != null };
 }
 
-function shellHistory(input) {
-  const shells = new Map();
-  for (const row of Array.isArray(input) ? input : []) {
-    const call = row?.call_id;
-    if (typeof call === 'string' && ['shell_call', 'shell_call_output'].includes(row.type)) {
-      shells.set(call, row.type === 'shell_call' && !shells.has(call) ? shellContract(row) : null);
+function shellHistory(input, opaquePrefix) {
+  const calls = new Map(), pending = new Map(), other = new Set(), visible = new Set();
+  const items = Array.isArray(input) ? input : [];
+  const declared = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
+  const opened = new Set();
+  for (const [index, row] of items.entries()) {
+    if (opaqueTools(row, index)) {
+      // A gap can hide activity for earlier programs, never a later one's child.
+      opaquePrefix = true;
+      visible.clear();
+      pending.clear();
+      continue;
     }
+    const call = row?.call_id;
+    if (typeof call !== 'string') continue;
+    if (row.type === 'program') {
+      visible.add(call);
+      opened.add(call);
+    } else if (row.type === 'shell_call') {
+      let source = shellContract(row);
+      const parent = source?.parent;
+      if (calls.has(call) || !shortText(parent, 256) ||
+          (!opened.has(parent) && (declared.has(parent) || !opaquePrefix))) source = null;
+      calls.set(call, source);
+      if (source) pending.set(call, parent);
+    } else if (row.type === 'shell_call_output') {
+      calls.set(call, null);
+      pending.delete(call);
+    } else if (row.type !== 'program_output') other.add(call);
   }
-  return shells;
+  return { calls, pending, other, visible };
 }
 
 function checkShellPairs(output, catalog, declared, id, interrupted) {
+  const history = catalog.shells;
+  if (!history.pending.size && !output.some(t => ['shell_call', 'shell_call_output'].includes(t?.type))) return;
   const current = new Map(), consumed = new Set(), ended = new Set(catalog.endedPrograms);
+  const pending = new Map();
+  function register(call, parent) {
+    if (!pending.has(parent)) pending.set(parent, new Set());
+    pending.get(parent).add(call);
+  }
+  for (const [call, parent] of history.pending) register(call, parent);
+  const reserved = new Set([...history.other, ...catalog.priorPrograms, ...ended, ...declared]);
+  for (const item of output) {
+    if (item?.type !== 'shell_call' && item?.type !== 'shell_call_output' && typeof item?.call_id === 'string') {
+      reserved.add(item.call_id);
+    }
+    if (item?.caller?.type === 'program') reserved.add(item.caller.caller_id);
+  }
   for (const item of output) {
     const { type, call_id: call } = item ?? {};
-    if (type === 'program_output' && typeof call === 'string') ended.add(call);
+    if (type === 'program_output' && typeof call === 'string') {
+      if (item.status === 'completed' && pending.get(call)?.size) {
+        throw new ResponseStreamProtocolError('Program completed before shell result', id);
+      }
+      ended.add(call);
+    }
     if (type !== 'shell_call' && type !== 'shell_call_output') continue;
     if (item.status !== 'completed') {
       if (interrupted) continue;
       throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
     }
-    if (!shortText(call, 1024) || consumed.has(call)) {
+    if (!shortText(call, 256) || consumed.has(call) || reserved.has(call)) {
       throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
     }
     if (type === 'shell_call') {
-      if (current.has(call) || catalog.shells.has(call)) {
+      if (current.has(call) || history.calls.has(call)) {
         throw new ResponseStreamProtocolError('Duplicate hosted shell call', id);
       }
+      const { parent, owner } = shellSource(item);
+      // A resumed program retains its sealed environment.
+      if (catalog.shellEnv && (parent == null || declared.has(parent))) {
+        const { local, container } = catalog.shellEnv;
+        if (local !== (owner == null) || (container != null && container !== owner)) {
+          throw new ResponseStreamProtocolError('Shell environment differs from request', id);
+        }
+      }
       current.set(call, shellContract(item));
+      if (parent && owner) register(call, parent);
       continue;
     }
     consumed.add(call);
@@ -855,12 +911,13 @@ function checkShellPairs(output, catalog, declared, id, interrupted) {
       if (!parent || declared.has(parent)) {
         throw new ResponseStreamProtocolError('Missing hosted shell call', id);
       }
-      if (!catalog.shells.has(call) && !catalog.closed) continue; // Opaque prior turn.
-      source = catalog.shells.get(call);
+      if (!history.calls.has(call) && !catalog.closed && !history.visible.has(parent)) continue;
+      source = history.calls.get(call);
     }
     if (!source || source.parent !== parent) {
       throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
     }
+    pending.get(parent)?.delete(call);
     if (source.count !== item.output.length || source.limit !== (item.max_output_length ?? null) ||
         (!source.timed && item.output.some(r => r.outcome.type === 'timeout'))) {
       throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
@@ -2532,6 +2589,8 @@ class Catalog {
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
+    this.shells = shellHistory(input, !this.closed);
+    this.shellEnv = null;
     if (Array.isArray(input)) {
       if (input.some(opaqueTools)) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
@@ -2545,7 +2604,6 @@ class Catalog {
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
     this.execution = null;
     this.program = null;
-    this.shells = shellHistory(input);
     this.priorPrograms = new Set();
     this.endedPrograms = new Set();
     this.directOnly = true;
@@ -2592,8 +2650,10 @@ class Catalog {
       }
       if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
         this.containers.set('code_interpreter_call', tool.container);
-      } else if (tool?.type === 'shell' && tool.environment?.type === 'container_reference') {
-        this.containers.set('shell_call', tool.environment.container_id);
+      } else if (tool?.type === 'shell') {
+        const container = tool.environment?.type === 'container_reference' ? tool.environment.container_id : null;
+        this.shellEnv = { local: tool.environment?.type === 'local', container };
+        this.containers.set('shell_call', container);
       }
       if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
@@ -3140,7 +3200,15 @@ class Calls {
       }
       callIds.add(snapshot.call);
     };
-    const hasMcp = interrupted && resource.output.some(t => mcpTypes.includes(t?.type));
+    const shell = item => {
+      const { parent } = shellSource(item);
+      if (parent != null) requireParent(parent);
+      if (!this.catalog.permitsAction('shell_call', parent)) {
+        throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
+      }
+    };
+    const checkProgram = interrupted && resource.output.some(t =>
+      [...mcpTypes, 'shell_call', 'shell_call_output'].includes(t?.type));
     let direct = 0, matched = 0, managed = 0, pending = null;
     for (const [index, item] of resource.output.entries()) {
       // History has a single item ID namespace across messages and tools.
@@ -3150,7 +3218,7 @@ class Calls {
       }
       const row = this.rows.get(index);
       if (interrupted) {
-        if (hasMcp && programTypes.includes(item?.type)) {
+        if (checkProgram && programTypes.includes(item?.type)) {
           const snapshot = snapshotItem(item, id, this.catalog, this.projection);
           if (row && (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, snapshot)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)))) {
@@ -3160,6 +3228,10 @@ class Calls {
         }
         if (mcpTypes.includes(item?.type)) {
           this.interruptedMcp(row, item, directories, parents, receipts, id);
+        }
+        if (item?.type === 'shell_call' && item.status === 'completed') {
+          snapshotItem(item, id, this.catalog, this.projection);
+          shell(item);
         }
         // A later failure does not change the visibility of a completed tool.
         if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
@@ -3259,11 +3331,7 @@ class Calls {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
           }
         } else if (item.type === 'shell_call') {
-          const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
-          if (parent != null) requireParent(parent);
-          if (!this.catalog.permitsAction(item.type, parent)) {
-            throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
-          }
+          shell(item);
         } else if (hostedSearch.includes(item.type) || item.type === 'code_interpreter_call') {
           if (!this.catalog.permitsHosted(item.type, item.id, parents)) {
             throw new ResponseStreamProtocolError('Hosted call conflicts with request', id);
@@ -3795,7 +3863,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkProjection(resource, id);
   messages?.verifyPhases(resource.output, id);
   messages?.verify(resource, id, stored);
-  if (messages) checkContainerOwners(resource, id, calls?.catalog.shells);
+  if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
   if (calls) {
     checkFileCitations(resource, id);

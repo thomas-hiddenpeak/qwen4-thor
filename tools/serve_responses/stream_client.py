@@ -163,13 +163,19 @@ def _tool_pin(request, rid, history, proposals):
         sources = []
         for index, item in enumerate(inputs):
             kind = _field(item, 'type')
-            if kind in _PROGRAM_TYPES:
+            if kind == 'shell_call':
+                sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
+                                _field(item, 'caller'), _field(item, 'environment'), _field(item, 'action')))
+            elif kind in _PROGRAM_TYPES:
                 # Program results may include complete video frames.
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
             elif (_opaque_tools(item, index) or kind in
                   (*_SEARCH_TYPES, 'additional_tools', 'mcp_list_tools', 'mcp_approval_request',
                    'mcp_approval_response', 'compaction')):
                 sources.append(item)
+            elif isinstance(_field(item, 'call_id'), str):
+                # Bind consumed shell IDs and collisions without retaining result bodies.
+                sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
         if sources:
             values['history'] = sources
     if proposals is not None:
@@ -909,6 +915,10 @@ def _shell_source(item):
     return parent, owner
 
 
+def _shell_limit(n):
+    return n is None or (type(n) in (int, float) and 0 <= n <= 2**31 - 1 and int(n) == n)
+
+
 def _shell_contract(item):
     # Freeze only the constraints needed for a result, never the command text.
     parent, owner = _shell_source(item)
@@ -918,27 +928,74 @@ def _shell_contract(item):
     if (not _short_text(owner, 1024) or not isinstance(commands, (tuple, list))
             or not 1 <= len(commands) <= 64 or _field(item, 'status') not in (None, 'completed')
             or not all(c == '' or _short_text(c, 65536) for c in commands)
-            or any(n is not None and (not _valid_sequence(n) or n > 2**31 - 1) for n in (limit, timeout))):
+            or not _shell_limit(limit) or not _shell_limit(timeout)):
         return None
     return parent, owner, len(commands), limit, timeout is not None
 
 
-def _shell_history(items):
-    # Remember consumed and ambiguous IDs so an opaque prefix cannot revive them.
-    history = {}
-    for item in items if isinstance(items, (list, tuple)) else ():
-        kind, call = _field(item, 'type'), _field(item, 'call_id')
-        if isinstance(call, str) and kind in ('shell_call', 'shell_call_output'):
-            history[call] = _shell_contract(item) if kind == 'shell_call' and call not in history else None
-    return history
+class _ShellHistory:
+    """Track only what an ordered, possibly partial input proves."""
+
+    def __init__(self, items, opaque_prefix):
+        self.calls, self.pending = {}, {}
+        self.other, self.visible = set(), set()
+        if not isinstance(items, (list, tuple)):
+            return
+        declared = {_field(t, 'call_id') for t in items if _field(t, 'type') == 'program'
+                    and isinstance(_field(t, 'call_id'), str)}
+        opened = set()
+        for index, item in enumerate(items):
+            if _opaque_tools(item, index):
+                # A gap can contain a result or an extra child for prior
+                # programs, never a child of a program declared later.
+                opaque_prefix = True
+                self.visible.clear()
+                self.pending.clear()
+                continue
+            kind, call = _field(item, 'type'), _field(item, 'call_id')
+            if not isinstance(call, str):
+                continue
+            if kind == 'program':
+                self.visible.add(call)
+                opened.add(call)
+            elif kind == 'shell_call':
+                source = _shell_contract(item)
+                parent = source[0] if source else None
+                if (call in self.calls or not _short_text(parent, 256) or
+                        (parent not in opened and (parent in declared or not opaque_prefix))):
+                    source = None
+                self.calls[call] = source
+                if source:
+                    self.pending[call] = parent
+            elif kind == 'shell_call_output':
+                self.calls[call] = None
+                self.pending.pop(call, None)
+            elif kind != 'program_output':
+                self.other.add(call)
 
 
 def _check_shell_pairs(output, catalog, declared, rid, interrupted):
+    history = catalog.shells
+    if not history.pending and not any(_field(t, 'type') in ('shell_call', 'shell_call_output') for t in output):
+        return
     current, consumed = {}, set()
     ended = set(catalog.ended_programs)
+    pending = {}
+    for call, parent in history.pending.items():
+        pending.setdefault(parent, set()).add(call)
+    reserved = history.other | catalog.prior_programs | ended | declared
+    for item in output:
+        kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if kind not in ('shell_call', 'shell_call_output') and isinstance(call, str):
+            reserved.add(call)
+        parent, _ = _shell_source(item)
+        if isinstance(parent, str):
+            reserved.add(parent)
     for item in output:
         kind, call = _field(item, 'type'), _field(item, 'call_id')
         if kind == 'program_output' and isinstance(call, str):
+            if _field(item, 'status') == 'completed' and pending.get(call):
+                raise ResponseStreamProtocolError('Program completed before shell result', rid)
             ended.add(call)
         if kind not in ('shell_call', 'shell_call_output'):
             continue
@@ -946,12 +1003,20 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             if interrupted:
                 continue
             raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
-        if not _short_text(call, 1024) or call in consumed:
+        if not _short_text(call, 256) or call in consumed or call in reserved:
             raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
         if kind == 'shell_call':
-            if call in current or call in catalog.shells:
+            if call in current or call in history.calls:
                 raise ResponseStreamProtocolError('Duplicate hosted shell call', rid)
+            parent, owner = _shell_source(item)
+            # A resumed program retains its sealed environment.
+            if catalog.shell_env and (parent is None or parent in declared):
+                local, container = catalog.shell_env
+                if local != (owner is None) or (container is not None and container != owner):
+                    raise ResponseStreamProtocolError('Shell environment differs from request', rid)
             current[call] = _shell_contract(item)
+            if parent and owner:
+                pending.setdefault(parent, set()).add(call)
             continue
         consumed.add(call)
         parent, _ = _shell_source(item)
@@ -964,11 +1029,13 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             # dispatch. A new or already ended parent cannot own such a result.
             if not parent or parent in declared:
                 raise ResponseStreamProtocolError('Missing hosted shell call', rid)
-            if call not in catalog.shells and not catalog.closed:
+            if call not in history.calls and not catalog.closed and parent not in history.visible:
                 continue  # Unavailable prior turn, e.g. previous_response_id.
-            source = catalog.shells.get(call)
+            source = history.calls.get(call)
         if source is None or source[0] != parent:
             raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+        if parent in pending:
+            pending[parent].discard(call)
         _, _, count, limit, timed = source
         rows = _field(item, 'output')
         if (len(rows) != count or _field(item, 'max_output_length') != limit
@@ -1646,7 +1713,7 @@ def _shell_row(value, rid):
 def _shell_output(item, rid):
     rows, limit, status = (_field(item, k) for k in ('output', 'max_output_length', 'status'))
     if (not isinstance(rows, list) or len(rows) > 64 or (not rows and status == 'completed')
-            or (limit is not None and (not _valid_sequence(limit) or limit > 2**31 - 1))):
+            or not _shell_limit(limit)):
         raise ResponseStreamProtocolError('Invalid shell output', rid)
     remaining, digests = 65536, []
     for value in rows:
@@ -1927,9 +1994,9 @@ def _hosted_identity(item, kind, rid):
             env = _field(item, 'environment')
             for key in ('max_output_length', 'timeout_ms'):
                 limit = _field(_field(item, 'action'), key)
-                if limit is not None and (not _valid_sequence(limit) or limit > 2**31 - 1):
+                if not _shell_limit(limit):
                     raise ResponseStreamProtocolError('Invalid shell action limit', rid)
-                fields += (str(limit),)
+                fields += (str(int(limit)) if limit is not None else 'None',)
             fields += (_field(env, 'type'),)
             if fields[-1] == 'container_reference':
                 fields += (_field(env, 'container_id'),)
@@ -2861,6 +2928,8 @@ class _Catalog:
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
+        self.shells = _ShellHistory(inputs, not self.closed)
+        self.shell_env = None
         if not isinstance(tools, (tuple, list)):
             tools = ()
         if isinstance(inputs, (tuple, list)):
@@ -2880,7 +2949,6 @@ class _Catalog:
                        if family != 'mcp'}
         self.execution = None
         self.program = None
-        self.shells = _shell_history(inputs)
         self.prior_programs = set()
         self.ended_programs = set()
         self.direct_only = True
@@ -2937,8 +3005,10 @@ class _Catalog:
                     self.containers['code_interpreter_call'] = owner
             elif kind == 'shell':
                 env = _field(tool, 'environment')
-                if _field(env, 'type') == 'container_reference':
-                    self.containers['shell_call'] = _field(env, 'container_id')
+                local = _field(env, 'type') == 'local'
+                owner = _field(env, 'container_id') if _field(env, 'type') == 'container_reference' else None
+                self.shell_env = local, owner
+                self.containers['shell_call'] = owner
             if kind in ('apply_patch', 'local_shell', 'shell', 'code_interpreter'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
@@ -3488,7 +3558,15 @@ class _Calls:
                 parents.remove(call)
             call_ids.add(call)
 
-        has_mcp = interrupted and any(_field(t, 'type') in _MCP_TYPES for t in output)
+        def shell(item):
+            parent, _ = _shell_source(item)
+            if parent is not None:
+                require_parent(parent)
+            if not self.catalog.permits_action('shell_call', parent):
+                raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
+
+        check_program = interrupted and any(_field(t, 'type') in (*_MCP_TYPES, 'shell_call', 'shell_call_output')
+                                            for t in output)
         direct = managed = 0
         pending = None
         for index, item in enumerate(output):
@@ -3501,7 +3579,7 @@ class _Calls:
             row = self.rows.get(index)
             if interrupted:
                 kind = _field(item, 'type')
-                if has_mcp and kind in _PROGRAM_TYPES:
+                if check_program and kind in _PROGRAM_TYPES:
                     snapshot = _snapshot_item(item, response_id, self.catalog, self.projection)
                     if row and (not row.get('snapshot') or any(
                             row.get(k, snapshot) != snapshot for k in ('start', 'done'))):
@@ -3509,6 +3587,9 @@ class _Calls:
                     program(snapshot)
                 if kind in _MCP_TYPES:
                     self._interrupted_mcp(row or {}, item, directories, parents, receipts, response_id)
+                if kind == 'shell_call' and _field(item, 'status') == 'completed':
+                    _snapshot_item(item, response_id, self.catalog, self.projection)
+                    shell(item)
                 # A later failure does not change the visibility of a completed tool.
                 if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
                                              'multi_agent_call', 'multi_agent_call_output'):
@@ -3609,12 +3690,7 @@ class _Calls:
                             or (self.single and direct > 1)):
                         raise ResponseStreamProtocolError('Client action conflicts with request', response_id)
                 elif kind == 'shell_call':
-                    caller = _field(item, 'caller')
-                    parent = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else None
-                    if parent is not None:
-                        require_parent(parent)
-                    if not self.catalog.permits_action(kind, parent):
-                        raise ResponseStreamProtocolError('Shell call conflicts with request', response_id)
+                    shell(item)
                 elif kind in (*_HOSTED_SEARCH, 'code_interpreter_call'):
                     if not self.catalog.permits_hosted(kind, identifier, parents):
                         raise ResponseStreamProtocolError('Hosted call conflicts with request', response_id)
@@ -4321,7 +4397,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if messages is not None:
         messages.verify_phases(output, response_id)
         messages.verify(resource, response_id, stored=stored)
-        _check_container_owners(resource, response_id, calls.catalog.shells if calls else {})
+        _check_container_owners(resource, response_id, calls.catalog.shells.calls if calls else {})
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
         _check_file_citations(resource, response_id)

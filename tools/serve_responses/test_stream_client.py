@@ -3563,6 +3563,10 @@ class HostedCallTests(unittest.TestCase):
                  dict(type='code_interpreter', allowed_callers=['programmatic'])]
         self.request.update(input='go', max_tool_calls=2, tools=tools, tool_choice=program)
         child = dict(shell, caller=dict(type='program', caller_id='run'))
+        # Omitted environment selects a hosted workspace, even for program children.
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(run, child)
+        tools[1]['environment'] = dict(type='local')
         self.assertIs(self.read(run, child), self.response)
         self.assertIs(self.read(run, python), self.response)
         for items in ([run, shell], [child], [python], [run, dict(python, id='ci_direct')],
@@ -5037,6 +5041,78 @@ class ExecutionReceipts(unittest.TestCase):
         for items in ([parent, result, end], [result, parent, end], [end, result]):
             with self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(dict(opaque, output=items), request=dict(previous_response_id='r0'))
+
+    def test_visible_program_history_orders_and_settles_commands(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller, action=dict(self.action, timeout_ms=50.0, max_output_length=3.0))
+        result = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        ref = dict(type='item_reference', id='unknown')
+        other = dict(call, call_id='other')
+        opaque = dict(previous_response_id='r0')
+
+        def read(items, output, **extra):
+            return read_response_resource(dict(self.end, output=output, **extra), request=dict(input=items, **extra))
+
+        for items, output in [([call], [result]), ([call, parent], [result, end]),
+                              ([ref, parent, other], [result, end]), ([parent, call], [end]),
+                              ([parent, call], [dict(result, call_id='other'), end]),
+                              ([parent, call], [dict(result, call_id='run'), end]),
+                              ([ref, parent, call, other], [result, end]),
+                              ([parent, call, dict(type='function_call', call_id='c')], [result, end])]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(items, output)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read([parent, call], [dict(result, call_id='other'), end], **opaque)
+        read([parent, call], [result, end])
+        read([parent, ref], [result, end])
+        read([parent, call], [dict(end, status='incomplete', result='{"error":"program_call_budget_exhausted"}')])
+        for limit in (True, -1, 1.5, 2**31):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read([parent, dict(call, action=dict(self.action, timeout_ms=limit))], [result, end])
+
+    def test_shell_owners_survive_late_failure(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call, item = dict(self.call, caller=caller), dict(self.item, caller=caller)
+        request = dict(input='go', tools=[dict(type='programmatic_tool_calling'),
+                                          dict(type='shell', allowed_callers=['programmatic'])])
+        failed = dict(self.end, status='failed', error=dict(code='server_error', message='failed'))
+        self.assertIs(read_response_resource(failed, request=self.request), failed)
+        for rows in ([call, item], [call, item, parent],
+                     [parent, dict(call, call_id='run'), dict(item, call_id='run')]):
+            cursor = ResponseStreamCursor('r', 8)
+            event = dict(type='response.failed', sequence_number=9, response=dict(failed, output=rows))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([event], request=request, cursor=cursor)
+            self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 8))
+        for env in (dict(type='local'), dict(type='container_reference', container_id='wrong')):
+            for resource in (self.end, failed):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(resource, request=dict(input='go', tools=[dict(type='shell', environment=env)]))
+
+    def test_cursor_binds_shell_history_and_consumption(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call, result = dict(self.call, caller=caller), dict(self.item, caller=caller)
+        saved = dict(self.end, output=[result])
+        request = dict(input=[parent, call])
+        created = dict(type='response.created', sequence_number=0, response=dict(id='r'))
+        for previous in ([parent, call], [parent, call, result],
+                         [parent, dict(call, action=dict(self.action, max_output_length=8))],
+                         [parent, dict(call, action=dict(self.action, commands=['other', 'two']))]):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([created], request=dict(input=previous), cursor=cursor)
+            def resume():
+                return read_response_terminal([], request=request, cursor=cursor, retrieve_stored=lambda _: saved)
+            if previous == request['input']:
+                self.assertIs(resume(), saved)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                    resume()
+            self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 0))
 
     def test_shell_command_pair_and_character_budget(self):
         read_response_resource(self.end, request=self.request)

@@ -474,6 +474,8 @@ of an earlier dispatch. Pass the original request and, for referenced items,
 the trusted local tool history. The readers check the visible parent, call ID,
 command count, output limit and whether a timeout was possible. A prior turn
 hidden behind a response ID cannot prove the original command or its limits.
+The current declaration controls new programs and direct calls. Omitting the
+environment selects a hosted workspace. A prior program keeps its sealed one.
 On a mismatch, retain the last safe cursor and inspect the stored response
 by ID. Do not repeat the command to reconstruct a receipt.
 
@@ -624,6 +626,10 @@ Partial calls in unsuccessful responses are for diagnostics.
 Reuse the same cursor after a disconnect. It keeps a digest of the tool
 declarations, choice, call limits, visible tool history and MCP approvals.
 Restore the original request and trusted local history before retrying.
+A cursor now binds visible call IDs, shell actions and consumption in order.
+If an older cursor no longer matches, keep its original reader for that
+operation or retrieve the full resource by ID and reconcile the original
+events. Keep the old cursor intact.
 A numeric position alone cannot recover the digest. Native responses must
 echo the explicit selection and limits. See [recovery checks](../../docs/evidence/serve-tool-policy-resume-20261216/README.md).
 

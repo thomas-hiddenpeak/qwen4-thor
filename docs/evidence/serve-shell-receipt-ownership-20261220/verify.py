@@ -100,6 +100,42 @@ def fixtures():
                     ('count', dict(call, action=dict(call['action'], commands=['one', 'two']))),
                     ('limit', dict(call, action=dict(call['action'], max_output_length=99)))):
                 add('prior-' + key, dict(body, input=[parent, item]), resumed, 'answer', True)
+        # Independent-review counterexamples. Keep histories and terminal
+        # inventories consistent with the events supplied for every suffix.
+        if tag == 'direct':
+            local = dict(body, tools=[dict(type='shell', environment=dict(type='local'))])
+            add('explicit-local', local, typed(frames, []), 'answer', True)
+            changed = dict(body, tools=[dict(type='shell', environment=dict(
+                type='container_reference', container_id='other'))])
+            failure = typed(frames, [])
+            failure[-1]['type'] = 'response.failed'
+            failure[-1]['response'].update(status='failed', completed_at=None,
+                                           error=dict(code='server_error', message='fixture'))
+            add('failed-owner', changed, failure, 'failed', True)
+            # The old reader already saw this container conflict on item.added.
+            for path in ('stream', 'stream-beta', 'lookup'):
+                cases['failed-owner/' + path]['old'] = 'rejected'
+        else:
+            changed = deepcopy(body)
+            changed['tools'][1]['environment'] = dict(type='container_reference', container_id='other')
+            add('new-program-owner', changed, typed(frames, []), 'answer', True)
+            add('sealed-workspace', dict(changed, input=[parent, call]), resumed, 'answer')
+            add('parent-after-child', dict(body, input=[call, parent]), resumed, 'answer', True)
+            add('missing-child', dict(body, input=[parent, call]), typed(frames, [0, 1, 2]), 'answer', True)
+            add('exact-integer', dict(body, input=[parent, dict(call, action=dict(call['action'], timeout_ms=50.0))]),
+                resumed, 'answer')
+            duplicate = typed(frames, [])
+            for event in duplicate:
+                if event.get('output_index') in (1, 2) and 'item' in event:
+                    event['item']['call_id'] = parent['call_id']
+            for item in duplicate[-1]['response']['output'][1:3]:
+                item['call_id'] = parent['call_id']
+            add('parent-id-reused', body, duplicate, 'answer', True)
+            orphan = typed(frames, [0, 3])
+            orphan[-1]['type'] = 'response.failed'
+            orphan[-1]['response'].update(status='failed', completed_at=None,
+                                         error=dict(code='server_error', message='fixture'))
+            add('failed-parent', body, orphan, 'failed', True)
     return cases
 
 
@@ -132,8 +168,8 @@ def verify(results):
     assert {p for p, digest in proof['files'].items() if prior['files'][p] != digest} == set(proof['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
-    assert len(cases) == 126 and sum(c['old'] != c['new'] for c in cases.values()) == 63
-    assert sum(c['beta'] for c in cases.values()) == 54
+    assert len(cases) == 189 and sum(c['old'] != c['new'] for c in cases.values()) == 109
+    assert sum(c['beta'] for c in cases.values()) == 81
     assert set(results) == {'old', 'new'}
     for version, clients in results.items():
         assert set(clients) == set(TAGS)
@@ -148,10 +184,10 @@ def verify(results):
                     state = c[version]
                     terminal = path in ('numeric', 'stream') and state != 'rejected'
                     position = None if path == 'get' else c['after'] if path == 'numeric' else 1
-                    reads = [True, False] if path == 'lookup' else [path != 'get']
+                    reads = [True, False] if path == 'lookup' and key != 'failed-owner/lookup' else [path != 'get']
                     expected = [reads, state, terminal, c['last'] if terminal else position]
                     assert row == expected, (version, tag, mode, key, row, expected)
-    print('1260 pairs, 630 corrected, 630 preserved, 540 beta, 180 same-ID lookups')
+    print('1890 pairs, 1090 corrected, 800 preserved, 810 beta, 260 same-ID lookups')
 
 
 if __name__ == '__main__':

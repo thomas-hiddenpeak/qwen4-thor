@@ -3695,6 +3695,9 @@ test('hosted selection checks callers and web aliases', () => {
     { type: 'code_interpreter', allowed_callers: ['programmatic'] }];
   Object.assign(request, { input: 'go', max_tool_calls: 2, tools, tool_choice: program });
   const child = { ...shell, caller: { type: 'program', caller_id: 'run' } };
+  // Omitted environment selects a hosted workspace, even for program children.
+  assert.throws(() => read(run, child), ResponseStreamProtocolError);
+  tools[1].environment = { type: 'local' };
   assert.equal(read(run, child), response);
   assert.equal(read(run, python), response);
   for (const items of [[run, shell], [child], [python], [run, { ...python, id: 'ci_direct' }],
@@ -4663,6 +4666,76 @@ test('only a prior unsettled program dispatch can omit the shell call', () => {
   }
   for (const output of [[parent, item, end], [item, parent, end], [end, item]]) {
     assert.throws(() => readResponseResource({ ...resumed, output }, { request: opaque }), ResponseStreamProtocolError);
+  }
+});
+
+test('visible program history orders and settles commands', () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  item.caller = call.caller = { type: 'program', caller_id: 'run' };
+  const end = { type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' };
+  const ref = { type: 'item_reference', id: 'unknown' };
+  const other = { ...call, call_id: 'other' };
+  const read = (input, output, extra = {}) => readResponseResource({ ...response, output, ...extra },
+    { request: { input, ...extra } });
+  for (const [input, output] of [[[call], [item]], [[call, parent], [item, end]],
+    [[ref, parent, other], [item, end]], [[parent, call], [end]],
+    [[parent, call], [{ ...item, call_id: 'other' }, end]], [[parent, call], [{ ...item, call_id: 'run' }, end]],
+    [[ref, parent, call, other], [item, end]],
+    [[parent, call, { type: 'function_call', call_id: 'c' }], [item, end]]]) {
+    assert.throws(() => read(input, output), ResponseStreamProtocolError);
+  }
+  assert.throws(() => read([parent, call], [{ ...item, call_id: 'other' }, end],
+    { previous_response_id: 'r0' }), ResponseStreamProtocolError);
+  read([parent, call], [item, end]);
+  read([parent, ref], [item, end]);
+  read([parent, call], [{ ...end, status: 'incomplete', result: '{"error":"program_call_budget_exhausted"}' }]);
+  for (const limit of [true, -1, 1.5, 2 ** 31]) {
+    const invalid = { ...call, action: { ...call.action, timeout_ms: limit } };
+    assert.throws(() => read([parent, invalid], [item, end]), ResponseStreamProtocolError);
+  }
+});
+
+test('shell owners survive late failure', async () => {
+  const { request, response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  const caller = { type: 'program', caller_id: 'run' };
+  const c = { ...call, caller }, o = { ...item, caller };
+  const program = { input: 'go', tools: [{ type: 'programmatic_tool_calling' },
+    { type: 'shell', allowed_callers: ['programmatic'] }] };
+  const failed = { ...response, status: 'failed', error: { code: 'server_error', message: 'failed' } };
+  assert.equal(readResponseResource(failed, { request }), failed);
+  for (const output of [[c, o], [c, o, parent],
+    [parent, { ...c, call_id: 'run' }, { ...o, call_id: 'run' }]]) {
+    const cursor = new ResponseStreamCursor('r', 8);
+    const event = { type: 'response.failed', sequence_number: 9, response: { ...failed, output } };
+    await assert.rejects(readResponseTerminal([event], { request: program, cursor }), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, 8]);
+  }
+  for (const environment of [{ type: 'local' }, { type: 'container_reference', container_id: 'wrong' }]) {
+    for (const resource of [response, failed]) {
+      assert.throws(() => readResponseResource(resource,
+        { request: { input: 'go', tools: [{ type: 'shell', environment }] } }), ResponseStreamProtocolError);
+    }
+  }
+});
+
+test('cursor binds shell history and consumption', async () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  item.caller = call.caller = { type: 'program', caller_id: 'run' };
+  const saved = { ...response, output: [item] };
+  const request = { input: [parent, call] };
+  const created = { type: 'response.created', sequence_number: 0, response: { id: 'r' } };
+  for (const input of [request.input, [parent, call, item],
+    [parent, { ...call, action: { ...call.action, max_output_length: 8 } }],
+    [parent, { ...call, action: { ...call.action, commands: ['other', 'two'] } }]]) {
+    const cursor = new ResponseStreamCursor('r');
+    await assert.rejects(readResponseTerminal([created], { request: { input }, cursor }), /before a terminal/);
+    const resume = () => readResponseTerminal([], { request, cursor, retrieveStored: () => saved });
+    if (input === request.input) assert.equal(await resume(), saved);
+    else await assert.rejects(resume(), /changed/);
+    assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, 0]);
   }
 });
 
