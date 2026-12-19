@@ -1,0 +1,8 @@
+[PASS] file_source_google_export_plans_preserve_identity_and_resource_key
+[PASS] file_source_explicit_exports_and_unrelated_urls_stay_intact
+[PASS] file_source_google_url_rejects_credentials_and_ambiguous_keys
+[PASS] file_source_inline_identity_and_chat_restriction
+[PASS] file_source_binary_signatures_override_google_shortcut_metadata
+[PASS] file_source_google_shortcut_requires_matching_type_and_fetch_policy
+[PASS] file_source_shortcut_byte_budget_and_control_cancel_before_fetch
+7 tests, 7 passed, 0 failed, 0 skipped

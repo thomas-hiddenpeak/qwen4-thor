@@ -1355,6 +1355,125 @@ Q4T_TEST(responses_program_api_batch_sheet_prompt_origin) {
   return true;
 }
 
+Q4T_TEST(responses_program_api_batch_remote_after_proof) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto options = std::make_shared<FileExpansionOptions>();
+  // No network IO. Reaching the unchanged destination check proves that a
+  // known-good history got past replay. The real fetch uses the Thor fixture.
+  options->fetch.public_networks = false;
+  options->fetch.allowed_hosts = {"files.invalid"};
+  config.file_inputs = options;
+  const BinaryAccess access{Access().scope, Access().deadline, {}};
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  Set(&req, "model", String(config.model));
+  const auto first = Pending(objects, req, kProgramReadsSheet);
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+  for (const auto& item : first.GetArray("output")->array)
+    items.array.push_back(item);
+  items.array.push_back(SheetResult(first));
+  Set(&req, "input", items);
+  ResponsesExecution second(objects);
+  std::string wire, shortcut;
+  FileSheetStep step;
+  Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+            Ok(second.NextFileSheet(config, &step)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                        config)));
+  Json intermediate;
+  Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+  items.array.push_back(intermediate.GetArray("output")->array.at(0));
+  items.array.push_back(SheetAnswer(first, intermediate));
+  Q4T_CHECK(q4t::io::EncodeBase64(
+      R"({"url":"https://docs.google.com/document/d/fixture/edit"})", 1024,
+      &shortcut));
+  for (const auto& part :
+       {Object({{"type", String("input_file")},
+                {"file_url", String("https://denied.invalid/doc.txt")}}),
+        Object({{"type", String("input_image")},
+                {"image_url", String("https://denied.invalid/image.png")}}),
+        Object({{"type", String("input_file")},
+                {"filename", String("test.gdoc")},
+                {"file_data", String(shortcut)}})}) {
+    Set(&items.array.back(), "output", Array({part}));
+    Set(&req, "input", items);
+    const auto field = part.Has("file_url")    ? "file_url"
+                       : part.Has("image_url") ? "image_url"
+                                               : "file_data";
+    const auto param = std::string("input[5].output[0].") + field;
+    BatchInputRow row;
+    row.line = 1;
+    row.custom_id = "network";
+    row.body = req;
+    BatchPreparedInput batch;
+    Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+        access, "batch_network", "/v1/responses", row, config, &batch)));
+    const auto checkpoint =
+        batch.inline_input.IsNull()
+            ? Object(
+                  {{"input_snapshots",
+                    Array({Object(
+                        {{"snapshot", InputSnapshotReference(batch.reference)},
+                         {"binding_sha256", String(batch.binding_sha256)}})})}})
+            : Object({{"prepared_inline", batch.inline_input}});
+    Json frozen;
+    Q4T_CHECK(Ok(BatchPreparation(objects).Read(
+        access, "batch_network", "/v1/responses", row, checkpoint, &frozen)));
+    for (int mode : {0, 1, 2, 3}) {
+      auto copy = frozen;
+      if (mode == 1)
+        std::erase_if(copy.object, [](const auto& f) {
+          return f.first == "batch_fetch_sha256";
+        });
+      auto current = config;
+      if (mode == 2) {
+        auto changed = std::make_shared<FileExpansionOptions>(*options);
+        changed->fetch.max_redirects = 0;
+        current.file_inputs = changed;
+      }
+      ResponsesExecution execution(objects);
+      Q4T_CHECK(Ok(execution.RestoreInputs(copy, current, Access(), 46, nullptr,
+                                           &row.body)) &&
+                execution.PendingProgramReplay() &&
+                Ok(execution.NextFileSheet(current, &step)));
+      const auto proof = execution.CompleteFileSheet(
+          step,
+          mode == 0
+              ? R"({"summary":"different","headers":["metric","methods"]})"
+              : kProgramSheet,
+          "stop", 237, 22, current);
+      Q4T_CHECK(!execution.Prepared() && !execution.Begun());
+      if (mode == 3) {
+        if (proof.http_status != 403) Ok(proof);
+        Q4T_CHECK(proof.http_status == 403 &&
+                  proof.code == "file_fetch_target_denied" &&
+                  proof.value.GetString("param") == param);
+      } else {
+        Q4T_CHECK(
+            proof.http_status == 400 && proof.code == "invalid_program_state" &&
+            proof.value.GetString("param") == (mode == 0 ? "input[4]" : param));
+      }
+    }
+    auto prior = items;
+    Set(&prior.array[3], "output", Array({part}));
+    Set(&row.body, "input", prior);
+    BatchPreparedInput invalid;
+    const auto rejected = BatchPreparation(objects).Prepare(
+        access, "batch_network", "/v1/responses", row, config, &invalid);
+    Q4T_CHECK(rejected.http_status == 400 &&
+              rejected.code == "invalid_program_state" &&
+              rejected.value.GetString("param") ==
+                  std::string("input[3].output[0].") + field);
+    BatchPreparation(objects).Published(access, &batch, false);
+  }
+  return true;
+}
+
 Q4T_TEST(responses_program_api_batch_file_after_proof) {
   Fixture f;
   auto config = Config();

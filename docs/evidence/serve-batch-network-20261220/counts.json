@@ -1,0 +1,27 @@
+{
+  "steps": [
+    {
+      "role": "before",
+      "requests": [],
+      "connections": 0
+    },
+    {
+      "role": "after",
+      "requests": [
+        "GET /foreground.txt HTTP/1.1",
+        "GET /background.txt HTTP/1.1"
+      ],
+      "connections": 2
+    },
+    {
+      "role": "closed",
+      "requests": [
+        "GET /foreground.txt HTTP/1.1",
+        "GET /background.txt HTTP/1.1"
+      ],
+      "connections": 2
+    }
+  ],
+  "port": 42981,
+  "cert_sha256": "7c428622e59aad309e724ca10286f3e60afcf3f48a9fab0c13be95e6655919bc"
+}
