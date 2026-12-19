@@ -76,6 +76,18 @@ validators["responses"].validate(strict_json(raw_json))
 沿 `ValidationError.context` 查找 `validator == "x-q4t-history-citations"` 的错误，
 用 `absolute_path` 定位原文中的字段。保留原始历史供核对，勿自动裁剪引用。
 
+五个入口还检查[同一次提交的条目 ID](evidence/serve-history-item-ids-20261219/README.md)。
+顶层条目的 `id` 为字符串时须由 1 至 128 个 ASCII 字母、数字、下划线或短横线组成，区分大小写。
+引用和完整条目也不能共用同一 `id`。例如一次追加的数组含两条 `{"id":"saved"}`，
+在 `x-q4t-history-item-ids` 下可定位到 `items[1].id`。工具调用与结果仍用相同的 `call_id` 配对。
+具体条目类型决定可否省略 `id` 或传 `null`。本地检查无法确认引用是否存在或归当前用户所有。
+
+带 `agent` 的助理历史仅适用于上述 Responses 创建、计数和压缩入口，需发送
+[`OpenAI-Beta: responses_multi_agent=v1`](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+只传 `beta=true` 不会启用多代理。正文校验器不读取请求头，两种会话写入均不接收此类消息。
+此类历史的 `output_text` 可省略 `logprobs`，显式提供时要求数组，不能传 `null`。
+HTTP 返回的同类消息和输入条目页仍要求数组，无分数时为 `[]`。
+
 ### Responses 并行工具的图像与视频结果
 
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)

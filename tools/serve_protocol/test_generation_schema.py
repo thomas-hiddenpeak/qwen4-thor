@@ -396,6 +396,70 @@ class GenerationSchema(unittest.TestCase):
         # The SDK's returned function still requires the concrete fields.
         self.assertFalse(Validator({"$defs": definitions, "$ref": "#/$defs/input_item"}).is_valid(output))
 
+    def test_item_ids_are_unique_even_with_unresolved_history(self):
+        call = dict(type="function_call", name="read", call_id="c", arguments="{}")
+        output = dict(type="function_call_output", call_id="c", output='{"id":"c"}')
+        ref = dict(type="item_reference", id="c")
+        for name in ("responses", "input_tokens", "response_compact",
+                     "conversation_create", "conversation_items_create"):
+            field = "items" if name.startswith("conversation") else "input"
+            reader = self.routes[name]
+            defaults = {} if field == "items" else dict(model="q4t")
+
+            def body(*items):
+                return dict(defaults, **{field: list(items)})
+
+            reader.validate(body(call, output))
+            reader.validate(body(dict(call, id="c"), dict(output, id="C")))
+            reader.validate(body(dict(id="a" * 128)))
+            for invalid in ("", "a/b", "中", "a\n", "z" * 129, True, []):
+                self.assertFalse(reader.is_valid(body(dict(id=invalid))))
+            for index, items in ((1, [ref, dict(id="c", type=None)]),
+                                 (1, [dict(call, id="c"), dict(output, id="c")]),
+                                 (1, [ref, dict(call, id="c"), output]),
+                                 (2, [ref, call, dict(output, id="c")])):
+                with self.subTest(route=name, items=items):
+                    data = body(*items)
+                    before = json.dumps(data)
+                    pending = list(reader.iter_errors(data))
+                    paths = []
+                    while pending:
+                        error = pending.pop()
+                        if error.validator == "x-q4t-history-item-ids":
+                            paths.append(list(error.absolute_path))
+                        pending.extend(error.context)
+                    self.assertIn([field, index, "id"], paths)
+                    self.assertEqual(json.dumps(data), before)
+        for context in (dict(conversation="conv_1"), dict(previous_response_id="resp_one")):
+            self.assertTrue(self.routes["responses"].is_valid(dict(context, input=[ref])))
+            self.assertFalse(self.routes["responses"].is_valid(dict(context, input=[ref, ref])))
+
+    def test_agent_history_allows_omitted_scores_without_changing_http_output(self):
+        defs = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        output = Validator({"$defs": defs, "$ref": "#/$defs/agent_output_message"})
+        part = dict(type="output_text", text="中🌱", annotations=[])
+        item = dict(id="msg_one", role="assistant", type="message", status="completed",
+                    agent=dict(agent_name="reader"), content=[part])
+        scored = dict(item, content=[dict(part, logprobs=[])])
+        output.validate(scored)
+        self.assertFalse(output.is_valid(item))
+        pages = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_input_items_list"})
+        page = dict(object="list", first_id="msg_one", last_id="msg_one", has_more=False)
+        pages.validate(dict(page, data=[scored]))
+        self.assertFalse(pages.is_valid(dict(page, data=[item])))
+        token = dict(bytes=[97], token="a", top_logprobs=[])
+        for key in ("responses", "input_tokens", "response_compact"):
+            reader = self.routes[key]
+            for message in (item, scored):
+                reader.validate(dict(model="cpu", input=[message]))
+            self.assertFalse(reader.is_valid(dict(model="cpu", input=[item, scored])))
+            for change in (dict(logprobs=None), dict(logprobs=[{}]),
+                           dict(logprobs=[dict(token, logprob=1)]),
+                           dict(logprobs=[dict(token, logprob=1.0)]),
+                           dict(annotations=[dict(type="file_path", file_id="f", index=3)])):
+                invalid = dict(item, content=[dict(part, **change)])
+                self.assertFalse(reader.is_valid(dict(model="cpu", input=[invalid])))
+
     def test_history_citations_use_each_original_output_text(self):
         path = dict(type='file_path', file_id='f', index=0)
         file = dict(type='file_citation', file_id='f', filename='doc', index=3)

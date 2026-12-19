@@ -749,6 +749,7 @@ def schema(graph):
     error_rule = dict(error=input_call['properties']['error'], stored=False)
     definitions['compact_replay_input']['x-q4t-sealed-mcp-errors'] = error_rule
     for name in ('response_create', 'response_compact', 'input_tokens_request'):
+        root(name)['x-q4t-history-item-ids'] = 'input'
         root(name)['x-q4t-history-citations'] = 'input'
         properties = root(name)['properties']
         original = definitions[properties['input']['$ref'].rsplit('/', 1)[1]]
@@ -914,6 +915,7 @@ def schema(graph):
     root('conversation_create')['x-q4t-conversation-tools'] = 'create'
     create['x-q4t-conversation-tools'] = 'append'
     for name in ('conversation_create', 'conversation_items_create'):
+        root(name)['x-q4t-history-item-ids'] = 'items'
         root(name)['x-q4t-history-citations'] = 'items'
     for name in ('conversation_create', 'conversation_update'):
         root(name)['properties']['metadata'] = copy.deepcopy(request['properties']['metadata'])
@@ -956,12 +958,22 @@ def schema(graph):
     agents = json.loads((ROOT/'src/server/contracts/openai_multi_agent_types_v1.json').read_text())
     definitions.update(graph_definitions(agents, 'agent_'))
     text_metadata_bounds(definitions, agents, 'agent_')
-    # The HTTP BetaOutputTextContent requires an array, even without scores.
-    # Its input counterpart is a different graph node and has no such field.
+    # Assistant messages reuse the output SDK type on input. Preserve the
+    # original optional scores for submissions before tightening HTTP outputs.
     result_fields = agents['nodes'][agents['roots']['output_result']]['fields']
     result_array = next(f['type'] for f in result_fields if f['name'] == 'output')
     text_node = agents['nodes'][result_array]['element']
-    content = definitions['agent_'+str(text_node)]
+    text_key = 'agent_'+str(text_node)
+    content = definitions[text_key]
+    definitions['agent_submitted_text'] = copy.deepcopy(content)
+    message = copy.deepcopy(definitions['agent_'+str(agents['roots']['output_message'])])
+    parts = copy.deepcopy(definitions[message['properties']['content']['$ref'].split('/')[-1]])
+    union = copy.deepcopy(definitions[parts['items']['$ref'].split('/')[-1]])
+    variants = union['anyOf']
+    variants[variants.index(ref(text_key))] = ref('agent_submitted_text')
+    parts['items'] = union
+    message['properties']['content'] = parts
+    definitions['agent_submitted_message'] = message
     if 'logprobs' not in content['required']:
         content['required'].append('logprobs')
     configuration = definitions['agent_'+str(agents['roots']['configuration'])]
@@ -978,6 +990,7 @@ def schema(graph):
                  'input_items_list'):
         body = copy.deepcopy(root(name))
         field = 'data' if name == 'input_items_list' else 'input'
+        assistant = 'agent_output_message' if field == 'data' else 'agent_submitted_message'
         original = body['properties'][field]
         target = definitions[original['$ref'].split('/')[-1]]
         variants = target.get('anyOf', [original])
@@ -986,7 +999,7 @@ def schema(graph):
             value = definitions[variant['$ref'].split('/')[-1]]
             if value.get('type') == 'array':
                 value = dict(value, items={'anyOf': [value['items'],
-                    ref('agent_input_call'), ref('agent_input_result'), ref('agent_output_message')]})
+                    ref('agent_input_call'), ref('agent_input_result'), ref(assistant)]})
             else:
                 value = variant
             selected.append(value)

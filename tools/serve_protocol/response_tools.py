@@ -454,19 +454,29 @@ class _Calls:
                 self.start(item, i)
 
 
+def history_item_ids(validator, field, request, schema):
+    """ResolveItems checks one batch, even when tool ownership needs storage."""
+    items = request.get(field) if isinstance(request, dict) else None
+    if not isinstance(items, list) or len(items) > (20 if field == "items" else 4096):
+        return
+    seen = set()
+    for i, item in enumerate(items):
+        item_id = item.get("id") if isinstance(item, dict) else None
+        if item_id is None:
+            continue  # Omission and nullability are specific to the item type.
+        if (not isinstance(item_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", item_id)
+                or item_id in seen):
+            yield ValidationError("invalid or repeated item ID", path=[field, i, "id"])
+            return
+        seen.add(item_id)
+
+
 def _pair_outputs(validator, items, bindings):
     """Check visible turns without resolving or editing private state."""
     if not all(_can_pair(item) for item in items):
         return
     calls = _Calls(bindings)
-    item_ids = set()
     for i, item in enumerate(items):
-        item_id = item.get("id")
-        if item_id is not None:
-            if (not isinstance(item_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", item_id)
-                    or item_id in item_ids):
-                raise ValidationError("invalid or repeated item ID", path=["input", i, "id"])
-            item_ids.add(item_id)
         calls.observe(item, i)
     calls.flush()
     # Historical arguments may be the exact text rejected by the client.
@@ -553,6 +563,9 @@ def response_tools(validator, enabled, request, schema):
     """Resolve selectors only when the submitted history is self-contained."""
     if not enabled or not isinstance(request, dict):
         return
+    if "x-q4t-history-item-ids" not in schema:
+        # Older request documents relied on this keyword for ID checks.
+        yield from history_item_ids(validator, "input", request, schema)
     tools = request.get("tools")
     if tools is None:
         tools = []
