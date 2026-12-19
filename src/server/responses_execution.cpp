@@ -43,11 +43,13 @@ using namespace object_detail;
 ObjectReply OutputError(const Status& status) {
   return Error(503, "response_storage_exhausted", status.message());
 }
+}  // namespace
 
-// The planner sees inherited and expanded history. Report submitted tool
-// outputs at their public position, even when compaction changed the prefix.
-ObjectReply ToolOutputError(ObjectReply reply, const ResponseStatePlan& plan,
-                            const Json& history) {
+// The planner sees inherited and expanded history. Only refer to the current
+// request's own fields, even when compaction has changed the prefix.
+ObjectReply ResponsesExecution::ProjectInputError(ObjectReply reply,
+                                                  const Json& history) const {
+  using namespace object_detail;
   const auto param = reply.value.GetString("param");
   constexpr std::string_view prefix = "input[";
   if (reply.http_status != 400 || !param.starts_with(prefix)) return reply;
@@ -61,25 +63,40 @@ ObjectReply ToolOutputError(ObjectReply reply, const ResponseStatePlan& plan,
     return reply;
   const auto& item = history.array[index];
   const auto type = item.GetString("type");
-  if (type != "function_call_output" && type != "custom_tool_call_output")
-    return reply;
+  const bool tool =
+      type == "function_call_output" || type == "custom_tool_call_output";
+  if (!tool && type != "message") return reply;
   const auto id = item.GetString("id");
-  const auto* raw = plan.request.GetArray("input");
-  if (id.empty() || !raw || raw->array.size() != plan.own_input.array.size())
-    return reply;
-  for (size_t i = 0; i < plan.own_input.array.size(); ++i) {
-    const auto& submitted = plan.own_input.array[i];
+  const auto* raw = plan_.request.GetArray("input");
+  if (id.empty()) return reply;
+  for (size_t i = 0; i < plan_.own_input.array.size(); ++i) {
+    const auto& submitted = plan_.own_input.array[i];
     if (submitted.GetString("id") != id || submitted.GetString("type") != type)
       continue;
+    if (!raw || raw->array.size() != plan_.own_input.array.size()) {
+      Set(&reply.value, "param", String("input"));
+      return reply;
+    }
     auto path = "input[" + std::to_string(i) + "]";
     // An item reference exposes no nested payload in this request.
-    if (raw->array[i].GetString("type") == type) path += param.substr(end + 1);
+    const auto& source = raw->array[i];
+    if (source.GetString("type") == type || (!tool && source.Has("role"))) {
+      auto suffix = param.substr(end + 1);
+      if (tool && (suffix == ".content" || suffix.starts_with(".content[")))
+        suffix.replace(0, 8, ".output");
+      path += suffix;
+    }
     Set(&reply.value, "param", String(std::move(path)));
-    break;
+    return reply;
   }
+  if (!plan_.conversation_id.empty())
+    Set(&reply.value, "param", String("conversation"));
+  else if (!envelope_.previous_response_id.empty())
+    Set(&reply.value, "param", String("previous_response_id"));
+  else
+    Set(&reply.value, "param", String("input"));
   return reply;
 }
-}  // namespace
 
 ObjectReply ResponsesExecution::BindMutationResult(ObjectReply reply) {
   if (reply.commit_unknown) {
@@ -672,7 +689,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                  "The current workflow does not enable program execution");
   auto mcp = PrepareMcp(config);
   if (!mcp.ok())
-    return ToolOutputError(std::move(mcp), plan_, generation_history_);
+    return ProjectInputError(std::move(mcp), generation_history_);
   auto status = PlanResponsesFileSearchBindings(envelope_.request,
                                                 &file_search_bindings_, &error);
   if (status)
@@ -681,7 +698,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   if (!status) {
     auto reply = Error(error.http_status, error.code, status.message());
     reply.value = Object({{"param", String(error.param)}});
-    return ToolOutputError(std::move(reply), plan_, generation_history_);
+    return ProjectInputError(std::move(reply), generation_history_);
   }
   ResponsesToolHistory tools;
   if (HasResponsesToolDiscovery(declarations ? *declarations : Json(),
@@ -707,8 +724,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   auto result_contract = CheckToolResultContracts(
       envelope_.request, generation_history_, result_contracts, access_);
   if (!result_contract.ok())
-    return ToolOutputError(std::move(result_contract), plan_,
-                           generation_history_);
+    return ProjectInputError(std::move(result_contract), generation_history_);
   if (HasFileInputs(generation_history_)) {
     files_ = std::make_unique<FileExpansion>(
         &objects_,

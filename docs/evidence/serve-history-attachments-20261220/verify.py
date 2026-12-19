@@ -139,8 +139,6 @@ def identity(device, history):
             assert native['changed'].keys() - first.keys() == {
                 'include/q4t/server/responses_input.h', 'src/server/responses_execution.cpp',
                 'src/server/responses_plan.cpp', 'src/server/responses_input.cpp'}
-            for k, (_, sha) in native['changed'].items():
-                assert digest((ROOT / k).read_bytes()) == sha
             for k, sha in data['units']['inputs'].items():
                 assert digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes()) == sha
         for link in (data['probe'], data['units']):
@@ -253,10 +251,96 @@ def business_checks(device):
     assert answers['after']['prompt'] == replies['count-after']['input_tokens'] == 276
 
 
+
+def review_checks(record, device):
+    final = record['device']
+    history_checks(record['history'])
+    assert record['history']['after']['link'] == final['probe']
+    assert record['audit']['inventory_current'] and not record['audit']['errors']
+    old = json.loads(device['indexes']['sources'])
+    new = json.loads(final['sources'])
+    assert new.keys() == old.keys()
+    assert {k for k in new if new[k] != old[k]} == {
+        'include/q4t/server/responses_execution.h', 'src/server/responses_execution.cpp',
+        'src/server/responses_execution_files.cpp', 'src/server/responses_state.cpp'}
+    assert digest(final['sources'].encode()) == final['native']['source_manifest']
+    for k, (_, sha) in final['native']['changed'].items():
+        assert new[k] == digest((ROOT / k).read_bytes()) == sha
+    assert final['native']['prior'] == device['indexes']['native']['prior']
+    for link in [final['units'], final['probe']]:
+        assert link['engine'] == final['native']['engine']
+        assert link['manifest'] == final['native']['source_manifest']
+        assert link['linked']['libq4t_server.a'] == final['native']['server']
+    assert final['probe']['inputs'] == device['indexes']['probe']['inputs']
+    for k, sha in final['units']['inputs'].items():
+        assert digest(((HERE if k == 'entry.cpp' else ROOT) / k).read_bytes()) == sha
+    assert '158 tests, 158 passed, 0 failed, 0 skipped' in final['tests']
+    assert '[PASS] responses_state_media_identity_survives_removing_the_last_image' in final['tests']
+    assert '[PASS] responses_state_media_errors_refer_to_submitted_fields' in final['tests']
+    assert final['limits']['rows'] == device['indexes']['limits']['rows']
+    assert final['limits']['probe'] == final['probe']['binary']
+    paths = dict(own='input[0].content[8]', full='input[0].content[8]', inherited='conversation',
+                 ref='input[0]', ref_history='input[0]', tool='input[2].output[0]',
+                 tool_history='input[2].output[0]')
+    for stage in ('before', 'after'):
+        fixed = stage == 'after'
+        h = record[stage]['history']
+        assert len(h['rows']) == 20 and h['target'] == [] and h['original'] == h['source']
+        for role, kind in product(ROLES, ['drop', 'edited', 'retype', 'full', 'new']):
+            row = h['rows'][role + '-' + kind]
+            source = h['source'][ROLES.index(role)]
+            check_image(source, 'blue')
+            if kind == 'new':
+                assert row['item']['id'] != source['id']
+            else:
+                assert row['item']['id'] == source['id']
+            if kind == 'drop':
+                assert row['item']['content'] == source['content'][:1]
+            if kind == 'full':
+                assert row['item'] == source
+            if kind in ['full', 'new']:
+                want = [200, 200]
+            elif fixed:
+                want = [409, 409, 409]
+            else:
+                want = [400 if kind == 'retype' else 200, 200, 409]
+            assert [r['status'] for r in row['replies']] == want
+            assert all(r['code'] == 'item_identity_conflict' for r in row['replies'] if r['status'] == 409)
+        positions = record[stage]['positions']
+        assert len(positions) == 56
+        assert {tuple(r[:4]) for r in positions} == set(product(paths, [8, 9], [False, True], ['prepare', 'count']))
+        for label, size, _, _, status, code, param in positions:
+            if size == 8:
+                assert (status, code, param) == (200, '', '')
+            else:
+                assert (status, code) == (400, 'invalid_request')
+                assert (param == paths[label]) == fixed
+    bad, sent, replies, answers = tls(dict(device, review=final), 'review', 21, 40)
+    assert len(bad) == 14
+    for op in ('count', 'generate'):
+        for action in ('drop', 'edited'):
+            key = action + '-' + op
+            assert bad[key] == 409 and replies[key]['error']['code'] == 'item_identity_conflict'
+            assert sent[key]['input'][0]['id'] == replies['visible']['data'][0]['id']
+            if op == 'generate':
+                assert sent[key]['store'] is False
+        for action, path in [('conversation', 'input[0].content[7]'),
+                             ('previous_response_id', 'input[0].content[7]'),
+                             ('inherited', 'conversation'), ('reference', 'input[0]'),
+                             ('tool', 'input[2].output[0]')]:
+            key = action + '-' + op
+            assert bad[key] == 400 and replies[key]['error']['param'] == path
+    assert sent['original']['input'][0] == replies['visible']['data'][0]
+    assert sent['after']['input'][0] == dict(type='item_reference', id=sent['original']['input'][0]['id'])
+    assert answers['after'] == answers['original'] and answers['after']['color'] == 'green'
+    assert answers['after']['prompt'] == replies['count-original']['input_tokens'] == 276
+
+
 if __name__ == '__main__':
     host, device = [zipped(HERE / (name + '.json.gz')) for name in ('host', 'device')]
     history_checks(host['history'])
     clients(host)
     identity(device, host['history'])
     business_checks(device)
-    print('PASS history, six SDKs, five routes, 132 native tests, 48 part controls, 31 + 8 HTTPS calls')
+    review_checks(zipped(HERE / 'review.json.gz'), device)
+    print('PASS history, six SDKs, five routes, 158 native tests, 48 + 56 part controls, 31 + 8 + 21 HTTPS calls')

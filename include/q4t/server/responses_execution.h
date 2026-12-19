@@ -351,6 +351,8 @@ class ResponsesExecution {
   ObjectReply PlanGeneration(const ChatPlanConfig& config, int64_t created,
                              const char* frozen_input_error = nullptr);
   ObjectReply BuildPreparedGeneration(const ChatPlanConfig& config);
+  ObjectReply ProjectInputError(ObjectReply reply,
+                                const io::Json& history) const;
   ObjectReply PersistPreparedInputs();
   void ReleasePreparedInputs() noexcept;
   Status RecordOutput(Status status, std::string* wire,

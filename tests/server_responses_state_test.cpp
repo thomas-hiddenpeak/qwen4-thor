@@ -8,6 +8,7 @@
 
 #include "../src/server/chatkit_retry.h"
 #include "../src/server/object_protocol.h"
+#include "q4t/server/conversation_state.h"
 #include "q4t/server/output_schema.h"
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_api.h"
@@ -760,6 +761,81 @@ Q4T_TEST(responses_state_item_reference_requires_client_ownership) {
   Q4T_CHECK(
       states.Resolve(request, Access("client:b"), &reference).http_status ==
       404);
+  return true;
+}
+
+Q4T_TEST(responses_state_media_identity_survives_removing_the_last_image) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState states(objects);
+  auto input = Parse(R"([{"role":"assistant","phase":"commentary",
+    "content":[{"type":"input_text","text":"seen"},
+               {"type":"input_image","image_url":"data:image/png;base64,YQ==",
+                "detail":"low"}]}])");
+  auto items = states.ResolveItems(input, Access());
+  Q4T_CHECK(Ok(items));
+  Q4T_CHECK(Ok(ConversationState(objects).Create(Json(), items.value, Access())));
+  ResponseStatePlan plan;
+  auto request = Envelope(R"({"input":"pending","store":false})");
+  Set(&request.request, "input", items.value);
+  Q4T_CHECK(Ok(states.Resolve(request, Access(), &plan)));
+  auto& row = items.value.array.front();
+  Set(&row, "content", Parse(R"([{"type":"input_text","text":"seen"}])"));
+  Set(&request.request, "input", items.value);
+  Q4T_CHECK(states.Resolve(request, Access(), &plan).code ==
+            "item_identity_conflict");
+  Q4T_CHECK(Ok(states.Resolve(request, Access("client:b"), &plan)));
+  Set(&row, "id", String("not_stored"));
+  Set(&request.request, "input", items.value);
+  Q4T_CHECK(Ok(states.Resolve(request, Access(), &plan)));
+  return true;
+}
+
+Q4T_TEST(responses_state_media_errors_refer_to_submitted_fields) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.allow_media = true;
+  const auto image = Parse(
+      R"({"type":"input_image","detail":"low","image_url":")"
+      R"(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe)"
+      R"(AAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"})");
+  auto input = Parse(R"([{"role":"assistant","phase":"final_answer"}])");
+  auto parts = Parse("[]");
+  parts.array.assign(9, image);
+  Set(&input.array.front(), "content", parts);
+  ResponsesState states(objects);
+  const auto rows = states.ResolveItems(input, Access());
+  Q4T_CHECK(Ok(rows));
+  const auto saved = ConversationState(objects).Create(
+      Json(), rows.value, Access());
+  Q4T_CHECK(Ok(saved));
+  Q4T_CHECK(Ok(objects.Execute(Conversation(), Clock::now() + 5s)));
+  const auto param = [&](Json items, std::string conversation) {
+    auto body = Parse(R"({"model":"cpu","instructions":"look",
+                          "text":{"verbosity":"low"}})");
+    Set(&body, "conversation", String(std::move(conversation)));
+    Set(&body, "input", std::move(items));
+    ResponsesExecution run(objects);
+    auto result = run.Prepare(body, config, Access(), 1);
+    return result.http_status == 400 ? result.value.GetString("param") : "";
+  };
+  Q4T_CHECK(param(input, "conv_1") == "input[0].content[8]");
+  auto ref = Parse(R"([{"type":"item_reference"}])");
+  Set(&ref.array.front(), "id", *rows.value.array.front().Find("id"));
+  Q4T_CHECK(param(ref, "conv_1") == "input[0]");
+  Q4T_CHECK(param(String("next"), saved.value.GetString("id")) ==
+            "conversation");
+  parts.array.pop_back();
+  Set(&input.array.front(), "content", parts);
+  input.array.push_back(Parse(R"({"type":"function_call","call_id":"a",
+                                   "name":"look","arguments":"{}"})"));
+  auto result = Parse(R"({"type":"function_call_output","call_id":"a"})");
+  parts.array.resize(1);
+  Set(&result, "output", parts);
+  input.array.push_back(std::move(result));
+  Q4T_CHECK(param(input, "conv_1") == "input[2].output[0]");
   return true;
 }
 

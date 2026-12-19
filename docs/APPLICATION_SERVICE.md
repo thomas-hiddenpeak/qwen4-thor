@@ -76,9 +76,13 @@ rev794 尚无此修复。使用已保存的合法文本时，可以在同一租�
 - 已有会话可以在 `conversation` 填原会话 ID，仅提交新问题。选用个别历史条目时，传上面的 `item_reference`。
 - 需要重交完整消息时，列出会话条目并传 `include=["message.input_image.image_url"]`。
   HTTP 查询参数为 `include%5B%5D=message.input_image.image_url`。同一 ID 须保留原角色、文本和图片。
+  即便指定 `store: false`，同一 ID 删去全部图片或换成其他内容也会触发 409。确需发送新内容时提交新条目。
   默认页可能返回 `image_url: null`。没有有效图片来源时，改用引用或重新读取完整页。
 - 计数和生成都按原请求定位超限片段。例如九张图直接排列时，最后一张对应 `input[0].content[8]`，
   即使助手带阶段、请求还设置了 `instructions` 和 `text.verbosity`。
+  已继承一张图时，本轮第八张对应 `input[0].content[7]`。纯引用报到 `input[0]`，
+  继承的内容本身超限会指向相应的 `conversation` 或 `previous_response_id`。
+  工具返回的图片按 `input[i].output[j]` 定位。
 
 这是 q4t 原生模板的扩展。系统和开发者消息使用各自的系统指令段，勿将不可信图片放入指令。
 直接 Chat 仍只接受用户角色图片。当前设备 rev794 未包含此扩展。本轮实机覆盖内嵌 PNG，

@@ -612,15 +612,25 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
         }
       } else if (existing.http_status != 404) return existing;
     }
-    if (explicit_item && ((input_snapshots && HasFileParts(item)) ||
-                          (tool_contracts && IsResultBoundToolCall(item)))) {
+    // An incoming item can drop every attachment, or even change its type.
+    // Consult the owner's original before deciding whether media is involved.
+    // The projection branches above already compared their owned originals.
+    const bool bound_call = tool_contracts && IsResultBoundToolCall(item);
+    const bool checked_projection =
+        projected_output || projected_python ||
+        (web_content && item.GetString("type") == "web_search_call");
+    if (explicit_item &&
+        (bound_call || (input_snapshots &&
+                        (!checked_projection || HasFileParts(item))))) {
       auto existing = Get(ObjectKind::kConversationItem, id, access);
       if (existing.ok()) {
         auto original = Data(existing, "item");
         if (!original.ok()) return original;
+        if (!bound_call && !HasFileParts(item) && !HasFileParts(original.value))
+          continue;
         auto same = CompareStoredItem(original.value, item);
         if (!same.ok()) return same;
-        if (tool_contracts && IsResultBoundToolCall(item)) {
+        if (bound_call) {
           Json own;
           if (const auto* bound =
                   existing.value.Find("data")->Find("tool_contracts")) {
