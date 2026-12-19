@@ -7,6 +7,8 @@
 #include "q4t/io/json.h"
 
 namespace q4t::server::detail {
+// Byte length of one complete argument string, including JSON syntax.
+inline constexpr size_t kMaxProgramArgumentBytes = 128 * 1024;
 // Called exclusively inside the sandboxed worker after input bounds checks.
 inline constexpr size_t kMaxActionProgressBytes = 4096;
 inline constexpr size_t kMaxActionFrameBytes = 64 * 1024;

@@ -10,6 +10,7 @@
 #include "../src/server/program_shell.h"
 #include "q4t/io/base64.h"
 #include "q4t/server/containers.h"
+#include "q4t/server/files.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
 #include "q4t/server/chat_prompt.h"
@@ -486,6 +487,350 @@ Json VideoChildParts() {
       {"type":"input_text","text":"end"}])");
   Set(&parts.array[1], "file_data", String(encoded));
   return parts;
+}
+
+std::string UploadProgramText(ObjectStore& objects, std::string_view tenant) {
+  const BinaryAccess access{std::string(tenant), Access().deadline, {}};
+  FileUpload upload(objects, access, "multipart/form-data; boundary=program");
+  const std::string body =
+      "--program\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+      "user_data\r\n--program\r\nContent-Disposition: form-data; "
+      "name=\"file\"; filename=\"result.txt\"\r\n\r\n"
+      "project-query-42\r\n--program--\r\n";
+  if (!upload.Feed(body, access.deadline).ok())
+    throw std::runtime_error("program result upload");
+  const auto reply = upload.Finish();
+  if (!reply.ok()) throw std::runtime_error(reply.message);
+  return reply.value.GetString("id");
+}
+
+Q4T_TEST(responses_program_api_new_file_after_inline_replay) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.allow_media = true;
+  const auto file = UploadProgramText(objects, Access().scope);
+  const auto foreign = UploadProgramText(objects, "client:foreign-program");
+  for (bool video : {false, true}) {
+    auto req = Request();
+    Set(&req, "store", Boolean(false));
+    const auto first = Pending(
+        objects, req,
+        "const r=await tools.read({path:'intro'});"
+        "const s=await tools.read({path:'next'});"
+        "text([r.length,s[0].text.includes('project-query-42')].join('/'));");
+    auto items = Array(
+        {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+    for (const auto& item : first.GetArray("output")->array)
+      items.array.push_back(item);
+    auto result = Result(first);
+    const std::string url =
+        "data:image/png;base64,"
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPYoiECAA"
+        "KEAPFkHeRLAAAAAElFTkSuQmCC";
+    Set(&result, "output",
+        video ? VideoChildParts()
+              : Array({Object({{"type", String("input_image")},
+                               {"image_url", String(url)},
+                               {"detail", String("auto")}})}));
+    items.array.push_back(result);
+    Set(&req, "input", items);
+    ResponsesExecution second(objects);
+    std::string wire;
+    bool waiting = false;
+    Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+              Ok(second.Begin(&wire)) &&
+              Ok(second.RunPrograms(0, &waiting, Silent)) && waiting &&
+              Ok(second.Finish(false, 0, {}, 46, &wire)));
+    const auto response = second.PublicResponse();
+    const auto& call = response.GetArray("output")->array.at(0);
+    items.array.push_back(call);
+    Set(&result, "call_id", *call.Find("call_id"));
+    Set(&result, "output",
+        Array({Object(
+            {{"type", String("input_file")}, {"file_id", String(file)}})}));
+    items.array.push_back(result);
+    Set(&req, "input", items);
+    auto count_req = req;
+    std::erase_if(count_req.object, [](const auto& field) {
+      return field.first == "max_output_tokens" || field.first == "store";
+    });
+    // Exactly one charge for each original byte across both phases.
+    auto budget = std::make_shared<FileExpansionOptions>();
+    if (video) {
+      budget->max_source_bytes =
+          6 + 996 + std::string_view("project-query-42").size();
+      budget->max_files = 3;
+    }
+    auto bounded = config;
+    bounded.file_inputs = budget;
+    auto counting = bounded;
+    counting.count_input_only = true;
+    ResponsesEnvelope envelope;
+    ResponsesGenerationPlan tally;
+    const auto count = PrepareResponsesTokenCount(count_req, counting, objects,
+                                                  Access(), &envelope, &tally);
+    ResponsesExecution third(objects);
+    const auto prepare = third.Prepare(req, bounded, Access(), 47);
+    Q4T_CHECK(Ok(prepare) && Ok(count));
+    Q4T_CHECK(
+        OutputJson(tally.input.items.array.back()).find("project-query-42") !=
+        std::string::npos);
+    if (video) {
+      const auto denied = [&](const Json& history, int status,
+                              std::string_view param) {
+        auto source = count_req;
+        Set(&source, "input", history);
+        ResponsesGenerationPlan ignored;
+        const auto counted = PrepareResponsesTokenCount(
+            source, counting, objects, Access(), &envelope, &ignored);
+        Set(&source, "store", Boolean(false));
+        ResponsesExecution invalid(objects);
+        const auto failed = invalid.Prepare(source, bounded, Access(), 47);
+        for (const auto* error : {&failed, &counted}) {
+          if (error->http_status != status || error->commit_unknown ||
+              error->value.GetString("param") != param) {
+            Ok(*error);
+            return false;
+          }
+        }
+        return !invalid.Prepared();
+      };
+      constexpr std::string_view current = "input[5].output[0].file_id";
+      --budget->max_source_bytes;
+      Q4T_CHECK(denied(items, 413, current));
+      ++budget->max_source_bytes;
+      for (const auto& id : {foreign, std::string("file_absent")}) {
+        auto bad = items;
+        Set(&Field(bad.array.back(), "output").array.front(), "file_id",
+            String(id));
+        Q4T_CHECK(denied(bad, 404, current));
+        // Wrong earlier context must fail before the file lookup.
+        Set(&Field(bad.array[3], "output").array.back(), "text",
+            String("changed"));
+        Q4T_CHECK(denied(bad, 400, "input[4]"));
+      }
+    }
+    Q4T_CHECK(Ok(third.Begin(&wire)) &&
+              Ok(third.RunPrograms(0, &waiting, Silent)) && !waiting &&
+              Ok(third.Finish(false, 0, {}, 48, &wire)));
+    const auto last = third.PublicResponse();
+    const auto& final = last.GetArray("output")->array;
+    // Video expands into metadata then frames between the TXT and tail text.
+    Q4T_CHECK(final.size() == 1 && final.front().GetString("result") ==
+                                       (video ? "4/true" : "1/true"));
+  }
+  return true;
+}
+
+Q4T_TEST(responses_program_api_history_budgets_use_consistent_forms) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto first =
+      Pending(objects, Request(),
+              "const r=await tools.read({path:'one'});"
+              "const s=await tools.read({path:'two'});text('ok');");
+  const auto part = [](size_t bytes, char ch) {
+    std::string encoded;
+    if (!q4t::io::EncodeBase64(std::string(bytes, ch), 4 << 20, &encoded))
+      throw std::runtime_error("program budget fixture");
+    return Object({{"type", String("input_file")},
+                   {"filename", String("result.txt")},
+                   {"file_data", String(std::move(encoded))}});
+  };
+  auto req = Request();
+  Set(&req, "previous_response_id", *first.Find("id"));
+  auto result = Result(first);
+  Set(&result, "output", Array({part(1638400, '\\')}));
+  Set(&req, "input", Array({result}));
+  ResponsesExecution second(objects);
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(Ok(second.Prepare(req, Config(), Access(), 45)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.RunPrograms(0, &waiting, Silent)) && waiting &&
+            Ok(second.Finish(false, 0, {}, 46, &wire)));
+  const auto response = second.PublicResponse();
+  const auto& call = response.GetArray("output")->array.at(0);
+  Set(&req, "previous_response_id", *response.Find("id"));
+  Set(&result, "call_id", *call.Find("call_id"));
+  std::erase_if(req.object, [](const auto& field) {
+    return field.first == "max_output_tokens";
+  });
+  for (bool over : {false, true}) {
+    Set(&result, "output", Array({part(over ? 2 << 20 : 1572864, 'a')}));
+    Set(&req, "input", Array({result}));
+    ResponsesExecution third(objects);
+    const auto prepare = third.Prepare(req, Config(), Access(), 47);
+    auto counting = Config();
+    counting.count_input_only = true;
+    ResponsesEnvelope envelope;
+    ResponsesGenerationPlan tally;
+    const auto count = PrepareResponsesTokenCount(req, counting, objects,
+                                                  Access(), &envelope, &tally);
+    if (over) {
+      Q4T_CHECK(!third.Prepared() && prepare.code == "invalid_program_state" &&
+                count.code == "invalid_program_state");
+    } else {
+      Q4T_CHECK(Ok(prepare) && Ok(count));
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_program_api_stateless_video_result_binds_child) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  const auto first = Pending(
+      objects, req,
+      "const r=await tools.read({path:'docs/MODEL.md'});"
+      "const v=r.find(p=>p.type==='input_video_frames');"
+      "let s;try{s=await tools.read({path:'x'.repeat(131061)});}catch(e){"
+      "s=await tools.read({path:'again'});}"
+      "text([v.video_frames.length,r[r.length-1].text,s.value].join('/'));");
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+  for (const auto& item : first.GetArray("output")->array)
+    items.array.push_back(item);
+  auto output = Result(first);
+  Set(&output, "output", VideoChildParts());
+  items.array.push_back(output);
+  Set(&req, "input", items);
+  ResponsesExecution second(objects);
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.RunPrograms(0, &waiting, Silent)) && waiting &&
+            Ok(second.Finish(false, 0, {}, 46, &wire)));
+  const auto response = second.PublicResponse();
+  const auto& calls = response.GetArray("output")->array;
+  Q4T_CHECK(calls.size() == 1 && calls.front().GetString("name") == "read");
+  // The complete JSON argument string, including {"path":""}, is 128 KiB.
+  Q4T_CHECK(calls.front().GetString("arguments").size() == 131072);
+  items.array.push_back(calls.front());
+  auto answer = Result(first);
+  Set(&answer, "call_id", *calls.front().Find("call_id"));
+  items.array.push_back(answer);
+  Set(&req, "input", items);
+  const auto count = [&](Json request, ResponsesGenerationPlan* generation) {
+    std::erase_if(request.object, [](const auto& field) {
+      return field.first == "max_output_tokens" || field.first == "store";
+    });
+    auto counting = config;
+    counting.count_input_only = true;
+    ResponsesEnvelope envelope;
+    return PrepareResponsesTokenCount(request, counting, objects, Access(),
+                                      &envelope, generation);
+  };
+  ResponsesGenerationPlan tally;
+  const auto counted = count(req, &tally);
+  ResponsesExecution third(objects);
+  const auto prepared = third.Prepare(req, config, Access(), 47);
+  const bool admitted = Ok(prepared);
+  Q4T_CHECK(Ok(counted) && admitted);
+  const auto& parts = tally.input.items.array.at(3).GetArray("output")->array;
+  const auto frame = std::ranges::find_if(parts, [](const auto& part) {
+    return part.GetString("type") == "input_video_frames";
+  });
+  Q4T_CHECK(frame != parts.end() &&
+            frame->GetArray("video_frames")->array.size() == 6);
+  const auto rejected = [&](const Json& input, int status,
+                            std::string_view code, std::string_view path) {
+    auto bad = req;
+    Set(&bad, "input", input);
+    ResponsesGenerationPlan ignored;
+    const auto count_error = count(bad, &ignored);
+    ResponsesExecution invalid(objects);
+    const auto create_error = invalid.Prepare(bad, config, Access(), 47);
+    for (const auto* error : {&count_error, &create_error}) {
+      if (error->http_status != status || error->commit_unknown ||
+          (!code.empty() && error->code != code) ||
+          !error->value.GetString("param").starts_with(path)) {
+        Ok(*error);
+        return false;
+      }
+    }
+    return !invalid.Prepared();
+  };
+  auto changed = items;
+  Set(&Field(changed.array[3], "output").array.back(), "text",
+      String("changed"));
+  Q4T_CHECK(rejected(changed, 400, "invalid_program_state", "input[4]"));
+  changed = items;
+  Set(&changed.array[4], "arguments", String(R"({"path":"other"})"));
+  // Token counting does not run the program. The VM checks the actual
+  // arguments before it can emit any new invocation or terminal output.
+  auto altered = req;
+  Set(&altered, "input", changed);
+  ResponsesExecution mismatch(objects);
+  std::string buffer;
+  Q4T_CHECK(Ok(mismatch.Prepare(altered, config, Access(), 47)) &&
+            Ok(mismatch.Begin(&buffer)));
+  bool published = false;
+  const auto refused = mismatch.RunPrograms(0, &waiting, [&](const auto&) {
+    published = true;
+    return true;
+  });
+  Q4T_CHECK(refused.http_status == 400 &&
+            refused.code == "invalid_program_state" && !published);
+  const auto too_large =
+      OutputJson(Object({{"path", String(std::string(131062, 'x'))}}));
+  Q4T_CHECK(too_large.size() == 131073);
+  Set(&changed.array[4], "arguments", String(too_large));
+  Q4T_CHECK(
+      rejected(changed, 400, "invalid_program_state", "input[4].arguments"));
+  changed = items;
+  auto wrong_id = changed.array[4].GetString("call_id");
+  wrong_id.back() = wrong_id.back() == '0' ? '1' : '0';
+  Set(&changed.array[4], "call_id", String(wrong_id));
+  Set(&changed.array[5], "call_id", String(wrong_id));
+  Q4T_CHECK(rejected(changed, 400, "invalid_program_state", "input[4]"));
+  changed = items;
+  Field(changed.array[3], "output").array[1] = *frame;
+  Q4T_CHECK(rejected(changed, 400, "", "input[3]"));
+  // No new acquisition is authorized while proving the prior context.
+  std::string shortcut;
+  Q4T_CHECK(q4t::io::EncodeBase64(
+      R"({"url":"https://docs.google.com/document/d/sample/edit"})", 1024,
+      &shortcut));
+  for (
+      const auto& source :
+      {Parse(
+           R"({"type":"input_file","file_url":"https://example.invalid/sample.webm"})"),
+       Parse(
+           R"({"type":"input_image","image_url":"https://example.invalid/sample.png","detail":"auto"})"),
+       Parse(R"({"type":"input_file","file_id":"file_example"})"),
+       Object({{"type", String("input_file")},
+               {"filename", String("link.gdoc")},
+               {"file_data", String(shortcut)}})}) {
+    changed = items;
+    Field(changed.array[3], "output").array[0] = source;
+    Q4T_CHECK(
+        rejected(changed, 400, "invalid_program_state", "input[3].output[0]"));
+  }
+  auto budget = std::make_shared<FileExpansionOptions>();
+  budget->max_source_bytes = 256;
+  config.file_inputs = budget;
+  Q4T_CHECK(rejected(items, 413, "file_input_capacity_exceeded",
+                     "input[3].output[1]"));
+  config.file_inputs.reset();
+  Q4T_CHECK(Ok(third.Begin(&wire)) &&
+            Ok(third.RunPrograms(0, &waiting, Silent)) && !waiting &&
+            Ok(third.Finish(false, 0, {}, 48, &wire)));
+  const auto last = third.PublicResponse();
+  const auto& final = last.GetArray("output")->array;
+  Q4T_CHECK(final.size() == 1 &&
+            final.front().GetString("result") == "6/end/21");
+  for (const auto* value : {&first, &response, &last})
+    Q4T_CHECK(ResponsesState(objects)
+                  .Retrieve(value->GetString("id"), Access())
+                  .http_status == 404);
+  return true;
 }
 
 Q4T_TEST(responses_program_api_video_child_result_reaches_program_once) {

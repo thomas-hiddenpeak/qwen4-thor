@@ -729,6 +729,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                          &generation_history_);
     if (!bound.ok()) return bound;
   }
+  std::unique_ptr<FileExpansion> replay_files;
   if (std::any_of(generation_history_.array.begin(),
                   generation_history_.array.end(), [](const auto& item) {
                     const auto* caller = item.Find("caller");
@@ -736,10 +737,16 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                            item.GetString("type") == "program_output" ||
                            (caller && caller->GetString("type") == "program");
                   })) {
+    if (!require_frozen_inputs_ && !frozen_input_error &&
+        HasFileInputs(generation_history_))
+      replay_files = std::make_unique<FileExpansion>(
+          &objects_,
+          config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
     ResponsesMcpState authority(objects_, config, plan_.id);
     auto opened = OpenResponsesPrograms(
         cipher_, generation_history_, config, access_, &programs_, &authority,
-        ProgramOwner(), &objects_, &plan_.input_snapshots);
+        ProgramOwner(), &objects_, &plan_.input_snapshots, false,
+        replay_files.get());
     if (!opened.ok())
       return ProjectInputError(std::move(opened), generation_history_);
     for (const auto& program : programs_) {
@@ -793,16 +800,17 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   if (!result_contract.ok())
     return ProjectInputError(std::move(result_contract), generation_history_);
   if (HasFileInputs(generation_history_)) {
-    files_ = std::make_unique<FileExpansion>(
-        &objects_,
-        config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
     file_history_ = std::move(generation_history_);
-    auto prepared =
-        files_->Prepare(file_history_, FileInputProfile::kResponsesStored,
-                        plan_.input_snapshots,
-                        {access_.scope, access_.deadline, access_.cancelled},
-                        require_frozen_inputs_ || frozen_input_error, {},
-                        "input");
+    files_ = std::move(replay_files);
+    if (!files_)
+      files_ = std::make_unique<FileExpansion>(
+          &objects_,
+          config.file_inputs ? *config.file_inputs : FileExpansionOptions{});
+    auto prepared = files_->Prepare(
+        file_history_, FileInputProfile::kResponsesStored,
+        plan_.input_snapshots,
+        {access_.scope, access_.deadline, access_.cancelled},
+        require_frozen_inputs_ || frozen_input_error, {}, "input");
     if (frozen_input_error && prepared.code == "file_expansion_invalid")
       return Error(422, frozen_input_error,
                    "Stored file input has no matching immutable snapshot");

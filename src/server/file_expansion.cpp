@@ -349,14 +349,43 @@ FileExpansion::~FileExpansion() {
     }
   }
 }
+ObjectReply FileExpansion::StageProgramResult(const Json& item,
+                                              const BinaryAccess& access,
+                                              Json* value) {
+  if (!value || !item.GetArray("output") || prepared_ || commit_unknown_ ||
+      (!scope_.empty() && scope_ != access.scope))
+    return Invalid();
+  const auto source = Array({item});
+  FileExpansion local(objects_, options_);
+  local.usage_ = usage_;
+  auto reply =
+      local.Prepare(source, FileInputProfile::kResponsesStored, Array(), access,
+                    false, {}, "input", FileSourceAccess::kInlineOnly);
+  if (!reply.ok()) return reply;
+  if (local.PendingSheets())
+    return Error(400, "invalid_program_state",
+                 "Program replay requires stored sheet summaries");
+  Json rendered;
+  reply = local.Render(source, &rendered);
+  if (!reply.ok()) return reply;
+  *value = std::move(Field(rendered.array.front(), "output"));
+  scope_ = access.scope;
+  usage_ = local.usage_;
+  for (auto& entry : local.entries_) entries_.push_back(std::move(entry));
+  return {};
+}
+
 ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                                    const Json& bindings,
                                    const BinaryAccess& access,
-                                   bool require_frozen,
-                                   GrammarControl control,
-                                   std::string_view items_param) {
+                                   bool require_frozen, GrammarControl control,
+                                   std::string_view items_param,
+                                   FileSourceAccess policy) {
   if (prepared_ || commit_unknown_ || !ValidFileExpansionOptions(options_) ||
       !items.IsArray() || items.array.size() > 4096 || access.scope.empty())
+    return Invalid();
+  if (!entries_.empty() && (scope_ != access.scope || require_frozen ||
+                            profile != FileInputProfile::kResponsesStored))
     return Invalid();
   auto reply = Active(access);
   if (!reply.ok()) return reply;
@@ -383,8 +412,9 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
         !unique.emplace(candidate.item->GetString("id"), candidate.path).second)
       return Invalid();
   std::vector<Entry> prepared;
-  FileExpansionUsage usage;
-  FileInputBudget budget{options_.max_source_bytes, 0, options_.max_files, 0};
+  auto usage = usage_;
+  FileInputBudget budget{options_.max_source_bytes, usage.source_bytes,
+                         options_.max_files, usage.files};
   for (const auto& candidate : candidates) {
     reply = Active(access);
     if (!reply.ok()) return reply;
@@ -407,6 +437,19 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
       if (binding.GetString("item_id") == entry.item_id &&
           binding.GetString("path") == entry.path)
         found = &binding;
+    // Staged entries are already charged. Their order in the public
+    // history may differ from the order in which the program consumed them.
+    const auto staged = std::ranges::find_if(entries_, [&](const Entry& prior) {
+      return prior.item_id == entry.item_id && prior.path == entry.path;
+    });
+    if (staged != entries_.end()) {
+      if (found || staged->identity != entry.identity ||
+          staged->image.has_value() != candidate.image)
+        return Invalid("Program result changed after preparation");
+      prepared.push_back(std::move(*staged));
+      entries_.erase(staged);
+      continue;
+    }
     if (found) {
       if (!objects_ || !ParseInputSnapshotReference(*found->Find("snapshot"),
                                                     &entry.reference))
@@ -433,6 +476,11 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
         return At(
             Invalid("Queued file input is missing its immutable snapshot"),
             param);
+      if (policy == FileSourceAccess::kInlineOnly &&
+          candidate.source.kind != FileInputSource::Kind::kInline)
+        return At(Error(400, "invalid_program_state",
+                        "Program replay requires immutable or inline content"),
+                  param);
       if (candidate.image) {
         reply =
             ReadFileImage(objects_, access, candidate.source, options_.fetch,
@@ -441,7 +489,10 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
       } else {
         reply =
             ResolveFileInput(objects_, access, candidate.source, options_.fetch,
-                             &budget, &entry.snapshot.source, control);
+                             &budget, &entry.snapshot.source, control, policy);
+        if (!reply.ok() && policy == FileSourceAccess::kInlineOnly &&
+            reply.value.GetString("param").empty())
+          return At(std::move(reply), param);
         if (!reply.ok()) return reply;
         entry.snapshot.detail = candidate.source.detail;
         auto extraction = options_.extraction;
@@ -481,6 +532,7 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   }
   reply = Active(access);
   if (!reply.ok()) return reply;
+  if (!entries_.empty()) return Invalid("Prepared program result is missing");
   entries_ = std::move(prepared);
   bindings_ = std::move(verified);
   usage_ = usage;

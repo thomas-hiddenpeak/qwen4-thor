@@ -20,7 +20,6 @@ using Clock = std::chrono::steady_clock;
 constexpr size_t kMaxCode = 65536;
 constexpr size_t kMaxCalls = 64;
 constexpr size_t kMaxOutput = 1024 * 1024;
-constexpr size_t kMaxArgument = 128 * 1024;
 constexpr size_t kMaxJobs = 4096;
 
 struct PromiseSlot {
@@ -38,6 +37,7 @@ struct Execution {
   size_t bytes = 0;
   size_t jobs = 0;
   size_t result_events = 0;
+  bool replay_mismatch = false;
   size_t progress_count = 0;
   const ProgramFrameSink* progress = nullptr;
   std::string fault;
@@ -108,8 +108,9 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
                : JS_JSONStringify(context, argv[0], JS_UNDEFINED, JS_UNDEFINED);
     if (JS_IsException(encoded)) return encoded;
     std::string arguments;
-    const bool valid = JS_IsString(encoded) &&
-                       CopyString(context, encoded, &arguments, kMaxArgument);
+    const bool valid =
+        JS_IsString(encoded) &&
+        CopyString(context, encoded, &arguments, kMaxProgramArgumentBytes);
     JS_FreeValue(context, encoded);
     if (!valid) return Fail(context, "program_argument_limit");
     if (tool.GetString("type") == "shell") {
@@ -118,7 +119,7 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
       // CallsContract reports malformed arguments before a child is published.
       if (ParseResponsesShellAction(arguments, &action))
         arguments = OutputJson(action);
-      if (arguments.size() > kMaxArgument)
+      if (arguments.size() > kMaxProgramArgumentBytes)
         return Fail(context, "program_argument_limit");
     }
     const auto ordinal = run.calls.array.size();
@@ -128,8 +129,10 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
          history[ordinal].GetString("arguments") != arguments ||
          (history[ordinal].Has("after_results") &&
           history[ordinal].GetInt("after_results", -1) !=
-              static_cast<int64_t>(run.result_events))))
+              static_cast<int64_t>(run.result_events)))) {
+      run.replay_mismatch = true;
       return Fail(context, "program_replay_mismatch");
+    }
     JSValue resolving[2];
     auto promise = JS_NewPromiseCapability(context, resolving);
     if (JS_IsException(promise)) return promise;
@@ -296,7 +299,7 @@ bool Valid(const Json& input) {
   for (const auto& call : calls->array)
     if (!call.IsObject() || !keys.contains(call.GetString("key")) ||
         !call.Find("arguments") || !call.Find("arguments")->IsString() ||
-        call.GetString("arguments").size() > kMaxArgument ||
+        call.GetString("arguments").size() > kMaxProgramArgumentBytes ||
         (call.Has("after_results") &&
          (!call.Find("after_results")->IsNumber() ||
           call.GetNumber("after_results") < 0 ||
@@ -515,6 +518,9 @@ io::Json EvaluateProgram(const io::Json& input,
   if (run.fault.empty() &&
       run.calls.array.size() < input.GetArray("calls")->array.size())
     run.fault = "program_replay_mismatch";
+  // Catch handlers may call another native function and replace the JS
+  // exception. A detected divergence still invalidates the entire replay.
+  if (run.replay_mismatch) run.fault = "program_replay_mismatch";
   auto state = JS_PromiseState(context, root);
   if (run.fault.empty() && state == JS_PROMISE_REJECTED)
     run.fault = "program_exception";
