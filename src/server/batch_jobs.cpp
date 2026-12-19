@@ -12,6 +12,7 @@
 #include "q4t/server/application_owner.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/batch_usage.h"
+#include "q4t/server/http_response.h"
 #include "q4t/server/responses_owner.h"
 #include "q4t/server/responses_state.h"
 
@@ -345,6 +346,7 @@ ObjectReply BatchJobs::RunRow(const std::shared_ptr<Job>& job, const Json& data,
   };
   BatchRateBudget budget;
   ObjectReply row_error;
+  bool file_limit = false;
   if (state_->planner) {
     auto config = state_->config;
     config.client_limits = job->client.Limits();
@@ -371,9 +373,12 @@ ObjectReply BatchJobs::RunRow(const std::shared_ptr<Job>& job, const Json& data,
       // conflict or uncertain write still requires reconciliation.
       const bool changed = planned.http_status == 409 &&
                            planned.code == "response_prepared_policy_changed";
+      file_limit = batch.GetString("endpoint") == "/v1/responses" &&
+                   planned.http_status == 413 &&
+                   planned.code == "file_input_capacity_exceeded";
       if (planned.commit_unknown ||
           (planned.http_status != 400 && planned.http_status != 403 &&
-           planned.http_status != 422 && !changed))
+           planned.http_status != 422 && !changed && !file_limit))
         return planned;
       row_error = std::move(planned);
     } else if (!budget.prompt_capacity ||
@@ -488,7 +493,16 @@ ObjectReply BatchJobs::RunRow(const std::shared_ptr<Job>& job, const Json& data,
   // Even a throwing executor must have drained before returning control.
   try {
     if (!row_error.ok()) {
-      job->result->error = std::move(row_error);
+      if (file_limit) {
+        // Preserve the original public field in the endpoint error body.
+        job->result->http_status = row_error.http_status;
+        job->result->response_body = detail::ErrorJson(
+            row_error.http_status, row_error.ClientMessage(),
+            row_error.ClientCode(), row_error.value.GetString("param"));
+        job->result->error = {};
+      } else {
+        job->result->error = std::move(row_error);
+      }
       // Planning rejected the row before any model permit or invocation.
       // This zero is known. An interruption after dispatch remains unknown.
       job->result->actual_usage = ActualUsage{};

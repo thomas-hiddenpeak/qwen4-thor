@@ -1304,6 +1304,22 @@ Q4T_TEST(responses_program_api_batch_sheet_prompt_origin) {
     row.line = 1;
     row.custom_id = "where";
     row.body = req;
+    auto oversized = row;
+    Set(&Field(oversized.body, "input").array.back(), "output",
+        Array({Object({{"type", String("input_file")},
+                       {"file_id", String("file_future")}})}));
+    auto reduced = config;
+    auto limits = std::make_shared<FileExpansionOptions>();
+    limits->max_files = 1;
+    reduced.file_inputs = limits;
+    BatchPreparedInput refused;
+    const auto rejection = BatchPreparation(objects).Prepare(
+        access, "batch_prompt", "/v1/responses", oversized, reduced, &refused);
+    Q4T_CHECK(rejection.http_status == 413 &&
+              rejection.code == "file_input_capacity_exceeded" &&
+              rejection.value.GetString("param") ==
+                  "input[" + std::to_string(5 - prefix) +
+                      "].output[0].file_id");
     BatchPreparedInput batch;
     Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
         access, "batch_prompt", "/v1/responses", row, config, &batch)));
@@ -1402,6 +1418,8 @@ Q4T_TEST(responses_program_api_batch_file_after_proof) {
                     "input[5].output[0].file_id" &&
                 rejected.reference.id.empty() && rejected.hold.id.empty());
     }
+    auto& files = Field(Field(req, "input").array.back(), "output").array;
+    files.push_back(files.front());
     const auto row = Object({{"custom_id", String("file")},
                              {"method", String("POST")},
                              {"url", String("/v1/responses")},
@@ -1436,7 +1454,7 @@ Q4T_TEST(responses_program_api_batch_file_after_proof) {
       Ok(BatchPreparation(objects).Read(binary(), id, "/v1/responses", input,
                                         checkpoint.value, &frozen)));
   const auto* sources = frozen.GetArray("batch_sources");
-  Q4T_CHECK(sources && sources->array.size() == 1 &&
+  Q4T_CHECK(sources && sources->array.size() == 2 &&
             frozen.GetArray("input_snapshots")->array.empty() &&
             OutputJson(frozen).contains(file) &&
             !OutputJson(frozen).contains("cHJvamVjdC1xdWVyeS00Mg=="));
@@ -1448,6 +1466,35 @@ Q4T_TEST(responses_program_api_batch_file_after_proof) {
   const auto initial = pinned();
   Q4T_CHECK(Ok(initial) &&
             initial.value.Find("data")->GetString("batch_file_id") == file);
+  for (size_t allowed : {1, 2}) {
+    auto reduced = config;
+    auto limits = std::make_shared<FileExpansionOptions>();
+    limits->max_files = allowed;
+    reduced.file_inputs = limits;
+    ResponsesExecution denied(objects);
+    const auto failure = denied.RestoreInputs(frozen, reduced, Access(), 46,
+                                              nullptr, &input.body);
+    if (failure.http_status != 413) Ok(failure);
+    Q4T_CHECK(failure.http_status == 413 &&
+              failure.code == "file_input_capacity_exceeded" &&
+              failure.value.GetString("param") ==
+                  "input[5].output[" + std::to_string(allowed - 1) +
+                      "].file_id" &&
+              !denied.PendingProgramReplay() && !denied.Prepared());
+    if (allowed == 1) {
+      reduced.max_len = 4096;
+      const auto recount = [&](const auto&, const BatchInputRow& row,
+                               const Json& prepared, const auto& policy,
+                               const auto&, BatchInputBudget*) {
+        return ResponsesExecution(objects).RestoreInputs(
+            prepared, policy, Access(), 46, nullptr, &row.body);
+      };
+      Q4T_CHECK(Ok(RecountBatchInput(objects, binary(), id, reduced, recount)));
+      const auto root = state.Load(binary(), id);
+      Q4T_CHECK(Ok(root) && root.value.Find("data")->GetInt(
+                                "enqueued_input_tokens") == reduced.max_len);
+    }
+  }
   auto duplicate = frozen;
   Field(duplicate, "batch_sources").array.push_back(sources->array.front());
   Q4T_CHECK(
@@ -1495,9 +1542,9 @@ Q4T_TEST(responses_program_api_batch_file_after_proof) {
       continue;
     }
     Q4T_CHECK(Ok(proof) && queued.Prepared() && queued.GenerationReady() &&
-              queued.FileUsage()->files == 2 &&
+              queued.FileUsage()->files == 3 &&
               queued.FileUsage()->source_bytes ==
-                  std::string_view(kProgramCsv).size() + 16);
+                  std::string_view(kProgramCsv).size() + 32);
     Json answer;
     Q4T_CHECK(FinishSheetProgram(queued, false, &answer));
   }

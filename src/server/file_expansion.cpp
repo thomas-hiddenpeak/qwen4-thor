@@ -166,7 +166,6 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
     const auto type = value.GetString("type");
     if (type == "file" || type == "input_file" || type == "input_image" ||
         type == "image_url") {
-      if (files->size() >= maximum) return Capacity();
       Candidate candidate{&item, std::make_shared<Json>(value), path, {}};
       candidate.image = type == "input_image" || type == "image_url";
       // Snapshot bindings are item-relative. Chat errors address the original
@@ -178,6 +177,8 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
                        : ParseFileInputSource(*candidate.part, profile, param,
                                               &candidate.source);
       if (!reply.ok()) return reply;
+      if (files->size() >= maximum)
+        return At(Capacity(), candidate.source.param);
       files->push_back(std::move(candidate));
     } else if (type == "program_output") {
       Json content;
@@ -473,24 +474,36 @@ ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
   }
   return {};
 }
-ObjectReply FileExpansion::RestoreBatchSources(const Json& sources,
-                                               std::string_view row_sha256) {
-  if (!PendingSheets() || !sources.IsArray() || sources.array.empty() ||
-      sources.array.size() > options_.max_files || !batch_sources_.IsNull())
+ObjectReply FileExpansion::RestoreBatchSources(const Json& inputs,
+                                               const Json& items) {
+  if (!PendingSheets() || !batch_sources_.IsNull() || !items.IsArray() ||
+      items.array.size() > 4096)
+    return Invalid();
+  const auto* stored = inputs.Find("batch_sources");
+  if (stored && (!stored->IsArray() || stored->array.empty() ||
+                 stored->array.size() > 4096))
     return Invalid();
   std::set<std::pair<std::string, std::string>> seen;
-  for (const auto& source : sources.array) {
-    InputSnapshotRef ref;
-    const auto* snapshot = source.Find("snapshot");
-    const auto id = source.GetString("item_id");
-    const auto path = source.GetString("path");
-    if (!snapshot || !ParseInputSnapshotReference(*snapshot, &ref) ||
-        !ValidId(id) || path.empty() || !seen.emplace(id, path).second ||
-        source.GetString("binding_sha256").size() != 64)
-      return Invalid();
+  if (stored) {
+    for (const auto& source : stored->array) {
+      InputSnapshotRef ref;
+      const auto* snapshot = source.Find("snapshot");
+      const auto id = source.GetString("item_id");
+      const auto path = source.GetString("path");
+      if (!snapshot || !ParseInputSnapshotReference(*snapshot, &ref) ||
+          !ValidId(id) || path.empty() || !seen.emplace(id, path).second ||
+          source.GetString("binding_sha256").size() != 64)
+        return Invalid();
+    }
   }
-  batch_sources_ = sources;
-  batch_row_sha256_ = row_sha256;
+  // A smaller policy on restart must reject this row before model admission.
+  // The limit applies to the whole input, including staged and inline parts.
+  std::vector<Candidate> candidates;
+  auto reply = Candidates(items, FileInputProfile::kResponsesStored, "input",
+                          options_.max_files, &candidates);
+  if (!reply.ok()) return reply;
+  if (stored) batch_sources_ = *stored;
+  batch_row_sha256_ = inputs.GetString("batch_row_sha256");
   return {};
 }
 

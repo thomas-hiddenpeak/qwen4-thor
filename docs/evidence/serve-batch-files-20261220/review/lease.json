@@ -1,0 +1,42 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    "build/serve-batch-files-review-20261220/run.py"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3100611,
+      "request_id": "a1c3784f483ff7c882ab5261407492d5",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.00155600905418396
+    },
+    "worker_pid": 3100611,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 78,
+    "completed_queries": 78
+  },
+  "finished": {
+    "utc": "2026-12-19T21:37:29.050760+00:00",
+    "monotonic": 5906331.56763656,
+    "pid": 3100609
+  }
+}

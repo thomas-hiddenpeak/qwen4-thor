@@ -20,7 +20,10 @@ def digest(data):
 
 def verify():
     stage = HERE
+    originals = read(stage/'review/originals.json.gz')
     def local(key):
+        if key in originals:
+            return digest(originals[key].encode())
         return digest((ROOT/key).read_bytes())
     host = read(stage / 'host.json.gz')
     device = read(stage / 'device.json')
@@ -89,7 +92,8 @@ def verify():
             if label == 'first':
                 raw = first_test if key == test else intro.read_bytes()
             else:
-                raw = ((ROOT if '/' in key else stage) / key).read_bytes()
+                raw = (originals[key].encode() if key in originals else
+                       ((ROOT if '/' in key else stage) / key).read_bytes())
             assert digest(raw) == value
     rate_link = read(stage / 'rates-link.json')
     assert (rate_link['manifest'], rate_link['engine']) == (final['source_manifest'], final['engine'])
@@ -101,7 +105,8 @@ def verify():
         'src/server/grammar_process.cpp', 'src/server/responses_jobs.cpp', 'rates.cpp'}
     extra.add('tests/server_batch_jobs_test.cpp')
     assert rate_link['inputs'] == {
-        k: digest(((ROOT if '/' in k else stage) / k).read_bytes()) for k in extra}
+        k: digest(originals[k].encode() if k in originals else
+                  ((ROOT if '/' in k else stage) / k).read_bytes()) for k in extra}
     names = re.findall(r'"(\w+)"', (stage/'rates.cpp').read_text())
     output = (stage/'rates.log').read_text()
     assert len(set(names)) == len(names) == 60
@@ -288,3 +293,5 @@ def check_http(native, ingress, stage):
 
 if __name__=='__main__':
     verify()
+    import runpy
+    runpy.run_path(str(HERE/'review/verify.py'),run_name='__main__')

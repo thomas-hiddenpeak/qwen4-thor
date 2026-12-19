@@ -293,6 +293,9 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 使用同一客户上传的文件，保留到批次完成校验并进入 `in_progress`。只收到批次 ID 时还不能删除。
 校验阶段固定文件的不可变引用。即使随后删除公开文件，这一行仍可在核对历史后读取原内容。
 旧表格和新文件合计受同一请求预算约束。需要下载的网址或文档快捷方式仍请先上传原始文件。
+若服务重启下调了 `max_files`，请查错误文件中该行的 `response.body.error.param`。
+例如文件上限为 2 时，旧表格和两份新文件合计 3 份，第二份新文件会触发 413
+`file_input_capacity_exceeded`。该行在模型准入前拒绝，其余合规行继续。
 [删除后的续答和拒绝记录](evidence/serve-batch-files-20261220/README.md)适用于新版源码。
 已登记的 rev794 仍请使用已存回答。[五行对照与恢复记录](evidence/serve-program-batch-20261220/README.md)
 

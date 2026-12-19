@@ -99,8 +99,8 @@ class FileExpansion {
                                  const BinaryAccess& access,
                                  std::string_view row_sha256,
                                  io::Json* sources);
-  ObjectReply RestoreBatchSources(const io::Json& sources,
-                                  std::string_view row_sha256);
+  ObjectReply RestoreBatchSources(const io::Json& inputs,
+                                  const io::Json& items);
   struct Entry {
     std::string item_id, path, identity;
     io::Json cache_breakpoint;

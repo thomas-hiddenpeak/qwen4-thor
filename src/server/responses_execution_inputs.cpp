@@ -297,15 +297,14 @@ ObjectReply ResponsesExecution::RestoreInputs(
     return Error(409, "response_prepared_policy_changed",
                  "Queued response treatment changed since validation");
   }
-  if (const auto* sources = inputs.Find("batch_sources")) {
-    if (!pending || !files_ ||
-        !files_
-             ->RestoreBatchSources(*sources,
-                                   inputs.GetString("batch_row_sha256"))
-             .ok()) {
+  if (pending || inputs.Has("batch_sources")) {
+    reply = pending && files_
+                ? files_->RestoreBatchSources(inputs, generation_history_)
+                : Invalid();
+    if (!reply.ok()) {
       prepared_ = false;
       replay_.reset();
-      return Invalid();
+      return ProjectInputError(std::move(reply), generation_history_);
     }
   }
   return {};

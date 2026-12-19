@@ -390,9 +390,11 @@ ObjectReply ReadLocalFileInput(ObjectStore* objects, const BinaryAccess& access,
       const auto lifetime = std::chrono::ceil<std::chrono::seconds>(
                                 access.deadline - Clock::now())
                                 .count();
+      // Pins expire on integral wall seconds. Round up the start as well as
+      // the interval, as in Files::Open. Each read keeps the original deadline.
       result =
           binary.Open(access, ObjectKind::kInputSnapshot, ref.id,
-                      std::clamp<int64_t>(lifetime, 1, 3600), &read, &data);
+                      std::clamp<int64_t>(lifetime + 1, 1, 3600), &read, &data);
       if (!result.ok()) return At(std::move(result), source.param);
       if (data.GetString("batch_file_id") != id ||
           data.GetString("binding_sha256") !=

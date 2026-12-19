@@ -77,6 +77,8 @@ ObjectReply RecountBatchInput(ObjectStore& objects, const BinaryAccess& access,
     // ordinary execution path still has to pass the current policy in full.
     const bool changed = (read.http_status == 409 &&
                           read.code == "response_prepared_policy_changed") ||
+                         (read.http_status == 413 &&
+                          read.code == "file_input_capacity_exceeded") ||
                          (read.http_status == 403 &&
                           read.code == "access_program_not_enabled") ||
                          (read.http_status == 400 &&
