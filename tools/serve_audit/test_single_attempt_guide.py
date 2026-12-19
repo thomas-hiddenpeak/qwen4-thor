@@ -1,0 +1,119 @@
+"""Cross-check the read-only guide against the SDK index and actual upload traces."""
+import base64
+from collections import Counter
+from copy import deepcopy
+import csv
+import json
+import unittest
+
+from tools.serve_audit import single_attempt_guide as guide
+from tools.serve_audit.creation_recovery_matrix import EVIDENCE, bound_record
+
+
+class SingleAttemptGuideTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = guide.build()
+        with (EVIDENCE / guide.sdk.recovery.BETA_RECOVERY / 'sdk.csv').open(newline='') as src:
+            cls.index = list(csv.DictReader(src))
+        inputs = guide.sdk.inputs()
+        cls.versions = inputs['versions']
+        cls.issued = inputs['reference']['publication']
+
+    def test_only_single_sends_in_all_six_sdks(self):
+        self.assertEqual(len(self.versions), 6)
+        self.assertEqual(sum(int(r['observations']) for r in self.rows), 540)
+        for version in self.versions:
+            rows = guide.select(self.rows, sdk=version)
+            self.assertEqual(Counter(r['next_step'] for r in rows), dict(
+                read_status=4, read_visibility=1, unconfirmed=3, no_result_receipt=12))
+            self.assertTrue(all(r['single_attempt_only'] == 'yes' and r['automatic_retry'] == 'no'
+                                for r in rows))
+            for row in rows:
+                self.assertEqual(bool(row['get_target']), row['next_step'].startswith('read_'))
+
+    def test_beta_is_never_substituted(self):
+        for path in ('/responses/compact', '/responses/input_tokens'):
+            for suffix in ('', '?beta=true'):
+                row, = guide.select(self.rows, path=path+suffix, sdk='python-2.8.1')
+                self.assertEqual(row['target'], '/v1'+path+suffix)
+                self.assertEqual(row['next_step'], 'no_result_receipt')
+        for route in ('/responses/{response_id}', '/responses/{response_id}?beta=false',
+                      '/responses/{response_id}?beta=true&beta=true'):
+            with self.assertRaises(ValueError):
+                guide.select(self.rows, method='DELETE', path=route)
+        with self.assertRaises(ValueError):
+            guide.select(self.rows, method='GET', path=guide.DELETE)
+        with self.assertRaises(ValueError):
+            guide.select(self.rows, sdk='python-0.0.0')
+        for row in guide.select(self.rows, method='DELETE'):
+            self.assertEqual(row['get_target'], '/v1/responses/{response_id}?beta=true')
+            self.assertEqual(row['next_step'], 'read_visibility')
+            self.assertEqual(row['cancelled_status'], '')
+
+    def test_preserve_parents_and_access(self):
+        for row in self.rows:
+            if row['next_step'] != 'read_status':
+                continue
+            self.assertEqual(row['get_target'] + '/cancel', row['target'])
+            evals = '/evals/' in row['target']
+            self.assertEqual(row['cancelled_status'], 'canceled' if evals else 'cancelled')
+            if evals and row['sdk'] in ('node-6.34.0', 'python-2.8.1', 'python-2.33.0'):
+                self.assertEqual((row['sdk_access'], row['observed_access']), ('legacy_cancel', 'sdk_post'))
+                self.assertEqual(row['get_access'], 'resource')
+
+    def test_no_fallback_for_route_or_sdk_drift(self):
+        write = next(r for r in self.index if r['method'] == 'DELETE' and r['target'] == guide.DELETE)
+        read = next(r for r in self.index if r['method'] == 'GET' and r['target'] == guide.DELETE)
+        for altered in (self.index + [write], self.index + [dict(write, target='/v1/new')],
+                        [r for r in self.index if r != write], [r for r in self.index if r != read],
+                        [dict(r, historical_http_status_counts='404=1') if r == read else r
+                         for r in self.index]):
+            with self.assertRaises(ValueError):
+                list(guide.classify(altered, self.versions))
+
+    def test_no_upload_or_session_get_on_either_package(self):
+        for row in guide.select(self.rows, sdk='python-3.55.1'):
+            if row['next_step'] == 'unconfirmed':
+                self.assertEqual(bool(row['newer_upload_receipt_evidence']), '/uploads/' in row['target'])
+                self.assertNotIn(('GET', row['target'].rsplit('/', 1)[0]),
+                                 {(r['method'], r['target']) for r in self.index})
+        old = bound_record(EVIDENCE, guide.files.STAGE, 'readback.json')
+        for role in ('primary', 'fallback'):
+            for field in ('manifest', 'parameters'):
+                changed = deepcopy(old)
+                changed['pair'][role][field] = 'wrong' if field == 'manifest' else {
+                    '/v1/uploads': ['q4t_replay_only']}
+                with self.assertRaises(ValueError):
+                    guide.verify_packages(self.issued, changed)
+        with self.assertRaises(ValueError):
+            guide.verify_packages(dict(self.issued, publication_revision=795), old)
+
+    def test_newer_engine_returns_current_upload_via_creation_only(self):
+        proof = bound_record(EVIDENCE, guide.files.STAGE, 'observation.json.gz')
+        result = proof['result']
+        self.assertEqual(result['status'], 'PASS')
+        self.assertNotEqual(result['engine'], result['registered_engine'])
+        calls = {r['name']: r for r in result['business']['requests']}
+
+        def recorded(name):
+            return json.loads(base64.b64decode(proof['base64'][name], validate=True))
+
+        create = calls['upload-create']
+        current = calls['current']
+        for field in ('tenant', 'method', 'path', 'test_key'):
+            self.assertEqual(create[field], current[field])
+        self.assertTrue(create['test_key'])
+        self.assertEqual((current['method'], current['path'], current['status']),
+                         ('POST', '/service/v1/uploads', 200))
+        self.assertEqual(recorded('current.request'),
+                         dict(recorded('upload-create.request'), q4t_replay_only=True))
+        pending = recorded('upload-lookup.wire')
+        done = recorded('current.wire')
+        self.assertEqual((pending['status'], done['status']), ('pending', 'completed'))
+        self.assertEqual(pending['id'], done['id'])
+        self.assertTrue(done['file']['id'])
+        for action in ('finish', 'finish-again'):
+            self.assertEqual(calls[action]['path'], current['path'] + '/' + done['id'] + '/complete')
+            self.assertEqual(recorded(action + '.request'), recorded('finish.request'))
+            self.assertEqual(recorded(action + '.wire'), done)
