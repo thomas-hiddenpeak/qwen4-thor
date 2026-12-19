@@ -540,6 +540,14 @@ class ImpactTests(unittest.TestCase):
                                     cwd=self.root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_reuse_does_not_raise_risk_or_hide_new_device_work(self):
+        old = 'docs/evidence/serve-private-tenant-reads-20261215/change-validation.json'
+        new = 'docs/evidence/new/change-validation.json'
+        self.assertEqual(gate.minimum_risk(['docs/STATUS.md'], {}, {old: 2}), 1)
+        self.assertEqual(gate.minimum_risk([new], {}, {old: 2, new: 1}), 1)
+        self.assertEqual(gate.minimum_risk([new], {}, {new: 2}), 2)
+        self.assertEqual(gate.minimum_risk(['src/core.cpp'], {'src/core.cpp': 2}, {old: 2}), 2)
+
     def test_collaboration_binds_tip_issue_and_risk(self):
         def commit(message):
             subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.org',
@@ -555,7 +563,7 @@ class ImpactTests(unittest.TestCase):
         gate.check_collaboration(pr, 2, self.root)
         for value in (None, '', 'See #6', body.replace('L2', 'L1'), body.replace('L2', 'L4'),
                       body.replace('#6', '#0'), body.replace('#6', '#9'),
-                      body + '\nRefs: #7', body + '\nQ4T-Level: L1', '```\n' + body + '\n```'):
+                      body + '\nRefs: #7', body + '\n  Refs: #7', body + '\n  Q4T-Level: L1', '```\n' + body + '\n```'):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 gate.check_collaboration(dict(pr, body=value), 2, self.root)
         for sha in (subject, wrong, 'HEAD'):

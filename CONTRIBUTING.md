@@ -25,7 +25,8 @@ python3 -IB tools/ci/check_change.py --base origin/main --head HEAD
 ## 提交 PR 和独立审查
 
 PR 正文前两行分别写 `Refs: #862` 和 `Q4T-Level: L1`，按实际主 Issue 和最高风险填写。
-其他关联放在正文，使用普通链接。避免自动关单的关键词。按需保留单独一行的
+正文中这两个行首字段保留给机器读取，示例用行内代码。CI 比较本次需要的最低验证级别和新增或修改的回执，
+沿用旧回执仍会核对身份。其他关联放在正文，使用普通链接。避免自动关单的关键词。按需保留单独一行的
 `Q4T-Evidence: docs/evidence/…/change-validation.json` 或 `Q4T-Test: 测试路径=源码路径`。
 写清用户可见变化、检查结果、未验范围、所需渠道和回退。
 

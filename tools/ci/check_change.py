@@ -466,6 +466,11 @@ def run_jobs(jobs):
                            env={**os.environ, **bindings} if bindings else None)
 
 
+def minimum_risk(paths, needs, receipt_levels):
+    # Reuse verifies identities. Only changed receipts declare new work.
+    return max([1, *needs.values(), *(receipt_levels[p] for p in paths if p in receipt_levels)])
+
+
 def check_collaboration(pr, minimum_level, root=ROOT):
     """Bind the PR header to the actual tip in the depth-two merge checkout."""
     lines = (pr.get('body') or '').strip().splitlines()
@@ -475,7 +480,7 @@ def check_collaboration(pr, minimum_level, root=ROOT):
     level = len(lines) > 1 and re.fullmatch(r'Q4T-Level: L([123])', lines[1].rstrip())
     if not level or int(level[1]) < minimum_level:
         raise ValueError(f'Line two must declare Q4T-Level: L{minimum_level} or higher')
-    if any(line.startswith(('Refs:', 'Q4T-Level:')) for line in lines[2:]):
+    if any(line.lstrip().startswith(('Refs:', 'Q4T-Level:')) for line in lines[2:]):
         raise ValueError('Declare the primary Issue and risk level only once')
     sha = pr['head']['sha']
     if not re.fullmatch('[0-9a-f]{40}', sha):
@@ -531,9 +536,10 @@ def main():
         raise SystemExit('Check out the proposed head to execute its contracts')
     subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=ROOT, check=True)
     check_documents(paths, args.base, args.head)
-    covered = {}
+    covered, receipt_levels = {}, {}
     for name in sorted(receipts):
         level, verified = verify_receipt(ROOT, name)
+        receipt_levels[name] = level
         for path in verified:
             covered[path] = max(level, covered.get(path, 0))
     missing = [f'L{level} {p}' for p, level in needs.items() if covered.get(p, 0) < level]
@@ -542,7 +548,7 @@ def main():
     if pr or os.environ.get('GITHUB_EVENT_NAME') == 'pull_request':
         if not pr:
             raise ValueError('Expected pull_request event metadata')
-        check_collaboration(pr, max([1, *needs.values(), *covered.values()]))
+        check_collaboration(pr, minimum_risk(paths, needs, receipt_levels))
     run_jobs(jobs)
 
 
