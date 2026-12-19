@@ -38,7 +38,7 @@
 | [#926 未存表格转入后台](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/926) | A07、A08、A11、A12、Q01。依赖 #925、后台队列和额度控制。[L2 受理、重开、取消、满载与计费](evidence/serve-program-background-20261220/README.md)已验。回退前先排空此类任务，保留已存状态 | 两次租约合计约 120 秒，离线复查约 1 分钟 |
 | [#928 Batch 重交未存表格](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/928) | A07、A08、A09、A11、A12、Q01。依赖冻结输入、原行身份和 Batch 预算。[L2 执行与恢复](evidence/serve-program-batch-20261220/README.md)已验五行、重开、模板与读取超时。仅在批次与后台任务排空后回退 | 三次租约合计约 238 秒，离线复查约 1 分钟 |
 | [#931 Batch 动态限额](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/931) | A07、A08、A09、R08、Q01。依赖原行、策略与额度计量。[L2 两次策略切换](evidence/serve-batch-policy-20261220/README.md)已验。排空后可回退至 #929 | 独占约 33 秒，离线复查约 1 分钟 |
-| [#933 托管启动时恢复额度](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/933) | A08、A09、R08、Q01。L2 复现旧任务先执行、后恢复额度导致计量丢失。依赖旧状态和私有控制器，排空后保留原账再回退 | 预计 30–60 分钟 |
+| [#933 托管启动时恢复额度](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/933) | A08、A09、R08、Q01。[L2 旧后台任务接管](evidence/serve-batch-policy-20261220/README.md#托管启动接管旧队列)核对一次准入、90 token 结算。依赖旧状态和私有控制器，排空后保留原账再回退 | 最终独占约 33 秒，离线复核约 1 分钟 |
 | [#930 重交 CSV 时回填新上传文件](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/930) | A07、A08、A09、A11、A12、Q01。依赖 #929 与原生文件快照。L1 区分旧调用与新回填，L2 核对删除原文件后重开、归属、预算及错误隔离。仅在相关任务排空后回退 | 用例 20–40 分钟，实现与短验 60–120 分钟 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |

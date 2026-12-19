@@ -1153,7 +1153,8 @@ Status ChatServer::Start(const ServerOptions& opts) {
         return PublishClientPolicy(
             clients_, seq_waiters_, seq_mu_, std::move(candidate), expected,
             admission_limits_.inflight, admission_limits_.queued);
-      });
+      },
+      client_policy_startup_);
   background_options_.max_input_bytes =
       static_cast<size_t>(opts.background_max_input_mib) << 20;
   background_options_.input_memory = optional_memory_;
@@ -1186,6 +1187,12 @@ void ChatServer::RecoverApplicationJobs() noexcept {
     if (!starting.Acquire(128ULL << 20)) throw std::bad_alloc();
     return std::make_unique<RealtimeTraceStore>(realtime_trace_options_);
   });
+
+  // RestoreRates replaces bootstrap usage. Starting any durable work before
+  // that point could spend a client's allowance twice or lose a settlement.
+  // The service loop revisits this after the one-shot restore. The model
+  // and the controller's private self-check stay available throughout.
+  if (!client_policy_startup_.CanRecoverJobs(clients_)) return;
 
   if (!embedding_model_dir_.empty()) {
     vector_jobs_.TryStart([this] {

@@ -2,11 +2,13 @@
 import copy
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import unittest
+import uuid
 
-from tools.serve_recovery import ledger, quota_policy
+from tools.serve_recovery import journal, ledger, quota_control, quota_policy
 from tools.serve_recovery.test_gateway import config
 from tools.serve_recovery.test_quota_admin import ROOT, Server
 
@@ -32,10 +34,47 @@ class UsageAdminTests(unittest.TestCase):
             client['requests_per_minute'] = 1
             client['tokens_per_minute'] = 100
 
-    def server(self, policy=None):
-        server = Server(self.policy if policy is None else policy)
+    def server(self, policy=None, **kwargs):
+        server = Server(self.policy if policy is None else policy, **kwargs)
         self.addCleanup(server.close)
         return server
+
+    def test_managed_jobs_wait_across_bad_restore_and_admin_loss(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith('Q4T_')}
+        direct = self.server(mode='environment', env=env)
+        self.assertIsNone(direct.initial)
+        self.assertTrue(direct.command('recover_jobs')['ok'])
+        service = str(uuid.uuid4())
+        env.update(Q4T_SERVICE_ID=service, Q4T_MODEL_GENERATION='7',
+                   Q4T_POLICY_PARENT_PID=str(os.getpid()),
+                   Q4T_POLICY_PARENT_START=str(journal.process_start(os.getpid())))
+        address = quota_control.address(service, 7)
+        managed = self.server(mode='environment', env=env, address=address)
+        self.assertFalse(managed.command('recover_jobs')['ok'])
+        # The second service cannot bind the occupied abstract socket.
+        occupied = self.server(mode='environment', env=env)
+        self.assertIsNone(occupied.initial)
+        self.assertFalse(occupied.command('recover_jobs')['ok'])
+        self.assertTrue(managed.command('reserve', id='alpha')['ok'])
+        self.assertFalse(request(managed, 'usage_restore')['ok'])
+        self.assertFalse(managed.command('recover_jobs')['ok'])
+        managed.command('settle')
+        self.assertTrue(request(managed, 'usage_restore')['ok'])
+        self.assertTrue(managed.command('recover_jobs')['ok'])
+        self.assertTrue(managed.command('reserve', id='alpha')['ok'])
+        managed.command('settle')
+        self.assertTrue(request(managed, 'usage_restore')['ok'])
+        self.assertEqual(managed.command('status')['tokens'], 5)
+        snapshot = request(managed, 'usage_freeze')['usage']['snapshot']
+        managed.command('stop')
+        self.assertTrue(managed.command('recover_jobs')['ok'])
+        successor = self.server(mode='environment', env=env, address=address)
+        self.assertFalse(request(successor, 'usage_restore', {})['ok'])
+        self.assertFalse(successor.command('recover_jobs')['ok'])
+        self.assertTrue(request(successor, 'usage_restore', snapshot)['ok'])
+        self.assertTrue(successor.command('recover_jobs')['ok'])
+        self.assertFalse(successor.command('reserve', id='alpha')['ok'])
+        self.assertEqual(successor.command('status')['tokens'], 5)
 
     def test_live_window_survives_real_process_replacement_and_replay(self):
         old = self.server()

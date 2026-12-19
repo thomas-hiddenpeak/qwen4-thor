@@ -32,8 +32,9 @@ int main(int argc, char** argv) {
                                expected, 256, 256);
   };
   std::unique_ptr<ClientPolicyAdmin> admin;
+  ClientPolicyStartup startup;
   if (mode == "environment") {
-    admin = StartClientPolicyAdmin(admission, 256, 256, publish);
+    admin = StartClientPolicyAdmin(admission, 256, 256, publish, startup);
   } else {
     admin = std::make_unique<ClientPolicyAdmin>(admission, 256, 256, publish);
     q4t::service::ProcessRecord parent;
@@ -69,6 +70,8 @@ int main(int argc, char** argv) {
     } else if (op == "settle" && lease) {
       lease->Completion(2);
       lease.reset();
+    } else if (op == "recover_jobs") {
+      ok = startup.CanRecoverJobs(admission);
     } else if (op != "status")
       ok = false;
     const auto snapshot = admission.Snapshot();

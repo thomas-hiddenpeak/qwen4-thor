@@ -20,8 +20,14 @@ def digest(data):
 
 def verify():
     stage = HERE
+    review = HERE/'review'
+    original = read(review/'host.json.gz')['original']
+
     def local(key):
-        return digest((ROOT/key).read_bytes())
+        if key in original:
+            return digest(original[key].encode())
+        diff = read(review/'native.json')['changed']
+        return diff[key][0] if key in diff else digest((ROOT/key).read_bytes())
     host = read(stage / 'host.json.gz')
     device = read(stage / 'device.json')
     assert device == {k: host[k] for k in ('arch', 'model')}
@@ -77,7 +83,7 @@ def verify():
             if label == 'first':
                 raw = first_test if key == test else intro.read_bytes()
             else:
-                raw = ((ROOT if '/' in key else stage) / key).read_bytes()
+                raw = original[key].encode() if key in original else (stage / key).read_bytes()
             assert digest(raw) == value
     rate_link = read(stage / 'rates-link.json')
     assert (rate_link['manifest'], rate_link['engine']) == (final['source_manifest'], final['engine'])
@@ -89,7 +95,7 @@ def verify():
         'src/server/grammar_process.cpp', 'src/server/responses_jobs.cpp', 'rates.cpp'}
     extra.add('tests/server_batch_jobs_test.cpp')
     assert rate_link['inputs'] == {
-        k: digest(((ROOT if '/' in k else stage) / k).read_bytes()) for k in extra}
+        k: local(k) if '/' in k else digest((stage/k).read_bytes()) for k in extra}
     names = re.findall(r'"(\w+)"', (stage/'rates.cpp').read_text())
     output = (stage/'rates.log').read_text()
     assert len(set(names)) == len(names) == 54
@@ -126,6 +132,7 @@ def verify():
 
 
 def check_http(native, ingress, stage):
+    failed = stage.name == 'review'
     batches = read(stage/'https.json.gz')
     assert len(batches) == 1
     requests = {}
@@ -134,8 +141,8 @@ def check_http(native, ingress, stage):
     api = '/v1/responses'
     for batch in batches:
         lease = read(stage / 'lease.json')
-        status = 'COMPLETED'
-        assert lease['status'] == status and lease['child_returncode'] == 0
+        status = 'COMMAND_FAILED' if failed else 'COMPLETED'
+        assert lease['status'] == status and lease['child_returncode'] == int(failed)
         assert lease['lease_inherited_by_child'] and lease['compute_backend'] == 'nvml'
         session = lease['nvml_session']
         queries = batch['queries']
@@ -150,8 +157,11 @@ def check_http(native, ingress, stage):
         assert len(checks) == len(queries) and all(not e['conflicts'] and not e['unreadable_processes'] for e in checks)
         r = batch['result']
         business = batch['business']
-        assert r['status'] == business['status'] == 'PASS'
-        assert r['business'] == business
+        assert r['status'] == business['status'] == ('INCOMPLETE' if failed else 'PASS')
+        if failed:
+            assert 'AssertionError' in batch['driver'] and 'background_restore_rejected' in batch['driver']
+        else:
+            assert r['business'] == business
         assert (r['engine'], r['protocol'], r['ingress']) == (
             native['engine'], native['protocol'], ingress['binary'])
         assert r['registered_revision'] == 794 and r['runtime'] == dict(mtp_enabled=False,media_enabled=True)
@@ -180,6 +190,9 @@ def check_http(native, ingress, stage):
             assert rec['actual'] == rec['expected'] == (404 if key in (
                 'cross-batch', 'cross-response', 'unstored') else 200)
             assert rec['method'] == ('POST' if key in ('input','batch') else 'GET')
+        if stage != HERE:
+            check_resume(batch, responses, calls, failed)
+            return
         assert set(requests) == {'input','batch'}
         assert all(row['method']=='POST' and row['url']==api for row in requests['input'])
         bodies = {row['custom_id']:row['body'] for row in requests['input']}
@@ -239,5 +252,148 @@ def check_http(native, ingress, stage):
         print('PASS two live policy updates,',len(calls),'HTTPS requests, 5 rows, 3 answers, 270 Batch tokens')
 
 
+def verify_followup(stage, previous, changed, objects):
+    final = read(stage/'native.json')
+    prior = read(previous/'native.json')
+    prior_files, files = [], []
+    for folder, pin in [(previous, prior), (stage, final)]:
+        raw = gzip.decompress((folder/'sources.json.gz').read_bytes())
+        assert digest(raw) == pin['source_manifest']
+        prior_files, files = files, json.loads(raw)
+    assert len(files) == 1157 and files.keys() == prior_files.keys()
+    assert final['changed'] == {k: [v, files[k]] for k, v in prior_files.items() if files[k] != v}
+    assert set(final['changed']) == set(changed)
+    for k in changed:
+        assert digest((ROOT/k).read_bytes()) == files[k]
+        if k.endswith('.cpp'):
+            assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in final['objects']
+    assert len(final['objects']) == objects
+    for k in ['engine', 'server', 'protocol']:
+        assert final['prior' if k=='engine' else 'prior_'+k] == prior[k]
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert final['retained'] == {**prior['retained'], 'libq4t_server.a': final['server'],
+                                 main: final['objects'][main]}
+    host = read(stage/'host.json.gz')
+    assert host['arch']=='aarch64' and 'Thor' in host['model']
+    assert not host['audit']['errors'] and host['audit']['mutation_checks']==41
+    for k, v in host['drivers'].items():
+        compile(v,k,'exec')
+    for key in ['business.py','rates.py']:
+        compile((stage/key).read_bytes(),key,'exec')
+    seed = read(stage/'before-link.json')
+    original = read(HERE.parent/'serve-program-batch-20261220'/'review'/'native.json')
+    assert seed['engine']==original['engine'] and seed['manifest']==original['source_manifest']
+    assert seed['inputs']=={'probe.cpp':digest((HERE/'review'/'probe.cpp').read_bytes())}
+    assert all(seed['linked'][k]==v for k,v in original['libraries'].items())
+    assert seed == read(HERE/'review'/'before-link.json')
+    for label, entry, output, n in [
+        ('units','entry.cpp',host['units'],19),
+        ('rates','rates.cpp',(stage/'rates.log').read_text(),60)
+    ]:
+        names = re.findall(r'"(\w+)"',(stage/entry).read_text())
+        assert sorted(re.findall(r'^\[PASS\] (\w+)$',output,re.M))==sorted(names)
+        assert len(set(names))==len(names)==n
+        assert f'{n} tests, {n} passed, 0 failed, 0 skipped' in output
+        link = read(stage/(label+'-link.json'))
+        assert (link['engine'],link['manifest'])==(final['engine'],final['source_manifest'])
+        assert entry in link['inputs']
+        assert all(link['linked'][k]==v for k,v in final['libraries'].items())
+        assert link['inputs'].keys()==read(HERE/(label+'-link.json'))['inputs'].keys()
+        for k, v in link['inputs'].items():
+            assert digest(((ROOT if '/' in k else stage)/k).read_bytes())==v
+    if stage.name=='review':
+        failed = {'batch_background_dead_owner_preserves_legacy_implicit_cap',
+                  'responses_queued_output_limit_checks_request_snapshot_and_events',
+                  'batch_recount_keeps_grant_but_defers_current_output_limit'}
+        for label in ['setup','paid']:
+            old = host[label+'_link']
+            assert (old['engine'],old['manifest'])==(prior['engine'],prior['source_manifest'])
+            inputs = dict(link['inputs'])
+            if label=='setup':
+                inputs['tests/server_responses_jobs_test.cpp']=digest(host['setup_test'].encode())
+                assert 'response_executor_unavailable' in host[label]
+            else:
+                assert 'restored.Envelope().options' in host[label]
+                assert 'response_prepared_policy_changed' in host[label]
+            assert old['inputs']==inputs
+            assert set(re.findall(r'^\[FAIL\] (\w+)$',host[label],re.M))==failed
+            assert '60 tests, 57 passed, 3 failed' in host[label]
+    else:
+        admin = read(stage/'after-link.json')
+        test = 'tests/client_policy_admin_fixture.cpp'
+        assert admin['engine']==final['engine'] and admin['linked']==link['linked']
+        assert admin['inputs']=={test:digest((ROOT/test).read_bytes())}
+        assert 'Ran 11 tests' in host['admin'] and host['admin'].strip().endswith('OK')
+        assert 'test_managed_jobs_wait_across_bad_restore_and_admin_loss' in host['admin']
+    ingress = read(stage/'ingress.json')
+    assert ingress==read(HERE/'ingress.json')
+    check_http(final, ingress, stage)
+
+def check_resume(batch, responses, calls, failed):
+    business = batch['business']
+    seed = business['seed']
+    assert seed['unmetered'] and seed['batch_null'] and seed['online_omitted']
+    assert seed['batch_limit']==16 and seed['online_limit']==96
+    assert all(row['method']=='GET' for row in calls.values())
+    polls = [k for k in calls if k.startswith('poll')]
+    assert len(polls)+3==len(calls)
+    done = responses[polls[-1]]
+    assert done['id']==seed['batch'] and done['status']=='completed'
+    assert done['request_counts']==dict(total=1,completed=1,failed=0)
+    assert calls['output']['path']=='/v1/files/'+done['output_file_id']+'/content'
+    assert calls['original']['path']=='/v1/responses/'+seed['original']
+    assert calls['online']['path']=='/v1/responses/'+seed['online']
+    rejected = responses['online']
+    assert rejected['status']=='failed' and rejected['id']==seed['online']
+    assert rejected['max_output_tokens']==96 and not rejected['output'] and not rejected['usage']
+    assert rejected['error']['type']=='background_restore_rejected'
+    assert rejected['error']['code']=='server_error' and 'limit' in rejected['error']['message']
+    row, = responses['output']
+    assert row['custom_id']=='legacy' and row['response']['status_code']==200
+    for answer in (responses['original'], row['response']['body']):
+        assert answer['id']==seed['original'] and answer['status']=='completed'
+        assert answer['max_output_tokens']==16
+        text,=[p['text'] for msg in answer['output'] if msg['type']=='message'
+               for p in msg['content'] if p['type']=='output_text']
+        assert text.strip()=='42'
+        assert answer['usage']['total_tokens']==done['usage']['total_tokens']==90
+    assert sum('id='+seed['original']+' ' in line for line in batch['ends'])==1
+    assert not any(seed['online'] in line for line in batch['ends'])
+    counts=business['counts']['finish']
+    assert all(not v for k,v in counts.items() if not k.startswith('batch_'))
+    if failed:
+        assert not any(counts.values())
+        print('Reproduced 90 Batch tokens lost at startup and incorrect error field in driver')
+        return
+    assert counts['batch_admitted_total']==counts['batch_requests']==1
+    assert counts['batch_tokens']==counts['batch_settled_tokens_total']==90
+    assert counts['batch_reserved_tokens']==0
+    r=batch['result']
+    assert r['self_check']['strict_json'] and len(batch['ends'])==2
+    first, again, after = r['startup']
+    assert first==again and first.keys()==after.keys()
+    assert {'responses','batches','response_scanner'}.issubset(first)
+    assert first['tracing']==['ready',1]
+    assert all(v==['uninitialized',0] for k,v in first.items() if k!='tracing')
+    assert r['disabled']==['webhook_dispatcher']
+    assert all(v==(['uninitialized',0] if k in r['disabled'] else ['ready',1])
+               for k,v in after.items())
+    attempt=read(HERE/'handoff'/'first.json.gz')
+    assert attempt['lease']['status']=='COMMAND_FAILED'
+    assert attempt['events'][-1]['event']=='lease_released'
+    assert 'AssertionError:' in attempt['log'] and "'webhook_dispatcher': ['uninitialized', 0]" in attempt['log']
+    assert attempt['result']['engine']==r['engine'] and attempt['result']['protected_unchanged']
+    assert attempt['result']['ports_free'] and not attempt['shutdown']['live_bytes']
+    oracle=read(HERE/'handoff'/'host.json.gz')['oracle']
+    assert 'Ran 5 tests' in oracle and oracle.strip().endswith('OK')
+    print('PASS private JSON self-check before restore,',len(calls),'TLS queries, 1 admitted, 90 settled, 0 reserved')
+
+
 if __name__=='__main__':
     verify()
+    verify_followup(HERE/'review', HERE, [
+        'src/server/batch_jobs.cpp', 'src/server/batch_validation.cpp',
+        'src/server/responses_execution.cpp'], 11)
+    verify_followup(HERE/'handoff', HERE/'review', [
+        'src/server/chat_server.cpp', 'src/server/client_policy_admin.cpp',
+        'include/q4t/server/chat_server.h', 'include/q4t/server/client_policy_admin.h'], 61)

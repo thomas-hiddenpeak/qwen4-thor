@@ -270,6 +270,15 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 `error.type=background_restore_rejected` 中查到。先核对原任务再决定是否重交。
 [五行实机对照与用量](evidence/serve-batch-policy-20261220/README.md)对应新版源码，rev794 尚未包含。
 
+#### 托管服务启动时的任务接管
+
+使用原生控制器和支持用量交接的客户策略时，私有进程先完成生成自检、客户策略和用量恢复，
+再接手持久队列。此时内层 `/readyz` 可以先就绪。判断旧任务能否继续，应通过运维端
+`/v1/config` 查看 `application_startup` 中的 `responses`、`response_scanner` 和 `batches`。
+交接前可见 `uninitialized`、尝试次数 0。若长期不变，核对控制器的策略及用量恢复状态，
+不要重发任务或清空额度。未配置的 Webhook 和向量导入组件可保持未初始化。
+直接 `serve` 无需控制器。用量恢复后管理通道失联不会让已运行的任务重新等待。
+
 #### 在 Batch 中重交程序的表格历史
 
 源码版的 Batch 行也能将内联 CSV 随完整历史提交到 `/v1/responses`。

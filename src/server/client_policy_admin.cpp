@@ -166,16 +166,18 @@ Status PublishClientPolicy(ClientAdmission& admission,
 
 std::unique_ptr<ClientPolicyAdmin> StartClientPolicyAdmin(
     ClientAdmission& admission, uint32_t inflight, uint32_t queued,
-    ClientPolicyAdmin::Publish publish) noexcept {
+    ClientPolicyAdmin::Publish publish, ClientPolicyStartup& startup) noexcept {
+  startup = {};
   try {
     if (admission.Version() < 3) return nullptr;
     const auto parent_pid = EnvironmentNumber("Q4T_POLICY_PARENT_PID");
     const auto parent_start = EnvironmentNumber("Q4T_POLICY_PARENT_START");
     const auto generation = EnvironmentNumber("Q4T_MODEL_GENERATION");
     const char* id = std::getenv("Q4T_SERVICE_ID");
-    if (parent_pid < 2 || parent_pid != uint64_t(::getppid()) ||
-        !parent_start || !generation || !ServiceId(id))
+    if (parent_pid < 2 || !parent_start || !generation || !ServiceId(id))
       return nullptr;
+    startup.restore_required = true;
+    if (parent_pid != uint64_t(::getppid())) return nullptr;
     auto result = std::make_unique<ClientPolicyAdmin>(
         admission, inflight, queued, std::move(publish));
     const auto address = "q4t-client-policy-" + std::to_string(::geteuid()) +

@@ -18,6 +18,24 @@ def batch():
 
 
 class BatchAcceptanceTests(unittest.TestCase):
+    def test_managed_recovery_waits_for_enabled_owners_after_usage_restore(self):
+        ready = dict(state='ready', attempts=1)
+        idle = dict(state='uninitialized', attempts=0)
+        startup = dict(responses=ready, batches=idle, webhook_dispatcher=idle,
+                       vector_ingestion=idle)
+        self.assertFalse(stage.owners_ready(startup, [], 1))
+        startup['batches'] = ready
+        self.assertTrue(stage.owners_ready(startup, [], 1))
+        for key, flag in [('webhook_dispatcher', '--webhook-policy-file'),
+                          ('vector_ingestion', '--embedding-model-dir')]:
+            self.assertFalse(stage.owners_ready(startup, [flag], 1))
+            configured = dict(startup, **{key: ready})
+            self.assertTrue(stage.owners_ready(configured, [flag], 1))
+            with self.assertRaises(RuntimeError):
+                stage.owners_ready(configured, [], 1)
+        with self.assertRaises(RuntimeError):
+            stage.owners_ready(dict(startup, responses=dict(ready, attempts=2)), [], 1)
+
     def test_frozen_generation_budget_and_finite_rows(self):
         rows = stage.requests()
         count = sum(len(rows[key]) for key in ('chat','responses','completions','cancel','rollback'))+1
