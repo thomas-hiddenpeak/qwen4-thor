@@ -40586,7 +40586,7 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 928,
-      "scope": "Batch freezes the original row without inferring a summary. Foreground and background execution verify stateless inline CSV history in the Batch domain. Five real rows including two mismatches. Native queued restore and cancellation use explicit step fixtures. New external inputs alongside pending history still require separate work.",
+      "scope": "Batch freezes the original row without inferring a summary. Foreground and background execution verify stateless inline CSV history in the Batch domain. Five real rows and two extra rows for registered prompt origins. Native queued restore, cancellation and temporary row read failure use explicit step fixtures. New uploaded files alongside pending history are tracked in #930.",
       "evidence": "evidence/serve-program-batch-20261220/change-validation.json",
       "installed": false
     },

@@ -1593,6 +1593,47 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(batch_background_paid_error_survives_original_row_read_timeout) {
+  Fixture fixture;
+  fixture.jobs.turn_timeout = 500ms;
+  ObjectStore objects(fixture.objects);
+  const auto file = File(objects, BackgroundInput());
+  std::atomic<int> submissions = 0, observations = 0;
+  BatchJobs jobs(
+      objects, fixture.clients, fixture.config, fixture.jobs,
+      [&](const auto&, const auto&, const auto&, const auto&, auto&,
+          const auto& control, auto) {
+        ++submissions;
+        BatchRowResult result;
+        result.request_id = control->id();
+        result.http_status = 400;
+        result.response_body =
+            R"({"error":{"message":"changed","type":"invalid_request_error",)"
+            R"("code":"invalid_program_state","param":"input[6]"}})";
+        result.actual_usage = ActualUsage{445, 170};
+        return result;
+      },
+      {}, RatePlanner(),
+      [&](const auto&, const auto& access, bool) {
+        // A paid rejection has no durable Response. Force only the first
+        // lookup of the original row to miss its absolute deadline.
+        if (++observations == 1) std::this_thread::sleep_until(access.deadline);
+        return Error(404, "not_found", "No posted Response");
+      });
+  const auto accepted = jobs.Submit(Access(), Options(file), fixture.alpha);
+  Q4T_CHECK(Ok(accepted));
+  const auto done = Finished(objects, jobs, accepted.value.GetString("id"));
+  Q4T_CHECK(Ok(done) && submissions == 1 && observations >= 2 &&
+            done.value.Find("request_counts")->GetInt("failed") == 1);
+  const auto content = Content(objects, done.value.GetString("error_file_id"));
+  const auto* usage = done.value.Find("usage");
+  Q4T_CHECK(content.find("invalid_program_state") != std::string::npos &&
+            content.find("input[6]") != std::string::npos &&
+            content.find("\"status_code\":400") != std::string::npos && usage &&
+            usage->GetInt("total_tokens") == 615);
+  return true;
+}
+
 Q4T_TEST(batch_background_actual_lost_start_begin_and_finish_never_resubmit) {
   for (const auto* selector :
        {"--q4t-object-worker-batch-start-lost-ack",

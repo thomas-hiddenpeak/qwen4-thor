@@ -357,6 +357,7 @@ class ResponsesExecution {
  private:
   friend class BatchPreparation;
   ObjectReply FreezeInputsImpl(io::Json* inputs, const io::Json* batch_row);
+  bool BindPromptOrigin(const io::Json& original, const io::Json& expanded);
   ObjectReply RunAgentLifecycle(
     const std::string& owner, const std::string& call_id, std::string_view action,
     const io::Json& args, const std::string& arguments, bool available, io::Json* result,

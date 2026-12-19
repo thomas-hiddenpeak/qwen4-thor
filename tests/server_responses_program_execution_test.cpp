@@ -18,6 +18,7 @@
 #include "q4t/server/batch_validation.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
+#include "q4t/server/prompt_registry.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_tokens.h"
 #include "q4t/test.h"
@@ -1228,6 +1229,88 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
   const auto forged = count(kProgramSheet);
   Q4T_CHECK(forged.http_status == 400 && forged.code == mismatch.code &&
             forged.value.GetString("param") == "input[4]");
+  return true;
+}
+
+Q4T_TEST(responses_program_api_batch_sheet_prompt_origin) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto config = Config();
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  const auto first = Pending(objects, req, kProgramReadsSheet);
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+  for (const auto& item : first.GetArray("output")->array)
+    items.array.push_back(item);
+  items.array.push_back(SheetResult(first));
+  Set(&req, "input", items);
+  ResponsesExecution second(objects);
+  FileSheetStep step;
+  std::string wire;
+  Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+            Ok(second.NextFileSheet(config, &step)) &&
+            Ok(second.Begin(&wire)) &&
+            Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                        config)));
+  Json intermediate;
+  Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+  items.array.push_back(intermediate.GetArray("output")->array.at(0));
+  items.array.push_back(SheetAnswer(first, intermediate));
+  const BinaryAccess access{Access().scope, Access().deadline, {}};
+  PromptRegistry prompts(objects);
+  for (int prefix : {0, 1, 5}) {
+    auto head = items;
+    head.array.resize(prefix);
+    auto tail = items;
+    tail.array.erase(tail.array.begin(), tail.array.begin() + prefix);
+    auto definition =
+        prefix ? Object({{"input", head}})
+               : Object({{"instructions", String("Read the release record.")}});
+    const auto prompt = prompts.Create(
+        Object({{"request", definition}, {"variables", Object()}}), config,
+        Access());
+    Q4T_CHECK(Ok(prompt));
+    Set(&req, "prompt", Object({{"id", *prompt.value.Find("id")}}));
+    Set(&req, "input", tail);
+    Set(&req, "background", Boolean(prefix == 1));
+    Set(&req, "store", Boolean(true));
+    BatchInputRow row;
+    row.line = 1;
+    row.custom_id = "where";
+    row.body = req;
+    BatchPreparedInput batch;
+    Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+        access, "batch_prompt", "/v1/responses", row, config, &batch)));
+    auto checkpoint =
+        batch.inline_input.IsNull()
+            ? Object(
+                  {{"input_snapshots",
+                    Array({Object(
+                        {{"snapshot", InputSnapshotReference(batch.reference)},
+                         {"binding_sha256", String(batch.binding_sha256)}})})}})
+            : Object({{"prepared_inline", batch.inline_input}});
+    Json input;
+    ResponsesExecution restored(objects);
+    Q4T_CHECK(Ok(BatchPreparation(objects).Read(access, "batch_prompt",
+                                                "/v1/responses", row,
+                                                checkpoint, &input)) &&
+              Ok(restored.RestoreInputs(input, config, Access(), 48, nullptr,
+                                        &row.body)) &&
+              Ok(restored.NextFileSheet(config, &step)));
+    constexpr auto changed =
+        R"({"summary":"different","headers":["metric","methods"]})";
+    auto result =
+        restored.CompleteFileSheet(step, changed, "stop", 237, 22, config);
+    const auto expected = prefix == 5 ? "prompt"
+                          : prefix    ? "input[3]"
+                                      : "input[4]";
+    if (result.value.GetString("param") != expected) Ok(result);
+    Q4T_CHECK(result.http_status == 400 &&
+              result.code == "invalid_program_state" &&
+              result.value.GetString("param") == expected);
+    BatchPreparation(objects).Published(access, &batch, false);
+  }
   return true;
 }
 

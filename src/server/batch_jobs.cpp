@@ -583,18 +583,6 @@ ObjectReply BatchJobs::FollowResponse(const std::shared_ptr<Job>& job,
         (!owner || ResponseOwnerStatus(*owner) != ResponseOwnerState::kGone))
       return Error(503, "batch_response_pending",
                    "Original submission owner has not drained");
-    if (job->submission) {
-      result = std::move(*job->submission);
-      job->submission.reset();
-      // A successful queued receipt without its durable resource is never
-      // accepted as a complete result, even after its submitter has drained.
-      if (result.error.ok() && result.http_status < 300) {
-        result.response_body.clear();
-        result.error = Interrupted();
-      }
-    } else {
-      result.error = Interrupted();
-    }
   } else {
     if (observed.code == "batch_response_pending") job->submission.reset();
     return observed;
@@ -603,6 +591,21 @@ ObjectReply BatchJobs::FollowResponse(const std::shared_ptr<Job>& job,
   auto read = BatchState(state_->objects)
                   .ReadInputRow(access, job->id, link.index, &original);
   if (!read.ok()) return read;
+  // A rejection before publication has no durable Response to reload.
+  // Keep its body and paid usage until the row can own the result.
+  if (!observed.ok()) {
+    if (job->submission) {
+      result = std::move(*job->submission);
+      job->submission.reset();
+      // A queued receipt alone cannot certify terminal success.
+      if (result.error.ok() && result.http_status < 300) {
+        result.response_body.clear();
+        result.error = Interrupted();
+      }
+    } else {
+      result.error = Interrupted();
+    }
+  }
   job->result = std::move(result);
   job->result_index = link.index;
   job->custom_id = std::move(original.custom_id);

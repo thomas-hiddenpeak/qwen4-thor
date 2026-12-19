@@ -264,6 +264,7 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 校验时只冻结输入，执行该行时才重建摘要。即使批次状态为 `completed`，
 仍请核对 `request_counts.failed` 并按 `custom_id` 查错误文件。
 若改过表格，后续调用验证失败会返回 400 `invalid_program_state`。
+行内引用注册模板时，错误位置按原行的 `input` 编号。来自模板的错误指向 `prompt`。
 已经执行的步骤计入 Batch 用量，在线用量独立。
 需要补历史摘要的行只使用内联内容或原有快照，避免混入需要新下载的文件。
 已登记的 rev794 仍请使用已存回答。[五行对照与恢复记录](evidence/serve-program-batch-20261220/README.md)

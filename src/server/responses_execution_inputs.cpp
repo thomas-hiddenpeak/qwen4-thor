@@ -20,6 +20,19 @@ bool Same(const Json& left, const Json& right) {
 }
 }  // namespace
 
+bool ResponsesExecution::BindPromptOrigin(const Json& original,
+                                          const Json& expanded) {
+  const auto* input = original.Find("input");
+  const auto* items = expanded.GetArray("input");
+  const bool scalar = input && input->IsString();
+  const size_t count =
+      input && input->IsArray() ? input->array.size() : size_t(scalar);
+  if (!items || items->array.size() < count) return false;
+  prompt_scalar_ = scalar;
+  prompt_prefix_ = items->array.size() - count;
+  return true;
+}
+
 ObjectReply ResponsesExecution::FreezeInputs(Json* inputs) {
   return FreezeInputsImpl(inputs, nullptr);
 }
@@ -189,6 +202,12 @@ ObjectReply ResponsesExecution::RestoreInputs(
   plan_.ephemeral = ephemeral->boolean;
   plan_.shell_authority = inputs.GetString("shell_authority");
   plan_.request = std::move(public_request);
+  // The private Batch row and its already expanded request determine the
+  // original positions. Never resolve the template a second time.
+  if (const auto* prompt = plan_.request.Find("prompt");
+      pending && prompt && !prompt->IsNull() &&
+      !BindPromptOrigin(*credential_source, plan_.request))
+    return Invalid();
   plan_.multi_agent_beta = envelope_.multi_agent_beta;
   if (const auto* catalogs = inputs.Find("mcp_catalogs"))
     plan_.mcp_catalogs = *catalogs;

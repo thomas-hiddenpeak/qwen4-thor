@@ -476,16 +476,9 @@ ObjectReply ResponsesExecution::Prepare(
       auto expanded = prompts_.Expand(request, config, access_);
       if (!expanded.ok()) return expanded;
       expanded_request = std::move(expanded.value);
-      const auto* original = request.Find("input");
-      const auto* items = expanded_request.GetArray("input");
-      prompt_scalar_ = original && original->IsString();
-      const size_t count = original && original->IsArray()
-                               ? original->array.size()
-                               : size_t(prompt_scalar_);
-      if (!items || items->array.size() < count)
+      if (!BindPromptOrigin(request, expanded_request))
         return Error(500, "prompt_expansion_invalid",
                      "Invalid expanded prompt input");
-      prompt_prefix_ = items->array.size() - count;
       effective = &expanded_request;
     }
   }
