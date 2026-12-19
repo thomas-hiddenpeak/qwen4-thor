@@ -82,7 +82,10 @@ validators["responses"].validate(strict_json(raw_json))
 在 `x-q4t-history-item-ids` 下可定位到 `items[1].id`。工具调用与结果仍用相同的 `call_id` 配对。
 具体条目类型决定可否省略 `id` 或传 `null`。本地检查无法确认引用是否存在或归当前用户所有。
 
-带 `agent` 的助理历史中，`output_text` 可省略 `logprobs`，显式提供时要求数组，不能传 `null`。
+带 `agent` 的助理历史仅适用于上述 Responses 创建、计数和压缩入口，需发送
+[`OpenAI-Beta: responses_multi_agent=v1`](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+只传 `beta=true` 不会启用多代理。正文校验器不读取请求头，两种会话写入均不接收此类消息。
+此类历史的 `output_text` 可省略 `logprobs`，显式提供时要求数组，不能传 `null`。
 HTTP 返回的同类消息和输入条目页仍要求数组，无分数时为 `[]`。
 
 ### Responses 并行工具的图像与视频结果
