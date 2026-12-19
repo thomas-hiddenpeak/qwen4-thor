@@ -466,6 +466,32 @@ def run_jobs(jobs):
                            env={**os.environ, **bindings} if bindings else None)
 
 
+def minimum_risk(paths, needs, receipt_levels):
+    # Reuse verifies identities. Only changed receipts declare new work.
+    return max([1, *needs.values(), *(receipt_levels[p] for p in paths if p in receipt_levels)])
+
+
+def check_collaboration(pr, minimum_level, root=ROOT):
+    """Bind the PR header to the actual tip in the depth-two merge checkout."""
+    lines = (pr.get('body') or '').strip().splitlines()
+    reference = lines and re.fullmatch(r'Refs: #([1-9][0-9]*)', lines[0].rstrip())
+    if not reference or reference[1] == str(pr['number']):
+        raise ValueError('Start the PR with Refs: #<primary Issue number>')
+    level = len(lines) > 1 and re.fullmatch(r'Q4T-Level: L([123])', lines[1].rstrip())
+    if not level or int(level[1]) < minimum_level:
+        raise ValueError(f'Line two must declare Q4T-Level: L{minimum_level} or higher')
+    if any(line.lstrip().startswith(('Refs:', 'Q4T-Level:')) for line in lines[2:]):
+        raise ValueError('Declare the primary Issue and risk level only once')
+    sha = pr['head']['sha']
+    if not re.fullmatch('[0-9a-f]{40}', sha):
+        raise ValueError('Expected a full GitHub head SHA')
+    issue = '#' + reference[1]
+    refs = git('show', '-s', '--format=%(trailers:key=Refs,valueonly)', sha, root=root)
+    if refs.strip() != issue.encode():
+        raise ValueError(f'End the PR tip commit with a Refs: {issue} trailer')
+    print(f'Collaboration: {issue} L{level[1]} head {sha}. Verify Issue and review separately.')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', required=True)
@@ -482,8 +508,9 @@ def main():
     receipts.update(args.evidence)
     explicit = list(args.test)
     event = os.environ.get('GITHUB_EVENT_PATH')
-    if event:
-        body = json.loads(Path(event).read_bytes()).get('pull_request', {}).get('body') or ''
+    pr = json.loads(Path(event).read_bytes()).get('pull_request') if event else None
+    if pr:
+        body = pr.get('body') or ''
         receipts.update(re.findall(r'^Q4T-Evidence: (docs/evidence/[^\s]+/change-validation\.json)\s*$', body, re.M))
         explicit += re.findall(r'^Q4T-Test: (\S+=\S+)\s*$', body, re.M)
     for item in explicit:
@@ -509,14 +536,19 @@ def main():
         raise SystemExit('Check out the proposed head to execute its contracts')
     subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--'], cwd=ROOT, check=True)
     check_documents(paths, args.base, args.head)
-    covered = {}
+    covered, receipt_levels = {}, {}
     for name in sorted(receipts):
         level, verified = verify_receipt(ROOT, name)
+        receipt_levels[name] = level
         for path in verified:
             covered[path] = max(level, covered.get(path, 0))
     missing = [f'L{level} {p}' for p, level in needs.items() if covered.get(p, 0) < level]
     if missing:
         raise SystemExit('Add a focused test mapping or a matching validation receipt for: ' + ', '.join(missing))
+    if pr or os.environ.get('GITHUB_EVENT_NAME') == 'pull_request':
+        if not pr:
+            raise ValueError('Expected pull_request event metadata')
+        check_collaboration(pr, minimum_risk(paths, needs, receipt_levels))
     run_jobs(jobs)
 
 
