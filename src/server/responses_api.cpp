@@ -25,10 +25,10 @@
 #include "stored_read.h"
 
 namespace q4t::server {
-void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
-                             const io::Json& request,
-                             const ChatPlanConfig& config,
-                             const StateAccess& access) {
+void ServeBackgroundResponse(
+    int fd, ObjectStore& objects, ResponsesJobs& jobs, const io::Json& request,
+    const ChatPlanConfig& config, const StateAccess& access,
+    const std::function<ObjectReply(ResponsesExecution&)>& verify_history) {
   auto* http = detail::HttpResponseContext::Current(fd);
   if (!http || !http->Client().Allowed()) {
     detail::SendError(fd, 503, "Background identity unavailable", {},
@@ -36,10 +36,16 @@ void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
     return;
   }
   auto run = std::make_unique<ResponsesExecution>(objects, &jobs, true);
-  auto result = run->Prepare(request, config, access, std::time(nullptr), true);
-  if (!result.ok()) {
-    detail::SendError(fd, result.http_status, result.ClientMessage(), {},
-                      result.ClientCode(),
+  const bool can_verify =
+      verify_history && http->RateDomain() == ClientRateDomain::kOnline;
+  auto result = run->Prepare(request, config, access, std::time(nullptr), true,
+                             nullptr, nullptr, nullptr, {}, {}, can_verify);
+  if (result.ok() && !result.commit_unknown && can_verify &&
+      run->PendingProgramReplay())
+    result = verify_history(*run);
+  if (!result.ok() || result.commit_unknown) {
+    detail::SendError(fd, result.commit_unknown ? 503 : result.http_status,
+                      result.ClientMessage(), {}, result.ClientCode(),
                       result.value.GetString("param"));
     return;
   }

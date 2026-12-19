@@ -170,6 +170,13 @@ Json SavedResponse(ResponseStatePlan& plan, const Json& response,
                                                                    : "online")},
               {"conversation_id", String(plan.conversation_id)},
               {"conversation_revision", Number(plan.conversation_revision)}}));
+  if (plan.accepted_sheet_steps && !Terminal(response)) {
+    const auto& cost = plan.accepted_sheet_usage;
+    Set(&Field(result, "continuation"), "accepted_sheet_usage",
+        Object({{"input", Number(cost.input)},
+                {"output", Number(cost.output)},
+                {"steps", Number(plan.accepted_sheet_steps)}}));
+  }
   if (!plan.eval_run_id.empty())
     Set(&result, "eval_run_id", String(plan.eval_run_id));
   if (plan.eval_shutdown) Set(&result, "eval_shutdown", Boolean(true));
@@ -1059,6 +1066,28 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
     plan->execution_deadline_at = continuation->GetInt("execution_deadline_at");
     plan->conversation_id = continuation->GetString("conversation_id");
     plan->conversation_revision = continuation->GetInt("conversation_revision");
+    if (const auto* cost = continuation->Find("accepted_sheet_usage")) {
+      if (!cost->IsObject() || cost->object.size() != 3 ||
+          !response->GetBool("background") || plan->finished ||
+          plan->rate_domain != ClientRateDomain::kOnline ||
+          plan->batch_parent || plan->input_snapshots.array.empty())
+        return StateError("Invalid queued spreadsheet owner");
+      for (const auto* key : {"input", "output", "steps"}) {
+        const auto* field = cost->Find(key);
+        if (!field || !IsInputInteger(*field) || field->number < 1 ||
+            field->number > kActualUsageLimit)
+          return StateError("Invalid queued spreadsheet usage");
+      }
+      auto& usage = plan->accepted_sheet_usage;
+      usage.input = cost->GetInt("input");
+      usage.output = cost->GetInt("output");
+      plan->accepted_sheet_steps = cost->GetInt("steps");
+      if (!ValidActualUsage(usage) ||
+          plan->accepted_sheet_steps > usage.input ||
+          plan->accepted_sheet_steps > usage.output ||
+          usage.output > kMaxPreparationOutputTokens)
+        return StateError("Invalid queued spreadsheet budget");
+    }
   }
   // The immutable history above remains the generation input. Refresh only
   // the container at its original revision; new input must not leak in.

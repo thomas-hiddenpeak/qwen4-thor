@@ -313,6 +313,10 @@ class ClientRateLease {
   void Settle(ClientClock::time_point now = ClientClock::now()) noexcept;
 
  private:
+  friend class ResponsesExecution;
+  // The online queue owner already paid one RPM and settled this prompt.
+  // Keep the aggregate prompt bound without charging prior TPM again.
+  uint64_t settled_input_ = 0;
   ClientRateResult ClaimPrecharge(ClientAdmission& admission,
                                   const ClientIdentity& identity,
                                   uint64_t prompt, uint64_t output,

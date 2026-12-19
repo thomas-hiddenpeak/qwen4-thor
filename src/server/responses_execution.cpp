@@ -452,7 +452,7 @@ ObjectReply ResponsesExecution::Prepare(
     int64_t created, bool background_executor,
     const CancelledAgentHistory* cancelled, const Json* frozen_eval_parts,
     const chatkit_detail::RetryHistory* retry, std::string_view chatkit_thread,
-    std::string_view chatkit_mcp_session) {
+    std::string_view chatkit_mcp_session, bool online_sheet_owner) {
   if (prepared_ || begun_ || files_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
@@ -575,8 +575,9 @@ ObjectReply ResponsesExecution::Prepare(
   if (retry) frozen_input_error = "chatkit_retry_input_invalid";
   // Batch validation also uses the queue executor for foreground rows.
   // It cannot run a model before freezing, even with background=false.
-  return PlanGeneration(config, created, frozen_input_error,
-                        !background_executor);
+  return PlanGeneration(
+      config, created, frozen_input_error,
+      !background_executor || (online_sheet_owner && envelope_.background));
 }
 
 ObjectReply ResponsesExecution::RequiredExecutors(
@@ -835,7 +836,16 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
                    "Stored file input has no matching immutable snapshot");
     if (!prepared.ok())
       return ProjectInputError(std::move(prepared), file_history_);
+    if (require_frozen_inputs_ && plan_.accepted_sheet_steps) {
+      const auto& prior = plan_.accepted_sheet_usage;
+      auto restored = files_->RestoreSheetUsage(prior.input, prior.output,
+                                                plan_.accepted_sheet_steps);
+      if (!restored.ok()) return restored;
+    }
   }
+  if (!files_ && plan_.accepted_sheet_steps)
+    return Error(503, "response_state_invalid",
+                 "Missing queued program file history");
   auto media = PrepareMcpMedia(config, files_ ? file_history_ : generation_history_);
   if (!media.ok()) return media;
   if (!PendingModelPreparation()) {
@@ -991,6 +1001,7 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
   }
   status = output_.RestoreQueued(snapshot, events_.array.size());
   if (!status) return OutputError(status);
+  if (plan_.accepted_sheet_steps) actual_usage_ = plan_.accepted_sheet_usage;
   plan_.execution_owner = CurrentResponseOwner();
   checkpoint_bytes_ = event_bytes_;
   checkpoint_time_ = std::chrono::steady_clock::now();
@@ -1351,8 +1362,18 @@ ObjectReply ResponsesExecution::Finish(bool incomplete, size_t completed_calls,
                                  index, cipher_config_, access_, opaque);
       return encryption.ok() ? Status() : Status::Fail(encryption.message);
     };
+  auto total = usage;
+  if (plan_.accepted_sheet_steps) {
+    const auto& prior = plan_.accepted_sheet_usage;
+    if (usage.input_tokens < 0 || usage.output_tokens < 0 ||
+        usage.input_tokens > INT64_MAX - static_cast<int64_t>(prior.input) ||
+        usage.output_tokens > INT64_MAX - static_cast<int64_t>(prior.output))
+      return Error(500, "response_state_invalid", "Invalid response usage");
+    total.input_tokens += prior.input;
+    total.output_tokens += prior.output;
+  }
   auto status = candidate.Finish(
-      incomplete, completed_calls, usage, completed_at, &terminal, seal,
+      incomplete, completed_calls, total, completed_at, &terminal, seal,
       content_filtered, plan_.assistant_prompt_exhausted);
   if (!encryption.ok()) return encryption;
   if (status) status = Capture(terminal, &events, &bytes);

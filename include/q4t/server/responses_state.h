@@ -6,6 +6,7 @@
 #include <string>
 #include <memory>
 
+#include "q4t/server/actual_usage.h"
 #include "q4t/server/client_policy.h"
 #include "q4t/server/batch_response_link.h"
 #include "q4t/server/object_store.h"
@@ -33,6 +34,9 @@ struct ResponseStatePlan {
   // already published it atomically with their first stored revision.
   std::shared_ptr<const StoredWrite> creation_write;
   int64_t execution_deadline_at = 0;  // Unix seconds; restart cannot reset it.
+  // Private continuation data only. Never inherited by a new response.
+  ActualUsage accepted_sheet_usage;
+  uint64_t accepted_sheet_steps = 0;
   io::Json execution_owner;
   bool multi_agent_beta = false;
   std::optional<BatchResponseLink> batch_parent = {};

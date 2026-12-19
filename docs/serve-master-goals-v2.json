@@ -40570,8 +40570,16 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 924,
-      "scope": "Stored program CSV snapshot and foreground inline replay. Real summary, input token count, usage and rejection after restart. Queue recovery for stored inputs verified with a step fixture. New background submissions needing a historical summary remain open.",
+      "scope": "Stored program CSV snapshot and foreground inline replay. Real summary, input token count, usage and rejection after restart. Queue recovery for stored inputs verified with a step fixture. Direct background creation is tracked separately in #926.",
       "evidence": "evidence/serve-program-sheets-20261220/change-validation.json",
+      "installed": false
+    },
+    "responses_program_background_sheet_replay": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 926,
+      "scope": "Direct online Responses creation. Verify stateless inline CSV history before queue transfer, carry settled token usage across the same job, preserve one online RPM. Real TLS submission and rejection, native queued restore and cancellation with explicit step fixtures. Batch replay without a stored summary remains open.",
+      "evidence": "evidence/serve-program-background-20261220/change-validation.json",
       "installed": false
     },
     "responses_program_inline_replay": {
