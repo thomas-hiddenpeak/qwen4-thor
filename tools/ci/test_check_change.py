@@ -62,6 +62,9 @@ class ImpactTests(unittest.TestCase):
         paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
         jobs, _, needs = gate.select(paths, self.root)
         self.assertCountEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py'),
+                                     gate.unit_for('tools/examples/test_project_query.py'),
+                                     gate.unit_for('tools/examples/test_tool_recovery.py'),
+                                     gate.unit_for('tools/examples/test_response_project_receipt.py'),
                                      gate.unit_for(gate.AUDIO_SUITE), gate.unit_for(gate.STORED_HISTORY_SUITE),
                                      gate.unit_for(gate.FILE_SUITE),
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
@@ -294,6 +297,48 @@ class ImpactTests(unittest.TestCase):
         for path in ['docs/STATUS.md', 'tools/examples/vision_query.py', 'src/runtime/scheduler.cpp']:
             jobs, _, _ = gate.select([path], self.root)
             self.assertTrue({bridge, receipts}.isdisjoint(jobs))
+
+    def test_project_application_contracts_follow_their_python_inputs(self):
+        lookup = 'tools/examples/test_response_project_receipt.py'
+        query = 'tools/examples/test_project_query.py'
+        recovery = 'tools/examples/test_tool_recovery.py'
+        suites = {lookup, query, recovery}
+        commands = {gate.unit_for(path) for path in suites}
+        cases = {
+            'tools/examples/chat_client.py': suites,
+            'tools/examples/deadline_http.py': suites,
+            'tools/examples/test_chat_client.py': {query, recovery},
+            'tools/examples/project_records.py': {query, lookup},
+            'tools/examples/agent_tools_demo.py': {query},
+            'tools/examples/project_query.py': {query},
+            'tools/examples/response_project_receipt.py': {lookup},
+            'tools/examples/tool_recovery.py': {query, recovery},
+            'tools/serve_responses/stream_client.py': {lookup},
+            'tools/project_tasks/store.py': {lookup},
+            'tools/project_tasks/errors.py': {lookup},
+            'docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz': {lookup},
+            'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz': {lookup},
+            'docs/evidence/serve-storage-guard-release-20261216/issued.json': {lookup},
+            'tools/serve_responses/stream_client.mjs': set(),
+            'tools/examples/vision_query.py': set(),
+            'docs/STATUS.md': set(),
+            'src/runtime/scheduler.cpp': set(),
+        }
+        for path in suites:
+            self.write(path, '')
+            cases[path] = {path}
+        for path, expected in cases.items():
+            with self.subTest(source=path):
+                jobs, _, needs = gate.select([path], self.root)
+                self.assertCountEqual([job for job in jobs if job in commands],
+                                      [gate.unit_for(test) for test in expected])
+                if path.startswith(('tools/project_tasks/', 'src/')):
+                    self.assertEqual(needs[path], 2)
+        jobs, _, needs = gate.select(list(cases), self.root)
+        self.assertCountEqual([job for job in jobs if job in commands], commands)
+        self.assertEqual(needs['tools/project_tasks/store.py'], 2)
+        self.assertEqual(needs['tools/project_tasks/errors.py'], 2)
+        self.assertIn(gate.HANDOFF_CHECK, jobs)
 
     def test_chat_suites_share_one_scoped_sdk_setup(self):
         with patch.object(gate, 'pinned_node_sdk') as sdk, patch.object(gate.subprocess, 'run') as run:
