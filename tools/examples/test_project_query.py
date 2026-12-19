@@ -89,6 +89,28 @@ class ProjectContracts(unittest.TestCase):
                  final_response_required=False))
         self.assertEqual(fake.calls, 2)
 
+    def test_interrupted_query_reconciles_the_exact_tool_without_retry(self):
+        directory = self.root / ".q4t-work/interrupted"
+        fake = FakeClient("docs/current.md", "")
+        fake.tool_ids = ["first", "second", "third"]
+        record = self.call(fake.path)
+        with patch.object(project_query, "ROOT", self.root), patch.object(
+                ProjectRecords, "execute", side_effect=[record, RuntimeError("interrupted")]) as execute:
+            with self.assertRaisesRegex(RuntimeError, "interrupted"):
+                project_query.run(directory, "http://localhost", "read", stream=False, client=fake)
+            before = {p.name: p.read_bytes() for p in directory.iterdir()}
+            result = inspect_recovery(directory)
+            self.assertEqual(before, {p.name: p.read_bytes() for p in directory.iterdir()})
+            self.assertEqual(execute.call_count, 2)
+            self.assertEqual(fake.calls, 1)
+        self.assertEqual(result["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.assertFalse(result["automatic_retry"])
+        self.assertEqual(json.loads(result["known_results"]["first"])["source"], record["source"])
+        self.assertEqual(result["incomplete_tool_batch"]["calls"], [
+            dict(index=0, call_id="first", state="RESULT_RECORDED"),
+            dict(index=1, call_id="second", state="OUTCOME_UNKNOWN"),
+            dict(index=2, call_id="third", state="NOT_STARTED")])
+
     def test_output_budget_is_preserved_in_requests_and_recovery(self):
         source = self.call("docs/current.md")["source"]
         fake = FakeClient("docs/current.md", "123 " + source["citation"])
@@ -136,6 +158,8 @@ class ProjectContracts(unittest.TestCase):
 
 
 class FakeClient:
+    tool_ids = ("call-test",)
+
     def __init__(self, path, answer, truncated=False):
         self.path, self.answer, self.truncated = path, answer, truncated
         self.calls = 0
@@ -147,9 +171,9 @@ class FakeClient:
         self.calls += 1
         if self.calls == 1:
             message = dict(role="assistant", content=None, tool_calls=[
-                dict(id="call-test", type="function", function=dict(
+                dict(id=key, type="function", function=dict(
                     name="read_project_record", arguments=json.dumps(dict(
-                        path=self.path, start_line=1, line_count=3))))])
+                        path=self.path, start_line=1, line_count=3)))) for key in self.tool_ids])
             finish = "length" if self.truncated else "tool_calls"
         else:
             message = dict(role="assistant", content=self.answer)

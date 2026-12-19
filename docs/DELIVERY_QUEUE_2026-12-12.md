@@ -9,7 +9,8 @@
 |---|---|---|
 | [#872 Chat 多轮历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/872) | A01、A07、A12。[六版 SDK 与两个入口的 L1 记录](evidence/serve-chat-conditional-history-20261219/README.md)覆盖空值、工具格式及回填。源码合同与示例可独立复核 | 复查约 2 分钟 |
 | [#874 流式工具名称绑定](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/874) | A07、A12、Q01。[六版 SDK 的 108 组 L1 对照](evidence/serve-chat-tool-name-20261219/README.md)覆盖变名、截断、流内报错与结构化输出。使用新独立客户端 | 离线复查约 1 分钟 |
-| 项目资料查询中断后恢复 | A07、A12、Q01。用已存输入、原始流和执行记录先做 L1，检查多候选、工具归属和结果回填。改动实际存储与执行路径时追加 L2，依赖隔离服务和租约 | 首轮约半天，按实测重估 |
+| [#876 项目查询中断对账](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/876) | A07、A12、Q01。[私有清单](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)按调用区分结果已记录、结果未知、没有开始记录。源码 L1，只读已停止的日志 | 离线复查约 1 分钟 |
+| Responses 流式工具与结构化终态 | A07、A08、A12、Q01。先用已有输入、断线事件和读回记录做 L1，核对不同传输下的工具归属、类型及错误。涉及实际状态或执行路径变动时追加 L2，需隔离服务和租约 | 首轮约半天，按实测重估 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

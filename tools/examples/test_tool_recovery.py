@@ -1,4 +1,5 @@
 """Offline crash-boundary contracts. No requests or tool dispatch."""
+from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from dataclasses import asdict
 from decimal import Decimal
@@ -42,12 +43,13 @@ class RecoveryContracts(unittest.TestCase):
         self.request.pop("tool_choice")
         self.request["parallel_tool_calls"] = False
 
-    def two_choices(self, *, count=2, first_finish="tool_calls"):
+    def two_choices(self, *, count=2, first_finish="tool_calls", tool_index=0):
         self.request["n"] = count
         self.submitted()
         response = whole(identifier=self.request["request_id"], finish=first_finish)
         # Position in the array must not determine the selected candidate.
-        response["choices"].insert(0, dict(index=1, finish_reason="stop",
+        response["choices"][0]["index"] = tool_index
+        response["choices"].insert(0, dict(index=1 - tool_index, finish_reason="stop",
             message=dict(role="assistant", content="finished")))
         wire = json.dumps(response).encode()
         (self.directory / "round-00-wire.bin").write_bytes(wire)
@@ -67,6 +69,7 @@ class RecoveryContracts(unittest.TestCase):
         parsed, wire = self.two_choices()
         result = self.inspect()
         self.assertEqual(result["state"], "CHOICE_REQUIRED")
+        self.assertNotIn("incomplete_tool_batch", result)
         self.assertEqual(result["choice_count"], 2)
         self.assertEqual(result["pending_tool_calls"], [])
         self.assertEqual(result["attempted_tool_calls"], 0)
@@ -82,8 +85,16 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-tool-000-result.json", dict(tool_call_id=CALL["id"], content="known"))
         after = self.inspect()
         self.assertEqual(after["state"], "READY_TO_REQUEST")
+        self.assertNotIn("incomplete_tool_batch", after)
         self.assertEqual(after["messages"][-1]["content"], "known")
         self.assertEqual(after["completed_tool_calls"], 1)
+
+    def test_incomplete_batch_reports_only_the_saved_choice(self):
+        parsed, wire = self.two_choices(tool_index=1)
+        self.save("round-00-choice.json", recovery.choice_receipt(parsed, wire, 1))
+        batch = self.inspect()["incomplete_tool_batch"]
+        self.assertEqual(batch, dict(round_index=0, choice_index=1,
+            calls=[dict(index=0, call_id=CALL["id"], state="NOT_STARTED")]))
 
     def test_explicit_final_choice_does_not_authorize_other_candidate(self):
         parsed, wire = self.two_choices()
@@ -291,6 +302,8 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(self.inspect()["state"],"TOOLS_PENDING")
         self.save("round-00-tool-000-started.json",plan[0])
         self.assertEqual(self.inspect()["state"],"TOOL_OUTCOME_UNKNOWN")
+        self.assertEqual(self.inspect()["incomplete_tool_batch"]["calls"],
+                         [dict(index=0, call_id="custom-a", state="OUTCOME_UNKNOWN")])
         self.save("round-00-tool-000-result.json",dict(tool_call_id="custom-a",content="actual"))
         state=self.inspect()
         self.assertEqual(state["completed_tool_calls"],1)
@@ -373,9 +386,12 @@ class RecoveryContracts(unittest.TestCase):
         self.save("round-00-plan.json", [asdict(item)])
         self.save("round-00-tool-000-started.json", asdict(item))
         self.assertEqual(self.inspect()["state"], "TOOL_OUTCOME_UNKNOWN")
+        self.assertEqual(self.inspect()["incomplete_tool_batch"]["calls"],
+                         [dict(index=0, call_id="lookup", state="OUTCOME_UNKNOWN")])
         self.save("round-00-tool-000-result.json", dict(tool_call_id="lookup", content=None))
         state = self.inspect()
         self.assertEqual(state["completed_tool_calls"], 1)
+        self.assertNotIn("incomplete_tool_batch", state)
         self.assertEqual(state["messages"][-1], dict(role="function", name="lookup", content=None))
 
     def test_json_recovery_rejects_sse_options_before_exposing_tools(self):
@@ -535,6 +551,111 @@ class RecoveryContracts(unittest.TestCase):
         self.assertEqual(result["messages"], client.append_tool_results(
             self.history, response, {CALL["id"]: '{"code":"831907"}'}))
 
+    def test_mixed_batch_distinguishes_unknown_calls_without_changing_pending(self):
+        calls = [dict(CALL, id=f"private-{i}") for i in range(3)]
+        _, plan = self.planned(dict(MESSAGE, tool_calls=calls))
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.save("round-00-tool-000-result.json", dict(tool_call_id="private-0", content=""))
+        for index in (1, 2):
+            started = f"round-00-tool-{index:03d}-started.json"
+            self.save(started, plan[index])
+            report = self.inspect()
+            self.assertEqual(report["state"], "TOOL_OUTCOME_UNKNOWN")
+            self.assertEqual(report["pending_tool_calls"], plan[1:])
+            self.assertEqual(report["known_results"], {"private-0": ""})
+            self.assertEqual(report["remaining_tool_calls"], self.start["max_tool_calls"] - 2)
+            self.assertEqual(report["messages"], self.history)
+            states = ["RESULT_RECORDED", "NOT_STARTED", "NOT_STARTED"]
+            states[index] = "OUTCOME_UNKNOWN"
+            self.assertEqual(report["incomplete_tool_batch"], dict(round_index=0, choice_index=0,
+                calls=[dict(index=i, call_id=c["id"], state=states[i]) for i, c in enumerate(calls)]))
+            (self.directory / started).unlink()
+
+    def test_later_round_does_not_inherit_a_result_for_a_reused_id(self):
+        _, plan = self.planned()
+        self.save("round-00-tool-000-started.json", plan[0])
+        self.save("round-00-tool-000-result.json", dict(tool_call_id=CALL["id"], content="first"))
+        history = self.inspect()["messages"]
+        body = client.make_request(history, self.request["tools"], stream=False)
+        self.save("round-01-request.json", body)
+        self.save("round-01-submitted.json", dict(request_id=body["request_id"]))
+        raw = json.dumps(whole(identifier=body["request_id"])).encode()
+        (self.directory / "round-01-wire.bin").write_bytes(raw)
+        self.save("round-01-response.json", asdict(client.read_json(io.BytesIO(raw))))
+        report = self.inspect()
+        self.assertEqual(report["known_results"], {})
+        self.assertEqual(report["completed_tool_calls"], 1)
+        self.assertEqual(report["incomplete_tool_batch"], dict(round_index=1, choice_index=0,
+            calls=[dict(index=0, call_id=CALL["id"], state="NOT_STARTED")]))
+
+    def test_invalid_receipt_details_stay_in_the_private_report(self):
+        name = "private-call-id.json"
+        self.save(name, {})
+        result = self.inspect()
+        self.assertEqual(result["state"], "RECORDS_INVALID")
+        self.assertIn(name, result["error"])
+        stdout = io.StringIO()
+        args = ["tool_recovery.py", "--directory", str(self.directory)]
+        with patch("sys.argv", args), redirect_stdout(stdout):
+            recovery.main()
+        self.assertNotIn(name, stdout.getvalue())
+        self.assertEqual(json.loads(stdout.getvalue())["state"], "RECORDS_INVALID")
+
+    def test_cli_path_errors_do_not_echo_private_arguments(self):
+        with tempfile.TemporaryDirectory(dir=self.directory.parent) as folder:
+            work = Path(folder) / ".q4t-work"
+            work.mkdir()
+            existing = work / "private-receipt.json"
+            existing.write_bytes(b"unchanged")
+            missing = work / "private-run"
+            before = {p.name: p.read_bytes() for p in self.directory.iterdir()}
+            for source, output in ((missing, None), (self.directory, existing),
+                                   (self.directory, missing / "plan.json"),
+                                   (self.directory, self.directory / "private.json")):
+                args = ["tool_recovery.py", "--directory", str(source)]
+                if output is not None:
+                    args.extend(["--output", str(output)])
+                stdout, stderr = io.StringIO(), io.StringIO()
+                with patch.object(recovery, "ROOT", Path(folder)), \
+                        patch("sys.argv", args), redirect_stdout(stdout), redirect_stderr(stderr), \
+                        self.assertRaises(SystemExit) as failure:
+                    recovery.main()
+                self.assertNotEqual(failure.exception.code, 0)
+                self.assertEqual(stdout.getvalue(), "")
+                self.assertNotIn("private", stderr.getvalue())
+                self.assertNotIn("Traceback", stderr.getvalue())
+                self.assertNotIn(str(self.directory.parent), stderr.getvalue())
+                self.assertIn("--directory" if output is None else "--output", stderr.getvalue())
+            self.assertEqual(existing.read_bytes(), b"unchanged")
+            self.assertEqual(list(work.iterdir()), [existing])
+            self.assertEqual(before, {p.name: p.read_bytes() for p in self.directory.iterdir()})
+
+    def test_batch_is_private_and_budget_exhaustion_does_not_permit_execution(self):
+        (self.directory / "run-started.json").unlink()
+        self.save("run-started.json", dict(self.start, max_requests=1))
+        self.response(dict(MESSAGE, tool_calls=[dict(CALL, id="private-id")]))
+        expected = self.inspect()
+        self.assertEqual(expected["state"], "REQUEST_BUDGET_EXHAUSTED")
+        self.assertEqual(expected["incomplete_tool_batch"]["calls"][0]["state"], "NOT_STARTED")
+        with tempfile.TemporaryDirectory(dir=self.directory.parent) as folder:
+            work = Path(folder) / ".q4t-work"
+            work.mkdir()
+            path = work / "private.json"
+            stdout = io.StringIO()
+            before = {p.name: p.read_bytes() for p in self.directory.iterdir()}
+            args = ["tool_recovery.py", "--directory", str(self.directory), "--output", str(path)]
+            with patch.object(recovery, "ROOT", Path(folder)), patch("sys.argv", args), redirect_stdout(stdout):
+                recovery.main()
+            self.assertEqual(before, {p.name: p.read_bytes() for p in self.directory.iterdir()})
+            self.assertEqual(json.loads(path.read_bytes()), expected)
+            self.assertEqual(path.stat().st_mode & 0o077, 0)
+            public = json.loads(stdout.getvalue())
+            for key in ("incomplete_tool_batch", "pending_tool_calls", "known_results", "messages"):
+                self.assertNotIn(key, public)
+            for secret in ("private-id", self.request["request_id"], self.request["cancel_token"], "lookup"):
+                self.assertNotIn(secret, stdout.getvalue())
+        self.assertEqual(self.inspect(), expected)
+
     def test_partial_batch_preserves_known_results_without_replay(self):
         message = deepcopy(MESSAGE)
         second = deepcopy(CALL)
@@ -570,11 +691,13 @@ class RecoveryContracts(unittest.TestCase):
         with (self.directory / ".journal.lock").open("r") as writer:
             recovery.fcntl.flock(writer, recovery.fcntl.LOCK_EX | recovery.fcntl.LOCK_NB)
             self.assertEqual(self.inspect()["state"], "ACTIVE_RUN")
+            self.assertNotIn("incomplete_tool_batch", self.inspect())
 
     def test_torn_unexpected_and_symlink_receipts_fail_closed(self):
         bad = self.directory / "failed.json"
         bad.write_bytes(b'{"automatic_retry":')
         self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
+        self.assertNotIn("incomplete_tool_batch", self.inspect())
         bad.unlink()
         bad.symlink_to(self.directory / "run-started.json")
         self.assertEqual(self.inspect()["state"], "RECORDS_INVALID")
