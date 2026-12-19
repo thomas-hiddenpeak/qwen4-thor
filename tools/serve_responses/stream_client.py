@@ -909,20 +909,80 @@ def _shell_source(item):
     return parent, owner
 
 
-def _shell_history(request):
-    # A resumed program can publish a shell result without repeating its call.
-    items = request.get('input')
-    if not isinstance(items, (list, tuple)):
-        return {}
-    return {_field(row, 'call_id'): _shell_source(row) for row in items
-            if _field(row, 'type') == 'shell_call' and isinstance(_field(row, 'call_id'), str)}
+def _shell_contract(item):
+    # Freeze only the constraints needed for a result, never the command text.
+    parent, owner = _shell_source(item)
+    action = _field(item, 'action')
+    commands = _field(action, 'commands')
+    limit, timeout = _field(action, 'max_output_length'), _field(action, 'timeout_ms')
+    if (not _short_text(owner, 1024) or not isinstance(commands, (tuple, list))
+            or not 1 <= len(commands) <= 64 or _field(item, 'status') not in (None, 'completed')
+            or not all(c == '' or _short_text(c, 65536) for c in commands)
+            or any(n is not None and (not _valid_sequence(n) or n > 2**31 - 1) for n in (limit, timeout))):
+        return None
+    return parent, owner, len(commands), limit, timeout is not None
+
+
+def _shell_history(items):
+    # Remember consumed and ambiguous IDs so an opaque prefix cannot revive them.
+    history = {}
+    for item in items if isinstance(items, (list, tuple)) else ():
+        kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if isinstance(call, str) and kind in ('shell_call', 'shell_call_output'):
+            history[call] = _shell_contract(item) if kind == 'shell_call' and call not in history else None
+    return history
+
+
+def _check_shell_pairs(output, catalog, declared, rid, interrupted):
+    current, consumed = {}, set()
+    ended = set(catalog.ended_programs)
+    for item in output:
+        kind, call = _field(item, 'type'), _field(item, 'call_id')
+        if kind == 'program_output' and isinstance(call, str):
+            ended.add(call)
+        if kind not in ('shell_call', 'shell_call_output'):
+            continue
+        if _field(item, 'status') != 'completed':
+            if interrupted:
+                continue
+            raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+        if not _short_text(call, 1024) or call in consumed:
+            raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+        if kind == 'shell_call':
+            if call in current or call in catalog.shells:
+                raise ResponseStreamProtocolError('Duplicate hosted shell call', rid)
+            current[call] = _shell_contract(item)
+            continue
+        consumed.add(call)
+        parent, _ = _shell_source(item)
+        if parent in ended:
+            raise ResponseStreamProtocolError('Shell result after program end', rid)
+        if call in current:
+            source = current.pop(call)
+        else:
+            # Only ExecuteProgramShell can resume without republishing its
+            # dispatch. A new or already ended parent cannot own such a result.
+            if not parent or parent in declared:
+                raise ResponseStreamProtocolError('Missing hosted shell call', rid)
+            if call not in catalog.shells and not catalog.closed:
+                continue  # Unavailable prior turn, e.g. previous_response_id.
+            source = catalog.shells.get(call)
+        if source is None or source[0] != parent:
+            raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+        _, _, count, limit, timed = source
+        rows = _field(item, 'output')
+        if (len(rows) != count or _field(item, 'max_output_length') != limit
+                or (not timed and any(_field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
+            raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
+    if not interrupted and any(current.values()):
+        raise ResponseStreamProtocolError('Missing hosted result', rid)
 
 
 def _check_container_owners(resource, rid, history):
     output = _field(resource, 'output')
     if not isinstance(output, list) or _field(resource, 'status') not in ('completed', 'incomplete'):
         return
-    shells = dict(history)
+    shells = {k: v[:2] if v else (None, None) for k, v in history.items()}
     owners = set()
     programs = set()
     projected = {}
@@ -1888,7 +1948,7 @@ def _check_native_budget(output, limit, rid, managed):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = managed
     programs, exhausted, children = set(), set(), set()
-    shells, commands, agents, answers = {}, {}, {}, {}
+    agents, answers = {}, {}
     for item in output:
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
@@ -1916,25 +1976,8 @@ def _check_native_budget(output, limit, rid, managed):
             used += 1  # The native counter advances before execution.
         elif kind == 'mcp_approval_request':
             used += 1
-        elif kind in ('shell_call', 'shell_call_output'):
-            owner = _field(caller, 'caller_id') if _field(caller, 'type') == 'program' else ''
-            if status != 'completed' or (call in shells and (kind == 'shell_call' or shells[call] != owner)):
-                raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
-            if kind == 'shell_call':
-                shells[call] = None if _field(_field(item, 'environment'), 'type') == 'local' else owner
-                commands[call] = _field(item, 'action')
-            else:
-                if call in commands:
-                    action = commands[call]
-                    rows = _field(item, 'output')
-                    if (len(rows) != len(_field(action, 'commands'))
-                            or _field(action, 'max_output_length') != _field(item, 'max_output_length')
-                            or (_field(action, 'timeout_ms') is None and any(
-                                _field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
-                        raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
-                # A recovered hosted dispatch can emit just its output.
-                shells[call] = None
-                used += 1
+        elif kind == 'shell_call_output':
+            used += 1
         elif kind == 'message' and _field(item, 'agent') is not None:
             name = _field(_field(item, 'agent'), 'agent_name')
             parts = _field(item, 'content')
@@ -1951,7 +1994,7 @@ def _check_native_budget(output, limit, rid, managed):
                 raise ResponseStreamProtocolError('Invalid agent result', rid)
             used += _agent_charge(source, item, answers, rid)
             agents[call] = None
-    if any(owner is not None for owner in shells.values()) or any(agents.values()):
+    if any(agents.values()):
         raise ResponseStreamProtocolError('Missing hosted result', rid)
     if used + len((programs - exhausted) | children) > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
@@ -2837,6 +2880,7 @@ class _Catalog:
                        if family != 'mcp'}
         self.execution = None
         self.program = None
+        self.shells = _shell_history(inputs)
         self.prior_programs = set()
         self.ended_programs = set()
         self.direct_only = True
@@ -3606,6 +3650,7 @@ class _Calls:
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
+        _check_shell_pairs(output, self.catalog, declared, response_id, interrupted)
         if interrupted:
             return
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
@@ -4253,7 +4298,7 @@ def _check_terminal_details(resource, status, rid):
 
 
 def _verify_terminal(resource, response_id, policy, saw_output=False, speech=None, calls=None,
-                     messages=None, *, stored, context, answer_format, probabilities, shell_history,
+                     messages=None, *, stored, context, answer_format, probabilities,
                      structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
@@ -4276,7 +4321,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if messages is not None:
         messages.verify_phases(output, response_id)
         messages.verify(resource, response_id, stored=stored)
-        _check_container_owners(resource, response_id, shell_history)
+        _check_container_owners(resource, response_id, calls.catalog.shells if calls else {})
     if calls is not None:
         calls.verify(resource, response_id, stored=stored)
         _check_file_citations(resource, response_id)
@@ -4310,7 +4355,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
                                                             tool_history=tool_history,
                                                             projection=_tool_projection(
                                                                 request, retrieval_include, scores)),
-                            messages=messages, stored=True, shell_history=_shell_history(request))
+                            messages=messages, stored=True)
 
 
 def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
@@ -4508,7 +4553,6 @@ class _Terminal:
             tags = request.get('metadata')
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
         self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
-        self.shell_history = _shell_history(request)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
@@ -4617,7 +4661,7 @@ class _Terminal:
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,
-                                probabilities=self.probabilities, shell_history=self.shell_history)
+                                probabilities=self.probabilities)
 
     def finish(self):
         if self.response is None:

@@ -4981,6 +4981,63 @@ class ExecutionReceipts(unittest.TestCase):
                          output=self.rows, max_output_length=3)
         self.end = dict(object='response', id='r', status='completed', output=[self.call, self.item])
 
+    def test_unpaired_direct_shell_cannot_authorize_a_structured_answer(self):
+        request = dict(self.request, text=dict(format=dict(type='json_object')))
+        answer = dict(type='message', id='m', role='assistant', status='completed',
+                      content=[dict(type='output_text', text='{"n":3}', annotations=[])])
+        full = dict(self.end, output=[self.call, self.item, answer])
+        self.assertEqual(response_structured_text(full, request=request), '{"n":3}')
+        for caller in (None, dict(type='direct')):
+            bad = dict(full, output=[dict(self.item, caller=caller), answer])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(bad, request=request)
+            for lookup in (True, False):
+                cursor = ResponseStreamCursor('r', 8)
+                event = dict(type='response.completed', sequence_number=9, response=bad)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([] if lookup else [event], request=request, cursor=cursor,
+                                           retrieve_stored=lambda _: bad)
+                self.assertFalse(cursor.terminal)
+                self.assertEqual(cursor.sequence_number, 8)
+
+    def test_only_a_prior_unsettled_program_dispatch_can_omit_the_shell_call(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller)
+        result = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        resource = dict(self.end, output=[result, end])
+        request = dict(input=[parent, call])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        opaque = dict(resource, previous_response_id='r0')
+        self.assertIs(read_response_resource(opaque, request=dict(previous_response_id='r0')), opaque)
+        known = dict(previous_response_id='r0')
+        receipt = dict(opaque, output=[call, result, end])
+        self.assertIs(read_response_resource(receipt, request=known), receipt)
+        for status in ('completed', 'failed', 'incomplete'):
+            late = dict(opaque, output=[call, end, result], status=status)
+            if status == 'failed':
+                late['error'] = dict(code='server_error', message='failed later')
+            if status == 'incomplete':
+                late['incomplete_details'] = dict(reason='max_output_tokens')
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(late, request=known)
+        reference = dict(input=[parent, dict(type='item_reference', id='s')])
+        history = dict(referenced_items=[call])
+        self.assertIs(read_response_resource(resource, request=reference, tool_history=history), resource)
+        for change in (dict(commands=['one']), dict(max_output_length=4), dict(timeout_ms=None)):
+            changed = dict(call, action=dict(self.action, **change))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=reference, tool_history=dict(referenced_items=[changed]))
+        for items in ([parent], [parent, dict(call, call_id='other')], [parent, call, result],
+                      [parent, call, call], [parent, dict(call, environment=dict(type='local'))],
+                      [parent, dict(call, caller=dict(type='program', caller_id='other'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=dict(input=items))
+        for items in ([parent, result, end], [result, parent, end], [end, result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(opaque, output=items), request=dict(previous_response_id='r0'))
+
     def test_shell_command_pair_and_character_budget(self):
         read_response_resource(self.end, request=self.request)
         for edits in (dict(timeout_ms=None), dict(commands=['one']), dict(max_output_length=4)):

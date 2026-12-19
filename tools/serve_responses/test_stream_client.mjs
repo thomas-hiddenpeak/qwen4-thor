@@ -4609,6 +4609,63 @@ function executionReceipt() {
   return { request, rows, action, call, item, response };
 }
 
+test('an unpaired direct shell cannot authorize a structured answer', async () => {
+  const { request, response, call, item } = executionReceipt();
+  request.text = { format: { type: 'json_object' } };
+  const answer = { type: 'message', id: 'm', role: 'assistant', status: 'completed',
+    content: [{ type: 'output_text', text: '{"n":3}', annotations: [] }] };
+  assert.equal(responseStructuredText({ ...response, output: [call, item, answer] }, { request }), '{"n":3}');
+  for (const caller of [null, { type: 'direct' }]) {
+    const bad = { ...response, output: [{ ...item, caller }, answer] };
+    assert.throws(() => responseStructuredText(bad, { request }), ResponseStreamProtocolError);
+    for (const lookup of [true, false]) {
+      const cursor = new ResponseStreamCursor('r', 8);
+      const event = { type: 'response.completed', sequence_number: 9, response: bad };
+      await assert.rejects(readResponseTerminal(lookup ? [] : [event],
+        { request, cursor, retrieveStored: async () => bad }), ResponseStreamProtocolError);
+      assert.equal(cursor.terminal, false);
+      assert.equal(cursor.sequence_number, 8);
+    }
+  }
+});
+
+test('only a prior unsettled program dispatch can omit the shell call', () => {
+  const { response, action, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  const caller = { type: 'program', caller_id: 'run' };
+  call.caller = caller;
+  item.caller = caller;
+  const end = { type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' };
+  response.output = [item, end];
+  const opaque = { previous_response_id: 'r0' };
+  const reference = { input: [parent, { type: 'item_reference', id: 's' }] };
+  const lookup = source => readResponseResource(response, {
+    request: reference, toolHistory: { referenced_items: [source] } });
+  assert.equal(readResponseResource(response, { request: { input: [parent, call] } }), response);
+  const resumed = { ...response, ...opaque };
+  assert.equal(readResponseResource(resumed, { request: opaque }), resumed);
+  const receipt = { ...resumed, output: [call, item, end] };
+  assert.equal(readResponseResource(receipt, { request: opaque }), receipt);
+  for (const status of ['completed', 'failed', 'incomplete']) {
+    const late = { ...resumed, output: [call, end, item], status };
+    if (status === 'failed') late.error = { code: 'server_error', message: 'failed later' };
+    if (status === 'incomplete') late.incomplete_details = { reason: 'max_output_tokens' };
+    assert.throws(() => readResponseResource(late, { request: opaque }), ResponseStreamProtocolError);
+  }
+  assert.equal(lookup(call), response);
+  for (const change of [{ commands: ['one'] }, { max_output_length: 4 }, { timeout_ms: null }]) {
+    assert.throws(() => lookup({ ...call, action: { ...action, ...change } }), ResponseStreamProtocolError);
+  }
+  for (const input of [[parent], [parent, { ...call, call_id: 'other' }], [parent, call, item],
+    [parent, call, call], [parent, { ...call, environment: { type: 'local' } }],
+    [parent, { ...call, caller: { type: 'program', caller_id: 'other' } }]]) {
+    assert.throws(() => readResponseResource(response, { request: { input } }), ResponseStreamProtocolError);
+  }
+  for (const output of [[parent, item, end], [item, parent, end], [end, item]]) {
+    assert.throws(() => readResponseResource({ ...resumed, output }, { request: opaque }), ResponseStreamProtocolError);
+  }
+});
+
 test('shell receipts bind command count, timeout and character budget', () => {
   const { request, response, action, call, rows } = executionReceipt();
   const read = () => readResponseResource(response, { request });

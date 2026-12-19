@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `259d2e7fea06` 区分[结构化回答与过程消息](#结构化回答与过程消息)。
+当前独立包 `56294b456326` 核对[托管命令结果的归属](#托管命令结果的归属)。
+沿用 `259d2e7fea06` 的[结构化回答与过程消息](#结构化回答与过程消息)检查。
 保留 `f4366c62ec53` 的[会话追加查回与原结果核对](#会话追加查回与原结果)。
 沿用 `9e8691156593` 的[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
 沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
@@ -19,7 +20,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-当前示例也可配合[独立包](evidence/serve-structured-phase-20261219/README.md) `259d2e7fea06`。
+该示例与[独立包](evidence/serve-structured-phase-20261219/README.md) `259d2e7fea06` 的组合已单独核对。
 混入 rev794 内的读取器或缺少消息阶段检查的旧版会在创建任务前被拒绝。
 
 [beta 两轮工具恢复](evidence/serve-project-beta-20261220/README.md)在同一私有实例上切换四版同步 Python SDK，
@@ -209,6 +210,18 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 结束条目须在同一位置保留身份和结果。查回发生冲突时保留原记录，不把该终态写入业务历史。
 工具发现结果中的 MCP 审批规则和允许工具列表也须保持一致。
 未收到的条目不能仅凭失败推断是否执行。见[原生查询与断点对照](evidence/serve-mcp-interrupted-20261219/README.md)。
+
+### 托管命令结果的归属
+
+直接运行的命令和本轮新程序的子调用都应先有 `shell_call`，再有对应的 `shell_call_output`。
+读取器会在返回结构化答案前核对，整轮失败或中断时也会检查已经完成的结果。
+只有先前程序的挂起调用可以单独补发结果。传入原始请求，引用过往条目时可一并传入本地保存的
+`tool_history`（Node 为 `toolHistory`）。可见历史会核对父程序、调用 ID、命令条数、输出上限和超时条件。
+只给 `previous_response_id` 时，客户端无法证明隐藏的命令及其约束。
+
+若抛出 `ResponseStreamProtocolError`，保留原记录和最后的安全游标，按同一响应 ID 查回核对。
+不要重发命令。旧包 `259d2e7fea06` 不具备此检查，回退时需由应用单独对账。
+[六版 SDK 对照](evidence/serve-shell-receipt-ownership-20261220/README.md)
 
 ### 整轮中断后的 MCP 对账
 
