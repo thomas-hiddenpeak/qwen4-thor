@@ -40561,6 +40561,23 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-responses-progress-20261219/README.md",
+      "prior_reader_delivery": "evidence/serve-chat-tool-name-20261219/README.md",
+      "prior_sha256": "fcc4d7cfffaf2bd2727961ebcecd663d411354ec985ba9164b5da7201117e15a",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "209f4f43c68173d40d3add3e55bccf24cba8c9050de13e9dbfc520d0715f7a59",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "paired_client_checks": 500,
+      "sdk_versions": 6,
+      "chat_stream_tool_names": true,
+      "installed": false,
+      "responses_progress_resume": true,
+      "corrected_client_checks": 200
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-chat-tool-name-20261219/README.md",
       "prior_reader_delivery": "evidence/serve-sdk-beta-recovery-20261219/README.md",
       "prior_sha256": "18cf19d978284604844c942542da9328d1d6fa870044ef558f1173b8ef94b1f1",
@@ -40571,22 +40588,6 @@
       "paired_client_checks": 108,
       "sdk_versions": 6,
       "chat_stream_tool_names": true,
-      "installed": false
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-sdk-beta-recovery-20261219/README.md",
-      "prior_reader_delivery": "evidence/serve-conversation-public-shapes-20261218/README.md",
-      "prior_sha256": "01ffa746ff197c789dc10542d532f36c94cb0f03307e6bb6bdf3bd12aba3d38a",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "18cf19d978284604844c942542da9328d1d6fa870044ef558f1173b8ef94b1f1",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "paired_client_checks": 310,
-      "sdk_versions": 6,
-      "responses_beta_recovery": true,
-      "stream_resume_checks": 110,
       "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [

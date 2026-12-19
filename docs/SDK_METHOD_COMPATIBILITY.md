@@ -4,8 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `fcc4d7cfffaf` 增加 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)，
-可配合 rev794 使用。与下列 `18cf19d97828` 相比，Responses 文件未变化。
+当前独立包 `209f4f43c681` 增加 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)，
+保留 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
 
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
@@ -140,6 +140,12 @@ const reply = await recoverStoredResponse(client, body, { key, capabilities, bet
 ```
 
 原请求含 `stream=true` 且已有游标时，改用下面的调用。优先沿用已核验的 `cursor`。只有可信 ID 时，用 `ResponseStreamCursor(rid)` 或 `new ResponseStreamCursor(rid)` 从首事件开始。仅有序号不能重建此前的工具执行历史。保留已核验的原请求、工具历史与执行台账，按需传入原投影。已有终态时不再续读。
+
+[新包的续流检查](evidence/serve-responses-progress-20261219/README.md)适用于原游标及其签名检查点。
+若断点只确认到创建、排队或运行进度，收到终态时仍须有对应的输出事件。
+即使序号连续，缺少工具、消息或启用的音频事件也可能导致协议错误。此时保留原检查点，
+不要执行终态中的调用，也不要重复创建。可从该位置重取完整事件，或按 ID 独立核对已存资源。
+仅凭旧数字位置恢复时，只能检查可见区间。自动执行前仍须根据业务台账排除重复。
 
 ```python
 from tools.serve_responses.stream_client import resume_stored_response

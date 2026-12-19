@@ -1,0 +1,28 @@
+{
+  "level": 1,
+  "scope": "Responses output completeness at verified progress-only cursors. Ordinary and beta, sync and async Python and Node SDKs, archived project lookup plus synthetic tool calls. No changes to service, storage, cursor format or execution.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "72ca4549016e805c01806aafc0d5f394edd22d7331547dc0706a66392f454985",
+    "tools/serve_responses/stream_client.mjs": "8017fab0ae6675b4d95d8b3f89be0baa605349235cc4ebbfc8458881cadb31fe",
+    "tools/serve_responses/stream_client.py": "5fc242d4929a73aa4ac73d14ca44558985effba1f09d121eb43253be5b9001f6",
+    "docs/evidence/serve-chat-tool-name-20261219/readback.json": "72708af81b75f2b861da2e4106978bae39ab212edfdabc53082d23b9e7b7eb76",
+    "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_responses/test_stream_client.py": "fa61f5ca6f6a8d087b084e743372a8f82099c3a71c7cfb98fc7d3b3c43193b52",
+    "tools/serve_responses/test_stream_client.mjs": "ee1274619e998301469a7ce479427b57bce60cc415447dc522d84c5274735767"
+  },
+  "artifacts": {
+    "docs/evidence/serve-responses-progress-20261219/README.md": "3971505616f68638b335f437bbf2f92799aba3a86d3f0371002aa0ee4dc55118",
+    "docs/evidence/serve-responses-progress-20261219/node_sdk.mjs": "1e8a9c72f3742b1a8ce2adc1d5ade16c2f2835d745b6396360d7330d33027872",
+    "docs/evidence/serve-responses-progress-20261219/observation.json.gz": "4fae619ebf88ec4862359d4146fdd8d3bb1a7337dc8a1c234a6e995b4ba66a3f",
+    "docs/evidence/serve-responses-progress-20261219/python_sdk.py": "785a338f4a4167ceb524b1fd40f2abcc01a072c29716536bec7f3a14d6095499",
+    "docs/evidence/serve-responses-progress-20261219/readback.json": "656311bca7901d9591e9350c028bd42815050ceeff8acb4b0117e876c1ffed62",
+    "docs/evidence/serve-responses-progress-20261219/verify.py": "2d98d08605837f9d4dd4beb0aae4f499919c2271efd41cf02ace58538c73fe0e"
+  },
+  "verify": "docs/evidence/serve-responses-progress-20261219/verify.py"
+}

@@ -10,7 +10,8 @@
 | [#872 Chat 多轮历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/872) | A01、A07、A12。[六版 SDK 与两个入口的 L1 记录](evidence/serve-chat-conditional-history-20261219/README.md)覆盖空值、工具格式及回填。源码合同与示例可独立复核 | 复查约 2 分钟 |
 | [#874 流式工具名称绑定](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/874) | A07、A12、Q01。[六版 SDK 的 108 组 L1 对照](evidence/serve-chat-tool-name-20261219/README.md)覆盖变名、截断、流内报错与结构化输出。使用新独立客户端 | 离线复查约 1 分钟 |
 | [#876 项目查询中断对账](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/876) | A07、A12、Q01。[私有清单](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)按调用区分结果已记录、结果未知、没有开始记录。源码 L1，只读已停止的日志 | 离线复查约 1 分钟 |
-| Responses 流式工具与结构化终态 | A07、A08、A12、Q01。先用已有输入、断线事件和读回记录做 L1，核对不同传输下的工具归属、类型及错误。涉及实际状态或执行路径变动时追加 L2，需隔离服务和租约 | 首轮约半天，按实测重估 |
+| [#878 Responses 进度断点续流](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/878) | A07、A08、A12、Q01。[新旧包 500 组 L1 对照](evidence/serve-responses-progress-20261219/README.md)核对普通与 beta 的工具归属、程序回填、结构化回答与游标。依赖独立客户端 | 离线复查约 1 分钟 |
+| Responses 失败、截断与取消时的工具回执 | A07、A12、Q01。先用已存事件与回执做 L1，对照连续读、续读和按 ID 核对的结果，确认诊断不触发工具。若涉及实际执行或状态变更，追加隔离服务与租约下的 L2 | 首轮约 2 小时 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |
@@ -29,7 +30,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-chat-tool-name-20261219/README.md) `fcc4d7cfffaf` 防止流式工具在输入开始后改投另一已声明工具。
+**当前独立客户端**　[新包](evidence/serve-responses-progress-20261219/README.md) `209f4f43c681` 在进度断点后继续核对输出事件，
+保留 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
 沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。
 单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 

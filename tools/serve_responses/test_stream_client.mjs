@@ -3770,6 +3770,39 @@ async function checkpointPrefix(events = [], request) {
   return cursor;
 }
 
+test('progress-only checkpoints require the same output events as continuous streams', async () => {
+  const call = callFixture();
+  Object.assign(call.request, { stream: true, text: { format: { type: 'json_object' } } });
+  for (const { events, request } of [call, messageFixture(), spoken()]) {
+    const responseId = events[0].response.id;
+    for (const phase of ['created', 'queued', 'in_progress']) {
+      const prefix = [events[0]];
+      if (phase !== 'created') prefix.push({
+        type: 'response.' + phase, response: { id: responseId }, sequence_number: 1,
+      });
+      const original = new ResponseStreamCursor();
+      const opening = { ...events[1], sequence_number: prefix.length };
+      await assert.rejects(readResponseTerminal([...prefix, opening], { request, cursor: original }),
+        /before a terminal/);
+      assert.equal(original.sequence_number, prefix.length - 1);
+      const token = original.checkpoint(auth);
+      for (const cursor of [original, restoreCursor(token, { responseId })]) {
+        const sequence = (event, i) => ({ ...event, sequence_number: prefix.length + i });
+        for (const tail of [events.slice(-1), events.slice(2)]) {
+          const replay = tail.map(sequence);
+          const options = { request, retrieveStored: () => assert.fail('unexpected GET') };
+          await assert.rejects(readResponseTerminal([...prefix, ...replay], options), ResponseStreamProtocolError);
+          await assert.rejects(readResponseTerminal(replay, { ...options, cursor }), ResponseStreamProtocolError);
+          assert.equal(cursor.checkpoint(auth), token);
+        }
+        assert.equal(await readResponseTerminal(events.slice(1).map(sequence), { request, cursor }),
+          events.at(-1).response);
+        assert.equal(cursor.terminal, true);
+      }
+    }
+  }
+});
+
 test('signed Python and Node vector requires verified origin and trusted bindings', async () => {
   const cursor = await checkpointPrefix();
   assert.equal(cursor.checkpoint(auth), signedVector);
