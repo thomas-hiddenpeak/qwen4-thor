@@ -4,8 +4,9 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `209f4f43c681` 增加 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)，
-保留 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
+当前独立包 `59ee1c6d9181` 核对 [Responses 非成功终态中的工具](#失败或截断时核对已见调用)。
+保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
+和 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
 
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
@@ -163,6 +164,16 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 首次写入可用[单次写入](#单次写入)副本调用 `beta.responses` 的对应方法。通用方法使用固定的相对路径，如 `/responses?beta=true`。助手仅接受创建、取消、删除、独立压缩和计数对应的固定方法与查询组合，不再叠加查询。旧版通用 GET 分页时，Python 用 `options={"params": {"beta": "true", "order": "asc", "limit": 1}}`，Node 用 `{query:{beta:"true",order:"asc",limit:1}}`，翻页时把 `after` 放入同一个对象。路径写作 `/responses/{response_id}/input_items`，替换实际 ID。Python 2.8.1 会在追加分页参数时覆盖路径中自带的查询。
 
 [检查 7 个 beta 方法的覆盖范围](evidence/serve-sdk-beta-recovery-20261219/README.md)。查看具体 SDK 时先选完整查询，再查发送次数与结果。
+
+### 失败或截断时核对已见调用
+
+在同一次 `read_response_terminal` 或 `readResponseTerminal` 读取中，失败、截断和取消查回
+都要核对已见普通函数及自定义工具的调用身份、位置、输入片段和已结束状态。
+参数尚未写完也可以保留诊断。`response_client_calls` 和 `responseClientCalls` 对非成功响应返回空列表。
+请另查执行台账，不能据此认定外部动作未发生。
+
+若读到冲突，保留原检查点和原始事件，先对账。只拿到独立的最小失败记录时，仍可查看错误，
+但没有足够的证据证明之前看见的调用与结果一致。详见[两版对照与回退](evidence/serve-interrupted-call-20261219/README.md)。
 
 ```bash
 python3 -IB tools/serve_audit/sdk_recovery_matrix.py --summary

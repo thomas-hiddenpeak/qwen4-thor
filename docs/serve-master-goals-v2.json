@@ -40561,6 +40561,24 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-interrupted-call-20261219/README.md",
+      "prior_reader_delivery": "evidence/serve-responses-progress-20261219/README.md",
+      "prior_sha256": "209f4f43c68173d40d3add3e55bccf24cba8c9050de13e9dbfc520d0715f7a59",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "59ee1c6d91817b264d2cd1d819c4c85493691ceace197dcdf7fcadbccab5d3ed",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "paired_client_checks": 540,
+      "sdk_versions": 6,
+      "chat_stream_tool_names": true,
+      "installed": false,
+      "responses_progress_resume": true,
+      "corrected_client_checks": 300,
+      "responses_interrupted_calls": true
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-responses-progress-20261219/README.md",
       "prior_reader_delivery": "evidence/serve-chat-tool-name-20261219/README.md",
       "prior_sha256": "fcc4d7cfffaf2bd2727961ebcecd663d411354ec985ba9164b5da7201117e15a",
@@ -40574,21 +40592,6 @@
       "installed": false,
       "responses_progress_resume": true,
       "corrected_client_checks": 200
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-chat-tool-name-20261219/README.md",
-      "prior_reader_delivery": "evidence/serve-sdk-beta-recovery-20261219/README.md",
-      "prior_sha256": "18cf19d978284604844c942542da9328d1d6fa870044ef558f1173b8ef94b1f1",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "fcc4d7cfffaf2bd2727961ebcecd663d411354ec985ba9164b5da7201117e15a",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "paired_client_checks": 108,
-      "sdk_versions": 6,
-      "chat_stream_tool_names": true,
-      "installed": false
     },
     "resolved_rev790_conditional_deployment_blockers": [
       {

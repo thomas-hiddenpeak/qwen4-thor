@@ -2026,6 +2026,55 @@ class ResponseCallTests(unittest.TestCase):
         request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
         check_progress_resume(self, self.events, request)
 
+    def test_later_failure_cannot_rewrite_an_observed_call(self):
+        for state in ('failed', 'incomplete'):
+            final = dict(self.response, status=state)
+            frames = self.events[:-1]
+            for output in ([], [dict(self.call, call_id='different')], [dict(self.call, name='other')],
+                           [dict(self.call, arguments='{"different":1}')],
+                           [dict(self.call, status='incomplete')], [dict(self.call, namespace='other')]):
+                saved = dict(final, output=output)
+                end = dict(self.events[-1], type='response.' + state, response=saved)
+                for lookup in (True, False):
+                    cursor = ResponseStreamCursor()
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(frames if lookup else frames + [end],
+                            cursor=cursor, request=self.request,
+                            retrieve_stored=lambda _: saved if lookup else self.fail('unexpected GET'))
+                    self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 0))
+                    result = read_response_terminal(frames[1:] + [dict(end, response=final)],
+                                                    cursor=cursor, request=self.request)
+                    self.assertEqual(response_client_calls(result, request=self.request), [])
+                    self.assertTrue(cursor.terminal)
+            # An independent diagnostic can have no retained output at all.
+            self.assertEqual(response_client_calls(dict(final, output=[]), request=self.request), [])
+
+    def test_partial_call_needs_no_arguments_done_or_parseable_payload(self):
+        prefix = self.events[:2] + [dict(self.events[2], delta='{"path":')]
+        partial = dict(self.call, arguments='{"path":', status='incomplete')
+        for state in ('incomplete', 'failed'):
+            saved = dict(self.response, status=state, output=[partial])
+            events = list(prefix)
+            if state == 'incomplete':
+                events.append(dict(self.events[4], sequence_number=3, item=partial))
+            end = dict(type='response.' + state, sequence_number=len(events), response=saved)
+            self.assertIs(read_response_terminal(events + [end], request=self.request), saved)
+            self.assertEqual(response_client_calls(saved, request=self.request), [])
+            for change in (dict(delta='{"other":'), dict(item_id='foreign')):
+                bad = list(events)
+                bad[2] = dict(bad[2], **change)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(bad + [end], request=self.request)
+            # A GET can extend an interrupted prefix but a closed item binds the entire payload.
+            more = dict(partial, arguments='{"path":"docs/')
+            later = dict(saved, output=[more])
+            self.assertIs(read_response_terminal(prefix, request=self.request,
+                                                retrieve_stored=lambda _: later), later)
+            if state == 'incomplete':
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(prefix + [dict(events[-1], item=more), dict(end, response=later)],
+                                           request=self.request)
+
     def test_cancelled_call_binds_partial_arguments_without_dispatch(self):
         for custom in (False, True):
             kind, key, tag = (('custom_tool_call', 'input', 'custom_tool_call_input') if custom else

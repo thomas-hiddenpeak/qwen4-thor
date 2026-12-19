@@ -1418,6 +1418,58 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('a later failure cannot rewrite an observed call', async () => {
+  const { request, call, response, events } = callFixture();
+  const frames = events.slice(0, -1);
+  for (const status of ['failed', 'incomplete']) {
+    const final = { ...response, status };
+    const end = { ...events.at(-1), type: 'response.' + status, response: final };
+    for (const output of [[], [{ ...call, call_id: 'different' }], [{ ...call, name: 'other' }],
+      [{ ...call, arguments: '{"different":1}' }], [{ ...call, status: 'incomplete' }],
+      [{ ...call, namespace: 'other' }]]) {
+      const saved = { ...final, output };
+      for (const lookup of [true, false]) {
+        const cursor = new ResponseStreamCursor();
+        const wrong = lookup ? frames : [...frames, { ...end, response: saved }];
+        await assert.rejects(readResponseTerminal(wrong, { request, cursor,
+          retrieveStored: () => lookup ? saved : assert.fail('unexpected GET') }), ResponseStreamProtocolError);
+        assert.equal(cursor.terminal, false);
+        assert.equal(cursor.sequence_number, 0);
+        const result = await readResponseTerminal([...frames.slice(1), end], { request, cursor });
+        assert.deepEqual(responseClientCalls(result, { request }), []);
+        assert.ok(cursor.terminal);
+      }
+    }
+    assert.deepEqual(responseClientCalls({ ...final, output: [] }, { request }), []);
+  }
+});
+
+test('partial calls need no arguments.done or parseable payload', async () => {
+  const { request, call, response, events } = callFixture();
+  const prefix = [...events.slice(0, 2), { ...events[2], delta: '{"path":' }];
+  const partial = { ...call, arguments: '{"path":', status: 'incomplete' };
+  for (const status of ['failed', 'incomplete']) {
+    const saved = { ...response, status, output: [partial] };
+    const frames = [...prefix];
+    if (status === 'incomplete') frames.push({ ...events[4], sequence_number: 3, item: partial });
+    const end = { type: 'response.' + status, sequence_number: frames.length, response: saved };
+    assert.equal(await readResponseTerminal([...frames, end], { request }), saved);
+    assert.deepEqual(responseClientCalls(saved, { request }), []);
+    for (const change of [{ delta: '{"other":' }, { item_id: 'foreign' }]) {
+      const bad = [...frames, end];
+      bad[2] = { ...bad[2], ...change };
+      await assert.rejects(readResponseTerminal(bad, { request }), ResponseStreamProtocolError);
+    }
+    const more = { ...partial, arguments: '{"path":"docs/' };
+    const later = { ...saved, output: [more] };
+    assert.equal(await readResponseTerminal(prefix, { request, retrieveStored: () => later }), later);
+    if (status === 'incomplete') {
+      await assert.rejects(readResponseTerminal([...prefix, { ...frames.at(-1), item: more },
+        { ...end, response: later }], { request }), ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('cancelled call binds partial arguments without dispatch', async () => {
   const { request, call, response, events } = callFixture();
   for (const [type, key, tag, tool] of [['function_call', 'arguments', 'function_call_arguments', 'function'],
