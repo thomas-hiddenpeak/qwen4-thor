@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#951 Responses 工具流中途断开后查回](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/951) | A07、A08、A11、A12、Q01。用[已有命令流](evidence/serve-shell-file-citations-20261216/README.md)核对已见片段与同 ID 的失败、截断和取消记录，保留合法中断，拒绝可见冲突。保留原操作和旧读取器，不重发命令 | L1 对照约 1 至 2 小时。涉及原生执行或持久化再走 L2，单组半天至一天 |
+| Responses 工具历史与原请求的字段核对 | A01、A07、A08、A12。对照[按 ID 查询](SDK_METHOD_COMPATIBILITY.md)与输入条目投影，先查嵌套工具回执中字段省略、显式 null 和实际值的差异。复用原始记录，保留上一版读取器与旧游标 | L1 对照约 1 至 2 小时。若改动原生状态或实际执行走 L2，单组半天至一天 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -67,8 +67,9 @@
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-shell-receipt-ownership-20261220/README.md) `3d1bd144a411` 核对直接和程序化托管命令的结果归属。
-回退包 [`259d2e7fea06`](evidence/serve-structured-phase-20261219/README.md) 需另行核对归属。两版均区分过程更新与结构化回答，
+**当前独立客户端**　[新包](evidence/serve-shell-fragments-20261220/README.md) `134e5db4ae25` 核对中断前的命令片段、解释器输入和历史结果。
+回退包 [`3d1bd144a411`](evidence/serve-shell-receipt-ownership-20261220/README.md) 需另行核对未结束条目和历史核销。
+两版均核对命令归属，区分[过程更新与结构化回答](evidence/serve-structured-phase-20261219/README.md)，
 可按原记录[核对会话追加回执](evidence/serve-original-result-recovery-20261219/README.md)，
 保留[中断前后的 MCP 与托管工具结果核对](evidence/serve-mcp-interrupted-20261219/README.md)、
 保留[失败前已见消息](evidence/serve-failed-messages-20261219/README.md)、

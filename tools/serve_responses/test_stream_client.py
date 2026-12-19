@@ -5157,6 +5157,64 @@ class ExecutionReceipts(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.end, request=self.request)
 
+    def test_interrupted_shell_keeps_seen_commands_and_committed_channels(self):
+        output = dict(self.item, status='incomplete', output=[])
+        partial = dict(self.end, status='failed', output=[self.call, output],
+                       error=dict(code='server_error', message='stopped'))
+        fragment = dict(type='response.shell_call_output_content.delta', item_id='o', output_index=1,
+                        command_index=0, sequence_number=9, delta=dict(stdout='Q', stderr='!'))
+        row = dict(type='response.shell_call_output_content.done', item_id='o', output_index=1,
+                   command_index=0, sequence_number=10, output=self.rows[:1])
+        close = dict(type='response.output_item.done', output_index=1, item=output, sequence_number=10)
+        retained = dict(partial, output=[self.call, dict(output, output=self.rows[:1])])
+        def read(events, resource, bad=False):
+            cursor = ResponseStreamCursor('r', 8)
+            def lookup():
+                return read_response_terminal(events, request=self.request, cursor=cursor,
+                                              retrieve_stored=lambda _: resource)
+            if bad:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    lookup()
+            else:
+                self.assertIs(lookup(), resource)
+            self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 8))
+        read([fragment], partial)
+        read([dict(fragment, delta=dict(stdout='📄Q', stderr='!!'))], partial, True)
+        single = dict(self.call, action=dict(self.action, commands=['only']))
+        extra = dict(fragment, command_index=1, sequence_number=11)
+        read([fragment, row, extra], dict(retained, output=[single, retained['output'][1]]), True)
+        read([fragment], dict(partial, output=[self.call, dict(output, max_output_length=4)]), True)
+        read([fragment, close], partial)
+        read([fragment, row], retained)
+        read([fragment, row], partial, True)
+        read([dict(fragment, command_index=1)], partial, True)
+        read([fragment, row, dict(fragment, command_index=1, sequence_number=11)], retained)
+        read([dict(fragment, delta=dict(stderr='?')), row], retained, True)
+        read([dict(fragment, delta=dict(stdout='wrong'))], retained, True)
+        opened = dict(type='response.output_item.added', output_index=1, sequence_number=9,
+                      item=dict(output, status='in_progress', call_id='wrong'))
+        read([opened], partial, True)
+        command = dict(type='response.shell_call_command.delta', output_index=0,
+                       command_index=0, sequence_number=9, delta='one')
+        read([command], partial)
+        read([dict(command, delta='wrong')], partial, True)
+
+    def test_consumed_program_output_inherits_budget_and_settles_once(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller)
+        result = dict(self.item, caller=caller)
+        del result['max_output_length']
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        resource = dict(self.end, output=[end])
+        history = [parent, call, result]
+        self.assertIs(read_response_resource(resource, request=dict(input=history)), resource)
+        smaller = dict(call, action=dict(self.action, max_output_length=2))
+        for items in ([parent, smaller, result], [*history, dict(result, id='again')],
+                      [*history, dict(result, id='again', caller=dict(type='program', caller_id='other'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=dict(input=items))
+
     def test_shell_suffix_and_early_lookup(self):
         def frame(step, i, command, **data):
             return dict(type='response.shell_call_output_content.' + step, sequence_number=i,
@@ -5178,6 +5236,29 @@ class ExecutionReceipts(unittest.TestCase):
                 read_response_terminal([dict(events[0], delta=delta), *events[1:]],
                                        request=self.request, cursor=cursor)
             self.assertEqual(cursor.sequence_number, 8)
+
+    def test_interrupted_interpreter_checks_code_and_identity(self):
+        request = dict(input='read', tools=[dict(type='code_interpreter', container=dict(type='auto'))])
+        item = dict(type='code_interpreter_call', id='ci', container_id='box', code='value', outputs=None,
+                    status='incomplete')
+        saved = dict(self.end, status='failed', error=dict(code='server_error', message='error'), output=[item])
+        opening = dict(item, status='in_progress', code=None)
+        start = dict(type='response.output_item.added', item=opening, sequence_number=4, output_index=0)
+        progress = dict(type='response.code_interpreter_call.in_progress', item_id='ci', output_index=0, sequence_number=5)
+        delta = dict(progress, type='response.code_interpreter_call_code.delta', sequence_number=6, delta='value')
+        end = dict(progress, type='response.code_interpreter_call_code.done', sequence_number=7, code='value')
+        def read(events):
+            cursor = ResponseStreamCursor('r', 3)
+            try:
+                return read_response_terminal(events, cursor=cursor, request=request, retrieve_stored=lambda _: saved)
+            finally:
+                self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 3))
+        self.assertIs(read([start, progress, delta, end]), saved)
+        for events in ([start, progress, dict(delta, delta='wrong')], [start, progress, delta, dict(end, code='other')],
+                       [dict(start, item=dict(opening, container_id='other'))],
+                       [start, dict(progress, type='response.code_interpreter_call.completed')]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(events)
 
     def test_interpreter_projection_owner_and_late_failure(self):
         logs = [dict(type='logs', logs='异常\n')]

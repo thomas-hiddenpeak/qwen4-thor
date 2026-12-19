@@ -481,6 +481,15 @@ that program and workspace. Different programs can use different containers.
 On a mismatch, retain the last safe cursor and inspect the stored response
 by ID. Do not repeat the command to reconstruct a receipt.
 
+If the stream breaks before `response.output_item.done`, the readers compare
+the observed command, interpreter code and shell output with the returned
+resource, including failure, truncation and stored cancellation. A
+`response.shell_call_output_content.done` event commits one command row.
+An incomplete item can omit only the trailing uncommitted fragment. Its
+visible text still counts toward output limits. A historical program result
+that omits its limit inherits the original call's limit. It cannot settle
+the same dispatch twice. Keep partial results for diagnosis only.
+
 The source readers check the visible work in a completed turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
 MCP approvals and calls, interpreter runs, hosted shell executions, programs
