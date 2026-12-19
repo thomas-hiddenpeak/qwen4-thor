@@ -15,11 +15,10 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#947 Chat 原键查回已存流式结果](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/947) | A01、A08、A12、Q01。先核对工具、拒答与语音的原始流、重建流和客户端终态。复用原始回包，发现差异后按影响修复。回退保留原键与已存记录 | L1，先用 1 至 2 小时核对。涉及存储或执行时升级 L2，另估半天至一天 |
 | Responses 内建工具与类型化输出 | A07、A08、A11、A12、Q01。对照[SDK 和恢复证据](SDK_METHOD_COMPATIBILITY.md)，选择尚未验证的本地工具结果和失败组合。验证调用归属、回填与续读，避免重复执行。回退保留原操作及旧读取器 | L1 对照约 1 至 2 小时。需要实际执行、持久化或恢复时走 L2，单组半天至一天 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
-以上是满足条件后的工程估计。首两项可并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
+以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
 [总台账](serve-master-goals-v2.json)仍列有 13 项工作。部署条件、证据数与未完成任务数分别统计。
 
 ### 外部条件和保留事项
@@ -73,6 +72,7 @@
 保留[中断前后的 MCP 与托管工具结果核对](evidence/serve-mcp-interrupted-20261219/README.md)、
 保留[失败前已见消息](evidence/serve-failed-messages-20261219/README.md)、
 [中断工具回执](evidence/serve-interrupted-call-20261219/README.md)、[进度断点续流检查](evidence/serve-responses-progress-20261219/README.md)与 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
+[Chat 断流后按原键查回](evidence/serve-chat-stream-prefixes-20261220/README.md)已核对 6 组流的恢复边界。两组有实机原键查询记录，另四组为离线重建。
 沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。
 单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 

@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Offline comparison of native reconstructed Chat streams, original event prefixes, two captured keyed lookups and six SDK readers. No new inference, storage or deployment.",
+  "inputs": {
+    "docs/evidence/serve-audio-refusal-citations-20261220/sources.json.gz": "899fb2f2284c84d91596ba7da1eccfd0adeea5b44287fb2166695c158002df47",
+    "docs/evidence/serve-audio-refusal-citations-20261220/units-link.json": "b09373e5f5bcac5a34e09a14a51993620915f77b75dbc87285407ca5c657b234",
+    "docs/evidence/serve-chat-audio-output-http-20261118/records.tar.gz": "d7f5a4c1bbe1b0aa8057b8e5a291321956fbf9ecc4bcee33304852a9e54eea22",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-creation-receipt-20261217/replay.cpp": "9db7bdfac9919b48bd1319baecf94821a7b401e76fe5f94329f4931b90431217",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/stream-stored.wire": "afb21a90534dfbaa99de4da34e1f9de1d05d7856c97693fafd7f7b687f4318c0",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/stream.request.json": "515d77bb74c32ccbc5b5fd3b2c9a5182446bd83d6c59d62acdd73cadcb3da3bb",
+    "docs/evidence/serve-chat-storage-prefix-20261109/business-01/stream.wire": "701f067f42688c67c19b9c51d1efaa49d3e7b917b34545c8c850b0f81e38140b",
+    "docs/evidence/serve-refusal-managed-business-20261112/version-business-01/execution/native-refusal.wire": "925889031f39b0888452c7a0ecc63c434ee9ccc9bea5b0f68f915c253c0794bf",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.request.json": "f82a6f6a986432be744340606dc59d5e10a83605ac22be18b36f6cbf76226dd1",
+    "docs/evidence/serve-tool-stream-20261108/business-01/parallel.wire": "18f9003bb697298dd6815cdc89ab6eb321239f834899e0f7d75f47d67de6c446",
+    "include/q4t/server/chat_storage.h": "94d4c37d5482ebca96937e7e8dc984da165d589940394ff90237dd49f13eefbb",
+    "include/q4t/server/http_response.h": "f91c84af61bbe57a90cb4d31a7196de0d74b270418ac242bfc734ed5aabe4fb9",
+    "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
+    "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
+    "src/server/chat_http.cpp": "2dfdf9579e0f011eda6740db84e4af6f1603369b5abb39ab81b3fa3d02f3fdc5",
+    "src/server/chat_response_parser.cpp": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
+    "src/server/chat_storage.cpp": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
+    "src/server/http_response.cpp": "276999234d0eb6c2cc5738adc1b6562a8b3538c5c91ee7a462a53265ef648776",
+    "tools/examples/agent_tools_demo.py": "f7f9d42f03367151b2495be973fcbd21136defe456dd6a5e303732fb397d7bfd",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/test_chat_client.py": "cd4a489908621b25da102e31bda1239818afcfc0a4d25a6a77ac3875a012bde0",
+    "tools/examples/test_deadline_http.py": "c5957b4dfebf1a0c7999746255619a4a6e93af9aa379baf76c8bef2aa9036584",
+    "tools/serve_protocol/package-lock.json": "43bc8635a13863855baf97c43373b62f80b00ff0c59ead02a7a4927f74db3e0c",
+    "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-stream-prefixes-20261220/node.mjs": "c1b1cc83370a02e0d91ccb69f31225765cded55b36092cb4442573c1c040204c",
+    "docs/evidence/serve-chat-stream-prefixes-20261220/python_sdk.py": "1cd3ce2696c97714b147fc3c3e1997ff5fbf9713a7af6a2e5566928b6a007253",
+    "docs/evidence/serve-chat-stream-prefixes-20261220/replay-link.json": "3959a41ab765a02a038314af47ea6b62c464e21a07c451e13b326fc9b196d29d",
+    "docs/evidence/serve-chat-stream-prefixes-20261220/results.json.gz": "43a4ac0a250a11e918800dea231de12309ee3126a40e34a6db83d05ef9ceff62",
+    "docs/evidence/serve-chat-stream-prefixes-20261220/verify.py": "5b018908469d3d50a439bdb416bcb1cb23a260da36ea0bf00b181a5a5cc68713"
+  },
+  "verify": "docs/evidence/serve-chat-stream-prefixes-20261220/verify.py"
+}
