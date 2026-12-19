@@ -19,6 +19,10 @@ inline constexpr std::string_view kChatMessageProfile = "qwen3.8-openai-v4";
 // message order. Parsed generation adds the native refusal adapter instruction.
 bool IsChatInstructionRole(std::string_view role);
 
+// Only the Responses planner can enable images in instruction and assistant
+// messages. Public Chat keeps its own role rules, including for video.
+bool AllowsChatMedia(std::string_view role, bool image, bool responses);
+
 // Compare a scalar or ordered assistant content parts without joining copies.
 // An empty part_type selects the full utterance, otherwise "text" or "refusal".
 bool ChatContentMatches(const io::Json& content, std::string_view expected,
@@ -49,7 +53,8 @@ struct ChatToolCallFormat {
 // the request. Citation metadata remains data in its original assistant turn.
 Status ValidateChatMessageProfile(const io::Json& messages,
                                   std::string* error_param = nullptr,
-                                  bool allow_empty = false);
+                                  bool allow_empty = false,
+                                  bool responses_images = false);
 
 Status RenderChatPrompt(const io::Json& request,
                         const std::vector<std::string>& contents,
@@ -60,6 +65,7 @@ Status RenderChatPrompt(const io::Json& request,
                         std::span<const io::Json> historical_tools = {},
                         const io::Json* header_tools = nullptr,
                         std::span<const ChatToolCallFormat> call_formats = {},
-                        bool prepared_source_data = false);
+                        bool prepared_source_data = false,
+                        bool responses_images = false);
 
 }  // namespace q4t::server

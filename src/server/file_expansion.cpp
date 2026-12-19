@@ -353,7 +353,8 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                                    const Json& bindings,
                                    const BinaryAccess& access,
                                    bool require_frozen,
-                                   GrammarControl control) {
+                                   GrammarControl control,
+                                   std::string_view items_param) {
   if (prepared_ || commit_unknown_ || !ValidFileExpansionOptions(options_) ||
       !items.IsArray() || items.array.size() > 4096 || access.scope.empty())
     return Invalid();
@@ -366,9 +367,11 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   size_t work = 262144;
   for (size_t i = 0; i < items.array.size(); ++i) {
     const auto& item = items.array[i];
-    auto param = profile == FileInputProfile::kChat
-                     ? "messages[" + std::to_string(i) + ']'
-                     : "";
+    const auto prefix =
+        profile == FileInputProfile::kChat ? "messages" : items_param;
+    std::string param;
+    if (!prefix.empty())
+      param = std::string(prefix) + '[' + std::to_string(i) + ']';
     reply = Scan(item, item, {}, std::move(param), profile, options_.max_files,
                  &work, &candidates);
     if (!reply.ok()) return reply;
@@ -389,7 +392,9 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
     if (candidate.image) entry.image.emplace();
     entry.item_id = candidate.item->GetString("id");
     entry.path = candidate.path;
-    const auto& param = profile == FileInputProfile::kChat
+    // The snapshot binding must stay item-relative across reordering.
+    // Diagnostics instead address the source in this request.
+    const auto& param = profile == FileInputProfile::kChat || !items_param.empty()
                             ? candidate.source.param
                             : entry.path;
     if (!InputValueIdentity(*candidate.part, &entry.identity))

@@ -458,6 +458,34 @@ class GenerationSchema(unittest.TestCase):
                           dict(content=row["content"] + [dict(type="refusal", refusal="declined")])):
                 self.assertFalse(check(dict(row, **patch)))
 
+    def test_history_images_preserve_roles_and_require_live_sources(self):
+        image = dict(type="input_image", detail="low", image_url="data:image/png;base64,YQ==")
+        text = dict(type="input_text", text="look")
+        for key in ("responses", "input_tokens", "response_compact",
+                    "conversation_create", "conversation_items_create"):
+            def valid(row):
+                body = (dict(items=[row]) if key.startswith("conversation")
+                        else dict(model="cpu", input=[row]))
+                return self.routes[key].is_valid(body)
+
+            for role in ("user", "system", "developer", "assistant"):
+                original = dict(role=role, content=[text, image])
+                if role == "assistant":
+                    original["phase"] = "commentary"
+                page = dict(original, type="message", id="msg_1", status="completed")
+                with self.subTest(role=role, route=key):
+                    self.assertTrue(valid(original))
+                    self.assertTrue(valid(page))
+                    self.assertTrue(valid(dict(page, content=[dict(image, file_id="file_a", image_url=None)])))
+                    for part in (dict(image, image_url=None), dict(image, file_id="file_b"),
+                                 dict(image, detail="bad"), dict(type="input_file"),
+                                 dict(type="refusal", refusal="no"),
+                                 dict(type="output_text", annotations=[], text="no")):
+                        self.assertFalse(valid(dict(page, content=[image, part])))
+                    self.assertFalse(valid(dict(page, status="bad")))
+                    self.assertFalse(valid(dict(page, id="bad/id")))
+                    self.assertFalse(valid(dict(page, agent={"agent_name": "x"})))
+
     def test_legacy_phase_allowed_only_for_conversation_receipt_lookup(self):
         defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         for key in ("conversation_create", "conversation_items_create"):

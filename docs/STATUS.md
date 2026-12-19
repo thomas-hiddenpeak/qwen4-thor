@@ -57,7 +57,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [Responses 历史](APPLICATION_SERVICE.md#responses-的历史消息与引用)支持发送前按片段核对引用、按批次核对条目 ID。多代理文本另需指定请求头。
 [并行函数结果续聊](APPLICATION_SERVICE.md#已存函数结果的续聊)可用原记录核对省略的调用目标和原调用字段。
 [历史消息阶段](evidence/serve-history-phases-20261219/README.md)在原生源码校验，旧会话创建或追加可按原键查回。rev794 的合法文本仍优先按原 ID 续聊。
-下一组核对含附件的历史记录重用和 SDK 读回。R07 维护继续暂缓。
+[带图历史](APPLICATION_SERVICE.md#在新一轮继续使用图片)已在新版源码核对四种角色、六版 SDK、删图冲突和真实续聊。图片头及尺寸错误另经主机复核。rev794 未含此变更。
+下一组核实 [#906 服务退出时的两笔 CUDA 分配](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/906)。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

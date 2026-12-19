@@ -296,8 +296,8 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
   if (!messages->IsArray() ||
       (!allow_empty_messages && messages->array.empty()))
     return invalid("messages", "messages must be a nonempty array");
-  status =
-      ValidateChatMessageProfile(*messages, error_param, allow_empty_messages);
+  status = ValidateChatMessageProfile(*messages, error_param,
+                                      allow_empty_messages, responses_tool_media);
   if (!status) return status;
   size_t media_items = 0;
   size_t audio_items = 0;
@@ -380,10 +380,10 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
         if (!allow_media)
           return invalid(part_param,
                          "media disabled; experimental --allow-media required");
-        if (message.GetString("role") != "user" &&
-            !(responses_tool_media && message.GetString("role") == "tool"))
-          return invalid(part_param, "media requires user role");
         const bool image = part.Has("image_url");
+        if (!AllowsChatMedia(message.GetString("role"), image,
+                             responses_tool_media))
+          return invalid(part_param, "media requires user role");
         const bool video = part.Has("video_frames");
         if (image == video || type == "video_url")
           return invalid(part_param,

@@ -1053,6 +1053,9 @@ Status NormalizeResponsesInput(const io::Json& request,
           return Invalid(error, path + ".phase", "invalid assistant phase");
         // Qwen has no phase token. Preserve the semantic tag as assistant
         // content, without promoting it to an instruction/participant role.
+        if (!batch_text)
+          plan.phase_origins.push_back(
+              {plan.messages.array.size(), content.IsString()});
         if (content.IsString())
           content =
               Array({Object({{"type", String("text")}, {"text", content}})});
@@ -1482,6 +1485,48 @@ Status NormalizeResponsesInput(const io::Json& request,
   return {};
 }
 
+void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
+                                std::string* param) {
+  constexpr std::string_view prefix = "input[";
+  if (origins.empty() || !param->starts_with(prefix)) return;
+  const auto end = param->find(']', prefix.size());
+  if (end == param->npos) return;
+  size_t index = 0;
+  const auto parsed = std::from_chars(param->data() + prefix.size(),
+                                      param->data() + end, index);
+  if (parsed.ec != std::errc{} || parsed.ptr != param->data() + end ||
+      index >= origins.size())
+    return;
+  const auto& origin = origins[index];
+  using Kind = ResponsesInputOrigin::Kind;
+  switch (origin.kind) {
+    case Kind::kUnmapped:
+      return;
+    case Kind::kInput:
+      *param = "input";
+      return;
+    case Kind::kConversation:
+      *param = "conversation";
+      return;
+    case Kind::kPrevious:
+      *param = "previous_response_id";
+      return;
+    case Kind::kToolOutput:
+    case Kind::kMessage:
+    case Kind::kReference:
+      break;
+  }
+  auto path = "input[" + std::to_string(origin.index) + "]";
+  if (origin.kind != Kind::kReference) {
+    auto suffix = param->substr(end + 1);
+    if (origin.kind == Kind::kToolOutput &&
+        (suffix == ".content" || suffix.starts_with(".content[")))
+      suffix.replace(0, 8, ".output");
+    path += suffix;
+  }
+  *param = std::move(path);
+}
+
 void ResponsesInputErrorParam(const ResponsesInputPlan& plan,
                               std::string* param) {
   if (*param == "messages") {
@@ -1499,10 +1544,41 @@ void ResponsesInputErrorParam(const ResponsesInputPlan& plan,
   size_t index = 0;
   const auto parsed = std::from_chars(param->data() + prefix.size(),
                                       param->data() + end, index);
-  if (parsed.ec != std::errc() || index >= plan.message_paths.size()) return;
+  if (parsed.ec != std::errc{} || parsed.ptr != param->data() + end) return;
+  if (plan.prepended_guidance) {
+    if (index == 0) {
+      *param = "input";
+      return;
+    }
+    --index;
+  }
+  if (index >= plan.message_paths.size()) return;
   const auto& path = plan.message_paths[index];
-  const auto suffix = param->substr(end + 1);
+  auto suffix = param->substr(end + 1);
+  constexpr std::string_view content = ".content[";
+  if (suffix.starts_with(content)) {
+    const auto phase = std::ranges::find(
+        plan.phase_origins, index,
+        &ResponsesInputPlan::PhaseOrigin::message_index);
+    const auto close = suffix.find(']', content.size());
+    if (phase != plan.phase_origins.end() && close != suffix.npos) {
+      size_t part = 0;
+      const auto part_index = std::from_chars(
+          suffix.data() + content.size(), suffix.data() + close, part);
+      if (part_index.ec == std::errc{} &&
+          part_index.ptr == suffix.data() + close) {
+        if (part == 0)
+          suffix = ".phase";
+        else if (phase->scalar_content)
+          suffix = ".content";
+        else
+          suffix.replace(content.size(), close - content.size(),
+                         std::to_string(part - 1));
+      }
+    }
+  }
   *param = path == "instructions" || path == "input" ? path : path + suffix;
+  ProjectResponsesInputParam(plan.public_origins, param);
 }
 
 Status NormalizeResponsesCallableTools(const io::Json& request, io::Json* tools,

@@ -234,6 +234,104 @@ Q4T_TEST(responses_plan_input_type_and_nullable_compact_adapter) {
   return true;
 }
 
+Q4T_TEST(responses_history_image_overflow_points_to_original_content_part) {
+  auto config = Config();
+  config.allow_media = true;
+  const std::string image =
+      R"({"type":"input_image","detail":"low","image_url":")"
+      R"(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe)"
+      R"(AAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"})";
+  std::string parts = image;
+  for (int i = 1; i < 9; ++i) parts += "," + image;
+  for (const std::string phase : {"null", R"("commentary")",
+                                  R"("final_answer")"}) {
+    const auto input = Read(
+        R"([{"role":"assistant","phase":)" + phase + R"(,"content":[)" +
+        parts + R"(]},{"role":"user","content":"What is shown?"}])");
+    for (bool guide : {false, true}) {
+      auto request = Read(guide ? R"({"model":"base","instructions":"Look",
+                                       "text":{"verbosity":"low"}})"
+                                : R"({"model":"base"})");
+      request.object.emplace_back("input", input);
+      ResponsesEnvelope envelope;
+      ChatPlanError error;
+      Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error));
+      ResponsesGenerationPlan plan;
+      Q4T_CHECK(
+          !PrepareResponsesGeneration(envelope, input, config, &plan, &error));
+      Q4T_CHECK(error.http_status == 400 &&
+                error.param == "input[0].content[8]");
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_history_images_keep_their_role_phase_and_source_span) {
+  auto config = Config();
+  config.allow_media = true;
+  const std::string image =
+      R"({"type":"input_image","detail":"low","image_url":")"
+      R"(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1Pe)"
+      R"(AAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC"})";
+  const std::string marker = "<|vision_start|><|image_pad|><|vision_end|>";
+  for (const std::string role : {"user", "system", "developer", "assistant"}) {
+    const bool assistant = role == "assistant";
+    const std::string phase = assistant ? R"("commentary")" : "null";
+    const auto input = Read(
+        R"([{"type":"message","id":"msg_one","status":"completed","role":")" +
+        role + R"(","phase":)" + phase +
+        R"(,"content":[{"type":"input_text","text":"Before"},)" + image +
+        R"(,{"type":"input_text","text":"After"}]},)"
+        R"({"role":"user","content":"What is shown?"}])");
+    auto request = Read(R"({"model":"base"})");
+    request.object.emplace_back("input", input);
+    ResponsesEnvelope envelope;
+    ChatPlanError error;
+    Q4T_CHECK(ParseResponsesEnvelope(request, config, &envelope, &error));
+    ResponsesGenerationPlan plan;
+    Q4T_CHECK(
+        PrepareResponsesGeneration(envelope, input, config, &plan, &error));
+    const auto& chat = plan.chat.Request(plan.generation_request);
+    const auto* messages = chat.GetArray("messages");
+    Q4T_CHECK(messages && messages->array.size() == 2 &&
+              messages->array[0].GetString("role") == role);
+    std::string prompt;
+    std::vector<VisionItem> images;
+    ChatPromptLayout layout;
+    Q4T_CHECK(PrepareChatPrompt(
+        chat, plan.chat.constraints, &prompt, &images, &error.param, &error.code,
+        &layout, false, {}, plan.chat.responses_tool_media));
+    const size_t index = assistant ? 2 : 1;
+    Q4T_CHECK(images.size() == 1 && images[0].message_index == 0 &&
+              images[0].part_index == index && images[0].frames.size() == 1 &&
+              images[0].detail == q4t::vision::ImageDetail::kLow);
+    const auto text = (assistant ? "[Response phase: commentary]\n" : "") +
+                      std::string("Before") + marker + "After";
+    const auto header = "<|im_start|>" +
+                        (role == "developer" ? "system" : role) + "\n";
+    Q4T_CHECK(layout.messages.size() == 2 && layout.part_ends.size() == 2 &&
+              layout.part_ends[0].size() == index + 2);
+    const size_t begin = layout.messages[0].prompt_begin;
+    const auto start = prompt.rfind("<|im_start|>", begin);
+    Q4T_CHECK(start != prompt.npos &&
+              prompt.compare(start, header.size(), header) == 0 &&
+              prompt.substr(begin, text.size()) == text &&
+              layout.part_ends[0][index] == text.find("After") &&
+              layout.messages[0].prompt_end <= layout.messages[1].prompt_begin);
+    // The same internal message cannot opt into Responses policy via Chat.
+    if (role != "user") {
+      Q4T_CHECK(!ValidateChatContract(chat, config.model, true));
+      Q4T_CHECK(!PrepareChatPrompt(chat, plan.chat.constraints, &prompt,
+                                   &images, &error.param));
+    }
+    auto disabled = config;
+    disabled.allow_media = false;
+    Q4T_CHECK(
+        !PrepareResponsesGeneration(envelope, input, disabled, &plan, &error));
+  }
+  return true;
+}
+
 Q4T_TEST(responses_image_context_drives_geometry_and_preserves_detail_history) {
   using namespace q4t::vision;
   auto config = Config();

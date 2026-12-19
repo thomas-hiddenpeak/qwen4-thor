@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_history_images": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 905,
+      "scope": "Four Responses roles with inline PNGs, visible and redacted conversation pages, references, owner checks, phase and guidance error locations, token counts and post-rejection continuation.",
+      "evidence": "evidence/serve-history-attachments-20261220/change-validation.json",
+      "installed": false
+    },
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,

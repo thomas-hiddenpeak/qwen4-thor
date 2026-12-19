@@ -1,0 +1,10 @@
+test_item_ids_are_unique_even_with_unresolved_history (tools.serve_protocol.test_generation_schema.GenerationSchema.test_item_ids_are_unique_even_with_unresolved_history) ... ok
+test_message_phase_on_incoming_and_retained_text (tools.serve_protocol.test_generation_schema.GenerationSchema.test_message_phase_on_incoming_and_retained_text) ... ok
+test_history_images_preserve_roles_and_require_live_sources (tools.serve_protocol.test_generation_schema.GenerationSchema.test_history_images_preserve_roles_and_require_live_sources) ... ok
+test_legacy_phase_allowed_only_for_conversation_receipt_lookup (tools.serve_protocol.test_generation_schema.GenerationSchema.test_legacy_phase_allowed_only_for_conversation_receipt_lookup) ... ok
+test_response_and_conversation_sources_have_single_live_selector (tools.serve_protocol.test_generation_schema.GenerationSchema.test_response_and_conversation_sources_have_single_live_selector) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 13.888s
+
+OK
