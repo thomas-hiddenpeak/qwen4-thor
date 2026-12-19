@@ -24,6 +24,7 @@ int main() {
     if (!raw || !raw->IsString()) return 2;
     ChatPlanError error;
     q4t::io::Json input;
+    std::string plan_report;
     auto status = q4t::Status();
     if (raw->str.size() > kChatBodyBytes) {
       status = q4t::Status::Fail("request body exceeds byte limit");
@@ -71,6 +72,14 @@ int main() {
       std::string prompt;
       std::vector<VisionItem> items;
       if (status) status = PlanChatRequest(*request, config, &plan, &error);
+      // Keep planning distinct from rendering. An audio ID still requires
+      // a private lookup, which this stateless probe cannot perform.
+      if (status && fixture.GetBool("report_plan", false)) {
+        plan_report = R"(,"plan":{"legacy_output":)";
+        plan_report += plan.legacy_output ? "true" : "false";
+        plan_report += R"(,"parallel_tool_calls":)";
+        plan_report += plan.constraints.parallel ? "true}" : "false}";
+      }
       if (status) request = &plan.Request(*request);
       if (status)
         status = PrepareChatPrompt(*request, plan.constraints, &prompt, &items,
@@ -94,7 +103,7 @@ int main() {
     } else {
       return 2;
     }
-    std::cout << "{\"accepted\":" << (status ? "true" : "false");
+    std::cout << "{\"accepted\":" << (status ? "true" : "false") << plan_report;
     if (!status)
       std::cout << ",\"response\":"
                 << detail::ErrorJson(error.http_status, status.message(),

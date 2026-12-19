@@ -277,6 +277,21 @@ class HistoryAssociation(unittest.TestCase):
                 self.assertEqual(self.chat.is_valid(strict_json(row['fixture']['raw'])),
                                  row['expected'])
 
+    def test_missing_and_null_history_through_both_routes(self):
+        routes = load_validators()
+        rows = {r['id']: r for r in cases.cases()}
+        for role in ('system', 'developer', 'user', 'assistant', 'tool'):
+            for state in ('missing', 'null', 'empty-parts', 'number'):
+                name = f'message-content-{role}-{state}'
+                expected = role == 'assistant' and state == 'null'
+                with self.subTest(case=name):
+                    row = rows[name]
+                    body = strict_json(row['fixture']['raw'])
+                    self.assertEqual(row['expected'], expected)
+                    self.assertEqual(row['shape_expected'], expected)
+                    self.assertEqual(routes['chat'].is_valid(body), expected)
+                    self.assertEqual(routes['preflight'].is_valid(dict(request=body)), expected)
+
     def test_legacy_pair_requires_matching_immediate_result(self):
         call = dict(role='assistant', function_call=dict(name='read', arguments='{}'))
         result = dict(role='function', name='read', content=None)
