@@ -36,7 +36,19 @@ GPU 轮询无法排除采样间隔内的短暂活动。
 并用 25 个反例核对。原矩阵的离线记录保持原属性。运行环境使用 httpx2 2.16.2 和 Node 24.18.0。
 [驱动](driver.py)、[Python 业务](exercise.py)和 [Node 业务](node.mjs)供复核。
 如需按原流程重跑，三个文件放在仓库 `.q4t-work` 下同一独立子目录，核验并展开客户端包至
-该目录的 `client`，在仓库根目录用项目独占租约执行驱动，传入登记工作区、该子目录中的新输出目录和 SDK 模块目录。
+该目录的 `client`，在仓库根目录用项目独占租约执行驱动。显式使用 NVML 会话并传递租约文件描述符。
+下列命令中的 `SDK_PYTHON`、`REGISTERED_CHECKOUT` 和 `NODE_SDK` 分别指向含指定 SDK 的解释器、
+已登记工作区和 Node 的 openai 模块根目录。`stage` 是上文准备好的目录，租约和输出目录需尚不存在。
+
+```sh
+stage=.q4t-work/serve-beta-async-replay
+python3 -IB tools/evalscope/gpu_exclusive.py --output "$stage/lease" \
+  --compute-backend nvml --nvml-session --inherit-lease -- \
+  "$SDK_PYTHON" -IB "$stage/driver.py" "$REGISTERED_CHECKOUT" "$stage/live" "$NODE_SDK"
+```
+
+复核脚本分别对应另一客户的 `not-found` 和 `unconfirmed` 记录，保留运行中取消的实测结果。
+25 项反例按内容去重检查。
 本次没有更改服务、SDK 或独立包，回退只涉及本记录和手册。
 
 首次按键查回在原任务结束后。未覆盖正进行中的查回、完整双轮工具业务、模型重启、宿主重启、

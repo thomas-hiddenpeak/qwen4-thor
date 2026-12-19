@@ -128,7 +128,9 @@ def check_client(r, lang, ends, start):
             assert call['body'] is None and call['key'] is None
         assert (method, template + '?beta=true') in targets
         if i not in (0, 6, 9):
-            op, fmt, case = (('lookup_async', 'json', 'recover') if i in (1, 5) else
+            op, fmt, case = (('lookup_async', 'json', 'unconfirmed') if i == 5 else
+                             ('retrieve_async', 'json', 'not-found') if i == 4 else
+                             ('lookup_async', 'json', 'recover') if i == 1 else
                              ('cancel_async', 'json', 'cancel') if i in (3, 10) else
                              ('resume_async', 'sse', 'resume-zero') if i == 7 else
                              ('retrieve_async', 'json', 'retrieve'))
@@ -136,6 +138,7 @@ def check_client(r, lang, ends, start):
                                           a['case']) == (method, template + '?beta=true', op, fmt, case)]
             assert match['source'] == 'offline_variant' and match['sdk_access'] == 'resource'
             assert match['http_attempts'] == '1' and match['retry_counts'] == '0'
+            assert match['outcome'].split('/')[0] == str(call['status'])
         path += '?beta=true'
         if i == 7:
             path += ('&starting_after=0&stream=true' if lang == 'async'
@@ -180,17 +183,27 @@ def main():
         (('sequence',), 10000), (('observations', 7, 'alpha', 'reserved'), -1),
         (('partial', -1, 'item_id'), 'msg_foreign')
     ]
+    samples = set()
+
+    def distinct(data):
+        digest = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        assert digest not in samples
+        samples.add(digest)
+
     for lang in ('async', 'node'):
         for path, value in changes:
             mutated = copy.deepcopy(data)
             node = mutated['result'][lang]
             if path == ('unchanged',):
                 node = mutated['result']
+                if lang == 'node':
+                    path = ('ports_free',)
             if path == ('gateways', 1):
                 value = node['gateways'][0]
             for key in path[:-1]:
                 node = node[key]
             node[path[-1]] = value
+            distinct(mutated)
             try:
                 verify(mutated)
             except AssertionError:
@@ -199,6 +212,7 @@ def main():
     for key, value in [('request_id', data['queries'][0]['request_id']), ('api_calls', [])]:
         mutated = copy.deepcopy(data)
         mutated['queries'][1][key] = value
+        distinct(mutated)
         try:
             verify(mutated)
         except ValueError:
@@ -209,6 +223,8 @@ def main():
         missing['result']['async'][name]['usage']['total_tokens'] = 0
     for row in missing['result']['async']['observations'][-2:]:
         row['alpha']['tokens'] = 176
+    distinct(missing)
+    assert len(samples) == 25
     try:
         verify(missing)
     except AssertionError:
