@@ -198,7 +198,7 @@ class ServeHandoffTest(unittest.TestCase):
     def test_source_cases_remain_separate_from_installed_observations(self):
         before = self.commit()
         path = 'evidence/test/change-validation.json'
-        self.write('docs/' + path, '{}')
+        self.write('docs/' + path, '{"level":2}')
         item = dict(state='source_verified_pending_integrated_release', evidence=path,
                     level=2, installed=False)
         self.queue.update(source_condition_version=1, first=dict(item, issue=7),
@@ -212,6 +212,9 @@ class ServeHandoffTest(unittest.TestCase):
         with redirect_stdout(StringIO()) as out:
             handoff.describe(view)
         self.assertIn('#7 #8', out.getvalue())
+        self.write('docs/' + path, '{"level":1}')
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            handoff.snapshot(self.root, self.commit(), check=True)
         del cases['8']
         with self.assertRaisesRegex(ValueError, 'Unassigned.*8'):
             handoff.snapshot(self.root, self.commit(), check=True)

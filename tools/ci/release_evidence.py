@@ -50,7 +50,7 @@ def receipts(value):
             yield from receipts(child)
 
 
-def deployment_conditions(queue, record):
+def deployment_conditions(queue, record, read_receipt):
     """Bind pending source cases to one scenario each, independently of receipt deduplication."""
     groups = queue.get('conditional_deployment_blockers', [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) for g in groups):
@@ -98,6 +98,10 @@ def deployment_conditions(queue, record):
         assigned.update(cases.values())
     if mapped != expected.keys():
         raise ValueError(f'Unassigned deployment cases: {sorted(expected.keys() - mapped)}')
+    for path in sorted(assigned):
+        proof = read_receipt('docs/' + path)
+        if not isinstance(proof, dict) or type(proof.get('level')) is not int or proof['level'] != 2:
+            raise ValueError(f'Expected an L2 receipt for the pending source case: {path}')
     return groups
 
 
@@ -232,7 +236,7 @@ def review(repository, commit, supplements=(), *, since_commit=None, discover_re
             raise ValueError('Expected a project issuance receipt')
         record = repo.read(commit, origin)
     groups = []
-    for condition in deployment_conditions(queue, record):
+    for condition in deployment_conditions(queue, record, lambda path: repo.read(commit, path)):
         paths = sorted(set(receipts(condition)))
         if not paths:
             raise ValueError('No source qualification for ' + condition['condition'])

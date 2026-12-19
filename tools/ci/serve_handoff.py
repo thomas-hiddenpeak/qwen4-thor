@@ -139,7 +139,7 @@ def snapshot(root, ref, *, check=False, installed=None):
         verify_registration(installed, pub, stopped_handoff=True)
 
     scope = queue['bounded_next']
-    pending = deployment_conditions(queue, record)
+    pending = deployment_conditions(queue, record, lambda path: repo.read(commit, path))
     proof_paths = set(receipts(pending))
     missing = proof_paths - repo.files(commit, proof_paths).keys()
     if missing:

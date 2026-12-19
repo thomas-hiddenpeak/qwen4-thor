@@ -72,11 +72,18 @@ class EvidenceTests(unittest.TestCase):
         good = self.commit()
         expected = [dict(condition='resume', receipts=[self.first], source_cases=cases)]
         self.assertEqual(evidence.review(self.repo, good)['groups'], expected)
+        self.write(self.first, dict(self.row, level=1))
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            evidence.review(self.repo, self.commit())
+        self.write(self.first, self.row)
+
+        def validate(plan):
+            return evidence.deployment_conditions(plan, record, lambda name: self.row)
+
         for bad in ({}, {'11': path}, {'11': path, '12': self.other[5:]},
                     dict(cases, **{'13': path}), [path]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
-                evidence.deployment_conditions(dict(queue, conditional_deployment_blockers=[
-                    dict(row, source_cases=bad)]), record)
+                validate(dict(queue, conditional_deployment_blockers=[dict(row, source_cases=bad)]))
         for overrides in (dict(registered_baseline=3), dict(source_condition_version=True),
                           dict(source_condition_version=2), dict(second=item),
                           dict(first=dict(item, issue=True)), dict(first=dict(item, installed=True)),
@@ -86,15 +93,14 @@ class EvidenceTests(unittest.TestCase):
                           dict(conditional_deployment_blockers=[
                               dict(row, source_cases={key: path}) for key in cases])):
             with self.subTest(overrides=overrides), self.assertRaises(ValueError):
-                evidence.deployment_conditions(dict(queue, **overrides), record)
+                validate(dict(queue, **overrides))
         for change in (dict(observed_on_revision=5), dict(observed_packages=pair | {'primary': 'b'*64}),
                        dict(package_status='observed_on_installed_pair')):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                evidence.deployment_conditions(dict(queue, conditional_deployment_blockers=[
-                    dict(row, **change)]), record)
+                validate(dict(queue, conditional_deployment_blockers=[dict(row, **change)]))
         del queue['source_condition_version']
         with self.assertRaisesRegex(ValueError, 'version'):
-            evidence.deployment_conditions(queue, record)
+            validate(queue)
         pub['publication_revision'] = 6
         self.write('docs/' + ref, record)
         with self.assertRaisesRegex(ValueError, 'revision'):

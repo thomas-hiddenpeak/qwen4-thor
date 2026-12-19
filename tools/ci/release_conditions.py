@@ -183,7 +183,7 @@ def active_conditions(root, previous):
             or read(root / origin) != previous
             or queue['registered_baseline'] != previous['publication']['publication_revision']):
         raise ValueError('Active queue differs from the predecessor')
-    return deployment_conditions(queue, previous)
+    return deployment_conditions(queue, previous, lambda path: read(root / path))
 
 
 def main():

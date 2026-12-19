@@ -222,6 +222,13 @@ class ConditionTests(unittest.TestCase):
             (self.root / audit.GOALS).write_text(json.dumps(dict(execution_queue=queue)))
             return audit.active_conditions(self.root, self.prior)
 
+        receipt = self.root / 'docs' / path
+        receipt.write_text('{"level":1}')
+        with self.assertRaisesRegex(ValueError, 'L2'):
+            active()
+        receipt.write_text('{"level":2}')
+        self.pins['docs/' + path] = sha(receipt.read_text())
+        self.issued['inherited_sdk_and_host_sources'] = sha(json.dumps(self.sources))
         self.assertEqual(active(), self.queue)
         report = self.check(issued=True)
         self.assertEqual(report['issued_revision'], 10)
