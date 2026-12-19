@@ -1182,6 +1182,19 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                                           retrieve_stored=lambda _: cancelled)
 
         self.assertIs(projected_lookup(), cancelled)
+        item = result['output'][1]
+        item['agent'] = dict(agent_name='root/child')
+        self.assertIs(projected_lookup(), cancelled)  # Legacy notice omits the speaker.
+        notice['agent'] = dict(item['agent'])
+        self.assertIs(projected_lookup(), cancelled)
+        item['agent'] = dict(agent_name='root/other')
+        cursor = ResponseStreamCursor('resp_a', 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(sequence, cursor=cursor, request={})
+        self.assertEqual(cursor.sequence_number, 2)
+        with self.assertRaises(ResponseStreamProtocolError):
+            projected_lookup()
+        item['agent'] = notice['agent']
         ref['title'] = '改写'
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(sequence, cursor=ResponseStreamCursor('resp_a', 2))

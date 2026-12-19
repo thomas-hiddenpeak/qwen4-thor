@@ -113,6 +113,13 @@ def fixtures():
         notice = dict(type='response.output_text.annotation.added', item_id=item['id'], output_index=1,
                       content_index=0, annotation_index=0, annotation=ref)
         add('citation-' + str(ok), events[:8] + [notice], result, after=7, conflict=not ok, body={})
+        for lookup in (False, True):
+            speaker = deepcopy(result)
+            speaker['output'][1]['content'][0]['annotations'] = [ref]
+            speaker['output'][1]['agent'] = dict(agent_name='root/reader' if ok else 'root/other')
+            seen = dict(notice, agent=dict(agent_name='root/reader'))
+            add(f'speaker-{ok}-{lookup}', events[:8] + [seen], speaker,
+                after=7, lookup=lookup, conflict=not ok, body={})
     return cases
 
 

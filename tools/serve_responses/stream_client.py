@@ -1232,10 +1232,19 @@ class _ProjectedAnnotations(_Messages):
             if (not _valid_sequence(index) or index >= 512 or not _valid_sequence(part)
                     or not _valid_sequence(number) or not _short_text(owner, 1024)):
                 raise ResponseStreamProtocolError('Invalid projected citation position', rid)
-            value = (self._value(owner, rid), ref)
             key = (index, part, number)
-            if self.rows.setdefault(key, value) != value:
+            # Older projections omit the speaker. Never forget an explicit one.
+            speaker = self._speaker(event, rid)
+            if kind in ('response.output_item.added', 'response.output_item.done'):
+                nested = self._speaker(item, rid)
+                if nested and speaker and nested != speaker:
+                    raise ResponseStreamProtocolError('Conflicting citation speakers', rid)
+                speaker = nested or speaker
+            value = (self._value(owner, rid), ref)
+            previous, known = self.rows.get(key, (value, None))
+            if previous != value or (known and speaker and known != speaker):
                 raise ResponseStreamProtocolError('Conflicting projected citations', rid)
+            self.rows[key] = value, known or speaker
         return bool(self.rows)
 
     def verify(self, resource, rid, *, stored):
@@ -1250,7 +1259,9 @@ class _ProjectedAnnotations(_Messages):
                 for n, ref in enumerate(refs):
                     expected = self.rows.get((i, p, n))
                     if expected is not None:
-                        if expected != (_field(item, 'id'), ref):
+                        value, speaker = expected
+                        if (value != (_field(item, 'id'), ref)
+                                or (speaker and self._speaker(item, rid) != speaker)):
                             raise ResponseStreamProtocolError('Projected citation changed', rid)
                         matched += 1
         if matched != len(self.rows):

@@ -1093,11 +1093,22 @@ class ProjectedAnnotations extends Messages {
         throw new ResponseStreamProtocolError('Invalid projected citation position', id);
       }
       const key = [index, position, number].join('/');
+      // Older projections omit the speaker. Never forget an explicit one.
+      let speaker = this.speaker(event, id);
+      if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
+        const nested = this.speaker(item, id);
+        if (nested && speaker && nested !== speaker) {
+          throw new ResponseStreamProtocolError('Conflicting citation speakers', id);
+        }
+        speaker ??= nested;
+      }
       const value = [this.value(owner, id), ref];
-      if (this.rows.has(key) && !isDeepStrictEqual(this.rows.get(key), value)) {
+      const previous = this.rows.get(key);
+      if (previous && (!isDeepStrictEqual(previous.value, value) ||
+          (previous.speaker && speaker && previous.speaker !== speaker))) {
         throw new ResponseStreamProtocolError('Conflicting projected citations', id);
       }
-      this.rows.set(key, value);
+      this.rows.set(key, { value, speaker: previous?.speaker ?? speaker });
     };
     if (kind === 'response.output_text.annotation.added') {
       save(event.item_id, event.content_index, event.annotation_index, this.annotation(event.annotation, id));
@@ -1118,7 +1129,8 @@ class ProjectedAnnotations extends Messages {
         for (const [p, n, ref] of this.parts(item.content, id)) {
           const expected = this.rows.get([i, p, n].join('/'));
           if (expected) {
-            if (!isDeepStrictEqual(expected, [item.id, ref])) {
+            if (!isDeepStrictEqual(expected.value, [item.id, ref]) ||
+                (expected.speaker && this.speaker(item, id) !== expected.speaker)) {
               throw new ResponseStreamProtocolError('Projected citation changed', id);
             }
             matched++;

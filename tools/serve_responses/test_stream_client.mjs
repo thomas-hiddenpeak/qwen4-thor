@@ -840,6 +840,17 @@ test('failure preserves scores and projected citations', async () => {
     cursor: new ResponseStreamCursor('resp_a', 2), retrieveStored: () => cancelled });
   assert.equal(await read(), saved);
   assert.equal(await projectedLookup(), cancelled);
+  const item = saved.output[1];
+  item.agent = { agent_name: 'root/child' };
+  assert.equal(await projectedLookup(), cancelled); // Legacy notice omits the speaker.
+  notice.agent = { ...item.agent };
+  assert.equal(await projectedLookup(), cancelled);
+  item.agent = { agent_name: 'root/other' };
+  const cursor = new ResponseStreamCursor('resp_a', 2);
+  await assert.rejects(readResponseTerminal([notice, final], { cursor, request: {} }), ResponseStreamProtocolError);
+  assert.equal(cursor.sequence_number, 2);
+  await assert.rejects(projectedLookup(), ResponseStreamProtocolError);
+  item.agent = notice.agent;
   ref.title = '改写';
   await assert.rejects(read(), ResponseStreamProtocolError);
   await assert.rejects(projectedLookup(), ResponseStreamProtocolError);
