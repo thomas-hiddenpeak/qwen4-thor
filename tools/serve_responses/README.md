@@ -480,6 +480,13 @@ structured errors and the legacy encoded errors are supported. When an
 outcome is unknown, retrieve the existing response. Retrying the tool
 could repeat work that already happened.
 
+If the response fails, stops early or is cancelled, a remote MCP tool
+may already have run. The readers still check observed listings, proposals,
+arguments and final tool results against the diagnostic or same-ID lookup.
+An interrupted argument can end without a result. A failure can also happen
+before any decision has a receipt. Keep the cursor and the original events
+on conflict. Confirm the outcome with the execution owner before retrying.
+
 For a new direct MCP call, supply the complete request so the reader
 can check the selected server, optional tool name, allowed callers and
 approval policy. Approval is required by default. When both filters

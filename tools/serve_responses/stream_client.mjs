@@ -1275,8 +1275,8 @@ function mcpReceipt(item, id, decision) {
     jsonObject(text, id, 'MCP receipt', false);
     return JSON.parse(text);
   }
-  if (status === 'in_progress' || status === 'incomplete') {
-    if (error != null || output != null) invalid();
+  if (['in_progress', 'incomplete', 'calling'].includes(status)) {
+    if (error != null || output != null || (status === 'calling' && decision === false)) invalid();
     return null;
   }
   let denied = false;
@@ -1560,10 +1560,12 @@ function verifyHosted(row, snapshot, item, id) {
   } else if (type === 'mcp_call' || type === 'code_interpreter_call') {
     expected.push('in_progress');
     if (seen.includes('delta')) expected.push('delta');
-    expected.push('done');
-    if (type === 'mcp_call') expected.push(status);
-    else {
-      expected.push('interpreting');
+    if (type === 'mcp_call') {
+      // CloseInterruptedMcp can close an argument fragment directly.
+      if (['completed', 'failed'].includes(status)) expected.push('done', status);
+      else if (row.end != null) expected.push('done');
+    } else {
+      expected.push('done', 'interpreting');
       if (status === 'completed') expected.push('completed');
     }
     let initial = begins ? row.start.payload[1] : '';
@@ -1572,7 +1574,7 @@ function verifyHosted(row, snapshot, item, id) {
       if (begins) initial = initial[0];
     }
     if ((row.end != null && row.end !== data) ||
-        !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null)) {
+        !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null || (type === 'mcp_call' && ends))) {
       throw new ResponseStreamProtocolError('Hosted input differs from terminal', id);
     }
   }
@@ -2494,7 +2496,7 @@ class Catalog {
       if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
     }
   }
-  verifyMcp(snapshot, directories, parents, id) {
+  verifyMcp(snapshot, directories, parents, id, partial = false) {
     const [identity, data] = snapshot.payload;
     const [label, name, approval] = identity;
     if (this.mcpVisible && !this.mcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
@@ -2508,7 +2510,7 @@ class Catalog {
       directories.set(label, new Map(data[1].map(([name, hint]) => [name, hint])));
       return;
     }
-    jsonObject(data, id, 'MCP arguments');
+    if (!partial) jsonObject(data, id, 'MCP arguments');
     if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
     const complete = this.mcpVisible && this.hasInput;
     if (snapshot.type === 'mcp_approval_request' && this.approvals.decisions.has(snapshot.id)) {
@@ -2836,6 +2838,9 @@ class Calls {
       if (event.item.type === 'mcp_call') {
         // Interrupted items remain diagnostic. Completed responses still
         // reject unfinished calls in checkNativeBudget.
+        if (key === 'done' && ['in_progress', 'calling'].includes(row[key].status)) {
+          throw new ResponseStreamProtocolError('Open MCP item marked done', id);
+        }
         const partial = key === 'start' || row[key].status === 'incomplete';
         const decision = this.catalog.approvals.match(row[key].payload, id, partial);
         const receipt = mcpReceipt(event.item, id, decision);
@@ -2888,9 +2893,52 @@ class Calls {
       throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
     }
   }
+  mcpCall(snapshot, row, item, receipts, id, partial = false) {
+    const decision = this.catalog.approvals.match(snapshot.payload, id, partial);
+    const key = item.approval_request_id;
+    if (key != null) {
+      if (receipts.has(key)) throw new ResponseStreamProtocolError('Duplicate MCP approval receipt', id);
+      receipts.add(key);
+    }
+    const receipt = mcpReceipt(item, id, decision);
+    if (row?.done && row.receipt !== receipt) {
+      throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
+    }
+  }
+  interruptedMcp(row, item, directories, parents, receipts, id) {
+    const snapshot = snapshotItem(item, id, this.catalog, this.projection);
+    const { type, status, payload: [identity] } = snapshot;
+    const partial = type === 'mcp_call' && ['in_progress', 'incomplete'].includes(status) && row?.end == null;
+    this.catalog.verifyMcp(snapshot, directories, parents, id, partial);
+    if (type === 'mcp_call') this.mcpCall(snapshot, row, item, receipts, id, partial);
+    if (!row) return; // The journal may stop before the item is published.
+    const { start, done } = row;
+    if (!row.snapshot || (done && !isDeepStrictEqual(done, snapshot)) ||
+        (start && (start.type !== type || start.id !== snapshot.id))) {
+      throw new ResponseStreamProtocolError('MCP item differs from terminal', id);
+    }
+    if (start) {
+      let opened = snapshot;
+      if (type === 'mcp_call') {
+        opened = { ...snapshot, status: 'in_progress', payload: [identity, start.payload[1]] };
+      } else if (type === 'mcp_list_tools') {
+        opened = { ...snapshot, payload: [identity, [null, []]] };
+      }
+      if (!isDeepStrictEqual(start, opened)) {
+        throw new ResponseStreamProtocolError('MCP start differs from terminal', id);
+      }
+    }
+    verifyHosted(row, snapshot, item, id);
+  }
   interrupted(output, id, state) {
     // Bind the observed interval without parsing or dispatching partial calls.
     for (const [index, row] of this.rows) {
+      if (row.snapshot && [row.start?.type, row.hosted?.[0], row.done?.type].some(t => mcpTypes.includes(t))) {
+        if (!Array.isArray(output) || !mcpTypes.includes(output[index]?.type)) {
+          throw new ResponseStreamProtocolError('MCP item missing from terminal', id);
+        }
+        continue; // Check visible MCP items in output order below.
+      }
       // Hosted failures have their own receipt rules below.
       if (state !== 'cancelled' && (row.managed || row.snapshot)) continue;
       if (!Array.isArray(output) || !output[index]) {
@@ -2910,7 +2958,7 @@ class Calls {
             (row.start && (row.start.type !== item.type || row.start.id !== item.id))) {
           throw new ResponseStreamProtocolError('Cancelled tool identity changed', id);
         }
-        const immutable = [...programTypes, 'tool_search_output', 'mcp_approval_request'].includes(item.type);
+        const immutable = [...programTypes, 'tool_search_output'].includes(item.type);
         const expected = row.done ?? (immutable ? row.start : null);
         if (expected && !isDeepStrictEqual(expected, snapshotItem(item, id, this.catalog, this.projection))) {
           throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
@@ -2937,7 +2985,21 @@ class Calls {
       this.interrupted(resource.output, id, resource.status);
       // A later failure does not change the visibility of a completed tool.
       if (Array.isArray(resource.output)) {
+        const directories = new Map(this.catalog.priorDirectories);
+        const parents = new Set(this.catalog.priorPrograms);
+        for (const parent of this.catalog.endedPrograms) parents.delete(parent);
+        const receipts = new Set(), mcpIds = new Set();
         for (const [index, item] of resource.output.entries()) {
+          if (programTypes.includes(item?.type) && typeof item.call_id === 'string') {
+            if (item.type === 'program') parents.add(item.call_id);
+            else parents.delete(item.call_id);
+          }
+          if (mcpTypes.includes(item?.type)) {
+            this.interruptedMcp(this.rows.get(index), item, directories, parents, receipts, id);
+            if (mcpIds.has(item.id)) throw new ResponseStreamProtocolError('Duplicate MCP item', id);
+            mcpIds.add(item.id);
+            continue;
+          }
           if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
             'multi_agent_call', 'multi_agent_call_output'].includes(item?.type)) continue;
           const receipt = snapshotItem(item, id, this.catalog, this.projection);
@@ -3055,18 +3117,7 @@ class Calls {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
         if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, parents, id);
-        if (item.type === 'mcp_call') {
-          const decision = this.catalog.approvals.match(snapshot.payload, id);
-          const key = item.approval_request_id;
-          if (key != null) {
-            if (receipts.has(key)) throw new ResponseStreamProtocolError('Duplicate MCP approval receipt', id);
-            receipts.add(key);
-          }
-          const receipt = mcpReceipt(item, id, decision);
-          if (row?.done && row.receipt !== receipt) {
-            throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
-          }
-        }
+        if (item.type === 'mcp_call') this.mcpCall(snapshot, row, item, receipts, id);
         if (actionTypes.includes(item.type)) {
           if (snapshot.parent != null) requireParent(snapshot.parent);
           else direct++;

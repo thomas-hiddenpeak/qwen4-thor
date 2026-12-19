@@ -3179,6 +3179,48 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             read_response_terminal(events[:4], request=self.request,
                                    retrieve_stored=lambda _: self.fail('unexpected GET'))
 
+    def test_mcp_receipt_survives_a_later_failure(self):
+        for state in ('failed', 'incomplete', 'cancelled'):
+            def read(output, cursor):
+                saved = dict(self.response, status=state, output=output)
+                frames = [dict(type='response.output_item.done', sequence_number=5, output_index=0,
+                               item=self.call)]
+                if state != 'cancelled':
+                    frames.append(dict(type='response.' + state, response=saved, sequence_number=6))
+                return read_response_terminal(frames, request=self.request, cursor=cursor,
+                                              retrieve_stored=lambda _: saved)
+
+            self.assertEqual(read([self.call], ResponseStreamCursor('r', 4))['status'], state)
+            for output in ([], [self.proposal], [dict(self.call, output='other')],
+                           [dict(self.call, approval_request_id='other')], [self.call, dict(self.call, id='copy')]):
+                cursor = ResponseStreamCursor('r', 4)
+                with self.subTest(state=state, output=output), self.assertRaises(ResponseStreamProtocolError):
+                    read(output, cursor)
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (4, False))
+
+    def test_mcp_argument_fragment_can_end_without_invocation(self):
+        item = dict(self.call, arguments='{"line":', output=None, status='incomplete')
+        start = dict(item, status='in_progress', arguments='')
+        events = [dict(type='response.created', response=dict(id='r')),
+                  dict(type='response.output_item.added', output_index=0, item=start),
+                  dict(type='response.mcp_call.in_progress', output_index=0, item_id='m'),
+                  dict(type='response.mcp_call_arguments.delta', output_index=0, item_id='m',
+                       delta=item['arguments']),
+                  dict(type='response.output_item.done', output_index=0, item=item)]
+        for n, event in enumerate(events):
+            event['sequence_number'] = n
+        saved = dict(self.response, status='failed', output=[item])
+        self.assertIs(read_response_terminal(events, request=self.request, retrieve_stored=lambda _: saved), saved)
+        events[3]['delta'] = '{"other":'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request, retrieve_stored=lambda _: saved)
+        for status in ('calling', 'in_progress', 'incomplete'):
+            saved['output'] = [dict(self.call, status=status, output=None)]
+            self.assertIs(read_response_resource(saved, request=self.request), saved)
+            saved['output'][0]['output'] = 'unexpected'
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(saved, request=self.request)
+
     def test_proposals_for_stored_context_are_reader_options_only(self):
         body = dict(previous_response_id='prev', input=[self.decision])
         saved = dict(self.response, previous_response_id='prev')

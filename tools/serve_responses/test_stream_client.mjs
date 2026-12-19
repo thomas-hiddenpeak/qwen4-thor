@@ -3326,6 +3326,49 @@ test('MCP approval interruption is diagnostic, conflicting argument end prevents
     retrieveStored() { assert.fail('unexpected GET'); } }), ResponseStreamProtocolError);
 });
 
+test('MCP receipt survives a later failure', async () => {
+  const { call, proposal, request, response } = approvalFixture();
+  for (const status of ['failed', 'incomplete', 'cancelled']) {
+    const read = (output, cursor) => {
+      const saved = { ...response, status, output };
+      const frames = [{ type: 'response.output_item.done', sequence_number: 5, output_index: 0, item: call }];
+      if (status !== 'cancelled') frames.push({ type: 'response.' + status, response: saved, sequence_number: 6 });
+      return readResponseTerminal(frames, { request, cursor, retrieveStored: () => saved });
+    };
+    assert.equal((await read([call], new ResponseStreamCursor('r', 4))).status, status);
+    for (const output of [[], [proposal], [{ ...call, output: 'other' }], [{ ...call, approval_request_id: 'other' }],
+      [call, { ...call, id: 'copy' }]]) {
+      const cursor = new ResponseStreamCursor('r', 4);
+      await assert.rejects(read(output, cursor), ResponseStreamProtocolError);
+      assert.deepEqual([cursor.sequence_number, cursor.terminal], [4, false]);
+    }
+  }
+});
+
+test('MCP argument fragment can end without invocation', async () => {
+  const { call, response, request } = approvalFixture();
+  const item = { ...call, arguments: '{"line":', output: null, status: 'incomplete' };
+  const start = { ...item, status: 'in_progress', arguments: '' };
+  const frames = [
+    { type: 'response.created', response: { id: 'r' } },
+    { type: 'response.output_item.added', output_index: 0, item: start },
+    { type: 'response.mcp_call.in_progress', output_index: 0, item_id: 'm' },
+    { type: 'response.mcp_call_arguments.delta', output_index: 0, item_id: 'm', delta: item.arguments },
+    { type: 'response.output_item.done', output_index: 0, item },
+  ].map((event, sequence_number) => ({ ...event, sequence_number }));
+  const saved = { ...response, status: 'failed', output: [item] };
+  const read = () => readResponseTerminal(frames, { request, retrieveStored: () => saved });
+  assert.equal(await read(), saved);
+  frames[3].delta = '{"other":';
+  await assert.rejects(read(), ResponseStreamProtocolError);
+  for (const status of ['calling', 'in_progress', 'incomplete']) {
+    saved.output = [{ ...call, status, output: null }];
+    assert.equal(readResponseResource(saved, { request }), saved);
+    saved.output[0].output = 'unexpected';
+    assert.throws(() => readResponseResource(saved, { request }), ResponseStreamProtocolError);
+  }
+});
+
 test('MCP approval requests are local options for stored history', () => {
   const { decision, proposal, call, response, request } = approvalFixture();
   const body = { previous_response_id: 'prev', input: [decision] };

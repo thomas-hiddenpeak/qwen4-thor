@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `b0ac63a4f440` 核对 [Responses 失败前的消息](#已收到文字后响应失败)，
+当前独立包 `cc3ba295828e` 支持[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)。
+沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
 保留 `8f15aaca9f96` 的[非成功终态工具检查](#失败或截断时核对已见调用)。
 保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
 和 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
@@ -175,6 +176,17 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 
 若读到冲突，保留原检查点和原始事件，先对账。只拿到独立的最小失败记录时，仍可查看错误，
 但没有足够的证据证明之前看见的调用与结果一致。详见[两版对照与回退](evidence/serve-interrupted-call-20261219/README.md)。
+
+### 整轮中断后的 MCP 对账
+
+把本轮原始请求交给 Python 或 Node 的 Responses 读取器。若通过上一轮 ID 续接审批，
+在客户端传入[原始提案](../tools/serve_responses/README.md#checking-an-mcp-approval-result)。
+缺少原提案时，仅能按可见字段核对，无法确认原参数全文。
+
+整轮失败、截断或取消后，远端工具可能已经执行。核对事件和同一响应 ID 的记录。
+读取器会比较已见目录、提案、调用归属、参数及工具结果，拒绝把拒批改成执行成功。
+中断时允许只有部分参数或尚无执行记录。发生冲突时保留游标和原始事件，向执行方核实。
+结果未知时不要再次提交审批或调用工具。详见[六版 SDK 对照](evidence/serve-mcp-interrupted-20261219/README.md)。
 
 ### 已收到文字后响应失败
 
