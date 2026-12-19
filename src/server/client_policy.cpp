@@ -609,6 +609,35 @@ bool ClientRateLease::PrechargedFor(const ClientIdentity& identity) const {
          identity.Id() == precharged_identity_.Id();
 }
 
+bool ClientRateLease::SettleBatchPreparation(const ClientIdentity& identity,
+                                             uint64_t input, uint64_t output) {
+  if (!PrechargedFor(identity) || !precharge_valid_ || !started_ || !input ||
+      !output || input != admitted_prompt_ || input != prompt_ ||
+      output != completion_ || settled_input_ || input > prompt_capacity_ ||
+      output > preparation_capacity_ || input > UINT64_MAX - output)
+    return false;
+  const auto actual = input + output;
+  // Settle only the verified prefix. The remaining capacity stays held
+  // continuously until the background owner claims it or submission fails.
+  if (counters_) {
+    const std::lock_guard lock(counters_->mutex);
+    if (actual > reserved_ || reserved_ > counters_->rate.reserved)
+      return false;
+    counters_->Advance(ClientClock::now());
+    auto& rate = counters_->rate;
+    reserved_ -= actual;
+    rate.reserved -= actual;
+    rate.tokens = Add(rate.tokens, actual);
+    rate.settled_tokens = Add(rate.settled_tokens, actual);
+  }
+  settled_input_ = input;
+  prompt_capacity_ -= input;
+  preparation_capacity_ -= output;
+  prompt_ = admitted_prompt_ = completion_ = 0;
+  started_ = precharge_claimed_ = precharge_valid_ = false;
+  return true;
+}
+
 ClientRateResult ClientRateLease::ClaimPrecharge(
     ClientAdmission& admission, const ClientIdentity& identity, uint64_t prompt,
     uint64_t output, uint64_t auxiliary_output, uint64_t preparation_output) {
@@ -627,7 +656,8 @@ ClientRateResult ClientRateLease::ClaimPrecharge(
       identity.Id() != policy->clients[client_].id)
     return ClientRateResult::kInvalid;
   const auto& limits = policy->clients[client_];
-  if (prompt > limits.max_prompt_tokens || output > limits.max_output_tokens)
+  if (!FitsPrompt(prompt, limits.max_prompt_tokens) ||
+      output > limits.max_output_tokens)
     return ClientRateResult::kInvalid;
   if (!counters_) {
     if (policy->version >= 3 || limits.requests_per_minute ||
@@ -650,9 +680,12 @@ ClientRateResult ClientRateLease::ExtendPrompt(ClientAdmission& admission,
   if (!started_ || admission_ != &admission || identity.owner_ != &admission ||
       identity.index_ != client_ || !identity.Allowed())
     return ClientRateResult::kInvalid;
-  if (!identity.Scoped())
-    return admission.Enabled() ? ClientRateResult::kInvalid
-                               : ClientRateResult::kAllowed;
+  if (!identity.Scoped()) {
+    if (admission.Enabled() || additional > UINT64_MAX - prompt_)
+      return ClientRateResult::kInvalid;
+    prompt_ += additional;
+    return ClientRateResult::kAllowed;
+  }
   const auto policy = admission.Snapshot();
   if (!policy || identity.index_ >= policy->clients.size() ||
       identity.Id() != policy->clients[identity.index_].id)

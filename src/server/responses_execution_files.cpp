@@ -19,16 +19,38 @@ ObjectReply Active(const StateAccess& access) {
 }
 }  // namespace
 
+bool ResponsesExecution::TransferBatchSheetRate(ClientRateLease& rate,
+                                                const ClientIdentity& client) {
+  if (!batch_replay_ || !plan_.batch_parent || !envelope_.background ||
+      !plan_.accepted_sheet_steps || !prepared_ || begun_ || commit_unknown_ ||
+      plan_.rate_domain != ClientRateDomain::kBatch ||
+      plan_.scope != (client.Scoped() ? "client:" + std::string(client.Id())
+                                      : "local:anonymous"))
+    return false;
+  const auto& cost = plan_.accepted_sheet_usage;
+  return rate.SettleBatchPreparation(client, cost.input, cost.output);
+}
+
 bool ResponsesExecution::BindAcceptedSheetRate(ClientRateLease& rate,
                                                const ClientIdentity& client) {
   if (!plan_.accepted_sheet_steps || accepted_rate_bound_ ||
       !envelope_.background || !begun_ || plan_.finished || commit_unknown_ ||
-      plan_.rate_domain != ClientRateDomain::kOnline ||
-      rate.domain_ != ClientRateDomain::kOnline || rate.attempted_ ||
-      rate.settled_input_ || !client.Allowed() ||
+      rate.domain_ != plan_.rate_domain || !client.Allowed() ||
       plan_.scope != (client.Scoped() ? "client:" + std::string(client.Id())
                                       : "local:anonymous"))
     return false;
+  if (plan_.rate_domain == ClientRateDomain::kBatch) {
+    // A live transfer keeps its residual reservation. After a process
+    // restart the original Batch scheduler re-admits only remaining work.
+    if (!plan_.batch_parent || !rate.PrechargedFor(client) ||
+        rate.precharge_claimed_ ||
+        (batch_replay_ &&
+         rate.settled_input_ != plan_.accepted_sheet_usage.input) ||
+        (!batch_replay_ && rate.settled_input_))
+      return false;
+  } else if (rate.attempted_ || rate.settled_input_ || plan_.batch_parent) {
+    return false;
+  }
   rate.settled_input_ = plan_.accepted_sheet_usage.input;
   rate.precharged_identity_ = client;
   accepted_rate_bound_ = true;

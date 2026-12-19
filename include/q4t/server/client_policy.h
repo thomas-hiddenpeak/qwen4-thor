@@ -319,9 +319,11 @@ class ClientRateLease {
 
  private:
   friend class ResponsesExecution;
-  // The online queue owner already paid one RPM and settled this prompt.
+  // The queue owner already paid one RPM and settled this prompt.
   // Keep the aggregate prompt bound without charging prior TPM again.
   uint64_t settled_input_ = 0;
+  bool SettleBatchPreparation(const ClientIdentity& identity, uint64_t input,
+                              uint64_t output);
   ClientRateResult ClaimPrecharge(ClientAdmission& admission,
                                   const ClientIdentity& identity,
                                   uint64_t prompt, uint64_t output,

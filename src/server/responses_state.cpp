@@ -1069,8 +1069,9 @@ ObjectReply ResponsesState::LoadPlan(const std::string& id,
     if (const auto* cost = continuation->Find("accepted_sheet_usage")) {
       if (!cost->IsObject() || cost->object.size() != 3 ||
           !response->GetBool("background") || plan->finished ||
-          plan->rate_domain != ClientRateDomain::kOnline ||
-          plan->batch_parent || plan->input_snapshots.array.empty())
+          (plan->rate_domain == ClientRateDomain::kBatch) !=
+              plan->batch_parent.has_value() ||
+          plan->input_snapshots.array.empty())
         return StateError("Invalid queued spreadsheet owner");
       for (const auto* key : {"input", "output", "steps"}) {
         const auto* field = cost->Find(key);

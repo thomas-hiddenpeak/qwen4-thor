@@ -217,6 +217,22 @@ void ChatServer::HandleChat(int fd, const std::string& body, GenerationApi api,
                       "background_unavailable");
             return;
           }
+          if (responses->PendingProgramReplay()) {
+            if (!batch_parent || !context->BatchRate() ||
+                context->RateDomain() != ClientRateDomain::kBatch) {
+              SendError(fd, 500, "Missing Batch preparation owner", {},
+                        "batch_execution_owner_invalid");
+              return;
+            }
+            auto proof = VerifyBackgroundProgram(
+                fd, *responses, PlanningConfig(fd), owner, access.cancelled);
+            if (!proof.ok() || proof.commit_unknown) {
+              SendError(fd, proof.commit_unknown ? 503 : proof.http_status,
+                        proof.ClientMessage(), {}, proof.ClientCode(),
+                        proof.value.GetString("param"));
+              return;
+            }
+          }
           context->SetUsageObserver(nullptr, nullptr);
           ServePreparedBackgroundResponse(fd, *objects_, *background_,
                                           std::move(responses), access);
@@ -354,8 +370,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   auto planning_config = internal ? internal->config : PlanningConfig(fd);
   std::optional<ClientLimits> remaining_limits;
   if (responses && responses->AcceptedSheetUsage().input) {
-    if (!background || !http || internal || batch_rate ||
-        !responses->BindAcceptedSheetRate(owned_rate, http->Client())) {
+    if (!background || !http || internal ||
+        !responses->BindAcceptedSheetRate(rate_lease, http->Client())) {
       SendError(fd, 500, "Invalid queued preparation owner", {},
                 "background_rate_invalid");
       return;
@@ -395,7 +411,8 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   uint64_t completion_prompt_tokens = 0, completion_output_tokens = 0;
   ChatPlanError planning_error;
   if (responses) {
-    if (!responses->Prepared()) {
+    if (!responses->Prepared() &&
+        !(frozen_inputs && responses->PendingProgramReplay())) {
       const auto& identity = http->Client();
       const auto requested_ms =
           original_request.GetInt("request_timeout_ms", request_deadline_ms_);

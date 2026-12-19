@@ -1,5 +1,15 @@
 # A09 原生 Files、Uploads 与 Batch 连续实现计划
 
+## 2026-12-20 批量续答含表格的程序历史
+
+对需要重建旧摘要的 Responses 行，验证时将原始行身份与待核验历史绑定。
+取得行执行权后才使用 Batch 预算生成摘要。后台行沿用剩余额度，取消和排队重开保留已用量。
+客户端按 [Batch 提交说明](APPLICATION_SERVICE.md#在-batch-中重交程序的表格历史)检查逐行结果。
+[Thor 五行结果](evidence/serve-program-batch-20261220/README.md)包含两个错误文件条目。
+后台行在生成回答 ID 前拒绝时，若暂时读不到原行，同一进程重新读取后保留原 HTTP 错误和实际用量。
+提交进程已退出且没有持久回答时，仍不能从丢失的回执还原用量。
+旧程序无法识别新增的待核验格式，回退前须先排空这类批次和相应后台任务。
+
 ## 2026-12-17 Files 响应长度
 
 仓库中的 [Files 读取器](evidence/serve-page-framing-20261217/README.md)在交付页面或根据 503 缩页前核对实际字节数与声明长度。单页错误保留此前已交付的记录。压缩后的传输长度由底层解码器核对。Node 入口按仓库相对路径使用 `tools/examples/js/node_transport.mjs`。
