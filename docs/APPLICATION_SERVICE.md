@@ -265,6 +265,9 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 该行在错误文件中返回 `client_output_limit_exceeded`。可按 `custom_id` 选出这些行，
 把上限调到当前允许范围后重新提交。其余行继续执行，无需重新提交整批。
 策略发生变化且无法沿用原处理方式时，查看 `response_prepared_policy_changed`。
+若已移交给后台并在首次生成前重启，服务会复核创建和排队事件里的上限。
+此时降额拒绝可在原 Response 的 `status=failed` 和
+`error.type=background_restore_rejected` 中查到。先核对原任务再决定是否重交。
 [五行实机对照与用量](evidence/serve-batch-policy-20261220/README.md)对应新版源码，rev794 尚未包含。
 
 #### 在 Batch 中重交程序的表格历史

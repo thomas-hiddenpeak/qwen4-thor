@@ -682,7 +682,9 @@ ObjectReply BatchJobs::Turn(const std::shared_ptr<Job>& job, bool* terminal) {
       data.GetBool("inputs_frozen") && data.GetInt("validated_rows") > 0 &&
       !data.Has("enqueued_input_tokens")) {
     access.cancelled = [&] { return state_->stopping.load() || job->cancel; };
-    return RecountBatchInput(state_->objects, access, job->id, state_->config,
+    auto config = state_->config;
+    config.client_limits = job->client.Limits();
+    return RecountBatchInput(state_->objects, access, job->id, config,
                              state_->meter);
   }
   if (status == "validating") {

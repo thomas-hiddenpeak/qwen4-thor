@@ -69,7 +69,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [程序读取 CSV 后续答](evidence/serve-program-sheets-20261220/README.md)已验证已存回答和前台重交。
 [后台接收未存历史](evidence/serve-program-background-20261220/README.md)已核对摘要、重开计费、满载、取消与截止。
 [Batch 重交表格](evidence/serve-program-batch-20261220/README.md)已验证错表隔离、独立计费、模板位置和原行读取超时。
-[排队期间调整限额](evidence/serve-batch-policy-20261220/README.md)已验证原上限、超限行和用量。下一步核对[历史与新上传文件混用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/930)。rev794 未换包，R07 继续暂缓。
+[排队期间调整限额](evidence/serve-batch-policy-20261220/README.md)已验证常规排队行。旧任务恢复发现客户额度被覆盖，先处理 [#933](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/933)，再核对[历史与新上传文件混用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/930)。rev794 未换包，R07 继续暂缓。
 
 ## 查找交付差异与历史
 

@@ -1121,6 +1121,13 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
                   (expanded->extraction.document.max_sheets + 6) *
                       multi.max_len &&
               local.Total() <= kBatchTokenLimit && encoded == 0);
+    expanded->extraction.document.max_sheets = 7;
+    BatchRateBudget smaller;
+    Q4T_CHECK(Ok(MeasureBatchInput(objects, "/v1/responses", row, input, multi,
+                                   storage, codec, &estimate, &smaller)) &&
+              local.prompt_capacity ==
+                  smaller.prompt_capacity + (190 - 7) * multi.max_len &&
+              encoded == 0);
     ResponsesExecution execution(objects);
     auto other_body = row.body;
     Set(&other_body, "temperature", Number(1));

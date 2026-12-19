@@ -1527,8 +1527,14 @@ struct BoundBackground {
   BatchResponseLink link;
   Json frozen;
 };
-BoundBackground PrepareBoundBackground(ObjectStore& objects, Fixture& fixture) {
-  const auto file = File(objects, BackgroundInput());
+BoundBackground PrepareBoundBackground(ObjectStore& objects, Fixture& fixture,
+                                       bool implicit = false) {
+  auto text = BackgroundInput();
+  if (implicit) {
+    const std::string field = "\"max_output_tokens\":16";
+    text.replace(text.find(field), field.size(), "\"max_output_tokens\":null");
+  }
+  const auto file = File(objects, text);
   const auto accepted = BatchState(objects).Create(Access(), Options(file));
   if (!Ok(accepted)) throw std::runtime_error("bound Batch create");
   BoundBackground bound;
@@ -1871,7 +1877,13 @@ bool RecoverBackground(const std::string& mode) {
     int status = 0;
     try {
       ObjectStore objects(fixture.objects);
-      const auto bound = PrepareBoundBackground(objects, fixture);
+      const bool legacy = mode == "legacy";
+      if (legacy) fixture.config.default_max_tokens = 16;
+      auto bound = PrepareBoundBackground(objects, fixture, legacy);
+      if (legacy) {
+        // Old services handed off the original null, not the effective cap.
+        Set(&Field(bound.frozen, "request"), "max_output_tokens", Json{});
+      }
       if (mode != "missing") {
         ResponsesExecution run(objects);
         if (!Ok(run.RestoreInputs(bound.frozen, fixture.config,
@@ -1932,10 +1944,13 @@ bool RecoverBackground(const std::string& mode) {
     clients = &revoked;
   }
   std::atomic<int> submissions = 0, calls = 0;
+  std::atomic<int> effective = 0;
   ResponsesJobs responses(
       objects, {},
       [&](auto& job) {
         ++calls;
+        effective = job.run->Generation().generation_request.GetInt(
+            "max_completion_tokens");
         CompleteBackground(job, fixture);
       },
       [&](auto& job) {
@@ -1952,7 +1967,7 @@ bool RecoverBackground(const std::string& mode) {
                  RatePlanner(), Observe(responses));
   const auto final = Finished(objects, jobs, link.batch_id);
   Q4T_CHECK(Ok(final) && submissions == 0 &&
-            calls == (mode == "queued" ? 1 : 0) &&
+            calls == (mode == "queued" || mode == "legacy" ? 1 : 0) &&
             fixture.clients.Usage(0).data_active == 0 &&
             jobs.Health().reserved_result_bytes == 0);
   const auto output = Content(
@@ -1960,8 +1975,9 @@ bool RecoverBackground(const std::string& mode) {
                                                        : "output_file_id"));
   if (mode != "missing")
     Q4T_CHECK(output.find(link.response_id) != output.npos);
-  if (mode == "queued")
-    Q4T_CHECK(output.find("call_continuation") != output.npos);
+  if (mode == "queued" || mode == "legacy")
+    Q4T_CHECK(output.find("call_continuation") != output.npos &&
+              effective == 16);
   if (mode == "terminal")
     Q4T_CHECK(final.value.Find("usage")->GetInt("total_tokens") == 10);
   if (mode == "running")
@@ -1977,6 +1993,9 @@ bool RecoverBackground(const std::string& mode) {
 }  // namespace
 Q4T_TEST(batch_background_actual_dead_owner_resumes_same_queued_response) {
   return RecoverBackground("queued");
+}
+Q4T_TEST(batch_background_dead_owner_preserves_legacy_implicit_cap) {
+  return RecoverBackground("legacy");
 }
 Q4T_TEST(batch_background_actual_dead_owner_keeps_original_terminal_usage) {
   return RecoverBackground("terminal");
