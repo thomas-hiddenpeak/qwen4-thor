@@ -3805,8 +3805,10 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
-  const suffix = cursor?.sequence_number != null;
-  let progress = suffix ? cursor._progress : null;
+  let progress = cursor?._progress ?? null;
+  let sawOutput = cursor?.saw_output ?? false;
+  // Only a cursor that skipped output or lacks prefix history can start mid-item.
+  const suffix = sawOutput || progress === 'resumed';
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   let lookup;
   if (retrieveStored != null && request?.stream === true && request.background === true) {
@@ -3819,7 +3821,6 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
   const speech = request?.q4t_audio == null ? null : new Speech(suffix);
   const calls = callsFor(request, suffix, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
-  let sawOutput = cursor?.saw_output ?? false;
   let terminal;
   let terminalSequence;
   for await (const event of events) {

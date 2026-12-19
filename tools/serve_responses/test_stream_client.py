@@ -1060,6 +1060,39 @@ class ResponseUsageTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(cursor.sequence_number, 5)
 
 
+def check_progress_resume(test, events, request):
+    """An observed progress-only prefix cannot account for any missing output."""
+    rid = events[0]['response']['id']
+    auth = CheckpointTests.auth
+    for phase in ('created', 'queued', 'in_progress'):
+        prefix = [events[0]]
+        if phase != 'created':
+            prefix.append(dict(type='response.' + phase, response=dict(id=rid),
+                               sequence_number=1))
+        original = ResponseStreamCursor()
+        # A transport loss can occur after an uncommitted output event.
+        opening = dict(events[1], sequence_number=len(prefix))
+        with test.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([*prefix, opening], request=request, cursor=original)
+        test.assertEqual(original.sequence_number, len(prefix) - 1)
+        token = original.checkpoint(**auth)
+        restored = ResponseStreamCursor.from_checkpoint(token, response_id=rid, **auth)
+        def renumber(tail):
+            return [dict(event, sequence_number=i) for i, event in enumerate(tail, len(prefix))]
+
+        for cursor in (original, restored):
+            for tail in (events[-1:], events[2:]):
+                replay = renumber(tail)
+                for position, frames in ((None, prefix + replay), (cursor, replay)):
+                    with test.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(frames, request=request, cursor=position,
+                                               retrieve_stored=lambda _: test.fail('unexpected GET'))
+                test.assertEqual(cursor.checkpoint(**auth), token)
+            value = read_response_terminal(renumber(events[1:]), request=request, cursor=cursor)
+            test.assertIs(value, events[-1]['response'])
+            test.assertTrue(cursor.terminal)
+
+
 class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.request = dict(extra_body={'stream': True})
@@ -1084,6 +1117,9 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                             dict(type='response.completed', response=self.response)])
         for seq, event in enumerate(self.events):
             event['sequence_number'] = seq
+
+    def test_message_resume_from_progress_needs_full_output(self):
+        check_progress_resume(self, self.events, self.request)
 
     def test_cancelled_lookup_preserves_the_observed_interval(self):
         self.events[1]['item']['status'] = 'in_progress'
@@ -1985,6 +2021,10 @@ class ResponseCallTests(unittest.TestCase):
             dict(type='response.completed', response=self.response)]
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
+
+    def test_call_resume_from_progress_needs_full_output(self):
+        request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
+        check_progress_resume(self, self.events, request)
 
     def test_cancelled_call_binds_partial_arguments_without_dispatch(self):
         for custom in (False, True):
@@ -3421,6 +3461,9 @@ class ResponseSpeechTests(unittest.TestCase):
             read_response_resource(self.item, request=self.body)
         self.item['status'] = 'incomplete'
         self.assertIs(read_response_resource(self.item, request=self.body), self.item)
+
+    def test_audio_resume_from_progress_needs_full_output(self):
+        check_progress_resume(self, self.events, self.body)
 
     def test_audio_is_replayable_after_interruption_and_invalid_receipt(self):
         def broken():

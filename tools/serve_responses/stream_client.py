@@ -4342,14 +4342,16 @@ class _Terminal:
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
-        suffix = cursor is not None and cursor.sequence_number is not None
-        self.progress = cursor._progress if suffix else None
+        self.progress = cursor._progress if cursor is not None else None
+        self.saw_output = cursor.saw_output if cursor is not None else False
+        # A verified progress-only prefix skipped no output. A numeric-only
+        # position has no event history and can start inside an output item.
+        suffix = self.saw_output or self.progress == 'resumed'
         self.messages = (_Messages(suffix, self.probabilities, request.get('include'), retrieval_include)
                          if request.get('stream') is True else _ProjectedAnnotations(suffix))
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(request, retrieval_include, self.probabilities))
-        self.saw_output = cursor.saw_output if cursor is not None else False
         self.response = None
         self.terminal_sequence = None
 
