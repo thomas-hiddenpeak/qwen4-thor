@@ -1550,6 +1550,9 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
     case Kind::kInput:
       *param = "input";
       return;
+    case Kind::kPrompt:
+      *param = "prompt";
+      return;
     case Kind::kConversation:
       *param = "conversation";
       return;

@@ -45,6 +45,26 @@ ObjectReply OutputError(const Status& status) {
 }
 }  // namespace
 
+ResponsesInputOrigin ResponsesExecution::SubmittedOrigin(const Json& source,
+                                                         size_t index) const {
+  using Kind = ResponsesInputOrigin::Kind;
+  if (prompt_prefix_) {
+    if (index < *prompt_prefix_) return {Kind::kPrompt, 0};
+    if (prompt_scalar_) return {Kind::kInput, 0};
+    index -= *prompt_prefix_;
+  } else if (Nonnull(plan_.request, "prompt")) {
+    // A stored effective request does not identify the original split.
+    return {Kind::kInput, 0};
+  }
+  const auto type = source.GetString("type");
+  if (type == "item_reference") return {Kind::kReference, index};
+  if (type == "function_call_output" || type == "custom_tool_call_output")
+    return {Kind::kToolOutput, index};
+  if (type.ends_with("_call")) return {Kind::kToolCall, index};
+  if (source.Has("role")) return {Kind::kMessage, index};
+  return {Kind::kReference, index};
+}
+
 // The planner sees inherited and expanded history. Keep only public positions
 // and field kinds, never borrowed JSON pointers or copies of private media.
 std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
@@ -74,16 +94,7 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
     } else if (!raw || raw->array.size() != plan_.own_input.array.size()) {
       origin.kind = Kind::kInput;
     } else {
-      origin.index = match->second;
-      const auto& source = raw->array[origin.index];
-      if (tool && source.GetString("type") == type)
-        origin.kind = Kind::kToolOutput;
-      else if (call && source.GetString("type") == type)
-        origin.kind = Kind::kToolCall;
-      else if (!tool && !call && source.Has("role"))
-        origin.kind = Kind::kMessage;
-      else
-        origin.kind = Kind::kReference;
+      origin = SubmittedOrigin(raw->array[match->second], match->second);
     }
   }
   for (const auto& part : parts) {
@@ -424,6 +435,8 @@ ObjectReply ResponsesExecution::Prepare(
   Json expanded_request;
   const Json* effective = &request;
   Status status;
+  prompt_prefix_.reset();
+  prompt_scalar_ = false;
   if (standalone_compaction_) {
     status = NormalizeResponsesCompactRequest(request, config, &compact_request,
                                               &error);
@@ -437,6 +450,16 @@ ObjectReply ResponsesExecution::Prepare(
       auto expanded = prompts_.Expand(request, config, access_);
       if (!expanded.ok()) return expanded;
       expanded_request = std::move(expanded.value);
+      const auto* original = request.Find("input");
+      const auto* items = expanded_request.GetArray("input");
+      prompt_scalar_ = original && original->IsString();
+      const size_t count = original && original->IsArray()
+                               ? original->array.size()
+                               : size_t(prompt_scalar_);
+      if (!items || items->array.size() < count)
+        return Error(500, "prompt_expansion_invalid",
+                     "Invalid expanded prompt input");
+      prompt_prefix_ = items->array.size() - count;
       effective = &expanded_request;
     }
   }
@@ -463,7 +486,20 @@ ObjectReply ResponsesExecution::Prepare(
   }
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
-  if (!resolved.ok()) return resolved;
+  if (!resolved.ok()) {
+    // Resolution can reject an ambiguous result before item IDs exist.
+    auto param = resolved.value.GetString("param");
+    if (prompt_prefix_ && param.starts_with("input[")) {
+      const auto& input = expanded_request.GetArray("input")->array;
+      std::vector<ResponsesInputOrigin> origins;
+      origins.reserve(input.size());
+      for (size_t i = 0; i < input.size(); ++i)
+        origins.push_back(SubmittedOrigin(input[i], i));
+      ProjectResponsesInputParam(origins, &param);
+      Set(&resolved.value, "param", String(std::move(param)));
+    }
+    return resolved;
+  }
   if (!container_tool_credentials_.object.empty()) {
     auto plain = OutputJson(container_tool_credentials_);
     auto sealed = cipher_.Seal(plain, ShellAuthorityBinding(plan_.id), access_,

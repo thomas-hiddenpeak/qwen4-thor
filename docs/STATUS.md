@@ -61,7 +61,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [普通解码复用模型工作区](evidence/serve-scheduler-argmax-20261220/README.md)已在源码短验，退出时 CUDA 账本归零。rev794 未换包。
 [文件续聊](APPLICATION_SERVICE.md#删除上传源后继续使用文件)已实测 TXT 和 PNG 快照。无快照的旧条目和 PDF 解析经主机核对。
 [视频历史](APPLICATION_SERVICE.md#使用视频历史)已验证四种角色、工具续答的原片段位置和坏图解码后的正常续答。计数成功仅说明通过预检。上述服务端改动待综合发行。
-[类型化结果与视频回填](evidence/serve-tool-video-20261220/README.md)已验证缺项定位、两种顺序、断线续读与跨客户隔离。
+[类型化结果与视频回填](evidence/serve-tool-video-20261220/README.md)已验证缺项定位、两种顺序、断线续读与跨客户隔离。模板前缀与上一轮计数另经主机复核。
 下一项核对 [#914 MCP 续答预检](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/914)是否误拒已准备的视频。R07 维护继续暂缓。
 
 ## 查找交付差异与历史

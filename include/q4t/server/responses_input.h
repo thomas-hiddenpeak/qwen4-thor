@@ -29,6 +29,7 @@ struct ResponsesInputOrigin {
     kToolOutput,
     kReference,
     kInput,
+    kPrompt,
     kConversation,
     kPrevious
   };

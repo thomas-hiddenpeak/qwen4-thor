@@ -195,6 +195,10 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 继承调用指向 `conversation` 或 `previous_response_id`。先按原记录核对每个 ID，补齐缺项后再提交。
 有多个待答调用时，不要靠省略 ID 让服务猜测目标。异步调用可以仍处于待答状态。
 
+生成请求使用已注册的 `prompt` 时，模板前缀不占本次 `input` 的下标。
+模板内的调用缺少结果会指向 `prompt`。若后台恢复时只剩展开后的请求，无法区分前缀，
+服务会指向 `input`。计数接口不接收 `prompt`。
+
 例如版本查询返回 `{"type":"function_call_output","call_id":"cversion","output":"{\"rev\":794}"}`，
 视频查询返回 `{"type":"function_call_output","call_id":"cvideo","output":[{"type":"input_file","file_id":"file_…"}]}`。
 请替换示例 ID。为版本工具绑定的 `output_schema` 校验字符串中的 JSON。媒体内容数组走独立的文件检查。

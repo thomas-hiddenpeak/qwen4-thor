@@ -11,8 +11,10 @@
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_tool_history.h"
 #include "q4t/server/conversation_state.h"
+#include "q4t/server/prompt_registry.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/responses_reasoning.h"
+#include "q4t/server/responses_tokens.h"
 #include "q4t/server/tool_result_contracts.h"
 #include "q4t/test.h"
 
@@ -264,7 +266,64 @@ Q4T_TEST(responses_missing_parallel_result_locates_previous_or_reference) {
     Q4T_CHECK(rejected.http_status == 400 &&
               rejected.value.GetString("param") ==
                   (previous ? "previous_response_id" : "input[1]"));
+    std::erase_if(follow.object, [](const auto& field) {
+      return field.first == "max_output_tokens";
+    });
+    auto counting = Config();
+    counting.count_input_only = true;
+    ResponsesEnvelope envelope;
+    ResponsesGenerationPlan generation;
+    const auto count = PrepareResponsesTokenCount(
+        follow, counting, store, Access(), &envelope, &generation);
+    Q4T_CHECK(count.http_status == 400 &&
+              count.value.GetString("param") ==
+                  rejected.value.GetString("param"));
   }
+  PromptRegistry prompts(store);
+  const auto prefix = prompts.Create(
+      Read(R"({"request":{"input":"Check both records."},"variables":{}})"),
+      Config(), Access());
+  Q4T_CHECK(Ok(prefix));
+  auto follow = Request();
+  Set(&follow, "prompt", Object({{"id", *prefix.value.Find("id")}}));
+  Set(&follow, "input", Array({reference(0), reference(1), Result()}));
+  ResponsesExecution from_refs(store);
+  const auto rejected = from_refs.Prepare(follow, Config(), Access(), 45);
+  Q4T_CHECK(rejected.http_status == 400 &&
+            rejected.value.GetString("param") == "input[1]");
+  return true;
+}
+
+Q4T_TEST(responses_parallel_errors_exclude_registered_prompt_prefix) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  PromptRegistry prompts(store);
+  const auto a = Read(R"({"type":"function_call","name":"read",
+                         "call_id":"late","arguments":"{}"})");
+  auto b = a;
+  Set(&b, "call_id", String("second"));
+  const auto query = Read(R"({"role":"user","content":"Check records"})");
+  const auto where = [&](Json prefix, Json items) {
+    auto created = prompts.Create(
+        Object({{"request", Object({{"input", std::move(prefix)}})},
+                {"variables", Object()}}),
+        Config(), Access());
+    if (!Ok(created)) return std::string();
+    const auto request =
+        Object({{"prompt", Object({{"id", *created.value.Find("id")}})},
+                {"input", std::move(items)}});
+    ResponsesExecution attempt(store);
+    const auto rejected = attempt.Prepare(request, Config(), Access(), 45);
+    if (rejected.http_status != 400) return std::string();
+    return rejected.value.GetString("param");
+  };
+  Q4T_CHECK(where(Array({query}), Array({a, b, Result()})) == "input[1]");
+  Q4T_CHECK(where(Array({query, a, b}), Array({Result()})) == "prompt");
+  Q4T_CHECK(where(Array({query, a, b}), String("continue")) == "prompt");
+  auto ambiguous = Result();
+  Set(&ambiguous, "call_id", Json());
+  Q4T_CHECK(where(Array({query}), Array({a, b, ambiguous})) ==
+            "input[2].call_id");
   return true;
 }
 
