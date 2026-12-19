@@ -37,4 +37,11 @@ installed = observed["installed"]
 assert all(installed[k] == issued["publication"][k] for k in ("primary", "fallback"))
 assert installed["responses"] != package["files"]["tools/serve_responses/stream_client.py"]
 assert installed["outcome"] == "rejected before creation"
+legacy = observed["legacy_reader"]
+manifest = here.parent / "serve-response-control-targets-20261218/readback.json"
+assert legacy["sha256"] == json.loads(manifest.read_bytes())["files"]["tools/serve_responses/stream_client.py"]
+assert legacy["first_candidate"] == "546a6e42b885fa225decabfcd0cd996c19d60caa"
+assert legacy["traces"] == [
+    [sdk["version"], code, ["POST", "POST"], 400, [], "rejected before creation"]
+    for sdk in observed["sdk"] for code in (307, 308)]
 print("12 paired SDK scenarios, 32 redirect resends and 8 default-query sends prevented")

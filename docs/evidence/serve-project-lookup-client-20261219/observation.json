@@ -581,5 +581,99 @@
     "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
     "responses": "632b8ed69dfdb7a2840df04db11008eaea947f725e5c21100549613ac63fe40a",
     "outcome": "rejected before creation"
+  },
+  "legacy_reader": {
+    "sha256": "59ff8d8349aa0ddb2d5a8f085b1109feff2957ed64d6cc471e90a387a75c56fe",
+    "first_candidate": "546a6e42b885fa225decabfcd0cd996c19d60caa",
+    "traces": [
+      [
+        "2.33.0",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.33.0",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.8.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "2.8.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.42.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.42.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.55.1",
+        307,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ],
+      [
+        "3.55.1",
+        308,
+        [
+          "POST",
+          "POST"
+        ],
+        400,
+        [],
+        "rejected before creation"
+      ]
+    ]
   }
 }

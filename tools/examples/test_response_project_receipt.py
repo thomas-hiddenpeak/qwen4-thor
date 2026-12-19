@@ -447,9 +447,14 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertFalse((self.root / "claim").exists())
 
     def test_reader_without_single_request_support_stops_before_creation(self):
-        with patch.object(lookup.responses, "_recovery_client", None), self.assertRaisesRegex(
-                ValueError, "same source checkout"):
-            self.job().start(capabilities=self.caps)
+        def retries_only(api):
+            return api.with_options(max_retries=0)
+
+        for helper in (None, retries_only):
+            with self.subTest(helper=helper), patch.multiple(
+                    lookup.responses, _recovery_client=helper, _response_api=None):
+                with self.assertRaisesRegex(ValueError, "same source checkout"):
+                    self.job().start(capabilities=self.caps)
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
