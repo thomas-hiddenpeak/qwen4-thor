@@ -2451,6 +2451,7 @@ class Catalog {
     this.priorDirectories = new Map();
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
+    this.parallel = request.parallel_tool_calls !== false;
     // A managed session or a prompt can supply its own configuration.
     this.agentEnabled = request.tool_choice !== 'none' && (request.multi_agent?.enabled === true ||
       (!Object.hasOwn(request, 'multi_agent') && !(this.closed && this.hasInput)));
@@ -2534,7 +2535,9 @@ class Catalog {
     const hint = directory?.get(name);
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
     if (!this.mcpVisible) return;
-    if (parents.size) {
+    // RunMcp may publish a direct proposal after a program starts waiting.
+    const directProposal = this.parallel && snapshot.type === 'mcp_approval_request' && policy && !policy.programmatic;
+    if (parents.size && !directProposal) {
       // A program can require stricter approval, never waive a visible one.
       if (policy && (!policy.programmatic || (hint != null && policy.requiresApproval(name, hint) &&
           snapshot.type !== 'mcp_approval_request'))) {
@@ -2951,8 +2954,6 @@ class Calls {
         }
         continue; // Check visible MCP items in output order below.
       }
-      // Hosted failures have their own receipt rules below.
-      if (state !== 'cancelled' && (row.managed || row.snapshot)) continue;
       if (!Array.isArray(output) || !output[index]) {
         throw new ResponseStreamProtocolError(`Tool missing from ${state} response`, id);
       }
@@ -2968,7 +2969,7 @@ class Calls {
         const owner = [item.type, item.type === 'shell_call' ? null : item.id];
         if (!snapshotTypes.includes(item.type) || (row.hosted && !sameFields(row.hosted, owner)) ||
             (row.start && (row.start.type !== item.type || row.start.id !== item.id))) {
-          throw new ResponseStreamProtocolError('Cancelled tool identity changed', id);
+          throw new ResponseStreamProtocolError('Interrupted tool identity changed', id);
         }
         const immutable = [...programTypes, 'tool_search_output'].includes(item.type);
         const expected = row.done ?? (immutable ? row.start : null);

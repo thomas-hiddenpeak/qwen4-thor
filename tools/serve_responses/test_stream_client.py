@@ -3525,6 +3525,24 @@ class HostedCallTests(unittest.TestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate output item ID'):
                 read_response_resource(saved, request=self.request)
 
+    def test_direct_mcp_proposal_while_a_program_waits_for_a_function(self):
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
+        waiting = dict(type='function_call', name='local', id='fc', call_id='local', arguments='{}',
+                       status='completed', caller=dict(type='program', caller_id='p1'))
+        proposal = dict(type='mcp_approval_request', id='a', server_label='docs', name='read', arguments='{}')
+        body = dict(input='query', parallel_tool_calls=True, tools=[
+            dict(type='programmatic_tool_calling'),
+            dict(type='function', name='local', allowed_callers=['programmatic']),
+            dict(type='mcp', server_label='docs', allowed_callers=['direct'], require_approval='always')])
+        for status in ('completed', 'incomplete', 'failed', 'cancelled'):
+            saved = dict(self.response, status=status, output=[listing, program, waiting, proposal])
+            self.assertIs(read_response_resource(saved, request=body), saved)
+            for patch in (dict(parallel_tool_calls=False), dict(tool_choice=dict(type='programmatic_tool_calling'))):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(saved, request=dict(body, **patch))
+
     def test_mcp_listing_sse_failure_and_immutable_done(self):
         start = dict(type='mcp_list_tools', id='l', server_label='docs', tools=[])
         done = dict(start, error='offline')
@@ -4456,6 +4474,11 @@ class ManagedPairTests(unittest.TestCase):
         events[0]['item']['output'] = '{}'
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events[:1], **opts)
+        for status in ('failed', 'incomplete'):
+            last = dict(events[-1], type='response.' + status, response=dict(self.response, status=status))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([events[0], last], cursor=cursor, request=self.request)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (4, False))
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events, cursor=cursor, request=self.request)
         self.assertEqual(cursor.sequence_number, 4)

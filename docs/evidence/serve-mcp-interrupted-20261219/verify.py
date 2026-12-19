@@ -20,7 +20,7 @@ def fixtures():
     cases = {}
 
     def add(name, body, source, prefix, output, *, status='failed', after=None,
-            lookup=False, conflict=False, prior_reject=False):
+            lookup=False, conflict=False, prior_reject=False, previous=0):
         assert name not in cases and (status != 'cancelled' or lookup)
         value = dict(source, status=status, output=output, completed_at=None,
                      error=dict(code='server_error', message='fixture') if status == 'failed' else None,
@@ -32,7 +32,7 @@ def fixtures():
         cases[name] = dict(body=dict(body, stream=True), rid=source['id'], status=status, after=after,
                            wire=BASE['wire'](frames[start:], start), saved=json.dumps(value) if lookup else None,
                            conflict=conflict, prior_reject=prior_reject, final=len(frames)-1,
-                           previous=after if after is not None else 0)
+                           previous=after if after is not None else previous)
 
     for action in ('approved', 'denied'):
         sample = original[action + '/sse/inline']
@@ -142,6 +142,35 @@ def fixtures():
                                         status='completed', content=[])], **opts)
             add('wrong-caller-' + state, *configuration('direct'), directory, child, **opts)
             add('needs-approval-' + state, *configuration(approval='always'), directory, child, **opts)
+        def visible(index, item):
+            return [dict(type='response.output_item.' + step, output_index=index, item=item)
+                    for step in ('added', 'done')]
+
+        # A missing end would turn a direct selection into a program child.
+        # An omitted start would make a program-only selection look direct.
+        started = directory + visible(1, program)
+        ended = started + visible(2, end)
+        marker = dict(type='message', id='q', role='assistant', status='completed', content=[])
+        for state in ('failed', 'incomplete', 'cancelled'):
+            opts = dict(status=state, lookup=True, conflict=True, prior_reject=state == 'cancelled')
+            add('erased-end-' + state, enabled, echoed, ended,
+                [listing, program, marker, direct_call], **opts)
+            allow_direct = dict(direct, tools=direct['tools'] + [module], tool_choice='auto')
+            returned = dict(prior, tools=allow_direct['tools'], tool_choice='auto')
+            add('erased-start-' + state, allow_direct, returned, started, [listing, marker, direct_call], **opts)
+        # RunMcp can publish a direct proposal while a program waits for a local function.
+        local = dict(type='function', name='local', allowed_callers=['programmatic'])
+        waiting = dict(type='function_call', name='local', id='fc', call_id='child', arguments='{}',
+                       status='completed', caller=dict(type='program', caller_id='parent'))
+        tools = [dict(t, allowed_callers=['direct'], require_approval='always') for t in initial['tools']]
+        tools += [module, local]
+        for parallel in (True, False):
+            body = dict(initial, tools=tools, tool_choice='auto', parallel_tool_calls=parallel, max_tool_calls=4)
+            reply = dict(prior, tools=tools, tool_choice='auto', parallel_tool_calls=parallel, max_tool_calls=4)
+            for status in ('failed', 'incomplete', 'cancelled'):
+                add(f'parallel-proposal-{parallel}-{status}', body, reply, directory,
+                    [listing, program, waiting, proposal], status=status, lookup=True, conflict=not parallel)
+    runpy.run_path(str(HERE / 'hosted.py'))['append'](add, BASE)
     return cases
 
 

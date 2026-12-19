@@ -2780,6 +2780,7 @@ class _Catalog:
         self.prior_directories = {}
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
         self.has_input = inputs is not None
+        self.parallel = request.get('parallel_tool_calls') is not False
         # A managed session or a prompt can supply its own configuration.
         self.agent_enabled = request.get('tool_choice') != 'none' and (
             _field(request.get('multi_agent'), 'enabled') is True or (
@@ -2873,7 +2874,10 @@ class _Catalog:
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
         if not self.mcp_visible:
             return
-        if parents:
+        # RunMcp may publish a direct proposal after a program starts waiting.
+        direct_proposal = (self.parallel and kind == 'mcp_approval_request'
+                           and policy and not policy.programmatic)
+        if parents and not direct_proposal:
             # A program can require stricter approval, never waive a visible one.
             if policy and (not policy.programmatic or (hint is not None
                     and policy.requires_approval(name, hint) and kind != 'mcp_approval_request')):
@@ -3295,8 +3299,6 @@ class _Calls:
                         or _field(output[index], 'type') not in _MCP_TYPES):
                     raise ResponseStreamProtocolError('MCP item missing from terminal', rid)
                 continue  # Check all visible MCP items in output order below.
-            if state != 'cancelled' and (row.get('managed') or row.get('snapshot')):
-                continue  # Hosted failures have their own receipt rules below.
             if not isinstance(output, list) or index >= len(output):
                 raise ResponseStreamProtocolError(f'Tool missing from {state} response', rid)
             item = output[index]
@@ -3312,7 +3314,7 @@ class _Calls:
                 owner = (kind, None if kind == 'shell_call' else identifier)
                 if (kind not in _SNAPSHOT_TYPES or row.get('hosted', owner) != owner
                         or 'start' in row and row['start'][:2] != (kind, identifier)):
-                    raise ResponseStreamProtocolError('Cancelled tool identity changed', rid)
+                    raise ResponseStreamProtocolError('Interrupted tool identity changed', rid)
                 immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output')
                 expected = row.get('done', row.get('start') if immutable else None)
                 if expected is not None and expected != _snapshot_item(item, rid, self.catalog, self.projection):

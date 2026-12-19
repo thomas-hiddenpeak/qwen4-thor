@@ -3677,6 +3677,27 @@ test('MCP selectors and approval precedence preserve program children', () => {
   }
 });
 
+test('direct MCP proposal while a program waits for a function', () => {
+  const { response } = hostedFixture();
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
+  const waiting = { type: 'function_call', name: 'local', id: 'fc', call_id: 'local', arguments: '{}',
+    status: 'completed', caller: { type: 'program', caller_id: 'p1' } };
+  const proposal = { type: 'mcp_approval_request', id: 'a', server_label: 'docs', name: 'read', arguments: '{}' };
+  const request = { input: 'query', parallel_tool_calls: true, tools: [
+    { type: 'programmatic_tool_calling' },
+    { type: 'function', name: 'local', allowed_callers: ['programmatic'] },
+    { type: 'mcp', server_label: 'docs', allowed_callers: ['direct'], require_approval: 'always' }] };
+  for (const status of ['completed', 'incomplete', 'failed', 'cancelled']) {
+    const saved = { ...response, status, output: [listing, program, waiting, proposal] };
+    assert.equal(readResponseResource(saved, { request }), saved);
+    for (const patch of [{ parallel_tool_calls: false }, { tool_choice: { type: 'programmatic_tool_calling' } }]) {
+      assert.throws(() => readResponseResource(saved, { request: { ...request, ...patch } }), ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('MCP listing SSE failure and immutable done snapshot', async () => {
   const { request, response } = hostedFixture();
   const start = { type: 'mcp_list_tools', id: 'l', server_label: 'docs', tools: [] };
@@ -3843,6 +3864,11 @@ test('a resumed managed result must match before advancing the cursor', async ()
   const saved = {...response, status: 'cancelled'};
   const opts = {cursor, request, retrieveStored: () => saved};
   await assert.rejects(readResponseTerminal(events.slice(0, 1), opts), ResponseStreamProtocolError);
+  for (const status of ['failed', 'incomplete']) {
+    const last = { ...events[1], type: 'response.' + status, response: { ...response, status } };
+    await assert.rejects(readResponseTerminal([events[0], last], { cursor, request }), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [4, false]);
+  }
   await assert.rejects(readResponseTerminal(events, { cursor, request }), ResponseStreamProtocolError);
   assert.equal(cursor.sequence_number, 4);
   events[0].item = receipt;

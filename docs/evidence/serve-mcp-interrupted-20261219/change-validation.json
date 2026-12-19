@@ -1,6 +1,6 @@
 {
   "level": 1,
-  "scope": "MCP receipts when a Response fails, stops early or is cancelled. Python sync, async and Node in-memory SDK reads. Derived terminal and interrupted cases using archived approval and denial records and synthetic fixtures. No changes to service, storage, cursor format or execution.",
+  "scope": "MCP and hosted receipts when a Response fails, stops early or is cancelled. Python sync, async and Node in-memory SDK reads. Derived terminal and interrupted cases using archived approval, denial, file search and query records and synthetic fixtures. No changes to service, storage, cursor format or execution.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
@@ -8,8 +8,8 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "72ca4549016e805c01806aafc0d5f394edd22d7331547dc0706a66392f454985",
-    "tools/serve_responses/stream_client.mjs": "3d896091ecdf8384557fa904156b4e646696085a75ef8d0494c34d942cf631ee",
-    "tools/serve_responses/stream_client.py": "a1cb32e07af90299f94ee1ee73d3d5a01a4010bd78b9d2902532ac79597dda10",
+    "tools/serve_responses/stream_client.mjs": "6d9412ec9ddf2ff92973242d9011c01e1f47f1ab0533d65c223053f596bdeaea",
+    "tools/serve_responses/stream_client.py": "efb9c2ed1fabd019f9c2bb4f40fe8aa2947644b1b937956b0a6ee3c9c1e2dfc6",
     "docs/evidence/serve-failed-messages-20261219/readback.json": "c99a50f4d6cca6500d3e7f9122a6084470b7cc664167fc10bb9753e3970852a4",
     "docs/evidence/serve-responses-progress-20261219/verify.py": "2d98d08605837f9d4dd4beb0aae4f499919c2271efd41cf02ace58538c73fe0e",
     "docs/evidence/serve-interrupted-call-20261219/read.py": "bf777447c5b16cc5da0a9fb0724228e2b1861be6f94dbf949c124808d98fa46b",
@@ -21,17 +21,27 @@
     "src/server/responses_state.cpp": "2d17a9156bfc919bc29dbc22696a14a87b486a5fb0125ddf1862d05531547538",
     "src/server/response_checkpoint.h": "bb56204da8a9851e9b4d527e61bbd9e887db79a3d1d6c6b60143a866e212fa47",
     "src/server/responses_mcp_execution.cpp": "034ea15bc5acfbf05853ee88ef014a32e6011b3786441d898277e8f14b805600",
+    "src/server/responses_program_execution.cpp": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5",
+    "src/server/chat_generation.cpp": "360a692fd97d97941a4ed97facb54d0276e413e0f9e37f07987b7d86ee837fd0",
+    "src/server/responses_plan.cpp": "9e1c5a2476fbb0c664959f4ec6efff2447a5010b6f5c0fa5c9ac5bb0ee8cfd5a",
+    "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
+    "docs/evidence/serve-responses-file-search-cpu-20261112/native-file-search-sdk/hidden.request.json": "9ec6b5196a6c4a2c2c98285e710869881a44b7efef795ded04f72f97bf5e45b6",
+    "docs/evidence/serve-responses-file-search-cpu-20261112/native-file-search-sdk/hidden.wire": "9d8bb98aa1a92d9fea578a9367a9df6d3d5659b1994af2fd271fb1dba1702edb",
+    "docs/evidence/serve-responses-file-search-cpu-20261112/native-file-search-sdk/included.request.json": "17453bc628fdb3f6427e2d0f607790ed2ac62833bb3992a0ebc9e9c0ed5c9f19",
+    "docs/evidence/serve-responses-file-search-cpu-20261112/native-file-search-sdk/included.wire": "476e5d36e12f59c86b3044db4f6e1ea0758a425452b3aaf2b13fcd801ce9240f",
     "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
-    "tools/serve_responses/test_stream_client.py": "412e86eaa431b122cbfecd6c1e24c148f7495a7d4f94e225d01cd9ba4e4c8109",
-    "tools/serve_responses/test_stream_client.mjs": "92e8446d822208bb6e60502477896d1a134c9743b1a876dd08bfd7c3c43749d2"
+    "tools/serve_responses/test_stream_client.py": "4c9aa25f7b50aae17f10da35fa9c2859f1605d96728e90c21556c0620f01617c",
+    "tools/serve_responses/test_stream_client.mjs": "77be987d18f4319440c12376cd5bba1af09b86f782c474e2652ebc0753529a1a"
   },
   "artifacts": {
-    "docs/evidence/serve-mcp-interrupted-20261219/README.md": "075558d862bb939876834d23c0b4e04493afd0e12303ba6445774d9f06be61d4",
+    "docs/evidence/serve-mcp-interrupted-20261219/README.md": "686fee1079dcc13cd050438ed8410866ce30cf7541abe895f88f00ffa363d086",
     "docs/evidence/serve-mcp-interrupted-20261219/first-candidate.json.gz": "030d182620e1452d3b26de5fe9a87c79a2d4fcef765160deeaa894526f99924b",
-    "docs/evidence/serve-mcp-interrupted-20261219/observation.json.gz": "198b3b3a77330d5c353f7f7129e280f08555abd1c062d1837ec2e6c2d9349ab3",
-    "docs/evidence/serve-mcp-interrupted-20261219/readback.json": "27331e66f0a5449c6ea2be87e1b703dd75bc2888efac4c24c569de861c12a501",
-    "docs/evidence/serve-mcp-interrupted-20261219/verify.py": "14ddd736c3565249df3961c27faa361b67b155d1e48b319a39e3d8533dc8dd8f"
+    "docs/evidence/serve-mcp-interrupted-20261219/hosted.py": "86d3428b99f358c71e74461a84911e159b73a3018675f45a608ae53551f70bff",
+    "docs/evidence/serve-mcp-interrupted-20261219/observation.json.gz": "57f244a852b10677814d583520c67a9ba7f25560f6e06b395a53672ea51aed87",
+    "docs/evidence/serve-mcp-interrupted-20261219/readback.json": "3fa7fb8d1263220c19e299000882bb20e9d520259b9bf9492df6b209870df0e9",
+    "docs/evidence/serve-mcp-interrupted-20261219/second-candidate.json.gz": "f10135a4da07829f6e38fadde98376fb977b4d1843c00aa734e08b81c75aed7a",
+    "docs/evidence/serve-mcp-interrupted-20261219/verify.py": "8bc5bd2b0e2350a283fcb77e02fbbb9e84826516d7e70423b9e9aba0642f14bc"
   },
   "verify": "docs/evidence/serve-mcp-interrupted-20261219/verify.py"
 }

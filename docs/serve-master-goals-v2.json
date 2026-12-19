@@ -40565,18 +40565,19 @@
       "prior_reader_delivery": "evidence/serve-failed-messages-20261219/README.md",
       "prior_sha256": "b0ac63a4f44063c1809e325489717feb52724b6aee7426ea70281b67aa8b95ba",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "cff82ac361cb1d068d346d2d6222398b4b34012cb1361d3710a595cc063c5d64",
+      "sha256": "d880ddfe3f60b7c6eb8e81234341e528a9456f29734e967c8a8e7a733d165995",
       "model_starts": 0,
       "live_tool_requests": 0,
-      "paired_client_checks": 1320,
+      "paired_client_checks": 2970,
       "sdk_versions": 6,
       "chat_stream_tool_names": true,
       "installed": false,
       "responses_progress_resume": true,
-      "corrected_client_checks": 880,
+      "corrected_client_checks": 1510,
       "responses_interrupted_calls": true,
       "responses_failed_messages": true,
-      "responses_interrupted_mcp": true
+      "responses_interrupted_mcp": true,
+      "responses_interrupted_hosted": true
     },
     "chat_responses_client_handoff_previous": {
       "state": "source_and_standalone_verified",

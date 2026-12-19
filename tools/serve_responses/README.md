@@ -496,6 +496,10 @@ The direct selector does not apply to actions owned by an open program.
 For a visible program, the MCP declaration must permit programmatic calls.
 A program can request stricter approval. It must honor required approvals.
 A denial receipt must identify the corresponding approval request.
+With parallel calls enabled, an independent direct MCP proposal may arrive
+while a program waits for a local result. Apply the direct selection rules
+to that proposal. On interruption, keep the original positions and contents
+of observed tool results, including program boundaries and managed tools.
 
 ### Checking an MCP approval result
 
