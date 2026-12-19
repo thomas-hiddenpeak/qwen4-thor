@@ -24,6 +24,7 @@ TOOLS = EVIDENCE / 'serve-tool-stream-20261108/business-01'
 AUDIO = EVIDENCE / 'serve-chat-audio-output-http-20261118/records.tar.gz'
 REFUSAL = EVIDENCE / 'serve-refusal-managed-business-20261112/version-business-01/execution'
 SDK = ('6.34.0', '7.47.0')
+PYTHON = ('2.8.1', '2.33.0', '3.42.1', '3.55.1')
 END = b'data: [DONE]\r\n\r\n'
 
 
@@ -194,10 +195,22 @@ def node_cases(version, directory, body, key, caps, original, scenarios):
     return json.loads(subprocess.check_output(cmd, input=json.dumps(fixture).encode(), timeout=45))
 
 
+def sdk_paths(path):
+    if path is None:
+        return None
+    paths = load(path)
+    required = ['node-' + v for v in SDK] + ['python-' + v for v in PYTHON]
+    if not isinstance(paths, dict) or not all(isinstance(paths.get(k), str) and paths[k].strip()
+                                              for k in required):
+        raise ValueError('Expected all six SDK paths in the supplied environment file')
+    return paths
+
+
 def run(args):
     caps, fixtures = inputs()
     capture = args.probe is not None
-    manifest = load(args.environments) if args.environments else None
+    manifest = sdk_paths(args.environments)
+    print('SDK mode:', 'archived results' if manifest is None else 'rerun six SDKs', file=sys.stderr)
     pairs = {}
     record = {} if capture else json.loads(gzip.decompress((HERE / 'results.json.gz').read_bytes()))
     counts = {'matched': 0, 'rejected': 0}
@@ -230,7 +243,7 @@ def run(args):
         pairs[name] = dict(body=body, key=key, original=original.decode(), replay=replay.decode())
         for version in SDK:
             field = 'node-' + version
-            if manifest:
+            if manifest is not None:
                 summary[field] = node_cases(version, manifest[field], body, key, caps, original, scenarios)
             else:
                 summary[field] = row[field]
@@ -245,8 +258,8 @@ def run(args):
     assert set(record) - {'sdk'} == fixtures.keys()
     expected = {name: [record[name]['events'] - 1, record[name]['reconstructed'] - 1] for name in fixtures}
     sdk = {}
-    for version in ('2.8.1', '2.33.0', '3.42.1', '3.55.1'):
-        if manifest:
+    for version in PYTHON:
+        if manifest is not None:
             cmd = [manifest['python-' + version], '-IB', HERE / 'python_sdk.py']
             result = json.loads(subprocess.check_output(cmd, input=json.dumps(pairs).encode(), timeout=40))
         else:

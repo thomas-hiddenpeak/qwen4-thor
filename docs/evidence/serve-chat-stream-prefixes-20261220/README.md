@@ -7,8 +7,10 @@
 首发已开启 `store=true` 且保存了请求和幂等键时，先核对服务的
 `application_state.stored_chat_creation_receipt`。
 把从流开头起保存的原始字节传给 Python 的 `recover_stored_completion(..., received_sse=...)`
-或 Node 的 `recoverStoredCompletion(..., { receivedSse })`。需至少有一个完整的选择事件。
-只查询时保留原键和首发参数，另加 `q4t_replay_only=true`。重建流从头读取，切勿续拼旧片段。
+或 Node 的 `recoverStoredCompletion(..., { receivedSse })`。调用助手时传入原键和**未修改的首发参数**。
+助手自动添加 `q4t_replay_only=true`，手工预加会被助手拒绝。直接用 SDK 或 HTTP 只查询时自行添加该标记。
+若尚无完整的选择事件，保留已收字节，省略片段参数。此时助手无法比对首发片段。
+重建流从头读取，切勿续拼旧片段。
 校验完整答案后再按原业务操作和工具调用 ID 核对本地执行记录，避免重复执行。
 查询结果未知时保留原请求、键和已收字节，见[实际创建及查回](../serve-chat-creation-receipt-20261217/README.md)。
 
@@ -38,7 +40,8 @@ Python 标准库助手及 Node 6.34.0、7.47.0 各通过 106 个完整帧边界�
 共 48 次，逐帧与报文比对。冲突拒绝由项目助手保证。
 
 在本提交根目录运行 `python3 -IB docs/evidence/serve-chat-stream-prefixes-20261220/verify.py`，
-重跑 Python 助手并比对[六版 SDK 原始结果](results.json.gz)。加 `--environments FILE` 可本地重跑 SDK。
+重跑 Python 助手并比对[结果摘要](results.json.gz)，其中包含 Python SDK 的帧数和 Node 的逐项判定。
+加 `--environments FILE` 可本地重跑六版 SDK 及逐帧比对。显式配置不全时命令失败。
 JSON 文件按 `python-版本号` 指向解释器，按 `node-版本号` 指向 SDK 安装目录，只使用受信任的本机配置。
 [链接清单](replay-link.json)记录原生库、探针和版本。回退这组复核资料不会影响现有客户端或设备。
 未新增 GPU、故障恢复实机、长稳或听感验收。
