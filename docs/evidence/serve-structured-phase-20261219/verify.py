@@ -157,6 +157,26 @@ def project_cases(sdk=None, directory=None):
     print('36 source example checks with standalone readers, including 16 interrupted operations')
 
 
+def verify_host():
+    host = json.loads((HERE / 'host.json').read_bytes())
+    assert host['arch'] == 'aarch64' and 'Thor' in host['model']
+    rows = json.loads((HERE / 'storage.json').read_bytes())
+    start = ['call-create', 'answer-create']
+    cut = ['cut', ['cut', start], False, 32]
+    get = ['answer-get']
+    end = [['change', ['conflict', get], False, 200],
+           ['append', [792, get], True, 368], ['local', [792, []], True, 368]]
+    assert rows == {
+        'late-terminal': [['terminal', 76, False, 200], ['busy', ['busy', []], False, 200], *end],
+        'late-get': [cut, ['get', 76, False, 200], *end],
+        'partial': [cut, ['tear', 77, False, 42], ['append', ['damaged', []], False, 42]],
+        'legacy': [['v2-cut', ['cut', start], False, None],
+                   ['recover', [792, get], True, 200], ['local', [792, []], True, 200]],
+        'legacy-proof': [['v2-success', [792, start], True, None], ['local', [792, []], True, None]],
+    }
+    print('Thor: 18 processes, 5 one-read operations, two synced exits and one torn write')
+
+
 def verify(result):
     old = json.loads((PRIOR / 'readback.json').read_bytes())
     first = json.loads((HERE / 'first-readback.json').read_bytes())
@@ -212,6 +232,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
     sdk = json.loads(args.sdk.read_bytes()) if args.sdk else None
+    verify_host()
     project_cases(sdk, args.directory)
     if args.sdk:
         observations = collect(sdk, args.directory)

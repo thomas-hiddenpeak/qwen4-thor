@@ -2178,6 +2178,53 @@ test('message phase survives projected lookup without a request', async () => {
   }
 });
 
+test('projected phase requires a consistent speaker', async () => {
+  const { response } = structuredFixture('{"n":7}');
+  const item = { ...response.output[0], id: 'msg', phase: 'final_answer' };
+  const agent = { agent_name: 'reader' };
+  const child = { ...item, agent };
+  const event = { type: 'response.output_item.done', output_index: 0, sequence_number: 3, item };
+  for (const request of [undefined, { text: { format: { type: 'json_object' } } }]) {
+    const delta = { type: 'response.output_text.delta', agent, item_id: 'msg',
+      output_index: 0, sequence_number: 3, delta: '7' };
+    for (const source of [{ ...event, agent }, delta, { ...event, item: child, agent: { agent_name: 'other' } }]) {
+      const cursor = new ResponseStreamCursor('resp_x', 2);
+      await assert.rejects(readResponseTerminal([source], { cursor, request,
+        retrieveStored: () => ({ ...response, output: [source.item ?? item] }) }), /agent|owner/);
+      assert.equal(cursor.sequence_number, 2);
+      assert.equal(cursor.terminal, false);
+    }
+  }
+  for (const source of [{ ...event, item: child }, { ...event, item: child, agent }]) {
+    const saved = { ...response, output: [child] };
+    assert.equal(await readResponseTerminal([source], { cursor: new ResponseStreamCursor('resp_x', 2),
+      retrieveStored: () => saved }), saved);
+  }
+});
+
+test('projected phase cannot reuse a message identity', async () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const item = { ...response.output[0], id: 'msg', phase: 'commentary' };
+  const saved = { ...response, output: [item, { ...item, phase: 'final_answer' }] };
+  assert.throws(() => responseStructuredText(saved, { request }), /Duplicate output item ID/);
+  const cursor = new ResponseStreamCursor('resp_x', 2);
+  const event = { type: 'response.output_item.done', output_index: 0, sequence_number: 3, item };
+  await assert.rejects(readResponseTerminal([event], { cursor, retrieveStored: () => saved }),
+    /Duplicate output item ID/);
+  assert.equal(cursor.sequence_number, 2);
+  assert.equal(cursor.terminal, false);
+  for (const row of saved.output) delete row.id;
+  assert.equal(responseStructuredText(saved, { request }), '{"n":7}');
+});
+
+test('projected phase obeys the output limit', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const final = { ...response.output[0], id: 'last', phase: 'final_answer' };
+  const rows = Array.from({ length: 512 }, (_, i) => ({ ...final, id: String(i), phase: 'commentary' }));
+  assert.equal(responseStructuredText({ ...response, output: [...rows.slice(1), final] }, { request }), '{"n":7}');
+  assert.throws(() => responseStructuredText({ ...response, output: [...rows, final] }, { request }), /output limit/);
+});
+
 test('visible response times have numeric types', () => {
   const { response } = structuredFixture('{}');
   for (const value of ['1', true, {}, [], Infinity, NaN]) {

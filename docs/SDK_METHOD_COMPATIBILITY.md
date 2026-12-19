@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `3043823bf4c8` 区分[结构化回答与过程消息](#结构化回答与过程消息)。
+当前独立包 `0e56b7ab04a1` 区分[结构化回答与过程消息](#结构化回答与过程消息)。
 保留 `f4366c62ec53` 的[会话追加查回与原结果核对](#会话追加查回与原结果)。
 沿用 `9e8691156593` 的[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
 沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
@@ -19,7 +19,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-当前示例也可配合[独立包](evidence/serve-structured-phase-20261219/README.md) `3043823bf4c8`。
+当前示例也可配合[独立包](evidence/serve-structured-phase-20261219/README.md) `0e56b7ab04a1`。
 混入 rev794 内的读取器或缺少消息阶段检查的旧版会在创建任务前被拒绝。
 
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。

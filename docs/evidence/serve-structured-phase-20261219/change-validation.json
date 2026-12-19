@@ -1,6 +1,10 @@
 {
-  "level": 1,
-  "scope": "Structured Responses answer selection and phase continuity on visible SDK fields. Python sync and async plus Node offline replay. Source two-turn example checks completed parent answers before saving a proof. No storage format, server, device or model change.",
+  "level": 2,
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-structured-phase-20261219/host.json"
+  },
+  "scope": "Structured Responses answer selection and phase continuity on visible SDK fields. Python sync and async plus Node offline replay. Source two-turn example checks completed parent answers before saving a proof. L2 v3 source example recovery on Thor using private operation directories, exit and reopen, interrupted append, lock contention and v2 compatibility. No server, installed service or model change.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
@@ -8,33 +12,37 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7b3e3e87ae1cbc7e9bcd2b86de47b9a454d74c40c50d6745f84ebef3dd4707f8",
-    "tools/serve_responses/stream_client.mjs": "3315bd2b91e8f601be870b219c0788390b5b67468a3f3b5d1fecac26cad18092",
-    "tools/serve_responses/stream_client.py": "8891857141036c7fa54f7090ce9b437c9b9256b71247297c2ce4cf409d8092d1",
+    "tools/serve_responses/stream_client.mjs": "4dbbe78f99522a2dc5aabc406cf3fcfae21b9c21401da7917f13142e8b131eb0",
+    "tools/serve_responses/stream_client.py": "4bf3856f22fa82648e908dfa48370aa30262e5d273df3dd39d067ff5ddf729c6",
     "docs/evidence/serve-original-result-recovery-20261219/readback.json": "c466ab0039653e03c5e039250f7618198e44b051fd7ba36c21817a75d839b85d",
     "docs/evidence/serve-responses-progress-20261219/verify.py": "2d98d08605837f9d4dd4beb0aae4f499919c2271efd41cf02ace58538c73fe0e",
     "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
     "docs/serve-application-v1.schema.json": "16dd393e399c9c4748f91f326572d05c8d6afa95ba45af1f0cf39a0fda6e253c",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
-    "tools/serve_responses/test_stream_client.py": "fb59644642430add34ba6edfbbe7db74eeb3728b0ebf55086c65cd65fe56536b",
-    "tools/serve_responses/test_stream_client.mjs": "155991a18380e6dd69d031ec4c9409120bd5fbb1c0072e734ca36eb60edc31b3",
-    "tools/examples/response_project_receipt.py": "67bc8879dd049db140e27450bdd8851e17db309f8686a019f672b63810bc9d0b",
-    "tools/examples/test_response_project_receipt.py": "1a9c664a4910ea6cbc7583bebc13a792b046d97acaa40db68a02c3f2efbac1b0",
+    "tools/serve_responses/test_stream_client.py": "8ddcfc570650a58ed689d7131b406c40d2e7090018cc4d1ec70c180b1201288e",
+    "tools/serve_responses/test_stream_client.mjs": "ad1406a28fb3c155456080e3f0957caae4a1ff35946191ca29760fa900a6aefa",
+    "tools/examples/response_project_receipt.py": "2c124c7c0e4d6409bad2eaebacb4ec719055f56b10b5d01e54ddcd45943bbfea",
+    "tools/examples/test_response_project_receipt.py": "35c837545aeafb8b8fe2dbd796a02fd1bacea77108895fdf74034b6465daae24",
     "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
     "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "include/q4t/server/responses_output.h": "f2497c821dbab79829e2deac293bef2690c9b8903952f061f3fe9c55f469a50a",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
     "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
   },
   "artifacts": {
-    "docs/evidence/serve-structured-phase-20261219/README.md": "407809fb958eaa29915c1a5ae2215a29c68de48bee14453e084214a4d58c6f9f",
+    "docs/evidence/serve-structured-phase-20261219/README.md": "9e88a56e9ec72029d228443e9d9c25186dd2998f11da1f8b963c8352f048ab79",
     "docs/evidence/serve-structured-phase-20261219/first-readback.json": "faef22bc1a79e59166339a42dddc2637d02d59957a0da5171dd57a48eee3e21f",
     "docs/evidence/serve-structured-phase-20261219/first.json.gz": "d2d2fc0fd8182969a81bdb00ea8417466b5294e6dcd5cd52a74da6adbba42c26",
+    "docs/evidence/serve-structured-phase-20261219/host.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-structured-phase-20261219/host.py": "5372f1c763f3df71506bab8ab7b329053c72b4524f4348e7278e146f6b6fbdd2",
     "docs/evidence/serve-structured-phase-20261219/observation.json.gz": "14bcf08ec8058a84f4b8990bf868a33aba4e45811660520fe33d20e625d7d2b0",
     "docs/evidence/serve-structured-phase-20261219/project.json": "5599d291216b468bc2461d9dd3b7c22bae6bd9a48dbe8e5e54a71f82a22deccc",
     "docs/evidence/serve-structured-phase-20261219/project.py": "8933a6b44e2bf6054098dea910e4ee420ba74a0b7d352f65625b6c08eaf85987",
     "docs/evidence/serve-structured-phase-20261219/read.mjs": "b71c67a608fff0766306e268d9613227a4318d0a755d4f104f4de8cbe22140a1",
     "docs/evidence/serve-structured-phase-20261219/read.py": "a71aadfa7750b672ad8efb4691d6e13ba9bd650d1f976f2f835d56f5cba75850",
-    "docs/evidence/serve-structured-phase-20261219/readback.json": "4e249616b694233beb09e27eb2ff027a22bc62703462558e1c4ddd860b2670d5",
-    "docs/evidence/serve-structured-phase-20261219/verify.py": "4e4d84d788b8bb8820aed290a6897aca6dc6efd743f8f95d6370a92864acabce"
+    "docs/evidence/serve-structured-phase-20261219/readback.json": "69f7f78546bdd3b688bd769b79916137ef61c87e668097643f05491827237bfc",
+    "docs/evidence/serve-structured-phase-20261219/storage.json": "54e84ccaeebe4d76b1687783f137b85d19f57cf088e3268b51c2e2cdfa09e19e",
+    "docs/evidence/serve-structured-phase-20261219/verify.py": "7e31c40142b5be828e5ef3013a6cd3c488894f0280fe31c413225ee017ac0009"
   },
   "verify": "docs/evidence/serve-structured-phase-20261219/verify.py"
 }

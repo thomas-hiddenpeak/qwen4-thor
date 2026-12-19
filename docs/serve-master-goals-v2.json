@@ -40565,7 +40565,7 @@
       "prior_reader_delivery": "evidence/serve-original-result-recovery-20261219/README.md",
       "prior_sha256": "f4366c62ec5311e9d975711bf5b8ac65f2aba6121ad0981eff772260c37c2fca",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "3043823bf4c803929b5f3679edaab8ade2dccff51ed0eb42b0fc8ac75b8635fc",
+      "sha256": "0e56b7ab04a1aa44c3b71ab8425e7a949cc7a2a6524edb05064321cc2636d771",
       "model_starts": 0,
       "live_tool_requests": 0,
       "paired_client_checks": 1270,
@@ -40581,7 +40581,9 @@
       "stored_function_result_recovery": true,
       "stored_tool_item_recovery": true,
       "structured_message_phases": true,
-      "project_example_checks": 36
+      "project_example_checks": 36,
+      "project_history_level": 2,
+      "project_history_processes": 18
     },
     "chat_responses_client_handoff_previous": {
       "state": "source_and_standalone_verified",

@@ -2034,6 +2034,54 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
                 read_response_terminal([*events, changed], cursor=cursor)
             self.assertEqual(cursor.sequence_number, 2)
 
+    def test_projected_phase_requires_consistent_speaker(self):
+        body = dict(text=dict(format=dict(type='json_object')))
+        resource = self.response('{"n":7}')
+        item = dict(resource['output'][0], id='msg', phase='final_answer')
+        reader = dict(agent_name='reader')
+        child = dict(item, agent=reader)
+        event = dict(type='response.output_item.done', output_index=0, sequence_number=3, item=item)
+        for request in (None, body):
+            for source, saved in ((dict(event, agent=reader), item),
+                                  (dict(type='response.output_text.delta', item_id='msg', delta='7',
+                                        agent=reader, output_index=0, sequence_number=3), item),
+                                  (dict(event, agent=dict(agent_name='other'), item=child), child)):
+                cursor = ResponseStreamCursor('resp_x', 2)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'agent|owner'):
+                    read_response_terminal([source], cursor=cursor, request=request,
+                                           retrieve_stored=lambda _: dict(resource, output=[saved]))
+                self.assertEqual(cursor.sequence_number, 2)
+                self.assertFalse(cursor.terminal)
+        for source in (dict(event, item=child), dict(event, item=child, agent=reader)):
+            saved = dict(resource, output=[child])
+            self.assertIs(read_response_terminal([source], cursor=ResponseStreamCursor('resp_x', 2),
+                                                 retrieve_stored=lambda _: saved), saved)
+
+    def test_projected_phase_cannot_reuse_message_identity(self):
+        resource = self.response('{"n":7}')
+        note = dict(resource['output'][0], id='msg', phase='commentary')
+        saved = dict(resource, output=[note, dict(note, phase='final_answer')])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate output item ID'):
+            response_structured_text(saved, request=self.request)
+        cursor = ResponseStreamCursor('resp_x', 2)
+        event = dict(type='response.output_item.done', output_index=0, sequence_number=3, item=note)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate output item ID'):
+            read_response_terminal([event], cursor=cursor, retrieve_stored=lambda _: saved)
+        self.assertEqual(cursor.sequence_number, 2)
+        self.assertFalse(cursor.terminal)
+        for item in saved['output']:
+            del item['id']
+        self.assertEqual(response_structured_text(saved, request=self.request), '{"n":7}')
+
+    def test_projected_phase_obeys_output_limit(self):
+        resource = self.response('{"n":7}')
+        final = dict(resource['output'][0], id='last', phase='final_answer')
+        rows = [dict(final, id=str(i), phase='commentary') for i in range(512)]
+        self.assertEqual(response_structured_text(
+            dict(resource, output=rows[1:] + [final]), request=self.request), '{"n":7}')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'output limit'):
+            response_structured_text(dict(resource, output=rows + [final]), request=self.request)
+
     def test_visible_response_times_have_numeric_types(self):
         for value in ('1', True, {}, [], float('inf'), float('nan')):
             for key in ('created_at', 'completed_at'):
