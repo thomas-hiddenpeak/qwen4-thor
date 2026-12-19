@@ -67,6 +67,11 @@ python3 -IB tools/ci/serve_handoff.py --ref origin/main --as-of "$(date -Isecond
 
 * 默认固定 HEAD。从任务表定位发行回执，核对 Q02、主备清单、引擎、条件性部署记录和长稳归属。
   分开列出仍有剩余工作的总项、可独立工作、待随包验证和外部依赖。存在源码回执不等于已经交付。
+* 新增 `source_verified_pending_integrated_release` 记录时，在适用的部署条件的 `source_cases` 中
+  用 Issue 编号指向同一份 `evidence/` 下的 L2 回执。每项只归一组，共用回执的 Issue 逐项列出。
+  交接、来源清单和[默认双包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)一起检查映射。
+  比对时把工作区固定在同一提交。带 `source_condition_version` 的队列使用这项检查，历史快照保留原范围。
+  刷新同版摘要保留源码状态。版本或任一包改变时需重新核对，刷新不会自动确认安装。
 * 用 `--ref <提交>` 读取具有同版结构的历史快照。旧版摘要冲突时报告警告和回执身份。
   `--check` 遇到冲突返回失败，预防 Realtime 和 Live 的既有文本读取器拿错版本。
   仅在已部署工作区显式加 `--installed build` 时，才按原交接工具只读复核停止态登记。

@@ -108,7 +108,16 @@ def refresh_queue(matrix, record, ref, receipt_path, day):
             matches = (condition["observed_packages"] == installed and
                        all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v)
                            for v in installed.values()))
-            condition["package_status"] = "observed_on_installed_pair" if matches else "requires_package_review"
+            # A refresh neither installs a source fix nor resolves a pending review.
+            status = condition.get("package_status")
+            # Older observations were keyed by the two manifests alone.
+            by_revision = ("source_condition_version" in queue or
+                           status == "source_qualified_not_in_registered_pair")
+            if (not matches or (by_revision and
+                                condition.get("observed_on_revision") != revision)):
+                condition["package_status"] = "requires_package_review"
+            elif status is None and not by_revision:
+                condition["package_status"] = "observed_on_installed_pair"
     if day or not same_revision:
         queue["handoff"] = day["receipt"] if day else ref
     if "bounded_next" in queue:

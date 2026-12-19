@@ -12,31 +12,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.ci.check_change import file_digest, safe_path
-from tools.ci.release_evidence import GOALS, receipts
+from tools.ci.release_evidence import GOALS, ROLES, deployment_conditions, digest, publication, receipts
 from tools.serve_service.package import decode_metadata, read
 
-ROLES = ('primary', 'fallback')
 MEMBERS = (
     ('clients', 'client_sources', 'client_files', 'engine/clients/'),
     ('service', 'service_sources', 'service_sources', 'source/'),
 )
-
-
-def digest(value):
-    if not isinstance(value, str) or not re.fullmatch('[0-9a-f]{64}', value):
-        raise ValueError('Expected a SHA-256 identity')
-    return value
-
-
-def publication(record):
-    pub = record['publication']
-    if (record['status'] != 'PASS' or pub['status'] != 'PASS' or
-            type(pub['publication_revision']) is not int or pub['publication_revision'] <= 0):
-        raise ValueError('Expected a successful publication')
-    manifests = {k: digest(pub[k]) for k in ROLES}
-    if manifests['primary'] == manifests['fallback']:
-        raise ValueError('Expected two independent package manifests')
-    return manifests
 
 
 def identities(packages, previous):
@@ -171,7 +153,10 @@ def match(conditions, previous, registration, *, issued=None, root=ROOT):
                     or not path.is_file() or file_digest(path) != pins.get(name)):
                 raise ValueError(f'Missing or changed source receipt for {key}: {name}')
             checked[name] = pins[name]
-        groups.append(dict(key=key, condition=row['condition'], receipts=sorted(paths)))
+        group = dict(key=key, condition=row['condition'], receipts=sorted(paths))
+        if 'source_cases' in row:
+            group['source_cases'] = row['source_cases']
+        groups.append(group)
     if by_inputs:
         raise ValueError('Unmatched package proofs')
     check_members(registration, packages, sources, proofs, revision)
@@ -191,6 +176,16 @@ def match(conditions, previous, registration, *, issued=None, root=ROOT):
     return result
 
 
+def active_conditions(root, previous):
+    queue = decode_metadata((root / GOALS).read_text())['execution_queue']
+    origin = safe_path('docs/' + queue['registration'])
+    if (not origin.startswith('docs/evidence/') or not origin.endswith('/issued.json')
+            or read(root / origin) != previous
+            or queue['registered_baseline'] != previous['publication']['publication_revision']):
+        raise ValueError('Active queue differs from the predecessor')
+    return deployment_conditions(queue, previous)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--previous', type=Path, required=True, help='Predecessor issued.json')
@@ -203,13 +198,7 @@ def main():
         if args.conditions:
             conditions = read(args.conditions)
         else:
-            queue = decode_metadata((ROOT / GOALS).read_text())['execution_queue']
-            origin = safe_path('docs/' + queue['registration'])
-            if (not origin.startswith('docs/evidence/') or not origin.endswith('/issued.json')
-                    or read(ROOT / origin) != previous
-                    or queue['registered_baseline'] != previous['publication']['publication_revision']):
-                raise ValueError('Active queue differs from the predecessor')
-            conditions = queue['conditional_deployment_blockers']
+            conditions = active_conditions(ROOT, previous)
         report = match(conditions, previous, args.registration,
                        issued=read(args.issued) if args.issued else None)
     except (ValueError, RuntimeError, OSError, KeyError, TypeError, AttributeError) as exc:
