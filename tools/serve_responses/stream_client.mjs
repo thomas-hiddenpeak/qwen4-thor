@@ -891,6 +891,13 @@ function shellHistory(input, opaquePrefix, id) {
       }
       if (row.type === 'shell_call') {
         if (calls.has(call)) throw new ResponseStreamProtocolError('Repeated historical shell call', id);
+        // ProgramShellEnvironment resolves even an automatic declaration.
+        // Only a direct archive can omit the field.
+        if (parent != null && !isDeepStrictEqual(row.environment, { type: 'local' }) &&
+            (!shortText(owner, 1024) || !isDeepStrictEqual(row.environment,
+              { type: 'container_reference', container_id: owner }))) {
+          throw new ResponseStreamProtocolError('Invalid program shell environment', id);
+        }
         shellWorkspace(workspaces, parent, owner, id);
         const source = shellContract(row);
         if (row.environment?.type === 'container_reference' && !source) {

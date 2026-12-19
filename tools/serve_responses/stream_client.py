@@ -1012,9 +1012,17 @@ class _ShellHistory:
                 if kind == 'shell_call':
                     if call in self.calls:
                         raise ResponseStreamProtocolError('Repeated historical shell call', rid)
+                    # ProgramShellEnvironment resolves even an automatic
+                    # declaration. Only a direct archive can omit the field.
+                    env = _field(item, 'environment')
+                    if parent is not None:
+                        fields = _supplied_fields(env, rid, 'program shell environment')
+                        if fields != {'type': 'local'} and (not _short_text(owner, 1024)
+                                or set(fields) != {'type', 'container_id'}):
+                            raise ResponseStreamProtocolError('Invalid program shell environment', rid)
                     _shell_workspace(self.workspaces, parent, owner, rid)
                     source = _shell_contract(item)
-                    if _field(_field(item, 'environment'), 'type') == 'container_reference' and not source:
+                    if _field(env, 'type') == 'container_reference' and not source:
                         raise ResponseStreamProtocolError('Invalid historical shell contract', rid)
                     parents[call] = parent  # Visible local calls have no hosted budget.
                     self.calls[call] = source

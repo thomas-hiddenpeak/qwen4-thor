@@ -5243,6 +5243,22 @@ class ExecutionReceipts(unittest.TestCase):
             with self.subTest(items=items), self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(resource, request=dict(input=items))
 
+    def test_program_shell_history_distinguishes_local_and_missing_environment(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        result = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        resource = dict(self.end, output=[end])
+        base = dict(self.call, caller=caller)
+        del base['environment']
+        for call in (base, dict(base, environment=None), dict(base, environment=dict(type='auto')),
+                     dict(base, environment=dict(type='local', container_id='box'))):
+            with self.subTest(call=call), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=dict(input=[parent, call, result]))
+        for call in (dict(base, caller=None), dict(base, caller=None, environment=None)):
+            request = dict(input=[call, self.item, parent])
+            self.assertIs(read_response_resource(resource, request=request), resource)
+
     def test_shell_suffix_and_early_lookup(self):
         def frame(step, i, command, **data):
             return dict(type='response.shell_call_output_content.' + step, sequence_number=i,

@@ -4859,6 +4859,24 @@ test('consumed program output inherits its budget and settles once', () => {
   }
 });
 
+test('program shell history distinguishes local and missing environment', () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  const caller = { type: 'program', caller_id: 'run' };
+  const result = { ...item, caller };
+  response.output = [{ type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' }];
+  delete call.environment;
+  const base = { ...call, caller };
+  for (const row of [base, { ...base, environment: null }, { ...base, environment: { type: 'auto' } },
+    { ...base, environment: { type: 'local', container_id: 'box' } }]) {
+    const request = { input: [parent, row, result] };
+    assert.throws(() => readResponseResource(response, { request }), ResponseStreamProtocolError);
+  }
+  for (const row of [call, { ...call, environment: null }]) {
+    assert.equal(readResponseResource(response, { request: { input: [row, item, parent] } }), response);
+  }
+});
+
 test('resume inside a shell command and check both channels across fallback', async () => {
   const { request, response, item, rows } = executionReceipt();
   const frame = (step, sequence_number, command_index, data) => ({

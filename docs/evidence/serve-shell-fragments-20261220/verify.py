@@ -157,11 +157,18 @@ def fixtures():
         direct = dict(normal, caller=dict(type='direct'))
         direct_result = dict(receipt, caller=dict(type='direct'))
         local = dict(small, environment=dict(type='local'))
+        missing = dict(small)
+        del missing['environment']
+        unscoped = dict(missing, caller=dict(type='direct'))
         ref = dict(type='item_reference', id='hidden')
         for name, history, bad in [
                 ('inherit', [parent, normal, receipt], False),
                 ('opaque', [ref, normal, receipt], False),
                 ('local', [parent, local, receipt], False),
+                ('env-missing', [parent, missing, receipt], True),
+                ('env-null', [parent, dict(missing, environment=None), receipt], True),
+                ('direct-missing', [unscoped, direct_result, parent], False),
+                ('direct-null', [dict(unscoped, environment=None), direct_result, parent], False),
                 ('direct', [direct, direct_result, parent], False),
                 ('direct-over', [dict(direct, action=small['action']), direct_result, parent], True),
                 ('reused', [parent, small, dict(small, id='again'), receipt], True),
@@ -206,8 +213,8 @@ def verify(results):
     assert {p for p, digest in proof['files'].items() if prior['files'][p] != digest} == set(proof['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
-    assert len(cases) == 203 and sum(c['old'] != c['new'] for c in cases.values()) == 111
-    assert sum(c['beta'] for c in cases.values()) == 49
+    assert len(cases) == 219 and sum(c['old'] != c['new'] for c in cases.values()) == 119
+    assert sum(c['beta'] for c in cases.values()) == 53
     assert set(results) == {'old', 'new'}
     for version, clients in results.items():
         assert set(clients) == set(TAGS)
@@ -230,7 +237,7 @@ def verify(results):
                         reads = [True]  # Invalid command event, no need for a GET.
                     expected = [reads, state, terminal, c['last'] if terminal else position]
                     assert row == expected, (version, tag, mode, key, row, expected)
-    print('2030 pairs, 1110 corrected, 920 preserved, 490 beta, 920 old / 800 new same-ID lookups')
+    print('2190 pairs, 1190 corrected, 1000 preserved, 530 beta, 960 old / 820 new same-ID lookups')
 
 
 if __name__ == '__main__':
