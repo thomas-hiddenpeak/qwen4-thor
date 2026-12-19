@@ -3218,7 +3218,8 @@
         "evidence/serve-file-search-identity-20261218/README.md",
         "evidence/serve-conversation-tool-receipts-20261218/README.md",
         "evidence/serve-conversation-public-shapes-20261218/README.md",
-        "evidence/serve-sdk-beta-recovery-20261219/README.md"
+        "evidence/serve-sdk-beta-recovery-20261219/README.md",
+        "evidence/serve-beta-live-20261219/README.md"
       ],
       "release": {
         "engine_binary_sha256": "5935be0ab5b3f3ddaed910f7f7e719cc9e148f576b36b959087d9878d6a6ed97",
@@ -5743,7 +5744,8 @@
         "evidence/serve-conversation-public-shapes-20261218/README.md",
         "evidence/serve-sdk-batch-receipts-20261218/README.md",
         "evidence/serve-eval-model-usage-20261218/README.md",
-        "evidence/serve-sdk-beta-recovery-20261219/README.md"
+        "evidence/serve-sdk-beta-recovery-20261219/README.md",
+        "evidence/serve-beta-live-20261219/README.md"
       ],
       "release": {
         "engine_binary_sha256": "6a90506e72fd25d5bfdd654a7916ece863b958b5cb6e27e5c7d599d36949dc3a",
@@ -12363,7 +12365,8 @@
         "evidence/serve-conversation-public-shapes-20261218/README.md",
         "evidence/serve-sdk-batch-receipts-20261218/README.md",
         "evidence/serve-eval-model-usage-20261218/README.md",
-        "evidence/serve-sdk-beta-recovery-20261219/README.md"
+        "evidence/serve-sdk-beta-recovery-20261219/README.md",
+        "evidence/serve-beta-live-20261219/README.md"
       ],
       "release": null,
       "mcp_tunnel_public_contract_cpu_evidence": "evidence/serve-mcp-tunnel-contract-cpu-20261116/README.md",
@@ -18674,7 +18677,8 @@
         "evidence/serve-conversation-public-shapes-20261218/README.md",
         "evidence/serve-sdk-batch-receipts-20261218/README.md",
         "evidence/serve-eval-model-usage-20261218/README.md",
-        "evidence/serve-sdk-beta-recovery-20261219/README.md"
+        "evidence/serve-sdk-beta-recovery-20261219/README.md",
+        "evidence/serve-beta-live-20261219/README.md"
       ],
       "release": null,
       "mcp_business_progress": {

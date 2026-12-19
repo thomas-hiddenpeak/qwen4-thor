@@ -8,7 +8,7 @@
 | 业务结果 | 验收与真实依赖 | 预计投入 |
 |---|---|---|
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | L1 规则和反例先行，用 #863 复核交接和可用渠道。实施无需设备发行 | 首轮估计 6 至 12 工时，真实验证随业务进行 |
-| [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。复用 #861 的 L1，L2 需要原生服务、独立客户端和 GPU 租约。核对查回、隔离、续流和取消 | 准备与短验约半个工作日，若失败按原因重估 |
+| [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。基于已对齐的 SDK 索引，先查上传完成、取消和删除。与 #863 并行，运行时变更另验 L2 | 首轮 L1 约半天，按实际缺口排期 |
 | [#865 整服务内存上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865) | R08。先对照下表已知反例确认候选能覆盖遗漏分配，再做 L2 | 每条可行候选先用约半天甄别，总工期待定 |
 
