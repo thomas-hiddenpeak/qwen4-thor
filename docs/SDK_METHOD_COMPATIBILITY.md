@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `9b05d726e646` 支持[会话追加查回与原结果核对](#会话追加查回与原结果)。
+当前独立包 `f4366c62ec53` 支持[会话追加查回与原结果核对](#会话追加查回与原结果)。
 沿用 `9e8691156593` 的[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
 沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
 保留 `8f15aaca9f96` 的[非成功终态工具检查](#失败或截断时核对已见调用)。
@@ -267,7 +267,7 @@ const page = await recoverStoredWrite(client, target, body, {
 省略此选项或传空值时仍只核对可见字段，无法从 ID 推知原目标。记录冲突会抛出
 `ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
 不要再次追加或执行工具。[六版 SDK 对照](evidence/serve-original-result-recovery-20261219/README.md)
-使用 `9b05d726e646`。旧包 `9e8691156593` 的 Node 会忽略新选项，Python 不接受该参数。
+使用 `f4366c62ec53`。旧包 `9e8691156593` 的 Node 会忽略新选项，Python 不接受该参数。
 
 ### 按操作选择恢复方式
 

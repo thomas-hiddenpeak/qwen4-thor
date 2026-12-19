@@ -114,6 +114,8 @@ test('stored append binds approvals and custom results only for retained IDs', a
     { ...ask, arguments: '\ud800' }, { ...result, status: 'completed' }]) {
     await assert.rejects(lookup([bad], rows), ResponseStreamProtocolError);
   }
+  const wrong = { ...result, type: 'function_call_output', status: 'completed' };
+  await assert.rejects(lookup([wrong, tool], rows), ResponseStreamProtocolError);
   assert.equal(sent, 0);
   assert.deepEqual(await lookup([...rows].reverse(), rows), page);
   for (const [index, change] of [[0, { name: 'other' }], [1, { approve: true }],

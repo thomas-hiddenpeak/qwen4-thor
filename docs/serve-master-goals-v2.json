@@ -40565,7 +40565,7 @@
       "prior_reader_delivery": "evidence/serve-mcp-interrupted-20261219/README.md",
       "prior_sha256": "9e86911565933e2043020a2a6af0d79857e19c1fea347bc08a7037c4bce747a5",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "9b05d726e646b1e72481dba6304d63905185a5489f973cb0533dac78ead5baff",
+      "sha256": "f4366c62ec5311e9d975711bf5b8ac65f2aba6121ad0981eff772260c37c2fca",
       "model_starts": 0,
       "live_tool_requests": 0,
       "paired_client_checks": 1340,

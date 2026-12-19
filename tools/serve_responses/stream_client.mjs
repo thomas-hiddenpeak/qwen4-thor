@@ -5007,6 +5007,7 @@ function writeOriginalTools(append, items, originals, includes) {
     } else if (source.type !== row.type || !writeItemMatches(row, source, includes, [], false)) invalid();
     saved.set(row.id, row);
   }
+  if (!writeToolPairs([...saved.values()])) invalid();
   return saved;
 }
 

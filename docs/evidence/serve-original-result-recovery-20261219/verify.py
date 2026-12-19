@@ -59,7 +59,7 @@ def verify(record):
         assert samples[kind]["reply"] == dict(object="list", data=expected, first_id="ask_a", last_id="result",
                                                has_more=False)
     cases = runpy.run_path(str(HERE / "cases.py"))["fixtures"](samples)["rows"]
-    assert len(cases) == len({case["name"] for case in cases}) == 154
+    assert len(cases) == len({case["name"] for case in cases}) == 156
     assert set(record["sdk"]) == TAGS
     paired = corrected = successes = local = 0
     for tag, captures in record["sdk"].items():
@@ -88,14 +88,14 @@ def verify(record):
                 successes += valid
         assert captures["old"] == captures["unbound"] == before, tag
         assert captures["bound"] == after, tag
-    assert (paired, corrected, successes, local) == (1340, 510, 100, 200)
+    assert (paired, corrected, successes, local) == (1340, 510, 100, 220)
     old = json.loads((HERE.parent / "serve-mcp-interrupted-20261219/readback.json").read_bytes())
     new = json.loads((HERE / "readback.json").read_bytes())
     assert old["final_archive_sha256"] == new["previous_archive_sha256"] != new["final_archive_sha256"]
     assert len(new["files"]) == 8 and old["files"].keys() == new["files"].keys()
     changed = [name for name, digest in new["files"].items() if old["files"][name] != digest]
     assert changed == new["changed"] == ["tools/serve_responses/stream_client." + ext for ext in ("d.mts", "mjs", "py")]
-    print("1340 pairs, 510 corrected, 100 valid, 200 rejected locally, 6 SDKs, 8 archive members")
+    print("1340 pairs, 510 corrected, 100 valid, 220 rejected locally, 6 SDKs, 8 archive members")
 
 
 if __name__ == "__main__":

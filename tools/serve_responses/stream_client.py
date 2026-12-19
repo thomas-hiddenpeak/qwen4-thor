@@ -5741,6 +5741,8 @@ def _write_original_tools(append, items, originals, includes):
         elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, (), False):
             raise invalid
         saved[row['id']] = deepcopy(row)
+    if not _write_tool_pairs(list(saved.values())):
+        raise invalid
     return saved
 
 

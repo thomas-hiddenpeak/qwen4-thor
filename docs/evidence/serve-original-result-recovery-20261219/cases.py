@@ -40,6 +40,10 @@ def rows(samples):
         yield dict(name="local/" + name, **samples["explicit"], local=records, valid=False, posts=0)
 
     tools = samples["tools"]["reply"]["data"]
+    for name, change in (("wrong-function", dict(name="write")),
+                         ("wrong-family", dict(call_id=tools[4]["call_id"]))):
+        local = [*tools[:-1], dict(tools[-1], **change)]
+        yield dict(name="local/" + name, **samples["ids"], local=local, valid=False, posts=0)
     changes = (
         ("ok", 0, {}),
         ("ask", 0, dict(name="other")),

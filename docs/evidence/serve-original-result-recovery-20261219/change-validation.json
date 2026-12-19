@@ -8,8 +8,8 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7b3e3e87ae1cbc7e9bcd2b86de47b9a454d74c40c50d6745f84ebef3dd4707f8",
-    "tools/serve_responses/stream_client.mjs": "8108f9e35211f15fad2e3a913f74f1247ed241a8e56a4eaa3fecd24636140425",
-    "tools/serve_responses/stream_client.py": "b1160ff1e17e9c93c22a049af62614e0a24d9b04e5ba234d98da1d3443806155",
+    "tools/serve_responses/stream_client.mjs": "037bb78306af401cab2d76d11a5851e79a4f1c02882a0e5b128c4f454236d5fc",
+    "tools/serve_responses/stream_client.py": "d7f9fbfcb62b4e02bdaa679e65bc6fd45d34c0ab330d210cba79a1b7523ab6b2",
     "docs/evidence/serve-mcp-interrupted-20261219/readback.json": "ad1d873d8053c3e003489080a000cd5519d92a8cdcf53e0d44ead3065f32f823",
     "docs/evidence/serve-projected-results-20261219/observations.json.gz": "23b85c3abd6cfa714ae9286df1f0f57931bafe21fdca9fef0e9663deceb72958",
     "docs/evidence/serve-projected-results-20261219/probe.cpp": "5efa8ca0e83fca27c0fd569a47164115c10a9b30d39954dc7568c22f3e2cc522",
@@ -19,20 +19,20 @@
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
     "tools/serve_protocol/response_tools.py": "25a430c66645689823b505493ddd8dc897f8ceb04f7e9749b6f09ea5774f7e62",
     "tools/serve_protocol/test_generation_schema.py": "83e0d680d2d443770a6f35d8f86b378d04bc5b92bc9eda40b34bd37e5f74eecf",
-    "tools/serve_responses/test_stream_client.py": "702e973754dabf11d4b711b991bec015a33f182bc8e5c0e1bcac333c12ca9b08",
-    "tools/serve_responses/test_stream_client.mjs": "9b0ca609cbba9bd7fededa6d0478cbeef4361f508becb6daac23d05db0640a96"
+    "tools/serve_responses/test_stream_client.py": "e53f9e211eb37d9e8aa3cc209c9d802ba0d79d8465a234f39abe805768b0a695",
+    "tools/serve_responses/test_stream_client.mjs": "7b0c09a61e9a6637c44ac4e20f05d855f954f5cf1852031912037b3db37fd553"
   },
   "artifacts": {
-    "docs/evidence/serve-original-result-recovery-20261219/README.md": "dd0e7e352a7f7f2e6b84a76ddae23509676f42f95d4d2a75c16e2aaa9ec00e7e",
-    "docs/evidence/serve-original-result-recovery-20261219/cases.py": "6d57fc75b91eee23a8b26b72357b3f41e2be95dda566fc78eda4c39b4b323a12",
+    "docs/evidence/serve-original-result-recovery-20261219/README.md": "07f7bb01fca402ae27f4b0a694b28cb42b8a15aca363e02999a034e97267dd61",
+    "docs/evidence/serve-original-result-recovery-20261219/cases.py": "4ca0f9e7f3f8076b97edd7e4b2b697f1caba528c0192ed960123055e0081f818",
     "docs/evidence/serve-original-result-recovery-20261219/native.py": "354e7b9a2fa096a4527b671b0e0b0761944537adf73807fcb086888de53bd3b3",
-    "docs/evidence/serve-original-result-recovery-20261219/observations.json.gz": "f8662b0e926fbfe8d8bd6cb55af91d949107f59dc2beae59e48264c91df61505",
-    "docs/evidence/serve-original-result-recovery-20261219/readback.json": "286b0cd321c34d1f4e477711b1e0f189fad29cc1b81c9e1cca22feddc977a587",
+    "docs/evidence/serve-original-result-recovery-20261219/observations.json.gz": "28db1dc2f30c5ef8c7f2772ea42da9e10f20f29d11db4541bcea4fdfcd42009c",
+    "docs/evidence/serve-original-result-recovery-20261219/readback.json": "c466ab0039653e03c5e039250f7618198e44b051fd7ba36c21817a75d839b85d",
     "docs/evidence/serve-original-result-recovery-20261219/run.py": "20b49e1739ef6b67dd53145b544bc584a5570a41b56560d811055f25adc0f152",
     "docs/evidence/serve-original-result-recovery-20261219/targets.mjs": "99fde92cd612c86b2dbf64c6491417583ac6fbedd14890bcd6bfa2b99fcc5d68",
     "docs/evidence/serve-original-result-recovery-20261219/targets.py": "0abc25970ff5041187bd8a9befcb00c9cbd317761d58e03d625590583bfc256d",
     "docs/evidence/serve-original-result-recovery-20261219/types.mts": "2e4ba919c49867186a2c3d1bd895e29fee16d16c810da03e2c13fbf6fc384a1e",
-    "docs/evidence/serve-original-result-recovery-20261219/verify.py": "bf6ed7c2963471a9b976d2b3e1babe5f98f5d86dffdfb760c9ec6633742be981"
+    "docs/evidence/serve-original-result-recovery-20261219/verify.py": "d4ae2ff31617d36f5cb46b83be04bf4c48c34be06a3808d17c95417515f27a1f"
   },
   "verify": "docs/evidence/serve-original-result-recovery-20261219/verify.py"
 }

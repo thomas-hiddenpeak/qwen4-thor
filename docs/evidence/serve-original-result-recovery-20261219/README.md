@@ -25,9 +25,11 @@
 - 旧包与新版不传原记录时 1,340 组判定一致。提供原记录后 100 次合法查回均通过，1,240 次异常均拒绝。
   其中 510 次是新增拒绝。并行函数组包括 100 次目标换绑和 60 次仅引用时的正文或状态冲突。
   混合工具组包括 350 次请求、审批、调用或结果冲突。每次仅发送一次带查询标记的 POST。
-  另有 200 次无效本地参数均在发送前拒绝。没有网络连接、工具执行、模型启动或设备改动。
+  另有 220 次无效本地参数均在发送前拒绝。没有网络连接、工具执行、模型启动或设备改动。
 - [首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/899#pullrequestreview-6424205103)
   发现 Node 数组空位、两端孤立 Unicode 代理符可越过本地检查。修复后，零发送反例通过。
+  [复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/899#pullrequestreview-6424302414)
+  发现本地原结果与调用名称或类型冲突时仍会发送一次查询。改为发送前配对，新增 20 次零发送对照。
   针对性单测 Python 20 项、Node 10 项，另用 TypeScript 5.9.3 严格编译[调用示例和反例](types.mts)。
   [八文件读回](readback.json)仅 Python、Node 读取器及其类型声明变化。
 
@@ -52,6 +54,6 @@ cp "$d/types.mts" "$w/new/types.mts"
 tsc --strict --noEmit --target es2022 --module nodenext --moduleResolution nodenext "$w/new/types.mts"
 ```
 
-新版独立包 `9b05d726e646` 不替换设备 rev794。回退用提交 `21d406c84a6f32e919127a97bb34feabd7133fd6`
+新版独立包 `f4366c62ec53` 不替换设备 rev794。回退用提交 `21d406c84a6f32e919127a97bb34feabd7133fd6`
 的 `9e8691156593` 和相应应用代码，显式保留原目标并由应用逐条核对。旧版 Node 会忽略新选项，
 旧版 Python 不接受该参数。使用发送前校验器时保留相同版本的完整源码。

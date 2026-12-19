@@ -134,6 +134,9 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     dict(ask, arguments='\ud800'), dict(result, status='completed')):
             with self.assertRaises(ResponseStreamProtocolError):
                 await lookup([bad], rows)
+        wrong = dict(result, type='function_call_output', status='completed')
+        with self.assertRaises(ResponseStreamProtocolError):
+            await lookup([wrong, tool], rows)
         self.assertFalse(sdk.mock_calls)
         self.assertEqual(await lookup(rows[::-1], rows), page)
         for index, change in ((0, dict(name='other')), (1, dict(approve=True)),
