@@ -263,7 +263,21 @@ function requestContext(request, id, cursor, history, proposals) {
   return expected;
 }
 
+function messagePhase(item, id) {
+  if (item.phase != null && !['commentary', 'final_answer'].includes(item.phase)) {
+    throw new ResponseStreamProtocolError('Invalid assistant message phase', id);
+  }
+  return item.phase;
+}
+
 function checkContext(resource, id, context, snapshot = false) {
+  if ((Object.hasOwn(resource, 'created_at') && !Number.isFinite(resource.created_at)) ||
+      (resource.completed_at != null && !Number.isFinite(resource.completed_at))) {
+    throw new ResponseStreamProtocolError('Invalid response timestamp', id);
+  }
+  if (Array.isArray(resource.output)) {
+    for (const item of resource.output) if (item?.type === 'message') messagePhase(item, id);
+  }
   if (!snapshot || Object.hasOwn(resource, 'prompt') || Object.hasOwn(resource, 'created_at')) {
     const actual = promptSignature(resource.prompt, id, true);
     matchPrompt(context.prompt, actual, id);
@@ -827,7 +841,31 @@ class Messages {
     const selector = 'reasoning.encrypted_content';
     this.sealed = (include ?? []).includes(selector) && (retrievalInclude == null || retrievalInclude.includes(selector));
     this.rows = new Map();
+    this.phases = new Map();
     this.size = 0;
+  }
+
+  rememberPhase(index, item, id) {
+    if (item?.type !== 'message' || messagePhase(item, id) == null) return false;
+    if (!validSequence(index) || index >= 512 || !shortText(item.id, 1024)) {
+      throw new ResponseStreamProtocolError('Invalid phased message identity', id);
+    }
+    const value = [item.id, this.speaker(item, id), item.phase];
+    if (this.phases.has(index) && !isDeepStrictEqual(this.phases.get(index), value)) {
+      throw new ResponseStreamProtocolError('Message phase or owner changed in stream', id);
+    }
+    this.phases.set(index, value);
+    return true;
+  }
+
+  verifyPhases(output, id) {
+    for (const [index, expected] of this.phases) {
+      const item = Array.isArray(output) ? output[index] : null;
+      if (item?.type !== 'message' ||
+          !isDeepStrictEqual([item.id, this.speaker(item, id), item.phase], expected)) {
+        throw new ResponseStreamProtocolError('Message phase or owner changed at terminal', id);
+      }
+    }
   }
 
   value(value, id) {
@@ -2788,7 +2826,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
 
 function refused(output) {
   const visible = output.filter(item => item?.type !== 'reasoning' &&
-    !(item?.type === 'message' && item.agent != null));
+    !(item?.type === 'message' && (item.agent != null || item.phase === 'commentary')));
   const [item] = visible;
   const parts = item?.content;
   return visible.length === 1 && item?.type === 'message' && item.role === 'assistant' &&
@@ -3604,6 +3642,10 @@ function verifyAnswer(resource, id, format, calls) {
     if (item?.type !== 'message') continue;
     const content = check.content(item, id);
     if (check.speaker(item, id) == null) {
+      if (item.phase === 'commentary') {
+        if (parent) throw new ResponseStreamProtocolError('Commentary after structured answer', id);
+        continue;
+      }
       if (parent || (item.status != null && item.status !== 'completed')) {
         throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
       }
@@ -3680,6 +3722,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
+  messages?.verifyPhases(resource.output, id);
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
@@ -3935,6 +3978,14 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Missing initial response.created', responseId);
     }
     let pending = calls?.accept(kind, event, responseId);
+    // Retain explicit phases even in projected streams without a request.
+    if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
+      if (messages.rememberPhase(event.output_index, event.item, responseId)) pending = true;
+    } else if (snapshots.has(kind) && Array.isArray(event.response?.output)) {
+      for (const [index, item] of event.response.output.entries()) {
+        if (messages.rememberPhase(index, item, event.response.id)) pending = true;
+      }
+    }
     if (messages?.accept(kind, event, responseId)) pending = true;
     if (speech) {
       pending ||= kind.startsWith('response.audio.') ||

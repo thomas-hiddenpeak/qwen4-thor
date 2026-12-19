@@ -190,9 +190,8 @@ class ResponsesReleaseLookup:
     """
 
     def __init__(self, directory, api, *, tenant, model, record, sha256):
-        # Earlier readers also exposed _recovery_client but followed redirects.
-        # Use the same guarded Responses API as ID-based lookups throughout.
-        if not callable(getattr(responses, "_response_api", None)):
+        # Require both single-send protection and phase checks on replay.
+        if not all(callable(getattr(responses, name, None)) for name in ("_response_api", "_message_phase")):
             raise ValueError("use the Responses reader from the same source checkout")
         self.root = store.local(directory)
         self.api = api
@@ -272,11 +271,15 @@ class ResponsesReleaseLookup:
             source = saved["source"]
             output = reply["output"]
             if (reply["id"] == binding["response_id"] or reply["status"] != "completed"
-                    or len(output) != 1 or output[0]["type"] != "message"
-                    or output[0]["role"] != "assistant" or output[0]["status"] != "completed"
-                    or len(output[0]["content"]) != 1
-                    or output[0]["content"][0]["type"] != "output_text"
-                    or output[0]["content"][0]["text"] != str(source["publication_revision"])):
+                    or not output
+                    or any(item["type"] != "message" or item["role"] != "assistant"
+                           or item["status"] != "completed" or item.get("agent") is not None
+                           for item in output)
+                    or any(item.get("phase") != "commentary" for item in output[:-1])
+                    or output[-1].get("phase") not in (None, "final_answer")
+                    or len(output[-1]["content"]) != 1
+                    or output[-1]["content"][0]["type"] != "output_text"
+                    or output[-1]["content"][0]["text"] != str(source["publication_revision"])):
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(reply["id"], binding, source)
             _save(final, dict(result=store.digest(saved), answer=proof))

@@ -455,6 +455,9 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     lookup.responses, _recovery_client=helper, _response_api=None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
+        with patch.object(lookup.responses, "_message_phase", None):
+            with self.assertRaisesRegex(ValueError, "same source checkout"):
+                self.job().start(capabilities=self.caps)
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
@@ -495,6 +498,34 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertFalse((self.root / "answer-id").exists())
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.assertEqual(self.api.requests[-1][0], "answer-lookup")
+        self.read.assert_called_once()
+
+    def test_interim_revision_is_not_a_final_proof(self):
+        self.api.answer["output"][0]["phase"] = "commentary"
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["output"][0]["phase"] = "final_answer"
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "phase"):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_interim_and_final_revision_use_one_read(self):
+        message = self.api.answer["output"][0]
+        message["phase"] = "commentary"
+        final = dict(deepcopy(message), id="msg_final", phase="final_answer")
+        message["content"][0]["text"] = "791"
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["output"].append(final)
+        proof = self.resume()
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
         self.read.assert_called_once()
 
     def test_wrong_answer_then_changed_parent_never_commit(self):
