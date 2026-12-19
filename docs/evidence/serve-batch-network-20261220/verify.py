@@ -80,7 +80,11 @@ def verify():
     ended=r['ended_native']
     assert {k for k,v in r['sources.json.gz'].items() if b[k]!=v}=={'src/server/responses_execution.cpp','src/server/file_expansion.cpp'}
     assert {k for k,v in r['ended_sources'].items() if b[k]!=v}=={'src/server/responses_execution.cpp'}
-    assert r['expired']['code']==(ROOT/program).read_text()
+    original=r['fixture_before']
+    assert original['link']['inputs'][program]==sha(r['expired']['code'].encode())
+    assert original['link']['manifest']==new['source_manifest']
+    assert original['link']['engine']==new['engine'] and original['log']==host['units']
+    assert original['link']['linked']==read(HERE/'units-link.json')['linked']
     for name,pin in [('before',previous),('ended',ended),('expired',ended)]:
         stage=r[name]
         link=stage['link']

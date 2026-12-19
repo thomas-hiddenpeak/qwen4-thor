@@ -71,7 +71,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [Batch 重交表格](evidence/serve-program-batch-20261220/README.md)已验证错表隔离、独立计费、模板位置和原行读取超时。
 [排队限额与托管恢复](evidence/serve-batch-policy-20261220/README.md)已核对旧任务和客户账。只有控制器明确接管用量时持久任务才等待交接。
 [批次重交表格并回填新文件](evidence/serve-batch-files-20261220/README.md)已验删除后的前后台续答和重启下调文件数后的逐行处理。
-[新网址和文档快捷方式](evidence/serve-batch-network-20261220/README.md)仅供通过历史核验且仍有效的待续跑程序下载。下一步[对照异步 Python 和 Node 的 beta 恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/936)。rev794 未换包，R07 继续暂缓。
+[批次核验后的下载](evidence/serve-batch-network-20261220/README.md)已验终态、过期和合法回填。下一步[对照异步 Python 和 Node 的 beta 恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/936)。rev794 未换包，R07 继续暂缓。
 
 ## 查找交付差异与历史
 

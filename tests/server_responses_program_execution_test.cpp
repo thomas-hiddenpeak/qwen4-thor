@@ -1423,17 +1423,19 @@ Q4T_TEST(responses_program_api_batch_remote_after_proof) {
     BatchPreparedInput batch;
     Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
         access, "batch_network", "/v1/responses", row, config, &batch)));
-    const auto checkpoint =
-        batch.inline_input.IsNull()
-            ? Object(
-                  {{"input_snapshots",
-                    Array({Object(
-                        {{"snapshot", InputSnapshotReference(batch.reference)},
-                         {"binding_sha256", String(batch.binding_sha256)}})})}})
-            : Object({{"prepared_inline", batch.inline_input}});
+    const auto checkpoint = [](const BatchPreparedInput& value) {
+      return value.inline_input.IsNull()
+                 ? Object({{"input_snapshots",
+                            Array({Object({{"snapshot", InputSnapshotReference(
+                                                            value.reference)},
+                                           {"binding_sha256",
+                                            String(value.binding_sha256)}})})}})
+                 : Object({{"prepared_inline", value.inline_input}});
+    };
     Json frozen;
-    Q4T_CHECK(Ok(BatchPreparation(objects).Read(
-        access, "batch_network", "/v1/responses", row, checkpoint, &frozen)));
+    Q4T_CHECK(Ok(BatchPreparation(objects).Read(access, "batch_network",
+                                                "/v1/responses", row,
+                                                checkpoint(batch), &frozen)));
     for (int mode : {0, 1, 2, 3}) {
       auto copy = frozen;
       if (mode == 1)
@@ -1519,16 +1521,10 @@ Q4T_TEST(responses_program_api_batch_remote_after_proof) {
       BatchPreparedInput old;
       Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
           access, "batch_ended", "/v1/responses", row, config, &old)));
-      auto saved = old.inline_input;
-      if (saved.IsNull()) {
-        const auto record =
-            Object({{"input_snapshots",
-                     Array({Object(
-                         {{"snapshot", InputSnapshotReference(old.reference)},
-                          {"binding_sha256", String(old.binding_sha256)}})})}});
-        Q4T_CHECK(Ok(BatchPreparation(objects).Read(
-            access, "batch_ended", "/v1/responses", row, record, &saved)));
-      }
+      Json saved;
+      Q4T_CHECK(Ok(BatchPreparation(objects).Read(access, "batch_ended",
+                                                  "/v1/responses", row,
+                                                  checkpoint(old), &saved)));
       ResponsesExecution restored(objects);
       Q4T_CHECK(Ok(restored.RestoreInputs(saved, config, Access(), 46, nullptr,
                                           &row.body)) &&

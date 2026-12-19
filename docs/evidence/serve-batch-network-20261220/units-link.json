@@ -19,7 +19,7 @@
   },
   "inputs": {
     "entry.cpp": "3f64f537d47fdcf2d043c0ed5132ad01f444592d57caa7ea1f3c8ce78474b357",
-    "tests/server_responses_program_execution_test.cpp": "04045b8630534533b2bb20885e680422ba4f4b6c65c0045cc486049acbd7aa99"
+    "tests/server_responses_program_execution_test.cpp": "6faec57d6ac6a9189f48007d54a91f88cea82e21ae05e2d44c5b2dce3ad562e8"
   },
-  "binary": "5d0f78ec1eb7fc8be5eb118a9803681bc2899d8a71cfd9a0237b85a87c8d8e47"
+  "binary": "fe1e34b75e4d26239969d364911fdecc82251819a331995895b5696c98e29011"
 }
