@@ -20,6 +20,6 @@
 
 ## 历史专题与验收证据
 
-[历史索引](HISTORY_INDEX_2026-12-17.md) · [状态快照](HISTORY_STATUS_2026-12-17.md) · [按日期查日志](log/README.md) · [已完成事项](DONE.md)
+[历史索引](HISTORY_INDEX_2026-12-17.md) · [状态快照](HISTORY_STATUS_2026-12-20.md) · [交付队列快照](HISTORY_DELIVERY_QUEUE_2026-12-20.md) · [按日期查日志](log/README.md) · [已完成事项](DONE.md)
 
 [文档审计](DOCUMENTATION_AUDIT_2026-12-16.md) · [查找旧链接](evidence/documentation-audit-20261216/README.md) · [文档维护规则](DOCUMENTATION.md)
