@@ -57,6 +57,14 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 
 ### Responses 的历史消息与引用
 
+消息的非空 `phase` 仅供助手使用，例如 `{"role":"assistant","phase":"commentary","content":"正在查版本"}`。
+最终答复用 `final_answer`。用户、开发者和系统消息省略阶段或填 `null`。重新提交时保留原有阶段。
+已保存的助手文本可能以 `input_text` 而非生成的 `output_text` 返回。
+[新版原生实现与声明](evidence/serve-history-phases-20261219/README.md)支持原样重交带 ID、状态和纯
+`input_text` 的助手消息，以及阶段为 `null` 的其他角色公开输入。混合输入与生成片段仍会失败。
+已有不合法阶段的条目可查阅，无法直接续聊。请核对原始数据，保留旧记录。
+rev794 尚无此修复。使用已保存的合法文本时，可以在同一租户下用 `{"type":"item_reference","id":"item_…"}` 引用。
+
 [Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。该次验收时设备为 rev792。
 
 使用完整源码的[发送前校验器](evidence/serve-history-citations-20261219/README.md)检查已读消息时，

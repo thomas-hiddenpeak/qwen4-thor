@@ -434,6 +434,30 @@ class GenerationSchema(unittest.TestCase):
             self.assertTrue(self.routes["responses"].is_valid(dict(context, input=[ref])))
             self.assertFalse(self.routes["responses"].is_valid(dict(context, input=[ref, ref])))
 
+    def test_message_phase_on_incoming_and_retained_text(self):
+        for route in ("responses", "input_tokens", "response_compact",
+                      "conversation_create", "conversation_items_create"):
+            def check(row):
+                request = (dict(items=[row]) if route.startswith("conversation")
+                           else dict(model="cpu", input=[row]))
+                return self.routes[route].is_valid(request)
+
+            for role in ("assistant", "developer", "system", "user"):
+                for phase in (None, "commentary", "final_answer", "other", False):
+                    short = dict(role=role, phase=phase, content="792")
+                    row = dict(short, type="message", id="msg_a", status="completed",
+                               content=[dict(type="input_text", text="792")])
+                    valid = phase is None or (role == "assistant" and phase in ("commentary", "final_answer"))
+                    with self.subTest(route=route, role=role, phase=phase):
+                        self.assertEqual(check(short), valid)
+                        self.assertEqual(check(row), valid)
+            row = dict(role="assistant", type="message", id="msg_a", status="completed",
+                       content=[dict(type="input_text", text="792")], phase="final_answer")
+            for patch in (dict(status="unknown"), dict(id="bad/id"), dict(agent=dict(agent_name="x")),
+                          dict(content=[dict(type="input_image", image_url="https://example.test/test.png")]),
+                          dict(content=row["content"] + [dict(type="refusal", refusal="declined")])):
+                self.assertFalse(check(dict(row, **patch)))
+
     def test_agent_history_allows_omitted_scores_without_changing_http_output(self):
         defs = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         output = Validator({"$defs": defs, "$ref": "#/$defs/agent_output_message"})

@@ -40558,6 +40558,14 @@
       ],
       "scope": "Offline committed client sources and archive only. No task migration or device changes."
     },
+    "responses_history_message_phase": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 903,
+      "scope": "Incoming message phases and text-only retained assistant input. Thor write, reopen, count and generation preparation, compaction plan, six SDKs.",
+      "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
+      "installed": false
+    },
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,

@@ -219,8 +219,13 @@ def history_inputs(definitions):
              'else': dict(properties=dict(first_id=identifier, last_id=identifier))}])
     definitions['conversation_append'] = dict(allOf=[ref('conversation_items'),
         dict(properties=dict(data=dict(maxItems=20), has_more=dict(const=False)))])
-    definitions['conversation_write_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
-    definitions['response_request_item'] = dict(anyOf=live, allOf=[ref('submitted_media_item')])
+    # Constrain new submissions only. Older stored records remain readable.
+    definitions['submitted_message_phase'] = when(
+        present('role', dict(enum=['user', 'developer', 'system'])),
+        dict(properties=dict(phase=dict(type='null'))))
+    for name, variants in (('conversation_write_item', stored), ('response_request_item', live)):
+        definitions[name] = dict(anyOf=variants, allOf=[
+            ref('submitted_media_item'), ref('submitted_message_phase')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,
         items=ref('response_request_item'))
     definitions['response_request_window'] = dict(definitions['compact_replay_input'],
@@ -714,8 +719,8 @@ def schema(graph):
     def root(name):
         return definitions[str(graph['roots'][name])]
 
-    # ItemField uses resource-shaped messages in compact responses. The same
-    # window is also valid input, including the original non-assistant IDs.
+    # A page retains the original input text and adds a resource ID/status.
+    # Public input_text is distinct from generated output_text and refusal.
     input_items = root('input_item')['anyOf']
     variants = [definitions[item['$ref'].rsplit('/', 1)[1]] for item in input_items]
     input_message, = [variant for variant in variants
@@ -724,8 +729,18 @@ def schema(graph):
     message['properties']['id'] = dict(type='string', minLength=1, maxLength=128,
                                        pattern='^[A-Za-z0-9_-]+$')
     message['required'] = ['type', 'id', 'role', 'content', 'status']
+    message['properties']['phase'] = dict(type='null')
     definitions['retained_input_message'] = dict(allOf=[message, definitions['conversation_item']])
     input_items.append(ref('retained_input_message'))
+    easy, = [variant for variant in variants
+             if set(variant.get('properties', {})) == {'role', 'type', 'phase', 'content'}]
+    assistant = copy.deepcopy(message)
+    assistant['properties'].update(role=dict(const='assistant'), phase=easy['properties']['phase'])
+    assistant['properties']['content'] = dict(allOf=[
+        message['properties']['content'], dict(type='array', minItems=1,
+        items=dict(properties=dict(type=dict(const='input_text'))))])
+    definitions['retained_assistant_input'] = dict(allOf=[assistant, definitions['conversation_item']])
+    input_items.append(ref('retained_assistant_input'))
     # Older readers receive failed MCP errors as serialized objects. Accept
     # this form on replay only in a window containing sealed compaction state.
     input_call, = [variant for variant in variants

@@ -105,6 +105,9 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ]
     },
@@ -69546,6 +69549,65 @@
               "minLength": 1,
               "maxLength": 128,
               "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "phase": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "type",
+            "id",
+            "role",
+            "content",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/622"
+        }
+      ]
+    },
+    "retained_assistant_input": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "content": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/4"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "properties": {
+                      "type": {
+                        "const": "input_text"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "role": {
+              "const": "assistant"
+            },
+            "status": {
+              "$ref": "#/$defs/43"
+            },
+            "type": {
+              "$ref": "#/$defs/39"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            },
+            "phase": {
+              "$ref": "#/$defs/31"
             }
           },
           "required": [
@@ -76287,6 +76349,29 @@
         }
       ]
     },
+    "submitted_message_phase": {
+      "if": {
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "user",
+              "developer",
+              "system"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "phase": {
+            "type": "null"
+          }
+        }
+      }
+    },
     "conversation_write_item": {
       "anyOf": [
         {
@@ -76390,11 +76475,17 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ],
       "allOf": [
         {
           "$ref": "#/$defs/submitted_media_item"
+        },
+        {
+          "$ref": "#/$defs/submitted_message_phase"
         }
       ]
     },
@@ -76501,11 +76592,17 @@
         },
         {
           "$ref": "#/$defs/retained_input_message"
+        },
+        {
+          "$ref": "#/$defs/retained_assistant_input"
         }
       ],
       "allOf": [
         {
           "$ref": "#/$defs/submitted_media_item"
+        },
+        {
+          "$ref": "#/$defs/submitted_message_phase"
         }
       ]
     },

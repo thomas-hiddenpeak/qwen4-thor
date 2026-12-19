@@ -480,6 +480,14 @@ Status CheckInlineFile(const Json& file, const std::string& param,
 Status ValidateResponsesHistoryMetadata(const Json& item, std::string_view path,
                                         ChatPlanError* error) {
   if (!error) return Status::Fail("Missing history validation error owner");
+  if (item.GetString("type", "message") == "message" &&
+      item.GetString("role") != "assistant") {
+    const auto* phase = item.Find("phase");
+    if (phase && !phase->IsNull()) {
+      *error = {"invalid_request", FieldPath(path, "phase"), 400};
+      return Status::Fail("Only assistant messages have a phase");
+    }
+  }
   if (item.GetString("type") == "multi_agent_call_output")
     return CheckHistoryParts(item, "output", path, error);
   if (item.GetString("role") == "assistant")
@@ -810,20 +818,34 @@ Status ValidateResponsesItemShape(const Json& item, ResponsesItemShape shape,
       return ValidateResponsesHistoryMetadata(item, path, error);
     }
   }
-  // A compact window can be submitted verbatim. Its retained user, system
-  // and developer messages have both a resource identity and input content.
+  // Public pages can retain input_text on a submitted assistant message.
+  // Output messages still use the output_text/refusal graph, including
+  // annotations. Never widen the input form to mixed or media parts.
+  const auto* parts = item.GetArray("content");
+  const bool assistant = item.GetString("role") == "assistant";
+  const bool retained_text =
+      assistant && parts && !parts->array.empty() &&
+      std::ranges::all_of(parts->array, [](const Json& part) {
+        return part.GetString("type") == "input_text";
+      });
   if (shape == ResponsesItemShape::kInput && item.Has("id") &&
       item.GetString("type") == "message" &&
-      item.GetString("role") != "assistant") {
+      (!assistant || retained_text)) {
     if (!ValidApplicationId(item.GetString("id"))) {
       *error = {"invalid_request", FieldPath(path, "id"), 400};
       return Status::Fail("Invalid input message ID");
     }
     auto status = Validate(Types(), item, "conversation_item", error, path);
     if (!status) return status;
+    status = ValidateResponsesHistoryMetadata(item, path, error);
+    if (!status) return status;
     auto input = item;
-    std::erase_if(input.object,
-                  [](const auto& field) { return field.first == "id"; });
+    // Validate a copy against the SDK input union. The short assistant
+    // form lacks status. Typed non-assistant input lacks a nullable phase.
+    std::erase_if(input.object, [assistant](const auto& field) {
+      return field.first == "id" ||
+             field.first == (assistant ? "status" : "phase");
+    });
     return Validate(Types(), input, "input_item", error, path);
   }
   const char* root = shape == ResponsesItemShape::kInput    ? "input_item"
