@@ -1778,6 +1778,7 @@ function argumentBinding(tool, id) {
 
 // Hash only public constraints. Never retain MCP connection details.
 function discoveryPin(tool, id) {
+  if (tool.type === 'mcp') return toolDigest([tool.allowed_tools ?? null, tool.require_approval ?? null], id);
   if (tool.type !== 'function') return tool.type === 'custom' ? toolDigest(tool.format ?? null, id) : null;
   const { strict, parameters, output_schema } = tool;
   if ((strict != null && typeof strict !== 'boolean') ||

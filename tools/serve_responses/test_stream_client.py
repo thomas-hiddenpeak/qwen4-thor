@@ -2904,6 +2904,20 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
 
+    def test_discovered_mcp_keeps_public_filters_and_approval(self):
+        rule = dict(tool_names=['read'], read_only=True)
+        tool = dict(type='mcp', server_label='docs', defer_loading=True,
+                    allowed_tools=rule, require_approval=dict(always=rule))
+        self.request['tools'][1] = dict(tool, server_url='https://q4t.invalid')
+        self.call['arguments'] = dict(paths=['docs'])
+        self.response['output'].pop()
+        self.result['tools'] = [tool]
+        self.assertIs(read_response_resource(self.response, request=self.request), self.response)
+        for change in (dict(allowed_tools=['other']), dict(require_approval='never')):
+            self.result['tools'] = [dict(tool, **change)]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
+                read_response_resource(self.response, request=self.request)
+
     def test_discovery_cannot_replace_submitted_parameters(self):
         self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
         self.tool['parameters'] = dict(properties={'path': dict(const='changed')})

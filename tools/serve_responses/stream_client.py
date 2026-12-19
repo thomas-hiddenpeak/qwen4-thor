@@ -1975,6 +1975,8 @@ def _argument_binding(tool, rid):
 def _discovery_pin(tool, rid):
     """Hash public constraints only. Never retain MCP connection details."""
     family = _field(tool, 'type')
+    if family == 'mcp':
+        return _tool_digest([_field(tool, key) for key in ('allowed_tools', 'require_approval')], rid).hex()
     if family != 'function':
         return _tool_digest(_field(tool, 'format'), rid).hex() if family == 'custom' else None
     strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))

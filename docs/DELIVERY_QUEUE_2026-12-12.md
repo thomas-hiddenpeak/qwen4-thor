@@ -14,7 +14,7 @@
 | [#880 Responses 中断工具回执](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/880) | A07、A12、Q01。[620 组 L1 对照](evidence/serve-interrupted-call-20261219/README.md)核对失败、截断、取消查回及游标。依赖独立客户端 | 离线复查约 1 分钟 |
 | [#882 Responses 失败前的已见消息](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/882) | A07、A12、Q01。[500 组 L1 对照](evidence/serve-failed-messages-20261219/README.md)覆盖连续读、数字续读和按 ID 查回。依赖独立客户端 | 离线复查约 1 分钟 |
 | [#884 MCP 审批和结果](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/884) | A07、A11、A12、Q01。[1,440 组 L1 对照](evidence/serve-mcp-interrupted-20261219/README.md)覆盖同意、拒绝、失败、取消和部分参数。独立客户端可用 | 离线复查约 1 分钟 |
-| [#886 托管检索和执行记录](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/886) | A07、A08、A11、A12、Q01。[1,530 组 L1 对照](evidence/serve-mcp-interrupted-20261219/README.md)核对已见结果和游标，与 #884 共用读取器和取包渠道 | 离线复查约 1 分钟 |
+| [#886 托管检索和执行记录](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/886) | A07、A08、A11、A12、Q01。[1,620 组 L1 对照](evidence/serve-mcp-interrupted-20261219/README.md)核对已见结果和游标，与 #884 共用读取器和取包渠道 | 离线复查约 1 分钟 |
 | 项目资料查询客户端的交付核对 | A07、A12、Q01。核对现有源码、独立包和设备客户端在真实应用入口的差距，优先处理影响接入的差异。按 L1 复用相同依赖的证据，服务与持久状态变更需 L2 | 首轮约 1 小时 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
@@ -34,7 +34,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-mcp-interrupted-20261219/README.md) `d880ddfe3f60` 核对中断前后的 MCP 与托管工具结果，
+**当前独立客户端**　[新包](evidence/serve-mcp-interrupted-20261219/README.md) `9e8691156593` 核对中断前后的 MCP 与托管工具结果，
 保留[失败前已见消息](evidence/serve-failed-messages-20261219/README.md)、
 [中断工具回执](evidence/serve-interrupted-call-20261219/README.md)、[进度断点续流检查](evidence/serve-responses-progress-20261219/README.md)与 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
 沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。

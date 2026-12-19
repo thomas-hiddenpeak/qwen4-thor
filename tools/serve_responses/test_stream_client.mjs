@@ -3059,6 +3059,22 @@ function discoveryFixture() {
   return { request, call, result, tool, lookup, response };
 }
 
+test('discovered MCP keeps public filters and approval', () => {
+  const { request, call, result, response } = discoveryFixture();
+  const rule = { tool_names: ['read'], read_only: true };
+  const tool = { type: 'mcp', server_label: 'docs', defer_loading: true,
+    allowed_tools: rule, require_approval: { always: rule } };
+  request.tools[1] = { ...tool, server_url: 'https://q4t.invalid' };
+  call.arguments = { paths: ['docs'] };
+  response.output.pop();
+  result.tools = [tool];
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const change of [{ allowed_tools: ['other'] }, { require_approval: 'never' }]) {
+    result.tools = [{ ...tool, ...change }];
+    assert.throws(() => readResponseResource(response, { request }), /Discovery differs/);
+  }
+});
+
 test('discovery cannot replace submitted parameters', () => {
   const { request, tool, lookup, response } = discoveryFixture();
   request.tools[1].parameters = { properties: { path: { const: 'safe' } }, required: ['path'] };

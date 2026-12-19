@@ -500,6 +500,9 @@ With parallel calls enabled, an independent direct MCP proposal may arrive
 while a program waits for a local result. Apply the direct selection rules
 to that proposal. On interruption, keep the original positions and contents
 of observed tool results, including program boundaries and managed tools.
+For MCP definitions in a tool search, the readers also compare the public
+`allowed_tools` and `require_approval` settings. The discovery result
+fingerprint excludes connection details.
 
 ### Checking an MCP approval result
 

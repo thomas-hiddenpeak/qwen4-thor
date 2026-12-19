@@ -79,6 +79,23 @@ def append(add, base):
             add(key + '-lost', {}, source, prefix, dropped, conflict=True,
                 prior_reject=status == 'cancelled' or tag in ('commands', 'agent'), **opts)
 
+    # The public MCP policy must survive a tool-search suffix. No endpoint
+    # or connection fields are needed to compare the two public records.
+    rule = dict(tool_names=['read'], read_only=True)
+    mcp = dict(type='mcp', server_label='docs', defer_loading=True,
+               allowed_tools=rule, require_approval=dict(always=rule))
+    query = dict(type='tool_search_call', id='ts', execution='server', call_id=None,
+                 status='completed', arguments=dict(paths=['docs']))
+    result = dict(type='tool_search_output', id='tso', execution='server',
+                  call_id=None, status='completed', tools=[mcp])
+    event = dict(type='response.output_item.done', output_index=1, item=result)
+    for state in ('failed', 'incomplete', 'cancelled'):
+        for label, change in [('same', {}), ('approval', dict(require_approval='never')),
+                              ('filter', dict(allowed_tools=dict(rule, tool_names=['other'])))]:
+            add('hosted-mcp-discovery-' + state + '-' + label, {}, source, [None] * 9 + [event],
+                [query, dict(result, tools=[dict(mcp, **change)])], after=8, status=state,
+                lookup=state == 'cancelled', conflict=label != 'same')
+
     answer = json.loads(gzip.decompress(base['QUERY'].read_bytes()))['answer']
     events = [json.loads(row.split('data: ')[1]) for row in answer['body'].strip().split('\r\n\r\n')]
     assert events[3]['type'] == 'response.output_item.done' and events[3]['item']['type'] == 'program_output'
