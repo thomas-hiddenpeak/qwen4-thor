@@ -23,6 +23,9 @@
 #include "q4t/server/object_retention.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/responses_input.h"
+#include "q4t/server/responses_execution.h"
+#include "q4t/server/responses_tokens.h"
+#include "q4t/server/responses_tool_search.h"
 #include "q4t/server/responses_mcp_media.h"
 #include "q4t/server/responses_owner.h"
 #include "q4t/test.h"
@@ -1346,6 +1349,103 @@ Q4T_TEST(
   Q4T_CHECK(finished.value.Find("error")->GetString("type") == "http_error" &&
             finished.value.Find("error")->GetInt("code") == 503 &&
             state.Inspect(id, Access()).value.GetString("state") == "unknown");
+  return true;
+}
+
+Q4T_TEST(responses_mcp_video_history_accepts_only_prepared_frames) {
+  Fixture fixture;
+  auto config = Config();
+  config.allow_media = config.structured = true;
+  Json catalog;
+  {
+    ObjectStore objects(fixture.options);
+    ResponsesMcpState state(objects, config);
+    catalog = Catalog(state);
+  }
+  ObjectStore objects(fixture.options);
+  std::ifstream input(std::filesystem::path(__FILE__).parent_path() /
+                          "fixtures/file_video/h264.mp4",
+                      std::ios::binary);
+  Q4T_CHECK(input);
+  const std::string bytes((std::istreambuf_iterator<char>(input)), {});
+  const auto file = Object(
+      {{"type", String("input_file")},
+       {"filename", String("clip.mp4")},
+       {"file_data", String(mcp_detail::provider_detail::Base64(bytes))}});
+  const auto question = Object(
+      {{"type", String("input_text")}, {"text", String("Review the clip")}});
+  const auto message =
+      Object({{"role", String("user")}, {"content", Array({file, question})}});
+  auto req = Object({{"input", Array({message, catalog})},
+                     {"max_output_tokens", Number(64)}});
+  Set(&req, "tools", Value(R"([
+      {"type":"tool_search"},
+      {"type":"namespace","name":"manuals","description":"Local files",
+       "tools":[{"type":"function","name":"lookup","defer_loading":true,
+         "parameters":{"type":"object","properties":{},"additionalProperties":false},
+         "strict":true}]}])"));
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(req, config, Access(), 42)));
+  const auto& original = run.Generation().input.items;
+  Q4T_CHECK(original.array.size() == 2);
+  const auto& parts = original.array[0].GetArray("content")->array;
+  Q4T_CHECK(parts.size() == 3 &&
+            parts[1].GetString("type") == "input_video_frames" &&
+            parts[1].GetArray("video_frames")->array.size() == 6);
+  // A real expansion copied back by the client is still untrusted.
+  auto forged = req;
+  Field(Field(forged, "input").array.front(), "content").array[0] = parts[1];
+  ResponsesExecution denied(objects);
+  const auto bad = denied.Prepare(forged, config, Access(), 43);
+  Q4T_CHECK(bad.http_status == 400 && !denied.Prepared());
+  Q4T_CHECK(bad.value.GetString("param").starts_with("input[0].content[0]"));
+  auto counting = config;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  auto count_body = Object({{"input", *forged.Find("input")}});
+  const auto rejected = PrepareResponsesTokenCount(
+      count_body, counting, objects, Access(), &envelope, &counted);
+  Q4T_CHECK(rejected.http_status == 400 &&
+            rejected.value.GetString("param") == bad.value.GetString("param"));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  ResponseDelta search;
+  search.kind = ResponseDelta::Kind::kTool;
+  search.tool_start = true;
+  search.call = {0, "discover", std::string(kResponsesToolSearchModelName),
+                 OutputJson(Object(
+                     {{"arguments_json", String(R"({"paths":["manuals"]})")}})),
+                 false};
+  Q4T_CHECK(run.Append(search, {}, &wire));
+  bool waiting = false;
+  Q4T_CHECK(Ok(run.RunToolSearches(1, &waiting, {})) && !waiting);
+  const auto media = run.PrepareToolMedia(config);
+  ResponsesGenerationPlan next;
+  const auto continued = run.ContinueFileSearch(1, config, {}, &next);
+  const bool media_ready = Ok(media);
+  const bool plan_ready = Ok(continued);
+  Q4T_CHECK(media_ready && plan_ready);
+  const auto& items = next.input.items.array;
+  Q4T_CHECK(items.size() == 4);
+  Q4T_CHECK(OutputJson(items[0]) == OutputJson(original.array[0]));
+  Q4T_CHECK(OutputJson(items[1]) == OutputJson(original.array[1]));
+  Q4T_CHECK(items[2].GetString("type") == "tool_search_call" &&
+            items[3].GetString("type") == "tool_search_output" &&
+            items[3].GetArray("tools") &&
+            items[3].GetArray("tools")->array.size() == 1 &&
+            items[3].GetArray("tools")->array.front().GetString("name") ==
+                "manuals");
+  Q4T_CHECK(OutputJson(next.input.messages.array.front()) ==
+            OutputJson(run.Generation().input.messages.array.front()));
+  std::string param = "messages[0].content[1].video_frames[2]";
+  ResponsesInputErrorParam(next.input, &param);
+  Q4T_CHECK(param == "input[0].content[0]");
+  ResponseDelta answer;
+  answer.kind = ResponseDelta::Kind::kContent;
+  answer.text = "Video has been read.";
+  Q4T_CHECK(run.Append(answer, "null", &wire));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {20, 0, 4, 0}, 44, &wire)));
   return true;
 }
 

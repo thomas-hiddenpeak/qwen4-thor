@@ -1,0 +1,48 @@
+{
+  "level": 2,
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-mcp-video-20261220/device.json"
+  },
+  "scope": "Thor native MCP preflight on prepared video continuations after local discovery, public create and count rejection, scope, metadata, worker review, replay and budget. No external provider, HTTP or GPU.",
+  "inputs": {
+    "docs/evidence/serve-tool-video-20261220/fields/native.json": "0117d038ab8d556d42424689afcffa647fd44e4df4af650e913468df6ef8c49b",
+    "docs/evidence/serve-tool-video-20261220/fields/sources.json.gz": "4b30e5a3d1bb80788635b5333e484a753f768ee50dd1382b9f743ef694150e03",
+    "docs/serve-application-v1.schema.json": "3e4c2684f193fe11ae4fb09c94662c37cd20fe41ab699408082c79462d0da612",
+    "docs/serve-input-semantics-v1.json": "73e638cedb18297515a626d5bccb636ed9c753f23f298153b74cb9ff03041550",
+    "include/q4t/server/responses_execution.h": "5add7eed5e5f19957abb68f1780447e45e7c9dfc0a3561c05e3eb6a7889c9332",
+    "include/q4t/server/responses_input.h": "c98e18b933aeb02a04479275f6ba75a1475ca1c3d8038d267411f4829cbe47a7",
+    "src/server/file_expansion.cpp": "5f1a725d391948a6b0d9c7a12c695c4dd067be89ca17d993df9640a33ca77efe",
+    "src/server/file_video.cpp": "7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45",
+    "src/server/responses_execution.cpp": "0b83956e4591e23e35896d3a4108fcad6d94ece081223f63441ce5c559432a22",
+    "src/server/responses_execution_files.cpp": "13a8fc03e566978b9169b5d2cf548241a5bce3741ab097f1ca4619105872a4a1",
+    "src/server/responses_execution_mcp_media.cpp": "557bfd2bf08111b499354c766f7e5991c30ad7e051b64aac95b7296b64369a08",
+    "src/server/responses_file_search_execution.cpp": "7d007d04e6883372f2181d61402d3c5cec4eff10d4e17404694a567e96bc5b45",
+    "src/server/responses_input.cpp": "c62d36e9667a210900a2985c9bd9ad145c4bbe8f3373851bcc26101560e93d1b",
+    "src/server/responses_mcp_preparation.cpp": "acb668fe87a188c4d163b2976e8e8910224b31dc9b79646182dd3f449c8cff58",
+    "src/server/responses_mcp_state.cpp": "900a04857cda988de4da5b7bdc8aba3a48af3c67e5d7acca6aee6712ca4dccdc",
+    "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
+    "src/server/responses_program_execution.cpp": "5bd488a92eb13dbab962c41c4f84b0c98f96b9b46de38d5d015ca397f133f4f5",
+    "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
+    "src/server/responses_tool_search_execution.cpp": "10b96818f5cf52c4e4694262c0a2640d89cae7032924c3fcd1e85c1ee7e687bb",
+    "tests/fixtures/file_video/h264.mp4": "abf7b4793b0c02e7df9e8100b814135fc6c7bbbf17474f76a0e5553ded426e8b",
+    "tests/fixtures/file_video/vp8.webm": "c7ca4f1261e62e936ab1def3169f716a00c05dc7c889ea4c4f8fb610f9f52b8f",
+    "tests/server_responses_mcp_state_test.cpp": "9b838c798a362d7f550c03cc124a456ca726da17647af368e8924e3d1d6a11ac",
+    "tests/server_responses_tool_discovery_test.cpp": "344d49a830c2cda186dd4d667221b5dd81e6be71ac1ef12284246de5499d7699",
+    "tools/serve_audit/check_inventory.py": "3d90677bca552811e1e434e19f3243f55cdfdd34a2a88673f58f4d43636f7419",
+    "tools/serve_audit/inventory.json": "8a975b04ab59aca995577f097a8e151bea9163ad1e2ffa1fbc41307c2cb3146a",
+    "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759"
+  },
+  "artifacts": {
+    "docs/evidence/serve-mcp-video-20261220/README.md": "8d7219f2509ccdd889e4e434a2bc414baee7b252f3ff9e2d2d0462de1e057157",
+    "docs/evidence/serve-mcp-video-20261220/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-mcp-video-20261220/entry.cpp": "6e822a70a2f2dd2b7603c647f97d82c5412bb4c2eac96aab70a0c4ec33c0da7d",
+    "docs/evidence/serve-mcp-video-20261220/first-link.json": "12b75d1f45a997efce76b72426bbd4f047c56ded8e12b5da30446355d4840c54",
+    "docs/evidence/serve-mcp-video-20261220/host.json.gz": "5ac23e571d3fc9893105da5148e8f886fdb8ddec5e8243fdba1a26962571902f",
+    "docs/evidence/serve-mcp-video-20261220/native.json": "2dd2ebffffd998118cf571535a500c1dfc1e081fe4556868f87ea4ad4fcdef40",
+    "docs/evidence/serve-mcp-video-20261220/sources.json.gz": "ad1f8cb81511cbc87978e008f4dc911921f70a74b7f6ae4f6106ced035b427f4",
+    "docs/evidence/serve-mcp-video-20261220/units-link.json": "dff6050f3f79a4808d86ff639e82c2fc5a93c6cb92e974ab370c195bc2572e99",
+    "docs/evidence/serve-mcp-video-20261220/verify.py": "8896421cb668406a6269b78edf76dba97c96ca31ef187458a64fc2d7ec321549"
+  },
+  "verify": "docs/evidence/serve-mcp-video-20261220/verify.py"
+}

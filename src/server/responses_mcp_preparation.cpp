@@ -128,11 +128,13 @@ ObjectReply ResponsesExecution::PrepareMcp(const ChatPlanConfig& config,
   // never sent to the model; real schema/choice planning follows the listing.
   auto preflight = envelope_.request;
   Set(&preflight, "input", input);
+  // Only an internal continuation can carry frames rendered by this request.
+  // Initial requests and input counts must still supply public file parts.
+  const bool prepared_media = continuation && envelope_.prepared_file_media;
   ResponsesInputPlan checked_input;
-  auto checked = NormalizeResponsesInput(preflight, &checked_input, &error,
-                                         config.count_input_only, true, true,
-                                         nullptr, false, nullptr,
-                                         envelope_.multi_agent_beta);
+  auto checked = NormalizeResponsesInput(
+      preflight, &checked_input, &error, config.count_input_only, true, true,
+      nullptr, prepared_media, nullptr, envelope_.multi_agent_beta);
   if (!checked) return PlanError(checked, error);
   ResponsesToolCatalog checked_tools;
   checked = PlanResponsesToolCatalog(definitions, &checked_tools, &error);
