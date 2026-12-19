@@ -190,6 +190,8 @@ class ResponsesReleaseLookup:
     """
 
     def __init__(self, directory, api, *, tenant, model, record, sha256):
+        if not callable(getattr(responses, "_recovery_client", None)):
+            raise ValueError("use the Responses reader from the same source checkout")
         self.root = store.local(directory)
         self.api = api
         self.tenant = _scope(tenant)
@@ -205,6 +207,8 @@ class ResponsesReleaseLookup:
     def start(self, *, capabilities):
         intent = self._expected(secrets.token_hex(16))
         self._check(intent, capabilities)
+        # Reject invalid SDK defaults before reserving a new operation.
+        responses._recovery_client(self.api)
         _begin(self.root, intent)
         return self._run(capabilities, start=True)
 
@@ -316,7 +320,9 @@ class ResponsesReleaseLookup:
         original, options = responses._recovery_options(body, key, capabilities, False, None)
         if create:
             options["extra_body"] = original
-        reply = self.api.with_options(max_retries=0).responses.create(**options)
+        # A 307/308 can resend a POST even with SDK retries disabled.
+        # Use the same one-request client for both sends and receipt lookups.
+        reply = responses._recovery_client(self.api).responses.create(**options)
         if not body["stream"]:
             try:
                 resource = responses._recovered(reply, original, None)

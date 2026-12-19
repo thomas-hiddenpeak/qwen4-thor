@@ -476,7 +476,14 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [两轮发行记录查询示例](../tools/examples/response_project_receipt.py)使用完整源码和 `build/` 或 `.q4t-work/` 下的独立私有目录。服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
 
-1. 每项业务只调用一次 `prepare`，在发送前落盘。首发携带返回的 `body` 和 `Idempotency-Key`，关闭自动重试。
+使用同步 Python 的 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
+`start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，
+不要改址或换键重发。读取器采用完整源码或[已核验的独立包](evidence/serve-project-lookup-client-20261219/README.md)。
+rev794 的服务端支持创建回执，主备包内的旧读取器不适用于本示例。
+
+手动管理两轮请求时按以下步骤操作。
+
+1. 每项业务只调用一次 `prepare`，在发送前落盘。首发携带返回的 `body` 和 `Idempotency-Key`，两轮都关闭自动重试与自动跳转。
 2. 如未收到回答 ID，以相同 `scope` 从 `original` 读取首轮，交给 `recover_stored_response`。未完成时只轮询原 ID。确认已完成后把原资源的 JSON 对象交给 `answer_request`。它核对本次工具调用，记录认领并读取一次资料。
 3. 仅当返回的 `executed_now` 为真时首次发送回填。再进入时复用已保存的第二轮正文和键，只查询原结果。遇到 `UnresolvedRead`、缺失回执、身份冲突或目录损坏，保留现场核对。不得换新键重发。[实机记录与边界](evidence/serve-project-receipt-recovery-20261217/README.md)。
 
