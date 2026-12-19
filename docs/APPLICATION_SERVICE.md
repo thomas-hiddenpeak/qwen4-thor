@@ -57,7 +57,24 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 
 ### Responses 的历史消息与引用
 
-[Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。设备仍为 rev792。
+[Responses 历史引用和 token 元数据](evidence/serve-history-text-metadata-20261217/README.md)已在 Thor 主机通过 L2。24 条异常输入均在写入前被拒绝，26 条旧记录可读取，续聊只接受两条合法内容。52 份旧文件的哈希保持不变。按 ID 引用历史时，在提示转换前复核引用位置和字节。该次验收时设备为 rev792。
+
+使用完整源码的[发送前校验器](evidence/serve-history-citations-20261219/README.md)检查已读消息时，
+每个 `output_text` 片段独立按 Unicode 码点计数。例如 `中🌱` 长度为 2。文件引用和路径允许索引 0 至 2，
+URL 和容器引用必须满足 `0 <= start_index < end_index <= 2`。不要把同一消息的其他片段长度加进来。
+服务不会因校验而访问引用地址。
+
+```python
+from tools.serve_protocol.check_contract import load_validators, strict_json
+
+validators = load_validators()
+validators["responses"].validate(strict_json(raw_json))
+```
+
+计数、压缩、创建会话和追加条目分别使用 `input_tokens`、`response_compact`、`conversation_create`、
+`conversation_items_create`。普通 JSON Schema 校验只覆盖静态条件。若错误位于多个可选结构中，
+沿 `ValidationError.context` 查找 `validator == "x-q4t-history-citations"` 的错误，
+用 `absolute_path` 定位原文中的字段。保留原始历史供核对，勿自动裁剪引用。
 
 ### Responses 并行工具的图像与视频结果
 

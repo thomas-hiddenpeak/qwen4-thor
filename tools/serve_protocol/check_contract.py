@@ -278,6 +278,50 @@ def video_timeline(validator, enabled, part, schema):
         previous = current
 
 
+def history_citations(validator, field, request, schema):
+    """Match ValidateResponsesHistoryMetadata on submitted parts only."""
+    items = request.get(field) if isinstance(request, dict) else None
+    if not isinstance(items, list) or len(items) > (20 if field == "items" else 4096):
+        return  # The request shape checks list bounds.
+    for i, item in enumerate(items):
+        if not isinstance(item, dict):
+            continue
+        if item.get("type") == "multi_agent_call_output":
+            key = "output"
+        elif item.get("role") == "assistant":
+            key = "content"
+        else:
+            continue
+        parts = item.get(key)
+        if not isinstance(parts, list):
+            continue
+        for j, part in enumerate(parts):
+            if not isinstance(part, dict) or part.get("type") != "output_text":
+                continue
+            text, refs = part.get("text"), part.get("annotations")
+            if not isinstance(text, str) or not isinstance(refs, list):
+                continue
+            for k, ref in enumerate(refs):
+                if not isinstance(ref, dict):
+                    continue
+                kind = ref.get("type")
+                if kind in ("file_path", "file_citation"):
+                    offsets = ("index",)
+                elif kind in ("url_citation", "container_file_citation"):
+                    offsets = ("start_index", "end_index")
+                else:
+                    continue
+                for name in offsets:
+                    value = ref.get(name)
+                    path = [field, i, key, j, "annotations", k, name]
+                    if not validator.is_type(value, "integer") or not 0 <= value <= len(text):
+                        yield ValidationError("citation offset outside text part", path=path)
+                        return
+                    if name == "end_index" and value <= ref["start_index"]:
+                        yield ValidationError("citation requires a nonempty range", path=path)
+                        return
+
+
 def response_media(validator, kind, part, schema):
     """Check submitted sources locally, without resolving IDs or opening URLs."""
     if not isinstance(part, dict) or part.get("type") != kind:
@@ -742,6 +786,7 @@ Validator = validators.extend(Draft202012Validator,
                 "x-q4t-video-timeline": video_timeline,
                 "x-q4t-visual-items": visual_items,
                 "x-q4t-response-media": response_media,
+                "x-q4t-history-citations": history_citations,
                 "x-q4t-file-sources": file_sources,
                 "x-q4t-audio-items": audio_items,
                 "x-q4t-stored-page": stored_page,

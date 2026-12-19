@@ -396,6 +396,57 @@ class GenerationSchema(unittest.TestCase):
         # The SDK's returned function still requires the concrete fields.
         self.assertFalse(Validator({"$defs": definitions, "$ref": "#/$defs/input_item"}).is_valid(output))
 
+    def test_history_citations_use_each_original_output_text(self):
+        path = dict(type='file_path', file_id='f', index=0)
+        file = dict(type='file_citation', file_id='f', filename='doc', index=3)
+        url = dict(type='url_citation', title='source', url='doc:source', start_index=2, end_index=3)
+        box = dict(type='container_file_citation', file_id='f', filename='doc',
+                   container_id='owner', start_index=0, end_index=1)
+        intro = dict(type='output_text', text='another part', annotations=[])
+        cited = dict(type='output_text', text='e\u0301🌱', annotations=[path, file, url, box])
+        message = dict(id='msg_one', type='message', role='assistant', status='completed',
+                       content=[intro, cited])
+        for name in ('responses', 'input_tokens', 'response_compact',
+                     'conversation_create', 'conversation_items_create'):
+            field = 'items' if name.startswith('conversation') else 'input'
+            body = {field: [dict(role='user', content='question'), message]}
+            if field == 'input':
+                body['model'] = 'cpu'
+            reader = self.routes[name]
+            original = json.dumps(body)
+            reader.validate(body)
+            for index, key, value in ((0, 'index', 4), (1, 'index', 4), (2, 'end_index', 4),
+                                      (2, 'end_index', 2), (3, 'start_index', 4),
+                                      (3, 'end_index', 4)):
+                bad = json.loads(original)
+                bad[field][1]['content'][1]['annotations'][index][key] = value
+                with self.subTest(route=name, index=index, key=key, value=value):
+                    pending = list(reader.iter_errors(bad))
+                    paths = []
+                    while pending:
+                        error = pending.pop()
+                        if error.validator == 'x-q4t-history-citations':
+                            paths.append(list(error.absolute_path))
+                        pending.extend(error.context)
+                    self.assertIn([field, 1, 'content', 1, 'annotations', index, key], paths)
+            self.assertEqual(json.dumps(body), original)
+
+    def test_agent_result_citations_and_opaque_function_payloads(self):
+        ref = dict(type='file_citation', file_id='f', filename='a', index=1)
+        part = dict(type='output_text', text='🌱', annotations=[ref])
+        item = dict(type='multi_agent_call_output', action='list_agents', call_id='ac', output=[part])
+        for name in ('responses', 'input_tokens', 'response_compact'):
+            reader = self.routes[name]
+            ref['index'] = Decimal('1.0')
+            reader.validate(dict(model='cpu', input=[item]))
+            for invalid in (2, True, None, Decimal('0.99999999999999999999'), []):
+                ref['index'] = invalid
+                self.assertFalse(reader.is_valid(dict(model='cpu', input=[item])))
+        # Never parse strings or infer claims about data supplied by a function.
+        output = dict(type='function_call_output', call_id='c', output=json.dumps(item))
+        self.routes['conversation_items_create'].validate(dict(items=[output]))
+        self.routes['conversation_create'].validate(dict(items=None))
+
     def test_response_and_conversation_sources_have_single_live_selector(self):
         image = dict(type='input_image', detail='auto')
         file = dict(type='input_file')
