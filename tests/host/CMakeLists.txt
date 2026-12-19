@@ -6,8 +6,22 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-include(../../cmake/HostTestSources.cmake)
 find_package(Threads REQUIRED)
+add_executable(q4t_client_policy_fixture
+  ../client_policy_admin_fixture.cpp ../../src/server/client_policy.cpp
+  ../../src/server/client_rate_state.cpp
+  ../../src/server/client_policy_admin.cpp ../../src/service/guardian_process.cpp
+  ../../src/trace/sha256.cpp ../../src/io/json.cpp)
+target_include_directories(q4t_client_policy_fixture PRIVATE ../../include)
+target_compile_options(q4t_client_policy_fixture PRIVATE -Wall -Wextra -Werror)
+target_link_libraries(q4t_client_policy_fixture PRIVATE Threads::Threads)
+
+option(Q4T_CLIENT_POLICY_FIXTURE_ONLY "Configure only the native policy IPC fixture" OFF)
+if(Q4T_CLIENT_POLICY_FIXTURE_ONLY)
+  return()
+endif()
+
+include(../../cmake/HostTestSources.cmake)
 include(../../cmake/ModelAssetTests.cmake)
 include(../../cmake/NativeVadTests.cmake)
 include(../../cmake/NativeSpeakerTests.cmake)
@@ -90,15 +104,6 @@ add_executable(q4t_client_policy_check
 target_include_directories(q4t_client_policy_check PRIVATE ../../include)
 target_compile_options(q4t_client_policy_check PRIVATE -Wall -Wextra -Werror)
 target_link_libraries(q4t_client_policy_check PRIVATE Threads::Threads)
-
-add_executable(q4t_client_policy_fixture
-  ../client_policy_admin_fixture.cpp ../../src/server/client_policy.cpp
-  ../../src/server/client_rate_state.cpp
-  ../../src/server/client_policy_admin.cpp ../../src/service/guardian_process.cpp
-  ../../src/trace/sha256.cpp ../../src/io/json.cpp)
-target_include_directories(q4t_client_policy_fixture PRIVATE ../../include)
-target_compile_options(q4t_client_policy_fixture PRIVATE -Wall -Wextra -Werror)
-target_link_libraries(q4t_client_policy_fixture PRIVATE Threads::Threads)
 
 enable_testing()
 include(../../cmake/GuardianProcess.cmake)
