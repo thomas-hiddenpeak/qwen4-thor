@@ -5004,7 +5004,7 @@
     "src/server/responses_mcp_execution.cpp": "034ea15bc5acfbf05853ee88ef014a32e6011b3786441d898277e8f14b805600",
     "src/server/responses_mcp_media.cpp": "7b037e05661daebaa36b89e7cdccf810a3ed647184ca72a1528bad1f722db74f",
     "src/server/responses_mcp_output.cpp": "bfa34595df96c00a98fc0322077796604cd86c6934adf2ddeeae525dbdbc76de",
-    "src/server/responses_mcp_preparation.cpp": "00439e0eef874c4b08060d5532169e6696fd882e152bcfca71a0c72356ff35dd",
+    "src/server/responses_mcp_preparation.cpp": "acb668fe87a188c4d163b2976e8e8910224b31dc9b79646182dd3f449c8cff58",
     "src/server/responses_mcp_state.cpp": "900a04857cda988de4da5b7bdc8aba3a48af3c67e5d7acca6aee6712ca4dccdc",
     "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",

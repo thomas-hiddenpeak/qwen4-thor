@@ -29,7 +29,7 @@
 | [#909 文件历史续聊](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/909) | A01、A07、A08、A12、Q01。[六版 SDK 与 L2 文件快照](evidence/serve-file-history-20261220/README.md)已验。真实文档和图片依赖同一所有者、可用源文件或已有快照。单页 PDF 验至主机组装。回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
 | [#911 视频历史续聊](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/911) | A01、A07、A08、A12、Q01。[L1 六版 SDK 和 L2 视频历史](evidence/serve-video-history-20261220/README.md)验证四种角色、原条目、引用、同会话及原输入位置。依赖启用媒体的新版源码。设备随综合发行，回退本项前源码 | 离线复查约 1 分钟 |
 | [#913 类型化结果与视频回填](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/913) | A01、A07、A08、A12、Q01。[L1 六版 SDK 与 L2 视频回填](evidence/serve-tool-video-20261220/README.md)已验缺失结果的原调用位置、版本及颜色、断线续读。依赖原调用和启用媒体的新版源码。回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
-| [#914 MCP 与视频续答](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/914) | A07、A08、A11、Q01。复现并修复 MCP 预检误拒已准备的帧，保证首次请求拒绝伪造帧。L1 来源合同，L2 原生续答。依赖本地 MCP 夹具和媒体处理，回退本项前源码 | 首轮约 45 分钟 |
+| [#914 MCP 与视频续答](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/914) | A07、A08、A11、Q01。[L1 公开输入与 L2 原生续答](evidence/serve-mcp-video-20261220/README.md)已验证目录重开、本地工具发现后的两次预检及复制内部帧的拒绝。依赖新版媒体处理，回退本项前源码，设备随综合发行 | 离线复查约 1 分钟 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_mcp_video_continuation": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 914,
+      "scope": "Retain prepared video frames through MCP preflight after local tool discovery with an authenticated catalog. Create and count still reject copied internal frames. Native Thor tests only, no remote provider or model run.",
+      "evidence": "evidence/serve-mcp-video-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_parallel_tool_video": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,
