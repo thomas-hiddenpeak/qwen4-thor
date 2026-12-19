@@ -243,7 +243,8 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 计数时可从 [X-Q4T-Preparation 响应头](SERVE_FILE_INPUTS_2026-11-10.md#fi03-文件计数语义与实际准备用量实施中2026-11-10)
 查看这部分开销。相同文件也可能因模型、预算或摘要变化而无法重放。
 若出现 `invalid_program_state`，检查报错指向的调用和此前的回填，勿改用另一条分支的调用 ID。
-后台模式请使用已存回答。需要先重建历史摘要才能受理的后台请求仍待接入。
+后台或 Batch 模式请使用已存回答。需要先重建历史摘要才能受理的请求仍待接入。
+Batch 验证阶段不执行模型。需要补历史摘要的行会报告 `invalid_program_state` 和原文件位置。
 [真实 CSV 续答与反例](evidence/serve-program-sheets-20261220/README.md)
 
 调用 ID 或先前结果错配会在准备时拒绝。程序单次子调用的参数串上限是 128 KiB。

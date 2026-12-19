@@ -573,7 +573,10 @@ ObjectReply ResponsesExecution::Prepare(
   const char* frozen_input_error = nullptr;
   if (frozen_eval_parts) frozen_input_error = "eval_frozen_input_invalid";
   if (retry) frozen_input_error = "chatkit_retry_input_invalid";
-  return PlanGeneration(config, created, frozen_input_error);
+  // Batch validation also uses the queue executor for foreground rows.
+  // It cannot run a model before freezing, even with background=false.
+  return PlanGeneration(config, created, frozen_input_error,
+                        !background_executor);
 }
 
 ObjectReply ResponsesExecution::RequiredExecutors(
@@ -647,7 +650,8 @@ ObjectReply ResponsesExecution::FitContext(const ChatPlanConfig& config,
 
 ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                                int64_t created,
-                                               const char* frozen_input_error) {
+                                               const char* frozen_input_error,
+                                               bool allow_sheet_replay) {
   envelope_.managed_agent_tools =
       !agent_session_id_.empty() || !plan_.chatkit_thread_id.empty();
   envelope_.chatkit_tool_result =
@@ -731,7 +735,8 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
   }
   program_file_options_ =
       config.file_inputs ? *config.file_inputs : FileExpansionOptions{};
-  return PlanProgramHistory(config, {created, encrypted_input},
+  return PlanProgramHistory(config,
+                            {created, encrypted_input, allow_sheet_replay},
                             frozen_input_error);
 }
 
@@ -758,8 +763,8 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
     // An inline sheet has no persisted summary. Run only that prerequisite,
     // then authenticate the entire history again. No discovery, new file
     // access, output initialization or queued write before this proof.
-    if (!opened.ok() && files_ && files_->PendingSheets() &&
-        !envelope_.background) {
+    if (!opened.ok() && context.allow_sheet_replay && files_ &&
+        files_->PendingSheets()) {
       replay_ = context;
       return {};
     }
@@ -872,7 +877,7 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
 ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
                                               const ChatPlanConfig& config,
                                               StateAccess access) {
-  if (prepared_ || begun_)
+  if (prepared_ || begun_ || files_)
     return Error(500, "response_state_invalid", "Response already prepared");
   access_ = std::move(access);
   auto restored = state_.LoadPlan(id, access_, &plan_, true);

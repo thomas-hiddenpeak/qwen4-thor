@@ -60,8 +60,11 @@ def verify():
         'src/server/responses_execution_files.cpp',
         'src/server/responses_execution_mcp_media.cpp',
         'src/server/responses_tokens.cpp'}
+    revision = HERE / 'review'
+    review = read(revision / 'host.json.gz')
     for key in final['changed']:
-        assert digest((ROOT/key).read_bytes()) == after[key]
+        if key not in read(revision / 'native.json')['changed']:
+            assert digest((ROOT/key).read_bytes()) == after[key]
         if key.endswith('.cpp'):
             assert 'CMakeFiles/q4t_server.dir/'+key+'.o' in final['objects']
     main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
@@ -78,8 +81,44 @@ def verify():
             if label == 'first':
                 raw = first_test if key == test else (HERE/'entry.cpp').read_bytes()
             else:
-                raw = ((ROOT if '/' in key else HERE) / key).read_bytes()
+                raw = review['prior_test'].encode() if key == test else (HERE/key).read_bytes()
             assert digest(raw) == value
+    updated = read(revision/'native.json')
+    assert [updated['prior'+s] for s in ('','_server','_protocol')] == [
+        final[k] for k in ('engine','server','protocol')]
+    assert read(revision/'device.json') == device
+    raw = gzip.decompress((revision/'sources.json.gz').read_bytes())
+    assert digest(raw) == updated['source_manifest']
+    latest = json.loads(raw)
+    assert latest.keys()==after.keys()
+    assert {k:[v,latest[k]] for k,v in after.items() if v!=latest[k]}==updated['changed']
+    assert set(updated['changed']) == {'include/q4t/server/responses_execution.h',
+                                        'src/server/responses_execution.cpp',
+                                        'src/server/responses_execution_inputs.cpp'}
+    assert len(updated['objects']) == 120
+    for key in updated['changed']:
+        assert digest((ROOT/key).read_bytes()) == latest[key]
+        if key.endswith('.cpp'):
+            assert 'CMakeFiles/q4t_server.dir/'+key+'.o' in updated['objects']
+    assert updated['retained'] == {**final['retained'], 'libq4t_server.a': updated['server'],
+                                   main: updated['objects'][main]}
+    assert (revision/'entry.cpp').read_bytes() == (HERE/'entry.cpp').read_bytes()
+    for key, body in review['drivers'].items():
+        compile(body, key, 'exec')
+    assert not review['audit']['errors'] and review['audit']['mutation_checks']==41
+    assert '15 tests, 14 passed, 1 failed, 0 skipped' in review['first']
+    assert '503 response_prepared_inputs_invalid' in review['first']
+    assert 'frozen_restore=1 frozen_owner_changed=1 queued_owner_changed=1' in review['first']
+    assert sorted(re.findall(r'^\[FAIL\] (\w+)$', review['first'], re.M)) == sorted(failures)
+    assert sorted(re.findall(r'^\[PASS\] (\w+)$', review['units'], re.M)) == sorted(expected)
+    assert '15 tests, 15 passed, 0 failed, 0 skipped' in review['units']
+    for label, pin in [('first',final),('units',updated)]:
+        link = read(revision/(label+'-link.json'))
+        assert (link['manifest'],link['engine']) == (pin['source_manifest'],pin['engine'])
+        assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
+        source = review['first_test'].encode() if label=='first' else (ROOT/test).read_bytes()
+        assert link['inputs']=={test:digest(source),'entry.cpp':digest((revision/'entry.cpp').read_bytes())}
+    print('PASS reviewed Batch terminal rejection and both restore guards')
     print('PASS 15 Thor host cases including stored restart, frozen inputs and inline replay')
     ingress = read(HERE/'ingress.json')
     for key in ('resume.py', 'business.py'):

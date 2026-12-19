@@ -353,10 +353,12 @@ class ResponsesExecution {
                                      : agent_session_id_;
   }
   ObjectReply PlanGeneration(const ChatPlanConfig& config, int64_t created,
-                             const char* frozen_input_error = nullptr);
+                             const char* frozen_input_error = nullptr,
+                             bool allow_sheet_replay = false);
   struct ProgramReplay {
     int64_t created;
     bool encrypted_input;
+    bool allow_sheet_replay;
   };
   ObjectReply PlanProgramHistory(const ChatPlanConfig& config,
                                  ProgramReplay context,

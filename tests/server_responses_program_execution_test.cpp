@@ -13,6 +13,7 @@
 #include "q4t/server/files.h"
 #include "q4t/server/agent_registration.h"
 #include "q4t/server/agent_session.h"
+#include "q4t/server/batch_preparation.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/responses_item_shape.h"
@@ -1034,6 +1035,51 @@ Q4T_TEST(responses_program_api_sheet_stateless_continuation) {
   };
   Q4T_CHECK(Ok(prepared) && third.PendingProgramReplay() && !third.Prepared() &&
             !third.GenerationReady());
+  // Batch validation has no model owner. A retryable storage error here
+  // would keep validating this same row until the whole batch expires.
+  const auto access = Access();
+  BatchInputRow row;
+  row.line = 1;
+  row.custom_id = "sheet";
+  row.body = req;
+  BatchPreparedInput batch;
+  const auto validation = BatchPreparation(objects).Prepare(
+      {access.scope, access.deadline, access.cancelled}, "batch_sheet",
+      "/v1/responses", row, config, &batch);
+  auto different = Access();
+  different.scope = "client:other";
+  ResponsesExecution clean(objects);
+  Json other_inputs;
+  Q4T_CHECK(Ok(clean.Prepare(Request(), config, different, 40)) &&
+            Ok(clean.FreezeInputs(&other_inputs)));
+  const auto original_id = third.Id();
+  const auto frozen_restore =
+      third.RestoreInputs(other_inputs, config, different, 47);
+  ResponsesExecution pending(objects);
+  Q4T_CHECK(Ok(pending.Prepare(req, config, Access(), 47)) &&
+            pending.PendingProgramReplay());
+  const auto queued_restore =
+      pending.RestoreQueued("resp_missing", config, different);
+  Q4T_CHECK(validation.http_status == 400 &&
+            validation.code == "invalid_program_state" &&
+            validation.value.GetString("param") == "input[3]" &&
+            !validation.commit_unknown && batch.reference.id.empty() &&
+            batch.hold.id.empty() && batch.inline_input.IsNull());
+  Set(&row.body, "background", Boolean(false));
+  const auto explicit_row = BatchPreparation(objects).Prepare(
+      {access.scope, access.deadline, access.cancelled}, "batch_sheet",
+      "/v1/responses", row, config, &batch);
+  Q4T_CHECK(explicit_row.http_status == 400 &&
+            explicit_row.code == validation.code &&
+            explicit_row.value.GetString("param") == "input[3]" &&
+            !explicit_row.commit_unknown && batch.reference.id.empty());
+  Q4T_CHECK(!frozen_restore.ok() && !queued_restore.ok() &&
+            third.Id() == original_id && third.Scope() == access.scope &&
+            pending.Scope() == access.scope && pending.PendingProgramReplay());
+  Q4T_CHECK(Ok(pending.NextFileSheet(config, &step)) &&
+            Ok(pending.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                         config)) &&
+            pending.GenerationReady());
   Json frozen;
   Q4T_CHECK(!third.Begin(&wire).ok() && wire.empty() &&
             !third.FreezeInputs(&frozen).ok());
