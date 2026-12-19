@@ -861,7 +861,7 @@ function shellHistory(input, opaquePrefix, id) {
   const calls = new Map(), pending = new Map(), other = new Set(), visible = new Set();
   const items = Array.isArray(input) ? input : [];
   const declared = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
-  const opened = new Set(), settled = new Set();
+  const opened = new Set(), ended = new Set(), parents = new Map();
   for (const [index, row] of items.entries()) {
     if (opaqueTools(row, index)) {
       // A gap can hide activity for earlier programs, never a later one's child.
@@ -871,28 +871,48 @@ function shellHistory(input, opaquePrefix, id) {
       continue;
     }
     const call = row?.call_id;
-    if (typeof call !== 'string') continue;
+    if (typeof call !== 'string') {
+      if (row?.type === 'shell_call' || row?.type === 'shell_call_output') {
+        throw new ResponseStreamProtocolError('Missing historical shell identity', id);
+      }
+      continue;
+    }
     if (row.type === 'program') {
       visible.add(call);
       opened.add(call);
-    } else if (row.type === 'shell_call') {
+    } else if (row.type === 'program_output') {
+      ended.add(call);
+    } else if (row.type === 'shell_call' || row.type === 'shell_call_output') {
       const { parent, owner } = shellSource(row);
-      shellWorkspace(workspaces, parent, owner, id);
-      let source = shellContract(row);
-      if (calls.has(call) || !shortText(parent, 256) ||
-          (!opened.has(parent) && (declared.has(parent) || !opaquePrefix))) source = null;
-      calls.set(call, source);
-      if (source) pending.set(call, parent);
-    } else if (row.type === 'shell_call_output') {
-      if (settled.has(call)) throw new ResponseStreamProtocolError('Repeated program shell result', id);
-      const source = calls.get(call);
-      if (source) {
-        shellResult(row, source, id, { historical: true });
-        settled.add(call);
+      if (!shortText(call, 256) || (row.caller?.type === 'program' &&
+          (!shortText(parent, 256) || ended.has(parent) ||
+           (!opened.has(parent) && (declared.has(parent) || !opaquePrefix))))) {
+        throw new ResponseStreamProtocolError('Invalid historical shell identity', id);
+      }
+      if (row.type === 'shell_call') {
+        if (calls.has(call)) throw new ResponseStreamProtocolError('Repeated historical shell call', id);
+        shellWorkspace(workspaces, parent, owner, id);
+        const source = shellContract(row);
+        if (row.environment?.type === 'container_reference' && !source) {
+          throw new ResponseStreamProtocolError('Invalid historical shell contract', id);
+        }
+        parents.set(call, parent); // Visible local calls have no hosted budget.
+        calls.set(call, source);
+        if (source && parent) pending.set(call, parent);
+        continue;
+      }
+      if (calls.has(call)) {
+        if (!parents.has(call) || parents.get(call) !== parent) {
+          throw new ResponseStreamProtocolError('Invalid historical shell result', id);
+        }
+        parents.delete(call);
+        if (calls.get(call)) shellResult(row, calls.get(call), id, { historical: true });
+      } else if (!opaquePrefix || visible.has(parent)) {
+        throw new ResponseStreamProtocolError('Missing historical shell call', id);
       }
       calls.set(call, null);
       pending.delete(call);
-    } else if (row.type !== 'program_output') other.add(call);
+    } else other.add(call);
   }
   return { calls, pending, other, visible, workspaces };
 }
@@ -924,9 +944,8 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
       ended.add(call);
     }
     if (type !== 'shell_call' && type !== 'shell_call_output') continue;
-    const partial = interrupted && type === 'shell_call_output' && item.status === 'incomplete';
+    const partial = interrupted && item.status === 'incomplete';
     if (!partial && item.status !== 'completed') {
-      if (interrupted) continue;
       throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
     }
     if (!shortText(call, 256) || consumed.has(call) || reserved.has(call)) {
@@ -935,6 +954,10 @@ function checkShellPairs(output, catalog, declared, id, interrupted, events) {
     if (type === 'shell_call') {
       if (current.has(call) || history.calls.has(call)) {
         throw new ResponseStreamProtocolError('Duplicate hosted shell call', id);
+      }
+      if (partial) {
+        current.set(call, null); // A proposal cannot authorize a result.
+        continue;
       }
       const { parent, owner } = shellSource(item);
       shellWorkspace(workspaces, parent, owner, id);
@@ -1779,7 +1802,9 @@ function hostedEvent(row, event, tool, step, id) {
   if (tool === 'shell_call') {
     const index = event.command_index;
     const data = step === 'delta' ? event.delta : event.command;
-    if (!validSequence(index) || typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid command event', id);
+    if (Object.hasOwn(event, 'item_id') || !validSequence(index) || typeof data !== 'string') {
+      throw new ResponseStreamProtocolError('Invalid command event', id);
+    }
     phases.push([index, step, data]);
     return data;
   }
@@ -1839,8 +1864,10 @@ function verifyHosted(row, snapshot, item, id) {
       data = data[0];
       if (begins) initial = initial[0];
     }
+    // A numeric resume can see the code start without output_item.added.
+    const anchored = begins || (type === 'code_interpreter_call' && seen.includes('in_progress'));
     if ((row.end != null && row.end !== data) ||
-        !matchesSegment(initial + row.parts.join(''), data, begins, row.end != null || (type === 'mcp_call' && ends))) {
+        !matchesSegment(initial + row.parts.join(''), data, anchored, row.end != null || (type === 'mcp_call' && ends))) {
       throw new ResponseStreamProtocolError('Hosted input differs from terminal', id);
     }
   }
@@ -3309,6 +3336,9 @@ class Calls {
       }
       const row = this.rows.get(index);
       if (interrupted) {
+        if (item?.type === 'code_interpreter_call' && !['completed', 'failed', 'incomplete'].includes(item.status)) {
+          throw new ResponseStreamProtocolError('Unfinished interpreter in terminal', id);
+        }
         if (checkProgram && programTypes.includes(item?.type)) {
           const snapshot = snapshotItem(item, id, this.catalog, this.projection);
           if (row && (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, snapshot)) ||

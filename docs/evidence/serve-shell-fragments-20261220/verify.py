@@ -80,6 +80,26 @@ def fixtures():
             for part in ('delta', 'row'):
                 visible = events[:cuts[part]+1]
                 add(prefix + 'open-' + part, body, visible, 'lookup', partial, conflict=part == 'row')
+            # Native command events use only output_index and command_index.
+            forged = deepcopy(events)
+            forged[cuts['command']]['item_id'] = 'other'
+            add(prefix + 'extra-id', body, forged[:cuts['command']+1], 'lookup', resource, conflict=True)
+            if status != 'cancelled':
+                add(prefix + 'extra-id', body, forged, 'stream', resource, conflict=True)
+            # A later failure cannot turn a mismatched output into a live item.
+            live = deepcopy(events)
+            live[cuts['delta']-1]['item']['call_id'] = 'other'
+            changed = live[-1]['response']
+            for row in (live[cuts['row']+1]['item'], changed['output'][first+1]):
+                row.update(call_id='other', status='in_progress')
+            add(prefix + 'active', body, live[:cuts['row']+1], 'lookup',
+                dict(changed, output=changed['output'][:first+2]), conflict=True)
+            if status != 'cancelled':
+                add(prefix + 'active', body, live, 'stream', changed, conflict=True)
+                # The old reader already rejected these paths through the
+                # container reference check or pending program command.
+                if status == 'incomplete' or tag == 'program':
+                    cases[prefix + 'active/stream']['old'] = 'rejected'
     # The native interpreter publishes its code before running the worker.
     with tarfile.open(INTERPRETER) as archive:
         def load(name):
@@ -114,6 +134,17 @@ def fixtures():
                 if status != 'cancelled':
                     add(label, body, stream, 'stream', resource, conflict=bad)
                     add(label, body, stream, 'numeric', resource, cut=index, conflict=bad)
+        for state in ('in_progress', 'interpreting', 'incomplete'):
+            result = dict(resource, output=[dict(resource['output'][0], outputs=None, status=state)])
+            result.pop('output_text', None)
+            add('interpreter/' + status + '/' + state, body, events[:6], 'lookup', result,
+                conflict=state != 'incomplete')
+        if status != 'cancelled':
+            suffix = deepcopy(events)
+            suffix[4]['delta'] = suffix[4]['delta'][1:]
+            for label, stream, start, bad in (('full', events, 3, False), ('lost', suffix, 3, True),
+                                             ('suffix', suffix, 4, False)):
+                add('interpreter/' + status + '/' + label, body, stream, 'numeric', resource, cut=start, conflict=bad)
     prior = BASE['fixtures']()
     for path in ('get', 'stream', 'numeric-beta', 'lookup'):
         base = prior['missing-child/' + path]
@@ -123,8 +154,19 @@ def fixtures():
         assert len(receipt['output'][0]['stdout']) > 1
         normal = dict(call, action=dict(call['action'], max_output_length=128))
         small = dict(call, action=dict(call['action'], max_output_length=1))
+        direct = dict(normal, caller=dict(type='direct'))
+        direct_result = dict(receipt, caller=dict(type='direct'))
+        local = dict(small, environment=dict(type='local'))
+        ref = dict(type='item_reference', id='hidden')
         for name, history, bad in [
                 ('inherit', [parent, normal, receipt], False),
+                ('opaque', [ref, normal, receipt], False),
+                ('local', [parent, local, receipt], False),
+                ('direct', [direct, direct_result, parent], False),
+                ('direct-over', [dict(direct, action=small['action']), direct_result, parent], True),
+                ('reused', [parent, small, dict(small, id='again'), receipt], True),
+                ('orphan', [parent, receipt], True),
+                ('order', [normal, parent, receipt], True),
                 ('second', [parent, normal, receipt, dict(call, id='s2', call_id='c2'),
                             dict(receipt, id='o2', call_id='c2')], False),
                 ('over', [parent, small, receipt], True),
@@ -164,8 +206,8 @@ def verify(results):
     assert {p for p, digest in proof['files'].items() if prior['files'][p] != digest} == set(proof['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
-    assert len(cases) == 140 and sum(c['old'] != c['new'] for c in cases.values()) == 70
-    assert sum(c['beta'] for c in cases.values()) == 36
+    assert len(cases) == 203 and sum(c['old'] != c['new'] for c in cases.values()) == 111
+    assert sum(c['beta'] for c in cases.values()) == 49
     assert set(results) == {'old', 'new'}
     for version, clients in results.items():
         assert set(clients) == set(TAGS)
@@ -184,9 +226,11 @@ def verify(results):
                     if version == 'new' and key.startswith('history/') and state == 'rejected':
                         # The conflicting prior receipt fails on entry, before the first event.
                         reads, position = [path != 'get'], c['after']
+                    if version == 'new' and key.endswith('/extra-id/lookup'):
+                        reads = [True]  # Invalid command event, no need for a GET.
                     expected = [reads, state, terminal, c['last'] if terminal else position]
                     assert row == expected, (version, tag, mode, key, row, expected)
-    print('1400 pairs, 700 corrected, 700 preserved, 360 beta, 640 old / 620 new same-ID lookups')
+    print('2030 pairs, 1110 corrected, 920 preserved, 490 beta, 920 old / 800 new same-ID lookups')
 
 
 if __name__ == '__main__':

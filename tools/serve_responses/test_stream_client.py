@@ -5198,6 +5198,21 @@ class ExecutionReceipts(unittest.TestCase):
                        command_index=0, sequence_number=9, delta='one')
         read([command], partial)
         read([dict(command, delta='wrong')], partial, True)
+        projected = SimpleNamespace(**command, model_fields_set=set(command), item_id=None, model_extra={})
+        read([projected], partial)
+        for foreign in (None, 'other'):
+            read([dict(command, item_id=foreign)], partial, True)
+            projected.model_extra['item_id'] = foreign
+            read([projected], partial, True)
+
+    def test_interrupted_execution_cannot_still_be_running(self):
+        partial = dict(self.end, status='failed', error=dict(code='server_error', message='stopped'))
+        code = dict(type='code_interpreter_call', id='ci', container_id='box', code='value', outputs=None)
+        for items in ([dict(self.call, status='in_progress')],
+                      [self.call, dict(self.item, status='in_progress', call_id='other')],
+                      [dict(code, status='in_progress')], [dict(code, status='interpreting')]):
+            with self.subTest(items=items), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(partial, output=items))
 
     def test_consumed_program_output_inherits_budget_and_settles_once(self):
         parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
@@ -5210,9 +5225,22 @@ class ExecutionReceipts(unittest.TestCase):
         history = [parent, call, result]
         self.assertIs(read_response_resource(resource, request=dict(input=history)), resource)
         smaller = dict(call, action=dict(self.action, max_output_length=2))
+        local = dict(smaller, environment=dict(type='local'))
+        direct = dict(smaller, caller=dict(type='direct'))
+        direct_result = dict(result, caller=dict(type='direct'))
+        for items in ([parent, local, result], [dict(type='item_reference', id='hidden'), result],
+                      [dict(type='item_reference', id='hidden'), call, result]):
+            self.assertIs(read_response_resource(resource, request=dict(input=items)), resource)
         for items in ([parent, smaller, result], [*history, dict(result, id='again')],
+                      [parent, smaller, dict(smaller, id='again'), result],
+                      [parent, dict(call, call_id=None), result], [parent, call, dict(result, call_id=None)],
+                      [parent, result], [call, parent, result], [direct, direct_result, parent],
+                      [direct, direct_result, dict(direct_result, id='again'), parent],
+                      [parent, call, result, dict(call, id='again')],
+                      [parent, call, direct_result], [parent, dict(type='item_reference', id='hidden'),
+                                                      result, dict(result, id='again')],
                       [*history, dict(result, id='again', caller=dict(type='program', caller_id='other'))]):
-            with self.assertRaises(ResponseStreamProtocolError):
+            with self.subTest(items=items), self.assertRaises(ResponseStreamProtocolError):
                 read_response_resource(resource, request=dict(input=items))
 
     def test_shell_suffix_and_early_lookup(self):
@@ -5248,13 +5276,17 @@ class ExecutionReceipts(unittest.TestCase):
         delta = dict(progress, type='response.code_interpreter_call_code.delta', sequence_number=6, delta='value')
         end = dict(progress, type='response.code_interpreter_call_code.done', sequence_number=7, code='value')
         def read(events):
-            cursor = ResponseStreamCursor('r', 3)
+            previous = events[0]['sequence_number'] - 1
+            cursor = ResponseStreamCursor('r', previous)
             try:
                 return read_response_terminal(events, cursor=cursor, request=request, retrieve_stored=lambda _: saved)
             finally:
-                self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 3))
+                self.assertEqual((cursor.terminal, cursor.sequence_number), (False, previous))
         self.assertIs(read([start, progress, delta, end]), saved)
+        self.assertIs(read([progress, delta, end]), saved)
+        self.assertIs(read([dict(delta, delta='alue'), end]), saved)
         for events in ([start, progress, dict(delta, delta='wrong')], [start, progress, delta, dict(end, code='other')],
+                       [progress, dict(delta, delta='alue')], [progress, dict(delta, delta='alue'), end],
                        [dict(start, item=dict(opening, container_id='other'))],
                        [start, dict(progress, type='response.code_interpreter_call.completed')]):
             with self.assertRaises(ResponseStreamProtocolError):

@@ -67,7 +67,7 @@
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-shell-fragments-20261220/README.md) `134e5db4ae25` 核对中断前的命令片段、解释器输入和历史结果。
+**当前独立客户端**　[新包](evidence/serve-shell-fragments-20261220/README.md) `8d203907e605` 核对中断前的命令片段、解释器输入和历史结果。
 回退包 [`3d1bd144a411`](evidence/serve-shell-receipt-ownership-20261220/README.md) 需另行核对未结束条目和历史核销。
 两版均核对命令归属，区分[过程更新与结构化回答](evidence/serve-structured-phase-20261219/README.md)，
 可按原记录[核对会话追加回执](evidence/serve-original-result-recovery-20261219/README.md)，
