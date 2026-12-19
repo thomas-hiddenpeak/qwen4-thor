@@ -4,7 +4,7 @@
     "kind": "thor-host",
     "record": "docs/evidence/serve-program-inline-replay-20261220/device.json"
   },
-  "scope": "Thor program inline text and video results, explicit stateless history, child identity, ordered continuation, count and create. Stored controls, projection, mixed new scoped files, joint byte cap, cross-scope or absent references and caught replay mismatch. Local workers only, no model or HTTP.",
+  "scope": "Thor program inline text and video results, explicit stateless history, child identity, ordered continuation, count and create. Stored controls, projection, mixed new scoped files, joint byte cap, cross-scope or absent references and caught replay mismatch and 128 KiB argument limit. Local workers only, no model or HTTP.",
   "inputs": {
     "docs/evidence/serve-program-child-video-20261220/limit/native.json": "d54bca4f7229eb65882895a50832bd0b6919c1bc115d10c56ac500ca6198910c",
     "docs/evidence/serve-program-child-video-20261220/limit/sources.json.gz": "f19d0cff4010c2a9f8b4b58b90927dbe3108803bc499aa825ce970eaf774e150",
@@ -21,7 +21,8 @@
     "src/server/file_video.cpp": "7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45",
     "src/server/files.cpp": "bf7e473cd93f3d9a46ac6bf097b320471814fda1905c442dc69ba3b4fdfff176",
     "src/server/input_snapshot_bindings.cpp": "6fd1f18ab5e125f945f285d0f6be63a2ba8893ad69fbf52a7343f95d2d74f985",
-    "src/server/program_vm.cpp": "b0db43c20cfa15eb91da6b0d5d62ecfba1ced2d7b63256200092718ed68f6d3f",
+    "src/server/program_vm.cpp": "08cf7ef79ab3c910b31ac35250d1d2dde3b6e6972d867a8c5f28edbf1b4ec3ec",
+    "src/server/program_vm.h": "c7e3fd9a21a141696a251ad441c84a59bc6d53a3ba5b8f28962f0b8f64646634",
     "src/server/program_worker.cpp": "d5848d35ba033f23101039a522badcb723c68f70380abc2244463659aa62323f",
     "src/server/responses_execution.cpp": "66505aa21fe7d68408ed1aa8a22f2dcbafa1a2aa67828be7e7d68f539306974c",
     "src/server/responses_execution_files.cpp": "7ed4a45e8482cf020f3cf0e9093ffe53f66c055e35665f5159e96c98edc3930d",
@@ -30,7 +31,7 @@
     "src/server/responses_file_search_execution.cpp": "7d007d04e6883372f2181d61402d3c5cec4eff10d4e17404694a567e96bc5b45",
     "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
     "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
-    "src/server/responses_program.cpp": "f1e5883c23410b2a97cb6051458657cc91dfe95759f772644420450bcc27ff21",
+    "src/server/responses_program.cpp": "c53ddfe4ddb05e5bb47476019add9fe4e75cdc0e9abdfc6a9152c6ed4a7dfdc9",
     "src/server/responses_program_execution.cpp": "380807b15050e6504c0d10c780d3e92ea996d09b9265c6a1b5fbabd89abfae1e",
     "src/server/responses_state.cpp": "477d8aeac262e49d0d5cc5ddc28492412d9df74aecbf84ae7921deb1274b5ecb",
     "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
@@ -38,13 +39,13 @@
     "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
     "src/server/tool_result_schema.cpp": "577bc8b842db5d575af90317e85601969c51c82bd4e798f3d3fdf927381fd789",
     "tests/fixtures/file_video/vp9.webm": "c2e669bb549ac13e69dd47f90f4f68c3d1e42ca715a65be5498cf6396161ba05",
-    "tests/server_responses_program_execution_test.cpp": "134ccc5e5334d5532c8d7a444cd4f7303b2a37364c429d1b84ce5d8a967119c4",
+    "tests/server_responses_program_execution_test.cpp": "42416f80007886bb8e52dcabf33975c9c9c4d7de352aa0250a7e2170d9d58e02",
     "tools/serve_audit/check_inventory.py": "3d90677bca552811e1e434e19f3243f55cdfdd34a2a88673f58f4d43636f7419",
-    "tools/serve_audit/inventory.json": "238e73dd194eb6c741f1d81f8fa118b849af9faa99d7786a78ad51991352904e",
+    "tools/serve_audit/inventory.json": "4d1fc2b69232b7575debb4bbacc27b8a414d4a08c781718e85be0bca748a7ffa",
     "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759"
   },
   "artifacts": {
-    "docs/evidence/serve-program-inline-replay-20261220/README.md": "c789f9ae09989e061469e07fbc6810871e98c0894e267e798640cf8250c0361b",
+    "docs/evidence/serve-program-inline-replay-20261220/README.md": "19c9f440dbdef90fc9ed348b29780d85e61ff903d23d322ed76cf8943cd9d4c9",
     "docs/evidence/serve-program-inline-replay-20261220/arguments-link.json": "76a489ecdbd33018f390b5f349131860357e1c618b9589cd14008e02f11f2a60",
     "docs/evidence/serve-program-inline-replay-20261220/count-store-link.json": "b8c272bdfa0d48144651811bebe1c0e2eb032c93c92465712a16b6a44f0d5bcc",
     "docs/evidence/serve-program-inline-replay-20261220/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
@@ -62,9 +63,16 @@
     "docs/evidence/serve-program-inline-replay-20261220/review/parts-link.json": "a9748774d2f0e7ff8f005b8585f5ed512cd71e7397fffc6c26f61a4d8ebd90e5",
     "docs/evidence/serve-program-inline-replay-20261220/review/sources.json.gz": "825fc9ce412e91e7821e76195f46d21eb701e45ca184d61ad7036609694c520e",
     "docs/evidence/serve-program-inline-replay-20261220/review/units-link.json": "8dab74119cd4f1592d2dc0b43557dc78c6af6b83433d4f5cc4032a5acf0da1b7",
+    "docs/evidence/serve-program-inline-replay-20261220/size/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-program-inline-replay-20261220/size/entry.cpp": "aebd38c228e0484d2aef418b8d5e4bfddd0dfb287ffc85119462cac2aed26e5d",
+    "docs/evidence/serve-program-inline-replay-20261220/size/first-link.json": "f8048ec5eb3d9c45dc6231f76e52c364dfe6e9d4bda7131032aa77b1e5bf98cb",
+    "docs/evidence/serve-program-inline-replay-20261220/size/host.json.gz": "fb5219cae1ac53990c26f15546908091cf1069be9c2cb6343f51e12cabd13265",
+    "docs/evidence/serve-program-inline-replay-20261220/size/native.json": "b7fa2c9417d57c3859dadd8e6b09caec5d3c72616fbb1e7239f620dc320517a8",
+    "docs/evidence/serve-program-inline-replay-20261220/size/sources.json.gz": "ca17d5074ea6b514f2bcd14665681166295e3bb9ec590c68dd27c3b14bd74fff",
+    "docs/evidence/serve-program-inline-replay-20261220/size/units-link.json": "de0be1ec5211665b19179e27003da9dcb37ad906dca897e0632ebd509d9a474d",
     "docs/evidence/serve-program-inline-replay-20261220/sources.json.gz": "f0f725ea7e37fa82af3aaa92cc79961d43b6ffb20984450e086d2b557b20945d",
     "docs/evidence/serve-program-inline-replay-20261220/units-link.json": "8a3f7c3b463479d9ad3960eefb10cf09a04367057d597d46a20ccee466c60243",
-    "docs/evidence/serve-program-inline-replay-20261220/verify.py": "5b4aaae77f5a969f8f85c7c9f8e2d9b9079e0e824bf35f24f3e258ffa39ec2fc"
+    "docs/evidence/serve-program-inline-replay-20261220/verify.py": "657ba70efbdbfa69322d4303752c3856b98bb7536e6d263f39d5faafa778093e"
   },
   "verify": "docs/evidence/serve-program-inline-replay-20261220/verify.py"
 }

@@ -689,7 +689,7 @@ Q4T_TEST(responses_program_api_stateless_video_result_binds_child) {
       objects, req,
       "const r=await tools.read({path:'docs/MODEL.md'});"
       "const v=r.find(p=>p.type==='input_video_frames');"
-      "let s;try{s=await tools.read({path:'next'});}catch(e){"
+      "let s;try{s=await tools.read({path:'x'.repeat(131061)});}catch(e){"
       "s=await tools.read({path:'again'});}"
       "text([v.video_frames.length,r[r.length-1].text,s.value].join('/'));");
   auto items = Array(
@@ -710,6 +710,8 @@ Q4T_TEST(responses_program_api_stateless_video_result_binds_child) {
   const auto response = second.PublicResponse();
   const auto& calls = response.GetArray("output")->array;
   Q4T_CHECK(calls.size() == 1 && calls.front().GetString("name") == "read");
+  // The complete JSON argument string, including {"path":""}, is 128 KiB.
+  Q4T_CHECK(calls.front().GetString("arguments").size() == 131072);
   items.array.push_back(calls.front());
   auto answer = Result(first);
   Set(&answer, "call_id", *calls.front().Find("call_id"));
@@ -776,6 +778,12 @@ Q4T_TEST(responses_program_api_stateless_video_result_binds_child) {
   });
   Q4T_CHECK(refused.http_status == 400 &&
             refused.code == "invalid_program_state" && !published);
+  const auto too_large =
+      OutputJson(Object({{"path", String(std::string(131062, 'x'))}}));
+  Q4T_CHECK(too_large.size() == 131073);
+  Set(&changed.array[4], "arguments", String(too_large));
+  Q4T_CHECK(
+      rejected(changed, 400, "invalid_program_state", "input[4].arguments"));
   changed = items;
   auto wrong_id = changed.array[4].GetString("call_id");
   wrong_id.back() = wrong_id.back() == '0' ? '1' : '0';

@@ -11,6 +11,7 @@
 
 #include "object_protocol.h"
 #include "program_shell.h"
+#include "program_vm.h"
 #include "shell_authority.h"
 #include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/file_expansion.h"
@@ -925,6 +926,14 @@ ObjectReply OpenResponsesPrograms(
       } else {
         arguments =
             item.GetString(type == "function_call" ? "arguments" : "input");
+      }
+      if (arguments.size() > detail::kMaxProgramArgumentBytes) {
+        const auto field = shell                     ? ".action"
+                           : patch                   ? ".operation"
+                           : type == "function_call" ? ".arguments"
+                                                     : ".input";
+        return Invalid("Program child argument exceeds byte limit",
+                       path + field);
       }
       auto call = Object(
           {{"key", String(key)},

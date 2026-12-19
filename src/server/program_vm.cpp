@@ -20,7 +20,6 @@ using Clock = std::chrono::steady_clock;
 constexpr size_t kMaxCode = 65536;
 constexpr size_t kMaxCalls = 64;
 constexpr size_t kMaxOutput = 1024 * 1024;
-constexpr size_t kMaxArgument = 128 * 1024;
 constexpr size_t kMaxJobs = 4096;
 
 struct PromiseSlot {
@@ -109,8 +108,9 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
                : JS_JSONStringify(context, argv[0], JS_UNDEFINED, JS_UNDEFINED);
     if (JS_IsException(encoded)) return encoded;
     std::string arguments;
-    const bool valid = JS_IsString(encoded) &&
-                       CopyString(context, encoded, &arguments, kMaxArgument);
+    const bool valid =
+        JS_IsString(encoded) &&
+        CopyString(context, encoded, &arguments, kMaxProgramArgumentBytes);
     JS_FreeValue(context, encoded);
     if (!valid) return Fail(context, "program_argument_limit");
     if (tool.GetString("type") == "shell") {
@@ -119,7 +119,7 @@ JSValue Tool(JSContext* context, JSValueConst, int argc, JSValueConst* argv,
       // CallsContract reports malformed arguments before a child is published.
       if (ParseResponsesShellAction(arguments, &action))
         arguments = OutputJson(action);
-      if (arguments.size() > kMaxArgument)
+      if (arguments.size() > kMaxProgramArgumentBytes)
         return Fail(context, "program_argument_limit");
     }
     const auto ordinal = run.calls.array.size();
@@ -299,7 +299,7 @@ bool Valid(const Json& input) {
   for (const auto& call : calls->array)
     if (!call.IsObject() || !keys.contains(call.GetString("key")) ||
         !call.Find("arguments") || !call.Find("arguments")->IsString() ||
-        call.GetString("arguments").size() > kMaxArgument ||
+        call.GetString("arguments").size() > kMaxProgramArgumentBytes ||
         (call.Has("after_results") &&
          (!call.Find("after_results")->IsNumber() ||
           call.GetNumber("after_results") < 0 ||

@@ -18,7 +18,52 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def size():
+    parent = HERE / 'review'
+    folder = HERE / 'size'
+    host = read(folder / 'host.json.gz')
+    assert read(folder/'device.json') == read(HERE/'device.json') == {k:host[k] for k in ('arch','model')}
+    assert '131073 prepare=200 count=200 run=200 published=1' in host['first']
+    assert '[FAIL] responses_program_api_stateless_video_result_binds_child' in host['first']
+    assert '13 tests, 12 passed, 1 failed, 0 skipped' in host['first']
+    assert (folder/'entry.cpp').read_bytes() == (parent/'entry.cpp').read_bytes()
+    expected = re.findall(r'"(responses_\w+)"', (folder/'entry.cpp').read_text())
+    assert sorted(re.findall(r'^\[PASS\] (\w+)$', host['units'], re.M)) == sorted(expected)
+    assert '13 tests, 13 passed, 0 failed, 0 skipped' in host['units']
+    assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
+    for key, source in host['drivers'].items():
+        compile(source, key, 'exec')
+    old = read(parent/'native.json')
+    new = read(folder/'native.json')
+    assert (new['prior'], new['prior_server'], new['prior_protocol']) == (
+        old['engine'], old['server'], old['protocol'])
+    before, after = [read(p/'sources.json.gz') for p in (parent,folder)]
+    assert set(before) == set(after) and digest(gzip.decompress(
+        (folder/'sources.json.gz').read_bytes())) == new['source_manifest']
+    assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
+    assert set(new['changed']) == {'src/server/program_vm.h', 'src/server/program_vm.cpp',
+                                   'src/server/responses_program.cpp'}
+    for k in new['changed']:
+        assert digest((ROOT/k).read_bytes()) == after[k]
+        if k.endswith('.cpp'):
+            assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in new['objects']
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert new['retained'] == {**old['retained'], 'libq4t_server.a':new['server'],main:new['objects'][main]}
+    test = 'tests/server_responses_program_execution_test.cpp'
+    for label, pin in [('first', old), ('units', new)]:
+        link = read(folder / (label + '-link.json'))
+        assert (link['manifest'], link['engine']) == (pin['source_manifest'], pin['engine'])
+        assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
+        assert set(link['inputs']) == {test, 'entry.cpp'}
+        assert link['inputs']['entry.cpp'] == digest((folder/'entry.cpp').read_bytes())
+        raw = host['intermediate'].encode() if label == 'first' else (ROOT/test).read_bytes()
+        assert link['inputs'][test] == digest(raw)
+    return host['prior']
+
+
 def review(main_base):
+    tested = size().encode()
+    last = read(HERE/'size/native.json')['changed']
     folder = HERE / 'review'
     host = read(folder / 'host.json.gz')
     assert read(folder/'device.json') == read(HERE/'device.json') == {k:host[k] for k in ('arch','model')}
@@ -50,7 +95,8 @@ def review(main_base):
         'src/server/file_expansion.cpp', 'src/server/program_vm.cpp',
         'src/server/responses_execution.cpp', 'src/server/responses_program.cpp'}
     for k in new['changed']:
-        assert digest((ROOT/k).read_bytes()) == after[k]
+        actual = last[k][0] if k in last else digest((ROOT/k).read_bytes())
+        assert actual == after[k]
         if k.endswith('.cpp'):
             assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in new['objects']
     main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
@@ -63,7 +109,7 @@ def review(main_base):
         entry = 'main-entry.cpp' if label == 'base' else 'entry.cpp'
         assert set(link['inputs']) == {test, entry}
         assert link['inputs'][entry] == digest((folder/entry).read_bytes())
-        raw = host['intermediate'].encode() if label != 'units' else (ROOT/test).read_bytes()
+        raw = host['intermediate'].encode() if label != 'units' else tested
         if label == 'parts':
             raw = host['parts_test'].encode()
         assert link['inputs'][test] == digest(raw)
@@ -131,7 +177,7 @@ def verify():
             else:
                 raw = prior if key == test else (HERE/key).read_bytes()
             assert digest(raw) == value
-    print('PASS stateless program result, inline files, count, generation, rejection and stored controls, 11/11 and 13/13 Thor with new uploads, joint limits and caught mismatch')
+    print('PASS stateless program result, inline files, count, generation, rejection and stored controls, 11/11 and 13/13 Thor with new uploads, joint limits and caught mismatch including 128 KiB boundary')
 
 
 if __name__ == '__main__':

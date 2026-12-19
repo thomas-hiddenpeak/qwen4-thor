@@ -59,3 +59,13 @@
 
 [另一次断言失败](review/parts-link.json)原样保留。视频生成元数据与帧组两个片段，
 加首尾文字总共四个。纠正原来按三个片段核对的夹具后，十三项通过。没有修改返回内容。
+
+## 重交参数上限
+
+[#922 复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/922#pullrequestreview-6425796524)
+指出超长参数可能在执行器比较轨迹前就提前结束。保留调用 ID 后将参数改为 131,073 字节，
+[修复前](size/first-link.json)准备、计数和执行均返回 200，发布了错误终态。
+入口与工作进程现共用 128 KiB 参数上限。[实际程序](size/native.json)发出正好 131,072 字节
+的参数，完整重交仍可继续并得到 `6/end/21`。再多一字节时，生成和计数均在准备时返回
+400 并指向 `input[4].arguments`。[最终链接](size/units-link.json)及
+[原始回执](size/host.json.gz)保留十三项通过结果。
