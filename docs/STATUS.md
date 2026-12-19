@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先[核对交接](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)，再按[本轮任务](DELIVERY_QUEUE_2026-12-12.md#本轮协作与接续)和
 [贡献指南](../CONTRIBUTING.md)执行。工作区、执行器状态和正在运行的进程另查现场。
 [SDK 的 beta 恢复](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)已完成 Python 同步 L2，
-[20 个方法的断线处理](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)可离线核对。
+[20 个方法的断线处理](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)可离线核对。重搜向量库可能延长保留期。
 下一步检查整服务内存上限能否覆盖导入、服务器和驱动分配。R07 维护继续暂缓。
 
 ## 查找交付差异与历史

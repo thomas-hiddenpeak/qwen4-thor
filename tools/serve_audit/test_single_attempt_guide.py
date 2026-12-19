@@ -26,7 +26,7 @@ class SingleAttemptGuideTests(unittest.TestCase):
         for version in self.versions:
             rows = guide.select(self.rows, sdk=version)
             self.assertEqual(Counter(r['next_step'] for r in rows), dict(
-                read_status=4, read_visibility=1, unconfirmed=3, no_result_receipt=12))
+                read_status=4, read_visibility=1, read_activity=1, unconfirmed=3, no_result_receipt=11))
             self.assertTrue(all(r['single_attempt_only'] == 'yes' and r['automatic_retry'] == 'no'
                                 for r in rows))
             for row in rows:
@@ -51,6 +51,16 @@ class SingleAttemptGuideTests(unittest.TestCase):
             self.assertEqual(row['next_step'], 'read_visibility')
             self.assertEqual(row['cancelled_status'], '')
 
+    def test_repeated_search_can_extend_retention_even_without_hits(self):
+        store = '/v1/vector_stores/{vector_store_id}'
+        rows = guide.select(self.rows, method='POST', path=store + '/search')
+        self.assertEqual({r['sdk'] for r in rows}, set(self.versions))
+        for row in rows:
+            self.assertEqual((row['next_step'], row['get_target']), ('read_activity', store))
+            self.assertEqual(row['resend_risk'], 'new_search_may_extend_retention')
+            self.assertEqual(row['original_result_receipt'], 'no')
+            self.assertEqual(row['automatic_retry'], 'no')
+
     def test_preserve_parents_and_access(self):
         for row in self.rows:
             if row['next_step'] != 'read_status':
@@ -73,9 +83,10 @@ class SingleAttemptGuideTests(unittest.TestCase):
                 list(guide.classify(altered, self.versions))
 
     def test_no_upload_or_session_get_on_either_package(self):
-        for row in guide.select(self.rows, sdk='python-3.55.1'):
+        for row in self.rows:
+            completed = row['target'] == '/v1/uploads/{upload_id}/complete'
+            self.assertEqual(row['newer_completed_upload_evidence'], guide.files.STAGE if completed else '')
             if row['next_step'] == 'unconfirmed':
-                self.assertEqual(bool(row['newer_upload_receipt_evidence']), '/uploads/' in row['target'])
                 self.assertNotIn(('GET', row['target'].rsplit('/', 1)[0]),
                                  {(r['method'], r['target']) for r in self.index})
         old = bound_record(EVIDENCE, guide.files.STAGE, 'readback.json')

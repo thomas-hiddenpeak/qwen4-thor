@@ -65,16 +65,17 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 | Responses beta 删除 | 同一租户查询 `GET /v1/responses/{response_id}?beta=true`。保留原多代理设置。200 表示仍可见，404 也可能源于权限或原资源不存在 | 新 DELETE 可能删掉可见对象。不要把 404 记作删除成功 |
 | 上传完成或取消 | 无按 Upload ID 的 GET。已知 File ID 时可另行核对文件内容。未确认结果时保留原 ID、有序 `part_ids` 及 MD5 的值或省略状态 | 完成可能发布文件，取消可能丢弃分片。已完成后同参数完成返回原文件，不同参数冲突。重复完成仍是写操作 |
 | ChatKit 会话取消 | 无只读会话查询。保留未决状态，避免记录会话密钥 | 重新取消会使仍有效的会话失效 |
-| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations、向量搜索，以及普通和 beta 的压缩、输入计数 | 这 12 个直接调用没有可查原结果的回执 | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
+| 向量搜索 | 同租户 GET `/v1/vector_stores/{vector_store_id}` 查看 `last_active_at`、`expires_at`。无法证明原搜索成功或查回命中内容 | 重搜会重新执行。即使没有命中也会[更新活动时间](../src/server/vector_search_corpus.cpp)，配置 `expires_after` 时可能[延长保留期](../src/server/vector_stores_internal.cpp) |
+| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执 | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
 
 `sdk_access` 是业务入口，`observed_access` 是本次写入实际使用的入口。`get_history` 只列同版 GET 的历史状态码。
 [540 次离线发送观测](evidence/serve-sdk-beta-recovery-20261219/README.md)未模拟每个写入和后续读取的完整组合。
-六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk-recovery-20261128/requests.json)另列每次调用。
+rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk-recovery-20261128/requests.json)另列每次调用。
 
 **仅限已升级的入口和引擎。** [主备包核对](evidence/serve-file-recovery-20261217/readback.json)显示 rev794 均缺少上传创建回执。
 确认新服务[支持创建回执](SERVE_ACCESS.md#文件和分片丢失响应后的查回)，且首次创建已留键后，
 在有效期内以原键、原创建 JSON 和 `q4t_replay_only=true` 查询 `POST /v1/uploads`。
-核对原 Upload ID、当前状态和已完成文件。该状态不能证明调用者提交的分片顺序。
+核对原 Upload ID、当前状态和已完成文件。离线表的 `newer_completed_upload_evidence` 仅指这项新版观测。该状态不能证明调用者提交的分片顺序。
 [实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。取消后的同类组合仍需另验。
 没有为 `complete` 或 `cancel` 增加回执。混用旧包、回退或能力不明时停用此查询。
 离线工具随仓库交付，停用时仍可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。独立客户端包不含该工具，也不会改变服务端能力。
