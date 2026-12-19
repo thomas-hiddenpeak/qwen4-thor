@@ -232,17 +232,25 @@ std::string BatchBinding(std::string_view row, const std::string& id,
 // each eligible output to the frozen row. A shortcut can be recognized only
 // after opening the raw bytes, so include local parts too. No fetch or file
 // read here, even when a later call still has to prove an earlier result.
-ObjectReply BatchFetchProof(const Json& inputs,
+ObjectReply BatchFetchProof(const Json& inputs, const Json& history,
                             const std::vector<Candidate>& candidates,
                             const FileFetchOptions& options,
                             std::set<std::string>* parts, std::string* proof) {
   const auto* own = inputs.GetArray("own_input");
   if (!own) return Invalid();
+  // A complete resubmission also owns historical results. A program's
+  // last result has no later child to stage it during proof. It cannot
+  // authorize a new download once that program has ended.
+  std::set<std::string> ended;
+  for (const auto& item : history.array)
+    if (item.GetString("type") == "program_output")
+      ended.insert(item.GetString("call_id"));
   std::set<std::string> outputs;
   for (const auto& item : own->array) {
     const auto type = item.GetString("type");
     const auto* caller = item.Find("caller");
     if (caller && caller->GetString("type") == "program" &&
+        !ended.contains(caller->GetString("caller_id")) &&
         (type == "function_call_output" || type == "custom_tool_call_output"))
       outputs.insert(item.GetString("id"));
   }
@@ -472,7 +480,8 @@ ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
                      options_.max_files, &candidates);
   if (!reply.ok()) return reply;
   std::string proof;
-  reply = BatchFetchProof(*inputs, candidates, options_.fetch, nullptr, &proof);
+  reply = BatchFetchProof(*inputs, items, candidates, options_.fetch, nullptr,
+                          &proof);
   if (!reply.ok()) return reply;
   Set(inputs, "batch_fetch_sha256", String(std::move(proof)));
   const auto row_sha256 = inputs->GetString("batch_row_sha256");
@@ -551,7 +560,8 @@ ObjectReply FileExpansion::RestoreBatchSources(const Json& inputs,
   if (inputs.Has("batch_fetch_sha256")) {
     std::set<std::string> parts;
     std::string proof;
-    reply = BatchFetchProof(inputs, candidates, options_.fetch, &parts, &proof);
+    reply = BatchFetchProof(inputs, items, candidates, options_.fetch, &parts,
+                            &proof);
     if (!reply.ok()) return reply;
     if (proof == inputs.GetString("batch_fetch_sha256"))
       batch_fetch_parts_ = std::move(parts);

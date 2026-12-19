@@ -107,7 +107,10 @@ def run(port, ca, keys, model, out, get, proc, ingress, first):
         data['input'][-1]['output']=[dict(type='input_file',file_id=fid)]
         anchor=dict(model=model,store=False,reasoning={'effort':'none'},temperature=0,max_output_tokens=16,
                     input='Return just the integer 42. Do not include any labels, punctuation or explanation.')
-        entries={'anchor':anchor,'wrong':wrong,'foreground':url_result('/foreground.txt',False),
+        ended=url_result('/ended.txt',False)
+        ended['input'].append(only(previous('replay'),'program_output'))
+        ended['input'].append(dict(role='user',content='Continue.'))
+        entries={'anchor':anchor,'wrong':wrong,'ended':ended,'foreground':url_result('/foreground.txt',False),
                  'shortcut':data,'background':url_result('/background.txt',True)}
         lines=''.join(json.dumps(dict(custom_id=k,method='POST',url=api,body=v),separators=(',',':'))+'\n'
                       for k,v in entries.items())
@@ -133,7 +136,7 @@ def run(port, ca, keys, model, out, get, proc, ingress, first):
             if now['batch_admitted_total']!=1 or now['batch_reserved_tokens']:continue
             observed=call('wait1',target)
             assert observed['status']=='in_progress'
-            assert observed['request_counts']==dict(total=5,completed=1,failed=0)
+            assert observed['request_counts']==dict(total=6,completed=1,failed=0)
             result['waiting'].append(dict(rate_waiting=waiting['rate_waiting'],
                 rate_deferrals=waiting['rate_deferrals'],revision=cfg['current_client_policy']['revision']))
             break
@@ -165,9 +168,10 @@ def run(port, ca, keys, model, out, get, proc, ingress, first):
             for row in rows:
                 assert row['custom_id'] not in all_rows
                 all_rows[row['custom_id']]=row
-    assert set(all_rows)=={'anchor','wrong','foreground','shortcut','background'}
-    assert done['request_counts']==dict(total=5,completed=3,failed=2)
+    assert set(all_rows)=={'anchor','wrong','ended','foreground','shortcut','background'}
+    assert done['request_counts']==dict(total=6,completed=3,failed=3)
     for k,status,code,param in [('wrong',400,'invalid_program_state','input[6]'),
+                                ('ended',400,'invalid_program_state','input[7].output[0].file_url'),
                                 ('shortcut',403,'file_fetch_target_denied','input[7].output[0].file_id')]:
         error=all_rows[k]['response']
         assert error['status_code']==status
@@ -185,12 +189,12 @@ def run(port, ca, keys, model, out, get, proc, ingress, first):
     background=all_rows['background']['response']['body']
     assert call('read',api+'/'+background['id'])['output']==background['output']
     call('foreign',api+'/'+background['id'],status=404,owner='beta')
-    assert after['batch_admitted_total']==4 and not after['batch_reserved_tokens']
-    assert after['batch_settled_tokens_total']==2*1414+(445+170)+(441+117)
-    assert done['usage']['input_tokens']==87+2*1224+445+441
-    assert done['usage']['output_tokens']==3+2*190+170+117
+    assert after['batch_admitted_total']==5 and not after['batch_reserved_tokens']
+    assert after['batch_settled_tokens_total']==2*1414+(445+170)+2*(441+117)
+    assert done['usage']['input_tokens']==87+2*1224+445+2*441
+    assert done['usage']['output_tokens']==3+2*190+170+2*117
     assert all(not v for k,v in after.items() if not k.startswith('batch_'))
-    assert done['usage']['total_tokens']==after['batch_settled_tokens_total']+old['counts']['waiting1']['batch_settled_tokens_total']==4091
+    assert done['usage']['total_tokens']==after['batch_settled_tokens_total']+old['counts']['waiting1']['batch_settled_tokens_total']==4649
     result['status']='PASS'
     snapshot()
     return result

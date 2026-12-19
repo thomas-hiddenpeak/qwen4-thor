@@ -16,6 +16,7 @@
 #include "q4t/server/agent_session.h"
 #include "q4t/server/batch_preparation.h"
 #include "q4t/server/batch_validation.h"
+#include "q4t/server/chat_protocol_identity.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/prompt_registry.h"
@@ -1389,6 +1390,15 @@ Q4T_TEST(responses_program_api_batch_remote_after_proof) {
   Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
   items.array.push_back(intermediate.GetArray("output")->array.at(0));
   items.array.push_back(SheetAnswer(first, intermediate));
+  Set(&req, "input", items);
+  Json finished;
+  ResponsesExecution terminal(objects);
+  Q4T_CHECK(Ok(terminal.Prepare(req, config, Access(), 46)) &&
+            Ok(terminal.NextFileSheet(config, &step)) &&
+            Ok(terminal.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                          config)) &&
+            FinishSheetProgram(terminal, false, &finished));
+  const auto other = Pending(objects);
   Q4T_CHECK(q4t::io::EncodeBase64(
       R"({"url":"https://docs.google.com/document/d/fixture/edit"})", 1024,
       &shortcut));
@@ -1470,6 +1480,71 @@ Q4T_TEST(responses_program_api_batch_remote_after_proof) {
               rejected.value.GetString("param") ==
                   std::string("input[3].output[0].") + field);
     BatchPreparation(objects).Published(access, &batch, false);
+    // This last result has no later child to bind it. A terminal program
+    // must never authorize downloading it, even next to a live program.
+    for (int mode : {0, 1, 2, 3, 4}) {
+      auto closed = items;
+      // Exercise a real authenticated fixture whose continuation expired
+      // before the row was restored. Terminal history remains readable.
+      if (mode >= 3) {
+        auto& parent = closed.array[1];
+        const StateCipherBinding binding{
+            config.model,
+            Digest(std::string(identity::kTemplateReference) + ':' +
+                   identity::kRenderer),
+            "responses.program.v1", parent.GetString("id")};
+        StateCipher cipher(objects);
+        std::string plain, sealed;
+        Q4T_CHECK(Ok(cipher.Open(parent.GetString("fingerprint"), binding,
+                                 Access(), &plain)));
+        auto payload = Parse(plain);
+        Set(&payload, "expires_at", Number(1));
+        Q4T_CHECK(
+            Ok(cipher.Seal(OutputJson(payload), binding, Access(), &sealed)));
+        Set(&parent, "fingerprint", String(sealed));
+      }
+      if (mode != 3) {
+        closed.array.push_back(finished.GetArray("output")->array.at(0));
+        if (mode == 1)
+          Set(&closed.array.back(), "status", String("incomplete"));
+        closed.array.push_back(Object(
+            {{"role", String("user")}, {"content", String("Continue")}}));
+      }
+      if (mode == 2) {
+        for (const auto& value : other.GetArray("output")->array)
+          closed.array.push_back(value);
+        closed.array.push_back(Result(other));
+      }
+      Set(&row.body, "input", closed);
+      BatchPreparedInput old;
+      Q4T_CHECK(Ok(BatchPreparation(objects).Prepare(
+          access, "batch_ended", "/v1/responses", row, config, &old)));
+      auto saved = old.inline_input;
+      if (saved.IsNull()) {
+        const auto record =
+            Object({{"input_snapshots",
+                     Array({Object(
+                         {{"snapshot", InputSnapshotReference(old.reference)},
+                          {"binding_sha256", String(old.binding_sha256)}})})}});
+        Q4T_CHECK(Ok(BatchPreparation(objects).Read(
+            access, "batch_ended", "/v1/responses", row, record, &saved)));
+      }
+      ResponsesExecution restored(objects);
+      Q4T_CHECK(Ok(restored.RestoreInputs(saved, config, Access(), 46, nullptr,
+                                          &row.body)) &&
+                restored.PendingProgramReplay() &&
+                Ok(restored.NextFileSheet(config, &step)));
+      const auto result = restored.CompleteFileSheet(step, kProgramSheet,
+                                                     "stop", 237, 22, config);
+      const auto expected = mode == 3 ? "input[1].fingerprint" : param;
+      if (result.http_status != 400 ||
+          result.value.GetString("param") != expected)
+        Ok(result);
+      Q4T_CHECK(result.http_status == 400 &&
+                result.code == "invalid_program_state" &&
+                result.value.GetString("param") == expected);
+      BatchPreparation(objects).Published(access, &old, false);
+    }
   }
   return true;
 }

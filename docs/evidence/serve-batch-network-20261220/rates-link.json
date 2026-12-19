@@ -1,8 +1,8 @@
 {
-  "manifest": "8353f135d0fe5eb1006f35fe58e9da7359138701b0bc5a3618df7999687e7b80",
-  "engine": "297ed62fac80da95830e76bf472ecde872df96de8ade4162b499c797d3067597",
+  "manifest": "fe15dd6a7d7a07b7df0b21bc0db9799c7e214854b4de7d8e621c3bcf60225a63",
+  "engine": "20fad3df4a9d48571cdb61dfe4200c524cd001494785c7c46c1f4d116b646e54",
   "linked": {
-    "libq4t_server.a": "cfd5916bd91ebd34f4db8091122dfa154e092525f21c5a1725960fc208b2daf4",
+    "libq4t_server.a": "1344f02d48e535f515c4e403256a458e17dd990978543ada962f1a63d191a337",
     "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
     "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
     "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
@@ -21,5 +21,5 @@
     "rates.cpp": "9c64636da46bf381453c1d045a5301099e1910a2e94257d59d7c6ca478517914",
     "tests/server_file_source_test.cpp": "83e7a13e7777fec07f83a9948940d37e8b654df1b20fe6584e25a198a97d39af"
   },
-  "binary": "aa58f72a5e06e53fc75fe6b971e1c6d706c5ed282a9f3b89ef7de45660d2ecf7"
+  "binary": "8cc1c8b1d8e298931608903bae041b5c0d8abea982554ea7d16193c0aa6dba63"
 }

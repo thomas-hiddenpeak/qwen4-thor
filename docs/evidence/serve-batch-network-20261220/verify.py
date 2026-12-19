@@ -29,7 +29,7 @@ def verify():
     assert len(a)==len(b)==1157 and a.keys()==b.keys()
     assert sha(gzip.decompress((HERE/'sources.json.gz').read_bytes()))==new['source_manifest']
     assert new['changed']=={k:[v,b[k]] for k,v in a.items() if v!=b[k]}
-    assert len(new['objects'])==129 and set(new['changed'])==set(["include/q4t/server/file_expansion.h","src/server/file_expansion.cpp","src/server/responses_execution_inputs.cpp"])
+    assert len(new['objects'])==129 and set(new['changed'])==set(["include/q4t/server/file_expansion.h","src/server/file_expansion.cpp","src/server/responses_execution_inputs.cpp","src/server/responses_execution.cpp"])
     for k,(before,after) in new['changed'].items():
         assert a[k]==before and sha((ROOT/k).read_bytes())==after
         if k.endswith('.cpp'):
@@ -75,12 +75,35 @@ def verify():
     assert '!batch.inline_input.IsNull()' in embedded['embedded.log']
     assert '400 invalid_program_state input[5].output[0].file_url' in host['first']
     print('PASS fixture correction, previous replay rejection, 21 program and 7 file source cases')
+    r=read(HERE/'review.json.gz')
+    previous=r['native.json']
+    ended=r['ended_native']
+    assert {k for k,v in r['sources.json.gz'].items() if b[k]!=v}=={'src/server/responses_execution.cpp','src/server/file_expansion.cpp'}
+    assert {k for k,v in r['ended_sources'].items() if b[k]!=v}=={'src/server/responses_execution.cpp'}
+    assert r['expired']['code']==(ROOT/program).read_text()
+    for name,pin in [('before',previous),('ended',ended),('expired',ended)]:
+        stage=r[name]
+        link=stage['link']
+        assert link['engine']==pin['engine'] and link['manifest']==pin['source_manifest']
+        assert link['inputs'][program]==sha(stage['code'].encode())
+        assert all(v==pin['retained'][k] for k,v in link['linked'].items())
+        log=stage['log']
+        if name=='ended':
+            assert '21 tests, 21 passed, 0 failed, 0 skipped' in log
+        else:
+            assert '21 tests, 20 passed, 1 failed, 0 skipped' in log
+            assert '[FAIL] '+failure in log
+            assert '403 file_fetch_target_denied input[5].output[0].file_url' in log
+    check_device(previous,ingress,baseline,r)
     check_device(new,ingress,baseline)
 
 
-def check_device(new,ingress,baseline):
-    before,after=read(HERE/'https.json.gz')
-    lock=read(HERE/'lease.json')
+def check_device(new,ingress,baseline,previous=None):
+    def artifact(k):
+        return previous[k] if previous else read(HERE/k)
+    extended=previous is None
+    before,after=artifact('https.json.gz')
+    lock=artifact('lease.json')
     assert lock['status']=='COMPLETED' and lock['child_returncode']==0
     assert lock['lease_inherited_by_child'] and lock['compute_backend']=='nvml'
     session=lock['nvml_session']
@@ -135,7 +158,7 @@ def check_device(new,ingress,baseline):
         total+=len(wire)
         result.append(wire)
     x,y=result
-    counts=read(HERE/'counts.json')
+    counts=artifact('counts.json')
     start,stop,closed=counts['steps']
     assert start==dict(role='before',connections=0,requests=[])
     expected=['GET /foreground.txt HTTP/1.1','GET /background.txt HTTP/1.1']
@@ -143,14 +166,14 @@ def check_device(new,ingress,baseline):
     assert closed==dict(stop,role='closed') and fetch['ports']==[counts['port']]
     assert before['result']['pid']!=after['result']['pid']
     assert before['business']['pending_id']==after['business']['pending_id']==x['batch']['id']
-    assert x['wait1']['request_counts']==dict(total=5,completed=1,failed=0)
+    assert x['wait1']['request_counts']==dict(total=5+extended,completed=1,failed=0)
     assert x['wait1']['status']=='in_progress' and before['business']['waiting'][0]['rate_waiting']==1
     assert x['remove']['deleted'] and x['upload']['id']==x['remove']['id']
     assert x['upload']['filename']=='proof.gdoc'
     doc=json.loads(before['messages']['upload'][0])['content']
     assert json.loads(doc)=={'url':'https://docs.google.com/document/d/q4tapproved/edit'}
     raw=json.loads(before['messages']['input'][0])
-    assert [r['custom_id'] for r in raw]==['anchor','wrong','foreground','shortcut','background']
+    assert [r['custom_id'] for r in raw]==['anchor','wrong']+(['ended'] if extended else [])+['foreground','shortcut','background']
     for row in raw[1:]:
         body=row['body']
         key=row['custom_id']
@@ -168,9 +191,16 @@ def check_device(new,ingress,baseline):
     polls=[rec for rec in after['business']['requests'] if rec['name'].startswith('poll')]
     assert all(p['path']==target for p in polls)
     end=y[polls[-1]['name']]
-    assert end['status']=='completed' and end['request_counts']==dict(total=5,completed=3,failed=2)
+    assert end['status']=='completed' and end['request_counts']==dict(total=5+extended,completed=3,failed=2+extended)
     rows={row['custom_id']:row['response'] for row in y['output']+y['errors']}
-    assert len(rows)==5 and len(y['output'])==3 and len(y['errors'])==2
+    assert len(rows)==5+extended and len(y['output'])==3 and len(y['errors'])==2+extended
+    if extended:
+        ended=raw[2]['body']['input']
+        assert ended[8]['type']=='program_output' and ended[8]['status']=='completed'
+        assert ended[8]['call_id']==ended[3]['call_id']==ended[7]['caller']['caller_id']
+        assert rows['ended']['status_code']==400
+        error=rows['ended']['body']['error']
+        assert error['code']=='invalid_program_state' and error['param']=='input[7].output[0].file_url'
     for name,status,code,param in [('wrong',400,'invalid_program_state','input[6]'),
                                   ('shortcut',403,'file_fetch_target_denied','input[7].output[0].file_id')]:
         error=rows[name]['body']['error']
@@ -186,19 +216,20 @@ def check_device(new,ingress,baseline):
     assert y['read']['output']==rows['background']['body']['output']
     a=before['business']['counts']['waiting1']
     b=after['business']['counts']['finish']
-    assert a['batch_admitted_total']==1 and b['batch_admitted_total']==4
+    assert a['batch_admitted_total']==1 and b['batch_admitted_total']==4+extended
     assert a['batch_reserved_tokens']==b['batch_reserved_tokens']==0
-    assert a['batch_settled_tokens_total']==90 and b['batch_settled_tokens_total']==2*1414+(445+170)+(441+117)
-    assert end['usage']['total_tokens']==a['batch_settled_tokens_total']+b['batch_settled_tokens_total']==4091
-    assert end['usage']['input_tokens']==87+2*1224+445+441
-    assert end['usage']['output_tokens']==3+2*190+170+117
+    assert a['batch_settled_tokens_total']==90 and b['batch_settled_tokens_total']==2*1414+(445+170)+(1+extended)*(441+117)
+    assert end['usage']['total_tokens']==a['batch_settled_tokens_total']+b['batch_settled_tokens_total']==4091+extended*558
+    assert end['usage']['input_tokens']==87+2*1224+445+(1+extended)*441
+    assert end['usage']['output_tokens']==3+2*190+170+(1+extended)*117
     failed=read(HERE/'initial.json.gz')
     assert failed['lease']['status']=='COMMAND_FAILED' and failed['model_exit']==0
     assert 'AssertionError' in failed['failure'] and '2*1414+2*615' in failed['script']
-    assert failed['batch']['usage']==end['usage'] and failed['totals']==b
+    if not extended:
+        assert failed['batch']['usage']==end['usage'] and failed['totals']==b
     assert failed['counts']['steps'][-1]==closed
     print('PASS 0 source connections at validation, two verified fetches, 2 model processes,',
-          total, 'HTTPS calls and 4091 Batch tokens')
+          total, 'HTTPS calls and',end['usage']['total_tokens'],'Batch tokens')
 
 
 if __name__=='__main__':

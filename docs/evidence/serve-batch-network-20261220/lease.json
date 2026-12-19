@@ -21,22 +21,22 @@
       "pids": null,
       "worker_lifetime": "lease",
       "operation": "shutdown",
-      "worker_pid": 3111743,
-      "request_id": "c849eff444cb9d386bcf4e2f956be3a9",
+      "worker_pid": 3121336,
+      "request_id": "6fc33ad37ad0ea1a6a9fddeb553bcb6c",
       "api_calls": [
         "shutdown"
       ],
-      "seconds": 0.002329733222723007
+      "seconds": 0.006681519560515881
     },
-    "worker_pid": 3111743,
+    "worker_pid": 3121336,
     "worker_returncode": 0,
     "worker_reaped": true,
-    "queries": 117,
-    "completed_queries": 117
+    "queries": 133,
+    "completed_queries": 133
   },
   "finished": {
-    "utc": "2026-12-19T21:51:23.441788+00:00",
-    "monotonic": 5907165.958665876,
-    "pid": 3111741
+    "utc": "2026-12-19T22:00:38.978960+00:00",
+    "monotonic": 5907721.495837959,
+    "pid": 3121334
   }
 }
