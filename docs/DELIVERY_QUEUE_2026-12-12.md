@@ -41,17 +41,29 @@
 
 **可部署范围**　rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包均支持写入结果查回、程序工具调用方约束和新版挂起状态。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
 
-原生 TLS、独立密钥、Chat、Responses、工具回填与同机回退可用。rev794 主备包无法识别会话删除的重试。删除会话或会话条目时须禁用 SDK 和代理的自动重试。Python 可用 `client.with_options(max_retries=0)`，Node 可用 `client.withOptions({maxRetries: 0})`。任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户读取当前状态，协调并发写入后再决定是否发起新删除。
+**写操作只发送一次。** rev794 主备包无法识别会话删除等操作的重试。写入时关闭 SDK 和代理的自动重试，
+同时关闭 HTTP 自动跳转。仅把重试上限设为零仍可能在 307 或 308 后重复发送。
+可用[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，每次操作使用新副本，
+直接请求最终地址。[六版 SDK 对照](evidence/serve-sdk-single-write-20261218/README.md)
+任何版本遇到中断或 `409 stored_write_outcome_unknown` 都要先按原租户核对结果，协调并发写入后再决定下一步。
 
 主备包的七个 Chat 和 Responses 客户端文件与独立包 `4a8a30dfd0f3` 一致。服务源码取自 `9d895dd79`，管理程序固定在 `389545e93`。下一次综合发行未排期。
 
 231 个方法中，217 个成功码声明与参考完全一致。另有两项 Evals 创建首次返回 201，凭原键查回返回 200。12 个媒体及来源方法仍待后端，不能从声明推断所有业务兼容。私有供应商、R07 冷启动、R08 物理内存硬上限、R09 宿主重启、语音听感和用户长稳保留。语法单步超时仍待自然复现，保留 2 秒上限和原始 503。
 
-**需要更新服务包的场景**　需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。删除会话、删除会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)及[写入 Agent 会话](evidence/serve-agent-session-retry-20261218/README.md)须关闭 SDK 与代理的自动重试。[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)也有相同限制。[向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)也须关闭自动重试。[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)同样适用。[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)同样适用。[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)也须关闭写重试。依赖这些新保护的部署需等待下次综合发行。
+**需要更新服务包的场景**　需要 Chat 历史标识或条件读写，或需要查回文件、上传会话和分片创建结果时，须等到下次综合发行完成相应的存储验收。使用 rev794 时每次生成分配新的完成 ID。以下场景均按上文关闭自动重试和跳转。
 
-设备包还需核对文件与图片的存入前检查、向量页面和检索的共享内存准入、
-[录音来源与音轨选择](evidence/serve-audio-source-routing-20261218/README.md)。
-依赖[单段拒答和语音引用](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)的用户请先核对旧包限制。
+* 删除会话或会话条目、[Agent 会话与工件删除、工作区写入](evidence/serve-agent-workspace-retry-20261218/README.md)、[Agent 会话写入](evidence/serve-agent-session-retry-20261218/README.md)及[另 40 项应用写入](evidence/serve-application-write-guard-20261218/README.md)。
+* [向量库、文件关联和批次创建](evidence/serve-vector-write-retry-20261218/README.md)、[技能和容器写入及文件删除](evidence/serve-file-resource-retry-20261218/README.md)、[会话、通话与资源写入](evidence/serve-session-write-retry-20261218/README.md)、[ChatKit 浏览器与直接上传](evidence/serve-chatkit-browser-retry-20261218/README.md)。
+
+依赖这些新保护的部署需等待下次综合发行。
+
+**使用 rev794 的输入与资源限制**
+
+* 向 Responses 或会话写入前，客户端先[核对文件和图片来源](evidence/serve-response-media-sources-20261218/README.md)。
+* 限制[向量库分页量](evidence/serve-vector-page-memory-20261218/README.md)、[语料规模和并发检索数](evidence/serve-vector-search-memory-20261218/README.md)，内存余量低时暂缓导入。
+* 使用[无前置标签的录音](evidence/serve-audio-source-routing-20261218/README.md)，转录视频前确认音轨，避开 Matroska 和 Ogg 中的 FLAC。
+  [单段拒答和语音引用](SDK_METHOD_COMPATIBILITY.md#使用已有语音回答续聊)须避免把引用位置套到另一段转写。
 
 ## 已核验的源码与独立客户端
 
