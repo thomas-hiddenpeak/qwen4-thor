@@ -42,7 +42,7 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-structured-phase-20261219/README.md) `0e56b7ab04a1` 区分过程更新与结构化回答，
+**当前独立客户端**　[新包](evidence/serve-structured-phase-20261219/README.md) `259d2e7fea06` 区分过程更新与结构化回答，
 可按原记录[核对会话追加回执](evidence/serve-original-result-recovery-20261219/README.md)，
 保留[中断前后的 MCP 与托管工具结果核对](evidence/serve-mcp-interrupted-20261219/README.md)、
 保留[失败前已见消息](evidence/serve-failed-messages-20261219/README.md)、

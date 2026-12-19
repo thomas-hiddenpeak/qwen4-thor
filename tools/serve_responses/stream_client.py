@@ -365,6 +365,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
         seen = set()
         for item in output:
             identifier = _field(item, 'id')
+            if (_field(item, 'type') == 'message' and _progress_has(item, 'id')
+                    and not _short_text(identifier, 1024)):
+                raise ResponseStreamProtocolError('Invalid message ID', response_id)
             if isinstance(identifier, str):
                 if identifier in seen:
                     raise ResponseStreamProtocolError('Duplicate output item ID', response_id)

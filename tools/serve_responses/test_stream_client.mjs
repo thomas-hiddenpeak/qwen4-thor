@@ -2225,6 +2225,14 @@ test('projected phase obeys the output limit', () => {
   assert.throws(() => responseStructuredText({ ...response, output: [...rows, final] }, { request }), /output limit/);
 });
 
+test('projected phase rejects malformed message IDs', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  for (const id of [null, 7, true, {}, [], '', '汉'.repeat(342), '\ud800']) {
+    const output = ['commentary', 'final_answer'].map(phase => ({ ...response.output[0], id, phase }));
+    assert.throws(() => responseStructuredText({ ...response, output }, { request }), /message ID/);
+  }
+});
+
 test('visible response times have numeric types', () => {
   const { response } = structuredFixture('{}');
   for (const value of ['1', true, {}, [], Infinity, NaN]) {

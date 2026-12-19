@@ -47,7 +47,7 @@ def step(directory, operation, action):
     source._read_revision = once
     if action in ('cut', 'v2-cut'):
         record.cut = 2
-    if action in ('terminal', 'get', 'append', 'tear'):
+    if action in ('terminal', 'get', 'append', 'tear', 'note'):
         note['phase'] = 'commentary'
     if action == 'terminal':
         original_events = record.events
@@ -83,6 +83,9 @@ def step(directory, operation, action):
         state = 'damaged'
     except BlockingIOError:
         state = 'busy'
+    except ValueError as exc:
+        assert action == 'note' and 'pinned publication' in str(exc)
+        state = 'rejected'
     else:
         state = result['publication_revision']
         assert result['response_id'] == record.answer['id']
@@ -99,6 +102,8 @@ def observe(directory):
             'late-terminal': ['terminal', 'busy', 'change', 'append', 'local'],
             'late-get': ['cut', 'get', 'change', 'append', 'local'],
             'partial': ['cut', 'tear', 'append'],
+            'truncated': ['cut', 'note', 'change'],
+            'upgraded-missing': ['v2-cut', 'note', 'change'],
             'legacy': ['v2-cut', 'recover', 'local'],
             'legacy-proof': ['v2-success', 'local'],
         }.items():
@@ -109,6 +114,13 @@ def observe(directory):
             result[label] = rows
             previous = {}
             for action in steps:
+                if action == 'change' and label in ('truncated', 'upgraded-missing'):
+                    assert (root / 'answer-tip').is_file() and not (root / 'final').exists()
+                    path = root / 'answer-history'
+                    if label == 'truncated':
+                        path.write_bytes(path.read_bytes()[:32])
+                    else:
+                        path.unlink()
                 cmd = [sys.executable, '-IB', __file__, directory, operation, action]
                 if action == 'busy':
                     with store.lock(root / 'intent'):

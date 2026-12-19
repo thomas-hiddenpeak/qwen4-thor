@@ -267,7 +267,8 @@ class ResponsesReleaseLookup:
                 create_answer = False
             else:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-id",
-                                                   root / "answer-events", root / "answer-history")):
+                                                   root / "answer-events", root / "answer-history",
+                                                   root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = self._turn(intent["call"], capabilities, create=start)
@@ -276,7 +277,7 @@ class ResponsesReleaseLookup:
                 create_answer = True
             log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"])
             history = _AnswerHistory(root, saved["answer"])
-            if version != "responses-release-v3" and not os.path.lexists(history.path):
+            if version != "responses-release-v3" and not history.exists():
                 # No evidence for terminal-only fields prior to upgrading.
                 history.create()
             history.restore()
@@ -437,8 +438,23 @@ class _AnswerHistory(_EventLog):
 
     def __init__(self, root, operation):
         super().__init__(root / "answer-history", ["answer-history", operation])
+        self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
         self.rid = self.prefix = None
         self.count = -1
+
+    def exists(self):
+        return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
+
+    def _commit(self, record):
+        # A clean cut at an earlier frame also passes the chain check. Reserve
+        # the new tip before appending, then publish it after the log sync.
+        _save(self.pending, dict(size=self.size + len(record), digest=record[4:36].hex()))
+        self._append(record)
+        self._publish()
+
+    def _publish(self):
+        os.replace(self.pending, self.tip)
+        store.sync(self.path.parent)
 
     def restore(self):
         for frame in self.frames(for_append=True):
@@ -450,6 +466,14 @@ class _AnswerHistory(_EventLog):
                     or not re.fullmatch("[0-9a-f]{64}", prefix)):
                 raise UnresolvedRead("invalid answer history")
             self.rid, self.count, self.prefix = rid, count, prefix
+        expected = dict(size=self.size, digest=self.digest.hex())
+        if os.path.lexists(self.pending):
+            if self.rid is None or _load(self.pending) != expected:
+                raise UnresolvedRead("interrupted answer history commit")
+            self._publish()
+        elif self.rid is not None or os.path.lexists(self.tip):
+            if not os.path.lexists(self.tip) or _load(self.tip) != expected:
+                raise UnresolvedRead("missing or mismatched answer history tip")
 
     def observe(self, reply):
         rid, output = reply["id"], reply["output"]

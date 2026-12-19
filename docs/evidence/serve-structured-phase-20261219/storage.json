@@ -127,6 +127,74 @@
       42
     ]
   ],
+  "truncated": [
+    [
+      "cut",
+      [
+        "cut",
+        [
+          "call-create",
+          "answer-create"
+        ]
+      ],
+      false,
+      32
+    ],
+    [
+      "note",
+      [
+        "rejected",
+        [
+          "answer-get"
+        ]
+      ],
+      false,
+      200
+    ],
+    [
+      "change",
+      [
+        "damaged",
+        []
+      ],
+      false,
+      32
+    ]
+  ],
+  "upgraded-missing": [
+    [
+      "v2-cut",
+      [
+        "cut",
+        [
+          "call-create",
+          "answer-create"
+        ]
+      ],
+      false,
+      null
+    ],
+    [
+      "note",
+      [
+        "rejected",
+        [
+          "answer-get"
+        ]
+      ],
+      false,
+      200
+    ],
+    [
+      "change",
+      [
+        "damaged",
+        []
+      ],
+      false,
+      null
+    ]
+  ],
   "legacy": [
     [
       "v2-cut",

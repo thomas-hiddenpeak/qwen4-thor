@@ -2082,6 +2082,18 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'output limit'):
             response_structured_text(dict(resource, output=rows + [final]), request=self.request)
 
+    def test_projected_phase_rejects_malformed_message_ids(self):
+        resource = self.response('{"n":7}')
+        for identifier in (None, 7, True, {}, [], '', '汉' * 342, '\ud800'):
+            item = dict(resource['output'][0], id=identifier)
+            rows = [dict(item, phase='commentary'), dict(item, phase='final_answer')]
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'message ID'):
+                response_structured_text(dict(resource, output=rows), request=self.request)
+        projected = SimpleNamespace(**dict(resource['output'][0], id=None, phase='final_answer'),
+                                    model_fields_set={'type', 'phase', 'content'})
+        self.assertEqual(response_structured_text(
+            dict(resource, output=[projected]), request=self.request), '{"n":7}')
+
     def test_visible_response_times_have_numeric_types(self):
         for value in ('1', True, {}, [], float('inf'), float('nan')):
             for key in ('created_at', 'completed_at'):

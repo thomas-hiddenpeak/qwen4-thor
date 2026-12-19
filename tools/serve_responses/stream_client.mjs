@@ -281,6 +281,9 @@ function checkContext(resource, id, context, snapshot = false) {
     }
     const seen = new Set();
     for (const item of resource.output) {
+      if (item?.type === 'message' && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
+        throw new ResponseStreamProtocolError('Invalid message ID', id);
+      }
       if (typeof item?.id === 'string') {
         if (seen.has(item.id)) throw new ResponseStreamProtocolError('Duplicate output item ID', id);
         seen.add(item.id);

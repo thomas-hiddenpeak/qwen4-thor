@@ -588,11 +588,15 @@ class ResponsesRecoveryTests(unittest.TestCase):
         path.unlink()
         with self.assertRaises(lookup.UnresolvedRead):
             self.resume()
-        for bad in (b"", history[:-1], history + b"!", b"x" * 32 + history[32:]):
+        for bad in (b"", history[:32], history[:-1], history + b"!", b"x" * 32 + history[32:]):
             store.write_new(path, bad)
             with self.assertRaises(lookup.UnresolvedRead):
                 self.resume()
             path.unlink()
+        store.write_new(path, history)
+        (self.root / "answer-tip").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
         self.assertEqual(len(self.api.requests), 2)
         self.assertFalse((self.root / "final").exists())
         self.read.assert_called_once()
@@ -620,6 +624,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
         final.unlink()
         lookup._save(final, receipt)
         (self.root / "answer-history").unlink()
+        (self.root / "answer-tip").unlink()
         self.assertEqual(self.resume(), proof)
         self.assertFalse((self.root / "answer-history").exists())
         self.assertEqual(len(self.api.requests), 3)

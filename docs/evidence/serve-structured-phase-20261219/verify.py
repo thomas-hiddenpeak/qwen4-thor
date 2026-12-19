@@ -170,11 +170,16 @@ def verify_host():
         'late-terminal': [['terminal', 76, False, 200], ['busy', ['busy', []], False, 200], *end],
         'late-get': [cut, ['get', 76, False, 200], *end],
         'partial': [cut, ['tear', 77, False, 42], ['append', ['damaged', []], False, 42]],
+        'truncated': [cut, ['note', ['rejected', get], False, 200],
+                      ['change', ['damaged', []], False, 32]],
+        'upgraded-missing': [['v2-cut', ['cut', start], False, None],
+                             ['note', ['rejected', get], False, 200],
+                             ['change', ['damaged', []], False, None]],
         'legacy': [['v2-cut', ['cut', start], False, None],
                    ['recover', [792, get], True, 200], ['local', [792, []], True, 200]],
         'legacy-proof': [['v2-success', [792, start], True, None], ['local', [792, []], True, None]],
     }
-    print('Thor: 18 processes, 5 one-read operations, two synced exits and one torn write')
+    print('Thor: 24 processes, 7 one-read operations, two synced exits, torn write, truncation and loss')
 
 
 def verify(result):
