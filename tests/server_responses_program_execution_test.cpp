@@ -1,5 +1,6 @@
 #include "q4t/server/responses_execution.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -468,6 +469,173 @@ Q4T_TEST(responses_program_api_resume_errors_address_submitted_results) {
     Q4T_CHECK(output.size() == 1 && output.front().GetString("result") == "42");
   }
   Q4T_CHECK(matched);
+  return true;
+}
+
+Json VideoChildParts() {
+  std::ifstream video(std::filesystem::path(__FILE__).parent_path() /
+                          "fixtures/file_video/vp9.webm",
+                      std::ios::binary);
+  if (!video) throw std::runtime_error("video fixture missing");
+  std::string bytes(std::istreambuf_iterator<char>(video), {}), encoded;
+  if (!q4t::io::EncodeBase64(bytes, 1024 * 1024, &encoded))
+    throw std::runtime_error("invalid video fixture");
+  auto parts = Parse(R"([
+      {"type":"input_file","filename":"readme.txt","file_data":"dGhvcjQy"},
+      {"type":"input_file","filename":"clip.webm"},
+      {"type":"input_text","text":"end"}])");
+  Set(&parts.array[1], "file_data", String(encoded));
+  return parts;
+}
+
+Q4T_TEST(responses_program_api_video_child_result_reaches_program_once) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto pending =
+      Pending(objects, Request(),
+              "const r=await tools.read({path:'docs/MODEL.md'});"
+              "const v=r.find(p=>p.type==='input_video_frames');"
+              "text([r[0].text.includes('thor42'),v.video_frames.length,"
+              "v.video_timestamps[5],r[r.length-1].text].join('/'));");
+  auto config = Config();
+  config.allow_media = true;
+  auto request = Request();
+  Set(&request, "previous_response_id", *pending.Find("id"));
+  auto parts = VideoChildParts();
+  auto result = Result(pending);
+  Set(&result, "output", parts);
+  Set(&request, "input", Array({result}));
+  auto api_count = request;
+  std::erase_if(api_count.object, [](const auto& pair) {
+    return pair.first == "max_output_tokens";
+  });
+  auto counting = config;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  auto count = PrepareResponsesTokenCount(api_count, counting, objects,
+                                          Access(), &envelope, &counted);
+  ResponsesExecution resumed(objects);
+  const bool prepared = Ok(resumed.Prepare(request, config, Access(), 45));
+  Q4T_CHECK(Ok(count) && prepared);
+  const auto& expanded =
+      counted.input.items.array.back().GetArray("output")->array;
+  const auto frame = std::ranges::find_if(expanded, [](const auto& part) {
+    return part.GetString("type") == "input_video_frames";
+  });
+  Q4T_CHECK(frame != expanded.end() &&
+            frame->GetArray("video_frames")->array.size() == 6);
+  auto forged = request;
+  Set(&Field(forged, "input").array.back(), "output", Array({*frame}));
+  ResponsesExecution denied(objects);
+  Q4T_CHECK(denied.Prepare(forged, config, Access(), 45).http_status == 400 &&
+            !denied.Prepared());
+  Set(&api_count, "input", *forged.GetArray("input"));
+  ResponsesGenerationPlan ignored;
+  Q4T_CHECK(PrepareResponsesTokenCount(api_count, counting, objects, Access(),
+                                       &envelope, &ignored)
+                .http_status == 400);
+  for (const bool bad_type : {true, false}) {
+    auto broken = request;
+    auto& clip = Field(Field(broken, "input").array.front(), "output").array[1];
+    if (bad_type) {
+      Set(&clip, "type", String("unknown_media"));
+    } else {
+      Set(&clip, "file_data", String("!"));
+    }
+    ResponsesExecution invalid(objects);
+    const auto rejected = invalid.Prepare(broken, config, Access(), 45);
+    Q4T_CHECK(rejected.http_status == 400 && !invalid.Prepared());
+    Q4T_CHECK(
+        rejected.value.GetString("param").starts_with("input[0].output[1]"));
+  }
+  auto limited = config;
+  auto budget = std::make_shared<FileExpansionOptions>();
+  budget->max_files = 1;
+  limited.file_inputs = budget;
+  ResponsesExecution over(objects);
+  Q4T_CHECK(over.Prepare(request, limited, Access(), 45).http_status == 413 &&
+            !over.Prepared());
+  std::string wire;
+  bool waiting;
+  Q4T_CHECK(Ok(resumed.Begin(&wire)) &&
+            Ok(resumed.RunPrograms(0, &waiting, Silent)) && !waiting);
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(resumed.ContinueFileSearch(0, config, {}, &next)));
+  Q4T_CHECK(Ok(resumed.Finish(false, 0, {}, 46, &wire)));
+  const auto response = resumed.PublicResponse();
+  const auto& output = response.GetArray("output")->array;
+  Q4T_CHECK(output.size() == 1 &&
+            output.front().GetString("result") == "true/6/2.5/end");
+  return true;
+}
+
+Q4T_TEST(responses_program_api_video_result_binds_the_next_child) {
+  Fixture f;
+  auto config = Config();
+  config.allow_media = true;
+  Json first, branches = Array();
+  {
+    ObjectStore objects(f.options);
+    first = Pending(
+        objects, Request(),
+        "const r=await tools.read({path:'docs/MODEL.md'});"
+        "const v=r.find(p=>p.type==='input_video_frames');"
+        "const s=await tools.read({path:'next'});"
+        "text([v.video_frames.length,r[r.length-1].text,s.value].join('/'));");
+    for (const auto* label : {"left", "right"}) {
+      auto parts = VideoChildParts();
+      Set(&parts.array.back(), "text", String(label));
+      auto output = Result(first);
+      Set(&output, "output", std::move(parts));
+      auto req = Request();
+      Set(&req, "previous_response_id", *first.Find("id"));
+      Set(&req, "input", Array({output}));
+      ResponsesExecution second(objects);
+      std::string wire;
+      bool waiting = false;
+      Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+                Ok(second.Begin(&wire)) &&
+                Ok(second.RunPrograms(0, &waiting, Silent)) && waiting &&
+                Ok(second.Finish(false, 0, {}, 46, &wire)));
+      auto response = second.PublicResponse();
+      const auto& items = response.GetArray("output")->array;
+      Q4T_CHECK(items.size() == 1 &&
+                items.front().GetString("arguments") == R"({"path":"next"})");
+      branches.array.push_back(std::move(response));
+    }
+  }
+  ObjectStore objects(f.options);
+  const auto id = [&](size_t i) {
+    return branches.array[i].GetArray("output")->array.front().GetString(
+        "call_id");
+  };
+  Q4T_CHECK(!id(0).empty() && id(0) != id(1));
+  auto req = Request();
+  Set(&req, "previous_response_id", *branches.array.front().Find("id"));
+  auto result = Result(first);
+  Set(&result, "call_id", String(id(1)));
+  Set(&req, "input", Array({result}));
+  ResponsesExecution wrong(objects);
+  const auto rejected = wrong.Prepare(req, config, Access(), 47);
+  Q4T_CHECK(rejected.http_status == 400 && !wrong.Prepared());
+  Set(&result, "call_id", String(id(0)));
+  Set(&req, "input", Array({result}));
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(req, config, Access(), 47)));
+  Json frozen;
+  Q4T_CHECK(Ok(resumed.FreezeInputs(&frozen)));
+  ResponsesExecution restored(objects);
+  std::string wire;
+  bool waiting = false;
+  Q4T_CHECK(Ok(restored.RestoreInputs(frozen, config, Access(), 48)) &&
+            Ok(restored.Begin(&wire)) &&
+            Ok(restored.RunPrograms(0, &waiting, Silent)) && !waiting &&
+            Ok(restored.Finish(false, 0, {}, 49, &wire)));
+  const auto response = restored.PublicResponse();
+  const auto& output = response.GetArray("output")->array;
+  Q4T_CHECK(output.size() == 1 &&
+            output.front().GetString("result") == "6/left/21");
   return true;
 }
 

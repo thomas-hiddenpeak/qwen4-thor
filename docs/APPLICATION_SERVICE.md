@@ -213,7 +213,18 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 程序自身的图文结果是单个 `result` 字符串。显式重交时若服务关闭了媒体，错误指向该字段。
 请按原始约定修正结果，改动本轮声明无法替代原合同。
 [程序化回填验证](evidence/serve-program-input-20261220/README.md)覆盖已存回答和会话。
-程序读取客户端回填的视频仍有[已知问题](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/918)。
+
+#### 程序读取工具返回的视频
+
+在启用媒体的新版源码上，通过 `previous_response_id` 延续已存程序。
+把原子调用的 `caller` 和 `call_id` 复制到 `function_call_output`。
+`output` 可按顺序包含文本文件、视频文件和文本。使用 `input_file` 与原始文件数据，
+不要把服务处理过的 `input_video_frames` 当成新输入。字符串结果继续按原 `output_schema` 校验。
+
+如果程序读取后再次调用同一工具，请从该分支的最新回答取新的调用 ID。
+[存储重开和队列恢复](evidence/serve-program-child-video-20261220/README.md)已验证。
+没有保留响应时，显式重交这段视频历史仍可能收到 `invalid_program_state`，
+见 [#920](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/920)。
 
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 

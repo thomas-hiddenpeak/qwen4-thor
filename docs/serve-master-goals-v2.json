@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_program_child_video": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 918,
+      "scope": "Program child input_file video and text, count and execution, branch-specific follow-up identities, scoped snapshots and queue restore. Stateless replay failure recorded in #920.",
+      "evidence": "evidence/serve-program-child-video-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_program_input_positions": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

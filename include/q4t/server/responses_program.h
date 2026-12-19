@@ -18,6 +18,11 @@ Status ValidateResponsesAllowedCallers(const io::Json& definition,
                                        const std::string& path);
 bool ResponsesToolAllows(const io::Json& definition, std::string_view caller);
 bool ResponsesProgramsEnabled(const io::Json& declarations);
+
+// Check a copy of a program child against the public item contract. Rendered
+// frame groups are private to the file preparation and get their own check.
+Status ValidateProgramItemShape(io::Json projected, bool prepared_file_media,
+                                ChatPlanError* error, const std::string& path);
 std::string ResponsesMcpProgramNamespace(std::string_view server_label);
 std::string ResponsesMcpProgramCallId(std::string_view program_call_id,
                                       size_t index,
@@ -62,13 +67,12 @@ ObjectReply CreateResponsesProgram(
     const io::Json* shell_authority = nullptr);
 // Opens code/authority and collects exactly linked child calls and ordered
 // result events. This does not execute JavaScript or perform external tools.
-ObjectReply OpenResponsesPrograms(StateCipher& cipher, const io::Json& history,
-                                  const ChatPlanConfig& config,
-                                  const StateAccess& access,
-                                  std::vector<ResponsesProgramState>* programs,
-                                  ResponsesMcpState* mcp = nullptr,
-                                  std::string_view application_owner = {},
-                                  ObjectStore* objects = nullptr);
+ObjectReply OpenResponsesPrograms(
+    StateCipher& cipher, const io::Json& history, const ChatPlanConfig& config,
+    const StateAccess& access, std::vector<ResponsesProgramState>* programs,
+    ResponsesMcpState* mcp = nullptr, std::string_view application_owner = {},
+    ObjectStore* objects = nullptr, const io::Json* snapshots = nullptr,
+    bool prepared_file_media = false);
 // Replays only local computation. Emits only NEW client dispatches or the
 // terminal result; previously returned calls never become external work again.
 ObjectReply AdvanceResponsesProgram(const ResponsesProgramState& program,

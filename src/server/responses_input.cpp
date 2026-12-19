@@ -999,8 +999,8 @@ Status NormalizeResponsesInput(const io::Json& request,
         std::erase_if(public_item.object, [](const auto& field) {
           return field.first == "status" || field.first == "created_by";
         });
-      status = ValidateResponsesItemShape(
-          public_item, ResponsesItemShape::kInput, error, path);
+      status = ValidateProgramItemShape(std::move(public_item),
+                                        prepared_file_media, error, path);
       if (!status) return status;
       if (type == "shell_call_output" &&
           item.GetString("status") == "in_progress")

@@ -136,9 +136,9 @@ ObjectReply ResponsesExecution::RunPrograms(
     for (const auto& item : output_.Snapshot().GetArray("output")->array)
       history.array.push_back(item);
     std::vector<ResponsesProgramState> opened;
-    auto result = OpenResponsesPrograms(cipher_, history, cipher_config_,
-                                        access_, &opened, mcp_state_.get(),
-                                        ProgramOwner(), &objects_);
+    auto result = OpenResponsesPrograms(
+        cipher_, history, cipher_config_, access_, &opened, mcp_state_.get(),
+        ProgramOwner(), &objects_, nullptr, envelope_.prepared_file_media);
     if (!result.ok()) return result;
     const auto found =
         std::find_if(opened.begin(), opened.end(), [&](const auto& value) {
