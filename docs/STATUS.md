@@ -47,10 +47,10 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [整服务内存上限](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md)缺少可强制执行的资源组接口，平台变化后复核。回执损坏时结果未知。
 [上传取消后按创建键查询](evidence/serve-upload-cancel-lookup-20261219/README.md)已验六版客户端与新版原生存储，rev794 不适用。
 [Chat 多轮空值](SDK_METHOD_COMPATIBILITY.md#chat-多轮历史的空值与工具结果)和[流式工具名称](SDK_METHOD_COMPATIBILITY.md#chat-流式工具的名称绑定)已核对六版 SDK。
-独立包 `b0ac63a4f440` 支持 [Responses 失败诊断与已见消息核对](SDK_METHOD_COMPATIBILITY.md#已收到文字后响应失败)，
-保留中断工具回执、Chat 工具名称和进度断点校验。
+独立包 `9e8691156593` 核对[整轮中断后的 MCP 审批和托管工具记录](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)，
+保留失败诊断与已见消息、中断工具回执、Chat 工具名称和进度断点校验。
 [项目工具中断对账](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)从源码使用，正常退出仍须核对报告状态。
-下一组查工具审批与执行结果在中断前后的归属。R07 维护继续暂缓。
+下一组核对项目资料查询在源码、独立包和设备客户端的接入差异。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

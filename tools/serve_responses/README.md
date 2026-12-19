@@ -480,12 +480,29 @@ structured errors and the legacy encoded errors are supported. When an
 outcome is unknown, retrieve the existing response. Retrying the tool
 could repeat work that already happened.
 
+If the response fails, stops early or is cancelled, a remote MCP tool
+may already have run. The readers still check observed listings, proposals,
+arguments and final tool results against the diagnostic or same-ID lookup.
+An interrupted argument can end without a result. A failure can also happen
+before any decision has a receipt. Keep the cursor and the original events
+on conflict. Confirm the outcome with the execution owner before retrying.
+
 For a new direct MCP call, supply the complete request so the reader
 can check the selected server, optional tool name, allowed callers and
 approval policy. Approval is required by default. When both filters
 match, `always` takes precedence over `never`. A decision already supplied
 in the input can resume an earlier call even with `tool_choice: 'none'`.
 The direct selector does not apply to actions owned by an open program.
+For a visible program, the MCP declaration must permit programmatic calls.
+A program can request stricter approval. It must honor required approvals.
+A denial receipt must identify the corresponding approval request.
+With parallel calls enabled, an independent direct MCP proposal may arrive
+while a program waits for a local result. Apply the direct selection rules
+to that proposal. On interruption, keep the original positions and contents
+of observed tool results, including program boundaries and managed tools.
+For MCP definitions in a tool search, the readers also compare the public
+`allowed_tools` and `require_approval` settings. The discovery result
+fingerprint excludes connection details.
 
 ### Checking an MCP approval result
 

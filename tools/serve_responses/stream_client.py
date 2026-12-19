@@ -1438,8 +1438,8 @@ def _mcp_receipt(item, rid, decision=None):
         except (ValueError, TypeError, RecursionError):
             invalid()
 
-    if status in ('in_progress', 'incomplete'):
-        if error is not None or output is not None:
+    if status in ('in_progress', 'incomplete', 'calling'):
+        if error is not None or output is not None or (status == 'calling' and decision is False):
             invalid()
         return None
     denied = False
@@ -1474,6 +1474,8 @@ def _mcp_receipt(item, rid, decision=None):
             invalid()
     else:
         invalid()
+    if denied and _field(item, 'approval_request_id') is None:
+        raise ResponseStreamProtocolError('MCP denial lacks approval ID', rid)
     if decision is not None and denied != (not decision):
         raise ResponseStreamProtocolError('MCP approval differs from receipt', rid)
     return digest([output, error])
@@ -1739,11 +1741,15 @@ def _verify_hosted(row, snapshot, item, rid):
     elif kind == 'mcp_list_tools':
         expected = ['in_progress', 'failed' if data[0] is not None else 'completed']
     elif kind in ('mcp_call', 'code_interpreter_call'):
-        expected = ['in_progress'] + (['delta'] if 'delta' in seen else []) + ['done']
+        expected = ['in_progress'] + (['delta'] if 'delta' in seen else [])
         if kind == 'mcp_call':
-            expected.append(status)
+            # CloseInterruptedMcp can close an argument fragment directly.
+            if status in ('completed', 'failed'):
+                expected.extend(('done', status))
+            elif 'end' in row:
+                expected.append('done')
         else:
-            expected.append('interpreting')
+            expected.extend(('done', 'interpreting'))
             if status == 'completed':
                 expected.append('completed')
         initial = row['start'][5][1] if begins else ''
@@ -1752,7 +1758,8 @@ def _verify_hosted(row, snapshot, item, rid):
             if begins:
                 initial = initial[0]
         if (row.get('end', data) != data or not _matches_segment(
-                initial + ''.join(row['parts']), data, begins=begins, ends='end' in row)):
+                initial + ''.join(row['parts']), data, begins=begins,
+                ends='end' in row or (kind == 'mcp_call' and ends))):
             raise ResponseStreamProtocolError('Hosted input differs from terminal', rid)
     else:
         expected = []
@@ -1968,6 +1975,8 @@ def _argument_binding(tool, rid):
 def _discovery_pin(tool, rid):
     """Hash public constraints only. Never retain MCP connection details."""
     family = _field(tool, 'type')
+    if family == 'mcp':
+        return _tool_digest([_field(tool, key) for key in ('allowed_tools', 'require_approval')], rid).hex()
     if family != 'function':
         return _tool_digest(_field(tool, 'format'), rid).hex() if family == 'custom' else None
     strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
@@ -2573,7 +2582,9 @@ def _mcp_filter(value, rid, *, allow_list=False):
 class _McpPolicy:
     def __init__(self, tool, rid):
         self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
-        self.direct = 'direct' in (_field(tool, 'allowed_callers') or ('direct',))
+        callers = _field(tool, 'allowed_callers') or ('direct',)
+        self.direct = 'direct' in callers
+        self.programmatic = 'programmatic' in callers
         mode = _field(tool, 'require_approval')
         self.always = self.never = None
         if mode == 'never':
@@ -2771,6 +2782,7 @@ class _Catalog:
         self.prior_directories = {}
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
         self.has_input = inputs is not None
+        self.parallel = request.get('parallel_tool_calls') is not False
         # A managed session or a prompt can supply its own configuration.
         self.agent_enabled = request.get('tool_choice') != 'none' and (
             _field(request.get('multi_agent'), 'enabled') is True or (
@@ -2832,7 +2844,7 @@ class _Catalog:
             if kind != 'namespace' and kind not in _DIRECT_TOOLS:
                 self.direct_only = False
 
-    def verify_mcp(self, snapshot, directories, parents, rid):
+    def verify_mcp(self, snapshot, directories, parents, rid, *, partial=False):
         kind, identifier, _, _, _, (identity, data) = snapshot
         label = identity[0]
         if self.mcp_visible and label not in self.mcp:
@@ -2844,7 +2856,8 @@ class _Catalog:
                     raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
             directories[label] = {name: hint for name, hint, _ in data[1]}
             return
-        _json_object(data, rid, 'MCP arguments')
+        if not partial:
+            _json_object(data, rid, 'MCP arguments')
         name = identity[1]
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
@@ -2861,8 +2874,16 @@ class _Catalog:
         hint = directory.get(name) if directory is not None else None
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
-        # Program children and resumed approvals are not new direct selections.
-        if parents or not self.mcp_visible:
+        if not self.mcp_visible:
+            return
+        # RunMcp may publish a direct proposal after a program starts waiting.
+        direct_proposal = (self.parallel and kind == 'mcp_approval_request'
+                           and policy and not policy.programmatic)
+        if parents and not direct_proposal:
+            # A program can require stricter approval, never waive a visible one.
+            if policy and (not policy.programmatic or (hint is not None
+                    and policy.requires_approval(name, hint) and kind != 'mcp_approval_request')):
+                raise ResponseStreamProtocolError('MCP program call conflicts with request', rid)
             return
         if ((policy and not policy.direct) or (self.mcp_choices is not None and not any(
                 server == label and tool in (None, name) for server, tool in self.mcp_choices))):
@@ -3179,6 +3200,8 @@ class _Calls:
             if _field(item, 'type') == 'mcp_call':
                 # An interrupted item is diagnostic. The terminal budget check
                 # still forbids unfinished calls on a completed response.
+                if key == 'done' and row[key][4] in ('in_progress', 'calling'):
+                    raise ResponseStreamProtocolError('Open MCP item marked done', response_id)
                 partial = key == 'start' or row[key][4] == 'incomplete'
                 decision = self.catalog.approvals.match(*row[key][5], response_id, partial=partial)
                 receipt = _mcp_receipt(item, response_id, decision)
@@ -3235,11 +3258,49 @@ class _Calls:
                                 ends='end' in row or truncated):
             raise ResponseStreamProtocolError('Tool fragments differ from terminal', rid)
 
+    def _mcp_call(self, snapshot, row, item, receipts, rid, *, partial=False):
+        decision = self.catalog.approvals.match(*snapshot[5], rid, partial=partial)
+        key = _field(item, 'approval_request_id')
+        if key is not None:
+            if key in receipts:
+                raise ResponseStreamProtocolError('Duplicate MCP approval receipt', rid)
+            receipts.add(key)
+        receipt = _mcp_receipt(item, rid, decision)
+        if row is not None and 'done' in row and row.get('receipt') != receipt:
+            raise ResponseStreamProtocolError('MCP receipt differs from terminal', rid)
+
+    def _interrupted_mcp(self, row, item, directories, parents, receipts, rid):
+        snapshot = _snapshot_item(item, rid, self.catalog, self.projection)
+        kind, _, _, _, status, (identity, _) = snapshot
+        partial = kind == 'mcp_call' and status in ('in_progress', 'incomplete') and 'end' not in row
+        self.catalog.verify_mcp(snapshot, directories, parents, rid, partial=partial)
+        if kind == 'mcp_call':
+            self._mcp_call(snapshot, row, item, receipts, rid, partial=partial)
+        if not row:
+            return  # The journal may stop before the item is published.
+        start = row.get('start')
+        if (not row.get('snapshot') or row.get('done', snapshot) != snapshot
+                or (start and start[:2] != snapshot[:2])):
+            raise ResponseStreamProtocolError('MCP item differs from terminal', rid)
+        if start:
+            opened = snapshot
+            if kind == 'mcp_call':
+                opened = snapshot[:4] + ('in_progress', (identity, start[5][1]))
+            elif kind == 'mcp_list_tools':
+                opened = snapshot[:5] + ((identity, (None, ())),)
+            if start != opened:
+                raise ResponseStreamProtocolError('MCP start differs from terminal', rid)
+        _verify_hosted(row, snapshot, item, rid)
+
     def _interrupted(self, output, rid, state):
         # Bind the observed interval without parsing or dispatching partial calls.
         for index, row in self.rows.items():
-            if state != 'cancelled' and (row.get('managed') or row.get('snapshot')):
-                continue  # Hosted failures have their own receipt rules below.
+            if row.get('snapshot') and any(row[k][0] in _MCP_TYPES
+                                           for k in ('start', 'hosted', 'done') if k in row):
+                if (not isinstance(output, list) or index >= len(output)
+                        or _field(output[index], 'type') not in _MCP_TYPES):
+                    raise ResponseStreamProtocolError('MCP item missing from terminal', rid)
+                continue  # Check all visible MCP items in output order below.
             if not isinstance(output, list) or index >= len(output):
                 raise ResponseStreamProtocolError(f'Tool missing from {state} response', rid)
             item = output[index]
@@ -3255,8 +3316,8 @@ class _Calls:
                 owner = (kind, None if kind == 'shell_call' else identifier)
                 if (kind not in _SNAPSHOT_TYPES or row.get('hosted', owner) != owner
                         or 'start' in row and row['start'][:2] != (kind, identifier)):
-                    raise ResponseStreamProtocolError('Cancelled tool identity changed', rid)
-                immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output', 'mcp_approval_request')
+                    raise ResponseStreamProtocolError('Interrupted tool identity changed', rid)
+                immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output')
                 expected = row.get('done', row.get('start') if immutable else None)
                 if expected is not None and expected != _snapshot_item(item, rid, self.catalog, self.projection):
                     raise ResponseStreamProtocolError('Tool snapshot differs from terminal', rid)
@@ -3276,28 +3337,14 @@ class _Calls:
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
         state = _field(resource, 'status')
-        if state != 'completed':
+        interrupted = state != 'completed'
+        if interrupted:
             self._interrupted(output, response_id, state)
-            # A later failure does not change the visibility of a completed tool.
-            if isinstance(output, list):
-                for index, item in enumerate(output):
-                    if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
-                                                 'multi_agent_call', 'multi_agent_call_output'):
-                        receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
-                        row = self.rows.get(index, {})
-                        if (row.get('done', receipt) != receipt or (
-                                receipt[0] in ('multi_agent_call', 'multi_agent_call_output')
-                                and row.get('start', receipt) != receipt)):
-                            raise ResponseStreamProtocolError('Hosted result differs from terminal', response_id)
-                        if receipt[0] == 'web_search_call' and 'start' in row:
-                            identity, (action, _) = receipt[5]
-                            opened = receipt[:4] + ('in_progress', (identity, (action, None)))
-                            if row['start'] != opened:
-                                raise ResponseStreamProtocolError('Web action differs from terminal', response_id)
-            return
+            if not isinstance(output, list):
+                return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
-        if self.prewarm and output:
+        if not interrupted and self.prewarm and output:
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
@@ -3314,6 +3361,20 @@ class _Calls:
                 parents.add(parent)
                 call_ids.add(parent)
 
+        def program(snapshot):
+            kind, _, _, call, _, _ = snapshot
+            if kind == 'program':
+                if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
+                    raise ResponseStreamProtocolError('Unexpected new program', response_id)
+                if call in call_ids:
+                    raise ResponseStreamProtocolError('Duplicate program call', response_id)
+                parents.add(call)
+            else:
+                require_parent(call)
+                parents.remove(call)
+            call_ids.add(call)
+
+        has_mcp = interrupted and any(_field(t, 'type') in _MCP_TYPES for t in output)
         direct = managed = 0
         pending = None
         for index, item in enumerate(output):
@@ -3324,6 +3385,31 @@ class _Calls:
                     raise ResponseStreamProtocolError('Duplicate output item ID', response_id)
                 ids.add(identifier)
             row = self.rows.get(index)
+            if interrupted:
+                kind = _field(item, 'type')
+                if has_mcp and kind in _PROGRAM_TYPES:
+                    snapshot = _snapshot_item(item, response_id, self.catalog, self.projection)
+                    if row and (not row.get('snapshot') or any(
+                            row.get(k, snapshot) != snapshot for k in ('start', 'done'))):
+                        raise ResponseStreamProtocolError('Program differs from terminal', response_id)
+                    program(snapshot)
+                if kind in _MCP_TYPES:
+                    self._interrupted_mcp(row or {}, item, directories, parents, receipts, response_id)
+                # A later failure does not change the visibility of a completed tool.
+                if _field(item, 'type') in (*_HOSTED_SEARCH, 'code_interpreter_call', 'shell_call_output',
+                                             'multi_agent_call', 'multi_agent_call_output'):
+                    receipt = _snapshot_item(item, response_id, self.catalog, self.projection)
+                    row = self.rows.get(index, {})
+                    if (row.get('done', receipt) != receipt or (
+                            receipt[0] in ('multi_agent_call', 'multi_agent_call_output')
+                            and row.get('start', receipt) != receipt)):
+                        raise ResponseStreamProtocolError('Hosted result differs from terminal', response_id)
+                    if receipt[0] == 'web_search_call' and 'start' in row:
+                        identity, (action, _) = receipt[5]
+                        opened = receipt[:4] + ('in_progress', (identity, (action, None)))
+                        if row['start'] != opened:
+                            raise ResponseStreamProtocolError('Web action differs from terminal', response_id)
+                continue
             prefix = _managed_prefix(item)
             if prefix:
                 snapshot = _managed_snapshot(item, prefix, response_id)
@@ -3359,15 +3445,7 @@ class _Calls:
                 if kind in _MCP_TYPES:
                     self.catalog.verify_mcp(snapshot, directories, parents, response_id)
                 if kind == 'mcp_call':
-                    decision = self.catalog.approvals.match(*snapshot[5], response_id)
-                    key = _field(item, 'approval_request_id')
-                    if key is not None:
-                        if key in receipts:
-                            raise ResponseStreamProtocolError('Duplicate MCP approval receipt', response_id)
-                        receipts.add(key)
-                    receipt = _mcp_receipt(item, response_id, decision)
-                    if row is not None and 'done' in row and row.get('receipt') != receipt:
-                        raise ResponseStreamProtocolError('MCP receipt differs from terminal', response_id)
+                    self._mcp_call(snapshot, row, item, receipts, response_id)
                 if kind != 'program_output' and call_id in call_ids:
                     raise ResponseStreamProtocolError('Duplicate tool snapshot identity', response_id)
                 if row is not None:
@@ -3426,13 +3504,8 @@ class _Calls:
                 elif kind in (*_HOSTED_SEARCH, 'code_interpreter_call'):
                     if not self.catalog.permits_hosted(kind, identifier, parents):
                         raise ResponseStreamProtocolError('Hosted call conflicts with request', response_id)
-                elif kind == 'program':
-                    if self.catalog.program is False or (self.catalog.closed and not self.catalog.program):
-                        raise ResponseStreamProtocolError('Unexpected new program', response_id)
-                    parents.add(call_id)
-                elif kind == 'program_output':
-                    require_parent(call_id)
-                    parents.remove(call_id)
+                elif kind in _PROGRAM_TYPES:
+                    program(snapshot)
                 elif kind in _SEARCH_TYPES:
                     self.catalog.search(snapshot, response_id)
                 if call_id is not None:
@@ -3463,6 +3536,8 @@ class _Calls:
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
+        if interrupted:
+            return
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         if self.catalog.pending:
