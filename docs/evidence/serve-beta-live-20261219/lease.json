@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "$SDK_PYTHON",
+    "-IB",
+    ".q4t-work/serve-beta-live-20261219/driver.py",
+    "$HOST",
+    ".q4t-work/serve-beta-live-20261219/run-1"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 2791038,
+      "request_id": "63f0ea1d8fdab37d04e2988f60e56676",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0035422267392277718
+    },
+    "worker_pid": 2791038,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 43,
+    "completed_queries": 43
+  },
+  "finished": {
+    "utc": "2026-12-19T09:28:39.197566+00:00",
+    "monotonic": 5862601.71444279,
+    "pid": 2791036
+  }
+}

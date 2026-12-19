@@ -2,6 +2,8 @@
 
 ## 选择和核验客户端
 
+[直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
+
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。Python 同步和异步以及 Node 共用相同的校验规则。对运行详情、分页和原键查回均生效。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。
@@ -46,6 +48,11 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 ### Responses 的 beta 恢复与断点续读
 
+[实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、
+核验过的独立包和 rev794 主服务的私有实例。拿到 HTTP 头后未读到创建正文时，使用原键查回。
+已收到首事件时保存序号 0，入口更换后用同一响应的游标继续。取消后按 ID 复核真实终态，
+若原任务已完成，保留 completed 结果。模型重启、其他 SDK 和设备内置旧客户端需另查对应证据。
+
 普通调用仍用默认参数。使用 beta 的应用要在首次提交前记下原客户端身份、幂等键、完整请求体、查询选择器和多代理设置。查询参数 `beta=true` 与请求头 `OpenAI-Beta: responses_multi_agent=v1` 各自生效。后者由 `multi_agent=True` 或 `multiAgent: true` 指定。两项都放在调用选项里。切换 beta 不会分配新的创建回执。
 
 | 现有信息 | Python 同步入口 | Node 入口 |
@@ -56,6 +63,10 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 | 已确认后台 ID，需要尝试一次取消 | `cancel_background_response` | `cancelBackgroundResponse` |
 
 四个 Python 入口均提供同名加 `_async` 的异步函数。以下示例分别演示不同中断点，假定已有客户端及原始请求 `body`。从实际服务读取 `capabilities`，使用原来的 `key`。查回失败或 409 结果未知时不重建任务。已知 ID 时请直接读取。
+
+后台任务仍处于 queued 或 in_progress 时，Python 和 Node 查回助手会抛出
+`ResponsePending`。保存异常的 `response_id`，按应用的时间预算用同一租户和选择器查询该 ID。
+不要重新提交创建。本次实机查回发生在后台完成后。
 
 ```python
 from tools.serve_responses.stream_client import recover_stored_response
@@ -306,6 +317,8 @@ Conversations 读取遇到 `503 conversation_read_memory_exhausted` 时保留原
 | 从应用调用 Chat 和 Responses 工具 | 建议使用[已核验的独立客户端](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)。它在工具派发前检查调用标识、参数类型、调用方、MCP 审批和引用。还会核对[失败回执与续读位置](evidence/serve-response-terminal-diagnostics-20261216/README.md)。隐藏历史中的审批还需调用方保留原提案。 |
 | 直接使用设备随包客户端 | [rev794 主备包](evidence/serve-combined-delivery-20261217/registration/packages.json)的 Chat 和 Responses 读端与独立包 `4a8a30dfd0f3` 的七个代码及类型文件相同。支持已存媒体、工具和写入回执检查。 |
 | 接手续答任务 | 旧账本继续使用与创建时匹配的工具源码及已审版本组合。先按[持久任务迁移说明](../tools/project_tasks/README.md#双包切换前检查)核对。独立包不会改写旧任务。 |
+
+### 生成与复核独立包
 
 在可信的项目 Git 仓库中执行下列命令。第一条从提交中的八个文件生成包并打印路径和摘要。第二条用于核对收到的包，替换成实际路径即可。两条命令可以独立使用。
 

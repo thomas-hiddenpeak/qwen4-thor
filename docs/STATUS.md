@@ -42,10 +42,10 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 先[核对交接](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)，再按[本轮任务](DELIVERY_QUEUE_2026-12-12.md#本轮协作与接续)和
 [贡献指南](../CONTRIBUTING.md)执行。工作区、执行器状态和正在运行的进程另查现场。
-[SDK 的 beta 恢复](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)已通过独立客户端 L1。
-下一步用原租户、键及游标验证实际中断，复核独立评审和接续成本。R07 维护继续暂缓。
+[SDK 的 beta 恢复](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)已完成 Python 同步 L2，
+下一步核对上传完成、取消及删除的结果不明处理。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 
-* [当前可用渠道和部署限制](DELIVERY_QUEUE_2026-12-12.md#当前有限队列) · [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
+* [当前可用渠道和部署限制](DELIVERY_QUEUE_2026-12-12.md#当前有限队列) · [独立客户端核验命令](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)
 * [验收与回退记录快照](HISTORY_STATUS_2026-12-19.md) · [之前的历史](HISTORY_STATUS_2026-12-17.md) · [日志](log/README.md)
