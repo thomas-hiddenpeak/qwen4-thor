@@ -7,6 +7,8 @@
 
 | 业务结果 | 验收与真实依赖 | 预计投入 |
 |---|---|---|
+| [#872 Chat 多轮历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/872) | A01、A07、A12。[六版 SDK 与两个入口的 L1 记录](evidence/serve-chat-conditional-history-20261219/README.md)覆盖空值、工具格式及回填。源码合同与示例可独立复核 | 复查约 2 分钟 |
+| 流式工具与结构化输出中断处理 | A07、A12、Q01。先用六版 SDK 做 L1，核对终态前不得执行、回填归属和断线后重放。存储与执行路径变动另做 L2，依赖隔离服务和租约 | 首轮约半天，按实测重估 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

@@ -26,6 +26,65 @@ def history():
         dict(role="tool", tool_call_id="a", content="first")], enable_thinking=False)
 
 
+def history_boundaries():
+    """Expected Chat history shapes and the next turn's tool dialect."""
+    rows = {}
+    call = dict(id="call_1", type="function",
+                function=dict(name="read", arguments='{"key":"页"}'))
+    custom = dict(id="call_2", type="custom",
+                  custom=dict(name="lookup", input="value\n"))
+    result = dict(role="tool", tool_call_id="call_1", content="ok")
+    old = dict(role="function", name="read", content=None)
+    audio = dict(id="audio_saved")
+
+    def add(name, message, *outputs, accepted=True, lookup=False,
+            legacy=False, parallel=True, **options):
+        messages = [dict(role="user", content="first"),
+                    dict(role="assistant", **message), *outputs,
+                    dict(role="user", content="next")]
+        rows[name] = dict(body=dict(model="qwen3.8-flash-next", messages=messages,
+                                    **options), accepted=accepted, lookup=lookup,
+                          plan=dict(legacy_output=legacy, parallel_tool_calls=parallel))
+
+    add("no-content", {}, accepted=False)
+    add("null-content", dict(content=None, name=None, refusal=None, tool_calls=None))
+    add("empty-text", dict(content="", audio=None, tool_calls=[]))
+    add("no-payload", dict(audio=None, tool_calls=[], function_call=None,
+                           refusal=None), accepted=False)
+    add("refusal", dict(refusal="no"))
+    add("refusal-parts", dict(content=[dict(type="refusal", refusal="no"),
+                                      dict(type="text", text="explanation")]))
+    add("omitted-call", dict(tool_calls=[call]), result)
+    add("reordered", dict(content=None, tool_calls=[call, custom]),
+        dict(result, tool_call_id="call_2", content="custom"), result)
+    add("foreign-id", dict(tool_calls=[call]), dict(result, tool_call_id="other"),
+        accepted=False)
+    add("duplicate-id", dict(tool_calls=[call, call]), result, accepted=False)
+    add("null-result", dict(tool_calls=[call]), dict(result, content=None), accepted=False)
+    add("rejected-args", dict(tool_calls=[dict(call, function=dict(
+        name="read", arguments="not JSON"))]), dict(result, content="rejected"))
+    add("legacy-history", dict(function_call=call["function"], tool_calls=[]), old)
+    add("wrong-name", dict(function_call=call["function"]), dict(old, name="other"),
+        accepted=False)
+    add("audio-only", dict(audio=audio), lookup=True)
+    add("audio-with-tool", dict(audio=audio, content=None, tool_calls=[call]), result,
+        lookup=True)
+    add("bad-audio-id", dict(audio=dict(id="audio_")), accepted=False)
+    add("extra-audio-field", dict(audio=dict(audio, transcript="hidden")), accepted=False)
+    # A historical call must not select the output dialect for this turn.
+    prior = dict(function_call=call["function"], content=None, tool_calls=None)
+    defs = [dict(name="read")]
+    add("null-legacy", prior, old, functions=None, function_call=None)
+    add("legacy-default", prior, old, functions=defs, tools=None, tool_choice=None,
+        legacy=True, parallel=False)
+    add("legacy-parallel", prior, old, functions=defs, parallel_tool_calls=True)
+    add("modern-single", prior, old, tools=[tool()], parallel_tool_calls=False,
+        parallel=False)
+    add("null-parallel", prior, old, functions=defs, parallel_tool_calls=None, accepted=False)
+    add("null-choice", prior, old, tools=[tool()], tool_choice=None, accepted=False)
+    return rows
+
+
 def cases():
     rows = []
 
@@ -364,7 +423,10 @@ def cases():
         add("message-refusal-"+label, dict(messages=[message]), accepted)
     for role in ("system", "developer", "user", "assistant", "tool"):
         for label, content in (("null", None), ("empty-parts", []), ("number", 4)):
-            add("message-content-"+role+"-"+label, dict(messages=[dict(role=role, content=content)]), False)
+            # Explicit null is valid for an assistant even without a call.
+            # Omitting the field instead requires another assistant payload.
+            add("message-content-"+role+"-"+label, dict(messages=[dict(role=role, content=content)]),
+                role == "assistant" and content is None)
         add("message-content-"+role+"-missing", dict(messages=[dict(role=role)]), False)
     add("text-parts", dict(messages=[dict(role="user", content=[dict(text="q"), dict(type="text", text="more")])]))
     add("media-disabled", dict(messages=[dict(role="user", content=[dict(type="image_url", image_url=dict(url="AA=="))])]), False, semantic=True)
