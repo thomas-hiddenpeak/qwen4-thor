@@ -3563,6 +3563,10 @@ class HostedCallTests(unittest.TestCase):
                  dict(type='code_interpreter', allowed_callers=['programmatic'])]
         self.request.update(input='go', max_tool_calls=2, tools=tools, tool_choice=program)
         child = dict(shell, caller=dict(type='program', caller_id='run'))
+        # Omitted environment selects a hosted workspace, even for program children.
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(run, child)
+        tools[1]['environment'] = dict(type='local')
         self.assertIs(self.read(run, child), self.response)
         self.assertIs(self.read(run, python), self.response)
         for items in ([run, shell], [child], [python], [run, dict(python, id='ci_direct')],
@@ -4980,6 +4984,167 @@ class ExecutionReceipts(unittest.TestCase):
         self.item = dict(type='shell_call_output', id='o', call_id='c', status='completed',
                          output=self.rows, max_output_length=3)
         self.end = dict(object='response', id='r', status='completed', output=[self.call, self.item])
+
+    def test_unpaired_direct_shell_cannot_authorize_a_structured_answer(self):
+        request = dict(self.request, text=dict(format=dict(type='json_object')))
+        answer = dict(type='message', id='m', role='assistant', status='completed',
+                      content=[dict(type='output_text', text='{"n":3}', annotations=[])])
+        full = dict(self.end, output=[self.call, self.item, answer])
+        self.assertEqual(response_structured_text(full, request=request), '{"n":3}')
+        for caller in (None, dict(type='direct')):
+            bad = dict(full, output=[dict(self.item, caller=caller), answer])
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(bad, request=request)
+            for lookup in (True, False):
+                cursor = ResponseStreamCursor('r', 8)
+                event = dict(type='response.completed', sequence_number=9, response=bad)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal([] if lookup else [event], request=request, cursor=cursor,
+                                           retrieve_stored=lambda _: bad)
+                self.assertFalse(cursor.terminal)
+                self.assertEqual(cursor.sequence_number, 8)
+
+    def test_only_a_prior_unsettled_program_dispatch_can_omit_the_shell_call(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller)
+        result = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        resource = dict(self.end, output=[result, end])
+        request = dict(input=[parent, call])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        opaque = dict(resource, previous_response_id='r0')
+        self.assertIs(read_response_resource(opaque, request=dict(previous_response_id='r0')), opaque)
+        known = dict(previous_response_id='r0')
+        receipt = dict(opaque, output=[call, result, end])
+        self.assertIs(read_response_resource(receipt, request=known), receipt)
+        for status in ('completed', 'failed', 'incomplete'):
+            late = dict(opaque, output=[call, end, result], status=status)
+            if status == 'failed':
+                late['error'] = dict(code='server_error', message='failed later')
+            if status == 'incomplete':
+                late['incomplete_details'] = dict(reason='max_output_tokens')
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(late, request=known)
+        reference = dict(input=[parent, dict(type='item_reference', id='s')])
+        history = dict(referenced_items=[call])
+        self.assertIs(read_response_resource(resource, request=reference, tool_history=history), resource)
+        for change in (dict(commands=['one']), dict(max_output_length=4), dict(timeout_ms=None)):
+            changed = dict(call, action=dict(self.action, **change))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=reference, tool_history=dict(referenced_items=[changed]))
+        for items in ([parent], [parent, dict(call, call_id='other')], [parent, call, result],
+                      [parent, call, call], [parent, dict(call, environment=dict(type='local'))],
+                      [parent, dict(call, caller=dict(type='program', caller_id='other'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, request=dict(input=items))
+        for items in ([parent, result, end], [result, parent, end], [end, result]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(opaque, output=items), request=dict(previous_response_id='r0'))
+
+    def test_visible_program_history_orders_and_settles_commands(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller, action=dict(self.action, timeout_ms=50.0, max_output_length=3.0))
+        result = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        ref = dict(type='item_reference', id='unknown')
+        other = dict(call, call_id='other')
+        opaque = dict(previous_response_id='r0')
+
+        def read(items, output, **extra):
+            return read_response_resource(dict(self.end, output=output, **extra), request=dict(input=items, **extra))
+
+        for items, output in [([call], [result]), ([call, parent], [result, end]),
+                              ([ref, parent, other], [result, end]), ([parent, call], [end]),
+                              ([parent, call], [dict(result, call_id='other'), end]),
+                              ([parent, call], [dict(result, call_id='run'), end]),
+                              ([ref, parent, call, other], [result, end]),
+                              ([parent, call, dict(type='function_call', call_id='c')], [result, end])]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(items, output)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read([parent, call], [dict(result, call_id='other'), end], **opaque)
+        read([parent, call], [result, end])
+        read([parent, ref], [result, end])
+        read([parent, call], [dict(end, status='incomplete', result='{"error":"program_call_budget_exhausted"}')])
+        for limit in (True, -1, 1.5, 2**31):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read([parent, dict(call, action=dict(self.action, timeout_ms=limit))], [result, end])
+
+    def test_shell_owners_survive_late_failure(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call, item = dict(self.call, caller=caller), dict(self.item, caller=caller)
+        request = dict(input='go', tools=[dict(type='programmatic_tool_calling'),
+                                          dict(type='shell', allowed_callers=['programmatic'])])
+        failed = dict(self.end, status='failed', error=dict(code='server_error', message='failed'))
+        self.assertIs(read_response_resource(failed, request=self.request), failed)
+        for rows in ([call, item], [call, item, parent],
+                     [parent, dict(call, call_id='run'), dict(item, call_id='run')]):
+            cursor = ResponseStreamCursor('r', 8)
+            event = dict(type='response.failed', sequence_number=9, response=dict(failed, output=rows))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([event], request=request, cursor=cursor)
+            self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 8))
+        for env in (dict(type='local'), dict(type='container_reference', container_id='wrong')):
+            for resource in (self.end, failed):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(resource, request=dict(input='go', tools=[dict(type='shell', environment=env)]))
+
+    def test_program_keeps_one_workspace_after_consumption(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller)
+        item = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        second = dict(call, id='s2', call_id='c2')
+        changed = dict(second, environment=dict(type='container_reference', container_id='other'))
+        other = dict(item, id='o2', call_id='c2')
+        tools = [dict(type='programmatic_tool_calling'), dict(type='shell', allowed_callers=['programmatic'])]
+
+        def read(history, output, declarations=tools):
+            return read_response_resource(dict(self.end, output=output), request=dict(input=history, tools=declarations))
+
+        for history, prefix in [([], [parent, call, item]), ([parent, call, item], [])]:
+            read(history, prefix + [second, other, end])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(history, prefix + [changed, other, end])
+        new_parent = dict(parent, id='p2', call_id='run2')
+        owner = dict(caller, caller_id='run2')
+        read([], [parent, call, item, end, new_parent, dict(changed, caller=owner), dict(other, caller=owner)])
+        read([parent, call, item], [second, other, end], [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(self.end, output=[item, end], previous_response_id='r0'),
+                                   request=dict(previous_response_id='r0', tools=[tools[0], dict(
+                                       tools[1], environment=dict(type='local'))]))
+        for bad in (dict(item, caller=owner), dict(item, status='incomplete'), dict(item, output=self.rows[:1])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read([parent, call, bad], [end])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read([parent, call], [item, end], [tools[0], dict(tools[1], environment=changed['environment'])])
+
+    def test_cursor_binds_shell_history_and_consumption(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call, result = dict(self.call, caller=caller), dict(self.item, caller=caller)
+        saved = dict(self.end, output=[result])
+        request = dict(input=[parent, call])
+        created = dict(type='response.created', sequence_number=0, response=dict(id='r'))
+        for previous in ([parent, call], [parent, call, result],
+                         [parent, dict(call, action=dict(self.action, max_output_length=8))],
+                         [parent, dict(call, action=dict(self.action, commands=['other', 'two']))]):
+            cursor = ResponseStreamCursor('r')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([created], request=dict(input=previous), cursor=cursor)
+            def resume():
+                return read_response_terminal([], request=request, cursor=cursor, retrieve_stored=lambda _: saved)
+            if previous == request['input']:
+                self.assertIs(resume(), saved)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                    resume()
+            self.assertEqual((cursor.terminal, cursor.sequence_number), (False, 0))
 
     def test_shell_command_pair_and_character_budget(self):
         read_response_resource(self.end, request=self.request)

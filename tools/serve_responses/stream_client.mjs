@@ -122,12 +122,19 @@ function toolPin(request, id, history, proposals) {
   if (Array.isArray(input)) {
     const sources = [];
     for (const [index, item] of input.entries()) {
-      if (programTypes.includes(item?.type)) {
+      if (item?.type === 'shell_call') {
+        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.environment, item.action]);
+      } else if (item?.type === 'shell_call_output') {
+        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.max_output_length, item.output]);
+      } else if (programTypes.includes(item?.type)) {
         // Program results may include complete video frames.
         sources.push([item.type, item.id, item.call_id]);
       } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
         'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
         sources.push(item);
+      } else if (typeof item?.call_id === 'string') {
+        // Other tools share the call ID namespace.
+        sources.push([item.type, item.id, item.call_id]);
       }
     }
     if (sources.length) values.history = sources;
@@ -801,12 +808,169 @@ function shellSource(item) {
   return { parent, owner };
 }
 
-function shellHistory(request) {
-  const shells = new Map();
-  for (const row of Array.isArray(request?.input) ? request.input : []) {
-    if (row?.type === 'shell_call' && typeof row.call_id === 'string') shells.set(row.call_id, shellSource(row));
+function shellContract(item) {
+  // Freeze the constraints, not the commands or their results.
+  const { parent, owner } = shellSource(item);
+  const { commands, max_output_length: limit, timeout_ms: timeout } = item.action ?? {};
+  if (!shortText(owner, 1024) || !Array.isArray(commands) || !commands.length || commands.length > 64 ||
+      (item.status != null && item.status !== 'completed') ||
+      !commands.every(c => c === '' || shortText(c, 65536)) ||
+      [limit, timeout].some(n => n != null && (!Number.isInteger(n) || n < 0 || n > 2147483647))) return null;
+  return { parent, owner, count: commands.length, limit: limit ?? null, timed: timeout != null };
+}
+
+function shellWorkspace(workspaces, parent, owner, id) {
+  if (parent == null) return;
+  if (!shortText(parent, 256) || (workspaces.has(parent) && workspaces.get(parent) !== owner)) {
+    throw new ResponseStreamProtocolError('Program shell workspace changed', id);
   }
-  return shells;
+  workspaces.set(parent, owner);
+}
+
+function shellEnvironment(catalog, parent, owner, id) {
+  if (!catalog.shellEnv) return;
+  const { local, container } = catalog.shellEnv;
+  if (local !== (owner == null) || (container != null && container !== owner) ||
+      (parent != null && !catalog.actions.get('shell').includes('programmatic'))) {
+    throw new ResponseStreamProtocolError('Shell environment differs from request', id);
+  }
+}
+
+function shellResult(item, source, id, historical = false) {
+  if (!source || source.parent !== shellSource(item).parent) {
+    throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
+  }
+  if (historical) {
+    // An input result may omit its status or nullable budget.
+    if (item.status != null && item.status !== 'completed') {
+      throw new ResponseStreamProtocolError('Uncommitted program shell result', id);
+    }
+    shellOutput(item, id);
+  }
+  if (source.count !== item.output.length ||
+      ((!historical || Object.hasOwn(item, 'max_output_length')) && source.limit !== (item.max_output_length ?? null)) ||
+      (!source.timed && item.output.some(r => r.outcome.type === 'timeout'))) {
+    throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
+  }
+}
+
+function shellHistory(input, opaquePrefix, id) {
+  const workspaces = new Map();
+  const calls = new Map(), pending = new Map(), other = new Set(), visible = new Set();
+  const items = Array.isArray(input) ? input : [];
+  const declared = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
+  const opened = new Set();
+  for (const [index, row] of items.entries()) {
+    if (opaqueTools(row, index)) {
+      // A gap can hide activity for earlier programs, never a later one's child.
+      opaquePrefix = true;
+      visible.clear();
+      pending.clear();
+      continue;
+    }
+    const call = row?.call_id;
+    if (typeof call !== 'string') continue;
+    if (row.type === 'program') {
+      visible.add(call);
+      opened.add(call);
+    } else if (row.type === 'shell_call') {
+      const { parent, owner } = shellSource(row);
+      shellWorkspace(workspaces, parent, owner, id);
+      let source = shellContract(row);
+      if (calls.has(call) || !shortText(parent, 256) ||
+          (!opened.has(parent) && (declared.has(parent) || !opaquePrefix))) source = null;
+      calls.set(call, source);
+      if (source) pending.set(call, parent);
+    } else if (row.type === 'shell_call_output') {
+      const source = calls.get(call);
+      if (source) shellResult(row, source, id, true);
+      calls.set(call, null);
+      pending.delete(call);
+    } else if (row.type !== 'program_output') other.add(call);
+  }
+  return { calls, pending, other, visible, workspaces };
+}
+
+function checkShellPairs(output, catalog, declared, id, interrupted) {
+  const history = catalog.shells;
+  if (!history.pending.size && !output.some(t => ['shell_call', 'shell_call_output'].includes(t?.type))) return;
+  const workspaces = new Map(history.workspaces);
+  const current = new Map(), consumed = new Set(), ended = new Set(catalog.endedPrograms);
+  const pending = new Map();
+  function register(call, parent) {
+    if (!pending.has(parent)) pending.set(parent, new Set());
+    pending.get(parent).add(call);
+  }
+  for (const [call, parent] of history.pending) register(call, parent);
+  const reserved = new Set([...history.other, ...catalog.priorPrograms, ...ended, ...declared]);
+  for (const item of output) {
+    if (item?.type !== 'shell_call' && item?.type !== 'shell_call_output' && typeof item?.call_id === 'string') {
+      reserved.add(item.call_id);
+    }
+    if (item?.caller?.type === 'program') reserved.add(item.caller.caller_id);
+  }
+  for (const item of output) {
+    const { type, call_id: call } = item ?? {};
+    if (type === 'program_output' && typeof call === 'string') {
+      if (item.status === 'completed' && pending.get(call)?.size) {
+        throw new ResponseStreamProtocolError('Program completed before shell result', id);
+      }
+      ended.add(call);
+    }
+    if (type !== 'shell_call' && type !== 'shell_call_output') continue;
+    if (item.status !== 'completed') {
+      if (interrupted) continue;
+      throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
+    }
+    if (!shortText(call, 256) || consumed.has(call) || reserved.has(call)) {
+      throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
+    }
+    if (type === 'shell_call') {
+      if (current.has(call) || history.calls.has(call)) {
+        throw new ResponseStreamProtocolError('Duplicate hosted shell call', id);
+      }
+      const { parent, owner } = shellSource(item);
+      shellWorkspace(workspaces, parent, owner, id);
+      shellEnvironment(catalog, parent, owner, id);
+      current.set(call, shellContract(item));
+      if (parent && owner) register(call, parent);
+      continue;
+    }
+    consumed.add(call);
+    const { parent } = shellSource(item);
+    if (ended.has(parent)) throw new ResponseStreamProtocolError('Shell result after program end', id);
+    if (history.other.has(parent) || history.calls.has(parent)) {
+      throw new ResponseStreamProtocolError('Invalid hosted shell parent', id);
+    }
+    let source;
+    if (current.has(call)) {
+      source = current.get(call);
+      current.delete(call);
+    } else {
+      // Only a previously dispatched program child may omit the call.
+      if (!parent || declared.has(parent)) {
+        throw new ResponseStreamProtocolError('Missing hosted shell call', id);
+      }
+      if (!history.calls.has(call) && !catalog.closed && !history.visible.has(parent)) {
+        // A hidden dispatch must still be possible in the known workspace.
+        if (workspaces.has(parent)) {
+          const owner = workspaces.get(parent);
+          if (owner == null) throw new ResponseStreamProtocolError('Unexpected hosted shell result', id);
+          shellEnvironment(catalog, parent, owner, id);
+        } else if (catalog.shellEnv && (catalog.shellEnv.local || !catalog.actions.get('shell').includes('programmatic'))) {
+          throw new ResponseStreamProtocolError('Unexpected hosted shell result', id);
+        }
+        continue;
+      }
+      source = history.calls.get(call);
+      if (source) shellEnvironment(catalog, parent, source.owner, id);
+    }
+    shellResult(item, source, id);
+    pending.get(parent)?.delete(call);
+  }
+  if (!interrupted && [...current.values()].some(Boolean)) {
+    throw new ResponseStreamProtocolError('Missing hosted result', id);
+  }
 }
 
 function checkContainerOwners(resource, id, history) {
@@ -1697,7 +1861,7 @@ function hostedIdentity(item, id) {
 function checkNativeBudget(output, limit, id, managed) {
   let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
-  const shells = new Map(), commands = new Map(), agents = new Map(), answers = new Map();
+  const agents = new Map(), answers = new Map();
   for (const item of output) {
     const { type, status, call_id: call, caller } = item ?? {};
     if (caller?.type === 'program' && [...callTypes, 'shell_call', 'shell_call_output', 'apply_patch_call'].includes(type)) {
@@ -1718,25 +1882,8 @@ function checkNativeBudget(output, limit, id, managed) {
       used++; // The native counter advances before execution.
     } else if (type === 'mcp_approval_request') {
       used++;
-    } else if (type === 'shell_call' || type === 'shell_call_output') {
-      const owner = caller?.type === 'program' ? caller.caller_id : '';
-      if (status !== 'completed' || (shells.has(call) && (type === 'shell_call' || shells.get(call) !== owner))) {
-        throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
-      }
-      if (type === 'shell_call') {
-        shells.set(call, item.environment.type === 'local' ? null : owner);
-        commands.set(call, item.action);
-      } else {
-        const action = commands.get(call);
-        if (action && (action.commands.length !== item.output.length ||
-            (action.max_output_length ?? null) !== (item.max_output_length ?? null) ||
-            (action.timeout_ms == null && item.output.some(r => r.outcome.type === 'timeout')))) {
-          throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
-        }
-        // A recovered hosted dispatch can emit just its output.
-        shells.set(call, null);
-        used++;
-      }
+    } else if (type === 'shell_call_output') {
+      used++;
     } else if (type === 'message' && item.agent?.agent_name &&
         Array.isArray(item.content) && item.content.length === 1) {
       const part = item.content[0];
@@ -1753,7 +1900,7 @@ function checkNativeBudget(output, limit, id, managed) {
       agents.set(call, null);
     }
   }
-  if ([...shells.values()].some(owner => owner !== null) || [...agents.values()].some(Boolean)) {
+  if ([...agents.values()].some(Boolean)) {
     throw new ResponseStreamProtocolError('Missing hosted result', id);
   }
   for (const call of exhausted) programs.delete(call);
@@ -2487,6 +2634,8 @@ class Catalog {
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
+    this.shells = shellHistory(input, !this.closed, id);
+    this.shellEnv = null;
     if (Array.isArray(input)) {
       if (input.some(opaqueTools)) this.closed = false;
     } else if (input != null && typeof input !== 'string') this.closed = false;
@@ -2546,8 +2695,10 @@ class Catalog {
       }
       if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
         this.containers.set('code_interpreter_call', tool.container);
-      } else if (tool?.type === 'shell' && tool.environment?.type === 'container_reference') {
-        this.containers.set('shell_call', tool.environment.container_id);
+      } else if (tool?.type === 'shell') {
+        const container = tool.environment?.type === 'container_reference' ? tool.environment.container_id : null;
+        this.shellEnv = { local: tool.environment?.type === 'local', container };
+        this.containers.set('shell_call', container);
       }
       if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
@@ -3094,7 +3245,15 @@ class Calls {
       }
       callIds.add(snapshot.call);
     };
-    const hasMcp = interrupted && resource.output.some(t => mcpTypes.includes(t?.type));
+    const shell = item => {
+      const { parent } = shellSource(item);
+      if (parent != null) requireParent(parent);
+      if (!this.catalog.permitsAction('shell_call', parent)) {
+        throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
+      }
+    };
+    const checkProgram = interrupted && resource.output.some(t =>
+      [...mcpTypes, 'shell_call', 'shell_call_output'].includes(t?.type));
     let direct = 0, matched = 0, managed = 0, pending = null;
     for (const [index, item] of resource.output.entries()) {
       // History has a single item ID namespace across messages and tools.
@@ -3104,7 +3263,7 @@ class Calls {
       }
       const row = this.rows.get(index);
       if (interrupted) {
-        if (hasMcp && programTypes.includes(item?.type)) {
+        if (checkProgram && programTypes.includes(item?.type)) {
           const snapshot = snapshotItem(item, id, this.catalog, this.projection);
           if (row && (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, snapshot)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)))) {
@@ -3114,6 +3273,10 @@ class Calls {
         }
         if (mcpTypes.includes(item?.type)) {
           this.interruptedMcp(row, item, directories, parents, receipts, id);
+        }
+        if (item?.type === 'shell_call' && item.status === 'completed') {
+          snapshotItem(item, id, this.catalog, this.projection);
+          shell(item);
         }
         // A later failure does not change the visibility of a completed tool.
         if (![...hostedSearch, 'code_interpreter_call', 'shell_call_output',
@@ -3213,11 +3376,7 @@ class Calls {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
           }
         } else if (item.type === 'shell_call') {
-          const parent = item.caller?.type === 'program' ? item.caller.caller_id : null;
-          if (parent != null) requireParent(parent);
-          if (!this.catalog.permitsAction(item.type, parent)) {
-            throw new ResponseStreamProtocolError('Shell call conflicts with request', id);
-          }
+          shell(item);
         } else if (hostedSearch.includes(item.type) || item.type === 'code_interpreter_call') {
           if (!this.catalog.permitsHosted(item.type, item.id, parents)) {
             throw new ResponseStreamProtocolError('Hosted call conflicts with request', id);
@@ -3251,6 +3410,7 @@ class Calls {
       }
       matched++;
     }
+    checkShellPairs(resource.output, this.catalog, declared, id, interrupted);
     if (interrupted) return;
     if (!this.prewarm) {
       for (const key of this.catalog.approvals.decisions.keys()) {
@@ -3727,7 +3887,7 @@ function checkTerminalDetails(resource, id) {
   }
 }
 
-function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, shells, stored, context,
+function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messages, stored, context,
   format, probabilities, structuredText }) {
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
@@ -3748,7 +3908,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkProjection(resource, id);
   messages?.verifyPhases(resource.output, id);
   messages?.verify(resource, id, stored);
-  if (messages) checkContainerOwners(resource, id, shells);
+  if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
   if (calls) {
     checkFileCitations(resource, id);
@@ -3772,7 +3932,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context, format, structuredText, shells: shellHistory(request),
+    context, format, structuredText,
     speech: request?.q4t_audio == null ? null : new Speech(),
     calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude), stored: true });
 }
@@ -3961,7 +4121,6 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
   const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests);
-  const shells = shellHistory(request);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
@@ -4057,7 +4216,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     progress ??= 'projected';
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
   }
-  const checks = { policy, sawOutput, speech, calls, messages, shells, context, format, probabilities };
+  const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);

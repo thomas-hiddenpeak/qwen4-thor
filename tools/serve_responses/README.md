@@ -465,9 +465,21 @@ a hidden page list prevents a full attribution check. They never fetch URLs.
 For an interpreter call, the readers check the visibility and digest of the
 native log record, including Python exceptions. For a hosted shell, they
 check stdout and stderr separately, the exit code or timeout and the output
-limit in Unicode code points. A recovered program may publish only the
-committed command result. Direct calls bound to an existing container must
-report that container. Check the outcome before acting on any returned text.
+limit in Unicode code points. Direct calls bound to an existing container
+must report that container. Check the outcome before acting on returned text.
+
+Each completed hosted shell result needs an earlier matching call, even
+when the response later fails. A resumed program can publish just the result
+of an earlier dispatch. Pass the original request and, for referenced items,
+the trusted local tool history. The readers check the visible parent, call ID,
+command count, output limit and whether a timeout was possible. A prior turn
+hidden behind a response ID cannot prove the original command or its limits.
+The current declaration controls new programs and direct calls. Omitting the
+environment selects a hosted workspace. A program keeps the same workspace
+across calls and recovery. Any current shell declaration must still permit
+that program and workspace. Different programs can use different containers.
+On a mismatch, retain the last safe cursor and inspect the stored response
+by ID. Do not repeat the command to reconstruct a receipt.
 
 The source readers check the visible work in a completed turn against the
 original `max_tool_calls` and the native ceiling of 64. Search, discovery,
@@ -616,6 +628,10 @@ Partial calls in unsuccessful responses are for diagnostics.
 Reuse the same cursor after a disconnect. It keeps a digest of the tool
 declarations, choice, call limits, visible tool history and MCP approvals.
 Restore the original request and trusted local history before retrying.
+A cursor now binds visible call IDs, shell actions and consumption in order.
+If an older cursor no longer matches, keep its original reader for that
+operation or retrieve the full resource by ID and reconcile the original
+events. Keep the old cursor intact.
 A numeric position alone cannot recover the digest. Native responses must
 echo the explicit selection and limits. See [recovery checks](../../docs/evidence/serve-tool-policy-resume-20261216/README.md).
 
