@@ -25,9 +25,11 @@ struct ResponsesInputOrigin {
   enum class Kind {
     kUnmapped,
     kMessage,
+    kToolCall,
     kToolOutput,
     kReference,
     kInput,
+    kPrompt,
     kConversation,
     kPrevious
   };

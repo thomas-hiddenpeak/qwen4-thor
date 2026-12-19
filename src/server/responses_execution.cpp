@@ -5,6 +5,7 @@
 #include "q4t/server/tool_result_contracts.h"
 
 #include <algorithm>
+#include <charconv>
 #include <map>
 #include <cstring>
 #include <ctime>
@@ -43,7 +44,47 @@ using namespace object_detail;
 ObjectReply OutputError(const Status& status) {
   return Error(503, "response_storage_exhausted", status.message());
 }
+
+// Resolution reports public fields before references or files are expanded.
+// Only the template's leading items can move these fields.
+void ProjectPromptField(size_t prefix, bool scalar, std::string* param) {
+  constexpr std::string_view input = "input[";
+  if (!param->starts_with(input)) return;
+  const auto end = param->find(']', input.size());
+  if (end == param->npos) return;
+  size_t index = 0;
+  const auto parsed =
+      std::from_chars(param->data() + input.size(), param->data() + end, index);
+  if (parsed.ec != std::errc{} || parsed.ptr != param->data() + end) return;
+  if (index < prefix)
+    *param = "prompt";
+  else if (scalar)
+    *param = "input";
+  else
+    param->replace(input.size(), end - input.size(),
+                   std::to_string(index - prefix));
+}
 }  // namespace
+
+ResponsesInputOrigin ResponsesExecution::SubmittedOrigin(const Json& source,
+                                                         size_t index) const {
+  using Kind = ResponsesInputOrigin::Kind;
+  if (prompt_prefix_) {
+    if (index < *prompt_prefix_) return {Kind::kPrompt, 0};
+    if (prompt_scalar_) return {Kind::kInput, 0};
+    index -= *prompt_prefix_;
+  } else if (Nonnull(plan_.request, "prompt")) {
+    // A stored effective request does not identify the original split.
+    return {Kind::kInput, 0};
+  }
+  const auto type = source.GetString("type");
+  if (type == "item_reference") return {Kind::kReference, index};
+  if (type == "function_call_output" || type == "custom_tool_call_output")
+    return {Kind::kToolOutput, index};
+  if (type.ends_with("_call")) return {Kind::kToolCall, index};
+  if (source.Has("role")) return {Kind::kMessage, index};
+  return {Kind::kReference, index};
+}
 
 // The planner sees inherited and expanded history. Keep only public positions
 // and field kinds, never borrowed JSON pointers or copies of private media.
@@ -60,7 +101,8 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
     const auto type = item.GetString("type");
     const bool tool =
         type == "function_call_output" || type == "custom_tool_call_output";
-    if (!tool && type != "message") continue;
+    const bool call = type.ends_with("_call");
+    if (!tool && !call && type != "message") continue;
     const auto id = item.GetString("id");
     if (id.empty()) continue;
     auto& origin = origins[i];
@@ -73,14 +115,7 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
     } else if (!raw || raw->array.size() != plan_.own_input.array.size()) {
       origin.kind = Kind::kInput;
     } else {
-      origin.index = match->second;
-      const auto& source = raw->array[origin.index];
-      if (tool && source.GetString("type") == type)
-        origin.kind = Kind::kToolOutput;
-      else if (!tool && source.Has("role"))
-        origin.kind = Kind::kMessage;
-      else
-        origin.kind = Kind::kReference;
+      origin = SubmittedOrigin(raw->array[match->second], match->second);
     }
   }
   for (const auto& part : parts) {
@@ -421,6 +456,8 @@ ObjectReply ResponsesExecution::Prepare(
   Json expanded_request;
   const Json* effective = &request;
   Status status;
+  prompt_prefix_.reset();
+  prompt_scalar_ = false;
   if (standalone_compaction_) {
     status = NormalizeResponsesCompactRequest(request, config, &compact_request,
                                               &error);
@@ -434,6 +471,16 @@ ObjectReply ResponsesExecution::Prepare(
       auto expanded = prompts_.Expand(request, config, access_);
       if (!expanded.ok()) return expanded;
       expanded_request = std::move(expanded.value);
+      const auto* original = request.Find("input");
+      const auto* items = expanded_request.GetArray("input");
+      prompt_scalar_ = original && original->IsString();
+      const size_t count = original && original->IsArray()
+                               ? original->array.size()
+                               : size_t(prompt_scalar_);
+      if (!items || items->array.size() < count)
+        return Error(500, "prompt_expansion_invalid",
+                     "Invalid expanded prompt input");
+      prompt_prefix_ = items->array.size() - count;
       effective = &expanded_request;
     }
   }
@@ -460,6 +507,13 @@ ObjectReply ResponsesExecution::Prepare(
   }
   auto resolved = state_.Resolve(envelope_, access_, &plan_, cancelled,
                                  agent_session_id_, chatkit_thread, retry);
+  if (!resolved.ok() && prompt_prefix_) {
+    auto param = resolved.value.GetString("param");
+    if (!param.empty()) {
+      ProjectPromptField(*prompt_prefix_, prompt_scalar_, &param);
+      Set(&resolved.value, "param", String(std::move(param)));
+    }
+  }
   if (!resolved.ok()) return resolved;
   if (!container_tool_credentials_.object.empty()) {
     auto plain = OutputJson(container_tool_credentials_);

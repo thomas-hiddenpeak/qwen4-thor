@@ -190,6 +190,21 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 
 ### Responses 并行工具的图像与视频结果
 
+同轮多个同步调用必须配齐结果。同名工具应逐条保留 `call_id`。若收到 `missing output for a tool call`，
+新版源码的 `error.param` 指向首个还未回答的同步调用。显式调用和条目引用指向本次的 `input[i]`，
+继承调用指向 `conversation` 或 `previous_response_id`。先按原记录核对每个 ID，补齐缺项后再提交。
+有多个待答调用时，不要靠省略 ID 让服务猜测目标。异步调用可以仍处于待答状态。
+
+生成请求使用已注册的 `prompt` 时，模板前缀不占本次 `input` 的下标。
+提交条目本身格式有误时，仍可按 `input[i].id` 等原字段修正。
+模板内的调用缺少结果会指向 `prompt`。若后台恢复时只剩展开后的请求，无法区分前缀，
+服务会指向 `input`。计数接口不接收 `prompt`。
+
+例如版本查询返回 `{"type":"function_call_output","call_id":"cversion","output":"{\"rev\":794}"}`，
+视频查询返回 `{"type":"function_call_output","call_id":"cvideo","output":[{"type":"input_file","file_id":"file_…"}]}`。
+请替换示例 ID。为版本工具绑定的 `output_schema` 校验字符串中的 JSON。媒体内容数组走独立的文件检查。
+[版本与视频回填短验](evidence/serve-tool-video-20261220/README.md)覆盖错误类型、缺项、逆序回填和首次事件后断线续读。
+
 主线源码支持同步工具按完成顺序回填媒体，以 `call_id` 关联原调用。原始输入列表保留客户提交顺序。两张图片与一段视频通过原生模板、视觉顺序及源位置校验；真实 TLS 业务验证了两张图片，以及含原生助手换行的已保存会话续答。四版 Python 和两版 Node 均验证了图片回填流与列表读回。部署时按发行包及目标客户端版本核对所需组合。 [Thor 业务与客户端回执](evidence/serve-responses-parallel-media-20261213/README.md)
 
 ### Chat 工具调用与严格 Python 客户端

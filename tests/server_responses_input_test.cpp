@@ -434,6 +434,32 @@ Q4T_TEST(responses_input_rejected_arguments_need_their_actual_tool_result) {
   return true;
 }
 
+Q4T_TEST(responses_input_missing_result_points_to_unanswered_invocation) {
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  auto request = Read(R"({"input":[
+    {"type":"function_call","call_id":"old","name":"read","arguments":"{}"},
+    {"type":"function_call_output","call_id":"old","output":"done"},
+    {"type":"reasoning","id":"rs_a","summary":[]},
+    {"type":"function_call","call_id":"a","name":"read","arguments":"{}"},
+    {"type":"custom_tool_call","call_id":"b","name":"video","input":"file"},
+    {"type":"function_call_output","call_id":"a","output":"794"}]})");
+  const auto missing = [&](const std::string& path) {
+    return !NormalizeResponsesInput(request, &plan, &error) &&
+           error.http_status == 400 && error.param == path &&
+           plan.messages.IsNull();
+  };
+  Q4T_CHECK(missing("input[4]"));
+  auto& items = responses_detail::Field(request, "input").array;
+  items.back() = Read(R"({"type":"custom_tool_call_output","call_id":"b",
+                          "output":"first and last colors"})");
+  Q4T_CHECK(missing("input[3]"));
+  items.push_back(Read(R"({"role":"user","content":"continue"})"));
+  items.push_back(Read(R"({"role":"developer","content":"wait"})"));
+  Q4T_CHECK(missing("input[3]"));
+  return true;
+}
+
 Q4T_TEST(responses_input_invalid_tools_never_fabricate_results) {
   for (
       const auto* input :

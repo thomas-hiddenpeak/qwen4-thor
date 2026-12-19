@@ -351,6 +351,8 @@ class ResponsesExecution {
   ObjectReply PlanGeneration(const ChatPlanConfig& config, int64_t created,
                              const char* frozen_input_error = nullptr);
   ObjectReply BuildPreparedGeneration(const ChatPlanConfig& config);
+  ResponsesInputOrigin SubmittedOrigin(const io::Json& source,
+                                       size_t index) const;
   std::vector<ResponsesInputOrigin> InputOrigins(
       const io::Json& history,
       std::span<const RenderedFilePart> parts = {}) const;
@@ -418,6 +420,10 @@ class ResponsesExecution {
   ResponsesState state_;
   StateCipher cipher_;
   PromptRegistry prompts_;
+  // Only fresh requests know the boundary in the expanded prompt. Queued
+  // snapshots contain the pinned effective request and never re-expand it.
+  std::optional<size_t> prompt_prefix_;
+  bool prompt_scalar_ = false;
   io::Json generation_history_;
   ChatPlanConfig cipher_config_;
   IResponsesCleanup* cleanup_ = nullptr;
