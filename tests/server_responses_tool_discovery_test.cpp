@@ -6,6 +6,7 @@
 #include <fstream>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/chat_capabilities.h"
 #include "q4t/server/conversation_state.h"
@@ -296,6 +297,64 @@ Q4T_TEST(responses_discovery_loaded_async_function_and_custom_continue_once) {
               !answer);
     Q4T_CHECK(Ok(run.Finish(false, 1, {20, 0, 20, 0}, 44, &wire)));
   }
+  return true;
+}
+
+Q4T_TEST(responses_discovery_continuations_keep_video_input_locations) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto config = Config();
+  config.allow_media = true;
+  auto request = Request();
+  auto& tool = Field(Field(request, "tools").array[1], "tools").array[0];
+  Set(&tool, "async", Boolean(true));
+  std::ifstream video(std::filesystem::path(__FILE__).parent_path() /
+                          "fixtures/file_video/h264.mp4",
+                      std::ios::binary);
+  Q4T_CHECK(video);
+  std::string bytes(std::istreambuf_iterator<char>(video), {}), encoded;
+  Q4T_CHECK(q4t::io::EncodeBase64(bytes, 1024 * 1024, &encoded));
+  auto items = Read(R"([{"role":"user","content":[
+      {"type":"input_file","filename":"clip.mp4"},
+      {"type":"input_text","text":"Read project documentation"}]}])");
+  Set(&Field(items.array.front(), "content").array.front(), "file_data",
+      String(encoded));
+  Set(&request, "input", items);
+  Set(&request, "truncation", String("auto"));
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && run.Append(SearchDelta(), {}, &wire));
+  bool waiting = false;
+  Q4T_CHECK(Ok(run.RunToolSearches(1, &waiting, Silent)) && !waiting);
+  int measured = 0;
+  const auto check = [&](const ResponsesGenerationPlan& plan, ChatPlanError*) {
+    std::string param = "messages[0].content[1].video_frames[0]";
+    ResponsesInputErrorParam(plan.input, &param);
+    if (param != "input[0].content[0]")
+      return q4t::Status::Fail("Missing original video part");
+    ++measured;
+    return q4t::Status{};
+  };
+  ResponsesGenerationPlan next;
+  Q4T_CHECK(Ok(run.ContinueFileSearch(10, config, check, &next)));
+  ResponseDelta call;
+  call.kind = ResponseDelta::Kind::kTool;
+  call.tool_start = true;
+  call.call = {0, "late", ResponsesToolModelName("project", "read", "function"),
+               R"({"path":"docs/MODEL.md"})", false};
+  Q4T_CHECK(run.Append(call, {}, &wire));
+  bool answer = false;
+  Q4T_CHECK(
+      Ok(run.ContinueAsyncTools(1, 20, config, check, &next, &answer, &wire)) &&
+      answer && measured == 2);
+  std::string param = "messages[0].content[2].text";
+  ResponsesInputErrorParam(next.input, &param);
+  Q4T_CHECK(param == "input[0].content[1].text");
+  param = next.input.message_paths.back() + ".content";
+  ProjectResponsesInputParam(next.input.public_origins, &param);
+  Q4T_CHECK(param == "input");
+  Q4T_CHECK(Ok(run.Finish(false, 1, {20, 0, 20, 0}, 44, &wire)));
   return true;
 }
 

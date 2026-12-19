@@ -1,0 +1,27 @@
+{
+  "manifest": "e8af9b8752d308a54c95ea7e079a1266b726507c5608f28f4e625d79ccc2d65b",
+  "engine": "5d773a74f6d81f0347ef7e635e831365fd4f867ddd521c36b4f72ca15eb4fe66",
+  "linked": {
+    "libq4t_server.a": "817fc8b62e62871d8581056175b476027ab758e0a399d4ddee50fe6cad8de7c8",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": {
+    "entry.cpp": "5acaa73f715c839f0cba70352712d03824b451bdf09463424f58263cc8e39774",
+    "tests/server_responses_tool_discovery_test.cpp": "344d49a830c2cda186dd4d667221b5dd81e6be71ac1ef12284246de5499d7699",
+    "tests/server_responses_async_test.cpp": "1d266b881099b5cf9a6baa4894aa5eb4f4d18fcff7355c9cf43cbd268268b4e9",
+    "tests/server_responses_context_test.cpp": "8e93cae64f62e22415d8f1df942938deba0b2acb30046a905db63189afa9c662"
+  },
+  "binary": "f2c4452b265b7bf80fdd388dcb4c702ce5e597e25c409b26a66052527f34d6a9"
+}

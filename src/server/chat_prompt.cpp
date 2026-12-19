@@ -38,7 +38,7 @@ std::string RenderContent(const io::Json& m, std::vector<VisionItem>* items,
                    std::to_string(part_index) + "]";
     const io::Json* iu = part.Find("image_url");
     if (iu != nullptr) {
-      if (!AllowsChatMedia(m.GetString("role"), true, responses_tool_media)) {
+      if (!AllowsChatMedia(m.GetString("role"), responses_tool_media)) {
         *err = "Only user messages may contain images.";
         return {};
       }
@@ -90,8 +90,8 @@ std::string RenderContent(const io::Json& m, std::vector<VisionItem>* items,
     }
     const io::Json* vf = part.Find("video_frames");
     if (vf != nullptr) {
-      if (!AllowsChatMedia(m.GetString("role"), false, responses_tool_media)) {
-        *err = "Video requires a user or prepared Responses tool message.";
+      if (!AllowsChatMedia(m.GetString("role"), responses_tool_media)) {
+        *err = "Video requires a user or prepared Responses message.";
         return {};
       }
       if (!vf->IsArray()) {

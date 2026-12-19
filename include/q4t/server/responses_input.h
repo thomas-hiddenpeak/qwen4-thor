@@ -33,6 +33,11 @@ struct ResponsesInputOrigin {
   };
   Kind kind = Kind::kUnmapped;
   size_t index = 0;
+  struct FileRange {
+    size_t first, count;
+  };
+  // Only explicit messages and tool results expose a public part index.
+  std::vector<FileRange> files = {};
 };
 
 void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,

@@ -60,7 +60,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [带图历史](APPLICATION_SERVICE.md#在新一轮继续使用图片)已在新版源码核对四种角色、六版 SDK、删图冲突和真实续聊。图片头及尺寸错误另经主机复核。rev794 未含此变更。
 [普通解码复用模型工作区](evidence/serve-scheduler-argmax-20261220/README.md)已在源码短验，退出时 CUDA 账本归零。rev794 未换包。
 [文件续聊](APPLICATION_SERVICE.md#删除上传源后继续使用文件)已实测 TXT 和 PNG 快照。无快照的旧条目和 PDF 解析经主机核对。
-下一组处理 [#911 视频历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/911)的角色与错误位置。R07 维护继续暂缓。
+[视频历史](APPLICATION_SERVICE.md#使用视频历史)已验证四种角色、工具续答的原片段位置和坏图解码后的正常续答。计数成功仅说明通过预检。上述服务端改动待综合发行。
+下一组核对类型化工具结果与视频回填的组合。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

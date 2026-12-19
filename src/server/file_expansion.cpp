@@ -734,7 +734,9 @@ ObjectReply FileExpansion::CompleteSheet(const FileSheetStep& step,
   return {};
 }
 
-ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
+ObjectReply FileExpansion::Render(
+    const Json& original, Json* expanded,
+    std::vector<RenderedFilePart>* file_parts) const {
   if (!expanded) return Invalid();
   *expanded = {};
   if (!prepared_ || !original.IsArray()) return Invalid();
@@ -904,6 +906,8 @@ ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
           entry.cache_breakpoint);
     return {};
   };
+  std::vector<RenderedFilePart> ranges;
+  size_t item_index = 0;
   std::function<ObjectReply(const Json&, std::string_view, const std::string&,
                             Json*, size_t)>
       walk;
@@ -931,6 +935,16 @@ ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
           Json parts;
           auto reply = materialize(*entry, &parts);
           if (!reply.ok()) return reply;
+          if (parts.array.empty()) return Invalid("File rendered no parts");
+          // An image loaded by ID also has a generated image_url. Do not
+          // report this private field to the caller as an input error.
+          if (file_parts &&
+              (child.GetString("type") == "input_file" ||
+               (child.GetString("type") == "input_image" &&
+                !child.GetString("file_id").empty())) &&
+              (path == "/content" || path == "/output"))
+            ranges.push_back(
+                {item_index, result->array.size(), parts.array.size()});
           ++found;
           for (auto& part : parts.array)
             result->array.push_back(std::move(part));
@@ -973,6 +987,7 @@ ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
   };
   auto result = Array();
   for (const auto& item : original.array) {
+    item_index = result.array.size();
     Json mapped;
     auto reply = walk(item, item.GetString("id"), {}, &mapped, 0);
     if (!reply.ok()) return reply;
@@ -985,6 +1000,7 @@ ObjectReply FileExpansion::Render(const Json& original, Json* expanded) const {
   if (!JsonBytes(result, options_.max_rendered_bytes, &bytes, &work))
     return Capacity();
   *expanded = std::move(result);
+  if (file_parts) *file_parts = std::move(ranges);
   return {};
 }
 }  // namespace q4t::server

@@ -1485,6 +1485,36 @@ Status NormalizeResponsesInput(const io::Json& request,
   return {};
 }
 
+namespace {
+// The model can see several parts for a single submitted file. A field
+// inside a generated frame or page has no counterpart on the public file.
+void ProjectFilePart(const ResponsesInputOrigin& origin, std::string* suffix) {
+  if (origin.files.empty()) return;
+  const std::string_view field =
+      origin.kind == ResponsesInputOrigin::Kind::kToolOutput ? ".output["
+                                                             : ".content[";
+  if (!suffix->starts_with(field)) return;
+  const auto end = suffix->find(']', field.size());
+  if (end == suffix->npos) return;
+  size_t part = 0;
+  const auto parsed = std::from_chars(suffix->data() + field.size(),
+                                      suffix->data() + end, part);
+  if (parsed.ec != std::errc{} || parsed.ptr != suffix->data() + end) return;
+  size_t extra = 0;
+  for (const auto& file : origin.files) {
+    if (part < file.first) break;
+    if (part - file.first < file.count) {
+      *suffix = std::string(field) + std::to_string(file.first - extra) + "]";
+      return;
+    }
+    extra += file.count - 1;
+  }
+  if (extra)
+    suffix->replace(field.size(), end - field.size(),
+                    std::to_string(part - extra));
+}
+}  // namespace
+
 void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
                                 std::string* param) {
   constexpr std::string_view prefix = "input[";
@@ -1522,6 +1552,7 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
     if (origin.kind == Kind::kToolOutput &&
         (suffix == ".content" || suffix.starts_with(".content[")))
       suffix.replace(0, 8, ".output");
+    ProjectFilePart(origin, &suffix);
     path += suffix;
   }
   *param = std::move(path);

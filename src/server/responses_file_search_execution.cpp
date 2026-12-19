@@ -17,6 +17,28 @@ ObjectReply PlanError(const Status& status, const ChatPlanError& error) {
   reply.value = Object({{"param", String(error.param)}});
   return reply;
 }
+
+Status PrepareContinuation(const ResponsesEnvelope& envelope,
+                           const Json& history, const ChatPlanConfig& config,
+                           const ResponsesInputPlan& original,
+                           const ResponsesContextCheck& check,
+                           ResponsesGenerationPlan* next,
+                           ChatPlanError* error) {
+  // Both continuations append to the full history. Public origins are
+  // indexed by that history even after the primary prompt was truncated.
+  // Generated tools, catalogs and scheduling notes have no public index.
+  auto origins = original.public_origins;
+  origins.resize(history.array.size(), {ResponsesInputOrigin::Kind::kInput, 0});
+  auto status =
+      PrepareResponsesGeneration(envelope, history, config, next, error);
+  if (!status) {
+    ProjectResponsesInputParam(origins, &error->param);
+    return status;
+  }
+  next->input.public_origins = std::move(origins);
+  return FitResponsesContext(envelope, config, check, next, error);
+}
+
 Json Queries(const VectorSearchPlan& plan) {
   auto queries = Array();
   for (const auto& text : plan.queries) queries.array.push_back(String(text));
@@ -254,10 +276,8 @@ ObjectReply ResponsesExecution::ContinueFileSearch(
     Set(&choice, "mode", String("auto"));
   envelope.native_tools_exhausted = exhausted;
   Set(&envelope.request, "tool_choice", std::move(choice));
-  auto status =
-      PrepareResponsesGeneration(envelope, history, config, next, &error);
-  if (status)
-    status = FitResponsesContext(envelope, config, check, next, &error);
+  auto status = PrepareContinuation(envelope, history, config,
+                                    generation_.input, check, next, &error);
   if (status) status = BindActiveTools(next->active_tools, &error, &history);
   if (status) status = output_.BindTools(next->active_tools);
   return status ? ObjectReply{} : PlanError(status, error);
@@ -323,9 +343,8 @@ ObjectReply ResponsesExecution::ContinueAsyncTools(
                  "Complete tool document model steps before continuation");
   envelope.mcp_content = envelope_.mcp_content;
   ChatPlanError error;
-  status = PrepareResponsesGeneration(envelope, history, config, next, &error);
-  if (status)
-    status = FitResponsesContext(envelope, config, check, next, &error);
+  status = PrepareContinuation(envelope, history, config, generation_.input,
+                               check, next, &error);
   if (!status) return PlanError(status, error);
   // Persist call completion before handing its done event to a subscriber.
   // A crash resumes no generated step and replays no client operation.

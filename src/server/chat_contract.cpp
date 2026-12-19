@@ -381,8 +381,7 @@ Status ValidateChatContract(const io::Json& req, const std::string& model_name,
           return invalid(part_param,
                          "media disabled; experimental --allow-media required");
         const bool image = part.Has("image_url");
-        if (!AllowsChatMedia(message.GetString("role"), image,
-                             responses_tool_media))
+        if (!AllowsChatMedia(message.GetString("role"), responses_tool_media))
           return invalid(part_param, "media requires user role");
         const bool video = part.Has("video_frames");
         if (image == video || type == "video_url")

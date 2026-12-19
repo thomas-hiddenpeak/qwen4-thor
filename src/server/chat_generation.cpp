@@ -2859,6 +2859,19 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
             send_cancel_error("request cancelled during media processing");
           } else {
             const bool mismatch = planning_error.code == "media_plan_mismatch";
+            // Pixel decoding can still fail after media header admission.
+            // Only a primary step has a matching public input plan.
+            if (responses && planning_error.param.starts_with("messages")) {
+              if (!internal_step) {
+                const auto& generation = continued_primary
+                                             ? continuation_generation
+                                             : responses->Generation();
+                ResponsesInputErrorParam(generation.input,
+                                         &planning_error.param);
+              }
+              if (planning_error.param.starts_with("messages"))
+                planning_error.param = "input";
+            }
             SendError(fd, mismatch ? 500 : 400, verr, {}, planning_error.code,
                       planning_error.param);
           }

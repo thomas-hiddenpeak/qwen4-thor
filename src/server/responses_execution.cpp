@@ -48,7 +48,7 @@ ObjectReply OutputError(const Status& status) {
 // The planner sees inherited and expanded history. Keep only public positions
 // and field kinds, never borrowed JSON pointers or copies of private media.
 std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
-    const Json& history) const {
+    const Json& history, std::span<const RenderedFilePart> parts) const {
   using Kind = ResponsesInputOrigin::Kind;
   const auto* raw = plan_.request.GetArray("input");
   std::map<std::string, size_t> submitted;
@@ -83,15 +83,21 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
         origin.kind = Kind::kReference;
     }
   }
+  for (const auto& part : parts) {
+    auto& origin = origins.at(part.item);
+    if (origin.kind == Kind::kMessage || origin.kind == Kind::kToolOutput)
+      origin.files.push_back({part.first, part.count});
+  }
   return origins;
 }
 
-ObjectReply ResponsesExecution::ProjectInputError(ObjectReply reply,
-                                                  const Json& history) const {
+ObjectReply ResponsesExecution::ProjectInputError(
+    ObjectReply reply, const Json& history,
+    std::span<const RenderedFilePart> parts) const {
   using namespace object_detail;
   auto param = reply.value.GetString("param");
   if (!param.starts_with("input[")) return reply;
-  ProjectResponsesInputParam(InputOrigins(history), &param);
+  ProjectResponsesInputParam(InputOrigins(history, parts), &param);
   Set(&reply.value, "param", String(std::move(param)));
   return reply;
 }
@@ -340,6 +346,8 @@ size_t ResponsesExecution::RetainedInputBytes(size_t* reservation) const {
     bytes += json_bytes(*compaction_.chat.normalized_request);
   for (const auto& path : generation_.input.message_paths) bytes += path.size();
   bytes += generation_.input.public_origins.size() * sizeof(ResponsesInputOrigin);
+  for (const auto& origin : generation_.input.public_origins)
+    bytes += origin.files.capacity() * sizeof(ResponsesInputOrigin::FileRange);
   bytes += generation_.input.phase_origins.size() *
            sizeof(ResponsesInputPlan::PhaseOrigin);
   bytes += generation_.input.cache_boundaries.size() *
