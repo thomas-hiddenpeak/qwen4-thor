@@ -789,6 +789,62 @@ function messageFixture() {
   return { events, response, request: { stream: true } };
 }
 
+test('failure preserves partial messages and refusals', async () => {
+  const { events, request, response } = messageFixture();
+  const prefix = events.slice(0, 8);
+  const saved = { ...response, status: 'failed' };
+  const final = { type: 'response.failed', sequence_number: prefix.length, response: saved };
+  for (const change of ['text', 'refusal', 'id', 'agent', 'role', 'drop', 'position']) {
+    const other = structuredClone(saved);
+    const message = other.output[1];
+    if (change === 'text') message.content[0].text = '改写';
+    else if (change === 'refusal') message.content[1].refusal = '改写';
+    else if (change === 'drop') other.output = [];
+    else if (change === 'position') other.output.reverse();
+    else message[change] = change === 'agent' ? { agent_name: 'worker' } : 'other';
+    for (const lookup of [false, true]) {
+      const cursor = new ResponseStreamCursor();
+      const frames = lookup ? prefix : [...prefix, { ...final, response: other }];
+      await assert.rejects(readResponseTerminal(frames, { request, cursor,
+        retrieveStored: () => lookup ? other : assert.fail('unexpected GET') }), ResponseStreamProtocolError);
+      assert.equal(cursor.sequence_number, 0);
+      assert.equal(cursor.terminal, false);
+      assert.equal(await readResponseTerminal([...prefix.slice(1), final], { request, cursor }), saved);
+      assert.ok(cursor.terminal);
+    }
+  }
+  saved.output = [];
+  assert.equal(readResponseResource(saved, { request }), saved);
+});
+
+test('failure preserves scores and projected citations', async () => {
+  const { events, request, response } = probabilityFixture();
+  events[1].item.status = 'in_progress';
+  response.output[1].status = 'incomplete';
+  const saved = { ...response, status: 'failed' };
+  const final = { type: 'response.failed', sequence_number: 4, response: saved };
+  const frames = [...events.slice(0, 4), final];
+  const cancelled = { ...saved, status: 'cancelled' };
+  const lookup = () => readResponseTerminal(events.slice(0, 4), { request, retrieveStored: () => cancelled });
+  assert.equal(await readResponseTerminal(frames, { request }), saved);
+  assert.equal(await lookup(), cancelled);
+  saved.output[1].content[0].logprobs[0].logprob = -2;
+  await assert.rejects(readResponseTerminal(frames, { request }), ResponseStreamProtocolError);
+  await assert.rejects(lookup(), ResponseStreamProtocolError);
+  const ref = { type: 'url_citation', url: 'https://q4t.invalid/a', title: '原文', start_index: 0, end_index: 1 };
+  saved.output[1].content[0].annotations = [ref];
+  const notice = { type: 'response.output_text.annotation.added', output_index: 1, content_index: 0,
+    annotation_index: 0, item_id: 'msg_a', annotation: { ...ref }, sequence_number: 3 };
+  const read = () => readResponseTerminal([notice, final], { cursor: new ResponseStreamCursor('resp_a', 2) });
+  const projectedLookup = () => readResponseTerminal([notice], {
+    cursor: new ResponseStreamCursor('resp_a', 2), retrieveStored: () => cancelled });
+  assert.equal(await read(), saved);
+  assert.equal(await projectedLookup(), cancelled);
+  ref.title = '改写';
+  await assert.rejects(read(), ResponseStreamProtocolError);
+  await assert.rejects(projectedLookup(), ResponseStreamProtocolError);
+});
+
 test('cancelled lookup preserves the observed interval', async () => {
   const { request, response, events } = messageFixture();
   events[1].item.status = 'in_progress';

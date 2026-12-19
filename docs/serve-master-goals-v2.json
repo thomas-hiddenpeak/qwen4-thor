@@ -40561,6 +40561,25 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
+      "reader_delivery": "evidence/serve-failed-messages-20261219/README.md",
+      "prior_reader_delivery": "evidence/serve-interrupted-call-20261219/README.md",
+      "prior_sha256": "8f15aaca9f96e9851674b0a3c29bd2917839ca052b816c75d9a38117700ee5dc",
+      "package": "q4t-chat-responses-handoff.tar.gz",
+      "sha256": "121db94c86b13466221073eb84eea256c1e311fc327c4a80e7c5db67ff71d9aa",
+      "model_starts": 0,
+      "live_tool_requests": 0,
+      "paired_client_checks": 460,
+      "sdk_versions": 6,
+      "chat_stream_tool_names": true,
+      "installed": false,
+      "responses_progress_resume": true,
+      "corrected_client_checks": 320,
+      "responses_interrupted_calls": true,
+      "responses_failed_messages": true
+    },
+    "chat_responses_client_handoff_previous": {
+      "state": "source_and_standalone_verified",
+      "level": 1,
       "reader_delivery": "evidence/serve-interrupted-call-20261219/README.md",
       "prior_reader_delivery": "evidence/serve-responses-progress-20261219/README.md",
       "prior_sha256": "209f4f43c68173d40d3add3e55bccf24cba8c9050de13e9dbfc520d0715f7a59",
@@ -40575,23 +40594,6 @@
       "responses_progress_resume": true,
       "corrected_client_checks": 330,
       "responses_interrupted_calls": true
-    },
-    "chat_responses_client_handoff_previous": {
-      "state": "source_and_standalone_verified",
-      "level": 1,
-      "reader_delivery": "evidence/serve-responses-progress-20261219/README.md",
-      "prior_reader_delivery": "evidence/serve-chat-tool-name-20261219/README.md",
-      "prior_sha256": "fcc4d7cfffaf2bd2727961ebcecd663d411354ec985ba9164b5da7201117e15a",
-      "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "209f4f43c68173d40d3add3e55bccf24cba8c9050de13e9dbfc520d0715f7a59",
-      "model_starts": 0,
-      "live_tool_requests": 0,
-      "paired_client_checks": 500,
-      "sdk_versions": 6,
-      "chat_stream_tool_names": true,
-      "installed": false,
-      "responses_progress_resume": true,
-      "corrected_client_checks": 200
     },
     "resolved_rev790_conditional_deployment_blockers": [
       {

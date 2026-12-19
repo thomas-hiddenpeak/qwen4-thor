@@ -12,7 +12,8 @@
 | [#876 项目查询中断对账](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/876) | A07、A12、Q01。[私有清单](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)按调用区分结果已记录、结果未知、没有开始记录。源码 L1，只读已停止的日志 | 离线复查约 1 分钟 |
 | [#878 Responses 进度断点续流](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/878) | A07、A08、A12、Q01。[新旧包 500 组 L1 对照](evidence/serve-responses-progress-20261219/README.md)核对普通与 beta 的工具归属、程序回填、结构化回答与游标。依赖独立客户端 | 离线复查约 1 分钟 |
 | [#880 Responses 中断工具回执](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/880) | A07、A12、Q01。[620 组 L1 对照](evidence/serve-interrupted-call-20261219/README.md)核对失败、截断、取消查回及游标。依赖独立客户端 | 离线复查约 1 分钟 |
-| Responses 已输出消息和失败诊断 | A07、A12、Q01。用原生错误记录和故障夹具做 L1，检查已发正文、拒答和归属与失败记录是否相符，保留只有错误的最小记录。若改存储或实际恢复则需隔离服务租约下的 L2 | 首轮约 2 小时 |
+| [#882 Responses 失败前的已见消息](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/882) | A07、A12、Q01。[460 组 L1 对照](evidence/serve-failed-messages-20261219/README.md)覆盖连续读、数字续读和按 ID 查回。依赖独立客户端 | 离线复查约 1 分钟 |
+| MCP 审批与执行结果在中断前后的归属 | A07、A11、A12、Q01。先用原生回执核对工具、审批和结果是否对应。客户端判定按 L1，涉及真实执行、存储或恢复则需私有服务及租约下的 L2 | 首轮约半天 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |
@@ -31,8 +32,8 @@ Chat 或 Responses、JSON 或 SSE、工具回填，以及在已验配置下的�
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-interrupted-call-20261219/README.md) `8f15aaca9f96` 核对中断工具回执，
-保留[进度断点续流检查](evidence/serve-responses-progress-20261219/README.md)与 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
+**当前独立客户端**　[新包](evidence/serve-failed-messages-20261219/README.md) `121db94c86b1` 核对已见消息与失败记录，
+保留[中断工具回执](evidence/serve-interrupted-call-20261219/README.md)、[进度断点续流检查](evidence/serve-responses-progress-20261219/README.md)与 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
 沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。
 单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 

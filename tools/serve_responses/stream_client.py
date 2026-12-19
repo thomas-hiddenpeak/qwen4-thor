@@ -762,7 +762,7 @@ class _Probabilities:
 
     def verify(self, resource, rid):
         status = _field(resource, 'status')
-        if status != 'completed' and not (status == 'incomplete' and self.rows):
+        if status != 'completed' and not self.rows:
             return
         self.check_top(resource, rid)
         output = _field(resource, 'output')
@@ -1110,15 +1110,16 @@ class _Messages:
 
     def verify(self, resource, rid, *, stored):
         state = _field(resource, 'status')
-        # Cancellation has no final SSE event. A saved checkpoint may still
-        # have an open item, but cannot rewrite the interval already delivered.
-        cancelled = stored and state == 'cancelled' and bool(self.rows)
-        partial = cancelled or state == 'incomplete'
+        # Fail() leaves open parts without done events. A cancelled lookup
+        # can also stop mid-item. Both must preserve the observed interval.
+        interrupted = bool(self.rows) and (state == 'failed' or (stored and state == 'cancelled'))
+        partial = interrupted or state == 'incomplete'
         if not partial and state != 'completed':
             return
         # Older notifications can stop mid-part. Native budget exhaustion
         # closes every visible text item before publishing the terminal.
-        prefix = stored or (partial and not _progress_has(resource, 'created_at'))
+        native = _progress_has(resource, 'created_at')
+        prefix = stored or interrupted or (partial and not native)
         if partial and prefix and not self.rows:
             return _ProjectedAnnotations(False).verify(resource, rid, stored=stored)
         output = _field(resource, 'output')
@@ -1141,9 +1142,10 @@ class _Messages:
             snapshot = self._snapshot(item, rid)
             _, status, opaque, parts = snapshot
             initial = 'in_progress' if status is not None else None
-            if cancelled:
-                if status not in ('in_progress', 'incomplete', 'completed'):
-                    raise ResponseStreamProtocolError('Invalid cancelled item status', rid)
+            if interrupted:
+                projected = state == 'failed' and not native and not _progress_has(item, 'status')
+                if not projected and status not in ('in_progress', 'incomplete', 'completed'):
+                    raise ResponseStreamProtocolError(f'Invalid {state} item status', rid)
             elif item_type == 'reasoning':
                 if not parts or status not in (('completed', 'incomplete') if partial else ('completed',)):
                     raise ResponseStreamProtocolError('Invalid terminal reasoning', rid)
@@ -1237,7 +1239,7 @@ class _ProjectedAnnotations(_Messages):
         return bool(self.rows)
 
     def verify(self, resource, rid, *, stored):
-        if _field(resource, 'status') not in ('completed', 'incomplete'):
+        if _field(resource, 'status') not in ('completed', 'incomplete') and not self.rows:
             return
         output = _field(resource, 'output')
         matched = 0
