@@ -218,6 +218,7 @@ Q4T_TEST(responses_async_mixed_batch_keeps_synchronous_result_requirement) {
   ResponsesInputPlan plan;
   ChatPlanError error;
   Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(error.param == "input[1]");
   Field(request, "input")
       .array.insert(Field(request, "input").array.begin() + 2, result);
   Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
@@ -227,6 +228,43 @@ Q4T_TEST(responses_async_mixed_batch_keeps_synchronous_result_requirement) {
   messages.erase(messages.begin() + 1);
   Q4T_CHECK(
       !PlanToolResultOrder(plan.messages, nullptr, plan.async_tool_call_ids));
+  return true;
+}
+
+Q4T_TEST(responses_missing_parallel_result_locates_previous_or_reference) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  auto request = Request();
+  Set(&Field(Field(request, "tools").array[0], "tools").array[0], "async",
+      Boolean(false));
+  ResponsesExecution source(store);
+  std::string wire;
+  Q4T_CHECK(Ok(source.Prepare(request, Config(), Access(), 42)));
+  Q4T_CHECK(Ok(source.Begin(&wire)));
+  auto second = Delta(false, 1);
+  second.call.id = "second";
+  Q4T_CHECK(source.Append(Delta(), "null", &wire));
+  Q4T_CHECK(source.Append(second, "null", &wire));
+  Q4T_CHECK(Ok(source.Finish(false, 2, {20, 0, 6, 0}, 43, &wire)));
+  const auto response = source.PublicResponse();
+  const auto& calls = response.GetArray("output")->array;
+  Q4T_CHECK(calls.size() == 2);
+  const auto reference = [&](size_t i) {
+    return Object(
+        {{"type", String("item_reference")}, {"id", *calls[i].Find("id")}});
+  };
+  for (bool previous : {false, true}) {
+    auto follow = Request();
+    if (previous) Set(&follow, "previous_response_id", String(source.Id()));
+    Set(&follow, "input",
+        previous ? Array({Result()})
+                 : Array({reference(0), reference(1), Result()}));
+    ResponsesExecution attempt(store);
+    auto rejected = attempt.Prepare(follow, Config(), Access(), 44);
+    Q4T_CHECK(rejected.http_status == 400 &&
+              rejected.value.GetString("param") ==
+                  (previous ? "previous_response_id" : "input[1]"));
+  }
   return true;
 }
 

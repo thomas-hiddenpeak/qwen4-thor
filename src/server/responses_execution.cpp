@@ -60,7 +60,8 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
     const auto type = item.GetString("type");
     const bool tool =
         type == "function_call_output" || type == "custom_tool_call_output";
-    if (!tool && type != "message") continue;
+    const bool call = type.ends_with("_call");
+    if (!tool && !call && type != "message") continue;
     const auto id = item.GetString("id");
     if (id.empty()) continue;
     auto& origin = origins[i];
@@ -77,7 +78,9 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
       const auto& source = raw->array[origin.index];
       if (tool && source.GetString("type") == type)
         origin.kind = Kind::kToolOutput;
-      else if (!tool && source.Has("role"))
+      else if (call && source.GetString("type") == type)
+        origin.kind = Kind::kToolCall;
+      else if (!tool && !call && source.Has("role"))
         origin.kind = Kind::kMessage;
       else
         origin.kind = Kind::kReference;

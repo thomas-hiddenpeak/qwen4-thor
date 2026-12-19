@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <charconv>
 #include <deque>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -728,15 +729,24 @@ Status NormalizeResponsesInput(const io::Json& request,
   std::unordered_set<std::string> program_child_results;
   std::string reasoning, assistant_path;
   size_t automatic_returns = 0;
-  const auto needs_result = [&] {
-    return std::ranges::any_of(calls.array, [&](const Json& call) {
-      const auto id = call.GetString("id");
-      return !returned.contains(id) && !async_ids.contains(id);
-    });
+  // Reasoning and parallel calls share one assistant message. A missing
+  // result belongs to the first unanswered synchronous invocation, which
+  // can be different from the message's first source item.
+  std::vector<size_t> call_sources;
+  const auto pending_source = [&]() -> std::optional<size_t> {
+    for (size_t i = 0; i < calls.array.size(); ++i) {
+      const auto id = calls.array[i].GetString("id");
+      if (!returned.contains(id) && !async_ids.contains(id))
+        return call_sources[i];
+    }
+    return std::nullopt;
+  };
+  const auto missing_output = [&](size_t index) {
+    return Invalid(error, "input[" + std::to_string(index) + "]",
+                   "missing output for a tool call");
   };
   const auto flush = [&]() -> Status {
-    if (needs_result())
-      return Invalid(error, assistant_path, "missing output for a tool call");
+    if (const auto pending = pending_source()) return missing_output(*pending);
     if (!reasoning.empty() || !calls.array.empty() ||
         !assistant.GetString("content").empty()) {
       if (!reasoning.empty()) Set(&assistant, "reasoning", String(reasoning));
@@ -752,6 +762,7 @@ Status NormalizeResponsesInput(const io::Json& request,
     assistant =
         Object({{"role", String("assistant")}, {"content", String("")}});
     calls = Array();
+    call_sources.clear();
     results.clear();
     intervening_users.clear();
     automatic_returns = 0;
@@ -768,17 +779,21 @@ Status NormalizeResponsesInput(const io::Json& request,
     if (!item.IsObject())
       return Invalid(error, path, "input item must be object");
     const auto type = item.GetString("type", "message");
+    const auto add_call = [&](Json call) {
+      calls.array.push_back(std::move(call));
+      call_sources.push_back(i);
+    };
     const bool user_message = type == "message" &&
                               item.GetString("role") == "user" &&
                               !item.Has("agent");
     if (!intervening_users.empty()) {
-      if (!needs_result()) {
+      if (const auto pending = pending_source(); !pending) {
         auto ready = flush();
         if (!ready) return ready;
       } else if (!user_message && !type.ends_with("_call_output") &&
                  type != "tool_search_output" &&
                  type != "mcp_approval_response") {
-        return Invalid(error, assistant_path, "missing output for a tool call");
+        return missing_output(*pending);
       }
     }
     const bool agent_call = type == "multi_agent_call";
@@ -817,10 +832,11 @@ Status NormalizeResponsesInput(const io::Json& request,
         const auto* owner = item.Find("agent");
         agent_actions.try_emplace(id, action, owner ? *owner : Json());
         if (assistant_path.empty()) assistant_path = path;
-        calls.array.push_back(Object({
-            {"id", String(id)}, {"type", String("function")},
-            {"function", Object({{"name", String("multi_agent_" + action)},
-                                 {"arguments", *item.Find("arguments")}})}}));
+        add_call(Object(
+            {{"id", String(id)},
+             {"type", String("function")},
+             {"function", Object({{"name", String("multi_agent_" + action)},
+                                  {"arguments", *item.Find("arguments")}})}}));
       } else {
         const auto match = agent_actions.find(id);
         if (match == agent_actions.end() || match->second.first != action ||
@@ -887,7 +903,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       const auto model_name = ResponsesMcpModelName(
           item.GetString("server_label"), item.GetString("name"));
       if (assistant_path.empty()) assistant_path = path;
-      calls.array.push_back(Object(
+      add_call(Object(
           {{"id", String(id)},
            {"type", String("function")},
            {"function", Object({{"name", String(model_name)},
@@ -933,7 +949,7 @@ Status NormalizeResponsesInput(const io::Json& request,
         // dispatch. Template history contains code/result, never sealed state
         // or intermediate client outputs intended only for program execution.
         if (assistant_path.empty()) assistant_path = path;
-        calls.array.push_back(Object(
+        add_call(Object(
             {{"id", String(id)},
              {"type", String("function")},
              {"function", Object({{"name", String(kResponsesProgramModelName)},
@@ -1007,7 +1023,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       return Invalid(error, path + ".caller",
                      "Program child requires its caller");
     } else if (type == "message") {
-      const bool pending = needs_result();
+      const bool pending = pending_source().has_value();
       const bool defer_user = user_message && pending;
       const auto* parts = item.GetArray("content");
       const bool batch_text =
@@ -1142,7 +1158,7 @@ Status NormalizeResponsesInput(const io::Json& request,
         return Invalid(error, path + ".call_id", "Duplicate tool call ID");
       if (assistant_path.empty()) assistant_path = path;
       const auto name = std::string(kResponsesToolSearchModelName);
-      calls.array.push_back(Object(
+      add_call(Object(
           {{"id", String(id)},
            {"type", String("function")},
            {"function",
@@ -1212,7 +1228,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       for (size_t n = 0; id_in_use(id); ++n)
         id = prefix + "_" + std::to_string(n);
       auto args = Object({{"code", *item.Find("code")}});
-      calls.array.push_back(Object(
+      add_call(Object(
           {{"id", String(id)},
            {"type", String("function")},
            {"function", Object({{"name", String(kPythonToolName)},
@@ -1235,7 +1251,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       for (size_t suffix = 0; id_in_use(id); ++suffix)
         id = base + '_' + std::to_string(suffix);
       const auto* action = item.Find("action");
-      calls.array.push_back(
+      add_call(
           Object({{"id", String(id)},
                   {"type", String("function")},
                   {"function",
@@ -1261,7 +1277,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       while (id_in_use(id)) id += '_';
       call_ids.insert(id);
       if (assistant_path.empty()) assistant_path = path;
-      calls.array.push_back(
+      add_call(
           Object({{"id", String(id)},
                   {"type", String("function")},
                   {"function",
@@ -1317,9 +1333,9 @@ Status NormalizeResponsesInput(const io::Json& request,
         auto function = Object(
             {{"name", String(patch ? kApplyPatchToolName : kShellToolName)},
              {"arguments", String(OutputJson(arguments))}});
-        calls.array.push_back(Object({{"id", String(id)},
-                                      {"type", String("function")},
-                                      {"function", std::move(function)}}));
+        add_call(Object({{"id", String(id)},
+                         {"type", String("function")},
+                         {"function", std::move(function)}}));
       } else {
         const auto match = client_result_types.find(id);
         if (match == client_result_types.end() || match->second != type ||
@@ -1352,7 +1368,7 @@ Status NormalizeResponsesInput(const io::Json& request,
           return Invalid(error, path + ".call_id",
                          "Invalid local shell call ID");
         if (assistant_path.empty()) assistant_path = path;
-        calls.array.push_back(Object(
+        add_call(Object(
             {{"id", String(id)},
              {"type", String("function")},
              {"function", Object({{"name", String(kLocalShellToolName)},
@@ -1422,10 +1438,9 @@ Status NormalizeResponsesInput(const io::Json& request,
       }
       Json payload = Object({{"name", String(model_name)}, {field, raw}});
       if (assistant_path.empty()) assistant_path = path;
-      calls.array.push_back(
-          Object({{"id", String(id)},
-                  {"type", String(custom ? "custom" : "function")},
-                  {custom ? "custom" : "function", std::move(payload)}}));
+      add_call(Object({{"id", String(id)},
+                       {"type", String(custom ? "custom" : "function")},
+                       {custom ? "custom" : "function", std::move(payload)}}));
       expected.emplace(id, custom);
     } else if (type == "function_call_output" ||
                type == "custom_tool_call_output") {
@@ -1541,6 +1556,7 @@ void ProjectResponsesInputParam(std::span<const ResponsesInputOrigin> origins,
     case Kind::kPrevious:
       *param = "previous_response_id";
       return;
+    case Kind::kToolCall:
     case Kind::kToolOutput:
     case Kind::kMessage:
     case Kind::kReference:

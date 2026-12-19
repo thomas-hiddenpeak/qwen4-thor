@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "responses_parallel_tool_video": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 913,
+      "scope": "First missing synchronous output and inherited call locations. Explicit parallel calls, typed revision and video result, rejected writes, stored SSE continuation and readback. Six SDKs replayed the actual responses over mock transports. MCP preflight remains tracked in #914.",
+      "evidence": "evidence/serve-tool-video-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_history_video": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

@@ -175,6 +175,10 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 
 恢复助手会关闭本次 SDK 自动重试和 HTTP 跳转。旧版缺少命名资源时，用普通资源方法显式传入同一选择器。取消失败后只读确认状态。Python beta 结果可能没有 `output_text` 便捷属性，请按 `output` 中的条目类型读取消息。
 
+[类型化结果与视频回填](evidence/serve-tool-video-20261220/README.md)已在原生服务从事件 0 后续读到事件 28。
+六版 SDK 用真实响应离线复核普通及 beta 的四种读法。连接中断后用原 ID 读取，避免再次提交工具结果。
+若接口已明确拒绝缺项，按[并行回填说明](APPLICATION_SERVICE.md#responses-并行工具的图像与视频结果)核对错误位置和原调用。
+
 首次写入可用[单次写入](#单次写入)副本调用 `beta.responses` 的对应方法。通用方法使用固定的相对路径，如 `/responses?beta=true`。助手仅接受创建、取消、删除、独立压缩和计数对应的固定方法与查询组合，不再叠加查询。旧版通用 GET 分页时，Python 用 `options={"params": {"beta": "true", "order": "asc", "limit": 1}}`，Node 用 `{query:{beta:"true",order:"asc",limit:1}}`，翻页时把 `after` 放入同一个对象。路径写作 `/responses/{response_id}/input_items`，替换实际 ID。Python 2.8.1 会在追加分页参数时覆盖路径中自带的查询。
 
 [检查 7 个 beta 方法的覆盖范围](evidence/serve-sdk-beta-recovery-20261219/README.md)。查看具体 SDK 时先选完整查询，再查发送次数与结果。
