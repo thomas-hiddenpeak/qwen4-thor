@@ -604,6 +604,21 @@ Q4T_TEST(responses_program_api_video_child_result_reaches_program_once) {
               error->code == "file_input_capacity_exceeded");
     Q4T_CHECK(error->value.GetString("param") == "previous_response_id");
   }
+  // Capacity errors from scanning an entire item have no part index.
+  budget->max_source_bytes = kFileInputBytes;
+  budget->max_files = 1;
+  ResponsesExecution too_many(objects);
+  limited.count_input_only = false;
+  const auto scan = too_many.Prepare(next_request, limited, Access(), 49);
+  Q4T_CHECK(scan.http_status == 413);
+  Q4T_CHECK(scan.value.GetString("param") == "previous_response_id");
+  budget->max_files = 32;
+  budget->max_rendered_bytes = 1024;
+  limited.count_input_only = true;
+  const auto render = PrepareResponsesTokenCount(
+      next_request, limited, objects, Access(), &envelope, &ignored);
+  Q4T_CHECK(render.http_status == 413 &&
+            render.value.GetString("param") == "previous_response_id");
   return true;
 }
 
@@ -737,6 +752,19 @@ Q4T_TEST(responses_program_api_stored_resume_sse_and_final_answer) {
   std::ofstream(root / "pending.json") << OutputJson(pending) << '\n';
   std::ofstream(root / "response.json") << OutputJson(response) << '\n';
   std::ofstream(root / "response.wire") << resumed.PublicWire(full);
+  // A completed program must not impose its worker budget on an ordinary
+  // new user turn. Only the expanded form of this message is over 8 MiB.
+  std::string encoded;
+  Q4T_CHECK(
+      q4t::io::EncodeBase64(std::string(2 << 20, '\\'), 4 << 20, &encoded));
+  auto plain = Parse(R"({"input":[{"role":"user","content":[
+    {"type":"input_file","filename":"notes.txt"}]}]})");
+  Set(&Field(Field(plain, "input").array.front(), "content").array.front(),
+      "file_data", String(std::move(encoded)));
+  Set(&plain, "previous_response_id", *response.Find("id"));
+  ResponsesExecution normal(objects);
+  Q4T_CHECK(Ok(normal.Prepare(plain, Config(), Access(), 47)));
+  Q4T_CHECK(!normal.PendingProgramResume());
   return true;
 }
 

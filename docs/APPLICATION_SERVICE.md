@@ -223,9 +223,10 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 
 如果程序读取后再次调用同一工具，请从该分支的最新回答取新的调用 ID。
 [存储重开和队列恢复](evidence/serve-program-child-video-20261220/README.md)已验证。
-前一条用户消息也带文件时，仍按当前工具结果的快照恢复。若新预算不足以重读旧结果，
-错误会指向 `previous_response_id`。程序历史按展开后的 JSON 再检查一次 8 MiB 限制。
-若小文件因文本转义超限，请减少随本次结果提交的内容。
+前一条用户消息也带文件时，仍按当前工具结果的快照恢复。如果单条旧结果就已超过
+新的来源字节、文件数量或渲染预算，错误会指向 `previous_response_id`。
+有待恢复的程序时，文件展开后的完整历史也须符合 8 MiB 上限。若文本转义导致超限，
+请减少随本次结果提交的内容。程序结束后的普通续聊继续使用原有文件预算。
 没有保留响应时，显式重交这段视频历史仍可能收到 `invalid_program_state`，
 见 [#920](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/920)。
 

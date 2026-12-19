@@ -978,18 +978,25 @@ ObjectReply OpenResponsesPrograms(
             frozen.Prepare(source, FileInputProfile::kResponsesStored, selected,
                            {access.scope, access.deadline, access.cancelled},
                            true, {}, "input");
-        if (!reply.ok()) {
+        const auto project = [&](ObjectReply error) {
           // This expansion contains a single item. Restore its history index
           // before the caller projects it onto the original request.
-          const auto param = reply.value.GetString("param");
-          if (param.starts_with("input[0]"))
-            Set(&reply.value, "param", String(path + param.substr(8)));
-          return reply;
-        }
+          const auto param = error.value.GetString("param");
+          constexpr std::string_view prefix = "input[0]";
+          if (param.starts_with(prefix)) {
+            Set(&error.value, "param",
+                String(path + param.substr(prefix.size())));
+          } else if (error.http_status == 413 && param.empty()) {
+            if (!error.value.IsObject()) error.value = Object();
+            Set(&error.value, "param", String(path));
+          }
+          return error;
+        };
+        if (!reply.ok()) return project(std::move(reply));
         if (!frozen.PendingSheets()) {
           Json rendered;
           reply = frozen.Render(source, &rendered);
-          if (!reply.ok()) return reply;
+          if (!reply.ok()) return project(std::move(reply));
           value = std::move(Field(rendered.array.front(), "output"));
           const auto bytes = OutputJson(value).size();
           if (bytes > kHistoryBytes - rendered_bytes)

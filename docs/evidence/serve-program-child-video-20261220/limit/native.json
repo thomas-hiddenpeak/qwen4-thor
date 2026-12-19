@@ -1,0 +1,58 @@
+{
+  "prior": "576de2cb584fd3492bdf69e29f6496606052f2df4ee7c06493a87f0e956c8034",
+  "prior_protocol": "fb949f0d78b768c3d2a7cd8d072fc0a5db95fd0b78f1d7d3510ba22a04a27bf4",
+  "prior_server": "f90115985dda5b7e7aba2559ec6e2ba63ad980f7eaa7cea78eb1ed923551d9ed",
+  "engine": "155550a33f3cd4f3f4ff2638a9cf43c3f1270cca56b4c6177f248ba772ba9270",
+  "server": "fe1e2138d7490c3b79dff5fcef2afe936f114fec7e59aa2dc4bf60c8fa13b4e8",
+  "libraries": {
+    "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+    "libq4t_server.a": "fe1e2138d7490c3b79dff5fcef2afe936f114fec7e59aa2dc4bf60c8fa13b4e8",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66"
+  },
+  "protocol": "224f23dfe71fae4aaa5fed6d1d06469cefe44f39a3f519ec93ae720f06363dfe",
+  "source_manifest": "47d2073be93726e023116e2b5aedf7fb5955a76f4ad3b4f1d7f91e9b07120043",
+  "sources": 1157,
+  "changed": {
+    "src/server/responses_execution_files.cpp": [
+      "b95dbf40a2e4b0de6e8c3271401e09745cfb1504f4af19a4c811528fbc37a233",
+      "7ed4a45e8482cf020f3cf0e9093ffe53f66c055e35665f5159e96c98edc3930d"
+    ],
+    "src/server/responses_program.cpp": [
+      "30756130c7b38a139174e18f29bf1060bbca51e2847747fe7e913b60e54e8295",
+      "d1fed003d2a9b41d60ce3302a609413f552d407936f10e31e71efcd1e52ed9ed"
+    ]
+  },
+  "objects": {
+    "CMakeFiles/q4t.dir/src/main.cpp.o": "77cfd5316189afd9b0d7d3862701fef2385871ae4f1b2c9b71caecc342340b3f",
+    "CMakeFiles/q4t_server.dir/src/server/chat_audio_inputs.cpp.o": "e13c5fabe5eae8fb918b68a59b6edc63eadd7fd605d4ea6137651bc4bfb90873",
+    "CMakeFiles/q4t_server.dir/src/server/chat_capabilities.cpp.o": "5ff15bdc237a9772112606560dbc9dc3ff534732cd09e1f9de1bc667be3a3914",
+    "CMakeFiles/q4t_server.dir/src/server/chat_plan.cpp.o": "a50208712d684a5b32dfc64700825c488a1cf503e167999968ad726d46bcf5d7",
+    "CMakeFiles/q4t_server.dir/src/server/responses_compaction.cpp.o": "8970bf7d05709c53f6cfc59bdf29c31e2b19e8b186ed6c3225cc461367e182d3",
+    "CMakeFiles/q4t_server.dir/src/server/responses_crypto.cpp.o": "9f61c893eb126e3cf63a7dfd899120cfe9e6eca54f8fa02880348e9a81a2f988",
+    "CMakeFiles/q4t_server.dir/src/server/responses_execution_files.cpp.o": "2f85bdf3e5b6ebfd040ef4e5197976904232fc882545213c8b229b6aac71d5ed",
+    "CMakeFiles/q4t_server.dir/src/server/responses_mcp_state.cpp.o": "4247afc0de2f8a2b0a333e344de7465cdc9baa3541969ac15e1a7ccf9eafa4c2",
+    "CMakeFiles/q4t_server.dir/src/server/responses_program.cpp.o": "2cf7b4fc70f647da87fe2aa2448a300660311b26901c08ba968f4f3d7bd2cbc0"
+  },
+  "retained": {
+    "CMakeFiles/q4t.dir/src/main.cpp.o": "77cfd5316189afd9b0d7d3862701fef2385871ae4f1b2c9b71caecc342340b3f",
+    "CMakeFiles/q4t.dir/src/service/live_worker_exec.cpp.o": "7ead2aa5e362b6b6e76c7a3232ffc2d62ffb63e9e5a0be1dacd714871fa5ce56",
+    "CMakeFiles/q4t.dir/src/server/serve_diagnostics.cpp.o": "86830cea8ba5795a3450a6e523523960787b44d85224ea890b8f41bd0dff47a0",
+    "CMakeFiles/q4t.dir/src/runtime/startup_reservation.cpp.o": "1b6e9c62cf9664be3cc3ad862efb82fb3635533b291f5feb84b96ecc1771e881",
+    "CMakeFiles/q4t.dir/src/runtime/cuda_allocation_quota.cpp.o": "27ad80e42ab5dcad47b87cc76fd86e480d69f4fb2df1000be8dc6bbc50154387",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_server.a": "fe1e2138d7490c3b79dff5fcef2afe936f114fec7e59aa2dc4bf60c8fa13b4e8",
+    "libq4t_service_cli.a": "230e757652a504e9984e94345acb8e685f0e257e2eaebb0f2c2ae67b00c1898a",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  }
+}

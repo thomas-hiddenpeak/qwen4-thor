@@ -28,7 +28,7 @@ ObjectReply ResponsesExecution::BuildPreparedGeneration(
   if (files_) {
     reply = files_->Render(file_history_, &generation_history_, &parts);
     if (!reply.ok()) return reply;
-    if (!programs_.empty()) {
+    if (PendingProgramResume()) {
       reply = CheckResponsesProgramHistory(generation_history_);
       if (!reply.ok()) return reply;
     }

@@ -18,7 +18,54 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def limit():
+    parent = HERE / 'mixed'
+    folder = HERE / 'limit'
+    host = read(folder / 'host.json.gz')
+    assert read(folder/'device.json') == read(HERE/'device.json') == {k:host[k] for k in ('arch','model')}
+    expected = re.findall(r'"(responses_\w+)"', (HERE/'entry.cpp').read_text())
+    assert (folder/'entry.cpp').read_bytes() == (HERE/'entry.cpp').read_bytes()
+    assert '413 file_input_capacity_exceeded : Combined files' in host['first']
+    assert '400 invalid_program_state input: Program history exceeds working set' in host['first']
+    assert set(re.findall(r'^\[FAIL\] (\w+)$', host['first'], re.M)) == {
+        'responses_program_api_video_child_result_reaches_program_once',
+        'responses_program_api_stored_resume_sse_and_final_answer'}
+    assert '10 tests, 8 passed, 2 failed, 0 skipped' in host['first']
+    assert sorted(re.findall(r'^\[PASS\] (\w+)$', host['units'], re.M)) == sorted(expected)
+    assert '10 tests, 10 passed, 0 failed, 0 skipped' in host['units']
+    assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
+    for key, source in host['drivers'].items():
+        compile(source, key, 'exec')
+    old = read(parent/'native.json')
+    new = read(folder/'native.json')
+    assert (new['prior'], new['prior_server'], new['prior_protocol']) == (
+        old['engine'], old['server'], old['protocol'])
+    before, after = [read(p/'sources.json.gz') for p in (parent,folder)]
+    assert set(before) == set(after) and digest(gzip.decompress(
+        (folder/'sources.json.gz').read_bytes())) == new['source_manifest']
+    assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
+    assert set(new['changed']) == {'src/server/responses_execution_files.cpp',
+                                   'src/server/responses_program.cpp'}
+    for k in new['changed']:
+        assert digest((ROOT/k).read_bytes()) == after[k]
+        if k.endswith('.cpp'):
+            assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in new['objects']
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert new['retained'] == {**old['retained'], 'libq4t_server.a':new['server'],main:new['objects'][main]}
+    test = 'tests/server_responses_program_execution_test.cpp'
+    for label, pin in [('first', old), ('units', new)]:
+        link = read(folder / (label + '-link.json'))
+        assert (link['manifest'], link['engine']) == (pin['source_manifest'], pin['engine'])
+        assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
+        assert set(link['inputs']) == {test, 'entry.cpp'}
+        assert link['inputs']['entry.cpp'] == digest((folder/'entry.cpp').read_bytes())
+        raw = host['intermediate'].encode() if label == 'first' else (ROOT/test).read_bytes()
+        assert link['inputs'][test] == digest(raw)
+    return host['prior']
+
+
 def review():
+    reviewed_test = limit().encode()
     folder = HERE / 'mixed'
     host = read(folder / 'host.json.gz')
     assert read(folder/'device.json') == read(HERE/'device.json') == {k:host[k] for k in ('arch','model')}
@@ -48,11 +95,13 @@ def review():
     assert set(before) == set(after) and digest(gzip.decompress(
         (folder/'sources.json.gz').read_bytes())) == new['source_manifest']
     assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
+    final = read(HERE/'limit/native.json')['changed']
     assert set(new['changed']) == {'include/q4t/server/responses_program.h',
                                    'src/server/responses_execution_files.cpp',
                                    'src/server/responses_program.cpp'}
     for k in new['changed']:
-        assert digest((ROOT/k).read_bytes()) == after[k]
+        actual = final[k][0] if k in final else digest((ROOT/k).read_bytes())
+        assert actual == after[k]
         if k.endswith('.cpp'):
             assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in new['objects']
     main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
@@ -65,7 +114,7 @@ def review():
         assert set(link['inputs']) == {test, 'entry.cpp'}
         assert link['inputs']['entry.cpp'] == digest((folder/'entry.cpp').read_bytes())
         raw = {'first': host['intermediate'].encode(), 'second': host['second_test'].encode(),
-               'units': (ROOT/test).read_bytes()}[label]
+               'units': reviewed_test}[label]
         assert link['inputs'][test] == digest(raw)
     return host['prior']
 

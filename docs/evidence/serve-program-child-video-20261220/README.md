@@ -44,3 +44,12 @@
 [首轮](mixed/first-link.json)九项通过，[加入另外两个条件](mixed/second-link.json)八项通过。
 [修复后的生产对象](mixed/native.json)和[最终链接](mixed/units-link.json)覆盖十项，全部通过。
 展开上限用例只覆盖不需要模型摘要的文件。未新增模型、外网或设备发行验证。
+
+## 程序结束后继续普通对话
+
+[#921 复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/921#pullrequestreview-6425698418)
+后，同样的 TXT 作为已结束程序之后的普通用户附件，复现额外 400。单条旧结果超过
+文件数上限时，另有一处 413 缺少公开字段。[原始输出](limit/host.json.gz)
+和[初次链接](limit/first-link.json)保留这两项失败。现在只在程序仍待恢复时约束
+展开历史。另查文件数量和渲染字节两种无片段下标的错误，均指向前序响应。
+[本次程序](limit/native.json)的[十项回归](limit/units-link.json)全过。
