@@ -1,6 +1,7 @@
 #include "q4t/server/files.h"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <ctime>
 
@@ -9,6 +10,7 @@
 #include "q4t/server/http_request.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/input_snapshot.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/responses_execution.h"
 
@@ -329,6 +331,53 @@ ObjectReply Files::Stored(const BinaryAccess& access, const std::string& id) {
   if (!stored.ok()) return stored;
   auto checked = Public(stored.value);
   return checked.ok() ? stored : checked;
+}
+ObjectReply Files::PinBatchInput(const BinaryAccess& access,
+                                 const std::string& id,
+                                 const std::string& binding, uint64_t remaining,
+                                 int hold_seconds, InputSnapshotRef* reference,
+                                 InputSnapshotHold* hold, uint64_t* bytes) {
+  auto stored = Stored(access, id);
+  if (!stored.ok()) return stored;
+  const auto& data = Field(stored.value, "data");
+  const auto& file = *data.Find("file");
+  const auto size = static_cast<uint64_t>(file.GetInt("bytes"));
+  if (size > remaining)
+    return Error(413, "file_input_capacity_exceeded",
+                 "File read budget exceeded");
+  auto source = Request(access, id, ObjectOperation::kPut);
+  source.expected_revision = stored.value.GetInt("revision");
+  source.created_at = stored.value.GetInt("created_at");
+  source.expires_at = stored.value.GetInt("expires_at");
+  source.data = data;
+  auto root = Request(access, NewObjectId(ObjectKind::kInputSnapshot),
+                      ObjectOperation::kPut);
+  root.kind = ObjectKind::kInputSnapshot;
+  auto lease =
+      Request(access, NewObjectId(ObjectKind::kToolRun), ObjectOperation::kPut);
+  lease.kind = ObjectKind::kToolRun;
+  if (root.id.empty() || lease.id.empty())
+    return Error(503, "object_entropy_unavailable", "No secure snapshot ID");
+  root.data = Object({{"format", String("q4t.input_snapshot.v1")},
+                      {"binding_sha256", String(binding)},
+                      {"batch_file_id", String(id)},
+                      {"filename", *file.Find("filename")},
+                      {"mime_type", String(data.GetString("mime_type"))},
+                      {"blob", *data.Find("blob")}});
+  lease.data = Object({{"format", String("q4t.input_snapshot_hold.v1")},
+                       {"snapshot_id", String(root.id)}});
+  lease.expires_at = std::time(nullptr) + hold_seconds;
+  lease.mutate_before = root.mutate_before = source.mutate_before =
+      lease.expires_at;
+  auto reply = objects_.ExecuteBatch(std::array{source, root, lease},
+                                     access.deadline, access.cancelled);
+  if (reply.ok() || reply.commit_unknown) {
+    *hold = {access.scope, lease.id, lease.expires_at, false,
+             reply.commit_unknown};
+    *reference = {root.id, Digest(OutputJson(root.data))};
+    *bytes = size;
+  }
+  return reply;
 }
 ObjectReply Files::Retrieve(const BinaryAccess& access, const std::string& id) {
   auto stored = Stored(access, id);

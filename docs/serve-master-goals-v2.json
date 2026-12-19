@@ -40590,6 +40590,14 @@
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
       "installed": false
     },
+    "batch_pending_program_file": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 930,
+      "scope": "Pin new scoped File manifests during validation. Separate them from verified program results. Check deletion, reopening, identity, cancellation, aggregate limits and two real Batch continuations. Remote sources and shortcuts remain in #934.",
+      "evidence": "evidence/serve-batch-files-20261220/change-validation.json",
+      "installed": false
+    },
     "batch_frozen_response_output": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

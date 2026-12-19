@@ -7,6 +7,7 @@
 #include "object_protocol.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/file_input_policy.h"
+#include "q4t/server/files.h"
 #include "q4t/server/input_snapshot_bindings.h"
 #include "q4t/server/media_admission.h"
 #include "q4t/server/request_json.h"
@@ -165,7 +166,6 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
     const auto type = value.GetString("type");
     if (type == "file" || type == "input_file" || type == "input_image" ||
         type == "image_url") {
-      if (files->size() >= maximum) return Capacity();
       Candidate candidate{&item, std::make_shared<Json>(value), path, {}};
       candidate.image = type == "input_image" || type == "image_url";
       // Snapshot bindings are item-relative. Chat errors address the original
@@ -177,6 +177,8 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
                        : ParseFileInputSource(*candidate.part, profile, param,
                                               &candidate.source);
       if (!reply.ok()) return reply;
+      if (files->size() >= maximum)
+        return At(Capacity(), candidate.source.param);
       files->push_back(std::move(candidate));
     } else if (type == "program_output") {
       Json content;
@@ -196,6 +198,34 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
     }
   }
   return {};
+}
+ObjectReply Candidates(const Json& items, FileInputProfile profile,
+                       std::string_view items_param, size_t maximum,
+                       std::vector<Candidate>* candidates) {
+  size_t work = 262144;
+  for (size_t i = 0; i < items.array.size(); ++i) {
+    const auto& item = items.array[i];
+    const auto prefix =
+        profile == FileInputProfile::kChat ? "messages" : items_param;
+    std::string param;
+    if (!prefix.empty())
+      param = std::string(prefix) + '[' + std::to_string(i) + ']';
+    auto reply = Scan(item, item, {}, std::move(param), profile, maximum, &work,
+                      candidates);
+    if (!reply.ok()) return reply;
+  }
+  // Validate every source/identity before any acquisition or snapshot IO.
+  std::set<std::pair<std::string, std::string>> unique;
+  for (const auto& candidate : *candidates)
+    if (!ValidId(candidate.item->GetString("id")) ||
+        !unique.emplace(candidate.item->GetString("id"), candidate.path).second)
+      return Invalid();
+  return {};
+}
+std::string BatchBinding(std::string_view row, const std::string& id,
+                         const std::string& path, const std::string& part) {
+  return Digest(OutputJson(Array(
+      {String(std::string(row)), String(id), String(path), String(part)})));
 }
 const FileSheetAugmentation* Summary(const FileInputSnapshot& file,
                                      size_t index) {
@@ -390,6 +420,93 @@ ObjectReply FileExpansion::StageProgramResult(const Json& item,
   return reply;
 }
 
+ObjectReply FileExpansion::FreezeBatchSources(const Json& items,
+                                              const Json& bindings,
+                                              const BinaryAccess& access,
+                                              std::string_view row_sha256,
+                                              Json* sources) {
+  if (!objects_ || prepared_ || commit_unknown_ || !PendingSheets() ||
+      !items.IsArray() || items.array.size() > 4096 || access.scope != scope_)
+    return Invalid();
+  Json verified;
+  auto reply = MergeInputSnapshots(bindings, items, &verified);
+  if (!reply.ok()) return reply;
+  std::vector<Candidate> candidates;
+  reply = Candidates(items, FileInputProfile::kResponsesStored, "input",
+                     options_.max_files, &candidates);
+  if (!reply.ok()) return reply;
+  *sources = Array();
+  auto total = usage_.source_bytes;
+  for (const auto& candidate : candidates) {
+    const auto& source = candidate.source;
+    if (source.kind != FileInputSource::Kind::kStored) continue;
+    const auto id = candidate.item->GetString("id");
+    if (std::ranges::any_of(verified.array, [&](const Json& b) {
+          return b.GetString("item_id") == id &&
+                 b.GetString("path") == candidate.path;
+        }))
+      continue;
+    reply = Active(access);
+    if (!reply.ok()) return reply;
+    std::string part;
+    if (!InputValueIdentity(*candidate.part, &part))
+      return At(Capacity(), source.param);
+    const auto binding = BatchBinding(row_sha256, id, candidate.path, part);
+    InputSnapshotRef reference;
+    InputSnapshotHold hold;
+    uint64_t bytes = 0;
+    reply = Files(*objects_).PinBatchInput(
+        access, std::string(source.value), binding,
+        options_.max_source_bytes - total, options_.hold_seconds, &reference,
+        &hold, &bytes);
+    if (!hold.id.empty()) holds_.push_back(std::move(hold));
+    if (reply.commit_unknown) {
+      commit_unknown_ = true;
+      unknown_result_ = reply;
+    }
+    if (!reply.ok()) return At(std::move(reply), source.param);
+    total += bytes;
+    sources->array.push_back(
+        Object({{"item_id", String(id)},
+                {"path", String(candidate.path)},
+                {"binding_sha256", String(binding)},
+                {"snapshot", InputSnapshotReference(reference)}}));
+  }
+  return {};
+}
+ObjectReply FileExpansion::RestoreBatchSources(const Json& inputs,
+                                               const Json& items) {
+  if (!PendingSheets() || !batch_sources_.IsNull() || !items.IsArray() ||
+      items.array.size() > 4096)
+    return Invalid();
+  const auto* stored = inputs.Find("batch_sources");
+  if (stored && (!stored->IsArray() || stored->array.empty() ||
+                 stored->array.size() > 4096))
+    return Invalid();
+  std::set<std::pair<std::string, std::string>> seen;
+  if (stored) {
+    for (const auto& source : stored->array) {
+      InputSnapshotRef ref;
+      const auto* snapshot = source.Find("snapshot");
+      const auto id = source.GetString("item_id");
+      const auto path = source.GetString("path");
+      if (!snapshot || !ParseInputSnapshotReference(*snapshot, &ref) ||
+          !ValidId(id) || path.empty() || !seen.emplace(id, path).second ||
+          source.GetString("binding_sha256").size() != 64)
+        return Invalid();
+    }
+  }
+  // A smaller policy on restart must reject this row before model admission.
+  // The limit applies to the whole input, including staged and inline parts.
+  std::vector<Candidate> candidates;
+  auto reply = Candidates(items, FileInputProfile::kResponsesStored, "input",
+                          options_.max_files, &candidates);
+  if (!reply.ok()) return reply;
+  if (stored) batch_sources_ = *stored;
+  batch_row_sha256_ = inputs.GetString("batch_row_sha256");
+  return {};
+}
+
 ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
                                    const Json& bindings,
                                    const BinaryAccess& access,
@@ -408,24 +525,10 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   reply = MergeInputSnapshots(bindings, items, &verified);
   if (!reply.ok()) return reply;
   std::vector<Candidate> candidates;
-  size_t work = 262144;
-  for (size_t i = 0; i < items.array.size(); ++i) {
-    const auto& item = items.array[i];
-    const auto prefix =
-        profile == FileInputProfile::kChat ? "messages" : items_param;
-    std::string param;
-    if (!prefix.empty())
-      param = std::string(prefix) + '[' + std::to_string(i) + ']';
-    reply = Scan(item, item, {}, std::move(param), profile, options_.max_files,
-                 &work, &candidates);
-    if (!reply.ok()) return reply;
-  }
-  // Validate every source/identity before any acquisition or snapshot IO.
-  std::set<std::pair<std::string, std::string>> unique;
-  for (const auto& candidate : candidates)
-    if (!ValidId(candidate.item->GetString("id")) ||
-        !unique.emplace(candidate.item->GetString("id"), candidate.path).second)
-      return Invalid();
+  reply =
+      Candidates(items, profile, items_param, options_.max_files, &candidates);
+  if (!reply.ok()) return reply;
+  size_t used_sources = 0;
   std::vector<Entry> prepared;
   auto usage = usage_;
   FileInputBudget budget{options_.max_source_bytes, usage.source_bytes,
@@ -491,21 +594,33 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
         return At(
             Invalid("Queued file input is missing its immutable snapshot"),
             param);
-      if (policy == FileSourceAccess::kInlineOnly &&
-          candidate.source.kind != FileInputSource::Kind::kInline)
+      auto source = candidate.source;
+      if (policy == FileSourceAccess::kBatchReplay &&
+          source.kind == FileInputSource::Kind::kStored &&
+          used_sources < batch_sources_.array.size()) {
+        const auto& pinned = batch_sources_.array[used_sources++];
+        if (pinned.GetString("item_id") != entry.item_id ||
+            pinned.GetString("path") != entry.path ||
+            pinned.GetString("binding_sha256") !=
+                BatchBinding(batch_row_sha256_, entry.item_id, entry.path,
+                             entry.identity))
+          return At(Invalid("Queued source binding changed"), param);
+        source.batch_source = &pinned;
+      }
+      if (policy != FileSourceAccess::kNormal &&
+          source.kind != FileInputSource::Kind::kInline && !source.batch_source)
         return At(Error(400, "invalid_program_state",
                         "Program replay requires immutable or inline content"),
                   param);
       if (candidate.image) {
-        reply =
-            ReadFileImage(objects_, access, candidate.source, options_.fetch,
-                          options_.image, &budget, &*entry.image, control);
+        reply = ReadFileImage(objects_, access, source, options_.fetch,
+                              options_.image, &budget, &*entry.image, control);
         if (!reply.ok()) return At(reply, param);
       } else {
         reply =
-            ResolveFileInput(objects_, access, candidate.source, options_.fetch,
-                             &budget, &entry.snapshot.source, control, policy);
-        if (!reply.ok() && policy == FileSourceAccess::kInlineOnly &&
+            ResolveFileInput(objects_, access, source, options_.fetch, &budget,
+                             &entry.snapshot.source, control, policy);
+        if (!reply.ok() && policy != FileSourceAccess::kNormal &&
             reply.value.GetString("param").empty())
           return At(std::move(reply), param);
         if (!reply.ok()) return reply;
@@ -548,6 +663,9 @@ ObjectReply FileExpansion::Prepare(const Json& items, FileInputProfile profile,
   reply = Active(access);
   if (!reply.ok()) return reply;
   if (!entries_.empty()) return Invalid("Prepared program result is missing");
+  if (used_sources != batch_sources_.array.size()) return Invalid();
+  batch_sources_ = {};
+  batch_row_sha256_.clear();
   entries_ = std::move(prepared);
   bindings_ = std::move(verified);
   usage_ = usage;

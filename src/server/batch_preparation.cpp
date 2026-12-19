@@ -98,7 +98,14 @@ ObjectReply BatchPreparation::Prepare(const BinaryAccess& access,
       uncertain = true;
       return reply;
     }
-    if (reply.ok()) dependencies = *prepared.Find("input_snapshots");
+    if (reply.ok()) {
+      dependencies = *prepared.Find("input_snapshots");
+      // Keep raw source manifests alive with the row. They are not verified
+      // program inputs and must never appear in the Response's bindings.
+      if (const auto* sources = prepared.GetArray("batch_sources"))
+        dependencies.array.insert(dependencies.array.end(),
+                                  sources->array.begin(), sources->array.end());
+    }
   } else if (endpoint == "/v1/completions") {
     CompletionRequestPlan plan;
     ChatPlanError error;

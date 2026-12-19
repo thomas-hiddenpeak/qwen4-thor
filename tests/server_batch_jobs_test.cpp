@@ -866,6 +866,44 @@ Q4T_TEST(batch_jobs_retry_storage_conflict_but_finish_policy_mismatch) {
   return true;
 }
 
+Q4T_TEST(batch_jobs_recovered_file_limit_rejects_only_the_affected_row) {
+  Fixture fixture(10, 1024);
+  ObjectStore objects(fixture.objects);
+  const auto file = File(objects, Input(2));
+  std::atomic<int> attempts = 0, calls = 0;
+  BatchJobs jobs(objects, fixture.clients, fixture.config, fixture.jobs,
+                 Native(calls, {}, &fixture.clients), {},
+                 [&](const auto&, const auto& row, const auto&, const auto&,
+                     const auto&, BatchRateBudget* out) {
+                   if (row.line == 1) {
+                     const auto index = ++attempts;
+                     if (index == 1)
+                       return Error(413, "storage_capacity", "Unavailable");
+                     auto reply = Error(413, "file_input_capacity_exceeded",
+                                        "File input limit", index == 2);
+                     reply.value = Object(
+                         {{"param", String("input[5].output[0].file_id")}});
+                     return reply;
+                   }
+                   *out = {4, 16, 0, 0, true};
+                   return ObjectReply{};
+                 });
+  const auto accepted = jobs.Submit(Access(), Options(file), fixture.alpha);
+  Q4T_CHECK(Ok(accepted) &&
+            Wait([&] { return attempts > 3 || jobs.Health().owned == 0; }) &&
+            attempts == 3 && calls == 1);
+  const auto final = Finished(objects, jobs, accepted.value.GetString("id"));
+  Q4T_CHECK(Ok(final) && BatchUsage(fixture).admitted == 1 &&
+            final.value.Find("usage") &&
+            final.value.Find("usage")->GetInt("total_tokens") == 6 &&
+            BatchUsage(fixture).tokens == 6 && !BatchUsage(fixture).reserved);
+  const auto error = Content(objects, final.value.GetString("error_file_id"));
+  Q4T_CHECK(error.contains("file_input_capacity_exceeded") &&
+            error.contains("input[5].output[0].file_id") &&
+            error.contains("\"status_code\":413") && !error.contains("item-1"));
+  return true;
+}
+
 Q4T_TEST(batch_jobs_minute_wait_replans_after_actual_policy_update) {
   for (bool lower_input : {false, true}) {
     Fixture fixture(1, 100);

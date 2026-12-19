@@ -19,6 +19,9 @@ struct FileInputSource {
   bool pdf_only = false;
   bool cache_breakpoint = false;
   int cache_ttl = 0;
+  // Internal, borrowed only while consuming a checked Batch binding. This
+  // cannot be set by either public content parser.
+  const io::Json* batch_source = nullptr;
 };
 
 struct FileInputBudget {

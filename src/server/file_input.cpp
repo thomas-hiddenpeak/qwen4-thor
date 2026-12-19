@@ -6,6 +6,7 @@
 #include "q4t/server/files.h"
 #include "q4t/server/http_response.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/input_snapshot.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/prompt_cache_policy.h"
 
@@ -378,10 +379,38 @@ ObjectReply ReadLocalFileInput(ObjectStore* objects, const BinaryAccess& access,
       }
     });
     const auto id = std::string(source.value);
-    result = Files(*objects).Open(access, id, &read, &next.mime_type,
-                                  budget->max_bytes - budget->used_bytes);
-    if (!result.ok()) return At(std::move(result), source.param);
-    next.filename = result.value.GetString("filename");
+    if (source.batch_source) {
+      const auto& binding = *source.batch_source;
+      const auto* value = binding.Find("snapshot");
+      InputSnapshotRef ref;
+      if (!value || !ParseInputSnapshotReference(*value, &ref))
+        return At(Error(503, "batch_file_invalid", "Invalid queued file"),
+                  source.param);
+      Json data;
+      const auto lifetime = std::chrono::ceil<std::chrono::seconds>(
+                                access.deadline - Clock::now())
+                                .count();
+      // Pins expire on integral wall seconds. Round up the start as well as
+      // the interval, as in Files::Open. Each read keeps the original deadline.
+      result =
+          binary.Open(access, ObjectKind::kInputSnapshot, ref.id,
+                      std::clamp<int64_t>(lifetime + 1, 1, 3600), &read, &data);
+      if (!result.ok()) return At(std::move(result), source.param);
+      if (data.GetString("batch_file_id") != id ||
+          data.GetString("binding_sha256") !=
+              binding.GetString("binding_sha256") ||
+          data.GetString("filename").empty() ||
+          Digest(OutputJson(data)) != ref.sha256)
+        return At(Error(503, "batch_file_invalid", "Queued file changed"),
+                  source.param);
+      next.filename = data.GetString("filename");
+      next.mime_type = data.GetString("mime_type");
+    } else {
+      result = Files(*objects).Open(access, id, &read, &next.mime_type,
+                                    budget->max_bytes - budget->used_bytes);
+      if (!result.ok()) return At(std::move(result), source.param);
+      next.filename = result.value.GetString("filename");
+    }
     next.file_id = id;
     result = Reserve(budget, read.manifest.bytes);
     if (!result.ok()) return At(std::move(result), source.param);

@@ -90,6 +90,19 @@ ObjectReply ResponsesExecution::FreezeInputsImpl(Json* inputs,
                    "Batch row exceeds identity limits");
     Set(inputs, "format", String("q4t.responses_program_replay.v1"));
     Set(inputs, "batch_row_sha256", String(source));
+    Json sources;
+    auto frozen = files_->FreezeBatchSources(
+        generation_history_, plan_.input_snapshots,
+        {access_.scope, access_.deadline, access_.cancelled}, source, &sources);
+    if (!frozen.ok()) {
+      if (frozen.commit_unknown) {
+        commit_unknown_ = true;
+        files_->RetainUncertainHolds();
+      }
+      return ProjectInputError(std::move(frozen), generation_history_);
+    }
+    if (!sources.array.empty())
+      Set(inputs, "batch_sources", std::move(sources));
   }
   if (plan_.multi_agent_beta) Set(inputs, "multi_agent_beta", Boolean(true));
   if (!plan_.shell_authority.empty())
@@ -258,8 +271,8 @@ ObjectReply ResponsesExecution::RestoreInputs(
       mcp_credentials_ = std::move(credentials);
     }
   }
-  // Do not repeat resolution or access a new file or URL. Only the original
-  // immutable row can supply inline bytes missing from saved snapshots.
+  // Never resolve a public file or URL again. Bind raw sources separately
+  // from prior verified results, only after reconstructing the pending proof.
   batch_replay_ = pending;
   if (pending) plan_.rate_domain = ClientRateDomain::kBatch;
   reply = PlanGeneration(config, created, nullptr, pending);
@@ -283,6 +296,16 @@ ObjectReply ResponsesExecution::RestoreInputs(
     replay_.reset();
     return Error(409, "response_prepared_policy_changed",
                  "Queued response treatment changed since validation");
+  }
+  if (pending || inputs.Has("batch_sources")) {
+    reply = pending && files_
+                ? files_->RestoreBatchSources(inputs, generation_history_)
+                : Invalid();
+    if (!reply.ok()) {
+      prepared_ = false;
+      replay_.reset();
+      return ProjectInputError(std::move(reply), generation_history_);
+    }
   }
   return {};
 }
