@@ -10,7 +10,7 @@
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行，实际取消后的查回另验 L2 | 首轮完成，复查约 1 分钟 |
-| [#865 整服务内存上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865) | R08。先对照下表已知反例确认候选能覆盖遗漏分配，再做 L2 | 每条可行候选先用约半天甄别，总工期待定 |
+| [#865 整服务内存上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865) | R08。[前置检查](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md)发现本机缺少驱动按组设置限额的接口。平台提供候选后再核实覆盖并做 L2 | 静态复查约 1 分钟，候选甄别约半天，总工期待定 |
 
 不等待 L3 才开始独立任务。R07 维持暂缓，长稳实跑由用户安排。35B-A3B 适配继续暂缓。
 
