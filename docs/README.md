@@ -10,7 +10,7 @@
 | 开发者 | [构建](../README.md#构建) · [启动和参数](SERVE_USAGE.md) | [工程约定](../AGENTS.md) · [评估](EVALUATION.md) · [应用服务矩阵](APPLICATION_SERVICE.md#api-兼容矩阵) |
 | 接续 Agent | [开始前必读](../AGENTS.md) · [当前状态](STATUS.md) | [有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列) · [任务表](serve-master-goals-v2.json) · [接续核对](GOVERNANCE_ROLLOUT_2026-12-16.md#在长任务中保留接续点) |
 | 研究者 | [评测与取舍](PERFORMANCE_DECISION_PROTOCOL.md) · [SSD 卸载合同](SSD_OFFLOAD_CONTRACT.md) | [阶段计划](PHASES.md) · [专题与实验记录](HISTORY_INDEX_2026-12-17.md) |
-| 项目负责人 | [工程治理](ENGINEERING_GOVERNANCE.md) · [总计划](SERVE_MASTER_PLAN_2026-11-08.md#实施任务及验收出口) | [剩余缺口](STATUS.md#全部任务进展与剩余缺口) · [治理复核](GOVERNANCE_ROLLOUT_2026-12-16.md) |
+| 项目负责人 | [贡献与评审](../CONTRIBUTING.md) · [工程治理](ENGINEERING_GOVERNANCE.md) · [总计划](SERVE_MASTER_PLAN_2026-11-08.md#实施任务及验收出口) | [剩余缺口](STATUS.md#全部任务进展与剩余缺口) · [治理复核](GOVERNANCE_ROLLOUT_2026-12-16.md) |
 
 ### 按使用场景查找
 
