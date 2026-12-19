@@ -10,6 +10,8 @@
 namespace q4t::server {
 class FileWrite;
 class HttpBodyLease;
+struct InputSnapshotRef;
+struct InputSnapshotHold;
 inline constexpr size_t kFileWorkingBytes = 8ULL << 20;
 inline constexpr size_t kFileListWorkingBytes = 32ULL << 20;
 
@@ -70,6 +72,12 @@ class Files {
                    int pin_seconds = 0);
 
  private:
+  friend class FileExpansion;
+  // Copy the immutable chunk manifest under a source CAS, never file bytes.
+  ObjectReply PinBatchInput(const BinaryAccess& access, const std::string& id,
+                            const std::string& binding, uint64_t remaining,
+                            int hold_seconds, InputSnapshotRef* reference,
+                            InputSnapshotHold* hold, uint64_t* bytes);
   ObjectReply Stored(const BinaryAccess& access, const std::string& id);
   ObjectStore& objects_;
 };

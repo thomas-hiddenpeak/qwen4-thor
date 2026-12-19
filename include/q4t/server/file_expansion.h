@@ -91,6 +91,16 @@ class FileExpansion {
   bool CommitUnknown() const { return commit_unknown_; }
 
  private:
+  friend class ResponsesExecution;
+  // A queued source is a reference to raw bytes, never proof of a program
+  // result. Only the final pass after program verification can consume it.
+  ObjectReply FreezeBatchSources(const io::Json& items,
+                                 const io::Json& bindings,
+                                 const BinaryAccess& access,
+                                 std::string_view row_sha256,
+                                 io::Json* sources);
+  ObjectReply RestoreBatchSources(const io::Json& sources,
+                                  std::string_view row_sha256);
   struct Entry {
     std::string item_id, path, identity;
     io::Json cache_breakpoint;
@@ -104,6 +114,8 @@ class FileExpansion {
   FileInputProfile profile_ = FileInputProfile::kResponses;
   std::string scope_;
   io::Json bindings_;
+  io::Json batch_sources_;
+  std::string batch_row_sha256_;
   std::vector<Entry> entries_;
   std::vector<InputSnapshotHold> holds_;
   FileExpansionUsage usage_;

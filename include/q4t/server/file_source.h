@@ -7,7 +7,8 @@
 
 namespace q4t::server {
 // Reconstructing a prior program result must not trigger new acquisitions.
-enum class FileSourceAccess { kNormal, kInlineOnly };
+// Only the final pass after proof may also consume pinned Batch sources.
+enum class FileSourceAccess { kNormal, kInlineOnly, kBatchReplay };
 struct FileSourceReceipt {
   FileInputContent content;
   // For a Google shortcut, retain its original bytes/identity separately from

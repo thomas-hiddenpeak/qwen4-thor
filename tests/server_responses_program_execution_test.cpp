@@ -1339,6 +1339,185 @@ Q4T_TEST(responses_program_api_batch_sheet_prompt_origin) {
   return true;
 }
 
+Q4T_TEST(responses_program_api_batch_file_after_proof) {
+  Fixture f;
+  auto config = Config();
+  config.allow_media = true;
+  const auto binary = [] {
+    return BinaryAccess{Access().scope, Access().deadline, {}};
+  };
+  auto req = Request();
+  Set(&req, "store", Boolean(false));
+  Set(&req, "model", String(config.model));
+  std::string id, file, wire;
+  {
+    ObjectStore objects(f.options);
+    file = UploadProgramText(objects, Access().scope);
+    std::string program = kProgramReadsSheet;
+    program.replace(program.find("s.value"), 7,
+                    "s[0].text.includes('project-query-42')?21:0");
+    const auto first = Pending(objects, req, program);
+    auto items = Array(
+        {Object({{"role", String("user")}, {"content", *req.Find("input")}})});
+    for (const auto& item : first.GetArray("output")->array)
+      items.array.push_back(item);
+    items.array.push_back(SheetResult(first));
+    Set(&req, "input", items);
+    ResponsesExecution second(objects);
+    FileSheetStep step;
+    Q4T_CHECK(Ok(second.Prepare(req, config, Access(), 45)) &&
+              Ok(second.NextFileSheet(config, &step)) &&
+              Ok(second.Begin(&wire)) &&
+              Ok(second.CompleteFileSheet(step, kProgramSheet, "stop", 237, 22,
+                                          config)));
+    Json intermediate;
+    Q4T_CHECK(FinishSheetProgram(second, true, &intermediate));
+    items.array.push_back(intermediate.GetArray("output")->array.at(0));
+    auto result = SheetAnswer(first, intermediate);
+    Set(&result, "output",
+        Array({Object(
+            {{"type", String("input_file")}, {"file_id", String(file)}})}));
+    items.array.push_back(result);
+    Set(&req, "input", items);
+    const auto foreign = UploadProgramText(objects, "client:foreign-program");
+    for (const auto& target : {std::string("file_missing"), foreign, file}) {
+      BatchInputRow invalid;
+      invalid.line = 1;
+      invalid.custom_id = "file";
+      invalid.body = req;
+      auto& part = Field(Field(invalid.body, "input").array.back(), "output")
+                       .array.front();
+      Set(&part, "file_id", String(target));
+      auto limited = config;
+      auto limits = std::make_shared<FileExpansionOptions>();
+      limits->max_source_bytes = std::string_view(kProgramCsv).size() + 15;
+      limited.file_inputs = limits;
+      BatchPreparedInput rejected;
+      const auto error = BatchPreparation(objects).Prepare(
+          binary(), "batch_file", "/v1/responses", invalid, limited, &rejected);
+      const int expected = target == file ? 413 : 404;
+      if (error.http_status != expected) Ok(error);
+      Q4T_CHECK(error.http_status == expected && !error.commit_unknown &&
+                error.value.GetString("param") ==
+                    "input[5].output[0].file_id" &&
+                rejected.reference.id.empty() && rejected.hold.id.empty());
+    }
+    const auto row = Object({{"custom_id", String("file")},
+                             {"method", String("POST")},
+                             {"url", String("/v1/responses")},
+                             {"body", req}});
+    FileUpload upload(objects, binary(), "multipart/form-data; boundary=proof");
+    const auto data =
+        "--proof\r\nContent-Disposition: form-data; name=\"purpose\"\r\n\r\n"
+        "batch\r\n--proof\r\nContent-Disposition: form-data; "
+        "name=\"file\"; filename=\"row.jsonl\"\r\n\r\n" +
+        OutputJson(row) + "\n\r\n--proof--\r\n";
+    Q4T_CHECK(Ok(upload.Feed(data, Access().deadline)));
+    const auto source = upload.Finish();
+    Q4T_CHECK(Ok(source));
+    auto batch = BatchState(objects).Create(
+        binary(), {source.value.GetString("id"), "/v1/responses", Object()});
+    Q4T_CHECK(Ok(batch));
+    id = batch.value.GetString("id");
+    BatchValidation validation(objects, id, config);
+    for (int i = 0; i < 8 && !validation.Complete(); ++i)
+      Q4T_CHECK(Ok(validation.Step(binary())));
+    Q4T_CHECK(validation.Complete() &&
+              Ok(Files(objects).Erase(binary(), file)));
+  }
+  ObjectStore objects(f.options);
+  Q4T_CHECK(Files(objects).Retrieve(binary(), file).http_status == 404);
+  BatchState state(objects);
+  const auto checkpoint = state.Row(binary(), id, 0);
+  BatchInputRow input;
+  Json frozen;
+  Q4T_CHECK(
+      Ok(checkpoint) && Ok(state.ReadInputRow(binary(), id, 0, &input)) &&
+      Ok(BatchPreparation(objects).Read(binary(), id, "/v1/responses", input,
+                                        checkpoint.value, &frozen)));
+  const auto* sources = frozen.GetArray("batch_sources");
+  Q4T_CHECK(sources && sources->array.size() == 1 &&
+            frozen.GetArray("input_snapshots")->array.empty() &&
+            OutputJson(frozen).contains(file) &&
+            !OutputJson(frozen).contains("cHJvamVjdC1xdWVyeS00Mg=="));
+  ObjectRequest read;
+  read.kind = ObjectKind::kInputSnapshot;
+  read.scope = binary().scope;
+  read.id = sources->array.front().Find("snapshot")->GetString("id");
+  const auto pinned = [&] { return objects.Execute(read, binary().deadline); };
+  const auto initial = pinned();
+  Q4T_CHECK(Ok(initial) &&
+            initial.value.Find("data")->GetString("batch_file_id") == file);
+  auto duplicate = frozen;
+  Field(duplicate, "batch_sources").array.push_back(sources->array.front());
+  Q4T_CHECK(
+      ResponsesExecution(objects)
+          .RestoreInputs(duplicate, config, Access(), 46, nullptr, &input.body)
+          .http_status == 503);
+  auto cancelled = Access();
+  cancelled.cancelled = [] { return true; };
+  Q4T_CHECK(
+      ResponsesExecution(objects)
+          .RestoreInputs(frozen, config, cancelled, 46, nullptr, &input.body)
+          .http_status == 499);
+  for (int mode : {0, 1, 2, 3}) {
+    auto copy = frozen;
+    if (mode == 1)
+      Set(&Field(copy, "batch_sources").array.front(), "binding_sha256",
+          String(std::string(64, '0')));
+    if (mode == 2)
+      std::erase_if(copy.object, [](const auto& field) {
+        return field.first == "batch_sources";
+      });
+    ResponsesExecution queued(objects);
+    FileSheetStep step;
+    Q4T_CHECK(Ok(queued.RestoreInputs(copy, config, Access(), 46, nullptr,
+                                      &input.body)) &&
+              queued.PendingProgramReplay() && !queued.Prepared() &&
+              Ok(queued.NextFileSheet(config, &step)));
+    Q4T_CHECK(pinned().value.GetInt("revision") ==
+              initial.value.GetInt("revision"));
+    const auto proof = queued.CompleteFileSheet(
+        step,
+        mode == 0 ? R"({"summary":"changed","headers":["metric","methods"]})"
+                  : kProgramSheet,
+        "stop", 237, 22, config);
+    if (mode == 0) {
+      Q4T_CHECK(proof.code == "invalid_program_state" && !queued.Prepared() &&
+                proof.value.GetString("param") == "input[4]");
+      continue;
+    }
+    if (mode < 3) {
+      Q4T_CHECK(proof.http_status == (mode == 1 ? 503 : 400) &&
+                proof.value.GetString("param") ==
+                    "input[5].output[0].file_id" &&
+                !queued.Prepared());
+      continue;
+    }
+    Q4T_CHECK(Ok(proof) && queued.Prepared() && queued.GenerationReady() &&
+              queued.FileUsage()->files == 2 &&
+              queued.FileUsage()->source_bytes ==
+                  std::string_view(kProgramCsv).size() + 16);
+    Json answer;
+    Q4T_CHECK(FinishSheetProgram(queued, false, &answer));
+  }
+  BatchRowResult skipped;
+  skipped.error = Error(499, "batch_cancelled", "Not started");
+  Q4T_CHECK(pinned().value.GetInt("revision") ==
+                initial.value.GetInt("revision") + 1 &&
+            Ok(state.Cancel(binary(), id)) &&
+            state.FinishCancelled(binary(), id).http_status == 409 &&
+            Ok(state.BeginFinalization(binary(), id, "cancelled")) &&
+            Ok(state.FinishRow(binary(), id, 0, input.custom_id, skipped)));
+  const auto final = state.Finalize(binary(), id);
+  const auto root = state.Load(binary(), id);
+  Q4T_CHECK(Ok(final) && final.value.GetString("status") == "cancelled" &&
+            final.value.Find("usage") &&
+            final.value.Find("usage")->GetInt("total_tokens") == 0 &&
+            Ok(root) && root.value.Find("data")->GetBool("resources_released"));
+  return true;
+}
+
 Q4T_TEST(responses_program_api_batch_program_sheet_recovery) {
   Fixture f;
   auto config = Config();

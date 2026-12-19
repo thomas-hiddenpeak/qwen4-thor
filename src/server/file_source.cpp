@@ -175,8 +175,10 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
   if (std::chrono::steady_clock::now() >= access.deadline)
     return Error(408, "request_deadline_exceeded",
                  "File acquisition timed out");
-  if (policy == FileSourceAccess::kInlineOnly &&
-      source.kind != FileInputSource::Kind::kInline)
+  if (policy != FileSourceAccess::kNormal &&
+      source.kind != FileInputSource::Kind::kInline &&
+      !(policy == FileSourceAccess::kBatchReplay &&
+        source.kind == FileInputSource::Kind::kStored && source.batch_source))
     return Error(400, "invalid_program_state",
                  "Program replay requires immutable or inline content");
   if (source.pdf_only && source.kind == FileInputSource::Kind::kUrl)
@@ -204,7 +206,7 @@ ObjectReply ResolveFileInput(ObjectStore* objects, const BinaryAccess& access,
     if (ShortcutKind(content).empty()) {
       next.content = std::move(content);
     } else {
-      if (policy == FileSourceAccess::kInlineOnly)
+      if (policy != FileSourceAccess::kNormal)
         return Error(400, "invalid_program_state",
                      "Program replay cannot follow a document shortcut");
       GoogleDocumentExport plan;

@@ -824,7 +824,7 @@ ObjectReply ResponsesExecution::PlanProgramHistory(
         {access_.scope, access_.deadline, access_.cancelled},
         (require_frozen_inputs_ && !batch_replay_) || frozen_input_error, {},
         "input",
-        batch_replay_ ? FileSourceAccess::kInlineOnly
+        batch_replay_ ? FileSourceAccess::kBatchReplay
                       : FileSourceAccess::kNormal);
     if (frozen_input_error && prepared.code == "file_expansion_invalid")
       return Error(422, frozen_input_error,
