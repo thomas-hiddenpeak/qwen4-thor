@@ -2858,9 +2858,9 @@ class Calls {
     if (this.size > 32 * 1024 * 1024) throw new ResponseStreamProtocolError('Tool stream capacity exceeded', id);
     return true;
   }
-  interval(row, identity, data, id, stored) {
-    if (!row || (!row.start && !this.suffix) || (!row.done && !stored) ||
-        (row.end == null && (row.done || !stored) && (row.start || row.argument))) {
+  interval(row, identity, data, id, { allowOpen, truncated = false }) {
+    if (!row || (!row.start && !this.suffix) || (!row.done && !allowOpen) ||
+        (row.end == null && !truncated && (row.done || !allowOpen) && (row.start || row.argument))) {
       throw new ResponseStreamProtocolError('Missing tool event', id);
     }
     if ((row.start && !sameFields(row.start, identity)) ||
@@ -2869,16 +2869,17 @@ class Calls {
         (row.name != null && row.name !== identity[3]) || (row.end != null && row.end !== data)) {
       throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
     }
-    if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null)) {
+    if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null || truncated)) {
       throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
     }
   }
-  cancelled(output, id) {
-    // Bind the observed calls without parsing unfinished payloads, requiring
-    // a result or making any tool eligible for dispatch.
+  interrupted(output, id, state) {
+    // Bind the observed interval without parsing or dispatching partial calls.
     for (const [index, row] of this.rows) {
+      // Hosted failures have their own receipt rules below.
+      if (state !== 'cancelled' && (row.managed || row.snapshot)) continue;
       if (!Array.isArray(output) || !output[index]) {
-        throw new ResponseStreamProtocolError('Tool missing from cancelled response', id);
+        throw new ResponseStreamProtocolError(`Tool missing from ${state} response`, id);
       }
       const item = output[index];
       const prefix = managedPrefix(item);
@@ -2901,19 +2902,24 @@ class Calls {
         }
       } else {
         if (prefix || !callTypes.includes(item.type)) {
-          throw new ResponseStreamProtocolError('Missing cancelled call', id);
+          throw new ResponseStreamProtocolError(`Missing ${state} call`, id);
         }
         const { identity, data, status } = callItem(item, id);
-        this.interval(row, identity, data, id, true);
         if (row.done && row.done.status !== status) {
-          throw new ResponseStreamProtocolError('Cancelled call status changed', id);
+          throw new ResponseStreamProtocolError(`${state[0].toUpperCase()}${state.slice(1)} call status changed`, id);
         }
+        // CloseItem truncates without arguments/input.done. ProjectValue removes
+        // status from both public custom items, checked for equality above.
+        const projected = item.type === 'custom_tool_call' && status === undefined;
+        const truncated = state === 'incomplete' && Boolean(row.done) &&
+          (status === 'incomplete' || projected);
+        this.interval(row, identity, data, id, { allowOpen: true, truncated });
       }
     }
   }
   verify(resource, id, stored) {
-    if (stored && resource.status === 'cancelled') this.cancelled(resource.output, id);
     if (resource.status !== 'completed') {
+      this.interrupted(resource.output, id, resource.status);
       // A later failure does not change the visibility of a completed tool.
       if (Array.isArray(resource.output)) {
         for (const [index, item] of resource.output.entries()) {
@@ -3092,7 +3098,7 @@ class Calls {
       this.catalog.arguments(identity, data, id);
       callIds.add(item.call_id);
       if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
-      this.interval(row, identity, data, id, stored);
+      this.interval(row, identity, data, id, { allowOpen: stored });
       if (row.done && row.done.status != null && row.done.status !== 'completed') {
         throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
       }

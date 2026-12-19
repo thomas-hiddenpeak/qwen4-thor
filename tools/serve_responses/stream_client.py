@@ -3207,10 +3207,10 @@ class _Calls:
             raise ResponseStreamProtocolError('Tool stream capacity exceeded', response_id)
         return True
 
-    def _interval(self, row, identity, data, rid, *, stored):
+    def _interval(self, row, identity, data, rid, *, allow_open, truncated=False):
         if (row is None or ('start' not in row and not self.suffix)
-                or ('done' not in row and not stored)
-                or ('end' not in row and ('done' in row or not stored)
+                or ('done' not in row and not allow_open)
+                or ('end' not in row and not truncated and ('done' in row or not allow_open)
                     and ('start' in row or 'argument' in row))):
             raise ResponseStreamProtocolError('Missing tool event', rid)
         if (row.get('start', identity) != identity
@@ -3218,15 +3218,17 @@ class _Calls:
                 or row.get('argument', identity[:2]) != identity[:2]
                 or row.get('name') not in (None, identity[3]) or row.get('end', data) != data):
             raise ResponseStreamProtocolError('Tool call differs from terminal', rid)
-        if not _matches_segment(''.join(row['parts']), data, begins='start' in row, ends='end' in row):
+        if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
+                                ends='end' in row or truncated):
             raise ResponseStreamProtocolError('Tool fragments differ from terminal', rid)
 
-    def _cancelled(self, output, rid):
-        # Check only observed calls. An interrupted payload need not parse,
-        # and cancellation never authorizes dispatch or requires a result.
+    def _interrupted(self, output, rid, state):
+        # Bind the observed interval without parsing or dispatching partial calls.
         for index, row in self.rows.items():
+            if state != 'cancelled' and (row.get('managed') or row.get('snapshot')):
+                continue  # Hosted failures have their own receipt rules below.
             if not isinstance(output, list) or index >= len(output):
-                raise ResponseStreamProtocolError('Tool missing from cancelled response', rid)
+                raise ResponseStreamProtocolError(f'Tool missing from {state} response', rid)
             item = output[index]
             kind, identifier = _field(item, 'type'), _field(item, 'id')
             prefix = _managed_prefix(item)
@@ -3247,17 +3249,22 @@ class _Calls:
                     raise ResponseStreamProtocolError('Tool snapshot differs from terminal', rid)
             else:
                 if prefix or kind not in _CALL_TYPES:
-                    raise ResponseStreamProtocolError('Missing cancelled call', rid)
+                    raise ResponseStreamProtocolError(f'Missing {state} call', rid)
                 identity, data, status = _call_item(item, rid)
-                self._interval(row, identity, data, rid, stored=True)
                 if 'done' in row and row['done'][2] != status:
-                    raise ResponseStreamProtocolError('Cancelled call status changed', rid)
+                    raise ResponseStreamProtocolError(f'{state.capitalize()} call status changed', rid)
+                # CloseItem ends a truncated item without arguments/input.done.
+                # ProjectValue removes status from both public custom items.
+                projected = kind == 'custom_tool_call' and status is None
+                truncated = (state == 'incomplete' and 'done' in row
+                             and (status == 'incomplete' or projected))
+                self._interval(row, identity, data, rid, allow_open=True, truncated=truncated)
 
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
-        if stored and _field(resource, 'status') == 'cancelled':
-            self._cancelled(output, response_id)
-        if _field(resource, 'status') != 'completed':
+        state = _field(resource, 'status')
+        if state != 'completed':
+            self._interrupted(output, response_id, state)
             # A later failure does not change the visibility of a completed tool.
             if isinstance(output, list):
                 for index, item in enumerate(output):
@@ -3439,7 +3446,7 @@ class _Calls:
             call_ids.add(call_id)
             if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
                 continue
-            self._interval(row, identity, data, response_id, stored=stored)
+            self._interval(row, identity, data, response_id, allow_open=stored)
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
