@@ -3,8 +3,8 @@
   "scope": "Retained function outputs for local Responses and conversation preflight. Five local checks, 22 CPU cases with isolated native preparation, count and publication plus six SDK page readers. No handler changes or inference.",
   "inputs": {
     "tools/serve_protocol/check_contract.py": "f908ce7521346f9eaae2c7e5a59d81d35bb5b563ce3a7350b5ca977b823edef9",
-    "tools/serve_protocol/response_tools.py": "19d833e20194b7d4a426204ab86556dc29e950653df3f57f1a9585401eb962d5",
-    "tools/serve_protocol/test_generation_schema.py": "463cbd5912d776d19d52fb955243468a3ac8f4060aebf5008703215aa4754757",
+    "tools/serve_protocol/response_tools.py": "cd2ebd5a0da088a8fc10178796ce43eb8d50bb205e9dd53b07a842e2bc270606",
+    "tools/serve_protocol/test_generation_schema.py": "83e0d680d2d443770a6f35d8f86b378d04bc5b92bc9eda40b34bd37e5f74eecf",
     "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
     "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
     "tools/serve_responses/stream_client.py": "342b856ed3f1ccb1a183c268db14df446bf15d40ab235bc4d4483bd909a6b8df",
@@ -26,15 +26,16 @@
     "docs/evidence/serve-history-item-ids-20261219/verify.py": "377be3e267b64f88246d109375f48c4a68a359e96fdce9457d63049a742665c4"
   },
   "artifacts": {
-    "docs/evidence/serve-projected-results-20261219/README.md": "af6c408a9cbfdcf6b28a4e3c3f2955dac088c2cad72ac71b7c75000afacf67e5",
+    "docs/evidence/serve-projected-results-20261219/README.md": "346c8d4c0c0394ef5466966d39769feb34f4b0826d99731b970a36c0329ad4e6",
     "docs/evidence/serve-projected-results-20261219/capture.py": "8dd342115c60cfe9b4c142511cfb1e2e1c2bf988367dd541dab95fba63e18017",
     "docs/evidence/serve-projected-results-20261219/cases.py": "dd2bbed13a34571e8fcab935d6b96973c67de19d2bcdecd6fda44e8ca7a8c5c0",
     "docs/evidence/serve-projected-results-20261219/native.py": "48fb427ffe068b3a6a654f4733c20a5f63acc35479f4fe3c153a94c892bfd781",
     "docs/evidence/serve-projected-results-20261219/node_sdk.mjs": "734a17946b6ec4dcbd25c4fc0989bccbb3c1ac2e75cd338f647e5ddcd973a0a2",
-    "docs/evidence/serve-projected-results-20261219/observations.json.gz": "e4bbdbd0de91d7a5b37a338d89c7b8b8e0a93595a0982d7533b4ecdf98034509",
+    "docs/evidence/serve-projected-results-20261219/observations.json.gz": "23b85c3abd6cfa714ae9286df1f0f57931bafe21fdca9fef0e9663deceb72958",
+    "docs/evidence/serve-projected-results-20261219/presence.py": "b6203538562d30e71f37baa9cc12c7b25df04b760e017a3b498e36a8f779d094",
     "docs/evidence/serve-projected-results-20261219/probe.cpp": "5efa8ca0e83fca27c0fd569a47164115c10a9b30d39954dc7568c22f3e2cc522",
     "docs/evidence/serve-projected-results-20261219/python_sdk.py": "6c1a1e26bace9612a8c82e7e315ed5181137b2765ef0b20d52128104475a2f62",
-    "docs/evidence/serve-projected-results-20261219/verify.py": "1f7b0985e3b87a431910b3790b0923fd73e0f52db9336a4663495c156883a203"
+    "docs/evidence/serve-projected-results-20261219/verify.py": "5a0e537536f66be879bd84bb9227277f98bdf57b851db3990564e8bd83ed22cc"
   },
   "verify": "docs/evidence/serve-projected-results-20261219/verify.py"
 }

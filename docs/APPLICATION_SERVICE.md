@@ -110,6 +110,8 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 `None`。缺少原调用记录可省略 `bindings`。追加会话时另按[历史说明](evidence/serve-conversation-batch-results-20261217/README.md)
 提供 `history`。历史未知时请省略。
 
+完整复用已存的 `function_call` 时请保留原字段。已完成状态可以省略，但补写或删除
+`caller`、`async` 可能改变条目身份，即使写入的是 `null`、直接调用或 `false`。
 结果正文、调用者或显式目标冲突会抛出 `ValidationError`，本地原记录不完整会抛出 `ValueError`。
 返回 `False` 表示还要由服务端解析，`True` 只确认所提供记录的可见关系。校验器仅在本地副本上补齐目标。
 发送时保留原正文，勿附加本地记录。计数不会保存结果，显式改动目标或正文可能直到保存原条目时才报 409。

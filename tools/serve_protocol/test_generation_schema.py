@@ -706,6 +706,32 @@ class GenerationSchema(unittest.TestCase):
                 else:
                     self.assertFalse(check(x, y, originals=[]))
 
+    def test_saved_function_calls_keep_explicit_caller_and_async_fields(self):
+        call = dict(type="function_call", id="fc", name="read", call_id="one", arguments="{}")
+        saved = dict(type="function_call_output", id="out", call_id="one",
+                     output="794", status="completed")
+        projected = dict(saved, call_id=None)
+        for key in ("responses", "input_tokens", "response_compact",
+                    "conversation_create", "conversation_items_create"):
+            field = "items" if key.startswith("conversation") else "input"
+
+            def check(item, original):
+                body = {field: [item, projected]}
+                if field == "input":
+                    body["model"] = "cpu"
+                return validate_stored_request(self.routes[key], body, outputs=[saved],
+                                               history=[], bindings=[(original, None)])
+
+            self.assertTrue(check(call, dict(call, status="completed")))
+            for patch in (dict(caller=dict(type="direct")), dict(caller=None), {"async": False}):
+                changed = dict(call, **patch)
+                self.assertTrue(check(changed, changed))
+                self.assertTrue(check(dict(id="fc"), changed))
+                for row, original in ((call, changed), (changed, call)):
+                    with self.assertRaises(ValidationError) as error:
+                        check(row, original)
+                    self.assertEqual(list(error.exception.absolute_path), [field, 0, "id"])
+
     def test_saved_result_context_is_bounded_and_not_a_wire_credential(self):
         item = dict(type="function_call_output", id="out", call_id="first",
                     output="ok", status="completed")

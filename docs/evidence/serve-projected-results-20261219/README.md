@@ -28,6 +28,16 @@
   同一新 ID 在别处可能已有记录，本地不可据此断言归属。其余三个入口只核对本地合同，
   未逐一执行原生压缩和会话追加。上一组 [149 份输入和 8 份输出](../serve-history-item-ids-20261219/README.md)判定未变。
 
+## 复审时补验原调用
+
+[独立首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/897#pullrequestreview-6424117362)发现原调用比对将缺省的字段与显式默认值合并。
+原生创建和计数准备都拒绝在已存 `function_call` 中新增或删除
+`caller={"type":"direct"}`、`caller=null` 或 `async=false`，状态码为 409。
+[8 组补验](presence.py)保留旧版 40 次通过。修正后五个入口共拒绝 30 次改写，
+保留省略已完成状态和按 ID 引用的 10 次合法提交。只改完整函数调用的原记录比对，
+自定义工具的会话投影维持原规则。原[54 项调用导入与 32 项项目工具回放](../serve-conversation-batch-results-20261217/README.md)
+的判定和字段位置均与归档一致。
+
 ## 首次差异
 
 首次 GET 携带 JSON `null`，原生返回 400，改为空正文后读回成功。驱动保留了该反例。
@@ -53,3 +63,5 @@ python3 -IB "$d/verify.py" "$w/native.json" "$w/bare.jsonl" "$w/retained.jsonl"
 `python3 -IB "$d/native.py" "$probe"`，程序在探针旁创建临时目录。SDK 脚本从标准输入读取
 原生结果中的 `pages`，Node 另接收 SDK 目录与版本。回退到 `acf1aa149` 时保留显式 `call_id`，
 并使用普通入口核对。服务、独立客户端和设备包均未改动。
+补验可运行 `python3 -IB "$d/presence.py" native "$probe" > "$w/presence.json"`，
+再用 `"$Q4T_SCHEMA_PYTHON" -IB "$d/presence.py" inspect "$w/presence.json"` 核对 40 组结果。

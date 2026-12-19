@@ -6,6 +6,7 @@ from jsonschema import ValidationError
 
 from tools.serve_responses.stream_client import (
     _check_schema_value, _receipt_json, _write_item_matches, _write_reference,
+    _write_value_matches,
 )
 
 
@@ -213,7 +214,14 @@ def _saved_invocation(item, saved, path):
         return item, None
     original, node = saved[key]
     if item.get("type") == "compaction" or not _opaque(item):
-        if (any(item.get(k) != original.get(k) for k in
+        if original.get("type") == "function_call":
+            # CanonicalItem supplies status. Stored identity still distinguishes
+            # omitted caller/async fields from explicit direct, null or false.
+            actual = dict(item, status=item.get("status", "completed"))
+            expected = dict(original, status=original.get("status", "completed"))
+            if not _write_value_matches(actual, expected):
+                raise ValidationError("stored invocation identity changed", path=path + ["id"])
+        elif (any(item.get(k) != original.get(k) for k in
                 ("type", "call_id", "name", "namespace", "arguments", "input")) or
                 (item.get("status") or "completed") != (original.get("status") or "completed") or
                 _parent(item) != _parent(original) or

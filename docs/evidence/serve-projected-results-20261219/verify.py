@@ -76,6 +76,25 @@ def check_preflight(record, batches):
         "reject", ["items", 3, "id"]]
 
 
+def check_presence(proof, data):
+    samples = runpy.run_path(HERE / "presence.py")["samples"]
+    assert len(proof["native"]) == len(proof["before"]) == len(proof["after"]) == 8
+    for tag, prior, _ in samples():
+        seed, prepared, counted = proof["native"][tag]
+        expected = [dict(data[0], **prior), *data[1:]]
+        assert seed["status"] == 200 and seed["value"]["data"] == expected
+        assert prepared == counted
+        valid = tag in ("default", "reference")
+        if valid:
+            assert prepared == dict(status=200, code="", value=expected)
+        else:
+            assert prepared["status"] == 409 and prepared["code"] == "item_identity_conflict"
+        for route in ROUTES:
+            assert proof["before"][tag][route] is True
+            field = "items" if route.startswith("conversation") else "input"
+            assert proof["after"][tag][route] == (True if valid else [field, 0, "id"])
+
+
 def check(record):
     reference = json.loads((LIB / "after-link.json").read_bytes())
     for key in ("manifest", "linked"):
@@ -87,6 +106,7 @@ def check(record):
     assert len(batches) == 22
     check_native(record["native"], data, batches)
     check_preflight(record, batches)
+    check_presence(record["presence"], data)
     assert set(record["sdk"]) == set(TAGS)
     for tag, sdk in record["sdk"].items():
         assert tag.split("-")[1] == sdk["version"]
@@ -110,4 +130,5 @@ if __name__ == "__main__":
         for path, mode in zip(sys.argv[2:], ("bare", "retained"), strict=True):
             assert [json.loads(line) for line in Path(path).read_text().splitlines()] == record[mode]
     print("22 native cases at preparation, count and publication, 12 SDK page reads, "
-          "48 submissions, 110 checks per mode, 40 accepted, 62 rejected, 8 deferred")
+          "48 submissions, 110 checks per mode, 40 accepted, 62 rejected, 8 deferred. "
+          "8 additional call identity cases, 30 false accepts fixed, 10 valid decisions preserved")
