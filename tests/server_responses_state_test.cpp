@@ -764,6 +764,55 @@ Q4T_TEST(responses_state_item_reference_requires_client_ownership) {
   return true;
 }
 
+Q4T_TEST(responses_state_assistant_file_page_keeps_source_and_identity) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState states(objects);
+  const auto input = Parse(R"([{"role":"assistant","phase":"commentary",
+    "content":[{"type":"input_text","text":"seen"},
+               {"type":"input_file","filename":"note.txt",
+                "file_data":"QUJD"}]}])");
+  const auto items = states.ResolveItems(input, Access());
+  Q4T_CHECK(Ok(items));
+  Q4T_CHECK(Ok(ConversationState(objects).Create(Json(), items.value, Access())));
+  auto page = items.value;
+  auto& row = page.array.front();
+  Q4T_CHECK(row.GetString("status") == "completed");
+  const auto id = row.GetString("id");
+  Q4T_CHECK(!id.empty());
+  const auto reapplied = states.ResolveItems(page, Access());
+  Q4T_CHECK(Ok(reapplied));
+  const auto& stored = reapplied.value.array.front();
+  Q4T_CHECK(stored.GetString("id") == id);
+  Q4T_CHECK(stored.GetString("phase") == "commentary");
+  Q4T_CHECK(stored.GetArray("content")->array.at(1).GetString("file_data") ==
+            "QUJD");
+
+  auto request = Envelope(R"({"input":"pending","store":false})");
+  ResponseStatePlan plan;
+  Set(&request.request, "input", page);
+  Q4T_CHECK(Ok(states.Resolve(request, Access(), &plan)));
+  for (const auto* content : {
+           R"([{"type":"input_text","text":"seen"}])",
+           R"([{"type":"input_file","file_id":"file_other"}])"}) {
+    Set(&row, "content", Parse(content));
+    Set(&request.request, "input", page);
+    Q4T_CHECK(states.Resolve(request, Access(), &plan).code ==
+              "item_identity_conflict");
+  }
+  for (const auto* content : {
+           R"([{"type":"input_file"}])",
+           R"([{"type":"input_file","file_id":"a","file_data":"QUJD"}])",
+           R"([{"type":"input_file","file_id":"a"},
+               {"type":"output_text","annotations":[],"text":"seen"}])",
+           R"([{"type":"input_file","file_id":"a"},
+               {"type":"refusal","refusal":"no"}])"}) {
+    Set(&row, "content", Parse(content));
+    Q4T_CHECK(states.ResolveItems(page, Access()).http_status == 400);
+  }
+  return true;
+}
+
 Q4T_TEST(responses_state_media_identity_survives_removing_the_last_image) {
   Fixture f;
   ObjectStore objects(f.options);

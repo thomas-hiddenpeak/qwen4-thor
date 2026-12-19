@@ -397,6 +397,12 @@ SDK 和通用 JSON Schema 工具不会自动执行此扩展。服务端仍在写
 [六版 SDK 单条读写对照](evidence/serve-history-item-ids-20261219/README.md)中，Python 会把正分数 `1` 写成 `1.0`。
 两者都不合法。发送前请对组装好的整批正文使用同版校验器，单条读写不能发现批内冲突。
 
+重交[带文件的助手历史](APPLICATION_SERVICE.md#删除上传源后继续使用文件)时，Python 可使用
+`item.model_dump(mode="json", by_alias=True, exclude_unset=True)`，Node 可保留原对象。
+四版 Python 和两版 Node 已离线回放 TXT、PNG、PDF 与内嵌文本的完整页及引用。
+已上传文件的 ID 和历史条目的 ID 用途不同。续用快照时传原条目 ID，切勿仅提取文件 ID 后新建消息。
+服务端需使用修复后的源码，设备 rev794 仍为原版本。
+
 读取已存的并行函数结果时，建议使用 `order="asc"`，保留原条目和调用 ID。
 [六版 SDK 的 12 次读取和 48 份新请求](evidence/serve-projected-results-20261219/README.md)
 覆盖 Responses 输入页和会话页。应用省略 `call_id` 时，可用主线源码的

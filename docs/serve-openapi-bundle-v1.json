@@ -107927,7 +107927,8 @@
                             "type": {
                               "enum": [
                                 "input_text",
-                                "input_image"
+                                "input_image",
+                                "input_file"
                               ]
                             }
                           }
