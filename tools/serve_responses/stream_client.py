@@ -166,6 +166,9 @@ def _tool_pin(request, rid, history, proposals):
             if kind == 'shell_call':
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
                                 _field(item, 'caller'), _field(item, 'environment'), _field(item, 'action')))
+            elif kind == 'shell_call_output':
+                sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
+                                _field(item, 'caller'), _field(item, 'max_output_length'), _field(item, 'output')))
             elif kind in _PROGRAM_TYPES:
                 # Program results may include complete video frames.
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
@@ -174,7 +177,7 @@ def _tool_pin(request, rid, history, proposals):
                    'mcp_approval_response', 'compaction')):
                 sources.append(item)
             elif isinstance(_field(item, 'call_id'), str):
-                # Bind consumed shell IDs and collisions without retaining result bodies.
+                # Other tools share the call ID namespace.
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
         if sources:
             values['history'] = sources
@@ -933,10 +936,43 @@ def _shell_contract(item):
     return parent, owner, len(commands), limit, timeout is not None
 
 
+def _shell_workspace(workspaces, parent, owner, rid):
+    # A program uses a single sealed environment even after a result is consumed.
+    if parent is not None and (not _short_text(parent, 256) or workspaces.setdefault(parent, owner) != owner):
+        raise ResponseStreamProtocolError('Program shell workspace changed', rid)
+
+
+def _shell_environment(catalog, parent, owner, rid):
+    if catalog.shell_env is None:
+        return
+    local, container = catalog.shell_env
+    if (local != (owner is None) or (container is not None and container != owner)
+            or (parent is not None and 'programmatic' not in catalog.actions['shell'])):
+        raise ResponseStreamProtocolError('Shell environment differs from request', rid)
+
+
+def _shell_result(item, source, rid, *, historical=False):
+    parent, _ = _shell_source(item)
+    if source is None or source[0] != parent:
+        raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+    _, _, count, limit, timed = source
+    rows = _field(item, 'output')
+    if historical:
+        # An input result may omit its status or nullable budget.
+        if _field(item, 'status') not in (None, 'completed'):
+            raise ResponseStreamProtocolError('Uncommitted program shell result', rid)
+        _shell_output(item, rid)
+    if (len(rows) != count or ((not historical or _progress_has(item, 'max_output_length'))
+                               and _field(item, 'max_output_length') != limit)
+            or (not timed and any(_field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
+        raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
+
+
 class _ShellHistory:
     """Track only what an ordered, possibly partial input proves."""
 
-    def __init__(self, items, opaque_prefix):
+    def __init__(self, items, opaque_prefix, rid):
+        self.workspaces = {}
         self.calls, self.pending = {}, {}
         self.other, self.visible = set(), set()
         if not isinstance(items, (list, tuple)):
@@ -959,8 +995,9 @@ class _ShellHistory:
                 self.visible.add(call)
                 opened.add(call)
             elif kind == 'shell_call':
+                parent, owner = _shell_source(item)
+                _shell_workspace(self.workspaces, parent, owner, rid)
                 source = _shell_contract(item)
-                parent = source[0] if source else None
                 if (call in self.calls or not _short_text(parent, 256) or
                         (parent not in opened and (parent in declared or not opaque_prefix))):
                     source = None
@@ -968,6 +1005,9 @@ class _ShellHistory:
                 if source:
                     self.pending[call] = parent
             elif kind == 'shell_call_output':
+                source = self.calls.get(call)
+                if source is not None:
+                    _shell_result(item, source, rid, historical=True)
                 self.calls[call] = None
                 self.pending.pop(call, None)
             elif kind != 'program_output':
@@ -979,6 +1019,7 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
     if not history.pending and not any(_field(t, 'type') in ('shell_call', 'shell_call_output') for t in output):
         return
     current, consumed = {}, set()
+    workspaces = history.workspaces.copy()
     ended = set(catalog.ended_programs)
     pending = {}
     for call, parent in history.pending.items():
@@ -1009,11 +1050,8 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             if call in current or call in history.calls:
                 raise ResponseStreamProtocolError('Duplicate hosted shell call', rid)
             parent, owner = _shell_source(item)
-            # A resumed program retains its sealed environment.
-            if catalog.shell_env and (parent is None or parent in declared):
-                local, container = catalog.shell_env
-                if local != (owner is None) or (container is not None and container != owner):
-                    raise ResponseStreamProtocolError('Shell environment differs from request', rid)
+            _shell_workspace(workspaces, parent, owner, rid)
+            _shell_environment(catalog, parent, owner, rid)
             current[call] = _shell_contract(item)
             if parent and owner:
                 pending.setdefault(parent, set()).add(call)
@@ -1022,6 +1060,8 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
         parent, _ = _shell_source(item)
         if parent in ended:
             raise ResponseStreamProtocolError('Shell result after program end', rid)
+        if parent in history.other or parent in history.calls:
+            raise ResponseStreamProtocolError('Invalid hosted shell parent', rid)
         if call in current:
             source = current.pop(call)
         else:
@@ -1030,17 +1070,20 @@ def _check_shell_pairs(output, catalog, declared, rid, interrupted):
             if not parent or parent in declared:
                 raise ResponseStreamProtocolError('Missing hosted shell call', rid)
             if call not in history.calls and not catalog.closed and parent not in history.visible:
+                # A hidden dispatch must still be possible in the known workspace.
+                if parent in workspaces:
+                    if workspaces[parent] is None:
+                        raise ResponseStreamProtocolError('Unexpected hosted shell result', rid)
+                    _shell_environment(catalog, parent, workspaces[parent], rid)
+                elif catalog.shell_env and (catalog.shell_env[0] or 'programmatic' not in catalog.actions['shell']):
+                    raise ResponseStreamProtocolError('Unexpected hosted shell result', rid)
                 continue  # Unavailable prior turn, e.g. previous_response_id.
             source = history.calls.get(call)
-        if source is None or source[0] != parent:
-            raise ResponseStreamProtocolError('Invalid hosted shell pairing', rid)
+            if source is not None:
+                _shell_environment(catalog, parent, source[1], rid)
+        _shell_result(item, source, rid)
         if parent in pending:
             pending[parent].discard(call)
-        _, _, count, limit, timed = source
-        rows = _field(item, 'output')
-        if (len(rows) != count or _field(item, 'max_output_length') != limit
-                or (not timed and any(_field(_field(r, 'outcome'), 'type') == 'timeout' for r in rows))):
-            raise ResponseStreamProtocolError('Shell output conflicts with command', rid)
     if not interrupted and any(current.values()):
         raise ResponseStreamProtocolError('Missing hosted result', rid)
 
@@ -2928,7 +2971,7 @@ class _Catalog:
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
-        self.shells = _ShellHistory(inputs, not self.closed)
+        self.shells = _ShellHistory(inputs, not self.closed, response_id)
         self.shell_env = None
         if not isinstance(tools, (tuple, list)):
             tools = ()

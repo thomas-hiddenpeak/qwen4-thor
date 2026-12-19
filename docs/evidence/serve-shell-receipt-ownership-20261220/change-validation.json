@@ -8,14 +8,14 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "7b3e3e87ae1cbc7e9bcd2b86de47b9a454d74c40c50d6745f84ebef3dd4707f8",
-    "tools/serve_responses/stream_client.mjs": "68bcc328c5806408c0359ef9d4c40be07424645f0e792e9c6a105a05828d5f03",
-    "tools/serve_responses/stream_client.py": "e62347b416acbe4a224b1c8ea8984e4963c58491791f4d42abad24cf074cfd02",
+    "tools/serve_responses/stream_client.mjs": "6a424c7ae12416400e8cfd5c6d239bf7903caeecde4f23e7d56119355218db98",
+    "tools/serve_responses/stream_client.py": "dd7fac42ee439fed5ab9b0635747918105882ad2baf46801cdc1baaee5d9e7d9",
     "docs/evidence/serve-structured-phase-20261219/readback.json": "4ed835657acb7c3d883c23c2e96304d8f6e56293fd2d0484abfb1b5e23c003b5",
     "docs/evidence/serve-shell-file-citations-20261216/http.json.gz": "a44f5b2d7e8bf91691987a918993aea67aec098d2000cef4d0828df6ede9cc86",
     "docs/serve-application-v1.schema.json": "3e4c2684f193fe11ae4fb09c94662c37cd20fe41ab699408082c79462d0da612",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
-    "tools/serve_responses/test_stream_client.py": "fa01d31313de05782db414c90fae824d320404515619f719fd4feca246b4af5a",
-    "tools/serve_responses/test_stream_client.mjs": "61404bfd59ab9705a9de2b707282a8d222cfe65f70e319db92a7977a1f0e8849",
+    "tools/serve_responses/test_stream_client.py": "1590d2ab8351632b6cf09998396f2894729bc5460f9c792c24fc2fe58298754b",
+    "tools/serve_responses/test_stream_client.mjs": "e48341419f7995465b1bd52ce811371d8b1016527af3b431b8da38c2376f6a42",
     "src/server/responses_shell_execution.cpp": "bda8c5b93abaffd28009568a948af395d0c1b219a13bdd6c664cb599a9303740",
     "src/server/responses_program_execution.cpp": "380807b15050e6504c0d10c780d3e92ea996d09b9265c6a1b5fbabd89abfae1e",
     "src/server/program_shell.cpp": "d8acd6ba34044b0102dd84d699e05d6878d5f75908dc474558af43b8abf7ae59",
@@ -27,12 +27,12 @@
     "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681"
   },
   "artifacts": {
-    "docs/evidence/serve-shell-receipt-ownership-20261220/README.md": "bf6e626eaacf0fcb4dba8bcaad00b29fee2ae7c00088cc1fc5fafaa0d03490bb",
-    "docs/evidence/serve-shell-receipt-ownership-20261220/observed.json.gz": "cf0e6f60e201138ea63e7840957973e08aa121a8066d48fa73ddbbf0454d7514",
+    "docs/evidence/serve-shell-receipt-ownership-20261220/README.md": "a84eb7b7b41ebb85da1211168da5e902c2678f11f9ccb8e6f68f6d568d16fc99",
+    "docs/evidence/serve-shell-receipt-ownership-20261220/observed.json.gz": "e279f25b1649a659a12d0d0e2d424b515a5be68f622c955610b23ce37e2d0a00",
     "docs/evidence/serve-shell-receipt-ownership-20261220/read.mjs": "7491cc5265e9db10e7c6d8890aec0a5048585d2b0f53ef7354a2d6fd3f178837",
     "docs/evidence/serve-shell-receipt-ownership-20261220/read.py": "8ff455d6482a7977f73da34fc2de5ed3c1614a86fae08574a1ea73915fba20bb",
-    "docs/evidence/serve-shell-receipt-ownership-20261220/readback.json": "c8a5b92c1686ad41124514dcaaf99ccbc6878c088c73e73a427310a211861197",
-    "docs/evidence/serve-shell-receipt-ownership-20261220/verify.py": "5b237e4c6c924333ea5eb8e3c33099c053f36975a1c0f639c431adcec0909c5d"
+    "docs/evidence/serve-shell-receipt-ownership-20261220/readback.json": "8d9be3cf1fd8c456300f1a8fc5601589eb6f7c6b628ef487cff2a435414e773b",
+    "docs/evidence/serve-shell-receipt-ownership-20261220/verify.py": "023ae4c34a25ffc18b2a26eb5caa92aaa0b5f1eccd1992fa7eaeef8f780d3659"
   },
   "verify": "docs/evidence/serve-shell-receipt-ownership-20261220/verify.py"
 }

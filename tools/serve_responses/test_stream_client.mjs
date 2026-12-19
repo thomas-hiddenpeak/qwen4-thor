@@ -4720,6 +4720,34 @@ test('shell owners survive late failure', async () => {
   }
 });
 
+test('a program keeps one workspace after consumption', () => {
+  const { response, call, item } = executionReceipt();
+  const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };
+  item.caller = call.caller = { type: 'program', caller_id: 'run' };
+  const end = { type: 'program_output', id: 'po', call_id: 'run', status: 'completed', result: 'ok' };
+  const second = { ...call, id: 's2', call_id: 'c2' };
+  const changed = { ...second, environment: { type: 'container_reference', container_id: 'other' } };
+  const other = { ...item, id: 'o2', call_id: 'c2' };
+  const tools = [{ type: 'programmatic_tool_calling' }, { type: 'shell', allowed_callers: ['programmatic'] }];
+  const read = (input, output, declarations = tools) =>
+    readResponseResource({ ...response, output }, { request: { input, tools: declarations } });
+  for (const [history, prefix] of [[[], [parent, call, item]], [[parent, call, item], []]]) {
+    read(history, [...prefix, second, other, end]);
+    assert.throws(() => read(history, [...prefix, changed, other, end]), ResponseStreamProtocolError);
+  }
+  const next = { ...parent, id: 'p2', call_id: 'run2' }, caller = { ...call.caller, caller_id: 'run2' };
+  read([], [parent, call, item, end, next, { ...changed, caller }, { ...other, caller }]);
+  read([parent, call, item], [second, other, end], []);
+  const local = { ...tools[1], environment: { type: 'local' } };
+  assert.throws(() => readResponseResource({ ...response, output: [item, end], previous_response_id: 'r0' },
+    { request: { previous_response_id: 'r0', tools: [tools[0], local] } }), ResponseStreamProtocolError);
+  for (const bad of [{ ...item, caller }, { ...item, status: 'incomplete' }, { ...item, output: item.output.slice(1) }]) {
+    assert.throws(() => read([parent, call, bad], [end]), ResponseStreamProtocolError);
+  }
+  assert.throws(() => read([parent, call], [item, end], [tools[0], { ...tools[1], environment: changed.environment }]),
+    ResponseStreamProtocolError);
+});
+
 test('cursor binds shell history and consumption', async () => {
   const { response, call, item } = executionReceipt();
   const parent = { type: 'program', id: 'p', call_id: 'run', code: 'text(1)', fingerprint: 'fp' };

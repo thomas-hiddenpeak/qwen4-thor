@@ -475,7 +475,9 @@ the trusted local tool history. The readers check the visible parent, call ID,
 command count, output limit and whether a timeout was possible. A prior turn
 hidden behind a response ID cannot prove the original command or its limits.
 The current declaration controls new programs and direct calls. Omitting the
-environment selects a hosted workspace. A prior program keeps its sealed one.
+environment selects a hosted workspace. A program keeps the same workspace
+across calls and recovery. Any current shell declaration must still permit
+that program and workspace. Different programs can use different containers.
 On a mismatch, retain the last safe cursor and inspect the stored response
 by ID. Do not repeat the command to reconstruct a receipt.
 

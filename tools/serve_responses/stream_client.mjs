@@ -124,6 +124,8 @@ function toolPin(request, id, history, proposals) {
     for (const [index, item] of input.entries()) {
       if (item?.type === 'shell_call') {
         sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.environment, item.action]);
+      } else if (item?.type === 'shell_call_output') {
+        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.max_output_length, item.output]);
       } else if (programTypes.includes(item?.type)) {
         // Program results may include complete video frames.
         sources.push([item.type, item.id, item.call_id]);
@@ -131,7 +133,7 @@ function toolPin(request, id, history, proposals) {
         'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
         sources.push(item);
       } else if (typeof item?.call_id === 'string') {
-        // Bind consumed shell IDs and collisions without retaining result bodies.
+        // Other tools share the call ID namespace.
         sources.push([item.type, item.id, item.call_id]);
       }
     }
@@ -817,7 +819,43 @@ function shellContract(item) {
   return { parent, owner, count: commands.length, limit: limit ?? null, timed: timeout != null };
 }
 
-function shellHistory(input, opaquePrefix) {
+function shellWorkspace(workspaces, parent, owner, id) {
+  if (parent == null) return;
+  if (!shortText(parent, 256) || (workspaces.has(parent) && workspaces.get(parent) !== owner)) {
+    throw new ResponseStreamProtocolError('Program shell workspace changed', id);
+  }
+  workspaces.set(parent, owner);
+}
+
+function shellEnvironment(catalog, parent, owner, id) {
+  if (!catalog.shellEnv) return;
+  const { local, container } = catalog.shellEnv;
+  if (local !== (owner == null) || (container != null && container !== owner) ||
+      (parent != null && !catalog.actions.get('shell').includes('programmatic'))) {
+    throw new ResponseStreamProtocolError('Shell environment differs from request', id);
+  }
+}
+
+function shellResult(item, source, id, historical = false) {
+  if (!source || source.parent !== shellSource(item).parent) {
+    throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
+  }
+  if (historical) {
+    // An input result may omit its status or nullable budget.
+    if (item.status != null && item.status !== 'completed') {
+      throw new ResponseStreamProtocolError('Uncommitted program shell result', id);
+    }
+    shellOutput(item, id);
+  }
+  if (source.count !== item.output.length ||
+      ((!historical || Object.hasOwn(item, 'max_output_length')) && source.limit !== (item.max_output_length ?? null)) ||
+      (!source.timed && item.output.some(r => r.outcome.type === 'timeout'))) {
+    throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
+  }
+}
+
+function shellHistory(input, opaquePrefix, id) {
+  const workspaces = new Map();
   const calls = new Map(), pending = new Map(), other = new Set(), visible = new Set();
   const items = Array.isArray(input) ? input : [];
   const declared = new Set(items.filter(t => t?.type === 'program').map(t => t.call_id));
@@ -836,23 +874,27 @@ function shellHistory(input, opaquePrefix) {
       visible.add(call);
       opened.add(call);
     } else if (row.type === 'shell_call') {
+      const { parent, owner } = shellSource(row);
+      shellWorkspace(workspaces, parent, owner, id);
       let source = shellContract(row);
-      const parent = source?.parent;
       if (calls.has(call) || !shortText(parent, 256) ||
           (!opened.has(parent) && (declared.has(parent) || !opaquePrefix))) source = null;
       calls.set(call, source);
       if (source) pending.set(call, parent);
     } else if (row.type === 'shell_call_output') {
+      const source = calls.get(call);
+      if (source) shellResult(row, source, id, true);
       calls.set(call, null);
       pending.delete(call);
     } else if (row.type !== 'program_output') other.add(call);
   }
-  return { calls, pending, other, visible };
+  return { calls, pending, other, visible, workspaces };
 }
 
 function checkShellPairs(output, catalog, declared, id, interrupted) {
   const history = catalog.shells;
   if (!history.pending.size && !output.some(t => ['shell_call', 'shell_call_output'].includes(t?.type))) return;
+  const workspaces = new Map(history.workspaces);
   const current = new Map(), consumed = new Set(), ended = new Set(catalog.endedPrograms);
   const pending = new Map();
   function register(call, parent) {
@@ -888,13 +930,8 @@ function checkShellPairs(output, catalog, declared, id, interrupted) {
         throw new ResponseStreamProtocolError('Duplicate hosted shell call', id);
       }
       const { parent, owner } = shellSource(item);
-      // A resumed program retains its sealed environment.
-      if (catalog.shellEnv && (parent == null || declared.has(parent))) {
-        const { local, container } = catalog.shellEnv;
-        if (local !== (owner == null) || (container != null && container !== owner)) {
-          throw new ResponseStreamProtocolError('Shell environment differs from request', id);
-        }
-      }
+      shellWorkspace(workspaces, parent, owner, id);
+      shellEnvironment(catalog, parent, owner, id);
       current.set(call, shellContract(item));
       if (parent && owner) register(call, parent);
       continue;
@@ -902,6 +939,9 @@ function checkShellPairs(output, catalog, declared, id, interrupted) {
     consumed.add(call);
     const { parent } = shellSource(item);
     if (ended.has(parent)) throw new ResponseStreamProtocolError('Shell result after program end', id);
+    if (history.other.has(parent) || history.calls.has(parent)) {
+      throw new ResponseStreamProtocolError('Invalid hosted shell parent', id);
+    }
     let source;
     if (current.has(call)) {
       source = current.get(call);
@@ -911,17 +951,22 @@ function checkShellPairs(output, catalog, declared, id, interrupted) {
       if (!parent || declared.has(parent)) {
         throw new ResponseStreamProtocolError('Missing hosted shell call', id);
       }
-      if (!history.calls.has(call) && !catalog.closed && !history.visible.has(parent)) continue;
+      if (!history.calls.has(call) && !catalog.closed && !history.visible.has(parent)) {
+        // A hidden dispatch must still be possible in the known workspace.
+        if (workspaces.has(parent)) {
+          const owner = workspaces.get(parent);
+          if (owner == null) throw new ResponseStreamProtocolError('Unexpected hosted shell result', id);
+          shellEnvironment(catalog, parent, owner, id);
+        } else if (catalog.shellEnv && (catalog.shellEnv.local || !catalog.actions.get('shell').includes('programmatic'))) {
+          throw new ResponseStreamProtocolError('Unexpected hosted shell result', id);
+        }
+        continue;
+      }
       source = history.calls.get(call);
+      if (source) shellEnvironment(catalog, parent, source.owner, id);
     }
-    if (!source || source.parent !== parent) {
-      throw new ResponseStreamProtocolError('Invalid hosted shell pairing', id);
-    }
+    shellResult(item, source, id);
     pending.get(parent)?.delete(call);
-    if (source.count !== item.output.length || source.limit !== (item.max_output_length ?? null) ||
-        (!source.timed && item.output.some(r => r.outcome.type === 'timeout'))) {
-      throw new ResponseStreamProtocolError('Shell output conflicts with command', id);
-    }
   }
   if (!interrupted && [...current.values()].some(Boolean)) {
     throw new ResponseStreamProtocolError('Missing hosted result', id);
@@ -2589,7 +2634,7 @@ class Catalog {
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
-    this.shells = shellHistory(input, !this.closed);
+    this.shells = shellHistory(input, !this.closed, id);
     this.shellEnv = null;
     if (Array.isArray(input)) {
       if (input.some(opaqueTools)) this.closed = false;

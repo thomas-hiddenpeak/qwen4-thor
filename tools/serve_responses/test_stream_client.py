@@ -5092,6 +5092,38 @@ class ExecutionReceipts(unittest.TestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(resource, request=dict(input='go', tools=[dict(type='shell', environment=env)]))
 
+    def test_program_keeps_one_workspace_after_consumption(self):
+        parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
+        caller = dict(type='program', caller_id='run')
+        call = dict(self.call, caller=caller)
+        item = dict(self.item, caller=caller)
+        end = dict(type='program_output', id='po', call_id='run', status='completed', result='ok')
+        second = dict(call, id='s2', call_id='c2')
+        changed = dict(second, environment=dict(type='container_reference', container_id='other'))
+        other = dict(item, id='o2', call_id='c2')
+        tools = [dict(type='programmatic_tool_calling'), dict(type='shell', allowed_callers=['programmatic'])]
+
+        def read(history, output, declarations=tools):
+            return read_response_resource(dict(self.end, output=output), request=dict(input=history, tools=declarations))
+
+        for history, prefix in [([], [parent, call, item]), ([parent, call, item], [])]:
+            read(history, prefix + [second, other, end])
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(history, prefix + [changed, other, end])
+        new_parent = dict(parent, id='p2', call_id='run2')
+        owner = dict(caller, caller_id='run2')
+        read([], [parent, call, item, end, new_parent, dict(changed, caller=owner), dict(other, caller=owner)])
+        read([parent, call, item], [second, other, end], [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(self.end, output=[item, end], previous_response_id='r0'),
+                                   request=dict(previous_response_id='r0', tools=[tools[0], dict(
+                                       tools[1], environment=dict(type='local'))]))
+        for bad in (dict(item, caller=owner), dict(item, status='incomplete'), dict(item, output=self.rows[:1])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read([parent, call, bad], [end])
+        with self.assertRaises(ResponseStreamProtocolError):
+            read([parent, call], [item, end], [tools[0], dict(tools[1], environment=changed['environment'])])
+
     def test_cursor_binds_shell_history_and_consumption(self):
         parent = dict(type='program', id='p', call_id='run', code='text(1)', fingerprint='fp')
         caller = dict(type='program', caller_id='run')

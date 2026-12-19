@@ -119,7 +119,19 @@ def fixtures():
             changed = deepcopy(body)
             changed['tools'][1]['environment'] = dict(type='container_reference', container_id='other')
             add('new-program-owner', changed, typed(frames, []), 'answer', True)
-            add('sealed-workspace', dict(changed, input=[parent, call]), resumed, 'answer')
+            add('conflicting-declaration', dict(changed, input=[parent, call]), resumed, 'answer', True)
+            sealed = deepcopy(resumed)
+            for frame in sealed:
+                if 'response' in frame:
+                    frame['response']['tools'] = body['tools'][:1]
+            add('sealed-workspace', dict(body, input=[parent, call], tools=body['tools'][:1]), sealed, 'answer')
+            receipt = frames[-1]['response']['output'][2]
+            wrong = dict(receipt, caller=dict(type='program', caller_id='other'))
+            add('wrong-consumer', dict(body, input=[parent, call, wrong]), typed(frames, [0, 1, 2]), 'answer', True)
+            earlier = dict(call, call_id='earlier', id='earlier_call',
+                           environment=dict(type='container_reference', container_id='other'))
+            settled = dict(receipt, call_id='earlier', id='earlier_result')
+            add('workspace-changed', dict(body, input=[parent, earlier, settled]), typed(frames, [0]), 'answer', True)
             add('parent-after-child', dict(body, input=[call, parent]), resumed, 'answer', True)
             add('missing-child', dict(body, input=[parent, call]), typed(frames, [0, 1, 2]), 'answer', True)
             add('exact-integer', dict(body, input=[parent, dict(call, action=dict(call['action'], timeout_ms=50.0))]),
@@ -168,8 +180,8 @@ def verify(results):
     assert {p for p, digest in proof['files'].items() if prior['files'][p] != digest} == set(proof['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
-    assert len(cases) == 189 and sum(c['old'] != c['new'] for c in cases.values()) == 109
-    assert sum(c['beta'] for c in cases.values()) == 81
+    assert len(cases) == 210 and sum(c['old'] != c['new'] for c in cases.values()) == 130
+    assert sum(c['beta'] for c in cases.values()) == 90
     assert set(results) == {'old', 'new'}
     for version, clients in results.items():
         assert set(clients) == set(TAGS)
@@ -185,9 +197,12 @@ def verify(results):
                     terminal = path in ('numeric', 'stream') and state != 'rejected'
                     position = None if path == 'get' else c['after'] if path == 'numeric' else 1
                     reads = [True, False] if path == 'lookup' and key != 'failed-owner/lookup' else [path != 'get']
+                    if version == 'new' and key.startswith('wrong-consumer/'):
+                        # The conflicting prior receipt fails on entry, before the first event.
+                        reads, position = [path != 'get'], c['after']
                     expected = [reads, state, terminal, c['last'] if terminal else position]
                     assert row == expected, (version, tag, mode, key, row, expected)
-    print('1890 pairs, 1090 corrected, 800 preserved, 810 beta, 260 same-ID lookups')
+    print('2100 pairs, 1300 corrected, 800 preserved, 900 beta, 290 old / 280 new same-ID lookups')
 
 
 if __name__ == '__main__':
