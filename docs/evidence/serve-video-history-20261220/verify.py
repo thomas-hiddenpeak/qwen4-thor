@@ -345,13 +345,46 @@ def check_review():
             assert lease == read(folder/'lease.json') and lease['child_returncode'] == 0
 
 
+def check_continuations():
+    folder = HERE / 'continued'
+    host = read(folder/'host.json.gz')
+    assert host['arch'] == 'aarch64' and 'Thor' in host['model']
+    name = 'responses_discovery_continuations_keep_video_input_locations'
+    assert '[FAIL] ' + name in host['first'] and 'Missing original video part' in host['first']
+    assert '4 tests, 3 passed, 1 failed, 0 skipped' in host['first']
+    assert '[PASS] ' + name in host['units'] and '4 tests, 4 passed, 0 failed, 0 skipped' in host['units']
+    assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
+    for key, source in host['drivers'].items():
+        compile(source, key, 'exec')
+    prev = HERE/'projection'
+    first, final = [read(p/'native.json') for p in (prev, folder)]
+    assert (first['engine'], first['server'], first['protocol']) == (
+        final['prior'], final['prior_server'], final['prior_protocol'])
+    previous, current = [read(p/'sources.json.gz') for p in (prev, folder)]
+    assert previous.keys() == current.keys() and digest(gzip.decompress(
+        (folder/'sources.json.gz').read_bytes())) == final['source_manifest']
+    key = 'src/server/responses_file_search_execution.cpp'
+    assert {k: [v, current[k]] for k, v in previous.items() if v != current[k]} == final['changed'] == {
+        key: [previous[key], digest((ROOT/key).read_bytes())]}
+    assert 'CMakeFiles/q4t_server.dir/' + key + '.o' in final['objects']
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert final['retained'] == {**first['retained'], 'libq4t_server.a': final['server'], main: final['objects'][main]}
+    for label, pin in [('first', first), ('units', final)]:
+        link = read(folder/(label+'-link.json'))
+        assert (link['manifest'], link['engine']) == (pin['source_manifest'], pin['engine'])
+        assert all(link['linked'][k] == pin['retained'][k] == v for k, v in pin['libraries'].items())
+        for key, value in link['inputs'].items():
+            assert digest(((ROOT if '/' in key else folder)/key).read_bytes()) == value
+
+
 if __name__ == '__main__':
     if not __debug__:
         raise RuntimeError('Run with assertions enabled')
     check_review()
+    check_continuations()
     candidate = binary()
     host(read(HERE / 'host.json.gz'))
     data = read(HERE / 'device.json.gz')
     check_https(data, candidate)
     check_lease(data)
-    print('PASS 156 host tests, 6 SDKs, 4 video roles, 20 HTTPS requests, 6 typed answers and shutdown, plus review corrections and 19 HTTPS requests including four rejected count bodies')
+    print('PASS 156 host tests, 6 SDKs, 4 video roles, 20 HTTPS requests, 6 typed answers and shutdown, plus review corrections and 19 HTTPS requests including four rejected count bodies and 4 continuation checks')
