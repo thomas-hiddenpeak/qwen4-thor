@@ -37,6 +37,11 @@ struct FileSheetStep {
   ChatRequestPlan chat;
   std::string prompt_sha256;
 };
+// One submitted file can produce text, page images and video frames. The
+// half-open range [first, first + count) is in the expanded item's parts.
+struct RenderedFilePart {
+  size_t item, first, count;
+};
 // Scans only typed content/output/results trees; no I/O or arbitrary metadata.
 bool HasFileInputs(const io::Json& items);
 
@@ -70,7 +75,8 @@ class FileExpansion {
   ObjectReply CompleteSheet(const FileSheetStep& step, std::string_view output,
                             std::string_view finish_reason,
                             uint64_t input_tokens, uint64_t output_tokens);
-  ObjectReply Render(const io::Json& original, io::Json* expanded) const;
+  ObjectReply Render(const io::Json& original, io::Json* expanded,
+                     std::vector<RenderedFilePart>* file_parts = nullptr) const;
   const io::Json& Bindings() const { return bindings_; }
   const FileExpansionUsage& Usage() const { return usage_; }
   bool CommitUnknown() const { return commit_unknown_; }

@@ -19,9 +19,9 @@ inline constexpr std::string_view kChatMessageProfile = "qwen3.8-openai-v4";
 // message order. Parsed generation adds the native refusal adapter instruction.
 bool IsChatInstructionRole(std::string_view role);
 
-// Only the Responses planner can enable images in instruction and assistant
-// messages. Public Chat keeps its own role rules, including for video.
-bool AllowsChatMedia(std::string_view role, bool image, bool responses);
+// Only the Responses planner can enable prepared media for other roles.
+// Public Chat accepts images and video frames only in user messages.
+bool AllowsChatMedia(std::string_view role, bool responses);
 
 // Compare a scalar or ordered assistant content parts without joining copies.
 // An empty part_type selects the full utterance, otherwise "text" or "refusal".
@@ -54,18 +54,15 @@ struct ChatToolCallFormat {
 Status ValidateChatMessageProfile(const io::Json& messages,
                                   std::string* error_param = nullptr,
                                   bool allow_empty = false,
-                                  bool responses_images = false);
+                                  bool responses_media = false);
 
-Status RenderChatPrompt(const io::Json& request,
-                        const std::vector<std::string>& contents,
-                        std::string* prompt,
-                        std::vector<ChatMessageSpan>* spans = nullptr,
-                        bool allow_empty = false,
-                        std::span<const std::string> async_call_ids = {},
-                        std::span<const io::Json> historical_tools = {},
-                        const io::Json* header_tools = nullptr,
-                        std::span<const ChatToolCallFormat> call_formats = {},
-                        bool prepared_source_data = false,
-                        bool responses_images = false);
+Status RenderChatPrompt(
+    const io::Json& request, const std::vector<std::string>& contents,
+    std::string* prompt, std::vector<ChatMessageSpan>* spans = nullptr,
+    bool allow_empty = false, std::span<const std::string> async_call_ids = {},
+    std::span<const io::Json> historical_tools = {},
+    const io::Json* header_tools = nullptr,
+    std::span<const ChatToolCallFormat> call_formats = {},
+    bool prepared_source_data = false, bool responses_media = false);
 
 }  // namespace q4t::server

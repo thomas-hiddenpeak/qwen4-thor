@@ -10,6 +10,7 @@
 #include "../src/server/eval_sampling.h"
 #include "../src/server/object_protocol.h"
 #include "q4t/server/object_retention.h"
+#include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_prompt.h"
 #include "q4t/server/conversation_state.h"
 #include "q4t/server/file_document_worker.h"
@@ -322,6 +323,97 @@ Q4T_TEST(responses_video_file_uses_temporal_input_and_count_generation_parity) {
   return true;
 }
 
+Q4T_TEST(responses_file_video_preserves_roles_without_widening_public_chat) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto id = Upload(objects, Bytes("file_video/h264.mp4"), "clip.mp4");
+  std::vector<std::string> expected;
+  for (const std::string role : {"user", "system", "developer", "assistant"}) {
+    auto request = Request(Stored(id));
+    auto& row = Field(request, "input").array.at(0);
+    Set(&row, "role", String(role));
+    if (role == "assistant") Set(&row, "phase", String("commentary"));
+    Set(&row, "content",
+        Array({Object({{"type", String("input_text")},
+                       {"text", String("Before the clip")}}),
+               Stored(id),
+               Object({{"type", String("input_text")},
+                       {"text", String("After the clip")}})}));
+    ResponsesExecution run(objects);
+    Q4T_CHECK(Ok(run.Prepare(request, f.config, Access(), 42)));
+    const auto& plan = run.Generation();
+    const auto& messages = *plan.generation_request.GetArray("messages");
+    Q4T_CHECK(messages.array.at(0).GetString("role") == role);
+    std::string prompt, param;
+    std::vector<VisionItem> media;
+    Q4T_CHECK(PrepareChatPrompt(
+        plan.generation_request, {}, &prompt, &media, &param, nullptr, nullptr,
+        false, {}, plan.chat.responses_tool_media, nullptr, {}, true));
+    Q4T_CHECK(media.size() == 1 && media.front().kind == VisionItem::kVideo);
+    Q4T_CHECK(media.front().frames.size() == 6);
+    if (expected.empty()) expected = media.front().frames;
+    Q4T_CHECK(media.front().frames == expected);
+    Q4T_CHECK(prompt.find("Before the clip") < prompt.find("<|video_pad|>"));
+    Q4T_CHECK(prompt.rfind("<|video_pad|>") < prompt.find("After the clip"));
+    Q4T_CHECK(prompt.find("After the clip") != prompt.npos);
+    Q4T_CHECK((prompt.find("[Response phase: commentary]") != prompt.npos) ==
+              (role == "assistant"));
+    auto direct =
+        Object({{"model", String(f.config.model)}, {"messages", messages}});
+    Q4T_CHECK(ValidateChatContract(direct, f.config.model, true, &param).ok() ==
+              (role == "user"));
+    Q4T_CHECK(PrepareChatPrompt(direct, {}, &prompt, &media, &param).ok() ==
+              (role == "user"));
+    auto disabled = f.config;
+    disabled.allow_media = false;
+    ResponsesExecution denied(objects);
+    const auto failure = denied.Prepare(request, disabled, Access(), 43);
+    Q4T_CHECK(failure.http_status == 400);
+    Q4T_CHECK(failure.value.GetString("param") == "input[0].content[1]");
+    auto frames = messages.array.front().GetArray("content")->array.at(
+        role == "assistant" ? 3 : 2);
+    Q4T_CHECK(frames.Has("video_frames"));
+    Set(&frames, "type", String("input_video_frames"));
+    Set(&row, "content", Array({frames}));
+    ResponsesExecution forged(objects);
+    Q4T_CHECK(forged.Prepare(request, f.config, Access(), 44).http_status ==
+              400);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_files_project_page_video_and_subsequent_part_errors) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto pdf = Upload(objects, Bytes("file_nested/page.pdf"), "page.pdf");
+  const auto clip = Upload(objects, Bytes("file_video/vp9.webm"), "clip.webm");
+  auto request = Request(Stored(pdf));
+  auto& message = Field(request, "input").array.front();
+  Set(&message, "role", String("assistant"));
+  Set(&message, "phase", String("commentary"));
+  Set(&message, "content",
+      Array(
+          {Stored(pdf), Stored(clip),
+           Object({{"type", String("input_text")}, {"text", String("end")}})}));
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(request, f.config, Access(), 42)));
+  const auto& plan = run.Generation().input;
+  const auto project = [&](std::string param) {
+    ResponsesInputErrorParam(plan, &param);
+    return param;
+  };
+  // Phase, three PDF parts, two video parts and the original trailing text.
+  Q4T_CHECK(project("messages[0].content[0]") == "input[0].phase");
+  Q4T_CHECK(project("messages[0].content[3].image_url") ==
+            "input[0].content[0]");
+  Q4T_CHECK(project("messages[0].content[4]") == "input[0].content[1]");
+  Q4T_CHECK(project("messages[0].content[5].video_frames[2]") ==
+            "input[0].content[1]");
+  Q4T_CHECK(project("messages[0].content[6].text") ==
+            "input[0].content[2].text");
+  return true;
+}
+
 Q4T_TEST(responses_files_composed_video_shares_actual_work_across_parts) {
   Fixture f;
   ObjectStore objects(f.objects);
@@ -530,6 +622,9 @@ Q4T_TEST(responses_video_tool_result_reaches_template_without_public_bypass) {
                               &media, &param, &code, nullptr, false, {}, true));
   Q4T_CHECK(media.size() == 1 && media[0].kind == VisionItem::kVideo);
   const auto tool_frames = media[0].frames;
+  auto frame_path = std::string("messages[1].content[1].video_frames[2]");
+  ResponsesInputErrorParam(generation.input, &frame_path);
+  Q4T_CHECK(frame_path == "input[1].output[0]");
   const auto begin = prompt.find("<tool_response>");
   const auto end = prompt.find("</tool_response>");
   const auto visuals = prompt.find("<|video_pad|>");

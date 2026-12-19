@@ -120,9 +120,10 @@ ObjectReply ResponsesExecution::CompleteCompaction(
                  "No output budget remains for continuation");
   Set(&continuation.options, "max_output_tokens",
       Number(standalone_compaction_ ? 1 : remaining));
+  std::vector<RenderedFilePart> parts;
   if (files_) {
     Json rendered;
-    auto reply = files_->Render(expanded, &rendered);
+    auto reply = files_->Render(expanded, &rendered, &parts);
     if (!reply.ok()) return reply;
     expanded = std::move(rendered);
   }
@@ -132,8 +133,8 @@ ObjectReply ResponsesExecution::CompleteCompaction(
                                            &generation, &error);
   size_t tokens = 0;
   if (!status)
-    return ProjectInputError(Failure(status, error), expanded);
-  generation.input.public_origins = InputOrigins(expanded);
+    return ProjectInputError(Failure(status, error), expanded, parts);
+  generation.input.public_origins = InputOrigins(expanded, parts);
   status = measure(generation, &tokens, &error);
   if (!status) {
     ResponsesInputErrorParam(generation.input, &error.param);

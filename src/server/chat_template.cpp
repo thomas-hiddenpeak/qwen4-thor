@@ -579,11 +579,10 @@ bool IsChatInstructionRole(std::string_view role) {
   return role == "system" || role == "developer";
 }
 
-bool AllowsChatMedia(std::string_view role, bool image, bool responses) {
+bool AllowsChatMedia(std::string_view role, bool responses) {
   if (role == "user") return true;
   if (!responses) return false;
-  return role == "tool" ||
-         (image && (role == "assistant" || IsChatInstructionRole(role)));
+  return role == "tool" || role == "assistant" || IsChatInstructionRole(role);
 }
 
 bool ChatContentMatches(const io::Json& content, std::string_view expected,
@@ -607,7 +606,7 @@ bool ChatContentMatches(const io::Json& content, std::string_view expected,
 
 Status ValidateChatMessageProfile(const io::Json& messages,
                                   std::string* error_param, bool allow_empty,
-                                  bool responses_images) {
+                                  bool responses_media) {
   io::Json request;
   request.type = io::Json::Type::kObject;
   // Avoid copying ordinary histories on this shared validation path.
@@ -621,9 +620,9 @@ Status ValidateChatMessageProfile(const io::Json& messages,
     LegacyToolRequest normalized;
     auto status = NormalizeLegacyTools(request, &normalized, error_param);
     if (status)
-      status = ValidateChatMessageProfile(*normalized.request.Find("messages"),
-                                          error_param, allow_empty,
-                                          responses_images);
+      status =
+          ValidateChatMessageProfile(*normalized.request.Find("messages"),
+                                     error_param, allow_empty, responses_media);
     if (!status) LegacyToolErrorParam(request, error_param);
     return status;
   }
@@ -704,9 +703,20 @@ Status ValidateChatMessageProfile(const io::Json& messages,
     for (size_t j = 0; j < content->array.size(); ++j) {
       const auto& part = content->array[j];
       const auto part_path = path + ".content[" + std::to_string(j) + "]";
-      // Keep a normalized Responses image at its original position within
-      // the instruction, including in the leading system header.
-      if (responses_images && part.GetString("type") == "image_url") {
+      // Keep prepared Responses media in place, including in the leading
+      // system header. Frame and timestamp checks belong to the media path.
+      if (responses_media && part.GetString("type") == "video_frames") {
+        auto fields = InputFields(part,
+                                  {"type", "video_frames", "video_timestamps",
+                                   "detail", "prompt_cache_breakpoint"},
+                                  error_param, part_path);
+        if (!fields) return fields;
+        const auto* frames = part.GetArray("video_frames");
+        if (!frames || frames->array.empty())
+          return invalid(part_path + ".video_frames", "Missing video frames");
+        continue;
+      }
+      if (responses_media && part.GetString("type") == "image_url") {
         auto fields = InputFields(
             part, {"type", "image_url", "prompt_cache_breakpoint"},
             error_param, part_path);
@@ -744,18 +754,18 @@ Status RenderChatPrompt(const io::Json& request,
                         std::span<const io::Json> historical_tools,
                         const io::Json* header_tools,
                         std::span<const ChatToolCallFormat> call_formats,
-                        bool prepared_source_data, bool responses_images) {
+                        bool prepared_source_data, bool responses_media) {
   prompt->clear();
   if (spans) spans->clear();
   if (HasLegacyTools(request)) {
     LegacyToolRequest normalized;
     const auto status = NormalizeLegacyTools(request, &normalized);
-    return status ? RenderChatPrompt(normalized.request, contents, prompt,
-                                     spans, allow_empty, async_call_ids,
-                                     historical_tools, header_tools,
-                                     call_formats, prepared_source_data,
-                                     responses_images)
-                  : status;
+    return status
+               ? RenderChatPrompt(normalized.request, contents, prompt, spans,
+                                  allow_empty, async_call_ids, historical_tools,
+                                  header_tools, call_formats,
+                                  prepared_source_data, responses_media)
+               : status;
   }
   auto definitions = ValidateToolDefinitions(request);
   if (!definitions) return definitions;
@@ -766,7 +776,7 @@ Status RenderChatPrompt(const io::Json& request,
     return Status::Fail("messages must be a nonempty array");
   }
   auto profile = ValidateChatMessageProfile(*messages, nullptr, allow_empty,
-                                            responses_images);
+                                            responses_media);
   if (!profile) return profile;
   for (const auto& message : messages->array) {
     const auto* audio = message.Find("audio");
