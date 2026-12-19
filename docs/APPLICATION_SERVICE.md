@@ -734,6 +734,30 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 不要改址或换键重发。读取器采用同版源码或[已核验的独立包](evidence/serve-structured-phase-20261219/README.md)。
 rev794 的服务端支持创建回执，主备包内的旧读取器不适用于本示例。
 
+若应用使用 Responses beta，在两轮查询开始和每次恢复时都传 `beta=True`。
+默认值为 `False`，原有普通操作目录沿用原格式。不要在 SDK 的默认查询参数里加 `beta`，
+也不要把它写进请求正文。选择器不控制多代理功能。
+
+```python
+from tools.examples.response_project_receipt import ResponsesReleaseLookup
+from tools.serve_responses.stream_client import ResponsePending
+
+job = ResponsesReleaseLookup(
+    operation_dir, client, tenant=tenant, model=model, beta=True,
+    record="docs/evidence/serve-combined-delivery-20261217/issued.json",
+    sha256="43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83")
+try:
+    proof = (job.resume if recovering else job.start)(capabilities=capabilities)
+except ResponsePending as pending:
+    print(pending.response_id, pending.status)
+```
+
+`recovering` 由应用按操作记录确定。新操作只调用一次 `start`。接到待处理状态后保留整个目录，
+按业务时间预算另行调用 `resume`，不要再次创建。切换入口时会在读取资料和发送请求前拒绝。
+恢复已保存的流式前缀时，示例按原 ID 查询完整结果并核对前缀。
+见[四版 SDK 查询真实发行号](evidence/serve-project-beta-20261220/README.md)。
+回退时请保留原目录及可读取该目录的源码，普通入口只用于新任务或原普通目录。
+
 回答可以先有主助手的 `commentary` 更新。只有随后唯一的主助手最终消息给出固定发行号，
 或直接给出该最终消息，才保存 `final`。最终消息允许省略阶段或给出 `null`。
 过程消息中的发行号即使正确也不能单独结案。发生阶段冲突时保留目录，核对原响应。

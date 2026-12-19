@@ -366,6 +366,87 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def resume(self):
         return self.job().resume(capabilities=self.caps)
 
+    def test_beta_intent_rejects_cross_entry_before_sending(self):
+        for value in (None, 0, 1, "true", {}):
+            with self.assertRaises(ValueError):
+                self.job(beta=value).start(capabilities=self.caps)
+        self.assertFalse(self.root.exists())
+        beta = self.job(beta=True)
+        intent = beta._expected("a" * 32)
+        lookup._begin(self.root, intent)
+        with self.assertRaises(ValueError):
+            self.resume()
+        for selector in (False, True, "beta=false", None):
+            changed = dict(intent, selector=selector)
+            if selector is None:
+                del changed["selector"]
+            (self.root / "intent").unlink()
+            lookup._save(self.root / "intent", changed)
+            for job in (self.job(), beta):
+                with self.assertRaises(ValueError):
+                    job.resume(capabilities=self.caps)
+        self.assertEqual(self.api.requests, [])
+        self.read.assert_not_called()
+
+    def test_beta_rejects_default_and_legacy_operations(self):
+        for version in ("responses-release-v1", "responses-release-v2", "responses-release-v3"):
+            intent = self.job()._expected("b" * 32, version)
+            self.assertNotIn("selector", intent)
+            if not self.root.exists():
+                lookup._begin(self.root, intent)
+            else:
+                (self.root / "intent").unlink()
+                lookup._save(self.root / "intent", intent)
+            with self.assertRaises(ValueError):
+                self.job(beta=True).resume(capabilities=self.caps)
+        self.assertEqual(self.api.requests, [])
+        self.read.assert_not_called()
+
+    def test_beta_lost_receipts_polling_and_cut_answer(self):
+        original = self.api.with_options
+        routes = []
+
+        def fallback(**kwargs):
+            client = original(**kwargs)
+            api = client.responses
+
+            def routed(method):
+                def send(*args, **opts):
+                    self.assertEqual(opts.pop("extra_query"), {"beta": "true"})
+                    self.assertNotIn("beta", opts.get("extra_body", {}))
+                    routes.append(method)
+                    return getattr(api, method)(*args, **opts)
+                return send
+
+            client.responses = SimpleNamespace(create=routed("create"), retrieve=routed("retrieve"))
+            return client
+
+        self.api.with_options = fallback
+        self.api.interrupt = "call-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job(beta=True).start(capabilities=self.caps)
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job(beta=True).resume(capabilities=self.caps)
+        self.read.assert_not_called()
+        self.api.pending = None
+        self.api.interrupt = "answer-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job(beta=True).resume(capabilities=self.caps)
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(beta=True).resume(capabilities=self.caps)
+        proof = self.job(beta=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(proof, self.job(beta=True).resume(capabilities=None))
+        with self.assertRaises(ValueError):
+            self.resume()
+        self.assertEqual(routes, ["create", "create", "retrieve", "create", "create", "retrieve"])
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "call-get",
+                          "answer-create", "answer-lookup", "answer-get"])
+        self.read.assert_called_once()
+
     def test_pending_lookup_id_then_answer_cut_and_local_proof(self):
         self.api.interrupt = "call-create"
         with self.assertRaises(ConnectionResetError):

@@ -40590,6 +40590,15 @@
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
       "installed": false
     },
+    "project_beta_lookup": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 938,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Synchronous Python example pins the beta selector across processes. One lost POST receipt, one in-progress lookup, one release record read and one answer recovered by ID after the first SSE event. Source only, unchanged readers.",
+      "evidence": "evidence/serve-project-beta-20261220/change-validation.json",
+      "installed": false
+    },
     "beta_async_live_recovery": {
       "level": 2,
       "state": "accepted_on_rev794_private_primary_with_standalone_readers",

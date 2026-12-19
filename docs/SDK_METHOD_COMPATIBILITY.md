@@ -22,6 +22,11 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 当前示例也可配合[独立包](evidence/serve-structured-phase-20261219/README.md) `259d2e7fea06`。
 混入 rev794 内的读取器或缺少消息阶段检查的旧版会在创建任务前被拒绝。
 
+[beta 两轮工具恢复](evidence/serve-project-beta-20261220/README.md)在同一私有实例上切换四版同步 Python SDK，
+覆盖首发回复丢失、原键查到在途任务、按 ID 查询、单次资料读取和流式回答中断。
+2.8.1、2.33.0 由读取器补入查询参数，3.42.1、3.55.1 使用具名入口。
+在[项目查询示例](APPLICATION_SERVICE.md#客户端与恢复边界)构造时传 `beta=True`，跨进程保持一致。
+
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。Python 同步和异步以及 Node 共用相同的校验规则。对运行详情、分页和原键查回均生效。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。

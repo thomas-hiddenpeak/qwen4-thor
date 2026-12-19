@@ -189,29 +189,42 @@ class ResponsesReleaseLookup:
 
     On ResponsePending, let the caller choose when to resume. Never poll,
     retry an ambiguous send or dispatch an event delta on the caller's behalf.
+    Use the same beta selector on every opening of the operation directory.
     """
 
-    def __init__(self, directory, api, *, tenant, model, record, sha256):
+    def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False):
         # Require both single-send protection and phase checks on replay.
         if not all(callable(getattr(responses, name, None)) for name in ("_response_api", "_message_phase")):
             raise ValueError("use the Responses reader from the same source checkout")
+        if type(beta) is not bool:
+            raise ValueError("expected a boolean Responses beta selector")
+        self._beta = beta
         self.root = store.local(directory)
         self.api = api
         self.tenant = _scope(tenant)
         self.options = dict(model=model, record=record, sha256=sha256)
 
     def _expected(self, job, version="responses-release-v3"):
-        scope = store.digest([str(self.root), self.tenant, str(self.api.base_url),
-                              self.api.api_key, getattr(self.api, "organization", None),
-                              getattr(self.api, "project", None)])
-        intent = _response_intent(scope, **self.options, job=job)
+        binding = [str(self.root), self.tenant, str(self.api.base_url),
+                   self.api.api_key, getattr(self.api, "organization", None),
+                   getattr(self.api, "project", None)]
+        # Preserve the exact scope and layout of existing default operations.
+        # Include the selector in the beta binding as well as the intent, so
+        # dropping the field cannot turn the record into a default operation.
+        if self._beta:
+            if version != "responses-release-v3":
+                raise ValueError("legacy Responses operations use the default endpoint")
+            binding.append("beta=true")
+        intent = _response_intent(store.digest(binding), **self.options, job=job)
+        if self._beta:
+            intent["selector"] = "beta=true"
         return dict(intent, version=version)
 
     def start(self, *, capabilities):
         intent = self._expected(secrets.token_hex(16))
         self._check(intent, capabilities)
         # Reject invalid SDK defaults before reserving a new operation.
-        responses._response_api(self.api, None, False, {})
+        responses._response_api(self.api, None, self._beta, {})
         _begin(self.root, intent)
         return self._run(capabilities, start=True)
 
@@ -315,7 +328,8 @@ class ResponsesReleaseLookup:
             if create or pin["operation"] != digest:
                 raise ValueError("unrelated Responses polling record")
             if log is None:
-                return _wire(responses.retrieve_stored_response(self.api, body, response_id=pin["id"]))
+                return _wire(responses.retrieve_stored_response(
+                    self.api, body, response_id=pin["id"], beta=self._beta))
         if log is not None:
             prefix = list(log.read())
             if prefix:
@@ -328,7 +342,8 @@ class ResponsesReleaseLookup:
                     # the separate ID still permits exactly one verified GET.
                     if pin is None:
                         _save(path, dict(operation=digest, id=identifier))
-                    return responses.retrieve_stored_response(self.api, body, response_id=identifier)
+                    return responses.retrieve_stored_response(
+                        self.api, body, response_id=identifier, beta=self._beta)
 
                 events = (responses._recovery_event(e, body, rid) for e in prefix)
                 return _wire(responses.read_response_terminal(
@@ -342,7 +357,7 @@ class ResponsesReleaseLookup:
             options["extra_body"] = original
         # A 307/308 can resend a POST even with SDK retries disabled.
         # Use the same one-request client for both sends and receipt lookups.
-        reply = responses._response_api(self.api, None, False, options).create(**options)
+        reply = responses._response_api(self.api, None, self._beta, options).create(**options)
         if not body["stream"]:
             try:
                 resource = responses._recovered(reply, original, None)
