@@ -4,6 +4,9 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
+当前独立包 `fcc4d7cfffaf` 增加 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)，
+可配合 rev794 使用。与下列 `18cf19d97828` 相比，Responses 文件未变化。
+
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 会拒绝模型用量不一致、重复计量、未知运行或评分状态及非法评分类型。六版 SDK 的 2,310 组对照修正 784 次误收，1,380 次合法返回保持原值。Python 同步和异步以及 Node 共用相同的校验规则。对运行详情、分页和原键查回均生效。可配合 rev794 使用，设备主备包与 Chat、Responses 独立包均未变。
@@ -486,6 +489,17 @@ Node 源码客户端在返回工具计划前核对 HTTP 200、媒体类型和错
 ## Node 流式工具分片
 
 Node 源码客户端已修复工具调用后续分片的校验。省略调用 ID 或类型会沿用首次值，改写身份，或把 ID、类型或载荷设为 `null`，会使整个批次被拒绝。使用 Node 流式回包执行工具时，请使用源码客户端。rev782 两份包内的读取器仍有此问题。 客户端接收空工具项或无效选择项时返回 `ProtocolError`，不重试，不交付部分工具计划。[单工具与并行工具回放](evidence/serve-chat-stream-identity-20261214/README.md)
+
+## Chat 流式工具的名称绑定
+
+建议使用新版 Python 或 Node 的 `ChatClient`，随后对完整结果调用 `prepare_tool_calls` 或 `prepareToolCalls`。
+例如同时声明 `read` 与 `read_more` 时，`read` 已收到非空参数后不能再追加 `_more`。
+遇到冲突，停止整批工具分发并保留原始事件。先核对执行记录，不能把断流当作未执行的证明。
+
+离线处理原始 SSE 时，先将原请求与解析结果交给 `validate_tool_selection` 或 `validateToolSelection`。
+在原解析结果上检查并制订计划。只保存拼接后的消息或复制为普通 JSON 会丢失分片边界。
+断线查回可提供原始 SSE 前缀。开始收到参数后，查回结果的名称须与已见名称一致。
+rev794 随包客户端和 `18cf19d97828` 缺少这项完整流保护。依赖它时使用[新独立包及回退说明](evidence/serve-chat-tool-name-20261219/README.md)。
 
 ## Chat 多轮历史的空值与工具结果
 
