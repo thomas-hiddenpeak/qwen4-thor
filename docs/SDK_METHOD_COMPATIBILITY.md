@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `59ee1c6d9181` 核对 [Responses 非成功终态中的工具](#失败或截断时核对已见调用)。
+当前独立包 `8f15aaca9f96` 核对 [Responses 非成功终态中的工具](#失败或截断时核对已见调用)。
 保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
 和 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
 

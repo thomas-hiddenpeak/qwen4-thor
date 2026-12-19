@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 PRIOR = HERE.parent / 'serve-responses-progress-20261219'
 BASE = runpy.run_path(str(PRIOR / 'verify.py'))
 NATIVE = HERE.parent / 'serve-responses-core-20261108/cpu-output-01/responses'
+CUSTOM = HERE.parent / 'serve-tool-identity-cpu-20261112/fixtures'
 
 
 def fixtures():
@@ -20,10 +21,12 @@ def fixtures():
     def add(name, body, frames, *, saved=None, after=None, conflict=False):
         start = 0 if after is None else after + 1
         final = saved or frames[-1]['response']
+        first_output = next(i for i, event in enumerate(frames)
+                            if event['type'] == 'response.output_item.added')
         cases[name] = dict(rid=final['id'], state=final['status'], body=body,
                            wire=BASE['wire'](frames[start:], start), after=after,
                            saved=json.dumps(saved) if saved else None,
-                           final=len(frames) - 1, previous=after if after is not None else 1,
+                           final=len(frames) - 1, previous=after if after is not None else first_output - 1,
                            conflict=conflict)
 
     for source in ('partial', 'failure'):
@@ -39,6 +42,38 @@ def fixtures():
         assert wrong[3]['type'] == 'response.function_call_arguments.delta'
         wrong[3]['delta'] = '['
         add(source + '-changed', {'stream': True}, wrong, conflict=True)
+
+    # Public custom items have no status. Preserve the original projected
+    # stream, including the Chinese input and the separate queue event.
+    request = dict(stream=True, tools=[dict(type='custom', name='lookup')])
+    for ending in ('cancel', 'fail', 'incomplete'):
+        path = CUSTOM / ('custom-projection-' + ending)
+        wire = gzip.decompress(path.with_suffix('.wire.gz').read_bytes()).decode()
+        frames = [json.loads(frame.split('data: ')[1]) for frame in wire.strip().split('\r\n\r\n')]
+        assert [e['sequence_number'] for e in frames] == list(range(len(frames)))
+        resource = json.loads(path.with_suffix('.json').read_bytes())
+        assert 'status' not in resource['output'][0]
+        assert all('status' not in frame['item'] for frame in frames if 'item' in frame)
+        if ending == 'cancel':
+            add('native-cancel', request, frames, saved=resource)
+            continue
+        assert frames[-1]['response'] == resource
+        if ending == 'fail':
+            error = frames[-1]['response']['error']
+            assert error['code'] == 'worker_failed'
+            error.update(type=error['code'], code='server_error')
+            add('native-fail', request, frames)
+            continue
+        assert frames[4]['type'] == 'response.custom_tool_call_input.delta'
+        for after in (None, 3, 4):
+            name = 'native-incomplete-' + str(after)
+            add(name, request, frames, after=after)
+            wrong = deepcopy(frames)
+            if after == 4:
+                wrong[-1]['response']['output'][0]['call_id'] = 'changed'
+            else:
+                wrong[4]['delta'] = wrong[4]['delta'][:-1]
+            add(name + '-changed', request, wrong, after=after, conflict=True)
 
     for kind, field in (('function', 'arguments'), ('custom', 'input')):
         body, events = BASE['tool'](kind)
@@ -103,6 +138,8 @@ def verify(result):
     assert changed == set(after['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
+    first = json.loads(gzip.decompress((HERE / 'first-candidate.json.gz').read_bytes()))
+    assert first['old'] == result['old']
     assert set(result) == {'old', 'new'}
     for version, clients in result.items():
         assert set(clients) == set(BASE['TAGS'])
@@ -120,6 +157,12 @@ def verify(result):
                     assert row['reads'] == ([True, False] if case['saved'] else [True]), (tag, name, row)
                     if version == 'new' and (not reject or case['state'] == 'cancelled'):
                         assert row == result['old'][tag][mode][name], (tag, name, row)
+                    if version == 'new':
+                        prior = first['new'][tag][mode][name]
+                        if name in ('native-incomplete-None', 'native-incomplete-3'):
+                            assert prior == dict(row, terminal=False, state='rejected', sequence=case['previous'])
+                        else:
+                            assert prior == row
     fixes = sum(c['conflict'] and c['state'] != 'cancelled' for c in cases.values())
     print(f'{len(cases)*10} pairs, {fixes*10} corrected, no calls dispatched')
 

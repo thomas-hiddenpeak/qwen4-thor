@@ -2908,8 +2908,11 @@ class Calls {
         if (row.done && row.done.status !== status) {
           throw new ResponseStreamProtocolError(`${state[0].toUpperCase()}${state.slice(1)} call status changed`, id);
         }
-        // CloseItem truncates with output_item.done but no arguments/input.done.
-        const truncated = state === 'incomplete' && status === 'incomplete' && Boolean(row.done);
+        // CloseItem truncates without arguments/input.done. ProjectValue removes
+        // status from both public custom items, checked for equality above.
+        const projected = item.type === 'custom_tool_call' && status === undefined;
+        const truncated = state === 'incomplete' && Boolean(row.done) &&
+          (status === 'incomplete' || projected);
         this.interval(row, identity, data, id, { allowOpen: true, truncated });
       }
     }

@@ -2075,6 +2075,28 @@ class ResponseCallTests(unittest.TestCase):
                     read_response_terminal(prefix + [dict(events[-1], item=more), dict(end, response=later)],
                                            request=self.request)
 
+    def test_only_projected_custom_items_can_omit_truncated_status(self):
+        for custom in (True, False):
+            field = 'input' if custom else 'arguments'
+            kind = 'custom_tool_call' if custom else 'function_call'
+            tag = 'custom_tool_call_input' if custom else 'function_call_arguments'
+            request = dict(stream=True, tools=[dict(type='custom' if custom else 'function', name='lookup')])
+            call = dict(type=kind, id='fc_a', call_id='call_a', name='lookup', **{field: 'raw'})
+            frames = [self.events[0], dict(self.events[1], item=dict(call, **{field: ''})),
+                      dict(self.events[2], type='response.' + tag + '.delta', delta='raw'),
+                      dict(self.events[4], item=call, sequence_number=3)]
+            saved = dict(self.response, status='incomplete', output=[call])
+            end = dict(type='response.incomplete', sequence_number=4, response=saved)
+            if custom:
+                self.assertIs(read_response_terminal(frames + [end], request=request), saved)
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(frames + [end], request=request)
+            for status in ('completed', 'incomplete', None):
+                changed = dict(end, response=dict(saved, output=[dict(call, status=status)]))
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_terminal(frames + [changed], request=request)
+
     def test_cancelled_call_binds_partial_arguments_without_dispatch(self):
         for custom in (False, True):
             kind, key, tag = (('custom_tool_call', 'input', 'custom_tool_call_input') if custom else

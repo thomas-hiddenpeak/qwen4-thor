@@ -3253,9 +3253,11 @@ class _Calls:
                 identity, data, status = _call_item(item, rid)
                 if 'done' in row and row['done'][2] != status:
                     raise ResponseStreamProtocolError(f'{state.capitalize()} call status changed', rid)
-                # CloseItem emits output_item.done but no arguments/input.done
-                # on truncation. The item still closes the observed payload.
-                truncated = state == status == 'incomplete' and 'done' in row
+                # CloseItem ends a truncated item without arguments/input.done.
+                # ProjectValue removes status from both public custom items.
+                projected = kind == 'custom_tool_call' and status is None
+                truncated = (state == 'incomplete' and 'done' in row
+                             and (status == 'incomplete' or projected))
                 self._interval(row, identity, data, rid, allow_open=True, truncated=truncated)
 
     def verify(self, resource, response_id, *, stored):

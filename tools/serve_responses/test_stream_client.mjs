@@ -1470,6 +1470,26 @@ test('partial calls need no arguments.done or parseable payload', async () => {
   }
 });
 
+test('only projected custom items can omit truncated status', async () => {
+  const { events, response } = callFixture();
+  for (const [type, field, tag, tool] of [['function_call', 'arguments', 'function_call_arguments', 'function'],
+    ['custom_tool_call', 'input', 'custom_tool_call_input', 'custom']]) {
+    const request = { stream: true, tools: [{ type: tool, name: 'lookup' }] };
+    const call = { type, id: 'fc_a', call_id: 'call_a', name: 'lookup', [field]: 'raw' };
+    const frames = [events[0], { ...events[1], item: { ...call, [field]: '' } },
+      { ...events[2], type: 'response.' + tag + '.delta', delta: 'raw' },
+      { ...events[4], item: call, sequence_number: 3 }];
+    const saved = { ...response, status: 'incomplete', output: [call] };
+    const end = { type: 'response.incomplete', sequence_number: 4, response: saved };
+    if (tool === 'custom') assert.equal(await readResponseTerminal([...frames, end], { request }), saved);
+    else await assert.rejects(readResponseTerminal([...frames, end], { request }), ResponseStreamProtocolError);
+    for (const status of ['completed', 'incomplete', null]) {
+      const changed = { ...end, response: { ...saved, output: [{ ...call, status }] } };
+      await assert.rejects(readResponseTerminal([...frames, changed], { request }), ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('cancelled call binds partial arguments without dispatch', async () => {
   const { request, call, response, events } = callFixture();
   for (const [type, key, tag, tool] of [['function_call', 'arguments', 'function_call_arguments', 'function'],
