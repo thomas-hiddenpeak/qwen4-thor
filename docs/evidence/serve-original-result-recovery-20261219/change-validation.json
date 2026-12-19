@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Conversation append receipt binding to caller-retained function results in Python sync, async and Node. Native in-process append projections and official SDK in-memory transports. No changes to persistence, routing, execution or installed service.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "efbf245a10f4642ae688496e9ba2b7b694705e1ed6ae0d4af828a572494ddfd5",
+    "tools/serve_responses/stream_client.mjs": "b7599137a16a19c613d8260c0a5f3386c16c0b78fddd9ca9103fdb0c38487b7a",
+    "tools/serve_responses/stream_client.py": "78b8e24b4cd042bf96d00f0223bbe9feb4558403fe3fd7ff04df6fc1e53cb450",
+    "docs/evidence/serve-mcp-interrupted-20261219/readback.json": "ad1d873d8053c3e003489080a000cd5519d92a8cdcf53e0d44ead3065f32f823",
+    "docs/evidence/serve-projected-results-20261219/observations.json.gz": "23b85c3abd6cfa714ae9286df1f0f57931bafe21fdca9fef0e9663deceb72958",
+    "docs/evidence/serve-projected-results-20261219/probe.cpp": "5efa8ca0e83fca27c0fd569a47164115c10a9b30d39954dc7568c22f3e2cc522",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/conversation_api.cpp": "aacf4fc1f06b4ceb84f8decb18df5e2587a406ec6b6b1e12facc11ed1942b7c9",
+    "src/server/responses_state.cpp": "2d17a9156bfc919bc29dbc22696a14a87b486a5fb0125ddf1862d05531547538",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_protocol/response_tools.py": "c25a1b66111e814345cf7619f35fa453d97862f66b0b5842aaa90e50d74abded",
+    "tools/serve_responses/test_stream_client.py": "fffc611a86085434d0688f1f2560b79610dfc9dec85dcf4002058da9ab2090b7",
+    "tools/serve_responses/test_stream_client.mjs": "2dc7dc3a4fef62f192b337c336076cb66e2a47a08b41ea7a92790273c317459f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-original-result-recovery-20261219/README.md": "6f9aba1776475ce6b6c3f146a23fc2e5cce28a27dcb21bd275794234c61f3ece",
+    "docs/evidence/serve-original-result-recovery-20261219/cases.py": "1131934d30a50651152c5b4caaf7e947aab7170675532a8440ad52cce8497734",
+    "docs/evidence/serve-original-result-recovery-20261219/native.py": "bc4e5f3738937da9e0d4c24c563d2c7c63bb2b1db346a6152f0572000b7151ae",
+    "docs/evidence/serve-original-result-recovery-20261219/observations.json.gz": "0c6cc06d653d656daefd2e92e6599743e7592bf7ea96a0e85d3a1b98d595772f",
+    "docs/evidence/serve-original-result-recovery-20261219/readback.json": "273f83ebe7b4250206248250049154c5c5998e26f87b9ca996343f3e869503eb",
+    "docs/evidence/serve-original-result-recovery-20261219/run.py": "20b49e1739ef6b67dd53145b544bc584a5570a41b56560d811055f25adc0f152",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.mjs": "3e8cb52597d3681b8b54024b45eb7c71439a096504ef01e7f4d24ba3aebbee11",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.py": "e4b535f29b44a8c7992c2e4b0178ca1a09bfd76c24372523007ce48955692d96",
+    "docs/evidence/serve-original-result-recovery-20261219/types.mts": "dae5927f265da7f6a6cf7966098ea2bb812a258924d6ea3328a9abe92319d35e",
+    "docs/evidence/serve-original-result-recovery-20261219/verify.py": "670b8040c3fc4e2de640ccdbffc74a4b1170dd0c11388ccf914ea4d7637040fc"
+  },
+  "verify": "docs/evidence/serve-original-result-recovery-20261219/verify.py"
+}

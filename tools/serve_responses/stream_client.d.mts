@@ -237,14 +237,29 @@ interface StoredWriteClient {
   withOptions?(options: { maxRetries: number }): StoredWriteClient;
 }
 
+/** An original function result retained by the caller for an append lookup. */
+export interface StoredFunctionResult {
+  readonly type: 'function_call_output';
+  readonly id: string;
+  readonly call_id: string;
+  readonly status: string;
+  readonly output: string | readonly object[];
+  readonly name?: string;
+  readonly namespace?: string;
+  readonly caller?: object | null;
+  readonly created_by?: string;
+}
+
 /** Supply the original /v1 target (including its query), JSON and idempotency key.
  * Retain the original q4t_history_id query on a guarded Chat metadata write.
+ * For appends, storedOutputs checks only the supplied original results locally.
  * The returned receipt describes the original write, even after later updates. */
 export function recoverStoredWrite(
   client: StoredWriteClient,
   target: string,
   request: { metadata?: Record<string, string> | null; items?: readonly object[] | null },
-  options: { key: string; capabilities: object; signal?: AbortSignal },
+  options: { key: string; capabilities: object; signal?: AbortSignal;
+    storedOutputs?: readonly StoredFunctionResult[] | null },
 ): Promise<
   | { object: 'conversation'; id: string; metadata: Record<string, string> }
   | { object: 'chat.completion'; id: string; metadata: Record<string, string> | null }

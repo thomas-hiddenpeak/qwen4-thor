@@ -60,6 +60,57 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     await recover_stored_write_async(client, **args)
         self.assertFalse(client.mock_calls)
 
+    async def test_stored_append_checks_only_the_retained_results_locally(self):
+        from unittest.mock import AsyncMock, Mock
+        row = dict(type='function_call_output', id='__proto__', status='completed',
+                   call_id='original', output=[dict(type='input_text', text='answer')])
+        page = dict(object='list', data=[row], has_more=False, first_id=row['id'], last_id=row['id'])
+        body = dict(items=[dict(id=row['id'], type=None)])
+        local = deepcopy([row])
+        sdk = Mock()
+        post = sdk.with_options.return_value
+        post.post.return_value = page
+        result = recover_stored_write(sdk, self.target, body, stored_outputs=local, **self.options())
+        self.assertEqual(result, page)
+        self.assertEqual(post.post.call_args.kwargs['body'], dict(body, q4t_replay_only=True))
+        self.assertEqual(local, [row])
+        for field in (dict(call_id='other'), dict(output='changed'), dict(status='incomplete')):
+            post.post.return_value = dict(page, data=[dict(row, **field)])
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(sdk, self.target, body, stored_outputs=local, **self.options())
+        self.assertEqual(post.post.call_count, 4)
+
+        async def mutate(*args, **kwargs):
+            local[0]['output'][0]['text'] = 'later'
+            return page
+
+        post.post = AsyncMock(side_effect=mutate)
+        result = await recover_stored_write_async(sdk, self.target, body, stored_outputs=local, **self.options())
+        self.assertEqual(result, page)
+        post.post.assert_awaited_once()
+        self.assertEqual(body, dict(items=[dict(id='__proto__', type=None)]))
+
+    async def test_conflicting_or_invalid_saved_append_results_never_send(self):
+        from unittest.mock import Mock
+        client = Mock()
+        row = dict(id='out', type='function_call_output', call_id='a', status='completed', output='42')
+        reference = dict(id='out')
+        cases = [([reference], value) for value in (
+            [], [None], {}, [dict(row, call_id='')], [dict(row, call_id='a'*257)],
+            [dict(row, output=42)], [dict(row, id='unknown')], [dict(row, type='function_call')])]
+        cases += [([reference, dict(id='other')], [row, row]), ([reference, reference], [row]),
+                  ([dict(reference, extra=True)], [row]), ([dict(row, output='other')], [row]),
+                  ([dict(row, call_id='wrong')], [row])]
+        for items, saved in cases:
+            kwargs = dict(stored_outputs=saved, **self.options())
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, dict(items=items), **kwargs)
+            with self.assertRaises(ResponseStreamProtocolError):
+                await recover_stored_write_async(client, self.target, dict(items=items), **kwargs)
+        with self.assertRaises(ResponseStreamProtocolError):
+            recover_stored_write(client, self.root, dict(items=[reference]), stored_outputs=[row], **self.options())
+        self.assertFalse(client.mock_calls)
+
     def test_append_binds_order_call_content_and_ids(self):
         from unittest.mock import Mock
         client = Mock()

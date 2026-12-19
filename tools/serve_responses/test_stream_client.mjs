@@ -50,6 +50,50 @@ test('stored write checks capability, target, original body and operation key be
   assert.equal(sent, 0);
 });
 
+test('stored append keeps retained result checks local and immutable across await', async () => {
+  const row = { id: '__proto__', type: 'function_call_output', call_id: 'original', status: 'completed',
+    output: [{ type: 'input_text', text: 'answer' }] };
+  const page = { object: 'list', data: [row], first_id: row.id, last_id: row.id, has_more: false };
+  const request = { items: [{ type: null, id: row.id }] };
+  const saved = structuredClone([row]);
+  let sent = 0;
+  const call = (result, change = false) => recoverStoredWrite({ async post(path, options) {
+    sent++;
+    assert.equal(path, writePath.slice(3));
+    assert.deepEqual(options.body, { ...request, q4t_replay_only: true });
+    if (change) saved[0].output[0].text = 'later';
+    return result;
+  } }, writePath, request, { ...writeOptions(), storedOutputs: saved });
+  assert.deepEqual(await call(page), page);
+  assert.deepEqual(saved, [row]);
+  for (const patch of [{ call_id: 'other' }, { output: 'changed' }, { status: 'incomplete' }]) {
+    await assert.rejects(call({ ...page, data: [{ ...row, ...patch }] }), ResponseStreamProtocolError);
+  }
+  assert.deepEqual(await call(page, true), page);
+  assert.deepEqual(request, { items: [{ type: null, id: row.id }] });
+  assert.equal(sent, 5);
+});
+
+test('invalid, repeated or conflicting original outputs fail before lookup', async () => {
+  const row = { id: 'out', type: 'function_call_output', call_id: 'a', status: 'completed', output: '42' };
+  const ref = { id: row.id };
+  let sent = 0;
+  const client = { async post() { sent++; } };
+  const reject = (items, storedOutputs, path = writePath) => assert.rejects(
+    recoverStoredWrite(client, path, { items }, { ...writeOptions(), storedOutputs }), ResponseStreamProtocolError);
+  for (const saved of [[], [null], {}, [{ ...row, call_id: '' }], [{ ...row, call_id: 'a'.repeat(257) }],
+      [{ ...row, output: 42 }], [{ ...row, id: 'unknown' }], [{ ...row, type: 'function_call' }]]) {
+    await reject([ref], saved);
+  }
+  await reject([ref, { id: 'other' }], [row, row]);
+  await reject([ref, ref], [row]);
+  await reject([{ ...ref, extra: true }], [row]);
+  await reject([{ ...row, output: 'other' }], [row]);
+  await reject([{ ...row, call_id: 'wrong' }], [row]);
+  await reject([ref], [row], '/v1/conversations');
+  assert.equal(sent, 0);
+});
+
 test('stored append matches order, function output, references and text without dispatching', async () => {
   const request = { items: [{ id: 'item_old' }, { type: 'function_call_output', call_id: 'c', output: '42' },
     { role: 'user', content: 'ok' }] };

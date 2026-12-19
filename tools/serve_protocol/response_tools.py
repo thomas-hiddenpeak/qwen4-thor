@@ -5,7 +5,7 @@ import re
 from jsonschema import ValidationError
 
 from tools.serve_responses.stream_client import (
-    _check_schema_value, _receipt_json, _write_item_matches, _write_reference,
+    _check_schema_value, _receipt_json, _stored_function_result, _write_item_matches,
     _write_value_matches,
 )
 
@@ -238,11 +238,7 @@ def _saved_outputs(outputs):
     saved = {}
     for item in outputs:
         key = item.get("id") if isinstance(item, dict) else None
-        if (len(saved) >= 4096 or not _valid_item_id(key) or key in saved or
-                item.get("type") != "function_call_output" or
-                not isinstance(item.get("call_id"), str) or not item["call_id"] or
-                len(item["call_id"].encode("utf-8", "replace")) > 256 or
-                not _write_reference(item, ())):
+        if len(saved) >= 4096 or not _stored_function_result(item) or key in saved:
             raise ValueError("expected unique complete saved function results")
         saved[key] = item
     return saved
