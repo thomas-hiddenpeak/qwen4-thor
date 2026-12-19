@@ -1,0 +1,30 @@
+#include "q4t/test.h"
+int main(){
+  return q4t::test::RunTests({
+    "model_preparation_reports_drain_and_quota_separately",
+    "model_preparation_shares_one_rpm_with_primary_and_actual_usage",
+    "model_preparation_late_tool_reuses_original_rpm_and_cumulative_usage",
+    "model_preparation_measured_audio_charges_partial_work_once",
+    "model_preparation_anonymous_tool_audio_extends_the_primary_lease",
+    "model_preparation_late_cancel_retains_prior_work_and_prompt_limit",
+    "model_preparation_failed_steps_charge_only_admitted_actual_work",
+    "model_preparation_budget_cannot_bypass_tpm_prompt_or_public_output",
+    "model_preparation_total_exhaustion_does_not_refill_reservation",
+    "model_preparation_primary_handoff_requires_current_closed_owned_rate",
+    "model_preparation_over_budget_cannot_handoff_or_hide_actual_usage",
+    "client_rate_internal_step_preserves_one_rpm_and_charges_actual_input",
+    "client_rate_internal_step_rejection_keeps_original_reservation",
+    "client_rate_internal_step_legacy_is_bound_and_cumulative",
+    "client_rate_internal_step_window_and_freeze_do_not_reset_admission",
+    "client_rate_replanned_first_prompt_preserves_rpm_and_actual_work",
+    "client_rate_replanned_prompt_preserves_completed_preparation",
+    "client_rate_replanned_prompt_rejections_preserve_original_claim",
+    "client_rate_replanned_batch_prompt_retains_precharged_envelope",
+    "client_rate_replanned_prompt_window_and_freeze_preserve_ownership",
+    "client_rate_replanned_prompt_legacy_and_disabled_policy",
+    "client_rate_replanned_prompts_compete_atomically_for_same_tpm",
+    "client_rate_restart_restores_live_window_and_cumulative_usage",
+    "client_rate_restore_is_one_shot_transactional_and_identity_bound",
+    "client_rate_restore_allows_appended_slots_and_reduced_limits",
+  });
+}

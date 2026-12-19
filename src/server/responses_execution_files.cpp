@@ -19,6 +19,22 @@ ObjectReply Active(const StateAccess& access) {
 }
 }  // namespace
 
+bool ResponsesExecution::BindAcceptedSheetRate(ClientRateLease& rate,
+                                               const ClientIdentity& client) {
+  if (!plan_.accepted_sheet_steps || accepted_rate_bound_ ||
+      !envelope_.background || !begun_ || plan_.finished || commit_unknown_ ||
+      plan_.rate_domain != ClientRateDomain::kOnline ||
+      rate.domain_ != ClientRateDomain::kOnline || rate.attempted_ ||
+      rate.settled_input_ || !client.Allowed() ||
+      plan_.scope != (client.Scoped() ? "client:" + std::string(client.Id())
+                                      : "local:anonymous"))
+    return false;
+  rate.settled_input_ = plan_.accepted_sheet_usage.input;
+  rate.precharged_identity_ = client;
+  accepted_rate_bound_ = true;
+  return true;
+}
+
 ObjectReply ResponsesExecution::BuildPreparedGeneration(
     const ChatPlanConfig& config) {
   if (PendingModelPreparation() || generation_ready_) return FileState();
@@ -181,8 +197,17 @@ ObjectReply ResponsesExecution::CompleteFileSheet(
               : files_->CompleteSheet(step, output, finish_reason, input_tokens,
                                       output_tokens);
   if (!reply.ok()) return reply;
-  if (replay_ && !files_->PendingSheets())
-    return PlanProgramHistory(config, *replay_);
+  if (replay_ && !files_->PendingSheets()) {
+    reply = PlanProgramHistory(config, *replay_);
+    if (reply.ok() && prepared_ && envelope_.background) {
+      const auto& used = files_->Usage();
+      plan_.accepted_sheet_usage =
+          ActualUsage{used.model_input_tokens, used.model_output_tokens};
+      plan_.accepted_sheet_steps = used.model_steps;
+      actual_usage_ = plan_.accepted_sheet_usage;
+    }
+    return reply;
+  }
   if (mcp_media_) {
     auto budget = OtherMcpMediaBudget();
     AddResponsesMediaBudget(mcp_media_->Budget(), &budget);

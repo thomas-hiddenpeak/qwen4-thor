@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <memory>
 
 #include "q4t/server/application_routes.h"
@@ -57,10 +58,11 @@ void ServeResponsesState(int fd, ObjectStore& objects, std::string_view method,
 
 // Native background creation owns the admitted job independently of the
 // subscriber. Uses the same handler in the real server and CPU HTTP fixture.
-void ServeBackgroundResponse(int fd, ObjectStore& objects, ResponsesJobs& jobs,
-                             const io::Json& request,
-                             const ChatPlanConfig& config,
-                             const StateAccess& access);
+void ServeBackgroundResponse(
+    int fd, ObjectStore& objects, ResponsesJobs& jobs, const io::Json& request,
+    const ChatPlanConfig& config, const StateAccess& access,
+    const std::function<ObjectReply(class ResponsesExecution&)>&
+        verify_history = {});
 // Trusted already-prepared input, used by native queues. No second Resolve,
 // file acquisition, client admission or public request parsing takes place.
 void ServePreparedBackgroundResponse(

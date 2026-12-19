@@ -503,6 +503,10 @@ ClientRateResult ClientRateLease::Reserve(ClientAdmission& admission,
   }
   if (attempted_) return ClientRateResult::kInvalid;
   attempted_ = true;
+  if (settled_input_ && (precharged_identity_.owner_ != identity.owner_ ||
+                         precharged_identity_.Index() != identity.Index() ||
+                         precharged_identity_.Id() != identity.Id()))
+    return ClientRateResult::kInvalid;
   if (domain_ != ClientRateDomain::kOnline &&
       domain_ != ClientRateDomain::kBatch)
     return ClientRateResult::kInvalid;
@@ -524,7 +528,8 @@ ClientRateResult ClientRateLease::Reserve(ClientAdmission& admission,
       identity.Id() != policy->clients[identity.index_].id)
     return ClientRateResult::kInvalid;
   const auto* limits = &policy->clients[identity.index_];
-  if (prompt > limits->max_prompt_tokens || output > limits->max_output_tokens)
+  if (!FitsPrompt(prompt, limits->max_prompt_tokens) ||
+      output > limits->max_output_tokens)
     return ClientRateResult::kInvalid;
   // v3 records usage even while enforcement is disabled. Re-enabling a quota
   // cannot erase requests, tokens or outstanding reservations in the window.
@@ -542,7 +547,7 @@ ClientRateResult ClientRateLease::Reserve(ClientAdmission& admission,
   if (admission.rates_frozen_) return ClientRateResult::kFrozen;
   counter.Advance(now);
   auto& rate = counter.rate;
-  if (!internal_input_ && limits->requests_per_minute &&
+  if (!internal_input_ && !settled_input_ && limits->requests_per_minute &&
       rate.requests >= limits->requests_per_minute) {
     rate.rpm_rejected = Add(rate.rpm_rejected, 1);
     return ClientRateResult::kRpm;
@@ -554,8 +559,9 @@ ClientRateResult ClientRateLease::Reserve(ClientAdmission& admission,
     rate.tpm_rejected = Add(rate.tpm_rejected, 1);
     return ClientRateResult::kTpm;
   }
-  if (!internal_input_) rate.requests = Add(rate.requests, 1);
-  rate.admitted = Add(rate.admitted, 1);
+  if (!internal_input_ && !settled_input_)
+    rate.requests = Add(rate.requests, 1);
+  if (!settled_input_) rate.admitted = Add(rate.admitted, 1);
   rate.reserved += amount;
   ++counter.rate_active;
   counters_ = &counter;
@@ -653,7 +659,7 @@ ClientRateResult ClientRateLease::ExtendPrompt(ClientAdmission& admission,
     return ClientRateResult::kInvalid;
   const auto& limits = policy->clients[identity.index_];
   if (additional > limits.max_prompt_tokens ||
-      prompt_ > limits.max_prompt_tokens - additional)
+      !FitsPrompt(prompt_, limits.max_prompt_tokens - additional))
     return ClientRateResult::kInvalid;
   if (!counters_) {
     if (policy->version >= 3 || limits.requests_per_minute ||
@@ -707,7 +713,8 @@ ClientRateResult ClientRateLease::ReplacePendingPrompt(
     return ClientRateResult::kInvalid;
   const auto& limits = policy->clients[client_];
   const auto total = admitted_prompt_ + pending;
-  if (total > limits.max_prompt_tokens) return ClientRateResult::kInvalid;
+  if (!FitsPrompt(total, limits.max_prompt_tokens))
+    return ClientRateResult::kInvalid;
   if (!counters_) {
     if (policy->version >= 3 || limits.requests_per_minute ||
         limits.tokens_per_minute)

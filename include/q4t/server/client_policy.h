@@ -304,6 +304,11 @@ class ClientRateLease {
   void Completion(uint64_t count) noexcept { completion_ = count; }
   uint64_t AdmittedPromptTokens() const noexcept { return admitted_prompt_; }
   uint64_t CompletionTokens() const noexcept { return completion_; }
+  // Settled work still counts toward this job's input limit. It must not
+  // be charged again by StartPrompt or completion settlement.
+  bool FitsPrompt(uint64_t input, uint64_t limit) const noexcept {
+    return input <= limit && settled_input_ <= limit - input;
+  }
   bool StartedFor(const ClientAdmission& admission,
                   const ClientIdentity& identity) const {
     return started_ && admission_ == &admission &&
@@ -313,6 +318,10 @@ class ClientRateLease {
   void Settle(ClientClock::time_point now = ClientClock::now()) noexcept;
 
  private:
+  friend class ResponsesExecution;
+  // The online queue owner already paid one RPM and settled this prompt.
+  // Keep the aggregate prompt bound without charging prior TPM again.
+  uint64_t settled_input_ = 0;
   ClientRateResult ClaimPrecharge(ClientAdmission& admission,
                                   const ClientIdentity& identity,
                                   uint64_t prompt, uint64_t output,

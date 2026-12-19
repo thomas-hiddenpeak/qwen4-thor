@@ -1,4 +1,6 @@
 #include "chat_server_internal.h"
+#include "chat_model_step.h"
+#include "object_protocol.h"
 
 #include <ctime>
 
@@ -7,6 +9,7 @@
 #include "q4t/server/request_json.h"
 #include "q4t/server/batch_budget.h"
 #include "q4t/server/embeddings_plan.h"
+#include "q4t/server/lifetime.h"
 #include "q4t/server/request_control.h"
 
 namespace q4t::server {
@@ -34,8 +37,69 @@ bool ChatServer::TryHandleBackgroundResponse(int fd, const std::string& body) {
                      }};
   // The new owner takes the existing permit; there is no release/reacquire
   // gap. Subscriber disconnect and its HTTP deadline do not own generation.
-  ServeBackgroundResponse(fd, *objects_, *background_, request,
-                          PlanningConfig(fd), access);
+  const auto planning = PlanningConfig(fd);
+  const auto verify_history = [&](ResponsesExecution& run) -> ObjectReply {
+    // Only the historical proof belongs to admission. A new spreadsheet
+    // stays pending for the job, exactly like any ordinary file input.
+    const auto deadline = run.InputDeadline();
+    auto control = requests_.Register(request.GetString("request_id", run.Id()),
+                                      request.GetString("cancel_token"),
+                                      deadline, client.Id());
+    if (!control)
+      return object_detail::Error(409, "request_id_conflict",
+                                  "request_id already active");
+    ScopeExit release([&] { requests_.Remove(control); });
+    run.BindCancellation(deadline, [control, cancelled = access.cancelled] {
+      return control->Cancelled() || (cancelled && cancelled());
+    });
+    const auto verify = [&]() -> ObjectReply {
+      ClientRateLease rate;
+      ModelPreparation cost(clients_, client, rate, 0, 0,
+                            run.FileOutputBudget());
+      uint64_t completed = 0;
+      ScopeExit report([&] {
+        http->SetPreparationUsage(
+            {cost.InputTokens(), cost.OutputTokens(), completed});
+      });
+      while (run.PendingProgramReplay()) {
+        FileSheetStep sheet;
+        auto reply = run.NextFileSheet(planning, &sheet);
+        if (!reply.ok()) return reply;
+        InternalModelStep step{sheet.request,
+                               planning,
+                               cost,
+                               [] { return ObjectReply{}; },
+                               {},
+                               false,
+                               {},
+                               {},
+                               0,
+                               0};
+        const auto before = cost.InputTokens();
+        reply = RunInternalModelStep(fd, &step, control);
+        if (cost.InputTokens() > before) ++completed;
+        if (!reply.ok()) return reply;
+        reply = run.CompleteFileSheet(sheet, step.content, step.finish_reason,
+                                      step.input_tokens, step.output_tokens,
+                                      planning);
+        if (!reply.ok() || reply.commit_unknown) return reply;
+      }
+      if (!run.Prepared() ||
+          run.AcceptedSheetUsage().input != cost.InputTokens() ||
+          run.AcceptedSheetUsage().output != cost.OutputTokens())
+        return object_detail::Error(500, "background_rate_invalid",
+                                    "Queued preparation accounting changed");
+      return {};
+    };
+    auto result =
+        VerifyBackgroundHistory(active_chats_, admission_limits_.inflight,
+                                *control, access.cancelled, verify);
+    if (result.code == "capacity_exhausted")
+      metrics_.text_admission_rejected.fetch_add(1, std::memory_order_relaxed);
+    return result;
+  };
+  ServeBackgroundResponse(fd, *objects_, *background_, request, planning,
+                          access, verify_history);
   return true;
 }
 
@@ -49,6 +113,9 @@ void ChatServer::RunBackgroundResponse(ResponsesJobs::Job& job) {
   http.SetErrorObserver(&ResponsesExecution::ObserveError, job.run.get());
   http.SetUsageObserver(&ResponsesExecution::ObserveUsage, job.run.get());
   http.Usage().Enable();
+  // The detached observer starts at the durable queued checkpoint.
+  if (job.run->AcceptedSheetUsage().input)
+    http.Usage().Merge(job.run->AcceptedSheetUsage());
   if (!job.permit || !job.permit->Holds(job.client, ClientLane::kData)) {
     detail::SendError(-1, 500, "Background data ownership is invalid", {},
                       "background_admission_lost");

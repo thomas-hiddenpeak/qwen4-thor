@@ -79,7 +79,8 @@ class ResponsesExecution {
                       const io::Json* frozen_eval_parts = nullptr,
                       const chatkit_detail::RetryHistory* retry = nullptr,
                       std::string_view chatkit_thread = {},
-                      std::string_view chatkit_mcp_session = {});
+                      std::string_view chatkit_mcp_session = {},
+                      bool online_sheet_owner = false);
   ObjectReply RestoreQueued(const std::string& id, const ChatPlanConfig& config,
                             StateAccess access);
   // Private, unexecuted queue state. Freeze publishes no Response resource;
@@ -102,6 +103,12 @@ class ResponsesExecution {
   // Private proof of a prior child, before publication or admission of any
   // new source. The owner can only advance the sheet preparation here.
   bool PendingProgramReplay() const { return replay_.has_value(); }
+  // Work settled by the original HTTP owner before accepting a queued job.
+  const ActualUsage& AcceptedSheetUsage() const {
+    return plan_.accepted_sheet_usage;
+  }
+  bool BindAcceptedSheetRate(ClientRateLease& rate,
+                             const ClientIdentity& client);
   bool PendingFileSheets() const {
     return (files_ && files_->PendingSheets()) ||
            (mcp_media_ && mcp_media_->PendingSheets());
@@ -181,6 +188,8 @@ class ResponsesExecution {
   void ConfigureAgentSession(const io::Json& session, std::string sealed_http);
   void ConfigureAgentTimeAwareness(const io::Json& agent);
   bool BindRateDomain(ClientRateDomain domain) {
+    if (plan_.accepted_sheet_steps && domain != ClientRateDomain::kOnline)
+      return false;
     if (domain != ClientRateDomain::kOnline &&
         domain != ClientRateDomain::kBatch)
       return false;
@@ -541,6 +550,7 @@ class ResponsesExecution {
   io::Json events_;
   size_t event_bytes_ = 0;
   bool prepared_ = false;
+  bool accepted_rate_bound_ = false;
   bool begun_ = false;
   bool commit_unknown_ = false;
   std::chrono::steady_clock::time_point checkpoint_time_;

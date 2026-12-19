@@ -352,6 +352,26 @@ void ChatServer::HandleChatImpl(int fd, const std::string& body,
   }
 
   auto planning_config = internal ? internal->config : PlanningConfig(fd);
+  std::optional<ClientLimits> remaining_limits;
+  if (responses && responses->AcceptedSheetUsage().input) {
+    if (!background || !http || internal || batch_rate ||
+        !responses->BindAcceptedSheetRate(owned_rate, http->Client())) {
+      SendError(fd, 500, "Invalid queued preparation owner", {},
+                "background_rate_invalid");
+      return;
+    }
+    if (planning_config.client_limits) {
+      remaining_limits.emplace(*planning_config.client_limits);
+      const auto prior = responses->AcceptedSheetUsage().input;
+      if (prior >= remaining_limits->max_prompt_tokens) {
+        SendError(fd, 400, "Queued preparation exhausted prompt limit", {},
+                  "client_prompt_limit_exceeded", "input");
+        return;
+      }
+      remaining_limits->max_prompt_tokens -= prior;
+      planning_config.client_limits = &*remaining_limits;
+    }
+  }
   if (internal) {
     planning_config.client_limits = nullptr;
     planning_config.count_input_only = false;

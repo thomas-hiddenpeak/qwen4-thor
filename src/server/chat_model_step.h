@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <functional>
 
 #include "q4t/server/chat_plan.h"
@@ -40,4 +41,10 @@ using InternalModelExecutor = std::function<void(
 ObjectReply ExecuteInternalModelStep(int fd, InternalModelStep* step,
                                      std::shared_ptr<RequestControl> control,
                                      const InternalModelExecutor& execute);
+// Own one global text slot while verifying an online background request.
+// Only a successful Finish can transfer ownership to the detached job.
+ObjectReply VerifyBackgroundHistory(std::atomic<int>& active, int limit,
+                                    RequestControl& control,
+                                    const std::function<bool()>& cancelled,
+                                    const std::function<ObjectReply()>& verify);
 }  // namespace q4t::server

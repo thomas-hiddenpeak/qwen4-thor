@@ -632,6 +632,30 @@ bool FileExpansion::PendingSheets() const {
       return true;
   return false;
 }
+ObjectReply FileExpansion::RestoreSheetUsage(uint64_t input, uint64_t output,
+                                             uint64_t steps) {
+  if (!prepared_ || usage_.model_steps || !steps || steps > usage_.sheets ||
+      input < steps || output < steps ||
+      output > static_cast<uint64_t>(options_.total_summary_output_tokens))
+    return Invalid("Stored spreadsheet usage exceeds request limits");
+  // Some augmentations can belong to a previous response. Only the newly
+  // generated subset may be carried over as work paid by this same job.
+  uint64_t completed = 0, prompts = 0, completions = 0;
+  for (const auto& entry : entries_) {
+    for (const auto& sheet : entry.snapshot.augmentations) {
+      ++completed;
+      prompts += sheet.input_tokens;
+      completions += sheet.output_tokens;
+    }
+  }
+  if (steps > completed || input > prompts || output > completions ||
+      (steps == completed && (input != prompts || output != completions)))
+    return Invalid("Stored usage does not match spreadsheet snapshots");
+  usage_.model_input_tokens = input;
+  usage_.model_output_tokens = output;
+  usage_.model_steps = steps;
+  return {};
+}
 uint64_t FileExpansion::PendingOutputBudget() const {
   uint64_t count = 0;
   for (const auto& entry : entries_)

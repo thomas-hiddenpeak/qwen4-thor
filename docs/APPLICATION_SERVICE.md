@@ -243,9 +243,21 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 计数时可从 [X-Q4T-Preparation 响应头](SERVE_FILE_INPUTS_2026-11-10.md#fi03-文件计数语义与实际准备用量实施中2026-11-10)
 查看这部分开销。相同文件也可能因模型、预算或摘要变化而无法重放。
 若出现 `invalid_program_state`，检查报错指向的调用和此前的回填，勿改用另一条分支的调用 ID。
-后台或 Batch 模式请使用已存回答。需要先重建历史摘要才能受理的请求仍待接入。
-Batch 验证阶段不执行模型。需要补历史摘要的行会报告 `invalid_program_state` 和原文件位置。
 [真实 CSV 续答与反例](evidence/serve-program-sheets-20261220/README.md)
+
+源码版支持将上述完整历史交给 `POST /v1/responses`，同时设置
+`background=true` 和 `store=true`。先等服务重建旧表格摘要，核实原调用后才返回
+`queued` 和回答 ID。收到 ID 后用它查询进度。新表格的处理和最终生成由后台任务完成。
+超时预算要覆盖受理前的摘要步骤。若连接在收到 ID 前断开，先按[写入恢复规则](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)
+核对结果，避免重复创建。已存回答用 `previous_response_id` 续答可省去这次摘要。
+
+全局文本容量已满时，摘要准备会返回 503 `capacity_exhausted`。
+受理前若设置了 `request_id` 和 `cancel_token`，可用 `POST /v1/requests/cancel` 取消。
+已返回回答 ID 后改用 `POST /v1/responses/{response_id}/cancel`。
+已执行的摘要用量见 `X-Q4T-Preparation-*` 响应头。已执行步骤即使后来校验失败
+也计入配额。已接收任务的终态用量包含这些 token，无需另加。入队和后台执行合计占用一次 RPM。
+rev794 和 Batch 仍请使用已存回答。Batch 校验阶段不运行模型，需要补历史摘要的行会报告
+`invalid_program_state` 和原文件位置。[后台接收和配额实测](evidence/serve-program-background-20261220/README.md)
 
 调用 ID 或先前结果错配会在准备时拒绝。程序单次子调用的参数串上限是 128 KiB。
 函数按完整 JSON 字符串的字节数计，含括号和引号，超限时计数和准备都会拒绝。

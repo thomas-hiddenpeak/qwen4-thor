@@ -34,7 +34,8 @@ ObjectReply ModelPreparation::ReservePrompt(uint64_t tokens) {
     return Error(500, "file_preparation_state_invalid",
                  "Invalid internal model preparation state");
   if (const auto* limits = identity_.Limits();
-      limits && prior_input_ + input_ + tokens > limits->max_prompt_tokens)
+      limits && !rate_.FitsPrompt(prior_input_ + input_ + tokens,
+                                  limits->max_prompt_tokens))
     return Error(400, "client_prompt_limit_exceeded",
                  "Model input exceeds the cumulative client prompt limit");
   const auto result =

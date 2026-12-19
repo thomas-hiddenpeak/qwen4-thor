@@ -72,6 +72,9 @@ class FileExpansion {
   ObjectReply Release(const BinaryAccess& access);
   bool PendingSheets() const;
   uint64_t PendingOutputBudget() const;
+  // Resume the same queued request, not a new previous_response_id branch.
+  ObjectReply RestoreSheetUsage(uint64_t input, uint64_t output,
+                                uint64_t steps);
   size_t RetainedBytes() const;
   // If the enclosing record may have committed, let absolute holds expire.
   // Never turn an unknown publication into speculative dependency deletion.
