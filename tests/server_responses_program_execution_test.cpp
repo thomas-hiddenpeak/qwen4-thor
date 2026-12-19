@@ -930,8 +930,39 @@ Q4T_TEST(responses_program_api_media_is_prepared_reviewed_and_replayable) {
             media.size() == 1);
   Q4T_CHECK(Ok(run.Finish(false, 1, {}, 44, &wire)));
   const auto response = run.PublicResponse();
+  // An encoded program result has no public content array.
+  auto replay = Request();
+  auto items = Array(
+      {Object({{"role", String("user")}, {"content", *replay.Find("input")}})});
+  for (const auto& item : response.GetArray("output")->array)
+    items.array.push_back(item);
+  Set(&replay, "input", items);
+  auto disabled = config;
+  disabled.allow_media = false;
+  ResponsesExecution denied(objects);
+  const auto explicit_error = denied.Prepare(replay, disabled, Access(), 45);
+  Q4T_CHECK(explicit_error.http_status == 400 && !denied.Prepared());
+  const auto field = explicit_error.value.GetString("param");
+  if (field != "input[2].result")
+    std::fprintf(stderr, "Program image error field: %s\n", field.c_str());
+  Q4T_CHECK(field == "input[2].result");
+  auto counting = disabled;
+  counting.count_input_only = true;
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan generation;
+  std::erase_if(replay.object, [](const auto& part) {
+    return part.first == "max_output_tokens";
+  });
+  const auto count_error = PrepareResponsesTokenCount(
+      replay, counting, objects, Access(), &envelope, &generation);
+  Q4T_CHECK(count_error.http_status == 400 &&
+            count_error.value.GetString("param") == field);
   Set(&request, "previous_response_id", *response.Find("id"));
   Set(&request, "input", String("Describe that image"));
+  ResponsesExecution prior(objects);
+  const auto inherited_error = prior.Prepare(request, disabled, Access(), 45);
+  Q4T_CHECK(inherited_error.http_status == 400 &&
+            inherited_error.value.GetString("param") == "previous_response_id");
   ResponsesExecution restored(objects);
   Q4T_CHECK(Ok(restored.Prepare(request, config, Access(), 45)) &&
             !restored.PendingProgramResume());

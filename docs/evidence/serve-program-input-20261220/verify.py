@@ -18,6 +18,46 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def review():
+    folder = HERE / 'program-result'
+    host = read(folder / 'host.json.gz')
+    assert read(folder/'device.json') == read(HERE/'device.json') == {k:host[k] for k in ('arch','model')}
+    assert 'Program image error field: input[2].output[1]' in host['first']
+    name = 'responses_program_api_media_is_prepared_reviewed_and_replayable'
+    assert '[FAIL] ' + name in host['first'] and '[PASS] ' + name in host['units']
+    assert '8 tests, 7 passed, 1 failed, 0 skipped' in host['first']
+    assert '8 tests, 8 passed, 0 failed, 0 skipped' in host['units']
+    assert not host['audit']['errors'] and host['audit']['mutation_checks'] == 41
+    for key, source in host['drivers'].items():
+        compile(source, key, 'exec')
+    old = read(HERE/'native.json')
+    new = read(folder/'native.json')
+    assert (new['prior'], new['prior_server'], new['prior_protocol']) == (
+        old['engine'], old['server'], old['protocol'])
+    before, after = [read(p/'sources.json.gz') for p in (HERE,folder)]
+    assert set(before) == set(after) and digest(gzip.decompress(
+        (folder/'sources.json.gz').read_bytes())) == new['source_manifest']
+    assert {k:[v,after[k]] for k,v in before.items() if v!=after[k]} == new['changed']
+    assert set(new['changed']) == {'include/q4t/server/responses_input.h',
+                                   'src/server/responses_execution.cpp', 'src/server/responses_input.cpp'}
+    for k in new['changed']:
+        assert digest((ROOT/k).read_bytes()) == after[k]
+        if k.endswith('.cpp'):
+            assert 'CMakeFiles/q4t_server.dir/'+k+'.o' in new['objects']
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert new['retained'] == {**old['retained'], 'libq4t_server.a':new['server'],main:new['objects'][main]}
+    test = 'tests/server_responses_program_execution_test.cpp'
+    for label, pin in [('first', old), ('units', new)]:
+        link = read(folder / (label + '-link.json'))
+        assert (link['manifest'], link['engine']) == (pin['source_manifest'], pin['engine'])
+        assert all(link['linked'][k] == pin['retained'][k] == v for k,v in pin['libraries'].items())
+        assert set(link['inputs']) == {test, 'entry.cpp'}
+        assert link['inputs']['entry.cpp'] == digest((folder/'entry.cpp').read_bytes())
+        raw = host['intermediate'].encode() if label == 'first' else (ROOT/test).read_bytes()
+        assert link['inputs'][test] == digest(raw)
+    return host['prior']
+
+
 def verify():
     host = read(HERE / 'host.json.gz')
     device = read(HERE / 'device.json')
@@ -56,13 +96,13 @@ def verify():
     key = 'src/server/responses_execution.cpp'
     assert before.keys() == after.keys()
     assert {k: [v, after[k]] for k, v in before.items() if v != after[k]} == final['changed'] == {
-        key: [before[key], digest((ROOT / key).read_bytes())]}
+        key: [before[key], read(HERE/"program-result/native.json")["changed"][key][0]]}
     assert 'CMakeFiles/q4t_server.dir/' + key + '.o' in final['objects']
     main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
     assert final['retained'] == {**first['retained'], 'libq4t_server.a': final['server'],
                                  main: final['objects'][main]}
     test = 'tests/server_responses_program_execution_test.cpp'
-    text = (ROOT / test).read_text()
+    text = review()
     start = text.index('Q4T_TEST(responses_program_api_stored_resume_sse_and_final_answer)')
     first_test = (text[:start] + host['case918'] + text[start:]).encode()
     for label, pin in [('first', first), ('units', final)]:
@@ -74,9 +114,9 @@ def verify():
             if label == 'first':
                 raw = first_test if key == test else host['first_entry'].encode()
             else:
-                raw = ((ROOT if '/' in key else HERE) / key).read_bytes()
+                raw = text.encode() if key == test else (HERE/key).read_bytes()
             assert digest(raw) == value
-    print('PASS 8 program error positions, 7 Thor regressions. Video result repro retained for #918.')
+    print('PASS 8 program error positions, 7 Thor regressions and 8 review checks. Video result repro retained for #918.')
 
 
 if __name__ == '__main__':

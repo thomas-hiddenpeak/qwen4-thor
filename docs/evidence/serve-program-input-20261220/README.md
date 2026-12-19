@@ -31,3 +31,11 @@
 [修复前](first-link.json)和[修复后](units-link.json)的测试入口与摘要均校验。
 [程序](native.json)与[上一版本](../serve-mcp-video-20261220/native.json)仅一份生产输入变化。
 无 HTTP、GPU、外部账户或性能测试。交付源码，设备 rev794 不变。按基线重编即可回退。
+
+## 图文结果的公开字段
+
+[#919 评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/919#pullrequestreview-6425605696)
+发现程序自身的 `program_output` 曾误用普通函数回填的字段映射。关闭媒体后显式重交图文程序，
+生成准备报错到不存在的 `input[2].output[1]`。[补验记录](program-result/host.json.gz)保留原失败、
+中间及前次测试源码，修复后生成和计数都指向 `input[2].result`，继承历史时指向 `previous_response_id`。
+[复审版本](program-result/native.json)八项全过。此次增加的第八项是程序输出图像，#918 仍单独追踪。

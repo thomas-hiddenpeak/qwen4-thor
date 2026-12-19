@@ -47,8 +47,7 @@ ObjectReply OutputError(const Status& status) {
 
 bool IsToolOutputItem(std::string_view type) {
   return type == "function_call_output" || type == "custom_tool_call_output" ||
-         type == "program_output" || type == "shell_call_output" ||
-         type == "apply_patch_call_output";
+         type == "shell_call_output" || type == "apply_patch_call_output";
 }
 
 // Resolution reports public fields before references or files are expanded.
@@ -85,6 +84,7 @@ ResponsesInputOrigin ResponsesExecution::SubmittedOrigin(const Json& source,
   }
   const auto type = source.GetString("type");
   if (type == "item_reference") return {Kind::kReference, index};
+  if (type == "program_output") return {Kind::kProgramOutput, index};
   if (IsToolOutputItem(type)) return {Kind::kToolOutput, index};
   if (type.ends_with("_call") || type == "program")
     return {Kind::kToolCall, index};
@@ -105,7 +105,7 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
   for (size_t i = 0; i < history.array.size(); ++i) {
     const auto& item = history.array[i];
     const auto type = item.GetString("type");
-    const bool tool = IsToolOutputItem(type);
+    const bool tool = IsToolOutputItem(type) || type == "program_output";
     const bool call = type.ends_with("_call") || type == "program";
     if (!tool && !call && type != "message") continue;
     const auto id = item.GetString("id");

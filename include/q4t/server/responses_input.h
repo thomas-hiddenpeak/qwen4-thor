@@ -27,6 +27,7 @@ struct ResponsesInputOrigin {
     kMessage,
     kToolCall,
     kToolOutput,
+    kProgramOutput,
     kReference,
     kInput,
     kPrompt,

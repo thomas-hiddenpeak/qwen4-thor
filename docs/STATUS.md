@@ -63,7 +63,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [视频历史](APPLICATION_SERVICE.md#使用视频历史)已验证四种角色、工具续答的原片段位置和坏图解码后的正常续答。计数成功仅说明通过预检。上述服务端改动待综合发行。
 [类型化结果与视频回填](evidence/serve-tool-video-20261220/README.md)已验证缺项定位、两种顺序、断线续读与跨客户隔离。模板前缀、条目错误字段与上一轮计数另经主机复核。
 [MCP 目录和视频续答](evidence/serve-mcp-video-20261220/README.md)已在 Thor 原生工具发现后复核。首次提交内部帧仍被拒绝。
-[程序子调用回填](evidence/serve-program-input-20261220/README.md)的类型和归属错误已按本次条目定位。原历史重开与正确续答已验。
+[程序子调用回填](evidence/serve-program-input-20261220/README.md)的类型和归属错误已按本次条目定位。原历史重开、正确续答和程序图文结果的公开字段已验。
 下一步解决 [#918 程序读取回填视频时的拒绝](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/918)。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
