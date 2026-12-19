@@ -2,11 +2,14 @@
 import copy
 import hashlib
 import json
+import os
 import subprocess
 import sys
+from types import SimpleNamespace
 import unittest
+import uuid
 
-from tools.serve_recovery import ledger, quota_policy
+from tools.serve_recovery import child, journal, ledger, quota_control, quota_policy
 from tools.serve_recovery.test_gateway import config
 from tools.serve_recovery.test_quota_admin import ROOT, Server
 
@@ -32,10 +35,56 @@ class UsageAdminTests(unittest.TestCase):
             client['requests_per_minute'] = 1
             client['tokens_per_minute'] = 100
 
-    def server(self, policy=None):
-        server = Server(self.policy if policy is None else policy)
+    def server(self, policy=None, **kwargs):
+        server = Server(self.policy if policy is None else policy, **kwargs)
         self.addCleanup(server.close)
         return server
+
+    def test_managed_jobs_wait_across_bad_restore_and_admin_loss(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith('Q4T_')}
+        direct = self.server(mode='environment', env=env)
+        self.assertIsNone(direct.initial)
+        self.assertTrue(direct.command('recover_jobs')['ok'])
+        service = str(uuid.uuid4())
+        args = SimpleNamespace(service_id=service, parent_pid=os.getpid(),
+                               parent_start=journal.process_start(os.getpid()),
+                               progress_fd=None, controller_generation=1,
+                               restore_client_usage=False)
+        # nginx with a v3 backend has the same service identity but no writer.
+        self.assertEqual(self.policy['version'], 3)
+        legacy = self.server(mode='environment',
+                             env=child.progress_environment(args, {'model_generation': 7}))
+        self.assertIsNone(legacy.initial)
+        self.assertTrue(legacy.command('recover_jobs')['ok'])
+        args.restore_client_usage = True
+        env = child.progress_environment(args, {'model_generation': 7})
+        address = quota_control.address(service, 7)
+        managed = self.server(mode='environment', env=env, address=address)
+        self.assertFalse(managed.command('recover_jobs')['ok'])
+        # The second service cannot bind the occupied abstract socket.
+        occupied = self.server(mode='environment', env=env)
+        self.assertIsNone(occupied.initial)
+        self.assertFalse(occupied.command('recover_jobs')['ok'])
+        self.assertTrue(managed.command('reserve', id='alpha')['ok'])
+        self.assertFalse(request(managed, 'usage_restore')['ok'])
+        self.assertFalse(managed.command('recover_jobs')['ok'])
+        managed.command('settle')
+        self.assertTrue(request(managed, 'usage_restore')['ok'])
+        self.assertTrue(managed.command('recover_jobs')['ok'])
+        self.assertTrue(managed.command('reserve', id='alpha')['ok'])
+        managed.command('settle')
+        self.assertTrue(request(managed, 'usage_restore')['ok'])
+        self.assertEqual(managed.command('status')['tokens'], 5)
+        snapshot = request(managed, 'usage_freeze')['usage']['snapshot']
+        managed.command('stop')
+        self.assertTrue(managed.command('recover_jobs')['ok'])
+        successor = self.server(mode='environment', env=env, address=address)
+        self.assertFalse(request(successor, 'usage_restore', {})['ok'])
+        self.assertFalse(successor.command('recover_jobs')['ok'])
+        self.assertTrue(request(successor, 'usage_restore', snapshot)['ok'])
+        self.assertTrue(successor.command('recover_jobs')['ok'])
+        self.assertFalse(successor.command('reserve', id='alpha')['ok'])
+        self.assertEqual(successor.command('status')['tokens'], 5)
 
     def test_live_window_survives_real_process_replacement_and_replay(self):
         old = self.server()

@@ -68,7 +68,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [无存储完整重交](evidence/serve-program-inline-replay-20261220/README.md)已核对内联历史、新上传结果、共同预算、程序异常和参数字节上限。
 [程序读取 CSV 后续答](evidence/serve-program-sheets-20261220/README.md)已验证已存回答和前台重交。
 [后台接收未存历史](evidence/serve-program-background-20261220/README.md)已核对摘要、重开计费、满载、取消与截止。
-[Batch 重交表格](evidence/serve-program-batch-20261220/README.md)已验证错表隔离、独立计费、模板位置和原行读取超时。下一步核对[历史与新上传文件混用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/930)。rev794 未换包，R07 继续暂缓。
+[Batch 重交表格](evidence/serve-program-batch-20261220/README.md)已验证错表隔离、独立计费、模板位置和原行读取超时。
+[排队限额与托管恢复](evidence/serve-batch-policy-20261220/README.md)已核对旧任务和客户账。只有控制器明确接管用量时持久任务才等待交接。下一步核对[历史与新上传文件混用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/930)。rev794 未换包，R07 继续暂缓。
 
 ## 查找交付差异与历史
 

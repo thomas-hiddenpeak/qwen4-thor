@@ -543,6 +543,7 @@ class ChatServer {
   ClientAdmission clients_;
   RealtimeClientSecrets realtime_secrets_;
   std::shared_ptr<const AccessProgramPolicy> access_program_policy_;
+  ClientPolicyStartup client_policy_startup_;
   std::unique_ptr<ClientPolicyAdmin> client_policy_admin_;
   std::unique_ptr<ObjectStore> objects_;
   struct LiveMediaThread {

@@ -538,7 +538,27 @@ class ImpactTests(unittest.TestCase):
         self.write(name, json.dumps(row))
         self.assertIn(suite, gate.verify_receipt(self.root, name)[1])
 
+    def test_native_policy_fixture_is_private_scoped_and_respects_override(self):
+        suite = Path('tools/serve_recovery/test_quota_usage_admin.py')
+        with patch.dict(os.environ, {}, clear=True), patch.object(selected_unit.subprocess, 'run') as run:
+            with selected_unit.policy_fixture(Path('tools/serve_recovery/test_gateway.py')):
+                self.assertNotIn('Q4T_LIMITS_FIXTURE', os.environ)
+            with patch.dict(os.environ, Q4T_LIMITS_FIXTURE='prebuilt'):
+                with selected_unit.policy_fixture(suite):
+                    self.assertEqual(os.environ['Q4T_LIMITS_FIXTURE'], 'prebuilt')
+            run.assert_not_called()
+            with selected_unit.policy_fixture(suite):
+                binary = Path(os.environ['Q4T_LIMITS_FIXTURE'])
+                self.assertTrue(binary.parent.is_dir())
+                self.assertEqual(binary.name, 'q4t_client_policy_fixture')
+            self.assertFalse(binary.parent.exists())
+            self.assertNotIn('Q4T_LIMITS_FIXTURE', os.environ)
+            self.assertEqual(run.call_count, 2)
+            self.assertIn('-DQ4T_CLIENT_POLICY_FIXTURE_ONLY=ON', run.call_args_list[0].args[0])
+            self.assertIn(binary.name, run.call_args_list[1].args[0])
+
     def test_schema_setup_is_limited_to_affected_protocol_suites(self):
+        self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_batches_acceptance.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_contract.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_contract.py')))
         self.assertFalse(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_acceptance.py')))

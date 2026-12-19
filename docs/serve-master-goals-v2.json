@@ -40582,6 +40582,22 @@
       "evidence": "evidence/serve-program-background-20261220/change-validation.json",
       "installed": false
     },
+    "managed_pending_job_usage_restore": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 933,
+      "scope": "Managed controller self-check and client quota restoration precede durable application workers. Native recovery of a legacy queued Batch with one settlement and an over-limit direct Response rejected. Empty and non-empty restoration, failed bind and publisher loss checked separately.",
+      "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
+      "installed": false
+    },
+    "batch_frozen_response_output": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 931,
+      "scope": "Freeze effective Responses defaults across two live client policy updates. Keep execution caps, distinguish retryable conflicts from row rejection, account for known unused work and verify finite anonymous replay reservations.",
+      "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_program_batch_sheet_replay": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,

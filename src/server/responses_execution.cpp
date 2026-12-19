@@ -908,6 +908,15 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
        original_effort->str != frozen_effort->str))
     return Error(503, "response_state_invalid",
                  "Queued reasoning effort conflicts with its request");
+  const auto* frozen_limit = snapshot.Find("max_output_tokens");
+  const auto* requested_limit = plan_.request.Find("max_output_tokens");
+  if (!frozen_limit || !IsInputInteger(*frozen_limit) ||
+      frozen_limit->number < 1 || frozen_limit->number > INT32_MAX ||
+      (requested_limit && !requested_limit->IsNull() &&
+       (!IsInputInteger(*requested_limit) ||
+        requested_limit->number != frozen_limit->number)))
+    return Error(503, "response_state_invalid",
+                 "Invalid or conflicting queued output limit");
   const auto& saved_events = Field(restored.value, "events").array;
   if (saved_events.size() != 2 ||
       saved_events[0].GetString("type") != "response.created" ||
@@ -922,6 +931,11 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
         reasoning->GetString("effort") != frozen_effort->str)
       return Error(503, "response_state_invalid",
                    "Queued event identity or reasoning changed");
+    const auto* limit = resource->Find("max_output_tokens");
+    if (!limit || !IsInputInteger(*limit) ||
+        limit->number != frozen_limit->number)
+      return Error(503, "response_state_invalid",
+                   "Queued event output limit changed");
   }
   // Preserve the accepted effective default without rewriting the original
   // persisted request or events. Every subsequent internal step uses it too.
@@ -931,6 +945,7 @@ ObjectReply ResponsesExecution::RestoreQueued(const std::string& id,
                                                            : Object();
   Set(&effective_reasoning, "effort", *frozen_effort);
   Set(&effective_request, "reasoning", std::move(effective_reasoning));
+  Set(&effective_request, "max_output_tokens", *frozen_limit);
   const auto* prior_safety = plan_.request.Find("safety_identifier");
   const bool legacy_safety = !ValidateSafetyIdentifier(plan_.request);
   if (legacy_safety) {

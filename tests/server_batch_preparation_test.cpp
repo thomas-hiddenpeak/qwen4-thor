@@ -11,6 +11,7 @@
 #include <thread>
 
 #include "../src/server/object_protocol.h"
+#include "q4t/server/access_program.h"
 #include "q4t/server/chat_file_inputs.h"
 #include "q4t/server/chat_audio_inputs.h"
 #include "q4t/server/chat_prompt.h"
@@ -1618,6 +1619,41 @@ Q4T_TEST(
             prepared.input_budget.tokens < 1024 &&
             encoded.find("retain 42") != encoded.npos &&
             encoded.find(std::string(50, 'o')) == encoded.npos);
+  return true;
+}
+
+Q4T_TEST(batch_recount_keeps_grant_but_defers_current_output_limit) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ClientLimits limits;
+  limits.id = "batch-preparation";
+  limits.max_output_tokens = 48;
+  limits.max_prompt_tokens = 4096;
+  fixture.config.client_limits = &limits;
+  auto policy = std::make_shared<AccessProgramPolicy>();
+  policy->model = fixture.config.model;
+  policy->tier = policy->minimum_grant = "blue";
+  policy->clients.push_back({limits.id, "blue"});
+  policy->instructions = "Use the project glossary.";
+  policy->sha256 = std::string(64, 'a');
+  fixture.config.access_program_policy = policy;
+  const auto work = ValidationInput(objects, {Response(), Response("second")});
+  BatchValidation prior(objects, work.id, fixture.config);
+  while (!prior.Complete()) Q4T_CHECK(Ok(prior.Step(Access())));
+  limits.max_output_tokens = 12;
+  const auto meter = Meter(objects, BudgetCodec());
+  Q4T_CHECK(
+      Ok(RecountBatchInput(objects, Access(), work.id, fixture.config, meter)));
+  auto root = BatchState(objects).Load(Access(), work.id);
+  Q4T_CHECK(Ok(root) &&
+            root.value.Find("data")->Find("input_recount")->GetInt("rows") ==
+                1);
+  policy->clients.clear();
+  Q4T_CHECK(
+      Ok(RecountBatchInput(objects, Access(), work.id, fixture.config, meter)));
+  root = BatchState(objects).Load(Access(), work.id);
+  Q4T_CHECK(Ok(root) && root.value.Find("data")->GetInt(
+                            "enqueued_input_tokens") > fixture.config.max_len);
   return true;
 }
 

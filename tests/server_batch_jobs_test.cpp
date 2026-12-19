@@ -755,6 +755,117 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(batch_jobs_queued_response_default_is_bounded_across_updates) {
+  for (const int limit : {128, 32}) {
+    Fixture fixture(1, 65536);
+    fixture.config.default_max_tokens = 128;
+    ObjectStore objects(fixture.objects);
+    auto implicit = Input(1, "absent"), empty = Input(1, "null"),
+         explicit_value = Input(1, "large");
+    const std::string field = R"(,"max_output_tokens":16)";
+    implicit.erase(implicit.find(field), field.size());
+    empty.replace(empty.find(field), field.size(),
+                  R"(,"max_output_tokens":null)");
+    explicit_value.replace(explicit_value.find(field), field.size(),
+                           R"(,"max_output_tokens":64)");
+    const auto file =
+        File(objects, implicit + empty + explicit_value + Input(1, "small"));
+    ClientRateLease used(ClientRateDomain::kBatch);
+    Q4T_CHECK(used.Reserve(fixture.clients, fixture.alpha, 1, 0) ==
+              ClientRateResult::kAllowed);
+    used.Settle();
+    std::atomic<int> calls = 0, conflicts = 0, wrong_limit = 0;
+    BatchTokenCodec codec;
+    codec.encode = [](std::string_view, std::vector<uint32_t>* ids) {
+      ids->assign(4, 42);
+      return q4t::Status{};
+    };
+    codec.decode = [](const std::vector<uint32_t>&, std::string* text) {
+      *text = "test";
+      return q4t::Status{};
+    };
+    BatchJobs jobs(
+        objects, fixture.clients, fixture.config, fixture.jobs,
+        Native(calls, {}, &fixture.clients), {},
+        [&](const auto& endpoint, const auto& row, const auto& frozen,
+            const auto& config, const auto& access, BatchRateBudget* rate) {
+          BatchInputBudget budget;
+          auto reply = MeasureBatchInput(objects, endpoint, row, frozen, config,
+                                         access, codec, &budget, rate);
+          if (reply.code == "response_prepared_policy_changed") ++conflicts;
+          if (reply.ok() &&
+              rate->output != (row.custom_id == "small-0" ? 16u : 64u))
+            ++wrong_limit;
+          return reply;
+        });
+    const auto accepted = jobs.Submit(Access(), Options(file), fixture.alpha);
+    Q4T_CHECK(Ok(accepted) &&
+              Wait([&] { return jobs.Health().rate_deferrals >= 2; }) &&
+              calls == 0 && conflicts == 0);
+    auto policy = *fixture.clients.Snapshot();
+    policy.revision = 2;
+    policy.clients[0].requests_per_minute = 10;
+    policy.clients[0].max_output_tokens = limit;
+    Q4T_CHECK(fixture.clients.Publish(std::move(policy), 1, 8, 8));
+    Q4T_CHECK(
+        Wait([&] { return conflicts >= 3 || jobs.Health().owned == 0; }) &&
+        conflicts == 0 && wrong_limit == 0);
+    const auto final = Finished(objects, jobs, accepted.value.GetString("id"));
+    const int completed = limit < 64 ? 1 : 4;
+    Q4T_CHECK(
+        Ok(final) && calls == completed &&
+        final.value.Find("request_counts")->GetInt("completed") == completed &&
+        final.value.Find("request_counts")->GetInt("failed") == 4 - completed &&
+        final.value.Find("usage") &&
+        final.value.Find("usage")->GetInt("total_tokens") == 6 * completed &&
+        BatchUsage(fixture).admitted == 1u + completed &&
+        BatchUsage(fixture).tokens == 6u * completed &&
+        BatchUsage(fixture).reserved == 0);
+    if (limit < 64) {
+      auto errors = Content(objects, final.value.GetString("error_file_id"));
+      Q4T_CHECK(std::count(errors.begin(), errors.end(), '\n') == 3 &&
+                errors.find("client_output_limit_exceeded") !=
+                    std::string::npos &&
+                errors.find("small-0") == std::string::npos);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(batch_jobs_retry_storage_conflict_but_finish_policy_mismatch) {
+  Fixture fixture(10, 1024);
+  ObjectStore objects(fixture.objects);
+  const auto file = File(objects, Input(2));
+  std::atomic<int> attempts = 0, calls = 0;
+  BatchJobs jobs(objects, fixture.clients, fixture.config, fixture.jobs,
+                 Native(calls, {}, &fixture.clients), {},
+                 [&](const auto&, const auto& row, const auto&, const auto&,
+                     const auto&, BatchRateBudget* out) {
+                   if (row.line == 1) {
+                     const auto index = ++attempts;
+                     if (index == 1)
+                       return Error(409, "batch_owner_changed", "CAS conflict");
+                     return Error(409, "response_prepared_policy_changed",
+                                  "Frozen policy changed", index == 2);
+                   }
+                   *out = {4, 16, 0, 0, true};
+                   return ObjectReply{};
+                 });
+  const auto accepted = jobs.Submit(Access(), Options(file), fixture.alpha);
+  Q4T_CHECK(Ok(accepted) &&
+            Wait([&] { return attempts > 3 || jobs.Health().owned == 0; }) &&
+            attempts == 3 && calls == 1);
+  const auto final = Finished(objects, jobs, accepted.value.GetString("id"));
+  Q4T_CHECK(Ok(final) && BatchUsage(fixture).admitted == 1 &&
+            final.value.Find("usage") &&
+            final.value.Find("usage")->GetInt("total_tokens") == 6 &&
+            BatchUsage(fixture).tokens == 6 && !BatchUsage(fixture).reserved &&
+            Content(objects, final.value.GetString("error_file_id"))
+                    .find("response_prepared_policy_changed") !=
+                std::string::npos);
+  return true;
+}
+
 Q4T_TEST(batch_jobs_minute_wait_replans_after_actual_policy_update) {
   for (bool lower_input : {false, true}) {
     Fixture fixture(1, 100);
@@ -1416,8 +1527,14 @@ struct BoundBackground {
   BatchResponseLink link;
   Json frozen;
 };
-BoundBackground PrepareBoundBackground(ObjectStore& objects, Fixture& fixture) {
-  const auto file = File(objects, BackgroundInput());
+BoundBackground PrepareBoundBackground(ObjectStore& objects, Fixture& fixture,
+                                       bool implicit = false) {
+  auto text = BackgroundInput();
+  if (implicit) {
+    const std::string field = "\"max_output_tokens\":16";
+    text.replace(text.find(field), field.size(), "\"max_output_tokens\":null");
+  }
+  const auto file = File(objects, text);
   const auto accepted = BatchState(objects).Create(Access(), Options(file));
   if (!Ok(accepted)) throw std::runtime_error("bound Batch create");
   BoundBackground bound;
@@ -1760,7 +1877,13 @@ bool RecoverBackground(const std::string& mode) {
     int status = 0;
     try {
       ObjectStore objects(fixture.objects);
-      const auto bound = PrepareBoundBackground(objects, fixture);
+      const bool legacy = mode == "legacy";
+      if (legacy) fixture.config.default_max_tokens = 16;
+      auto bound = PrepareBoundBackground(objects, fixture, legacy);
+      if (legacy) {
+        // Old services handed off the original null, not the effective cap.
+        Set(&Field(bound.frozen, "request"), "max_output_tokens", Json{});
+      }
       if (mode != "missing") {
         ResponsesExecution run(objects);
         if (!Ok(run.RestoreInputs(bound.frozen, fixture.config,
@@ -1821,10 +1944,13 @@ bool RecoverBackground(const std::string& mode) {
     clients = &revoked;
   }
   std::atomic<int> submissions = 0, calls = 0;
+  std::atomic<int> effective = 0;
   ResponsesJobs responses(
       objects, {},
       [&](auto& job) {
         ++calls;
+        effective = job.run->Generation().generation_request.GetInt(
+            "max_completion_tokens");
         CompleteBackground(job, fixture);
       },
       [&](auto& job) {
@@ -1841,7 +1967,7 @@ bool RecoverBackground(const std::string& mode) {
                  RatePlanner(), Observe(responses));
   const auto final = Finished(objects, jobs, link.batch_id);
   Q4T_CHECK(Ok(final) && submissions == 0 &&
-            calls == (mode == "queued" ? 1 : 0) &&
+            calls == (mode == "queued" || mode == "legacy" ? 1 : 0) &&
             fixture.clients.Usage(0).data_active == 0 &&
             jobs.Health().reserved_result_bytes == 0);
   const auto output = Content(
@@ -1849,8 +1975,9 @@ bool RecoverBackground(const std::string& mode) {
                                                        : "output_file_id"));
   if (mode != "missing")
     Q4T_CHECK(output.find(link.response_id) != output.npos);
-  if (mode == "queued")
-    Q4T_CHECK(output.find("call_continuation") != output.npos);
+  if (mode == "queued" || mode == "legacy")
+    Q4T_CHECK(output.find("call_continuation") != output.npos &&
+              effective == 16);
   if (mode == "terminal")
     Q4T_CHECK(final.value.Find("usage")->GetInt("total_tokens") == 10);
   if (mode == "running")
@@ -1866,6 +1993,9 @@ bool RecoverBackground(const std::string& mode) {
 }  // namespace
 Q4T_TEST(batch_background_actual_dead_owner_resumes_same_queued_response) {
   return RecoverBackground("queued");
+}
+Q4T_TEST(batch_background_dead_owner_preserves_legacy_implicit_cap) {
+  return RecoverBackground("legacy");
 }
 Q4T_TEST(batch_background_actual_dead_owner_keeps_original_terminal_usage) {
   return RecoverBackground("terminal");

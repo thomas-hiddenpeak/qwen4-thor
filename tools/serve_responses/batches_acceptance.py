@@ -37,6 +37,21 @@ ROLLBACK_COMMIT = 'fc69f823'
 TERMINAL = {'completed', 'failed', 'cancelled', 'expired'}
 
 
+def owners_ready(startup, args, generation):
+    disabled = {name for name, flag in (
+        ('webhook_dispatcher', '--webhook-policy-file'),
+        ('vector_ingestion', '--embedding-model-dir')) if flag not in args}
+    for name, row in startup.items():
+        if name in disabled:
+            require(row['state'] == 'uninitialized' and row['attempts'] == 0,
+                    'unconfigured native owner initialized')
+        elif row['state'] != 'ready':
+            return False
+        elif generation == 1:
+            require(row['attempts'] == 1, 'native owner initialization retried')
+    return True
+
+
 def requests():
     original = foreground.requests()
     chat = original['chat']
@@ -168,13 +183,25 @@ class Stage(encrypted.Stage):
                 else: os.environ[key] = value
         config = read(self.out/f'config-{generation}.json')
         Draft202012Validator(read(ROOT/'docs/serve-config-v1.schema.json')).validate(config)
-        if generation == 1:
-            require(all(row['state'] == 'ready' and row['attempts'] == 1 for row in
-                        config['application_startup'].values()), 'native owners did not initialize')
         restored = self.admin('usage_restore', getattr(self, 'snapshot', None))
         raw = ledger.canonical(getattr(self, 'snapshot', None))
         require(restored['usage']['receipt_sha256'] == hashlib.sha256(raw).hexdigest(),
                 'usage restoration receipt mismatch')
+        # The private model self-check precedes the managed usage handoff.
+        # Durable workers may start on the next service-loop turn.
+        args = read(self.out/f'model-{generation}-command.json')
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            status, raw = self.http('/v1/config', timeout=2)
+            require(status == 200, 'post-restore config unavailable')
+            current = json.loads(raw)
+            if owners_ready(current['application_startup'], args, generation):
+                break
+            time.sleep(.05)
+        else:
+            raise TimeoutError('native owners did not initialize after quota restoration')
+        Draft202012Validator(read(ROOT/'docs/serve-config-v1.schema.json')).validate(current)
+        save(self.out/f'config-restored-{generation}.json', current)
 
     def admin(self, operation, snapshot=None):
         self.budget('controls')

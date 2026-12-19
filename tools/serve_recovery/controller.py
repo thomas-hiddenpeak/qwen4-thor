@@ -42,6 +42,15 @@ def model_command(package, base, config, policy_path):
     return command
 
 
+def model_identity_args(service_id, usage):
+    # A legacy gateway can serve a v3/v4 backend with no usage channel.
+    # Only a controller that will actually send usage_restore opts in.
+    args = ['--service-id', service_id]
+    if usage is not None:
+        args.append('--restore-client-usage')
+    return args
+
+
 def validate_configuration(config):
     version = config.get('version')
     ledger.require(type(version) is int and version in (1, 2, 3, 4, 5, 6),
@@ -485,7 +494,7 @@ class Controller:
                 '--parent-pid', str(os.getpid()), '--parent-start', str(journal.process_start(os.getpid())),
                 '--lease-fd', str(self.lease_fd), '--lease-path', self.lease_path,
                 '--controller-generation', str(self.channel.generation),
-                '--service-id', self.channel.service_id,
+                *model_identity_args(self.channel.service_id, self.usage),
                 *progress_args, '--', *command],
                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 env=binding.chatkit_environment(ticket_state, self.channel.service_id),

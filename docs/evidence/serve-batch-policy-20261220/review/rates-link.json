@@ -1,0 +1,33 @@
+{
+  "manifest": "4b22a481b9937e3bdbee5c46dc8a762632764424895d36a445b76e4180282bd2",
+  "engine": "af2d9ba40a683950802546d8521fdf5226725da1b4e4e1058f9cae75d268f544",
+  "linked": {
+    "libq4t_server.a": "71d9182b620ceb291095e9a23b5608ab3aa9b75dec697f6a3eda191c0e2953c0",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": {
+    "rates.cpp": "b201e4a16ba3db48ae6808187d967611b18045c3c8169aa6d3ef1bf941a88481",
+    "tests/server_batch_jobs_test.cpp": "088cce0561b481c5d21dd7714b4e3711308c35644c21dbeedf839f99bddde2a9",
+    "tests/server_client_policy_test.cpp": "e233f031be5287702555b03213bd154b7306696cced8006209b51cfc05de0896",
+    "tests/server_batch_preparation_test.cpp": "d76e091fe5cbeeea2b924363a629ee0695a1d44e6546243c2492346801a74f10",
+    "tests/server_responses_jobs_test.cpp": "f986de77626a4125c1046c570e8eced7e765805ec70fc7ecdfd902e3a5693ad9",
+    "src/server/object_store.cpp": "511b1fe76b56bfa44c1f216e0112b9dabc7fbae1bb01c25418fbabba396ed1e1",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/file_document_worker.cpp": "b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619",
+    "src/server/grammar_process.cpp": "f6cd476a9cb74646f76ad205fb8f6670ed51453ab4b45ad88613d69e0ddb2471",
+    "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0"
+  },
+  "binary": "fc2345e00afc9a63959a0d1b2b13e24edad921b72d31a83ee2ba0aa9755df862"
+}

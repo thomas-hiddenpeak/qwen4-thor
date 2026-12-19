@@ -51,9 +51,36 @@ SCHEMA_DRIVERS = {'tools/serve_chat_input/test_acceptance.py',
                   'tools/serve_sampling/test_acceptance.py'}
 SCHEMA_SUITES = SCHEMA_DRIVERS | {'tools/serve_chat_storage/test_contract.py',
                                    'tools/serve_responses/test_contract.py'}
+POLICY_SUITES = {'tools/serve_recovery/test_' + name + '.py' for name in (
+    'quota_admin', 'quota_usage_admin', 'quota_runtime', 'quota_managed',
+    'usage_management', 'usage_runtime', 'usage_store')}
+
+
+@contextmanager
+def policy_fixture(path):
+    if path.as_posix() not in POLICY_SUITES or os.environ.get('Q4T_LIMITS_FIXTURE'):
+        yield
+        return
+    build = Path.cwd() / 'build'
+    build.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=build, prefix='contract-policy-') as tmp:
+        target = 'q4t_client_policy_fixture'
+        subprocess.run(['cmake', '-S', 'tests/host', '-B', tmp,
+                        '-DCMAKE_CXX_COMPILER=g++-14',
+                        '-DQ4T_CLIENT_POLICY_FIXTURE_ONLY=ON'], check=True)
+        subprocess.run(['cmake', '--build', tmp, '--target', target, '--parallel', '2'],
+                       check=True)
+        os.environ['Q4T_LIMITS_FIXTURE'] = str(Path(tmp)/target)
+        try:
+            yield
+        finally:
+            os.environ.pop('Q4T_LIMITS_FIXTURE')
 
 
 def schema_suite(path):
+    # The Batch driver imports the Responses contract and its pinned validator.
+    if path.as_posix() == 'tools/serve_responses/test_batches_acceptance.py':
+        return True
     if path.suffix != '.py':
         return False
     if path.parent != SCHEMA_REQUIREMENTS.parent and path.as_posix() not in SCHEMA_SUITES:
@@ -139,8 +166,9 @@ if __name__ == '__main__':
             sys.exit('Expected OpenAI Python SDK ' + READER_SDK)
     if path.suffix == '.py':
         sys.path.insert(0, str(Path.cwd()))
-        suite = unittest.defaultTestLoader.discover(str(path.parent), pattern=path.name)
-        result = unittest.TextTestRunner(verbosity=2).run(suite)
+        with policy_fixture(path):
+            suite = unittest.defaultTestLoader.discover(str(path.parent), pattern=path.name)
+            result = unittest.TextTestRunner(verbosity=2).run(suite)
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
             raise SystemExit(1)
     elif path.suffix == '.mjs':

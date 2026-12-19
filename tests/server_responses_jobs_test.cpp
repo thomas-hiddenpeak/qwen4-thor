@@ -1221,6 +1221,52 @@ Q4T_TEST(unavailable_agent_clock_is_private_and_scoped_to_managed_turns) {
   return true;
 }
 
+Q4T_TEST(responses_queued_output_limit_checks_request_snapshot_and_events) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto access = Access();
+  auto config = Config();
+  config.default_max_tokens = 128;
+  ClientLimits limits;
+  limits.max_prompt_tokens = 4096;
+  config.client_limits = &limits;
+  for (int change = 0; change < 5; ++change) {
+    limits.max_output_tokens = 48;
+    auto request =
+        Parse(R"({"model":"cpu","input":"Count","background":true})");
+    if (change == 1) Set(&request, "max_output_tokens", Json{});
+    ResponsesExecution queued(objects);
+    std::string wire;
+    Q4T_CHECK(
+        Ok(queued.Prepare(request, config, access, std::time(nullptr), true)) &&
+        Ok(queued.Begin(&wire)));
+    const auto id = queued.Id();
+    limits.max_output_tokens = 96;
+    ResponsesExecution restored(objects);
+    Q4T_CHECK(Ok(restored.RestoreQueued(id, config, access)) &&
+              restored.Envelope().options.GetInt("max_output_tokens") == 48 &&
+              restored.Generation().generation_request.GetInt(
+                  "max_completion_tokens") == 48);
+    limits.max_output_tokens = 24;
+    ResponsesExecution capped(objects);
+    Q4T_CHECK(capped.RestoreQueued(id, config, access).code ==
+              "client_output_limit_exceeded");
+    limits.max_output_tokens = 96;
+    EditRecord(objects, id, access.scope, [&](Json& value) {
+      auto* resource = Field(&value, "response");
+      if (change < 2)
+        resource = Field(&Field(&value, "events")->array[change], "response");
+      if (change == 2) resource = Field(&value, "request");
+      Set(resource, "max_output_tokens",
+          change == 3 ? Json{} : object_detail::Number(49));
+    });
+    ResponsesExecution invalid(objects);
+    Q4T_CHECK(invalid.RestoreQueued(id, config, access).code ==
+              "response_state_invalid");
+  }
+  return true;
+}
+
 Q4T_TEST(chatkit_queued_clock_restores_its_admitted_setting) {
   Fixture f;
   ObjectStore objects(f.options);

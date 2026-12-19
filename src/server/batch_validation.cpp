@@ -5,6 +5,8 @@
 
 #include "object_protocol.h"
 #include "q4t/server/batch_quota.h"
+#include "q4t/server/client_policy.h"
+#include "q4t/server/request_limits.h"
 #include "q4t/server/embeddings_plan.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/responses_owner.h"
@@ -54,10 +56,37 @@ ObjectReply RecountBatchInput(ObjectStore& objects, const BinaryAccess& access,
   if (!read.ok()) return read;
   // Current execution still enforces the current client policy. Recounting
   // accepted work must not discard its input after a policy limit decreases.
-  config.client_limits = nullptr;
+  ClientLimits identity;
+  if (config.client_limits && config.access_program_policy &&
+      endpoint == "/v1/responses") {
+    // The principal selects the original treatment. This copy is used only
+    // for counting, with the context and protocol ceilings, never admission.
+    identity.id = config.client_limits->id;
+    identity.max_prompt_tokens = config.max_len;
+    identity.max_output_tokens = INT32_MAX;
+    identity.max_body_bytes = kChatBodyBytes;
+    config.client_limits = &identity;
+  } else {
+    config.client_limits = nullptr;
+  }
   BatchInputBudget budget;
   read = meter(endpoint, row, prepared, config, access, &budget);
-  if (!read.ok()) return read;
+  if (!read.ok()) {
+    // A revoked grant or changed treatment can prevent reconstructing a
+    // legacy prompt. Account the entire context as an inexact bound. The
+    // ordinary execution path still has to pass the current policy in full.
+    const bool changed = (read.http_status == 409 &&
+                          read.code == "response_prepared_policy_changed") ||
+                         (read.http_status == 403 &&
+                          read.code == "access_program_not_enabled") ||
+                         (read.http_status == 400 &&
+                          (read.code == "invalid_access_program" ||
+                           read.code == "unsupported_access_program"));
+    if (endpoint != "/v1/responses" || !changed || read.commit_unknown ||
+        config.max_len < 1)
+      return read;
+    budget = {static_cast<uint64_t>(config.max_len), false};
+  }
   return batches.RecountInput(access, id, progress.rows, budget);
 }
 

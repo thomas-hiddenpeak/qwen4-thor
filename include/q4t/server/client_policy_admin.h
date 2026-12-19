@@ -65,10 +65,19 @@ Status PublishClientPolicy(ClientAdmission& admission,
                            GatewayClientPolicy candidate, uint64_t expected,
                            uint32_t inflight, uint32_t queued);
 
+// A managed startup must keep durable application work out of the private
+// generation self-check window. Even a failed admin bind must not open it.
+struct ClientPolicyStartup {
+  bool restore_required = false;
+  bool CanRecoverJobs(const ClientAdmission& admission) const {
+    return !restore_required || admission.RatesRecovered();
+  }
+};
+
 // Requires a controller-pinned exec environment, independently of progress
 // observation. Failure leaves existing policy and core serving untouched.
 std::unique_ptr<ClientPolicyAdmin> StartClientPolicyAdmin(
     ClientAdmission& admission, uint32_t inflight, uint32_t queued,
-    ClientPolicyAdmin::Publish publish) noexcept;
+    ClientPolicyAdmin::Publish publish, ClientPolicyStartup& startup) noexcept;
 
 }  // namespace q4t::server
