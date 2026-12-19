@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -231,42 +232,36 @@ __global__ void ArgmaxBf16ReduceKernel(const float* __restrict__ part_v,
   if (threadIdx.x == 0) out[b] = s_i[0];
 }
 
+size_t ArgmaxBf16WorkspaceBytes(int rows, int vocab) {
+  // grid.y is limited to 65535. Both ceil division and the last thread
+  // stride in the chunk kernel must fit its signed column indices.
+  if (rows <= 0 || rows > 65535 || vocab <= 0) return 0;
+  const int chunks = 1 + (vocab - 1) / kArgmaxThreads;
+  constexpr int limit = std::numeric_limits<int>::max();
+  if (vocab > limit - chunks || vocab > limit - kArgmaxThreads) return 0;
+  return static_cast<size_t>(rows) * chunks * (sizeof(float) + sizeof(int));
+}
+
 Status ArgmaxBf16Rows(const uint16_t* logits, int B, int vocab,
-                      int32_t* out_tokens, cudaStream_t stream) {
-  if (B <= 0 || vocab <= 0) return Status();
-  const int numChunks = (vocab + kArgmaxThreads - 1) / kArgmaxThreads;
-  // Persistent partial buffer [B, numChunks] (float value + int index), grown
-  // on demand. The argmax calls are serialized on the model stream (under
-  // model_mu_ in the scheduler and the MTP path), so no extra lock is needed.
-  static float* s_part_v = nullptr;
-  static int* s_part_i = nullptr;
-  static size_t s_part_cap = 0;  // capacity in (B, numChunks) pairs
-  const size_t need = static_cast<size_t>(B) * numChunks;
-  if (need > s_part_cap) {
-    if (s_part_v) {
-      cudaFree(s_part_v);
-      cudaFree(s_part_i);
-      s_part_v = nullptr;
-      s_part_i = nullptr;
-      s_part_cap = 0;
-    }
-    const size_t cap = need > static_cast<size_t>(256) * numChunks
-                           ? need
-                           : static_cast<size_t>(256) * numChunks;
-    if (cudaMalloc(reinterpret_cast<void**>(&s_part_v), cap * sizeof(float)) !=
-            cudaSuccess ||
-        cudaMalloc(reinterpret_cast<void**>(&s_part_i), cap * sizeof(int)) !=
-            cudaSuccess) {
-      return Status::Fail("argmax partial buffer alloc");
-    }
-    s_part_cap = cap;
-  }
+                      int32_t* out_tokens, void* workspace,
+                      size_t workspace_bytes, cudaStream_t stream) {
+  if (B == 0) return {};
+  const size_t bytes = ArgmaxBf16WorkspaceBytes(B, vocab);
+  if (!bytes || !logits || !out_tokens || !workspace ||
+      reinterpret_cast<uintptr_t>(workspace) % alignof(float) ||
+      workspace_bytes < bytes)
+    return Status::Fail("ArgmaxBf16Rows: invalid input or workspace");
+  static_assert(alignof(float) == alignof(int));
+  const int numChunks = 1 + (vocab - 1) / kArgmaxThreads;
+  auto* values = static_cast<float*>(workspace);
+  auto* indices =
+      reinterpret_cast<int*>(values + static_cast<size_t>(B) * numChunks);
   ArgmaxBf16ChunkKernel<<<dim3(numChunks, B), kArgmaxThreads, 0, stream>>>(
-      logits, vocab, numChunks, s_part_v, s_part_i);
+      logits, vocab, numChunks, values, indices);
   if (cudaGetLastError() != cudaSuccess)
     return Status::Fail("argmax chunk launch");
   ArgmaxBf16ReduceKernel<<<B, kArgmaxThreads, 0, stream>>>(
-      s_part_v, s_part_i, numChunks, out_tokens);
+      values, indices, numChunks, out_tokens);
   if (cudaGetLastError() != cudaSuccess)
     return Status::Fail("argmax reduce launch");
   return Status();

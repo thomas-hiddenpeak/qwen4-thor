@@ -25,7 +25,7 @@
 | [#901 中断后的结构化输出](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/901) | A01、A07、A12、Q01。[L1 六版 SDK 与 L2 两轮查询恢复](evidence/serve-structured-phase-20261219/README.md)区分过程更新、最终回答、工具与失败。用当前独立包，示例另取配套源码 | 离线复查约 1 分钟 |
 | [#903 复用带阶段的历史消息](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/903) | A01、A07、A08、A12、Q01。[L1 声明与 L2 原生写入、重开及请求准备](evidence/serve-history-phases-20261219/README.md)。需新版服务源码。rev794 的合法历史优先用 ID 引用，设备交付随综合发行 | 离线复查约 1 分钟 |
 | [#905 带图历史重用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/905) | A01、A07、A08、A12、Q01。[L1 六版 SDK 和 L2 四种角色的 PNG 续聊](evidence/serve-history-attachments-20261220/README.md)已验。依赖启用媒体的新版服务，rev794 保持原状。回退到本项前源码 | 离线复查约 1 分钟 |
-| [#906 服务销毁时的 CUDA 分配](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/906) | R08、Q02。先定位归属和最后使用者，再验证分配、扩容、失败及重复清理。L2 依赖可复用构建和独占 GPU，核对实际推理、排空与退出记账。保留现行包，独立于 #865 | 首轮分析约 30 分钟，修复与短验预计 1 至 2 小时 |
+| [#906 服务销毁时的 CUDA 分配](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/906) | R08、Q02。[L2 归约缓冲复用](evidence/serve-scheduler-argmax-20261220/README.md)已验分配失败、扩容、图重放及单槽业务排空。依赖新版服务源码，随综合发行交付。回退到本项前源码，独立于 #865 | 实机租约约 36 秒，离线复查约 1 分钟 |
 | 文件与视频历史续聊 | A01、A07、A08、A12、Q01。独立核对文件 ID、文档与视频的实际解析、历史原页及引用。L1 先比较声明，涉及状态、媒体处理或推理时做 L2。回退对应源码 | 首轮核对约 1 小时 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |

@@ -1,7 +1,7 @@
 // Test for the model head/tail (model/model_head.h): embedding lookup, trunk
 // expansion, and the closing mixer.mix + lm_head.
 //
-// Two tests:
+// Coverage includes:
 //   model_head_load     : LoadModelHead on the real checkpoint succeeds
 //                         (validates tensor names + shapes).
 //   model_head_forward  : synthetic small weights; verify EmbedLookup,
@@ -24,6 +24,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fcntl.h>
+#include <limits>
 #include <random>
 #include <string>
 #include <unistd.h>
@@ -34,6 +35,8 @@ namespace {
 using q4t::Status;
 using q4t::io::WeightIndex;
 using q4t::io::WeightLoader;
+using q4t::model::ArgmaxBf16Rows;
+using q4t::model::ArgmaxBf16WorkspaceBytes;
 using q4t::model::EmbedLookup;
 using q4t::model::ExpandTrunk;
 using q4t::model::HeadForward;
@@ -95,6 +98,86 @@ uint16_t* AllocBf16(const std::vector<float>& h) {
 }
 
 }  // namespace
+
+Q4T_TEST(model_head_argmax_workspace_bounds) {
+  constexpr int vocab = 248320;
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(1, 1) == 8);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(1, 256) == 8);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(1, 257) == 16);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(64, vocab) == 496640);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(64, vocab) <=
+            ModelHeadWorkspaceBytes(64, 2560));
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(-1, vocab) == 0);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(65536, vocab) == 0);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(1, 0) == 0);
+  Q4T_CHECK(ArgmaxBf16WorkspaceBytes(1, std::numeric_limits<int>::max()) == 0);
+  Q4T_CHECK(ArgmaxBf16Rows(nullptr, 0, vocab, nullptr, nullptr, 0, nullptr));
+  return true;
+}
+
+Q4T_TEST(model_head_argmax_borrowed_workspace) {
+  if (!CudaAvailable()) Q4T_SKIP("no CUDA device");
+  constexpr int vocab = 248320;
+  constexpr int capacity = 64;
+  constexpr size_t guard = 32;
+  const size_t bytes = ArgmaxBf16WorkspaceBytes(capacity, vocab);
+  uint16_t* logits = nullptr;
+  int32_t* output = nullptr;
+  uint8_t* scratch = nullptr;
+  cudaStream_t stream = nullptr;
+  q4t::server::ScopeExit cleanup([&] {
+    if (stream) cudaStreamSynchronize(stream);
+    if (scratch) cudaFree(scratch);
+    if (output) cudaFree(output);
+    if (logits) cudaFree(logits);
+    if (stream) cudaStreamDestroy(stream);
+  });
+  Q4T_CHECK(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking) ==
+            cudaSuccess);
+  Q4T_CHECK(cudaMalloc(&logits, capacity * vocab * sizeof(uint16_t)) ==
+            cudaSuccess);
+  Q4T_CHECK(cudaMalloc(&output, capacity * sizeof(int32_t)) == cudaSuccess);
+  Q4T_CHECK(cudaMalloc(&scratch, guard + bytes + guard) == cudaSuccess);
+  for (const auto& [rows, columns] :
+       {std::pair{1, 1}, {3, 255}, {4, 256}, {5, 257}, {64, vocab},
+        {1, vocab}, {7, 513}}) {
+    const size_t need = ArgmaxBf16WorkspaceBytes(rows, columns);
+    Q4T_CHECK(need && need <= bytes);
+    std::vector<uint16_t> input(rows * columns, FloatToBf16(-2.0f));
+    std::vector<int32_t> expected(rows), actual(rows);
+    for (int b = 0; b < rows; ++b) {
+      // Equal maxima across chunk boundaries and a unique last-column max.
+      const int first = (b % 3 == 0) ? columns - 1 : (b * 257) % columns;
+      auto* row = input.data() + b * columns;
+      row[first] = row[columns - 1] = FloatToBf16(-0.5f);
+      expected[b] = first;
+    }
+    Q4T_CHECK(cudaMemcpyAsync(logits, input.data(), input.size() * 2,
+                              cudaMemcpyHostToDevice, stream) == cudaSuccess);
+    Q4T_CHECK(cudaMemsetAsync(scratch, 0x5a, guard + need + guard, stream) ==
+              cudaSuccess);
+    auto* workspace = scratch + guard;
+    Q4T_CHECK(!ArgmaxBf16Rows(logits, rows, columns, output, nullptr, need,
+                              stream));
+    Q4T_CHECK(!ArgmaxBf16Rows(logits, rows, columns, output, workspace + 1,
+                              need, stream));
+    Q4T_CHECK(!ArgmaxBf16Rows(logits, rows, columns, output, workspace,
+                              need - 1, stream));
+    Q4T_CHECK(ArgmaxBf16Rows(logits, rows, columns, output, workspace, need,
+                             stream));
+    Q4T_CHECK(cudaMemcpyAsync(actual.data(), output, rows * sizeof(int32_t),
+                              cudaMemcpyDeviceToHost, stream) == cudaSuccess);
+    std::vector<uint8_t> edges(guard * 2);
+    Q4T_CHECK(cudaMemcpyAsync(edges.data(), scratch, guard,
+                              cudaMemcpyDeviceToHost, stream) == cudaSuccess);
+    Q4T_CHECK(cudaMemcpyAsync(edges.data() + guard, workspace + need, guard,
+                              cudaMemcpyDeviceToHost, stream) == cudaSuccess);
+    Q4T_CHECK(cudaStreamSynchronize(stream) == cudaSuccess);
+    Q4T_CHECK(actual == expected);
+    Q4T_CHECK(edges == std::vector<uint8_t>(guard * 2, 0x5a));
+  }
+  return true;
+}
 
 Q4T_TEST(model_head_load) {
   if (!CudaAvailable()) {

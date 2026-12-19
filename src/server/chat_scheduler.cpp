@@ -126,11 +126,9 @@ void ChatServer::AbortScheduler(std::span<PrefillReq* const> selected,
 // `pending` flag is set under sched_mu_ and the scheduler is signalled). The
 // scheduler collects ALL pending requests, runs them in ONE packed
 // ModelDecodeBatchMulti (the 84 GB of weights is read once for all B tokens
-// instead of B times — the decode throughput win), copies the [B, vocab]
-// logits back to the host, argmaxes each row, and wakes each request with its
-// next token. The packed forward runs under model_mu_ (the shared per-forward
-// scratch); the D2H + argmax run under model_mu_ too (they must be ordered
-// after the forward on the default stream and before the next forward's H2D).
+// instead of B times), reduces each row on device, copies B token IDs back
+// to the host and wakes each request. The forward, argmax and D2H copy run
+// on the same stream under model_mu_ until readback has drained.
 //
 // MTP requests use the separate batched speculative path below, including B=1.
 void ChatServer::RunOnePrefillChunk() {
@@ -583,8 +581,11 @@ void ChatServer::SchedulerLoop() {
         gpu_healthy_.store(false, std::memory_order_relaxed);
       cudaError_t copy_error = cudaSuccess;
       if (s.ok()) {
+        // Packed logits are separate. The last head operation has finished
+        // using forward scratch before the reduction on this stream.
+        const auto& model = model_.Get();
         s = model::ArgmaxBf16Rows(d_sched_logits_, B, vocab, d_sched_tokens_,
-                                  nullptr);
+                                  model.d_ws, model.ws_bytes, nullptr);
         if (s.ok())
           copy_error = cudaMemcpyAsync(
               h_sched_tokens_.data(), d_sched_tokens_,

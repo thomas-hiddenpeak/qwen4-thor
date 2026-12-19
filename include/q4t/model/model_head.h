@@ -76,13 +76,20 @@ Status HeadHidden(const ModelHeadWeights& w, const uint16_t* trunk,
 // Device bytes for the HeadForward `workspace` (mixer GEMM + lm_head GEMM).
 size_t ModelHeadWorkspaceBytes(int T, int hs);
 
+// Partial values and indices for one launch. Returns 0 for empty/invalid
+// shapes. No process-global buffers are allocated or retained.
+size_t ArgmaxBf16WorkspaceBytes(int rows, int vocab);
+
 // Greedy argmax over each of B BF16 logits rows [B, vocab] on the GPU, writing
 // the B token ids to `out_tokens` (device int32 [B]). Lowest-index tie-break
 // (matches the CPU ArgmaxBf16Row). This keeps the per-step D2H at B ints
 // instead of B*vocab logits and moves the 248320-wide reduction off the CPU
-// (the continuous-batching scheduler's dominant per-step cost).
+// (the continuous-batching scheduler's dominant per-step cost). Supply a
+// separate, 4-byte-aligned workspace until stream completion. A preceding
+// forward on the same stream can lend its scratch once logits are written.
 Status ArgmaxBf16Rows(const uint16_t* logits, int B, int vocab,
-                      int32_t* out_tokens, cudaStream_t stream);
+                      int32_t* out_tokens, void* workspace,
+                      size_t workspace_bytes, cudaStream_t stream);
 
 }  // namespace model
 }  // namespace q4t

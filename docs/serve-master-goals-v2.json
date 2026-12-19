@@ -40566,6 +40566,14 @@
       "evidence": "evidence/serve-history-phases-20261219/change-validation.json",
       "installed": false
     },
+    "scheduler_argmax_workspace": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 906,
+      "scope": "Borrow forward scratch for ordinary packed greedy argmax. Legacy allocation failures, growth, reuse, graph replay and single-slot TLS shutdown with zero tracked CUDA residuals. Separate from whole-service physical RAM limits.",
+      "evidence": "evidence/serve-scheduler-argmax-20261220/change-validation.json",
+      "installed": false
+    },
     "responses_history_images": {
       "state": "source_verified_pending_integrated_release",
       "level": 2,
