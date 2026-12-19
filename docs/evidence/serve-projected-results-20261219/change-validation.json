@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "scope": "Retained function outputs for local Responses and conversation preflight. Five local checks, 22 CPU cases with isolated native preparation, count and publication plus six SDK page readers. No handler changes or inference.",
+  "inputs": {
+    "tools/serve_protocol/check_contract.py": "f908ce7521346f9eaae2c7e5a59d81d35bb5b563ce3a7350b5ca977b823edef9",
+    "tools/serve_protocol/response_tools.py": "19d833e20194b7d4a426204ab86556dc29e950653df3f57f1a9585401eb962d5",
+    "tools/serve_protocol/test_generation_schema.py": "463cbd5912d776d19d52fb955243468a3ac8f4060aebf5008703215aa4754757",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.py": "342b856ed3f1ccb1a183c268db14df446bf15d40ab235bc4d4483bd909a6b8df",
+    "docs/serve-application-v1.schema.json": "16dd393e399c9c4748f91f326572d05c8d6afa95ba45af1f0cf39a0fda6e253c",
+    "docs/serve-openapi-bundle-v1.json": "803c7972e61721b3c85e8ebb7719bb36c03ba0f8c5f5d4469f5715c69f1579e0",
+    "src/server/responses_tokens.cpp": "9fd7a814f4957e97a0ef14e5428c3fd26c9d9a54552f9c2007089ba1989c3728",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/responses_state.cpp": "2d17a9156bfc919bc29dbc22696a14a87b486a5fb0125ddf1862d05531547538",
+    "src/server/responses_execution.cpp": "b1cc15f700b3774a3bd0582811c5672672502ccf7072f4393cc55d59cdf8119a",
+    "src/server/responses_api.cpp": "18ea15f843d164a63669ef736013f70a3c96cd18c23fb796ef06bf53217d4af7",
+    "src/server/responses_item_shape.cpp": "80c147ede29ee2f930ba22de25868860fda763890e7679ee2183c7ee266065cb",
+    "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
+    "docs/evidence/serve-audio-source-routing-20261218/after-link.json": "241479dde20985571982783bf80ac20a281aff93376d4ec39461a81699f90e16",
+    "docs/evidence/serve-audio-source-routing-20261218/native.json": "4276e2d8f922c41f1411f9d2a4c55d6b548be4287b97feeec5aac1697e8dd5b9",
+    "docs/evidence/serve-audio-source-routing-20261218/sources.json.gz": "c605a17cf066d4ff010b4f12c910dfdd53fcc2600fb27c8cda2b728e2d8abced",
+    "docs/evidence/serve-history-item-ids-20261219/observations.json.gz": "821325fb410406c65af32f9ecb3d62912b2fb54ee3c8ebb6c4de3d199e802c5f",
+    "docs/evidence/serve-history-item-ids-20261219/cases.py": "c409890442b84c3eab512648f603c7f68ea4027c9586e107a86db412f1dacd54",
+    "docs/evidence/serve-history-item-ids-20261219/capture.py": "8d46988868a68c0c28012473b358a9d20fa11656bc2295b19725d62d4a82474c",
+    "docs/evidence/serve-history-item-ids-20261219/verify.py": "377be3e267b64f88246d109375f48c4a68a359e96fdce9457d63049a742665c4"
+  },
+  "artifacts": {
+    "docs/evidence/serve-projected-results-20261219/README.md": "af6c408a9cbfdcf6b28a4e3c3f2955dac088c2cad72ac71b7c75000afacf67e5",
+    "docs/evidence/serve-projected-results-20261219/capture.py": "8dd342115c60cfe9b4c142511cfb1e2e1c2bf988367dd541dab95fba63e18017",
+    "docs/evidence/serve-projected-results-20261219/cases.py": "dd2bbed13a34571e8fcab935d6b96973c67de19d2bcdecd6fda44e8ca7a8c5c0",
+    "docs/evidence/serve-projected-results-20261219/native.py": "48fb427ffe068b3a6a654f4733c20a5f63acc35479f4fe3c153a94c892bfd781",
+    "docs/evidence/serve-projected-results-20261219/node_sdk.mjs": "734a17946b6ec4dcbd25c4fc0989bccbb3c1ac2e75cd338f647e5ddcd973a0a2",
+    "docs/evidence/serve-projected-results-20261219/observations.json.gz": "e4bbdbd0de91d7a5b37a338d89c7b8b8e0a93595a0982d7533b4ecdf98034509",
+    "docs/evidence/serve-projected-results-20261219/probe.cpp": "5efa8ca0e83fca27c0fd569a47164115c10a9b30d39954dc7568c22f3e2cc522",
+    "docs/evidence/serve-projected-results-20261219/python_sdk.py": "6c1a1e26bace9612a8c82e7e315ed5181137b2765ef0b20d52128104475a2f62",
+    "docs/evidence/serve-projected-results-20261219/verify.py": "1f7b0985e3b87a431910b3790b0923fd73e0f52db9336a4663495c156883a203"
+  },
+  "verify": "docs/evidence/serve-projected-results-20261219/verify.py"
+}

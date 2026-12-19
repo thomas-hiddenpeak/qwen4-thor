@@ -4,7 +4,9 @@ import re
 
 from jsonschema import ValidationError
 
-from tools.serve_responses.stream_client import _check_schema_value, _receipt_json
+from tools.serve_responses.stream_client import (
+    _check_schema_value, _receipt_json, _write_item_matches, _write_reference,
+)
 
 
 def _resolve(ref, active):
@@ -218,6 +220,57 @@ def _saved_invocation(item, saved, path):
                 (item.get("async") is True) != (original.get("async") is True)):
             raise ValidationError("stored invocation identity changed", path=path + ["id"])
     return original, node
+
+
+def _valid_item_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", value) is not None
+
+
+def _saved_outputs(outputs):
+    saved = {}
+    for item in outputs:
+        key = item.get("id") if isinstance(item, dict) else None
+        if (len(saved) >= 4096 or not _valid_item_id(key) or key in saved or
+                item.get("type") != "function_call_output" or
+                not isinstance(item.get("call_id"), str) or not item["call_id"] or
+                len(item["call_id"].encode("utf-8", "replace")) > 256 or
+                not _write_reference(item, ())):
+            raise ValueError("expected unique complete saved function results")
+        saved[key] = item
+    return saved
+
+
+def validate_stored_request(validator, request, *, outputs, history=None, bindings=()):
+    """Preflight with earlier function results retained by this caller.
+
+    Use results read from this owner's original page, never from the new
+    request. Check a local copy only. False still requires server resolution,
+    and True never establishes ownership. Send the unmodified request.
+    """
+    saved = _saved_outputs(outputs)
+    if saved and isinstance(request, dict):
+        field = "items" if "items" in request else "input"
+        rows = request.get(field)
+        if isinstance(rows, list) and len(rows) <= (20 if field == "items" else 4096):
+            resolved = list(rows)
+            for i, row in enumerate(rows):
+                key = row.get("id") if isinstance(row, dict) else None
+                if not isinstance(key, str) or key not in saved:
+                    continue
+                # Bare references still belong to the authenticated resolver.
+                if _opaque(row) and row.get("type") != "compaction":
+                    continue
+                # Bound full comparisons to one per saved record. The
+                # ordinary batch check still rejects any repeated item ID.
+                original = saved.pop(key)
+                if (row.get("type") != "function_call_output" or
+                        not _write_item_matches(original, row, (), (), False)):
+                    raise ValidationError("stored result identity changed", path=[field, i, "id"])
+                if row.get("call_id") is None:
+                    resolved[i] = dict(row, call_id=original["call_id"])
+            request = dict(request, **{field: resolved})
+    validator.validate(request)
+    return validate_stored_results(request, history=history, bindings=bindings)
 
 
 def validate_stored_results(request, *, history=None, bindings=()):
@@ -464,8 +517,7 @@ def history_item_ids(validator, field, request, schema):
         item_id = item.get("id") if isinstance(item, dict) else None
         if item_id is None:
             continue  # Omission and nullability are specific to the item type.
-        if (not isinstance(item_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,128}", item_id)
-                or item_id in seen):
+        if not _valid_item_id(item_id) or item_id in seen:
             yield ValidationError("invalid or repeated item ID", path=[field, i, "id"])
             return
         seen.add(item_id)

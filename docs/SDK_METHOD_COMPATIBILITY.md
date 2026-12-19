@@ -335,6 +335,12 @@ SDK 和通用 JSON Schema 工具不会自动执行此扩展。服务端仍在写
 [六版 SDK 单条读写对照](evidence/serve-history-item-ids-20261219/README.md)中，Python 会把正分数 `1` 写成 `1.0`。
 两者都不合法。发送前请对组装好的整批正文使用同版校验器，单条读写不能发现批内冲突。
 
+读取已存的并行函数结果时，建议使用 `order="asc"`，保留原条目和调用 ID。
+[六版 SDK 的 12 次读取和 48 份新请求](evidence/serve-projected-results-20261219/README.md)
+覆盖 Responses 输入页和会话页。应用省略 `call_id` 时，可用主线源码的
+[`validate_stored_request`](APPLICATION_SERVICE.md#已存函数结果的续聊)与原始结果对照。
+此检查在 Python 配套校验器执行。Node 应用可提供保留的 JSON，SDK 自身不调用校验器。
+
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。六版 SDK 各端共 210 组对照，旧包误收的 130 组冲突均被拒绝，另 470 组取消和查询与先前一致。L1 通过。设备仍为 rev792。
 
 独立包 `c918831957b5` 支持[单次取消后台回答](evidence/serve-cancel-recovery-matrix-20261217/README.md)，保留真实终态，出错后应用可按原 ID 查询进度。六版 SDK 离线回放 260 组，每组只发一次取消，另 210 组 GET 与上一版一致。L1 通过，可独立使用。设备仍为 rev792。
