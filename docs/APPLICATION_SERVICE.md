@@ -537,8 +537,19 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 使用同步 Python 的 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
 `start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，
-不要改址或换键重发。读取器采用完整源码或[已核验的独立包](evidence/serve-project-lookup-client-20261219/README.md)。
+不要改址或换键重发。读取器采用同版源码或[已核验的独立包](evidence/serve-structured-phase-20261219/README.md)。
 rev794 的服务端支持创建回执，主备包内的旧读取器不适用于本示例。
+
+回答可以先有主助手的 `commentary` 更新。只有随后唯一的主助手最终消息给出固定发行号，
+或直接给出该最终消息，才保存 `final`。最终消息允许省略阶段或给出 `null`。
+过程消息中的发行号即使正确也不能单独结案。发生阶段冲突时保留目录，核对原响应。
+旧版已保存的 `final` 只能证明原有字段，不能补证阶段。升级不会重写旧凭据或再次读取资料。
+
+新操作使用 `responses-release-v3`，应用在判定成功前同步私有的 `answer-history`。
+该文件保存回答 ID 与有序输出摘要。相同更新后可追加独立最终消息。保留 `answer-tip` 和可能出现的
+`answer-tip.next`，同步已完成时重开可以接续提交。出现冲突、缺件或不完整写入错误时，
+保留整个操作目录，核实原服务记录，不删除文件重试。旧版未完成操作从升级后的首次有效回答开始核对摘要。
+保留同版读取器和 SDK，回退时使用新版源码接续已有新摘要的任务。
 
 手动管理两轮请求时按以下步骤操作。
 

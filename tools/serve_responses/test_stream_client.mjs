@@ -2133,6 +2133,122 @@ test('projection includes only visible message text even on truncation', () => {
   }
 });
 
+test('structured phase selects only the final parent answer and refusal', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const parent = { ...response.output[0], id: 'last', phase: 'final_answer' };
+  const note = { ...structuredFixture('{"n":0}').response.output[0], id: 'note', phase: 'commentary' };
+  const child = { ...parent, agent: { agent_name: 'reader' }, id: 'child' };
+  for (const last of [parent, { ...parent, phase: null }, response.output[0]]) {
+    const answer = { ...response, output: [note, child, last], output_text: '{"n":0}{"n":7}{"n":7}' };
+    assert.equal(responseStructuredText(answer, { request }), '{"n":7}');
+  }
+  for (const output of [[note], [note, child], [parent, note], [parent, parent]]) {
+    assert.throws(() => responseStructuredText({ ...response, output }, { request }), ResponseStreamProtocolError);
+  }
+  const required = { tool_choice: 'required', tools: [{ type: 'function', name: 'read' }] };
+  const refusal = { ...parent, content: [{ type: 'refusal', refusal: 'Declined' }] };
+  const interim = { ...response, output: [{ ...refusal, phase: 'commentary' }] };
+  assert.throws(() => readResponseResource(interim, { request: required }), /Required direct/);
+  assert.equal(responseStructuredText({ ...response, output: [note, refusal] },
+    { request: { ...request, ...required } }), null);
+  for (const phase of ['unknown', false, {}, 0]) {
+    assert.throws(() => readResponseResource({ ...response, output: [{ ...parent, phase }] }), /phase/);
+  }
+});
+
+test('message phase survives projected lookup without a request', async () => {
+  const { response } = structuredFixture('{"n":7}');
+  const item = { ...response.output[0], id: 'msg', phase: 'commentary' };
+  const event = { type: 'response.output_item.done', output_index: 0, sequence_number: 3, item };
+  const cursor = new ResponseStreamCursor('resp_x', 2);
+  for (const patch of [{ phase: 'final_answer' }, { phase: null }, { id: 'other' },
+    { agent: { agent_name: 'reader' } }]) {
+    const changed = { ...response, output: [{ ...item, ...patch }] };
+    await assert.rejects(readResponseTerminal([event], { cursor, retrieveStored: () => changed }), /phase/);
+    assert.equal(cursor.sequence_number, 2);
+    assert.equal(cursor.terminal, false);
+  }
+  const final = { ...response, output: [item] };
+  assert.equal(await readResponseTerminal([event], { cursor, retrieveStored: () => final }), final);
+  assert.equal(cursor.sequence_number, 2);
+  for (const phase of ['final_answer', 'unknown']) {
+    const changed = { ...event, item: { ...item, phase }, sequence_number: 4 };
+    await assert.rejects(readResponseTerminal([event, changed], { cursor }), /phase/);
+    assert.equal(cursor.sequence_number, 2);
+  }
+});
+
+test('projected phase requires a consistent speaker', async () => {
+  const { response } = structuredFixture('{"n":7}');
+  const item = { ...response.output[0], id: 'msg', phase: 'final_answer' };
+  const agent = { agent_name: 'reader' };
+  const child = { ...item, agent };
+  const event = { type: 'response.output_item.done', output_index: 0, sequence_number: 3, item };
+  for (const request of [undefined, { text: { format: { type: 'json_object' } } }]) {
+    const delta = { type: 'response.output_text.delta', agent, item_id: 'msg',
+      output_index: 0, sequence_number: 3, delta: '7' };
+    for (const source of [{ ...event, agent }, delta, { ...event, item: child, agent: { agent_name: 'other' } }]) {
+      const cursor = new ResponseStreamCursor('resp_x', 2);
+      await assert.rejects(readResponseTerminal([source], { cursor, request,
+        retrieveStored: () => ({ ...response, output: [source.item ?? item] }) }), /agent|owner/);
+      assert.equal(cursor.sequence_number, 2);
+      assert.equal(cursor.terminal, false);
+    }
+  }
+  for (const source of [{ ...event, item: child }, { ...event, item: child, agent }]) {
+    const saved = { ...response, output: [child] };
+    assert.equal(await readResponseTerminal([source], { cursor: new ResponseStreamCursor('resp_x', 2),
+      retrieveStored: () => saved }), saved);
+  }
+});
+
+test('projected phase cannot reuse a message identity', async () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const item = { ...response.output[0], id: 'msg', phase: 'commentary' };
+  const saved = { ...response, output: [item, { ...item, phase: 'final_answer' }] };
+  assert.throws(() => responseStructuredText(saved, { request }), /Duplicate output item ID/);
+  const cursor = new ResponseStreamCursor('resp_x', 2);
+  const event = { type: 'response.output_item.done', output_index: 0, sequence_number: 3, item };
+  await assert.rejects(readResponseTerminal([event], { cursor, retrieveStored: () => saved }),
+    /Duplicate output item ID/);
+  assert.equal(cursor.sequence_number, 2);
+  assert.equal(cursor.terminal, false);
+  for (const row of saved.output) delete row.id;
+  assert.equal(responseStructuredText(saved, { request }), '{"n":7}');
+});
+
+test('projected phase obeys the output limit', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const final = { ...response.output[0], id: 'last', phase: 'final_answer' };
+  const rows = Array.from({ length: 512 }, (_, i) => ({ ...final, id: String(i), phase: 'commentary' }));
+  assert.equal(responseStructuredText({ ...response, output: [...rows.slice(1), final] }, { request }), '{"n":7}');
+  assert.throws(() => responseStructuredText({ ...response, output: [...rows, final] }, { request }), /output limit/);
+});
+
+test('projected phase rejects malformed message IDs', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  for (const id of [null, 7, true, {}, [], '', '汉'.repeat(342), '\ud800']) {
+    const output = ['commentary', 'final_answer'].map(phase => ({ ...response.output[0], id, phase }));
+    assert.throws(() => responseStructuredText({ ...response, output }, { request }), /message ID/);
+  }
+});
+
+test('visible response times have numeric types', () => {
+  const { response } = structuredFixture('{}');
+  for (const value of ['1', true, {}, [], Infinity, NaN]) {
+    for (const key of ['created_at', 'completed_at']) {
+      assert.throws(() => readResponseResource({ ...response, [key]: value }), /timestamp/);
+    }
+  }
+  assert.throws(() => readResponseResource({ ...response, created_at: null }), /timestamp/);
+  const usage = { input_tokens: 1, output_tokens: 2, total_tokens: 3,
+    input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } };
+  for (const completed_at of [null, 1, 1.5]) {
+    const item = { ...response, completed_at, created_at: 0.5, usage };
+    assert.equal(readResponseResource(item), item);
+  }
+});
+
 test('only the parent can answer or refuse', () => {
   const { request, response } = structuredFixture('{"n":7}');
   const agent = { agent_name: 'reader' };

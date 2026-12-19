@@ -336,7 +336,44 @@ def _wire_text(resource):
     return _field(resource, 'output_text') if _progress_has(resource, 'output_text') else None
 
 
+def _message_phase(item, rid):
+    phase = _field(item, 'phase')
+    if phase not in (None, 'commentary', 'final_answer'):
+        raise ResponseStreamProtocolError('Invalid assistant message phase', rid)
+    return phase
+
+
 def _check_context(resource, response_id, expected, *, snapshot=False):
+    # Older SDKs expose completed_at through model_extra but omit it from
+    # model_fields_set. A raw dictionary's "model_extra" is ordinary data.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    for name in ('created_at', 'completed_at'):
+        if isinstance(extra, Mapping) and name in extra:
+            value = extra[name]
+        elif _progress_has(resource, name):
+            value = _field(resource, name)
+        else:
+            continue
+        if name == 'completed_at' and value is None:
+            continue
+        if type(value) is not int and (type(value) is not float or not math.isfinite(value)):
+            raise ResponseStreamProtocolError('Invalid response timestamp', response_id)
+    output = _field(resource, 'output')
+    if isinstance(output, list):
+        if len(output) > 512:
+            raise ResponseStreamProtocolError('Response output limit exceeded', response_id)
+        seen = set()
+        for item in output:
+            identifier = _field(item, 'id')
+            if (_field(item, 'type') == 'message' and _progress_has(item, 'id')
+                    and not _short_text(identifier, 1024)):
+                raise ResponseStreamProtocolError('Invalid message ID', response_id)
+            if isinstance(identifier, str):
+                if identifier in seen:
+                    raise ResponseStreamProtocolError('Duplicate output item ID', response_id)
+                seen.add(identifier)
+            if _field(item, 'type') == 'message':
+                _message_phase(item, response_id)
     # A projected ID-only notification may omit context. A native snapshot
     # always reflects the resolved reference, including its concrete version.
     if not snapshot or _progress_has(resource, 'prompt') or _progress_has(resource, 'created_at'):
@@ -938,6 +975,7 @@ class _Messages:
                        and (retrieval_include is None or selector in retrieval_include))
         self.rows = {}
         self.size = 0
+        self.phases = {}
 
     def _value(self, value, rid):
         if not isinstance(value, str):
@@ -958,6 +996,34 @@ class _Messages:
         if not name:
             raise ResponseStreamProtocolError('Missing message agent name', rid)
         return name
+
+    def remember_phase(self, index, item, rid, event=None):
+        if _field(item, 'type') != 'message':
+            return False
+        phase = _message_phase(item, rid)
+        outer, nested = self._speaker(event, rid), self._speaker(item, rid)
+        if outer and nested and outer != nested:
+            raise ResponseStreamProtocolError('Message agent differs from event', rid)
+        speaker = nested or outer
+        if phase is None and speaker is None:
+            return False
+        identifier = _field(item, 'id')
+        if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
+            raise ResponseStreamProtocolError('Invalid phased message identity', rid)
+        previous = self.phases.get(index)
+        if previous and (previous[:2] != (identifier, speaker) or
+                         (previous[2] and phase and previous[2] != phase)):
+            raise ResponseStreamProtocolError('Message phase or owner changed in stream', rid)
+        self.phases[index] = (identifier, speaker, phase or (previous and previous[2]))
+        return True
+
+    def verify_phases(self, output, rid):
+        for index, expected in self.phases.items():
+            item = output[index] if isinstance(output, list) and index < len(output) else None
+            if (_field(item, 'type') != 'message' or
+                    (_field(item, 'id'), self._speaker(item, rid)) != expected[:2] or
+                    (expected[2] and _field(item, 'phase') != expected[2])):
+                raise ResponseStreamProtocolError('Message phase or owner changed at terminal', rid)
 
     def _annotation(self, ref, rid, limit=None):
         kind = _field(ref, 'type')
@@ -1212,6 +1278,9 @@ class _ProjectedAnnotations(_Messages):
         index = _field(event, 'output_index')
         position = _field(event, 'content_index')
         owner = _field(event, 'item_id')
+        if (_field(event, 'agent') is not None and
+                kind.startswith(('response.output_text.', 'response.refusal.', 'response.content_part.'))):
+            self.remember_phase(index, dict(type='message', id=owner), rid, event)
         if kind == 'response.output_text.annotation.added':
             number = _field(event, 'annotation_index')
             ref = self._annotation(_field(event, 'annotation'), rid)
@@ -1227,7 +1296,7 @@ class _ProjectedAnnotations(_Messages):
             pairs = ((p, n, ref) for p, refs in self._parts(_field(item, 'content'), rid)
                      for n, ref in enumerate(refs))
         else:
-            return False
+            return bool(self.phases)
         for part, number, ref in pairs:
             if (not _valid_sequence(index) or index >= 512 or not _valid_sequence(part)
                     or not _valid_sequence(number) or not _short_text(owner, 1024)):
@@ -1245,7 +1314,7 @@ class _ProjectedAnnotations(_Messages):
             if previous != value or (known and speaker and known != speaker):
                 raise ResponseStreamProtocolError('Conflicting projected citations', rid)
             self.rows[key] = value, known or speaker
-        return bool(self.rows)
+        return bool(self.rows or self.phases)
 
     def verify(self, resource, rid, *, stored):
         if _field(resource, 'status') not in ('completed', 'incomplete') and not self.rows:
@@ -3133,7 +3202,8 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
 def _refused(output):
     """A native refusal may replace a forced call, even after reasoning."""
     visible = [item for item in output if _field(item, 'type') != 'reasoning'
-               and not (_field(item, 'type') == 'message' and _field(item, 'agent') is not None)]
+               and not (_field(item, 'type') == 'message' and
+                        (_field(item, 'agent') is not None or _field(item, 'phase') == 'commentary'))]
     if len(visible) != 1:
         return False
     item = visible[0]
@@ -4117,6 +4187,10 @@ def _verify_answer(resource, rid, fmt, calls):
             continue
         content = check._content(item, rid)
         if check._speaker(item, rid) is None:
+            if _field(item, 'phase') == 'commentary':
+                if parent is not None:
+                    raise ResponseStreamProtocolError('Commentary after structured answer', rid)
+                continue
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
             parent, parts = item, content
@@ -4200,6 +4274,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     _review(resource, policy, response_id, saw_output)
     _check_projection(resource, response_id)
     if messages is not None:
+        messages.verify_phases(output, response_id)
         messages.verify(resource, response_id, stored=stored)
         _check_container_owners(resource, response_id, shell_history)
     if calls is not None:
@@ -4471,6 +4546,16 @@ class _Terminal:
                 raise ResponseStreamProtocolError('Missing initial response.created', self.response_id)
         pending = self.calls is not None and self.calls.accept(kind, event, self.response_id)
         if self.messages is not None:
+            # Retain explicit phases even in projected streams without a request.
+            if kind in ('response.output_item.added', 'response.output_item.done'):
+                pending |= self.messages.remember_phase(
+                    _field(event, 'output_index'), _field(event, 'item'), self.response_id, event)
+            elif kind in ('response.created', 'response.queued', 'response.in_progress'):
+                snapshot = _field(event, 'response')
+                output = _field(snapshot, 'output')
+                if isinstance(output, list):
+                    for index, item in enumerate(output):
+                        pending |= self.messages.remember_phase(index, item, _field(snapshot, 'id'))
             pending |= self.messages.accept(kind, event, self.response_id)
         if self.speech is not None:
             pending |= kind.startswith('response.audio.') or kind in (

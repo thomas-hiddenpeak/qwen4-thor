@@ -455,6 +455,9 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     lookup.responses, _recovery_client=helper, _response_api=None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
+        with patch.object(lookup.responses, "_message_phase", None):
+            with self.assertRaisesRegex(ValueError, "same source checkout"):
+                self.job().start(capabilities=self.caps)
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
@@ -495,6 +498,136 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertFalse((self.root / "answer-id").exists())
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.assertEqual(self.api.requests[-1][0], "answer-lookup")
+        self.read.assert_called_once()
+
+    def test_interim_revision_is_not_a_final_proof(self):
+        self.api.answer["output"][0]["phase"] = "commentary"
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["output"][0]["phase"] = "final_answer"
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "phase"):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_interim_and_final_revision_use_one_read(self):
+        message = self.api.answer["output"][0]
+        message["phase"] = "commentary"
+        final = dict(deepcopy(message), id="msg_final", phase="final_answer")
+        message["content"][0]["text"] = "791"
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.api.answer["output"].append(final)
+        proof = self.resume()
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    def test_first_explicit_phase_in_terminal_survives_resume(self):
+        original = self.api.events
+
+        def terminal_only():
+            rows = [deepcopy(row) for row in original()]
+            for i in (2, 7):
+                rows[i]["item"].pop("phase", None)
+            return rows
+
+        item = self.api.answer["output"][0]
+        item["phase"] = "commentary"
+        with patch.object(self.api, "events", terminal_only), self.assertRaisesRegex(
+                ValueError, "pinned publication"):
+            self.job().start(capabilities=self.caps)
+        item["phase"] = "final_answer"
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "phase"):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+
+    def test_lookup_phase_prefix_can_only_grow(self):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        rows = self.api.answer["output"]
+        item = rows[0]
+        item["phase"] = "commentary"
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.resume()
+        path = self.root / "answer-history"
+        initial = path.read_bytes()
+        for change in (dict(phase="final_answer"), dict(phase=None), dict(id="msg_other"),
+                       dict(agent=dict(agent_name="other")), dict(content=[])):
+            rows[0] = dict(item, **change)
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                self.resume()
+            self.assertFalse((self.root / "final").exists())
+        rows[0] = item
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.resume()
+        self.assertEqual(path.read_bytes(), initial)
+        rows.append(dict(item, id="msg_new", phase="final_answer"))
+        proof = self.resume()
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.resume(), proof)
+        self.assertGreater(path.stat().st_size, len(initial))
+        path.write_bytes(initial)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.read.assert_called_once()
+
+    def test_answer_history_damage_or_missing_file_stops_before_send(self):
+        self.api.answer["output"][0]["phase"] = "commentary"
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "answer-history"
+        history = path.read_bytes()
+        path.unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        for bad in (b"", history[:32], history[:-1], history + b"!", b"x" * 32 + history[32:]):
+            store.write_new(path, bad)
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.resume()
+            path.unlink()
+        store.write_new(path, history)
+        (self.root / "answer-tip").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(len(self.api.requests), 2)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+
+    def test_v2_recovery_preserves_existing_receipts(self):
+        old = self.job()
+        expected = old._expected
+        self.api.cut = 5
+        with patch.object(old, "_expected", side_effect=lambda job, version=None:
+                          expected(job, "responses-release-v2")):
+            with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                old.start(capabilities=self.caps)
+        # Simulate a cut under v2 before this reader was installed.
+        history = self.root / "answer-history"
+        self.assertEqual(history.stat().st_size, 32)
+        history.unlink()
+        before = {p: p.read_bytes() for p in self.root.iterdir()}
+        proof = self.resume()
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(proof, self.resume())
+        # A previously completed v2 receipt never acquired a history.
+        final = self.root / "final"
+        receipt = lookup._load(final)
+        del receipt["history"]
+        final.unlink()
+        lookup._save(final, receipt)
+        (self.root / "answer-history").unlink()
+        (self.root / "answer-tip").unlink()
+        self.assertEqual(self.resume(), proof)
+        self.assertFalse((self.root / "answer-history").exists())
+        self.assertEqual(len(self.api.requests), 3)
         self.read.assert_called_once()
 
     def test_wrong_answer_then_changed_parent_never_commit(self):

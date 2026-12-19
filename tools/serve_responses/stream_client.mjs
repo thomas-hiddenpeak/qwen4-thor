@@ -263,7 +263,34 @@ function requestContext(request, id, cursor, history, proposals) {
   return expected;
 }
 
+function messagePhase(item, id) {
+  if (item.phase != null && !['commentary', 'final_answer'].includes(item.phase)) {
+    throw new ResponseStreamProtocolError('Invalid assistant message phase', id);
+  }
+  return item.phase;
+}
+
 function checkContext(resource, id, context, snapshot = false) {
+  if ((Object.hasOwn(resource, 'created_at') && !Number.isFinite(resource.created_at)) ||
+      (resource.completed_at != null && !Number.isFinite(resource.completed_at))) {
+    throw new ResponseStreamProtocolError('Invalid response timestamp', id);
+  }
+  if (Array.isArray(resource.output)) {
+    if (resource.output.length > 512) {
+      throw new ResponseStreamProtocolError('Response output limit exceeded', id);
+    }
+    const seen = new Set();
+    for (const item of resource.output) {
+      if (item?.type === 'message' && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
+        throw new ResponseStreamProtocolError('Invalid message ID', id);
+      }
+      if (typeof item?.id === 'string') {
+        if (seen.has(item.id)) throw new ResponseStreamProtocolError('Duplicate output item ID', id);
+        seen.add(item.id);
+      }
+      if (item?.type === 'message') messagePhase(item, id);
+    }
+  }
   if (!snapshot || Object.hasOwn(resource, 'prompt') || Object.hasOwn(resource, 'created_at')) {
     const actual = promptSignature(resource.prompt, id, true);
     matchPrompt(context.prompt, actual, id);
@@ -827,7 +854,39 @@ class Messages {
     const selector = 'reasoning.encrypted_content';
     this.sealed = (include ?? []).includes(selector) && (retrievalInclude == null || retrievalInclude.includes(selector));
     this.rows = new Map();
+    this.phases = new Map();
     this.size = 0;
+  }
+
+  rememberPhase(index, item, id, event) {
+    if (item?.type !== 'message') return false;
+    const phase = messagePhase(item, id);
+    const outer = this.speaker(event, id), nested = this.speaker(item, id);
+    if (outer && nested && outer !== nested) {
+      throw new ResponseStreamProtocolError('Message agent differs from event', id);
+    }
+    const speaker = nested ?? outer;
+    if (phase == null && !speaker) return false;
+    if (!validSequence(index) || index >= 512 || !shortText(item.id, 1024)) {
+      throw new ResponseStreamProtocolError('Invalid phased message identity', id);
+    }
+    const previous = this.phases.get(index);
+    if (previous && (previous.identifier !== item.id || previous.speaker !== speaker ||
+        (previous.phase && phase && previous.phase !== phase))) {
+      throw new ResponseStreamProtocolError('Message phase or owner changed in stream', id);
+    }
+    this.phases.set(index, { identifier: item.id, speaker, phase: phase ?? previous?.phase });
+    return true;
+  }
+
+  verifyPhases(output, id) {
+    for (const [index, expected] of this.phases) {
+      const item = Array.isArray(output) ? output[index] : null;
+      if (item?.type !== 'message' || item.id !== expected.identifier ||
+          this.speaker(item, id) !== expected.speaker || (expected.phase && item.phase !== expected.phase)) {
+        throw new ResponseStreamProtocolError('Message phase or owner changed at terminal', id);
+      }
+    }
   }
 
   value(value, id) {
@@ -1087,6 +1146,9 @@ class ProjectedAnnotations extends Messages {
 
   accept(kind, event, id) {
     const { output_index: index, item } = event;
+    if (event.agent != null && /^response\.(output_text|refusal|content_part)\./.test(kind)) {
+      this.rememberPhase(index, { type: 'message', id: event.item_id }, id, event);
+    }
     const save = (owner, position, number, ref) => {
       if (!validSequence(index) || index >= 512 || !validSequence(position) ||
           !validSequence(number) || !shortText(owner, 1024)) {
@@ -1116,8 +1178,8 @@ class ProjectedAnnotations extends Messages {
       for (const [, n, ref] of this.parts([event.part], id)) save(event.item_id, event.content_index, n, ref);
     } else if (['response.output_item.added', 'response.output_item.done'].includes(kind) && item?.type === 'message') {
       for (const [p, n, ref] of this.parts(item.content, id)) save(item.id, p, n, ref);
-    } else return false;
-    return this.rows.size > 0;
+    } else return this.phases.size > 0;
+    return this.rows.size > 0 || this.phases.size > 0;
   }
 
   verify(resource, id) {
@@ -2788,7 +2850,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
 
 function refused(output) {
   const visible = output.filter(item => item?.type !== 'reasoning' &&
-    !(item?.type === 'message' && item.agent != null));
+    !(item?.type === 'message' && (item.agent != null || item.phase === 'commentary')));
   const [item] = visible;
   const parts = item?.content;
   return visible.length === 1 && item?.type === 'message' && item.role === 'assistant' &&
@@ -3604,6 +3666,10 @@ function verifyAnswer(resource, id, format, calls) {
     if (item?.type !== 'message') continue;
     const content = check.content(item, id);
     if (check.speaker(item, id) == null) {
+      if (item.phase === 'commentary') {
+        if (parent) throw new ResponseStreamProtocolError('Commentary after structured answer', id);
+        continue;
+      }
       if (parent || (item.status != null && item.status !== 'completed')) {
         throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
       }
@@ -3680,6 +3746,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
+  messages?.verifyPhases(resource.output, id);
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, shells);
   calls?.verify(resource, id, stored);
@@ -3935,6 +4002,14 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Missing initial response.created', responseId);
     }
     let pending = calls?.accept(kind, event, responseId);
+    // Retain explicit phases even in projected streams without a request.
+    if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
+      if (messages.rememberPhase(event.output_index, event.item, responseId, event)) pending = true;
+    } else if (snapshots.has(kind) && Array.isArray(event.response?.output)) {
+      for (const [index, item] of event.response.output.entries()) {
+        if (messages.rememberPhase(index, item, event.response.id)) pending = true;
+      }
+    }
     if (messages?.accept(kind, event, responseId)) pending = true;
     if (speech) {
       pending ||= kind.startsWith('response.audio.') ||

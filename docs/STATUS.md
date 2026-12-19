@@ -47,15 +47,16 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [整服务内存上限](SERVE_PHYSICAL_RAM_DECISION_2026-11-05.md)缺少可强制执行的资源组接口，平台变化后复核。回执损坏时结果未知。
 [上传取消后按创建键查询](evidence/serve-upload-cancel-lookup-20261219/README.md)已验六版客户端与新版原生存储，rev794 不适用。
 [Chat 多轮空值](SDK_METHOD_COMPATIBILITY.md#chat-多轮历史的空值与工具结果)和[流式工具名称](SDK_METHOD_COMPATIBILITY.md#chat-流式工具的名称绑定)已核对六版 SDK。
-独立包 `f4366c62ec53` 支持[会话追加查回时核对原调用、结果和审批](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)，
+独立包 `259d2e7fea06` 区分[结构化回答与过程消息](SDK_METHOD_COMPATIBILITY.md#结构化回答与过程消息)，
+支持[会话追加查回时核对原调用、结果和审批](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)，
 沿用[整轮中断后的 MCP 审批和托管工具记录核对](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)，
 保留失败诊断与已见消息、中断工具回执、Chat 工具名称和进度断点校验。
 [项目工具中断对账](SDK_METHOD_COMPATIBILITY.md#项目工具中断后逐项对账)从源码使用，正常退出仍须核对报告状态。
-[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码，建任务前拒绝旧读取器。
+[两轮项目查询](evidence/serve-structured-phase-20261219/README.md)用同版源码，保留整个操作目录。新版会核对阶段及历史截断，旧凭据不能补证。
 [差异检查](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)覆盖读取器、业务样本和共享测试夹具。
 [Responses 历史](APPLICATION_SERVICE.md#responses-的历史消息与引用)支持发送前按片段核对引用、按批次核对条目 ID。多代理文本另需指定请求头。
 [并行函数结果续聊](APPLICATION_SERVICE.md#已存函数结果的续聊)可用原记录核对省略的调用目标和原调用字段。
-下一组核对结构化输出在失败、截断和按 ID 查回时的应用行为。R07 维护继续暂缓。
+下一组核对历史消息的阶段在续聊、计数、压缩和会话页间是否一致。R07 维护继续暂缓。
 
 ## 查找交付差异与历史
 

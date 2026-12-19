@@ -160,6 +160,19 @@ the parent's contract. A parent refusal, pending client action, prewarm
 or unsuccessful terminal yields `None` or `null` when there is no final
 answer. Invalid responses raise the usual protocol error.
 
+An assistant message marked `phase: "commentary"` is a progress update.
+Keep it in the original response, even when it contains valid JSON.
+The extractor takes the single parent answer that follows the updates.
+It accepts `final_answer`, a missing phase or a null phase. Updates cannot
+replace a final answer or excuse a required tool. Multiple parent answers
+and parent updates after an answer fail the structured check.
+
+An explicit phase seen on a message binds its index, ID and speaker until
+the terminal event or same-ID lookup, including a failed turn. A numeric
+cursor only covers events received on this read. Visible `created_at`
+and `completed_at` must be finite numbers when present. Only the latter
+may be null. These checks apply to fields retained by the SDK.
+
 The Python reader checks the original `output_text` retained in SDK
 `model_extra`. The Node SDK replaces the field during a normal JSON lookup.
 To verify the supplied wire value on recovery, pass a raw lookup callback

@@ -157,8 +157,10 @@ def _commit_read(root, intent, binding):
     _save(root / "claim", binding)
     source = _read_revision(intent)
     saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
-    if intent["version"] == "responses-release-v2":
+    if intent["version"] in ("responses-release-v2", "responses-release-v3"):
         _AnswerEvents(root, saved["answer"]).create()
+    if intent["version"] == "responses-release-v3":
+        _AnswerHistory(root, saved["answer"]).create()
     _save(root / "result", saved)
     return saved
 
@@ -190,16 +192,15 @@ class ResponsesReleaseLookup:
     """
 
     def __init__(self, directory, api, *, tenant, model, record, sha256):
-        # Earlier readers also exposed _recovery_client but followed redirects.
-        # Use the same guarded Responses API as ID-based lookups throughout.
-        if not callable(getattr(responses, "_response_api", None)):
+        # Require both single-send protection and phase checks on replay.
+        if not all(callable(getattr(responses, name, None)) for name in ("_response_api", "_message_phase")):
             raise ValueError("use the Responses reader from the same source checkout")
         self.root = store.local(directory)
         self.api = api
         self.tenant = _scope(tenant)
         self.options = dict(model=model, record=record, sha256=sha256)
 
-    def _expected(self, job, version="responses-release-v2"):
+    def _expected(self, job, version="responses-release-v3"):
         scope = store.digest([str(self.root), self.tenant, str(self.api.base_url),
                               self.api.api_key, getattr(self.api, "organization", None),
                               getattr(self.api, "project", None)])
@@ -228,7 +229,7 @@ class ResponsesReleaseLookup:
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
             version = intent.get("version")
-            if version not in ("responses-release-v1", "responses-release-v2"):
+            if version not in ("responses-release-v1", "responses-release-v2", "responses-release-v3"):
                 raise ValueError("unexpected Responses operation")
             job = intent["call"]["body"]["metadata"]["job"]
             if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
@@ -257,29 +258,46 @@ class ResponsesReleaseLookup:
                         pin = _load(root / "answer-id")
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
                             raise ValueError("unrelated Responses answer ID")
+                    if version == "responses-release-v3" or "history" in receipt:
+                        history = _AnswerHistory(root, saved["answer"])
+                        history.restore()
+                        if history.rid != rid or history.digest.hex() != receipt.get("history"):
+                            raise UnresolvedRead("unrelated final answer history")
                     return answer
                 create_answer = False
             else:
-                if any(os.path.lexists(p) for p in (result, final, root / "answer-id", root / "answer-events")):
+                if any(os.path.lexists(p) for p in (result, final, root / "answer-id",
+                                                   root / "answer-events", root / "answer-history",
+                                                   root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = self._turn(intent["call"], capabilities, create=start)
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
-            log = _AnswerEvents(root, saved["answer"]) if version == "responses-release-v2" else None
+            log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"])
+            history = _AnswerHistory(root, saved["answer"])
+            if version != "responses-release-v3" and not history.exists():
+                # No evidence for terminal-only fields prior to upgrading.
+                history.create()
+            history.restore()
             reply = self._turn(saved["answer"], capabilities, create=create_answer, log=log)
+            history.observe(reply)
             source = saved["source"]
             output = reply["output"]
             if (reply["id"] == binding["response_id"] or reply["status"] != "completed"
-                    or len(output) != 1 or output[0]["type"] != "message"
-                    or output[0]["role"] != "assistant" or output[0]["status"] != "completed"
-                    or len(output[0]["content"]) != 1
-                    or output[0]["content"][0]["type"] != "output_text"
-                    or output[0]["content"][0]["text"] != str(source["publication_revision"])):
+                    or not output
+                    or any(item["type"] != "message" or item["role"] != "assistant"
+                           or item["status"] != "completed" or item.get("agent") is not None
+                           for item in output)
+                    or any(item.get("phase") != "commentary" for item in output[:-1])
+                    or output[-1].get("phase") not in (None, "final_answer")
+                    or len(output[-1]["content"]) != 1
+                    or output[-1]["content"][0]["type"] != "output_text"
+                    or output[-1]["content"][0]["text"] != str(source["publication_revision"])):
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(reply["id"], binding, source)
-            _save(final, dict(result=store.digest(saved), answer=proof))
+            _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
 
     @staticmethod
@@ -369,7 +387,7 @@ class _EventLog:
     def create(self):
         store.write_new(self.path, self.head)
 
-    def frames(self):
+    def frames(self, *, for_append=False):
         if not os.path.lexists(self.path):
             raise UnresolvedRead("missing stream event record")
         before = store.private(self.path)
@@ -387,6 +405,8 @@ class _EventLog:
                 raise UnresolvedRead("damaged stream event record")
             yield frame
             offset, digest = offset + 36 + size, check
+        if for_append:
+            self.size, self.digest = offset, digest
 
     def record(self, frame):
         if self.size + len(frame) + 36 > store.MAX_WIRE_BYTES:
@@ -411,6 +431,66 @@ class _EventLog:
             os.fsync(fd)
         finally:
             os.close(fd)
+
+
+class _AnswerHistory(_EventLog):
+    """Bind a verified reply before applying the application's answer policy."""
+
+    def __init__(self, root, operation):
+        super().__init__(root / "answer-history", ["answer-history", operation])
+        self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
+        self.rid = self.prefix = None
+        self.count = -1
+
+    def exists(self):
+        return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
+
+    def _commit(self, record):
+        # A clean cut at an earlier frame also passes the chain check. Reserve
+        # the new tip before appending, then publish it after the log sync.
+        _save(self.pending, dict(size=self.size + len(record), digest=record[4:36].hex()))
+        self._append(record)
+        self._publish()
+
+    def _publish(self):
+        os.replace(self.pending, self.tip)
+        store.sync(self.path.parent)
+
+    def restore(self):
+        for frame in self.frames(for_append=True):
+            row = json.loads(frame)
+            rid, count, prefix = row["id"], row["count"], row["prefix"]
+            if (not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+                    or self.rid not in (None, rid) or type(count) is not int
+                    or not self.count < count <= 512 or not isinstance(prefix, str)
+                    or not re.fullmatch("[0-9a-f]{64}", prefix)):
+                raise UnresolvedRead("invalid answer history")
+            self.rid, self.count, self.prefix = rid, count, prefix
+        expected = dict(size=self.size, digest=self.digest.hex())
+        if os.path.lexists(self.pending):
+            if self.rid is None or _load(self.pending) != expected:
+                raise UnresolvedRead("interrupted answer history commit")
+            self._publish()
+        elif self.rid is not None or os.path.lexists(self.tip):
+            if not os.path.lexists(self.tip) or _load(self.tip) != expected:
+                raise UnresolvedRead("missing or mismatched answer history tip")
+
+    def observe(self, reply):
+        rid, output = reply["id"], reply["output"]
+        if not isinstance(output, list) or len(output) > 512:
+            raise responses.ResponseStreamProtocolError("invalid answer output", rid)
+        # A GET can expose fields absent from every received SSE frame.
+        # Accept an unchanged prefix followed by new, distinct messages.
+        def digest(count):
+            return store.digest([reply["status"], output[:count]])
+
+        if self.rid is not None and (self.rid != rid or len(output) < self.count
+                                     or digest(self.count) != self.prefix):
+            raise responses.ResponseStreamProtocolError("answer phase or content changed", rid)
+        if len(output) > self.count:
+            prefix = digest(len(output))
+            self.record(store.encode(dict(id=rid, count=len(output), prefix=prefix)))
+            self.rid, self.count, self.prefix = rid, len(output), prefix
 
 
 class _AnswerEvents(_EventLog):
