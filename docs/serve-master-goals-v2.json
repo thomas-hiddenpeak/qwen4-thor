@@ -40570,7 +40570,7 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 911,
-      "scope": "Retain video input_file messages across four Responses roles and project expanded file and subsequent part errors. Native host, six SDK replays and one private HTTPS service with MP4 and WebM. Public Chat role rules remain unchanged.",
+      "scope": "Retain video input_file messages across four Responses roles and project expanded file and subsequent part errors. Native host, six SDK replays, private HTTPS MP4 and WebM, plus geometry and pixel decode errors for uploaded and inline images after video. Four failed count requests with generation-only fields were retained and corrected. Public Chat role rules remain unchanged.",
       "evidence": "evidence/serve-video-history-20261220/change-validation.json",
       "installed": false
     },

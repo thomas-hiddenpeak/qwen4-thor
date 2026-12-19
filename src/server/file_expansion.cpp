@@ -936,7 +936,12 @@ ObjectReply FileExpansion::Render(
           auto reply = materialize(*entry, &parts);
           if (!reply.ok()) return reply;
           if (parts.array.empty()) return Invalid("File rendered no parts");
-          if (file_parts && child.GetString("type") == "input_file" &&
+          // An image loaded by ID also has a generated image_url. Do not
+          // report this private field to the caller as an input error.
+          if (file_parts &&
+              (child.GetString("type") == "input_file" ||
+               (child.GetString("type") == "input_image" &&
+                !child.GetString("file_id").empty())) &&
               (path == "/content" || path == "/output"))
             ranges.push_back(
                 {item_index, result->array.size(), parts.array.size()});

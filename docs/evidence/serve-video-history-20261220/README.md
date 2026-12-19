@@ -7,7 +7,9 @@
 ## 复核入口
 
 在本项源码树执行 `python3 -IB docs/evidence/serve-video-history-20261220/verify.py`，
-核对[输入和产物摘要](change-validation.json)、[主机结果](host.json.gz)和[业务结果](device.json.gz)。
+核对参与链接的关键源码、[主机结果](host.json.gz)、[业务结果](device.json.gz)和下述复审记录。
+完整的[输入和产物摘要](change-validation.json)由
+[`tools/ci/check_change.py`](../../../tools/ci/check_change.py) 的 `verify_receipt` 在变更检查中核验。
 只解读本地记录。原始业务请求按 Base64 保存，未归档鉴权头、客户端凭据和私有状态目录。
 [构建和实机驱动](drivers.json.gz)中登记工作区以 `<registered-worktree>` 表示。
 [引擎](native.json)核对前一轮 1,157 项清单，重编受头文件与协议身份影响的 328 个对象。
@@ -52,3 +54,26 @@
 随后引用和续问均成功。正常排空，CUDA 账本归零，端口和临时配置清理，13 个保护文件摘要未变。
 没有验收视频生成、硬件解码、新增并发、性能或长稳。交付主线源码，双包与设备登记留在综合发行。
 回退本项时还原上述源码基线并重编，已有会话无需迁移。
+
+## 评审后的错误路径
+
+独立评审在 [423b1860d](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/912#pullrequestreview-6425309642)
+发现上传图片和实际解码两处遗漏。前文记录该提交。新增检查基于同一构建，
+只修改 [两份服务源码及其依赖对象](projection/native.json)，复用相同的入口和工作进程。
+[主机记录](projection/host.json.gz)保留驱动首次选错上级构建目录的错误。更正后新增测试在旧候选上失败，
+修正代码后 3 项定向测试通过。首次失败与重验使用的测试仅有格式差异。
+
+- [第一组 13 条 HTTPS](projection/verified.json.gz)使用[原驱动](projection/initial.py)。
+  上传视频和 201×1 PNG。助手消息及工具回填中的文件图片被拒绝，均指向原片段。
+  内嵌图片只有项目 PNG 的前 33 字节。生成返回 `media_decode_invalid`，分别定位到
+  `input[0].content[1].image_url` 和 `input[1].output[1].image_url`。
+  直接 Chat 保留 `messages[0].content[0].image_url`。随后正常视频回答为红、蓝，计数与实际均为 1007。
+  其中四次计数误用了生成专用字段，均在 `store` 处被拒。整组保留 `COMMAND_FAILED`。
+- [计数补验 6 条 HTTPS](projection/count.json.gz)使用[修正的请求](projection/business.py)，
+  在独立存储重新上传两份样本，只补四条计数。文件图片宽高比被拒并返回原片段，
+  仅有 PNG 头部的图片预检通过，消息与工具结果分别计入 1078 和 1093 个输入 token。
+  两轮均正常排空，CUDA 账本清零，13 个保护文件未变，端口已释放。
+  [驱动与检查配置](projection/drivers.json.gz)和两轮原始回包可离线查阅。未另验辅助步骤的模型输出。
+
+首次本地变更检查发现输入语义清单仍登记修正前的两份源码摘要。按生成器更新，
+核对仅这两项摘要改变，原有语义规则未变。

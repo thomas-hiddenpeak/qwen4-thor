@@ -9,6 +9,7 @@
 
 #include "../src/server/eval_sampling.h"
 #include "../src/server/object_protocol.h"
+#include "q4t/io/base64.h"
 #include "q4t/server/object_retention.h"
 #include "q4t/server/chat_contract.h"
 #include "q4t/server/chat_prompt.h"
@@ -411,6 +412,37 @@ Q4T_TEST(responses_files_project_page_video_and_subsequent_part_errors) {
             "input[0].content[1]");
   Q4T_CHECK(project("messages[0].content[6].text") ==
             "input[0].content[2].text");
+  return true;
+}
+
+Q4T_TEST(responses_files_image_location_matches_submitted_source) {
+  Fixture f;
+  ObjectStore objects(f.objects);
+  const auto clip = Upload(objects, Bytes("file_video/h264.mp4"), "clip.mp4");
+  const auto png = Bytes("file_images/original.png");
+  const auto id = Upload(objects, png, "photo.png");
+  std::string encoded;
+  Q4T_CHECK(q4t::io::EncodeBase64(png, 1024 * 1024, &encoded));
+  auto request = Request(Stored(clip));
+  auto& row = Field(request, "input").array.front();
+  auto& parts = Field(row, "content").array;
+  parts.push_back(Object({{"type", String("input_image")},
+                          {"file_id", String(id)},
+                          {"image_url", Json()},
+                          {"detail", String("low")}}));
+  parts.push_back(
+      Object({{"type", String("input_image")},
+              {"file_id", Json()},
+              {"image_url", String("data:image/png;base64," + encoded)},
+              {"detail", String("low")}}));
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(request, f.config, Access(), 42)));
+  std::string uploaded = "messages[0].content[2].image_url";
+  std::string inlined = "messages[0].content[3].image_url";
+  ResponsesInputErrorParam(run.Generation().input, &uploaded);
+  ResponsesInputErrorParam(run.Generation().input, &inlined);
+  Q4T_CHECK(inlined == "input[0].content[2].image_url");
+  Q4T_CHECK(uploaded == "input[0].content[1]");
   return true;
 }
 
