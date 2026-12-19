@@ -324,7 +324,10 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 独立包 `785384c9bdce` 提供 [Chat 按键创建和只查询](evidence/serve-chat-receipt-client-20261217/README.md)。Python 标准库客户端和两版 Node SDK 共回放 102 组，24 组成功，9 组保留未知，69 组拒绝，无自动重发。依赖支持创建回执的服务。设备 rev792 尚无此能力。持久任务从 #740 至 #760 的共同运行版本升级后，四种状态保持原状，无重复工具读取。
 
-复用 [Responses 助理历史](evidence/serve-history-text-metadata-20261217/README.md)时，数字字段还受整数、字节或文本范围约束。静态声明不能比较给定范围与本段原文长度，服务端在写入和复用时执行该检查。
+复用 [Responses 助理历史](evidence/serve-history-text-metadata-20261217/README.md)时，数字字段还受整数、字节或文本范围约束。
+从完整源码使用[发送前校验器](APPLICATION_SERVICE.md#responses-的历史消息与引用)可检查单个片段的引用范围。
+[六版 SDK 读回再提交](evidence/serve-history-citations-20261219/README.md)均保留原消息。
+SDK 和通用 JSON Schema 工具不会自动执行此扩展。服务端仍在写入和复用时独立核对。
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。六版 SDK 各端共 210 组对照，旧包误收的 130 组冲突均被拒绝，另 470 组取消和查询与先前一致。L1 通过。设备仍为 rev792。
 

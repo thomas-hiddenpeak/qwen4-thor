@@ -749,6 +749,7 @@ def schema(graph):
     error_rule = dict(error=input_call['properties']['error'], stored=False)
     definitions['compact_replay_input']['x-q4t-sealed-mcp-errors'] = error_rule
     for name in ('response_create', 'response_compact', 'input_tokens_request'):
+        root(name)['x-q4t-history-citations'] = 'input'
         properties = root(name)['properties']
         original = definitions[properties['input']['$ref'].rsplit('/', 1)[1]]
         definitions[name + '_replay_input'] = dict(
@@ -912,6 +913,8 @@ def schema(graph):
     root('conversation_create')['properties']['items'] = nullable(copy.deepcopy(batch))
     root('conversation_create')['x-q4t-conversation-tools'] = 'create'
     create['x-q4t-conversation-tools'] = 'append'
+    for name in ('conversation_create', 'conversation_items_create'):
+        root(name)['x-q4t-history-citations'] = 'items'
     for name in ('conversation_create', 'conversation_update'):
         root(name)['properties']['metadata'] = copy.deepcopy(request['properties']['metadata'])
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),

@@ -17,7 +17,8 @@
 | [#886 托管检索和执行记录](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/886) | A07、A08、A11、A12、Q01。[1,620 组 L1 对照](evidence/serve-mcp-interrupted-20261219/README.md)核对已见结果和游标，与 #884 共用读取器和取包渠道 | 离线复查约 1 分钟 |
 | [#887 两轮项目查询](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/887) | A07、A12、Q01。[同步 Python 示例 L1](evidence/serve-project-lookup-client-20261219/README.md)核对单次请求、断线续读及实际取包路径。需完整源码，独立包可提供读取器，设备内旧版缺少跳转保护 | 离线复查约 1 分钟 |
 | [#889 项目查询的回归选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/889) | A07、A12、Q01。[L1 选择器](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)覆盖读取器、只读对账、项目资料和固定样本。四个真实变更复核选项，三套离线测试按需执行 | 本地复查约 1 分钟 |
-| Responses 多轮消息与工具结果 | A01、A07、A12。优先核对用 SDK 读到的嵌套消息和工具结果再次作为输入时的身份、字段和空值。依赖已归档投影与本地 SDK，L1 验证差异，影响原生服务状态时另做 L2 | 首轮约 1 小时 |
+| [#891 Responses 历史引用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/891) | A01、A07、A08、A12、Q01。[L1 五个入口](evidence/serve-history-citations-20261219/README.md)核对六版 SDK 读回再提交、文本引用范围及多代理结果。需完整源码和配套校验器 | 离线复查约 1 分钟 |
+| Responses 跨轮工具结果与已存投影 | A01、A07、A08、A12。核对查询和再次提交时的调用归属、可选字段和空值。依赖已归档投影与本地 SDK，L1 验证差异，影响原生状态时另做 L2 | 首轮约 1 小时 |
 | [#862 贡献、独立审查与交接](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/862) | [L1 已合入](../CONTRIBUTING.md)，已随 #863 核对独立审查、交接和交付渠道 | 首轮完成 |
 | [#863 Responses beta 断线恢复](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/863) | A07、A08、A12、Q01。[Python 同步 L2 已验](evidence/serve-beta-live-20261219/README.md)，须使用对应独立客户端。其他组合按原证据 | 实际 GPU 租约约 43 秒 |
 | [#864 单次写入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/864) | A07、A08、A12、Q01。[L1 已核对 20 个方法与六版 SDK](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。上传创建回执仍待综合发行 | 首轮完成，复查约 1 分钟 |

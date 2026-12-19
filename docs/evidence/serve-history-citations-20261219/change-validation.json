@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "scope": "Responses request validators for per-part citation ranges in assistant history and multi-agent outputs. Paired local contracts on 26 examples, synchronous Python and Node SDK message round trips, current native item comparison only. No storage, inference or service changes.",
+  "inputs": {
+    "docs/evidence/serve-history-text-metadata-20261217/cases.py": "743b45bef8d35f6a2d19707a3bf617e75352685097e77f8f7021eadd6d5428de",
+    "docs/evidence/serve-input-tokens-cpu-20261110/application-types.json": "3b628c3b6ffd745ccbece4716215b35962f6ee22a34ed88e330f77eeafca3c75",
+    "docs/serve-application-v1.schema.json": "3adfd040f35a47de7cfb232bdaafb18172c9590938d11672df57b97459c66be0",
+    "docs/serve-openapi-bundle-v1.json": "b0dd926b9c6bdb54e2612946ba161d822206b9cf12671be60ce56c37618f4db4",
+    "cmake/ChatProtocolIdentity.cmake": "42618041f57f26631ee25de567be6d15f3b128d56cf740dd5b1fd13e2db0541c",
+    "include/q4t/server/responses_item_shape.h": "6377ac88a13c73c6c2c4dd5b78d3cfd5db4720859c466df14c416363eafafa44",
+    "src/server/contracts/openai_item_types_v1.json": "51ae920300a291a024c7ad404506ce2674e7a25723983d42c5588ba10d224e99",
+    "src/server/contracts/openai_multi_agent_types_v1.json": "2c07ee92deacfb8c247d6fdd48f6eed1b073c75235065eb6ded5ca23f82f19e6",
+    "tools/ci/responses_item_contract.py": "4c80211835a9dfdcfbc905628097d400e467d0f20150a0b8f92b9d3bf7d0b177",
+    "tools/serve_protocol/requirements-schema.txt": "235733b35169d03f7a526218d79858265bf248012c81e84ab5c58e1dab4f2187",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759",
+    "tools/serve_protocol/check_contract.py": "37a506faab0fd1218b2d394225538000eca43b672e22d56620ed3b509089de5f",
+    "tools/serve_protocol/test_generation_schema.py": "22bf797e926f6bbd5f7d8a1b6fa4fcc50606fc162103b7913199b375d5c94f11",
+    "tools/serve_responses/build_contract.py": "17d861adbe93e6156880e52f6d17272ee34ae437ae49e84e77519f5031b4d662",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "src/trace/sha256.cpp": "bd5e9f506e90574710cda42adb82efa1e8a32121b3f28b9dbb517633b6de1da7",
+    "src/server/responses_item_shape.cpp": "80c147ede29ee2f930ba22de25868860fda763890e7679ee2183c7ee266065cb",
+    "src/server/input_contract.cpp": "36c51d8c5bd93f77dc238382ea9143d97b9434602ca6ff8a1b3608049f61c4c4",
+    "src/server/mcp_content.cpp": "421599723f7af3d2c805e407803e44926777c666c77b372f9920343f211d3965",
+    "src/server/completion_response.cpp": "786da208679835dd8ade51f093c1b308dab589d737195d2fc0079006636b3d22",
+    "src/server/output_schema.cpp": "f74cd72e27af2095859c1d6f2f2eb51ab2d8d6317f268c15de571c70fba0a358",
+    "src/server/schema_decimal.cpp": "3931972b1ecfd38b0574c6794f447f6b05d1ef78d65e0f73a61eabcb1c2dee2f",
+    "src/server/http_response.cpp": "276999234d0eb6c2cc5738adc1b6562a8b3538c5c91ee7a462a53265ef648776"
+  },
+  "artifacts": {
+    "docs/evidence/serve-history-citations-20261219/README.md": "9d6532105e157123b4c7dd395d8f7958ab9ce263c536584fbea0e278a02cfb5d",
+    "docs/evidence/serve-history-citations-20261219/capture.py": "e47ea9d3fbac7452f78deb370f90bf4dd8ec8ef6a1aa6fe9c1e5c9a4e34f730b",
+    "docs/evidence/serve-history-citations-20261219/node_sdk.mjs": "d83fc31d4bdc617aa1c949e8a0e5f1e4445cbe07520d13fa6774585e088e8829",
+    "docs/evidence/serve-history-citations-20261219/observations.json.gz": "0529ff0e1f0dcaa6aafa59f7559cb33a7cd18d97c2ad25bab7e2aeb6139dabc5",
+    "docs/evidence/serve-history-citations-20261219/probe.cpp": "905f2a35271940a02259e231b0ecf554b6eaf6cc8728317591bf906c88f8a6b4",
+    "docs/evidence/serve-history-citations-20261219/python_sdk.py": "ee819f970e108160b724355c1cfc4c0542dfb87f09219cf33a948c913f07337b",
+    "docs/evidence/serve-history-citations-20261219/verify.py": "5906fcf9411126354894852e1d9f4f459c3a0aa802b7242ada41e6997cc11fe8"
+  },
+  "verify": "docs/evidence/serve-history-citations-20261219/verify.py"
+}

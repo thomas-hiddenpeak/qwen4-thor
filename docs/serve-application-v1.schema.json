@@ -9199,6 +9199,7 @@
       },
       "required": [],
       "additionalProperties": false,
+      "x-q4t-history-citations": "input",
       "dependentRequired": {
         "request_id": [
           "cancel_token"
@@ -15832,7 +15833,8 @@
       },
       "required": [],
       "additionalProperties": false,
-      "x-q4t-conversation-tools": "create"
+      "x-q4t-conversation-tools": "create",
+      "x-q4t-history-citations": "items"
     },
     "1142": {
       "anyOf": [
@@ -16049,7 +16051,8 @@
         "items"
       ],
       "additionalProperties": false,
-      "x-q4t-conversation-tools": "append"
+      "x-q4t-conversation-tools": "append",
+      "x-q4t-history-citations": "items"
     },
     "1149": {
       "type": "object",
@@ -16107,7 +16110,8 @@
       "required": [
         "model"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-history-citations": "input"
     },
     "1151": {
       "anyOf": [
@@ -16621,6 +16625,7 @@
       },
       "required": [],
       "additionalProperties": false,
+      "x-q4t-history-citations": "input",
       "allOf": [
         {
           "not": {
@@ -77904,6 +77909,7 @@
       },
       "required": [],
       "additionalProperties": false,
+      "x-q4t-history-citations": "input",
       "dependentRequired": {
         "request_id": [
           "cancel_token"
@@ -78106,7 +78112,8 @@
       "required": [
         "model"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-q4t-history-citations": "input"
     },
     "agent_history_input_tokens_request": {
       "type": "object",
@@ -78238,6 +78245,7 @@
       },
       "required": [],
       "additionalProperties": false,
+      "x-q4t-history-citations": "input",
       "allOf": [
         {
           "not": {
