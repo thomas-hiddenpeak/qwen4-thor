@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) 时，逐项比对带审批的续答原文、执行结果和目标服务。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) 时，自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) | 逐项比对带审批的续答原文、执行结果和目标服务。 |
 | [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) | 手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。 |
 | [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) | 按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。 |
 | [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) | 查回前核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。 |
@@ -937,7 +938,11 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。61 项 L1 回归及四版 SDK 共 272 组模拟传输通过，含取消、超时和旧标识。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
 
-[新版整轮读取](evidence/serve-chat-stored-presence-20261220/README.md)保留助手带调用、拒答字符串或音频引用时合法省略正文的行为。仅有推理或空工具列表时需保留 `content` 字段，可以显式传 null。旧式函数结果同样需要这一字段。回退到 `2f7e96524458` 时应用需先核实原请求的字段是否齐全。
+[已存 Chat 整轮恢复](evidence/serve-chat-stored-turn-wire-20261221/README.md)在返回续答消息前核对原件。
+请用[原请求及历史标识](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。没有 `messages` 和 `prompt` 时，须在首次 GET 前提供可信的历史标识。
+Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Python 与 Node 入口。单独查详情和列表仍可用。
+
+[原始正文检查](evidence/serve-chat-stored-presence-20261220/README.md)保留助手带调用、拒答字符串或音频引用时合法省略正文的行为。仅有推理或空工具列表时需保留 `content` 字段，可以显式传 null。旧式函数结果同样需要这一字段。回退到 `2f7e96524458` 时应用需先核实原请求的字段是否齐全。
 
 独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。当原请求带 `messages` 或 `prompt` 时，客户端自动校验条数和逐条内容。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
 

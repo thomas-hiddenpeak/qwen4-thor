@@ -1354,8 +1354,8 @@ function assistantReference(msg) {
   return msg;
 }
 
-// Operate on a private copy. Validate saved replies before dropping their data.
-function projectSavedHistory(history) {
+// Keep original field presence until the saved request has been compared.
+function checkSavedHistory(history, storedInput = false) {
   for (const msg of history) {
     if (msg?.annotations != null) {
       requireValue(msg.role === 'assistant', 'citations require an assistant');
@@ -1366,10 +1366,21 @@ function projectSavedHistory(history) {
     if (audio != null) {
       if (object(audio) && Object.keys(audio).length === 1 && Object.hasOwn(audio, 'id'))
         audioIdentity('id', audio.id);
-      else audioMessage(audio);
+      else {
+        requireValue(!storedInput, 'invalid stored audio reference');
+        audioMessage(audio);
+      }
     }
-    assistantReference(msg);
   }
+}
+
+function projectSavedHistory(history) {
+  checkSavedHistory(history);
+  return projectAssistants(history);
+}
+
+function projectAssistants(history) {
+  for (const msg of history) if (msg?.role === 'assistant') assistantReference(msg);
   return history;
 }
 
@@ -1841,7 +1852,7 @@ function checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure) {
 }
 
 // Operate on the request snapshot before any asynchronous transport callback.
-function storedTurnInputs(request, count) {
+function storedTurnInputs(request, count, expectedHistoryId) {
   requireValue(object(request), 'expected the original stored Chat request');
   let source;
   if (Object.hasOwn(request, 'prompt')) {
@@ -1849,7 +1860,11 @@ function storedTurnInputs(request, count) {
       'invalid stored Chat prompt');
     source = [{ role: 'user', content: request.prompt }];
   } else if (Object.hasOwn(request, 'messages')) source = request.messages;
-  else return undefined; // Receipt-only callers can still bind by history ID.
+  else {
+    // A detail read after replacement cannot prove the original identity.
+    requireValue(expectedHistoryId != null, 'stored Chat needs original input or history ID');
+    return undefined;
+  }
   requireValue(Array.isArray(source) && source.length && source.length <= 4096 &&
     (count === undefined || count === source.length), 'invalid stored Chat input count');
   for (const msg of source) {
@@ -1873,7 +1888,8 @@ function storedTurnInputs(request, count) {
         delete msg.refusal;
     }
   }
-  return projectSavedHistory(source);
+  checkSavedHistory(source, true);
+  return source;
 }
 
 function checkHistoryId(value) {
@@ -1971,7 +1987,7 @@ class StoredMessages {
       requireValue(this.fileSources <= 32, 'too many stored file sources');
       requireValue(this.audioParts <= 8, 'too many stored audio parts');
       requireValue(this.visualItems <= 8, 'too many stored visual items');
-      projectSavedHistory([msg]);
+      checkSavedHistory([msg], true);
       this.messages.push(msg);
     }
     this.more = page.has_more;
@@ -1979,11 +1995,13 @@ class StoredMessages {
     requireValue(!this.more || this.messages.length < max, 'unexpected next page');
   }
 
-  finish() {
+  finish(inputs) {
     requireValue(!this.more && (this.expected === undefined || this.messages.length === this.expected),
       'incomplete stored Chat history');
     checkStoredTurns(this.messages);
-    return this.messages;
+    // Both trees are bounded. Projecting first would erase nulls and empty legacy call lists.
+    requireValue(!inputs || sameJsonValue(inputs, this.messages, () => {}), 'stored Chat input mismatch');
+    return projectAssistants(this.messages);
   }
 }
 
@@ -2323,20 +2341,22 @@ export class ChatClient {
     const timeout = AbortSignal.timeout(this.timeoutMs);
     const total = signal ? AbortSignal.any([timeout, signal]) : timeout;
     const request = clone(input);
-    const inputs = storedTurnInputs(request, expectedCount);
+    const inputs = storedTurnInputs(request, expectedCount, expectedHistoryId);
     if (inputs) expectedCount = inputs.length;
     const completion = await this.#storedCompletion(completionId, request,
       { signal: total, preserveToolArguments, receivedSse, expectedHistoryId });
     const historyId = checkHistoryId(completion.headers['x-q4t-chat-history']);
-    const messages = await this.storedMessages(completionId,
-      { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId });
-    // Both trees are already bounded by the request and page parsers.
-    requireValue(!inputs || sameJsonValue(inputs, messages, () => {}), 'stored Chat input mismatch');
+    const messages = await this.#storedMessages(completionId,
+      { pageSize, expectedCount, signal: total, shrinkOnPressure, expectedHistoryId: historyId }, inputs);
     return { completion, messages, historyId };
   }
 
-  async storedMessages(completionId, { pageSize = 100, expectedCount, signal,
-    shrinkOnPressure = false, requireHistoryId = false, expectedHistoryId } = {}) {
+  async storedMessages(completionId, options = {}) {
+    return this.#storedMessages(completionId, options);
+  }
+
+  async #storedMessages(completionId, { pageSize = 100, expectedCount, signal,
+    shrinkOnPressure = false, requireHistoryId = false, expectedHistoryId }, inputs) {
     const history = new StoredMessages(completionId, expectedCount, expectedHistoryId);
     requireValue(typeof requireHistoryId === 'boolean', 'requireHistoryId must be boolean');
     checkHistoryOptions(pageSize, expectedCount, shrinkOnPressure);
@@ -2368,7 +2388,7 @@ export class ChatClient {
       requireValue(isDeepStrictEqual(response.value.body, JSON.parse(source)), 'SDK/wire stored Chat page differs');
       history.add(page, pageSize);
     }
-    return history.finish();
+    return history.finish(inputs);
   }
 
   async models(options) {

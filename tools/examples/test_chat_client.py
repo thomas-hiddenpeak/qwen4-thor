@@ -152,14 +152,15 @@ class StoredChatRecovery(unittest.TestCase):
                     response.headers["X-Q4T-Chat-History"] = header
                 replies.append(response)
             with self.subTest(tags=tags, expected=expected), patch.object(agent, "_open", side_effect=replies) as send:
+                request = body if expected else dict(body, messages=original)
                 if tags == [tag, tag, tag]:
-                    turn = agent.stored_turn(cid, body, expected_history_id=expected)
+                    turn = agent.stored_turn(cid, request, expected_history_id=expected)
                     self.assertEqual(turn["completion"].message, MESSAGE)
                     self.assertEqual(turn["messages"], original)
                     self.assertEqual(turn["history_id"], tag)
                 else:
                     with self.assertRaises(client.ProtocolError):
-                        agent.stored_turn(cid, body, expected_history_id=expected)
+                        agent.stored_turn(cid, request, expected_history_id=expected)
                 self.assertEqual(send.call_count, calls)
                 for i, call in enumerate(send.call_args_list):
                     request = call.args[0]
@@ -167,6 +168,8 @@ class StoredChatRecovery(unittest.TestCase):
                     query = parse_qs(urlsplit(request.full_url).query)
                     self.assertEqual(query.get("q4t_history_id"), [tag] if expected or i else None)
         with patch.object(agent, "_open") as send:
+            with self.assertRaisesRegex(client.ProtocolError, "original input or history ID"):
+                agent.stored_turn(cid, body, expected_count=len(original))
             for options in (dict(expected_history_id="bad"), dict(page_size=0),
                             dict(expected_count=True), dict(shrink_on_pressure=1)):
                 with self.assertRaises(client.ProtocolError):
@@ -245,6 +248,24 @@ class StoredChatRecovery(unittest.TestCase):
         saved = deepcopy(source)
         self.assertEqual(read(pages, dict(messages=source))["messages"], original)
         self.assertEqual(source, saved)
+        for fields in (dict(tool_calls=None), dict(reasoning="R", reasoning_content=None),
+                       dict(reasoning_content="R", reasoning=None)):
+            wire = deepcopy(pages)
+            wire[0]["data"][1].update(fields)
+            exact = deepcopy(original)
+            exact[1].update(fields)
+            normalized = deepcopy(exact)
+            normalized[1] = {k: v for k, v in exact[1].items() if v is not None}
+            self.assertEqual(read(wire, dict(messages=exact))["messages"], normalized)
+            with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
+                read(wire, dict(messages=normalized))
+            with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
+                read(pages, dict(messages=exact))
+        full = dict(id="audio_example", expires_at=42, data="AQ==", transcript="hi")
+        with patch.object(agent, "_open") as send:
+            with self.assertRaisesRegex(client.ProtocolError, "audio reference"):
+                agent.stored_turn(cid, dict(body, messages=[dict(role="assistant", audio=full)]))
+            send.assert_not_called()
         source[4]["content"] = "different result"
         with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
             read(pages, dict(messages=source), lambda: source[4].update(original[4]))

@@ -86,7 +86,12 @@ test('storedTurn checks the detail identity before delivering any messages', asy
         return Response.json(i ? pages[i - 1] : { ...jsonResponse(), id }, {
           headers: tags[i] ? { 'X-Q4T-Chat-History': tags[i] } : {} });
       } });
-    const turn = api.storedTurn(id, input, { expectedHistoryId });
+    const partial = { ...input };
+    delete partial.messages;
+    await assert.rejects(api.storedTurn(id, partial, { expectedCount: source.length }),
+      /original input or history ID/);
+    assert.equal(paths.length, 0);
+    const turn = api.storedTurn(id, expectedHistoryId ? partial : input, { expectedHistoryId });
     if (ok) {
       const { completion, messages, historyId } = await turn;
       assert.equal(completion.message.content, '中文710003');
@@ -153,6 +158,21 @@ test('storedTurn checks input identity and exact arguments before returning the 
   const saved = structuredClone(messages);
   assert.deepEqual((await read(pages, { messages })).messages, source);
   assert.deepEqual(messages, saved);
+  for (const change of [{ tool_calls: null }, { reasoning: 'R', reasoning_content: null },
+    { reasoning_content: 'R', reasoning: null }]) {
+    const wire = structuredClone(pages), exact = structuredClone(source);
+    Object.assign(wire[0].data[1], change);
+    Object.assign(exact[1], change);
+    const normalized = structuredClone(exact);
+    for (const [key, value] of Object.entries(change)) if (value === null) delete normalized[1][key];
+    assert.deepEqual((await read(wire, { messages: exact })).messages, normalized);
+    await assert.rejects(read(wire, { messages: normalized }), /input mismatch/);
+    await assert.rejects(read(pages, { messages: exact }), /input mismatch/);
+  }
+  const before = calls;
+  const audio = { id: 'audio_example', expires_at: 42, data: 'AQ==', transcript: 'hi' };
+  await assert.rejects(read([], { messages: [{ role: 'assistant', audio }] }), /audio reference/);
+  assert.equal(calls, before);
   messages[4].content = 'different result';
   await assert.rejects(read(pages, { messages }, () => { messages[4].content = source[4].content; }),
     /input mismatch/);

@@ -117,6 +117,28 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'input mismatch'):
             self.turn(dict(self.stored, messages=[dict(role='user', content='different record')]))
 
+    def test_turn_compares_wire_fields_before_projecting_messages(self):
+        detail, _ = self.setup_detail()
+        partial = dict(self.stored)
+        del partial['messages']
+        with self.assertRaisesRegex(ValueError, 'original input or history ID'):
+            self.turn(partial, expected_count=1)
+        detail.assert_not_called()
+        self.assertEqual(self.turn(partial, expected_history_id=self.turn_tag)['messages'], self.stored['messages'])
+        fn = dict(name='lookup', arguments='{}')
+        messages = [dict(role='assistant', function_call=fn, tool_calls=[], content=None),
+                    dict(role='function', name='lookup', content='done')]
+        self.response.content = self.page(0, *messages)
+        request = dict(self.stored, messages=messages)
+        self.assertNotIn('tool_calls', self.turn(request)['messages'][0])
+        self.assertEqual(messages[0]['tool_calls'], [])
+        messages[0]['tool_calls'] = None
+        with self.assertRaisesRegex(ValueError, 'input mismatch'):
+            self.turn(request)
+        del messages[0]['tool_calls']
+        with self.assertRaisesRegex(ValueError, 'input mismatch'):
+            self.turn(request)
+
     def test_turn_rejects_invalid_options_and_bad_stream_prefix_before_get(self):
         detail, _ = self.setup_detail()
         for opts in [dict(timeout=t) for t in (False, 0, -1, float('nan'), float('inf'))] + [
