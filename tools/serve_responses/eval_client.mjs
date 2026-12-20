@@ -134,7 +134,86 @@ function checkedResource(kind, value) {
 
 export async function readEvalResource(kind, request) {
   const response = await request.asResponse();
-  return checkedResource(kind, await response.json());
+  // Creation, unlike a GET or a marked lookup, may return 201.
+  const opts = (await request.responsePromise)?.options;
+  const method = String(opts?.method ?? '').toUpperCase();
+  const path = opts?.path?.split('?')[0].replace(/\/+$/, '');
+  const create = method === 'POST' && !opts.body?.q4t_replay_only &&
+    (kind === 'eval' && path === '/evals' || kind === 'eval.run' && /^\/evals\/[^/]+\/runs$/.test(path));
+  const resource = checkedResource(kind, await readEvalJSON(response, false, create));
+  if (path && (method === 'GET' || method === 'POST')) {
+    // The older SDK omits /cancel. Both routes identify the same run.
+    const target = method === 'POST' && kind === 'eval.run' ? path.replace(/\/cancel$/, '') : path;
+    if (!create) expect(decodeURIComponent(target.split('/').at(-1)) === resource.id, 'id');
+    const parents = requestedParent({pathname:create ? target : target.slice(0, target.lastIndexOf('/'))});
+    if (parents) expect(JSON.stringify(parentIds(kind, resource)) === JSON.stringify(parents), 'parent');
+  }
+  return resource;
+}
+
+// A marked lookup always returns 200, including for a creation whose
+// original success status was 201. Inspect bytes before duplicate fields
+// or rounded counts can disappear in response.json().
+async function readEvalJSON(response, page = false, created = false) {
+  const h = response.headers, media = h.get('content-type') ?? '';
+  const length = h.get('content-length'), transfer = h.get('transfer-encoding');
+  const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(x => x.trim());
+  if ((response.status !== 200 && !(created && response.status === 201)) ||
+      h.has('content-range') || media.includes(',') ||
+      media.split(';')[0].trim().toLowerCase() !== 'application/json' ||
+      (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
+      coding.some(v => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(v)) ||
+      (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) {
+    await response.body?.cancel().catch(() => {});
+    expect(false, 'headers');
+  }
+  const bytes = await response.arrayBuffer();
+  if (length !== null && coding.every(v => v === 'identity'))
+    expect(length.replace(/^0+/, '') === String(bytes.byteLength), 'length');
+  const invalid = new WeakMap();
+  let fields = 0, quoted = false, text, data;
+  try {
+    text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+    data = JSON.parse(text, function (key, value, context) {
+      if (record(value)) fields += Object.keys(value).length;
+      // Match Python's exact integer fields. Do not impose token-counter
+      // constraints on arbitrary fields in the dataset or grading criteria.
+      if (Number.isSafeInteger(value) && !/^-?[0-9]+$/.test(context?.source ?? '')) {
+        if (!invalid.has(this)) invalid.set(this, new Set());
+        invalid.get(this).add(key);
+      }
+      return value;
+    });
+  } catch {
+    throw new TypeError('Invalid Evals response field JSON');
+  }
+  for (let i = 0; i < text.length; ++i) {
+    if (quoted && text[i] === '\\') ++i;
+    else if (text[i] === '"') quoted = !quoted;
+    else if (!quoted && text[i] === ':') --fields;
+  }
+  expect(!fields && record(data), 'unique object');
+  const exact = (item, keys) => {
+    for (const key of keys) expect(!invalid.get(item)?.has(key), key);
+  };
+  const items = page ? data.data : [data];
+  expect(Array.isArray(items), 'data');
+  for (const item of items) {
+    expect(record(item), 'data');
+    exact(item, ['created_at']);
+    expect(isCount(item.created_at), 'created_at');
+    if (item.object === 'eval.run.output_item') {
+      exact(item, ['datasource_item_id']);
+      expect(isCount(item.datasource_item_id), 'datasource_item_id');
+    }
+    if (item.object !== 'eval.run') continue;
+    exact(item.result_counts, ['total', 'passed', 'failed', 'errored']);
+    if (Array.isArray(item.per_model_usage))
+      for (const row of item.per_model_usage) exact(row, ['invocation_count', ...tokenCounts]);
+    if (Array.isArray(item.per_testing_criteria_results))
+      for (const row of item.per_testing_criteria_results) exact(row, ['passed', 'failed']);
+  }
+  return data;
 }
 
 // Only a marked lookup may leave this helper, including on legacy SDKs.
@@ -165,11 +244,15 @@ export async function recoverEvalWrite(client, target, request, {key, capabiliti
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(client.fetchOptions ?? {}, key))) {
     throw new TypeError('Unexpected SDK override on Evals lookup');
   }
-  const call = client.post(path, {
+  const options = {
     headers: {'Idempotency-Key': key}, maxRetries: 0, signal, fetchOptions: {redirect: 'error'},
     body: {...original, q4t_replay_only: true},
-  });
-  const result = await readEvalResource(runs ? 'eval.run' : 'eval', call);
+  };
+  // A workload-identity 401 replay has a separate retry budget.
+  if (client._workloadIdentityAuth != null)
+    options.__metadata = {workloadIdentityTokenRefreshed:true};
+  const response = await client.post(path, options).asResponse();
+  const result = checkedResource(runs ? 'eval.run' : 'eval', await readEvalJSON(response));
   if (runs) {
     expect(/^evalrun_[a-zA-Z0-9_-]{1,120}$/.test(result.id), 'id');
     expect(result.eval_id === parent, 'eval_id');
@@ -213,17 +296,27 @@ function bindParent(history, parent) {
 
 async function checkedPage(kind, request, history) {
   const response = await request.asResponse();
-  const page = await response.json();
+  const page = await readEvalJSON(response, true);
   expect(record(page) && page.object === 'list', 'object');
   expect(Array.isArray(page.data), 'data');
   expect(typeof page.has_more === 'boolean', 'has_more');
   // Bind an explicit scope, the actual URL (when exposed by fetch), and the
   // records to the same collection for the lifetime of this traversal.
+  const options = (await request.responsePromise)?.options;
+  const original = options?.path && requestedParent({pathname:options.path.split('?')[0]});
+  if (original) bindParent(history, original);
   const url = response.url ? new URL(response.url) : undefined;
   const requested = requestedParent(url);
   if (requested) bindParent(history, requested);
-  const after = url?.searchParams.get('after');
-  if (url && history.after) expect(after === history.after, 'after');
+  const cursor = options?.query?.after;
+  const returned = url?.searchParams.getAll('after');
+  if (cursor != null) expect(isString(cursor), 'after');
+  if (returned) {
+    expect(returned.length <= 1, 'after');
+    if (cursor != null) expect(returned[0] === cursor, 'after');
+  }
+  const after = cursor ?? returned?.[0];
+  if ((url || original) && history.after) expect(after === history.after, 'after');
   const {seen} = history;
   if (after) seen.add(after);
   for (const item of page.data) {

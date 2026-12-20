@@ -1,6 +1,10 @@
 """Strict Evals resources and cursor pages for the OpenAI Python SDK."""
+from collections.abc import Mapping
 from copy import deepcopy
+from functools import partial
+from inspect import isawaitable
 from itertools import islice
+import json
 from math import isfinite
 import re
 from threading import Lock
@@ -190,8 +194,9 @@ def _lookup(target, request, key, capabilities):
         raise ValueError("Evals write lookup is unavailable")
     # Use the SDK's JSON transport directly. Named create methods can drop
     # extensions or translate fields before constructing their request body.
+    headers = {"Idempotency-Key": key, "X-Stainless-Raw-Response": "true"}
     options = dict(cast_to=object, body=dict(deepcopy(request), q4t_replay_only=True),
-                   options={"headers": {"Idempotency-Key": key}, "follow_redirects": False})
+                   options={"headers": headers, "follow_redirects": False})
     return options, parent, runs is not None
 
 
@@ -209,24 +214,128 @@ def _recovered(value, parent, run):
 
 def _receipt_client(client):
     lookup = client.with_options(max_retries=0)
-    if ("?" in str(lookup.base_url) or "#" in str(lookup.base_url) or lookup.default_query
+    if (lookup is client or "?" in str(lookup.base_url) or "#" in str(lookup.base_url) or lookup.default_query
             or getattr(lookup._client, "params", None)):
         raise ValueError("Unexpected SDK query on Evals lookup")
+    # A workload identity has an independent allowance for a second POST
+    # after a 401. Consume only that allowance on the disposable SDK copy.
+    if getattr(lookup, "_workload_identity_auth", None) is not None:
+        send = getattr(lookup, "_send_with_auth_retry", None)
+        if not callable(send):
+            raise ValueError("Cannot disable SDK authentication replay")
+        lookup._send_with_auth_retry = partial(send, retried=True)
     return lookup
+
+
+def _read_json(raw, *, page=False):
+    wire = raw.http_response
+    h = wire.headers
+    media = h.get("content-type", "")
+    length, transfer = h.get("content-length"), h.get("transfer-encoding")
+    coding = [v.strip().lower() for v in h.get("content-encoding", "identity").split(",")]
+    if (wire.status_code != 200 or "content-range" in h or "," in media
+            or media.partition(";")[0].strip().lower() != "application/json"
+            or (transfer is not None and (length is not None or transfer.strip().lower() != "chunked"))
+            or any(v not in ("gzip", "x-gzip", "br", "deflate", "zstd", "identity") for v in coding)):
+        raise ValueError("Invalid Evals response headers")
+    if length is not None:
+        token = length.strip(" \t")
+        if (not re.fullmatch("[0-9]+", token) or not token.lstrip("0")
+                or (all(v == "identity" for v in coding) and token.lstrip("0") != str(len(wire.content)))):
+            raise ValueError("Invalid Evals response length")
+
+    def unique(pairs):
+        value = dict(pairs)
+        if len(value) != len(pairs):
+            raise ValueError("Duplicate Evals response field")
+        return value
+
+    def invalid(_):
+        raise ValueError("Invalid Evals JSON number")
+
+    try:
+        data = json.loads(wire.content.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid)
+    except RecursionError:
+        raise ValueError("Invalid Evals response JSON") from None
+    if not isinstance(data, dict):
+        raise ValueError("Invalid Evals response object")
+    items = data.get("data") if page else [data]
+    if not isinstance(items, list) or any(
+            not isinstance(item, dict) or not _counter(item.get("created_at")) for item in items):
+        raise ValueError("Invalid Evals response items or timestamps")
+    if any(item.get("object") == "eval.run.output_item" and not _counter(item.get("datasource_item_id"))
+           for item in items):
+        raise ValueError("Invalid Evals datasource_item_id")
+    return data
+
+
+def checked_eval_reads(client):
+    """Use this private view for SDK Evals GETs, including raw and subsequent pages.
+
+    Keep using raw.parse(to=EvalRun) or raw.parse(to=EvalPage[EvalRun]).
+    The SDK binds subsequent pages to this view. Close the original client.
+    """
+    scoped = _receipt_client(client)
+    # SDK copies can silently reset this option. In particular, a later
+    # page must not coerce a bad continuation flag into a valid one.
+    scoped._strict_response_validation = True
+    request = scoped.request
+
+    def get(cast_to, options, *args, **kwargs):
+        path = options.url
+        if (str(options.method).lower() != "get" or kwargs.get("stream")
+                or not isinstance(path, str) or not re.fullmatch(
+                    r"/evals(?:/[\w-]+(?:/runs(?:/[\w-]+(?:/output_items(?:/[\w-]+)?)?)?)?)?",
+                    path, flags=re.ASCII)):
+            raise ValueError("Expected a named Evals GET")
+        parts = path.strip("/").split("/")
+        page = len(parts) % 2 == 1
+        model = (EvalDefinition, EvalRun, EvalOutputItem)[(len(parts) - 1) // 2]
+        headers = dict(options.headers) if isinstance(options.headers, Mapping) else {}
+        raw_header = "X-Stainless-Raw-Response"
+        raw_values = [v for k, v in headers.items() if k.lower() == raw_header.lower()]
+        if raw_values and raw_values != ["true"]:
+            raise ValueError("Expected a non-streaming Evals read")
+        if not raw_values:
+            headers[raw_header] = "true"
+        options.headers = headers
+        options.max_retries = 0
+        options.follow_redirects = False
+
+        def checked(raw):
+            data = _read_json(raw, page=page)
+            if page and data.get("object") != "list":
+                raise ValueError("Expected an Evals page")
+            for item in data["data"] if page else [data]:
+                parsed = (model.model_validate(item, strict=True) if hasattr(pydantic, "model_validator")
+                          else model.parse_obj(item))
+                identifiers = (*_parent(parsed), parsed.id)
+                if (identifiers[:-1] if page else identifiers) != tuple(parts[1::2]):
+                    raise ValueError("Evals result does not belong to this request")
+            return raw if raw_values else raw.parse()
+
+        async def checked_async(result):
+            return checked(await result)
+
+        result = request(cast_to, options, *args, **kwargs)
+        return checked_async(result) if isawaitable(result) else checked(result)
+
+    scoped.request = get
+    return scoped
 
 
 def recover_eval_write(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Look up an original keyed POST once and return the current owned resource."""
     options, parent, run = _lookup(target, request, key, capabilities)
     value = _receipt_client(client).post(target[3:], **options)
-    return _recovered(value, parent, run)
+    return _recovered(_read_json(value), parent, run)
 
 
 async def recover_eval_write_async(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Async lookup with no automatic retry or fallback to the original mutation."""
     options, parent, run = _lookup(target, request, key, capabilities)
     value = await _receipt_client(client).post(target[3:], **options)
-    return _recovered(value, parent, run)
+    return _recovered(_read_json(value), parent, run)
 
 
 ItemT = TypeVar("ItemT", bound=EvalDefinition | EvalRun | EvalOutputItem)

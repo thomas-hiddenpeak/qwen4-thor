@@ -31,6 +31,7 @@ function actor(responses) {
     }
     assert.deepEqual([...url.searchParams].sort(), [...new URLSearchParams(row.query)].sort());
     sent++;
+    if (row.raw) return new Response(row.raw, {status: row.status, headers: {'content-type':'application/json'}});
     return Response.json(row.reply, {status: row.status});
   }});
 }
@@ -144,6 +145,31 @@ for (const [i, [kind, records]] of standalone.entries()) {
 }
 assert.deepEqual(mismatches, []);
 
+// A custom SDK transport can return a response with no final URL.
+// Retain the actual request cursor even when the caller omitted scope.after.
+const current = runs[0].id, parent = runs[0].eval_id;
+const cursorRequest = (data, suffix) => new OpenAI({
+  apiKey: 'offline', baseURL: 'http://localhost/v1', maxRetries: 0,
+  fetch: async input => {
+    const url = new URL(input);
+    assert.deepEqual(url.searchParams.getAll('after'), [current]);
+    const result = Response.json(pageOf(data));
+    if (suffix !== undefined) Object.defineProperty(result, 'url', {value:url.origin + url.pathname + suffix});
+    return result;
+  },
+}).evals.runs.list(parent, {after:current});
+const collection = {eval_id:parent};
+await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[0]]), collection), /last_id/);
+await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[1]]),
+  {...collection, after:runs[2].id}), /after/);
+for (const suffix of ['', '?after=other', '?after=' + current + '&after=other']) {
+  await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[1]], suffix), collection), /after/);
+}
+for (const suffix of [undefined, '?after=' + current]) {
+  assert.deepEqual(await readEvalPage('eval.run', cursorRequest([runs[1]], suffix), collection),
+    pageOf([runs[1]]));
+}
+
 // SDK-compatible fetch responses with and without a final URL.
 const runRequest = (data, more, suffix) => ({asResponse: async () => {
   const response = Response.json(pageOf(data, more));
@@ -225,7 +251,29 @@ for (const status of [409, 503]) {
   await assert.rejects(recover(error), e => e.status === status);
 }
 assert.equal(sent - beforeLookup, 7);
-console.log(JSON.stringify({version, calls: sent, write_lookups: sent - beforeLookup, verified_pages: actual.length,
+const beforeWire = sent;
+for (const row of writes) await assert.rejects(recover({...row, status: 201}), /headers/);
+const edit = writes[1], cancel = rows.filter(r => r.method === 'POST').at(-1);
+for (const [row, kind, issue] of [
+  [edit, 'eval', sdk => sdk.evals.update(edit.reply.id, {})],
+  [cancel, 'eval.run', sdk => sdk.evals.runs.cancel(cancel.reply.id, {eval_id:cancel.reply.eval_id})],
+]) {
+  assert.deepEqual(await readEvalResource(kind, issue(actor([row]))), row.reply);
+  await assert.rejects(readEvalResource(kind, issue(actor([{...row, status:201}]))), /headers/);
+  const reply = {...row.reply, id:row.reply.id + '_different'};
+  await assert.rejects(readEvalResource(kind, issue(actor([{...row, reply}]))), /field id/);
+}
+for (const bad of [{status: 206}, {raw: '{"first_id":null,' + JSON.stringify(pages[1].reply).slice(1)}]) {
+  const reads = actor([pages[0], {...pages[1], ...bad}, pages[1]]).evals.runs.outputItems;
+  const list = after => reads.list(item.run_id, {...opts, after});
+  const iterator = iterEvalPages('eval.run.output_item', list);
+  const first = (await iterator.next()).value;
+  await assert.rejects(iterator.next(), TypeError);
+  assert.deepEqual(await readEvalPage('eval.run.output_item', list(first.last_id), first.last_id), pages[1].reply);
+}
+assert.equal(sent - beforeWire, 15);
+console.log(JSON.stringify({version, calls: sent, write_lookups: beforeWire - beforeLookup, verified_pages: actual.length,
+  checked_wire: sent - beforeWire,
   identity_scenarios: cases.length + standalone.length,
   independent_iterators: branches.length, bound_run_requests: true, explicit_scope: true,
   malformed_pages: invalid.length, malformed_posts: 4, repeated_cursor: true, foreign_status: 404}));

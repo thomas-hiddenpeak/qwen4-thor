@@ -38125,6 +38125,27 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "eval_wire": {
+          "level": 1,
+          "evidence": "evidence/serve-eval-wire-20261220/README.md",
+          "receipt": "evidence/serve-eval-wire-20261220/change-validation.json",
+          "reader": "evidence/serve-eval-wire-20261220/readback.json",
+          "sdk_versions": 6,
+          "sdk_modes": 10,
+          "paired_lookups": 1170,
+          "paired_gets": 350,
+          "paired_identity": 72,
+          "fixed_401_reposts": 32,
+          "fixed_false_acceptances": 848,
+          "fixed_false_rejections": 32,
+          "unchanged_controls": 2310,
+          "archive": "q4t-eval-readers.tar.gz",
+          "sha256": "98b73b2c1d2da8bd2589e58ec9d59096430c512193b49c2b8dcaebb82e1486a7",
+          "compatible_revision": 794,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "eval_model_usage": {
           "level": 1,
           "evidence": "evidence/serve-eval-model-usage-20261218/README.md",
