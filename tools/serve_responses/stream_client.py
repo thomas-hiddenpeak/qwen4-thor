@@ -121,7 +121,24 @@ def _match_prompt(requested, actual, rid):
     raise ResponseStreamProtocolError('Response prompt differs from request or stream', rid)
 
 
-def _text_signature(text, rid, requested=None):
+def _schema_numbers(value, rid):
+    # CanonicalSchemaValue compares mathematical JSON numbers. Compare the
+    # decimal an SDK can actually serialize, not int(1e23)'s binary expansion.
+    def visit(item):
+        if type(item) is float and item.is_integer():
+            return int(Decimal(str(item)))
+        if isinstance(item, Mapping):
+            return {k: visit(v) for k, v in item.items()}
+        if isinstance(item, (tuple, list)):
+            return [visit(v) for v in item]
+        return item
+    try:
+        return visit(value)
+    except RecursionError:
+        raise ResponseStreamProtocolError('Invalid schema nesting', rid) from None
+
+
+def _text_signature(text, rid, requested=None, *, echo=False):
     """Pin only explicitly requested settings and keep schemas out of cursors."""
     fmt = _field(text, 'format')
     verbosity = _field(text, 'verbosity')
@@ -141,6 +158,8 @@ def _text_signature(text, rid, requested=None):
         if 'schema' in fields:
             raise ResponseStreamProtocolError('Ambiguous response format', rid)
         fields['schema'] = fields.pop('schema_')
+    if echo and 'schema' in fields:
+        fields = dict(fields, schema=_schema_numbers(fields['schema'], rid))
     return _json_digest(dict(fields), rid, 'response format'), verbosity
 
 
@@ -194,11 +213,18 @@ def _search_declarations(tools, rid):
             raise ResponseStreamProtocolError('Invalid search declaration number', rid)
         if isinstance(value, (list, tuple)):
             return [supplied(v) for v in value]
-        return {k: supplied(v) for k, v in _supplied_fields(value, rid, 'search declaration').items()}
+        fields = _supplied_fields(value, rid, 'search declaration')
+        # SDK 2.8.1 can use FunctionTool for tool_search, leaving execution
+        # only in model_extra. Never interpret an arbitrary schema this way.
+        if not isinstance(value, Mapping) and fields.get('type') == 'tool_search':
+            extra = getattr(value, 'model_extra', None)
+            if isinstance(extra, Mapping) and 'execution' in extra:
+                fields.setdefault('execution', extra['execution'])
+        return {k: supplied(v) for k, v in fields.items()}
 
     try:
         return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
-                     if _field(tool, 'type') in ('file_search', *_WEB_SEARCH_TYPES))
+                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
@@ -219,6 +245,75 @@ def _check_search_attributes(item, rid):
                     except (OverflowError, InvalidOperation):
                         pass
                     raise ResponseStreamProtocolError('Inexact file search attribute', rid)
+
+
+def _check_wire_declarations(resource, rid, item=None):
+    # Check decimal/exponent tokens before conversion to float. Plain JSON
+    # integers pass through Python exactly. Do not constrain unrelated data
+    # such as scores, probabilities or the contents of result strings.
+    invalid = ResponseStreamProtocolError('Invalid declaration in recovery response', rid)
+
+    def inspect(value):
+        if isinstance(value, Decimal):
+            number = float(value)
+            if not math.isfinite(number) or Decimal(str(number)) != value:
+                raise invalid
+        elif isinstance(value, (dict, list)):
+            for child in value.values() if isinstance(value, dict) else value:
+                inspect(child)
+
+    def flags(obj, *names):
+        # SDK field models can coerce 1 or "true" to True. Only check
+        # actual declarations, never keys inside arbitrary JSON schemas.
+        if isinstance(obj, dict) and any(obj.get(k) is not None and type(obj[k]) is not bool for k in names):
+            raise invalid
+
+    def declaration_flags(tools):
+        if not isinstance(tools, list):
+            return
+        for tool in tools:
+            family = _field(tool, 'type')
+            if family == 'namespace':
+                declaration_flags(tool.get('tools'))
+            elif family in ('function', 'custom', 'tool_search', 'mcp'):
+                flags(tool, 'async', 'async_', 'defer_loading')
+                if family == 'function':
+                    flags(tool, 'strict')
+
+    def declarations(tools):
+        # Conversation history can contain more families than the callable
+        # registry. Check every numeric leaf even on a hosted declaration.
+        inspect(tools)
+        declaration_flags(tools)
+
+    def entry(row):
+        if isinstance(row, dict):
+            if row.get('type') in ('additional_tools', 'tool_search_output'):
+                declarations(row.get('tools'))
+            elif row.get('type') == 'mcp_list_tools':
+                inspect(row.get('tools'))
+            elif row.get('type') == 'tool_search_call':
+                inspect(row.get('arguments'))
+
+    try:
+        if isinstance(resource, dict):
+            declarations(resource.get('tools'))
+            flags(resource, 'parallel_tool_calls')
+            limit = resource.get('max_tool_calls')
+            if limit is not None:
+                if type(limit) not in (int, Decimal) or not 1 <= limit <= 2**31 - 1 or int(limit) != limit:
+                    raise invalid
+            fmt = _field(resource.get('text'), 'format')
+            flags(fmt, 'strict')
+            inspect(_field(fmt, 'schema'))
+            for name in ('output', 'data'):
+                rows = resource.get(name)
+                if isinstance(rows, list):
+                    for row in rows:
+                        entry(row)
+        entry(item)
+    except (RecursionError, OverflowError, InvalidOperation):
+        raise invalid from None
 
 
 def _check_wire_searches(resource, rid, searches):
@@ -299,7 +394,7 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
                 if implicit and strict is True and pin not in options and params is not None:
                     ordered = deepcopy(dict(params))
                     if _search_defaults(ordered, echo='verify'):
-                        pin = _tool_digest([True, ordered, _field(tool, 'output_schema')], rid).hex()
+                        pin = _function_pin(True, ordered, _field(tool, 'output_schema'), rid)
             if pin not in options:
                 raise ResponseStreamProtocolError(reason, rid)
 
@@ -427,6 +522,8 @@ def _request_context(request, response_id, cursor=None, history=None, proposals=
         raise ResponseStreamProtocolError('Request text settings changed on resume', response_id)
     if text != (None, None):
         expected['text'] = text
+        # Keep the existing request and checkpoint signatures byte-for-byte.
+        expected['tool_policy']['text_echo'] = _text_signature(request.get('text'), response_id, echo=True)
     if 'prompt' in request or 'input' in request:
         expected['prompt'] = _prompt_signature(request.get('prompt'), response_id, resolved=False)
     if pinned is not ...:
@@ -601,7 +698,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
             continue
         if key == 'text':
             if _progress_has(resource, key) or _progress_has(resource, 'created_at'):
-                if _text_signature(_field(resource, key), response_id, requested) != requested:
+                actual = _text_signature(_field(resource, key), response_id, requested, echo=True)
+                if actual != expected['tool_policy']['text_echo']:
                     raise ResponseStreamProtocolError('Response format differs from request', response_id)
             continue
         if key == 'generation':
@@ -2018,7 +2116,7 @@ def _mcp_directory(item, rid):
             if key in flags and type(flags[key]) is not bool:
                 raise ResponseStreamProtocolError('Invalid MCP tool hint', rid)
         try:
-            definition = json.dumps([schema, description, hints], sort_keys=True, allow_nan=False,
+            definition = json.dumps(_schema_numbers([schema, description, hints], rid), sort_keys=True, allow_nan=False,
                                     ensure_ascii=False, separators=(',', ':'))
         except (TypeError, ValueError, RecursionError):
             raise ResponseStreamProtocolError('Invalid MCP tool JSON', rid) from None
@@ -2605,6 +2703,10 @@ def _argument_binding(tool, rid):
     return deepcopy(dict(params)), strict is False
 
 
+def _function_pin(strict, params, output, rid):
+    return _tool_digest([strict, _schema_numbers(params, rid), _schema_numbers(output, rid)], rid).hex()
+
+
 def _discovery_pin(tool, rid):
     """Hash public constraints only. Never retain MCP connection details."""
     family = _field(tool, 'type')
@@ -2618,7 +2720,7 @@ def _discovery_pin(tool, rid):
             value is not None and not isinstance(value, Mapping) for value in (params, output)):
         raise ResponseStreamProtocolError('Invalid discovered function constraints', rid)
 
-    return _tool_digest([strict, params, output], rid).hex()
+    return _function_pin(strict, params, output, rid)
 
 
 def _discovery_options(tool, rid, *, echo=None):
@@ -2629,7 +2731,7 @@ def _discovery_options(tool, rid, *, echo=None):
     strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
 
     def pin(flag, schema):
-        return _tool_digest([flag, schema, output], rid).hex()
+        return _function_pin(flag, schema, output, rid)
 
     if params is None:
         params = dict(type='object', properties={}, additionalProperties=False)
@@ -3319,7 +3421,7 @@ def _snapshot_item(item, response_id, catalog=None, projection=None):
         try:
             if execution == 'server' and not isinstance(args, Mapping):
                 raise ValueError
-            payload = json.dumps(dict(args) if isinstance(args, Mapping) else args, allow_nan=False, sort_keys=True,
+            payload = json.dumps(_schema_numbers(args, response_id), allow_nan=False, sort_keys=True,
                                  separators=(',', ':'), ensure_ascii=False)
             payload.encode()
         except (TypeError, ValueError, RecursionError):
@@ -4607,7 +4709,7 @@ def _json_object(text, rid, label='structured response', *, exact=True):
     return _receipt_json(text, rid, label, dict, exact)
 
 
-def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 << 20):
+def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 << 20, wire=False):
     def pairs(items):
         result = dict(items)
         if len(result) != len(items):
@@ -4649,7 +4751,7 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
         if not isinstance(text, str):
             raise ValueError
         data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
-                          parse_int=number, parse_float=number)
+                          parse_int=int if wire else number, parse_float=number)
         if not isinstance(data, root_type):
             raise ValueError
         visit(data, 0)
@@ -5813,7 +5915,8 @@ def _check_event_record(record, rid, searches=None):
             raise invalid
         return _RECOVERY_DONE
     else:
-        obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
+        obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES, wire=True)
+        _check_wire_declarations(obj.get('response'), rid, obj.get('item'))
         _check_wire_searches(obj.get('response'), rid, searches)
         _check_search_attributes(obj.get('item'), rid)
         if (name not in (None, '', 'message') and name != obj.get('type')
@@ -5821,8 +5924,8 @@ def _check_event_record(record, rid, searches=None):
             raise invalid
         if 'sequence_number' in obj:
             n = obj['sequence_number']
-            if (not isinstance(n, Decimal) or n < 0 or n > (1 << 53) - 1
-                    or n != n.to_integral_value()):
+            if (type(n) not in (int, Decimal) or n < 0 or n > (1 << 53) - 1
+                    or isinstance(n, Decimal) and n != n.to_integral_value()):
                 raise invalid
     # The SDK must see exactly these fields. Do not give an ignored line
     # another chance to become a data field in a different line decoder.
@@ -5969,6 +6072,7 @@ def _checked_recovery_json(response, rid, searches=None):
             _check_web_dimensions(checked, invalid)
     except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
+    _check_wire_declarations(checked, rid)
     _check_wire_searches(checked, rid, searches)
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
@@ -6189,7 +6293,13 @@ def _write_value_matches(actual, expected):
         return (isinstance(actual, list) and len(actual) == len(expected) and
                 all(_write_value_matches(a, b) for a, b in zip(actual, expected)))
     if type(expected) in (int, float):
-        return type(actual) in (int, float) and actual == expected
+        if type(actual) not in (int, float):
+            return False
+        if type(actual) is type(expected):
+            return actual == expected
+        # Compare the serialized decimal, e.g. 1e23 denotes 10**23.
+        number, integer = (actual, expected) if type(actual) is float else (expected, actual)
+        return math.isfinite(number) and Decimal(str(number)) == integer
     return type(actual) is type(expected) and actual == expected
 
 

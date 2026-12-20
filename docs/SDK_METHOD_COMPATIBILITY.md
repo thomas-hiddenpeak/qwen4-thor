@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) 时由应用按原调用 ID、调用方和声明手工核对结果并组装。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) 时先核对原始 JSON 和 SSE 中声明及发现参数的精确数值。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) | 按原调用 ID、调用方和声明手工核对结果并组装。 |
 | [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) | 检查 Responses 结束标记后的原始字节及传输结果。 |
 | [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) | 核对[视频帧与原始秒数](#恢复-chat-视频消息)。 |
 | [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) | 核对按 ID 追加的消息原件。 |
@@ -178,7 +179,16 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 使用原会话时可另作为追加的 `items`，不要重复提交。普通和 beta 查询取回的完整响应都能使用。
 以原请求中本地可核实的声明为准。函数字符串按原 `output_schema` 检查，保留原始精度和空白。
 通用正则、文件权限和服务端封存的历史仍须服务核对。图文和文件数组见[多媒体回填](APPLICATION_SERVICE.md#responses-并行工具的图像与视频结果)。
-回包的数值约束可能在 SDK 解码时舍入。涉及精确边界时另核对原始声明，见 [#1079](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1079)。
+
+[独立包的恢复入口](evidence/serve-tool-wire-decimal-20261221/README.md)会在官方 SDK 解码前核对
+函数参数、结果和结构化回答的数值约束，也检查工具发现参数、MCP 清单和新增声明。
+工具搜索的执行方式及参数要与原声明一致。请使用真正的布尔值传递严格、并行和异步等选项。
+普通与 beta 的按键查回、
+按 ID 读取、取消回包和续读均适用。会话追加按键查回时请保留原始工具项。
+`794` 和 `794.0` 表达相同的值。若原文是 `794.00000000000000001` 而 SDK 只能保留 `794`，
+读取器会报协议错误。保留原请求、操作键和已确认位置，不重发写入或再次派发。
+Python 可保留纯整数 `9007199254740993`，Node 无法无损读回该值。
+调用方已解码的对象、原请求构造时已丢失的精度和自定义传输未提供的原文仍须由应用核实。
 
 所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
 `confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。

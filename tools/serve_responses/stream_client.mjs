@@ -45,6 +45,26 @@ function sortedKeys(_, value) {
   return object(value) ? Object.fromEntries(Object.keys(value).sort().map(k => [k, value[k]])) : value;
 }
 
+// Unlike strict JS identity, the service compares -0 and 0 as the same
+// JSON number. Don't coerce missing fields, null, strings or booleans.
+function sameDeclaration(a, b) {
+  if (isDeepStrictEqual(a, b)) return true;
+  return storedToolJson(a) && storedToolJson(b) &&
+    JSON.stringify(a, sortedKeys) === JSON.stringify(b, sortedKeys);
+}
+
+function declarationSnapshot(value) {
+  // Event comparisons use strict identity. Normalize only the private copy.
+  function normalize(v) {
+    if (v === 0) return 0;
+    if (v && typeof v === 'object') {
+      for (const k of Object.keys(v)) v[k] = normalize(v[k]);
+    }
+    return v;
+  }
+  return normalize(structuredClone(value));
+}
+
 function promptSignature(value, id, resolved) {
   if (value == null) return null;
   const { version, variables } = value;
@@ -119,7 +139,7 @@ function toolPin(request, id, history, proposals) {
 
 function searchDeclarations(tools, id) {
   // Native bindings use the outer index and echo the original declaration.
-  return tools.flatMap((tool, i) => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)
+  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) || webSearchTypes.includes(tool?.type)
     ? [[i, toolDigest(tool, id)]] : []);
 }
 
@@ -1779,7 +1799,7 @@ function mcpDirectory(item, id) {
       }
     }
     // Do not keep mutable SDK objects in the event snapshot.
-    return [name, annotations?.readOnlyHint ?? false, structuredClone([schema, description, annotations])];
+    return [name, annotations?.readOnlyHint ?? false, declarationSnapshot([schema, description, annotations])];
   });
   return [error, entries];
 }
@@ -2870,7 +2890,7 @@ function snapshotItem(item, id, catalog, projection) {
     try {
       if (!Object.hasOwn(item, 'arguments') || (execution === 'server' && !object(item.arguments)) ||
           !storedToolJson(item.arguments)) throw new TypeError();
-      payload = structuredClone(item.arguments);
+      payload = declarationSnapshot(item.arguments);
     } catch {
       throw new ResponseStreamProtocolError('Invalid tool search arguments', id);
     }
@@ -3446,7 +3466,7 @@ class Catalog {
           if (!this.resultSlots.has(key)) {
             if (!this.knownPrefix) this.ambiguousOutputs.add(key);
           } else if (this.active.some(r => r.type === t.type && r.child && r.async === t.async && slot(r) === key) &&
-              !isDeepStrictEqual(this.schemas.get(key).output ?? null, schemas.get(key).output ?? null)) {
+              !sameDeclaration(this.schemas.get(key).output ?? null, schemas.get(key).output ?? null)) {
             this.ambiguousOutputs.add(key);
           }
         }
@@ -5007,30 +5027,44 @@ function recoveryOptions(client, signal, responseId) {
 // Application envelope limit, independent of the embedded tool/schema budget.
 const recoveryEventBytes = 96 << 20;
 
-function checkSearchNumbers(response, item, invalid, lossy) {
-  // Only numeric declarations and visible attributes participate here.
-  // Other fields (e.g. token logprobs) retain their original contracts.
+function checkWireNumbers(response, item, invalid, lossy) {
+  // Check declarations, search arguments and attributes before the SDK
+  // rounds them. Scores, logprobs and result strings keep their own rules.
+  let numbers = false;
   function inspect(value) {
     if (value instanceof DecimalToken) {
       const number = Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
       if (!Number.isFinite(number) || value.compare(new DecimalToken(String(number), invalid))) invalid();
+    } else if (typeof value === 'number') {
+      numbers = true;
     } else if (value && typeof value === 'object') {
       if (lossy?.has(value)) invalid();
       for (const child of Object.values(value)) inspect(child);
     }
   }
+  function field(row, key) {
+    // A client search can take a scalar root. Its loss is recorded against
+    // the parent, possibly alongside unrelated fields such as scores.
+    if (lossy?.get(row)?.has(key)) invalid();
+    inspect(row?.[key]);
+  }
+  function declaration(row) {
+    if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
+    if (row?.type === 'tool_search_call') field(row, 'arguments');
+  }
   function results(row) {
+    declaration(row);
     if (row?.type === 'file_search_call' && Array.isArray(row.results)) {
-      for (const result of row.results) inspect(result?.attributes);
+      for (const result of row.results) field(result, 'attributes');
     }
   }
-  if (Array.isArray(response?.tools)) {
-    for (const tool of response.tools) {
-      if (tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)) inspect(tool);
-    }
-  }
+  field(response?.text?.format, 'schema');
+  field(response, 'max_tool_calls');
+  if (Array.isArray(response?.tools)) inspect(response.tools);
   if (Array.isArray(response?.output)) response.output.forEach(results);
+  if (Array.isArray(response?.data)) response.data.forEach(declaration);
   results(item);
+  return numbers;
 }
 
 const recoveryDone = Symbol('recovery end marker');
@@ -5062,7 +5096,7 @@ function checkEventRecord(record, id) {
     return recoveryDone;
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
-    checkSearchNumbers(obj.response, obj.item, invalid);
+    checkWireNumbers(obj.response, obj.item, invalid);
     if (name && name !== 'message' && name !== obj.type &&
         !(name === 'error' && !Object.hasOwn(obj, 'type'))) invalid();
     const n = obj.sequence_number;
@@ -5218,7 +5252,7 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     // Every colon outside JSON strings contributes one property before
     // decoding. Any fewer properties afterwards means duplicate names.
     let fields = 0, quoted = false, source, data;
-    const dimensions = new WeakMap(), lossy = new WeakSet();
+    const dimensions = new WeakMap(), lossy = new WeakMap();
     let missingSource = false;
     try {
       source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
@@ -5226,8 +5260,11 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
         if (!compact && typeof value === 'number' && context?.source !== String(value)) {
           if (!context?.source) missingSource = true;
           else {
-            // Decide only after the parent is known to be a search field.
-            const mark = () => lossy.add(this);
+            // Decide after the enclosing declaration or result is known.
+            const mark = () => {
+              if (!lossy.has(this)) lossy.set(this, new Set());
+              lossy.get(this).add(key);
+            };
             if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
                 new DecimalToken(String(value), mark))) mark();
           }
@@ -5264,17 +5301,18 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
     checkWebDimensions(data, dimensions, invalid);
+    if (!compact) {
+      const reject = () => { throw invalid; };
+      if (checkWireNumbers(data, null, reject, lossy) && missingSource) {
+        // Older revivers omit context.source. Reparse only when a number
+        // actually appeared in a checked part of the response or receipt.
+        checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes),
+          null, reject);
+      }
+    }
     // The official SDK eagerly builds output_text. Check the rows it will
     // traverse before it can throw a bare TypeError on a damaged receipt.
     if (!compact && data.object === 'response') {
-      const reject = () => { throw invalid; };
-      if (missingSource && ((Array.isArray(data.tools) && data.tools.some(
-        tool => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type))) ||
-        (Array.isArray(data.output) && data.output.some(row => row?.type === 'file_search_call')))) {
-        // Older JSON parsers do not expose a token to the reviver.
-        checkSearchNumbers(receiptJson(source, responseId, 'recovery search', object, true, recoveryEventBytes),
-          null, reject);
-      } else checkSearchNumbers(data, null, reject, lossy);
       if (!Array.isArray(data.output) || data.output.some(row => !object(row) ||
           (row.type === 'message' && (!Array.isArray(row.content) ||
             row.content.some(part => !object(part) ||
@@ -6420,6 +6458,13 @@ function writeReference(item, includes) {
   return parts.every(part => !['input_image','input_file'].includes(part.type) || referenceMedia(part, mask));
 }
 
+function sameWriteItem(item, expected) {
+  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools'].includes(item.type)) {
+    return sameDeclaration(item, expected);
+  }
+  return isDeepStrictEqual(item, expected);
+}
+
 function writeItemMatches(item, source, includes, sealed) {
   const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
   if ((kind === 'item_reference' || item.type === 'web_search_call' || writeTools.includes(item.type)) &&
@@ -6491,7 +6536,7 @@ function writeItemMatches(item, source, includes, sealed) {
       expected[field] = item[field];
     }
   }
-  return writeProjection(expected, includes) && isDeepStrictEqual(item, expected);
+  return writeProjection(expected, includes) && sameWriteItem(item, expected);
 }
 
 function storedToolJson(value) {
@@ -6597,7 +6642,7 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
       if (!object(row) || typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) ||
           ids.includes(row.id) || !shortText(row.type, 128)) invalid();
       const retained = saved.get(row.id);
-      if (retained && !isDeepStrictEqual(row, retained)) invalid();
+      if (retained && !sameWriteItem(row, retained)) invalid();
       if (retained?.type === 'message') {
         // The preflight bound a unique reference. Bind its position too.
         if (original.items[i].id !== row.id) invalid();

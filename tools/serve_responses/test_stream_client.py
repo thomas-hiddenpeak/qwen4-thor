@@ -7,7 +7,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from tools.serve_responses.stream_client import (
-    _check_schema_value, _receipt_json,
+    _check_event_record, _check_schema_value, _receipt_json, _write_value_matches,
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
@@ -2581,6 +2581,60 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(item, request=self.request)
 
+    def test_decimal_echo_keeps_original_cursor_and_numeric_identity(self):
+        self.schema['properties']['n']['maximum'] = 1e23
+        opening = dict(type='response.created', sequence_number=0,
+                       response=dict(id='resp_x', text=self.request['text']))
+        resource = dict(self.response('{"n":3}'), text=deepcopy(self.request['text']))
+        field = resource['text']['format']['schema']['$defs']['a/b~']['properties']['n']
+        end = dict(type='response.completed', sequence_number=1, response=resource)
+        cursor = ResponseStreamCursor()
+        for wrong in (int(1e23), True, '1e23'):
+            field['maximum'] = wrong
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([opening, end] if cursor.sequence_number is None else [end],
+                                       request=self.request, cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(_write_value_matches(wrong, 1e23))
+        field['maximum'] = 10**23
+        self.assertTrue(_write_value_matches(10**23, 1e23))
+        self.assertTrue(_write_value_matches(1e23, 10**23))
+        self.assertFalse(_write_value_matches(1, True))
+        self.assertIs(read_response_terminal([end], request=self.request, cursor=cursor), resource)
+
+    def test_sse_numeric_declarations_before_sdk_rounding(self):
+        for part in [
+            dict(response=dict(text=dict(format=dict(schema=dict(minimum='token'))))),
+            dict(response=dict(tools=[dict(type='namespace', tools=[
+                dict(type='function', output_schema=dict(maximum='token'))])])),
+            dict(item=dict(type='tool_search_call', arguments=dict(a=['token']))),
+            dict(item=dict(type='tool_search_call', arguments='token')),
+            dict(item=dict(type='mcp_list_tools', tools=[dict(input_schema=dict(minimum='token'))])),
+            dict(item=dict(type='additional_tools', tools=[dict(type='file_search', filters=dict(value='token'))])),
+            dict(item=dict(type='tool_search_output', tools=[
+                dict(type='web_search', image_settings=dict(max_results='token'))])),
+            dict(item=dict(type='tool_search_output', tools=[dict(type='function', parameters={'const':'token'})])),
+        ]:
+            raw = b'data: ' + json.dumps(dict(sequence_number=2, **part)).encode()
+            for number in (b'0.1', b'-0.0', b'1e23', b'9007199254740993'):
+                _check_event_record(raw.replace(b'"token"', number), 'resp_x')
+            for number in (b'1e-400', b'1e400', b'0.10000000000000001', b'9007199254740993.0'):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _check_event_record(raw.replace(b'"token"', number), 'resp_x')
+        _check_event_record(b'data: {"sequence_number":1,"item":{"logprobs":[0.10000000000000001]}}', 'resp_x')
+
+    def test_sdk_must_not_coerce_non_boolean_declaration_flags(self):
+        for value in (1, 1.0, 'true'):
+            for target in [
+                dict(text=dict(format=dict(strict=value))),
+                dict(tools=[dict(type='namespace', tools=[dict(type='function', strict=value)])]),
+                dict(tools=[dict(type='function', defer_loading=value)]),
+                dict(tools=[{'type':'custom', 'async':value}]),
+                dict(parallel_tool_calls=value),
+            ]:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _check_event_record(b'data: ' + json.dumps(dict(response=target)).encode(), 'resp_x')
+
     def test_text_options_on_tool_dispatch_and_refusal(self):
         tool = PromptBindingTests.frames()[-1]['response']
         request = dict(prompt=tool['prompt'], text=dict(format=dict(type='json_object')))
@@ -4157,6 +4211,17 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.lookup = dict(type='function_call', id='fc_a', call_id='c', name='read', arguments='{}')
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
+
+    def test_client_search_schema_and_execution_echo(self):
+        tool = dict(type='tool_search', execution='client', parameters=dict(type='number', minimum=17.0))
+        request = dict(self.request, tools=[tool])
+        sdk = SimpleNamespace(type='tool_search', parameters=dict(type='number',minimum=17),
+                              model_fields_set={'type','parameters'}, model_extra=dict(execution='client'))
+        resource = dict(self.response, output=[], tools=[sdk])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        for key, value in [('execution', 'server'), ('parameters', dict(type='number', minimum=17.01))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(resource, tools=[dict(tool, **{key:value})]), request=request)
 
     def test_interruption_preserves_the_server_discovery_checkpoint(self):
         failed = dict(self.response, status='failed', error=dict(code='server_error', message='stopped'))
