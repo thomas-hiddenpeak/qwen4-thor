@@ -1,0 +1,232 @@
+{
+  "status": "PASS",
+  "worker_sha256": {
+    "q4t-live-sip": "76032d02740755c8734ea9e92f4dcb202869b74283b7f52d51c55868e57dd299",
+    "q4t-sip-media": "96db7f9eeddb657023fd437e6dbcd17c8d73f0d6879965f4a6feecffcb60b899",
+    "q4t-live-webrtc": "dde1b279f75443b632bf9dba1e190914c5c02709c166c10068a9b8b800a0ffdd"
+  },
+  "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+  "engine": "8c707d2f83b04bc1fa8caba586ce2690ab9eef5cf6184e90d992229a4dc1156a",
+  "registered_engine": "55c2a6a996bfcf4d0cab171b529e46a6cc88d0a566023452c189b997a9d9ddba",
+  "starts": 1,
+  "registered_revision": 794,
+  "protected": 13,
+  "pid": 3527663,
+  "protocol": "0eed1e01b43f39107b8c84f0e2ef7e15fceb03d82875ce2932ec07dc6b944e8a",
+  "ingress": "e21d5952bb63a35bea84c4145b6bbbe3e09646a8597e8abbd2a99af34ba8a363",
+  "business": {
+    "status": "PASS",
+    "sdk": "python-3.55.1",
+    "requests": [
+      {
+        "name": "capabilities",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/capabilities",
+        "status": 200,
+        "beta": null,
+        "retry": null
+      },
+      {
+        "name": "agent",
+        "tenant": "alpha",
+        "method": "POST",
+        "path": "/v1/agents",
+        "status": 201,
+        "beta": "agents=v1",
+        "retry": null
+      },
+      {
+        "name": "create",
+        "tenant": "alpha",
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": null
+      },
+      {
+        "name": "active",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "projection": {
+          "object": "q4t.chatkit.session_status",
+          "id": "cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff",
+          "status": "active",
+          "expires_at": 1797780763
+        }
+      },
+      {
+        "name": "missing-beta",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 400,
+        "beta": null,
+        "retry": null,
+        "error": "beta_required"
+      },
+      {
+        "name": "other-tenant",
+        "tenant": "beta",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 404,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "error": "object_not_found"
+      },
+      {
+        "name": "invalid-key",
+        "tenant": "invalid",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 401,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "error": "gateway_unauthorized"
+      },
+      {
+        "name": "query",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status?unexpected=1",
+        "status": 400,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "error": "invalid_request"
+      },
+      {
+        "name": "retry-read",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": "1",
+        "projection": {
+          "object": "q4t.chatkit.session_status",
+          "id": "cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff",
+          "status": "active",
+          "expires_at": 1797780763
+        }
+      },
+      {
+        "name": "discard-cancel",
+        "tenant": "alpha",
+        "method": "POST",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/cancel",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": "0"
+      },
+      {
+        "name": "sdk-status",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": "0",
+        "projection": {
+          "object": "q4t.chatkit.session_status",
+          "id": "cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff",
+          "status": "cancelled",
+          "expires_at": 1797780763
+        }
+      },
+      {
+        "name": "other-after",
+        "tenant": "beta",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 404,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "error": "object_not_found"
+      },
+      {
+        "name": "short",
+        "tenant": "alpha",
+        "method": "POST",
+        "path": "/v1/chatkit/sessions",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": null
+      },
+      {
+        "name": "natural-expiry",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_c538cb1f2d098dcecb66bf253b9102946044887b181ea30c1bc883cc4d9d49d6/status",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "projection": {
+          "object": "q4t.chatkit.session_status",
+          "id": "cksess_c538cb1f2d098dcecb66bf253b9102946044887b181ea30c1bc883cc4d9d49d6",
+          "status": "expired",
+          "expires_at": 1797780168
+        }
+      },
+      {
+        "name": "unchanged",
+        "tenant": "alpha",
+        "method": "GET",
+        "path": "/v1/chatkit/sessions/cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff/status",
+        "status": 200,
+        "beta": "chatkit_beta=v1",
+        "retry": null,
+        "projection": {
+          "object": "q4t.chatkit.session_status",
+          "id": "cksess_f969eca3311eb1facac1d97dce4dc5eb4d71055fcf81320f221c87a8213a2cff",
+          "status": "cancelled",
+          "expires_at": 1797780763
+        }
+      },
+      {
+        "name": "archive",
+        "tenant": "alpha",
+        "method": "DELETE",
+        "path": "/v1/agents/agent_8badc71d07aca28c4b91b4cbcd7c8fa3",
+        "status": 200,
+        "beta": "agents=v1",
+        "retry": null
+      }
+    ],
+    "contract": {
+      "method": "GET",
+      "path": "/v1/chatkit/sessions/{session_id}/status",
+      "retention_after_expiry_seconds": 86400,
+      "client_secret": false
+    },
+    "cancel_result": "APIConnectionError"
+  },
+  "model_exit": 0,
+  "ports_free": true,
+  "protected_unchanged": true,
+  "credentials_removed": true,
+  "quota_exit": {
+    "event": "server_destroyed",
+    "enabled": true,
+    "limit_bytes": 118728574156,
+    "charged_bytes": 0,
+    "live_bytes": 0,
+    "pending_bytes": 0,
+    "unknown_bytes": 0,
+    "peak_bytes": 86107756288,
+    "entries": 0,
+    "poisoned": false,
+    "byte_rejections": 0,
+    "entry_rejections": 0,
+    "stream_rejections": 0,
+    "contract_failures": 0,
+    "backend_failures": 0,
+    "scope": "process_requested_cuda_bytes",
+    "physical_ram_limit": false
+  }
+}

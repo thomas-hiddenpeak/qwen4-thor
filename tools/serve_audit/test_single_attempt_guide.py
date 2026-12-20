@@ -110,6 +110,8 @@ class SingleAttemptGuideTests(unittest.TestCase):
         for row in self.rows:
             cancelled = row['target'] == '/v1/uploads/{upload_id}/cancel'
             self.assertEqual(row['newer_cancelled_upload_evidence'], guide.CANCEL_LOOKUP if cancelled else '')
+            self.assertEqual(row['newer_chatkit_status_evidence'],
+                             guide.CHATKIT_LOOKUP if row['target'] == guide.CHATKIT else '')
             completed = row['target'] == '/v1/uploads/{upload_id}/complete'
             self.assertEqual(row['newer_completed_upload_evidence'], guide.files.STAGE if completed else '')
             if row['next_step'] == 'unconfirmed':

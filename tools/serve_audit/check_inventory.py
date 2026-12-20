@@ -394,6 +394,7 @@ def current_surface(root):
             ('GET', '/v1/chatkit/attachments/{session_id}/{file_id}/preview'),
             ('POST', '/v1/chatkit/sessions'),
             ('POST', '/v1/chatkit/sessions/{session_id}/cancel'),
+            ('GET', '/v1/chatkit/sessions/{session_id}/status'),
             ('GET', '/v1/chatkit/threads'),
             ('GET', '/v1/chatkit/threads/{thread_id}'),
             ('DELETE', '/v1/chatkit/threads/{thread_id}'),

@@ -32718,6 +32718,19 @@
           "1055": "evidence/serve-chat-media-fields-20261220/change-validation.json"
         },
         "remaining": "Check both packages for upper-bound rejection without a new record, valid video replay, old page retrieval, and separate WebP image handling across upgrade and rollback."
+      },
+      {
+        "condition": "Observe a ChatKit session without cancelling again when a cancellation reply is lost.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1061": "evidence/serve-chatkit-session-status-20261220/change-validation.json"
+        },
+        "remaining": "Check capability discovery and project-only reads of old and new grants in both packages across upgrade and rollback. Include cancellation, natural expiry and isolation without disclosing the secret or refreshing the grant."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -41409,6 +41422,20 @@
       "evidence": "evidence/serve-chat-answer-proof-20261220/change-validation.json",
       "reader": "evidence/serve-implicit-targets-20261220/readback.json",
       "changes_chat_responses_archive": false,
+      "installed": false,
+      "whole_task_complete": false
+    },
+    "chatkit_session_status": {
+      "level": 2,
+      "state": "source_verified_pending_integrated_release",
+      "issue": 1061,
+      "tasks": [
+        "A08",
+        "A12",
+        "Q02"
+      ],
+      "scope": "Read the project-scoped state and original expiry of a ChatKit grant. One native TLS service and six SDKs. This q4t extension cannot prove who cancelled a session.",
+      "evidence": "evidence/serve-chatkit-session-status-20261220/change-validation.json",
       "installed": false,
       "whole_task_complete": false
     },

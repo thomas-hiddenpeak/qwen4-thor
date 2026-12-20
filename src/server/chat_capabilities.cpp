@@ -611,6 +611,8 @@ std::string ChatCapabilitiesJson(
          R"(,"chatkit":{"selector":"chatkit_beta=v1","client":"/v1/chatkit",)"
          R"("uploads":"/v1/chatkit/attachments","grant_scope":"project_user_workflow",)"
          R"("client_tools":"serial","thread_history":true,"direct_document_upload":true,)"
+         R"("session_status":{"method":"GET","path":"/v1/chatkit/sessions/{session_id}/status",)"
+         R"("retention_after_expiry_seconds":86400,"client_secret":false},)"
          R"("write_retry":{"header":"X-Stainless-Retry-Count",)"
          R"("positive_count":"stored_write_outcome_unknown",)"
          R"("direct_upload":true,"except":["threads.list","threads.get_by_id",)"

@@ -791,7 +791,9 @@ inline bool IsChatKitClient(std::string_view method, std::string_view path) {
          !ParseChatKitPreview(method, path).file.empty();
 }
 
-enum class ChatKitRouteKind { kNone, kSessions, kCancel, kThreads, kThread, kItems };
+enum class ChatKitRouteKind {
+  kNone, kSessions, kCancel, kSessionStatus, kThreads, kThread, kItems
+};
 struct ChatKitRoute {
   ChatKitRouteKind kind = ChatKitRouteKind::kNone;
   std::string_view id{};
@@ -805,12 +807,13 @@ inline ChatKitRoute ParseChatKitRoute(std::string_view target) {
   if (path == "/v1/chatkit/threads") return {Kind::kThreads};
   constexpr std::string_view sessions = "/v1/chatkit/sessions/";
   constexpr std::string_view threads = "/v1/chatkit/threads/";
-  if (path.starts_with(sessions) && path.ends_with("/cancel")) {
+  if (path.starts_with(sessions)) {
     path.remove_prefix(sessions.size());
-    if (path.size() <= 7) return {};
-    path.remove_suffix(7);
+    const bool status = path.ends_with("/status");
+    if (!status && !path.ends_with("/cancel")) return {};
+    path.remove_suffix(std::string_view("/status").size());
     if (path.starts_with("cksess_") && path.size() > 7 && ValidApplicationId(path))
-      return {Kind::kCancel, path};
+      return {status ? Kind::kSessionStatus : Kind::kCancel, path};
   } else if (path.starts_with(threads)) {
     path.remove_prefix(threads.size());
     const bool items = path.ends_with("/items");
@@ -825,6 +828,7 @@ inline std::string_view ChatKitAllow(ChatKitRouteKind kind) {
   switch (kind) {
     case Kind::kSessions:
     case Kind::kCancel: return "POST";
+    case Kind::kSessionStatus:
     case Kind::kThreads:
     case Kind::kItems: return "GET";
     case Kind::kThread: return "GET, DELETE";

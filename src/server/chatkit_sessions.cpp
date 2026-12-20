@@ -55,6 +55,40 @@ ObjectReply PublicSession(Json resource, std::string secret) {
   return result;
 }
 
+ObjectReply SessionStatus(ObjectStore& objects, const StateAccess& access,
+                          std::string_view id) {
+  ObjectRequest read;
+  read.operation = ObjectOperation::kGet;
+  read.scope = access.scope;
+  read.kind = ObjectKind::kChatKitSession;
+  read.id = id;
+  const auto row = objects.Execute(read, access.deadline, access.cancelled);
+  if (!row.ok()) return row;
+
+  // Observe the stored grant without redeeming it or opening its secret.
+  // Build a separate response so new session fields stay private by default.
+  const auto& session = Child(Child(row.value, "data"), "session");
+  auto status = session.GetString("status");
+  const auto expires = session.GetInt("expires_at");
+  const auto retained = row.value.GetInt("expires_at");
+  if (session.GetString("object") != "chatkit.session" ||
+      session.GetString("id") != id || expires <= 0 || retained <= 0 ||
+      retained - expires != 86400 ||
+      (status != "active" && status != "cancelled" && status != "expired"))
+    return Error(503, "chatkit_record_invalid",
+                 "Invalid stored ChatKit session");
+  const auto now = std::time(nullptr);
+  if (now < 0)
+    return Error(503, "chatkit_clock_unavailable", "Session time unavailable");
+  if (status == "active" && now >= expires) status = "expired";
+  ObjectReply result;
+  result.value = Object({{"object", String("q4t.chatkit.session_status")},
+                         {"id", String(read.id)},
+                         {"status", String(status)},
+                         {"expires_at", Number(expires)}});
+  return result;
+}
+
 ObjectReply Create(ObjectStore& objects, const StateAccess& access,
                    const std::string& body, ChatKitIssuer issuer) {
   Json input;
@@ -162,6 +196,10 @@ ObjectReply HandleChatKitSession(ObjectStore& objects,
     return Invalid("Unexpected query", "query");
   if (route.kind == ChatKitRouteKind::kSessions)
     return Create(objects, access, body, issuer);
+  if (route.kind == ChatKitRouteKind::kSessionStatus) {
+    if (!body.empty()) return Invalid("Unexpected request body", "body");
+    return SessionStatus(objects, access, route.id);
+  }
   if (route.kind != ChatKitRouteKind::kCancel)
     return Error(404, "route_not_found", "ChatKit session route not found");
   if (!body.empty()) {

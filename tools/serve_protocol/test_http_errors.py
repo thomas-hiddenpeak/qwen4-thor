@@ -51,6 +51,7 @@ class HttpErrors(unittest.TestCase):
             for path, method, expected in (
                 ('/livez', 'get', ['ProjectKey']),
                 ('/v1/chatkit/sessions', 'post', ['ProjectKey']),
+                ('/v1/chatkit/sessions/{session_id}/status', 'get', ['ProjectKey']),
                 ('/v1/chatkit', 'post', ['ChatKitSession']),
                 ('/v1/chatkit/attachments', 'post', ['ChatKitSession']),
                 (attachment, 'put', ['AttachmentUpload']),

@@ -31530,6 +31530,37 @@
     "chatkit_items": {
       "$ref": "#/$defs/chatkit_61"
     },
+    "chatkit_session_status": {
+      "type": "object",
+      "properties": {
+        "object": {
+          "const": "q4t.chatkit.session_status"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^cksess_[a-zA-Z0-9_-]{1,121}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "cancelled",
+            "expired"
+          ]
+        },
+        "expires_at": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "object",
+        "id",
+        "status",
+        "expires_at"
+      ],
+      "additionalProperties": false
+    },
     "chatkit_browser_input_0": {},
     "chatkit_browser_input_1": {
       "type": "object",

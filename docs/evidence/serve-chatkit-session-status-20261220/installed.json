@@ -1,0 +1,28 @@
+{
+  "primary": {
+    "manifest": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+    "engine_manifest": "651701478304e3fb04f0f7601a68d95a43c646efd6013dabd148780bcff4efcb",
+    "openapi": "b7f2ea4bd079eb22d422ef3a082c8651841e83404047b98a1393a7fb84fd66f5",
+    "operations": {
+      "/v1/chatkit/sessions": [
+        "post"
+      ],
+      "/v1/chatkit/sessions/{session_id}/cancel": [
+        "post"
+      ]
+    }
+  },
+  "fallback": {
+    "manifest": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f",
+    "engine_manifest": "3c57f84f6f2ee3a67d2d4980be5b42371274a0bbc3a72f416874ddd27d2a344a",
+    "openapi": "b7f2ea4bd079eb22d422ef3a082c8651841e83404047b98a1393a7fb84fd66f5",
+    "operations": {
+      "/v1/chatkit/sessions": [
+        "post"
+      ],
+      "/v1/chatkit/sessions/{session_id}/cancel": [
+        "post"
+      ]
+    }
+  }
+}

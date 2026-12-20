@@ -256,6 +256,8 @@ class GatewayTests(unittest.TestCase):
         self.assertIn('"~^POST:/v1/moderations$" data;', text)
         self.assertIn('"~^POST:/v1/embeddings$" data;', text)
         self.assertIn('"~^GET:/v1/models/[^?#]+$" control;', text)
+        self.assertIn('"~^GET:/v1/chatkit/sessions/cksess_[A-Za-z0-9_-]{1,121}/status'
+                      '(?:[?][^#]*)?$" control;', text)
         self.assertIn('"~^DELETE:/v1/models/[^?#]+$" control;', text)
         runs = '/v1/evals/eval_[A-Za-z0-9_-]{1,123}/runs'
         detail = runs + '/evalrun_[A-Za-z0-9_-]{1,120}'

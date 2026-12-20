@@ -3088,6 +3088,15 @@
         "tests/server_chatkit_test.cpp"
       ]
     },
+    "GET /v1/chatkit/sessions/{session_id}/status": {
+      "semantics": "按原项目查询 ChatKit 会话的当前状态和到期时间。",
+      "boundary": "q4t 扩展。使用 ChatKit beta 选择头。不会续期、执行取消或返回会话密钥。当前状态无法证明某次取消是否生效。",
+      "evidence": [
+        "src/server/chatkit_sessions.cpp",
+        "include/q4t/server/application_routes.h",
+        "tests/server_chatkit_test.cpp"
+      ]
+    },
     "GET /v1/chatkit/threads": {
       "semantics": "使用项目身份签发或撤销 ChatKit 会话，管理本项目线程和条目。",
       "boundary": "需要 ChatKit beta 选择头，线程按客户持久化，会话支持期限、撤销及每分钟限额。 管理列表页长上限为 100。",
@@ -4072,7 +4081,7 @@
     "include/q4t/server/application_owner.h": "722cb383b3cbe48525c7444d852cac99d508679e7099ca9236aab50e8a38f87b",
     "include/q4t/server/application_payload.h": "2fa32a7326e774cb8eeec9d65c198bdb6db9daf0d77b53defb554304b2822b5c",
     "include/q4t/server/application_query.h": "46fce887a5e38b3d59f105965592620a174fd81de8635d9b69b82358afa3bf40",
-    "include/q4t/server/application_routes.h": "51807832ab2075e48f5d5ab8cbab80937cf8406bcdd3ab2162f049bd33569f64",
+    "include/q4t/server/application_routes.h": "5966d86e756daa9e650764a6e022c6aab39da53af0f7f59e9d8dd0c95d1a2430",
     "include/q4t/server/asr_alignment_output.h": "39207f0226078638ffc76e28f7cd7afb535039ad25b3a5cfa41c23bf5a5ed5fe",
     "include/q4t/server/asr_assets.h": "0a70a57f1edbe85eb355c98ae1522ae1a9a28cb35ff13f7fa040000dc555a70a",
     "include/q4t/server/asr_chunk_output.h": "d8f9731c4aaf1e2c57d1d66667fb7f1df9ca4e9238de94c5ce39210264694628",
@@ -4599,7 +4608,7 @@
     "src/server/chat_audio_output.cpp": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
     "src/server/chat_audio_synthesis.cpp": "6cb38946de41583488313c38b232cd21b37e44b905ff9a9955ae95a2799922fa",
     "src/server/chat_audio_translation.cpp": "e0853dba46a7af885bd31863f5bcc1e6cb9b44af3d69aba8bea8af372ed5d6ce",
-    "src/server/chat_capabilities.cpp": "480432fe6ffc4de796d61887ee33e006ebdb39020c1aa8c55ce08d3e82b88287",
+    "src/server/chat_capabilities.cpp": "c8c391b65a870bef08518bfdcd05cfdb36b815405e5283e3c6a4e4b11870ab54",
     "src/server/chat_choices.cpp": "2c8a2e771a9426693917f8bb90fe553a1e73cdf9a8c9daf646c44b73e0fb5df6",
     "src/server/chat_contract.cpp": "36b20e468d6d78a257ccc27b730f795f5a3f1e969ba889ade1ebfb2fcae2a293",
     "src/server/chat_decisions.cpp": "0cc2556941c71dbcd5453e11f4390c0e7080ff33546d0e3c3b3226f1f7cce8b0",
@@ -4667,12 +4676,12 @@
     "src/server/chatkit_generation_stream.h": "190bf9294412a1ed1b711926e255cc5c60ebb3f73f3cbcd9cde6130ffa6e65c4",
     "src/server/chatkit_retry.cpp": "c463ff234919b4538ba8bded2cb8effb502878b92250eb81d8ce8f230b53462e",
     "src/server/chatkit_retry.h": "dafca2cba028bea3f5945ac777b332aef3186dac3b209c548f7e00ef2e07ed30",
-    "src/server/chatkit_sessions.cpp": "d7286651eadc70430ad1c9dfa799946210bd0d106be796d86c9da96077aefb20",
+    "src/server/chatkit_sessions.cpp": "43591f34e60c9f95a92f34a611941b5e75d8370bc5ce793186a3b3c65a4eadcc",
     "src/server/chatkit_structured.cpp": "f8b104ce151f3c66c969a0b25bd634fbd4f06643def7c67782b5a60de78ef0fa",
     "src/server/chatkit_structured.h": "e760610b96560c1de2090750cf5f6ee45c9616c97202939ae1cac3b6abb62fc5",
     "src/server/chatkit_thread_state.cpp": "23c96240d5da307c78e79f24bc40b726ecf1e64e164e9b3ab9ea5e1391b97ce4",
     "src/server/chatkit_thread_state.h": "b55461eca90f1d902d3a9ccc831be01506e6f69430fa98af2f953bf82f6b0a5b",
-    "src/server/chatkit_threads.cpp": "95554896eff8f054f92956c30120203d21ca1d9a8c7c3d245e2a765fb6444f2d",
+    "src/server/chatkit_threads.cpp": "67859fd4d77cb696b96b5c7e45e3bd342d1cb3db6b692ae0221fc85ba789d298",
     "src/server/chatkit_transcription.cpp": "2865c9ef84e699d0385be8dbe90ea922bee92794eab0f82e30108690c2c4e36c",
     "src/server/chatkit_widget_stream.cpp": "3a610b932cd067cbcf0a6bf2c13e6b17848d54b11d289b1e09f8958a43f24fd6",
     "src/server/chatkit_widget_stream.h": "f88895a690d41332c3e87f76bd511530457daa14160518abba04600f57e808fd",
@@ -5215,7 +5224,7 @@
     "third_party/wordnet/meteor-3.0.zlib": "fe649820402b5d695d52527419c0aafd378ecca06591b9cd3418ba3b2121ca9e",
     "tools/native_tts/builtin_voice_prompts.py": "151deaa149f59af872a58e4d6851e073ff6850d1235be28c2afed449285ef8a5",
     "tools/serve_gateway/client_policy.py": "85357f0b6f697842b258b76019c332eea1ec700fbce5d3a1e450f96d0796f221",
-    "tools/serve_gateway/gateway.py": "d8683037119994c515680c5bdc5a6aa5e08e200de69eca675bfd8c8202f7109a",
+    "tools/serve_gateway/gateway.py": "a4851489f4c522f6a746e0d8db98466b870930b180ec05b44f6d791f8b203cca",
     "tools/serve_host/native.py": "e79c3523879c90adba893c69ced359c2eef8dd3c7b6f53615610f3f4c00ca8c3",
     "tools/serve_recovery/__init__.py": "33c953cdec79c42cfed4cc996815e673ad3084470aa0dfbcb6077077617463d7",
     "tools/serve_recovery/acceptance.py": "405d4d1f8ff78061738aa973bbad8ffc858f4ffc4feeae601e8715e302f3f4f5",
@@ -9646,6 +9655,15 @@
         "tests/server_chatkit_test.cpp"
       ]
     },
+    "GET /v1/chatkit/sessions/{session_id}/status": {
+      "semantics": "按原项目查询 ChatKit 会话的当前状态和到期时间。",
+      "boundary": "q4t 扩展。使用 ChatKit beta 选择头。不会续期、执行取消或返回会话密钥。当前状态无法证明某次取消是否生效。",
+      "evidence": [
+        "src/server/chatkit_sessions.cpp",
+        "include/q4t/server/application_routes.h",
+        "tests/server_chatkit_test.cpp"
+      ]
+    },
     "GET /v1/chatkit/threads": {
       "semantics": "使用项目身份签发或撤销 ChatKit 会话，管理本项目线程和条目。",
       "boundary": "需要 ChatKit beta 选择头，线程按客户持久化，会话支持期限、撤销及每分钟限额。",
@@ -9690,6 +9708,14 @@
       ]
     },
     "OPTIONS /v1/chatkit/sessions/{session_id}/cancel": {
+      "semantics": "原生入口响应此资源允许的跨域预检。",
+      "boundary": "仅返回已配置来源和此资源支持的方法。",
+      "evidence": [
+        "src/service/ingress_main.cpp",
+        "include/q4t/server/application_routes.h"
+      ]
+    },
+    "OPTIONS /v1/chatkit/sessions/{session_id}/status": {
       "semantics": "原生入口响应此资源允许的跨域预检。",
       "boundary": "仅返回已配置来源和此资源支持的方法。",
       "evidence": [

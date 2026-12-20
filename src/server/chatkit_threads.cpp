@@ -79,7 +79,7 @@ ObjectReply HandleChatKit(ObjectStore& objects, const StateAccess& access,
         Object({{"allow", String(std::string(ChatKitAllow(route.kind)))}});
     return reply;
   }
-  if (method == "POST")
+  if (method == "POST" || route.kind == Kind::kSessionStatus)
     return HandleChatKitSession(objects, access, target, body, issuer);
   if (!body.empty()) return Invalid("body", "Unexpected request body");
   const auto split = target.find('?');

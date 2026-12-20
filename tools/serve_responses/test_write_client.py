@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
+    read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
     read_conversation_item_page, read_conversation_item_page_async,
     read_response_input_page, read_response_input_page_async,
@@ -28,6 +29,40 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class ChatKitStatus(unittest.IsolatedAsyncioTestCase):
+    route = dict(method='GET', path='/v1/chatkit/sessions/{session_id}/status',
+                 retention_after_expiry_seconds=86400, client_secret=False)
+    caps = dict(chatkit=dict(selector='chatkit_beta=v1', session_status=route))
+    current = dict(id='cksess_x', object='q4t.chatkit.session_status', status='active', expires_at=17)
+
+    async def test_single_read(self):
+        get = AsyncMock(return_value=response(self.current))
+        actual = await read_chatkit_session_status_async(
+            client(get=get)[0], 'cksess_x', expires_at=17, capabilities=self.caps)
+        self.assertEqual(actual, self.current)
+        get.assert_awaited_once()
+        self.assertEqual(get.call_args.args, ('/chatkit/sessions/cksess_x/status',))
+        opts = get.call_args.kwargs['options']
+        self.assertEqual(opts['headers']['OpenAI-Beta'], 'chatkit_beta=v1')
+        self.assertEqual(opts['max_retries'], 0)
+        self.assertFalse(opts['follow_redirects'])
+
+    def test_require_original_identity_and_explicit_support(self):
+        get = Mock()
+        base = client(get=get)[0]
+        for session, expiry, caps in [('cksess_x/cancel', 17, self.caps), ('cksess_x', True, self.caps),
+                                      ('cksess_x', 17, {}), ('cksess_x', 17, dict(chatkit=dict(
+                                          selector='chatkit_beta=v1', session_status=dict(self.route, client_secret=0))))]:
+            with self.assertRaises(ValueError):
+                read_chatkit_session_status(base, session, expires_at=expiry, capabilities=caps)
+        get.assert_not_called()
+        for delta in [dict(id='cksess_y'), dict(status='canceled'), dict(object='chatkit.session'),
+                      dict(client_secret='hidden'), dict(expires_at=18), dict(expires_at=True)]:
+            get.return_value = response(dict(self.current, **delta))
+            with self.assertRaises(ValueError):
+                read_chatkit_session_status(base, 'cksess_x', expires_at=17, capabilities=self.caps)
 
 
 class InputPages(unittest.IsolatedAsyncioTestCase):

@@ -415,6 +415,44 @@ def _read_object(result):
     return body
 
 
+def _chatkit_read(client, session_id, expires_at, capabilities):
+    service = capabilities.get('chatkit') if isinstance(capabilities, dict) else None
+    info = service.get('session_status') if isinstance(service, dict) else None
+    if (not isinstance(info, dict) or service.get('selector') != 'chatkit_beta=v1'
+            or info.get('method') != 'GET' or info.get('client_secret') is not False
+            or info.get('path') != '/v1/chatkit/sessions/{session_id}/status'
+            or info.get('retention_after_expiry_seconds') != 86400):
+        raise ValueError('ChatKit session status is unavailable')
+    if (not isinstance(session_id, str) or not re.fullmatch('cksess_[A-Za-z0-9_-]{1,121}', session_id)
+            or not _batch_count(expires_at) or not expires_at):
+        raise ValueError('Expected the original ChatKit session ID and expiry')
+    return _read_once(client, '/chatkit/sessions/' + session_id + '/status',
+                      {'OpenAI-Beta': 'chatkit_beta=v1'})
+
+
+def _chatkit_status(result, session_id, expires_at):
+    value = _read_object(result)
+    if (value.keys() != {'id', 'object', 'status', 'expires_at'}
+            or value['object'] != 'q4t.chatkit.session_status' or value['id'] != session_id
+            or not _batch_count(value['expires_at']) or value['expires_at'] != expires_at
+            or value['status'] not in ('active', 'cancelled', 'expired')):
+        raise ValueError('Unexpected ChatKit session status')
+    return value
+
+
+def read_chatkit_session_status(client, session_id: str, *, expires_at: int, capabilities: dict) -> dict:
+    """Read current grant state once. It cannot identify a particular cancellation."""
+    result = _chatkit_read(client, session_id, expires_at, capabilities)
+    return _chatkit_status(result, session_id, expires_at)
+
+
+async def read_chatkit_session_status_async(client, session_id: str, *, expires_at: int,
+                                            capabilities: dict) -> dict:
+    """Read current grant state without cancelling or retrieving a secret."""
+    result = await _chatkit_read(client, session_id, expires_at, capabilities)
+    return _chatkit_status(result, session_id, expires_at)
+
+
 def _cancellation_read(client, target):
     for pattern, kinds, parent, cancelled, pending, other in _CANCEL_TARGETS:
         match = re.fullmatch(pattern, target) if isinstance(target, str) else None
