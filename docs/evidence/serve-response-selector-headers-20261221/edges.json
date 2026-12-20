@@ -1,0 +1,550 @@
+{
+  "python-2.8.1": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ]
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "message/retrieve": [],
+      "message/cancel": [],
+      "message/delete": [],
+      "message/items": []
+    }
+  },
+  "python-2.33.0": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ]
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "message/retrieve": [],
+      "message/cancel": [],
+      "message/delete": [],
+      "message/items": []
+    }
+  },
+  "python-3.42.1": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ]
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "message/retrieve": [],
+      "message/cancel": [],
+      "message/delete": [],
+      "message/items": []
+    }
+  },
+  "python-3.55.1": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "message/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "key-provider/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "key-provider/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "key-provider/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "key-provider/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "http-provider/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "http-provider/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "http-provider/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "http-provider/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ]
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "message/retrieve": [],
+      "message/cancel": [],
+      "message/delete": [],
+      "message/items": [],
+      "key-provider/retrieve": [],
+      "key-provider/cancel": [],
+      "key-provider/delete": [],
+      "key-provider/items": [],
+      "http-provider/retrieve": [],
+      "http-provider/cancel": [],
+      "http-provider/delete": [],
+      "http-provider/items": []
+    }
+  },
+  "node-6.34.0": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "map/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "map/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "map/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "map/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/delete": [],
+      "microtask/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/delete": []
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "map/cancel": [],
+      "map/items": [],
+      "map/retrieve": [],
+      "map/delete": [],
+      "late/cancel": [
+        []
+      ],
+      "late/items": [
+        []
+      ],
+      "late/retrieve": [
+        []
+      ],
+      "late/delete": [
+        []
+      ],
+      "microtask/cancel": [
+        []
+      ],
+      "microtask/items": [
+        []
+      ],
+      "microtask/retrieve": [
+        []
+      ],
+      "microtask/delete": [
+        []
+      ]
+    }
+  },
+  "node-7.47.0": {
+    "initial": {
+      "dot/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "dot/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/create": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "prefix/delete": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "map/cancel": [
+        []
+      ],
+      "map/items": [
+        []
+      ],
+      "map/retrieve": [
+        []
+      ],
+      "map/delete": [
+        []
+      ],
+      "late/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "late/delete": [],
+      "microtask/cancel": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/items": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/retrieve": [
+        [
+          "responses_multi_agent=v1"
+        ]
+      ],
+      "microtask/delete": []
+    },
+    "fixed": {
+      "dot/create": [],
+      "dot/cancel": [],
+      "dot/delete": [],
+      "prefix/create": [],
+      "prefix/cancel": [],
+      "prefix/delete": [],
+      "map/cancel": [],
+      "map/items": [],
+      "map/retrieve": [],
+      "map/delete": [],
+      "late/cancel": [
+        []
+      ],
+      "late/items": [
+        []
+      ],
+      "late/retrieve": [
+        []
+      ],
+      "late/delete": [
+        []
+      ],
+      "microtask/cancel": [
+        []
+      ],
+      "microtask/items": [
+        []
+      ],
+      "microtask/retrieve": [
+        []
+      ],
+      "microtask/delete": [
+        []
+      ]
+    }
+  }
+}

@@ -473,9 +473,13 @@ class ResponseDelete(unittest.IsolatedAsyncioTestCase):
         get.assert_not_called()
 
     def test_preconfigured_beta_never_selects_a_different_delete(self):
+        from email.message import Message
         beta = {'oPeNaI-bEtA': 'responses_multi_agent=v1'}
+        message = Message()
+        message['OpenAI-Beta'] = 'responses_multi_agent=v1'
         delete = Mock()
-        for extra in (dict(_custom_headers=beta), dict(_client=SimpleNamespace(headers=beta))):
+        for extra in (dict(_custom_headers=beta), dict(_client=SimpleNamespace(headers=beta)),
+                      dict(_custom_headers=message)):
             with self.assertRaisesRegex(ValueError, 'OpenAI-Beta'):
                 delete_response_once(client(delete=delete, **extra)[0], '/v1/responses/resp_x')
         delete.assert_not_called()
@@ -579,6 +583,31 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
 
 
 class SingleWrite(unittest.TestCase):
+    def test_gateway_named_responses_keeps_other_resources(self):
+        headers = {'OpenAI-Beta':'assistants=v2'}
+        for prefix in ('/responses/v1/', '/partner/responses/v1/'):
+            base = SimpleNamespace(path=prefix)
+            build = Mock(return_value=SimpleNamespace(url=SimpleNamespace(path=prefix+'threads')))
+            source, _ = client(base_url=base, _build_request=build, _custom_headers=headers)
+            scoped = single_write_client(source)
+            scoped._build_request(options(path='/threads'))
+            build.assert_called_once()
+
+    def test_only_response_writes_and_input_pages_reject_inherited_beta(self):
+        for key in ('OpenAI-Beta', b'openai-beta'):
+            for path in ('/responses', '/./responses', '/v1/responses', '/responses?beta=true', '/responses/compact',
+                         '/responses/input_tokens?beta=true', '/responses/resp_x/cancel'):
+                get = Mock()
+                source, send = client(_custom_headers={key:'responses_multi_agent=v1'}, get=get)
+                with self.assertRaisesRegex(ValueError, 'OpenAI-Beta'):
+                    single_write_client(source).request(str, options(path=path))
+                with self.assertRaisesRegex(ValueError, 'OpenAI-Beta'):
+                    read_response_input_page(source, 'resp_x', beta=True)
+                get.assert_not_called()
+                send.assert_not_called()
+            other, _ = client(_custom_headers={key:'assistants=v2'})
+            self.assertEqual(single_write_client(other).request(str, options(path='/threads')), 'answer')
+
     def test_overrides_do_not_reenable_redirects_or_retries(self):
         for method in ('POST', 'delete', 'PUT', 'patch'):
             with self.subTest(method=method):

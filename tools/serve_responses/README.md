@@ -101,7 +101,12 @@ and the single-write helper surface the first 401, including when using
 workload identity on the tested SDK versions.
 Keep the outcome unknown on errors. Do not repeat the cancellation.
 
-Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-cancellation-readback-20261220/helpers.json) are separate from the reader archive.
+Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-response-selector-headers-20261221/helpers.json) are separate from the reader archive.
+
+Use a client without a default `OpenAI-Beta` header for Responses, including
+its underlying HTTP transport. Set multi-agent mode on each call. Default
+headers could change the lookup target even when this flag is false. Node
+also rejects one-shot default header iterators to avoid consuming them.
 
 [Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. Both readers also use the generated forms for messages submitted with a replay-only append. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 

@@ -13,6 +13,9 @@
 
 代理需保留 Responses 的完整查询，尤其是 `beta=true`、`starting_after=0` 和多值 `include[]`，并独立透传幂等键、多代理选择和 SDK 重试计数。不要重定向或自动再发写入。应用可使用[查回与续流助手](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。设备上的服务包未包含本次独立客户端更新。
 
+Responses 客户端和网关不要全局注入 `OpenAI-Beta`。按原请求独立指定多代理头和 beta 查询。
+使用[同版读取器和写入助手](evidence/serve-response-selector-headers-20261221/README.md)在请求发出前检查默认选择。
+
 部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
 
 [首次搜索向量库](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)只提交一次，核对终页后再使用片段。

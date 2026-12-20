@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
 import math
+import posixpath
 import re
 import struct
 from threading import Lock
@@ -25,6 +26,30 @@ def _beta_write(method, path, params):
         path)
 
 
+def _explicit_response_headers(client):
+    # Shipped independently in the reader and the write helper. Check both
+    # sources, without changing any client defaults or request headers.
+    for defaults in (getattr(client, '_custom_headers', None),
+                     getattr(getattr(client, '_client', None), 'headers', None)):
+        # SDK defaults also accept mapping-protocol objects such as Message.
+        if hasattr(type(defaults), 'keys') and any(
+                key.lower() in ('openai-beta', b'openai-beta') for key in defaults.keys()):
+            return False
+    return True
+
+
+def _check_response_headers(client):
+    if not _explicit_response_headers(client):
+        raise ValueError('Remove the default OpenAI-Beta header before using Responses')
+
+
+def _responses_path(path):
+    # A gateway prefix can itself be named "responses". Match the resource
+    # relative to the API root, including generic writes with a /v1 prefix.
+    path = posixpath.normpath(path.partition('?')[0])
+    return path.rpartition('/v1/')[2].lstrip('/').partition('/')[0] == 'responses'
+
+
 def _single_request_client(client):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
@@ -42,6 +67,19 @@ def _single_request_client(client):
         if not callable(send):
             raise ValueError('Cannot disable SDK authentication replay')
         scoped._send_with_auth_retry = partial(send, retried=True)
+    # Resolve the actual path and recheck shared defaults after asynchronous
+    # credential resolution. Keep the override on this disposable copy only.
+    build = getattr(scoped, '_build_request', None)
+    if callable(build):
+        def checked(*args, **kwargs):
+            request = build(*args, **kwargs)
+            prefix = getattr(scoped.base_url, 'path', '').rstrip('/') + '/'
+            if (_responses_path(request.url.path.removeprefix(prefix))
+                    or '/v1/' in request.url.path and _responses_path(request.url.path)):
+                _check_response_headers(scoped)
+            return request
+
+        scoped._build_request = checked
     return scoped
 
 
@@ -69,6 +107,8 @@ def single_write_client(client: _Client) -> _Client:
                 or '?' in path and not _beta_write(method, path, getattr(options, 'params', None))
                 or any(ch in path for ch in ('#', '\\'))):
             raise ValueError('Expected a relative SDK resource path')
+        if _responses_path(path):
+            _check_response_headers(scoped)
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):
             raise ValueError('Cannot disable SDK retries and redirects')
@@ -991,12 +1031,7 @@ def _delete_response(client, target, multi_agent):
     if multi_agent:
         headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
     scoped = single_write_client(client)
-    # An inherited header can silently enable a different selection even
-    # when the caller passed multi_agent=False. Check both SDK and transport.
-    for defaults in (getattr(scoped, '_custom_headers', None),
-                     getattr(getattr(scoped, '_client', None), 'headers', None)):
-        if defaults and any(name.lower() == 'openai-beta' for name in defaults):
-            raise ValueError('Remove the default OpenAI-Beta header before deleting a response')
+    _check_response_headers(scoped)
     # Generated resource methods can discard the deletion receipt.
     reply = scoped.delete(target[3:], cast_to=object, options={'headers': headers})
     return reply, match[1]
@@ -1238,7 +1273,10 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
     if multi_agent:
         headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
     options = dict(headers=headers, params=params, max_retries=0, follow_redirects=False)
-    result = _single_request_client(client).get(path, cast_to=object, options=options)
+    scoped = _single_request_client(client)
+    if path.startswith('/responses/'):
+        _check_response_headers(scoped)
+    result = scoped.get(path, cast_to=object, options=options)
     return result, seen, limit
 
 

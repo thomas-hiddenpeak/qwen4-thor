@@ -652,6 +652,27 @@ test('ambiguous deletion and unrecognized options are blocked before sending', a
   }
 });
 
+test('only Responses writes and input pages reject defaults before sending', async () => {
+  const pair = ['oPeNaI-bEtA','responses_multi_agent=v1'];
+  for (const path of ['/responses','/./responses','/v1/responses','/responses?beta=true','/responses/compact','/responses/input_tokens?beta=true',
+    '/responses/resp_x/cancel']) {
+    const {client,attempts} = fixture({_options:{defaultHeaders:new Headers([pair])}});
+    await assert.rejects(singleWriteClient(client).request({method:'POST',path}), /OpenAI-Beta/);
+    await assert.rejects(readResponseInputPage(client,'resp_x',{beta:true}), /OpenAI-Beta/);
+    assert.deepEqual(attempts,[]);
+  }
+  const other = fixture({_options:{defaultHeaders:{'OpenAI-Beta':'assistants=v2'}}});
+  assert.equal(await singleWriteClient(other.client).request({method:'POST',path:'/threads'}),'answer');
+});
+
+test('a gateway prefix or host named responses is not an API selector', async () => {
+  for (const baseURL of ['https://fixture.invalid/responses/v1','https://responses/v1']) {
+    const {client} = fixture({baseURL,buildURL:path=>baseURL+path,
+      _options:{defaultHeaders:{'OpenAI-Beta':'assistants=v2'}}});
+    assert.equal(await singleWriteClient(client).request({method:'POST',path:'/threads'}),'answer');
+  }
+});
+
 test('default headers cannot silently enable multi-agent deletion', async () => {
   const pair = ['oPeNaI-bEtA','responses_multi_agent=v1'];
   for (const defaultHeaders of [[pair], Object.fromEntries([pair]), new Headers([pair]), new Map([pair]),

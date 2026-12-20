@@ -5857,12 +5857,32 @@ async function checkedRecoveryReply(request, responseId, consume = null,
   return request;
 }
 
+// The reader and the write helper also ship independently. Do not consume
+// one-shot defaults to inspect them or change the caller's client.
+function explicitResponseHeaders(client) {
+  const defaults = client._options?.defaultHeaders;
+  if (!defaults) return true;
+  let names;
+  if (defaults instanceof Headers || defaults instanceof Map) names = [...defaults.keys(), ...Object.keys(defaults)];
+  else if (Array.isArray(defaults)) names = defaults.map(row => row[0]);
+  else if (typeof defaults[Symbol.iterator] === 'function') return false;
+  else {
+    names = Object.keys(defaults);
+    // The SDK can merge environment headers into a nullable header set.
+    if (defaults.values instanceof Headers) names.push(...defaults.values.keys());
+  }
+  return names.every(name => typeof name === 'string' && name.toLowerCase() !== 'openai-beta');
+}
+
 function responseAPI(client, path, responseId, beta = false) {
   if (typeof beta !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
   // Ask the SDK for the unprojected target. Only selectors explicitly
   // validated by the caller below may be added to the GET request.
+  if (!explicitResponseHeaders(client)) {
+    throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
+  }
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
     throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);
@@ -5891,8 +5911,8 @@ export async function recoverStoredResponse(client, request, { key, capabilities
       typeof multiAgent !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid lookup key or selector', responseId);
   }
-  const headers = { 'Idempotency-Key': key };
-  if (multiAgent) headers['OpenAI-Beta'] = 'responses_multi_agent=v1';
+  // A null request header clears a default added during async assembly.
+  const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
   const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests);
   const { api, query } = responseAPI(client, '/responses', responseId, beta);
@@ -7225,7 +7245,7 @@ function knownResponse(client, request, { responseId, multiAgent = false,
   }
   const checks = storedChecks(storedRequest(request, responseId), responseId, toolHistory, mcpApprovalRequests);
   const options = recoveryOptions(client, signal, responseId);
-  if (multiAgent) options.headers = { 'OpenAI-Beta': 'responses_multi_agent=v1' };
+  options.headers = { 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   return { checks, options };
 }
 

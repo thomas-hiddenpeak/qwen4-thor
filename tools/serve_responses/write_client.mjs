@@ -10,6 +10,43 @@ function noAuthReplay(client, opts) {
   return {...opts, __metadata:{...opts.__metadata, workloadIdentityTokenRefreshed:true}};
 }
 
+// The reader and the write helper also ship independently. Do not consume
+// one-shot defaults to inspect them or change the caller's client.
+function explicitResponseHeaders(client) {
+  const defaults = client._options?.defaultHeaders;
+  if (!defaults) return true;
+  let names;
+  if (defaults instanceof Headers || defaults instanceof Map) names = [...defaults.keys(), ...Object.keys(defaults)];
+  else if (Array.isArray(defaults)) names = defaults.map(row => row[0]);
+  else if (typeof defaults[Symbol.iterator] === 'function') return false;
+  else {
+    names = Object.keys(defaults);
+    // The SDK can merge environment headers into a nullable header set.
+    if (defaults.values instanceof Headers) names.push(...defaults.values.keys());
+  }
+  return names.every(name => typeof name === 'string' && name.toLowerCase() !== 'openai-beta');
+}
+
+function checkResponseHeaders(client) {
+  if (!explicitResponseHeaders(client)) {
+    throw new TypeError('Remove the default OpenAI-Beta header before using Responses');
+  }
+  // Only touch the disposable client. The caller can update shared defaults
+  // while the SDK awaits credentials. Keep SDK-specific header representations.
+  const defaults = client._options?.defaultHeaders;
+  if (!defaults) return;
+  let copy;
+  if (defaults instanceof Headers) copy = new Headers(defaults);
+  else if (defaults instanceof Map) copy = Object.assign(new Map(defaults), defaults);
+  else if (Array.isArray(defaults)) copy = defaults.map(([k,v]) => [k,v]);
+  else {
+    copy = {...defaults};
+    if (defaults.values instanceof Headers) copy.values = new Headers(defaults.values);
+    if (defaults.nulls instanceof Set) copy.nulls = new Set(defaults.nulls);
+  }
+  client._options = {...client._options, defaultHeaders:copy};
+}
+
 function singleRequestClient(client) {
   const scoped = client.withOptions({maxRetries: 0});
   if (scoped === client || typeof scoped.request !== 'function' ||
@@ -57,6 +94,14 @@ export function singleWriteClient(client) {
           opts.path.startsWith('//') || (opts.path.includes('?') && !betaWrite(method, opts.path, opts.query)) ||
           /[#\\]/.test(opts.path)) {
         throw new TypeError('Expected a relative SDK resource path');
+      }
+      // Normalize dot segments and ignore the hostname and gateway prefix.
+      const relative = new URL(opts.path, 'https://sdk.invalid').pathname;
+      const actual = new URL(scoped.buildURL(opts.path, {}), 'https://sdk.invalid').pathname;
+      const version = actual.lastIndexOf('/v1/');
+      if (/^\/(?:v1\/)?responses(?:\/|$)/.test(relative) ||
+          (version >= 0 && /^responses(?:\/|$)/.test(actual.slice(version + 4)))) {
+        checkResponseHeaders(scoped);
       }
       checkFetchOptions(opts.fetchOptions);
       return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
@@ -827,18 +872,7 @@ export async function deleteResponseOnce(client, target, options = {}) {
   }
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
   const scoped = singleWriteClient(client);
-  // Do not consume a one-shot header iterator or let a default select
-  // multi-agent when the caller explicitly disabled it.
-  const defaults = scoped._options?.defaultHeaders;
-  if (defaults) {
-    const names = defaults instanceof Headers || defaults instanceof Map ? [...defaults.keys()] :
-      Array.isArray(defaults) ? defaults.map(pair => pair[0]) :
-      defaults.values instanceof Headers ? [...defaults.values.keys()] :
-      typeof defaults[Symbol.iterator] === 'function' ? null : Object.keys(defaults);
-    if (!names || names.some(name => name.toLowerCase() === 'openai-beta')) {
-      throw new TypeError('Use explicit headers without a default OpenAI-Beta before deleting a response');
-    }
-  }
+  checkResponseHeaders(scoped);
   // The SDK's parsed result can discard the receipt. Always check the wire.
   const wire = await scoped.delete(target.slice(3), {headers, signal}).asResponse();
   const data = await parseObject(wire);
@@ -991,7 +1025,9 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   if (after !== null) query.after = after;
   if (include.length) query.include = [...include];
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
-  const wire = await singleRequestClient(client).get(path, {
+  const scoped = singleRequestClient(client);
+  if (path.startsWith('/responses/')) checkResponseHeaders(scoped);
+  const wire = await scoped.get(path, {
     query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
