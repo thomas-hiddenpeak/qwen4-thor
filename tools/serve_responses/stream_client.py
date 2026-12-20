@@ -5965,7 +5965,7 @@ _WRITE_ITEM = _WRITE_ROOT + '/{conversation_id}'
 _WRITE_CHAT = '/v1/chat/completions/{completion_id}'
 
 
-def _write_lookup(target, request, key, capabilities, stored_tool_items=None):
+def _write_lookup(target, request, key, capabilities, stored_tool_items=None, stored_message_items=None):
     """Keep the wire target intact. The server binds the exact query to the key."""
     invalid = ResponseStreamProtocolError('Invalid stored write lookup', None)
     if not isinstance(target, str) or not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key):
@@ -6041,6 +6041,7 @@ def _write_lookup(target, request, key, capabilities, stored_tool_items=None):
     options = dict(cast_to=object, body=dict(original, q4t_replay_only=True),
                    options={'headers': {'Idempotency-Key': key}})
     saved = _write_original_tools(append, items, stored_tool_items, includes)
+    _write_original_messages(append, items, stored_message_items, includes, saved)
     return options, (route, identifier, original, includes, saved)
 
 
@@ -7086,6 +7087,53 @@ def _write_original_tools(append, items, originals, includes):
     return saved
 
 
+def _saved_message(row, includes):
+    if (not isinstance(row, dict) or row.get('type') != 'message'
+            or not isinstance(row.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id'])
+            or not _stored_tool_json(row)):
+        return False
+    if _conversation_shape(row, _LEGACY_RECEIPT_MESSAGE):
+        # Only a caller-retained public output can attest older metadata.
+        # The public view always includes the logprobs array, even if empty.
+        return all(p['type'] != 'output_text' or isinstance(p.get('logprobs'), list)
+                   for p in row['content'])
+    if (not _conversation_shape(row, _CONVERSATION_SHAPES['message'])
+            or row['role'] not in ('assistant', 'user', 'developer', 'system')):
+        return False
+    for part in row['content']:
+        if part['type'] == 'input_text':
+            continue
+        masked = 'message.input_image.image_url' not in includes and part.get('image_url') is None
+        if part['type'] not in ('input_image', 'input_file') or not _reference_media(part, masked):
+            return False
+    return True
+
+
+def _write_original_messages(append, items, originals, includes, saved):
+    if originals is None:
+        return
+    invalid = ResponseStreamProtocolError('Invalid original message items for append lookup', None)
+    if (not append or not isinstance(originals, (list, tuple))
+            or not 1 <= len(originals) <= len(items) - len(saved)):
+        raise invalid
+    for row in originals:
+        try:
+            if not _saved_message(row, includes) or row['id'] in saved:
+                raise invalid
+            matches = [source for source in items if source.get('id') == row['id']]
+            if (len(matches) != 1 or matches[0].get('type') not in (None, 'item_reference')
+                    or matches[0].keys() - {'id', 'type'}):
+                raise invalid
+            # Snapshot the expected projection before calling the SDK. The
+            # saved text, image addresses and scores never enter the request.
+            projected = deepcopy(row)
+            if not _write_projection(projected, includes):
+                raise invalid
+            saved[row['id']] = projected
+        except RecursionError:
+            raise invalid from None
+
+
 def _write_receipt(reply, route, identifier, original, includes, saved=None):
     invalid = ResponseStreamProtocolError('Stored write receipt differs from operation', None)
     if not isinstance(reply, Mapping):
@@ -7101,9 +7149,17 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
         for i, (row, source) in enumerate(zip(rows, original['items'])):
             if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
-                    or not _short_text(row.get('type'), 128)
-                    or not _write_item_matches(row, source, includes, sealed=i < last_seal)
-                    or (saved and row['id'] in saved and not _write_value_matches(row, saved[row['id']]))):
+                    or not _short_text(row.get('type'), 128)):
+                raise invalid
+            retained = saved.get(row['id']) if saved else None
+            if retained is not None and not _write_value_matches(row, retained):
+                raise invalid
+            if retained is not None and retained['type'] == 'message':
+                # The original is bound to a unique reference. Also bind
+                # its position, including in a mixed message/tool page.
+                if source.get('id') != row['id']:
+                    raise invalid
+            elif not _write_item_matches(row, source, includes, sealed=i < last_seal):
                 raise invalid
             ids.append(row['id'])
         if (not _write_tool_pairs(rows, original['items']) or reply.get('first_id') != (ids[0] if ids else '') or
@@ -7132,16 +7188,18 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
     return reply
 
 
-def recover_stored_write(client, target, request, *, key, capabilities, stored_tool_items=None):
-    """Keep the exact /v1 target. Bind tool items to caller-retained rows locally."""
-    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
+def recover_stored_write(client, target, request, *, key, capabilities,
+                         stored_tool_items=None, stored_message_items=None):
+    """Keep the exact /v1 target. Bind saved tool and message entries locally."""
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items, stored_message_items)
     reply = _recovery_client(client, check_json=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
-async def recover_stored_write_async(client, target, request, *, key, capabilities, stored_tool_items=None):
+async def recover_stored_write_async(client, target, request, *, key, capabilities,
+                                     stored_tool_items=None, stored_message_items=None):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
-    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
+    options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items, stored_message_items)
     reply = await _recovery_client(client, check_json=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 

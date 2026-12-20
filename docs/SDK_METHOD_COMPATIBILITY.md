@@ -11,7 +11,7 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选版本对应的提交验包。回退到 [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) 时应用核对原消息形态和阶段。再退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
+| 回退 | 用所选版本对应的提交验包。退到 [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) 时应用核对按 ID 追加的消息原件。再退到 [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) 时应用核对原消息形态和阶段。再退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
 
 **移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
 发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
@@ -564,7 +564,17 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 
 ### 会话追加查回与原结果
 
-**查回以前版本写入的消息**　[当前独立包](evidence/serve-message-append-history-20261220/README.md)按只查合同判断原消息。
+**按 ID 追加并保留了原件**　[当前独立包](evidence/serve-reference-message-lookup-20261220/README.md)支持 Python 的
+`stored_message_items` 和 Node 的 `storedMessageItems`。向下方的查回函数传入同一租户此前可信读取的完整公开消息列表。
+每条消息必须唯一对应原请求中的一条 ID 引用。原件只在本地核对，不放进请求正文，不用待查回包充当原件。
+
+- 同时核对工具和消息时，分开传两份列表。每份可选，用到的列表不能空，合计最多 20 条，ID 不重复。
+- 保留原来的分段、角色、阶段与状态，输出文本也保留 `annotations` 与 `logprobs`。更早版本的错误元数据只能用于原操作核对。
+- 原件中有公开地址或 token 概率时，读取器按原追加地址上的 `include` 选择字段。已隐藏的内容无法由本地恢复。
+  未提供原件的引用仍只能检查条目 ID 与公开结构。同 ID 替换内容可能无法发现，早期元数据也可能被拒绝。
+- 旧 Node 可能忽略未知选项。需要此保证时先验包。查询发生冲突或失败时保留原操作，不自动补写。
+
+**查回以前版本写入的消息**　[历史消息核对](evidence/serve-message-append-history-20261220/README.md)按只查合同判断原消息。
 保留角色、类型、分段与阶段原值，包括省略和显式 `null` 的区别。旧版用户、开发者或系统消息带
 `commentary` 或 `final_answer` 时，仍可按原键核对已有回执。当前写入禁止这些组合。
 旧版助手输出中已保存的引用位置和 token 概率也须原样保留。查回成功后仍须单独判断能否续聊。
@@ -612,7 +622,7 @@ const page = await recoverStoredWrite(client, target, body, {
 已明确给出目标的结果仍可先于调用。页外的原调用须由应用核对。查回失败时保留未决记录，勿改键重试或重做工具。
 回退至 `cc4162a9b158` 时应用还须自行核对这些歧义。
 
-原记录只在本地使用，不能从待核对的回执反推。提供 1 至 20 条完整的会话公开记录，
+工具原记录只在本地比对，不能从待核对的回执反推。使用工具选项时提供 1 至 20 条会话公开记录，
 每个 ID 只出现一次且在本次请求中可找到。可混合以下 15 类。
 
 | 原记录 | 核对内容 |

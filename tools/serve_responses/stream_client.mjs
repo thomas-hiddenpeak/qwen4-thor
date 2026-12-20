@@ -5226,7 +5226,7 @@ const writeRoot = '/v1/conversations';
 const writeItem = writeRoot + '/{conversation_id}';
 const writeChat = '/v1/chat/completions/{completion_id}';
 
-function writeLookup(target, request, key, capabilities, storedToolItems) {
+function writeLookup(target, request, key, capabilities, storedToolItems, storedMessageItems) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid stored write lookup'); };
   if (typeof target !== 'string' || typeof key !== 'string' || !key.length || key.length > 255 ||
       /[^!-+\--~]/.test(key)) invalid();
@@ -5290,6 +5290,7 @@ function writeLookup(target, request, key, capabilities, storedToolItems) {
       Object.entries(metadata).some(([k, v]) => codePoints(k) > 64 ||
         typeof v !== 'string' || codePoints(v) > 512))) invalid();
   const saved = writeOriginalTools(append, items, storedToolItems, includes);
+  writeOriginalMessages(append, items, storedMessageItems, includes, saved);
   return { route, identifier: match?.[1] ?? chat?.[1], original, includes, saved };
 }
 
@@ -6406,6 +6407,45 @@ function writeOriginalTools(append, items, originals, includes) {
   return saved;
 }
 
+function savedMessage(row, includes) {
+  if (!object(row) || row.type !== 'message' || typeof row.id !== 'string' ||
+      !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) || !storedToolJson(row)) return false;
+  if (conversationShape(row, legacyReceiptMessage)) {
+    // A public output always carries a logprobs array, even when hidden.
+    return row.content.every(p => p.type !== 'output_text' || Array.isArray(p.logprobs));
+  }
+  if (!conversationShape(row, conversationShapes.message) ||
+      !['assistant', 'user', 'developer', 'system'].includes(row.role)) return false;
+  return row.content.every(part => {
+    if (part.type === 'input_text') return true;
+    const masked = !includes.has('message.input_image.image_url') && part.image_url == null;
+    return ['input_image', 'input_file'].includes(part.type) && referenceMedia(part, masked);
+  });
+}
+
+function writeOriginalMessages(append, items, originals, includes, saved) {
+  if (originals == null) return;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original message items for append lookup'); };
+  if (!append || !Array.isArray(originals) || !originals.length ||
+      originals.length > items.length - saved.size || Object.keys(originals).length !== originals.length) invalid();
+  for (let i = 0; i < originals.length; i++) {
+    if (!Object.hasOwn(originals, i)) invalid();
+    let row;
+    try {
+      row = structuredClone(originals[i]);
+      if (!savedMessage(row, includes)) invalid();
+    } catch { invalid(); }
+    const matches = items.filter(source => source.id === row.id);
+    if (matches.length !== 1 || saved.has(row.id)) invalid();
+    const [source] = matches;
+    if ((source.type != null && source.type !== 'item_reference') ||
+        Object.keys(source).some(k => !['type', 'id'].includes(k))) invalid();
+    // Keep the expected projection off the wire and stable across await.
+    if (!writeProjection(row, includes)) invalid();
+    saved.set(row.id, row);
+  }
+}
+
 async function writeReceipt(reply, { route, identifier, original, includes, saved }) {
   const invalid = () => { throw new ResponseStreamProtocolError('Stored write receipt differs from operation'); };
   if (!object(reply)) invalid();
@@ -6416,9 +6456,13 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
     const lastSeal = original.items.findLastIndex(src => src.type === 'compaction' && src.encrypted_content);
     for (const [i, row] of reply.data.entries()) {
       if (!object(row) || typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) ||
-          ids.includes(row.id) || !shortText(row.type, 128) ||
-          !writeItemMatches(row, original.items[i], includes, i < lastSeal) ||
-          (saved.has(row.id) && !isDeepStrictEqual(row, saved.get(row.id)))) invalid();
+          ids.includes(row.id) || !shortText(row.type, 128)) invalid();
+      const retained = saved.get(row.id);
+      if (retained && !isDeepStrictEqual(row, retained)) invalid();
+      if (retained?.type === 'message') {
+        // The preflight bound a unique reference. Bind its position too.
+        if (original.items[i].id !== row.id) invalid();
+      } else if (!writeItemMatches(row, original.items[i], includes, i < lastSeal)) invalid();
       ids.push(row.id);
     }
     if (!writeToolPairs(reply.data, original.items) || reply.first_id !== (ids[0] ?? '') ||
@@ -6447,8 +6491,8 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
 
 /** One keyed lookup of a conversation write or stored Chat metadata update. Return JSON. */
 export async function recoverStoredWrite(client, target, request,
-  { key, capabilities, signal, storedToolItems } = {}) {
-  const checks = writeLookup(target, request, key, capabilities, storedToolItems);
+  { key, capabilities, signal, storedToolItems, storedMessageItems } = {}) {
+  const checks = writeLookup(target, request, key, capabilities, storedToolItems, storedMessageItems);
   const [path, query] = target.slice(3).split('?');
   let lookup = client;
   if (query || typeof client.buildURL === 'function') {

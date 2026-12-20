@@ -381,16 +381,38 @@ export type StoredToolItem =
   | { readonly type: 'mcp_approval_response'; readonly id: string; readonly approve: boolean;
       readonly approval_request_id: string; readonly request_id: string; readonly reason?: string | null };
 
+/** A public message from a trusted earlier read under the original owner. */
+export interface StoredMessageItem {
+  readonly id: string;
+  readonly type: 'message';
+  readonly role: 'user' | 'system' | 'developer' | 'assistant';
+  readonly status: 'in_progress' | 'completed' | 'incomplete';
+  readonly phase?: 'commentary' | 'final_answer' | null;
+  readonly content: readonly (
+    | { readonly type: 'input_text'; readonly text: string; readonly prompt_cache_breakpoint?: StoredJson }
+    | { readonly type: 'input_image'; readonly detail: string; readonly file_id?: string | null;
+        readonly image_url?: string | null; readonly prompt_cache_breakpoint?: StoredJson }
+    | { readonly type: 'input_file'; readonly file_id?: string | null; readonly filename?: string;
+        readonly file_data?: string; readonly file_url?: string; readonly detail?: string;
+        readonly prompt_cache_breakpoint?: StoredJson }
+    | { readonly type: 'output_text'; readonly text: string; readonly annotations: readonly StoredJson[];
+        readonly logprobs: readonly StoredJson[] }
+    | { readonly type: 'refusal'; readonly refusal: string }
+  )[];
+}
+
 /** Supply the original /v1 target (including its query), JSON and idempotency key.
  * Retain the original q4t_history_id query on a guarded Chat metadata write.
- * For appends, storedToolItems checks only the supplied original tool entries locally.
+ * For appends, storedToolItems and storedMessageItems are checked locally.
+ * Messages must correspond to item references in this append.
  * The returned receipt describes the original write, even after later updates. */
 export function recoverStoredWrite(
   client: StoredWriteClient,
   target: string,
   request: { metadata?: Record<string, string> | null; items?: readonly object[] | null },
   options: { key: string; capabilities: object; signal?: AbortSignal;
-    storedToolItems?: readonly StoredToolItem[] | null },
+    storedToolItems?: readonly StoredToolItem[] | null;
+    storedMessageItems?: readonly StoredMessageItem[] | null },
 ): Promise<
   | { object: 'conversation'; id: string; metadata: Record<string, string> }
   | { object: 'chat.completion'; id: string; metadata: Record<string, string> | null }
