@@ -96,6 +96,52 @@ test('invalid, repeated or conflicting original outputs fail before lookup', asy
   assert.equal(sent, 0);
 });
 
+test('stored append binds shell and patch entries to retained public items', async () => {
+  const rows = [
+    { type: 'shell_call', id: 's', call_id: 'c', environment: null, status: 'completed',
+      action: { commands: ['one'], timeout_ms: null, max_output_length: null } },
+    { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed', max_output_length: null,
+      output: [{ stdout: 'a', stderr: '', outcome: { type: 'exit', exit_code: 0 } }] },
+    { type: 'apply_patch_call', id: 'p', call_id: 'edit', status: 'completed',
+      operation: { type: 'create_file', path: 'a', diff: 'text' } },
+    { type: 'apply_patch_call_output', id: 'q', call_id: 'edit', status: 'failed', output: null },
+    { type: 'local_shell_call', id: 'l', call_id: 'local', status: 'completed',
+      action: { type: 'exec', command: ['two'], env: { ['__proto__']: 'value' } } },
+    { type: 'local_shell_call_output', id: 't', call_id: 'local', output: 'ok' },
+  ];
+  const body = { items: [{ id: 's', type: 'shell_call', call_id: 'c', action: { commands: ['one'] } },
+    { id: 'o', type: 'item_reference' }, { id: 'p' }, { id: 'q' }, { id: 'l' },
+    { id: 't', type: 'local_shell_call_output', output: 'ok' }] };
+  const page = { object: 'list', data: rows, has_more: false, first_id: 's', last_id: 't' };
+  let sent = 0;
+  const lookup = data => recoverStoredWrite({ async post(path, options) {
+    sent++;
+    assert.deepEqual(options.body, { ...body, q4t_replay_only: true });
+    return { ...page, data };
+  } }, writePath, body, { ...writeOptions(), storedToolItems: [...rows].reverse() });
+  assert.deepEqual(await lookup(rows), page);
+  for (const [i, change] of [[0, { action: { ...rows[0].action, timeout_ms: 0 } }],
+    [1, { output: [{ ...rows[1].output[0], stderr: 'changed' }] }],
+    [2, { operation: { ...rows[2].operation, path: 'b' } }],
+    [3, { output: '' }], [4, { action: { ...rows[4].action, env: {} } }], [5, { call_id: 't' }]]) {
+    const data = structuredClone(rows);
+    Object.assign(data[i], change);
+    await assert.rejects(lookup(data), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 7);
+});
+
+test('local action rejects non-JSON originals before lookup', async () => {
+  let sent = 0;
+  const row = { type: 'local_shell_call', id: 'a', call_id: 'c', status: 'completed' };
+  for (const fields of [{ env: new Map() }, { env: { ['\ud800']: 'value' } }, { timeout_ms: NaN }]) {
+    const local = { ...row, action: { type: 'exec', command: ['a'], env: {}, ...fields } };
+    await assert.rejects(recoverStoredWrite({ async post() { sent++; } }, writePath, { items: [{ id: 'a' }] },
+      { ...writeOptions(), storedToolItems: [local] }), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 0);
+});
+
 test('stored append binds approvals and custom results only for retained IDs', async () => {
   const ask = { type: 'mcp_approval_request', id: 'a', server_label: 'project', name: 'read', arguments: '{}' };
   const decision = { type: 'mcp_approval_response', id: 'b', approval_request_id: 'a', request_id: 'a',

@@ -5879,6 +5879,8 @@ def _reference_media(part, mask):
 
 
 _WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
+                'shell_call', 'shell_call_output', 'apply_patch_call', 'apply_patch_call_output',
+                'local_shell_call', 'local_shell_call_output',
                 'mcp_approval_request', 'mcp_approval_response')
 
 
@@ -6017,11 +6019,12 @@ def _chat_reader():
 
 
 def _stored_tool_text(value):
-    # Public tool shapes only contain bounded-depth objects with fixed keys.
+    # A local shell's environment also carries caller-supplied JSON keys.
     if isinstance(value, str):
         return not re.search(r'[\ud800-\udfff]', value)
     if isinstance(value, Mapping):
-        return all(_stored_tool_text(v) for v in value.values())
+        return all(isinstance(k, str) and _stored_tool_text(k) and _stored_tool_text(v)
+                   for k, v in value.items())
     return not isinstance(value, list) or all(_stored_tool_text(v) for v in value)
 
 

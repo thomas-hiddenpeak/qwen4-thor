@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "L1 conversation append lookup with retained public shell, patch and local shell entries in Python, Node and TypeScript. In-memory SDK transport, no action dispatch or service, persistence or deployment change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "2902eca99d22922ded6f355370ca016d1d526f33e6b43aae9a27d4462f8cde28",
+    "tools/serve_responses/stream_client.mjs": "628298ec472698c40feb0e340e63df125ff62d1208f4895d0c41a0ff2bf3e523",
+    "tools/serve_responses/stream_client.py": "8790a22d4fa4c292fb6e5c0a3cd81c9db3f5cb819827da57fc8c41944eca92c0",
+    "docs/evidence/serve-shell-fragments-20261220/readback.json": "17d4a9ffad2fa99391cc58654dc8a85b0ef989a74e515b20afa700dbf19f02de",
+    "docs/evidence/serve-conversation-public-shapes-20261218/native.json.gz": "7a9dbeeeb3b8d86e9b3ee03e012f01c92d995d16e5ec3fef270d25423b1a12ac",
+    "docs/evidence/serve-original-result-recovery-20261219/observations.json.gz": "28db1dc2f30c5ef8c7f2772ea42da9e10f20f29d11db4541bcea4fdfcd42009c",
+    "docs/evidence/serve-original-result-recovery-20261219/cases.py": "4ca0f9e7f3f8076b97edd7e4b2b697f1caba528c0192ed960123055e0081f818",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.py": "0abc25970ff5041187bd8a9befcb00c9cbd317761d58e03d625590583bfc256d",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.mjs": "99fde92cd612c86b2dbf64c6491417583ac6fbedd14890bcd6bfa2b99fcc5d68",
+    "docs/evidence/serve-original-result-recovery-20261219/types.mts": "2e4ba919c49867186a2c3d1bd895e29fee16d16c810da03e2c13fbf6fc384a1e",
+    "src/server/responses_state.cpp": "56422a7cf8a9181f56e38f949828f65b502c95a8105187d256904726b1aba638",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "tools/serve_responses/receipt_shapes.py": "6630b0b84b87655ebd74e10b513afe230b93f9c3bc28d2cd555e86ead98a86e6",
+    "tools/serve_responses/test_stream_client.py": "7efdef31546a86f2e350a6354358a180d82e9c6a889df0707b631ff0247aa425",
+    "tools/serve_responses/test_stream_client.mjs": "2c16cc114164144f89f2b61de93a6e6754da4990410b8359bb630cc7722db685",
+    "docs/serve-application-v1.schema.json": "3e4c2684f193fe11ae4fb09c94662c37cd20fe41ab699408082c79462d0da612",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_protocol/package-lock.json": "43bc8635a13863855baf97c43373b62f80b00ff0c59ead02a7a4927f74db3e0c",
+    "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681"
+  },
+  "artifacts": {
+    "docs/evidence/serve-appended-actions-20261220/README.md": "18cb76e15d51deca6710c90554d85a75b290ff27acf1f74681331fa113ce9747",
+    "docs/evidence/serve-appended-actions-20261220/cases.py": "bff8ed71897443af8450c8f60efb42430caa0cfc8213b8cb292dacbec64dccd7",
+    "docs/evidence/serve-appended-actions-20261220/observed.json.gz": "5f4ca97593fbec5c7fdff1eb2ad6ae74484b764cbcd2a76e29128a2438f6882e",
+    "docs/evidence/serve-appended-actions-20261220/readback.json": "d2df4884a51c28ec59b582aba275e3f542924b5caab7ac51b0ded4b76026fdaf",
+    "docs/evidence/serve-appended-actions-20261220/types.mts": "d0f7689765bd48bd05ba5deef17c84ab85d395829e2de5bdca58e9e86c34c3ee",
+    "docs/evidence/serve-appended-actions-20261220/verify.py": "ed99875015c740ba69d90e21485b1743f6673fa985b818773e29358f7bf4f71b"
+  },
+  "verify": "docs/evidence/serve-appended-actions-20261220/verify.py"
+}

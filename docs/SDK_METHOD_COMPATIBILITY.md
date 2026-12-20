@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `8b83d095098b` 核对[断线前已见的命令和解释器片段](#托管检索或执行已返回后发生中断)。
+当前独立包 `abf5ea204622` 可在[会话追加查回](#会话追加查回与原结果)时核对命令和补丁原件。
+保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
 保留 `3d1bd144a411` 的[托管命令结果归属检查](#托管命令结果的归属)。
 沿用 `259d2e7fea06` 的[结构化回答与过程消息](#结构化回答与过程消息)检查。
 保留 `f4366c62ec53` 的[会话追加查回与原结果核对](#会话追加查回与原结果)。
@@ -316,21 +317,26 @@ const page = await recoverStoredWrite(client, target, body, {
 ```
 
 原记录只在本地使用，不能从待核对的回执反推。提供 1 至 20 条完整的会话公开记录，
-每个 ID 只出现一次且在本次请求中可找到。可混合以下六类。
+每个 ID 只出现一次且在本次请求中可找到。可混合以下 12 类。
 
 | 原记录 | 核对内容 |
 |---|---|
 | `function_call` 和 `function_call_output` | 原 ID、`call_id`、状态、参数或结果、其他原字段。保留已存的调用方与异步标记 |
 | `custom_tool_call` 和 `custom_tool_call_output` | 调用、输入和结果。使用会话页，勿添加该视图没有的 `status` 和 `created_by` |
 | `mcp_approval_request` 和 `mcp_approval_response` | 服务器、工具与参数、同意或拒绝及原因。保留决定中的 `request_id` 和 `approval_request_id`，二者必须相同 |
+| `shell_call` 和 `shell_call_output` | 执行环境、命令、超时、输出上限和每行结果。原件包含会话页补齐的可空字段，如 `action.timeout_ms` |
+| `apply_patch_call` 和 `apply_patch_call_output` | 操作类型、路径、补丁内容、状态和结果。结果文本省略、空值、空字符串按原样区分 |
+| `local_shell_call` 和 `local_shell_call_output` | 参数列表、环境变量、用户、工作目录及结果。用公开记录中的 `call_id`，不要从条目 ID 猜测 |
 
-函数和自定义工具原记录需有非空的 `call_id`。查回按原值核对，勿截断或改写。
+除 MCP 审批外，原记录需有非空的 `call_id`。查回按原值核对，勿截断或改写。
 会话存储可保留超过 256 字节的调用 ID，继续生成时仍受 256 字节限制。
 仅提供的条目会按原记录核对。若要同时确认审批请求和决定，请两条都提供。
 省略此选项或传空值时仍只核对可见字段，无法从 ID 推知原目标。记录冲突会抛出
 `ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
-不要再次追加或执行工具。[六版 SDK 对照](evidence/serve-original-result-recovery-20261219/README.md)
-使用 `f4366c62ec53`。旧包 `9e8691156593` 的 Node 会忽略新选项，Python 不接受该参数。
+不要再次追加或执行工具。局部归档允许只保存结果，查回不能证明对应操作可以执行。
+[命令和补丁对照](evidence/serve-appended-actions-20261220/README.md)使用 `abf5ea204622`。
+回退包 `8b83d095098b` 只接受[原六类](evidence/serve-original-result-recovery-20261219/README.md)，
+需由应用另行核对命令和补丁。更早的 `9e8691156593` 在 Node 忽略这个选项，Python 不接受该参数。
 
 ### 按操作选择恢复方式
 
