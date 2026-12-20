@@ -41041,6 +41041,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_structured_lookup": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 1005,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Synchronous Python shares the integer publication_revision schema between a direct tool and the final JSON. Four SDK versions resume a beta query after two interrupted clients and TLS gateway replacement. The ordinary selector was exercised in memory.",
+      "evidence": "evidence/serve-project-typed-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_beta_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",

@@ -184,7 +184,24 @@ def _answer(intent, binding, source):
                                  "from the returned tool result.",
                     input=[dict(type="function_call_output", call_id=binding["call_id"],
                                 output=revision)])
+    if intent.get("answer_format") == "json_schema":
+        followup["instructions"] = ("Return the publication_revision integer from the tool "
+                                    "result in the requested JSON object.")
+        followup["text"] = dict(format=dict(type="json_schema", name="release", strict=True,
+                                            schema=first["tools"][0]["output_schema"]))
     return dict(body=followup, key=intent["answer_key"])
+
+
+def _matches_revision(reply, body, revision):
+    if "text" in body:
+        text = responses.response_structured_text(reply, request=body)
+        # Preserve the reader's exact JSON numbers. A nearby fraction must
+        # never round to the revision in the pinned record.
+        return (text is not None
+                and responses._json_object(text, reply["id"]) == {"publication_revision": revision})
+    content = reply["output"][-1]["content"]
+    return (len(content) == 1 and content[0]["type"] == "output_text"
+            and content[0]["text"] == str(revision))
 
 
 def _wire(value):
@@ -198,15 +215,20 @@ class ResponsesReleaseLookup:
 
     On ResponsePending, let the caller choose when to resume. Never poll,
     retry an ambiguous send or dispatch an event delta on the caller's behalf.
-    Use the same beta selector on every opening of the operation directory.
+    Keep beta and structured unchanged on every opening of the operation
+    directory. Structured mode checks the same schema on both turns.
     """
 
-    def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False):
+    def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False,
+                 structured=False):
         # Check the matching reader before starting any part of the lookup.
         _require_response_reader()
         if type(beta) is not bool:
             raise ValueError("expected a boolean Responses beta selector")
+        if type(structured) is not bool:
+            raise ValueError("expected a boolean structured answer selector")
         self._beta = beta
+        self._structured = structured
         self.root = store.local(directory)
         self.api = api
         self.tenant = _scope(tenant)
@@ -223,9 +245,18 @@ class ResponsesReleaseLookup:
             if version != "responses-release-v3":
                 raise ValueError("legacy Responses operations use the default endpoint")
             binding.append("beta=true")
+        if self._structured:
+            if version != "responses-release-v3":
+                raise ValueError("legacy Responses operations use plain text")
+            binding.append("answer=json_schema")
         intent = _response_intent(store.digest(binding), **self.options, job=job)
         if self._beta:
             intent["selector"] = "beta=true"
+        if self._structured:
+            intent["answer_format"] = "json_schema"
+            intent["call"]["body"]["tools"][0]["output_schema"] = dict(
+                type="object", properties=dict(publication_revision=dict(type="integer")),
+                required=["publication_revision"], additionalProperties=False)
         return dict(intent, version=version)
 
     def start(self, *, capabilities):
@@ -314,9 +345,7 @@ class ResponsesReleaseLookup:
                     or any(responses._refusal_marker(part) for item in output for part in item["content"])
                     or any(item.get("phase") != "commentary" for item in output[:-1])
                     or output[-1].get("phase") not in (None, "final_answer")
-                    or len(output[-1]["content"]) != 1
-                    or output[-1]["content"][0]["type"] != "output_text"
-                    or output[-1]["content"][0]["text"] != str(source["publication_revision"])):
+                    or not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"])):
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(reply["id"], binding, source)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
