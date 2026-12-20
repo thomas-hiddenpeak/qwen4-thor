@@ -14,6 +14,7 @@ sys.path.insert(0, str(HERE))
 from cases import fixture
 from search import controls
 from review import check as review_cases
+from hosted import check as hosted_cases
 
 VERSIONS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0')
 PRIOR = HERE.parent / 'serve-tool-result-builder-20261221'
@@ -123,3 +124,4 @@ if __name__ == '__main__':
         verify(json.loads(gzip.decompress(DATA.read_bytes())), rows)
     controls()
     review_cases()
+    hosted_cases()

@@ -52,24 +52,26 @@
     "tools/serve_responses/README.md": "11591d78c897d7b90addf392a8d6799309c9903c84e3f3e01f71b0686883523b",
     "tools/serve_responses/receipt_shapes.py": "c9b8a55c1a714679918a07ce1210840922856e7693cb793a136ef29ecfde7375",
     "tools/serve_responses/stream_client.d.mts": "e4ea885dced1188992a9a148c0ccf0e20197911fe37cc487b2d1094d6c2d9417",
-    "tools/serve_responses/stream_client.mjs": "4d86e721780277d1c5131b291f6e9d05969fbbcb5de648921f802f5326d59fec",
-    "tools/serve_responses/stream_client.py": "effeb10c87b5f1c696d793d0f2ee07e36ca3e0fe86b5fadf0cf367e47bb9a616",
+    "tools/serve_responses/stream_client.mjs": "4317748d44d6766d8ea0d7c90132f6c433699b55a940c5eb8965c66a74976b78",
+    "tools/serve_responses/stream_client.py": "22123bc3a94fc345ae69bc15790e2220b78cff673ac42908effa76809e54d306",
     "tools/serve_responses/test_stream_client.mjs": "15a67a3a73a9fc77613e32e53d81f098e622b0dcae7f76b4c5811c9bc843abac",
-    "tools/serve_responses/test_stream_client.py": "4a0f5691bafcf60af10f4f93a3e2f8ee11bc24a8132be3e530803de645ae3d0e"
+    "tools/serve_responses/test_stream_client.py": "a3dfcf95d2c015a7020a486c56f0c8874982557a678ee4a5e41c6eaaf29040ea"
   },
   "artifacts": {
-    "docs/evidence/serve-tool-wire-decimal-20261221/README.md": "525389af75b85327afb01d351212d0138e16af73056774817ac6450be2536a93",
+    "docs/evidence/serve-tool-wire-decimal-20261221/README.md": "14be681b569e0a74417508a55bef3577b6ad86fdf21e4fec0382a5afac54f46b",
     "docs/evidence/serve-tool-wire-decimal-20261221/cases.py": "d441aa2f045c9b9ab934ffd882cc988fcca28208940d6d073831d0b0a2784457",
     "docs/evidence/serve-tool-wire-decimal-20261221/early-2.8.1.json.gz": "731ab7e1eebc147c4d198469be96544b91b9219c2db0460bc47405701a84afaf",
-    "docs/evidence/serve-tool-wire-decimal-20261221/observed.json.gz": "f43b8b762fb0e634d49adef5b2f677bc0724a56c33d204da8d2c95d10a6b9b04",
+    "docs/evidence/serve-tool-wire-decimal-20261221/hosted.json.gz": "639cf754525d3e688418861f4cdd1589a55ba024e334f9fc1636ef1ab0208326",
+    "docs/evidence/serve-tool-wire-decimal-20261221/hosted.py": "b14923328d74e935f52ea05c92493c9f9ef184b652b96195126d49fd9fc8877a",
+    "docs/evidence/serve-tool-wire-decimal-20261221/observed.json.gz": "78041bd752ec54802d5df4f4494dec6621e2c8d0910d26c076be96fb08421d4d",
     "docs/evidence/serve-tool-wire-decimal-20261221/read.mjs": "6b0ae77989856f9797242f9d03151562bbe646a66540b6c5da882d76c08da0e3",
     "docs/evidence/serve-tool-wire-decimal-20261221/read.py": "a867c517f2873515843ebe83c7a112187f9dbe28072a9ab67eba8ad8edbc9e2c",
-    "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a00764912b308c8c7faa02d0db59bb157c78193d16d3da949c9a59492998e035",
-    "docs/evidence/serve-tool-wire-decimal-20261221/review.json.gz": "bb7eb5146bb9c06abad4ef39fac983d79b81e73f5c678e5802b511ea2d71a067",
+    "docs/evidence/serve-tool-wire-decimal-20261221/readback.json": "a3882b3f7ccb3d3b4144f43fdceb995df3196d4d96d97144b6959ce7d42606f8",
+    "docs/evidence/serve-tool-wire-decimal-20261221/review.json.gz": "465527ae2797a81b377529ac952799e1e1a376e77c8ba9a723554597e1b412d5",
     "docs/evidence/serve-tool-wire-decimal-20261221/review.py": "8cfd1eeada27309a7a52d0a21c54bd3229fb6f794fb392b7100d10913c29cf44",
     "docs/evidence/serve-tool-wire-decimal-20261221/search.json.gz": "7de2b5ddf9b268cbe676f8d9823f5054ef58101e683bbde23b5a968aa1bfe433",
     "docs/evidence/serve-tool-wire-decimal-20261221/search.py": "3a6de1a1249601e48fdc58822d926abab7ae8566e684604d5ce220ac70d8f1b1",
-    "docs/evidence/serve-tool-wire-decimal-20261221/verify.py": "8d9949938c9446833351aed58489fb1bd4e74b091dd430dd558b6bd76353f53c"
+    "docs/evidence/serve-tool-wire-decimal-20261221/verify.py": "7447549af9a7150f39ce61a23d70e974d1f3636a7351c5cbaba2007a909d3181"
   },
   "verify": "docs/evidence/serve-tool-wire-decimal-20261221/verify.py"
 }

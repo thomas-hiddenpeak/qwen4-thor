@@ -5060,12 +5060,7 @@ function checkWireNumbers(response, item, invalid, lossy) {
   }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
-  if (Array.isArray(response?.tools)) {
-    for (const tool of response.tools) {
-      if (['function','namespace','custom','mcp','tool_search','file_search'].includes(tool?.type) ||
-          webSearchTypes.includes(tool?.type)) inspect(tool);
-    }
-  }
+  if (Array.isArray(response?.tools)) inspect(response.tools);
   if (Array.isArray(response?.output)) response.output.forEach(results);
   if (Array.isArray(response?.data)) response.data.forEach(declaration);
   results(item);

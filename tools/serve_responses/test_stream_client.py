@@ -2610,6 +2610,9 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
             dict(item=dict(type='tool_search_call', arguments=dict(a=['token']))),
             dict(item=dict(type='tool_search_call', arguments='token')),
             dict(item=dict(type='mcp_list_tools', tools=[dict(input_schema=dict(minimum='token'))])),
+            dict(item=dict(type='additional_tools', tools=[dict(type='file_search', filters=dict(value='token'))])),
+            dict(item=dict(type='tool_search_output', tools=[
+                dict(type='web_search', image_settings=dict(max_results='token'))])),
             dict(item=dict(type='tool_search_output', tools=[dict(type='function', parameters={'const':'token'})])),
         ]:
             raw = b'data: ' + json.dumps(dict(sequence_number=2, **part)).encode()

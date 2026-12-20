@@ -268,18 +268,23 @@ def _check_wire_declarations(resource, rid, item=None):
         if isinstance(obj, dict) and any(obj.get(k) is not None and type(obj[k]) is not bool for k in names):
             raise invalid
 
-    def declarations(tools):
+    def declaration_flags(tools):
         if not isinstance(tools, list):
             return
         for tool in tools:
             family = _field(tool, 'type')
             if family == 'namespace':
-                declarations(tool.get('tools'))
+                declaration_flags(tool.get('tools'))
             elif family in ('function', 'custom', 'tool_search', 'mcp'):
                 flags(tool, 'async', 'async_', 'defer_loading')
                 if family == 'function':
                     flags(tool, 'strict')
-                inspect(tool)
+
+    def declarations(tools):
+        # Conversation history can contain more families than the callable
+        # registry. Check every numeric leaf even on a hosted declaration.
+        inspect(tools)
+        declaration_flags(tools)
 
     def entry(row):
         if isinstance(row, dict):
