@@ -3299,6 +3299,71 @@ function discoveryFixture() {
   return { request, call, result, tool, lookup, response };
 }
 
+test('interruption preserves the server discovery checkpoint', () => {
+  const { request, call, result, tool, response } = discoveryFixture();
+  const failed = { ...response, status: 'failed', error: { code: 'server_error', message: 'stopped' } };
+  const read = (output, changes = {}) => {
+    const resource = { ...failed, output }, options = { request: { ...request, ...changes } };
+    if (changes.previous_response_id) resource.previous_response_id = changes.previous_response_id;
+    assert.equal(readResponseResource(resource, options), resource);
+    assert.deepEqual(responseClientCalls(resource, options), []);
+  };
+  read([call, result]);
+  read([{ ...call, status: 'incomplete', arguments: {} }]);
+  read([{ ...call, status: 'incomplete' }]);
+  read([call, result], { previous_response_id: 'prior', tools: null });
+  const altered = { ...result, tools: [{ ...tool, parameters: { type: 'string' } }] };
+  for (const output of [[call], [result], [result, call], [call, altered],
+    [{ ...call, status: 'incomplete', arguments: { paths: [] } }],
+    [call, { ...result, status: 'incomplete' }], [call, { ...result, tools: [] }],
+    [{ ...call, status: 'incomplete' }, result], [{ ...call, execution: 'client', call_id: 'x' }],
+    [call, result, { ...result, id: 'again' }]]) assert.throws(() => read(output), ResponseStreamProtocolError);
+  const client = { ...call, execution: 'client', call_id: 'x', arguments: {} };
+  const config = { tools: [{ type: 'tool_search', execution: 'client' }] };
+  read([client], config);
+  assert.throws(() => read([client, { ...client, id: 'second' }], config), ResponseStreamProtocolError);
+});
+
+test('discovery in legacy failure snapshot', async () => {
+  const { request, call, result, response } = discoveryFixture();
+  const failed = { ...response, status: 'failed', output: [call, result],
+    error: { code: 'server_error', message: 'stopped' } };
+  const read = resource => readResponseTerminal(
+      [{ type: 'response.failed', sequence_number: 0, response: resource }], { request });
+  assert.equal(await read(failed), failed);
+  await assert.rejects(read({ ...failed, output: [call] }), ResponseStreamProtocolError);
+});
+
+test('interrupted search binds both snapshots and allows an open cancel', async () => {
+  const { request, call, result, response } = discoveryFixture();
+  request.background = true;
+  const partial = { ...call, status: 'in_progress', arguments: {} };
+  const cancelled = { ...response, status: 'cancelled', background: true, output: [partial] };
+  const start = { type: 'response.output_item.added', output_index: 0, item: partial, sequence_number: 3 };
+  const done = { type: 'response.output_item.done', output_index: 0, item: call, sequence_number: 4 };
+  const added = { ...start, output_index: 1, item: result, sequence_number: 5 };
+  const end = { ...added, type: 'response.output_item.done', sequence_number: 6 };
+  const saved = { ...cancelled, output: [call, result] };
+  async function read(events, resource) {
+    const cursor = new ResponseStreamCursor('r', 2);
+    try {
+      return await readResponseTerminal(events, { request, cursor, retrieveStored: () => resource });
+    } finally {
+      assert.deepEqual([cursor.sequence_number, cursor.terminal], [2, false]);
+    }
+  }
+  assert.equal(await read([start], cancelled), cancelled);
+  assert.equal(await read([start, done], saved), saved);
+  assert.equal(await read([start, done, added, end], saved), saved);
+  for (const [events, resource] of [
+    [[{ ...start, item: { ...partial, execution: 'client', call_id: 'c' } }, done], saved],
+    [[{ ...start, item: { ...partial, arguments: { paths: ['wrong'] } } }, done], saved],
+    [[start, done, { ...added, item: { ...result, tools: [] } }, end], saved],
+    [[start], { ...cancelled, output: [{ ...partial, arguments: { paths: ['wrong'] } }] }],
+    [[start, { ...done, item: partial }], cancelled],
+  ]) await assert.rejects(read(events, resource), ResponseStreamProtocolError);
+});
+
 test('discovered MCP keeps public filters and approval', () => {
   const { request, call, result, response } = discoveryFixture();
   const rule = { tool_names: ['read'], read_only: true };

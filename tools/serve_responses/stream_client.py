@@ -3305,14 +3305,18 @@ class _Catalog:
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 
-    def search(self, row, rid):
+    def search(self, row, rid, *, open_cancel=False):
         kind, _, execution, _, status, payload = row
         if self.blocked or ((self.closed or self.execution) and self.execution != execution):
             raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
         if kind == 'tool_search_call':
-            if status == 'incomplete':
+            # Cancel can preserve the unopened argument object. A closed
+            # or executed call cannot use this state.
+            if open_cancel and status == 'in_progress' and payload == '{}':
                 return
-            if status != 'completed':
+            if status == 'incomplete' and (execution != 'server' or payload == '{}'):
+                return
+            if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid completed search call', rid)
             if execution == 'server':
                 args = json.loads(payload)
@@ -3320,7 +3324,8 @@ class _Catalog:
                 if (set(args) != {'paths'} or not isinstance(paths, list) or not 1 <= len(paths) <= 16
                         or any(not _short_text(p, 256) for p in paths)):
                     raise ResponseStreamProtocolError('Invalid server search paths', rid)
-                self.pending.append(paths)
+                if status == 'completed':
+                    self.pending.append(paths)
             return
         if execution != 'server' or status != 'completed' or not self.pending:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
@@ -3449,10 +3454,14 @@ class _Calls:
         self.single = single
         self.required = required
         self.prewarm = prewarm
+        self.legacy_failure = False
         self.rows = {}
         self.size = 0
 
     def accept(self, kind, event, response_id):
+        # A legacy interrupted owner may leave only a sequence-zero failure.
+        if kind == 'response.failed' and _field(event, 'sequence_number') == 0:
+            self.legacy_failure = True
         item = _field(event, 'item')
         argument = _ARG_EVENTS.get(kind)
         hosted = _HOSTED_EVENTS.get(kind)
@@ -3617,7 +3626,9 @@ class _Calls:
                         raise ResponseStreamProtocolError('Interrupted execution item changed', rid)
                     _verify_hosted(row, snapshot, item, rid)
                     continue
-                immutable = kind in (*_PROGRAM_TYPES, 'tool_search_output')
+                if kind in _SEARCH_TYPES:
+                    continue  # Verify both snapshots and pairing in output order.
+                immutable = kind in _PROGRAM_TYPES
                 expected = row.get('done', row.get('start') if immutable else None)
                 if expected is not None and expected != _snapshot_item(item, rid, self.catalog, self.projection):
                     raise ResponseStreamProtocolError('Tool snapshot differs from terminal', rid)
@@ -3693,7 +3704,7 @@ class _Calls:
                     raise ResponseStreamProtocolError('Duplicate output item ID', response_id)
                 ids.add(identifier)
             row = self.rows.get(index)
-            if interrupted:
+            if interrupted and _field(item, 'type') not in _SEARCH_TYPES:
                 kind = _field(item, 'type')
                 if kind == 'code_interpreter_call' and _field(item, 'status') not in (
                         'completed', 'failed', 'incomplete'):
@@ -3784,16 +3795,18 @@ class _Calls:
                         elif kind == 'mcp_call' and 'start' in row and row['start'][0] == kind:
                             data = row['start'][5][1]  # Resumed calls can start with complete arguments.
                         start = snapshot[:4] + ('in_progress', (identity, data))
+                    open_failure = (state == 'failed' and kind == 'tool_search_call'
+                                    and snapshot[4] == 'incomplete')
                     if (not row.get('snapshot') or row.get('start', start) != start
                             or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
-                            or ('done' not in row and not stored)):
+                            or ('done' not in row and not stored and not open_failure)):
                         raise ResponseStreamProtocolError('Tool snapshot differs from terminal', response_id)
                     if kind in _HOSTED_TYPES:
                         _verify_hosted(row, snapshot, item, response_id)
                     elif 'hosted' in row:
                         raise ResponseStreamProtocolError('Hosted event replaces snapshot', response_id)
                     matched.add(index)
-                elif not stored and not self.suffix:
+                elif not stored and not self.suffix and not (self.legacy_failure and kind in _SEARCH_TYPES):
                     raise ResponseStreamProtocolError('Missing tool snapshot', response_id)
                 if kind in _ACTION_TYPES:
                     parent = snapshot[2]
@@ -3812,7 +3825,8 @@ class _Calls:
                 elif kind in _PROGRAM_TYPES:
                     program(snapshot)
                 elif kind in _SEARCH_TYPES:
-                    self.catalog.search(snapshot, response_id)
+                    self.catalog.search(snapshot, response_id,
+                                        open_cancel=state == 'cancelled' and not (row and 'done' in row))
                 if call_id is not None:
                     call_ids.add(call_id)
                 continue
@@ -3842,12 +3856,14 @@ class _Calls:
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
+        # The native server commits each completed search and its result
+        # together, even when a later part of the response fails.
+        if self.catalog.pending:
+            raise ResponseStreamProtocolError('Missing server search output', response_id)
         if interrupted:
             return
         if not self.prewarm and self.catalog.approvals.decisions.keys() - receipts:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
-        if self.catalog.pending:
-            raise ResponseStreamProtocolError('Missing server search output', response_id)
         if pending:
             raise ResponseStreamProtocolError('Missing managed function result', response_id)
         _check_native_budget(output, self.catalog.max_calls, response_id, managed)

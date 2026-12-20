@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `abf5ea204622` 可在[会话追加查回](#会话追加查回与原结果)时核对命令和补丁原件。
+当前独立包 `3d69dead6a88` 在[工具发现后中断](#托管检索或执行已返回后发生中断)时仍核对原声明、调用与结果。
+回退包 `abf5ea204622` 可在[会话追加查回](#会话追加查回与原结果)时核对命令和补丁原件。
 保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
 保留 `3d1bd144a411` 的[托管命令结果归属检查](#托管命令结果的归属)。
 沿用 `259d2e7fea06` 的[结构化回答与过程消息](#结构化回答与过程消息)检查。
@@ -213,6 +214,11 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 工具发现结果中的 MCP 审批规则和允许工具列表也须保持一致。
 未收到的条目不能仅凭失败推断是否执行。见[原生查询与断点对照](evidence/serve-mcp-interrupted-20261219/README.md)。
 
+保留原请求和已见的工具声明，供[工具发现中断核对](evidence/serve-discovery-interruptions-20261220/README.md)使用。
+已完成的服务器搜索必须按顺序有对应结果。未执行的搜索或等待客户端回填的调用可以没有服务器结果。
+失败或取消后，空参数可能只代表搜索刚开始。读取器会比较可见的命名空间、函数参数、严格性及自定义格式。
+只有上一轮 ID 时无法据此恢复隐藏声明。回退到 `abf5ea204622` 时需自行做这组核对。
+
 在 `response.output_item.done` 之前断线时，保留原始流和最后的安全游标，按原 ID 查回。
 新版会核对已见命令、代码解释器输入和输出通道。收到 `response.shell_call_output_content.done`
 才表明这一行已写入结果。若末行只有增量，中断条目可能没有这行，不能据此重发命令。
@@ -335,7 +341,7 @@ const page = await recoverStoredWrite(client, target, body, {
 `ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
 不要再次追加或执行工具。局部归档允许只保存结果，查回不能证明对应操作可以执行。
 [命令和补丁对照](evidence/serve-appended-actions-20261220/README.md)使用 `abf5ea204622`。
-回退包 `8b83d095098b` 只接受[原六类](evidence/serve-original-result-recovery-20261219/README.md)，
+旧包 `8b83d095098b` 只接受[原六类](evidence/serve-original-result-recovery-20261219/README.md)，
 需由应用另行核对命令和补丁。更早的 `9e8691156593` 在 Node 忽略这个选项，Python 不接受该参数。
 
 ### 按操作选择恢复方式

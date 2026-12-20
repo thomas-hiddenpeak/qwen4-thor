@@ -2953,14 +2953,16 @@ class Catalog {
       throw new ResponseStreamProtocolError('Missing search history result', id);
     }
   }
-  search(row, id) {
+  search(row, id, openCancel = false) {
     const { type, execution, status, payload } = row;
     if (this.blocked || ((this.closed || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
     }
     if (type === 'tool_search_call') {
-      if (status === 'incomplete') return;
-      if (status !== 'completed') {
+      // Cancel can preserve the unopened argument object.
+      if (openCancel && status === 'in_progress' && !Object.keys(payload).length) return;
+      if (status === 'incomplete' && (execution !== 'server' || !Object.keys(payload).length)) return;
+      if (status !== 'completed' && status !== 'incomplete') {
         throw new ResponseStreamProtocolError('Invalid completed search call', id);
       }
       if (execution === 'server') {
@@ -2969,7 +2971,7 @@ class Catalog {
             paths.some(p => !shortText(p, 256))) {
           throw new ResponseStreamProtocolError('Invalid server search paths', id);
         }
-        this.pending.push(paths);
+        if (status === 'completed') this.pending.push(paths);
       }
       return;
     }
@@ -3092,10 +3094,13 @@ class Calls {
     this.single = single;
     this.required = required;
     this.prewarm = prewarm;
+    this.legacyFailure = false;
     this.rows = new Map();
     this.size = 0;
   }
   accept(kind, event, id) {
+    // A legacy interrupted owner may leave only a sequence-zero failure.
+    if (kind === 'response.failed' && event.sequence_number === 0) this.legacyFailure = true;
     const argument = argEvents.get(kind);
     const hosted = hostedEvents.get(kind);
     const managed = managedPrefix(event.item);
@@ -3265,7 +3270,8 @@ class Calls {
           verifyHosted(row, snapshot, item, id);
           continue;
         }
-        const immutable = [...programTypes, 'tool_search_output'].includes(item.type);
+        if (searchTypes.includes(item.type)) continue; // Verify both snapshots and pairing in output order.
+        const immutable = programTypes.includes(item.type);
         const expected = row.done ?? (immutable ? row.start : null);
         if (expected && !isDeepStrictEqual(expected, snapshotItem(item, id, this.catalog, this.projection))) {
           throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
@@ -3342,7 +3348,7 @@ class Calls {
         ids.add(item.id);
       }
       const row = this.rows.get(index);
-      if (interrupted) {
+      if (interrupted && !searchTypes.includes(item?.type)) {
         if (item?.type === 'code_interpreter_call' && !['completed', 'failed', 'incomplete'].includes(item.status)) {
           throw new ResponseStreamProtocolError('Unfinished interpreter in terminal', id);
         }
@@ -3436,15 +3442,17 @@ class Calls {
             }
             start = { ...snapshot, status: 'in_progress', payload: [identity, data] };
           }
+          const openFailure = resource.status === 'failed' && item.type === 'tool_search_call' &&
+            snapshot.status === 'incomplete';
           if (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, start)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)) ||
-              (!row.start && !this.suffix) || (!row.done && !stored)) {
+              (!row.start && !this.suffix) || (!row.done && !stored && !openFailure)) {
             throw new ResponseStreamProtocolError('Tool snapshot differs from terminal', id);
           }
           if (hostedTypes.includes(item.type)) verifyHosted(row, snapshot, item, id);
           else if (row.hosted) throw new ResponseStreamProtocolError('Hosted event replaces snapshot', id);
           matched++;
-        } else if (!stored && !this.suffix) {
+        } else if (!stored && !this.suffix && !(this.legacyFailure && searchTypes.includes(item.type))) {
           throw new ResponseStreamProtocolError('Missing tool snapshot', id);
         }
         if (mcpTypes.includes(item.type)) this.catalog.verifyMcp(snapshot, directories, parents, id);
@@ -3464,7 +3472,9 @@ class Calls {
           }
         } else if (programTypes.includes(item.type)) {
           program(snapshot);
-        } else if (searchTypes.includes(item.type)) this.catalog.search(snapshot, id);
+        } else if (searchTypes.includes(item.type)) {
+          this.catalog.search(snapshot, id, resource.status === 'cancelled' && !row?.done);
+        }
         if (snapshot.call != null) callIds.add(snapshot.call);
         continue;
       }
@@ -3492,13 +3502,14 @@ class Calls {
       matched++;
     }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
+    // Completed server searches and their results share one checkpoint.
+    if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
     if (interrupted) return;
     if (!this.prewarm) {
       for (const key of this.catalog.approvals.decisions.keys()) {
         if (!receipts.has(key)) throw new ResponseStreamProtocolError('Missing MCP approval receipt', id);
       }
     }
-    if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
     if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
     checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
