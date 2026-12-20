@@ -2532,7 +2532,7 @@ function snapshotItem(item, id, catalog, projection) {
   } else {
     try {
       if (!Object.hasOwn(item, 'arguments') || (execution === 'server' && !object(item.arguments)) ||
-          !storedToolText(item.arguments)) throw new TypeError();
+          !storedToolJson(item.arguments)) throw new TypeError();
       payload = structuredClone(item.arguments);
     } catch {
       throw new ResponseStreamProtocolError('Invalid tool search arguments', id);
@@ -5314,15 +5314,18 @@ function writeItemMatches(item, source, includes, prior, sealed) {
   return writeProjection(expected, includes) && isDeepStrictEqual(item, expected);
 }
 
-function storedToolText(value) {
+function storedToolJson(value) {
   if (typeof value === 'string') return !/[\uD800-\uDFFF]/u.test(value);
-  // A local shell's environment also carries caller-supplied JSON keys.
+  // Search arguments, schemas and environment maps can contain arbitrary keys.
   if (object(value)) return Object.getPrototypeOf(value) === Object.prototype &&
-    Object.entries(value).every(([k, v]) => storedToolText(k) && storedToolText(v));
+    Object.entries(value).every(([k, v]) => storedToolJson(k) && storedToolJson(v));
   if (typeof value === 'number') return Number.isFinite(value);
   if (Array.isArray(value)) {
-    // Unlike Array.every, iteration also visits holes in caller-built arrays.
-    for (const part of value) if (!storedToolText(part)) return false;
+    // JSON arrays have neither extra named fields nor gaps.
+    if (Object.keys(value).length !== value.length) return false;
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.hasOwn(value, i) || !storedToolJson(value[i])) return false;
+    }
   }
   return value === null || typeof value === 'boolean' || Array.isArray(value);
 }
@@ -5335,11 +5338,20 @@ function writeOriginalTools(append, items, originals, includes) {
   // Keep the original caller's records off the wire and stable across await.
   for (const item of originals) {
     let row;
-    try { row = structuredClone(item); } catch { invalid(); }
-    if (!object(row) || !writeTools.includes(row.type) ||
+    try {
+      row = structuredClone(item);
+      if (!object(row) || !storedToolJson(row)) invalid();
+    } catch { invalid(); }
+    const discovery = searchTypes.includes(row.type) || row.type === 'additional_tools';
+    if ((!discovery && !writeTools.includes(row.type)) ||
         typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) || saved.has(row.id) ||
-        !writeReference(row, includes) || !storedToolText(row)) invalid();
-    if (row.type === 'mcp_approval_response') {
+        !writeReference(row, includes)) invalid();
+    if (discovery) {
+      // Storage allows fragments and nullable search IDs. Never accept
+      // embedded private fields in an already public declaration.
+      const visible = { ...row };
+      if (!writeProjection(visible, includes) || !isDeepStrictEqual(row, visible)) invalid();
+    } else if (row.type === 'mcp_approval_response') {
       if (!row.approval_request_id) invalid();
     } else if (row.type !== 'mcp_approval_request' && !row.call_id) invalid();
     const matches = items.filter(source => source.id === row.id);

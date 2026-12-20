@@ -265,8 +265,23 @@ type StoredPatch =
   | { readonly type: 'delete_file'; readonly path: string }
   | { readonly type: 'create_file' | 'update_file'; readonly path: string; readonly diff: string };
 
+type StoredJson = string | number | boolean | null | readonly StoredJson[] | { readonly [key: string]: StoredJson };
+type StoredDeclarations = readonly { readonly type: string; readonly [key: string]: StoredJson }[];
+
+interface StoredSearch {
+  readonly id: string;
+  readonly call_id: string | null;
+  readonly execution: 'client' | 'server';
+  readonly status: StoredFunction['status'];
+  readonly created_by?: string;
+}
+
 /** Public tool entries retained by the caller for a conversation append lookup. */
 export type StoredToolItem =
+  | (StoredSearch & { readonly type: 'tool_search_call'; readonly arguments: StoredJson })
+  | (StoredSearch & { readonly type: 'tool_search_output'; readonly tools: StoredDeclarations })
+  | { readonly type: 'additional_tools'; readonly id: string; readonly tools: StoredDeclarations;
+      readonly role: 'user' | 'assistant' | 'system' | 'developer' | 'unknown' | 'critic' | 'discriminator' | 'tool' }
   | (StoredAction & { readonly type: 'shell_call'; readonly status: StoredFunction['status'];
       readonly environment: { readonly type: 'local' } |
         { readonly type: 'container_reference'; readonly container_id: string } | null;
