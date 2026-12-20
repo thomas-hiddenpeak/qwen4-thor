@@ -45,7 +45,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
-* Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)并[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)。设备包未更新。接着核对 Responses 的工具默认值和结果回显。
+* 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对原请求、后台流和查回结果的工具设置。下一步 [#1105](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1105) 核对实际调用是否符合模板和工具声明。
+* Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)并[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)。设备包未更新。
 * [批量向量和审核](SERVE_ACCESS.md#批量向量和审核结果)可用源码助手核对项数、向量索引、用量及审核结论。浮点向量保留负零。无逐条审核 ID 时不能独立证明顺序。
 * [Decisions](SERVE_ACCESS.md#用-decisions-复核项目登记记录)的源码助手按问题顺序核对答案。并列取首个最高项，拒答单列，选择仍须与原记录比对。
 * [多条提示补全](SERVE_ACCESS.md#核对多条提示的补全结果)可用源码助手核对 JSON 和流式结果、显式请求 ID、文字回显和用量边界。丢失回包后无原结果查回。

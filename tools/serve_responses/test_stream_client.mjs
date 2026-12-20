@@ -1453,6 +1453,95 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
   assert.equal(sent, 1);
 });
 
+test('recovery checks tool defaults before returning a pending ID', async () => {
+  const base = {id:'resp_pending',object:'response',status:'queued',store:true,background:true,
+    metadata:{},output:[],created_at:1,tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+  for (const original of [{},{max_tool_calls:null,parallel_tool_calls:null}]) {
+    const request = {input:'Q',background:true,...original};
+    for (const change of [{},{tool_choice:'none'},{max_tool_calls:1},{parallel_tool_calls:false}]) {
+      let count = 0;
+      const client = {responses:{create:async () => {
+        count++;
+        return {...base,...change};
+      }}};
+      await assert.rejects(recoverStoredResponse(client,request,lookup),error =>
+        Object.keys(change).length ? error instanceof ResponseStreamProtocolError && error.response_id == null :
+          error instanceof ResponsePending && error.response_id === base.id);
+      assert.equal(count,1);
+    }
+  }
+});
+
+test('resume after a tool default conflict keeps the last confirmed position', async () => {
+  const body = { input: 'Q', stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [] };
+  const cursor = new ResponseStreamCursor(base.id);
+  const opening = { type: 'response.created', sequence_number: 0, response: base };
+  const end = { type: 'response.completed', sequence_number: 1,
+    response: { ...base, status: 'completed', tool_choice: 'auto' } };
+  const bad = { ...end, response: { ...end.response, tool_choice: 'none' } };
+  const reads = [];
+  const client = { responses: { retrieve: async (id, query) => {
+    assert.equal(id, base.id);
+    reads.push(query.starting_after);
+    return reads.length === 1 ? [opening, bad] : [end];
+  } } };
+  await assert.rejects(resumeStoredResponse(client, body, { cursor }), /tool choice/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+  assert.equal(await resumeStoredResponse(client, body, { cursor }), end.response);
+  assert.equal(cursor.terminal, true);
+  assert.deepEqual(reads, [undefined, 0]);
+});
+
+test('prompt tool defaults cannot change across a live cursor', async () => {
+  const body = { prompt: { id: 'pmpt_a', version: '1' }, stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [], prompt: body.prompt, tool_choice: 'none',
+    parallel_tool_calls: false, max_tool_calls: 2 };
+  const cursor = new ResponseStreamCursor(base.id);
+  let event = { type: 'response.created', sequence_number: 0, response: base };
+  const client = { responses: { retrieve: async () => [event] } };
+  await assert.rejects(resumeStoredResponse(client, body, { cursor }), /before a terminal/);
+  for (const change of [{ tool_choice: 'auto' }, { parallel_tool_calls: true }, { max_tool_calls: null }, {}]) {
+    const response = { ...base, status: 'completed', ...change };
+    event = { type: 'response.completed', sequence_number: 1, response };
+    if (Object.keys(change).length) {
+      await assert.rejects(resumeStoredResponse(client, body, { cursor }), /Prompt tool setting changed/);
+      assert.equal(cursor.sequence_number, 0);
+    } else {
+      assert.equal(await resumeStoredResponse(client, body, { cursor }), response);
+    }
+  }
+  assert.equal(cursor.terminal, true);
+});
+
+test('tool defaults allow inherited prompt settings and sparse notifications', async () => {
+  const base = {id:'resp_a',object:'response',status:'in_progress',store:true,background:false,
+    metadata:{},output:[]};
+  const prompt = {id:'pmpt_test',version:'2'};
+  async function check(request,snapshot,acceptable) {
+    const client = {responses:{retrieve:async ()=>snapshot}};
+    await assert.rejects(retrieveStoredResponse(client,request,{responseId:base.id}),
+      acceptable ? ResponsePending : ResponseStreamProtocolError);
+  }
+  await check({input:'Q'},base,true);
+  await check({input:'Q'},{...base,parallel_tool_calls:false},false);
+  const inherited = {...base,created_at:1,prompt,tool_choice:'none',parallel_tool_calls:false,max_tool_calls:2};
+  await check({prompt},inherited,true);
+  await check({prompt,parallel_tool_calls:null},inherited,false);
+  await check({prompt,max_tool_calls:null},inherited,false);
+  const full = {...base,created_at:1,tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+  for (const field of ['tool_choice','parallel_tool_calls','max_tool_calls']) {
+    const missing = {...full};
+    delete missing[field];
+    await check({input:'Q'},missing,false);
+  }
+  await assert.rejects(retrieveStoredResponse(null,{input:'Q',tool_choice:null},{responseId:base.id}),
+    ResponseStreamProtocolError);
+});
+
 test('lookup checks inference settings before returning a pending ID', async () => {
   const request = {input: 'Q', background: true, truncation: 'auto', reasoning: {effort: 'high'}};
   for (const change of [{reasoning: {effort: 'low'}}, {truncation: 'disabled'}]) {

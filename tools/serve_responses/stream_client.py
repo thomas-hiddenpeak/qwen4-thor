@@ -380,45 +380,101 @@ def _check_wire_searches(resource, rid, searches):
             _check_search_attributes(item, rid)
 
 
-def _tool_policy(request, rid, cursor, history, proposals):
-    choice = request.get('tool_choice')
+def _tool_call_limit(request, rid):
+    limit = _field(request, 'max_tool_calls')
+    if limit is not None and (type(limit) not in (int, float) or not 1 <= limit <= 2**31 - 1
+                              or int(limit) != limit):
+        raise ResponseStreamProtocolError('Invalid native tool call limit', rid)
+    return limit
+
+
+def _tool_settings(request, rid, *, stored=False):
+    # A partial reader may not know the original settings. Even with a
+    # complete submission a registered prompt can supply omitted fields.
+    defaults = stored and request.get('prompt') is None
+    choice = request.get('tool_choice', 'auto' if defaults else None)
+    if stored and choice is None and 'tool_choice' in request:
+        raise ResponseStreamProtocolError('Invalid null tool choice', rid)
     parallel = request.get('parallel_tool_calls')
-    limit = request.get('max_tool_calls')
+    if parallel is None and (defaults or 'parallel_tool_calls' in request):
+        parallel = True
     if parallel is not None and type(parallel) is not bool:
         raise ResponseStreamProtocolError('Invalid parallel tool setting', rid)
+    limit = _tool_call_limit(request, rid)
     # ResponsesExecution and the wire projector use a required singleton
     # for these explicit choices. Keep the original shape pinned on resume.
     public = choice
     if _field(choice, 'type') in ('local_shell', 'web_search', 'web_search_2025_08_26'):
         public = dict(type='allowed_tools', mode='required', tools=[choice])
+    return dict(choice=_tool_digest(public, rid) if public is not None else None,
+                parallel=parallel, limit=limit, stored=stored,
+                prompt_tools={} if request.get('prompt') is not None else None,
+                check_limit=defaults or 'max_tool_calls' in request)
+
+
+def _tool_policy(request, rid, cursor, history, proposals, stored):
+    settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
+        if settings['prompt_tools'] is not None:
+            settings['prompt_tools'].update(cursor._prompt_tools)
     client_tools = None
     searches = ()
     if isinstance(request.get('tools'), (list, tuple)):
         client_tools = []
         _tool_rows(request['tools'], rid, client_tools=client_tools)
         searches = _search_declarations(request['tools'], rid)
-    return dict(choice=_tool_digest(public, rid) if public is not None else None,
-                parallel=parallel, limit=limit, pin=pin, client_tools=client_tools, searches=searches)
+    return dict(settings, pin=pin, client_tools=client_tools, searches=searches)
 
 
-def _check_tool_policy(resource, rid, policy):
+def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
+    # A prompt can supply the initial options, but those options cannot
+    # change during this response. The echo never grants dispatch rights.
+    seen = policy['prompt_tools']
+    if seen is not None:
+        for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
+            if not _progress_has(resource, key):
+                if native and policy['stored']:
+                    raise ResponseStreamProtocolError('Missing prompt tool setting', rid)
+                continue
+            value = _field(resource, key)
+            if key == 'tool_choice':
+                if value not in ('none', 'auto', 'required') and not isinstance(_field(value, 'type'), str):
+                    raise ResponseStreamProtocolError('Invalid prompt tool choice', rid)
+                value = _tool_digest(value, rid)
+            elif key == 'parallel_tool_calls':
+                if type(value) is not bool:
+                    raise ResponseStreamProtocolError('Invalid prompt tool parallelism', rid)
+            else:
+                value = _tool_call_limit(resource, rid)
+            if key in seen and seen[key] != value:
+                raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
+            seen[key] = value
     if choice is not None and (native or _progress_has(resource, 'tool_choice')):
         if _tool_digest(_field(resource, 'tool_choice'), rid) != choice:
             raise ResponseStreamProtocolError('Response tool choice differs from request', rid)
-    # An item-only projection can lack native execution settings. Always
-    # enforce the original limits on the actual calls, independently of echo.
-    if native:
-        actual = _field(resource, 'max_tool_calls')
-        if ((parallel is not None and _field(resource, 'parallel_tool_calls') is not parallel)
-                or (limit is not None and (type(actual) not in (int, float) or actual != limit))):
+    # Item-only readers can apply a local budget stricter than the projection.
+    # Stored readers instead have the complete original submission.
+    if not native and not policy['stored']:
+        return native
+    if parallel is not None and (native or _progress_has(resource, 'parallel_tool_calls')):
+        if _field(resource, 'parallel_tool_calls') is not parallel:
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
+    if policy['check_limit'] and (native or _progress_has(resource, 'max_tool_calls')):
+        actual = _field(resource, 'max_tool_calls')
+        if (not _progress_has(resource, 'max_tool_calls') or actual != limit
+                or (limit is not None and type(actual) not in (int, float))):
+            raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
+    return native
+
+
+def _check_tool_policy(resource, rid, policy):
+    native = _check_tool_settings(resource, rid, policy)
     _check_client_tool_echo(resource, rid, policy['client_tools'], policy['searches'], native)
 
 
@@ -562,9 +618,9 @@ def _check_operation(resource, expected, rid, *, stored=False):
             raise ResponseStreamProtocolError('Response flag differs from original operation', rid)
 
 
-def _request_context(request, response_id, cursor=None, history=None, proposals=None):
+def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals)}
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, stored)}
     expected['operation'] = _operation_settings(request, response_id)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
@@ -3831,10 +3887,7 @@ class _Catalog:
             self.closed = False
         self.blocked = False
         self.pending = []
-        limit = request.get('max_tool_calls')
-        if limit is not None and (type(limit) not in (int, float) or not 1 <= limit <= 2**31 - 1
-                                  or int(limit) != limit):
-            raise ResponseStreamProtocolError('Invalid native tool call limit', response_id)
+        limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
@@ -5832,6 +5885,7 @@ class ResponseStreamCursor:
         self._prompt = ...  # Unknown until a full snapshot has been checked.
         self._text = None
         self._tool_pin = None
+        self._prompt_tools = {}  # Only observed values, not serialized by q4t_rc1.
 
     @property
     def response_id(self):
@@ -5961,7 +6015,8 @@ class _Terminal:
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
             tags = request.get('metadata')
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
-        self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
+        self.context = _request_context(request, self.response_id, cursor, tool_history,
+                                        mcp_approval_requests, stored=self.lookup is not None)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
@@ -6070,10 +6125,11 @@ class _Terminal:
                 self.cursor._prompt = self.context.get('prompt', ...)
                 self.cursor._text = self.context.get('text')
                 self.cursor._tool_pin = self.context['tool_policy']['pin']
+                self.cursor._prompt_tools = dict(self.context['tool_policy']['prompt_tools'] or {})
 
     def verify(self, resource, *, stored):
         if stored and self.lookup is not None:
-            _check_recovery_binding(resource, self.lookup, self.response_id)
+            _check_recovery_binding(resource, self.lookup, self.response_id, self.context['tool_policy'])
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,
@@ -6145,6 +6201,7 @@ def _stored_request(request, response_id):
             or {'beta', 'betas', 'q4t_replay_only', 'extra_body', 'extra_headers', 'extra_query'} & request.keys()):
         raise ResponseStreamProtocolError('Expected the original stored JSON body', response_id)
     _inference_settings(request, response_id)
+    _tool_settings(request, response_id, stored=True)
     return deepcopy(dict(request))
 
 
@@ -6172,11 +6229,14 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
     return original, options
 
 
-def _check_recovery_binding(resource, original, response_id):
+def _check_recovery_binding(resource, original, response_id, tools=None):
     # A lookup may be the first time the application sees the ID. Bind the
     # native snapshots to the original operation before returning a polling ID.
     settings = _operation_settings(original, response_id, stored=True)
     _check_operation(resource, settings, response_id, stored=True)
+    if tools is None:
+        tools = _tool_settings(original, response_id, stored=True)
+    _check_tool_settings(resource, response_id, tools)
     _check_generation_settings(resource, original, response_id)
 
 
