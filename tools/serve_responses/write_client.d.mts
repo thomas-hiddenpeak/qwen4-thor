@@ -73,6 +73,18 @@ export declare function recoverUploadWrite(
   options: {key: string; uploadId: string | null; capabilities: unknown; signal?: AbortSignal},
 ): Promise<RecoveredUpload>;
 
+/** Use the original grant ID, its expiry and the current service capabilities. */
+export declare function readChatKitSessionStatus(
+  client: {withOptions(...args: never[]): unknown},
+  sessionId: string,
+  options: {expiresAt: number; capabilities: unknown; signal?: AbortSignal},
+): Promise<{
+  id: string;
+  object: 'q4t.chatkit.session_status';
+  status: 'active' | 'cancelled' | 'expired';
+  expires_at: number;
+}>;
+
 /** A current observation. It cannot establish which request changed the job. */
 export declare function readCancellationStatus(
   client: {withOptions(...args: never[]): unknown},

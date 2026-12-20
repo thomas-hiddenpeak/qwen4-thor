@@ -409,6 +409,120 @@ Q4T_TEST(chatkit_managed_signer_faults_do_not_issue_generation_bound_grants) {
   return true;
 }
 
+Q4T_TEST(chatkit_session_status_preserves_current_grant_and_tenant) {
+  Fixture fixture;
+  ObjectRequest read;
+  read.kind = ObjectKind::kChatKitSession;
+  read.scope = Access().scope;
+  std::string path;
+  int64_t expires = 0;
+  {
+    ObjectStore objects(fixture.options);
+    auto issued = Create(objects, Access(), 1);
+    Q4T_CHECK(issued.ok());
+    read.id = issued.value.GetString("id");
+    expires = issued.value.GetInt("expires_at");
+    path = "/v1/chatkit/sessions/" + read.id;
+    const auto target = path + "/status";
+    Q4T_CHECK(IsApplicationObservation("GET", target));
+    Q4T_CHECK(!IsCancellationRequest("GET", target));
+    Q4T_CHECK(!IsUnreceiptedApplicationWrite("GET", target));
+    Q4T_CHECK(!IsChatKitTarget(target + "/extra"));
+    Q4T_CHECK(!IsChatKitTarget("/v1/chatkit/sessions/cksess_/status"));
+    for (const auto* method : {"POST", "DELETE", "PATCH"}) {
+      auto wrong = HandleChatKit(objects, Access(), method, target, "");
+      Q4T_CHECK(wrong.http_status == 405 &&
+                wrong.value.GetString("allow") == "GET");
+    }
+    Q4T_CHECK(
+        HandleChatKit(objects, Access(), "GET", target, "{}").http_status ==
+        400);
+    Q4T_CHECK(HandleChatKit(objects, Access(), "GET", target + "?x=1", "")
+                  .http_status == 400);
+    Q4T_CHECK(HandleChatKit(objects, Access("client:beta"), "GET", target, "")
+                  .http_status == 404);
+    const auto before = objects.Execute(read, Access().deadline);
+    Q4T_CHECK(before.ok());
+    for (int n = 0; n < 2; ++n) {
+      auto reply = HandleChatKit(objects, Access(), "GET", target, "");
+      Q4T_CHECK(reply.ok() && reply.value.object.size() == 4 &&
+                reply.value.GetString("object") ==
+                    "q4t.chatkit.session_status" &&
+                reply.value.GetString("id") == read.id &&
+                reply.value.GetInt("expires_at") == expires &&
+                reply.value.GetString("status") == "active");
+    }
+    auto after = objects.Execute(read, Access().deadline);
+    Q4T_CHECK(after.ok() &&
+              OutputJson(after.value) == OutputJson(before.value));
+    chatkit_detail::Grant grant;
+    Q4T_CHECK(chatkit_detail::Redeem(objects, Access(),
+                                     issued.value.GetString("client_secret"),
+                                     std::time(nullptr), &grant)
+                  .ok());
+    Q4T_CHECK(
+        HandleChatKit(objects, Access(), "POST", path + "/cancel", "").ok());
+  }
+  ObjectStore reopened(fixture.options);
+  const auto before = reopened.Execute(read, Access().deadline);
+  auto reply = HandleChatKit(reopened, Access(), "GET", path + "/status", "");
+  Q4T_CHECK(reply.ok() && reply.value.object.size() == 4 &&
+            reply.value.GetString("status") == "cancelled" &&
+            reply.value.GetInt("expires_at") == expires);
+  auto after = reopened.Execute(read, Access().deadline);
+  Q4T_CHECK(before.ok() && after.ok() &&
+            OutputJson(after.value) == OutputJson(before.value));
+  return true;
+}
+
+Q4T_TEST(chatkit_session_status_observes_expiry_without_opening_secret) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  auto issued = Create(objects, Access(), 1);
+  Q4T_CHECK(issued.ok());
+  ObjectRequest read;
+  read.kind = ObjectKind::kChatKitSession;
+  read.id = issued.value.GetString("id");
+  read.scope = Access().scope;
+  const auto path = "/v1/chatkit/sessions/" + read.id + "/status";
+  const auto expires = std::time(nullptr) - 1;
+  auto prior = objects.Execute(read, Access().deadline);
+  Q4T_CHECK(prior.ok());
+  auto put = read;
+  put.operation = ObjectOperation::kPut;
+  put.data = Field(prior.value, "data");
+  put.expires_at = expires + 86400;
+  Set(&put.data, "sealed_token", String("unavailable"));
+  auto& session = Field(put.data, "session");
+  Set(&session, "expires_at", Number(expires));
+  for (const auto* state : {"active", "cancelled", "unknown"}) {
+    Set(&session, "status", String(state));
+    put.expected_revision = prior.value.GetInt("revision");
+    Q4T_CHECK(objects.Execute(put, Access().deadline).ok());
+    prior = objects.Execute(read, Access().deadline);
+    Q4T_CHECK(prior.ok());
+    auto reply = HandleChatKit(objects, Access(), "GET", path, "");
+    if (std::string_view(state) == "unknown") {
+      Q4T_CHECK(reply.http_status == 503);
+    } else {
+      const auto* expected =
+          std::string_view(state) == "active" ? "expired" : "cancelled";
+      Q4T_CHECK(reply.ok() && reply.value.object.size() == 4 &&
+                reply.value.GetString("status") == expected &&
+                reply.value.GetInt("expires_at") == expires);
+    }
+    auto after = objects.Execute(read, Access().deadline);
+    Q4T_CHECK(after.ok() && OutputJson(after.value) == OutputJson(prior.value));
+  }
+  put.expected_revision = prior.value.GetInt("revision");
+  Set(&session, "status", String("active"));
+  Set(&session, "expires_at", Number(expires + 100));
+  Q4T_CHECK(objects.Execute(put, Access().deadline).ok());
+  Q4T_CHECK(HandleChatKit(objects, Access(), "GET", path, "").http_status ==
+            503);
+  return true;
+}
+
 Q4T_TEST(chatkit_session_survives_reopen_and_revokes_its_original_client) {
   Fixture fixture;
   auto access = Access();

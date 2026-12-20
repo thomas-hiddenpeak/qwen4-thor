@@ -44,6 +44,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
+* [ChatKit 状态查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)已验源码。rev794 双包没有查询入口。取消回执丢失时保留未决操作，不自动再取消。
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。

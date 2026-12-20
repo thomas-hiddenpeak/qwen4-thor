@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readContainerVisibility, readConversationItemPage,
+import {readCancellationStatus, readChatKitSessionStatus, readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
@@ -24,6 +24,36 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('ChatKit read requires the original grant and an advertised status endpoint', async () => {
+  const route = {method:'GET', path:'/v1/chatkit/sessions/{session_id}/status',
+    retention_after_expiry_seconds:86400, client_secret:false};
+  const capabilities = {chatkit:{selector:'chatkit_beta=v1', session_status:route}};
+  const signal = new AbortController().signal;
+  const options = {expiresAt:17, capabilities, signal};
+  const row = {object:'q4t.chatkit.session_status', id:'cksess_x', status:'cancelled', expires_at:17};
+  let calls = 0, data = row;
+  const {client} = fixture({get(path, opts) {
+    calls++;
+    assert.equal(path, '/chatkit/sessions/cksess_x/status');
+    assert.deepEqual(opts, {signal, maxRetries:0, headers:{'OpenAI-Beta':'chatkit_beta=v1'},
+      fetchOptions:{redirect:'error'}});
+    return {asResponse:async () => Response.json(data)};
+  }});
+  for (const opts of [{}, {...options, expiresAt:0}, {...options, capabilities:{}},
+    {...options, capabilities:{chatkit:{...capabilities.chatkit, session_status:{...route,client_secret:0}}}}]) {
+    await assert.rejects(readChatKitSessionStatus(client, row.id, opts), TypeError);
+  }
+  await assert.rejects(readChatKitSessionStatus(client, 'cksess_x/cancel', options), TypeError);
+  assert.equal(calls, 0);
+  assert.deepEqual(await readChatKitSessionStatus(client, row.id, options), row);
+  assert.equal(calls, 1);
+  for (const delta of [{id:'cksess_y'}, {expires_at:18}, {status:'canceled'},
+    {client_secret:'hidden'}, {object:'chatkit.session'}]) {
+    data = {...row, ...delta};
+    await assert.rejects(readChatKitSessionStatus(client, row.id, options), TypeError);
+  }
+});
 
 test('input pages keep the original selector and explicit cursor', async () => {
   const page = {object:'list', data:[{type:'message', id:'item_B'}], first_id:'item_B',

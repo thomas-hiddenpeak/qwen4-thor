@@ -352,6 +352,27 @@ async function parseObject(wire, exactFields = integerFields) {
   return data;
 }
 
+/** Read current grant state once. It cannot identify a particular cancellation. */
+export async function readChatKitSessionStatus(client, sessionId, {expiresAt, capabilities, signal} = {}) {
+  const service = capabilities?.chatkit, info = service?.session_status;
+  if (service?.selector !== 'chatkit_beta=v1' || info?.method !== 'GET' || info.client_secret !== false ||
+      info.path !== '/v1/chatkit/sessions/{session_id}/status' || info.retention_after_expiry_seconds !== 86400) {
+    throw new TypeError('ChatKit session status is unavailable');
+  }
+  if (typeof sessionId !== 'string' || !/^cksess_[A-Za-z0-9_-]{1,121}$/.test(sessionId) ||
+      !Number.isSafeInteger(expiresAt) || expiresAt < 1) {
+    throw new TypeError('Expected the original ChatKit session ID and expiry');
+  }
+  const data = await readObject(client, '/chatkit/sessions/' + sessionId + '/status',
+    {'OpenAI-Beta':'chatkit_beta=v1'}, signal);
+  if (Object.keys(data).length !== 4 || data.object !== 'q4t.chatkit.session_status' ||
+      data.id !== sessionId || data.expires_at !== expiresAt ||
+      !['active','cancelled','expired'].includes(data.status)) {
+    throw new TypeError('Unexpected ChatKit session status');
+  }
+  return data;
+}
+
 // Both vector batch discriminators are native, depending on the SDK profile.
 const cancellationTargets = [
   [/^\/v1\/batches\/(batch_[A-Za-z0-9_-]{1,122})\/cancel$/,

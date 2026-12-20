@@ -63,6 +63,18 @@ Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态
 按原目标核对父对象与任务，区分取消、等待和其他终态。查不到时保持未知，避免重复取消。
 [六版 SDK 的组合检查](evidence/serve-cancellation-readback-20261220/README.md)复用原生记录。
 
+### ChatKit 取消后查状态
+
+管理端在取消响应丢失后，可先检查当前服务的 `chatkit.session_status` 声明。
+支持该扩展时，用签发会话的项目凭据和 `OpenAI-Beta: chatkit_beta=v1` 调用
+`GET /v1/chatkit/sessions/{session_id}/status`。不带查询参数或请求正文。
+服务返回 `object`、`id`、`status` 和 `expires_at`，读取不会取出会话密钥、使用浏览器额度或续期。
+有效期结束后，状态元数据最多再保留 24 小时。已取消的状态在此期间仍为 `cancelled`。
+跨租户和不可见的记录均返回 404。会话状态不保证密钥可用，也不能证明某次取消已执行。
+
+[源码短验](evidence/serve-chatkit-session-status-20261220/README.md)覆盖真实 TLS 取消和查回。
+rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)保留未决操作，避免再次取消。
+
 ### 取消后台任务时内存不足
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。应用须传入原请求并使用原租户。没有收齐流式事件时，查询仅核对实际观察到的片段。

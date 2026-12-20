@@ -26,6 +26,7 @@ CHATKIT = '/v1/chatkit/sessions/{session_id}/cancel'
 UPLOAD = '/v1/uploads/{upload_id}/'
 STORE = '/v1/vector_stores/{vector_store_id}'
 CANCEL_LOOKUP = 'serve-upload-cancel-lookup-20261219'
+CHATKIT_LOOKUP = 'serve-chatkit-session-status-20261220'
 CANCEL_READ = 'serve-cancellation-readback-20261220'
 OTHER_READ = 'serve-read-after-loss-20261220'
 COMPUTE = (
@@ -83,7 +84,8 @@ def classify(rows, versions):
                    get_history=read.get('historical_http_status_counts', ''),
                    cancelled_status=CANCEL.get(get, ''), resend_risk=risk, automatic_retry='no',
                    newer_completed_upload_evidence=files.STAGE if target == UPLOAD + 'complete' else '',
-                   newer_cancelled_upload_evidence=CANCEL_LOOKUP if target == UPLOAD + 'cancel' else '')
+                   newer_cancelled_upload_evidence=CANCEL_LOOKUP if target == UPLOAD + 'cancel' else '',
+                   newer_chatkit_status_evidence=CHATKIT_LOOKUP if target == CHATKIT else '')
 
 
 def read_pairs(stage):

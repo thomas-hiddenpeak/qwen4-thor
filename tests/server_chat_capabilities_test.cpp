@@ -789,6 +789,12 @@ Q4T_TEST(chat_capabilities_native_responses_state_and_recovery) {
             sessions->GetString("missing_receipt") ==
                 "stored_write_outcome_unknown");
   const auto* kit = caps.Find("chatkit");
+  const auto* session_status = kit ? kit->Find("session_status") : nullptr;
+  Q4T_CHECK(session_status && session_status->GetString("method") == "GET" &&
+            session_status->GetString("path") ==
+                "/v1/chatkit/sessions/{session_id}/status" &&
+            session_status->GetInt("retention_after_expiry_seconds") == 86400 &&
+            !session_status->GetBool("client_secret", true));
   const auto* browser = kit ? kit->Find("write_retry") : nullptr;
   Q4T_CHECK(browser && browser->GetBool("direct_upload") &&
             browser->GetString("header") == "X-Stainless-Retry-Count" &&

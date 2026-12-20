@@ -169,6 +169,7 @@ APPLICATION_ROUTES = [
     ('GET', '/v1/chatkit/attachments/{session_id}/{file_id}/preview', 'data'),
     ('POST', '/v1/chatkit/sessions', 'data'),
     ('POST', '/v1/chatkit/sessions/{session_id}/cancel', 'control'),
+    ('GET', '/v1/chatkit/sessions/{session_id}/status', 'control'),
     ('GET', '/v1/chatkit/threads', 'control'),
     ('GET', '/v1/chatkit/threads/{thread_id}', 'control'),
     ('DELETE', '/v1/chatkit/threads/{thread_id}', 'control'),

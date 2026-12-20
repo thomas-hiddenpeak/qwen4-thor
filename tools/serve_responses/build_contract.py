@@ -487,6 +487,12 @@ def schema(graph):
     if chatkit['profile'] != 'q4t-openai-chatkit-types-v1':
         raise ValueError('Unexpected ChatKit type graph')
     definitions.update(graph_definitions(chatkit, 'chatkit_'))
+    definitions['chatkit_session_status'] = obj(dict(
+        object=dict(const='q4t.chatkit.session_status'),
+        id=dict(type='string', pattern='^cksess_[a-zA-Z0-9_-]{1,121}$'),
+        status=dict(type='string', enum=['active', 'cancelled', 'expired']),
+        expires_at=dict(type='integer', minimum=1)),
+        ['object', 'id', 'status', 'expires_at'])
     for name in ('thread_query', 'item_query'):
         query = definitions['chatkit_' + str(chatkit['roots'][name])]
         query['properties']['limit']['default'] = 20
@@ -1288,6 +1294,7 @@ def add_openapi(paths, response, error):
         ('/v1/chatkit/attachments/{session_id}/{file_id}/preview', 'get', None, None, None),
         ('/v1/chatkit/sessions', 'post', 'chatkit_create', 'chatkit_session', None),
         ('/v1/chatkit/sessions/{session_id}/cancel', 'post', None, 'chatkit_session', None),
+        ('/v1/chatkit/sessions/{session_id}/status', 'get', None, 'chatkit_session_status', None),
         ('/v1/chatkit/threads', 'get', None, 'chatkit_threads', 'chatkit_thread_query'),
         ('/v1/chatkit/threads/{thread_id}', 'get', None, 'chatkit_thread', None),
         ('/v1/chatkit/threads/{thread_id}', 'delete', None, 'chatkit_deleted', None),
@@ -1592,6 +1599,14 @@ def add_openapi(paths, response, error):
                 **{'in':'header'}, required=True, schema=dict(type='string', const='chatkit_beta=v1')))
             if path.endswith('/cancel'):
                 operation['description'] = 'Cancel the session and revoke future use of its client secret.'
+            elif path.endswith('/status'):
+                operation['description'] = (
+                    'q4t extension. Read the current ChatKit session status in the original project '
+                    'without returning the client secret or extending the grant. The result cannot '
+                    'identify which cancellation took effect. Metadata expires 24 hours after the grant.')
+                for param in operation['parameters']:
+                    if param['in'] == 'path':
+                        param['schema']['pattern'] = '^cksess_[a-zA-Z0-9_-]{1,121}$'
         if path.startswith('/v1/prompts'):
             operation['description'] = 'q4t native Prompt registry, scoped to authenticated client. Immutable versions; revision-conditional append/default selection; durable effective request snapshots. Does not access hosted prompt accounts.'
         paths.setdefault(path, {})[method] = operation
