@@ -381,7 +381,7 @@ def _check_wire_searches(resource, rid, searches):
 
 
 def _tool_call_limit(request, rid):
-    limit = request.get('max_tool_calls')
+    limit = _field(request, 'max_tool_calls')
     if limit is not None and (type(limit) not in (int, float) or not 1 <= limit <= 2**31 - 1
                               or int(limit) != limit):
         raise ResponseStreamProtocolError('Invalid native tool call limit', rid)
@@ -408,16 +408,19 @@ def _tool_settings(request, rid, *, stored=False):
         public = dict(type='allowed_tools', mode='required', tools=[choice])
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, stored=stored,
+                prompt_tools={} if request.get('prompt') is not None else None,
                 check_limit=defaults or 'max_tool_calls' in request)
 
 
-def _tool_policy(request, rid, cursor, history, proposals):
-    settings = _tool_settings(request, rid)
+def _tool_policy(request, rid, cursor, history, proposals, stored):
+    settings = _tool_settings(request, rid, stored=stored)
     pin = None
     if cursor is not None:
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
+        if settings['prompt_tools'] is not None:
+            settings['prompt_tools'].update(cursor._prompt_tools)
     client_tools = None
     searches = ()
     if isinstance(request.get('tools'), (list, tuple)):
@@ -430,6 +433,28 @@ def _tool_policy(request, rid, cursor, history, proposals):
 def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
+    # A prompt can supply the initial options, but those options cannot
+    # change during this response. The echo never grants dispatch rights.
+    seen = policy['prompt_tools']
+    if seen is not None:
+        for key in ('tool_choice', 'parallel_tool_calls', 'max_tool_calls'):
+            if not _progress_has(resource, key):
+                if native and policy['stored']:
+                    raise ResponseStreamProtocolError('Missing prompt tool setting', rid)
+                continue
+            value = _field(resource, key)
+            if key == 'tool_choice':
+                if value not in ('none', 'auto', 'required') and not isinstance(_field(value, 'type'), str):
+                    raise ResponseStreamProtocolError('Invalid prompt tool choice', rid)
+                value = _tool_digest(value, rid)
+            elif key == 'parallel_tool_calls':
+                if type(value) is not bool:
+                    raise ResponseStreamProtocolError('Invalid prompt tool parallelism', rid)
+            else:
+                value = _tool_call_limit(resource, rid)
+            if key in seen and seen[key] != value:
+                raise ResponseStreamProtocolError('Prompt tool setting changed during response', rid)
+            seen[key] = value
     if choice is not None and (native or _progress_has(resource, 'tool_choice')):
         if _tool_digest(_field(resource, 'tool_choice'), rid) != choice:
             raise ResponseStreamProtocolError('Response tool choice differs from request', rid)
@@ -593,9 +618,9 @@ def _check_operation(resource, expected, rid, *, stored=False):
             raise ResponseStreamProtocolError('Response flag differs from original operation', rid)
 
 
-def _request_context(request, response_id, cursor=None, history=None, proposals=None):
+def _request_context(request, response_id, cursor=None, history=None, proposals=None, *, stored=False):
     """Pin immutable identifiers before iterating or looking up the resource."""
-    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals)}
+    expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals, stored)}
     expected['operation'] = _operation_settings(request, response_id)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
@@ -5860,6 +5885,7 @@ class ResponseStreamCursor:
         self._prompt = ...  # Unknown until a full snapshot has been checked.
         self._text = None
         self._tool_pin = None
+        self._prompt_tools = {}  # Only observed values, not serialized by q4t_rc1.
 
     @property
     def response_id(self):
@@ -5989,8 +6015,8 @@ class _Terminal:
             self.lookup = {k: request.get(k) for k in ('background', 'store', *_GENERATION_SETTINGS)}
             tags = request.get('metadata')
             self.lookup['metadata'] = dict(tags) if isinstance(tags, Mapping) else tags
-            self.lookup_tools = _tool_settings(request, self.response_id, stored=True)
-        self.context = _request_context(request, self.response_id, cursor, tool_history, mcp_approval_requests)
+        self.context = _request_context(request, self.response_id, cursor, tool_history,
+                                        mcp_approval_requests, stored=self.lookup is not None)
         self.answer_format = _answer_format(request, self.response_id)
         self.policy = _review_policy(request, self.response_id)
         self.checkpoint = cursor
@@ -6099,10 +6125,11 @@ class _Terminal:
                 self.cursor._prompt = self.context.get('prompt', ...)
                 self.cursor._text = self.context.get('text')
                 self.cursor._tool_pin = self.context['tool_policy']['pin']
+                self.cursor._prompt_tools = dict(self.context['tool_policy']['prompt_tools'] or {})
 
     def verify(self, resource, *, stored):
         if stored and self.lookup is not None:
-            _check_recovery_binding(resource, self.lookup, self.response_id, self.lookup_tools)
+            _check_recovery_binding(resource, self.lookup, self.response_id, self.context['tool_policy'])
         return _verify_terminal(resource, self.response_id, self.policy, self.saw_output,
                                 self.speech, self.calls, self.messages, stored=stored,
                                 context=self.context, answer_format=self.answer_format,

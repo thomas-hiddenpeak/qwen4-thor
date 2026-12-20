@@ -3,7 +3,7 @@
   "scope": "Responses stored tool settings before pending ID, tool dispatch and structured answers. In-memory SDK JSON, SSE, recovery, beta and project lookup. No inference or storage changes.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "23cf3f0f60db94b75ea1a732472681eba2e5415e393904b59b07d5f3dbaf5072",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "8a353ad0a96f0bbe1de43e4ad68a7cf9c3f46ff4f46cc8418d68087121388ee3",
     "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
     "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
@@ -25,19 +25,19 @@
     "tools/examples/js/test_response_project_receipt.mjs": "021b788c29b0164b9b0295df5d85dbe8b33318eb39f71109e423fc60323d50e7",
     "tools/examples/response_project_receipt.py": "5afcb27ea59b4e272e0d314066328ce48e94fd5fb875e60bc8be80b9da26fff4",
     "tools/examples/test_response_project_receipt.py": "beb7addb8fb2da58399b8eda8b41d03f84f7562910594022dc72646ef9e037d2",
-    "tools/serve_responses/README.md": "0e8fb9c7b3104b1eaa34a8bebdfd5dc7cace0de7cbd21e9985197fc89b576f93",
+    "tools/serve_responses/README.md": "b6006e6b1ba4bb10bd643919aeaf92cc631b600ae968b58c3b33261c36312220",
     "tools/serve_responses/stream_client.d.mts": "694bee80ff406cb88837e5ad6b49b452576083b6f010949a3dca3e93d3eee008",
-    "tools/serve_responses/stream_client.mjs": "7a35800e376f580d92f731db06b710f8d1ba0ce578f1402febac390d917ac443",
-    "tools/serve_responses/stream_client.py": "6232202a1d580004a603d011c374914f1feb78a4d2fe8b0835bc9e8f554fe816",
-    "tools/serve_responses/test_stream_client.mjs": "a35679281d4fa482a97fea031a27cf111fd5067d6783bead9985c1de1ab13f23",
-    "tools/serve_responses/test_stream_client.py": "b0e0d8819f78db3049b5f76765973d7e166c69962fb372074241e03acca84a2f"
+    "tools/serve_responses/stream_client.mjs": "548876ea23ac737e356316a1fddc3bf2e5a9baab48a98b33a709d321d07f641c",
+    "tools/serve_responses/stream_client.py": "0f8302c6718ed0ad552a984a07ad099e3fbfa658b05602480216ddd756a1d1f4",
+    "tools/serve_responses/test_stream_client.mjs": "d16b7dda8a747294875a0a8fbff08f05d5810198fba568a5741e4b532d9685af",
+    "tools/serve_responses/test_stream_client.py": "70c964d61a2f7430523496ed343a6ac88431ba7db8701530936a795b82224efa"
   },
   "artifacts": {
-    "docs/evidence/serve-response-tool-defaults-20261221/README.md": "c79a9b820bf816e43b51c2b5843dda78c0d5fae059485b13abcfa00c416997d0",
-    "docs/evidence/serve-response-tool-defaults-20261221/cases.py": "7bc7129496f7a8e264f98ad7b0ac2e55bf366583117c846f632cdd752d5e8c27",
-    "docs/evidence/serve-response-tool-defaults-20261221/observations.json.gz": "f179d7472f8ce0ddfb5ca70666089b7a6d0e393ee1d6e2400955f220812f2be9",
-    "docs/evidence/serve-response-tool-defaults-20261221/readback.json": "74ca82b70a3cd3a71d843b23236deb35122609d130d8b044aa5fc6e6df3287ae",
-    "docs/evidence/serve-response-tool-defaults-20261221/verify.py": "3753e4a1d3363c594c343200a30e88686a855b02d123d8140594432d1d38861e"
+    "docs/evidence/serve-response-tool-defaults-20261221/README.md": "59ae438549c705d7de040ab93b7dba98a8fb3e24d327e403cbf4bf2131976a8c",
+    "docs/evidence/serve-response-tool-defaults-20261221/cases.py": "9b9e8cee6feffd15184665dc26fce07ac57592b6f9559064d29818de2f8710d9",
+    "docs/evidence/serve-response-tool-defaults-20261221/observations.json.gz": "57c5e3fc94e1925cbbd606c287c83f3cc4cf661c4be7ee9fd35263fc675cb35f",
+    "docs/evidence/serve-response-tool-defaults-20261221/readback.json": "be5ae35f72a69ab514383663a5d8b0811d1fdd01243ea1eff48fbb98470ab06a",
+    "docs/evidence/serve-response-tool-defaults-20261221/verify.py": "d54f9f2786825a39001dc756cd60416884d748b013cf5e02c56e2c3e55475867"
   },
   "verify": "docs/evidence/serve-response-tool-defaults-20261221/verify.py"
 }

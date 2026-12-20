@@ -167,17 +167,19 @@ function toolSettings(request, id, stored = false) {
   const projected = ['local_shell', 'web_search', 'web_search_2025_08_26'].includes(choice?.type)
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
   return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
+    promptTools: request.prompt == null ? null : {},
     stored, checkLimit: defaults || limit !== undefined};
 }
 
-function toolPolicy(request, id, cursor, history, proposals) {
-  const settings = toolSettings(request, id);
+function toolPolicy(request, id, cursor, history, proposals, stored) {
+  const settings = toolSettings(request, id, stored);
   let pin;
   if (cursor) {
     pin = toolPin(request, id, history, proposals);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
+    if (settings.promptTools) Object.assign(settings.promptTools, cursor._promptTools);
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
@@ -185,8 +187,33 @@ function toolPolicy(request, id, cursor, history, proposals) {
   return { ...settings, pin, clientTools, searches };
 }
 
-function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit}) {
+function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools}) {
   const native = Object.hasOwn(resource, 'created_at');
+  // A prompt can supply the initial options, but those options cannot
+  // change during this response. The echo never grants dispatch rights.
+  if (promptTools) {
+    for (const key of ['tool_choice', 'parallel_tool_calls', 'max_tool_calls']) {
+      if (!Object.hasOwn(resource, key)) {
+        if (native && stored) throw new ResponseStreamProtocolError('Missing prompt tool setting', id);
+        continue;
+      }
+      let value = resource[key];
+      if (key === 'tool_choice') {
+        if (!['none', 'auto', 'required'].includes(value) && typeof value?.type !== 'string') {
+          throw new ResponseStreamProtocolError('Invalid prompt tool choice', id);
+        }
+        value = toolDigest(value, id);
+      } else if (key === 'parallel_tool_calls') {
+        if (typeof value !== 'boolean') throw new ResponseStreamProtocolError('Invalid prompt tool parallelism', id);
+      } else {
+        value = toolCallLimit(resource, id);
+      }
+      if (Object.hasOwn(promptTools, key) && promptTools[key] !== value) {
+        throw new ResponseStreamProtocolError('Prompt tool setting changed during response', id);
+      }
+      promptTools[key] = value;
+    }
+  }
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
     throw new ResponseStreamProtocolError('Response tool choice differs from request', id);
@@ -338,9 +365,9 @@ function checkOperation(resource, expected, id, stored = false) {
   }
 }
 
-function requestContext(request, id, cursor, history, proposals) {
+function requestContext(request, id, cursor, history, proposals, stored = false) {
   request ??= {};
-  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals),
+  const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals, stored),
     operation: operationSettings(request, id),
     ...inferenceSettings(request, id) };
   const pinned = cursor?._prompt;
@@ -4957,6 +4984,7 @@ export class ResponseStreamCursor {
   #prompt;
   #text;
   #toolPin;
+  #promptTools; // Observed values only. The q4t_rc1 format does not store them.
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -4984,6 +5012,7 @@ export class ResponseStreamCursor {
   get _prompt() { return this.#prompt; }
   get _text() { return this.#text; }
   get _toolPin() { return this.#toolPin; }
+  get _promptTools() { return this.#promptTools; }
   get prompt_version() { return this.#prompt?.version ?? null; }
 
   checkpoint({ key, scope }) {
@@ -5035,6 +5064,7 @@ export class ResponseStreamCursor {
     this.#prompt = verified.#prompt;
     this.#text = verified.#text;
     this.#toolPin = verified.#toolPin;
+    this.#promptTools = verified.#promptTools;
   }
 
   _bind(id) {
@@ -5060,6 +5090,7 @@ export class ResponseStreamCursor {
       this.#prompt = context.prompt;
       this.#text = context.text;
       this.#toolPin = context.toolPolicy.pin;
+      this.#promptTools = Object.freeze({ ...context.toolPolicy.promptTools });
     }
   }
 }
@@ -5095,7 +5126,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   responseId = cursor?.response_id ?? responseId;
   if (cursor?.terminal) throw new ResponseStreamProtocolError('Event after terminal response', responseId);
   const policy = reviewPolicy(request, responseId);
-  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests);
+  const backgroundLookup = retrieveStored != null && request?.stream === true && request.background === true;
+  const context = requestContext(request, responseId, cursor, toolHistory, mcpApprovalRequests, backgroundLookup);
   const format = answerFormat(request, responseId);
   const checkpoint = cursor;
   let progress = cursor?._progress ?? null;
@@ -5103,13 +5135,12 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   // Only a cursor that skipped output or lacks prefix history can start mid-item.
   const suffix = sawOutput || progress === 'resumed';
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  let lookup, lookupTools;
-  if (retrieveStored != null && request?.stream === true && request.background === true) {
+  let lookup;
+  if (backgroundLookup) {
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
     const { background, store, metadata } = request;
     lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
     for (const name of generationSettings) lookup[name] = request[name];
-    lookupTools = toolSettings(request, responseId, true);
   }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
@@ -5202,7 +5233,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
-    if (lookup) checkRecoveryBinding(resource, lookup, responseId, lookupTools);
+    if (lookup) checkRecoveryBinding(resource, lookup, responseId, context.toolPolicy);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.

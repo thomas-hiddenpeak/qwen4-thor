@@ -1186,6 +1186,31 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(cursor.terminal)
         get.assert_called_with(base['id'], stream=True, starting_after=0)
 
+    def test_prompt_tool_defaults_cannot_change_across_a_live_cursor(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        body = dict(prompt=dict(id='pmpt_a', version='1'), stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', background=False,
+                    store=True, metadata={}, output=[], prompt=body['prompt'], tool_choice='none',
+                    parallel_tool_calls=False, max_tool_calls=2)
+        cursor = ResponseStreamCursor(base['id'])
+        opening = dict(type='response.created', sequence_number=0, response=base)
+        get.return_value = nullcontext([opening])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            resume_stored_response(client, body, cursor=cursor)
+        for change in (dict(tool_choice='auto'), dict(parallel_tool_calls=True), dict(max_tool_calls=None), {}):
+            reply = dict(base, status='completed', **change)
+            get.return_value = nullcontext([dict(type='response.completed', sequence_number=1, response=reply)])
+            if change:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Prompt tool setting changed'):
+                    resume_stored_response(client, body, cursor=cursor)
+                self.assertEqual(cursor.sequence_number, 0)
+            else:
+                self.assertIs(resume_stored_response(client, body, cursor=cursor), reply)
+        self.assertTrue(cursor.terminal)
+
     def test_tool_defaults_allow_inherited_prompt_settings_and_sparse_notifications(self):
         from unittest.mock import Mock
         base = dict(id='resp_a',object='response',status='in_progress',store=True,background=False,

@@ -1495,6 +1495,28 @@ test('resume after a tool default conflict keeps the last confirmed position', a
   assert.deepEqual(reads, [undefined, 0]);
 });
 
+test('prompt tool defaults cannot change across a live cursor', async () => {
+  const body = { prompt: { id: 'pmpt_a', version: '1' }, stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [], prompt: body.prompt, tool_choice: 'none',
+    parallel_tool_calls: false, max_tool_calls: 2 };
+  const cursor = new ResponseStreamCursor(base.id);
+  let event = { type: 'response.created', sequence_number: 0, response: base };
+  const client = { responses: { retrieve: async () => [event] } };
+  await assert.rejects(resumeStoredResponse(client, body, { cursor }), /before a terminal/);
+  for (const change of [{ tool_choice: 'auto' }, { parallel_tool_calls: true }, { max_tool_calls: null }, {}]) {
+    const response = { ...base, status: 'completed', ...change };
+    event = { type: 'response.completed', sequence_number: 1, response };
+    if (Object.keys(change).length) {
+      await assert.rejects(resumeStoredResponse(client, body, { cursor }), /Prompt tool setting changed/);
+      assert.equal(cursor.sequence_number, 0);
+    } else {
+      assert.equal(await resumeStoredResponse(client, body, { cursor }), response);
+    }
+  }
+  assert.equal(cursor.terminal, true);
+});
+
 test('tool defaults allow inherited prompt settings and sparse notifications', async () => {
   const base = {id:'resp_a',object:'response',status:'in_progress',store:true,background:false,
     metadata:{},output:[]};

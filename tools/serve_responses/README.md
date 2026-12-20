@@ -465,6 +465,9 @@ pass the entire original creation body. With no registered prompt, omitted
 A registered prompt can supply omitted settings. Conflicting snapshots
 stop recovery before a polling ID, tool or answer is returned. Generic
 readers accept partial options and cannot infer omitted settings.
+The same live cursor compares the observed prompt settings across a cut.
+Neither a numeric position nor `q4t_rc1` carries these echoes. Retain the
+first snapshot and check the resolved permissions before dispatch.
 
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect

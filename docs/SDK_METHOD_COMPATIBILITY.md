@@ -577,10 +577,12 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 
 ### Responses 的 beta 恢复与断点续读
 
-用[独立包 `fb79c435f658`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
+用[独立包 `204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
 未指定注册提示时，省略 `tool_choice` 代表 `auto`，不能传 `null`。
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
+复用同一个游标对象可检查模板设置在断流前后是否一致。数字位置和 `q4t_rc1` 不含这些回显值，恢复后请对照应用保留的首个快照。
+执行前仍需按模板和工具声明核对实际调用，尤其在模板禁用工具时，见 [#1105](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1105)。
 遇到 `ResponseStreamProtocolError` 时，保留已确认的 ID、游标与原键。核对原始记录后从该游标续读，勿重新创建或执行工具。
 
 [实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、

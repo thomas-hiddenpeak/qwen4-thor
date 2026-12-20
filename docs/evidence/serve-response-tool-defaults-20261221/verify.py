@@ -68,7 +68,7 @@ def check(rows, observations):
                 for name,row in rows.items():
                     rejected = side == 'new' and row['invalid']
                     state = 'rejected' if rejected else ('plain' if row['calls'] else 'answer')
-                    mode = row['mode']
+                    mode = 'stream' if row['route']=='live' else row['mode']
                     reads = [True,False] if mode == 'lookup' else [mode not in ('get','key-json')]
                     done = mode == 'stream' and not rejected
                     position = None
@@ -79,9 +79,9 @@ def check(rows, observations):
                     expected = [reads, state, done, position]
                     assert record[name] == expected, (side, tag, api, name, record[name], expected)
                     counts[state] += 1
-        assert counts == (dict(plain=4280,answer=2140) if side == 'old'
-                          else dict(plain=1280,answer=640,rejected=4500))
-    print('6420 paired SDK reads, 1920 preserved, 4500 new rejections')
+        assert counts == (dict(plain=5720,answer=2860) if side == 'old'
+                          else dict(plain=1640,answer=820,rejected=6120))
+    print('8580 paired SDK reads, 2460 preserved, 6120 new rejections')
 
 
 if __name__ == '__main__':

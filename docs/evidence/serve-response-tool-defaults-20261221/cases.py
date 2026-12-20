@@ -37,7 +37,7 @@ def fixtures():
         def add(label, request, flow, routes, *, invalid=False, index=-1):
             final = flow[-1]['response']
             for route in routes:
-                mode = dict(suffix='stream', eof='lookup').get(route, route)
+                mode = dict(suffix='stream', eof='lookup', live='lookup').get(route, route)
                 data = raw if label == 'original' else wire(
                     flow[2:] if route == 'suffix' else flow[:-1] if route == 'eof' else flow)
                 sent = dict(request, stream=False) if mode == 'key-json' else request
@@ -47,7 +47,7 @@ def fixtures():
                     rows[name] = dict(body=sent, beta=beta, rid=final['id'], calls=calls,
                                       after=1 if route == 'suffix' else None, wire=data,
                                       saved=json.dumps(final), last=len(flow)-1, mode=mode,
-                                      invalid=invalid, index=index)
+                                      invalid=invalid, index=index, route=route)
 
         add('original', body, events, ('stream', 'get'))
         for key, default, wrong in [('tool_choice','auto','none'), ('parallel_tool_calls',True,False),
@@ -83,4 +83,29 @@ def fixtures():
                         flow[-1]['response'][key] = wrong
                     add(label+('match' if valid else 'changed'), dict(request,background=True),
                         flow, ('eof',), invalid=not valid)
+                for variant,i in [('created',0), ('progress',1), ('changed',-1)]:
+                    flow = deepcopy(base)
+                    for event in flow:
+                        if 'response' in event:
+                            event['response']['background'] = True
+                    flow[i]['response'][key] = wrong
+                    add(label+variant, dict(request,background=True), flow, ('live',), invalid=True, index=i)
+            # A versioned prompt may supply a different initial value. It
+            # cannot change the same tool setting halfway through this ID.
+            prompt = dict(id='pmpt_a',version='1')
+            original = dict(body,prompt=prompt,background=True)
+            original.pop(key,None)
+            inherited = deepcopy(events)
+            for event in inherited:
+                if 'response' in event:
+                    event['response'].update(prompt=prompt,background=True)
+            start = inherited[0]['response'][key]
+            for variant in ('match','changed','missing'):
+                flow = deepcopy(inherited)
+                if variant == 'changed':
+                    flow[-1]['response'][key] = default if default != start else wrong
+                elif variant == 'missing':
+                    del flow[-1]['response'][key]
+                add(key+'/inherited/'+variant, original, flow,
+                    ('get',) if variant == 'missing' else ('stream','live','eof'), invalid=variant!='match')
     return rows
