@@ -243,18 +243,20 @@ export function responseToolOutputs(
 ): ResponseToolOutput[];
 
 /** Validate an original tool-only submission before receipt lookup.
- * Pass the destination conversation ID for an append. Does not perform I/O. */
+ * Pass the destination conversation ID for an append. For a Responses
+ * follow-up, supply the new mcpDecisions separately from the parent's
+ * mcpApprovalRequests. Use an empty result map for decisions alone. No I/O. */
 export function verifiedResponseToolSubmission<T extends { items: readonly unknown[] }>(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId: string },
+  options: ResponseToolOutputOptions & { conversationId: string; mcpDecisions?: never },
 ): T;
 export function verifiedResponseToolSubmission<T extends { input: readonly unknown[] }>(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
   submitted: T,
-  options: ResponseToolOutputOptions & { conversationId?: never },
+  options: ResponseToolOutputOptions & { conversationId?: never; mcpDecisions?: readonly ResponseMcpDecision[] },
 ): T;
 
 /** With request.stream set to true, keep visible messages replayable until their received text is verified. */
