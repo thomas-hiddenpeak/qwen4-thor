@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| Responses 嵌套工具声明的公开字段 | A01、A07、A08、A12。对照原生声明、会话页和输入条目，核实工具发现结果和补充定义的默认值、空值及可见性。复用原生样本，修正可复现差异，保留上一版读取器 | L1 约 1 至 2 小时。若改动原生状态或实际执行走 L2，单组半天至一天 |
+| 会话按 ID 追加工具发现记录 | A01、A07、A08、A12。用已存的公开条目核对工具声明、发现调用与结果，检查回执能否识别目标或约束被替换，复用实机记录。保留上一版读取器 | L1 约 1 至 2 小时。若要改变原生状态或执行走 L2，单组半天至一天 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -67,8 +67,8 @@
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-appended-actions-20261220/README.md) `abf5ea204622` 可在会话追加后按原件核对命令和补丁。
-回退包 [`8b83d095098b`](evidence/serve-shell-fragments-20261220/README.md) 需由应用另行核对这六类原件。
+**当前独立客户端**　[新包](evidence/serve-discovery-interruptions-20261220/README.md) `ce0b23fbcf3a` 在失败、截断或取消后仍检查工具发现结果与可见原始声明。
+回退包 [`abf5ea204622`](evidence/serve-appended-actions-20261220/README.md) 需应用自行复核这类中断。两版均可按原件核对会话中的命令与补丁。
 两版均核对中断前的命令片段、解释器输入和历史结果。
 两版均核对命令归属，区分[过程更新与结构化回答](evidence/serve-structured-phase-20261219/README.md)，
 可按原记录[核对会话追加回执](evidence/serve-original-result-recovery-20261219/README.md)，

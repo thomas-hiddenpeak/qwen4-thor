@@ -3164,6 +3164,95 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
 
+    def test_interruption_preserves_the_server_discovery_checkpoint(self):
+        failed = dict(self.response, status='failed', error=dict(code='server_error', message='stopped'))
+        def read(items, changes=None):
+            resource = dict(failed, output=items)
+            request = dict(self.request, **(changes or {}))
+            if 'previous_response_id' in request:
+                resource['previous_response_id'] = request['previous_response_id']
+            self.assertIs(read_response_resource(resource, request=request), resource)
+            self.assertFalse(response_client_calls(resource, request=request))
+
+        read([self.call, self.result])
+        read([dict(self.call, status='incomplete', arguments={})])
+        read([dict(self.call, status='incomplete')])
+        read([self.call, self.result], dict(previous_response_id='prior', tools=None))
+        altered = dict(self.result, tools=[dict(self.tool, parameters={'type': 'string'})])
+        for items in ([self.call], [self.result], [self.result, self.call], [self.call, altered],
+                      [dict(self.call, status='incomplete', arguments={'paths': []})],
+                      [self.call, dict(self.result, status='incomplete')], [self.call, dict(self.result, tools=[])],
+                      [dict(self.call, status='incomplete'), self.result],
+                      [dict(self.call, execution='client', call_id='x')],
+                      [self.call, self.result, dict(self.result, id='again')]):
+            with self.subTest(items=items), self.assertRaises(ResponseStreamProtocolError):
+                read(items)
+        client = dict(self.call, execution='client', call_id='x', arguments={})
+        config = dict(tools=[dict(type='tool_search', execution='client')])
+        read([client], config)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read([client, dict(client, id='second')], config)
+
+    def test_discovery_allows_declared_client_roots_and_skipped_unicode_paths(self):
+        client = dict(self.call, execution='client', call_id='client')
+        def read(call, schema):
+            resource = dict(self.response, output=[call])
+            request = dict(self.request, tools=[dict(type='tool_search', execution='client', parameters=schema)])
+            self.assertIs(read_response_resource(resource, request=request), resource)
+        read(dict(client, arguments=[7]), dict(type='array', items=dict(type='integer')))
+        read(dict(client, arguments=None), dict(type='null'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(client, arguments=[False]), dict(type='array', items=dict(type='integer')))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(client, arguments=None), None)
+        request = dict(self.request, max_tool_calls=1, parallel_tool_calls=True)
+        skipped = dict(self.call, id='second', status='incomplete', arguments={'paths': ['𠮷' * 256]})
+        resource = dict(self.response, output=[self.call, skipped, self.result])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        skipped['arguments']['paths'][0] += 'x'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=request)
+        resource['output'] = [dict(self.call, arguments={'paths': ['书' * 86]}), dict(self.result, tools=[])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=request)
+
+    def test_discovery_in_legacy_failure_snapshot(self):
+        failed = dict(self.response, status='failed', output=[self.call, self.result],
+                      error=dict(code='server_error', message='stopped'))
+        def read(resource):
+            return read_response_terminal([dict(type='response.failed', sequence_number=0,
+                                                response=resource)], request=self.request)
+        self.assertIs(read(failed), failed)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(failed, output=[self.call]))
+
+    def test_interrupted_search_binds_both_snapshots_and_allows_an_open_cancel(self):
+        partial = dict(self.call, status='in_progress', arguments={})
+        request = dict(self.request, background=True)
+        cancelled = dict(self.response, status='cancelled', background=True, output=[partial])
+        start = dict(type='response.output_item.added', output_index=0, item=partial, sequence_number=3)
+        done = dict(type='response.output_item.done', output_index=0, item=self.call, sequence_number=4)
+        result = dict(start, output_index=1, item=self.result, sequence_number=5)
+        end = dict(result, type='response.output_item.done', sequence_number=6)
+        saved = dict(cancelled, output=[self.call, self.result])
+        def read(events, resource):
+            cursor = ResponseStreamCursor('r', 2)
+            try:
+                return read_response_terminal(events, request=request, cursor=cursor, retrieve_stored=lambda _: resource)
+            finally:
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+        self.assertIs(read([start], cancelled), cancelled)
+        self.assertIs(read([start, done], saved), saved)
+        self.assertIs(read([start, done, result, end], saved), saved)
+        for events, resource in [
+                ([dict(start, item=dict(partial, execution='client', call_id='c')), done], saved),
+                ([dict(start, item=dict(partial, arguments={'paths': ['wrong']})), done], saved),
+                ([start, done, dict(result, item=dict(self.result, tools=[])), end], saved),
+                ([start], dict(cancelled, output=[dict(partial, arguments={'paths': ['wrong']})])),
+                ([start, dict(done, item=partial)], cancelled)]:
+            with self.subTest(events=events), self.assertRaises(ResponseStreamProtocolError):
+                read(events, resource)
+
     def test_discovered_mcp_keeps_public_filters_and_approval(self):
         rule = dict(tool_names=['read'], read_only=True)
         tool = dict(type='mcp', server_label='docs', defer_loading=True,
