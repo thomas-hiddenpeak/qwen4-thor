@@ -521,6 +521,35 @@ test('resume uses one trusted unfinished cursor and never resends the body', asy
   assert.equal(cursor.terminal, false);
 });
 
+test('cancel an ambiguous event before reading a later chunk or advancing the cursor', async () => {
+  const cursor = new ResponseStreamCursor('resp_bound', 0);
+  let pulls = 0, cancelled = 0, calls = 0;
+  const body = new ReadableStream({
+    pull(controller) {
+      assert.equal(++pulls, 1);
+      controller.enqueue(Buffer.from('data: {"type":"response.in_progress","sequence_number":0,' +
+        '"sequence_number":1,"response":{"id":"resp_bound"}}\r\n\r\n'));
+    },
+    cancel() { cancelled++; },
+  }, {highWaterMark:0});
+  const response = new Response(body, {headers:{'content-type':'text/event-stream'}});
+  const client = {responses: {retrieve() {
+    calls++;
+    return {
+      responsePromise: Promise.resolve({response}),
+      asResponse:async () => response,
+      then(resolve) { this.responsePromise.then(({response}) => resolve(response.body)); },
+    };
+  }}};
+  await assert.rejects(resumeStoredResponse(client, {
+    model:'q4t', background:true, stream:true, input:'test',
+  }, {cursor}), error => error instanceof ResponseStreamProtocolError && error.response_id === 'resp_bound');
+  assert.deepEqual([calls, pulls, cancelled], [1, 1, 1]);
+  assert.equal(body.locked, false);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
 test('recovery checks HTTP and duplicate members before parsing the SDK object', async () => {
   const source = { model: 'q4t', background: true, input: 'test' };
   const settings = { responseId: 'resp_bound' };

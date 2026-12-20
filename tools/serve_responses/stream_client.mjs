@@ -3618,7 +3618,7 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
   return receiptJson(text, id, label, object, exact);
 }
 
-function receiptJson(text, id, label, rootType, exact = true) {
+function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -3651,7 +3651,7 @@ function receiptJson(text, id, label, rootType, exact = true) {
       }
       const value = JSON.parse(text.slice(start, ++pos));
       bytes += Buffer.byteLength(value);
-      if (bytes > 16 * 1024 * 1024 || /[\uD800-\uDFFF]/u.test(value)) invalid();
+      if (bytes > stringLimit || /[\uD800-\uDFFF]/u.test(value)) invalid();
       while (/[ \t\r\n]/.test(text[pos])) pos++;
       if (text[pos] === ':') {
         if (Object.hasOwn(stack.at(-1), value)) invalid();
@@ -4420,6 +4420,101 @@ function recoveryOptions(client, signal, responseId) {
   return options;
 }
 
+// Application envelope limit, independent of the embedded tool/schema budget.
+const recoveryEventBytes = 96 << 20;
+
+function checkEventRecord(record, id) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid recovery event', id); };
+  let text, name;
+  try { text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(record); }
+  catch { invalid(); }
+  const data = [];
+  for (const line of text.split('\n')) {
+    const colon = line.indexOf(':');
+    const field = colon < 0 ? line : line.slice(0, colon);
+    const value = colon < 0 ? '' : line.slice(colon + 1).replace(/^ /, '');
+    if (field === 'data') data.push(value);
+    else if (field === 'event') {
+      if (name !== undefined) invalid();
+      name = value;
+    }
+  }
+  if (!data.length) return false;
+  const payload = data.join('\n');
+  if (payload !== '[DONE]') {
+    const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
+    if (name && name !== 'message' && name !== obj.type &&
+        !(name === 'error' && !Object.hasOwn(obj, 'type'))) invalid();
+    const n = obj.sequence_number;
+    if (Object.hasOwn(obj, 'sequence_number') && (!(n instanceof DecimalToken) ||
+        n.sign < 0 || n.power < 0 || n.compare(new DecimalToken('9007199254740991', invalid)) > 0)) invalid();
+  }
+  return true;
+}
+
+// A failed event must not erase a valid prefix in the same network chunk.
+// Yield one record per pull without cloning or draining the rest of the body.
+function checkedEventBody(body, id) {
+  const reader = body.getReader();
+  async function* records() {
+    let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      for (const byte of value) {
+        const skip = afterCR && byte === 10;
+        afterCR = byte === 13;
+        if (skip) continue;
+        const newline = afterCR || byte === 10;
+        if (size === recoveryEventBytes)
+          throw new ResponseStreamProtocolError('Oversized recovery event', id);
+        if (size === buffer.length) {
+          const next = Buffer.alloc(Math.min(recoveryEventBytes, size * 2));
+          buffer.copy(next);
+          buffer = next;
+        }
+        if (newline && first) {
+          first = false;
+          if (size >= 3 && buffer[0] === 239 && buffer[1] === 187 && buffer[2] === 191) {
+            buffer.copyWithin(0, 3, size);
+            size -= 3;
+          }
+        }
+        if (newline && !size) continue;
+        const complete = newline && buffer[size-1] === 10;
+        buffer[size++] = newline ? 10 : byte;
+        if (complete) {
+          const record = buffer.subarray(0, size);
+          size = 0;
+          if (checkEventRecord(record, id)) yield Buffer.from(record);
+        }
+      }
+    }
+    if (size) throw new ResponseStreamProtocolError('Incomplete recovery event', id);
+  }
+  const iterator = records();
+  return new ReadableStream({
+    async pull(controller) {
+      try {
+        const {value, done} = await iterator.next();
+        if (done) {
+          reader.releaseLock();
+          controller.close();
+        } else controller.enqueue(value);
+      } catch (error) {
+        controller.error(error);
+        await reader.cancel(error).catch(() => {});
+        reader.releaseLock();
+      }
+    },
+    async cancel(reason) {
+      await reader.cancel(reason).catch(() => {});
+      await iterator.return();
+      reader.releaseLock();
+    },
+  }, {highWaterMark:0});
+}
+
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
 async function checkedRecoveryReply(request, responseId, stream = false) {
@@ -4438,8 +4533,12 @@ async function checkedRecoveryReply(request, responseId, stream = false) {
         (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
         codings.some(k => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(k)) ||
         (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) throw invalid;
-    // Do not clone, buffer or consume any part of an event stream here.
-    if (stream) return request;
+    if (stream) {
+      if (!request.responsePromise?.then || !wire.body) throw invalid;
+      const response = new Response(checkedEventBody(wire.body, responseId), {headers:h, status:wire.status});
+      request.responsePromise = request.responsePromise.then(props => ({...props, response}));
+      return request;
+    }
     const bytes = await wire.clone().arrayBuffer();
     if (length !== null && codings.every(k => k === 'identity') &&
         length.replace(/^0+/, '') !== String(bytes.byteLength)) throw invalid;
