@@ -114,6 +114,15 @@ def _batch_lookup(request, key, capabilities):
     if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
             or not isinstance(request, dict)):
         raise ValueError('Invalid Batch lookup')
+    body = _batch_request(request)
+    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
+    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
+                options={'headers': headers, 'follow_redirects': False})
+
+
+def _batch_request(request):
+    if not isinstance(request, dict):
+        raise ValueError('Invalid original Batch body')
     # Snapshot only the original wire fields. Omission and explicit null can
     # have different receipt hashes, even when the resulting resource agrees.
     body = dict(request)
@@ -135,9 +144,7 @@ def _batch_lookup(request, key, capabilities):
                 or expiry['seconds'] < 3600):
             raise ValueError('Invalid Batch file expiry')
         body['output_expires_after'] = dict(expiry)
-    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
-    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
-                options={'headers': headers, 'follow_redirects': False})
+    return body
 
 
 def _batch_usage(usage):
@@ -227,6 +234,11 @@ def _batch_receipt(value, body):
         else:
             seen.add(file)
     return value
+
+
+def validate_batch_receipt(value: dict, request: dict) -> dict:
+    """Check a raw Batch resource against the original creation request."""
+    return _batch_receipt(value, _batch_request(request))
 
 
 def recover_batch_write(client, request: dict, *, key: str, capabilities: dict) -> dict:

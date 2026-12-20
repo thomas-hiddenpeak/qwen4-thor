@@ -38279,6 +38279,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "batch_result_index": {
+          "level": 1,
+          "issue": 1097,
+          "evidence": "evidence/serve-batch-result-index-20261221/README.md",
+          "receipt": "evidence/serve-batch-result-index-20261221/change-validation.json",
+          "sdk_versions": 6,
+          "unchanged_sdk_lookups": 1150,
+          "valid_samples": 16,
+          "invalid_samples": 53,
+          "accepted": 64,
+          "rejected": 212,
+          "targeted_tests": 20,
+          "model_starts": 0,
+          "live_tool_requests": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "responses_commentary_refusal": {
           "level": 1,
           "issue": 1095,

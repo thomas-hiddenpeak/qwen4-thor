@@ -348,6 +348,7 @@ Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPA
 源码版的 Batch 行也能将内联 CSV 随完整历史提交到 `/v1/responses`。
 校验时只冻结输入，执行该行时才重建摘要。即使批次状态为 `completed`，
 仍请核对 `request_counts.failed` 并按 `custom_id` 查错误文件。
+可用[结果文件索引](SERVE_ACCESS.md#按原输入核对-batch-结果文件)把两个文件的行对应回原请求。
 若改过表格，后续调用验证失败会返回 400 `invalid_program_state`。
 行内引用注册模板时，错误位置按原行的 `input` 编号。来自模板的错误指向 `prompt`。
 已经执行的步骤计入 Batch 用量，在线用量独立。

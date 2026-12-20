@@ -104,6 +104,11 @@ function batchLookup(request, key, capabilities) {
       !record(request) || Object.hasOwn(request, 'q4t_replay_only')) {
     throw new TypeError('Invalid Batch lookup');
   }
+  return {...batchRequest(request), q4t_replay_only: true};
+}
+
+function batchRequest(request) {
+  if (!record(request)) throw new TypeError('Invalid original Batch body');
   // Copy wire fields only. No caller-defined toJSON can remove the marker.
   const body = {...request};
   if (Object.keys(body).some(k => !['input_file_id', 'endpoint', 'completion_window',
@@ -125,7 +130,7 @@ function batchLookup(request, key, capabilities) {
         !count(expiry.seconds, 2592000) || expiry.seconds < 3600) throw new TypeError('Invalid Batch file expiry');
     body.output_expires_after = expiry;
   }
-  return {...body, q4t_replay_only: true};
+  return body;
 }
 
 function batchUsage(usage) {
@@ -195,6 +200,11 @@ function batchReceipt(value, body) {
     }
   }
   return value;
+}
+
+/** Check a raw Batch resource against the original creation request. */
+export function validateBatchReceipt(value, request) {
+  return batchReceipt(value, batchRequest(request));
 }
 
 /** Look up a lost creation response once, without re-uploading or resubmitting. */
