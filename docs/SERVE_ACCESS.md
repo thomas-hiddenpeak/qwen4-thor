@@ -15,6 +15,9 @@
 
 部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
 
+[首次搜索向量库](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)只提交一次，核对终页后再使用片段。
+搜索可更新活动时间并延长保留期，断线后不能据此推断命中或自动重搜。
+
 普通和 beta 路径都可用源码助手[首次删除已存的 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。
 保存原路径和多代理设置。仅在回包明确确认同一个 ID 已删除时才登记成功。断线后 GET 返回 404 也要保留未决状态。
 

@@ -2806,7 +2806,7 @@ function checkFileCitations(resource, id) {
   }
 }
 
-function fileFilter(filter, id) {
+function fileFilter(filter, id, wire = false) {
   if (filter == null) return () => true;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search filter', id); };
   let nodes = 256, remaining = 65536;
@@ -2830,7 +2830,12 @@ function fileFilter(filter, id) {
       if (typeof scalar === 'string') {
         if (/[\uD800-\uDFFF]/u.test(scalar)) invalid();
         remaining -= Buffer.byteLength(scalar);
-      } else if (!Number.isFinite(scalar) && (member || typeof scalar !== 'boolean')) invalid();
+      } else if (Number.isFinite(scalar)) {
+        if (wire) {
+          if (Number.isInteger(scalar) && !Number.isSafeInteger(scalar)) invalid();
+          remaining -= JSON.stringify(scalar).length;
+        }
+      } else if (member || typeof scalar !== 'boolean') invalid();
     }
     if (remaining < 0) invalid();
     const members = member ? new Set(value) : null;
@@ -2853,7 +2858,7 @@ function fileFilter(filter, id) {
   return compile(filter, 0);
 }
 
-function fileLimit(tool, id) {
+function fileLimit(tool, id, wire = false) {
   const limit = tool.max_num_results ?? 10;
   const threshold = tool.ranking_options?.score_threshold ?? 0;
   if (!Number.isInteger(limit) || limit < 1 || limit > 50 ||
@@ -2861,7 +2866,92 @@ function fileLimit(tool, id) {
     throw new ResponseStreamProtocolError('Invalid file search limits', id);
   }
   const empty = Array.isArray(tool.vector_store_ids) && !tool.vector_store_ids.length;
-  return [empty ? 0 : limit, threshold, fileFilter(tool.filters, id)];
+  return [empty ? 0 : limit, threshold, fileFilter(tool.filters, id, wire)];
+}
+
+function vectorQueries(values, invalid) {
+  let remaining = 65536;
+  if (!Array.isArray(values) || !values.length || values.length > 16) invalid();
+  for (const text of values) {
+    if (!shortText(text, remaining)) invalid();
+    remaining -= Buffer.byteLength(text);
+  }
+  return [...values];
+}
+
+/** Freeze native search constraints. The returned reader takes raw JSON text. */
+export function prepareVectorSearch(request) {
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid vector search request', null); };
+  if (!object(request) || Object.keys(request).some(k =>
+    !['query','filters','rewrite_query','ranking_options','max_num_results'].includes(k))) invalid();
+  const {query, rewrite_query:rewrite = false, ranking_options:ranking = {}} = request;
+  const expected = vectorQueries(typeof query === 'string' ? [query] : query, invalid);
+  if (typeof rewrite !== 'boolean' || !object(ranking) ||
+      Object.keys(ranking).some(k => !['ranker','score_threshold'].includes(k)) ||
+      (Object.hasOwn(ranking, 'ranker') && !['none','auto','default-2024-11-15'].includes(ranking.ranker)) ||
+      ranking.score_threshold === null || request.max_num_results === null) invalid();
+  const [limit, threshold, matches] = fileLimit(request, null, true);
+  const reject = () => { throw new ResponseStreamProtocolError('Inconsistent vector search page', null); };
+  return text => {
+    const widths = new Map();
+    const exact = receiptJson(text, null, 'vector search', object, true, 18 << 20, widths);
+    const page = JSON.parse(text);
+    if (!keys(page, ['object','search_query','data','has_more','next_page']) ||
+        page.object !== 'vector_store.search_results.page' || page.has_more !== false || page.next_page !== null ||
+        !Array.isArray(page.data) || page.data.length > limit) reject();
+    const queries = vectorQueries(page.search_query, reject);
+    if (queries.length !== expected.length || (!rewrite && queries.some((q,i) => q !== expected[i]))) reject();
+    // Lower bounds for corpus admission and ranking, using only visible hits.
+    let previous = 1, lastFile = '', corpus = 16 << 20;
+    let ranking = corpus - queries.reduce((sum, q) => sum + Buffer.byteLength(q), 0);
+    const seen = new Map();
+    for (const [index, row] of page.data.entries()) {
+      if (!keys(row, ['file_id','filename','score','attributes','content'])) reject();
+      const {file_id:file, filename, score, attributes, content} = row;
+      const raw = exact.data[index];
+      if (!searchFileId(file) || file.length === 5 || !shortText(filename, 1024) ||
+          !Number.isFinite(score) || score <= 0 || score > previous || score < threshold ||
+          (score === previous && file < lastFile) ||
+          (raw.score.compare(new DecimalToken(String(score), reject)) && raw.score.compare(nativeDouble(score, reject)))) reject();
+      previous = score;
+      lastFile = file;
+      const metadata = file.length + Buffer.byteLength(filename) + 64; // chunk digest
+      ranking -= metadata;
+      corpus -= metadata;
+      if (attributes === null) {
+        corpus -= 4;
+      } else {
+        if (!object(attributes) || Object.keys(attributes).length > 16) reject();
+        corpus -= 2 + Math.max(0, Object.keys(attributes).length - 1);
+        for (const [key, value] of Object.entries(attributes)) {
+          if ([...key].length > 64) reject();
+          ranking -= Buffer.byteLength(key) + 64;
+          corpus -= Buffer.byteLength(JSON.stringify(key)) + 1;
+          if (typeof value === 'number') {
+            if (!Number.isFinite(value) || (Number.isInteger(value) && !Number.isSafeInteger(value)) ||
+                raw.attributes[key].compare(new DecimalToken(String(value), reject))) reject();
+            corpus -= widths.get(raw.attributes[key]);
+            ranking -= widths.get(raw.attributes[key]);
+          } else {
+            if (typeof value !== 'boolean' && !(typeof value === 'string' && [...value].length <= 512)) reject();
+            corpus -= Buffer.byteLength(JSON.stringify(value));
+            if (typeof value === 'string') ranking -= Buffer.byteLength(value);
+          }
+        }
+      }
+      if (!matches(attributes)) reject();
+      // Multiple chunks of the same file share one metadata snapshot.
+      const identity = [filename, attributes];
+      if (seen.has(file) && !isDeepStrictEqual(seen.get(file), identity)) reject();
+      seen.set(file, identity);
+      if (!Array.isArray(content) || content.length !== 1 || !keys(content[0], ['type','text']) ||
+          content[0].type !== 'text' || !shortText(content[0].text, Math.min(corpus, ranking))) reject();
+      const size = Buffer.byteLength(content[0].text);
+      ranking -= size;
+      corpus -= size;
+    }
+    return page;
+  };
 }
 
 function fileReceipt(item, id, catalog, visible) {
@@ -4322,7 +4412,7 @@ function jsonObject(text, id, label = 'structured response', exact = true) {
   return receiptJson(text, id, label, object, exact);
 }
 
-function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20) {
+function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 << 20, widths = null) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid ' + label + ' JSON', id); };
   // Check syntax first. Read keys and numbers from the source, independent of
   // object enumeration order, without ever changing the SDK payload.
@@ -4365,7 +4455,11 @@ function receiptJson(text, id, label, rootType, exact = true, stringLimit = 16 <
       while (pos < text.length && /[0-9a-z.+E-]/.test(text[pos])) pos++;
       if (pos - start > 16384) invalid();
       if (c === 't' || c === 'f' || c === 'n') add(c === 'n' ? null : c === 't');
-      else add(exact ? new DecimalToken(text.slice(start, pos), invalid) : null);
+      else {
+        const number = exact ? new DecimalToken(text.slice(start, pos), invalid) : null;
+        widths?.set(number, pos - start);
+        add(number);
+      }
     }
   }
   return root;
@@ -5391,6 +5485,19 @@ function recoveryOptions(client, signal, responseId) {
 // Application envelope limit, independent of the embedded tool/schema budget.
 const recoveryEventBytes = 96 << 20;
 
+function nativeDouble(n, invalid) {
+  // to_chars rounds exact halfway cases to even. JS rounds up. With
+  // k fractional places, multiplying by 2^k exposes the half because
+  // the remaining factor (5^k) is odd.
+  const [mantissa, exponent] = n.toExponential(16).split('e');
+  const k = 16 - Number(exponent);
+  let digits = mantissa.replace('.', '');
+  if (k >= 0 && n * 2 ** k % 1 === 0.5 && Number(digits.at(-1)) % 2) {
+    digits = String(BigInt(digits) - 1n);
+  }
+  return new DecimalToken(digits + 'e' + (-k), invalid);
+}
+
 function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
   // Check declarations, search arguments and attributes before the SDK
   // rounds them. Scores, logprobs and result strings keep their own rules.
@@ -5430,18 +5537,6 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
     const n = token instanceof DecimalToken ? decimalValue(token) : token;
     if (!Number.isSafeInteger(n) || n < lower || n > upper) invalid();
   }
-  function nativeDouble(n) {
-    // to_chars rounds exact halfway cases to even. JS rounds up. With
-    // k fractional places, multiplying by 2^k exposes the half because
-    // the remaining factor (5^k) is odd.
-    const [mantissa, exponent] = n.toExponential(16).split('e');
-    const k = 16 - Number(exponent);
-    let digits = mantissa.replace('.', '');
-    if (k >= 0 && n * 2 ** k % 1 === 0.5 && Number(digits.at(-1)) % 2) {
-      digits = String(BigInt(digits) - 1n);
-    }
-    return new DecimalToken(digits + 'e' + (-k), invalid);
-  }
   function real(key, upper = Infinity) {
     const value = response[key];
     if (value == null) return;
@@ -5453,7 +5548,7 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
     if (!Number.isFinite(n) || n < 0 || n > upper) invalid();
     numbers = true;
     if (exact && exact.compare(new DecimalToken(String(n), invalid)) &&
-        exact.compare(nativeDouble(n))) invalid();
+        exact.compare(nativeDouble(n, invalid))) invalid();
   }
   // Progress snapshots can omit both object and output.
   if (response && !writeReceipt) {

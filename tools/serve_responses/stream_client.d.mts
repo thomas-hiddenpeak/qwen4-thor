@@ -1,3 +1,28 @@
+export interface VectorSearchRequest {
+  query: string | readonly string[];
+  filters?: Record<string, unknown> | null;
+  rewrite_query?: boolean;
+  max_num_results?: number;
+  ranking_options?: {ranker?: 'auto' | 'none' | 'default-2024-11-15'; score_threshold?: number};
+}
+
+export interface VectorSearchPage {
+  object: 'vector_store.search_results.page';
+  search_query: string[];
+  data: {
+    file_id: string;
+    filename: string;
+    score: number;
+    attributes: Record<string, string | number | boolean> | null;
+    content: [{type: 'text'; text: string}];
+  }[];
+  has_more: false;
+  next_page: null;
+}
+
+/** Freeze the request checks and verify an original vector search JSON response. */
+export declare function prepareVectorSearch(request: VectorSearchRequest): (text: string) => VectorSearchPage;
+
 interface Resource {
   id: string;
   status?: string | null;

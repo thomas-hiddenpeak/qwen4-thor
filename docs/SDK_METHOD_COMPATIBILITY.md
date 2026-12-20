@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) 时，自行核对初始工具列表和实际调用是否遵守模板限制。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) 时，自行核对向量搜索原件和筛选条件。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) | 核对初始工具列表和实际调用是否遵守模板限制。 |
 | [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) | 核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。 |
 | [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) | 检查主助手所有阶段的拒答，再提取结构化答案。 |
 | [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) | 仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。 |
@@ -330,16 +331,16 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-unconfirmed-direct-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-vector-search-direct-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
 * `send_and_check_once` 按表中 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
 * `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
   用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
 
-表中 19 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
+表中 20 个方法均有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
-空白表示该列没有列出首次调用的助手。
+全部 120 个组合的事后处理仍按原限制执行。
 
 **没有收到结果时**，只按 `next_step` 和 `get_target` 核对。直接校验无法还原丢失的回包。
 普通 Responses 删除另有[标记重试被拒的记录](evidence/serve-session-write-retry-20261218/README.md)，
@@ -504,6 +505,34 @@ const receipt = await deleteResponseOnce(client, target, {multiAgent: multi})
 `object=response.deleted` 和布尔值 `deleted=true`。直接使用 SDK 专用方法时可能拿不到原始回包。
 若已发过删除请求，不要再调用助手。失联、409 或回包冲突时保留未决状态。
 [两种路径的离线记录](evidence/serve-delete-direct-20261221/README.md)单独核对。
+
+### 首次搜索向量库
+
+在完整源码中用以下入口之一。传入原库 ID 和原始 JSON 对象。助手只向该库发一次 POST，检查完整的终页后才返回结果。
+
+```python
+from tools.serve_responses.vector_search import search_vector_store_once
+
+query = {"query": "项目发布记录", "max_num_results": 3}
+page = search_vector_store_once(client, store_id, query)
+for hit in page["data"]:
+    print(hit["file_id"], hit["score"])
+```
+
+异步 Python 使用 `await search_vector_store_once_async(client, store_id, query)`。
+Node 从 `tools/serve_responses/vector_search.mjs` 导入 `searchVectorStoreOnce`，
+使用 `await searchVectorStoreOnce(client, storeId, query, {signal})`。取消信号可省略。
+允许空结果和同一文件的多个片段。助手核对筛选条件、阈值、排序和条数。
+默认逐条核对查询。启用 `rewrite_query` 后只核对改写条数和文本约束。回包不含库 ID，
+不能独立证明库归属、改写语义或片段与问题的相关性。
+
+Python 保留整数属性。Node 对超出安全整数范围的筛选值和文件属性报错。需要大整数时应在发送前选用 Python。
+已收到含大整数的回复时，用 Python 读取器核对原始文本，不能用舍入后的对象或重新发送请求。
+
+[独立包 `8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md)只含这组功能的读取器。
+自行发送时先用 `prepare_vector_search(query)` 或 `prepareVectorSearch(query)` 取得函数，
+确认单次响应为 200 JSON 后传入原始正文字符串。保留原文才能发现重复字段。
+退回 `af617a8eec20` 时须手工核对原始结果。已发出后如无可信回包，只[查活动时间](#删除后查可见性与搜索后查活动)，不要补搜或翻页。
 
 ### 删除后查可见性与搜索后查活动
 

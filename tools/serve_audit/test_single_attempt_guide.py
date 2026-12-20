@@ -70,24 +70,23 @@ class SingleAttemptGuideTests(unittest.TestCase):
         selected = [row for row in self.rows if row['direct_first_send']]
         cancellations = {p+'/cancel' for p in guide.CANCEL}
         unconfirmed = {guide.UPLOAD+'complete', guide.UPLOAD+'cancel', guide.CHATKIT}
-        direct = set(guide.COMPUTE) | cancellations | {guide.DELETE} | unconfirmed
+        search = guide.STORE+'/search'
+        direct = set(guide.COMPUTE) | cancellations | {guide.DELETE,search} | unconfirmed
         self.assertEqual(Counter(row['target'] for row in selected),
                          {target:6 for target in direct})
-        self.assertEqual(sum(row['direct_checks'] for row in selected), 1026)
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 1080)
         self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
-            'send_and_check_once':110, 'protect_first_send_then_read_pending':4, '':6})
+            'send_and_check_once':116, 'protect_first_send_then_read_pending':4})
         for row in self.rows:
             self.assertNotIn('direct_reader', row)
-            if row['target'] not in direct:
-                self.assertFalse(row['direct_phase'])
-                self.assertEqual((row['direct_first_send'],row['direct_source'],row['direct_delivery'],
-                                  row['direct_checks']), ('','','',0))
-                continue
+            self.assertIn(row['target'], direct)
             action = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
             if row['target'] == guide.DELETE:
                 action = 'read_visibility'
             if row['target'] in unconfirmed:
                 action = 'unconfirmed'
+            if row['target'] == search:
+                action = 'read_activity'
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
                               row['direct_delivery']), (action,'no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
@@ -211,6 +210,19 @@ class SingleAttemptGuideTests(unittest.TestCase):
             self.assertEqual(row['resend_risk'], 'new_search_may_extend_retention')
             self.assertEqual(row['original_result_receipt'], 'no')
             self.assertEqual(row['automatic_retry'], 'no')
+            name = 'search_vector_store_once' if row['sdk'].startswith('python-') else 'searchVectorStoreOnce'
+            self.assertIn(name, row['direct_first_send'])
+
+    def test_no_fallback_for_wrong_store_or_selector(self):
+        row, = guide.select(self.rows, path=guide.STORE+'/search', sdk='node-6.34.0')
+        spec = guide.DIRECT[row['target']]
+        records = {spec.stage:bound_record(EVIDENCE, spec.stage, 'observed.json.gz')}
+        for delta in (dict(get_target='/v1/wrong'),dict(resend_risk='no'),dict(target=row['target']+'?beta=true')):
+            with self.assertRaises(ValueError):
+                guide.with_direct_results([dict(row, **delta)], records)
+        records[spec.stage][row['sdk']]['node']['key/anchor']['trace'][0][1] = '/gateway/v1/vector_stores/vs_other/search'
+        with self.assertRaises(ValueError):
+            guide.with_direct_results([dict(row)], records)
 
     def test_preserve_parents_and_access(self):
         for row in self.rows:
