@@ -79,6 +79,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
 [会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)保留全部已处理 ID。退回 `2311af8d0` 时人工核对重现条目和已失效的游标。
 [ChatKit 取消后查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)已完成[源码 L2](evidence/serve-chatkit-session-status-20261220/README.md)。rev794 双包和回退到 `4be9502ba` 后仍须保留未决操作。
+[直连会话防缓存](evidence/serve-chatkit-session-cache-20261220/README.md)随查询入口合批发行。退回 `b341dd4e2` 时须在应用和代理中禁用缓存。
 原有四个取消方法另有[取消后单次状态读取](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)，
 按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
 单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。

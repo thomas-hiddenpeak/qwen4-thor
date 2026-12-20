@@ -393,6 +393,31 @@ Q4T_TEST(http_vector_writes_preserve_retry_count_on_mutations_only) {
   return true;
 }
 
+Q4T_TEST(http_chatkit_session_cache_policy_precedes_header_validation) {
+  q4t::server::HttpRequestHeaders headers;
+  std::string body;
+  const std::string end = " HTTP/1.1\r\nHost: test\r\n";
+  for (const std::string path : {"/v1/chatkit/sessions",
+                                 "/v1/chatkit/sessions/cksess_a/cancel",
+                                 "/v1/chatkit/sessions/cksess_b/status"}) {
+    const auto line = "GET " + path + end;
+    Q4T_CHECK(Read(line + "\r\n", &body, &headers));
+    Q4T_CHECK(headers.response_no_store);
+    Q4T_CHECK(Read("GET /site" + path + "?x=1" + end + "\r\n", &body,
+                   &headers, nullptr, "/site"));
+    Q4T_CHECK(headers.response_no_store);
+    Q4T_CHECK(!Read(line + "Host: second\r\n\r\n", &body, &headers));
+    Q4T_CHECK(headers.response_no_store);
+    Q4T_CHECK(Read("GET /v1/models" + end + "\r\n", &body, &headers));
+    Q4T_CHECK(!headers.response_no_store);
+  }
+  Q4T_CHECK(Read("GET /v1/chatkit/threads" + end +
+                     "OpenAI-Beta: chatkit_beta=v1\r\n\r\n",
+                 &body, &headers));
+  Q4T_CHECK(!headers.response_no_store);
+  return true;
+}
+
 Q4T_TEST(http_session_resource_retry_is_bound_to_method_and_route) {
   using namespace q4t::server;
   auto guarded = [](std::string_view method, std::string_view path) {

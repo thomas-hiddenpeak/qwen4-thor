@@ -187,6 +187,7 @@ http {{
   limit_req_zone $q4t_data zone=data_rate:1m rate={p['per_client_rps']}r/s;
   limit_req_zone $q4t_control zone=control_rate:1m rate=10r/s;
 {g.retry_maps()}
+{g.cache_control_map()}
 {g.websocket_maps()}
 {g.responses_beta_maps()}
 {g.sdk_presentation_maps()}
@@ -272,7 +273,7 @@ http {{
       proxy_hide_header X-Accel-Redirect;
       proxy_ignore_headers X-Accel-Redirect X-Accel-Buffering;
       add_header X-Q4T-Gateway-Request-Id $request_id always;
-      add_header Cache-Control no-store always;
+      add_header Cache-Control $q4t_no_store always;
     }}
   }}
 }}

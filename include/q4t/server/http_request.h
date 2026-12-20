@@ -61,6 +61,8 @@ struct HttpRequestHeaders {
   bool assistants_beta = false;
   bool agents_beta = false;
   bool chatkit_beta = false;
+  // Derived from the request target, including on header validation failure.
+  bool response_no_store = false;
   bool realtime_beta = false;
   ResponsesSdkLanguage sdk_language = ResponsesSdkLanguage::kOther;
   // Untrusted POST retry hint. It can prevent a second mutation, never

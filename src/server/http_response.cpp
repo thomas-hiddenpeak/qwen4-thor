@@ -121,14 +121,18 @@ void SendExceptionResponse(int fd, ResponseState state,
                  ? std::snprintf(response, sizeof(response),
                                  "data: %s\r\n\r\ndata: [DONE]\r\n\r\n", body)
                  : std::snprintf(response, sizeof(response),
-                                 "HTTP/1.1 %s\r\n%s%s%s"
+                                 "HTTP/1.1 %s\r\n%s%s%s%s"
                                  "Content-Type: application/json\r\n"
                                  "Connection: close\r\n\r\n%s",
                                  memory ? "503 Service Unavailable"
                                         : "500 Internal Server Error",
                                  context ? "X-Request-Id: " : "",
                                  context ? context->TraceId().c_str() : "",
-                                 context ? "\r\n" : "", body);
+                                 context ? "\r\n" : "",
+                                 context && context->NoStore()
+                                     ? "Cache-Control: no-store\r\n"
+                                     : "",
+                                 body);
     }
     if (size <= 0 || static_cast<size_t>(size) >= sizeof(response)) return;
     const WriteOptions terminal{std::chrono::steady_clock::now() +
@@ -830,7 +834,9 @@ bool SendFixedResponse(int fd, int code, const char* status,
       "\r\nContent-Length: " + std::to_string(body.size()) + "\r\n" +
       RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
-      (no_store ? "Cache-Control: no-store\r\n" : "") +
+      (no_store || (context && context->NoStore())
+           ? "Cache-Control: no-store\r\n"
+           : "") +
       ChatHistoryHeader(history_id) +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
       retry_header +

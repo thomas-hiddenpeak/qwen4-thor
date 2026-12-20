@@ -32728,9 +32728,10 @@
         },
         "package_status": "source_qualified_not_in_registered_pair",
         "source_cases": {
-          "1061": "evidence/serve-chatkit-session-status-20261220/change-validation.json"
+          "1061": "evidence/serve-chatkit-session-status-20261220/change-validation.json",
+          "1063": "evidence/serve-chatkit-session-cache-20261220/change-validation.json"
         },
-        "remaining": "Check capability discovery and project-only reads of old and new grants in both packages across upgrade and rollback. Include cancellation, natural expiry and isolation without disclosing the secret or refreshing the grant."
+        "remaining": "Check capability discovery and project-only reads of old and new grants in both packages across upgrade and rollback. Include cancellation, natural expiry and isolation without disclosing the secret or refreshing the grant. Verify no-store on session creation, cancellation, status and related errors through direct and TLS paths."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -41422,6 +41423,20 @@
       "evidence": "evidence/serve-chat-answer-proof-20261220/change-validation.json",
       "reader": "evidence/serve-implicit-targets-20261220/readback.json",
       "changes_chat_responses_archive": false,
+      "installed": false,
+      "whole_task_complete": false
+    },
+    "chatkit_session_cache": {
+      "level": 2,
+      "state": "source_verified_pending_integrated_release",
+      "issue": 1063,
+      "tasks": [
+        "A08",
+        "A12",
+        "Q02"
+      ],
+      "scope": "Apply no-store to ChatKit grants, cancellation and current state on direct HTTP. Keep the policy per request on reused connections and preserve native TLS headers.",
+      "evidence": "evidence/serve-chatkit-session-cache-20261220/change-validation.json",
       "installed": false,
       "whole_task_complete": false
     },

@@ -72,6 +72,12 @@ Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态
 有效期结束后，状态元数据最多再保留 24 小时。已取消的状态在此期间仍为 `cancelled`。
 跨租户和不可见的记录均返回 404。会话状态不保证密钥可用，也不能证明某次取消已执行。
 
+直连 `serve` 时，[新版 HTTP 处理](evidence/serve-chatkit-session-cache-20261220/README.md)
+在会话创建、取消和状态查询的响应中发送 `Cache-Control: no-store`，包括识别会话路径后的常规错误及固定缓冲区的 500、503。
+使用可选 nginx 前置时，升级后重新生成配置。上游已给出禁存指令时，新配置不会再追加一次。
+请让客户端和代理遵守此响应头。升级时清除已有缓存，避免把旧的 `active` 当成当前状态。
+使用旧版直连时，显式禁用这些路径的缓存。
+
 [源码短验](evidence/serve-chatkit-session-status-20261220/README.md)覆盖真实 TLS 取消和查回。
 rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)保留未决操作，避免再次取消。
 
