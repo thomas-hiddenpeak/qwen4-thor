@@ -2459,6 +2459,26 @@ class ClientActionTests(unittest.TestCase):
     def response(*output):
         return dict(object='response', id='resp', status='completed', output=list(output))
 
+    def test_local_shell_reserves_both_aliases_but_not_unrelated_item_ids(self):
+        old = self.local
+        result = dict(type='local_shell_call_output', id='result', call_id=old['call_id'], output='ok')
+        original = dict(self.request, input=[old, result])
+        fresh = dict(old, id='entry', call_id='next')
+        for change in (dict(id=old['id']), dict(id=old['call_id']),
+                       dict(call_id=old['id']), dict(call_id=old['call_id'])):
+            new = dict(fresh, **change)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(new), request=original)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(old, new), request=self.request)
+        legacy = dict(self.request, input=[dict(type=result['type'], id=old['id'], output='ok')])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'local shell'):
+            read_response_resource(self.response(dict(fresh, call_id=old['id'])), request=legacy)
+        for item in (fresh, dict(fresh, id=fresh['call_id']), dict(fresh, call_id=result['id']),
+                     dict(self.patch, call_id=old['id'])):
+            value = self.response(item)
+            self.assertIs(read_response_resource(value, request=original), value)
+
     def test_mixed_direct_actions_and_request_limits(self):
         resource = self.response(self.patch, self.local)
         self.assertIs(read_response_resource(resource, request=self.request), resource)
@@ -2553,6 +2573,53 @@ class ResponseCallTests(unittest.TestCase):
             dict(type='response.completed', response=self.response)]
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
+
+    def test_new_actions_cannot_reuse_call_ids_from_input_or_resolved_references(self):
+        prior = dict(self.call, id='prior')
+        key = self.call['call_id']
+        result = dict(type='function_call_output', id='r', call_id=key, output='done')
+        patch = dict(type='apply_patch_call_output', call_id=key, status='completed')
+        owned = dict(result, call_id='other', caller=dict(type='program', caller_id=key))
+        mcp = dict(type='mcp_call', id=key, status='completed')
+        for inputs in ([prior, result], [result, dict(type='item_reference', id='gap')], [owned],
+                       [patch], [mcp], [dict(type='mcp_approval_request', id=key)]):
+            original = dict(self.request, input=inputs)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                response_client_calls(self.response, request=original)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                read_response_terminal(self.events, cursor=cursor, request=original)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(cursor.terminal)
+
+        lookup = dict(self.request, input=[dict(type='item_reference', id='r')])
+        options = dict(request=lookup, tool_history=dict(referenced_items=[result]))
+
+        def mutate():
+            yield self.events[0]
+            result['call_id'] = 'changed'
+            yield from self.events[1:]
+
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+            read_response_terminal(mutate(), cursor=cursor, **options)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'settings changed'):
+            read_response_terminal(self.events[1:], cursor=cursor, **options)
+        self.assertEqual(response_client_calls(self.response, **options), [self.call])
+        for change in (dict(id='new'), dict(caller=owned['caller']), dict(approval_request_id='a')):
+            cursor = ResponseStreamCursor()
+            original = dict(self.request, input=[dict(mcp, id='prev')])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(self.events[:1], cursor=cursor, request=original)
+            changed = dict(original, input=[dict(original['input'][0], **change)])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'settings changed'):
+                read_response_terminal(self.events[1:], cursor=cursor, request=changed)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=original), self.response)
+        fresh = dict(self.request, input=[dict(prior, call_id='fresh'), dict(result, call_id='fresh')])
+        self.assertEqual(response_client_calls(self.response, request=fresh), [self.call])
+        interrupted = dict(self.response, status='cancelled')
+        self.assertEqual(response_client_calls(interrupted, request=dict(self.request, input=[prior])), [])
 
     def test_call_resume_from_progress_needs_full_output(self):
         request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
@@ -3790,6 +3857,35 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(self.response, request=self.request,
                                    mcp_approval_requests=[dict(self.proposal, server_label='other')])
+
+    async def test_marked_lookup_freezes_local_approval_before_the_sdk_request(self):
+        from unittest.mock import AsyncMock, Mock
+        body = dict(previous_response_id='prev', input=[self.decision])
+        caps = dict(responses=dict(creation_receipt=ReceiptLookupTests.receipt))
+        for asynchronous in (False, True):
+            for matching in (True, False):
+                local = dict(self.proposal)
+                options = dict(key='original', capabilities=caps, mcp_approval_requests=[local])
+                output = self.call if matching else dict(self.call, arguments='{"line":2}')
+                saved = dict(self.response, id='resp_mcp', previous_response_id='prev', store=True,
+                             metadata={}, background=False, output=[output])
+
+                def mutate(**kwargs):
+                    local['arguments'] = '{"line":2}'
+                    return saved
+
+                client = Mock()
+                create = (AsyncMock if asynchronous else Mock)(side_effect=mutate)
+                client.with_options.return_value.responses.create = create
+                try:
+                    result = (await recover_stored_response_async(client, body, **options) if asynchronous
+                              else recover_stored_response(client, body, **options))
+                except ResponseStreamProtocolError:
+                    self.assertFalse(matching)
+                else:
+                    self.assertTrue(matching)
+                    self.assertIs(result, saved)
+                create.assert_called_once()
 
     async def test_lookup_freezes_decisions_and_rejects_bad_stream_before_get(self):
         self.request['input'] = [self.decision]

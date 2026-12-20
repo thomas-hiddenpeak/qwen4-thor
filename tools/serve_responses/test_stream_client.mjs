@@ -1849,6 +1849,24 @@ function actions() {
   return { patch, local, request, response };
 }
 
+test('local shell reserves both aliases without reserving unrelated item IDs', () => {
+  const { local, patch, request, response } = actions();
+  const result = {type:'local_shell_call_output',id:'result',call_id:local.call_id,output:'ok'};
+  const original = {...request,input:[local,result]};
+  const fresh = {...local,id:'entry',call_id:'next'};
+  for (const change of [{id:local.id}, {id:local.call_id}, {call_id:local.id}, {call_id:local.call_id}]) {
+    const next = {...fresh,...change};
+    assert.throws(() => readResponseResource(response(next), {request:original}), ResponseStreamProtocolError);
+    assert.throws(() => readResponseResource(response(local,next), {request}), ResponseStreamProtocolError);
+  }
+  const legacy = {...request,input:[{type:result.type,id:local.id,output:'ok'}]};
+  assert.throws(() => readResponseResource(response({...fresh,call_id:local.id}), {request:legacy}), /local shell/);
+  for (const item of [fresh,{...fresh,id:fresh.call_id},{...fresh,call_id:result.id},{...patch,call_id:local.id}]) {
+    const value = response(item);
+    assert.equal(readResponseResource(value,{request:original}),value);
+  }
+});
+
 test('mixed direct actions share request limits and unique identities', () => {
   const { patch, local, request, response } = actions();
   const result = response(patch, local);
@@ -1945,6 +1963,49 @@ function callFixture() {
   ].map((event, sequence_number) => ({ ...event, sequence_number }));
   return { request, call, response, events };
 }
+
+test('new actions cannot reuse visible call IDs, even across a gap or a local reference', async () => {
+  const { request, call, response, events } = callFixture();
+  const prior = {...call, id:'prior'};
+  const result = {type:'function_call_output', id:'r', call_id:call.call_id, output:'done'};
+  const patch = {type:'apply_patch_call_output', call_id:call.call_id, status:'completed'};
+  const parent = {type:'program', caller_id:call.call_id};
+  const owned = {...result, call_id:'other', caller:parent};
+  const mcp = {type:'mcp_call', id:call.call_id, status:'completed'};
+  for (const input of [[prior,result], [result,{type:'item_reference',id:'gap'}], [owned], [patch], [mcp],
+    [{type:'mcp_approval_request', id:call.call_id}]]) {
+    const original = {...request,input};
+    assert.throws(() => responseClientCalls(response,{request:original}), /already in history/);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, {cursor,request:original}), /already in history/);
+    assert.equal(cursor.sequence_number,0);
+    assert.equal(cursor.terminal,false);
+  }
+  const lookup = {...request,input:[{type:'item_reference',id:'r'}]};
+  const options = {request:lookup, toolHistory:{referenced_items:[result]}};
+  async function* mutate() {
+    yield events[0];
+    result.call_id = 'changed';
+    yield* events.slice(1);
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(mutate(), {...options,cursor}), /already in history/);
+  await assert.rejects(readResponseTerminal(events.slice(1), {...options,cursor}), /settings changed/);
+  assert.deepEqual(responseClientCalls(response,options),[call]);
+  for (const change of [{id:'new'}, {caller:parent}, {approval_request_id:'a'}]) {
+    const cursor = new ResponseStreamCursor();
+    const original = {...request,input:[{...mcp,id:'prev'}]};
+    await assert.rejects(readResponseTerminal(events.slice(0,1), {cursor,request:original}), /before a terminal/);
+    const changed = {...original,input:[{...original.input[0],...change}]};
+    await assert.rejects(readResponseTerminal(events.slice(1), {cursor,request:changed}), /settings changed/);
+    assert.equal(cursor.sequence_number,0);
+    assert.equal(await readResponseTerminal(events.slice(1), {cursor,request:original}),response);
+  }
+  assert.deepEqual(responseClientCalls(response,{request:{...request,input:[{...prior,call_id:'fresh'},
+    {...result,call_id:'fresh'}]}}),[call]);
+  const interrupted = {...response,status:'cancelled'};
+  assert.deepEqual(responseClientCalls(interrupted,{request:{...request,input:[prior]}}),[]);
+});
 
 test('a later failure cannot rewrite an observed call', async () => {
   const { request, call, response, events } = callFixture();
@@ -4173,6 +4234,24 @@ test('MCP approval requests are local options for stored history', () => {
   }
   assert.throws(() => readResponseResource(response, { request,
     mcpApprovalRequests: [{ ...proposal, server_label: 'other' }] }), ResponseStreamProtocolError);
+});
+
+test('a marked lookup keeps the local MCP proposal from before the SDK request', async () => {
+  const { decision, proposal, call, response } = approvalFixture();
+  const body = {previous_response_id:'prev',input:[decision]};
+  for (const matching of [true,false]) {
+    const local = {...proposal};
+    const saved = {...response,id:'resp_mcp',previous_response_id:'prev',store:true,metadata:{},background:false,
+      output:[matching ? call : {...call,arguments:'{"line":2}'}]};
+    const client = {responses:{create: async request => {
+      assert.deepEqual(request,{...body,q4t_replay_only:true});
+      local.arguments = '{"line":2}';
+      return saved;
+    }}};
+    const pending = recoverStoredResponse(client, body, {...lookup,mcpApprovalRequests:[local]});
+    if (matching) assert.equal(await pending,saved);
+    else await assert.rejects(pending,ResponseStreamProtocolError);
+  }
 });
 
 test('MCP approval snapshots survive mutation and reject a bad prefix before GET', async () => {
