@@ -646,6 +646,12 @@ the selected label, even after a history replacement. A prior response ID
 or a sealed program can hide a prior activation. Check that history before
 authorizing further work.
 
+A different target or policy requires a matching directory. With parallel
+calls, the previous batch can still publish a pending proposal or a program
+child after discovery. Verify these against their previous binding. Direct
+calls cannot use a stale directory to start new work. Preserve the exact
+proposal for approval.
+
 ### Checking an MCP approval result
 
 Pass the submitted tools to check the server label, description, caller and

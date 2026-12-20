@@ -4047,6 +4047,34 @@ test('deferred MCP target is bound across event and readback', async () => {
   }
 });
 
+test('previous directory only permits a delayed parallel proposal', () => {
+  const { request, response, call, result } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 'new' };
+  const previous = { ...server, tunnel_id: 'old', allowed_tools: ['read'] };
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [previous] }];
+  request.tools[1] = server;
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' }, annotations: { readOnlyHint: true } }] };
+  const fresh = { ...listing, id: 'new' };
+  const ask = { type: 'mcp_approval_request', id: 'a', name: 'read', server_label: 'docs', arguments: '{}' };
+  const direct = { ...ask, type: 'mcp_call', id: 'direct', output: 'ok', status: 'completed' };
+  function read(parallel_tool_calls, ...items) {
+    const reply = { ...response, parallel_tool_calls, output: [listing, call, result, ...items] };
+    assert.equal(readResponseResource(reply, { request: { ...request, parallel_tool_calls } }), reply);
+  }
+  read(true, ask);
+  read(false, fresh, ask);
+  assert.throws(() => read(false, ask), /Stale MCP/);
+  previous.require_approval = server.require_approval = 'never';
+  read(true, fresh, direct);
+  assert.throws(() => read(true, direct), /Stale MCP/);
+  Object.assign(previous, server);
+  delete previous.allowed_tools;
+  read(false, direct);
+});
+
 test('server search reinstalls the initial MCP policy over history', () => {
   const { request, call, result, response } = discoveryFixture();
   const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't', allowed_tools: ['read'] };

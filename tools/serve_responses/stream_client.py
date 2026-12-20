@@ -3191,6 +3191,10 @@ def _mcp_filter(value, rid, *, allow_list=False):
 
 class _McpPolicy:
     def __init__(self, tool, rid):
+        # OpenCatalog compares targets. SamePolicy compares non-null rules.
+        self.target = _mcp_target_pin(tool, rid, False)
+        self.rules = _tool_digest([_field(tool, k) for k in
+                                   ('allowed_tools', 'allowed_callers', 'require_approval')], rid)
         self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
         callers = _field(tool, 'allowed_callers') or ('direct',)
         self.direct = 'direct' in callers
@@ -3206,6 +3210,10 @@ class _McpPolicy:
                 self.always = _mcp_filter(_field(mode, 'always'), rid)
             if _field(mode, 'never') is not None:
                 self.never = _mcp_filter(_field(mode, 'never'), rid)
+
+    def differs(self, other):
+        return self.rules != other.rules or (
+            self.target is not None and other.target is not None and self.target != other.target)
 
     def requires_approval(self, name, hint):
         # ResponsesMcpApprovalRequired gives always priority and defaults to approval.
@@ -3437,6 +3445,7 @@ class _Catalog:
         # Server search selects from the original catalog, even if history
         # subsequently installed another policy in the same server slot.
         self.initial_mcp = self.mcp.copy()
+        self.outgoing_mcp = {}
         # A projected options object can omit the entire input history.
         if inputs is None and (not isinstance(request.get('tools'), (tuple, list))
                                or self.execution or self.deferred):
@@ -3507,11 +3516,22 @@ class _Catalog:
             for name, hint, _ in data[1]:
                 if policy and not policy.allowed(name, hint):
                     raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
-            directories[label] = {name: hint for name, hint, _ in data[1]}
+            directories[label] = (policy, {name: hint for name, hint, _ in data[1]})
             return
         if not partial:
             _json_object(data, rid, 'MCP arguments')
         name = identity[1]
+        entry = directories.get(label)
+        listed, directory = entry or (None, None)
+        if self.mcp_visible and len(identity) != 3 and listed and policy.differs(listed):
+            # RunToolSearches precedes RunPrograms and RunMcp. The same
+            # batch can still publish an old proposal or program child.
+            # Direct calls already had a slot before the search result.
+            previous = self.outgoing_mcp.get(label)
+            if (not previous or previous.differs(listed) or
+                    (kind != 'mcp_approval_request' and not (parents and previous.programmatic))):
+                raise ResponseStreamProtocolError('Stale MCP directory after discovery', rid)
+            policy = previous
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
         complete = self.mcp_visible and self.has_input
@@ -3521,7 +3541,6 @@ class _Catalog:
             if complete and identity[2] not in self.approvals.decisions:
                 raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
             return
-        directory = directories.get(label)
         if (complete or directory is not None) and name not in (directory or {}):
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
         hint = directory.get(name) if directory is not None else None
@@ -3544,7 +3563,7 @@ class _Catalog:
         if policy and hint is not None:
             required = policy.requires_approval(name, hint)
             # A prior catalog can still impose a stricter grant.
-            fresh = directory is not self.prior_directories.get(label)
+            fresh = entry is not self.prior_directories.get(label)
             if (required or fresh) and required != (kind == 'mcp_approval_request'):
                 raise ResponseStreamProtocolError('MCP approval mode conflicts with request', rid)
 
@@ -3611,7 +3630,8 @@ class _Catalog:
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP history label', rid)
-                self.prior_directories[label] = {v[0]: v[1] for v in _mcp_directory(item, rid)[1]}
+                declared = self.mcp.get(label) if label in self.loaded_mcp else None
+                self.prior_directories[label] = (declared, {v[0]: v[1] for v in _mcp_directory(item, rid)[1]})
             if kind in _PROGRAM_TYPES:
                 _, _, _, call, _, _ = _snapshot_item(item, rid)
                 if call in self.ended_programs or (kind == 'program' and call in self.prior_programs):
@@ -3712,7 +3732,11 @@ class _Catalog:
                     schemas[wanted[1:3]] = (allowed[pin], False)
             for wanted, _, _ in expected:
                 if wanted[0] == 'mcp':
-                    self.mcp[wanted[1]] = self.initial_mcp[wanted[1]]
+                    label = wanted[1]
+                    initial = self.initial_mcp[label]
+                    if self.parallel and label in self.loaded_mcp and initial.differs(self.mcp[label]):
+                        self.outgoing_mcp[label] = self.mcp[label]
+                    self.mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
 
     def arguments(self, identity, data, rid):
@@ -4072,6 +4096,8 @@ class _Calls:
         pending = None
         for index, item in enumerate(output):
             # History has a single item ID namespace across messages and tools.
+            if _field(item, 'type') in ('mcp_list_tools', 'tool_search_call', 'message', 'reasoning'):
+                self.catalog.outgoing_mcp.clear()
             identifier = _field(item, 'id')
             if isinstance(identifier, str):
                 if identifier in ids:

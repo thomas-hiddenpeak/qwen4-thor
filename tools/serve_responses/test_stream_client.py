@@ -3994,6 +3994,34 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP listing'):
             read_response_resource(after, request=self.request)
 
+    def test_previous_directory_only_permits_a_delayed_parallel_proposal(self):
+        server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='new')
+        previous = dict(server, tunnel_id='old', allowed_tools=['read'])
+        history = dict(type='additional_tools', role='developer', tools=[previous])
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'), annotations=dict(readOnlyHint=True))])
+        fresh = dict(listing, id='new')
+        ask = dict(type='mcp_approval_request', id='a', name='read', server_label='docs', arguments='{}')
+        direct = dict(ask, type='mcp_call', id='direct', output='ok', status='completed')
+        def read(parallel, *output):
+            request = dict(tools=[self.request['tools'][0], server], input=[history], parallel_tool_calls=parallel)
+            reply = dict(self.response, parallel_tool_calls=parallel, output=[listing, call, result, *output])
+            self.assertIs(read_response_resource(reply, request=request), reply)
+
+        read(True, ask)
+        read(False, fresh, ask)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(False, ask)
+        previous['require_approval'] = server['require_approval'] = 'never'
+        read(True, fresh, direct)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(True, direct)
+        previous.update(server)
+        previous.pop('allowed_tools')
+        read(False, direct)
+
     def test_discovery_cannot_replace_submitted_parameters(self):
         self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
         self.tool['parameters'] = dict(properties={'path': dict(const='changed')})

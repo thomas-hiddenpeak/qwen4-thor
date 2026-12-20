@@ -2835,6 +2835,9 @@ function mcpFilter(value, id, allowList = false) {
 
 class McpPolicy {
   constructor(tool, id) {
+    // OpenCatalog compares targets. SamePolicy compares non-null rules.
+    this.target = mcpTargetPin(tool, id, false);
+    this.rules = toolDigest([tool.allowed_tools, tool.allowed_callers, tool.require_approval], id);
     this.allowed = mcpFilter(tool.allowed_tools, id, true);
     const callers = tool.allowed_callers ?? ['direct'];
     this.direct = callers.includes('direct');
@@ -2846,6 +2849,10 @@ class McpPolicy {
       if (mode.always != null) this.always = mcpFilter(mode.always, id);
       if (mode.never != null) this.never = mcpFilter(mode.never, id);
     }
+  }
+  differs(other) {
+    return this.rules !== other.rules ||
+      (this.target != null && other.target != null && this.target !== other.target);
   }
   requiresApproval(name, hint) {
     // ResponsesMcpApprovalRequired prioritizes always and defaults to approval.
@@ -3048,6 +3055,7 @@ class Catalog {
     this.options(tools, id);
     // Server search selects from the initial catalog, even after a history replacement.
     this.initialMcp = new Map(this.mcp);
+    this.outgoingMcp = new Map();
     // A projected options object can omit the entire input history.
     if (input == null && (!Array.isArray(request.tools) || this.execution || this.deferred.length)) {
       this.closed = false;
@@ -3102,17 +3110,28 @@ class Catalog {
     const [identity, data] = snapshot.payload;
     const [label, name, approval] = identity;
     if (this.mcpVisible && !this.loadedMcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
-    const policy = this.mcp.get(label);
+    let policy = this.mcp.get(label);
     if (snapshot.type === 'mcp_list_tools') {
       for (const [tool, hint] of data[1]) {
         if (policy && !policy.allowed(tool, hint)) {
           throw new ResponseStreamProtocolError('MCP listing conflicts with request', id);
         }
       }
-      directories.set(label, new Map(data[1].map(([name, hint]) => [name, hint])));
+      directories.set(label, { policy, names: new Map(data[1].map(([name, hint]) => [name, hint])) });
       return;
     }
     if (!partial) jsonObject(data, id, 'MCP arguments');
+    const entry = directories.get(label);
+    if (this.mcpVisible && approval == null && entry?.policy && policy.differs(entry.policy)) {
+      // A parallel batch can publish old proposals or program children
+      // after its search results. Direct calls had already reserved slots.
+      const previous = this.outgoingMcp.get(label);
+      if (!previous || previous.differs(entry.policy) ||
+          (snapshot.type !== 'mcp_approval_request' && !(parents.size && previous.programmatic))) {
+        throw new ResponseStreamProtocolError('Stale MCP directory after discovery', id);
+      }
+      policy = previous;
+    }
     if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
     const complete = this.mcpVisible && this.hasInput;
     if (snapshot.type === 'mcp_approval_request' && this.approvals.decisions.has(snapshot.id)) {
@@ -3124,7 +3143,7 @@ class Catalog {
       }
       return;
     }
-    const directory = directories.get(label);
+    const directory = entry?.names;
     if ((complete || directory) && !directory?.has(name)) {
       throw new ResponseStreamProtocolError('Unlisted MCP tool', id);
     }
@@ -3148,7 +3167,7 @@ class Catalog {
     if (policy && hint != null) {
       const required = policy.requiresApproval(name, hint);
       // A prior catalog can still impose a stricter grant.
-      const fresh = directory !== this.priorDirectories.get(label);
+      const fresh = entry !== this.priorDirectories.get(label);
       if ((required || fresh) && required !== (snapshot.type === 'mcp_approval_request')) {
         throw new ResponseStreamProtocolError('MCP approval mode conflicts with request', id);
       }
@@ -3204,7 +3223,9 @@ class Catalog {
     for (const [index, item] of input.entries()) {
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
-        this.priorDirectories.set(item.server_label, new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag])));
+        const policy = this.loadedMcp.has(item.server_label) ? this.mcp.get(item.server_label) : null;
+        const names = new Map(mcpDirectory(item, id)[1].map(([n, flag]) => [n, flag]));
+        this.priorDirectories.set(item.server_label, { policy, names });
       }
       if (programTypes.includes(item?.type)) {
         const { type, call } = snapshotItem(item, id);
@@ -3314,7 +3335,14 @@ class Catalog {
         const schema = allowed.get(pin);
         if (schema) schemas.set(slot(wanted), { schema, advisory: false });
       }
-      for (const [t] of expected) if (t.type === 'mcp') this.mcp.set(t.name, this.initialMcp.get(t.name));
+      for (const [t] of expected) {
+        if (t.type !== 'mcp') continue;
+        const initial = this.initialMcp.get(t.name);
+        if (this.parallel && this.loadedMcp.has(t.name) && initial.differs(this.mcp.get(t.name))) {
+          this.outgoingMcp.set(t.name, this.mcp.get(t.name));
+        }
+        this.mcp.set(t.name, initial);
+      }
       this.activate(expected.map(([row]) => row), schemas);
     }
   }
@@ -3665,6 +3693,9 @@ class Calls {
     let direct = 0, matched = 0, managed = 0, pending = null;
     for (const [index, item] of resource.output.entries()) {
       // History has a single item ID namespace across messages and tools.
+      if (['mcp_list_tools', 'tool_search_call', 'message', 'reasoning'].includes(item?.type)) {
+        this.catalog.outgoingMcp.clear();
+      }
       if (typeof item?.id === 'string') {
         if (ids.has(item.id)) throw new ResponseStreamProtocolError('Duplicate output item ID', id);
         ids.add(item.id);

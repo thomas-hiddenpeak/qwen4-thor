@@ -38183,13 +38183,13 @@
           "reader": "evidence/serve-deferred-mcp-20261220/readback.json",
           "sdk_versions": 6,
           "reader_modes": 10,
-          "paired_cases": 2380,
-          "corrected": 1260,
-          "restored": 140,
-          "valid": 700,
-          "unchanged_rejections": 280,
+          "paired_cases": 4760,
+          "corrected": 1960,
+          "restored": 420,
+          "valid": 1820,
+          "unchanged_rejections": 560,
           "changes_chat_responses_archive": true,
-          "sha256": "526b5ae1cc54f26427c2fbe46aac0df86cfe93dadb992cac2eca64953e450a65",
+          "sha256": "df879442015c8f33db6f6c88a6f1e2508928a3eb5b3eb794b914b36514318811",
           "installed": false,
           "whole_task_complete": false
         },
@@ -41274,7 +41274,7 @@
       "prior_reader_delivery": "evidence/serve-mcp-declaration-20261220/README.md",
       "prior_sha256": "11c16590b875be2aeeaead2421fef5696b4f74ec38836a799068be9397532e36",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "526b5ae1cc54f26427c2fbe46aac0df86cfe93dadb992cac2eca64953e450a65",
+      "sha256": "df879442015c8f33db6f6c88a6f1e2508928a3eb5b3eb794b914b36514318811",
       "model_starts": 0,
       "live_tool_requests": 0,
       "sdk_versions": 6,
@@ -41332,7 +41332,7 @@
       "response_mcp_declaration": true,
       "response_mcp_declaration_pairs": 2400,
       "response_deferred_mcp": true,
-      "response_deferred_mcp_pairs": 2380
+      "response_deferred_mcp_pairs": 4760
     },
     "chat_responses_client_handoff_previous": {
       "state": "source_and_standalone_verified",

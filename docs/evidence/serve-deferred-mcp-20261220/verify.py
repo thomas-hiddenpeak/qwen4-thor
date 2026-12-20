@@ -37,6 +37,33 @@ def frames(response):
     return events
 
 
+def add_switches(add, server, directory, proposal, prefix):
+    name = proposal['name']
+    for change, patch in [('address', dict(server_url='https://old.invalid/')),
+                          ('policy', dict(require_approval='always')),
+                          ('filter', dict(allowed_tools=['earlier_read']))]:
+        prior = dict(server, **patch)
+        entry = dict(type='additional_tools', role='developer', tools=[prior])
+        old_name = 'earlier_read' if change == 'filter' else name
+        listing = dict(directory, id='before', tools=[dict(directory['tools'][0], name=old_name)])
+        old_ask = dict(proposal, name=old_name)
+        for parallel in (False, True):
+            root = change + ('-parallel-' if parallel else '-serial-')
+            kwargs = dict(history=[entry], parallel=parallel)
+            add(root+'refresh', [listing, *prefix, directory, proposal], old=change != 'filter', **kwargs)
+            add(root+'old', [listing, *prefix, old_ask], valid=parallel, **kwargs)
+            if change == 'filter':
+                add(root+'new', [listing, *prefix, proposal], valid=False, old=False, **kwargs)
+
+    # An unchanged binding reuses a previously listed directory, including a second search.
+    loaded = dict(type='additional_tools', role='developer', tools=[server])
+    repeated = [dict(prefix[0], id='search2'), dict(prefix[1], id='result2')]
+    add('unchanged', [directory, *prefix, *repeated, proposal], history=[loaded])
+    prior = dict(loaded, tools=[dict(server, server_url='https://old.invalid/mcp')])
+    add('next-iteration', [directory, *prefix, *repeated, proposal], history=[prior], parallel=True, valid=False)
+    add('prior-catalog', [*prefix, proposal], history=[prior, directory], valid=False)
+
+
 def fixtures():
     # Reuse the server's search path and slot, substituting the project's MCP declaration.
     original = SOURCE['rows']()['approved/json/ok']
@@ -53,11 +80,12 @@ def fixtures():
     shadow = dict(loaded, tools=[dict(server, allowed_tools=['other'])])
     rows = {}
 
-    def add(label, output, *, valid=True, old=True, history=None, opaque=False):
-        body = dict(original['initial'], tool_choice='auto', max_tool_calls=8,
+    def add(label, output, *, valid=True, old=True, history=None, opaque=False, parallel=False):
+        body = dict(original['initial'], tool_choice='auto', max_tool_calls=8, parallel_tool_calls=parallel,
                     tools=[sample['request']['tools'][0], server])
         body.pop('text')
-        resource = dict(prior, output=output, tool_choice='auto', max_tool_calls=8, tools=body['tools'])
+        resource = dict(prior, output=output, tool_choice='auto', max_tool_calls=8,
+                        parallel_tool_calls=parallel, tools=body['tools'])
         if history is not None:
             body['input'] = history
         if opaque:
@@ -102,6 +130,7 @@ def fixtures():
     removed = {k:v for k,v in server.items() if k != 'server_url'}
     add('removed-target', [call, dict(search, tools=[removed])] + tail, valid=False)
     add('foreign', prefix + [dict(directory, server_label='other'), proposal], valid=False, old=False)
+    add_switches(add, server, directory, proposal, prefix)
     return rows
 
 
@@ -153,7 +182,8 @@ def check(records, rows):
                             counts['stopped' if state == 'rejected' else 'restored'] += 1
                         else:
                             counts['preserved' if state == 'rejected' else 'positive'] += 1
-    assert counts == dict(positive=700, stopped=1260, restored=140, preserved=280)
+    assert len(rows) == 476
+    assert counts == dict(positive=1820, stopped=1960, restored=420, preserved=560)
     return counts
 
 
