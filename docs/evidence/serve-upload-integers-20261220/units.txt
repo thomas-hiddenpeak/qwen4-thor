@@ -1,0 +1,8 @@
+[PASS] uploads_receipts_bind_the_parent_and_never_repeat_completion
+[PASS] uploads_recover_keyed_writes_after_interrupted_journal_apply
+[PASS] uploads_create_checks_exact_bytes_and_expiry_before_writing_a_receipt
+[PASS] uploads_fields_capacity_mime_defaults_and_scope
+[PASS] uploads_ordered_parts_md5_atomic_file_and_receipt_reconciliation
+[PASS] uploads_durable_restart_then_complete_retains_file_independently
+[PASS] uploads_http_actual_json_multipart_completion_and_schema_output
+7 tests, 7 passed, 0 failed, 0 skipped

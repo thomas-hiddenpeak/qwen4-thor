@@ -239,6 +239,13 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 用原创建键和原请求，已知上传 ID 时一并核对。只有 `completed` 带文件。上传的一小时期限与文件期限分开计算。
 文件从组装时起算，按 `expires_after` 处理。未指定时仅 Batch 输入默认保留 30 天。查回不保证文件尚可下载。
 
+**新建上传的数字校验**　`bytes` 为 0 到 8 GiB 的整数字节数，Batch 另限 200 MiB。
+`expires_after` 指定 `anchor=created_at` 和 3600 到 2592000 的整秒数。
+[已验源码](evidence/serve-upload-integers-20261220/README.md)接受 `3.0` 和 `3.6e3` 等整值写法，
+对 `3.00000000000000001` 等分数返回 400，错误参数为 `bytes` 或 `expires_after`。
+明确收到这项新建校验错误后可修正并使用原键。响应丢失时先按原请求查回，不能据此改写参数。
+rev794 在提交前须由调用方检查原始数字，支持创建回执的服务也要单独核对数字校验版本。
+
 Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 用 `singleWriteClient(client)` 发起单次写入，在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
 
 ```python

@@ -184,6 +184,9 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 
 异步 Python 用 `await recover_upload_write_async(...)`，参数相同。助手用 JSON 内的只查标志，核对原生 v1 的 ID、字节数、用途、文件名和上传期限。
 原创建参数的 `bytes` 和 `expires_after.seconds` 可为整值小数，如 `3.0` 和 `3600.0`。仍须传入原件，勿先取整。
+若旧服务曾将分数舍入后写入，普通 JSON 解码可能丢失原值。保留原始请求字节。
+仅在支持回执的入口，用原键和原文加查询串 `?q4t_replay_only=true` 查回。改成整数后查同一个键可能返回 409。
+新建时的[精确整数校验](SERVE_ACCESS.md#文件和分片丢失响应后的查回)仍待随包交付。
 仅 `completed` 允许返回 `file`。核对文件状态、属性和从文件创建起算的有效期后才返回。
 已知原 File ID 时另行比较。按需下载复核内容与摘要。查询只反映当前状态，不能归因到某次完成或取消。
 遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。

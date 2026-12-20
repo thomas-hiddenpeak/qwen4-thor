@@ -201,7 +201,8 @@ ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body,
   auto valid = Fields(
       body, {"bytes", "filename", "mime_type", "purpose", "expires_after"});
   if (!valid.ok()) return valid;
-  const auto bytes = body.GetInt("bytes", -1);
+  const auto* size = body.Find("bytes");
+  const auto bytes = size && IsInputInteger(*size) ? size->AsInt(-1) : -1;
   if (bytes < 0) return Invalid("bytes must be a nonnegative integer", "bytes");
   if (bytes > static_cast<int64_t>(kBinaryMaxBytes))
     return Error(413, "upload_too_large", "Upload exceeds 8 GiB");
@@ -224,7 +225,8 @@ ObjectReply Uploads::Create(const BinaryAccess& access, const Json& body,
   int64_t ttl = purpose == "batch" ? 2592000 : 0;
   if (const auto* expiry = body.Find("expires_after")) {
     valid = Fields(*expiry, {"anchor", "seconds"});
-    ttl = expiry->GetInt("seconds", -1);
+    const auto* seconds = expiry->Find("seconds");
+    ttl = seconds && IsInputInteger(*seconds) ? seconds->AsInt(-1) : -1;
     if (!valid.ok() || expiry->GetString("anchor") != "created_at" ||
         ttl < 3600 || ttl > 2592000)
       return Invalid(
