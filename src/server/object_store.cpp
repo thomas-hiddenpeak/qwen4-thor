@@ -886,6 +886,10 @@ ObjectStoreHealth ObjectStore::Health() const {
           state_->auxiliary_cleanup_failures.load()};
 }
 
+int64_t ObjectStore::MaxTtlSeconds() const noexcept {
+  return state_->options.max_ttl_seconds;
+}
+
 void ObjectStore::RecordAuxiliaryCleanupFailure() noexcept {
   ++state_->auxiliary_cleanup_failures;
 }

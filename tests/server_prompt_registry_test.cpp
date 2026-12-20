@@ -5635,6 +5635,45 @@ Q4T_TEST(
   return true;
 }
 
+Q4T_TEST(container_creation_checks_exact_minutes_before_loading_files) {
+  Fixture f;
+  f.options.max_ttl_seconds = 179;
+  ObjectStore objects(f.options);
+  const auto create = [&](std::string token, bool missing_file) {
+    const auto body =
+        R"({"name":"expiry","expires_after":{"anchor":"last_active_at",)"
+        R"("minutes":)" +
+        token + "}" + (missing_file ? R"(,"file_ids":["file_missing"]})" : "}");
+    return HandleContainers(objects, Access(), "POST", "/v1/containers", body);
+  };
+  for (const auto* token :
+       {"0.99999999999999999", "1.00000000000000001", "199999999999999999e-17",
+        "3", "9007199254740993"}) {
+    for (const bool missing : {false, true}) {
+      const auto result = create(token, missing);
+      Q4T_CHECK(result.http_status == 400 && result.code == "invalid_request" &&
+                result.value.GetString("param") == "expires_after.minutes");
+    }
+  }
+  Q4T_CHECK(create("2", true).http_status == 404);
+  const auto list =
+      HandleContainers(objects, Access(), "GET", "/v1/containers", "");
+  Q4T_CHECK(Ok(list) && list.value.GetArray("data") &&
+            list.value.GetArray("data")->array.empty());
+  for (const auto* token : {"2", "2.0", "20e-1"}) {
+    auto result = create(token, false);
+    Q4T_CHECK(Ok(result));
+    ObjectRequest work;
+    work.kind = ObjectKind::kToolRun;
+    work.scope = Access().scope;
+    work.id = "workspace_" + result.value.GetString("id");
+    const auto row = objects.Execute(work, Access().deadline);
+    Q4T_CHECK(Ok(row) && row.value.GetInt("expires_at") ==
+                             result.value.GetInt("last_active_at") + 120);
+  }
+  return true;
+}
+
 Q4T_TEST(
     container_idle_expiration_retains_only_metadata_and_never_reopens_data) {
   using q4t::server::responses_detail::Number;

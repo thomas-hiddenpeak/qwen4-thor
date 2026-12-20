@@ -32692,6 +32692,19 @@
           "1031": "evidence/serve-upload-integers-20261220/change-validation.json"
         },
         "remaining": "On both packages verify rejection without a stored write, integer exponents, corrected key reuse, completion and old receipt replay after upgrade and rollback. Check creation receipt support separately."
+      },
+      {
+        "condition": "Reject fractional Container idle minutes and values outside the configured store lifetime before preparing files or skills.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1033": "evidence/serve-container-expiry-20261220/change-validation.json"
+        },
+        "remaining": "Check deadline validation, missing file priority, existing records, renewed activity, deletion and tenant isolation in both packages across upgrade and rollback."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -41136,6 +41149,15 @@
       "issue": 933,
       "scope": "Managed controller self-check and client quota restoration precede durable application workers. Native recovery of a legacy queued Batch with one settlement and an over-limit direct Response rejected. Empty and non-empty restoration, failed bind and publisher loss checked separately.",
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
+      "installed": false
+    },
+    "container_exact_expiry": {
+      "level": 2,
+      "state": "source_verified_pending_integrated_release",
+      "issue": 1033,
+      "tasks": ["A01", "A08", "Q01", "Q02"],
+      "scope": "Validate original Container idle minutes and the store-specific TTL before dependent reads. Reopen and renew original and candidate workspaces without a migration.",
+      "evidence": "evidence/serve-container-expiry-20261220/change-validation.json",
       "installed": false
     },
     "upload_exact_integers": {

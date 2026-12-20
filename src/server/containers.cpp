@@ -7,6 +7,7 @@
 
 #include "object_protocol.h"
 #include "q4t/server/application_query.h"
+#include "q4t/server/input_contract.h"
 #include "q4t/server/lifetime.h"
 #include "q4t/server/request_json.h"
 #include "q4t/server/state_cipher.h"
@@ -130,9 +131,10 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
   auto expires =
       Object({{"anchor", String("last_active_at")}, {"minutes", Number(20)}});
   if (const auto* value = body.Find("expires_after")) expires = *value;
-  const auto minutes = expires.GetInt("minutes", -1);
-  if (minutes < 1 || minutes > (INT64_MAX - now) / 60 ||
-      expires.Find("minutes")->number != static_cast<double>(minutes))
+  const auto* value = expires.Find("minutes");
+  const auto minutes = value && IsInputInteger(*value) ? value->AsInt(-1) : -1;
+  if (minutes < 1 || minutes > objects.MaxTtlSeconds() / 60 ||
+      minutes > (INT64_MAX - now) / 60)
     return Invalid("Expected positive whole minutes", "expires_after.minutes");
   auto network = body.Has("network_policy")
                      ? *body.Find("network_policy")

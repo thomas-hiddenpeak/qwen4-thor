@@ -1,0 +1,44 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "python3",
+    "-IB",
+    "docs/evidence/serve-container-expiry-20261220/business.py",
+    "$REGISTERED_BUILD",
+    "build/serve-container-expiry-20261220/run-1"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3445132,
+      "request_id": "3572df31faaead2406d7d44aa9c83c54",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.005431137979030609
+    },
+    "worker_pid": 3445132,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 9,
+    "completed_queries": 9
+  },
+  "finished": {
+    "utc": "2026-12-20T11:37:32.254791+00:00",
+    "monotonic": 5956734.771667781,
+    "pid": 3445130
+  }
+}
