@@ -181,6 +181,13 @@ export declare function readChatKitSessionStatus(
   expires_at: number;
 }>;
 
+/** Send the initial cancellation once. No retry or automatic readback. */
+export declare function cancelJobOnce(
+  client: {withOptions(...args: never[]): unknown},
+  target: string,
+  options?: {signal?: AbortSignal},
+): ReturnType<typeof readCancellationStatus>;
+
 /** A current observation. It cannot establish which request changed the job. */
 export declare function readCancellationStatus(
   client: {withOptions(...args: never[]): unknown},

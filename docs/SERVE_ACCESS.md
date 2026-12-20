@@ -779,7 +779,10 @@ for item in page:  # SDK 根据原过滤条件请求后续各页
 含 `eval_sdk_readers_version: 2` 的包还提供 Node 读取器。它通过
 官方 SDK 已发请求的 `asResponse()` 检查 Evals 对象类型、可空字段和
 分页游标。读取器把成功回包中的字段错误直接交还调用者。创建、更新、
-取消和读取均可使用 `readEvalResource`。下面的分页调用会保留输出项的查询条件。
+取消和读取均可使用 `readEvalResource`。它负责解码已经发送的请求。
+首次取消 Evals 运行时，可直接使用[单次取消助手](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)
+保留原路径末尾的 `/cancel`，并核对父 ID 和状态。两个入口不要重复发送。
+下面的分页调用会保留输出项的查询条件。
 
 ```javascript
 import {iterEvalPages, readEvalResource} from './tools/serve_responses/eval_client.mjs';
