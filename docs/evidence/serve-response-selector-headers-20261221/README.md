@@ -34,7 +34,9 @@
 | 显式选择与预设叠加为两份头 | 48 | 发出前拒绝 |
 | 明确预设但未见上述冲突，含 Node 6.34.0 忽略 Map 的情形 | 306 | 按统一规则拒绝 |
 
-共 1,224 对。使用两版解包的读取器和各自源码助手复核结果相同。另有 75 项 Python、139 项 Node 检查通过。
+共 1,224 对。使用两版解包的读取器和各自源码助手复核结果相同。另有 76 项 Python、140 项 Node 检查通过。
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1116#pullrequestreview-6433116538)后补测主机和网关前缀与资源同名。
+六版 SDK 在两类地址下都能按原选择发送一次 `POST /threads`，保留 `assistants=v2`。
 本次只核对客户端和协议。未向真实服务发送请求或启动模型，设备 rev794 保持原样。
 
 [独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1116#pullrequestreview-6433091662)后，

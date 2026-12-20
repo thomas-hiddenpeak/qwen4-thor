@@ -583,6 +583,16 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
 
 
 class SingleWrite(unittest.TestCase):
+    def test_gateway_named_responses_keeps_other_resources(self):
+        headers = {'OpenAI-Beta':'assistants=v2'}
+        for prefix in ('/responses/v1/', '/partner/responses/v1/'):
+            base = SimpleNamespace(path=prefix)
+            build = Mock(return_value=SimpleNamespace(url=SimpleNamespace(path=prefix+'threads')))
+            source, _ = client(base_url=base, _build_request=build, _custom_headers=headers)
+            scoped = single_write_client(source)
+            scoped._build_request(options(path='/threads'))
+            build.assert_called_once()
+
     def test_only_response_writes_and_input_pages_reject_inherited_beta(self):
         for key in ('OpenAI-Beta', b'openai-beta'):
             for path in ('/responses', '/./responses', '/v1/responses', '/responses?beta=true', '/responses/compact',

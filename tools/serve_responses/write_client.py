@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
 import math
+import posixpath
 import re
 import struct
 from threading import Lock
@@ -42,6 +43,13 @@ def _check_response_headers(client):
         raise ValueError('Remove the default OpenAI-Beta header before using Responses')
 
 
+def _responses_path(path):
+    # A gateway prefix can itself be named "responses". Match the resource
+    # relative to the API root, including generic writes with a /v1 prefix.
+    path = posixpath.normpath(path.partition('?')[0])
+    return path.rpartition('/v1/')[2].lstrip('/').partition('/')[0] == 'responses'
+
+
 def _single_request_client(client):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
@@ -65,7 +73,9 @@ def _single_request_client(client):
     if callable(build):
         def checked(*args, **kwargs):
             request = build(*args, **kwargs)
-            if re.search(r'/responses(?:/|$)', request.url.path):
+            prefix = getattr(scoped.base_url, 'path', '').rstrip('/') + '/'
+            if (_responses_path(request.url.path.removeprefix(prefix))
+                    or '/v1/' in request.url.path and _responses_path(request.url.path)):
                 _check_response_headers(scoped)
             return request
 
@@ -97,7 +107,7 @@ def single_write_client(client: _Client) -> _Client:
                 or '?' in path and not _beta_write(method, path, getattr(options, 'params', None))
                 or any(ch in path for ch in ('#', '\\'))):
             raise ValueError('Expected a relative SDK resource path')
-        if re.search(r'/responses(?:[/?]|$)', path):
+        if _responses_path(path):
             _check_response_headers(scoped)
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):

@@ -38303,7 +38303,7 @@
           "newly_prevented_requests": 768,
           "unexpected_multi_agent": 414,
           "duplicate_headers": 48,
-          "targeted_tests": 214,
+          "targeted_tests": 216,
           "model_starts": 0,
           "live_mutations": 0,
           "changes_chat_responses_archive": true,

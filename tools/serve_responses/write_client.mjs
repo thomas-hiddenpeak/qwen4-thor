@@ -95,8 +95,14 @@ export function singleWriteClient(client) {
           /[#\\]/.test(opts.path)) {
         throw new TypeError('Expected a relative SDK resource path');
       }
-      // Generic writes can include an API prefix or normalized URL segments.
-      if (/\/responses(?:[/?]|$)/.test(scoped.buildURL(opts.path, {}))) checkResponseHeaders(scoped);
+      // Normalize dot segments and ignore the hostname and gateway prefix.
+      const relative = new URL(opts.path, 'https://sdk.invalid').pathname;
+      const actual = new URL(scoped.buildURL(opts.path, {}), 'https://sdk.invalid').pathname;
+      const version = actual.lastIndexOf('/v1/');
+      if (/^\/(?:v1\/)?responses(?:\/|$)/.test(relative) ||
+          (version >= 0 && /^responses(?:\/|$)/.test(actual.slice(version + 4)))) {
+        checkResponseHeaders(scoped);
+      }
       checkFetchOptions(opts.fetchOptions);
       return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
     });

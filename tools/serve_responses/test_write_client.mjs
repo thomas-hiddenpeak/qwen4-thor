@@ -665,6 +665,14 @@ test('only Responses writes and input pages reject defaults before sending', asy
   assert.equal(await singleWriteClient(other.client).request({method:'POST',path:'/threads'}),'answer');
 });
 
+test('a gateway prefix or host named responses is not an API selector', async () => {
+  for (const baseURL of ['https://fixture.invalid/responses/v1','https://responses/v1']) {
+    const {client} = fixture({baseURL,buildURL:path=>baseURL+path,
+      _options:{defaultHeaders:{'OpenAI-Beta':'assistants=v2'}}});
+    assert.equal(await singleWriteClient(client).request({method:'POST',path:'/threads'}),'answer');
+  }
+});
+
 test('default headers cannot silently enable multi-agent deletion', async () => {
   const pair = ['oPeNaI-bEtA','responses_multi_agent=v1'];
   for (const defaultHeaders of [[pair], Object.fromEntries([pair]), new Headers([pair]), new Map([pair]),
