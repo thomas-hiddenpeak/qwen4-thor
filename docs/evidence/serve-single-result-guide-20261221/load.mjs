@@ -11,8 +11,8 @@ assert.equal(typeof OpenAI, 'function');
 const rows = JSON.parse(readFileSync(0,'utf8'));
 const readers = {};
 for (const row of rows) {
-  if (row.sdk !== 'node-'+version || !row.direct_reader) continue;
-  const values = row.direct_reader.split(' ');
+  if (row.sdk !== 'node-'+version || !row.direct_first_send) continue;
+  const values = row.direct_first_send.split(' ');
   for (const pair of values) {
     const [file,name] = pair.split(':');
     assert.equal(typeof (await import(pathToFileURL(resolve(file))))[name], 'function');

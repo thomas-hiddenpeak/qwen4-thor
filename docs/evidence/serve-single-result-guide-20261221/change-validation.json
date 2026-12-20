@@ -2,7 +2,7 @@
   "level": 1,
   "scope": "Check SDK direct-result reader imports, exact selectors and receipt restrictions in the single-attempt guide.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "2eba48b68a8550b1a9041ef0aa5a7fa4045cb9906806706d4bcb12e963048bfd",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "e6127fa4395dd02a41daea78eebe8907d71b545b7ec9bd0186ddbd13422c523b",
     "docs/evidence/serve-agent-session-retry-20261218/observation.json.gz": "628372a3726eb81ac1b5ac7d8c5ab8c6c9af5738de2a0692b15fa99fa9b3776b",
     "docs/evidence/serve-agent-workspace-retry-20261218/matrix.csv": "a733448f38366714b9827d56acfcc44dcedeb3298e36c39692b0ff2cf258a90d",
     "docs/evidence/serve-agent-workspace-retry-20261218/tls.json.gz": "4e429b888e7aed9365856e8caa1099c3055a3df12c4a4e08febffc4df5ffc86a",
@@ -98,9 +98,9 @@
     "tools/serve_audio/client.mjs": "1fedbb2929e78d678e86ead2dc9799ff1a87adb380db5e0ec685d982fc147bbb",
     "tools/serve_audio/client.py": "d3162c545e28844a74f265a8a7a58a68480ff985562253d6e2d19ea8247a4535",
     "tools/serve_audit/sdk_recovery_matrix.py": "7a45122ef71ceefea466d003f99af98bde56febc6acb7b32b6384eb3711b8c48",
-    "tools/serve_audit/single_attempt_guide.py": "d3ca75a056e276ba86c9a8bee8e1d18863c02b7d23e2f8af45e203fd9df2c6db",
+    "tools/serve_audit/single_attempt_guide.py": "37c6fc954b414a3572595a172abea81861863090cf3bb288cda1092678b583a1",
     "tools/serve_audit/stored_write_matrix.py": "c3520f1c25a8dd6c8d15e165a1c41e5732c15ab70cf9441a2e82b96f635a4819",
-    "tools/serve_audit/test_single_attempt_guide.py": "39061fba11c51cc5d5b0bc59484275e3014d50112848837cbfda73b61b854574",
+    "tools/serve_audit/test_single_attempt_guide.py": "77a53b6a4a26112e238f9e488436cf00b3c8f9297d460dabeb5baf584fb6fdcf",
     "tools/serve_completions/client.mjs": "1b530e9527b5c662e66aaadfff4f10b6e192c8091063416e73a1d74e00fe7129",
     "tools/serve_completions/client.py": "bbf11ab69748995ecb1ebc1737b60b9a031723f390f866986ba15926e8511f29",
     "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48",
@@ -109,12 +109,12 @@
     "tools/serve_responses/write_client.py": "84945c09625661b92a4d67a7fd14804d6027cd393bfcc069757a951807a69b45"
   },
   "artifacts": {
-    "docs/evidence/serve-single-result-guide-20261221/README.md": "5f4dac082a8e0a8120e4dd5785b034e1d3e14ef9a79fd37261e56a5ababcbc87",
-    "docs/evidence/serve-single-result-guide-20261221/guide.csv": "0b5ff1cd6786e29d39bba7b20caf297249b2d9ef323fa8541b2dc5a414d59d07",
+    "docs/evidence/serve-single-result-guide-20261221/README.md": "834ee9241f7ed97398205e6d887b9c885d87b639024a4b68cad62168b1ce8c95",
+    "docs/evidence/serve-single-result-guide-20261221/guide.csv": "88be883f2a80d609d7f4f257f52ad0ecbbee483a4ecec7b65a79389cc586f0f9",
     "docs/evidence/serve-single-result-guide-20261221/imports.json": "88d6173990f46bd01a7d8d32e438db2df20ba696df33f32faabf927eb9b463cd",
-    "docs/evidence/serve-single-result-guide-20261221/load.mjs": "0a77d87617fdcd1521cd16fcbf6667514fc6fb6043331e57ba2475d6e77810ec",
-    "docs/evidence/serve-single-result-guide-20261221/load.py": "2e1d05e45b60c2b3230160656a69efe98844296a0cf8752a41922cc09abe15da",
-    "docs/evidence/serve-single-result-guide-20261221/verify.py": "d4c36c7626d44c5e2d44d4db1aa92196700e1e73e9a3c2e37f34877352fa010d"
+    "docs/evidence/serve-single-result-guide-20261221/load.mjs": "3e74a7c099ca418449ebfcbb488b9cb851dcc0a9398f4010b05f0cc2212d38f0",
+    "docs/evidence/serve-single-result-guide-20261221/load.py": "78dfa629b55ace53b479c26b79b2f13e8701d2e316e20daf35e403c9750d769f",
+    "docs/evidence/serve-single-result-guide-20261221/verify.py": "2ebe3180d1a7480dbdc825ecfb625543f7eeb75fd1ebb986619ca287fe04d2f2"
   },
   "verify": "docs/evidence/serve-single-result-guide-20261221/verify.py"
 }

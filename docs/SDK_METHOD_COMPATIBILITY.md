@@ -298,12 +298,16 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**收到结果时**，按[查询结果](evidence/serve-single-result-guide-20261221/guide.csv)中的 `direct_reader` 选用源码助手。
-11 个方法有直接校验，覆盖六版 SDK。用 `direct_delivery=source_checkout` 指示的同版完整源码。
-Python 选同步或异步函数。Node 压缩要先用 `singleWriteClient` 保护首次写入，
-再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。保持普通或 beta 选择。
+**首次发送前**，按[查询结果](evidence/serve-single-result-guide-20261221/guide.csv)中的 `direct_first_send` 和
+`direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
+
+* `send_and_check_once` 会发起一次 POST 并检查结果。直接用它完成首次调用。Python 同步和异步二选一。
+* `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
+  用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
+
+11 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
-空白表示该列没有列出直接校验入口。
+空白表示该列没有列出首次调用的助手。
 
 **没有收到结果时**，只按 `next_step` 和 `get_target` 核对。直接校验无法还原丢失的回包。
 普通 Responses 删除另有[标记重试被拒的记录](evidence/serve-session-write-retry-20261218/README.md)，

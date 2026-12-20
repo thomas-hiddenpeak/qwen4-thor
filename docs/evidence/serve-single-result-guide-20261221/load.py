@@ -13,11 +13,11 @@ ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT))
 version = 'python-'+openai.__version__
 with (HERE/'guide.csv').open(newline='') as f:
-    rows = [r for r in csv.DictReader(f) if r['sdk']==version and r['direct_reader']]
+    rows = [r for r in csv.DictReader(f) if r['sdk']==version and r['direct_first_send']]
 assert len(rows)==11
 readers = {}
 for row in rows:
-    values = row['direct_reader'].split()
+    values = row['direct_first_send'].split()
     assert len(values)==2
     for index, value in enumerate(values):
         path, name = value.split(':')

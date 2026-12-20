@@ -76,7 +76,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 
 **断线处理**　[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-[单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 66 个可直接核对回包的组合和源码入口。
+[单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 66 个首次发送时检查回包的组合和源码入口。
 保留全部 120 个组合各自的断线限制。退回 `4514dd90d` 时按下列手册另查结果校验入口。
 
 [语音合成、转录和翻译](evidence/serve-audio-results-20261221/README.md)交给下游前检查回包。回退到 `97bffdf58` 后须自行核对格式与结束事件，失败时不继续上传。

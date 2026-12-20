@@ -48,7 +48,7 @@ if __name__ == '__main__':
                           ('/responses/{response_id}?beta=true','node-6.34.0')]:
         selected, = parse(cli('--path',path,'--sdk',version))
         assert selected in rows and selected['sdk']==version and selected['target']=='/v1'+path
-    expected = {v:{r['target']:r['direct_reader'].split() for r in rows if r['sdk']==v and r['direct_reader']}
+    expected = {v:{r['target']:r['direct_first_send'].split() for r in rows if r['sdk']==v and r['direct_first_send']}
                 for v in versions}
     assert all(len(routes)==11 for routes in expected.values())
     record = HERE/'imports.json'
@@ -59,4 +59,6 @@ if __name__ == '__main__':
     else:
         assert len(sys.argv)==1
         assert json.loads(record.read_bytes())==expected
-    print('120 preserved guide rows, 66 direct readers, 594 recorded SDK checks')
+    assert sum(r['direct_phase']=='send_and_check_once' for r in rows)==62
+    assert sum(r['direct_phase']=='protect_first_send_then_read_pending' for r in rows)==4
+    print('120 preserved guide rows, 66 initial send combinations, 594 recorded SDK checks')

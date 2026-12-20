@@ -162,7 +162,7 @@ for selection, suffix in (('standard', ''), ('beta', '?beta=true')):
             WINDOW, module, reader, prefix+'original', prefix+'partial', prefix+'disconnect', success)
 
 
-def direct_reader(spec, language):
+def direct_first_send(spec, language):
     if language == 'python':
         function = f'tools/{spec.module}.py:{spec.reader}'
         return f'{function} {function}_async'
@@ -200,7 +200,7 @@ def direct_checks(row, spec, capture):
 def with_direct_results(rows, records):
     require(set(DIRECT) == set(COMPUTE), 'Missing direct result rule')
     for row in rows:
-        row.update(direct_reader='', direct_source='', direct_checks=0, direct_delivery='')
+        row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')
         spec = DIRECT.get(row['target'])
         if spec is None:
             continue
@@ -208,7 +208,10 @@ def with_direct_results(rows, records):
                 and row['original_result_receipt'] == row['automatic_retry'] == 'no',
                 'Direct checks cannot authorize retries or confirm a lost result')
         capture = records.get(spec.stage, {}).get(row['sdk'], {})
-        row.update(direct_reader=direct_reader(spec, row['sdk'].split('-')[0]),
+        language = row['sdk'].split('-')[0]
+        pending = language == 'node' and spec.reader == 'compact_window'
+        row.update(direct_first_send=direct_first_send(spec, language),
+                   direct_phase='protect_first_send_then_read_pending' if pending else 'send_and_check_once',
                    direct_source=spec.stage, direct_delivery='source_checkout',
                    direct_checks=direct_checks(row, spec, capture))
     return rows

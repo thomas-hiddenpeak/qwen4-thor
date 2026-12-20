@@ -67,29 +67,36 @@ class SingleAttemptGuideTests(unittest.TestCase):
         self.assertCountEqual(caveats, ['node-6.34.0', 'node-7.47.0'])
 
     def test_direct_checks_do_not_change_original_receipts(self):
-        selected = [row for row in self.rows if row['direct_reader']]
+        selected = [row for row in self.rows if row['direct_first_send']]
         self.assertEqual(Counter(row['target'] for row in selected),
                          {target:6 for target in guide.COMPUTE})
         self.assertEqual(sum(row['direct_checks'] for row in selected), 594)
+        self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
+            'send_and_check_once':62, 'protect_first_send_then_read_pending':4, '':54})
         for row in self.rows:
+            self.assertNotIn('direct_reader', row)
             if row['target'] not in guide.COMPUTE:
-                self.assertEqual((row['direct_reader'],row['direct_source'],row['direct_delivery'],
+                self.assertFalse(row['direct_phase'])
+                self.assertEqual((row['direct_first_send'],row['direct_source'],row['direct_delivery'],
                                   row['direct_checks']), ('','','',0))
                 continue
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
                               row['direct_delivery']), ('no_result_receipt','no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
+            pending = row['sdk'].startswith('node-') and '/responses/compact' in row['target']
+            self.assertEqual(row['direct_phase'],
+                             'protect_first_send_then_read_pending' if pending else 'send_and_check_once')
             if row['sdk'].startswith('python-'):
-                sync, async_ = row['direct_reader'].split()
+                sync, async_ = row['direct_first_send'].split()
                 self.assertEqual(sync+'_async', async_)
                 self.assertIn('.py:', sync)
                 self.assertEqual(row['direct_checks'], 6 if row['sdk']=='python-2.8.1' else 12)
             else:
-                self.assertIn('.mjs:', row['direct_reader'])
+                self.assertIn('.mjs:', row['direct_first_send'])
                 self.assertEqual(row['direct_checks'], 6)
                 if '/responses/compact' in row['target']:
-                    self.assertIn('singleWriteClient', row['direct_reader'])
-                    self.assertIn('readCompactWindow', row['direct_reader'])
+                    self.assertIn('singleWriteClient', row['direct_first_send'])
+                    self.assertIn('readCompactWindow', row['direct_first_send'])
 
     def test_direct_proof_binds_sdk_selector_attempt_and_outcome(self):
         row, = guide.select(self.rows, path='/responses/input_tokens?beta=true', sdk='python-3.55.1')
@@ -126,7 +133,7 @@ class SingleAttemptGuideTests(unittest.TestCase):
             marked, = guide.select(self.rows, method='DELETE', sdk=version)
             self.assertEqual(ordinary['outcomes'], '409/stored_write_outcome_unknown')
             self.assertEqual((marked['outcomes'],marked['get_target']), ('disconnect',guide.DELETE))
-            self.assertEqual((marked['direct_reader'],marked['original_result_receipt']), ('','no'))
+            self.assertEqual((marked['direct_first_send'],marked['original_result_receipt']), ('','no'))
 
     def test_read_pairs_require_matching_routes_and_complete_unique_coverage(self):
         cancel, other = map(guide.read_pairs, (guide.CANCEL_READ, guide.OTHER_READ))

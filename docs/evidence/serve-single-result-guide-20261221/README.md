@@ -2,8 +2,9 @@
 
 [#1085](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1085) · A08、A12、Q01 · L1 · [操作手册](../../SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)
 
-先看自己是否真的收到回包。收到时可用[离线指南](../../../tools/serve_audit/single_attempt_guide.py)的 `direct_reader`
-选用校验助手。断线或超时时，按原来的 `next_step` 保存现场或读取当前状态。没有确认时不要再发起同一操作。
+在首次发送前从[离线指南](../../../tools/serve_audit/single_attempt_guide.py)的 `direct_first_send` 和 `direct_phase`
+选入口。62 个组合直接发送一次并检查结果，4 个 Node 压缩组合先保护首次写入，再把未等待的请求交给读取器。
+已发送的操作不能重新调用这些助手做事后校验。断线或超时时只按原来的 `next_step` 保存现场或读取当前状态。
 
 | [指南](guide.csv)按完整路径区分的入口 | SDK 组合 | 直接检查的历史记录 |
 |---|---:|---:|
@@ -15,7 +16,7 @@
 | 其他 9 个方法，沿用原来的状态、活动、可见性或待核实指引 | 54 | 0 |
 
 原 [SDK 目录](../serve-conversation-pages-20261220/sdk.csv)和[恢复矩阵](../serve-conversation-pages-20261220/matrix.csv)不变。
-以 `4514dd90d` 的命令输出为基线。去掉四个新增列后，120 行及表头逐字节一致。
+以 `4514dd90d` 的命令输出为基线。去掉五个新增列后，120 行及表头逐字节一致。
 其中 36 行已有[任务状态](../serve-cancellation-readback-20261220/README.md)或[可见性与活动](../serve-read-after-loss-20261220/README.md)读取记录。
 另 18 行的 Upload 与 ChatKit 保留原指南的单独核实条件。读取到当前状态无法证明上次请求成功。
 
