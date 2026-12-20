@@ -32666,6 +32666,19 @@
           "941": "evidence/serve-audio-refusal-citations-20261220/change-validation.json"
         },
         "remaining": "On both packages verify original citation offsets, message readback, JSON and SSE continuations, invalid ranges and owner isolation."
+      },
+      {
+        "condition": "Compact a Responses history containing custom calls and retained file results.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "976": "evidence/serve-compact-retained-20261220/change-validation.json"
+        },
+        "remaining": "Check retained files, matched SDK readers, user isolation, explicit input status rejection and standard and beta continuation on both packages including rollback."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -40791,6 +40804,15 @@
       "issue": 933,
       "scope": "Managed controller self-check and client quota restoration precede durable application workers. Native recovery of a legacy queued Batch with one settlement and an over-limit direct Response rejected. Empty and non-empty restoration, failed bind and publisher loss checked separately.",
       "evidence": "evidence/serve-batch-policy-20261220/change-validation.json",
+      "installed": false
+    },
+    "responses_compact_custom_retained": {
+      "level": 2,
+      "state": "source_verified_pending_integrated_release",
+      "issue": 976,
+      "tasks": ["A07", "A12", "Q01"],
+      "scope": "Preserve canonical custom tool history and project lifecycle only for compact input replay. Native standard and beta continuations, four Python SDKs, and two independent 502 outcomes recorded.",
+      "evidence": "evidence/serve-compact-retained-20261220/change-validation.json",
       "installed": false
     },
     "chat_audio_cited_refusal": {

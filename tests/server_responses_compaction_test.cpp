@@ -293,6 +293,86 @@ Q4T_TEST(compaction_omits_encoded_program_pixels_but_keeps_plain_results) {
   return true;
 }
 
+Q4T_TEST(compaction_resolved_custom_media_round_trips_as_input) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  ResponsesState state(objects);
+  StateCipher cipher(objects);
+  const auto raw = Parse(R"([
+    {"type":"custom_tool_call","id":"raw1","name":"read_record",
+     "input":"publication_revision","call_id":"c"},
+    {"type":"custom_tool_call_output","id":"out1","call_id":"c",
+     "output":[{"type":"input_file","filename":"rev.txt",
+                "file_data":"data:text/plain;base64,Nzk0"}]}])");
+  const auto resolved = state.ResolveItems(raw, Access());
+  Q4T_CHECK(Ok(resolved));
+  for (const auto& item : resolved.value.array)
+    Q4T_CHECK(item.GetString("status") == "completed");
+  ChatPlanError error;
+  ResponsesCompactionPlan plan;
+  Q4T_CHECK(PlanResponsesCompaction(resolved.value,
+                                    ResponsesCompactionMode::kStandalone, 256,
+                                    Config(), &plan, &error));
+  Q4T_CHECK(!plan.compacted_items && plan.retained.array.size() == 2);
+  Json sealed, expanded, window, replay;
+  Q4T_CHECK(Ok(SealResponsesCompaction(cipher, plan, "", "cmp_custom", Config(),
+                                       Access(), &sealed, &expanded)));
+  Q4T_CHECK(ResponsesCompactionWindow(plan.retained, sealed, &window, &error));
+  Q4T_CHECK(window.array.size() == 3);
+  for (size_t i = 0; i < 2; ++i)
+    Q4T_CHECK(OutputJson(window.array[i]) == OutputJson(raw.array[i]));
+  Q4T_CHECK(OutputJson(plan.retained) == OutputJson(resolved.value));
+  auto restored = state.ResolveItems(window, Access());
+  Q4T_CHECK(Ok(restored));
+  restored.value.array.pop_back();
+  Q4T_CHECK(Ok(OpenResponsesCompaction(cipher, restored.value, sealed, Config(),
+                                       Access(), &replay)));
+  Q4T_CHECK(OutputJson(replay) == OutputJson(resolved.value));
+  String(&restored.value.array[1], "call_id", "other");
+  Q4T_CHECK(!OpenResponsesCompaction(cipher, restored.value, sealed, Config(),
+                                     Access(), &replay).ok());
+  return true;
+}
+
+Q4T_TEST(compaction_custom_status_projection_is_local_and_checked) {
+  auto history = Parse(R"([
+    {"type":"custom_tool_call","id":"raw","name":"read_record",
+     "input":"revision","call_id":"c"},
+    {"type":"custom_tool_call_output","id":"out","call_id":"c",
+     "output":"794"}])");
+  const auto seal = Parse(R"({"type":"compaction","id":"cmp_x",
+    "encrypted_content":"opaque"})");
+  ChatPlanError error;
+  Json window;
+  Q4T_CHECK(ResponsesCompactionWindow(history, seal, &window, &error));
+  for (size_t i = 0; i < 2; ++i) {
+    for (const auto* value : {"completed", "in_progress", "incomplete"}) {
+      auto changed = history;
+      String(&changed.array[i], "status", value);
+      Q4T_CHECK(!ValidateResponsesItemShape(
+          changed.array[i], ResponsesItemShape::kInput, &error, "input"));
+      Json projected;
+      Q4T_CHECK(ResponsesCompactionWindow(changed, seal, &projected, &error));
+      Q4T_CHECK(OutputJson(projected) == OutputJson(window));
+      Q4T_CHECK(Plan(changed).compacted_items == 2);
+    }
+    for (const auto* field : {"status", "unexpected"}) {
+      for (const auto* value : {"null", "42", R"("unknown")"}) {
+        auto bad = history;
+        Field(&bad.array[i], field) = Parse(value);
+        ResponsesCompactionPlan plan;
+        Q4T_CHECK(!PlanResponsesCompaction(
+            bad, ResponsesCompactionMode::kStandalone, 256, Config(), &plan,
+            &error));
+        auto preserved = window;
+        Q4T_CHECK(!ResponsesCompactionWindow(bad, seal, &preserved, &error));
+        Q4T_CHECK(OutputJson(preserved) == OutputJson(window));
+      }
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(compaction_pending_parallel_tool_spans_are_not_summarized) {
   auto history = History();
   history.array.pop_back();
@@ -691,6 +771,17 @@ Q4T_TEST(compaction_request_shape_is_separate_and_stateless) {
 Q4T_TEST(compaction_execution_threshold_and_plain_requests_do_not_load_keys) {
   Fixture f;
   ObjectStore objects(f.options);
+  // Explicit IDs require an ownership lookup even for a plain text item.
+  // Without references neither path should start the object worker.
+  for (bool automatic : {false, true}) {
+    auto request = ExecutionRequest(automatic);
+    Field(&request, "input") = Parse(R"([{"role":"user","content":"Hello"}])");
+    ResponsesExecution anonymous(objects);
+    Q4T_CHECK(Ok(anonymous.Prepare(request, Config(), Access(), 10)));
+    Q4T_CHECK(Ok(anonymous.SelectCompaction(599, Config())));
+    Q4T_CHECK(!anonymous.CompactionSelected());
+  }
+  Q4T_CHECK(objects.Health().workers_started == 0);
   ResponsesExecution below(objects), plain(objects), above(objects);
   Q4T_CHECK(Ok(below.Prepare(ExecutionRequest(), Config(), Access(), 10)));
   Q4T_CHECK(Ok(below.SelectCompaction(599, Config())));
@@ -698,7 +789,8 @@ Q4T_TEST(compaction_execution_threshold_and_plain_requests_do_not_load_keys) {
   Q4T_CHECK(Ok(plain.Prepare(ExecutionRequest(false), Config(), Access(), 10)));
   Q4T_CHECK(Ok(plain.SelectCompaction(7000, Config())));
   Q4T_CHECK(!plain.CompactionSelected());
-  Q4T_CHECK(objects.Health().workers_started == 0);
+  Q4T_CHECK(objects.Health().workers_started > 0);
+  Q4T_CHECK(StateCipher(objects).Describe(Access()).http_status == 404);
   Q4T_CHECK(Ok(above.Prepare(ExecutionRequest(), Config(), Access(), 10)));
   Q4T_CHECK(Ok(above.SelectCompaction(600, Config())));
   Q4T_CHECK(above.CompactionSelected() &&
@@ -975,6 +1067,41 @@ Q4T_TEST(compaction_standalone_returns_file_and_replays_its_prepared_text) {
   Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 12)));
   Q4T_CHECK(OutputJson(resumed.Generation().input.items.array.front()) ==
             OutputJson(prepared));
+  return true;
+}
+
+Q4T_TEST(compaction_custom_file_preserves_execution_and_owner) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  const auto request = Parse(R"({"model":"cpu-model","input":[
+    {"role":"user","content":"Read the project record."},
+    {"type":"custom_tool_call","id":"raw1","call_id":"c",
+     "name":"read_record","input":"publication_revision"},
+    {"type":"custom_tool_call_output","id":"doc1","call_id":"c",
+     "output":[{"type":"input_file","filename":"revision.txt",
+                "file_data":"data:text/plain;base64,Nzk0"}]}]})");
+  ResponsesExecution run(objects, nullptr, false, true);
+  Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 10)));
+  Q4T_CHECK(Ok(run.SelectCompaction(100, Config())));
+  Q4T_CHECK(!run.Compaction().compacted_items);
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  Q4T_CHECK(Ok(run.CompleteCompaction("", 0, Config(), Measured(100), &wire)));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {}, 11, &wire)));
+  const auto result = Parse(run.ResultJson());
+  const auto& output = *result.GetArray("output");
+  Q4T_CHECK(output.array.size() == 4);
+  for (size_t i : {1, 2})
+    Q4T_CHECK(OutputJson(output.array[i]) ==
+              OutputJson(request.GetArray("input")->array[i]));
+  auto next = ExecutionRequest(false);
+  Field(&next, "input") = output;
+  ResponsesExecution resumed(objects), foreign(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 12)));
+  Q4T_CHECK(OutputJson(resumed.Generation().input.items).find("794") !=
+            std::string::npos);
+  Q4T_CHECK(foreign.Prepare(next, Config(), Access("client:other"), 12)
+                .http_status == 400);
   return true;
 }
 

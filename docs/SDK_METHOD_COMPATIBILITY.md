@@ -1170,7 +1170,9 @@ rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有
 `compact_client.py` 与 `program_client.py`，在 SDK 解码后显式用 `CompactWindow.model_validate(data, strict=True)`。
 [四版同步与异步对照](evidence/serve-compact-tools-20261220/README.md)核对了 1,728 组工具历史及实际发送的续接正文，
 覆盖标准和 beta 压缩、带图函数结果、自定义工具文件、程序及搜索。使用 rev794 时需要单独取源码。
-[自定义工具的原生压缩限制](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/976)另行验收。本组未做新模型续答，Node 官方基础调用仍按下方记录使用。
+自定义工具回合改取 [#976 的服务和配套 Python 模块](evidence/serve-compact-retained-20261220/README.md)。
+标准和 beta 均已验证文件保留及真实续答。回填用 `to_dict()` 保留状态字段的缺省。
+rev794 仍可能拒绝该历史，请沿用原上下文。Node 官方基础调用仍按下方记录使用。
 
 独立 Responses 压缩可以通过标准入口或带 `?beta=true` 的 Beta 入口调用。将返回的 `output` 按原顺序作为同一客户下一次请求的 `input`，六版 SDK 都能读回发行号。较旧 SDK 缺少资源方法时，回执记录实际使用的公开 HTTP 方法。 [六版实机回执](evidence/serve-sdk-routes-20261126/compact-six-sdk-20261130.json)
 

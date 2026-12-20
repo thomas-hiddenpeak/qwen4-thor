@@ -78,6 +78,27 @@ class CompactReader(unittest.TestCase):
                 with self.subTest(item=item["type"], field=field), self.assertRaises(ValidationError):
                     CompactWindow.model_validate(self.window([owner, *invalid]), strict=True)
 
+    def test_custom_input_projection_requires_a_consistent_native_window(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        call = dict(type="custom_tool_call", id="cc", call_id="c", name="read", input="rev")
+        result = dict(type="custom_tool_call_output", id="co", call_id="c", output=[
+            dict(type="input_file", filename="rev.txt", file_data="data:text/plain;base64,Nzk0")])
+        seal = dict(type="compaction", id="cmp_x", encrypted_content="q4tc1:cmp_x:q4t1:example")
+        for items in ([call, seal], [call, result, seal],
+                      [dict(call, status="completed"), dict(result, status="completed"), seal]):
+            raw = self.window(items)
+            self.assertEqual(CompactWindow.model_validate(raw, strict=True).to_dict(), raw)
+        for bad in ([call], [call, result], [call, dict(seal, id="other")],
+                    [call, dict(result, status="completed"), seal],
+                    [dict(call, status="completed"), result, seal],
+                    [dict(call, status=None), seal], [call, dict(result, status="unknown"), seal],
+                    [call, dict(result, call_id="other"), seal],
+                    [call, result, dict(result, id="twice"), seal]):
+            with self.subTest(bad=bad), self.assertRaises(ValidationError):
+                CompactWindow.model_validate(self.window(bad), strict=True)
+
     def test_compact_program_and_discovery_are_typed(self):
         from pydantic import ValidationError
         from tools.serve_responses.compact_client import CompactWindow

@@ -15,8 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#976 原生自定义工具历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/976) | A07、Q01。复现规范化状态进入压缩、保留与续接后的行为，保留错误和归属保护。旧服务保留原上下文，避免重发工具 | L2 约 1 至 3 小时。当前源码原生定向测试与有界业务，设备包不动 |
-| 核对 Node 压缩后继续工具回合 | A07、A12、Q01。对照 Python 同组场景，核实标准与 beta 窗口的类型、关联和实际发送方式。异常时保留上次确认的上下文，避免重复执行 | L1 约 1 至 2 小时。复用 SDK、TypeScript 和已存业务记录。服务端持久状态变更另走 L2 |
+| [#975 Node 压缩后继续工具回合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975) | A07、A12、Q01。对照 Python 同组场景，核实标准与 beta 窗口的类型、关联和实际发送方式。异常时保留上次确认的上下文，避免重复执行 | L1 约 1 至 2 小时。复用 SDK、TypeScript 和已存业务记录。服务端持久状态变更另走 L2 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -94,7 +93,7 @@
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
 | 两轮查询真实项目资料 | 取[同版源码示例](evidence/serve-project-beta-20261220/README.md)与读写器。同步 Python 可选 beta，保留整个操作目录。异步 Python 和 Node 的[断线、取消与续读](evidence/serve-beta-async-20261220/README.md)另有实测 |
-| 压缩后回填工具结果 | Python 用[同提交的两个类型模块](evidence/serve-compact-tools-20261220/README.md)。rev794 自带旧版，八文件独立包不含这两个模块 |
+| 压缩后回填工具结果 | Python 用[同提交的两个类型模块](evidence/serve-compact-tools-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包不含这两个模块 |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
 | 已验源码，设备尚未更新 | [历史媒体与工具组合、工作区归约和 Batch](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本轮协作与接续)以及[存储、资源与写入保护](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本组交付与下一次发行)按对应依赖部署。不要把主线源码的验收当作 rev794 的保证 |
 
@@ -129,7 +128,7 @@ python3 -IB tools/ci/release_capacity.py \
 
 ### 随包差异的核对
 
-[#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 将 18 条待发行记录按历史消息、工具与视频、程序结果重放、Batch 输入、策略与配额恢复、贪心解码和语音引用分组。#931 和 #933 共用一份回执，验收时仍要分别检查。上传取消后查回纳入原文件组。
+沿用 [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 的映射，19 条待发行记录按历史消息、工具与视频、程序结果重放、Batch 输入、策略与配额恢复、贪心解码、语音引用和自定义工具压缩分组。#931 和 #933 共用一份回执，验收时仍要分别检查。上传取消后查回纳入原文件组。
 交接、来源清单和默认双包核对共用[同一映射](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。回退旧版工具时人工逐项对照原始回执。对现有部署只查依赖的场景，独立客户端和项目示例按各自渠道验收。
 
 签封后、登记前，用[只读核对工具](../tools/ci/release_conditions.py)将当前队列与两包证据对齐。
@@ -224,6 +223,8 @@ Chat 输出解析器会直接编译生产解析代码和已有的 19 个 JSON、
 `inputs` 与 `artifacts` 均是仓库相对路径到 SHA-256 的映射，记录直接源码、
 相关构建和传递依赖、测试、原始结果及核对脚本。已删除的输入使用字符串 `deleted`。
 `verify` 指向可在 CPU 上复核原始结果的脚本。L2 另附 `device.kind` 和
-`device.record`，普通 GPU 使用 `gpu-lease` 原始完成记录；纯主机及专门的
-冷启动场景使用 `thor-host` 的 `arch`、`model` 身份和独立核对真实业务的脚本。
+`device.record`。普通 GPU 使用 `gpu-lease` 原始完成记录。启动验收时给
+`gpu_exclusive.py` 加 `--compute-backend nvml --nvml-session`，以便
+[合并检查](../tools/ci/check_change.py)核对采样次数和工作进程回收。默认逐次采样缺少这份回执。
+纯主机及专门的冷启动场景使用 `thor-host` 的 `arch`、`model` 身份和独立核对真实业务的脚本。
 回执的 `level` 取 1 或 2。所列证据失配、原测试为空或校验器失败均阻止相关合并。
