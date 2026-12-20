@@ -497,3 +497,77 @@ async def read_vector_activity_async(client, target: str) -> dict:
     """Async variant. A failed lookup never authorizes another search."""
     reply, expected = _activity_read(client, target)
     return _activity(await reply, expected)
+
+
+_CONTAINER_ID = re.compile(r'cntr_[0-9a-f]{32}')
+
+
+class _ContainerScan:
+    def __init__(self, container_id, max_pages):
+        if not isinstance(container_id, str) or not _CONTAINER_ID.fullmatch(container_id):
+            raise ValueError('Expected an original native container ID')
+        if not _batch_count(max_pages, 1000) or not max_pages:
+            raise ValueError('Expected a budget of 1 to 1000 pages')
+        self.target = container_id
+        self.seen = set()
+        self.previous = None
+
+    def request(self, client):
+        # Container detail and file reads touch the idle timer. Only the
+        # collection is an observation. Never follow a server-provided URL.
+        params = {'limit': 100, 'order': 'desc'}
+        if self.previous:
+            params['after'] = self.previous[1]
+        options = dict(headers={'X-Stainless-Raw-Response': 'true'}, params=params,
+                       max_retries=0, follow_redirects=False)
+        return _single_request_client(client).get('/containers', cast_to=object, options=options)
+
+    def accept(self, result):
+        page = _read_object(result)
+        rows, more = page.get('data'), page.get('has_more')
+        if (page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > 100
+                or not isinstance(more, bool) or not rows and (more or self.previous)):
+            raise ValueError('Unexpected container list')
+        found = None
+        for row in rows:
+            if not isinstance(row, dict) or row.get('object') != 'container':
+                raise ValueError('Unexpected container object')
+            key, status = row.get('id'), row.get('status')
+            created, active = row.get('created_at'), row.get('last_active_at')
+            if (not isinstance(key, str) or not _CONTAINER_ID.fullmatch(key)
+                    or key in self.seen or status not in ('running', 'expired')
+                    or not _batch_count(created) or not _batch_count(active)
+                    or not 0 < created <= active):
+                raise ValueError('Unexpected container identity or activity')
+            if self.previous and (created, key) >= self.previous:
+                raise ValueError('Container page out of order')
+            self.previous = (created, key)
+            self.seen.add(key)
+            if key == self.target:
+                found = dict(id=key, state=status, created_at=created, last_active_at=active)
+        if (page.get('first_id') != (rows[0]['id'] if rows else '')
+                or page.get('last_id') != (rows[-1]['id'] if rows else '')):
+            raise ValueError('Unexpected container cursor')
+        if found is not None or more:
+            return found
+        return dict(id=self.target, state='not_seen')
+
+
+def read_container_visibility(client, container_id: str, *, max_pages: int = 10) -> dict:
+    """Look for a known ID without touching it. Absence cannot confirm deletion."""
+    scan = _ContainerScan(container_id, max_pages)
+    for _ in range(max_pages):
+        result = scan.accept(scan.request(client))
+        if result is not None:
+            return result
+    raise ValueError('Container lookup exceeded the page budget')
+
+
+async def read_container_visibility_async(client, container_id: str, *, max_pages: int = 10) -> dict:
+    """Async list-only observation. No automatic retries or detail reads."""
+    scan = _ContainerScan(container_id, max_pages)
+    for _ in range(max_pages):
+        result = scan.accept(await scan.request(client))
+        if result is not None:
+            return result
+    raise ValueError('Container lookup exceeded the page budget')

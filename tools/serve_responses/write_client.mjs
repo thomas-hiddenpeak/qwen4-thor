@@ -408,3 +408,44 @@ export async function readVectorActivity(client, target, {signal} = {}) {
   }
   return {id, status, last_active_at, expires_at};
 }
+
+const nativeContainer = id => typeof id === 'string' && /^cntr_[0-9a-f]{32}$/.test(id);
+
+/** A collection read does not extend the workspace lifetime. Never infer deletion. */
+export async function readContainerVisibility(client, containerId, {maxPages = 10, signal} = {}) {
+  if (!nativeContainer(containerId)) throw new TypeError('Expected an original native container ID');
+  if (!count(maxPages, 1000) || !maxPages) throw new TypeError('Expected a budget of 1 to 1000 pages');
+  const seen = new Set();
+  let previous;
+  for (let i = 0; i < maxPages; ++i) {
+    const query = {limit:100, order:'desc'};
+    if (previous) query.after = previous.id;
+    const wire = await singleRequestClient(client).get('/containers', {
+      query, signal, maxRetries:0, fetchOptions:{redirect:'error'},
+    }).asResponse();
+    const page = await parseObject(wire);
+    const {data:rows, has_more:more} = page;
+    if (page.object !== 'list' || !Array.isArray(rows) || rows.length > 100 ||
+        typeof more !== 'boolean' || (!rows.length && (more || previous)))
+      throw new TypeError('Unexpected container list');
+    let found;
+    for (const row of rows) {
+      if (!record(row) || row.object !== 'container') throw new TypeError('Unexpected container object');
+      const {id, status, created_at, last_active_at} = row;
+      if (!nativeContainer(id) || seen.has(id) || !['running','expired'].includes(status) ||
+          !count(created_at) || !created_at || !count(last_active_at) || last_active_at < created_at)
+        throw new TypeError('Unexpected container identity or activity');
+      if (previous && (created_at > previous.created_at ||
+          (created_at === previous.created_at && id >= previous.id)))
+        throw new TypeError('Container page out of order');
+      previous = row;
+      seen.add(id);
+      if (id === containerId) found = {id, state:status, created_at, last_active_at};
+    }
+    if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))
+      throw new TypeError('Unexpected container cursor');
+    if (found) return found;
+    if (!more) return {id:containerId, state:'not_seen'};
+  }
+  throw new TypeError('Container lookup exceeded the page budget');
+}

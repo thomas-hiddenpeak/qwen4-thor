@@ -38142,6 +38142,21 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_container_observation": {
+          "issue": 1035,
+          "level": 1,
+          "source_base": "c00210e9948f982132d8364a7101e3611a68d825",
+          "evidence": "evidence/serve-container-observation-20261220/README.md",
+          "receipt": "evidence/serve-container-observation-20261220/change-validation.json",
+          "source_files": "evidence/serve-container-observation-20261220/helpers.json",
+          "sdk_versions": 6,
+          "sdk_and_auth_modes": 18,
+          "observations": 882,
+          "requires": "Same tenant and known container ID. List only. Absence cannot confirm deletion or authorize another write.",
+          "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_upload_receipt": {
           "issue": 1027,
           "level": 1,

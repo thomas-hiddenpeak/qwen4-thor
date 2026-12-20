@@ -96,3 +96,13 @@ export declare function readVectorActivity(
   last_active_at: number;
   expires_at: number | null;
 }>;
+
+/** List by ID without touching the idle timer. not_seen does not prove deletion. */
+export declare function readContainerVisibility(
+  client: {withOptions(...args: never[]): unknown},
+  containerId: string,
+  options?: {maxPages?: number; signal?: AbortSignal},
+): Promise<
+  | {id: string; state: 'not_seen'}
+  | {id: string; state: 'running' | 'expired'; created_at: number; last_active_at: number}
+>;

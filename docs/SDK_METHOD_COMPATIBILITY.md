@@ -115,9 +115,9 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用[同一提交的三个文件](evidence/serve-upload-receipt-client-20261220/helpers.json)。
+使用[同一提交的三个文件](evidence/serve-container-observation-20261220/helpers.json)。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
-核对传输编码、长度、UTF-8 及重复字段。Node 的 Batch、Upload 和向量库整数校验需要支持
+核对传输编码、长度、UTF-8 及重复字段。Node 的 Batch、Upload、容器和向量库整数校验需要支持
 `context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
 
 ### 单次发送后如何核实结果
@@ -158,7 +158,7 @@ rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk
 [实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。[六版 SDK 取消后查回](evidence/serve-upload-cancel-lookup-20261219/README.md)对应
 `newer_cancelled_upload_evidence`。限定于验证过的新版原生存储和入口，Python 为同步调用。
 
-从[同一提交的写入助手](evidence/serve-upload-receipt-client-20261220/README.md)导入。使用原客户端、创建键和当时发出的 JSON。
+从[写入助手](evidence/serve-container-observation-20261220/helpers.json)导入，查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
 `capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
 仅在创建响应丢失且未获 ID 时，显式传入 Python 的 `None` 或 Node 的 `null`。
 以下示例核实取消状态。传入原客户端，助手内部创建一次性副本。
@@ -1461,6 +1461,21 @@ rev794 仍需调用方在提交前检查原始数字。
 **检查容器是否仍在**　用 `containers.list` 分页并核对原 ID，同名容器可以有多个。
 对活跃容器调用 `containers.retrieve`、列出容器内文件或读取文件也会刷新活动时间。
 为让闲置工作区按时过期，避免用这些接口做周期探测。过期后仍能看到容器元数据，不能据此推断文件可用。
+
+已知原生容器 ID 时，可从完整源码使用[列表查询助手](evidence/serve-container-observation-20261220/README.md)。
+传入原租户的 SDK 客户端。每页最多 100 条，默认查 10 页，可选 1 到 1000 页。助手逐页检查原始回包、顺序和游标，单次读取不重发或跳转。
+
+```python
+from tools.serve_responses.write_client import read_container_visibility
+
+result = read_container_visibility(client, container_id, max_pages=10)
+```
+
+异步 Python 使用同模块的 `await read_container_visibility_async(client, container_id)`。
+Node 从 `tools/serve_responses/write_client.mjs` 导入，调用 `await readContainerVisibility(client, containerId, {maxPages: 10})`。
+`state` 为 `running` 或 `expired` 时一并返回 `created_at` 和 `last_active_at`。
+`not_seen` 只说明此次翻页未找到该 ID，无法确认删除。分页期间容器可能变化。预算耗尽或读取失败会抛错。
+创建响应丢失且没有原 ID、文件写入结果未知时，保留未决操作，避免凭名称推断成功或重发。
 
 四版 Python 与两版 Node 的容器及文件资源方法均支持创建、列表、查询、文件下载和删除。对文件分页使用 Python 的 `get_next_page()` 或 Node 的 `getNextPage()`。Thor CPU 验证使用原生 TLS、生产 C++ 处理器和持久对象存储。每版实际下载同一份 5,960 字节的项目发行回执，另一客户端访问容器及其文件内容均得到 404。 [逐请求记录](evidence/serve-container-sdk-lifecycle-20261128/requests.json)
 
