@@ -44,8 +44,18 @@ class ImpactTests(unittest.TestCase):
                     self.assertEqual(env['Q4T_NODE_SDK_DIR'], str(self.root))
 
     def test_handoff_check_follows_release_inputs(self):
+        from tools.ci.client_handoff import FILES, GOALS
         for name in gate.HANDOFF_INPUTS | {'docs/evidence/some-release/issued.json'}:
             self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])
+        for name in FILES:
+            self.assertIn(gate.HANDOFF_CHECK, gate.select([name], self.root)[0])
+        self.write(GOALS, json.dumps(dict(execution_queue=dict(
+            chat_responses_client_handoff=dict(reader_delivery='evidence/current/README.md'),
+            chat_responses_client_handoff_previous=dict(reader_delivery='evidence/previous/README.md')))))
+        for entry in ('current', 'previous', 'current-old', 'unrelated'):
+            for filename in ('README.md', 'readback.json', 'change-validation.json'):
+                activated = gate.handoff_affected([f'docs/evidence/{entry}/{filename}'], self.root)
+                self.assertEqual(activated, entry in ('current', 'previous'))
         self.assertNotIn(gate.HANDOFF_CHECK, gate.select(['docs/evidence/old/trace.json'])[0])
 
     def test_link_review_selects_candidate_and_keeps_original_failure(self):
@@ -61,7 +71,7 @@ class ImpactTests(unittest.TestCase):
         self.write('tools/examples/test_chat_client.py', '')
         paths = ['tools/examples/chat_client.py', 'src/runtime/scheduler.cpp']
         jobs, _, needs = gate.select(paths, self.root)
-        self.assertCountEqual(jobs, [gate.unit_for('tools/examples/test_chat_client.py'),
+        self.assertCountEqual(jobs, [gate.HANDOFF_CHECK, gate.unit_for('tools/examples/test_chat_client.py'),
                                      gate.unit_for('tools/examples/test_project_query.py'),
                                      gate.unit_for('tools/examples/test_tool_recovery.py'),
                                      gate.unit_for('tools/examples/test_response_project_receipt.py'),

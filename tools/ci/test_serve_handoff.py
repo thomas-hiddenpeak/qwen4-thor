@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from tools.ci import serve_handoff as handoff
+from tools.ci import client_handoff, serve_handoff as handoff
 
 
 class ServeHandoffTest(unittest.TestCase):
@@ -65,6 +65,8 @@ class ServeHandoffTest(unittest.TestCase):
         self.commit()
         self.write(handoff.STATUS, '默认 rev100')
         result = handoff.snapshot(self.root, first, check=True)
+        self.assertIsNone(result['standalone_client'])
+        self.assertIn('旧快照', handoff.job_summary(result))
         self.assertEqual(result['remaining'], {'R08': ['hard bound']})
         self.assertFalse(result['installed_checked'])
         self.assertIsNone(result['long_run'])
@@ -73,6 +75,99 @@ class ServeHandoffTest(unittest.TestCase):
         self.assertIn('rev12', current['summary_warning'])
         with self.assertRaisesRegex(ValueError, 'rev12'):
             handoff.snapshot(self.root, 'HEAD', check=True)
+
+    def clients(self):
+        def store(path, value):
+            text = json.dumps(value)
+            self.write(path, text)
+            return hashlib.sha256(text.encode()).hexdigest()
+
+        self.write('tools/ci/client_handoff.py', '# supported')
+        previous = None
+        for name in ('previous', 'current'):
+            files = {path: store(path, [name, path]) for path in client_handoff.FILES}
+            guide = f'evidence/{name}/README.md'
+            digest = hashlib.sha256(name.encode()).hexdigest()
+            row = dict(reader_delivery=guide, sha256=digest, package=client_handoff.PACKAGE,
+                       state='source_and_standalone_verified')
+            proof = dict(files=files, final_archive_sha256=digest)
+            receipt = dict(inputs=files.copy(), artifacts={})
+            if previous:
+                row.update(prior_reader_delivery=previous['reader_delivery'], prior_sha256=previous['sha256'])
+                proof['previous_archive_sha256'] = previous['sha256']
+                receipt['inputs'][readback] = last
+            stage = f'docs/evidence/{name}/'
+            readback = stage + 'readback.json'
+            last = store(readback, proof)
+            receipt['artifacts'][readback] = last
+            receipt['artifacts']['docs/' + guide] = store('docs/' + guide, name)
+            store(stage + 'change-validation.json', receipt)
+            previous = row
+            key = 'chat_responses_client_handoff' + ('_previous' if name == 'previous' else '')
+            self.queue[key] = row
+        return self.commit()
+
+    def test_client_handoff_uses_selected_tree_and_static_job_summary(self):
+        commit = self.clients()
+        self.write(client_handoff.FILES[-1], 'uncommitted candidate')
+        self.write('docs/evidence/previous/readback.json', 'uncommitted archive')
+        view = handoff.snapshot(self.root, commit, check=True)
+        pair = view['standalone_client']
+        self.assertFalse(pair['archives_checked'])
+        self.assertEqual(pair['files'], 8)
+        self.assertEqual(pair['package'], client_handoff.PACKAGE)
+        summary = handoff.job_summary(view)
+        output = StringIO()
+        with redirect_stdout(output):
+            handoff.describe(view)
+        for name in ('current', 'previous'):
+            digest = hashlib.sha256(name.encode()).hexdigest()
+            guide = f'docs/evidence/{name}/README.md'
+            self.assertEqual(pair[name], dict(sha256=digest, guide=guide))
+            self.assertIn(guide, output.getvalue())
+            self.assertIn(digest[:12], output.getvalue())
+            self.assertIn(digest[:12], summary)
+            self.assertNotIn(guide, summary)
+        self.assertIn('未读取独立包实物', summary)
+        self.assertFalse((self.root / 'build').exists())
+        with self.assertRaisesRegex(ValueError, 'proof|sources'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+
+    def test_client_handoff_rejects_previous_pointer_and_receipt_drift(self):
+        self.clients()
+        current = self.queue['chat_responses_client_handoff']
+        for name, value in [('prior_sha256', 'a' * 64), ('prior_reader_delivery', 'evidence/wrong/README.md')]:
+            original = current[name]
+            current[name] = value
+            with self.assertRaisesRegex(ValueError, 'rollback'):
+                handoff.snapshot(self.root, self.commit(), check=True)
+            current[name] = original
+        receipt = 'docs/evidence/current/change-validation.json'
+        data = json.loads((self.root / receipt).read_text())
+        data['inputs']['docs/evidence/previous/readback.json'] = 'b' * 64
+        self.write(receipt, json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+
+    def test_client_handoff_rejects_only_previous_artifact_change(self):
+        self.clients()
+        self.write('docs/evidence/previous/README.md', 'unrelated version')
+        with self.assertRaisesRegex(ValueError, 'proof'):
+            handoff.snapshot(self.root, self.commit(), check=True)
+
+    def test_client_handoff_rejects_wrong_prior_in_rehashed_readback(self):
+        self.clients()
+        readback = 'docs/evidence/current/readback.json'
+        receipt = 'docs/evidence/current/change-validation.json'
+        proof = json.loads((self.root / readback).read_text())
+        proof['previous_archive_sha256'] = 'd' * 64
+        text = json.dumps(proof)
+        self.write(readback, text)
+        data = json.loads((self.root / receipt).read_text())
+        data['artifacts'][readback] = hashlib.sha256(text.encode()).hexdigest()
+        self.write(receipt, json.dumps(data))
+        with self.assertRaisesRegex(ValueError, 'rollback'):
+            handoff.snapshot(self.root, self.commit(), check=True)
 
     def test_next_release_conditions_are_visible_even_without_pending_packages(self):
         self.queue['conditional_deployment_blockers'] = []

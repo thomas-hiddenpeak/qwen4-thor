@@ -79,33 +79,9 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-deferred-mcp-20261220/README.md) `180773aa8869` 核对延迟加载 MCP 的激活顺序和发现结果。升级和回退时保留每个在途任务的签发版本。
-回退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时另查目录生效顺序和搜索结果。该版核对 Responses 的 MCP 工具声明、准入与审批策略。
-回退到 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 时由应用另查 MCP 声明。该版核对显式任务标签、保存和后台选项。
-回退到 [`8758cc57df03`](evidence/serve-response-tools-echo-20261220/README.md) 时由应用另查上述三项。该版在交付工具前核对函数和自定义工具的回显。
-回退到 [`547eb39869f8`](evidence/serve-response-action-refusal-20261220/README.md) 时另查函数及自定义工具声明。该版会核对主助手拒答和明确终答。
-回退到 [`49cd3d552bcc`](evidence/serve-response-resume-input-20261220/README.md) 时应用另查上述冲突。该版在续读前核对原输入与生成选项。项目查询的回答检查需采用当前完整源码。
-回退到 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 时应用自行核对原输入和选项。该版可区分已存 Chat 的必填正文缺失和显式空值。已登记 rev794 仍须使用唯一完成 ID。
-回退到 [`2f7e96524458`](evidence/serve-implicit-targets-20261220/README.md) 时应用先核实原始正文。该版查回追加结果时，会在自动匹配前检查此前的调用键与父程序。
-回退到 [`cc4162a9b158`](evidence/serve-call-history-20261220/README.md) 时由应用核对追加页内的歧义。该版核对新动作与可见历史的调用 ID。
-回退到 [`0665e2462fe0`](evidence/serve-structured-dispatch-20261220/README.md) 时应用自行核对跨轮调用键。该版仍检查结构化终态、待处理动作和其他输出。
-回退到 [`7de5ebd670d9`](evidence/serve-compact-replay-20261220/README.md) 时应用自行核对整批输出。以上各版均在 Node 续接前拒绝带内部状态的自定义调用和结果。
-回退到 [`2529b55afa00`](evidence/serve-node-compact-history-20261220/README.md) 时另查自定义工具的内部状态。该版可核对网页图片与旧式命令。
-再退到 [`4dd3b90b4dec`](evidence/serve-node-compact-tools-20261220/README.md) 时，旧式命令保留原上下文，网页结果另核来源与尺寸。
-上述版本及 [`23f93f8babc8`](evidence/serve-sse-wire-20261220/README.md) 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
-旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。这些版本的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
-更早的 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 还要手动核对状态、媒体类型、分段标记和 JSON 原文。
-更早的 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，使用该版时需改用静态 API Key。
-两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。
-两版均核对中断前的命令片段、解释器输入和历史结果。
-两版均核对命令归属，区分[过程更新与结构化回答](evidence/serve-structured-phase-20261219/README.md)，
-可按原记录[核对会话追加回执](evidence/serve-original-result-recovery-20261219/README.md)，
-保留[中断前后的 MCP 与托管工具结果核对](evidence/serve-mcp-interrupted-20261219/README.md)、
-保留[失败前已见消息](evidence/serve-failed-messages-20261219/README.md)、
-[中断工具回执](evidence/serve-interrupted-call-20261219/README.md)、[进度断点续流检查](evidence/serve-responses-progress-20261219/README.md)与 [Chat 工具名称绑定](evidence/serve-chat-tool-name-20261219/README.md)。
+**交接客户端**　用 `python3 -IB tools/ci/serve_handoff.py --check` 查看两版摘要和说明。按[取包与核验步骤](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)确认实物。
+在途任务保留签发版本。按[旧包摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)复核当时的限制。项目查询和单次写入助手另取同一提交的源码。
 [Chat 断流后按原键查回](evidence/serve-chat-stream-prefixes-20261220/README.md)已核对 6 组流的恢复边界。两组有实机原键查询记录，另四组为离线重建。
-沿用[上版 Responses](evidence/serve-sdk-beta-recovery-20261219/README.md) 的 beta 查回、按 ID 查询、单次取消和按游标续流。
-单次写入助手另取同提交源码。六版 SDK 通过 L1，未改动设备 rev794 或主备包。本地核验包摘要约 1 分钟。
 
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|

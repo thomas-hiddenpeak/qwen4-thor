@@ -4,23 +4,28 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
-回退至 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时另查目录生效顺序、发现目标和同名策略。该版在移交 MCP 审批或回执前核对原声明。保留每轮提交的工具和审批提案，冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。
-回退至 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 时由应用另查 MCP 声明。该版在交出 Responses 工具或回答前核对原请求显式给出的 `metadata`、`store` 和 `background`。
-三者显式为 `null` 时分别按空对象、开启和关闭核对。普通读取只比对提供的选项。按键查回仍需完整原请求，省略的选项也按缺省值检查。
-首个回包就有冲突时，不能将其中的 ID 当作已经确认的任务。续流保留上次已确认的游标，先核对原请求和操作记录。
-回退到 [`8758cc57df03`](evidence/serve-response-tools-echo-20261220/README.md) 时应用须另查这三项。该版会核对显式提交的函数、自定义工具及回包声明。
-回退至 [`547eb39869f8`](evidence/serve-response-action-refusal-20261220/README.md) 时应用须另查声明。该版会核对拒答与明确终答。
-回退至 [`49cd3d552bcc`](evidence/serve-response-resume-input-20261220/README.md) 时，应用自行核对这些冲突。该版在续读前核对原输入、工具回填和生成选项。在途任务保留签发检查点的版本。
-沿用 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 的已存 Chat 正文检查，恢复时核对原请求是否允许省略正文。
-该包支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check`，查看当前和回退版本的摘要前缀与说明路径。
+追加 `--json` 可读 `standalone_client` 中的完整摘要。交接命令只核对提交记录，收到的文件还需[验包](#生成与复核独立包)。
+
+| 场景 | 操作 |
+|---|---|
+| 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
+| 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
+| 回退 | 用所选版本对应的提交验包。回退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时，应用须另查 MCP 目录生效顺序、发现目标和同名策略。 |
+
+**移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
+发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
+最后三项显式为 `null` 时分别按空对象、开启和关闭核对。普通读取只检查提供的选项，按键查回仍需完整原请求，省略的选项按缺省值检查。
+首个回包有冲突时，不要使用未经确认的 ID。恢复已存 Chat 时也要核对原请求是否允许省略正文。
+
+**历史与原始响应**　支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
 解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
-新版 [Node 读取器](evidence/serve-compact-replay-20261220/README.md)在续接前拒绝带 `status` 的自定义调用与结果。
-旧 HTTP 存档可单独交给 `inspectCompactArchive` 核对。回退至 `2529b55afa00` 后应用要自行拒绝这类字段。
-再回退到 `4dd3b90b4dec` 时，请另核网页结果。遇到只有 `id` 的旧式命令结果，保留原上下文。
-上述独立包的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+Node 续接前拒绝带 `status` 的自定义调用与结果。旧 HTTP 存档可以交给 `inspectCompactArchive` 核对。
+遇到只有 `id` 的旧式命令结果，保留原上下文。
+
+独立包的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，
@@ -31,22 +36,9 @@ UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额
 两轮项目资料查询使用同一提交的示例和读取器。首轮 HTTP 响应不合规时不执行工具。
 回答流异常时保留操作目录，示例会按已确认的 ID 或原键恢复，避免重复查询项目记录。
 
-回退到 `5a8b05d4b931` 后另查流式事件原文。更早的 `c0d51522cae4` 还需另查 HTTP 状态、媒体类型、分段标记和 JSON 原文。
-以上四包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
+独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
 原操作的状态，不要直接重发。调用方原客户端的认证刷新策略不变。SDK 内部接口变化后需复验。
-使用更早的 `c4c7f2924e38` 时用静态 API Key，工作负载身份可能重发。以上五版均可在
-[会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件，均在[工具发现后中断](#托管检索或执行已返回后发生中断)时核对原声明、调用与结果。
-沿用 `abf5ea204622` 的[命令和补丁原件核对](#会话追加查回与原结果)。
-保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
-保留 `3d1bd144a411` 的[托管命令结果归属检查](#托管命令结果的归属)。
-沿用 `259d2e7fea06` 的[结构化回答与过程消息](#结构化回答与过程消息)检查。
-保留 `f4366c62ec53` 的[会话追加查回与原结果核对](#会话追加查回与原结果)。
-沿用 `9e8691156593` 的[整轮中断后的 MCP 对账](#整轮中断后的-mcp-对账)及[托管工具记录核对](#托管检索或执行已返回后发生中断)。
-沿用 `b0ac63a4f440` 的 [Responses 失败前消息核对](#已收到文字后响应失败)，
-保留 `8f15aaca9f96` 的[非成功终态工具检查](#失败或截断时核对已见调用)。
-保留 `209f4f43c681` 的 [Responses 续流输出核对](#responses-的-beta-恢复与断点续读)
-和 `fcc4d7cfffaf` 的 [Chat 流式工具名称检查](#chat-流式工具的名称绑定)。可配合 rev794 使用。
 
 rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输文件和类型声明均来自
 `9d895dd79`。使用本页新版能力时，应用应[单独取包](#生成与复核独立包)并保留相对目录，
@@ -59,7 +51,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[独立包](evidence/serve-deferred-mcp-20261220/README.md) `180773aa8869` 的读取器。
+现版示例配合[独立包](evidence/serve-deferred-mcp-20261220/README.md)的读取器。
 交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
@@ -83,28 +75,16 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
 示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
-[Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
+[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 按原键查回时只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
 六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
 可配合 rev794 使用。设备主备包与 Chat、Responses 独立包均未变。回退到 `20f793f7d67a` 时改用静态密钥，并另行核验原文。
 
-独立包 `01ffa746ff19` 统一检查[会话引用回执的 29 类公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)，包括内建工具、消息标注和推理记录的嵌套字段。保留可扩展的工具参数、媒体脱敏和调用绑定。可配合 rev794 使用，设备包未替换。
-
-独立包 `878d1ee655ef` 的[会话追加查回](evidence/serve-conversation-tool-receipts-20261218/README.md)会拒绝直接调用与结果串配、重复答复及 MCP 审批标识不一致。允许只归档结果或先给出显式结果。查回成功不授予工具执行权限。可配合 rev794 使用，设备包未替换。
-
-独立包 `175179841a66` 的 [Chat 读取器](evidence/serve-audio-source-routing-20261218/README.md)核对标签后的音频格式，拒绝将 AAC 或 FLAC 当作 MP3。六版 SDK 的 200 组对照中，120 次误收已修正。可以独立更新读取器。实际解码仍依赖服务端。
-
-独立包 `c27d2eaf93ed` 的 [Assistants 流式读取器](evidence/serve-assistant-file-integrity-20261218/README.md)会拒绝普通正文冒充文件引用、无效文件 ID 和重复标注。旧式空标注必须紧接对应文件标记。允许同一文件在不同位置出现。可配合 rev794 使用，设备包未替换。
-
-独立包 `d2d0161eb736` 的 [Responses 文件检索](evidence/serve-file-search-identity-20261218/README.md)会拒绝无效文件 ID，以及同一响应内对同一文件的冲突命名。隐藏结果时仍核对标记和名称。核查引用是否来自先前命中需要选择 `file_search_call.results`。可配合 rev794 使用，设备包未替换。
-
-独立包 `9dadaf19ed9e` 的 [Chat 历史引用](evidence/serve-chat-citation-history-20261218/README.md)按整包预算校验。生成结果仍限每条消息 4,096 条引用。Node 发送前也计入对象键、预检外层和恢复标记。请求总计最多 65,536 个 JSON 键和值。rev794 设备包未替换。
-
-独立包 `ffe175d965f1` 的 [Chat 元数据写入查回](evidence/serve-sdk-chat-receipts-20261218/README.md)复用普通 Chat 读取规则，检查每个选择项、消息、工具调用、结束原因和用量，并保留原回复顺序。保留完整解包目录。协议错误时原写入可能已生效，保留原键核对目标，不自动补写。可独立配合 rev794，设备随包客户端未改。
-
-独立包 `ade4bd532cc4` 的 [会话追加查回](evidence/serve-sdk-reference-receipts-20261218/README.md)核对引用条目的必填字段、消息、媒体与工具结果。ID 相同但回包残缺时，Python 和 Node 均报告协议错误。首次写入可能已生效。保留原键并检查会话状态，不自动补写。可独立配合 rev794，设备随包客户端未改。
+会话追加查回核对[公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)、调用与结果绑定。Chat 音频需要核对标签后的格式，实际解码依赖服务端。
+文件检索中，核查引用是否来自先前命中需要选择 `file_search_call.results`。Chat 生成结果每条消息最多 4,096 条引用，整个请求最多 65,536 个 JSON 键和值。
+查回成功不授予工具执行权限。协议错误时写入可能已生效，先核对原操作。各项证据见[历史版本和回退记录](HISTORY_CLIENT_HANDOFF_2026-12-20.md)。
 
 ### 单次写入
 
@@ -793,7 +773,7 @@ python3 -IB tools/ci/client_handoff.py --build
 python3 -IB tools/ci/client_handoff.py --check /path/to/q4t-chat-responses-handoff.tar.gz
 ```
 
-[核验工具](../tools/ci/client_handoff.py)默认读取运行时的 HEAD 提交，忽略工作区未提交的修改。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
+[核验工具](../tools/ci/client_handoff.py)默认读取运行时的 HEAD 提交，忽略工作区未提交的修改。若需复核早期包，给命令追加 `--source-commit` 和相应的完整 40 位提交 ID。使用当时将该包登记为当前包的提交，不能把归档摘要当成提交号。该提交须保留独立包交付记录和八文件清单。核对来源时可查看[交付记录](serve-master-goals-v2.json)中的 `execution_queue.chat_responses_client_handoff`。提交、证据或包内容不匹配时停止使用，先确认本次交接的提交和用途。
 
 生成沿用 Git 归档和 gzip，写入 `build/clients/<sha256>/`，不会覆盖冲突文件。只读校验不解包到磁盘。验证通过后，将包解压到新的应用目录并保留相对路径。Python 和 Node 的 Chat 入口在 `tools/examples/chat_client.py` 和 `tools/examples/js/chat_client.mjs`。Responses 入口在 `tools/serve_responses/stream_client.py` 和 `stream_client.mjs`，附 TypeScript 声明。包中还包括许可证和两个传输模块。官方 SDK 由应用提供，Python 的 `tool_recovery.py` 随项目源码维护。核验无需模型、设备登记或网络服务。
 
