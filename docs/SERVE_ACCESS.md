@@ -294,6 +294,59 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 核对合成音频与转录结果
+
+需要把合成音频交给转录时，先等合成结果通过检查。下面两种写法任选一种。
+在仓库根目录使用已连接到目标服务的 `client`。示例模型和音色需已在服务端配置。
+每一步单独计量，任一步失败都不能自动从头重跑。
+
+```python
+from tools.serve_audio.client import create_speech, create_transcription
+
+clip = create_speech(client, {
+    "model": "qwen3-tts-12hz-1.7b-customvoice", "voice": "serena",
+    "input": "你好，会议下午三点开始。", "response_format": "wav", "stream_format": "sse", "speed": 1.0,
+})
+result = create_transcription(client, {
+    "model": "qwen3-asr-0.6b", "response_format": "json", "file": ("speech.wav", clip["audio"], "audio/wav"),
+})
+print(result["text"])
+```
+
+```js
+import {createSpeech, createTranscription} from './tools/serve_audio/client.mjs';
+
+const clip = await createSpeech(client, {
+  model: 'qwen3-tts-12hz-1.7b-customvoice', voice: 'serena',
+  input: '你好，会议下午三点开始。', response_format: 'wav', stream_format: 'sse', speed: 1,
+});
+const result = await createTranscription(client, {
+  model: 'qwen3-asr-0.6b', response_format: 'json', file: new File([clip.audio], 'speech.wav', {type: 'audio/wav'}),
+});
+console.log(result.text);
+```
+
+从同一份源码获取 [Python](../tools/serve_audio/client.py) 或 [Node](../tools/serve_audio/client.mjs)
+及同语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留目录结构。
+Node 使用 22 或更新版本，TypeScript 另取[类型声明](../tools/serve_audio/client.d.mts)。
+传入官方 SDK 的请求字段。Python 异步函数在原名后加 `_async` 并使用 `await`。
+翻译用 `create_translation` 或 `createTranslation`，指定服务登记的翻译模型及原音频文件。
+
+| 请求 | 成功后取得的结果 |
+|---|---|
+| 合成 | `audio` 是字节，`usage` 来自 `speech.audio.done`。普通二进制回包没有终态用量，该字段为空 |
+| 转录 | 默认 JSON 返回 `text` 和用量。流式请求返回核对过增量的 `transcript.text.done`，即使请求的格式为 `text`。双人语音按分段 ID 比对，允许时间重叠 |
+| 转录或翻译 | 非流式 `text`、`srt`、`vtt` 返回字符串。静音可得到空文本或无字幕条目的结果。翻译不使用转录流 |
+
+普通转录的 `verbose_json` 默认返回分段。各段用单空格连接须还原正文。只申请词时间戳时不要求分段，
+纯标点可没有词。普通分段、词和字幕各按时间先后排列，字幕结束时间最晚为 600 秒。
+请求 `logprobs` 时，有正文也须有概率记录。`bytes` 的每一项须为 0 至 255 的整数。
+
+助手在内存中汇集完整响应，所需空间随录音和正文增长。按业务限制录音时长、输出大小及同时在途的请求数。
+HTTP、编码、用量或终态异常时，保留原请求及已知结果，停止后续写入。没有按键找回这三类原结果的接口。
+[回放记录](evidence/serve-audio-results-20261221/README.md)列出各格式的检查边界。
+音频格式检查无法证明每个样本都存在，也不能评价听感和识别准确性。
+
 ### 核对多条提示的补全结果
 
 在仓库根目录使用已配置的 `client` 和服务登记的 `model`。以下 Python 和 Node 例子任选一个。

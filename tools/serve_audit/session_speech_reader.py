@@ -1,5 +1,4 @@
 """Use the installed SDK to consume an Agent turn and transcribe its companion Speech stream."""
-import base64
 import hashlib
 import importlib
 import json
@@ -12,11 +11,9 @@ from urllib.parse import urlsplit
 import openai
 
 
-def speech_audio(wire):
-    values = [json.loads(line[6:]) for line in wire.splitlines() if line.startswith(b'data: ')]
-    assert len(values) > 1 and values[-1]['type'] == 'speech.audio.done'
-    assert all(item['type'] == 'speech.audio.delta' for item in values[:-1])
-    return b''.join(base64.b64decode(item['audio'], validate=True) for item in values[:-1])
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.serve_audio.client import read_audio
+from tools.serve_responses.write_client import single_write_client
 
 
 def main(cfg):
@@ -100,10 +97,15 @@ def main(cfg):
             error = dict(kind=type(exc).__name__, code=exc.code)
         else:
             raise AssertionError('Peer read the original Agent session')
-        with owner.audio.speech.with_streaming_response.create(**cfg['speech']) as response:
-            wire = b''.join(response.iter_bytes())
-        wav = speech_audio(wire)
-        transcript = owner.audio.transcriptions.create(file=('speech.wav', wav, 'audio/wav'), **cfg['asr'])
+        speech = single_write_client(owner).audio.speech
+        with speech.with_streaming_response.create(**cfg['speech']) as response:
+            wire = response.read()
+            wav = read_audio(response, 'speech', cfg['speech'])['audio']
+        request = dict(cfg['asr'], file=('speech.wav', wav, 'audio/wav'))
+        raw = single_write_client(owner).audio.transcriptions.with_raw_response.create(**request)
+        checked = read_audio(raw, 'transcriptions', request)
+        transcript = raw.parse()
+        assert transcript.text == checked['text']
         answer = None
         if cfg['control']:
             answer = owner.chat.completions.create(**cfg['chat']).choices[0].message.content

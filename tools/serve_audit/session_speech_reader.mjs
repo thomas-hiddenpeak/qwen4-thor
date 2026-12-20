@@ -5,6 +5,9 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+import {readAudio} from '../serve_audio/client.mjs';
+import {singleWriteClient} from '../serve_responses/write_client.mjs';
+
 const cfg = JSON.parse(readFileSync(0, 'utf8'));
 const sdk = resolve(process.argv[2]);
 const pkg = JSON.parse(readFileSync(resolve(sdk, 'package.json')));
@@ -78,15 +81,16 @@ await assert.rejects(named ? peer.beta.agents.sessions.retrieve(session) :
     error = {kind: exc.constructor.name, code: exc.code};
     return exc instanceof OpenAI.NotFoundError && exc.status === 404;
   });
-const response = await owner.audio.speech.create(cfg.speech);
+const response = await singleWriteClient(owner).audio.speech.create(cfg.speech);
 const wire = await bytes(response.body);
-const packets = wire.toString('utf8').split(/\r?\n/).filter(s => s.startsWith('data: '))
-  .map(line => JSON.parse(line.slice(6)));
-assert.equal(packets.at(-1)?.type, 'speech.audio.done');
-assert.ok(packets.length > 1 && packets.slice(0, -1).every(p => p.type === 'speech.audio.delta'));
-const wav = Buffer.concat(packets.slice(0, -1).map(e => Buffer.from(e.audio, 'base64')));
+const {audio:wav} = await readAudio(response, 'speech', cfg.speech, wire);
 const file = await toFile(wav, 'speech.wav', {type: 'audio/wav'});
-const transcript = await owner.audio.transcriptions.create({...cfg.asr, file});
+const request = {...cfg.asr, file};
+const pending = singleWriteClient(owner).audio.transcriptions.create(request);
+const original = (await pending.asResponse()).clone();
+const checked = await readAudio(original, 'transcriptions', request, await bytes(original.body));
+const transcript = await pending;
+assert.equal(transcript.text, checked.text);
 const answer = cfg.control ? (await owner.chat.completions.create(cfg.chat)).choices[0].message.content : null;
 await Promise.all(writes);
 console.log(JSON.stringify({sdk: cfg.sdk, named, events, final, error, speech_sha256: digest(wire),

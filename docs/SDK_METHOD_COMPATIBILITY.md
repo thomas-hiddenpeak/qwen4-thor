@@ -162,9 +162,9 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用[同一提交的三个文件](evidence/serve-completions-result-20261221/helpers.json)。
+使用[同一提交的三个文件](evidence/serve-audio-results-20261221/helpers.json)。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
-核对传输编码、长度、UTF-8 及重复字段。Node 的 Completions、Decisions、向量、审核、输入计数、Batch、Upload、容器和向量库整数校验需要支持
+核对传输编码、长度、UTF-8 及重复字段。Node 的语音、Completions、Decisions、向量、审核、输入计数、Batch、Upload、容器和向量库整数校验需要支持
 `context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
 
 ### 单次发送后如何核实结果
@@ -187,7 +187,7 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 | 上传完成或取消 | 无按 Upload ID 的 GET。支持创建回执时可[核对当前上传](#按创建键核对上传)。已知 File ID 时可另行核对文件内容。未确认结果时保留原 ID、有序 `part_ids` 及 MD5 的值或省略状态 | 完成可能发布文件，取消可能丢弃分片。已完成后同参数完成返回原文件，不同参数冲突。重复完成仍是写操作 |
 | ChatKit 会话取消 | 保留未决状态，避免记录会话密钥。升级后可[只读核对状态](#核对-chatkit-会话状态) | 重新取消会使仍有效的会话失效 |
 | 向量搜索 | 同租户 GET `/v1/vector_stores/{vector_store_id}` 查看 `last_active_at`、`expires_at`。无法证明原搜索成功或查回命中内容 | 重搜会重新执行。即使没有命中也会[更新活动时间](../src/server/vector_search_corpus.cpp)，配置 `expires_after` 时可能[延长保留期](../src/server/vector_stores_internal.cpp) |
-| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执。按入口核对[多提示补全结果](SERVE_ACCESS.md#核对多条提示的补全结果)、[登记记录的答案](SERVE_ACCESS.md#用-decisions-复核项目登记记录)、[批量向量与审核](SERVE_ACCESS.md#批量向量和审核结果)、[输入计数原文](SERVE_ACCESS.md#核对-responses-初始输入计数)或[完整压缩窗口](SERVE_ACCESS.md#压缩后继续工具回合) | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
+| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执。按入口核对[音频与转录](SERVE_ACCESS.md#核对合成音频与转录结果)、[多提示补全结果](SERVE_ACCESS.md#核对多条提示的补全结果)、[登记记录的答案](SERVE_ACCESS.md#用-decisions-复核项目登记记录)、[批量向量与审核](SERVE_ACCESS.md#批量向量和审核结果)、[输入计数原文](SERVE_ACCESS.md#核对-responses-初始输入计数)或[完整压缩窗口](SERVE_ACCESS.md#压缩后继续工具回合) | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
 
 `sdk_access` 是业务入口，`observed_access` 是本次写入实际使用的入口。`get_history` 只列同版 GET 的历史状态码。
 [540 次离线发送观测](evidence/serve-sdk-beta-recovery-20261219/README.md)未模拟每个写入和后续读取的完整组合。
@@ -1349,6 +1349,11 @@ rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解�
 [批量结果助手](SERVE_ACCESS.md#批量向量和审核结果)在上述编码处理之前核对完整 HTTP 响应。
 [六版 SDK 的 12 个组合](evidence/serve-batch-results-wire-20261221/README.md)另核对向量索引和审核结果项数。
 保留原有资源方法和单次发送分类。助手只随源码交付。
+
+直接合成、转录、翻译的[源码助手](SERVE_ACCESS.md#核对合成音频与转录结果)通过官方资源入口发送一次。
+[六版 SDK 的 18 个组合](evidence/serve-audio-results-20261221/README.md)核对原始响应与接续条件。
+普通转录核对分段正文、字幕时间与概率字节，双人转录保留重叠语音。
+这三种操作没有原结果回执。语音助手与独立 Chat 和 Responses 包分开交付。
 
 独立 Completions 通过 `create_completion`、`create_completion_async` 或 `createCompletion`
 一次提交多条提示，按原始回包核对 JSON 或合并整段 SSE。原有 SDK 资源方法保留。
