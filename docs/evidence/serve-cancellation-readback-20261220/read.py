@@ -28,8 +28,9 @@ async def run(sync):
         assert len(sent) <= 2
         if len(sent) == 1 or case['fault'] == 'lost':
             raise httpx.ReadError('lost', request=req)
-        return httpx.Response(case['fault'], json=case['reply'],
-                              headers={'x-should-retry': 'true', 'location': '/v1/other'})
+        wire = case.get('wire', json.dumps(case['reply'])).encode()
+        return httpx.Response(case['fault'], content=wire, headers={
+            'content-type': 'application/json', 'x-should-retry': 'true', 'location': '/v1/other'})
 
     transport = (httpx.Client if sync else httpx.AsyncClient)(
         transport=httpx.MockTransport(handle), trust_env=False, follow_redirects=True)
@@ -66,7 +67,7 @@ async def run(sync):
                 assert case['fault'] == 'lost'
                 result = 'unknown'
             except ValueError:
-                assert case['fault'] == 200
+                assert case['fault'] in (200, 202, 206)
                 result = 'reject'
             assert len(sent) == 2 and transport.follow_redirects and client.max_retries == 2
             results[case['name']] = [sent.copy(), result]

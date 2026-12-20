@@ -15,6 +15,15 @@ function singleRequestClient(client) {
     throw new TypeError('Unexpected SDK query');
   }
   checkFetchOptions(scoped.fetchOptions);
+  // The supported SDKs budget a workload-identity 401 replay separately
+  // from maxRetries. Consume it on the disposable copy, preserving the
+  // original request metadata and the caller's authentication settings.
+  if (scoped._workloadIdentityAuth != null) {
+    const request = scoped.request.bind(scoped);
+    scoped.request = input => request(Promise.resolve(input).then(opts => ({
+      ...opts, __metadata:{...opts.__metadata, workloadIdentityTokenRefreshed:true},
+    })), 0);
+  }
   return scoped;
 }
 
@@ -190,6 +199,36 @@ export async function recoverBatchWrite(client, request, {key, capabilities, sig
 
 // A lost cancel reply is followed only by a read of the original resource.
 // Both vector batch discriminators are native, depending on the SDK profile.
+async function readObject(client, path, headers, signal) {
+  const wire = await singleRequestClient(client).get(path, {
+    headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
+  }).asResponse();
+  const media = wire.headers.get('content-type') ?? '';
+  if (wire.status !== 200 || wire.headers.has('content-range') || media.includes(',') ||
+      media.split(';')[0].trim().toLowerCase() !== 'application/json') {
+    await wire.body?.cancel();
+    throw new TypeError('Unexpected status response');
+  }
+  const bytes = await wire.arrayBuffer();
+  const text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+  // As in files_client, compare the number of names after decoding to the
+  // number of unquoted colons. This catches escaped and nested duplicates.
+  let fields = 0, quoted = false;
+  const data = JSON.parse(text, (_, value) => {
+    if (value !== null && typeof value === 'object' && !Array.isArray(value))
+      fields += Object.keys(value).length;
+    return value;
+  });
+  for (let i = 0; i < text.length; ++i) {
+    if (quoted && text[i] === '\\') ++i;
+    else if (text[i] === '"') quoted = !quoted;
+    else if (!quoted && text[i] === ':') --fields;
+  }
+  if (fields || !data || typeof data !== 'object' || Array.isArray(data))
+    throw new TypeError('Unexpected status response object');
+  return data;
+}
+
 const cancellationTargets = [
   [/^\/v1\/batches\/(batch_[A-Za-z0-9_-]{1,122})\/cancel$/,
     ['batch'], null, 'cancelled', ['validating','in_progress','finalizing','cancelling'],
@@ -211,9 +250,7 @@ export async function readCancellationStatus(client, target, {signal} = {}) {
     if (!match) continue;
     const path = target.slice(3, -'/cancel'.length);
     const headers = ['thread_id','vector_store_id'].includes(parent) ? {'OpenAI-Beta': 'assistants=v2'} : {};
-    const data = await singleRequestClient(client).get(path, {
-      headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
-    });
+    const data = await readObject(client, path, headers, signal);
     if (!kinds.includes(data?.object) || data.id !== match.at(-1) || (parent && data[parent] !== match[1])) {
       throw new TypeError('Unexpected cancellation lookup resource');
     }

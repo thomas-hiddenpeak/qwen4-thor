@@ -166,6 +166,9 @@ console.log(current.status, current.state)
 | `pending` | 还没有终态。保留当前任务和原始状态，包含等待工具回填或正在取消 |
 | `other_terminal` | 已以其他结果结束。按原 ID 读取并处理结果，保留可能存在的部分产物 |
 
+查询要求 HTTP 200、JSON 类型、无分段标记和重复字段。使用本版单次写入助手和状态查询时，
+六版 SDK 中支持工作负载身份的版本也会交还首次 401，不在认证刷新后重发业务请求。
+此约束使用 SDK 内部接口，升级 SDK 后需复核。原 SDK 客户端的重试配置保持不变。
 抛出错误时仍无法确认，含 404。不要据此重发取消。当前状态不能证明哪一次操作生效，
 也不校验输出文件或费用。回退时按[原指南](#单次发送后如何核实结果)手动核对。
 [六版 SDK 回放](evidence/serve-cancellation-readback-20261220/README.md)按[24 个方法和版本组合](evidence/serve-cancellation-readback-20261220/checks.csv)

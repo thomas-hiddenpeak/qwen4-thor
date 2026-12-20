@@ -1,5 +1,6 @@
 """Local contract for direct OpenAI and AsyncOpenAI writes."""
 from concurrent.futures import ThreadPoolExecutor
+import json
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock
@@ -19,6 +20,11 @@ def client(**extra):
     return SimpleNamespace(with_options=Mock(return_value=copy), max_retries=3), copy.request
 
 
+def response(value):
+    return SimpleNamespace(http_response=SimpleNamespace(
+        status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
 class CancellationRead(unittest.IsolatedAsyncioTestCase):
     def test_exact_target_and_status_spelling(self):
         for path, kind, fields, identifier, state in (
@@ -31,8 +37,9 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
             cancelled = 'canceled' if kind == 'eval.run' else 'cancelled'
             row = dict(id=identifier, object=kind, **fields)
             headers = {'OpenAI-Beta': 'assistants=v2'} if kind.startswith(('thread.', 'vector_store.')) else {}
+            headers['X-Stainless-Raw-Response'] = 'true'
             for status, group in ((state, 'pending'), (cancelled, 'cancelled'), ('completed', 'other_terminal')):
-                get = Mock(return_value=dict(row, status=status))
+                get = Mock(return_value=response(dict(row, status=status)))
                 source, _ = client(get=get)
                 self.assertEqual(read_cancellation_status(source, target),
                                  dict(id=identifier, object=kind, status=status, state=group))
@@ -43,7 +50,7 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
             for resource in [None, [], dict(row, status=wrong), dict(row, status=True),
                              dict(row, status='completed', id='other'), dict(row, status=state, object='other'),
                              *(dict(row, status=state, **{k: 'other'}) for k in fields)]:
-                get = Mock(return_value=resource)
+                get = Mock(return_value=response(resource))
                 with self.assertRaises(ValueError):
                     read_cancellation_status(client(get=get)[0], target)
                 get.assert_called_once()
@@ -65,7 +72,7 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
 
     async def test_does_not_poll_or_retry(self):
         failure = TimeoutError('unknown')
-        get = AsyncMock(side_effect=[dict(id='batch_x', object='batch', status='finalizing'), failure])
+        get = AsyncMock(side_effect=[response(dict(id='batch_x', object='batch', status='finalizing')), failure])
         source, _ = client(get=get)
         target = '/v1/batches/batch_x/cancel'
         self.assertEqual((await read_cancellation_status_async(source, target))['state'], 'pending')

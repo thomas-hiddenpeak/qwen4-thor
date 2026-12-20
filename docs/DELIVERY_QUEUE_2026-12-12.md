@@ -69,7 +69,7 @@
 
 其中四个取消方法另有[取消后单次状态读取](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)，
 按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
-单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态。
+单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 
 **当前独立客户端**　[新包](evidence/serve-appended-discovery-20261220/README.md) `c4c7f2924e38` 支持 15 类会话原件。
 回退包 [`ce0b23fbcf3a`](evidence/serve-discovery-interruptions-20261220/README.md) 只接受原 12 类，需另行核对工具搜索和补充声明的追加回执。

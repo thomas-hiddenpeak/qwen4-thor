@@ -1,4 +1,6 @@
 """Make one SDK write without following redirects or retrying a lost response."""
+from functools import partial
+import json
 import re
 from threading import Lock
 from typing import TypeVar
@@ -28,6 +30,13 @@ def _single_request_client(client):
     if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
             or getattr(getattr(scoped, '_client', None), 'params', None)):
         raise ValueError('Unexpected SDK query')
+    # The supported SDKs budget a workload-identity 401 replay separately
+    # from max_retries. Exhaust only that replay on this disposable copy.
+    if getattr(scoped, '_workload_identity_auth', None) is not None:
+        send = getattr(scoped, '_send_with_auth_retry', None)
+        if not callable(send):
+            raise ValueError('Cannot disable SDK authentication replay')
+        scoped._send_with_auth_retry = partial(send, retried=True)
     return scoped
 
 
@@ -244,6 +253,35 @@ _CANCEL_TARGETS = (
 )
 
 
+def _read_once(client, path, headers):
+    # Inspect the wire response before SDK parsing discards duplicate names.
+    options = dict(headers={**headers, 'X-Stainless-Raw-Response': 'true'},
+                   max_retries=0, follow_redirects=False)
+    return _single_request_client(client).get(path, cast_to=object, options=options)
+
+
+def _read_object(result):
+    wire = result.http_response
+    media = wire.headers.get('content-type', '')
+    if (wire.status_code != 200 or 'content-range' in wire.headers or ',' in media
+            or media.partition(';')[0].strip().lower() != 'application/json'):
+        raise ValueError('Unexpected status response')
+
+    def unique(pairs):
+        value = dict(pairs)
+        if len(value) != len(pairs):
+            raise ValueError('Duplicate status response field')
+        return value
+
+    def invalid(_):
+        raise ValueError('Invalid JSON number')
+
+    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+    if not isinstance(body, dict):
+        raise ValueError('Expected status response object')
+    return body
+
+
 def _cancellation_read(client, target):
     for pattern, kinds, parent, cancelled, pending, other in _CANCEL_TARGETS:
         match = re.fullmatch(pattern, target) if isinstance(target, str) else None
@@ -251,17 +289,16 @@ def _cancellation_read(client, target):
             break
     else:
         raise ValueError('Expected the original /v1 cancellation target')
-    scoped = _single_request_client(client)
     headers = {'OpenAI-Beta': 'assistants=v2'} if parent in ('thread_id', 'vector_store_id') else {}
     path = target[3:-len('/cancel')]
-    options = dict(headers=headers, max_retries=0, follow_redirects=False)
-    result = scoped.get(path, cast_to=object, options=options)
+    result = _read_once(client, path, headers)
     return result, (match.groups(), kinds, parent, cancelled, pending, other)
 
 
-def _cancellation_status(resource, policy):
+def _cancellation_status(result, policy):
+    resource = _read_object(result)
     ids, kinds, parent, cancelled, pending, other = policy
-    if (not isinstance(resource, dict) or resource.get('object') not in kinds
+    if (resource.get('object') not in kinds
             or resource.get('id') != ids[-1] or (parent and resource.get(parent) != ids[0])):
         raise ValueError('Unexpected cancellation lookup resource')
     status = resource.get('status')

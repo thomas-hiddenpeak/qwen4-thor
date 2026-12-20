@@ -187,12 +187,12 @@ test('read cancellation state for exactly the original job and parent', async ()
     const row = {object, ...parent, id, status:running};
     const lookup = async value => {
       let calls = 0;
-      const {client} = fixture({async get(url, options) {
+      const {client} = fixture({get(url, options) {
         calls++;
         assert.equal(url, '/'+path);
         const headers = parent.thread_id || parent.vector_store_id ? {'OpenAI-Beta':'assistants=v2'} : {};
         assert.deepEqual(options, {headers, signal, maxRetries:0, fetchOptions:{redirect:'error'}});
-        return value;
+        return {asResponse:async () => Response.json(value)};
       }});
       try { return await readCancellationStatus(client, target, {signal}); }
       finally { assert.equal(calls, 1); }
@@ -202,7 +202,7 @@ test('read cancellation state for exactly the original job and parent', async ()
     }
     for (const bad of [null, [], {...row,status:wrong}, {...row,status:true}, {...row,id:'other'},
       {...row,object:'other'}, ...Object.keys(parent).map(k => ({...row,[k]:'other'}))]) {
-      await assert.rejects(lookup(bad), /Unexpected cancellation/);
+      await assert.rejects(lookup(bad), /Unexpected (?:cancellation|status)/);
     }
   }
 });
@@ -221,7 +221,7 @@ test('reject an ambiguous cancellation path before reading', async () => {
 test('an interrupted cancellation read stays unknown', async () => {
   let reads = 0;
   const failure = new Error('unknown');
-  const {client} = fixture({async get() { reads++; throw failure; }});
+  const {client} = fixture({get() { reads++; return {asResponse:async () => { throw failure; }}; }});
   await assert.rejects(readCancellationStatus(client, '/v1/batches/batch_x/cancel'), err => err === failure);
   assert.equal(reads, 1);
 });

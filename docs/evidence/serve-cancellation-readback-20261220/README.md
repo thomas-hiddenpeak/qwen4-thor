@@ -20,10 +20,18 @@ Evals 取消沿用带 `/cancel` 的通用 POST。其余方法使用对应资源�
 和[向量库文件批次](../serve-vector-batch-presentation-20261130/capacity.json)。用真实资源作为回包，另构造状态投影、
 错误对象、父 ID 冲突与传输故障。取消确认丢失和随后的 GET 均由内存传输模拟，未对这些历史任务执行操作。
 
-Python 四版的同步、异步和 Node 两版各跑 63 组。检查单次 POST 断线后显式单次 GET 的路径、请求头、
-无正文、重试计数和调用次数。[630 组观测](observed.json.gz)中 60 组已取消、40 组仍在处理、70 组其他终态。
-220 组无效回包被拒绝，240 组重定向、断线或服务错误没有成功判定。另重放[前批](../serve-sdk-beta-recovery-20261219/README.md)
+Python 四版的同步、异步和 Node 两版各跑 86 组。检查单次 POST 断线后显式单次 GET 的路径、请求头、
+无正文、重试计数和调用次数。[860 组观测](observed.json.gz)中 60 组已取消、40 组仍在处理、70 组其他终态。
+450 组无效回包被拒绝，包含 202、206 与转义后重名的标识、对象类别和状态字段。
+240 组重定向、断线或服务错误没有成功判定。另重放[前批](../serve-sdk-beta-recovery-20261219/README.md)
 中 17 个入口的 510 组单次写入，要求与历史逐项相符。零实际 HTTP 和模型启动。无新的服务持久化结论。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/960#pullrequestreview-6427371081)发现，
+工作负载身份可在 401 后重发一次，重试计数头仍为零。[修复前](identity-before.json.gz)取自
+`5d0d035a6139fe41785ba26fbbd0d71b73dc5f31`，16 组 GET 或 POST 各发送两次。
+[修复后](identity-after.json.gz)均仅发送一次，20 组静态密钥对照始终一次。Python 2.8.1 无该身份入口。
+[Python](identity.py) 和 [Node](identity.mjs) 均模拟身份交换和 401，不使用真实凭据。
+此处只覆盖三文件助手，SDK 内部接口变化后需重新验证。回退时避开旧版会重发的身份模式。
 
 ## 使用与复核
 

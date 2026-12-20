@@ -19,22 +19,26 @@
     "src/server/vector_store_api.cpp": "aa655501dfa7672c573f3b0021e0001057c0de5dac1101815e35185aacc296c1",
     "src/server/vector_store_batches.cpp": "8e4550c28941f916dfd3f240341d52907380f1c3942ab4fa5bbcc0dc8379eeb8",
     "tools/serve_audit/single_attempt_guide.py": "8bf250801c155b961812bb6792fcba6716c7bc2c3cd39c57488f75f3a075949c",
-    "tools/serve_responses/test_write_client.mjs": "77dd928571a06d5413b7a111fa5dede228c35b78239ade2ffdf64844acc5ea37",
-    "tools/serve_responses/test_write_client.py": "7fa325b279ba94e678c1c3cfd64ecf9c7403c3aee4c6ed5bea6f04635b606c7f",
+    "tools/serve_responses/test_write_client.mjs": "a3a58ceef58ea514e9792b690e93dda2523dc5c45fac1945278565900ad70a8e",
+    "tools/serve_responses/test_write_client.py": "dd0f42f1b86dd008bf3d1638cd897c5715ae09927ece9732cde6a5031bd936d5",
     "tools/serve_responses/write_client.d.mts": "4c63c63d89eb8328b5ec156368f55b15d39f4f752f285358beeffd07084abb03",
-    "tools/serve_responses/write_client.mjs": "b34d25b0e62fa2617a733f52bb9404aacdf563374bbe2b0a8695f2dd191ae273",
-    "tools/serve_responses/write_client.py": "9092190cdf66d6d1ccd50fb474c6f812e32869153c24df98e77eafb6529cab67"
+    "tools/serve_responses/write_client.mjs": "ed3b504d876ef759e561c79c1a2febdb6aac8f959f2789b7aa64eb80b0690104",
+    "tools/serve_responses/write_client.py": "4caa6d5e341a0de133000b2121792cdd97bc1539543478adb08f57f3598b07ac"
   },
   "artifacts": {
-    "docs/evidence/serve-cancellation-readback-20261220/README.md": "55f919fdf64d8025e6dfee10e8755b2d3bc0f0de6634f9153754f48a6bd4778a",
-    "docs/evidence/serve-cancellation-readback-20261220/cases.py": "57b0c07e5ab9a9462f86a1230a770f1d02a5c632e7d61421526e1b8d964dd718",
-    "docs/evidence/serve-cancellation-readback-20261220/checks.csv": "0b4cd3ceac4af08cb0c91c05fd364d5582349ddfa4659bc4d3efd529ab6491ce",
-    "docs/evidence/serve-cancellation-readback-20261220/helpers.json": "c9e1cd248f676d2d814908a35f8800fd6918a4e52d8c376ea9bda95942a5fb98",
-    "docs/evidence/serve-cancellation-readback-20261220/observed.json.gz": "85460d516b08ab8fd859db72d337a84ab0cf90db0f8ecfa069067e4f0ede226d",
-    "docs/evidence/serve-cancellation-readback-20261220/read.mjs": "5c9e36a022975131a8a02e32ad0e92b042600c0348570c8accea0225ce6f096c",
-    "docs/evidence/serve-cancellation-readback-20261220/read.py": "726c12f5c3bd7c4e79a30aa058cbe6edb4bde61e047444c11b210357c8da7035",
+    "docs/evidence/serve-cancellation-readback-20261220/README.md": "abbbe2753f4d68cce8696a07fc4096abd86943effaf7ba54d4bb0ee4a03f45ed",
+    "docs/evidence/serve-cancellation-readback-20261220/cases.py": "f35aaa9e08f572921b89b03fb6aacb78234f6ff216872512725d4b1c714ba62a",
+    "docs/evidence/serve-cancellation-readback-20261220/checks.csv": "e66d1bdb8d566ed9cc39e65a7c02e81586fcc0ca1a2d750941833eac109900b2",
+    "docs/evidence/serve-cancellation-readback-20261220/helpers.json": "6027cd70d9a88e9d05a66db5d2ecc4b59132e734ad986d997d397854473a4095",
+    "docs/evidence/serve-cancellation-readback-20261220/identity-after.json.gz": "e09e1ab13e9a31cf6de5d4a27365ccc9876b447e658b8d336acbd64d3dca74c3",
+    "docs/evidence/serve-cancellation-readback-20261220/identity-before.json.gz": "42f867cb97bc40df4555abd0e02e2d749779bf5363ff86e95a11a46fc8a85545",
+    "docs/evidence/serve-cancellation-readback-20261220/identity.mjs": "757ad1e9deb8009822610105f73be4d81cab6e934da09684b9f4fbb94e2acd30",
+    "docs/evidence/serve-cancellation-readback-20261220/identity.py": "d08c78a6206e9e9663f84f6e6badaf93a3ed2edae4a68be43095f0dccc94b393",
+    "docs/evidence/serve-cancellation-readback-20261220/observed.json.gz": "c3ce5d08f3af142e2697d62fefeedd42f2dcf96143e1a2c902c9dedb9c614271",
+    "docs/evidence/serve-cancellation-readback-20261220/read.mjs": "51467e6cdb71d9c7b77a943bb66a22fdf1bfafdf735578f88a919acbb5530f3c",
+    "docs/evidence/serve-cancellation-readback-20261220/read.py": "105822d07bbd15fd735b777aaf59c5773703bdbcad3c2a630ed32de89ca25e1f",
     "docs/evidence/serve-cancellation-readback-20261220/types.mts": "350adc6f2654f6ffac8d89e0758ce917d9a4010da74402e426e402d3b4ea50ef",
-    "docs/evidence/serve-cancellation-readback-20261220/verify.py": "84b813341cf1f0593cd70861adc5f00580978e855f2f8eab876286e07171b3b1"
+    "docs/evidence/serve-cancellation-readback-20261220/verify.py": "d75e92446cfeb028eb1bdfa9cf344f6da033976b6ff745052bfeec086e854a5b"
   },
   "verify": "docs/evidence/serve-cancellation-readback-20261220/verify.py"
 }

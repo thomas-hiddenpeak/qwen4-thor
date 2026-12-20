@@ -4,6 +4,9 @@ After losing a cancellation reply for a Batch, Eval run, Thread run or
 vector store file batch, use the [single status read](../../docs/SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)
 in `write_client.py` or `write_client.mjs`. Supply the original client and
 the saved cancellation path. One GET reports the current state only.
+The read requires a 200 JSON response with unique field names. This read
+and the single-write helper surface the first 401, including when using
+workload identity on the tested SDK versions.
 Keep the outcome unknown on errors. Do not repeat the cancellation.
 
 Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-sdk-beta-recovery-20261219/helpers.json) are separate from the reader archive.

@@ -21,7 +21,7 @@ const dispatcher = {dispatch(opts, hooks) {
   }
   const headers = ['content-type','application/json','location','/v1/other','x-should-retry','true'];
   hooks.onHeaders(current.fault, headers.map(h => Buffer.from(h)), () => {}, '');
-  hooks.onData(Buffer.from(JSON.stringify(current.reply)));
+  hooks.onData(Buffer.from(current.wire ?? JSON.stringify(current.reply)));
   hooks.onComplete([]);
   return true;
 }};
@@ -59,7 +59,8 @@ for (current of cases) {
   } catch (e) {
     if (e instanceof OpenAI.APIConnectionError && [307,308,'lost'].includes(fault)) result = 'unknown';
     else if (e instanceof OpenAI.APIError && e.status === fault && fault !== 200) result = 'unknown';
-    else if (e instanceof TypeError && /Unexpected cancellation/.test(e.message) && fault === 200) result = 'reject';
+    else if (e instanceof TypeError && /Unexpected (?:cancellation|status)/.test(e.message) &&
+             [200,202,206].includes(fault)) result = 'reject';
     else throw e;
   }
   assert.equal(sent.length, 2);

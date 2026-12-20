@@ -49,6 +49,12 @@ def fixtures():
         identity = {key: row[key] for key in ('object', 'id', parent) if key}
         stopped = dict(identity, status=cancelled)
         add('cancelled', stopped, 'cancelled')
+        for fault in (202, 206):
+            add(str(fault), stopped, 'reject', fault)
+        for field in stopped:
+            key = '\\u%04x' % ord(field[0]) + field[1:]
+            add('duplicate-' + field, stopped, 'reject')
+            cases[-1]['wire'] = '{"' + key + '":"other",' + json.dumps(stopped)[1:]
         add('pending', dict(identity, status=active), 'pending')
         add('failed', dict(identity, status='failed'), 'other_terminal')
         add('id', dict(stopped, id='other'), 'reject')

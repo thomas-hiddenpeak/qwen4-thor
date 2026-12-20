@@ -6,6 +6,7 @@ import gzip
 from hashlib import sha256
 import io
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -23,6 +24,20 @@ def pins(root):
     return {f: sha256((root / 'tools/serve_responses' / f).read_bytes()).hexdigest() for f in FILES}
 
 
+def check_identity(data, before):
+    expected = {}
+    for tag in TAGS:
+        modes = ('sync', 'async_') if tag.startswith('python-') else ('async_',)
+        auth = ('key',) if tag == 'python-2.8.1' else ('key', 'workload')
+        row = {}
+        for mode in auth:
+            count = 2 if before and mode == 'workload' else 1
+            for method, suffix in [('POST', '/cancel'), ('GET', '')]:
+                row[mode + '/' + method] = [[method, '/v1/batches/batch_fixture' + suffix, '0']] * count
+        expected[tag] = {name: row for name in modes}
+    assert data == expected, 'Unexpected business requests after 401'
+
+
 def collect(sdk, root):
     previous = json.loads(gzip.decompress((BETA / 'results.json.gz').read_bytes()))['post']
 
@@ -30,12 +45,14 @@ def collect(sdk, root):
         def probe(directory, stem, args, payload):
             cmd = ([sdk[tag], '-IB', directory / (stem + '.py'), root, *args] if tag.startswith('python-')
                    else ['node', directory / (stem + '.mjs'), root, *args, sdk[tag]])
-            r = subprocess.run(cmd, input=payload, capture_output=True, timeout=60)
+            env = {k: v for k, v in os.environ.items() if not k.startswith('OPENAI_')}
+            r = subprocess.run(cmd, input=payload, capture_output=True, timeout=60, env=env)
             if r.returncode:
                 raise RuntimeError(tag, stem, r.stderr[-1400:])
             return json.loads(r.stdout)
 
         assert probe(BETA, 'post_probe', ['post'], b'') == previous[tag], tag
+        assert probe(HERE, 'identity', [], b'') == after[tag], tag
         return tag, probe(HERE, 'read', [], json.dumps(CASES).encode())
 
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -43,7 +60,7 @@ def collect(sdk, root):
 
 
 def verify(data):
-    assert set(data) == set(TAGS) and len(CASES) == len({c['name'] for c in CASES}) == 63
+    assert set(data) == set(TAGS) and len(CASES) == len({c['name'] for c in CASES}) == 86
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator='\n')
     writer.writerow(['sdk', 'original_method', 'original_target', 'observed_access', 'get_target',
@@ -77,7 +94,7 @@ def verify(data):
                       ('cancelled', 'pending', 'other_terminal', 'reject', 'unknown')]
             writer.writerow([tag, 'POST', target, prior['observed_access'], route, subset[0]['beta'],
                              len(modes) * len(subset), *totals])
-    print('630 cancel/GET pairs, 170 classified, 220 rejected, 240 unknown, 24 SDK route combinations')
+    print('860 cancel/GET pairs, 170 classified, 450 rejected, 240 unknown, 24 SDK route combinations')
     return stream.getvalue().encode()
 
 
@@ -90,6 +107,10 @@ if __name__ == '__main__':
     if args.save and not args.sdk:
         parser.error('Saving requires actual SDK execution')
     observed, table, files = (HERE / name for name in ('observed.json.gz', 'checks.csv', 'helpers.json'))
+    after = json.loads(gzip.decompress((HERE / 'identity-after.json.gz').read_bytes()))
+    check_identity(json.loads(gzip.decompress((HERE / 'identity-before.json.gz').read_bytes())), True)
+    check_identity(after, False)
+    print('401 controls: 20 unchanged, 16 replays prevented')
     helpers = dict(previous=json.loads((BETA / 'helpers.json').read_bytes())['current'], current=pins(args.source))
     records = (collect(json.loads(args.sdk.read_bytes()), args.source.resolve()) if args.sdk else
                json.loads(gzip.decompress(observed.read_bytes())))
