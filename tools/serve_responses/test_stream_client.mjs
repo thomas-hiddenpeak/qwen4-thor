@@ -732,6 +732,32 @@ test('append checks the submitted message form while retaining old phase receipt
   }
 });
 
+test('exact legacy metadata requires the original message and a matching projection', async () => {
+  const token = {token:'A', bytes:[65], logprob:1, top_logprobs:[]};
+  const message = score => ({id:'m', type:'message', role:'assistant', status:'completed',
+    content:[{type:'output_text', text:'A', annotations:[], logprobs:[score]}]});
+  const lookup = (source, reply) => {
+    const page = {object:'list', first_id:'m', last_id:'m', has_more:false, data:[reply]};
+    const post = async () => page;
+    const client = {post, withOptions:() => ({post, buildURL:path => path})};
+    return recoverStoredWrite(client, writePath+'?include=message.output_text.logprobs',
+      {items:[source]}, writeOptions());
+  };
+  const old = message(token);
+  const valid = message({...token, logprob:-1});
+  await lookup(old, old);
+  await assert.rejects(lookup(old, valid), ResponseStreamProtocolError);
+  const bad = message({...token, bytes:[true]});
+  await assert.rejects(lookup(bad, bad), ResponseStreamProtocolError);
+  for (const ref of [{id:'m'}, {id:'m',type:null}, {id:'m',type:'item_reference'}]) {
+    await lookup(ref, valid);
+    for (const input of [{...ref,phase:0}, {...ref,type:false}, {...ref,type:''}]) {
+      await assert.rejects(lookup(input, valid), ResponseStreamProtocolError);
+    }
+    await assert.rejects(lookup(ref, old), ResponseStreamProtocolError);
+  }
+});
+
 test('stored append binds approval and redacts only declaration credentials', async () => {
   const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
   const server = { type: 'mcp', server_label: 'docs', server_url: 'https://docs.invalid/mcp' };

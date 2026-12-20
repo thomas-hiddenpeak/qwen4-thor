@@ -116,6 +116,9 @@ keep each role, phase, type and content part as submitted. Preserve omitted
 fields and explicit nulls. A lookup can recover a past non-assistant message
 with a phase even when the same message would fail a new append. Keep a
 conflicting write unresolved and never resubmit an edited message as recovery.
+Exact lookups also retain earlier citation offsets and token scores. Validate
+them separately before reusing a message. An item reference carries only an
+ID and optionally a null type or `item_reference`.
 
 For a lost conversation write or stored Chat metadata acknowledgement, use [recover_stored_write, recover_stored_write_async or recoverStoredWrite](../../docs/evidence/serve-stored-write-client-20261217/README.md). Supply the original /v1 path including its query, the JSON body, operation key and native capabilities. Each lookup sends a single marked POST and returns JSON. A missing receipt never falls back to a write.
 

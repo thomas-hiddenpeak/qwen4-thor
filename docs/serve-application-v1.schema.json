@@ -15757,16 +15757,6 @@
             {
               "type": "array",
               "maxItems": 20,
-              "items": {
-                "anyOf": [
-                  {
-                    "$ref": "#/$defs/conversation_receipt_item"
-                  },
-                  {
-                    "$ref": "#/$defs/compact_legacy_mcp_call"
-                  }
-                ]
-              },
               "if": {
                 "contains": {
                   "type": "object",
@@ -15852,19 +15842,45 @@
               }
             }
           },
+          "then": {
+            "properties": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/conversation_receipt_item"
+                    },
+                    {
+                      "$ref": "#/$defs/legacy_receipt_message"
+                    },
+                    {
+                      "$ref": "#/$defs/compact_legacy_mcp_call"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "else": {
             "properties": {
               "items": {
                 "items": {
-                  "$ref": "#/$defs/submitted_message_phase"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/conversation_write_item"
+                    },
+                    {
+                      "$ref": "#/$defs/compact_legacy_mcp_call"
+                    }
+                  ]
                 }
               }
-            }
+            },
+            "x-q4t-history-citations": "items"
           }
         }
       ],
-      "x-q4t-history-item-ids": "items",
-      "x-q4t-history-citations": "items"
+      "x-q4t-history-item-ids": "items"
     },
     "1142": {
       "anyOf": [
@@ -16020,16 +16036,6 @@
         "items": {
           "type": "array",
           "maxItems": 20,
-          "items": {
-            "anyOf": [
-              {
-                "$ref": "#/$defs/conversation_receipt_item"
-              },
-              {
-                "$ref": "#/$defs/compact_legacy_mcp_call"
-              }
-            ]
-          },
           "if": {
             "contains": {
               "type": "object",
@@ -16094,19 +16100,45 @@
               }
             }
           },
+          "then": {
+            "properties": {
+              "items": {
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/conversation_receipt_item"
+                    },
+                    {
+                      "$ref": "#/$defs/legacy_receipt_message"
+                    },
+                    {
+                      "$ref": "#/$defs/compact_legacy_mcp_call"
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "else": {
             "properties": {
               "items": {
                 "items": {
-                  "$ref": "#/$defs/submitted_message_phase"
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/conversation_write_item"
+                    },
+                    {
+                      "$ref": "#/$defs/compact_legacy_mcp_call"
+                    }
+                  ]
                 }
               }
-            }
+            },
+            "x-q4t-history-citations": "items"
           }
         }
       ],
-      "x-q4t-history-item-ids": "items",
-      "x-q4t-history-citations": "items"
+      "x-q4t-history-item-ids": "items"
     },
     "1149": {
       "type": "object",
@@ -16925,6 +16957,364 @@
     },
     "input_tokens_response": {
       "$ref": "#/$defs/1168"
+    },
+    "legacy_receipt_47": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "$ref": "#/$defs/legacy_receipt_48"
+        },
+        "id": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "phase": {
+          "$ref": "#/$defs/legacy_receipt_31"
+        },
+        "role": {
+          "$ref": "#/$defs/legacy_receipt_36"
+        },
+        "status": {
+          "$ref": "#/$defs/legacy_receipt_71"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_40"
+        }
+      },
+      "required": [
+        "content",
+        "id",
+        "role",
+        "status",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_40": {
+      "const": "message"
+    },
+    "legacy_receipt_71": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/legacy_receipt_44"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_45"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_46"
+        }
+      ]
+    },
+    "legacy_receipt_46": {
+      "const": "incomplete"
+    },
+    "legacy_receipt_45": {
+      "const": "completed"
+    },
+    "legacy_receipt_44": {
+      "const": "in_progress"
+    },
+    "legacy_receipt_36": {
+      "const": "assistant"
+    },
+    "legacy_receipt_31": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/legacy_receipt_21"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_32"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_33"
+        }
+      ]
+    },
+    "legacy_receipt_33": {
+      "const": "final_answer"
+    },
+    "legacy_receipt_32": {
+      "const": "commentary"
+    },
+    "legacy_receipt_21": {
+      "type": "null"
+    },
+    "legacy_receipt_3": {
+      "type": "string"
+    },
+    "legacy_receipt_48": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legacy_receipt_49"
+      }
+    },
+    "legacy_receipt_49": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/legacy_receipt_50"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_69"
+        }
+      ]
+    },
+    "legacy_receipt_69": {
+      "type": "object",
+      "properties": {
+        "refusal": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_70"
+        }
+      },
+      "required": [
+        "refusal",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_70": {
+      "const": "refusal"
+    },
+    "legacy_receipt_50": {
+      "type": "object",
+      "properties": {
+        "annotations": {
+          "$ref": "#/$defs/legacy_receipt_51"
+        },
+        "logprobs": {
+          "$ref": "#/$defs/legacy_receipt_62"
+        },
+        "text": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_68"
+        }
+      },
+      "required": [
+        "annotations",
+        "text",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_68": {
+      "const": "output_text"
+    },
+    "legacy_receipt_62": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/legacy_receipt_63"
+        }
+      ]
+    },
+    "legacy_receipt_63": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legacy_receipt_64"
+      }
+    },
+    "legacy_receipt_64": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "$ref": "#/$defs/legacy_receipt_65"
+        },
+        "logprob": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "token": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "top_logprobs": {
+          "$ref": "#/$defs/legacy_receipt_66"
+        }
+      },
+      "required": [
+        "bytes",
+        "logprob",
+        "token",
+        "top_logprobs"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_66": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legacy_receipt_67"
+      }
+    },
+    "legacy_receipt_67": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "$ref": "#/$defs/legacy_receipt_65"
+        },
+        "logprob": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "token": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        }
+      },
+      "required": [
+        "bytes",
+        "logprob",
+        "token"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_54": {
+      "type": "number"
+    },
+    "legacy_receipt_65": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legacy_receipt_54"
+      }
+    },
+    "legacy_receipt_51": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/legacy_receipt_52"
+      }
+    },
+    "legacy_receipt_52": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/legacy_receipt_53"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_56"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_58"
+        },
+        {
+          "$ref": "#/$defs/legacy_receipt_60"
+        }
+      ]
+    },
+    "legacy_receipt_60": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_61"
+        }
+      },
+      "required": [
+        "file_id",
+        "index",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_61": {
+      "const": "file_path"
+    },
+    "legacy_receipt_58": {
+      "type": "object",
+      "properties": {
+        "container_id": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "end_index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "file_id": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "filename": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "start_index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_59"
+        }
+      },
+      "required": [
+        "container_id",
+        "end_index",
+        "file_id",
+        "filename",
+        "start_index",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_59": {
+      "const": "container_file_citation"
+    },
+    "legacy_receipt_56": {
+      "type": "object",
+      "properties": {
+        "end_index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "start_index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "title": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_57"
+        },
+        "url": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        }
+      },
+      "required": [
+        "end_index",
+        "start_index",
+        "title",
+        "type",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_57": {
+      "const": "url_citation"
+    },
+    "legacy_receipt_53": {
+      "type": "object",
+      "properties": {
+        "file_id": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "filename": {
+          "$ref": "#/$defs/legacy_receipt_3"
+        },
+        "index": {
+          "$ref": "#/$defs/legacy_receipt_54"
+        },
+        "type": {
+          "$ref": "#/$defs/legacy_receipt_55"
+        }
+      },
+      "required": [
+        "file_id",
+        "filename",
+        "index",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "legacy_receipt_55": {
+      "const": "file_citation"
+    },
+    "legacy_receipt_message": {
+      "$ref": "#/$defs/legacy_receipt_47"
     },
     "web_history_662": {
       "anyOf": [
@@ -76474,17 +76864,89 @@
       }
     },
     "conversation_append": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/conversation_items"
+      "type": "object",
+      "properties": {
+        "data": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/622"
+              },
+              {
+                "$ref": "#/$defs/legacy_receipt_message"
+              }
+            ]
+          },
+          "maxItems": 20
         },
+        "first_id": {
+          "$ref": "#/$defs/3"
+        },
+        "has_more": {
+          "const": false
+        },
+        "last_id": {
+          "$ref": "#/$defs/3"
+        },
+        "object": {
+          "$ref": "#/$defs/1134"
+        }
+      },
+      "required": [
+        "data",
+        "first_id",
+        "has_more",
+        "last_id",
+        "object"
+      ],
+      "additionalProperties": false,
+      "x-q4t-stored-page": "response_item",
+      "allOf": [
         {
           "properties": {
             "data": {
-              "maxItems": 20
-            },
-            "has_more": {
-              "const": false
+              "items": {
+                "$ref": "#/$defs/public_history_item"
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "maxItems": 0
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "first_id": {
+                "const": ""
+              },
+              "last_id": {
+                "const": ""
+              },
+              "has_more": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "first_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              },
+              "last_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"
+              }
             }
           }
         }

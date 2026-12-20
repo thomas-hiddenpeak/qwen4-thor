@@ -567,6 +567,8 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 **查回以前版本写入的消息**　[当前独立包](evidence/serve-message-append-history-20261220/README.md)按只查合同判断原消息。
 保留角色、类型、分段与阶段原值，包括省略和显式 `null` 的区别。旧版用户、开发者或系统消息带
 `commentary` 或 `final_answer` 时，仍可按原键核对已有回执。当前写入禁止这些组合。
+旧版助手输出中已保存的引用位置和 token 概率也须原样保留。查回成功后仍须单独判断能否续聊。
+仅按条目 ID 引用时，不要添加角色或正文等字段。`type` 可以省略、为 `null` 或为 `item_reference`。
 收到协议错误时保留原键和未决状态，不要删除阶段或改写内容后重发。
 
 **追加的消息包含图片或文件**　[媒体核对](evidence/serve-explicit-media-receipts-20261220/README.md)核对显式消息的媒体来源。

@@ -9,6 +9,7 @@ import runpy
 
 HERE = Path(__file__).resolve().parent
 PHASES = HERE.parent/'serve-history-phases-20261219'
+METADATA = HERE.parent/'serve-history-text-metadata-20261217'
 MEDIA = HERE.parent/'serve-explicit-media-receipts-20261220'
 TARGET = '/v1/conversations/conv_history/items'
 
@@ -89,5 +90,50 @@ def fixtures():
                        ('partial',dict(role='assistant', content=[dict(type='input_text', text='x')], id='a'))]:
         items = [dict(role='user', content='unchanged'), msg]
         add('mixed/'+label, items, matching(items), False)
+    for label, extra in [('false', dict(type=False)), ('blank', dict(type='')),
+                         ('number', dict(type=0)), ('phase', dict(phase=0)),
+                         ('content', dict(type=None, content='retained')),
+                         ('role', dict(type='item_reference', role='user'))]:
+        add('reference/'+label, [dict(id=item['id'], **extra)], found['value'], False)
+
+    current['writes']['application_state']['stored_write_receipts']['post_paths'].append('/v1/conversations')
+    recorded(METADATA/'cases.py')
+    saved = json.loads(gzip.decompress((HERE/'upgrade.json.gz').read_bytes()))
+    assert saved['files'] == 236 and saved['before'] == saved['after']
+    assert len(saved['rows']) == 78
+    early = json.loads((HERE.parent/'serve-combined-delivery-20261217/primary-linked.json').read_bytes())
+    latest = json.loads((HERE.parent/'serve-container-expiry-20261220/after-link.json').read_bytes())
+    assert saved['links']['early']['linked'] == early['libraries']
+    assert saved['links']['early']['engine'] == early['engine']
+    assert all(saved['links']['current'][k] == latest[k] for k in ('manifest', 'engine', 'linked'))
+    for pin in saved['links'].values():
+        assert pin['inputs']['probe.cpp'] == sha256(recorded(PHASES/'probe.cpp')).hexdigest()
+    for case in runpy.run_path(str(METADATA/'cases.py'))['cases']():
+        for mode in ('create', 'hidden', 'shown'):
+            label = case['case']+'/'+mode
+            result = saved['rows'][label]
+            assert result['found'] == 200 and result['changed'] == result['missing'] == 409
+            assert result.get('fresh') == (400 if case['field'] else None)
+            reply = result['reply']
+            if mode != 'create':
+                expected = deepcopy(case['items'])
+                for part in expected[0]['content']:
+                    if mode == 'hidden' or 'logprobs' not in part:
+                        part['logprobs'] = []
+                assert reply == page(expected)
+            rows.append(dict(name='metadata/'+label, body=dict(items=case['items']), target=result['target'],
+                             key='original', reply=reply, expected=True, previous=True))
+            if mode == 'shown' and case['case'] == 'sample_score':
+                original = rows[-1]
+                for field, value in [('text', 'changed'), ('logprobs', [])]:
+                    different = deepcopy(reply)
+                    different['data'][0]['content'][1][field] = value
+                    rows.append(dict(original, name='changed/'+field, reply=different,
+                                     previous=False, expected=False))
+                for field, value in [('bytes', [True]), ('logprob', 'bad')]:
+                    invalid = deepcopy(reply)
+                    invalid['data'][0]['content'][1]['logprobs'][0][field] = value
+                    rows.append(dict(original, name='wrong-type/'+field, reply=invalid,
+                                     body=dict(items=invalid['data']), previous=True, expected=False))
     assert len(rows) == len({r['name'] for r in rows})
     return current

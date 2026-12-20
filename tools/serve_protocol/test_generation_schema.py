@@ -533,6 +533,25 @@ class GenerationSchema(unittest.TestCase):
                     self.assertFalse(check.is_valid(dict(items=[dict(retained, id="a\n")], **options)))
                     self.assertFalse(check.is_valid(dict(items=[row] * 21, **options)))
 
+    def test_old_text_metadata_is_only_for_exact_conversation_lookup(self):
+        score = dict(token='A', bytes=[256], logprob=1, top_logprobs=[])
+        mark = dict(type='file_path', file_id='f', index=2)
+        part = dict(type='output_text', text='A', annotations=[mark], logprobs=[score])
+        old = dict(type='message', id='a', role='assistant', status='completed', content=[part])
+        for name in ('conversation_create', 'conversation_items_create'):
+            reader = self.routes[name]
+            for value in (part, dict(part, logprobs=[]), dict(part, annotations=[])):
+                row = dict(old, content=[value])
+                reader.validate(dict(q4t_replay_only=True, items=[row]))
+                self.assertFalse(reader.is_valid(dict(items=[row])))
+                for flag in (False, None, 'true', 1):
+                    self.assertFalse(reader.is_valid(dict(q4t_replay_only=flag, items=[row])))
+            for change in (dict(role='user'), dict(phase=False), dict(content=[dict(part, logprobs=[{}])])):
+                self.assertFalse(reader.is_valid(dict(q4t_replay_only=True, items=[dict(old, **change)])))
+            self.assertFalse(reader.is_valid(dict(q4t_replay_only=True, items=[old, old])))
+        for name in ('responses', 'input_tokens', 'response_compact'):
+            self.assertFalse(self.routes[name].is_valid(dict(model='cpu', input=[old])))
+
     def test_agent_history_allows_omitted_scores_without_changing_http_output(self):
         defs = json.loads((build_contract.ROOT/"docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         output = Validator({"$defs": defs, "$ref": "#/$defs/agent_output_message"})

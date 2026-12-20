@@ -118,10 +118,11 @@ def graph(defs):
     if len(messages) != 5:
         raise ValueError('Review the append message alternatives')
     message = intern({'anyOf': messages})
-    return roots, outputs, message, nodes
+    legacy = intern(defs['legacy_receipt_message'])
+    return roots, outputs, message, legacy, nodes
 
 
-def render(name, roots, output, message, nodes):
+def render(name, roots, output, message, legacy, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
@@ -132,6 +133,7 @@ def render(name, roots, output, message, nodes):
         lines.extend(f"  '{key}': {value}," for key, value in sorted(tags.items()))
         lines.append('};' if js else '}')
     lines.append(f'const appendMessageShape = {message};' if js else f'_APPEND_MESSAGE_SHAPE = {message}')
+    lines.append(f'const legacyReceiptMessage = {legacy};' if js else f'_LEGACY_RECEIPT_MESSAGE = {legacy}')
     lines.append(table)
     for index, node in enumerate(nodes):
         body = json.dumps(node, separators=(',', ':')) if js else repr(node)
@@ -141,14 +143,14 @@ def render(name, roots, output, message, nodes):
 
 
 def generate(check=True):
-    roots, output, message, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
+    roots, output, message, legacy, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
     for name in READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, roots, output, message, nodes)]
+        lines[begin:end+1] = [render(name, roots, output, message, legacy, nodes)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:
