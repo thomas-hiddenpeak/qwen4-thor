@@ -14,7 +14,7 @@ class SingleAttemptGuideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rows = guide.build()
-        with (EVIDENCE / guide.sdk.recovery.BETA_RECOVERY / 'sdk.csv').open(newline='') as src:
+        with (EVIDENCE / guide.sdk.recovery.INPUT_PAGES / 'sdk.csv').open(newline='') as src:
             cls.index = list(csv.DictReader(src))
         inputs = guide.sdk.inputs()
         cls.versions = inputs['versions']

@@ -106,3 +106,24 @@ export declare function readContainerVisibility(
   | {id: string; state: 'not_seen'}
   | {id: string; state: 'running' | 'expired'; created_at: number; last_active_at: number}
 >;
+
+/** Single input page with checked cursors. Items carry their original fields. */
+export declare function readResponseInputPage(
+  client: {withOptions(...args: never[]): unknown},
+  responseId: string,
+  options?: {
+    after?: string | null;
+    order?: 'asc' | 'desc';
+    limit?: number;
+    include?: readonly string[];
+    beta?: boolean;
+    multiAgent?: boolean;
+    signal?: AbortSignal;
+  },
+): Promise<{
+  object: 'list';
+  data: Array<{id: string; type: string; [key: string]: unknown}>;
+  first_id: string;
+  last_id: string;
+  has_more: boolean;
+}>;

@@ -38641,6 +38641,28 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_input_page_recovery": {
+          "level": 1,
+          "issue": 1041,
+          "verification": "evidence/serve-input-item-recovery-20261220/change-validation.json",
+          "evidence": "evidence/serve-input-item-recovery-20261220/README.md",
+          "source_base": "e0293dd09acff5c57b3dd29f6c4874e18b8bddef",
+          "sdk_matrix": "evidence/serve-input-item-recovery-20261220/sdk.csv",
+          "matrix": "evidence/serve-input-item-recovery-20261220/matrix.csv",
+          "retained_rows": 3704,
+          "recovery_rows": 4208,
+          "offline_variants": 504,
+          "method_sdk_rows": 1434,
+          "changed_sdk_rows": 12,
+          "beta_observations": 612,
+          "single_attempt_only": 120,
+          "rejected_pages": 72,
+          "disconnects": 36,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_beta_recovery": {
           "level": 1,
           "verification": "evidence/serve-sdk-beta-recovery-20261219/change-validation.json",

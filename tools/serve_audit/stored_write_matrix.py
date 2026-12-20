@@ -1405,6 +1405,94 @@ def with_beta_recovery(evidence=EVIDENCE, *, clients=None, posts=None):
     return stream.getvalue()
 
 
+INPUT_PAGES = 'serve-input-item-recovery-20261220'
+INPUT_ROUTE = '/v1/responses/{response_id}/input_items'
+_PAGE_ERRORS = {'307': 'redirect', '400': 'invalid_request', '401': 'unauthorized',
+                '403': 'forbidden', '404': 'object_not_found', '429': 'rate_limit_exceeded',
+                '503': 'response_read_memory_exhausted'}
+
+
+def _input_pages(evidence):
+    # The business records store the observed role, text, ID and continuation
+    # flag. Derive the expected public envelope independently of the SDK run.
+    stage = evidence/'serve-responses-sdk-business-20261128'
+    raw = (stage/'requests.json').read_bytes()
+    require(sha256(raw).hexdigest() == json.loads((stage/'business.json').read_bytes())[
+        'request_evidence_sha256'], 'Changed input page origin')
+    records = json.loads(raw)
+    for beta in (False, True):
+        reader = next(c['reader'] for c in records if c['reader']['beta'] is beta)
+        first, second = reader['pages']
+        start, following = reader['requests'][2:4]
+        rid = start['path'].split('/')[3]
+        require(start['path'] == following['path'] == INPUT_ROUTE.format(response_id=rid)
+                and first['more'] and not second['more'] and first['id'] != second['id']
+                and 'after='+first['id'] in following['query'], 'Changed input page progression')
+        yield beta, rid, first, second
+
+
+def _input_expected(case, first, second):
+    if case in _PAGE_ERRORS:
+        return [int(case), _PAGE_ERRORS[case]], case+'/'+_PAGE_ERRORS[case]
+    if case == 'lost':
+        return 'lost', 'disconnect'
+    if case in ('repeated', 'wrong-cursor'):
+        return 'reject', '200/invalid_page'
+    row = first if case == 'first' else second
+    item = dict(id=row['id'], role=row['role'], type='message',
+                content=[dict(type='input_text', text=value) for value in row['text']])
+    return (dict(object='list', first_id=row['id'], last_id=row['id'],
+                 has_more=case in ('first', 'reverse'), data=[item]), '200/page')
+
+
+def input_page_rows(evidence, clients):
+    versions = sdk_index(evidence)
+    require(set(versions) == clients.keys(), 'Missing input page SDK')
+    pages = list(_input_pages(evidence))
+    cases = ('first', 'lost', 'explicit', *_PAGE_ERRORS, 'multi', 'wrong-cursor', 'repeated', 'reverse')
+    for sdk in versions:
+        results = clients[sdk]
+        modes = ('node',) if sdk.startswith('node-') else ('sync', 'async_')
+        auth = ('key',) if sdk == 'python-2.8.1' else ('key', 'workload')
+        require(results.keys() == {'version', *modes} and results['version'] == sdk.split('-')[1],
+                'Wrong input page SDK or mode')
+        for mode in modes:
+            records = results[mode]
+            expected = {f'{a}/{kind}/{case}' for a in auth for kind in ('regular','beta') for case in cases}
+            require(records.keys() == expected, 'Missing input page observation')
+            for beta, rid, first, second in pages:
+                path = INPUT_ROUTE + (BETA_SUFFIX if beta else '')
+                for a in auth:
+                    for case in cases:
+                        label = f"{a}/{'beta' if beta else 'regular'}/{case}"
+                        query = [['include[]', 'file_search_call.results'], ['include[]', 'web_search_call.results'],
+                                 ['limit', '1'], ['order', 'desc' if case == 'reverse' else 'asc']]
+                        if beta:
+                            query.insert(0, ['beta', 'true'])
+                        if case not in ('first', 'reverse'):
+                            query.insert(0, ['after', first['id']])
+                        header = 'responses_multi_agent=v1' if case == 'multi' else None
+                        trace = [['GET', '/gateway'+INPUT_ROUTE.format(response_id=rid), query, '0', header]]
+                        outcome, summary = _input_expected(case, first, second)
+                        require(fingerprint(records[label]) == fingerprint(dict(trace=trace, outcome=outcome)),
+                                f'Changed input page request, retry or reply for {sdk}/{mode}/{label}')
+                        op = 'page_sync' if mode == 'sync' else 'page_async'
+                        yield ('GET', path, sdk, 'sdk_get', op, 'json', a+'-'+case,
+                               'offline_variant', 1, '0', summary, INPUT_PAGES)
+
+
+def with_input_pages(evidence=EVIDENCE, *, clients=None):
+    prefix = with_beta_recovery(evidence)
+    require(prefix.encode() == (evidence/BETA_RECOVERY/'matrix.csv').read_bytes(),
+            'Published beta recovery matrix changed')
+    if clients is None:
+        clients = bound_record(evidence, INPUT_PAGES, 'observed.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(input_page_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1434,9 +1522,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_beta_recovery()
+    table = with_input_pages()
     if opts.check:
-        require((EVIDENCE/BETA_RECOVERY/'matrix.csv').read_bytes() == table.encode(), 'Stale write matrix')
+        require((EVIDENCE/INPUT_PAGES/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

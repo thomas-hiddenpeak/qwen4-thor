@@ -1,0 +1,12 @@
+{
+  "previous": {
+    "write_client.py": "4de32d14594547e97f45c8aa8d523a38e806386c2bbb34e18967eaaba088532b",
+    "write_client.mjs": "ec8eddef92f65c038b6823a4a9f5bc00819927ce481b77d471933acaf757103d",
+    "write_client.d.mts": "3dd99beaa65ce82c5cabde86a5c54c40cf7ff9171b4d2875b65e93b99b6bfe37"
+  },
+  "current": {
+    "write_client.py": "ec67355c66e8691965452fd7ac49e2c2628f0a2882198200d0634d8899e48fc7",
+    "write_client.mjs": "a799f7c0826c97f2bbad7ea6fa2f9a3abe5ea98ddada0d286170a36f57b6d89d",
+    "write_client.d.mts": "19ce8321545701c10f8e4b4f0c945a7c51d511bde17b24afca9f8d84912751a8"
+  }
+}
