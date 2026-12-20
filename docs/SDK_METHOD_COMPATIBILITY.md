@@ -59,6 +59,17 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 另传 `structured=True` 可让[工具输出与最终回答](evidence/serve-project-typed-20261220/README.md)共用同一发行号字段。
 四版同步 Python 在普通和 beta 入口通过本地传输核验。实机组合覆盖 beta，在私有 TLS 入口更换后按 ID 取回严格 JSON。
 
+[跨客户端接手查询](evidence/serve-project-async-20261220/README.md)沿用同一私有目录与两轮原键。
+异步 Python 用 `start_async` 和 `resume_async`。Node 用 `start` 和 `resume`，通过本地 Python 3
+子进程执行核验、目录写入和资料访问。[用法和依赖](APPLICATION_SERVICE.md#客户端与恢复边界)随完整源码提供。
+
+| rev794 实测 | 创建后丢失回执 | 按键取回、读资料、回答流中断 | 更换 TLS 入口后 GET | 本地重开 |
+|---|---|---|---|---|
+| 普通 | AsyncOpenAI 2.8.1 | Node 6.34.0 | AsyncOpenAI 3.42.1 | Node 6.34.0 |
+| beta | Node 7.47.0 | AsyncOpenAI 2.33.0 | Node 7.47.0 | AsyncOpenAI 3.55.1 |
+
+两条查询均开启结构化回答。表格表示实际交接顺序，每列仅覆盖所列版本。
+
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 按原键查回时只发一次，保留首次 401。

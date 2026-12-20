@@ -41041,6 +41041,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_async_lookup": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 1007,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "AsyncOpenAI and Node share a private project ledger with synchronous Python. Verified ordinary and beta structured lookups across lost creation replies, interrupted SSE and a TLS gateway replacement. Node uses the Python store from the same checkout.",
+      "evidence": "evidence/serve-project-async-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_structured_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",
