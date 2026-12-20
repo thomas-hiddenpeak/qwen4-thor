@@ -751,24 +751,47 @@ const cancellationTargets = [
     ['in_progress'], ['completed','failed']],
 ];
 
-/** Read current state once. Errors including a 404 leave the outcome unknown. */
-export async function readCancellationStatus(client, target, {signal} = {}) {
+function cancellationTarget(target) {
   for (const [pattern, kinds, parent, cancelled, pending, other] of cancellationTargets) {
     const match = typeof target === 'string' && pattern.exec(target);
     if (!match) continue;
-    const path = target.slice(3, -'/cancel'.length);
     const headers = ['thread_id','vector_store_id'].includes(parent) ? {'OpenAI-Beta': 'assistants=v2'} : {};
-    const data = await readObject(client, path, headers, signal);
-    if (!kinds.includes(data?.object) || data.id !== match.at(-1) || (parent && data[parent] !== match[1])) {
-      throw new TypeError('Unexpected cancellation lookup resource');
-    }
-    const {id, object, status} = data;
-    const state = status === cancelled ? 'cancelled' : pending.includes(status) ? 'pending' :
-      other.includes(status) ? 'other_terminal' : null;
-    if (!state) throw new TypeError('Unexpected cancellation lookup status');
-    return {id, object, status, state};
+    return { match, kinds, parent, cancelled, pending, other, headers };
   }
   throw new TypeError('Expected the original /v1 cancellation target');
+}
+
+function cancellationStatus(data, { match, kinds, parent, cancelled, pending, other }, direct) {
+  if (!kinds.includes(data?.object) || data.id !== match.at(-1) || (parent && data[parent] !== match[1])) {
+    throw new TypeError(direct ? 'Unexpected cancellation resource' : 'Unexpected cancellation lookup resource');
+  }
+  const {id, object, status} = data;
+  // Batch preserves a durable finalization failure. Batch and Evals reject
+  // cancellation of conflicting terminal states with HTTP 409. Threads
+  // drain the current response before returning a successful POST.
+  if (direct && ((!parent && !['cancelled','cancelling','finalizing'].includes(status)) ||
+      (parent === 'eval_id' && status !== 'canceled') || (parent === 'thread_id' && pending.includes(status)))) {
+    throw new TypeError('Unexpected direct cancellation status');
+  }
+  const state = status === cancelled ? 'cancelled' : pending.includes(status) ? 'pending' :
+    other.includes(status) ? 'other_terminal' : null;
+  if (!state) throw new TypeError(direct ? 'Unexpected cancellation status' : 'Unexpected cancellation lookup status');
+  return {id, object, status, state};
+}
+
+/** Send the initial POST once. After a lost reply, use readCancellationStatus. */
+export async function cancelJobOnce(client, target, {signal} = {}) {
+  const spec = cancellationTarget(target);
+  // Older Evals resource methods can omit the /cancel suffix.
+  const wire = await singleWriteClient(client).post(target.slice(3), {headers: spec.headers, signal}).asResponse();
+  return cancellationStatus(await parseObject(wire), spec, true);
+}
+
+/** Read current state once. Errors including a 404 leave the outcome unknown. */
+export async function readCancellationStatus(client, target, {signal} = {}) {
+  const spec = cancellationTarget(target);
+  const data = await readObject(client, target.slice(3, -'/cancel'.length), spec.headers, signal);
+  return cancellationStatus(data, spec, false);
 }
 
 /** Read current activity once. Never repeat a search or infer who last touched the store. */

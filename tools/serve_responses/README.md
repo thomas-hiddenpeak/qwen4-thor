@@ -67,8 +67,13 @@ surfaces the first 401 during keyed lookup, retrieval, resume, cancellation
 and stored write reconciliation. This includes workload identity in the
 tested SDKs. Recheck after SDK updates and use a static API key on rollback.
 
-After losing a cancellation reply for a Batch, Eval run, Thread run or
-vector store file batch, use the [single status read](../../docs/SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)
+For a Batch, Eval run, Thread run or vector store file batch, send the
+[initial cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)
+with `cancel_job_once`, `cancel_job_once_async` or `cancelJobOnce`.
+Save the original path including parent IDs and the `/cancel` suffix.
+Only a `cancelled` state indicates cancellation. Keep tracking pending
+work and reconcile other terminal results. If the reply is lost, use the
+[single status read](../../docs/SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)
 in `write_client.py` or `write_client.mjs`. Supply the original client and
 the saved cancellation path. One GET reports the current state only.
 The read requires a 200 JSON response with unique field names. This read

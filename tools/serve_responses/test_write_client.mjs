@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {countResponseInputTokens, createDecision, createEmbeddings, createModeration,
+import {cancelJobOnce, countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
@@ -618,6 +618,44 @@ test('cancel during finalization and preserve partial capacity failure', async (
   }
 });
 
+test('first cancel checks the POST path, signal, parent and direct status', async () => {
+  for (const [path, object, parent, id, status, state] of [
+    ['batches/batch_x','batch',{},'batch_x','finalizing','pending'],
+    ['evals/eval_a/runs/evalrun_x','eval.run',{eval_id:'eval_a'},'evalrun_x','canceled','cancelled'],
+    ['threads/thread_a/runs/run_x','thread.run',{thread_id:'thread_a'},'run_x','completed','other_terminal'],
+    ['vector_stores/vs_x/file_batches/vsfb_a','vector_store.files_batch',
+      {vector_store_id:'vs_x'},'vsfb_a','in_progress','pending'],
+  ]) {
+    const signal = new AbortController().signal;
+    const target = '/v1/'+path+'/cancel';
+    const headers = parent.thread_id || parent.vector_store_id ? {'OpenAI-Beta':'assistants=v2'} : {};
+    const row = {object, id, status, ...parent};
+    let value = row, calls = 0;
+    const {client} = fixture({post(url, options) {
+      calls++;
+      assert.equal(url, '/'+path+'/cancel');
+      assert.deepEqual(options, {headers, signal});
+      return {asResponse:async () => Response.json(value)};
+    }});
+    assert.deepEqual(await cancelJobOnce(client, target, {signal}), {object,id,status,state});
+    value = {...row,id:'other'};
+    await assert.rejects(cancelJobOnce(client, target, {signal}), /cancellation resource/);
+    value = {...row,status:'queued'};
+    await assert.rejects(cancelJobOnce(client, target, {signal}), /cancellation status/);
+    assert.equal(calls, 3);
+  }
+});
+
+test('losing the cancel reply never triggers an implicit read or another write', async () => {
+  const failure = new Error('unknown');
+  let calls = 0, reads = 0;
+  const {client} = fixture({post() { calls++; return {asResponse:async () => { throw failure; }}; },
+    get() { reads++; }});
+  await assert.rejects(cancelJobOnce(client, '/v1/batches/batch_x/cancel'), err => err === failure);
+  assert.equal(calls, 1);
+  assert.equal(reads, 0);
+});
+
 test('read cancellation state for exactly the original job and parent', async () => {
   for (const [path, object, parent, id, running] of [
     ['batches/batch_x','batch',{},'batch_x','cancelling'],
@@ -659,6 +697,7 @@ test('reject an ambiguous cancellation path before reading', async () => {
     '/v1/evals/eval_x/runs/run_x/cancel','/v1/uploads/upload_x/cancel',
     '/v1/batches/batch_'+'a'.repeat(123)+'/cancel','https://example.invalid/v1/batches/batch_x/cancel']) {
     await assert.rejects(readCancellationStatus({}, target), /original/);
+    await assert.rejects(cancelJobOnce({}, target), /original/);
   }
   const {client} = fixture({baseURL:url+'?x=1'});
   await assert.rejects(readCancellationStatus(client, '/v1/batches/batch_x/cancel'), /Unexpected SDK query/);

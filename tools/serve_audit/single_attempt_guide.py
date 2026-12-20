@@ -129,6 +129,8 @@ class DirectResult(NamedTuple):
     rejected: str
     lost: str
     success: str | int = 'accepted'
+    example_path: str = ''
+    beta_header: str | None = None
 
 
 # Pin one good, one damaged and one lost reply in each recorded SDK mode.
@@ -137,6 +139,13 @@ AUDIO = 'serve-audio-results-20261221'
 BATCH = 'serve-batch-results-wire-20261221'
 WINDOW = 'serve-input-count-wire-20261220'
 WRITE = 'serve_responses/write_client'
+CANCEL_EXAMPLES = {
+    '/v1/batches/{batch_id}': ('batch', '/v1/batches/batch_demo', None),
+    '/v1/evals/{eval_id}/runs/{run_id}': ('evals', '/v1/evals/eval_demo/runs/evalrun_demo', None),
+    '/v1/threads/{thread_id}/runs/{run_id}': ('thread', '/v1/threads/thread_demo/runs/run_demo', 'assistants=v2'),
+    '/v1/vector_stores/{vector_store_id}/file_batches/{batch_id}': (
+        'vector', '/v1/vector_stores/vs_demo/file_batches/vsfb_demo', 'assistants=v2'),
+}
 DIRECT = {
     '/v1/audio/speech': DirectResult(AUDIO, 'serve_audio/client', 'create_speech',
         'speech/wire', 'speech/partial', 'speech/0'),
@@ -153,6 +162,10 @@ DIRECT = {
     '/v1/moderations': DirectResult(BATCH, WRITE, 'create_moderation', 'moderations/text/original',
         'moderations/text/short-batch', 'moderations/text/disconnect'),
 }
+for job, (label, example, header) in CANCEL_EXAMPLES.items():
+    DIRECT[job+'/cancel'] = DirectResult(
+        'serve-cancel-direct-20261221', WRITE, 'cancel_job_once', label+'/anchor', label+'/anchor-id',
+        label+'/disconnect', 'cancelled', example+'/cancel', header)
 for selection, suffix in (('standard', ''), ('beta', '?beta=true')):
     for action, module, reader, success in (
             ('input_tokens', WRITE, 'count_response_input_tokens', 68),
@@ -183,7 +196,7 @@ def direct_checks(row, spec, capture):
     path, _, selector = row['target'].partition('?')
     require(selector in ('', 'beta=true'), 'Unexpected SDK selector')
     query = [['beta', 'true']] if selector else []
-    trace = [['POST', '/gateway'+path, query, '0', None]]
+    trace = [['POST', '/gateway'+(spec.example_path or path), query, '0', spec.beta_header]]
     cases = ((spec.accepted, spec.success), (spec.rejected, 'reject'), (spec.lost, 'lost'))
     checked = 0
     for entry in entries:
@@ -198,13 +211,15 @@ def direct_checks(row, spec, capture):
 
 
 def with_direct_results(rows, records):
-    require(set(DIRECT) == set(COMPUTE), 'Missing direct result rule')
+    cancellations = {p+'/cancel' for p in CANCEL}
+    require(set(DIRECT) == set(COMPUTE) | cancellations, 'Missing direct result rule')
     for row in rows:
         row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')
         spec = DIRECT.get(row['target'])
         if spec is None:
             continue
-        require(row['method'] == 'POST' and row['next_step'] == 'no_result_receipt'
+        next_step = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
+        require(row['method'] == 'POST' and row['next_step'] == next_step
                 and row['original_result_receipt'] == row['automatic_retry'] == 'no',
                 'Direct checks cannot authorize retries or confirm a lost result')
         capture = records.get(spec.stage, {}).get(row['sdk'], {})

@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    cancel_job_once, cancel_job_once_async,
     count_response_input_tokens, count_response_input_tokens_async,
     create_decision, create_decision_async, create_embeddings, create_embeddings_async,
     create_moderation, create_moderation_async,
@@ -402,6 +403,43 @@ class VectorActivityRead(unittest.IsolatedAsyncioTestCase):
         get.assert_awaited_once()
 
 
+class CancellationPost(unittest.IsolatedAsyncioTestCase):
+    def test_initial_post_has_exact_parent_path_headers_and_no_payload(self):
+        for path, row, group in (
+            ('batches/batch_x', dict(object='batch', id='batch_x', status='finalizing'), 'pending'),
+            ('evals/eval_e/runs/evalrun_x', dict(object='eval.run', eval_id='eval_e', id='evalrun_x',
+                                                status='canceled'), 'cancelled'),
+            ('threads/thread_t/runs/run_x', dict(object='thread.run', thread_id='thread_t', id='run_x',
+                                                status='completed'), 'other_terminal'),
+            ('vector_stores/vs_s/file_batches/vsfb_x', dict(object='vector_store.files_batch',
+                vector_store_id='vs_s', id='vsfb_x', status='in_progress'), 'pending')):
+            post = Mock(return_value=response(row))
+            source, _ = client(post=post)
+            result = cancel_job_once(source, '/v1/'+path+'/cancel')
+            self.assertEqual(result, dict(object=row['object'], id=row['id'], status=row['status'], state=group))
+            headers = {'X-Stainless-Raw-Response': 'true'}
+            if 'thread_id' in row or 'vector_store_id' in row:
+                headers['OpenAI-Beta'] = 'assistants=v2'
+            post.assert_called_once_with('/'+path+'/cancel', cast_to=object, options={'headers':headers})
+            source.with_options.assert_called_once_with(max_retries=0)
+
+    async def test_no_implicit_query_or_retry_after_loss_or_invalid_receipt(self):
+        failure = TimeoutError('unknown')
+        row = dict(object='thread.run', thread_id='thread_t', id='run_x', status='cancelled')
+        get = AsyncMock()
+        post = AsyncMock(side_effect=[failure, response(dict(row, thread_id='thread_wrong')),
+                                      response(dict(row, status='requires_action')), response(row)])
+        source, _ = client(post=post, get=get)
+        target = '/v1/threads/thread_t/runs/run_x/cancel'
+        for index, error in enumerate((TimeoutError, ValueError, ValueError), 1):
+            with self.assertRaises(error):
+                await cancel_job_once_async(source, target)
+            self.assertEqual(post.await_count, index)
+        self.assertEqual((await cancel_job_once_async(source, target))['state'], 'cancelled')
+        self.assertEqual(post.await_count, 4)
+        get.assert_not_called()
+
+
 class CancellationRead(unittest.IsolatedAsyncioTestCase):
     def test_exact_target_and_status_spelling(self):
         for path, kind, fields, identifier, state in (
@@ -441,6 +479,8 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
                        '/v1/batches/batch_' + 'a' * 123 + '/cancel', 'https://example.invalid/v1/batches/batch_x/cancel'):
             with self.assertRaises(ValueError):
                 await read_cancellation_status_async(source, target)
+            with self.assertRaises(ValueError):
+                await cancel_job_once_async(source, target)
         source.with_options.assert_not_called()
         with self.assertRaises(ValueError):
             await read_cancellation_status_async(client(get=get, default_query={'x': 1})[0],

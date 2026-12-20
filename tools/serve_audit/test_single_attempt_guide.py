@@ -68,20 +68,22 @@ class SingleAttemptGuideTests(unittest.TestCase):
 
     def test_direct_checks_do_not_change_original_receipts(self):
         selected = [row for row in self.rows if row['direct_first_send']]
+        cancellations = {p+'/cancel' for p in guide.CANCEL}
         self.assertEqual(Counter(row['target'] for row in selected),
-                         {target:6 for target in guide.COMPUTE})
-        self.assertEqual(sum(row['direct_checks'] for row in selected), 594)
+                         {target:6 for target in set(guide.COMPUTE) | cancellations})
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 810)
         self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
-            'send_and_check_once':62, 'protect_first_send_then_read_pending':4, '':54})
+            'send_and_check_once':86, 'protect_first_send_then_read_pending':4, '':30})
         for row in self.rows:
             self.assertNotIn('direct_reader', row)
-            if row['target'] not in guide.COMPUTE:
+            if row['target'] not in guide.COMPUTE and row['target'] not in cancellations:
                 self.assertFalse(row['direct_phase'])
                 self.assertEqual((row['direct_first_send'],row['direct_source'],row['direct_delivery'],
                                   row['direct_checks']), ('','','',0))
                 continue
+            action = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
-                              row['direct_delivery']), ('no_result_receipt','no','no','source_checkout'))
+                              row['direct_delivery']), (action,'no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
             pending = row['sdk'].startswith('node-') and '/responses/compact' in row['target']
             self.assertEqual(row['direct_phase'],
@@ -97,6 +99,26 @@ class SingleAttemptGuideTests(unittest.TestCase):
                 if '/responses/compact' in row['target']:
                     self.assertIn('singleWriteClient', row['direct_first_send'])
                     self.assertIn('readCompactWindow', row['direct_first_send'])
+
+    def test_cancel_proof_binds_parent_path_suffix_header_and_read_policy(self):
+        for path in guide.CANCEL:
+            row, = guide.select(self.rows, path=path+'/cancel', sdk='node-7.47.0')
+            spec = guide.DIRECT[row['target']]
+            capture = bound_record(EVIDENCE, spec.stage, 'observed.json.gz')[row['sdk']]
+            self.assertEqual(guide.direct_checks(row, spec, capture), 6)
+            self.assertEqual(row['get_target'], path)
+            self.assertIn('cancelJobOnce', row['direct_first_send'])
+            for index, value in [(0, 'GET'), (1, '/gateway'+spec.example_path.removesuffix('/cancel')),
+                                 (1, '/gateway'+spec.example_path.replace('_demo', '_other', 1)),
+                                 (4, None if spec.beta_header else 'assistants=v2')]:
+                damaged = deepcopy(capture)
+                damaged['node']['workload/'+spec.accepted]['trace'][0][index] = value
+                with self.assertRaises(ValueError):
+                    guide.direct_checks(row, spec, damaged)
+            for change in (dict(next_step='no_result_receipt'), dict(automatic_retry='yes'),
+                           dict(original_result_receipt='yes')):
+                with self.assertRaises(ValueError):
+                    guide.with_direct_results([dict(row, **change)], {spec.stage: {row['sdk']: capture}})
 
     def test_direct_proof_binds_sdk_selector_attempt_and_outcome(self):
         row, = guide.select(self.rows, path='/responses/input_tokens?beta=true', sdk='python-3.55.1')

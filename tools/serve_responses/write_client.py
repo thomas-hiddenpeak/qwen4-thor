@@ -880,26 +880,44 @@ async def read_chatkit_session_status_async(client, session_id: str, *, expires_
     return _chatkit_status(result, session_id, expires_at)
 
 
-def _cancellation_read(client, target):
+def _cancellation_target(target):
     for pattern, kinds, parent, cancelled, pending, other in _CANCEL_TARGETS:
         match = re.fullmatch(pattern, target) if isinstance(target, str) else None
         if match:
-            break
-    else:
-        raise ValueError('Expected the original /v1 cancellation target')
-    headers = {'OpenAI-Beta': 'assistants=v2'} if parent in ('thread_id', 'vector_store_id') else {}
-    path = target[3:-len('/cancel')]
-    result = _read_once(client, path, headers)
-    return result, (match.groups(), kinds, parent, cancelled, pending, other)
+            headers = {'OpenAI-Beta': 'assistants=v2'} if parent in ('thread_id', 'vector_store_id') else {}
+            return headers, (match.groups(), kinds, parent, cancelled, pending, other)
+    raise ValueError('Expected the original /v1 cancellation target')
 
 
-def _cancellation_status(result, policy):
+def _cancellation_read(client, target):
+    headers, policy = _cancellation_target(target)
+    return _read_once(client, target[3:-len('/cancel')], headers), policy
+
+
+def _cancellation_write(client, target):
+    headers, policy = _cancellation_target(target)
+    # Some SDK resource methods omit the /cancel suffix for Evals. Use
+    # the checked native path for every version. Never post a lookup flag.
+    headers['X-Stainless-Raw-Response'] = 'true'
+    reply = single_write_client(client).post(target[3:], cast_to=object, options={'headers': headers})
+    return reply, policy
+
+
+def _cancellation_status(result, policy, *, direct=False):
     resource = _read_object(result)
     ids, kinds, parent, cancelled, pending, other = policy
     if (resource.get('object') not in kinds
             or resource.get('id') != ids[-1] or (parent and resource.get(parent) != ids[0])):
-        raise ValueError('Unexpected cancellation lookup resource')
+        raise ValueError('Unexpected cancellation resource' if direct else 'Unexpected cancellation lookup resource')
     status = resource.get('status')
+    if direct:
+        # Batch cannot erase a durable finalization failure. Batch and
+        # Evals report a conflicting terminal state via HTTP 409. Threads
+        # drain the current response before returning a successful POST.
+        if ((parent is None and status not in ('cancelled', 'cancelling', 'finalizing'))
+                or (parent == 'eval_id' and status != 'canceled')
+                or (parent == 'thread_id' and status in pending)):
+            raise ValueError('Unexpected direct cancellation status')
     if status == cancelled:
         state = 'cancelled'
     elif status in pending:
@@ -907,8 +925,20 @@ def _cancellation_status(result, policy):
     elif status in other:
         state = 'other_terminal'
     else:
-        raise ValueError('Unexpected cancellation lookup status')
+        raise ValueError('Unexpected cancellation status' if direct else 'Unexpected cancellation lookup status')
     return dict(id=ids[-1], object=resource['object'], status=status, state=state)
+
+
+def cancel_job_once(client, target: str) -> dict:
+    """Send one initial cancel POST. After a lost reply use read_cancellation_status instead."""
+    resource, policy = _cancellation_write(client, target)
+    return _cancellation_status(resource, policy, direct=True)
+
+
+async def cancel_job_once_async(client, target: str) -> dict:
+    """Async initial cancellation. There is no implicit retry, polling or readback."""
+    resource, policy = _cancellation_write(client, target)
+    return _cancellation_status(await resource, policy, direct=True)
 
 
 def read_cancellation_status(client, target: str) -> dict:

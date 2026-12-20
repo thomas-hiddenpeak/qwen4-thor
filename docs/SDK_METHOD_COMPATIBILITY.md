@@ -328,20 +328,20 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-single-result-guide-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-cancel-direct-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
 * `send_and_check_once` 会发起一次 POST 并检查结果。直接用它完成首次调用。Python 同步和异步二选一。
 * `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
   用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
 
-11 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
+15 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
 空白表示该列没有列出首次调用的助手。
 
 **没有收到结果时**，只按 `next_step` 和 `get_target` 核对。直接校验无法还原丢失的回包。
 普通 Responses 删除另有[标记重试被拒的记录](evidence/serve-session-write-retry-20261218/README.md)，
-不能套用到 beta，也不能从 409 判断原操作成功。[覆盖与回退](evidence/serve-single-result-guide-20261221/README.md)
+不能套用到 beta，也不能从 409 判断原操作成功。[计算类操作](evidence/serve-single-result-guide-20261221/README.md)和[取消操作](evidence/serve-cancel-direct-20261221/README.md)分开记录。
 
 | 丢失响应的操作 | rev794 可做的核对 | 重发风险 |
 |---|---|---|
@@ -467,11 +467,43 @@ print(activity["last_active_at"], activity["expires_at"])
 旧 Node 助手的分页入口可能重复发送，回退时不要用它发送向量搜索。
 [六版 SDK 对照](evidence/serve-read-after-loss-20261220/README.md)区分实际发送次数与 SDK 调用次数。
 
+### 首次取消后台任务
+
+Batch、Evals 运行、Threads 运行和向量库文件批次共用这个入口。先在本地保存租户、实际父对象 ID、
+任务 ID 和完整路径。只在尚未发送取消请求时调用一次。使用原始 SDK 客户端，助手会创建单次发送副本。
+
+```python
+from tools.serve_responses.write_client import cancel_job_once
+
+target = f"/v1/evals/{eval_id}/runs/{run_id}/cancel"
+report = cancel_job_once(client, target)
+print(report["status"], report["state"])
+```
+
+异步 Python 改用 `await cancel_job_once_async(client, target)`。Node 用以下写法。
+
+```js
+import { cancelJobOnce } from './tools/serve_responses/write_client.mjs'
+
+const target = `/v1/vector_stores/${storeId}/file_batches/${batchId}/cancel`
+const report = await cancelJobOnce(client, target)
+console.log(report.status, report.state)
+```
+
+助手向原路径发一次空体 POST。旧版 Evals 专用方法可能漏掉 `/cancel`，这里保留该后缀。
+Threads 和向量库使用 `OpenAI-Beta: assistants=v2`。只接受完整的 200 JSON，
+核对任务及父对象后按下表返回当前状态。Batch 的 `finalizing` 可能已有持久的失败决定，
+向量库可能仍在处理。两者都不能据此宣告已取消。Threads 可能已按其他结果结束。
+Evals 和 Batch 遇到冲突终态会返回 409。
+
+连接中断、SDK 异常或回包不符时保留未决状态。不要再次发送 POST。
+在相同租户下按原路径[显式查询一次](#取消后读取一次当前状态)。两种入口都没有自动查询或轮询。
+
 ### 取消后读取一次当前状态
 
 仅适用于 Batch、Evals 运行、Threads 运行和向量库文件批次。取消确认丢失后，用原租户的
 普通 SDK 客户端和应用事先保存的完整取消路径，显式读取一次。不要从未核验的错误回包构造路径。
-使用同一版[写入助手源码](evidence/serve-cancellation-readback-20261220/helpers.json)，
+使用同一版[写入助手源码](evidence/serve-cancel-direct-20261221/helpers.json)，
 无需更换服务。八文件客户端包不包含这三个文件。
 
 ```python
