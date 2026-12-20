@@ -4872,6 +4872,47 @@ function promptFrames() {
     .map(line => JSON.parse(line.slice(5)));
 }
 
+test('verify the function echo before accepting progress or handing out calls', async () => {
+  const frames = promptFrames();
+  const final = frames.at(-1).response;
+  const [tool] = final.tools;
+  const request = { prompt: final.prompt, tools: structuredClone(final.tools) };
+  for (const change of [{ name: 'other' }, { strict: false }, { description: 'changed' },
+    { parameters: {} }, { output_schema: { type: 'object' } }, { allowed_callers: ['programmatic'] },
+    { defer_loading: true }, { async: true }]) {
+    const bad = { ...final, tools: [{ ...tool, ...change }] };
+    assert.throws(() => responseClientCalls(bad, { request }), ResponseStreamProtocolError);
+  }
+  for (const tools of [null, [], [tool, tool], [{ type: 'namespace', name: 'n', tools: [tool] }]]) {
+    assert.throws(() => readResponseResource({ ...final, tools }, { request }), ResponseStreamProtocolError);
+  }
+  const missing = { ...final };
+  delete missing.tools;
+  assert.throws(() => readResponseResource(missing, { request }), ResponseStreamProtocolError);
+  frames[1].response.tools[0].name = 'changed';
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /function declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
+test('locally derived defaults can confirm a function without installing an echoed schema', () => {
+  const final = promptFrames().at(-1).response;
+  const [tool] = structuredClone(final.tools);
+  delete tool.strict;
+  delete tool.parameters.required;
+  delete tool.parameters.additionalProperties;
+  const original = structuredClone(tool);
+  for (const value of [tool, { ...tool, strict: null }]) {
+    const request = { prompt: final.prompt, tools: [value] };
+    assert.deepEqual(responseClientCalls(final, { request }), final.output);
+    const bad = structuredClone(final);
+    bad.tools[0].parameters.required = ['path'];
+    assert.throws(() => responseClientCalls(bad, { request }), ResponseStreamProtocolError);
+  }
+  assert.deepEqual(tool, original);
+});
+
 test('prompts keep explicit tool bindings and subsequent replacements', async () => {
   const frames = promptFrames();
   const final = frames.at(-1).response;
@@ -4881,13 +4922,20 @@ test('prompts keep explicit tool bindings and subsequent replacements', async ()
   assert.deepEqual(responseClientCalls(final, { request }), final.output);
   tool.parameters.properties.path = { type: 'string', format: 'hostname' };
   const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /function declaration/);
+  assert.equal(cursor.sequence_number, null);
+  const replacement = structuredClone(final.tools);
+  for (const frame of frames) {
+    if (frame.response) frame.response.tools = structuredClone(request.tools);
+  }
   await assert.rejects(readResponseTerminal(frames, { request, cursor }), /differ from declaration/);
   assert.equal(cursor.sequence_number, 2);
   assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
-  request.input = [{ type: 'additional_tools', tools: final.tools }];
+  request.input = [{ type: 'additional_tools', tools: replacement }];
   assert.deepEqual(responseClientCalls(final, { request }), final.output);
   delete request.input;
   Object.assign(tool, { strict: false, allowed_callers: ['programmatic'] });
+  final.tools = structuredClone(request.tools);
   assert.throws(() => responseClientCalls(final, { request }), ResponseStreamProtocolError);
 });
 

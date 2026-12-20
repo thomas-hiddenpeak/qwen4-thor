@@ -185,8 +185,12 @@ def _tool_policy(request, rid, cursor, history, proposals):
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
+    functions = None
+    if isinstance(request.get('tools'), (list, tuple)):
+        functions = []
+        _tool_rows(request['tools'], rid, functions=functions)
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
-                parallel=parallel, limit=limit, pin=pin)
+                parallel=parallel, limit=limit, pin=pin, functions=functions)
 
 
 def _check_tool_policy(resource, rid, policy):
@@ -202,6 +206,20 @@ def _check_tool_policy(resource, rid, policy):
         if ((parallel is not None and _field(resource, 'parallel_tool_calls') is not parallel)
                 or (limit is not None and (type(actual) not in (int, float) or actual != limit))):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
+    _check_function_echo(resource, rid, policy['functions'], native)
+
+
+def _check_function_echo(resource, rid, functions, native):
+    # ResponsesExecution publishes the initial declarations. Discovery
+    # and additional_tools alter the active set used to check calls.
+    supplied = _progress_has(resource, 'tools')
+    if functions is not None and (supplied or (native and functions)):
+        returned = []
+        _tool_rows(_field(resource, 'tools'), rid, functions=returned, echo=True)
+        if len(returned) != len(functions) or any(
+                actual != expected or pin not in options
+                for (actual, pin), (expected, options) in zip(returned, functions)):
+            raise ResponseStreamProtocolError('Response function declaration differs from request', rid)
 
 
 _GENERATION_SETTINGS = ('max_output_tokens', 'temperature', 'top_p', 'instructions')
@@ -2483,7 +2501,8 @@ def _discovery_options(tool, rid):
     return options
 
 
-def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None):
+def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None,
+               functions=None, echo=False):
     """Take parameter schemas only from submitted declarations, never from events."""
     rows = []
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
@@ -2519,6 +2538,14 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
+            if functions is not None and family == 'function':
+                # Keep just the public declaration and locally derived pins.
+                # An echo can confirm a contract, never install a schema.
+                _call_async(tool, response_id)
+                identity = _tool_digest([row, _field(tool, 'description')], response_id)
+                pins = (_discovery_pin(tool, response_id) if echo else
+                        frozenset(_discovery_options(tool, response_id)))
+                functions.append((identity, pins))
             if deferred_rows is not None and deferred:
                 deferred_rows.append((row, _discovery_options(tool, response_id)))
             rows.append((row, _discovery_pin(tool, response_id)) if discovered else row)

@@ -1127,6 +1127,43 @@ class PromptBindingTests(unittest.TestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_client_calls(resource, request=request)
 
+    def test_explicit_function_echo_before_accepting_progress_or_calls(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        tool, = final['tools']
+        request = dict(prompt=final['prompt'], tools=deepcopy(final['tools']))
+        for change in (dict(name='other'), dict(strict=False), dict(description='changed'),
+                       dict(parameters={}), dict(output_schema={'type': 'object'}),
+                       dict(allowed_callers=['programmatic']), dict(defer_loading=True),
+                       {'async': True}):
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(final, tools=[dict(tool, **change)]), request=request)
+        for tools in (None, [], [tool, tool], [dict(type='namespace', name='n', tools=[tool])]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(final, tools=tools), request=request)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource({k:v for k, v in final.items() if k != 'tools'}, request=request)
+        frames[1]['response']['tools'][0]['name'] = 'changed'
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'function declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
+    def test_function_echo_accepts_locally_derived_defaults_without_authorizing_replacements(self):
+        final = self.frames()[-1]['response']
+        tool, = deepcopy(final['tools'])
+        del tool['strict'], tool['parameters']['required'], tool['parameters']['additionalProperties']
+        original = deepcopy(tool)
+        for value in (tool, dict(tool, strict=None)):
+            request = dict(prompt=final['prompt'], tools=[value])
+            self.assertEqual(response_client_calls(final, request=request), final['output'])
+            invalid = deepcopy(final)
+            invalid['tools'][0]['parameters']['required'] = ['path']
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(invalid, request=request)
+        self.assertEqual(original, tool)
+
     def test_prompt_keeps_explicit_tool_bindings_and_subsequent_replacements(self):
         frames = self.frames()
         final = frames[-1]['response']
@@ -1136,15 +1173,25 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(response_client_calls(final, request=request), final['output'])
         tool['parameters']['properties']['path'] = dict(type='string', format='hostname')
         cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'function declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertIsNone(cursor.sequence_number)
+        # Even when the initial echo agrees, validate the arguments against
+        # the active contract, including later additional_tools.
+        replacement = deepcopy(final['tools'])
+        for frame in frames:
+            if 'response' in frame:
+                frame['response']['tools'] = deepcopy(request['tools'])
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
             read_response_terminal(frames, request=request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 2)
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(final, request=request)
-        request['input'] = [dict(type='additional_tools', tools=final['tools'])]
+        request['input'] = [dict(type='additional_tools', tools=replacement)]
         self.assertEqual(response_client_calls(final, request=request), final['output'])
         del request['input']
         tool.update(strict=False, allowed_callers=['programmatic'])
+        final['tools'] = deepcopy(request['tools'])
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(final, request=request)
 

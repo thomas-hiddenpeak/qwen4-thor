@@ -133,10 +133,12 @@ function toolPolicy(request, id, cursor, history, proposals) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
   }
-  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin };
+  const functions = Array.isArray(request.tools) ? [] : null;
+  if (functions) toolRows(request.tools, id, { functions });
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, functions };
 }
 
-function checkToolPolicy(resource, id, { choice, parallel, limit }) {
+function checkToolPolicy(resource, id, { choice, parallel, limit, functions }) {
   const native = Object.hasOwn(resource, 'created_at');
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
@@ -147,6 +149,16 @@ function checkToolPolicy(resource, id, { choice, parallel, limit }) {
   if (native && ((parallel != null && resource.parallel_tool_calls !== parallel) ||
       (limit != null && resource.max_tool_calls !== limit))) {
     throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
+  }
+  // Check the original public declarations. Later discoveries and
+  // replacements belong to the separate active catalog used for calls.
+  if (functions && (Object.hasOwn(resource, 'tools') || (native && functions.length))) {
+    const returned = [];
+    toolRows(resource.tools, id, { functions: returned, echo: true });
+    if (returned.length !== functions.length || returned.some(([identity, pin], i) =>
+      identity !== functions[i][0] || !functions[i][1].has(pin))) {
+      throw new ResponseStreamProtocolError('Response function declaration differs from request', id);
+    }
   }
 }
 
@@ -2247,7 +2259,7 @@ function discoveryOptions(tool, id) {
   return options;
 }
 
-function toolRows(tools, id, discovered = false, schemas = null, deferredRows = null) {
+function toolRows(tools, id, { discovered, schemas, deferredRows, functions, echo } = {}) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
   }
@@ -2279,6 +2291,13 @@ function toolRows(tools, id, discovered = false, schemas = null, deferredRows = 
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };
+      if (functions && type === 'function') {
+        // Only the submitted declaration supplies the permitted schemas.
+        if (Object.hasOwn(tool, 'async_')) throw new ResponseStreamProtocolError('Invalid tool async flag', id);
+        const identity = toolDigest([row, tool.description ?? null], id);
+        const pins = echo ? discoveryPin(tool, id) : new Set(discoveryOptions(tool, id).keys());
+        functions.push([identity, pins]);
+      }
       if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
       rows.push(discovered ? [row, discoveryPin(tool, id)] : row);
     }
@@ -2689,7 +2708,7 @@ function snapshotItem(item, id, catalog, projection) {
   }
   let payload;
   if (type === 'tool_search_output') {
-    payload = toolRows(item.tools, id, true);
+    payload = toolRows(item.tools, id, { discovered: true });
   } else {
     try {
       if (!Object.hasOwn(item, 'arguments') || (execution === 'server' && !object(item.arguments)) ||
@@ -2901,7 +2920,7 @@ class Catalog {
     } else if (input != null && typeof input !== 'string') this.closed = false;
     this.originalSchemas = new Map();
     this.deferred = [];
-    const rows = toolRows(tools, id, false, this.originalSchemas, this.deferred);
+    const rows = toolRows(tools, id, { schemas: this.originalSchemas, deferredRows: this.deferred });
     this.schemas = new Map(this.originalSchemas);
     this.active = rows.filter(r => !r.deferred);
     // A prompt or a prior turn may add other tools. It cannot waive a visible
@@ -3138,7 +3157,7 @@ class Catalog {
         if (status !== 'completed') continue;
       }
       const schemas = new Map();
-      this.activate(toolRows(item.tools, id, false, schemas), schemas);
+      this.activate(toolRows(item.tools, id, { schemas }), schemas);
       this.options(item.tools, id);
     }
     if (this.closed && (clients.size || servers)) {

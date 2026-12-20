@@ -57,7 +57,7 @@ def _release_tool(model, record, sha256):
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
-                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved")
+                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved", "_check_function_echo")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -389,6 +389,10 @@ class ResponsesReleaseLookup:
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = yield from self._turn(intent["call"], capabilities, create=start)
+                # The project workflow requires a full native response.
+                # Never dispatch from a reduced item-only projection.
+                if not first.get("tools"):
+                    raise ValueError("missing release function declaration")
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
@@ -399,6 +403,8 @@ class ResponsesReleaseLookup:
                 history.create()
             history.restore()
             reply = yield from self._turn(saved["answer"], capabilities, create=create_answer, log=log)
+            if not reply.get("tools"):
+                raise ValueError("missing release function declaration")
             history.observe(reply)
             source = saved["source"]
             output = reply["output"]
