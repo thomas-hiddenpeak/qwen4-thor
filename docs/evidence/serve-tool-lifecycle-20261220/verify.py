@@ -39,7 +39,18 @@ def collect(work, sdk, cases, pins):
 
 
 def check(records, cases):
-    assert set(records) == {'old', 'new'} and len(cases) == 151
+    assert set(records) == {'old', 'new'} and len(cases) == 195
+    initial = json.loads(gzip.decompress((HERE/'initial.json.gz').read_bytes()))
+    assert initial['head'] == '61e23c0dfc61eb3678fb495e494b71d1afbd7cea' and len(initial['cases']) == 4
+    for tag, modes in [('python-3.55.1', ['sync', 'asynchronous']), ('node-7.47.0', ['node'])]:
+        prior = initial[tag.split('-')[0]]
+        assert prior['tag'] == tag
+        for name, row in initial['cases'].items():
+            changed = name.replace('/truncated/', '/missing-incomplete/')
+            assert all(row[k] == cases[changed][k] for k in ('body','rid','saved','wire','after','beta'))
+            for mode in modes:
+                assert prior[mode][name] == [[True], 'incomplete', True, 6]
+                assert records['new'][tag][mode][changed] == [[True], 'rejected', False, 2]
     totals, fixes = Counter(), Counter()
     for side, sdks in records.items():
         assert set(sdks) == set(TAGS)
@@ -64,9 +75,9 @@ def check(records, cases):
                             fixes[category] += 1
                         else:
                             totals['calls' if isinstance(expected, list) else expected] += 1
-    assert fixes == dict(direct=280, interrupted=320, parallel=20, program=100)
-    assert totals == dict(calls=450, incomplete=80, rejected=260)
-    print('1510 SDK comparisons, corrected', dict(fixes), 'unchanged', dict(totals))
+    assert fixes == dict(direct=280, interrupted=640, parallel=20, program=100)
+    assert totals == dict(calls=450, incomplete=200, rejected=260)
+    print('1950 SDK comparisons, corrected', dict(fixes), 'unchanged', dict(totals))
 
 
 def main():

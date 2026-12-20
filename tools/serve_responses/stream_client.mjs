@@ -3687,7 +3687,7 @@ class Calls {
     }
     verifyHosted(row, snapshot, item, id);
   }
-  interrupted(output, id, state) {
+  interrupted(output, id, state, stored) {
     // Bind the observed interval without parsing or dispatching partial calls.
     for (const [index, row] of this.rows) {
       if (row.snapshot && [row.start?.type, row.hosted?.[0], row.done?.type].some(t => mcpTypes.includes(t))) {
@@ -3741,14 +3741,16 @@ class Calls {
         const projected = item.type === 'custom_tool_call' && status === undefined;
         const truncated = state === 'incomplete' && Boolean(row.done) &&
           (status === 'incomplete' || projected);
-        this.interval(row, identity, data, id, { allowOpen: true, truncated });
+        // An incomplete stream still closes observed calls. A GET can
+        // bridge missing events, and failures can stop mid-item.
+        this.interval(row, identity, data, id, { allowOpen: stored || state !== 'incomplete', truncated });
       }
     }
   }
   verify(resource, id, stored) {
     const interrupted = resource.status !== 'completed';
     if (interrupted) {
-      this.interrupted(resource.output, id, resource.status);
+      this.interrupted(resource.output, id, resource.status, stored);
       if (!Array.isArray(resource.output)) return;
     }
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
@@ -3804,6 +3806,10 @@ class Calls {
       }
       const row = this.rows.get(index);
       if (interrupted && !searchTypes.includes(item?.type)) {
+        if (resource.status === 'incomplete' && callTypes.includes(item?.type) &&
+            item.status === 'in_progress' && !managedPrefix(item)) {
+          throw new ResponseStreamProtocolError('Unfinished tool in incomplete response', id);
+        }
         if (item?.type === 'code_interpreter_call' && !['completed', 'failed', 'incomplete'].includes(item.status)) {
           throw new ResponseStreamProtocolError('Unfinished interpreter in terminal', id);
         }

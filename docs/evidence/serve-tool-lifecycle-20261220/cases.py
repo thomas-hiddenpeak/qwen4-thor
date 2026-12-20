@@ -83,8 +83,13 @@ def cases():
                                        completed_at=None, incomplete_details={'reason':'max_output_tokens'})
                 add(key+'closed-'+status, request, frames, 'fix')
                 add(key+'late-'+status, request, frames, 'fix', after=5)
+                missing = frames[:6] + frames[8:]
+                add(key+'missing-'+status, request, missing, 'fix')
+                add(key+'missing-suffix-'+status, request, missing, 'fix', after=3)
                 if status == 'incomplete':
                     add(key+'truncated', request, frames[:6]+frames[7:])
+                    add(key+'after-close', request, frames[:6]+frames[7:], after=6)
+                    add(key+'truncated-get', request, missing, cut=6)
             frames = deepcopy(base)
             frames[7]['item']['status'] = 'in_progress'
             add(key+'unfinished', request, frames, 'keep')

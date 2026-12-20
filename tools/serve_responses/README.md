@@ -22,7 +22,9 @@ requires full replies before reading a record or confirming an answer.
 A [direct call](../../docs/evidence/serve-tool-lifecycle-20261220/README.md)
 starts with empty input. A program publishes complete children in one step.
 Never append argument bytes to a child, including after a stream interruption.
-A custom item can omit the status. Hold incomplete calls for reconciliation.
+A custom item can omit the status. In an incomplete stream, wait for
+the closing item event even when the argument is truncated. After a
+disconnect, a stored GET can provide the partial input for diagnostics.
 
 For [tool argument events](../../docs/evidence/serve-tool-event-name-20261220/README.md),
 an omitted name is allowed. Every supplied name must match the call,

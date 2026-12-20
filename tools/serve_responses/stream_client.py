@@ -4180,7 +4180,7 @@ class _Calls:
                 raise ResponseStreamProtocolError('MCP start differs from terminal', rid)
         _verify_hosted(row, snapshot, item, rid)
 
-    def _interrupted(self, output, rid, state):
+    def _interrupted(self, output, rid, state, *, stored):
         # Bind the observed interval without parsing or dispatching partial calls.
         for index, row in self.rows.items():
             if row.get('snapshot') and any(row[k][0] in _MCP_TYPES
@@ -4230,14 +4230,17 @@ class _Calls:
                 projected = kind == 'custom_tool_call' and status is None
                 truncated = (state == 'incomplete' and 'done' in row
                              and (status == 'incomplete' or projected))
-                self._interval(row, identity, data, rid, allow_open=True, truncated=truncated)
+                # A truncated stream still closes each observed call. A GET
+                # can bridge missing events, and failures can stop mid-item.
+                self._interval(row, identity, data, rid,
+                               allow_open=stored or state != 'incomplete', truncated=truncated)
 
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
         state = _field(resource, 'status')
         interrupted = state != 'completed'
         if interrupted:
-            self._interrupted(output, response_id, state)
+            self._interrupted(output, response_id, state, stored=stored)
             if not isinstance(output, list):
                 return
         if not isinstance(output, list) or len(output) > 512:
@@ -4295,6 +4298,9 @@ class _Calls:
             row = self.rows.get(index)
             if interrupted and _field(item, 'type') not in _SEARCH_TYPES:
                 kind = _field(item, 'type')
+                if (state == 'incomplete' and kind in _CALL_TYPES
+                        and _field(item, 'status') == 'in_progress' and not _managed_prefix(item)):
+                    raise ResponseStreamProtocolError('Unfinished tool in incomplete response', response_id)
                 if kind == 'code_interpreter_call' and _field(item, 'status') not in (
                         'completed', 'failed', 'incomplete'):
                     raise ResponseStreamProtocolError('Unfinished interpreter in terminal', response_id)

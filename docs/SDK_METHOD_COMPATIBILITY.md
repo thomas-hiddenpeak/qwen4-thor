@@ -21,6 +21,8 @@
 **继续读取工具参数**　提供原请求和最后已确认的游标。
 [当前独立包](evidence/serve-tool-lifecycle-20261220/README.md)区分两种开始条件。直接调用以空参数开始，程序子调用一次给出完整参数。
 若开始项提供状态，分别应为 `in_progress` 和 `completed`。自定义工具可以省略状态。未完成的调用不能交给工具执行。
+已看到工具项而流内直接收到 `response.incomplete` 时，仍须先收到该项的 `response.output_item.done`。
+若缺帧，保留最近确认位置。通过同 ID 查询可另取未完成的参数供诊断。
 
 [参数事件检查](evidence/serve-tool-event-name-20261220/README.md)
 对函数参数和自定义工具输入逐项核对。事件可以省略 `name`，一旦给出，就必须与同一工具项和最终回答一致，显式 `null` 也会报错。

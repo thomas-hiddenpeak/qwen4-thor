@@ -3695,15 +3695,22 @@ class ResponseCallTests(unittest.TestCase):
             read_response_terminal(self.events[:2], request=request,
                                    retrieve_stored=lambda _: self.response)
 
-    def test_incomplete_arguments_remain_visible_without_a_done_event(self):
+    def test_incomplete_stream_closes_seen_items_but_get_can_bridge_the_gap(self):
         self.call.update(arguments='{', status='incomplete')
         self.response['status'] = 'incomplete'
         events = self.events[:2] + [dict(type='response.incomplete', response=self.response)]
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events, request=self.request)
         events[-1]['sequence_number'] = 2
-        result = read_response_terminal(events, request=self.request)
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request, cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+        result = read_response_terminal(events[:2], request=self.request, retrieve_stored=lambda _: self.response)
         self.assertIs(result['output'][0], self.call)
+        self.call['status'] = 'in_progress'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
 
 
 class ProgramTests(unittest.IsolatedAsyncioTestCase):

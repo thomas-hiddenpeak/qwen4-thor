@@ -3,7 +3,7 @@
   "scope": "Check initial and interrupted Responses calls, atomic program child input and incremental direct arguments. Compare the verified old and new reader archives over six SDKs, native records and negative controls with in-memory transports. No service or device changes.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "f175d3391fd6d49370db56e2b0462c632f307eec01031f5cc2da2e2c4d3c78c2",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "6c1a2cfbf736db15f96e2bf38e0aedfe5c9b82b8c1f92e35d1ac021a5d2f0090",
     "docs/evidence/serve-programmatic-qualification-20261115/qualification.tar.gz": "6bafa5e7070f5f8090ac815219902c0a74badc52878dae605d6b3c28ac55b384",
     "docs/evidence/serve-responses-stored-terminal-20261211/packaged-lookup-http.json.gz": "6320cf6f22d9094467814c994b290aaad15884227d2109eab8bf1c80e26aa569",
     "docs/evidence/serve-tool-event-name-20261220/cases.py": "3a0cad08865bbc1bb5c07d9be3f42abafdff19ad8b8104b6c5f31077456ba1e9",
@@ -23,22 +23,23 @@
     "tools/examples/response_project_receipt.py": "1f7e332ccaef8d1f15e6dcb9f4dcc2f9cb33994a6acdf7fc9bdc89050f0eb219",
     "tools/examples/test_response_project_receipt.py": "437323eb97625775492beba007e9f016a611058bbf3c390ecba920924335d2db",
     "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
-    "tools/serve_responses/README.md": "d04eca0fdac9ab88f82e31f738cf9b0d15d42527697a90ba9e713ad0a7a06301",
+    "tools/serve_responses/README.md": "d59b2963cad13e1891218e831082a0b00bbb67aa6b4e89e5b1009ddf994eb6e7",
     "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
     "tools/serve_responses/stream_client.d.mts": "f587e1c594fb05672aa0ae3c4edeee4cdff86eec958833124f2bb3cb3d62f0fb",
-    "tools/serve_responses/stream_client.mjs": "028ea99c34deb82d6dff94525be1cb6805459e3420754dfe45d001d2b7adc013",
-    "tools/serve_responses/stream_client.py": "2c1e2ebc6711ad061e855e3e31747da1162aa776f3480d8f0f5a3db78ecceeda",
-    "tools/serve_responses/test_stream_client.mjs": "91f3ba65bc572dd2c0164a9fd3e7e7b5a16e6708b8a442db15accafbd3f179f4",
-    "tools/serve_responses/test_stream_client.py": "d472b8215470aaa2f3b6c27e00027fef429eead687264cbc018d685ff53cb24f"
+    "tools/serve_responses/stream_client.mjs": "ecd5c7b3273502d54641a61846346c9c7997632d1b087c735aca38840e6e5565",
+    "tools/serve_responses/stream_client.py": "19476b0abbfab9863be4d3df0da6b2240760346b989d010f9d48135570da7dfc",
+    "tools/serve_responses/test_stream_client.mjs": "1c766ead1ba3d0206dc7a89a9838df33858ffa0e146b48395f78e23520e2b395",
+    "tools/serve_responses/test_stream_client.py": "c7b1105b7e4af050eb2e3c1c668ecd5039366b85893de8f3029b25b8d4431aad"
   },
   "artifacts": {
-    "docs/evidence/serve-tool-lifecycle-20261220/README.md": "8d91f636b9a78726b681352d40893161c09cc00215901bdf693c9577117aba89",
-    "docs/evidence/serve-tool-lifecycle-20261220/cases.py": "26b7ef80cf0a47438b98e12163a1fbf301ce50454d3fd069252dc0c5b1a43d8c",
-    "docs/evidence/serve-tool-lifecycle-20261220/observations.json.gz": "a2d4d6e059cd97b192ce8184e19e33cb3ff957ff1f9db5852d4c80914df8a0db",
+    "docs/evidence/serve-tool-lifecycle-20261220/README.md": "b33eea3c4117b37d30b95679b77bc082742d90fdeae0e0b3ac4cba4ef20245e8",
+    "docs/evidence/serve-tool-lifecycle-20261220/cases.py": "5c62e71634eeee815b21a732d5a67d9f3312fcd93d28db84f717ca6528131d4e",
+    "docs/evidence/serve-tool-lifecycle-20261220/initial.json.gz": "f2a8b36a2ee4b2ee9b80e4db728b2029274240fbc3f0b3e3dbf3359cd100f43d",
+    "docs/evidence/serve-tool-lifecycle-20261220/observations.json.gz": "aa53f61f69dd5888f8297409947718859f9964b93065074f191459278ab0381c",
     "docs/evidence/serve-tool-lifecycle-20261220/read.mjs": "4f33082ad5036b1a8238eef206412e0c9e661edfb948d9f7d9b6652dde4dc7c1",
     "docs/evidence/serve-tool-lifecycle-20261220/read.py": "d133b3679fa503d67c48231446897f0a712d07095bcee77b567e138e8371c50f",
-    "docs/evidence/serve-tool-lifecycle-20261220/readback.json": "b88c61c34256c7f2dd32e18e86941b8de9bf374a010a674ed806a74673478a11",
-    "docs/evidence/serve-tool-lifecycle-20261220/verify.py": "4ca78e1989dfa35533972c0b3041bf2db280f5fcb91e1471662ceb3e8bed7b4c"
+    "docs/evidence/serve-tool-lifecycle-20261220/readback.json": "fddee5bf40a191e643a11b82d56b646f5852a225c4478ae311251167a54d3e2a",
+    "docs/evidence/serve-tool-lifecycle-20261220/verify.py": "1dc8349149751ed1f0b3c51e25f9c5f1f139474cb31930db43c3d50dbdbdf632"
   },
   "verify": "docs/evidence/serve-tool-lifecycle-20261220/verify.py"
 }
