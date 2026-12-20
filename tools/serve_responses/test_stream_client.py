@@ -2942,6 +2942,37 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_direct_and_program_calls_have_distinct_start_conditions(self):
+        events = deepcopy(self.events)
+        start = events[1]['item']
+        start.pop('status')
+        self.assertIs(read_response_terminal(events, request=self.request), events[-1]['response'])
+        for status in ('completed', 'incomplete'):
+            start['status'] = status
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, request=self.request)
+        start.update(status='in_progress', arguments='{')
+        events[2]['delta'] = '}'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request)
+        parent = dict(type='program', id='p', call_id='parent', code='text(42)', fingerprint='seal')
+        request = dict(input=[parent], tools=[dict(type='programmatic_tool_calling')])
+        for item in (start, events[4]['item'], events[5]['response']['output'][0]):
+            item.update(caller=dict(type='program', caller_id='parent'), status='completed')
+        for after in (None, 1):
+            cursor = ResponseStreamCursor('resp_a', after)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events[2:] if after else events, cursor=cursor, request=request)
+            self.assertEqual(cursor.sequence_number, after or 0)
+        del events[2]
+        for n, event in enumerate(events):
+            event['sequence_number'] = n
+        start['arguments'] = '{}'
+        self.assertIs(read_response_terminal(events, request=request), events[-1]['response'])
+        start['arguments'] = '{'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events[:2], request=request, retrieve_stored=lambda _: events[-1]['response'])
+
     def test_argument_events_bind_each_explicit_name(self):
         for slot in (2, 3):
             for name in (None, '', False, ' lookup', 'search'):
@@ -3664,15 +3695,22 @@ class ResponseCallTests(unittest.TestCase):
             read_response_terminal(self.events[:2], request=request,
                                    retrieve_stored=lambda _: self.response)
 
-    def test_incomplete_arguments_remain_visible_without_a_done_event(self):
+    def test_incomplete_stream_closes_seen_items_but_get_can_bridge_the_gap(self):
         self.call.update(arguments='{', status='incomplete')
         self.response['status'] = 'incomplete'
         events = self.events[:2] + [dict(type='response.incomplete', response=self.response)]
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_terminal(events, request=self.request)
         events[-1]['sequence_number'] = 2
-        result = read_response_terminal(events, request=self.request)
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(events, request=self.request, cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+        result = read_response_terminal(events[:2], request=self.request, retrieve_stored=lambda _: self.response)
         self.assertIs(result['output'][0], self.call)
+        self.call['status'] = 'in_progress'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(self.response, request=self.request)
 
 
 class ProgramTests(unittest.IsolatedAsyncioTestCase):

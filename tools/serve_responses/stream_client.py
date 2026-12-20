@@ -1926,7 +1926,8 @@ def _call_item(item, response_id):
             or (namespace is not None and not _tool_name(namespace))
             or type(asynchronous) is not bool
             or owner not in ('direct', 'program')
-            or (owner == 'program' and (set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256)))
+            or (owner == 'program' and (status not in (None, 'completed')
+                                        or set(fields) != {'type', 'caller_id'} or not _short_text(parent, 256)))
             or (owner == 'direct' and set(fields) != {'type'})):
         raise ResponseStreamProtocolError('Invalid tool call identity or payload', response_id)
     identity = (kind, identifier, call_id, name, namespace, bool(asynchronous), owner, parent)
@@ -4099,6 +4100,8 @@ class _Calls:
             if action == 'done':
                 row['end'] = data
             else:
+                if data and 'program_input' in row:
+                    raise ResponseStreamProtocolError('Program child input was already published', response_id)
                 row['parts'].append(data)
         else:
             identity, data, status = _call_item(item, response_id)
@@ -4106,9 +4109,13 @@ class _Calls:
                 if len(row) != 1:
                     raise ResponseStreamProtocolError('Duplicate or late tool start', response_id)
                 row['start'] = identity
-                # Program children publish complete input in the added item.
-                row['parts'].append(data)
+                if identity[6] == 'program':
+                    row['program_input'] = data
+                elif data or status not in (None, 'in_progress'):
+                    raise ResponseStreamProtocolError('Invalid direct tool start', response_id)
             else:
+                if status == 'in_progress' or (status == 'incomplete' and 'end' in row):
+                    raise ResponseStreamProtocolError('Invalid tool completion status', response_id)
                 row['done'] = (identity, data, status)
         try:
             self.size += len(data.encode()) + 1
@@ -4129,6 +4136,12 @@ class _Calls:
                 or row.get('argument', identity[:2]) != identity[:2]
                 or row.get('name') not in (None, identity[3]) or row.get('end', data) != data):
             raise ResponseStreamProtocolError('Tool call differs from terminal', rid)
+        # Program children are published atomically. A suffix may omit the
+        # start, but cannot append bytes to a completed argument.
+        if identity[6] == 'program':
+            if row.get('program_input', data) != data or any(row['parts']):
+                raise ResponseStreamProtocolError('Program child input differs from terminal', rid)
+            return
         if not _matches_segment(''.join(row['parts']), data, begins='start' in row,
                                 ends='end' in row or truncated):
             raise ResponseStreamProtocolError('Tool fragments differ from terminal', rid)
@@ -4167,7 +4180,7 @@ class _Calls:
                 raise ResponseStreamProtocolError('MCP start differs from terminal', rid)
         _verify_hosted(row, snapshot, item, rid)
 
-    def _interrupted(self, output, rid, state):
+    def _interrupted(self, output, rid, state, *, stored):
         # Bind the observed interval without parsing or dispatching partial calls.
         for index, row in self.rows.items():
             if row.get('snapshot') and any(row[k][0] in _MCP_TYPES
@@ -4209,21 +4222,25 @@ class _Calls:
                 if prefix or kind not in _CALL_TYPES:
                     raise ResponseStreamProtocolError(f'Missing {state} call', rid)
                 identity, data, status = _call_item(item, rid)
-                if 'done' in row and row['done'][2] != status:
+                if (('done' in row and row['done'][2] != status)
+                        or (status == 'incomplete' and 'end' in row)):
                     raise ResponseStreamProtocolError(f'{state.capitalize()} call status changed', rid)
                 # CloseItem ends a truncated item without arguments/input.done.
                 # ProjectValue removes status from both public custom items.
                 projected = kind == 'custom_tool_call' and status is None
                 truncated = (state == 'incomplete' and 'done' in row
                              and (status == 'incomplete' or projected))
-                self._interval(row, identity, data, rid, allow_open=True, truncated=truncated)
+                # A truncated stream still closes each observed call. A GET
+                # can bridge missing events, and failures can stop mid-item.
+                self._interval(row, identity, data, rid,
+                               allow_open=stored or state != 'incomplete', truncated=truncated)
 
     def verify(self, resource, response_id, *, stored):
         output = _field(resource, 'output')
         state = _field(resource, 'status')
         interrupted = state != 'completed'
         if interrupted:
-            self._interrupted(output, response_id, state)
+            self._interrupted(output, response_id, state, stored=stored)
             if not isinstance(output, list):
                 return
         if not isinstance(output, list) or len(output) > 512:
@@ -4281,6 +4298,9 @@ class _Calls:
             row = self.rows.get(index)
             if interrupted and _field(item, 'type') not in _SEARCH_TYPES:
                 kind = _field(item, 'type')
+                if (state == 'incomplete' and kind in _CALL_TYPES
+                        and _field(item, 'status') == 'in_progress' and not _managed_prefix(item)):
+                    raise ResponseStreamProtocolError('Unfinished tool in incomplete response', response_id)
                 if kind == 'code_interpreter_call' and _field(item, 'status') not in (
                         'completed', 'failed', 'incomplete'):
                     raise ResponseStreamProtocolError('Unfinished interpreter in terminal', response_id)

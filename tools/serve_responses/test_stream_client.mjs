@@ -2005,6 +2005,38 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('direct and program calls have distinct start conditions', async () => {
+  const {request, events, response} = callFixture();
+  const start = events[1].item;
+  delete start.status;
+  assert.equal(await readResponseTerminal(events, {request}), response);
+  for (const status of ['completed', 'incomplete']) {
+    start.status = status;
+    await assert.rejects(readResponseTerminal(events, {request}), ResponseStreamProtocolError);
+  }
+  Object.assign(start, {status:'in_progress', arguments:'{'});
+  events[2].delta = '}';
+  await assert.rejects(readResponseTerminal(events, {request}), ResponseStreamProtocolError);
+  const body = {input:[programFixture().program], tools:[{type:'programmatic_tool_calling'}]};
+  for (const item of [start, events[4].item, response.output[0]]) {
+    Object.assign(item, {caller:{type:'program', caller_id:'parent'}, status:'completed'});
+  }
+  for (const after of [null, 1]) {
+    const cursor = new ResponseStreamCursor('resp_a', after);
+    await assert.rejects(readResponseTerminal(after ? events.slice(2) : events,
+      {cursor, request:body}), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, after ?? 0);
+  }
+  events.splice(2, 1);
+  events.forEach((event, n) => { event.sequence_number = n; });
+  start.arguments = '{}';
+  assert.equal(await readResponseTerminal(events, {request:body}), response);
+  start.arguments = '{';
+  await assert.rejects(readResponseTerminal(events.slice(0, 2), {
+    request:body, retrieveStored:async () => response,
+  }), ResponseStreamProtocolError);
+});
+
 test('argument events bind each explicit name even on a suffix', async () => {
   const {request, events, response} = callFixture();
   for (const slot of [2, 3]) {
@@ -2153,6 +2185,12 @@ test('partial calls need no arguments.done or parseable payload', async () => {
     const later = { ...saved, output: [more] };
     assert.equal(await readResponseTerminal(prefix, { request, retrieveStored: () => later }), later);
     if (status === 'incomplete') {
+      const cursor = new ResponseStreamCursor();
+      await assert.rejects(readResponseTerminal([...prefix, {...end, sequence_number:prefix.length}],
+        {request, cursor}), ResponseStreamProtocolError);
+      assert.deepEqual([cursor.sequence_number, cursor.terminal], [0, false]);
+      assert.throws(() => readResponseResource({...saved, output:[{...partial, status:'in_progress'}]},
+        {request}), ResponseStreamProtocolError);
       await assert.rejects(readResponseTerminal([...prefix, { ...frames.at(-1), item: more },
         { ...end, response: later }], { request }), ResponseStreamProtocolError);
     }
@@ -3159,7 +3197,8 @@ test('truncated arguments remain available for diagnostics', async () => {
   const prefix = [...events.slice(0, 2), { type: 'response.incomplete', response }];
   await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
   prefix.at(-1).sequence_number = 2;
-  const result = await readResponseTerminal(prefix, { request });
+  await assert.rejects(readResponseTerminal(prefix, { request }), ResponseStreamProtocolError);
+  const result = await readResponseTerminal(prefix.slice(0, 2), { request, retrieveStored: () => response });
   assert.equal(result.output[0], call);
 });
 
