@@ -38279,6 +38279,23 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "batch_metadata_contract": {
+          "level": 1,
+          "issue": 1101,
+          "evidence": "evidence/serve-batch-metadata-20261221/README.md",
+          "receipt": "evidence/serve-batch-metadata-20261221/change-validation.json",
+          "sdk_versions": 6,
+          "sdk_round_trips": 110,
+          "local_rejections": 120,
+          "native_cases": 23,
+          "openapi_checks": 230,
+          "corrected_false_rejects": 30,
+          "model_starts": 0,
+          "live_tool_requests": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "batch_snapshot_read": {
           "level": 1,
           "issue": 1099,

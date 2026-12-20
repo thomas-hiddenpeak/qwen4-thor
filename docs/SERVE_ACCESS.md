@@ -264,6 +264,10 @@ file = single_write_client(client).files.create(
 
 ### Batch 提交、查询与丢失响应恢复
 
+可省略 `metadata`，也可显式传 `null` 或字符串字典。最多 16 对，键最多 64 个 Unicode 码点，
+值最多 512 个。空键和空字符串值有效。创建前保留实际发送的对象，按键查回时不要删除空键、
+改写键名或把省略项补成空值。若旧版预检拒绝空键，请更新[应用合同](evidence/serve-batch-metadata-20261221/README.md)。
+
 原生 Batch 支持创建、查询、列表、取消和 JSONL 结果文件。Chat Completions、Completions、Responses、Moderations 和 Embeddings 可执行，Embeddings 需配置对应后端。图像生成、图像编辑和视频仍需后端。在线与 Batch 分开计算分钟配额。后台 Responses 会等待原任务终态与资源排空，结构化失败与取消保存实际用量，重启不重放已开始且结果不明的行。
 
 [创建回执](evidence/serve-batch-write-recovery-20261217/README.md)要求引擎和接入层均已升级。先从实际服务的 `GET /v1/capabilities` 确认存在 `batches.creation_receipt`，核对键名、查询字段和保留时间。rev792 不提供 Batch 或 Evals 创建回执。旧版配置路径前缀时，也不能假定其他接口的写入键已送达。已知 ID 时优先按 ID 查询，未确认结果前不要重发创建请求。
