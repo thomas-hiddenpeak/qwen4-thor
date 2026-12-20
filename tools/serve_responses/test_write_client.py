@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
     count_response_input_tokens, count_response_input_tokens_async,
+    create_embeddings, create_embeddings_async, create_moderation, create_moderation_async,
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
@@ -30,6 +31,51 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class InferenceResults(unittest.IsolatedAsyncioTestCase):
+    def test_shapes_before_submission(self):
+        post = Mock()
+        base = client(post=post)[0]
+        for inputs in ([], [True], ['a', [1]], [[-1]], [None], [''], [[1], []]):
+            with self.assertRaises(ValueError):
+                create_embeddings(base, dict(model='m', input=inputs))
+        for inputs in ([], [1], ['ok', {'type': 'text'}], ['x'] * 33, [{}],
+                       [dict(type='text')], [dict(type='image_url', image_url='invalid')]):
+            with self.assertRaises(ValueError):
+                create_moderation(base, dict(input=inputs))
+        post.assert_not_called()
+
+    async def test_embedding_ids_and_alias(self):
+        data = dict(object='list', model='m', usage=dict(prompt_tokens=2, total_tokens=2),
+                    data=[dict(object='embedding', index=0, embedding='AACAPw==')])
+        post = AsyncMock(return_value=response(data))
+        base = client(post=post)[0]
+        body = dict(model='alias', input=[1, 2], dimensions=1)
+        reply = await create_embeddings_async(base, body, expected_model='m')
+        self.assertEqual(reply['data'][0]['embedding'], [1.0])
+        self.assertEqual(post.call_args.kwargs['body'], dict(body, encoding_format='base64'))
+        self.assertNotIn('encoding_format', body)
+        for inputs in ([[1], [2]], [1]):
+            with self.assertRaises(ValueError):
+                await create_embeddings_async(base, dict(body, input=inputs), expected_model='m')
+
+    async def test_moderation_group_and_flags(self):
+        from tools.serve_responses.moderations_contract import CATEGORIES
+        row = dict(flagged=False, categories=dict.fromkeys(CATEGORIES, False),
+                   category_scores=dict.fromkeys(CATEGORIES, 0),
+                   category_applied_input_types=dict.fromkeys(CATEGORIES, ['text']))
+        obj = dict(id='modr_one', model='m', results=[row])
+        post = AsyncMock(return_value=response(obj))
+        base = client(post=post)[0]
+        group = [dict(type='text', text=t) for t in ('one', 'two')]
+        self.assertEqual(await create_moderation_async(base, dict(input=group)), obj)
+        with self.assertRaises(ValueError):
+            await create_moderation_async(base, dict(input=['one', 'two']))
+        row['category_scores']['hate'] = 0.5
+        post.return_value = response(obj)
+        with self.assertRaises(ValueError):
+            await create_moderation_async(base, dict(input=group))
 
 
 class InputTokens(unittest.IsolatedAsyncioTestCase):

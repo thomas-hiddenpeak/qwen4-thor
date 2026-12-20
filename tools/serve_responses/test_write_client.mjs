@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {countResponseInputTokens, readCancellationStatus, readChatKitSessionStatus,
+import {countResponseInputTokens, createEmbeddings, createModeration,
+        readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
@@ -25,6 +26,59 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('malformed or mixed input groups are rejected before submission', async () => {
+  let calls = 0;
+  const {client} = fixture({post() { calls++; }});
+  for (const input of [[], [true], ['a',[1]], [[-1]], [null], [''], [[1],[]], Array(2)]) {
+    await assert.rejects(createEmbeddings(client, {input, model:'m'}), TypeError);
+  }
+  for (const input of [[], [1], ['ok',{type:'text'}], Array(33).fill('x'), [{}],
+                       [{type:'text'}], [{type:'image_url', image_url:'invalid'}]]) {
+    await assert.rejects(createModeration(client, {input}), TypeError);
+  }
+  assert.equal(calls, 0);
+});
+
+test('token IDs form one input and default encoding leaves the request unchanged', async () => {
+  const body = {model:'alias', input:[1,2], dimensions:1};
+  const data = {object:'list', model:'m', usage:{prompt_tokens:2,total_tokens:2},
+    data:[{object:'embedding',index:0,embedding:'AACAPw=='}]};
+  const signal = new AbortController().signal;
+  const {client} = fixture({post(path, opts) {
+    assert.equal(path, '/embeddings');
+    assert.equal(opts.signal, signal);
+    assert.equal(opts.body.encoding_format, 'base64');
+    return {asResponse:async () => Response.json(data)};
+  }});
+  const options = {signal, expectedModel:'m'};
+  const reply = await createEmbeddings(client, body, options);
+  assert.deepEqual(reply.data[0].embedding, [1]);
+  assert.ok(!Object.hasOwn(body, 'encoding_format'));
+  for (const input of [[[1],[2]], [1]]) {
+    await assert.rejects(createEmbeddings(client, {...body, input}, options), TypeError);
+  }
+});
+
+test('one moderation content group cannot authorize a two-string batch', async () => {
+  const categories = ['harassment','harassment/threatening','hate','hate/threatening','illicit',
+    'illicit/violent','self-harm','self-harm/instructions','self-harm/intent','sexual','sexual/minors',
+    'violence','violence/graphic'];
+  const fields = value => Object.fromEntries(categories.map(k => [k,value]));
+  const row = {flagged:false, categories:fields(false), category_scores:fields(0),
+    category_applied_input_types:fields(['text'])};
+  const obj = {id:'modr_one', model:'m', results:[row]};
+  const {client} = fixture({post(path) {
+    assert.equal(path, '/moderations');
+    return {asResponse:async () => Response.json(obj)};
+  }});
+  const batch = ['one','two'];
+  const input = batch.map(text => ({type:'text', text}));
+  assert.deepEqual(await createModeration(client, {input}), obj);
+  await assert.rejects(createModeration(client, {input:batch}), TypeError);
+  row.category_scores.hate = 0.5;
+  await assert.rejects(createModeration(client, {input}), TypeError);
+});
 
 test('input counts select one endpoint before sending the original body', async () => {
   const signal = new AbortController().signal;

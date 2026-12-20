@@ -1,8 +1,12 @@
 """Single-attempt SDK writes and explicit readback helpers."""
+import base64
+from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
+import math
 import re
+import struct
 from threading import Lock
 from typing import Optional, TypeVar
 
@@ -413,6 +417,177 @@ def _read_object(result):
     if not isinstance(body, dict):
         raise ValueError('Expected status response object')
     return body
+
+
+def _result_model(request, expected_model):
+    if not isinstance(request, dict) or 'input' not in request:
+        raise ValueError('Expected a JSON request with input')
+    if 'model' in request and (not isinstance(request['model'], str) or not request['model']):
+        raise ValueError('Expected a model ID')
+    if expected_model is not None and (not isinstance(expected_model, str) or not expected_model):
+        raise ValueError('Expected a canonical model ID')
+    return expected_model or request.get('model')
+
+
+def _result_request(client, path, body):
+    return single_write_client(client).post(
+        path, cast_to=object, body=deepcopy(body), options={'headers': {'X-Stainless-Raw-Response': 'true'}})
+
+
+def _embedding_plan(request, expected_model):
+    model = _result_model(request, expected_model)
+    native = model == 'qwen3-embedding-0.6b'
+    width = 1024 if native else 2560
+    dimensions = request.get('dimensions', width)
+    encoding = request.get('encoding_format', 'base64')
+    if ('model' not in request or encoding not in ('float', 'base64')
+            or not _batch_count(dimensions, width) or dimensions < (32 if native else 1)):
+        raise ValueError('Invalid embedding model, encoding or dimensions')
+
+    inputs = request['input']
+    if isinstance(inputs, str):
+        inputs = [inputs]
+    if not isinstance(inputs, list) or not inputs:
+        raise ValueError('Expected embedding inputs')
+    if type(inputs[0]) is int:
+        inputs = [inputs]
+    if len(inputs) > 2048:
+        raise ValueError('Too many embedding inputs')
+    tokens = None
+    if not all(isinstance(v, str) and v for v in inputs):
+        if not all(isinstance(v, list) and 1 <= len(v) <= 8192
+                   and all(_batch_count(x) for x in v) for v in inputs):
+            raise ValueError('Expected text or token ID sequences')
+        tokens = sum(map(len, inputs))
+        if tokens > 300000:
+            raise ValueError('Too many embedding tokens')
+    # Match the SDK default on the wire, including its numeric return type.
+    return dict(request, encoding_format=encoding), (model, len(inputs), tokens, dimensions, encoding,
+                                                    'encoding_format' not in request)
+
+
+def _embedding_vector(encoded, size, encoding):
+    if encoding == 'base64':
+        if not isinstance(encoded, str) or len(encoded) != (size * 4 + 2) // 3 * 4:
+            raise ValueError('Invalid embedding size')
+        raw = base64.b64decode(encoded, validate=True)
+        if len(raw) != size * 4 or base64.b64encode(raw).decode() != encoded:
+            raise ValueError('Invalid embedding encoding')
+        vector = list(struct.unpack(f'<{size}f', raw))
+    else:
+        if (not isinstance(encoded, list) or len(encoded) != size
+                or not all(type(x) in (int, Decimal) and -1 <= x <= 1 for x in encoded)):
+            raise ValueError('Invalid embedding components')
+        vector = list(map(float, encoded))
+    # Use the normalization bound from the native business acceptance.
+    if not all(-1 <= x <= 1 for x in vector) or abs(math.fsum(x*x for x in vector) - 1) >= 2e-6:
+        raise ValueError('Invalid embedding norm')
+    return vector
+
+
+def _embedding_reply(result, plan):
+    model, count, tokens, size, encoding, decode = plan
+    data = _read_object(result)
+    usage = data.get('usage')
+    if (data.keys() != {'object', 'model', 'usage', 'data'} or data['object'] != 'list'
+            or data['model'] != model or not isinstance(data['data'], list) or len(data['data']) != count
+            or not isinstance(usage, dict) or usage.keys() != {'prompt_tokens', 'total_tokens'}
+            or not all(_batch_count(n, 300000) and n >= count for n in usage.values())
+            or usage['prompt_tokens'] != usage['total_tokens']
+            or tokens is not None and usage['prompt_tokens'] != tokens):
+        raise ValueError('Incomplete embedding result or inconsistent usage')
+    for index, row in enumerate(data['data']):
+        if (not isinstance(row, dict) or row.keys() != {'object', 'index', 'embedding'}
+                or row['object'] != 'embedding' or type(row['index']) is not int or row['index'] != index):
+            raise ValueError('Unexpected embedding index')
+        vector = _embedding_vector(row['embedding'], size, encoding)
+        if decode or encoding == 'float':
+            row['embedding'] = vector
+    return data
+
+
+def create_embeddings(client, request: dict, *, expected_model: Optional[str] = None) -> dict:
+    """Submit once. Validate every vector against the original q4t input order."""
+    body, plan = _embedding_plan(request, expected_model)
+    return _embedding_reply(_result_request(client, '/embeddings', body), plan)
+
+
+async def create_embeddings_async(client, request: dict, *, expected_model: Optional[str] = None) -> dict:
+    """Asynchronous counterpart for AsyncOpenAI."""
+    body, plan = _embedding_plan(request, expected_model)
+    return _embedding_reply(await _result_request(client, '/embeddings', body), plan)
+
+
+_MODERATION_CATEGORIES = (
+    'harassment', 'harassment/threatening', 'hate', 'hate/threatening',
+    'illicit', 'illicit/violent', 'self-harm', 'self-harm/instructions',
+    'self-harm/intent', 'sexual', 'sexual/minors', 'violence', 'violence/graphic',
+)
+_IMAGE_CATEGORIES = frozenset(_MODERATION_CATEGORIES[6:10] + _MODERATION_CATEGORIES[11:])
+
+
+def _moderation_plan(request, expected_model):
+    model = _result_model(request, expected_model)
+    items = request['input']
+    if isinstance(items, str):
+        items = [items]
+    if not isinstance(items, list) or not 1 <= len(items) <= 256:
+        raise ValueError('Expected moderation inputs')
+    if len(items) <= 32 and all(isinstance(v, str) for v in items):
+        return model, len(items), True, False
+    kinds = set()
+    for part in items:
+        if not isinstance(part, dict) or part.get('type') not in ('text', 'image_url'):
+            raise ValueError('Expected one moderation content group')
+        if part['type'] == 'text':
+            if part.keys() != {'type', 'text'} or not isinstance(part['text'], str):
+                raise ValueError('Invalid moderation text part')
+        else:
+            image = part.get('image_url')
+            if (part.keys() != {'type', 'image_url'} or not isinstance(image, dict)
+                    or image.keys() != {'url'} or not isinstance(image['url'], str) or not image['url']):
+                raise ValueError('Invalid moderation image part')
+        kinds.add(part['type'])
+    return model, 1, 'text' in kinds, 'image_url' in kinds
+
+
+def _moderation_reply(result, plan):
+    model, count, text, image = plan
+    data = _read_object(result)
+    if (data.keys() != {'id', 'model', 'results'} or not _batch_text(data['id'], 128) or not data['id']
+            or not isinstance(data['model'], str) or not data['model'] or re.search(r'[\ud800-\udfff]', data['model'])
+            or model and data['model'] != model
+            or not isinstance(data['results'], list) or len(data['results']) != count):
+        raise ValueError('Incomplete moderation result')
+    fields = ('categories', 'category_scores', 'category_applied_input_types')
+    for row in data['results']:
+        if (not isinstance(row, dict) or row.keys() != {'flagged', *fields}
+                or not all(isinstance(row[f], dict) and row[f].keys() == set(_MODERATION_CATEGORIES)
+                           for f in fields)):
+            raise ValueError('Missing moderation category')
+        flags, scores, applied = (row[f] for f in fields)
+        for name, score in scores.items():
+            types = (['text'] if text else []) + (['image'] if image and name in _IMAGE_CATEGORIES else [])
+            if (applied[name] != types or type(score) not in (int, Decimal) or not 0 <= score <= 1
+                    or not types and score != 0 or flags[name] is not (score >= 0.5)
+                    or float(score) in (0, 0.5, 1) and score != float(score)):
+                raise ValueError('Inconsistent moderation category')
+            scores[name] = float(score)
+        if row['flagged'] is not any(flags.values()):
+            raise ValueError('Inconsistent moderation flag')
+    return data
+
+
+def create_moderation(client, request: dict, *, expected_model: Optional[str] = None) -> dict:
+    """Check all q4t results before exposing a moderation decision."""
+    plan = _moderation_plan(request, expected_model)
+    return _moderation_reply(_result_request(client, '/moderations', request), plan)
+
+
+async def create_moderation_async(client, request: dict, *, expected_model: Optional[str] = None) -> dict:
+    """Asynchronous counterpart for AsyncOpenAI."""
+    plan = _moderation_plan(request, expected_model)
+    return _moderation_reply(await _result_request(client, '/moderations', request), plan)
 
 
 def _input_tokens_request(client, request, beta):

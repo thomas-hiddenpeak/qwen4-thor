@@ -162,9 +162,9 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用[同一提交的三个文件](evidence/serve-input-count-wire-20261220/helpers.json)。
+使用[同一提交的三个文件](evidence/serve-batch-results-wire-20261221/helpers.json)。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
-核对传输编码、长度、UTF-8 及重复字段。Node 的输入计数、Batch、Upload、容器和向量库整数校验需要支持
+核对传输编码、长度、UTF-8 及重复字段。Node 的向量、审核、输入计数、Batch、Upload、容器和向量库整数校验需要支持
 `context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
 
 ### 单次发送后如何核实结果
@@ -187,7 +187,7 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 | 上传完成或取消 | 无按 Upload ID 的 GET。支持创建回执时可[核对当前上传](#按创建键核对上传)。已知 File ID 时可另行核对文件内容。未确认结果时保留原 ID、有序 `part_ids` 及 MD5 的值或省略状态 | 完成可能发布文件，取消可能丢弃分片。已完成后同参数完成返回原文件，不同参数冲突。重复完成仍是写操作 |
 | ChatKit 会话取消 | 保留未决状态，避免记录会话密钥。升级后可[只读核对状态](#核对-chatkit-会话状态) | 重新取消会使仍有效的会话失效 |
 | 向量搜索 | 同租户 GET `/v1/vector_stores/{vector_store_id}` 查看 `last_active_at`、`expires_at`。无法证明原搜索成功或查回命中内容 | 重搜会重新执行。即使没有命中也会[更新活动时间](../src/server/vector_search_corpus.cpp)，配置 `expires_after` 时可能[延长保留期](../src/server/vector_stores_internal.cpp) |
-| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执。先核对[输入计数原文](SERVE_ACCESS.md#核对-responses-初始输入计数)或[完整压缩窗口](SERVE_ACCESS.md#压缩后继续工具回合) | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
+| 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执。按入口核对[批量向量与审核](SERVE_ACCESS.md#批量向量和审核结果)、[输入计数原文](SERVE_ACCESS.md#核对-responses-初始输入计数)或[完整压缩窗口](SERVE_ACCESS.md#压缩后继续工具回合) | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
 
 `sdk_access` 是业务入口，`observed_access` 是本次写入实际使用的入口。`get_history` 只列同版 GET 的历史状态码。
 [540 次离线发送观测](evidence/serve-sdk-beta-recovery-20261219/README.md)未模拟每个写入和后续读取的完整组合。
@@ -206,7 +206,7 @@ rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk
 会话创建、取消和查询都应绕过应用缓存。新版[直连与原生 TLS](evidence/serve-chatkit-session-cache-20261220/README.md)
 已核对 `Cache-Control: no-store`。从较早的入口升级时，仍需清理已缓存的回包。
 
-从同一提交取[三个源码文件](evidence/serve-input-count-wire-20261220/helpers.json)。
+从同一提交取[三个源码文件](evidence/serve-batch-results-wire-20261221/helpers.json)。
 只保存原项目标识、会话 ID 和到期秒数用于核对。不要将会话密钥写入恢复日志。
 使用原项目管理客户端，从当前入口的 `GET /v1/capabilities` 取得 `capabilities`。
 取消只发一次。若回包丢失，用原始 `id` 和 `expires_at` 执行下列查询。
@@ -239,7 +239,7 @@ const state = await readChatKitSessionStatus(client, sessionId, {expiresAt, capa
 [实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。[六版 SDK 取消后查回](evidence/serve-upload-cancel-lookup-20261219/README.md)对应
 `newer_cancelled_upload_evidence`。限定于验证过的新版原生存储和入口，Python 为同步调用。
 
-从[写入助手](evidence/serve-input-count-wire-20261220/helpers.json)导入，查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
+从[写入助手](evidence/serve-batch-results-wire-20261221/helpers.json)导入，查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
 `capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
 仅在创建响应丢失且未获 ID 时，显式传入 Python 的 `None` 或 Node 的 `null`。
 以下示例核实取消状态。传入原客户端，助手内部创建一次性副本。
@@ -350,7 +350,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-input-count-wire-20261220/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-batch-results-wire-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -380,7 +380,7 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-input-count-wire-20261220/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-batch-results-wire-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 
@@ -1345,6 +1345,10 @@ rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解�
 ## 嵌入结果与编码
 
 使用 `client.embeddings.create(...)` 并省略 `encoding_format`，四版 Python 和两版 Node 客户端均在线路上请求 base64，再给应用返回数值向量。需要自行解码时可显式传入 `encoding_format="base64"`，按小端 FP32 读取每行的 `embedding`；直接读取 JSON 数组可显式传入 `"float"`。本次默认模式复核使用已验的原生模型 `qwen3-embedding-0.6b` 实际响应，11 行各 1024 维，六版解码结果逐字节一致。 [默认编码复核](evidence/serve-model-inference-sdk-20261128/embedding-defaults.json) [显式编码用例](evidence/serve-model-inference-sdk-20261128/cpu.json)
+
+[批量结果助手](SERVE_ACCESS.md#批量向量和审核结果)在上述编码处理之前核对完整 HTTP 响应。
+[六版 SDK 的 12 个组合](evidence/serve-batch-results-wire-20261221/README.md)另核对向量索引和审核结果项数。
+保留原有资源方法和单次发送分类。助手只随源码交付。
 
 选择 SDK 版本时，可在[逐方法 CSV](evidence/serve-sdk-method-matrix-20261127/methods.csv)中按 HTTP 方法和路径查找。每行给出两个官方客户端的资源方法名和六个版本各自的调用方式。路径保留 `?beta=true` 等选择器，使用时在服务的 `/v1` 基地址下展开。
 

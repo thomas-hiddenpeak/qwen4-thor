@@ -10,6 +10,41 @@ export declare function countResponseInputTokens<T extends object>(
   options?: {beta?: boolean; signal?: AbortSignal},
 ): Promise<number>;
 
+type ResultOptions = {expectedModel?: string; signal?: AbortSignal};
+
+/** q4t validates each vector and decodes the default encoding to numbers. */
+export declare function createEmbeddings(
+  client: {withOptions(...args: never[]): unknown},
+  request: {
+    input: string | string[] | number[] | number[][];
+    model: string; encoding_format?: 'float' | 'base64'; dimensions?: number; user?: string;
+  },
+  options?: ResultOptions,
+): Promise<{
+  object: 'list'; model: string;
+  data: {object: 'embedding'; index: number; embedding: string | number[]}[];
+  usage: {prompt_tokens: number; total_tokens: number};
+}>;
+
+/** Text arrays have one result per string. A content group has one result. */
+export declare function createModeration(
+  client: {withOptions(...args: never[]): unknown},
+  request: {
+    model?: string;
+    input: string | string[] | (
+      {type: 'text'; text: string} | {type: 'image_url'; image_url: {url: string}}
+    )[];
+  },
+  options?: ResultOptions,
+): Promise<{
+  id: string; model: string;
+  results: {
+    flagged: boolean; categories: Record<string, boolean>;
+    category_scores: Record<string, number>;
+    category_applied_input_types: Record<string, ('text' | 'image')[]>;
+  }[];
+}>;
+
 /** The Batch view from the server at lookup time, including any partial files. */
 export interface RecoveredBatch {
   id: string;
