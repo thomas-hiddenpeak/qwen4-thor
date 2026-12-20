@@ -10,7 +10,7 @@ const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = v => typeof v === 'string' && v.length > 0 && !/[\uD800-\uDFFF]/u.test(v);
 const hasKeys = (obj, keys) => record(obj) && Object.keys(obj).length === keys.length &&
   keys.every(key => Object.hasOwn(obj, key));
-const integers = new Set(['status_code']);
+const integers = new Set(['status_code','completed_at']);
 
 function check(ok, reason) {
   if (!ok) throw new TypeError('Batch results: ' + reason);
@@ -62,7 +62,12 @@ async function* lines(source, size, expected) {
   check(!digest || digest.digest('hex') === expected, 'file digest mismatch');
 }
 
-async function original(source, endpoint, count, expected) {
+function modelName(value) {
+  return text(value) && Buffer.byteLength(value) <= 256 && !/[\x00-\x20\x7f]/.test(value);
+}
+
+async function original(source, endpoint, model, count, expected) {
+  check(modelName(model), 'invalid batch model');
   const positions = new Map();
   for await (const raw of lines(source, undefined, expected)) {
     check(positions.size < count, 'extra input row');
@@ -70,13 +75,28 @@ async function original(source, endpoint, count, expected) {
     check(hasKeys(row, ['custom_id','method','url','body']) && text(key) && !positions.has(key) &&
       row.method === 'POST' && row.url === endpoint && record(body) &&
       (body.stream == null || body.stream === false), 'invalid input row');
-    positions.set(key, positions.size);
+    if (['/v1/completions','/v1/embeddings'].includes(endpoint)) {
+      check(Object.hasOwn(body, 'model'), 'missing input model');
+    }
+    const requested = Object.hasOwn(body, 'model') ? body.model : model;
+    check(modelName(requested), 'invalid input model');
+    // The three generation endpoints echo the requested name, including aliases.
+    const echo = ['/v1/chat/completions','/v1/completions','/v1/responses'].includes(endpoint);
+    let external;
+    if (['/v1/chat/completions','/v1/completions'].includes(endpoint) &&
+        (Object.hasOwn(body, 'request_id') || Object.hasOwn(body, 'cancel_token'))) {
+      external = body.request_id;
+      check(text(external) && /^[A-Za-z0-9_-]{1,128}$/.test(external) &&
+        !/^(chatcmpl|cmpl)-auto-/.test(external) && text(body.cancel_token) &&
+        /^[0-9a-f]{64}$/.test(body.cancel_token), 'invalid row credentials');
+    }
+    positions.set(key, [positions.size, echo ? requested : model, external]);
   }
   check(positions.size === count, 'missing input row');
   return positions;
 }
 
-function downloads(batch, files) {
+function downloads(batch, files, ttl) {
   const pending = new Map(), plan = [];
   for (const [lane, suffix] of [['output','_output.jsonl'], ['error','_errors.jsonl']]) {
     const id = batch[lane + '_file_id'];
@@ -89,6 +109,9 @@ function downloads(batch, files) {
     check(text(id) && pending.has(id), 'unexpected result file');
     const {lane, filename} = pending.get(id);
     pending.delete(id);
+    check(Number.isSafeInteger(file.created_at) && file.created_at > 0 &&
+      Number.isSafeInteger(file.expires_at) && file.expires_at - file.created_at === ttl,
+    'inconsistent result File expiry');
     check(file.object === 'file' && file.filename === filename && file.purpose === 'batch_output' &&
       file.status === 'processed' && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= fileLimit,
     'invalid result File metadata');
@@ -98,7 +121,7 @@ function downloads(batch, files) {
   return plan;
 }
 
-function outcome({response, error}, lane, endpoint, model, requests) {
+function outcome({response, error}, lane, endpoint, model, external, requests) {
   if (response === null) {
     check(lane === 'error' && hasKeys(error, ['code','message']) &&
       text(error.code) && text(error.message), 'invalid row error');
@@ -120,8 +143,13 @@ function outcome({response, error}, lane, endpoint, model, requests) {
   let state = null;
   if (endpoint === '/v1/responses') {
     state = body.status;
-    check(body.object === 'response' && text(body.id) && Array.isArray(body.output) &&
+    check(body.object === 'response' && text(body.id) && /^resp_[0-9a-f]{32}$/.test(body.id) &&
+      !requests.has(body.id) && Array.isArray(body.output) &&
       ['completed','failed','cancelled','incomplete'].includes(state), 'invalid Responses terminal');
+    // Execution tickets and Response IDs have disjoint native prefixes.
+    requests.add(body.id);
+    check(state === 'completed' ? Number.isSafeInteger(body.completed_at) && body.completed_at > 0 :
+      body.completed_at == null, 'inconsistent Responses completion time');
     const {error:problem, incomplete_details:details} = body;
     check(state === 'incomplete' ? record(details) && (details.reason == null ||
       ['max_output_tokens','content_filter'].includes(details.reason)) : details == null,
@@ -135,7 +163,8 @@ function outcome({response, error}, lane, endpoint, model, requests) {
     check(body.error == null, 'unexpected response error');
     if (['/v1/chat/completions','/v1/completions'].includes(endpoint)) {
       const expected = endpoint === '/v1/chat/completions' ? 'chat.completion' : 'text_completion';
-      check(body.object === expected && text(body.id) && Array.isArray(body.choices) &&
+      check(body.object === expected && text(body.id) && (external === undefined || body.id === external) &&
+        Array.isArray(body.choices) &&
         body.choices.length, 'invalid completion');
     } else if (endpoint === '/v1/embeddings') {
       check(body.object === 'list' && Array.isArray(body.data) && body.data.length, 'invalid embeddings');
@@ -154,8 +183,8 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
   check(batchId === batch.id && ['completed','cancelled','expired'].includes(status) && counts.total > 0,
     'expected a finalized batch with rows');
   // Snapshot all bindings before awaiting the first byte.
-  const plan = downloads(batch, files);
-  const positions = await original(inputBytes, endpoint, counts.total, inputSha256);
+  const plan = downloads(batch, files, request.output_expires_after?.seconds ?? 2592000);
+  const positions = await original(inputBytes, endpoint, model, counts.total, inputSha256);
   const rows = Array(positions.size).fill(null), identifiers = new Set(), requests = new Set();
   for (const {lane, id:fileId, bytes, chunks, sha256} of plan) {
     let offset = 0, previous = -1, seen = 0;
@@ -164,10 +193,11 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
       check(hasKeys(row, ['id','custom_id','response','error']) && text(key) && positions.has(key) &&
         text(id) && /^batch_req_tool_run_[0-9a-f]{32}$/.test(id) && !identifiers.has(id), 'invalid result row');
       identifiers.add(id);
-      const index = positions.get(key);
+      const [index, expectedModel, external] = positions.get(key);
       check(index > previous && rows[index] === null, 'duplicate or out-of-order result');
       previous = index;
-      const [request_id, status_code, response_status, error_code] = outcome(row, lane, endpoint, model, requests);
+      const [request_id, status_code, response_status, error_code] =
+        outcome(row, lane, endpoint, expectedModel, external, requests);
       rows[index] = {index, custom_id:key, id, batch_id:batchId, batch_status:status,
         file_id:fileId, lane, offset, bytes:raw.length, sha256:createHash('sha256').update(raw).digest('hex'),
         request_id, status_code, response_status, error_code};

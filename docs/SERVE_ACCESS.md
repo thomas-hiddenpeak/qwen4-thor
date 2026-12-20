@@ -304,6 +304,8 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 为每个非空的 `output_file_id` 和 `error_file_id` 提供一份下载。
 `downloads` 是由 `{"file": metadata, "chunks": content}` 组成的列表，顺序不限。
 Python 可传字节或逐块提供字节的文件，Node 可传 Uint8Array 或同步、异步字节流。
+原生结果文件的 `expires_at` 与 `created_at` 之差须符合原请求的 `output_expires_after.seconds`，
+默认 30 天。通用 SDK 的 File 类型允许省略到期时间，使用前请确认存在。
 若已独立保存 SHA-256，给每份下载加 `sha256`，输入使用下例的可选参数。摘要均为小写十六进制。
 
 ```python
@@ -331,6 +333,8 @@ for (const row of rows) {
 保留原件，先查原任务，不能使用部分索引或重交任务。无 HTTP 回包的行其 `status_code` 为空。
 用 `file_id` 选文件，从零起算的 `offset` 读取 `bytes` 个字节，按原字节核对行的
 `sha256`，长度和摘要都含行末换行。文件名、长度和 `custom_id` 不能独立证明字节来源。
+生成接口按行核对回显的模型名，向量和审核核对批次规范名。Chat 和 Completions 指定的
+`request_id` 应出现在成功正文的 `id` 中。索引中的 `request_id` 是服务端执行请求的标识。
 最后按对应接口检查正文、拒答、调用参数和工具执行记录，再决定能否交付或执行。
 
 ### 核对合成音频与转录结果

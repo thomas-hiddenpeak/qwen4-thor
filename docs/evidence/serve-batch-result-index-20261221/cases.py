@@ -22,9 +22,12 @@ def pack(*rows):
 
 def assemble(job, ident, data, output=None, error=None, request=None):
     files = []
+    created = job[job['status']+'_at']
+    ttl = (request or {}).get('output_expires_after',{}).get('seconds',2592000)
     for lane, raw, suffix in [('error',error,'_errors.jsonl'),('output',output,'_output.jsonl')]:
         if raw is not None:
             info = dict(object='file',id=job[lane+'_file_id'],purpose='batch_output',status='processed',
+                        created_at=created,expires_at=created+ttl,
                         filename=ident+suffix,bytes=len(raw))
             files.append(dict(file=info,chunks=raw))
     if request is None:
@@ -127,6 +130,75 @@ def fixtures():
                 ('filename',original['files'][0]['file']['filename']),('bytes',1),('object','files')]:
         variant('bad-'+k)['files'][1]['file'][k] = v
     variant('oversize')['files'][0]['file']['bytes'] = (8 << 30)+1
+    custom = variant('custom-ttl',valid=True)
+    custom['request']['output_expires_after'] = dict(anchor='created_at',seconds=3600)
+    for i,entry in enumerate(custom['files']):
+        entry['file']['created_at'] -= i
+        entry['file']['expires_at'] = entry['file']['created_at'] + 3600
+    variant('wrong-ttl')['request']['output_expires_after'] = dict(anchor='created_at',seconds=3600)
+    variant('error-ttl')['files'][0]['file']['expires_at'] -= 1
+    variant('output-ttl')['files'][1]['file']['expires_at'] += 1
+    variant('missing-created')['files'][0]['file'].pop('created_at')
+    variant('missing-expiry')['files'][1]['file'].pop('expires_at')
+    variant('unsafe-ttl')['files'][0]['file'].update(created_at=2**53-1,expires_at=2**53-1+2592000)
+    variant('zero-created')['files'][1]['file'].update(created_at=0,expires_at=2592000)
+    variant('bool-created')['files'][0]['file'].update(created_at=True,expires_at=2592001)
+    for name in ('chat','completion','responses','moderations','embedding-batch'):
+        echo = name in ('chat','completion','responses')
+        alias = variant('alias-'+name,name,True)
+        conflict = variant('wrong-alias-'+name,name)
+        inputs = [json.loads(line) for line in alias['input_bytes'].splitlines()]
+        names = {}
+        for i,row in enumerate(inputs):
+            names[row['custom_id']] = row['body']['model'] = f'org/别名-{i}'
+        alias['input_bytes'] = conflict['input_bytes'] = pack(*inputs)
+        results = [json.loads(line) for line in alias['files'][-1]['chunks'].splitlines()]
+        for row in results:
+            row['response']['body']['model'] = names[row['custom_id']]
+        set_bytes(alias if echo else conflict,pack(*results))
+        if name == 'responses':
+            row0, row1 = [r['response']['body'] for r in results]
+            row0['model'], row1['model'] = row1['model'], row0['model']
+            swapped = variant('swapped-alias',name)
+            swapped['input_bytes'] = alias['input_bytes']
+            set_bytes(swapped,pack(*results))
+        if name != 'moderations':
+            omitted = variant('omitted-'+name,name,name in ('chat','responses'))
+            for row in inputs:
+                del row['body']['model']
+            omitted['input_bytes'] = pack(*inputs)
+    for key,value in [('null',None),('space','bad name'),('long','名'*86)]:
+        item = variant('bad-model-'+key)
+        sample = [json.loads(line) for line in source.splitlines()]
+        sample[0]['body']['model'] = value
+        item['input_bytes'] = pack(*sample)
+    for name in ('chat','completion'):
+        right = variant('explicit-'+name,name,True)
+        wrong = variant('bad-echo-'+name,name)
+        inputs = [json.loads(line) for line in right['input_bytes'].splitlines()]
+        for i,row in enumerate(inputs):
+            row['body'].update(request_id=f'task-{i}',cancel_token=str(i)*64)
+        right['input_bytes'] = wrong['input_bytes'] = pack(*inputs)
+        response = json.loads(right['files'][-1]['chunks'])
+        response['response']['body']['id'] = 'task-0'
+        set_bytes(right,pack(response))
+        del inputs[0]['body']['cancel_token']
+        variant('missing-token-'+name,name)['input_bytes'] = pack(*inputs)
+    for state,name in [('cancelled','cancel'),('failed','inner-failed'),('incomplete','inner-incomplete')]:
+        item = cases['completion-time-'+state] = deepcopy(ok[name])
+        result = json.loads(item['files'][0]['chunks'])
+        body = result['response']['body']
+        body['completed_at'] = body['created_at']
+        set_bytes(item,pack(result))
+    for key,value in [('id','file_x'),('completed_at',None)]:
+        item = variant('invalid-resp-'+key,'responses')
+        results = [json.loads(line) for line in item['files'][0]['chunks'].splitlines()]
+        results[0]['response']['body'][key] = value
+        set_bytes(item,pack(*results))
+    item = variant('reused-response','responses')
+    results = [json.loads(line) for line in item['files'][0]['chunks'].splitlines()]
+    results[1]['response']['body']['id'] = results[0]['response']['body']['id']
+    set_bytes(item,pack(*results))
     variant('truncated')['files'][0]['chunks'] = failure[:-1]
     set_bytes(variant('missing-lf'),success[:-1])
     set_bytes(variant('extra'),success+b'\n')

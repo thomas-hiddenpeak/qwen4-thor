@@ -7,7 +7,10 @@ declare const file: Awaited<ReturnType<OpenAI['files']['retrieve']>>;
 declare const request: BatchRequest;
 declare const chunks: AsyncIterable<Uint8Array>;
 const job = validateBatchReceipt(data,request);
-const options = {request, batchId:job.id, inputBytes:new Uint8Array(),files:[{file,chunks}]};
+// Generic SDK Files can lack expiry. Native Batch outputs always carry one.
+if (file.expires_at === undefined) throw new Error('Missing output expiry');
+const info = {...file,expires_at:file.expires_at};
+const options = {request, batchId:job.id, inputBytes:new Uint8Array(),files:[{file:info,chunks}]};
 const rows: BatchResultRef[] = await indexBatchResults(job,options);
 const status: number|null = rows[0].status_code;
 // @ts-expect-error original ID must be pinned before any result chunks are read.

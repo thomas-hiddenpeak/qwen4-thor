@@ -17,6 +17,7 @@ def fixture():
     for lane, suffix in [('error','_errors.jsonl'), ('output','_output.jsonl')]:
         data = (SOURCE/('chat-'+lane+'.wire')).read_bytes()
         meta = dict(id=batch[lane+'_file_id'],bytes=len(data),object='file',status='processed',
+                    created_at=batch['completed_at'],expires_at=batch['completed_at']+2592000,
                     purpose='batch_output',filename=batch['id']+suffix)
         files.append(dict(file=meta,chunks=data))
     return batch,dict(batch_id=batch['id'],request=request,files=files,
@@ -24,6 +25,28 @@ def fixture():
 
 
 class BatchResults(unittest.TestCase):
+    def test_chat_echoes_row_alias_even_when_batch_model_is_canonical(self):
+        batch, options = fixture()
+        canonical = batch['model'].encode()
+        options['input_bytes'] = options['input_bytes'].replace(canonical, b'org/test-alias', 1)
+        with self.assertRaisesRegex(ValueError, 'wrong response model'):
+            index_batch_results(batch, **options)
+        entry = options['files'][1]
+        entry['chunks'] = entry['chunks'].replace(canonical, b'org/test-alias', 1)
+        entry['file']['bytes'] = len(entry['chunks'])
+        self.assertEqual(len(index_batch_results(batch, **options)), 2)
+
+    def test_output_ttl_depends_on_each_file_and_the_original_request(self):
+        batch, options = fixture()
+        options['request']['output_expires_after'] = dict(anchor='created_at', seconds=3600)
+        for number, item in enumerate(options['files']):
+            with self.assertRaisesRegex(ValueError, 'expiry'):
+                index_batch_results(batch, **options)
+            file = item['file']
+            file['created_at'] -= number
+            file['expires_at'] = file['created_at'] + 3600
+        self.assertEqual(len(index_batch_results(batch, **options)), 2)
+
     def test_index_in_original_order_pins_every_byte(self):
         batch, options = fixture()
         original = deepcopy(options)

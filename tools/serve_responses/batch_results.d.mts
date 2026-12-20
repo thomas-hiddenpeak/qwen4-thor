@@ -10,6 +10,8 @@ export interface BatchDownload {
     purpose: string;
     status: string;
     bytes: number;
+    created_at: number;
+    expires_at: number;
   };
   chunks: BatchBytes;
   sha256?: string;

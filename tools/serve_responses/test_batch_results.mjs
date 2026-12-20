@@ -13,12 +13,35 @@ function fixture() {
   const files = [['error','_errors.jsonl'], ['output','_output.jsonl']].map(([lane, suffix]) => {
     const chunks = read('chat-' + lane + '.wire');
     const file = {id:batch[lane+'_file_id'], bytes:chunks.length, object:'file',
+      created_at:batch.completed_at, expires_at:batch.completed_at+2592000,
       status:'processed', purpose:'batch_output', filename:batch.id + suffix};
     return {file,chunks};
   });
   return {batch, options:{batchId:batch.id, request:{input_file_id, endpoint, completion_window},
     files, inputBytes:read('chat-input.jsonl')}};
 }
+
+test('Chat echoes the original row alias while Batch reports the canonical model', async () => {
+  const {batch,options} = fixture();
+  const alias = bytes => Buffer.from(bytes.toString().replace(batch.model, 'org/test-alias'));
+  options.inputBytes = alias(options.inputBytes);
+  await assert.rejects(indexBatchResults(batch, options), /wrong response model/);
+  const entry = options.files[1];
+  entry.chunks = alias(entry.chunks);
+  entry.file.bytes = entry.chunks.length;
+  assert.equal((await indexBatchResults(batch, options)).length, 2);
+});
+
+test('each result File uses its own creation time and the original TTL', async () => {
+  const {batch,options} = fixture();
+  options.request.output_expires_after = {anchor:'created_at', seconds:3600};
+  for (const [number, {file}] of options.files.entries()) {
+    await assert.rejects(indexBatchResults(batch,options),/expiry/);
+    file.created_at -= number;
+    file.expires_at = file.created_at + 3600;
+  }
+  assert.equal((await indexBatchResults(batch,options)).length,2);
+});
 
 test('index follows the input even when the error download arrives first', async () => {
   const {batch,options} = fixture();

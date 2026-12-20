@@ -66,10 +66,15 @@ def read(path):
 
 
 def verify(observed, ok, bad):
-    assert len(ok)==16 and len(bad)==53 and not set(ok).intersection(bad)
+    assert len(ok)==26 and len(bad)==82 and not set(ok).intersection(bad)
     assert set(observed)=={'python','node','lookup'}
+    before = read(HERE/'initial.json.gz')
     for lang in ('python','node'):
         values = observed[lang]
+        old = before[lang]
+        assert set(old)==set(ok)|set(bad)
+        assert sum(r is None for key in ok for r in old[key])==6
+        assert sum(r is not None for key in bad for r in old[key])==52
         assert set(values)==set(ok)|set(bad)
         for name,case in ok.items():
             assert values[name]==[expected(case)]*2,(lang,name)
@@ -88,7 +93,7 @@ def verify(observed, ok, bad):
     assert lookup==read(PREV/'results.json.gz')['new']
     assert len(lookup)==6 and sum(len(rows) for item in lookup.values()
                                   for k,rows in item.items() if k!='version')==1150
-    print('Batch index: 64 accepted, 212 rejected, 1150 unchanged SDK lookup results')
+    print('Batch index: 104 accepted, 328 rejected, 1150 unchanged SDK lookup results')
 
 
 if __name__=='__main__':
