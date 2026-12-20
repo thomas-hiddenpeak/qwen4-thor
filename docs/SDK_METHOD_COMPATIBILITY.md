@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) 时，自行核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) 时，自行核对初始工具列表和实际调用是否遵守模板限制。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) | 核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。 |
 | [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) | 检查主助手所有阶段的拒答，再提取结构化答案。 |
 | [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) | 仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。 |
 | [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) | 自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。 |
@@ -582,7 +583,9 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
 复用同一个游标对象可检查模板设置在断流前后是否一致。数字位置和 `q4t_rc1` 不含这些回显值，恢复后请对照应用保留的首个快照。
-执行前仍需按模板和工具声明核对实际调用，尤其在模板禁用工具时，见 [#1105](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1105)。
+[独立包 `b15b28a1825b`](evidence/serve-prompt-tool-dispatch-20261221/README.md)还会按模板回显的选择、并行和次数限制核对实际输出。
+模板禁用工具时不交付新的直接调用，已有程序的子调用按历史核对。普通新请求没有声明工具时，完整存储快照的 `tools` 应是空数组。不要提交 `tools: null`。
+执行前核对本地声明、已批准的提示版本及执行记录。不要从回包导入工具权限。
 遇到 `ResponseStreamProtocolError` 时，保留已确认的 ID、游标与原键。核对原始记录后从该游标续读，勿重新创建或执行工具。
 
 [实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、

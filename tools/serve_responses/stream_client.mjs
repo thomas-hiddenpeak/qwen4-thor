@@ -156,6 +156,12 @@ function toolSettings(request, id, stored = false) {
   const defaults = stored && request.prompt == null;
   const {tool_choice: choice = defaults ? 'auto' : undefined} = request;
   if (stored && choice === null) throw new ResponseStreamProtocolError('Invalid null tool choice', id);
+  const { tools } = request;
+  if (stored && tools !== undefined && !Array.isArray(tools)) {
+    throw new ResponseStreamProtocolError('Invalid original tools', id);
+  }
+  const emptyCatalog = stored && (tools !== undefined ? !tools.length :
+    defaults && request.session == null && request.agent == null);
   const parallel = request.parallel_tool_calls ??
     (defaults || request.parallel_tool_calls === null ? true : undefined);
   if (parallel != null && typeof parallel !== 'boolean') {
@@ -168,7 +174,7 @@ function toolSettings(request, id, stored = false) {
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
   return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
     promptTools: request.prompt == null ? null : {},
-    stored, checkLimit: defaults || limit !== undefined};
+    stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
 
 function toolPolicy(request, id, cursor, history, proposals, stored) {
@@ -187,8 +193,13 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
   return { ...settings, pin, clientTools, searches };
 }
 
-function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools}) {
+function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit, promptTools, emptyCatalog}) {
   const native = Object.hasOwn(resource, 'created_at');
+  // Discovery and additional_tools do not rewrite the initial definitions.
+  if (emptyCatalog && (native || Object.hasOwn(resource, 'tools')) &&
+      (!Array.isArray(resource.tools) || resource.tools.length)) {
+    throw new ResponseStreamProtocolError('Expected empty initial tool catalog', id);
+  }
   // A prompt can supply the initial options, but those options cannot
   // change during this response. The echo never grants dispatch rights.
   if (promptTools) {
@@ -3599,6 +3610,11 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
   const catalog = new Catalog(request ?? {}, id, mcpApprovalRequests, toolHistory);
   const plain = tools == null && choice == null && !single && !prewarm &&
     request?.max_tool_calls == null && !catalog.approvals.decisions.size;
+  const { permits, named, required } = callSelection(catalog, choice);
+  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, projection });
+}
+
+function callSelection(catalog, choice) {
   let selectors = null;
   const named = directTools.includes(choice?.type);
   // A hosted action or program can satisfy required without a direct call.
@@ -3647,7 +3663,7 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
       ([type, target]) => family === type &&
         (target === name || (namespace != null && target === namespace + '.' + name)));
   }
-  return new Calls(catalog, permits, suffix, { single: single || named, required, prewarm, plain, projection });
+  return { permits, named, required };
 }
 
 function refused(output) {
@@ -3676,6 +3692,26 @@ class Calls {
     this.legacyFailure = false;
     this.rows = new Map();
     this.size = 0;
+  }
+  restrictPrompt(resource, policy, id) {
+    // Only narrow an omitted option. Never install tools from the response.
+    const seen = policy.promptTools;
+    if (!seen) return;
+    if (policy.choice == null && Object.hasOwn(seen, 'tool_choice')) {
+      const choice = resource.tool_choice;
+      if (choice == null) throw new ResponseStreamProtocolError('Missing resolved prompt tool choice', id);
+      const { permits, named, required } = callSelection(this.catalog, choice);
+      this.permits = permits;
+      this.required = required;
+      this.single ||= named;
+      if (required) this.plain = false;
+      if (choice === 'none') this.catalog.agentEnabled = false;
+    }
+    if (seen.parallel_tool_calls === false) {
+      this.single = true;
+      this.catalog.parallel = false;
+    }
+    if (seen.max_tool_calls != null) this.catalog.maxCalls = Math.min(this.catalog.maxCalls, seen.max_tool_calls);
   }
   accept(kind, event, id) {
     // A legacy interrupted owner may leave only a sequence-zero failure.
@@ -4659,6 +4695,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
   checkContext(resource, id, context, false, calls?.catalog.priorOwners);
+  calls?.restrictPrompt(resource, context.toolPolicy, id);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
   const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type) || managedPrefix(t));
   if (calls?.plain && !calls.rows.size && !dispatch) calls = null;

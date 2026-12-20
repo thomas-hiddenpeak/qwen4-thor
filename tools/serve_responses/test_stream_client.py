@@ -1146,7 +1146,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import Mock, AsyncMock
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
         base = dict(id='resp_pending',object='response',status='queued',store=True,background=True,
-                    metadata={},output=[],created_at=1,tool_choice='auto',parallel_tool_calls=True,
+                    metadata={},output=[],created_at=1,tools=[],tool_choice='auto',parallel_tool_calls=True,
                     max_tool_calls=None)
         for original in ({},dict(max_tool_calls=None,parallel_tool_calls=None)):
             body = dict(input='Q',background=True,**original)
@@ -1156,13 +1156,14 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                     send = (Mock if sync else AsyncMock)(return_value=dict(base,**change))
                     client.with_options.return_value.responses.create = send
                     error = ResponseStreamProtocolError if change else ResponsePending
-                    with self.subTest(sync=sync,original=original,change=change), self.assertRaises(error) as caught:
-                        if sync:
-                            recover_stored_response(client,body,**options)
-                        else:
-                            await recover_stored_response_async(client,body,**options)
-                    self.assertEqual(caught.exception.response_id,None if change else base['id'])
-                    self.assertEqual(send.call_count,1)
+                    with self.subTest(sync=sync, original=original, change=change):
+                        with self.assertRaises(error) as caught:
+                            if sync:
+                                recover_stored_response(client, body, **options)
+                            else:
+                                await recover_stored_response_async(client, body, **options)
+                        self.assertEqual(caught.exception.response_id, None if change else base['id'])
+                        self.assertEqual(send.call_count, 1)
 
     def test_resume_tool_default_conflict_preserves_the_last_confirmed_position(self):
         from contextlib import nullcontext
@@ -1227,7 +1228,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         check(dict(prompt=prompt),inherited,True)
         check(dict(prompt=prompt,parallel_tool_calls=None),inherited,False)
         check(dict(prompt=prompt,max_tool_calls=None),inherited,False)
-        full = dict(base,created_at=1,tool_choice='auto',parallel_tool_calls=True,max_tool_calls=None)
+        full = dict(base,created_at=1,tools=[],tool_choice='auto',parallel_tool_calls=True,max_tool_calls=None)
         for field in ('tool_choice','parallel_tool_calls','max_tool_calls'):
             missing = full.copy()
             del missing[field]
@@ -3314,6 +3315,60 @@ class ResponseCallTests(unittest.TestCase):
             dict(type='response.completed', response=self.response)]
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
+
+    def test_prompt_restricts_actual_dispatch_without_granting_calls(self):
+        body = dict(self.request, prompt=dict(id='pmpt_a', version='1'))
+        reply = dict(self.response, prompt=body['prompt'])
+        other = dict(type='function', name='other')
+        for choice in ('none', other, dict(type='allowed_tools', mode='auto', tools=[other])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(reply, tool_choice=choice), request=body)
+        second = dict(self.call, id='fc_b', call_id='call_b')
+        multiple = dict(reply, output=[self.call, second])
+        for options in (dict(parallel_tool_calls=False), dict(tool_choice=body['tools'][0])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(multiple, **options), request=body)
+        self.assertEqual(response_client_calls(dict(multiple, parallel_tool_calls=True), request=body),
+                         [self.call, second])
+        self.assertEqual(response_client_calls(dict(reply, tool_choice='none', output=[]), request=body), [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(reply, tool_choice=other, output=[]), request=body)
+        # A program resumed from history can finish even with new direct calls disabled.
+        program = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(self.call, caller=dict(type='program', caller_id='run'))
+        self.assertEqual(response_client_calls(dict(reply, output=[child], tool_choice='none'),
+                                               request=dict(body, input=[program])), [child])
+
+    def test_stored_empty_tool_list_must_match_the_initial_catalog(self):
+        from unittest.mock import Mock
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        usage = dict(input_tokens=8, output_tokens=2, total_tokens=10,
+                     input_tokens_details=dict(cached_tokens=5), output_tokens_details=dict(reasoning_tokens=2))
+        reply = dict(self.response, output=[], store=True, background=False, metadata={}, usage=usage,
+                     tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None, created_at=1)
+        options = dict(response_id=reply['id'])
+        for body in (dict(input='Q'), dict(input='Q', tools=[])):
+            for bad in (reply, dict(reply, tools=None), dict(reply, tools=[dict(type='web_search')])):
+                get.return_value = bad
+                with self.assertRaises(ResponseStreamProtocolError):
+                    retrieve_stored_response(client, body, **options)
+            get.return_value = dict(reply, tools=[])
+            self.assertIs(retrieve_stored_response(client, body, **options), get.return_value)
+        get.reset_mock()
+        with self.assertRaises(ResponseStreamProtocolError):
+            retrieve_stored_response(client, dict(input='Q', tools=None), **options)
+        get.assert_not_called()
+
+    def test_prompt_restricts_charged_work(self):
+        body = dict(prompt=dict(id='pmpt_a', version='1'))
+        file = dict(type='file_search_call', id='fs_a', status='completed', queries=['q'], results=None)
+        web = dict(type='web_search_call', id='ws_a', status='completed',
+                   action=dict(type='search', query='q', queries=['q']))
+        reply = dict(self.response, prompt=body['prompt'], output=[file, web])
+        self.assertIs(read_response_resource(reply, request=body), reply)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            read_response_resource(dict(reply, max_tool_calls=1), request=body)
 
     def test_direct_and_program_calls_have_distinct_start_conditions(self):
         events = deepcopy(self.events)

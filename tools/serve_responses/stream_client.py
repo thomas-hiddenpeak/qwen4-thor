@@ -395,6 +395,11 @@ def _tool_settings(request, rid, *, stored=False):
     choice = request.get('tool_choice', 'auto' if defaults else None)
     if stored and choice is None and 'tool_choice' in request:
         raise ResponseStreamProtocolError('Invalid null tool choice', rid)
+    tools = request.get('tools')
+    if stored and 'tools' in request and not isinstance(tools, (list, tuple)):
+        raise ResponseStreamProtocolError('Invalid original tools', rid)
+    empty_catalog = stored and not tools and (tools is not None or
+        (defaults and request.get('session') is None and request.get('agent') is None))
     parallel = request.get('parallel_tool_calls')
     if parallel is None and (defaults or 'parallel_tool_calls' in request):
         parallel = True
@@ -407,7 +412,7 @@ def _tool_settings(request, rid, *, stored=False):
     if _field(choice, 'type') in ('local_shell', 'web_search', 'web_search_2025_08_26'):
         public = dict(type='allowed_tools', mode='required', tools=[choice])
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
-                parallel=parallel, limit=limit, stored=stored,
+                parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
                 check_limit=defaults or 'max_tool_calls' in request)
 
@@ -433,6 +438,11 @@ def _tool_policy(request, rid, cursor, history, proposals, stored):
 def _check_tool_settings(resource, rid, policy):
     choice, parallel, limit = policy['choice'], policy['parallel'], policy['limit']
     native = _progress_has(resource, 'created_at')
+    # The public catalog contains the original definitions. Later discovery
+    # and additional_tools change the active catalog, not this snapshot.
+    if policy['empty_catalog'] and (native or _progress_has(resource, 'tools')):
+        if _field(resource, 'tools') != []:
+            raise ResponseStreamProtocolError('Expected empty initial tool catalog', rid)
     # A prompt can supply the initial options, but those options cannot
     # change during this response. The echo never grants dispatch rights.
     seen = policy['prompt_tools']
@@ -4248,6 +4258,12 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
     plain = tools is None and choice is None and not single and not prewarm and request.get('max_tool_calls') is None
     catalog = _Catalog(request, response_id, mcp_approval_requests, tool_history)
     plain = plain and not catalog.approvals.decisions
+    permits, named, required = _call_selection(catalog, choice)
+    return _Calls(catalog, permits, suffix, single=single or named, required=required,
+                  prewarm=prewarm, plain=plain, projection=projection)
+
+
+def _call_selection(catalog, choice):
     selectors = None
     named = _field(choice, 'type') in _DIRECT_TOOLS
     # A hosted action or program can satisfy required without a direct call.
@@ -4304,8 +4320,7 @@ def _calls_for(request, suffix=False, response_id=None, mcp_approval_requests=No
         return owner == 'program' or selectors is None or any(
             family == t and (target == name or (space and target == space + '.' + name))
             for t, target in selectors)
-    return _Calls(catalog, permits, suffix, single=single or named, required=required,
-                  prewarm=prewarm, plain=plain, projection=projection)
+    return permits, named, required
 
 
 def _refused(output):
@@ -4341,6 +4356,28 @@ class _Calls:
         self.legacy_failure = False
         self.rows = {}
         self.size = 0
+
+    def restrict_prompt(self, resource, policy, rid):
+        # Only narrow an omitted option. Never import declarations, schemas
+        # or execution rights from the response's tools array.
+        seen = policy['prompt_tools']
+        if seen is None:
+            return
+        if policy['choice'] is None and 'tool_choice' in seen:
+            choice = _field(resource, 'tool_choice')
+            if choice is None:
+                raise ResponseStreamProtocolError('Missing resolved prompt tool choice', rid)
+            self.permits, named, self.required = _call_selection(self.catalog, choice)
+            self.single |= named
+            if self.required:
+                self.plain = False
+            if choice == 'none':
+                self.catalog.agent_enabled = False
+        if seen.get('parallel_tool_calls') is False:
+            self.single = True
+            self.catalog.parallel = False
+        if seen.get('max_tool_calls') is not None:
+            self.catalog.max_calls = min(self.catalog.max_calls, seen['max_tool_calls'])
 
     def accept(self, kind, event, response_id):
         # A legacy interrupted owner may leave only a sequence-zero failure.
@@ -5481,6 +5518,8 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else None)
+    if calls is not None:
+        calls.restrict_prompt(resource, context['tool_policy'], response_id)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')
     dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES or _managed_prefix(t) for t in output)

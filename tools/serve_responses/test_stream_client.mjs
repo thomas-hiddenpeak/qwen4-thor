@@ -1455,7 +1455,7 @@ test('one known-ID GET pins the context, projection and cancellation signal', as
 
 test('recovery checks tool defaults before returning a pending ID', async () => {
   const base = {id:'resp_pending',object:'response',status:'queued',store:true,background:true,
-    metadata:{},output:[],created_at:1,tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+    metadata:{},output:[],created_at:1,tools:[],tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
   for (const original of [{},{max_tool_calls:null,parallel_tool_calls:null}]) {
     const request = {input:'Q',background:true,...original};
     for (const change of [{},{tool_choice:'none'},{max_tool_calls:1},{parallel_tool_calls:false}]) {
@@ -1532,7 +1532,7 @@ test('tool defaults allow inherited prompt settings and sparse notifications', a
   await check({prompt},inherited,true);
   await check({prompt,parallel_tool_calls:null},inherited,false);
   await check({prompt,max_tool_calls:null},inherited,false);
-  const full = {...base,created_at:1,tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
+  const full = {...base,created_at:1,tools:[],tool_choice:'auto',parallel_tool_calls:true,max_tool_calls:null};
   for (const field of ['tool_choice','parallel_tool_calls','max_tool_calls']) {
     const missing = {...full};
     delete missing[field];
@@ -2501,6 +2501,57 @@ function callFixture() {
   ].map((event, sequence_number) => ({ ...event, sequence_number }));
   return { request, call, response, events };
 }
+
+test('prompt restricts actual dispatch without granting calls', () => {
+  const { request, call, response } = callFixture();
+  const body = { ...request, prompt: { id: 'pmpt_a', version: '1' } };
+  const reply = { ...response, prompt: body.prompt };
+  const other = { type: 'function', name: 'other' };
+  const read = (changes, original = body) => responseClientCalls({ ...reply, ...changes }, { request: original });
+  for (const tool_choice of ['none', other, { type: 'allowed_tools', mode: 'auto', tools: [other] }]) {
+    assert.throws(() => read({ tool_choice }), ResponseStreamProtocolError);
+  }
+  const output = [call, { ...call, id: 'fc_b', call_id: 'call_b' }];
+  for (const options of [{ parallel_tool_calls: false }, { tool_choice: body.tools[0] }]) {
+    assert.throws(() => read({ output, ...options }), ResponseStreamProtocolError);
+  }
+  assert.deepEqual(read({ output, parallel_tool_calls: true }), output);
+  assert.deepEqual(read({ tool_choice: 'none', output: [] }), []);
+  assert.throws(() => read({ tool_choice: other, output: [] }), ResponseStreamProtocolError);
+  const program = { type: 'program', id: 'p', call_id: 'run', code: 'run()', fingerprint: 'seal' };
+  const child = { ...call, caller: { type: 'program', caller_id: 'run' } };
+  assert.deepEqual(read({ output: [child], tool_choice: 'none' }, { ...body, input: [program] }), [child]);
+});
+
+test('stored empty tool list must match the initial catalog', async () => {
+  const { response } = callFixture();
+  const reply = { ...response, output: [], store: true, background: false, metadata: {}, usage: usageFixture().usage,
+    tool_choice: 'auto', parallel_tool_calls: true, max_tool_calls: null, created_at: 1 };
+  let value;
+  let gets = 0;
+  const client = { responses: { retrieve: async () => { gets++; return value; } } };
+  const get = body => retrieveStoredResponse(client, body, { responseId: reply.id });
+  for (const body of [{ input: 'Q' }, { input: 'Q', tools: [] }]) {
+    for (const bad of [reply, { ...reply, tools: null }, { ...reply, tools: [{ type: 'web_search' }] }]) {
+      value = bad;
+      await assert.rejects(get(body), ResponseStreamProtocolError);
+    }
+    value = { ...reply, tools: [] };
+    assert.equal(await get(body), value);
+  }
+  gets = 0;
+  await assert.rejects(get({ input: 'Q', tools: null }), ResponseStreamProtocolError);
+  assert.equal(gets, 0);
+});
+
+test('prompt restricts charged work', () => {
+  const { response } = hostedFixture();
+  const request = { prompt: { id: 'pmpt_a', version: '1' } };
+  Object.assign(response, { prompt: request.prompt });
+  delete response.max_tool_calls;
+  assert.equal(readResponseResource(response, { request }), response);
+  assert.throws(() => readResponseResource({ ...response, max_tool_calls: 1 }, { request }), /budget/);
+});
 
 test('direct and program calls have distinct start conditions', async () => {
   const {request, events, response} = callFixture();
