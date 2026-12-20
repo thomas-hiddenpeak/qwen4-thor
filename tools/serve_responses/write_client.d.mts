@@ -106,14 +106,19 @@ export interface RecoveredBatch {
   expired_at?: number;
 }
 
+export interface BatchRequest {
+  input_file_id: string; endpoint: string; completion_window: '24h';
+  metadata?: Record<string, string> | null;
+  output_expires_after?: {anchor: 'created_at'; seconds: number};
+}
+
+/** Check a raw Batch resource against the original creation request. */
+export declare function validateBatchReceipt(value: unknown, request: BatchRequest): RecoveredBatch;
+
 /** Pass the exact original wire body and the live service capabilities. */
 export declare function recoverBatchWrite(
   client: {withOptions(...args: never[]): unknown},
-  request: {
-    input_file_id: string; endpoint: string; completion_window: '24h';
-    metadata?: Record<string, string> | null;
-    output_expires_after?: {anchor: 'created_at'; seconds: number};
-  },
+  request: BatchRequest,
   options: {key: string; capabilities: unknown; signal?: AbortSignal},
 ): Promise<RecoveredBatch>;
 

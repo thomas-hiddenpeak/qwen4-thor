@@ -294,6 +294,49 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 按原输入核对 Batch 结果文件
+
+任务 `completed` 仍可能有失败行，HTTP 200 的 Responses 也可能处于 `cancelled`。
+用同一版[源码助手](evidence/serve-batch-result-index-20261221/README.md)核对文件后按原输入顺序处理。
+该助手不联网。使用同一客户、同一入口获取的原始 Batch 和 File 对象，保留创建时的
+`saved_id`、原请求 `original` 和未转码的输入字节。不要从待核对的结果反推原 ID。
+
+为每个非空的 `output_file_id` 和 `error_file_id` 提供一份下载。
+`downloads` 是由 `{"file": metadata, "chunks": content}` 组成的列表，顺序不限。
+Python 可传字节或逐块提供字节的文件，Node 可传 Uint8Array 或同步、异步字节流。
+原生结果文件的 `expires_at` 与 `created_at` 之差须符合原请求的 `output_expires_after.seconds`，
+默认 30 天。通用 SDK 的 File 类型允许省略到期时间，使用前请确认存在。
+若已独立保存 SHA-256，给每份下载加 `sha256`，输入使用下例的可选参数。摘要均为小写十六进制。
+
+```python
+from tools.serve_responses.batch_results import index_batch_results
+
+rows = index_batch_results(batch, request=original, batch_id=saved_id,
+                           input_bytes=input_bytes, files=downloads,
+                           input_sha256=saved_input_sha256)
+for row in rows:
+    print(row["custom_id"], row["status_code"], row["response_status"], row["error_code"])
+```
+
+```js
+import { indexBatchResults } from './tools/serve_responses/batch_results.mjs';
+
+const rows = await indexBatchResults(batch, {
+  request: original, batchId: savedId, inputBytes, files: downloads, inputSha256: savedInputSha256,
+});
+for (const row of rows) {
+  console.log(row.custom_id, row.status_code, row.response_status, row.error_code);
+}
+```
+
+仅处理有行的 `completed`、`cancelled` 和 `expired` 任务。若任务失败、文件不齐或任一行冲突，
+保留原件，先查原任务，不能使用部分索引或重交任务。无 HTTP 回包的行其 `status_code` 为空。
+用 `file_id` 选文件，从零起算的 `offset` 读取 `bytes` 个字节，按原字节核对行的
+`sha256`，长度和摘要都含行末换行。文件名、长度和 `custom_id` 不能独立证明字节来源。
+生成接口按行核对回显的模型名，向量和审核核对批次规范名。Chat 和 Completions 指定的
+`request_id` 应出现在成功正文的 `id` 中。索引中的 `request_id` 是服务端执行请求的标识。
+最后按对应接口检查正文、拒答、调用参数和工具执行记录，再决定能否交付或执行。
+
 ### 核对合成音频与转录结果
 
 需要把合成音频交给转录时，先等合成结果通过检查。下面两种写法任选一种。
