@@ -85,6 +85,7 @@
 
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
+| 查回已有文件或网页检索结果 | 向[独立读取器](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)传入初始工具和原输入。按原位置核对声明，再按可见历史核对结果限制。退回前版时由应用核对。[六版 SDK 对照](evidence/serve-search-declarations-20261220/README.md)仅覆盖回包，实际访问范围另查服务记录 |
 | 两轮查询真实项目资料 | 取[同版完整源码](evidence/serve-project-async-20261220/README.md)与对应读取器。Python 同步、异步与 Node 可接续同一目录，保留路径、入口、身份和[回答格式](evidence/serve-project-typed-20261220/README.md)。Node 需本地 Python 3。回退由同步 Python 接手 |
 | 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 新请求用[同提交的四个文件](evidence/serve-python-compact-wire-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包仅含其中的 `stream_client.py` |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |

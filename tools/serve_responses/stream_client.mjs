@@ -117,6 +117,12 @@ function toolPin(request, id, history, proposals) {
   return toolDigest(values, id);
 }
 
+function searchDeclarations(tools, id) {
+  // Native bindings use the outer index and echo the original declaration.
+  return tools.flatMap((tool, i) => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)
+    ? [[i, toolDigest(tool, id)]] : []);
+}
+
 function toolPolicy(request, id, cursor, history, proposals) {
   const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit } = request;
   if (parallel != null && typeof parallel !== 'boolean') {
@@ -135,10 +141,11 @@ function toolPolicy(request, id, cursor, history, proposals) {
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
-  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools };
+  const searches = clientTools ? searchDeclarations(request.tools, id) : [];
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools, searches };
 }
 
-function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools }) {
+function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools, searches }) {
   const native = Object.hasOwn(resource, 'created_at');
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
@@ -152,9 +159,12 @@ function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools })
   }
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
-  if (clientTools && (Object.hasOwn(resource, 'tools') || (native && clientTools.length))) {
+  if (clientTools && (Object.hasOwn(resource, 'tools') || (native && (clientTools.length || searches.length)))) {
     const returned = [];
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
+    if (!isDeepStrictEqual(searchDeclarations(resource.tools, id), searches)) {
+      throw new ResponseStreamProtocolError('Response search declaration differs from request', id);
+    }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
     for (const [i, [actual, tool, target]] of returned.entries()) {
@@ -3038,6 +3048,7 @@ class Catalog {
     this.directOnly = true;
     this.fileLimits = [];
     this.webLimits = [];
+    this.searchSlots = new Map();
     this.priorWeb = Array.isArray(input) && input.some(
       item => ['web_search_call', 'item_reference'].includes(item?.type));
     this.containers = new Map();
@@ -3071,11 +3082,21 @@ class Catalog {
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
-  options(tools, id) {
+  options(tools, id, merge = false) {
     const declared = new Set();
     for (const tool of tools) {
-      if (tool?.type === 'file_search') this.fileLimits.push(fileLimit(tool, id));
-      if (webSearchTypes.includes(tool?.type)) this.webLimits.push(webLimit(tool, id));
+      const file = tool?.type === 'file_search';
+      if (file || webSearchTypes.includes(tool?.type)) {
+        // Match the first exact-type slot replaced by native history.
+        const limits = file ? this.fileLimits : this.webLimits;
+        const limit = file ? fileLimit(tool, id) : webLimit(tool, id);
+        const slot = this.searchSlots.get(tool.type);
+        if (merge && slot !== undefined) limits[slot] = limit;
+        else {
+          if (slot === undefined) this.searchSlots.set(tool.type, limits.length);
+          limits.push(limit);
+        }
+      }
       if (tool?.type === 'mcp') {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
@@ -3284,7 +3305,7 @@ class Catalog {
       }
       const schemas = new Map();
       this.activate(toolRows(item.tools, id, { schemas }), schemas);
-      this.options(item.tools, id);
+      this.options(item.tools, id, true);
     }
     if (this.closed && (clients.size || servers)) {
       throw new ResponseStreamProtocolError('Missing search history result', id);

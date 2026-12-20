@@ -169,6 +169,45 @@ def _tool_pin(request, rid, history, proposals):
     return _tool_digest(values, rid)
 
 
+def _search_declarations(tools, rid):
+    # Native search bindings use the outer index. The public projection keeps
+    # the original declaration, including omitted vs explicit null options.
+    if not isinstance(tools, (list, tuple)) or len(tools) > 128:
+        raise ResponseStreamProtocolError('Invalid search declaration list', rid)
+
+    def supplied(value):
+        # SDK ranking weights and numeric filter values can surface as 1.0
+        # for a JSON 1. Keep booleans and numeric strings distinct.
+        if value is None or type(value) in (str, bool, int):
+            return value
+        if type(value) is float:
+            return int(value) if value.is_integer() else value
+        if isinstance(value, Decimal):
+            if value.is_finite() and value.adjusted() <= 308:
+                if value == value.to_integral_value():
+                    return int(value)
+                number = float(value)
+                if Decimal(str(number)) == value:
+                    return number
+            raise ResponseStreamProtocolError('Invalid search declaration number', rid)
+        if isinstance(value, (list, tuple)):
+            return [supplied(v) for v in value]
+        return {k: supplied(v) for k, v in _supplied_fields(value, rid, 'search declaration').items()}
+
+    try:
+        return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
+                     if _field(tool, 'type') in ('file_search', *_WEB_SEARCH_TYPES))
+    except RecursionError:
+        raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
+
+
+def _check_wire_searches(resource, rid, searches):
+    # An SDK can coerce a numeric string before constructing the typed tool.
+    if searches is not None and isinstance(resource, dict) and 'tools' in resource:
+        if _search_declarations(resource['tools'], rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+
+
 def _tool_policy(request, rid, cursor, history, proposals):
     choice = request.get('tool_choice')
     parallel = request.get('parallel_tool_calls')
@@ -186,11 +225,13 @@ def _tool_policy(request, rid, cursor, history, proposals):
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
     client_tools = None
+    searches = ()
     if isinstance(request.get('tools'), (list, tuple)):
         client_tools = []
         _tool_rows(request['tools'], rid, client_tools=client_tools)
+        searches = _search_declarations(request['tools'], rid)
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
-                parallel=parallel, limit=limit, pin=pin, client_tools=client_tools)
+                parallel=parallel, limit=limit, pin=pin, client_tools=client_tools, searches=searches)
 
 
 def _check_tool_policy(resource, rid, policy):
@@ -206,16 +247,19 @@ def _check_tool_policy(resource, rid, policy):
         if ((parallel is not None and _field(resource, 'parallel_tool_calls') is not parallel)
                 or (limit is not None and (type(actual) not in (int, float) or actual != limit))):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
-    _check_client_tool_echo(resource, rid, policy['client_tools'], native)
+    _check_client_tool_echo(resource, rid, policy['client_tools'], policy['searches'], native)
 
 
-def _check_client_tool_echo(resource, rid, client_tools, native):
+def _check_client_tool_echo(resource, rid, client_tools, searches, native):
     # ResponsesExecution publishes the initial declarations. Discovery
     # and additional_tools alter the active set used to check calls.
     supplied = _progress_has(resource, 'tools')
-    if client_tools is not None and (supplied or (native and client_tools)):
+    if client_tools is not None and (supplied or (native and (client_tools or searches))):
         returned = []
-        _tool_rows(_field(resource, 'tools'), rid, client_tools=returned, echo=True)
+        tools = _field(resource, 'tools')
+        _tool_rows(tools, rid, client_tools=returned, echo=True)
+        if _search_declarations(tools, rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
@@ -3426,6 +3470,7 @@ class _Catalog:
         self.direct_only = True
         self.file_limits = []
         self.web_limits = []
+        self.search_slots = {}
         self.prior_web = isinstance(inputs, (tuple, list)) and any(
             _field(item, 'type') in ('web_search_call', 'item_reference') for item in inputs)
         self.containers = {}
@@ -3462,14 +3507,22 @@ class _Catalog:
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
-    def _options(self, tools, rid):
+    def _options(self, tools, rid, *, merge=False):
         declared = set()
         for tool in tools:
             kind = _field(tool, 'type')
-            if kind == 'file_search':
-                self.file_limits.append(_file_limit(tool, rid))
-            if kind in _WEB_SEARCH_TYPES:
-                self.web_limits.append(_web_limit(tool, rid))
+            if kind == 'file_search' or kind in _WEB_SEARCH_TYPES:
+                # Match Merge in responses_tool_catalog_history.cpp. An update
+                # replaces only the first declaration of this exact type.
+                if kind == 'file_search':
+                    limits, limit = self.file_limits, _file_limit(tool, rid)
+                else:
+                    limits, limit = self.web_limits, _web_limit(tool, rid)
+                if merge and kind in self.search_slots:
+                    limits[self.search_slots[kind]] = limit
+                else:
+                    self.search_slots.setdefault(kind, len(limits))
+                    limits.append(limit)
             if kind == 'mcp':
                 label = _field(tool, 'server_label')
                 if not _short_text(label, 256):
@@ -3688,7 +3741,7 @@ class _Catalog:
             tools = _field(item, 'tools')
             schemas = {}
             self._activate(_tool_rows(tools, rid, schemas=schemas), schemas)
-            self._options(tools, rid)
+            self._options(tools, rid, merge=True)
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 
@@ -5470,7 +5523,7 @@ _RECOVERY_EVENT_BYTES = 96 << 20
 _SSE_NEWLINE = re.compile(rb'\r\n?|\n')
 
 
-def _check_event_record(record, rid):
+def _check_event_record(record, rid, searches=None):
     invalid = ResponseStreamProtocolError('Invalid recovery event', rid)
     try:
         text = record.decode('utf-8')
@@ -5498,6 +5551,7 @@ def _check_event_record(record, rid):
             raise invalid
     else:
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
+        _check_wire_searches(obj.get('response'), rid, searches)
         if (name not in (None, '', 'message') and name != obj.get('type')
                 and not (name == 'error' and 'type' not in obj)):
             raise invalid
@@ -5515,8 +5569,9 @@ def _check_event_record(record, rid):
 class _RecoveryRecords:
     """Offer one verified event at a time to the SDK, even within a chunk."""
 
-    def __init__(self, rid):
+    def __init__(self, rid, searches=None):
         self.rid = rid
+        self.searches = searches
         self.buffer = bytearray()
         self.after_cr = False
         self.first = True
@@ -5541,7 +5596,7 @@ class _RecoveryRecords:
             self.buffer.append(10)
             if complete:
                 record, self.buffer = self.buffer, bytearray()
-                checked = _check_event_record(record, self.rid)
+                checked = _check_event_record(record, self.rid, self.searches)
                 if checked is not None:
                     yield checked
         if len(self.buffer) + len(chunk) - pos > _RECOVERY_EVENT_BYTES:
@@ -5559,9 +5614,9 @@ class _RecoveryRecords:
 class _RecoveryDecoder:
     """Keep SDK typing, error handling and transport ownership unchanged."""
 
-    def __init__(self, decoder, rid):
+    def __init__(self, decoder, rid, searches):
         self.decoder = decoder
-        self.records = _RecoveryRecords(rid)
+        self.records = _RecoveryRecords(rid, searches)
 
     def iter_bytes(self, chunks):
         def checked():
@@ -5579,7 +5634,7 @@ class _RecoveryDecoder:
         return self.decoder.aiter_bytes(checked())
 
 
-def _check_recovery_stream(events, rid):
+def _check_recovery_stream(events, rid, original):
     # Custom event iterators may have no transport. Official SDK streams
     # expose the response as soon as the context manager has been entered.
     wire = getattr(events, 'response', None)
@@ -5587,7 +5642,7 @@ def _check_recovery_stream(events, rid):
         _recovery_headers(wire, rid, 'text/event-stream')
         decoder = getattr(events, '_decoder', None)
         if decoder is not None and not isinstance(decoder, _RecoveryDecoder):
-            events._decoder = _RecoveryDecoder(decoder, rid)
+            events._decoder = _RecoveryDecoder(decoder, rid, _requested_searches(original, rid))
         elif decoder is None and hasattr(wire, 'iter_bytes'):
             raise ResponseStreamProtocolError('Cannot check SDK event bytes', rid)
 
@@ -5615,7 +5670,7 @@ def _check_web_dimensions(page, invalid):
                         raise invalid
 
 
-def _checked_recovery_json(response, rid):
+def _checked_recovery_json(response, rid, searches=None):
     # Inspect the bytes before the SDK collapses repeated members. Parse
     # through the SDK afterwards to retain resource types and request IDs.
     invalid = ResponseStreamProtocolError('Invalid recovery JSON response', rid)
@@ -5634,13 +5689,14 @@ def _checked_recovery_json(response, rid):
 
     try:
         checked = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject,
-                             parse_float=Decimal if rid is None else float)
+                             parse_float=Decimal if rid is None or searches else float)
         if not isinstance(checked, dict):
             raise invalid
         if rid is None:
             _check_web_dimensions(checked, invalid)
     except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
+    _check_wire_searches(checked, rid, searches)
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
     media = wire.headers['content-type']
@@ -5653,11 +5709,11 @@ def _checked_recovery_json(response, rid):
         wire.headers['content-type'] = media
 
 
-async def _await_recovery_json(request, rid):
-    return _checked_recovery_json(await request, rid)
+async def _await_recovery_json(request, rid, searches):
+    return _checked_recovery_json(await request, rid, searches)
 
 
-def _recovery_client(client, response_id=None, *, check_json=False):
+def _recovery_client(client, response_id=None, *, check_json=False, searches=None):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
     lookup = client.with_options(max_retries=0)
@@ -5696,17 +5752,24 @@ def _recovery_client(client, response_id=None, *, check_json=False):
         options.headers = values
         result = request(cast_to, options, *args, **kwargs)
         if isawaitable(result):
-            return _await_recovery_json(result, response_id)
-        return _checked_recovery_json(result, response_id)
+            return _await_recovery_json(result, response_id, searches)
+        return _checked_recovery_json(result, response_id, searches)
 
     lookup.request = send_once
     return lookup
 
 
-def _response_api(client, response_id, beta, options):
+def _requested_searches(original, rid):
+    tools = original.get('tools')
+    return _search_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
+
+
+def _response_api(client, response_id, beta, options, original):
     if type(beta) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
-    lookup = _recovery_client(client, response_id, check_json=not options.get('stream'))
+    json_reply = not options.get('stream')
+    searches = _requested_searches(original, response_id) if json_reply else None
+    lookup = _recovery_client(client, response_id, check_json=json_reply, searches=searches)
     if beta:
         named = getattr(getattr(lookup, 'beta', None), 'responses', None)
         if named is not None:
@@ -5728,10 +5791,10 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
-    reply = _response_api(client, response_id, beta, options).create(**options)
+    reply = _response_api(client, response_id, beta, options, checks['request']).create(**options)
     if original.get('stream'):
         with reply as events:
-            _check_recovery_stream(events, response_id)
+            _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id) for event in events)
             return _recovered(read_response_terminal(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
@@ -5742,10 +5805,10 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
-    reply = await _response_api(client, response_id, beta, options).create(**options)
+    reply = await _response_api(client, response_id, beta, options, checks['request']).create(**options)
     if original.get('stream'):
         async with reply as events:
-            _check_recovery_stream(events, response_id)
+            _check_recovery_stream(events, response_id, checks['request'])
             checked = (_recovery_event(event, original, response_id) async for event in events)
             return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
@@ -6933,7 +6996,7 @@ def retrieve_stored_response(client, request, *, response_id, multi_agent=False,
     """Issue one JSON GET for a known ID. ResponsePending leaves polling to the caller."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = _response_api(client, response_id, beta, options).retrieve(response_id, **options)
+    reply = _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -6942,7 +7005,7 @@ async def retrieve_stored_response_async(client, request, *, response_id, multi_
     """Async variant of retrieve_stored_response. No implicit polling or tool execution."""
     options, checks = _retrieval(request, response_id, multi_agent, retrieval_include,
                                  tool_history, mcp_approval_requests)
-    reply = await _response_api(client, response_id, beta, options).retrieve(response_id, **options)
+    reply = await _response_api(client, response_id, beta, options, checks['request']).retrieve(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -6968,9 +7031,9 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
     """Read one GET stream from the last verified cursor. Never reissue the POST."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
                                    tool_history, mcp_approval_requests)
-    reply = _response_api(client, rid, beta, options).retrieve(rid, **options)
+    reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
-        _check_recovery_stream(events, rid)
+        _check_recovery_stream(events, rid, checks['request'])
         checked = (_recovery_event(event, checks['request'], rid) for event in events)
         return read_response_terminal(checked, **checks)
 
@@ -6980,9 +7043,9 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
     """Async variant of resume_stored_response. No implicit polling or tool execution."""
     rid, options, checks = _resume(request, cursor, multi_agent, retrieval_include,
                                    tool_history, mcp_approval_requests)
-    reply = await _response_api(client, rid, beta, options).retrieve(rid, **options)
+    reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
-        _check_recovery_stream(events, rid)
+        _check_recovery_stream(events, rid, checks['request'])
         checked = (_recovery_event(event, checks['request'], rid) async for event in events)
         return await read_response_terminal_async(checked, **checks)
 
@@ -7001,7 +7064,7 @@ def cancel_background_response(client, request, *, response_id, multi_agent=Fals
                                tool_history=None, mcp_approval_requests=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = _response_api(client, response_id, beta, options).cancel(response_id, **options)
+    reply = _response_api(client, response_id, beta, options, checks['request']).cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -7009,7 +7072,7 @@ async def cancel_background_response_async(client, request, *, response_id, mult
                                            tool_history=None, mcp_approval_requests=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = await _response_api(client, response_id, beta, options).cancel(response_id, **options)
+    reply = await _response_api(client, response_id, beta, options, checks['request']).cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
