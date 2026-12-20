@@ -3117,20 +3117,23 @@ class Catalog {
           throw new ResponseStreamProtocolError('MCP listing conflicts with request', id);
         }
       }
-      directories.set(label, { policy, names: new Map(data[1].map(([name, hint]) => [name, hint])) });
+      const declared = this.loadedMcp.has(label) ? policy : null;
+      directories.set(label, { policy: declared, names: new Map(data[1].map(([name, hint]) => [name, hint])) });
       return;
     }
     if (!partial) jsonObject(data, id, 'MCP arguments');
     const entry = directories.get(label);
-    if (this.mcpVisible && approval == null && entry?.policy && policy.differs(entry.policy)) {
+    if (approval == null && entry?.policy && policy?.differs(entry.policy)) {
       // A parallel batch can publish old proposals or program children
       // after its search results. Direct calls had already reserved slots.
       const previous = this.outgoingMcp.get(label);
-      if (!previous || previous.differs(entry.policy) ||
-          (snapshot.type !== 'mcp_approval_request' && !(parents.size && previous.programmatic))) {
+      // A hidden prior turn cannot erase explicit evidence from this batch.
+      if (previous && !previous.differs(entry.policy) &&
+          (snapshot.type === 'mcp_approval_request' || (parents.size && previous.programmatic))) {
+        policy = previous;
+      } else if (this.mcpVisible || entry !== this.priorDirectories.get(label)) {
         throw new ResponseStreamProtocolError('Stale MCP directory after discovery', id);
       }
-      policy = previous;
     }
     if (policy && !policy.allowed(name, null)) throw new ResponseStreamProtocolError('MCP tool conflicts with request', id);
     const complete = this.mcpVisible && this.hasInput;
@@ -3244,6 +3247,7 @@ class Catalog {
       if (opaqueTools(item, index)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
+        this.loadedMcp.clear();
         this.priorDirectories.clear();
         this.execution = null;
       }

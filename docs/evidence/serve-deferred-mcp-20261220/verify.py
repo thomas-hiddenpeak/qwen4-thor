@@ -52,7 +52,9 @@ def add_switches(add, server, directory, proposal, prefix):
             kwargs = dict(history=[entry], parallel=parallel)
             add(root+'refresh', [listing, *prefix, directory, proposal], old=change != 'filter', **kwargs)
             add(root+'old', [listing, *prefix, old_ask], valid=parallel, **kwargs)
+            add('opaque-'+root+'old', [listing, *prefix, old_ask], valid=parallel, opaque=True, **kwargs)
             if change == 'filter':
+                add('opaque-'+root+'new', [listing, *prefix, proposal], valid=False, old=False, opaque=True, **kwargs)
                 add(root+'new', [listing, *prefix, proposal], valid=False, old=False, **kwargs)
 
     # An unchanged binding reuses a previously listed directory, including a second search.
@@ -182,8 +184,8 @@ def check(records, rows):
                             counts['stopped' if state == 'rejected' else 'restored'] += 1
                         else:
                             counts['preserved' if state == 'rejected' else 'positive'] += 1
-    assert len(rows) == 476
-    assert counts == dict(positive=1820, stopped=1960, restored=420, preserved=560)
+    assert len(rows) == 588
+    assert counts == dict(positive=2240, stopped=2380, restored=420, preserved=840)
     return counts
 
 

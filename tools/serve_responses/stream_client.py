@@ -3516,22 +3516,26 @@ class _Catalog:
             for name, hint, _ in data[1]:
                 if policy and not policy.allowed(name, hint):
                     raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
-            directories[label] = (policy, {name: hint for name, hint, _ in data[1]})
+            declared = policy if label in self.loaded_mcp else None
+            directories[label] = (declared, {name: hint for name, hint, _ in data[1]})
             return
         if not partial:
             _json_object(data, rid, 'MCP arguments')
         name = identity[1]
         entry = directories.get(label)
         listed, directory = entry or (None, None)
-        if self.mcp_visible and len(identity) != 3 and listed and policy.differs(listed):
+        if len(identity) != 3 and listed and policy and policy.differs(listed):
             # RunToolSearches precedes RunPrograms and RunMcp. The same
             # batch can still publish an old proposal or program child.
             # Direct calls already had a slot before the search result.
             previous = self.outgoing_mcp.get(label)
-            if (not previous or previous.differs(listed) or
-                    (kind != 'mcp_approval_request' and not (parents and previous.programmatic))):
+            # A previous_response_id can hide older turns, but not the
+            # explicitly loaded declaration and directory in this batch.
+            if (previous and not previous.differs(listed) and
+                    (kind == 'mcp_approval_request' or (parents and previous.programmatic))):
+                policy = previous
+            elif self.mcp_visible or entry is not self.prior_directories.get(label):
                 raise ResponseStreamProtocolError('Stale MCP directory after discovery', rid)
-            policy = previous
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
         complete = self.mcp_visible and self.has_input
@@ -3646,6 +3650,7 @@ class _Catalog:
             if _opaque_tools(item, index):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
+                self.loaded_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):

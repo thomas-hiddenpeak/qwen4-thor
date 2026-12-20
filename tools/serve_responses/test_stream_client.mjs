@@ -4075,6 +4075,27 @@ test('previous directory only permits a delayed parallel proposal', () => {
   read(false, direct);
 });
 
+test('a hidden prefix keeps the visible parallel MCP policy', () => {
+  const { request, response, call, result } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', tunnel_id: 't', defer_loading: true, allowed_tools: ['new'] };
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [{ ...server, allowed_tools: ['read'] }] }];
+  request.tools[1] = server;
+  request.previous_response_id = 'prior';
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const ask = { type: 'mcp_approval_request', id: 'a', name: 'read', server_label: 'docs', arguments: '{}' };
+  function read(parallel_tool_calls, proposal) {
+    const reply = { ...response, previous_response_id: 'prior', parallel_tool_calls,
+      output: [listing, call, result, proposal] };
+    assert.equal(readResponseResource(reply, { request: { ...request, parallel_tool_calls } }), reply);
+  }
+  read(true, ask);
+  assert.throws(() => read(true, { ...ask, name: 'new' }), /MCP tool conflicts/);
+  assert.throws(() => read(false, ask), /Stale MCP/);
+});
+
 test('server search reinstalls the initial MCP policy over history', () => {
   const { request, call, result, response } = discoveryFixture();
   const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't', allowed_tools: ['read'] };

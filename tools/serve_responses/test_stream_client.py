@@ -3976,6 +3976,27 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIs(read(), saved)
             self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
 
+    def test_hidden_prefix_keeps_visible_parallel_mcp_policy(self):
+        server = dict(type='mcp', server_label='docs', tunnel_id='t', defer_loading=True, allowed_tools=['new'])
+        old = dict(server, allowed_tools=['read'])
+        history = dict(type='additional_tools', role='developer', tools=[old])
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        ask = dict(type='mcp_approval_request', id='a', name='read', server_label='docs', arguments='{}')
+        def read(parallel, proposal):
+            request = dict(tools=[self.request['tools'][0], server], input=[history],
+                           parallel_tool_calls=parallel, previous_response_id='prior')
+            reply = dict(self.response, parallel_tool_calls=parallel, previous_response_id='prior',
+                         output=[listing, call, result, proposal])
+            self.assertIs(read_response_resource(reply, request=request), reply)
+        read(True, ask)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP tool conflicts'):
+            read(True, dict(ask, name='new'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(False, ask)
+
     def test_server_search_reinstalls_the_initial_mcp_policy_over_history(self):
         server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='t', allowed_tools=['read'])
         previous = dict(server, allowed_tools=['other'])
