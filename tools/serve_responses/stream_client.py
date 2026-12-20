@@ -3713,7 +3713,7 @@ def _compaction_id(item):
     # Only the public envelope is visible here. The service authenticates it.
     sealed = _field(item, 'encrypted_content')
     if isinstance(sealed, str):
-        match = re.match(r'q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)', sealed)
+        match = re.match(r'q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=[^\r\n\u2028\u2029])', sealed)
         if match and _field(item, 'id') in (None, match[1]):
             return match[1]
     return None
@@ -3808,9 +3808,11 @@ class _Catalog:
         self.containers = {}
         self.actions = {}
         self.mcp = {}
+        self.history_mcp = {}
         self.mcp_choices = None
         self.prior_directories = {}
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
+        self.approval_targets = None
         self.has_input = inputs is not None
         self.parallel = request.get('parallel_tool_calls') is not False
         # A managed session or a prompt can supply its own configuration.
@@ -3862,6 +3864,8 @@ class _Catalog:
                     raise ResponseStreamProtocolError('Invalid or duplicate MCP label', rid)
                 servers.add(label)
                 self.mcp[label] = _McpPolicy(tool, rid)
+                if merge:
+                    self.history_mcp[label] = self.mcp[label]
             if kind == 'code_interpreter':
                 owner = _field(tool, 'container')
                 if isinstance(owner, str):
@@ -3935,6 +3939,16 @@ class _Catalog:
         if (complete or directory is not None) and name not in (directory or {}):
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
         hint = directory.get(name) if directory is not None else None
+        if kind == 'mcp_approval_request' and self.approval_targets is not None:
+            # The public approval has no caller. A parallel direct call
+            # remains possible only if allowed by the original selector.
+            direct = ((not parents or self.parallel) and (not policy or policy.direct)
+                      and (self.mcp_choices is None or any(
+                          server == label and tool in (None, name) for server, tool in self.mcp_choices)))
+            program = bool(parents) and (not policy or policy.programmatic)
+            # Keep the proposal policy fixed, but use the final history
+            # activations (including any later discovery) on continuation.
+            self.approval_targets[identifier] = (policy, direct, program, hint, self.history_mcp)
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
         if not self.mcp_visible:
@@ -4041,6 +4055,7 @@ class _Catalog:
                 self.result_slots.clear()
                 self.known_prefix = False
                 self.loaded_mcp.clear()
+                self.history_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
@@ -4145,6 +4160,7 @@ class _Catalog:
                     if self.parallel and label in self.loaded_mcp and initial.differs(self.mcp[label]):
                         self.outgoing_mcp[label] = self.mcp[label]
                     self.mcp[label] = initial
+                    self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
 
     def program_outputs(self):
@@ -5440,7 +5456,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
 
 
 def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, tool_history,
-                   *, structured_text, output_bindings=None):
+                   *, structured_text, output_bindings=None, approval_targets=None):
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
@@ -5455,6 +5471,7 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
                        tool_history=tool_history, projection=_tool_projection(request, retrieval_include, scores))
     calls.output_bindings = output_bindings
+    calls.catalog.approval_targets = approval_targets
     if output_bindings is not None:
         calls.catalog.ambiguous_outputs = set()
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
@@ -5535,7 +5552,12 @@ def response_mcp_decisions(resource, decisions, *, request, response_id, retriev
     Only input belongs in the next request. Retain mcp_approval_requests locally
     for receipt validation. The application owns authorization and its ledger.
     """
-    rid = response_id
+    return _reviewed_decisions(resource, decisions, request, response_id, retrieval_include,
+                               mcp_approval_requests, tool_history)
+
+
+def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mcp_approval_requests,
+                        tool_history, *, output_bindings=None, approval_targets=None):
     if not _application_id(rid) or not isinstance(decisions, (list, tuple)) or not 1 <= len(decisions) <= 64:
         raise ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', rid)
     _check_mcp_source(request, rid)
@@ -5543,8 +5565,8 @@ def response_mcp_decisions(resource, decisions, *, request, response_id, retriev
     # Make that explicit for the local catalog, never in the submitted body.
     if 'input' not in _posted(request, rid):
         request = dict(request, input=[])
-    read_response_resource(resource, request=request, response_id=rid, retrieval_include=retrieval_include,
-                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+    _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
+                   structured_text=False, output_bindings=output_bindings, approval_targets=approval_targets)
     output = _field(resource, 'output')
     if _field(resource, 'status') != 'completed' or not isinstance(output, list):
         raise ResponseStreamProtocolError('Expected completed MCP proposals', rid)
@@ -5592,15 +5614,24 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     Supply confirmed_call_ids only from a verified earlier write for this response.
     No lookup, execution or submission is performed.
     """
-    rid = response_id
-    if (not isinstance(request, Mapping) or not isinstance(rid, str) or not rid
-            or not isinstance(results, Mapping) or not results
-            or not isinstance(confirmed_call_ids, (list, tuple))
-            or not all(isinstance(k, str) for k in confirmed_call_ids)):
+    bindings = _result_bindings(resource, results, request, response_id, retrieval_include,
+                                mcp_approval_requests, tool_history)
+    return _bound_results(resource, results, confirmed_call_ids, bindings, response_id)
+
+
+def _result_bindings(resource, results, request, rid, retrieval_include, mcp_approval_requests, tool_history):
+    if not isinstance(request, Mapping) or not isinstance(rid, str) or not rid or not results:
         raise ResponseStreamProtocolError('Expected original request, response ID and tool results', rid)
     bindings = {}
     _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
                    structured_text=False, output_bindings=bindings)
+    return bindings
+
+
+def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False):
+    if (not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
+            or not all(isinstance(k, str) for k in confirmed_call_ids)):
+        raise ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', rid)
     confirmed = set(confirmed_call_ids)
     if (_field(resource, 'status') != 'completed' or len(confirmed) != len(confirmed_call_ids)
             or confirmed.intersection(results) or (confirmed | set(results)) - bindings.keys()):
@@ -5608,6 +5639,9 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     items = []
     for key, (identity, schema) in bindings.items():
         kind, _, _, _, _, asynchronous, _, parent = identity
+        # A sibling write never adds results to the specified parent.
+        if key in confirmed and immutable_parent and not asynchronous and parent is None:
+            raise ResponseStreamProtocolError('Missing synchronous tool result for parent response', rid)
         if key in confirmed or asynchronous and key not in results:
             continue
         if key not in results:
@@ -5629,14 +5663,59 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     return items
 
 
+def _check_approval_targets(body, proposals, targets, rid):
+    invalid = ResponseStreamProtocolError('Approval submission differs from the reviewed target', rid)
+    tools = body.get('tools', [])
+    limit = body.get('max_tool_calls')
+    if limit is not None and (type(limit) not in (int, float)
+                              or not len(proposals) <= limit <= 2**31 - 1 or int(limit) != limit):
+        raise invalid
+    _tool_rows(tools, rid)
+    declarations = {}
+    deferred = set()
+    for tool in tools:
+        if _field(tool, 'type') != 'mcp':
+            continue
+        label = tool.get('server_label')
+        if not _short_text(label, 256) or label in declarations:
+            raise invalid
+        declarations[label] = _McpPolicy(tool, rid)
+        if tool.get('defer_loading'):
+            deferred.add(label)
+    for proposal in proposals:
+        label = proposal['server_label']
+        name = proposal['name']
+        original, direct, program, hint, history = targets[proposal['id']]
+        if not direct and not program:
+            raise invalid
+        # ResolveResponsesToolHistory starts with eager declarations and
+        # merges completed searches and additional_tools in history order.
+        posted = declarations.get(label)
+        current = history.get(label, None if label in deferred else posted)
+        if current is None and not direct and posted is None:
+            # Only a sealed program can use its saved definition.
+            continue
+        if current is None or original is None or original.target is None:
+            raise invalid
+        # A reused directory may hide the hint. Require every possible
+        # original value to remain allowed until the caller supplies it.
+        hints = (hint,) if hint is not None else (True, False)
+        for policy in (current, posted):
+            if policy is not None and (policy.target != original.target
+                    or direct and not policy.direct or program and not policy.programmatic
+                    or any(original.allowed(name, h) and not policy.allowed(name, h) for h in hints)):
+                raise invalid
+
+
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
                                       conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
-                                      mcp_approval_requests=None, tool_history=None):
+                                      mcp_approval_requests=None, tool_history=None, mcp_decisions=None):
     """Check a saved tool-only write and return its original body for lookup.
 
     The tool builder emits call order, but the receipt binds submitted order.
     For an items append pass the original target conversation ID. This does
-    not confirm that the write succeeded, or perform any I/O.
+    not confirm that the write succeeded, or perform any I/O. Supply this
+    write's mcp_decisions separately from any approvals of the parent turn.
     """
     rid = response_id
     invalid = ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
@@ -5646,9 +5725,22 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         body = deepcopy(submitted) if conversation_id is not None else _stored_request(submitted, rid)
     except RecursionError:
         raise invalid from None
-    outputs = response_tool_outputs(resource, results, request=request, response_id=rid,
-                                    confirmed_call_ids=confirmed_call_ids, retrieval_include=retrieval_include,
-                                    mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+    approvals = {}
+    if mcp_decisions is None:
+        bindings = _result_bindings(resource, results, request, rid, retrieval_include,
+                                    mcp_approval_requests, tool_history)
+    else:
+        if conversation_id is not None or {'mcp_decisions', 'mcpDecisions', 'mcp_approval_requests',
+                                           'mcpApprovalRequests'} & body.keys():
+            raise invalid
+        bindings, targets = {}, {}
+        batch = _reviewed_decisions(resource, mcp_decisions, request, rid, retrieval_include,
+                                    mcp_approval_requests, tool_history, output_bindings=bindings,
+                                    approval_targets=targets)
+        _check_approval_targets(body, batch['mcp_approval_requests'], targets, rid)
+        approvals = {item['approval_request_id']: item for item in batch['input']}
+    outputs = _bound_results(resource, results, confirmed_call_ids, bindings, rid,
+                             immutable_parent=body.get('previous_response_id') is not None)
 
     def owner(value):
         if isinstance(value, Mapping) and set(value) == {'id'}:
@@ -5679,10 +5771,22 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         raise invalid
     pending = {row['call_id']: row for row in outputs}
     for row in rows:
+        if _field(row, 'type') == 'mcp_approval_response':
+            key = row.get('approval_request_id')
+            if not isinstance(key, str) or key not in approvals:
+                raise invalid
+            expected = approvals.pop(key)
+            if 'request_id' in row:
+                expected['request_id'] = key
+            if 'id' in row:
+                expected['id'] = None
+            if not _write_value_matches(row, expected):
+                raise invalid
+            continue
         key = _field(row, 'call_id')
         if not isinstance(key, str) or key not in pending or not _write_value_matches(row, pending.pop(key)):
             raise invalid
-    if pending:
+    if pending or approvals:
         raise invalid
     return body
 

@@ -1,0 +1,35 @@
+{
+  "manifest": "cbd3e90445e768664d6370d9154e2a580a3da0642f6db542ccb59ed292fdfcd0",
+  "engine": "d4c9b93dcd07bce7f4da0e05bfca63488a3972ebc854b256d6020d4710cad32c",
+  "linked": {
+    "libq4t_server.a": "51cafeaf2b804e39baf8bc67faeaf051953b7e97f2a4f215dfb9336d756cc204",
+    "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+    "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+    "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+    "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+    "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+    "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+    "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+    "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+    "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+    "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+    "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+    "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+    "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+  },
+  "inputs": {
+    "entry.cpp": "da0a4bf853bb928416a283cc0518a30d51111ad33d87f4c656d6c9c861177f24",
+    "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
+    "src/server/file_webp.cpp": "5a0b365a1921a92106a4daf33e1f3fa6b99b9b1250bd4e9143e36abf9a23f75e",
+    "src/server/file_video.cpp": "7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45",
+    "tests/server_responses_input_test.cpp": "3b0d4d95b09f9f48a0da40a55a70a38ea8e76b50f26617d6e6a4094ab05018c4",
+    "tests/server_responses_async_test.cpp": "f7f0823bf3876c82eeb9ca05e5302c76b96ab7481e1d99d8d975d80d009703fd",
+    "tests/server_responses_mcp_binding_test.cpp": "a537b9c37abdc505fe74baf5f5a9b51d4d8225add351ae0a89c1d7265f0952dd",
+    "tests/server_responses_mcp_output_test.cpp": "5e79e8c531b20190e861d6a2c876d5c9f234b8050476de2244b19a0e3dc9e50f",
+    "tests/server_responses_mcp_state_test.cpp": "e3bb4d9574155f89dada450b81edffaa079022853122c4b3981afcccb5a019b2",
+    "tests/server_responses_mcp_test.cpp": "ff1acb089fcf04f65e66367141463ddf1761df199d1ad7654cae4c3741b678b9"
+  },
+  "binary": "c3cbd78c6c1a2d744cad7a63e7de2f7cd883c4d9a1200cf55ad67302764154d2"
+}

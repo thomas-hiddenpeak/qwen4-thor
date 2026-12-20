@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) 时，手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) 时，逐项比对带审批的续答原文、执行结果和目标服务。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) | 手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。 |
 | [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) | 按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。 |
 | [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) | 查回前核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。 |
 | [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) | 核对原始 JSON 和 SSE 中声明及发现参数的精确数值。 |
@@ -257,6 +258,29 @@ const answer = await recoverStoredResponse(client, checked, {
 沿用上节的可信历史、异步确认集合和读取选项。
 将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
 混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
+
+### 审批与函数结果同轮回填
+
+在存储型 Responses 续答中，`input` 可以只含审批决定，也可以混合普通函数和自定义工具结果。
+用[两端示例](../tools/serve_responses/README.md#check-a-follow-up-containing-mcp-decisions)
+在首次写入前核对完整的回填数组。恢复时用同一方法核对原件。不要按原调用顺序重建已经送达的数组。
+
+1. 带上父响应 ID 和原请求。父轮本身若有审批或既有历史，仍传该轮的本地读取选项。
+2. 通过 `mcp_decisions` 或 `mcpDecisions` 提供应用实际审阅的决定。结果按各自的调用 ID 提供。
+   只有审批时传空字典或空 Map。用 `previous_response_id` 续答时，带齐父响应上直接同步调用的已存结果。
+   其他分支的写入不会更新父响应。不要重做工具。结果确认集合可用于已核实写入目标会话的结果或异步调用。
+3. 指向原父响应或原会话。直接调用须保留原服务目标和已生效的声明。只有延迟加载声明时，须能核对已完成的搜索或历史追加。
+   只有确定属于封存程序的提案才可沿用其封存定义。直接调用与程序调用都有可能时，续答须同时允许两者。
+   如果先前的工具目录不可见，保留原只读要求或提供可核验的目录。审批理由缺省、空串与 null 要分开。
+   使用无已分配条目 ID 的新决定。原件带 `request_id` 时须等于 `approval_request_id`。
+   应用另核对客户身份、实际路由、权限和其他请求设置。单独追加会话条目不能代替执行审批。
+4. 只写入一次。把本次审阅的提案列表留给后续读取、查回与续读。流断开时保留最后确认的游标。
+   即使已看见工具结束事件，也可能需要从更早位置续读。遇到矛盾保留原件，先核对原操作。
+
+混合提交需要包含[原生输入修复](evidence/serve-mcp-mixed-resume-20261221/README.md)的服务源码。存储和查回保持原顺序，
+只有送入模型的消息把工具结果放在调用旁，保留提案的助手角色、决定的用户角色以及各自原文。
+已登记 rev794 和旧服务请将同步客户端工具与需审批的 MCP 分轮请求。
+若已提交，保留原件按键或按 ID 核实，不要拆开重发。六版 SDK 的普通和 beta 回放另覆盖改写决定、跨任务游标和流中缺帧。
 
 ### 单次写入
 

@@ -792,6 +792,70 @@ Q4T_TEST(responses_completed_assistant_text_keeps_pending_parallel_batch) {
   return true;
 }
 
+Q4T_TEST(responses_mcp_decision_between_parallel_results_preserves_owners) {
+  using q4t::server::responses_detail::Field;
+  auto request = Read(R"({"input":[
+    {"type":"function_call","name":"rev","call_id":"a","arguments":"{}"},
+    {"type":"custom_tool_call","name":"notes","call_id":"b","input":"line"},
+    {"type":"mcp_approval_request","id":"ask","server_label":"project",
+     "name":"read","arguments":"{}"},
+    {"type":"custom_tool_call_output","call_id":"b","output":"ok"},
+    {"role":"user","content":"Use the records"},
+    {"type":"mcp_approval_response","approval_request_id":"ask",
+     "approve":false,"reason":"private"},
+    {"type":"function_call_output","call_id":"a","output":"794"}]})");
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  auto& items = Field(request, "input").array;
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(OutputJson(plan.items) == OutputJson(*request.Find("input")));
+  Q4T_CHECK(plan.message_paths == std::vector<std::string>(
+      {"input[0]", "input[3]", "input[6]", "input[2]", "input[4]", "input[5]"}));
+  const auto& rows = plan.messages.array;
+  Q4T_CHECK(rows[1].GetString("tool_call_id") == "b" &&
+            rows[2].GetString("tool_call_id") == "a");
+  Q4T_CHECK(rows[3].GetString("role") == "assistant" &&
+            rows[3].GetString("content") ==
+                "[MCP approval]\n" + OutputJson(items[2]));
+  Q4T_CHECK(rows[4].GetString("role") == "user" &&
+            rows[4].GetString("content") == "Use the records");
+  Q4T_CHECK(rows[5].GetString("role") == "user" &&
+            rows[5].GetString("content") ==
+                "[MCP approval]\n" + OutputJson(items[5]));
+  std::vector<size_t> order;
+  Q4T_CHECK(PlanToolResultOrder(plan.messages, &order));
+  Q4T_CHECK(order == std::vector<size_t>({0, 2, 1, 3, 4, 5}));
+  std::string param = "messages[2].content";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "input[6].content");
+  // The execution owner supplies the final public item mapping.
+  plan.public_origins.resize(items.size());
+  plan.public_origins[6] = {ResponsesInputOrigin::Kind::kToolOutput, 6};
+  param = "messages[2].content";
+  ResponsesInputErrorParam(plan, &param);
+  Q4T_CHECK(param == "input[6].output");
+  std::swap(items[1], items[2]);  // Proposal between parallel calls.
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  auto extra = items[0];
+  Field(extra, "call_id").str = "other";
+  items.insert(items.end() - 1, extra);
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(error.param == "input[0]");
+  items.erase(items.end() - 2);
+  for (const auto* id : {"b", "other"}) {
+    Field(items.back(), "call_id").str = id;
+    Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+    Q4T_CHECK(error.param == "input[6].call_id");
+  }
+  items.pop_back();
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(error.param == "input[0]");
+  items[0].object.emplace_back("async", Read("true"));
+  Q4T_CHECK(NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(plan.async_tool_call_ids == std::vector<std::string>({"a"}));
+  return true;
+}
+
 Q4T_TEST(responses_steered_user_input_preserves_saved_call_and_canonical_order) {
   using q4t::server::responses_detail::Field;
   auto request = Read(R"({"input":[

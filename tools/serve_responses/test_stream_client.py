@@ -3984,6 +3984,24 @@ class ToolOutputTests(unittest.TestCase):
     def build(self, results, **options):
         return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
 
+    def test_confirmed_write_belongs_to_conversation_not_sibling_response(self):
+        one, two = self.build(dict(one='1', two='page'))
+        opts = dict(request=self.request, response_id='r')
+        parent = dict(input=[two], previous_response_id='r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'synchronous'):
+            verified_response_tool_submission(self.reply, dict(two='page'), parent,
+                                              confirmed_call_ids=['one'], **opts)
+        body = dict(parent, input=[one])
+        self.assertEqual(verified_response_tool_submission(
+            self.reply, dict(one='1'), body, confirmed_call_ids=['two'], **opts), body)
+        self.request['conversation'] = self.reply['conversation'] = dict(id='c')
+        opts.update(tool_history=dict(inherited=dict(conversation='c', items=[])), confirmed_call_ids=['one'])
+        body = dict(conversation='c', input=[two])
+        self.assertEqual(verified_response_tool_submission(self.reply, dict(two='page'), body, **opts), body)
+        append = dict(items=[two])
+        self.assertEqual(verified_response_tool_submission(
+            self.reply, dict(two='page'), append, conversation_id='c', **opts), append)
+
     def test_receipt_identity_keeps_original_submission_order(self):
         results = dict(one=' 1 ', two='book')
         one, two = self.build(results)
@@ -4824,6 +4842,126 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
                 build(bad)
         with self.assertRaises(ResponseStreamProtocolError):
             build(valid, id='other')
+
+    def test_submission_matches_mixed_results_and_decisions_without_reordering(self):
+        reply, opts, no = self.proposals()
+        server = opts['request']['tools'][0]
+        server['server_url'] = 'https://project.invalid/mcp'
+        opts['request']['tools'].append(dict(type='function', name='rev', output_schema=dict(type='integer')))
+        reply['output'].append(dict(type='function_call', id='fn', call_id='release', name='rev', arguments='{}'))
+        yes = dict(proposal=reply['output'][2].copy(), approve=True, reason=None)
+        no['reason'] = '拒绝'
+        opts['mcp_decisions'] = [no, yes]
+        result = dict(type='function_call_output', call_id='release', output='794')
+        allow = dict(self.decision, approval_request_id='b', request_id='b', reason=None, id=None)
+        deny = dict(self.decision, approve=False, reason='拒绝')
+        body = dict(previous_response_id='r', tools=[server.copy()], input=[allow, result, deny])
+        def check(submitted, **extra):
+            return verified_response_tool_submission(reply, dict(release='794'), submitted, **{**opts, **extra})
+        verified = check(body)
+        self.assertEqual(verified, body)
+        verified['input'][0]['approve'] = False
+        self.assertIs(allow['approve'], True)
+        for patch in (dict(approve=1), dict(approve=False), dict(approval_request_id='a'), dict(request_id='a'),
+                      dict(reason=''), dict(extra=True), dict(id='issued'), dict(approval_request_id=[])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(dict(body, input=[dict(allow, **patch), result, deny]))
+        for bad in ([allow, result], [deny, result, deny], [allow, deny], [allow, result, dict(deny, approve=True)],
+                    [allow, dict(result, output='795'), deny], [allow, dict(result, call_id='a'), deny]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(dict(body, input=bad))
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(body, mcp_decisions=None)
+        with self.assertRaises(ResponseStreamProtocolError):
+            verified_response_tool_submission(reply, {}, dict(body, input=[allow, deny]), **opts)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'synchronous'):
+            verified_response_tool_submission(reply, {}, dict(body, input=[allow, deny]),
+                                              confirmed_call_ids=['release'], **opts)
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(dict(items=body['input']), conversation_id='c')
+
+    def test_approval_submission_covers_possible_program_and_direct_callers(self):
+        reply, opts, no = self.proposals()
+        dual = dict(type='mcp', server_label='project', server_url='https://project.invalid',
+                    allowed_callers=['programmatic', 'direct'])
+        only = dict(dual, allowed_callers=['programmatic'])
+        direct = dict(dual, allowed_callers=['direct'])
+        program = dict(type='programmatic_tool_calling')
+        reply['output'][2:] = []
+        reply['output'].insert(1, dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp'))
+        opts.update(mcp_decisions=[no])
+        def check(tools):
+            body = dict(previous_response_id='r', tools=tools, input=[dict(self.decision, approve=False)])
+            self.assertEqual(verified_response_tool_submission(reply, {}, body, **opts), body)
+        request = opts['request']
+        request.update(tools=[program, dual], parallel_tool_calls=False, tool_choice=program)
+        check([])
+        check([only])
+        with self.assertRaises(ResponseStreamProtocolError):
+            check([direct])
+        request.update(parallel_tool_calls=True)
+        check([only])
+        request.pop('tool_choice')
+        check([dual])
+        for tools in ([], [only], [direct]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(tools)
+
+    def test_approval_submission_requires_activation_and_compatible_hidden_hints(self):
+        reply, opts, no = self.proposals()
+        server = dict(type='mcp', server_label='project', tunnel_id='t')
+        deferred = dict(server, defer_loading=True)
+        request = opts['request']
+        opts['mcp_decisions'] = [no]
+        def check(*tools):
+            body = dict(previous_response_id='r', tools=list(tools), input=[dict(self.decision, approve=False)])
+            self.assertEqual(verified_response_tool_submission(reply, {}, body, **opts), body)
+        request.update(tools=[server])
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(deferred)
+        request.update(tools=[dict(type='tool_search'), deferred])
+        reply['output'][:0] = [
+            dict(type='tool_search_call', id='ts', execution='server', call_id=None,
+                 status='completed', arguments=dict(paths=['project'])),
+            dict(type='tool_search_output', id='tso', execution='server', call_id=None,
+                 status='completed', tools=[deferred])]
+        check(deferred)
+        check()
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(dict(server, tunnel_id='other'))
+        reply['previous_response_id'] = 'old'
+        reply['output'] = reply['output'][3:]
+        for flag in (True, False):
+            previous = dict(server, allowed_tools=dict(read_only=flag))
+            request.update(previous_response_id='old', tools=[previous])
+            check(previous)
+            check(server)
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(dict(server, allowed_tools=dict(read_only=not flag)))
+
+    def test_decision_only_tool_submission_requires_the_original_target(self):
+        reply, opts, no = self.proposals()
+        for target in (dict(server_url='https://project.invalid'), dict(tunnel_id='tunnel'), dict(connector_id='c')):
+            server = dict(type='mcp', server_label='project', **target)
+            opts['request']['tools'] = [server]
+            opts['mcp_decisions'] = [no]
+            body = dict(previous_response_id='r', tools=[server.copy()], input=[dict(self.decision, approve=False)])
+            def check(**changes):
+                return verified_response_tool_submission(reply, {}, dict(body, **changes), **opts)
+            self.assertEqual(check(), body)
+            for tools in (None, [], [server, server], [dict(server, server_label='other')],
+                          [dict(server, server_url='https://another.invalid')], [dict(server, allowed_tools=['x'])],
+                          [dict(server, allowed_callers=['programmatic'])]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    check(tools=tools)
+            for patch in (dict(previous_response_id='other'), dict(mcpApprovalRequests=[]),
+                          dict(max_tool_calls=0), dict(input=[dict(body['input'][0], reason=None)])):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    check(**patch)
+        for eol in ('\r', '\n', '\u2028', '\u2029'):
+            opts['request']['input'] = [dict(type='compaction', encrypted_content='q4tc1:z:q4t1:' + eol + 'x')]
+            with self.assertRaises(ResponseStreamProtocolError):
+                check()
 
     def test_prior_turn_cannot_leave_a_receipted_proposal_pending(self):
         reply, opts, no = self.proposals()

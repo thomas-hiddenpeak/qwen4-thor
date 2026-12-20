@@ -40,6 +40,25 @@ test('tool outputs retain call order, typed strings and async acknowledgements',
   assert.throws(() => build({one:'1'}), /original tool declaration/);
 });
 
+test('confirmed write belongs to a conversation, never a sibling response', () => {
+  const request = {input:'go',tools:[{type:'function',name:'read'},{type:'custom',name:'page',async:true}]};
+  const fn = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const custom = {type:'custom_tool_call',id:'c',call_id:'two',name:'page',input:'doc',async:true};
+  const resource = {id:'r',object:'response',status:'completed',output:[fn,custom]};
+  const opts = {request,responseId:'r'};
+  const [one,two] = responseToolOutputs(resource,new Map([['one','1'],['two','page']]),opts);
+  const check = (body,output,confirmed,extra) => verifiedResponseToolSubmission(resource,
+    new Map([[output.call_id,output.output]]),body,{...opts,confirmedCallIds:[confirmed],...extra});
+  assert.throws(() => check({previous_response_id:'r',input:[two]},two,'one'), /synchronous/);
+  const parent = {previous_response_id:'r',input:[one]};
+  assert.deepEqual(check(parent,one,'two'),parent);
+  request.conversation = resource.conversation = {id:'c'};
+  opts.toolHistory = {inherited:{conversation:'c',items:[]}};
+  const body = {conversation:'c',input:[two]}, append = {items:[two]};
+  assert.deepEqual(check(body,two,'one'),body);
+  assert.deepEqual(check(append,two,'one',{conversationId:'c'}),append);
+});
+
 test('tool submissions match saved calls in the actual write order', () => {
   const request = { input:'go', tools:[{ type:'function', name:'read' }] };
   const call = id => ({ type:'function_call', id:'item_'+id, call_id:id, name:'read', arguments:'{}' });
@@ -4868,6 +4887,122 @@ test('MCP decision source checks compaction envelope and visible ID', () => {
     assert.throws(() => build(bad), ResponseStreamProtocolError);
   }
   assert.throws(() => build(valid, {id:'other'}), ResponseStreamProtocolError);
+});
+
+test('mixed results and MCP decisions preserve submitted order and exact choice', () => {
+  const {reply,opts,no,second} = proposals();
+  const {decision} = approvalFixture();
+  const [server] = opts.request.tools;
+  server.server_url = 'https://project.invalid/mcp';
+  opts.request.tools.push({type:'function',name:'rev',output_schema:{type:'integer'}});
+  reply.output.push({type:'function_call',id:'fn',call_id:'release',name:'rev',arguments:'{}'});
+  no.reason = '拒绝';
+  opts.mcpDecisions = [no,{proposal:{...second},approve:true,reason:null}];
+  const result = {type:'function_call_output',call_id:'release',output:'794'};
+  const allow = {...decision,approval_request_id:'b',request_id:'b',reason:null,id:null};
+  const deny = {...decision,approve:false,reason:'拒绝'};
+  const body = {previous_response_id:'r',tools:[{...server}],input:[allow,result,deny]};
+  const check = (submitted,extra) =>
+    verifiedResponseToolSubmission(reply,new Map([['release','794']]),submitted,{...opts,...extra});
+  const verified = check(body);
+  assert.deepEqual(verified,body);
+  verified.input[0].approve = false;
+  assert.equal(allow.approve,true);
+  for (const patch of [{approve:1}, {approve:false}, {approval_request_id:'a'}, {request_id:'a'},
+    {reason:''}, {extra:true}, {id:'issued'}, {approval_request_id:[]}]) {
+    assert.throws(() => check({...body,input:[{...allow,...patch},result,deny]}),ResponseStreamProtocolError);
+  }
+  for (const input of [[allow,result], [deny,result,deny], [allow,deny], [allow,result,{...deny,approve:true}],
+    [allow,{...result,output:'795'},deny], [allow,{...result,call_id:'a'},deny]]) {
+    assert.throws(() => check({...body,input}),ResponseStreamProtocolError);
+  }
+  assert.throws(() => check(body,{mcpDecisions:undefined}),ResponseStreamProtocolError);
+  assert.throws(() => verifiedResponseToolSubmission(reply,new Map(),{...body,input:[allow,deny]},opts),
+    ResponseStreamProtocolError);
+  assert.throws(() => verifiedResponseToolSubmission(reply,new Map(),{...body,input:[allow,deny]},
+    {...opts,confirmedCallIds:['release']}), /synchronous/);
+  assert.throws(() => check({items:body.input},{conversationId:'c'}),ResponseStreamProtocolError);
+});
+
+test('MCP approval submissions cover possible program and direct callers', () => {
+  const {reply, opts, no} = proposals();
+  const dual = {type:'mcp',server_label:'project',server_url:'https://project.invalid',
+    allowed_callers:['programmatic','direct']};
+  const only = {...dual,allowed_callers:['programmatic']}, direct = {...dual,allowed_callers:['direct']};
+  const program = {type:'programmatic_tool_calling'};
+  reply.output.pop();
+  reply.output.splice(1,0,{type:'program',id:'p',call_id:'p1',code:'pass',fingerprint:'fp'});
+  opts.mcpDecisions = [no];
+  const check = tools => {
+    const body = {previous_response_id:'r',tools,input:[{...approvalFixture().decision,approve:false}]};
+    assert.deepEqual(verifiedResponseToolSubmission(reply,new Map(),body,opts),body);
+  };
+  Object.assign(opts.request,{tools:[program,dual],parallel_tool_calls:false,tool_choice:program});
+  check([]);
+  check([only]);
+  assert.throws(() => check([direct]),ResponseStreamProtocolError);
+  opts.request.parallel_tool_calls = true;
+  check([only]);
+  delete opts.request.tool_choice;
+  check([dual]);
+  for (const tools of [[],[only],[direct]]) assert.throws(() => check(tools),ResponseStreamProtocolError);
+});
+
+test('MCP approval submissions require activation and compatible hidden hints', () => {
+  const {reply, opts, no} = proposals();
+  const server = {type:'mcp',server_label:'project',tunnel_id:'t'};
+  const deferred = {...server,defer_loading:true};
+  opts.mcpDecisions = [no];
+  const check = (...tools) => {
+    const body = {previous_response_id:'r',tools,input:[{...approvalFixture().decision,approve:false}]};
+    assert.deepEqual(verifiedResponseToolSubmission(reply,new Map(),body,opts),body);
+  };
+  opts.request.tools = [server];
+  assert.throws(() => check(deferred),ResponseStreamProtocolError);
+  opts.request.tools = [{type:'tool_search'},deferred];
+  reply.output.unshift(
+    {type:'tool_search_call',id:'ts',execution:'server',call_id:null,status:'completed',
+      arguments:{paths:['project']}},
+    {type:'tool_search_output',id:'tso',execution:'server',call_id:null,status:'completed',tools:[deferred]});
+  check(deferred);
+  check();
+  assert.throws(() => check({...server,tunnel_id:'other'}),ResponseStreamProtocolError);
+  opts.request.previous_response_id = reply.previous_response_id = 'old';
+  reply.output = reply.output.slice(3);
+  for (const flag of [true,false]) {
+    const previous = {...server,allowed_tools:{read_only:flag}};
+    opts.request.tools = [previous];
+    check(previous);
+    check(server);
+    assert.throws(() => check({...server,allowed_tools:{read_only:!flag}}),ResponseStreamProtocolError);
+  }
+});
+
+test('decision-only tool submissions bind the original target', () => {
+  const {reply,opts,no} = proposals();
+  const {decision} = approvalFixture();
+  for (const target of [{server_url:'https://project.invalid'}, {tunnel_id:'tunnel'}, {connector_id:'c'}]) {
+    const server = {type:'mcp',server_label:'project',...target};
+    opts.request.tools = [server];
+    opts.mcpDecisions = [no];
+    const body = {previous_response_id:'r',tools:[{...server}],input:[{...decision,approve:false}]};
+    const check = patch => verifiedResponseToolSubmission(reply,new Map(),{...body,...patch},opts);
+    assert.deepEqual(check(),body);
+    for (const tools of [null, [], [server,server], [{...server,server_label:'other'}],
+      [{...server,server_url:'https://another.invalid'}], [{...server,allowed_tools:['x']}],
+      [{...server,allowed_callers:['programmatic']}]]) {
+      assert.throws(() => check({tools}),ResponseStreamProtocolError);
+    }
+    for (const patch of [{previous_response_id:'other'}, {mcpApprovalRequests:[]}, {max_tool_calls:0},
+      {input:[{...body.input[0],reason:null}]}]) {
+      assert.throws(() => check(patch),ResponseStreamProtocolError);
+    }
+    for (const eol of ['\r','\n','\u2028','\u2029']) {
+      opts.request.input = [{type:'compaction',encrypted_content:'q4tc1:z:q4t1:'+eol+'x'}];
+      assert.throws(() => check(),ResponseStreamProtocolError);
+    }
+    opts.request.input = 'read';
+  }
 });
 
 test('prior turn cannot leave a receipted MCP proposal pending', () => {

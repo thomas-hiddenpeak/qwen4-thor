@@ -3091,7 +3091,7 @@ function toolInputs(request, history, id) {
 // Check the public envelope. Only the service authenticates its contents.
 function compactionId(item) {
   const sealed = item.encrypted_content;
-  const match = typeof sealed === 'string' && /^q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)/.exec(sealed);
+  const match = typeof sealed === 'string' && /^q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=[^\r\n\u2028\u2029])/.exec(sealed);
   return match && (item.id == null || item.id === match[1]) ? match[1] : null;
 }
 
@@ -3163,6 +3163,7 @@ class Catalog {
     this.containers = new Map();
     this.actions = new Map();
     this.mcp = new Map();
+    this.historyMcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
@@ -3212,6 +3213,7 @@ class Catalog {
         }
         servers.add(tool.server_label);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
+        if (merge) this.historyMcp.set(tool.server_label, this.mcp.get(tool.server_label));
       }
       if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
         this.containers.set('code_interpreter_call', tool.container);
@@ -3284,6 +3286,15 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unlisted MCP tool', id);
     }
     const hint = directory?.get(name);
+    if (snapshot.type === 'mcp_approval_request' && this.approvalTargets) {
+      // The proposal has no caller. Cover every possible caller and use
+      // the final history activations when checking the next request.
+      const direct = (!parents.size || this.parallel) && (!policy || policy.direct) &&
+        (!this.mcpChoices || this.mcpChoices.some(
+          ([server, tool]) => server === label && (tool == null || tool === name)));
+      const program = parents.size > 0 && (!policy || policy.programmatic);
+      this.approvalTargets.set(snapshot.id, {original:policy, direct, program, hint, history:this.historyMcp});
+    }
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
     if (!this.mcpVisible) return;
     // RunMcp may publish a direct proposal after a program starts waiting.
@@ -3384,6 +3395,7 @@ class Catalog {
         this.resultSlots.clear();
         this.knownPrefix = false;
         this.loadedMcp.clear();
+        this.historyMcp.clear();
         this.priorDirectories.clear();
         this.execution = null;
       }
@@ -3493,6 +3505,7 @@ class Catalog {
           this.outgoingMcp.set(t.name, this.mcp.get(t.name));
         }
         this.mcp.set(t.name, initial);
+        this.historyMcp.set(t.name, initial);
       }
       this.activate(expected.map(([row]) => row), schemas);
     }
@@ -4620,7 +4633,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests, toolHistory } = {}, structuredText, outputBindings) {
+  mcpApprovalRequests, toolHistory } = {}, structuredText, outputBindings, approvalTargets) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const context = requestContext(request, responseId);
   const format = answerFormat(request, responseId);
@@ -4631,6 +4644,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   calls.outputBindings = outputBindings;
+  calls.catalog.approvalTargets = approvalTargets;
   if (outputBindings) calls.catalog.ambiguousOutputs = new Set();
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context, format, structuredText, calls, stored: true,
@@ -4681,13 +4695,18 @@ function checkMcpSource(request, id) {
 /** Only input goes into the next request. Keep mcpApprovalRequests locally for
  * receipt validation. The application owns authorization and its ledger. */
 export function responseMcpDecisions(resource, decisions, options) {
+  return reviewedDecisions(resource, decisions, options);
+}
+
+function reviewedDecisions(resource, decisions, options, bindings, targets) {
   const { responseId: id, request } = options ?? {};
   if (!applicationId(id) || !Array.isArray(decisions) || !decisions.length || decisions.length > 64) {
     throw new ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', id);
   }
   checkMcpSource(request, id);
   // Omission means no input items here. Never modify the submitted body.
-  readResponseResource(resource, 'input' in request ? options : {...options, request:{...request, input:[]}});
+  readResource(resource, 'input' in request ? options : {...options, request:{...request, input:[]}},
+    false, bindings, targets);
   if (resource.status !== 'completed' || !Array.isArray(resource.output)) {
     throw new ResponseStreamProtocolError('Expected completed MCP proposals', id);
   }
@@ -4732,13 +4751,24 @@ export function responseMcpDecisions(resource, decisions, options) {
 
 /** Build input items without executing, sending or retrying any operation. */
 export function responseToolOutputs(resource, results, options) {
-  const { responseId: id, request, confirmedCallIds = [] } = options ?? {};
-  if (!object(request) || typeof id !== 'string' || !id || !(results instanceof Map) || !results.size ||
-      !Array.isArray(confirmedCallIds)) {
+  const { responseId: id, confirmedCallIds = [] } = options ?? {};
+  return boundResults(resource, results, confirmedCallIds, resultBindings(resource, results, options), id);
+}
+
+function resultBindings(resource, results, options) {
+  const { responseId: id, request } = options ?? {};
+  if (!object(request) || typeof id !== 'string' || !id || !(results instanceof Map) || !results.size) {
     throw new ResponseStreamProtocolError('Expected original request, response ID and tool results', id);
   }
   const bindings = new Map();
   readResource(resource, options, false, bindings);
+  return bindings;
+}
+
+function boundResults(resource, results, confirmedCallIds, bindings, id, immutableParent = false) {
+  if (!(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
+    throw new ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', id);
+  }
   const confirmed = new Set(confirmedCallIds);
   if (resource.status !== 'completed' || confirmed.size !== confirmedCallIds.length ||
       [...confirmed].some(key => results.has(key) || !bindings.has(key)) ||
@@ -4747,6 +4777,10 @@ export function responseToolOutputs(resource, results, options) {
   }
   const items = [];
   for (const [key, { kind, asynchronous, parent, schema }] of bindings) {
+    // A sibling write never adds results to the specified parent.
+    if (confirmed.has(key) && immutableParent && !asynchronous && parent == null) {
+      throw new ResponseStreamProtocolError('Missing synchronous tool result for parent response', id);
+    }
     if (confirmed.has(key) || (asynchronous && !results.has(key))) continue;
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
@@ -4768,17 +4802,66 @@ export function responseToolOutputs(resource, results, options) {
   return items;
 }
 
+function checkApprovalTargets(body, proposals, targets, id) {
+  const invalid = () => {
+    throw new ResponseStreamProtocolError('Approval submission differs from the reviewed target', id);
+  };
+  const {tools = [], max_tool_calls:limit} = body;
+  if (limit != null && (!Number.isInteger(limit) || limit < proposals.length || limit > 2147483647)) invalid();
+  toolRows(tools, id);
+  const declarations = new Map();
+  const deferred = new Set();
+  for (const tool of tools) {
+    if (tool?.type !== 'mcp') continue;
+    const label = tool.server_label;
+    if (!shortText(label, 256) || declarations.has(label)) invalid();
+    declarations.set(label, new McpPolicy(tool, id));
+    if (tool.defer_loading) deferred.add(label);
+  }
+  for (const proposal of proposals) {
+    const label = proposal.server_label;
+    const {original, direct, program, hint, history} = targets.get(proposal.id);
+    if (!direct && !program) invalid();
+    // Native history activations override eager declarations. Only a
+    // sealed program can continue without a visible active definition.
+    const posted = declarations.get(label);
+    const current = history.get(label) ?? (deferred.has(label) ? undefined : posted);
+    if (!current && !direct && !posted) continue;
+    if (!current || original?.target == null) invalid();
+    // A reused directory may hide the hint. Cover all original possibilities.
+    const hints = hint == null ? [true, false] : [hint];
+    for (const policy of [current, posted]) {
+      if (policy && (policy.target !== original.target ||
+          (direct && !policy.direct) || (program && !policy.programmatic) ||
+          hints.some(h => original.allowed(proposal.name, h) && !policy.allowed(proposal.name, h)))) invalid();
+    }
+  }
+}
+
 /** Verify a saved tool-only write locally. Return a private copy in the
  * original submission order, which is part of the server's receipt key. */
 export function verifiedResponseToolSubmission(resource, results, submitted, options) {
-  const { request, responseId: id, conversationId } = options ?? {};
+  const { request, responseId: id, conversationId, confirmedCallIds = [], mcpDecisions } = options ?? {};
   const invalid = () => { throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id); };
   let body;
   try {
     if (!object(submitted) || !storedToolJson(submitted)) invalid();
     body = conversationId == null ? storedRequest(submitted, id) : structuredClone(submitted);
   } catch { invalid(); }
-  const outputs = responseToolOutputs(resource, results, options);
+  let bindings;
+  const approvals = new Map();
+  if (mcpDecisions == null) {
+    bindings = resultBindings(resource, results, options);
+  } else {
+    if (conversationId != null || ['mcpDecisions', 'mcp_decisions', 'mcpApprovalRequests',
+      'mcp_approval_requests'].some(k => Object.hasOwn(body, k))) invalid();
+    bindings = new Map();
+    const targets = new Map();
+    const batch = reviewedDecisions(resource, mcpDecisions, options, bindings, targets);
+    checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id);
+    for (const item of batch.input) approvals.set(item.approval_request_id, item);
+  }
+  const outputs = boundResults(resource, results, confirmedCallIds, bindings, id, body.previous_response_id != null);
   const owner = value => {
     if (keys(value, ['id'])) value = value.id;
     if (typeof value !== 'string' || !value) invalid();
@@ -4802,10 +4885,20 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
       conversation !== destination || conversation !== resource.conversation?.id)) invalid();
   const pending = new Map(outputs.map(row => [row.call_id, row]));
   for (const row of rows) {
+    if (row?.type === 'mcp_approval_response') {
+      const key = row.approval_request_id;
+      const expected = approvals.get(key);
+      if (!expected) invalid();
+      if (Object.hasOwn(row, 'request_id')) expected.request_id = key;
+      if (Object.hasOwn(row, 'id')) expected.id = null;
+      if (!isDeepStrictEqual(row, expected)) invalid();
+      approvals.delete(key);
+      continue;
+    }
     if (!pending.has(row?.call_id) || !isDeepStrictEqual(row, pending.get(row.call_id))) invalid();
     pending.delete(row.call_id);
   }
-  if (pending.size) invalid();
+  if (pending.size || approvals.size) invalid();
   return body;
 }
 

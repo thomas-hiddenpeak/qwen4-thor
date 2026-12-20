@@ -869,6 +869,11 @@ Include every outstanding synchronous function and custom call. Async
 results can follow later. Only exclude a previous write using
 `confirmed_call_ids` or `confirmedCallIds` after checking its receipt for
 this response. A lost acknowledgement requires reconciliation first.
+For a follow-up with `previous_response_id`, include the saved output of
+every direct synchronous call on that parent. A confirmed sibling write
+does not update the parent. Never rerun the tool to rebuild its output.
+Use confirmations for results already present in the target conversation
+or for asynchronous calls.
 Keep the SDK selector, original request, lookup projection and local history
 the same when retrieving the response and assembling its results.
 
@@ -922,8 +927,61 @@ These helpers only check tool-only writes against the calls, results and
 parent. They return a copy in submitted order. Rebuilding in call order can
 change the operation. Check the rest of the request and authorization
 against trusted records. Use [one lookup](../../docs/SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)
-or read the known response ID. Reconcile mixed inputs separately.
+or read the known response ID. Reconcile other message types separately.
 Never repeat the write or rerun a tool to recover a lost acknowledgement.
+
+### Check a follow-up containing MCP decisions
+
+Use the same verifier for a stored Responses create containing explicit MCP
+decisions, alone or with function and custom results. Use the actual submitted
+array. Keep `reviewed` and the local results in separate trusted records.
+The following code does no I/O. Run it before first submission and again
+against the saved body before lookup.
+
+```python
+from stream_client import response_mcp_decisions, verified_response_tool_submission
+
+parent_options = dict(request=parent_body, response_id=parent_id)
+batch = response_mcp_decisions(parent, reviewed, **parent_options)
+checked = verified_response_tool_submission(
+    parent, results_by_call_id, submitted, **parent_options, mcp_decisions=reviewed,
+)
+reader_options = dict(mcp_approval_requests=batch["mcp_approval_requests"])
+```
+
+```js
+import { responseMcpDecisions, verifiedResponseToolSubmission } from './stream_client.mjs';
+
+const options = { request: parentBody, responseId: parentId };
+const batch = responseMcpDecisions(parent, reviewed, options);
+const checked = verifiedResponseToolSubmission(parent, resultsByCallId, submitted,
+  { ...options, mcpDecisions: reviewed });
+const readerOptions = { mcpApprovalRequests: batch.mcpApprovalRequests };
+```
+
+For approvals alone use an empty Python dict or Node Map. Pass the parent's
+own history, GET selectors and earlier approvals in its options when needed.
+Keep any synchronous results and verified acknowledgements for that parent.
+An items append records history and cannot submit an approval for execution.
+
+Keep the exact reason, including omission, null or an empty string.
+`request_id` must match `approval_request_id` if present. Use new decisions
+without an assigned item ID. Keep the original direct server target active.
+A deferred declaration needs a completed discovery or an activation in
+history. A sealed program can carry its own declaration. If both callers
+are possible, retain both permissions. With a hidden directory, retain the
+original read-only filter or provide the trusted directory.
+The application still checks tenant, authorization, credentials, actual
+deployment mappings and the remaining request settings.
+
+Use a server built with the [mixed input fix](../../docs/evidence/serve-mcp-mixed-resume-20261221/README.md).
+On rev794 use separate turns for synchronous client calls and MCP proposals.
+Keep previously submitted arrays intact for lookup.
+
+Pass `checked` and the local reader options to the original lookup or GET.
+Keep the last verified cursor. Receiving a tool item alone does not advance
+that cursor. The [SDK replay](../../docs/evidence/serve-mcp-mixed-resume-20261221/README.md)
+checks JSON, SSE, stored GET and checkpoint resume on both routes.
 
 ### Program calls and results
 

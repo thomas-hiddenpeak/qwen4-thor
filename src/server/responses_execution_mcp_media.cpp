@@ -175,7 +175,16 @@ ObjectReply ResponsesExecution::PrepareToolMedia(
     return Error(500, "response_state_invalid", "Invalid tool media owner");
   auto history = generation_history_;
   for (const auto& item : output_.Snapshot().GetArray("output")->array) {
-    if (item.GetString("type").starts_with("mcp_") &&
+    const auto type = item.GetString("type");
+    // A direct call still being published has no client result yet. It
+    // contributes no MCP media. Exclude it only from this private preflight,
+    // leaving both the output and the next turn's full history intact.
+    const auto* caller = item.Find("caller");
+    if ((type == "function_call" || type == "custom_tool_call") &&
+        item.GetString("status") == "in_progress" && !item.GetBool("async") &&
+        caller && caller->GetString("type") == "direct")
+      continue;
+    if (type.starts_with("mcp_") &&
         std::any_of(history.array.begin(), history.array.end(),
                     [&](const auto& old) {
                       return old.GetString("id") == item.GetString("id") &&
