@@ -1121,6 +1121,31 @@ class PromptBindingTests(unittest.TestCase):
         self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
         self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', 0, True))
 
+    def test_terminal_mcp_policy_precedes_cursor_binding_even_on_disconnect(self):
+        tool = dict(type='mcp', server_label='docs', tunnel_id='one')
+        request = dict(tools=[tool])
+        frame = dict(type='response.completed', sequence_number=0,
+                     response=dict(id='resp_right', object='response', status='completed', output=[], tools=[tool]))
+        cursor = ResponseStreamCursor()
+        for patch in (dict(require_approval='never'), dict(tunnel_id='other')):
+            def conflict():
+                yield dict(frame, response=dict(frame['response'], id='resp_wrong', tools=[dict(tool, **patch)]))
+                self.fail('Advanced past a conflicting MCP declaration')
+
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+                read_response_terminal(conflict(), request=request, cursor=cursor)
+            self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+
+        def interrupted():
+            yield frame
+            raise ConnectionError('offline')
+
+        with self.assertRaises(ConnectionError):
+            read_response_terminal(interrupted(), request=request, cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', None, False))
+        self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
+        self.assertTrue(cursor.terminal)
+
     def test_operation_tags_are_frozen_before_consuming_progress(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()

@@ -17,9 +17,17 @@
 遇到冲突保留原操作和最后确认的游标，先查回执。读取器无法撤销已执行的远端操作。
 
 [生成独立包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)并核对[八文件摘要](readback.json)。
-`5ba131c3892e` 只变更 Python 和 Node Responses 读取器。回退至
+`11c16590b875` 只变更 Python 和 Node Responses 读取器。回退至
 [`6fc2bc7726b8`](../serve-response-operation-20261220/README.md) 时应用自行核对 MCP 声明。保留在途任务的签发版本。
 rev794 主备包和旧内置客户端保持原状。
+
+## 首轮评审后的修正
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1020#pullrequestreview-6429471097)后在 `f45c4ba78` 复现两项遗漏。
+只收到终态时，先核对工具规则再绑定游标的响应 ID。发生冲突应立即停止读取，空游标仍可接正确的 ID。
+合法终态后断线则保留 ID，重读成功再提交序号。Node 按序列化行为跳过请求中值为 `undefined` 的目标，
+保留对显式空值、多目标和异常回包的拒绝。新增的两端单元覆盖上述行为。
+六版 SDK 回执复核与首轮 2,400 组逐项一致。这些回执使用预先给定 ID，首帧绑定另由单元覆盖。
 
 ## 验收和限制
 

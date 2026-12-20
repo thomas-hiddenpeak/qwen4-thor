@@ -5239,6 +5239,7 @@ class _Terminal:
                 # Even an uncommitted terminal frame can bind the public ID.
                 # Check before recording it in case the transport fails next.
                 _check_operation(resource, self.context['operation'], identifier)
+                _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
                   or _wire_text(resource)):

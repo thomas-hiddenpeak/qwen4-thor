@@ -2335,10 +2335,12 @@ function discoveryOptions(tool, id, echo = null) {
 function mcpTargetPin(tool, id, echo) {
   // Native declarations retain one target and omit credentials. A redacted
   // request can omit the target. Only keep its digest when supplied.
-  if (Object.hasOwn(tool, 'async') || (echo && ['authorization', 'headers'].some(k => Object.hasOwn(tool, k)))) {
+  // SDK request objects can contain optional keys that JSON.stringify omits.
+  const supplied = k => Object.hasOwn(tool, k) && (echo || tool[k] !== undefined);
+  if (supplied('async') || (echo && ['authorization', 'headers'].some(supplied))) {
     throw new ResponseStreamProtocolError('Invalid MCP declaration fields', id);
   }
-  const targets = ['server_url', 'connector_id', 'tunnel_id'].filter(k => Object.hasOwn(tool, k));
+  const targets = ['server_url', 'connector_id', 'tunnel_id'].filter(supplied);
   if (!targets.length) return null;
   const key = targets[0];
   if (targets.length !== 1 || !nonempty(tool[key])) throw new ResponseStreamProtocolError('Invalid MCP target', id);
@@ -4635,6 +4637,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         }
         // _record binds the ID even before EOF confirms the terminal.
         checkOperation(resource, context.operation, responseId);
+        checkToolPolicy(resource, responseId, context.toolPolicy);
         terminal = resource;
         terminalSequence = event.sequence_number;
       } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {

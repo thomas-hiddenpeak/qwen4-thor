@@ -5100,6 +5100,44 @@ test('a conflicting terminal-only response cannot bind the first cursor ID', asy
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['resp_right', 0, true]);
 });
 
+test('bind the target serialized by Node when unused MCP selectors are undefined', () => {
+  const tool = { type: 'mcp', server_label: 'docs', server_url: 'https://q4t.invalid/mcp',
+    connector_id: undefined, tunnel_id: undefined };
+  const request = { tools: [tool] };
+  const response = { ...JSON.parse(JSON.stringify(request)), object: 'response', id: 'r',
+    status: 'completed', output: [] };
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const connector_id of [null, 'connector_googledrive']) {
+    const bad = { tools: [{ ...tool, connector_id }] };
+    assert.throws(() => readResponseResource(response, { request: bad }), /MCP target/);
+    assert.throws(() => readResponseResource({ ...response, ...bad }, { request }), /MCP target/);
+  }
+  assert.throws(() => readResponseResource({ ...response, tools: [tool] }, { request }), /MCP target/);
+});
+
+test('terminal MCP policy precedes cursor binding even on disconnect', async () => {
+  const tool = { type: 'mcp', server_label: 'docs', tunnel_id: 'one' };
+  const request = { tools: [tool] }, cursor = new ResponseStreamCursor();
+  const frame = { type: 'response.completed', sequence_number: 0,
+    response: { id: 'resp_right', object: 'response', status: 'completed', output: [], tools: [tool] } };
+  for (const patch of [{ require_approval: 'never' }, { tunnel_id: 'other' }]) {
+    async function* conflict() {
+      yield { ...frame, response: { ...frame.response, id: 'resp_wrong', tools: [{ ...tool, ...patch }] } };
+      assert.fail('advanced past a conflicting MCP declaration');
+    }
+    await assert.rejects(readResponseTerminal(conflict(), { request, cursor }), /client tool declaration/);
+    assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], [null, null, false]);
+  }
+  async function* interrupted() {
+    yield frame;
+    throw new Error('offline');
+  }
+  await assert.rejects(readResponseTerminal(interrupted(), { request, cursor }), /offline/);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['resp_right', null, false]);
+  assert.equal(await readResponseTerminal([frame], { request, cursor }), frame.response);
+  assert.equal(cursor.terminal, true);
+});
+
 test('freeze operation metadata before consuming progress', async () => {
   const frames = promptFrames(), cursor = new ResponseStreamCursor();
   const request = { prompt: frames[0].response.prompt, metadata: {job:'one'} };
