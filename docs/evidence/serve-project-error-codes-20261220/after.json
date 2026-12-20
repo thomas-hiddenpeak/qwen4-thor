@@ -1,0 +1,152 @@
+[
+  {
+    "kind": "chat",
+    "mode": "sync",
+    "fault": "refused",
+    "error": "ReleaseLookupError",
+    "message": "Chat release lookup refused",
+    "code": "lookup_refused",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "chat",
+    "mode": "sync",
+    "fault": "mismatch",
+    "error": "ReleaseLookupError",
+    "message": "answer does not match the pinned publication",
+    "code": "lookup_mismatch",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "chat",
+    "mode": "sync",
+    "fault": "invalid",
+    "error": "ProtocolError",
+    "message": "response identity mismatch",
+    "code": "lookup_invalid",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "chat",
+    "mode": "async",
+    "fault": "refused",
+    "error": "ReleaseLookupError",
+    "message": "release lookup refused",
+    "code": "lookup_refused",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "chat",
+    "mode": "async",
+    "fault": "mismatch",
+    "error": "ReleaseLookupError",
+    "message": "answer does not match the pinned publication",
+    "code": "lookup_mismatch",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "chat",
+    "mode": "async",
+    "fault": "invalid",
+    "error": "ReleaseLookupError",
+    "message": "invalid release lookup or receipt",
+    "code": "lookup_invalid",
+    "requests": [
+      "tool-first",
+      "answer-first"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "sync",
+    "fault": "refused",
+    "error": "ReleaseLookupError",
+    "message": "release lookup refused for the pinned publication",
+    "code": "lookup_refused",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "sync",
+    "fault": "mismatch",
+    "error": "ReleaseLookupError",
+    "message": "answer does not match the pinned publication",
+    "code": "lookup_mismatch",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "sync",
+    "fault": "invalid",
+    "error": "ResponseStreamProtocolError",
+    "message": "Response context differs from request",
+    "code": "lookup_invalid",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "async",
+    "fault": "refused",
+    "error": "ReleaseLookupError",
+    "message": "release lookup refused for the pinned publication",
+    "code": "lookup_refused",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "async",
+    "fault": "mismatch",
+    "error": "ReleaseLookupError",
+    "message": "answer does not match the pinned publication",
+    "code": "lookup_mismatch",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "kind": "responses",
+    "mode": "async",
+    "fault": "invalid",
+    "error": "ResponseStreamProtocolError",
+    "message": "Response context differs from request",
+    "code": "lookup_invalid",
+    "requests": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  }
+]

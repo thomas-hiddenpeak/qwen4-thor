@@ -41385,6 +41385,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_lookup_error_codes": {
+      "level": 1,
+      "state": "accepted_source_example",
+      "issue": 1053,
+      "tasks": ["A07", "A12", "Q01"],
+      "scope": "Classify local application outcomes separately from HTTP errors, in-band service errors and pending Responses. Keep the original operation and failure history. Tested both selectors on six SDK versions with memory transports.",
+      "evidence": "evidence/serve-project-error-codes-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "chat_project_async_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",

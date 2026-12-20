@@ -762,6 +762,8 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [两轮发行记录查询示例](../tools/examples/response_project_receipt.py)使用完整源码和 `build/` 或 `.q4t-work/` 下的独立私有目录。服务端需支持创建回执。应用固定服务与租户身份、公开记录的路径和摘要，不把凭据交给模型。
 
+[项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
+
 使用同步 Python 的 [`ChatReleaseLookup`](evidence/serve-chat-answer-proof-20261220/README.md) 时，给 `ChatClient` 配置直接可达的原生 TLS 地址、CA 和密钥。
 用当前源码中的 `tools/examples/chat_client.py` 或[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)中的同版文件。
 先取 `caps = api.capabilities(model=model)`，确认支持 `application_state.stored_chat_creation_receipt`。
@@ -862,7 +864,7 @@ except ResponsePending as pending:
 见[四版 SDK 查询真实发行号](evidence/serve-project-beta-20261220/README.md)。
 回退时请保留原目录及可读取该目录的源码，普通入口只用于新任务或原普通目录。
 
-**跨客户端接手查询。** [异步 Python 和 Node](evidence/serve-project-async-20261220/README.md)
+**跨客户端接手 Responses 查询。** [异步 Python 和 Node](evidence/serve-project-async-20261220/README.md)
 可接手上述同步任务。使用同一份完整源码、同一绝对路径和同一操作系统用户。保持租户、静态 API Key、
 组织、项目、服务地址、模型、入口、回答格式及固定资料完全一致。使用专用客户端，操作中不要更改配置。
 通过 SDK 参数指定身份。不要使用动态密钥、额外 HTTP 认证或在 SDK 和 HTTP 默认请求头中另设
@@ -895,6 +897,32 @@ Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时
 或直接给出该最终消息，才保存 `final`。最终消息允许省略阶段或给出 `null`。
 过程消息中的发行号即使正确也不能单独结案。发生阶段冲突时保留目录，核对原响应。
 旧版已保存的 `final` 只能证明原有字段。如需复核阶段与拒答，请查原响应。升级不会重写旧凭据或再次读取资料。
+
+### 发行记录查询的错误处理
+
+Python 从 `tools.examples.response_project_receipt` 导入 `release_lookup_error_code`，
+在捕获查询异常后调用 `release_lookup_error_code(error)`。返回 `None` 时继续按原异常处理。
+`ReleaseLookupError` 继承 `ValueError`。锁竞争和未决记录沿用 `BlockingIOError` 和 `UnresolvedRead`。
+Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupError`。
+先检查 `error instanceof ReleaseLookupError`，只对这类异常读取下表中的 `error.code`。
+不要用消息文本或任意远端错误的同名字段作决定。
+
+| 分类 | 调用方如何处理 |
+|---|---|
+| `lookup_busy` | 确认原调用已退出并释放锁，再从原目录接手 |
+| `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
+| `lookup_refused` | 已核验的回答中出现拒答。保留拒答结论，即使同时出现正确数字也不能交付 |
+| `lookup_mismatch` | 回答与固定记录不符。核对原回答、资料摘要和发行号，不用后来的正确回答覆盖首份历史 |
+| `lookup_invalid` | 回包或本地凭据无效，包括空正文、格式不符或凭据摘要错误。先核实身份、格式、流和原始记录 |
+| `lookup_remote` | HTTP 成功后在响应体中收到服务错误。保留原始错误并核对服务端结果 |
+| `lookup_failed` | 本地辅助进程报告其他失败或无法识别的分类。检查配套源码及本地存储 |
+
+上述分类均不授权重发创建或再次读取资料。SDK 自身的 HTTP 错误、连接中断、取消、
+`ResponsePending` 和配置异常保留原处理方式。辅助进程仅传递固定错误提示和分类，
+直接收到的 SDK 错误仍可能含敏感内容。请勿把原响应或私有目录写入公开日志。
+[六版 SDK 核对](evidence/serve-project-error-codes-20261220/README.md)列出适用入口和回退条件。
+
+### Responses 任务记录与手动接续
 
 新操作使用 `responses-release-v3`，应用在判定成功前同步私有的 `answer-history`。
 该文件保存回答 ID 与有序输出摘要。相同更新后可追加独立最终消息。保留 `answer-tip` 和可能出现的

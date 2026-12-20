@@ -27,17 +27,72 @@ class UnresolvedRead(RuntimeError):
     """A previous process claimed the read but left no usable result."""
 
 
+_LOOKUP_ERRORS = {
+    "lookup_busy": "release lookup already in progress",
+    "lookup_unresolved": "inspect unresolved release lookup",
+    "lookup_refused": "release lookup refused",
+    "lookup_mismatch": "answer does not match the pinned publication",
+    "lookup_invalid": "invalid release lookup or receipt",
+    "lookup_remote": "release lookup received an in-band service error",
+    "lookup_failed": "local release lookup failed",
+}
+
+
+class ReleaseLookupError(ValueError):
+    """A local application decision, distinct from HTTP and SDK errors."""
+
+    def __init__(self, code, message=None):
+        self.code = code
+        super().__init__(message or _LOOKUP_ERRORS[code])
+
+
+def release_lookup_error_code(error):
+    """Return a local lookup code or None. Never trust an upstream code field."""
+    if isinstance(error, ReleaseLookupError):
+        return error.code
+    if isinstance(error, UnresolvedRead):
+        return "lookup_unresolved"
+    if isinstance(error, BlockingIOError):
+        return "lookup_busy"
+    if (isinstance(error, responses.ResponseStreamError) or
+            isinstance(error, chat_client.RemoteError) and error.status == 200):
+        return "lookup_remote"
+    if isinstance(error, (chat_client.ProtocolError, responses.ResponseStreamProtocolError)):
+        return "lookup_invalid"
+    return None
+
+
+def _lookup_failure(code):
+    # An older peer has no code. Never infer the outcome from prose or
+    # include arbitrary pipe data in a public exception.
+    if not isinstance(code, str) or code not in _LOOKUP_ERRORS:
+        code = "lookup_failed"
+    if code == "lookup_unresolved":
+        return UnresolvedRead(_LOOKUP_ERRORS[code])
+    if code == "lookup_busy":
+        return BlockingIOError(_LOOKUP_ERRORS[code])
+    return ReleaseLookupError(code)
+
+
+def _invalid(message):
+    return ReleaseLookupError("lookup_invalid", message)
+
+
 def _save(path, value):
     store.write_new(path, store.encode(dict(value=value, sha256=store.digest(value))))
 
 
 def _load(path):
     if store.private(path).st_size > 65536:
-        raise ValueError("oversized lookup receipt")
+        raise _invalid("oversized lookup receipt")
     data = path.read_bytes()
-    value = json.loads(data)["value"]
-    if data != store.encode(dict(value=value, sha256=store.digest(value))):
-        raise ValueError("invalid lookup receipt")
+    try:
+        value = json.loads(data)["value"]
+        expected = store.encode(dict(value=value, sha256=store.digest(value)))
+    except (KeyError, TypeError, ValueError, RecursionError):
+        raise _invalid("invalid lookup receipt") from None
+    if not isinstance(value, dict) or data != expected:
+        raise _invalid("invalid lookup receipt")
     return value
 
 
@@ -105,7 +160,7 @@ def _intent(directory, scope):
     store.private(root, True)
     intent = _load(root / "intent")
     if intent["version"] != 1 or intent["scope"] != _scope(scope):
-        raise ValueError("wrong lookup version or scope")
+        raise _invalid("wrong lookup version or scope")
     return root, intent
 
 
@@ -120,20 +175,20 @@ def _binding(intent, resource):
     # Both automatic and manual handoffs require a confirmed catalog.
     # A reduced item projection can never authorize a project read.
     if not resource.get("tools"):
-        raise ValueError("missing release function declaration")
+        raise _invalid("missing release function declaration")
     if (resource.get("store") is not True or resource.get("background") is not True
             or resource.get("metadata") != body["metadata"]
             or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
-        raise ValueError("unrelated stored operation")
+        raise _invalid("unrelated stored operation")
     calls = responses.response_client_calls(resource, request=body)
     if len(calls) != 1:
-        raise ValueError("expected one completed release lookup")
+        raise _invalid("expected one completed release lookup")
     call = calls[0]
     if (call["type"] != "function_call" or call["name"] != "read_release_record"
             or not isinstance(call["arguments"], str)
             or json.loads(call["arguments"]) != {}
             or not isinstance(call["call_id"], str) or not call["call_id"]):
-        raise ValueError("unexpected release tool or arguments")
+        raise _invalid("unexpected release tool or arguments")
     return dict(intent=store.digest(intent), response_id=resource["id"],
                 call_id=call["call_id"], arguments=store.digest(call["arguments"]))
 
@@ -147,7 +202,7 @@ def _read_revision(intent):
                          r'\n6:\s*"publication_revision": ([1-9][0-9]*),',
                          source["text"])
     if source["truncated"] or source["sha256"] != intent["sha256"] or not match:
-        raise ValueError("issuance record changed or malformed")
+        raise _invalid("issuance record changed or malformed")
     return dict(publication_revision=int(match[1]), citation=source["citation"],
                 sha256=source["sha256"])
 
@@ -165,12 +220,12 @@ def answer_request(directory, *, scope, resource):
     with store.lock(root / "intent"):
         if os.path.lexists(claim):
             if _load(claim) != binding:
-                raise ValueError("different call already claimed this operation")
+                raise _invalid("different call already claimed this operation")
             if not os.path.lexists(result):
                 raise UnresolvedRead("inspect the interrupted read before continuing")
             saved = _load(result)
             if saved["binding"] != binding:
-                raise ValueError("unrelated release lookup result")
+                raise _invalid("unrelated release lookup result")
             return saved["answer"], saved["source"], False
         if os.path.lexists(result):
             raise UnresolvedRead("result without a claim")
@@ -263,11 +318,11 @@ class ResponsesReleaseLookup:
         # dropping the field cannot turn the record into a default operation.
         if self._beta:
             if version != "responses-release-v3":
-                raise ValueError("legacy Responses operations use the default endpoint")
+                raise _invalid("legacy Responses operations use the default endpoint")
             binding.append("beta=true")
         if self._structured:
             if version != "responses-release-v3":
-                raise ValueError("legacy Responses operations use plain text")
+                raise _invalid("legacy Responses operations use plain text")
             binding.append("answer=json_schema")
         intent = _response_intent(store.digest(binding), **self.options, job=job)
         if self._beta:
@@ -358,22 +413,22 @@ class ResponsesReleaseLookup:
             intent = _load(root / "intent")
             version = intent.get("version")
             if version not in ("responses-release-v1", "responses-release-v2", "responses-release-v3"):
-                raise ValueError("unexpected Responses operation")
+                raise _invalid("unexpected Responses operation")
             job = intent["call"]["body"]["metadata"]["job"]
             if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
-                raise ValueError("unrelated Responses operation")
+                raise _invalid("unrelated Responses operation")
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
                 binding = _load(claim)
                 if binding["intent"] != store.digest(intent):
-                    raise ValueError("unrelated Responses tool claim")
+                    raise _invalid("unrelated Responses tool claim")
                 if not os.path.lexists(result):
                     raise UnresolvedRead("interrupted read requires reconciliation")
                 saved = _load(result)
                 source = saved["source"]
                 if (saved["binding"] != binding or source["sha256"] != intent["sha256"]
                         or saved["answer"] != _answer(intent, binding, source)):
-                    raise ValueError("unrelated Responses tool result")
+                    raise _invalid("unrelated Responses tool result")
                 if os.path.lexists(final):
                     receipt = _load(final)
                     answer = receipt["answer"]
@@ -381,11 +436,11 @@ class ResponsesReleaseLookup:
                     if (receipt["result"] != store.digest(saved)
                             or not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
                             or rid == binding["response_id"] or answer != self._proof(rid, binding, source)):
-                        raise ValueError("unrelated Responses answer")
+                        raise _invalid("unrelated Responses answer")
                     if os.path.lexists(root / "answer-id"):
                         pin = _load(root / "answer-id")
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
-                            raise ValueError("unrelated Responses answer ID")
+                            raise _invalid("unrelated Responses answer ID")
                     if version == "responses-release-v3" or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"])
                         history.restore()
@@ -411,7 +466,7 @@ class ResponsesReleaseLookup:
             history.restore()
             reply = yield from self._turn(saved["answer"], capabilities, create=create_answer, log=log)
             if not reply.get("tools"):
-                raise ValueError("missing release function declaration")
+                raise _invalid("missing release function declaration")
             history.observe(reply)
             source = saved["source"]
             output = reply["output"]
@@ -420,11 +475,13 @@ class ResponsesReleaseLookup:
                     or any(item["type"] != "message" or item["role"] != "assistant"
                            or item["status"] != "completed" or item.get("agent") is not None
                            for item in output)
-                    or any(responses._refusal_marker(part) for item in output for part in item["content"])
                     or any(item.get("phase") != "commentary" for item in output[:-1])
-                    or output[-1].get("phase") not in (None, "final_answer")
-                    or not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"])):
-                raise ValueError("answer does not match the pinned publication")
+                    or output[-1].get("phase") not in (None, "final_answer")):
+                raise _invalid("invalid answer for the pinned publication")
+            if any(responses._refusal_marker(part) for item in output for part in item["content"]):
+                raise ReleaseLookupError("lookup_refused", "release lookup refused for the pinned publication")
+            if not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"]):
+                raise ReleaseLookupError("lookup_mismatch")
             proof = self._proof(reply["id"], binding, source)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
@@ -442,7 +499,7 @@ class ResponsesReleaseLookup:
         if os.path.lexists(path):
             pin = _load(path)
             if create or pin["operation"] != digest:
-                raise ValueError("unrelated Responses polling record")
+                raise _invalid("unrelated Responses polling record")
             if log is None:
                 return _wire((yield from _retrieve(body, pin["id"])))
         if log is not None:
@@ -788,7 +845,7 @@ class _ChatAnswerHistory(_AnswerHistory):
 
     def observe(self, answer, accepted):
         if not self.identifier.fullmatch(answer.id):
-            raise ValueError("invalid Chat answer ID")
+            raise _invalid("invalid Chat answer ID")
         # Stored metadata can change. Bind the original generation itself.
         digest = store.digest([answer.id, answer.model, answer.created,
                                answer.finish_reason, answer.message])
@@ -818,7 +875,7 @@ async def _chat_transfer(api, request, exchange):
                     stream=body.pop("stream"), extra_body=body,
                     extra_headers={"Idempotency-Key": request["key"]}) as wire:
         if getattr(wire.http_response, "history", ()):
-            raise ValueError("unexpected redirect on release lookup")
+            raise _invalid("unexpected redirect on release lookup")
         ack = await exchange(dict(status_code=wire.status_code, headers=dict(wire.headers)))
         async for data in wire.iter_bytes():
             for offset in range(0, len(data), 32768):
@@ -838,7 +895,7 @@ async def _chat_drive(api, command):
     identity = _chat_identity(api)
     client = responses._recovery_client(api)
     if _chat_identity(client) != identity:
-        raise ValueError("unexpected Chat request identity")
+        raise _invalid("unexpected Chat request identity")
     first = store.encode(dict(command, chat=True, identity=identity)) + b"\n"
     if len(first) > store.MAX_WIRE_BYTES:
         raise ValueError("oversized release settings")
@@ -864,11 +921,7 @@ async def _chat_drive(api, command):
             raise RuntimeError("project store stopped before acknowledgement")
         item = json.loads(line)
         if "error" in item:
-            if item["error"] == "inspect unresolved release lookup":
-                raise UnresolvedRead(item["error"])
-            if item["error"] == "release lookup already in progress":
-                raise BlockingIOError(item["error"])
-            raise ValueError(item["error"])
+            raise _lookup_failure(item.get("code"))
         return item
 
     try:
@@ -920,7 +973,7 @@ class ChatReleaseLookup:
 
     def _check_identity(self, intent):
         if intent["scope"] != self._scope():
-            raise ValueError("Chat lookup identity changed")
+            raise _invalid("Chat lookup identity changed")
 
     def _request(self, intent, *, create, **options):
         # Snapshot the ChatClient endpoint and key before checking them. A
@@ -928,7 +981,7 @@ class ChatReleaseLookup:
         # allow a different caller to claim a result.
         client = copy(self.api)
         if intent["scope"] != self._scope(client):
-            raise ValueError("Chat lookup identity changed")
+            raise _invalid("Chat lookup identity changed")
         send = client.create_stored_completion if create else client.recover_stored_completion
         answer = send(**options)
         self._check_identity(intent)
@@ -1002,30 +1055,30 @@ class ChatReleaseLookup:
                     or store.digest(intent["call"]["body"]) != store.digest(self._first())
                     or not re.fullmatch("[0-9a-f]{32}-call", intent["call"]["key"])
                     or intent["answer_key"] != intent["call"]["key"][:-5] + "-answer"):
-                raise ValueError("unrelated Chat operation")
+                raise _invalid("unrelated Chat operation")
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
                 binding = _load(claim)
                 if binding["intent"] != store.digest(intent):
-                    raise ValueError("unrelated Chat tool claim")
+                    raise _invalid("unrelated Chat tool claim")
                 if not os.path.lexists(result):
                     raise UnresolvedRead("interrupted read requires reconciliation")
                 saved = _load(result)
                 if saved["claim"] != store.digest(binding) or saved["source"]["sha256"] != intent["sha256"]:
-                    raise ValueError("unrelated Chat tool result")
+                    raise _invalid("unrelated Chat tool result")
                 history = _ChatAnswerHistory(root, saved)
                 if os.path.lexists(final):
                     receipt = _load(final)
                     proof = receipt.get("answer")
                     if not isinstance(proof, dict):
-                        raise ValueError("missing Chat answer proof")
+                        raise _invalid("missing Chat answer proof")
                     rid = proof.get("completion_id")
                     if not isinstance(rid, str) or not history.identifier.fullmatch(rid):
-                        raise ValueError("invalid Chat answer ID")
+                        raise _invalid("invalid Chat answer ID")
                     expected = self._proof(rid, binding, saved["source"])
                     if (receipt["result"] != store.digest(saved) or rid == binding["completion_id"]
                             or store.digest(proof) != store.digest(expected)):
-                        raise ValueError("unrelated Chat answer")
+                        raise _invalid("unrelated Chat answer")
                     if version == "chat-release-v3" or "history" in receipt or history.exists():
                         history.restore()
                         if (not history.accepted or history.rid != rid
@@ -1069,13 +1122,15 @@ class ChatReleaseLookup:
                                    key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
             refused = answer.message.get("refusal") is not None
-            accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
-                        and not refused and self._matches(answer.message.get("content"), revision))
+            complete = answer.id != binding["completion_id"] and answer.finish_reason == "stop"
+            accepted = complete and not refused and self._matches(answer.message.get("content"), revision)
             history.observe(answer, accepted)
+            if not complete:
+                raise _invalid("invalid answer for the pinned publication")
             if refused:
-                raise ValueError("Chat release lookup refused")
+                raise ReleaseLookupError("lookup_refused", "Chat release lookup refused")
             if not accepted:
-                raise ValueError("answer does not match the pinned publication")
+                raise ReleaseLookupError("lookup_mismatch")
             proof = self._proof(answer.id, binding, saved["source"])
             self._check_identity(intent)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
@@ -1091,7 +1146,7 @@ class ChatReleaseLookup:
                 or calls[0]["type"] != "function"
                 or calls[0]["function"]["name"] != self.tool["name"]
                 or chat_client.load_json(calls[0]["function"]["arguments"]) != {}):
-            raise ValueError("unexpected release tool or arguments")
+            raise _invalid("unexpected release tool or arguments")
         return dict(intent=store.digest(intent), completion_id=turn.id,
                     call_id=calls[0]["id"], message=store.digest(turn.message))
 
