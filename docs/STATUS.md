@@ -43,12 +43,12 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#973 压缩窗口](evidence/serve-compact-tools-20261220/README.md)在四版 Python 上按历史输入保留工具回合。需另取源码。接着处理原生 [#976](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/976)，并核对 Node。
+* [#976 自定义工具压缩](evidence/serve-compact-retained-20261220/README.md)标准及 beta 续答均读出 794，失败、取消和截断后的异步调用状态已核对。服务和 Python 读取器需同取新源码。两次摘要生成失败已保留。接着核对 [#975 Node 入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975)。
 * [#971 Evals 独立包 98b73b2c1d2d](evidence/serve-eval-wire-20261220/README.md)查回遇到 401 只发一次，分页即使缺少最终 URL 仍检查原游标。
 * [#968 独立包](evidence/serve-sse-wire-20261220/README.md)逐事件核验 Responses 恢复流，拒绝隐藏的重复序号，损坏事件不推进游标。
 * [#967 写入助手](evidence/serve-batch-wire-20261220/README.md)独立校验 Batch 查回、取消和向量活动的原始回包。
 * [#964 独立包](evidence/serve-response-wire-20261220/README.md)校验 Responses 的编码、响应头和 JSON 原文，已复核 [#961 的写后读取](evidence/serve-read-after-loss-20261220/README.md)。
-* [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 已将 18 条待发行记录纳入[随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)，仍须按部署场景验包。
+* [随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)包含 19 条待发行记录，仍须按部署场景验包。
 * rev794 的写请求同时关闭自动重试和 HTTP 跳转，见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)。
 * [独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)与设备内置文件有版本差异。两轮项目查询的 [beta 示例](evidence/serve-project-beta-20261220/README.md)需要同版源码。最新[语音历史引用](evidence/serve-audio-refusal-citations-20261220/README.md)修复尚未随设备包交付。
 * [#865 整服务物理内存硬上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)等待可强制覆盖导入、服务器和驱动的机制。R07 与 35B-A3B 暂缓。用户负责[长稳实跑](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)，运行前须重新检查空间。

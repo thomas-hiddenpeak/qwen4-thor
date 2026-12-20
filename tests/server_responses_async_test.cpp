@@ -635,6 +635,138 @@ Q4T_TEST(responses_async_schema_binding_rejects_execution_policy_rewrite) {
   return true;
 }
 
+Q4T_TEST(responses_async_incomplete_custom_item_replays_only_before_its_seal) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesExecution source(store);
+  std::string wire;
+  Q4T_CHECK(Ok(source.Prepare(Request(true), Config(), Access(), 42)));
+  Q4T_CHECK(Ok(source.Begin(&wire)));
+  Q4T_CHECK(source.Append(Delta(true), "null", &wire));
+  Q4T_CHECK(Ok(source.Finish(true, 0, {20, 0, 6, 0}, 43, &wire)));
+  const auto call = source.Output().Snapshot().GetArray("output")->array.front();
+  Q4T_CHECK(call.GetString("status") == "incomplete");
+  auto ref = Object(
+      {{"type", String("item_reference")}, {"id", *call.Find("id")}});
+  auto input = Object({{"model", String("cpu")}, {"input", Array({ref})}});
+  ResponsesExecution run(store, nullptr, false, true);
+  Q4T_CHECK(Ok(run.Prepare(input, Config(), Access(), 44)));
+  Q4T_CHECK(Ok(run.SelectCompaction(100, Config())));
+  Q4T_CHECK(!run.Compaction().compacted_items);
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  auto measure = [](const ResponsesGenerationPlan&, size_t* n, ChatPlanError*) {
+    *n = 100;
+    return q4t::Status{};
+  };
+  Q4T_CHECK(Ok(run.CompleteCompaction("", 0, Config(), measure, &wire)));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {}, 45, &wire)));
+  const auto window = *Read(run.ResultJson()).GetArray("output");
+  Q4T_CHECK(window.array.size() == 2 && !window.array[0].Has("status"));
+  auto next = Request(true);
+  Field(next, "input") = window;
+  ResponsesExecution resumed(store);
+  Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 46)));
+  const auto& restored = resumed.Generation().input.items.array.front();
+  Q4T_CHECK(OutputJson(restored) == OutputJson(call));
+  for (const auto* key : {"input", "call_id", "name", "namespace"}) {
+    ResponsesExecution changed(store);
+    Field(next, "input") = window;
+    Set(&Field(next, "input").array[0], key, String("different"));
+    Q4T_CHECK(changed.Prepare(next, Config(), Access(), 47).code ==
+              "item_identity_conflict");
+  }
+  ResponsesExecution plain(store), after(store), invalid(store), other(store);
+  Field(next, "input") = Array({window.array[0]});
+  Q4T_CHECK(plain.Prepare(next, Config(), Access(), 48).code ==
+            "item_identity_conflict");
+  Field(next, "input") = Array({window.array[1], window.array[0]});
+  Q4T_CHECK(after.Prepare(next, Config(), Access(), 49).code ==
+            "item_identity_conflict");
+  Field(next, "input") = window;
+  auto foreign = Access();
+  foreign.scope = "client:other";
+  Q4T_CHECK(other.Prepare(next, Config(), foreign, 50).code ==
+            "invalid_encrypted_content");
+  auto& marker = Field(next, "input").array.back();
+  Set(&marker, "encrypted_content",
+      String(marker.GetString("encrypted_content") + "a"));
+  Q4T_CHECK(invalid.Prepare(next, Config(), Access(), 51).code ==
+            "invalid_encrypted_content");
+  return true;
+}
+
+namespace {
+bool ReplayInterruptedCustom(bool cancelled) {
+  Fixture fixture;
+  ObjectStore store(fixture.options);
+  ResponsesState state(store);
+  ResponsesExecution source(store);
+  std::string wire;
+  auto input = Request(true);
+  if (cancelled) Set(&input, "background", Boolean(true));
+  Q4T_CHECK(Ok(source.Prepare(input, Config(), Access(), 42, cancelled)));
+  Q4T_CHECK(Ok(source.Begin(&wire)));
+  if (cancelled) Q4T_CHECK(Ok(source.StartRunning(&wire)));
+  Q4T_CHECK(source.Append(Delta(true), "null", &wire));
+  Q4T_CHECK(Ok(cancelled ? source.Cancel() : source.CloseUnfinished()));
+  const auto original = state.ReadRecord(source.Id(), Access());
+  Q4T_CHECK(Ok(original));
+  const auto& call =
+      original.value.Find("response")->GetArray("output")->array.front();
+  Q4T_CHECK(call.GetString("status") ==
+            (cancelled ? "in_progress" : "incomplete"));
+  auto ref = Array({Object({{"type", String("item_reference")},
+                            {"id", *call.Find("id")}})});
+  Q4T_CHECK(state.ResolveItems(ref, Access()).http_status == 404);
+  auto request = Object({{"model", String("cpu")},
+                         {"previous_response_id", String(source.Id())},
+                         {"input", String("Continue.")}});
+  ResponsesExecution run(store, nullptr, false, true);
+  Q4T_CHECK(Ok(run.Prepare(request, Config(), Access(), 44)));
+  Q4T_CHECK(Ok(run.SelectCompaction(100, Config())));
+  Q4T_CHECK(!run.Compaction().compacted_items);
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  auto measure = [](const ResponsesGenerationPlan&, size_t* n, ChatPlanError*) {
+    *n = 100;
+    return q4t::Status{};
+  };
+  Q4T_CHECK(Ok(run.CompleteCompaction("", 0, Config(), measure, &wire)));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {}, 45, &wire)));
+  const auto window = *Read(run.ResultJson()).GetArray("output");
+  Q4T_CHECK(window.array.size() == 4 && !window.array[1].Has("status"));
+  auto next = Request(true);
+  Field(next, "input") = window;
+  ResponsesExecution resumed(store);
+  Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 46)));
+  Q4T_CHECK(OutputJson(resumed.Generation().input.items.array.at(1)) ==
+            OutputJson(call));
+  Q4T_CHECK(Ok(resumed.Begin(&wire)));
+  for (bool finish : {false, true}) {
+    if (finish) {
+      Q4T_CHECK(resumed.Append(Text(), "null", &wire));
+      Q4T_CHECK(Ok(resumed.Finish(false, 0, {20, 0, 6, 0}, 47, &wire)));
+    }
+    const auto saved = state.ReadRecord(resumed.Id(), Access());
+    Q4T_CHECK(Ok(saved));
+    for (const char* key : {"history", "own_input"})
+      Q4T_CHECK(OutputJson(saved.value.GetArray(key)->array.at(1)) ==
+                OutputJson(call));
+  }
+  const auto resolved = state.ResolveItems(ref, Access());
+  Q4T_CHECK(Ok(resolved));
+  Q4T_CHECK(OutputJson(resolved.value.array.front()) == OutputJson(call));
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(responses_async_failed_custom_compaction_keeps_saved_lifecycle) {
+  return ReplayInterruptedCustom(false);
+}
+
+Q4T_TEST(responses_async_cancelled_custom_compaction_keeps_saved_lifecycle) {
+  return ReplayInterruptedCustom(true);
+}
+
 Q4T_TEST(responses_async_truncation_and_compaction_keep_unreturned_call) {
   auto request = Request();
   Set(&request, "truncation", String("auto"));

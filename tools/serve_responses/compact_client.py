@@ -188,6 +188,7 @@ _RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discri
 _window = _retained_items.copy()
 _functions = {"function_call", "custom_tool_call"}
 _results = {"function_call_output", "custom_tool_call_output"}
+_custom = {"custom_tool_call", "custom_tool_call_output"}
 _search = {"tool_search_call", "tool_search_output"}
 _client_calls = {"apply_patch_call", "shell_call"}
 _invocations = _functions | _client_calls | {"program"}
@@ -195,12 +196,13 @@ _bound_types = _invocations | {kind + "_output" for kind in _invocations}
 for _model in get_args(get_args(_history)[0]):
     _tag = get_args(_model.model_fields["type"].annotation)[0]
     if _tag in _functions | _results:
-        # SDK input parameters may omit status and identifiers, but q4t
-        # canonicalizes these fields before constructing the public window.
+        # A replayable custom input has no status. Match ResolveItems' default
+        # for validation but keep it unset on the wire (to_dict).
         _extra_fields = {"output": (str | list[_InputPart], ...)} if _tag in _results else {}
+        _default = "completed" if _tag in _custom else ...
         _window[_tag] = create_model(
             _model.__name__, __base__=_model, id=(str, ...), call_id=(str, ...),
-            status=(Literal["in_progress", "completed", "incomplete"], ...), **_extra_fields)
+            status=(Literal["in_progress", "completed", "incomplete"], _default), **_extra_fields)
     elif _tag in ("program", "program_output", "tool_search_call", "tool_search_output"):
         _window[_tag] = _model
 
@@ -312,6 +314,16 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
         calls = {}
         identities, active = set(), set()
         seen = _check_discovery(items)
+        # A saved Item history has explicit lifecycles. The native standalone
+        # window projects both custom shapes together. Only the server can
+        # authenticate its final marker when the client submits it again.
+        custom_status = {"status" in item.model_fields_set
+                         for item in items if item.type in _custom}
+        if False in custom_status:
+            seal = items[-1]
+            if (True in custom_status or seal.type != "compaction" or
+                    not seal.encrypted_content.startswith(f"q4tc1:{seal.id}:q4t1:")):
+                raise ValueError("Invalid compact custom tool projection")
         for item in items:
             kind = item.type
             identifier = getattr(item, "id", None)

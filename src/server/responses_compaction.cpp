@@ -137,6 +137,24 @@ void OmitInlineMedia(Json* value) {
     }
   }
 }
+// ResolveItems records a lifecycle on both custom item types. Their public
+// input shapes omit it. Keep the original for sealing and only project a
+// checked copy, including when reading previously recorded state.
+bool HasCustomStatus(const Json& item) {
+  const auto type = item.GetString("type");
+  return (type == "custom_tool_call" || type == "custom_tool_call_output") &&
+         item.Has("status");
+}
+Status ProjectCustomStatus(Json* item, const std::string& path,
+                           ChatPlanError* error) {
+  const auto value = item->GetString("status");
+  if (value != "completed" && value != "in_progress" && value != "incomplete") {
+    *error = {"invalid_request", path + ".status", 400};
+    return Status::Fail("Invalid custom tool lifecycle");
+  }
+  Remove(item, {"status"});
+  return {};
+}
 Status ValidateHistory(const Json& history, ChatPlanError* error) {
   if (!history.IsArray() || history.array.size() > 4096) {
     *error = {"input_limit_exceeded", "input", 400};
@@ -146,8 +164,16 @@ Status ValidateHistory(const Json& history, ChatPlanError* error) {
   for (size_t i = 0; i < history.array.size(); ++i) {
     const auto& item = history.array[i];
     const auto path = "input[" + std::to_string(i) + ']';
+    Json projected;
+    const auto* input = &item;
+    if (HasCustomStatus(item)) {
+      projected = item;
+      auto status = ProjectCustomStatus(&projected, path, error);
+      if (!status) return status;
+      input = &projected;
+    }
     auto status = ValidateResponsesItemShape(
-        item, ResponsesItemShape::kConversation, error, path);
+        *input, ResponsesItemShape::kConversation, error, path);
     if (!status) return status;
     const auto id = item.GetString("id");
     if (Nonnull(item, "encrypted_content") || !ValidId(id) ||
@@ -374,8 +400,12 @@ Status ResponsesCompactionWindow(const Json& retained, const Json& compaction,
   auto result = retained;
   result.array.push_back(compaction);
   for (size_t i = 0; i < result.array.size(); ++i) {
-    const auto& item = result.array[i];
+    auto& item = result.array[i];
     const auto path = "output[" + std::to_string(i) + ']';
+    if (HasCustomStatus(item)) {
+      auto status = ProjectCustomStatus(&item, path, error);
+      if (!status) return status;
+    }
     if (item.GetString("type") == "message" && !ValidId(item.GetString("id"))) {
       *error = {"compaction_output_invalid", path + ".id", 500};
       return Status::Fail("Invalid compacted message identity");
