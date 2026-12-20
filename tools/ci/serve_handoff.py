@@ -1,10 +1,11 @@
 """Read the Serve handoff at one Git commit without launching or updating a service."""
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -12,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.ci.release_evidence import GOALS, Snapshot, deployment_conditions, digest, publication, receipts
-from tools.serve_audit.refresh_release_handoff import verify_registration
+from tools.serve_audit.refresh_release_handoff import checked_plan, day_readiness, verify_registration
 from tools.serve_service.package import decode_metadata
 
 STATUS = 'docs/STATUS.md'
@@ -111,7 +112,36 @@ def add_evidence_ages(repo, view, as_of):
         item['evidence_age'] = ages
 
 
-def snapshot(root, ref, *, check=False, installed=None):
+def observe_soak_space(day, operator, primary, installed):
+    """Measure the registered output filesystem, independently of the issue-time sample."""
+    from tools.serve_soak.evidence import DISK_RESERVE_BYTES
+
+    if not operator or 'hours_run' not in operator or not day:
+        raise ValueError('No verified Q03 day plan for this registration')
+    day_readiness(day)
+    required = day['minimum_evidence_free_bytes']
+    if type(required) is not int or required != DISK_RESERVE_BYTES:
+        raise ValueError('Day evidence reserve differs from the local space check')
+    path = Path(day['plan'])
+    if not path.is_absolute() or path.name != 'plan.json' or not path.is_file() or (
+            path.resolve(strict=True) != path):
+        raise ValueError('Expected the original regular day plan at its registered path')
+    _, plan = checked_plan(day)
+    package = dict(package=str((installed / 'service').resolve(strict=True)),
+                   manifest_sha256=primary)
+    if (plan['profile'] != 'day' or plan['day_run_owner'] != operator['owned_by'] or
+            plan['source_commit'] != day['source'] or
+            plan['package'] != package or day['package'] != package):
+        raise ValueError('Day plan does not match its registered owner, source or primary')
+    free = shutil.disk_usage(path.parent).free
+    return dict(observed_at=datetime.now(timezone.utc).isoformat(),
+                required_free_bytes=required, observed_free_bytes=free,
+                shortfall_bytes=max(0, required - free), meets_reserve=free >= required)
+
+
+def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
+    if soak_space and installed is None:
+        raise ValueError('--soak-space requires --installed BUILD')
     repo = Snapshot(root)
     commit = repo.git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').decode().strip()
 
@@ -153,7 +183,7 @@ def snapshot(root, ref, *, check=False, installed=None):
     tracks = [{key: t[key] for key in ('task', 'level', 'depends_on', 'estimate',
                                        'blocks', 'user_window') if key in t}
               for t in scope['tracks']]
-    return dict(commit=commit, goal=ledger['goal_state'], receipt='docs/' + receipt,
+    view = dict(commit=commit, goal=ledger['goal_state'], receipt='docs/' + receipt,
                 publication=pub, installed_checked=installed is not None, summary_warning=warning,
                 remaining={r['id']: r['remaining_required'] for r in ledger['tasks']
                            if r.get('remaining_required')},
@@ -161,6 +191,10 @@ def snapshot(root, ref, *, check=False, installed=None):
                 independent=scope.get('independent_work'), deployment_conditions=changes,
                 next_release=queue.get('next_integrated_release'),
                 long_run=queue.get('current_soak_operator'))
+    if soak_space:
+        view['soak_space'] = observe_soak_space(
+            record.get('day'), view['long_run'], pub['primary'], installed)
+    return view
 
 
 def release_conditions(view):
@@ -231,6 +265,12 @@ def describe(view):
         describe_track(item)
     day = view['long_run'] or {}
     print('长稳 ·', day.get('owned_by', '未知'), '· 已记录小时', day.get('hours_run', '未知'))
+    if space := view.get('soak_space'):
+        state = '达到空间门槛' if space['meets_reserve'] else '空间不足'
+        print(f"长稳证据目录 · {state} · {space['observed_at']} · "
+              f"可用 {space['observed_free_bytes']:,} 字节 · "
+              f"要求 {space['required_free_bytes']:,} 字节 · "
+              f"缺口 {space['shortfall_bytes']:,} 字节")
 
 
 def main():
@@ -239,12 +279,15 @@ def main():
     parser.add_argument('--check', action='store_true', help='Reject a stale reader or summary')
     parser.add_argument('--installed', type=Path, metavar='BUILD',
                         help='Also verify the local stopped deployment, read only')
+    parser.add_argument('--soak-space', action='store_true',
+                        help='With --installed, check the day output disk now. Exit 1 if low')
     parser.add_argument('--as-of', type=datetime.fromisoformat, metavar='ISO_TIME',
                         help='Measure receipt ages on the selected first-parent history')
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     try:
-        view = snapshot(ROOT, args.ref, check=args.check, installed=args.installed)
+        view = snapshot(ROOT, args.ref, check=args.check, installed=args.installed,
+                        soak_space=args.soak_space)
         if args.as_of:
             add_evidence_ages(Snapshot(ROOT), view, args.as_of)
     except (ValueError, TypeError, KeyError, OSError, RuntimeError, subprocess.CalledProcessError) as exc:
@@ -253,6 +296,8 @@ def main():
         print(json.dumps(view, ensure_ascii=False, indent=2))
     else:
         describe(view)
+    if args.soak_space and not view['soak_space']['meets_reserve']:
+        raise SystemExit(1)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')
     if args.check and args.ref == 'HEAD' and summary and os.environ.get('GITHUB_ACTIONS') == 'true':
         with Path(summary).open('a', encoding='utf-8') as stream:

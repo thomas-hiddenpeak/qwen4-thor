@@ -1,6 +1,7 @@
 """The handoff cannot infer installed capacity or revision from narrative history."""
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
+import hashlib
 from io import StringIO
 import json
 from pathlib import Path
@@ -260,6 +261,112 @@ class ServeHandoffTest(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             handoff.snapshot(self.root, 'HEAD', installed=self.root / 'empty')
         self.assertFalse((self.root / 'empty').exists())
+
+    def prepare_day(self):
+        self.build = self.root / 'build'
+        self.plan = self.root / 'day/plan.json'
+        self.plan.parent.mkdir()
+        (self.build / 'service').mkdir(parents=True)
+        self.required = 12 * 1024**3
+        bundle = dict(package=str(self.build / 'service'), manifest_sha256=self.primary)
+        self.plan.write_text(json.dumps(dict(
+            output=str(self.plan.parent), package=bundle, profile='day',
+            day_run_owner='user', source_commit='b' * 40)))
+        identity = hashlib.sha256(self.plan.read_bytes()).hexdigest()
+        self.record['day'] = dict(
+            plan=str(self.plan), package=bundle, source='b' * 40, plan_sha256=identity,
+            minimum_evidence_free_bytes=self.required, checked=True, disk_preflight=dict(
+                ready=True, required_free_bytes=self.required, observed_free_bytes=2*self.required))
+        common = dict(receipt=self.ref, hours_run=0, plan_sha256=identity)
+        self.rows.append(dict(id='Q03', current_day_handoff=dict(
+            revision=24, owner='user', **common)))
+        self.queue['current_soak_operator'] = dict(publication_revision=24, owned_by='user',
+                                                  **common)
+        self.commit()
+        self.registration = self.enterContext(patch.object(handoff, 'verify_registration'))
+        self.usage = self.enterContext(patch.object(handoff.shutil, 'disk_usage'))
+
+    def test_space_cli_uses_live_output_even_when_recorded_preflight_passed(self):
+        self.prepare_day()
+        original = self.plan.read_bytes()
+        args = ['handoff', '--check', '--installed', str(self.build), '--soak-space']
+        with patch.object(handoff, 'ROOT', self.root), patch.dict('os.environ', GITHUB_ACTIONS=''):
+            self.usage.return_value.free = self.required - 1
+            output = StringIO()
+            with patch('sys.argv', args + ['--json']), redirect_stdout(output), \
+                    self.assertRaises(SystemExit) as stop:
+                handoff.main()
+            self.assertEqual(stop.exception.code, 1)
+            view = json.loads(output.getvalue())
+            self.registration.assert_called_once_with(
+                self.build, self.record['publication'], stopped_handoff=True)
+            self.usage.assert_called_once_with(self.plan.parent)
+            self.assertEqual(view['publication']['status'], 'PASS')
+            self.assertEqual(view['long_run']['hours_run'], 0)
+            space = view['soak_space']
+            self.assertFalse(space['meets_reserve'])
+            self.assertEqual(space['observed_free_bytes'], self.required - 1)
+            self.assertEqual(space['required_free_bytes'], self.required)
+            self.assertEqual(space['shortfall_bytes'], 1)
+            self.assertIsNotNone(datetime.fromisoformat(space['observed_at']).utcoffset())
+            self.usage.return_value.free = self.required
+            output = StringIO()
+            with patch('sys.argv', args), redirect_stdout(output):
+                handoff.main()
+            self.assertIn('达到空间门槛', output.getvalue())
+            self.assertIn('缺口 0 字节', output.getvalue())
+            self.assertEqual(self.plan.read_bytes(), original)
+
+    def test_ordinary_handoff_does_not_touch_the_operator_plan_or_disk(self):
+        self.prepare_day()
+        self.plan.unlink()
+        for installed in (None, self.build):
+            view = handoff.snapshot(self.root, 'HEAD', installed=installed)
+            self.assertNotIn('soak_space', view)
+        with self.assertRaisesRegex(ValueError, '--installed'):
+            handoff.snapshot(self.root, 'HEAD', soak_space=True)
+        with self.assertRaisesRegex(ValueError, 'regular day plan'):
+            handoff.snapshot(self.root, 'HEAD', installed=self.build, soak_space=True)
+        self.usage.assert_not_called()
+
+    def test_space_check_rejects_stale_registration_and_changed_plan_before_measurement(self):
+        self.prepare_day()
+        self.registration.side_effect = ValueError('Unsettled selection')
+        with self.assertRaisesRegex(ValueError, 'Unsettled'):
+            handoff.snapshot(self.root, 'HEAD', installed=self.build, soak_space=True)
+        self.registration.side_effect = None
+        self.plan.write_bytes(self.plan.read_bytes() + b'\n')
+        with self.assertRaisesRegex(ValueError, 'digest'):
+            handoff.snapshot(self.root, 'HEAD', installed=self.build, soak_space=True)
+        self.usage.assert_not_called()
+
+    def test_space_cannot_be_inferred_from_a_different_output_primary_or_reserve(self):
+        self.prepare_day()
+        day = self.record['day']
+        operator = self.queue['current_soak_operator']
+        for change in (dict(source='c' * 40), dict(package={}),
+                       dict(minimum_evidence_free_bytes=1)):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                handoff.observe_soak_space(day | change, operator, self.primary, self.build)
+        with self.assertRaisesRegex(ValueError, 'primary'):
+            handoff.observe_soak_space(day, operator, self.fallback, self.build)
+        other = self.root / 'elsewhere/plan.json'
+        self.write(other, self.plan.read_text())
+        with self.assertRaisesRegex(ValueError, 'output directory'):
+            handoff.observe_soak_space(day | dict(plan=str(other)), operator, self.primary, self.build)
+        self.usage.assert_not_called()
+
+    def test_missing_measurement_is_an_error_even_if_old_sample_passed(self):
+        self.prepare_day()
+        self.usage.side_effect = OSError('no live sample')
+        output, error = StringIO(), StringIO()
+        with patch.object(handoff, 'ROOT', self.root), redirect_stdout(output), \
+                patch('sys.argv', ['handoff', '--installed', str(self.build), '--soak-space']), \
+                redirect_stderr(error), self.assertRaises(SystemExit) as stop:
+            handoff.main()
+        self.assertEqual(stop.exception.code, 2)
+        self.assertIn('no live sample', error.getvalue())
+        self.assertEqual(output.getvalue(), '')
 
     def test_missing_duplicate_and_outside_queue_pointers_fail(self):
         self.queue['registration'] = 'evidence/../../other/issued.json'
