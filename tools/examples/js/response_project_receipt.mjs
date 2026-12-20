@@ -8,6 +8,25 @@ import { ResponsePending } from '../../serve_responses/stream_client.mjs';
 
 const worker = fileURLToPath(new URL('./response_project_store.py', import.meta.url));
 
+const lookupErrors = Object.freeze({
+  lookup_busy: 'release lookup already in progress',
+  lookup_unresolved: 'inspect unresolved release lookup',
+  lookup_refused: 'release lookup refused',
+  lookup_mismatch: 'answer does not match the pinned publication',
+  lookup_invalid: 'invalid release lookup or receipt',
+  lookup_remote: 'release lookup received an in-band service error',
+  lookup_failed: 'local release lookup failed',
+});
+
+export class ReleaseLookupError extends Error {
+  constructor(code) {
+    if (typeof code !== 'string' || !Object.hasOwn(lookupErrors, code)) code = 'lookup_failed';
+    super(lookupErrors[code]);
+    this.name = 'ReleaseLookupError';
+    this.code = code;
+  }
+}
+
 function checkDefaults(client) {
   // The SDK can retain the last resolved key even for a rotating provider.
   if (typeof client._options?.apiKey === 'function' || client._provider != null) {
@@ -127,7 +146,7 @@ async function drive(client, command, signal) {
     signal?.throwIfAborted();
     if (done) throw failure ?? new Error('Project store stopped before acknowledgement');
     const item = JSON.parse(value);
-    if (item.error) throw new Error(item.error);
+    if (item.error) throw new ReleaseLookupError(item.code);
     if (item.pending) throw new ResponsePending(item.pending.id, item.pending.status);
     return item;
   }

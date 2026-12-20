@@ -309,11 +309,13 @@ class ChatReleaseTests(unittest.TestCase):
         wire = json.loads(self.client.wire["answer-first"])
         wire["choices"][0]["message"]["refusal"] = "declined"
         self.client.wire["answer-first"] = json.dumps(wire)
-        with self.assertRaisesRegex(ValueError, "lookup refused"):
+        with self.assertRaisesRegex(ValueError, "lookup refused") as refused:
             self.job().start(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(refused.exception), "lookup_refused")
         history = (self.root / "answer-history").read_bytes()
-        with self.assertRaisesRegex(lookup.UnresolvedRead, "answer changed"):
+        with self.assertRaisesRegex(lookup.UnresolvedRead, "answer changed") as conflict:
             self.job().resume(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(conflict.exception), "lookup_unresolved")
         self.assertFalse((self.root / "final").exists())
         self.assertEqual(history, (self.root / "answer-history").read_bytes())
         self.read.assert_called_once()
@@ -778,8 +780,9 @@ class ResponsesRecoveryTests(unittest.TestCase):
         rows = self.api.answer["output"]
         rows.insert(0, dict(type="message", id="msg_note", role="assistant", status="completed",
                             phase="commentary", content=[dict(type="refusal", refusal="Declined")]))
-        with self.assertRaisesRegex(ValueError, "pinned publication"):
+        with self.assertRaisesRegex(ValueError, "pinned publication") as denied:
             self.job(structured=True).resume(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(denied.exception), "lookup_refused")
         self.assertFalse((self.root / "final").exists())
         self.read.assert_called_once()
 
@@ -1593,6 +1596,27 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
 
+    async def test_completed_refusal_and_changed_history_are_distinct(self):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError) as invalid:
+            await self.job().start_async(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(invalid.exception), "lookup_invalid")
+        rows = self.api.answer["output"]
+        rows.insert(0, dict(type="message", id="msg_note", role="assistant", status="completed",
+                            phase="commentary", content=[dict(type="refusal", refusal="private note")]))
+        with self.assertRaises(lookup.ReleaseLookupError) as refused:
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(refused.exception.code, "lookup_refused")
+        self.assertNotIn("private note", str(refused.exception))
+        del rows[0]
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError) as changed:
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(lookup.release_lookup_error_code(changed.exception), "lookup_invalid")
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "answer-create", "answer-get", "answer-get"])
+        self.read.assert_called_once()
+        self.assertFalse((self.root / "final").exists())
+
     async def test_pending_sync_handoff_and_offline_proof(self):
         self.api.pending = "queued"
         with self.assertRaises(lookup.responses.ResponsePending):
@@ -1705,6 +1729,59 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
 
 
 class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
+    def test_foreign_codes_and_unknown_peer_errors_are_not_local_decisions(self):
+        remote = dict(code="lookup_refused", message="private note")
+        for error in (lookup.chat_client.RemoteError(409, remote),
+                      lookup.responses.ResponsePending("resp_a", "queued"),
+                      asyncio.CancelledError(), ValueError("lookup_refused")):
+            self.assertIsNone(lookup.release_lookup_error_code(error))
+        for error in (lookup.chat_client.RemoteError(200, remote),
+                      lookup.responses.ResponseStreamError(remote, "resp_a")):
+            self.assertEqual(lookup.release_lookup_error_code(error), "lookup_remote")
+            self.assertEqual(error.code, "lookup_refused")
+        for code in ("private note", None, ["lookup_refused"]):
+            error = lookup._lookup_failure(code)
+            self.assertEqual(lookup.release_lookup_error_code(error), "lookup_failed")
+            self.assertNotIn("private note", str(error))
+
+    async def test_in_band_service_error_is_not_a_refusal(self):
+        remote = dict(code="lookup_refused", message="private note")
+        self.data.wire["tool-first"] = "data: " + json.dumps(dict(error=remote)) + "\n\n"
+        with self.assertRaises(lookup.ReleaseLookupError) as failure:
+            await self.job().start_async(capabilities=self.caps)
+        self.assertEqual(failure.exception.code, "lookup_remote")
+        self.assertNotIn("private note", str(failure.exception))
+        self.assertFalse((self.root / "claim").exists())
+        self.assertEqual(len(self.data.calls), 1)
+
+    async def test_chat_failure_codes_keep_the_first_answer(self):
+        for fault in ("refused", "mismatch", "invalid"):
+            with self.subTest(fault=fault):
+                self.root = self.root.with_name(fault)
+                self.data.calls.clear()
+                wire = json.loads(self.data.wire["answer-lookup"])
+                message = wire["choices"][0]["message"]
+                if fault == "mismatch":
+                    message["content"] = "793"
+                else:
+                    message["refusal"] = "private note"
+                    if fault == "invalid":
+                        wire["model"] = "other"
+                self.data.wire["answer-first"] = json.dumps(wire)
+                with self.assertRaises(lookup.ReleaseLookupError) as failure:
+                    await self.job().start_async(capabilities=self.caps)
+                self.assertEqual(failure.exception.code, "lookup_" + fault)
+                self.assertNotIn("private note", str(failure.exception))
+                self.assertNotIn(str(self.root), str(failure.exception))
+                self.assertFalse((self.root / "final").exists())
+                self.assertEqual([row[0] for row in self.data.calls], ["tool-first", "answer-first"])
+                if fault != "invalid":
+                    with self.assertRaises(lookup.UnresolvedRead) as conflict:
+                        await self.job().resume_async(capabilities=self.caps)
+                    self.assertEqual(lookup.release_lookup_error_code(conflict.exception), "lookup_unresolved")
+                    self.assertEqual(self.data.calls[-1][0], "answer-lookup")
+                    self.assertFalse((self.root / "final").exists())
+
     async def asyncSetUp(self):
         work = store.ROOT / ".q4t-work"
         work.mkdir(exist_ok=True)
@@ -1815,8 +1892,9 @@ class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
             if task in done:
                 await task
             self.assertIn(wait, done)
-            with self.assertRaises(BlockingIOError):
+            with self.assertRaises(BlockingIOError) as busy:
                 self.job(sync=True, structured=True).resume(capabilities=self.caps)
+            self.assertEqual(lookup.release_lookup_error_code(busy.exception), "lookup_busy")
         finally:
             wait.cancel()
             task.cancel()

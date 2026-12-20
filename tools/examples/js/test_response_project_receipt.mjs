@@ -5,7 +5,12 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
-import { ChatReleaseLookup, ResponsesReleaseLookup } from './response_project_receipt.mjs';
+import { ChatReleaseLookup, ReleaseLookupError, ResponsesReleaseLookup } from './response_project_receipt.mjs';
+
+function hasCode(code) {
+  return error => error instanceof ReleaseLookupError && error.code === code &&
+    !error.message.includes('private note') && !error.message.includes(work);
+}
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const work = join(root, '.q4t-work');
@@ -29,8 +34,15 @@ function clientFor(fetch, defaults) {
     const url = new URL(opts.baseURL + path);
     url.search = new URLSearchParams(query);
     assert.equal(config.maxRetries, 0);
-    return { asResponse: () => fetch(url, { method: body ? 'POST' : 'GET', body: JSON.stringify(body),
-      headers: config.headers, signal: config.signal, ...config.fetchOptions }) };
+    return { async asResponse() {
+      const response = await fetch(url, { method: body ? 'POST' : 'GET', body: JSON.stringify(body),
+        headers: config.headers, signal: config.signal, ...config.fetchOptions });
+      if (response.status === 409) {
+        const { error } = await response.json();
+        throw Object.assign(new Error(error.message), { status: response.status, code: error.code });
+      }
+      return response;
+    } };
   }
   return { ...opts, _options: opts, buildURL: path => opts.baseURL + path + (opts.defaultQuery ? '?a=b' : ''),
     chat: { completions: {
@@ -126,7 +138,7 @@ for (const beta of [false, true]) {
         assert.ok(n < 500);
         await new Promise(resolve => setTimeout(resolve, 10));
       }
-      await assert.rejects(f.job().resume(f), /in progress/);
+      await assert.rejects(f.job().resume(f), hasCode('lookup_busy'));
     } finally {
       abort.abort();
       await assert.rejects(reply, { name: 'AbortError' });
@@ -304,6 +316,80 @@ test('Chat unresolved local read does not send an answer or repeat the tool', as
   f.fault = 'lost';
   await assert.rejects(f.job().start(f.settings));
   rmSync(join(f.directory, 'result'));
-  await assert.rejects(f.job().resume(f.settings), /inspect unresolved release lookup/);
+  await assert.rejects(f.job().resume(f.settings), hasCode('lookup_unresolved'));
   assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'answer-first']);
 });
+
+test('Chat lookup errors retain decisions and never expose private text', async t => {
+  for (const fault of ['refused', 'mismatch', 'invalid']) {
+    const f = chatSetup(t);
+    const wire = JSON.parse(f.wire['answer-first']);
+    const message = wire.choices[0].message;
+    if (fault === 'mismatch') message.content = '{"publication_revision":793}';
+    else Object.assign(message, { content: null, refusal: 'private note' });
+    if (fault === 'invalid') wire.model = 'other';
+    f.wire['answer-first'] = JSON.stringify(wire);
+    await assert.rejects(f.job().start(f.settings), hasCode('lookup_' + fault));
+    assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'answer-first']);
+    if (fault !== 'invalid') {
+      await assert.rejects(f.job().resume(f.settings), hasCode('lookup_unresolved'));
+      assert.equal(f.log.at(-1)[0], 'answer-lookup');
+    }
+    assert.ok(!existsSync(join(f.directory, 'final')));
+  }
+  for (const unknown of ['private note', '__proto__', null, ['lookup_refused']]) {
+    assert.ok(hasCode('lookup_failed')(new ReleaseLookupError(unknown)));
+  }
+});
+
+test('SDK status errors retain their original code on Chat and Responses', async t => {
+  const chat = chatSetup(t);
+  chat.fault = 'conflict';
+  await assert.rejects(chat.job().start(chat.settings), error => !(error instanceof ReleaseLookupError) &&
+    error.status === 409 && error.code === 'stored_write_outcome_unknown');
+  assert.equal(chat.log.length, 1);
+  for (const beta of [false, true]) {
+    const f = setup(t, { beta });
+    f.onCall = () => Response.json({ error: { message: 'conflict', code: 'lookup_refused' } }, { status: 409 });
+    await assert.rejects(f.job().start(f), error => !(error instanceof ReleaseLookupError) &&
+      error.status === 409 && error.code === 'lookup_refused');
+    assert.deepEqual(f.requests, ['call-create']);
+  }
+});
+
+test('In-band errors cannot supply a local lookup code or error text', async t => {
+  const error = { code: 'lookup_refused', message: 'private note' };
+  const chat = chatSetup(t);
+  chat.wire['tool-first'] = 'data: ' + JSON.stringify({ error }) + '\n\n';
+  await assert.rejects(chat.job().start(chat.settings), hasCode('lookup_remote'));
+  assert.equal(chat.log.length, 1);
+  assert.ok(!existsSync(join(chat.directory, 'claim')));
+  for (const beta of [false, true]) {
+    const f = setup(t, { beta });
+    const event = { type: 'error', sequence_number: 0, ...error };
+    f.onAnswer = () => 'event: error\ndata: ' + JSON.stringify(event) + '\n\n';
+    await assert.rejects(f.job().start(f), hasCode('lookup_remote'));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+  }
+});
+
+for (const beta of [false, true]) {
+  test('Responses lookup errors after an interrupted answer, beta=' + beta, async t => {
+    for (const fault of ['refused', 'mismatch', 'invalid']) {
+      const f = setup(t, { beta });
+      f.onAnswer = frames => frames.slice(0, 2).join('');
+      await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+      if (fault === 'mismatch') {
+        f.answer.output[0].content[0].text = '{"publication_revision":793}';
+      } else {
+        f.answer.output.unshift({ type: 'message', id: 'msg_note', role: 'assistant', status: 'completed',
+          phase: 'commentary', content: [{ type: 'refusal', refusal: 'private note' }] });
+        if (fault === 'invalid') f.answer.model = 'other';
+      }
+      await assert.rejects(f.job().resume(f), hasCode('lookup_' + fault));
+      assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+      assert.ok(!existsSync(join(f.directory, 'final')));
+    }
+  });
+}

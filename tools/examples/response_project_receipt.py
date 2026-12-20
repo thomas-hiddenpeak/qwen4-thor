@@ -27,6 +27,53 @@ class UnresolvedRead(RuntimeError):
     """A previous process claimed the read but left no usable result."""
 
 
+_LOOKUP_ERRORS = {
+    "lookup_busy": "release lookup already in progress",
+    "lookup_unresolved": "inspect unresolved release lookup",
+    "lookup_refused": "release lookup refused",
+    "lookup_mismatch": "answer does not match the pinned publication",
+    "lookup_invalid": "invalid release lookup or receipt",
+    "lookup_remote": "release lookup received an in-band service error",
+    "lookup_failed": "local release lookup failed",
+}
+
+
+class ReleaseLookupError(ValueError):
+    """A local application decision, distinct from HTTP and SDK errors."""
+
+    def __init__(self, code, message=None):
+        self.code = code
+        super().__init__(message or _LOOKUP_ERRORS[code])
+
+
+def release_lookup_error_code(error):
+    """Return a local lookup code or None. Never trust an upstream code field."""
+    if isinstance(error, ReleaseLookupError):
+        return error.code
+    if isinstance(error, UnresolvedRead):
+        return "lookup_unresolved"
+    if isinstance(error, BlockingIOError):
+        return "lookup_busy"
+    if (isinstance(error, responses.ResponseStreamError) or
+            isinstance(error, chat_client.RemoteError) and error.status == 200):
+        return "lookup_remote"
+    if isinstance(error, (chat_client.ProtocolError, responses.ResponseStreamProtocolError)):
+        return "lookup_invalid"
+    return None
+
+
+def _lookup_failure(code):
+    # An older peer has no code. Never infer the outcome from prose or
+    # include arbitrary pipe data in a public exception.
+    if not isinstance(code, str) or code not in _LOOKUP_ERRORS:
+        code = "lookup_failed"
+    if code == "lookup_unresolved":
+        return UnresolvedRead(_LOOKUP_ERRORS[code])
+    if code == "lookup_busy":
+        return BlockingIOError(_LOOKUP_ERRORS[code])
+    return ReleaseLookupError(code)
+
+
 def _save(path, value):
     store.write_new(path, store.encode(dict(value=value, sha256=store.digest(value))))
 
@@ -420,11 +467,13 @@ class ResponsesReleaseLookup:
                     or any(item["type"] != "message" or item["role"] != "assistant"
                            or item["status"] != "completed" or item.get("agent") is not None
                            for item in output)
-                    or any(responses._refusal_marker(part) for item in output for part in item["content"])
                     or any(item.get("phase") != "commentary" for item in output[:-1])
-                    or output[-1].get("phase") not in (None, "final_answer")
-                    or not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"])):
-                raise ValueError("answer does not match the pinned publication")
+                    or output[-1].get("phase") not in (None, "final_answer")):
+                raise ReleaseLookupError("lookup_invalid", "invalid answer for the pinned publication")
+            if any(responses._refusal_marker(part) for item in output for part in item["content"]):
+                raise ReleaseLookupError("lookup_refused", "release lookup refused for the pinned publication")
+            if not _matches_revision(reply, saved["answer"]["body"], source["publication_revision"]):
+                raise ReleaseLookupError("lookup_mismatch")
             proof = self._proof(reply["id"], binding, source)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
@@ -864,11 +913,7 @@ async def _chat_drive(api, command):
             raise RuntimeError("project store stopped before acknowledgement")
         item = json.loads(line)
         if "error" in item:
-            if item["error"] == "inspect unresolved release lookup":
-                raise UnresolvedRead(item["error"])
-            if item["error"] == "release lookup already in progress":
-                raise BlockingIOError(item["error"])
-            raise ValueError(item["error"])
+            raise _lookup_failure(item.get("code"))
         return item
 
     try:
@@ -1069,13 +1114,15 @@ class ChatReleaseLookup:
                                    key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
             refused = answer.message.get("refusal") is not None
-            accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
-                        and not refused and self._matches(answer.message.get("content"), revision))
+            complete = answer.id != binding["completion_id"] and answer.finish_reason == "stop"
+            accepted = complete and not refused and self._matches(answer.message.get("content"), revision)
             history.observe(answer, accepted)
+            if not complete:
+                raise ReleaseLookupError("lookup_invalid", "invalid answer for the pinned publication")
             if refused:
-                raise ValueError("Chat release lookup refused")
+                raise ReleaseLookupError("lookup_refused", "Chat release lookup refused")
             if not accepted:
-                raise ValueError("answer does not match the pinned publication")
+                raise ReleaseLookupError("lookup_mismatch")
             proof = self._proof(answer.id, binding, saved["source"])
             self._check_identity(intent)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))

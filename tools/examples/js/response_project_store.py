@@ -111,11 +111,12 @@ if __name__ == "__main__":
         main()
     except responses.ResponsePending as pending:
         _send(pending=dict(id=pending.response_id, status=pending.status))
-    except BlockingIOError:
-        _send(error="release lookup already in progress")
-    except lookup.UnresolvedRead:
-        _send(error="inspect unresolved release lookup")
     except (EOFError, BrokenPipeError):
         sys.exit(1)
-    except Exception:
-        _send(error="invalid release lookup or receipt")
+    except Exception as error:
+        # Only public constants cross the pipe. In particular, a wire error
+        # may carry an arbitrary code, message and request contents.
+        code = lookup.release_lookup_error_code(error)
+        if code is None:
+            code = "lookup_invalid" if isinstance(error, ValueError) else "lookup_failed"
+        _send(error=lookup._LOOKUP_ERRORS[code], code=code)

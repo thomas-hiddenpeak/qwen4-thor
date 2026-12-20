@@ -53,6 +53,13 @@ UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额
 两轮项目资料查询使用同一提交的示例和读取器。首轮 HTTP 响应不合规时不执行工具。
 回答流异常时保留操作目录，示例会按已确认的 ID 或原键恢复，避免重复查询项目记录。
 
+[发行记录查询的错误处理](APPLICATION_SERVICE.md#发行记录查询的错误处理)适用于完整源码。
+Python 同步和异步入口通过 `release_lookup_error_code(error)` 取分类。
+Node 先核对异常属于示例导出的 `ReleaseLookupError`。即使 HTTP 409 的服务端错误码
+恰好为 `lookup_refused`，也要按原来的冲突处理。HTTP 200 内的错误事件另归为 `lookup_remote`。
+普通与 beta Responses 的[六版 SDK 对照](evidence/serve-project-error-codes-20261220/README.md)
+还覆盖了进行中响应、首帧中断后按 ID 取回、拒答与错误发行号。
+
 独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
 原操作的状态，不要直接重发。调用方原客户端的认证刷新策略不变。SDK 内部接口变化后需复验。
