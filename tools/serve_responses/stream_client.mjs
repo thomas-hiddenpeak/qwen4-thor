@@ -251,12 +251,22 @@ function messagePhase(item, id) {
   return item.phase;
 }
 
+function refusalMarker(part) {
+  return part?.type === 'refusal' || (part != null && Object.hasOwn(part, 'refusal'));
+}
+
+function progressMarker(item) {
+  // Legacy projections can carry a message marker, never a refusal.
+  return (item?.type === 'message' || (item?.type == null && item?.phase == null)) &&
+    (item?.content == null || (Array.isArray(item.content) && !item.content.some(refusalMarker)));
+}
+
 function checkContext(resource, id, context, snapshot = false, history) {
   // A pending GET can expose partial work. SSE lifecycle events precede it.
   if (snapshot && (resource.q4t_audio != null || resource.output_text ||
       (Array.isArray(resource.output) && resource.output.length &&
        (Object.hasOwn(resource, 'created_at') || resource.object === 'response' ||
-        resource.output.some(item => item?.type != null && item.type !== 'message'))))) {
+        !resource.output.every(progressMarker))))) {
     throw new ResponseStreamProtocolError('Output in response progress event', id);
   }
   if ((Object.hasOwn(resource, 'created_at') && !Number.isFinite(resource.created_at)) ||
@@ -1244,7 +1254,8 @@ class Messages {
       throw new ResponseStreamProtocolError('Invalid message snapshot', id);
     }
     return item.content.map(part => {
-      if (!['output_text', 'refusal'].includes(part?.type)) {
+      if (!['output_text', 'refusal'].includes(part?.type) ||
+          (part.type === 'output_text' && refusalMarker(part))) {
         throw new ResponseStreamProtocolError('Unexpected message part', id);
       }
       const text = this.value(part.type === 'output_text' ? part.text : part.refusal, id);
@@ -1291,6 +1302,10 @@ class Messages {
       value = this.annotation(event.annotation, id);
     } else {
       let action, family;
+      if (['response.content_part.added', 'response.content_part.done'].includes(kind) &&
+          refusalMarker(part) && part.type !== 'refusal') {
+        throw new ResponseStreamProtocolError('Invalid refusal part type', id);
+      }
       if (textEvents.has(kind)) {
         [action, family] = textEvents.get(kind);
         source = event;
@@ -1422,6 +1437,22 @@ class Messages {
 // A legacy notification or a GET without the original request can still
 // carry citations. Bind the supplied positions without requiring a full stream.
 class ProjectedAnnotations extends Messages {
+  refusals = new Map();
+
+  rememberRefusal(index, position, owner, id) {
+    if (!validSequence(index) || index >= 512 || !validSequence(position) || !shortText(owner, 1024)) {
+      // An unpositioned diagnostic must never authorize a tool.
+      this.refusals.set(null, null);
+      return;
+    }
+    const key = [index, position].join('/');
+    const value = {index, position, owner:this.value(owner, id), speaker:this.phases.get(index)?.speaker ?? null};
+    if (this.refusals.has(key) && !isDeepStrictEqual(this.refusals.get(key), value)) {
+      this.refusals.set(null, null);
+    }
+    this.refusals.set(key, value);
+  }
+
   *parts(parts, id) {
     if (!Array.isArray(parts)) return;
     for (const [p, part] of parts.entries()) {
@@ -1459,14 +1490,22 @@ class ProjectedAnnotations extends Messages {
       }
       this.rows.set(key, { value, speaker: previous?.speaker ?? speaker });
     };
-    if (kind === 'response.output_text.annotation.added') {
+    if (kind === 'response.refusal.delta' || kind === 'response.refusal.done') {
+      this.rememberRefusal(index, event.content_index, event.item_id, id);
+    } else if (kind === 'response.output_text.annotation.added') {
       save(event.item_id, event.content_index, event.annotation_index, this.annotation(event.annotation, id));
     } else if (['response.content_part.added', 'response.content_part.done'].includes(kind)) {
+      if (refusalMarker(event.part)) this.rememberRefusal(index, event.content_index, event.item_id, id);
       for (const [, n, ref] of this.parts([event.part], id)) save(event.item_id, event.content_index, n, ref);
     } else if (['response.output_item.added', 'response.output_item.done'].includes(kind) && item?.type === 'message') {
+      if (Array.isArray(item.content)) {
+        for (const [p, part] of item.content.entries()) {
+          if (refusalMarker(part)) this.rememberRefusal(index, p, item.id, id);
+        }
+      }
       for (const [p, n, ref] of this.parts(item.content, id)) save(item.id, p, n, ref);
     } else return this.phases.size > 0;
-    return this.rows.size > 0 || this.phases.size > 0;
+    return this.rows.size > 0 || this.phases.size > 0 || this.refusals.size > 0;
   }
 
   verify(resource, id) {
@@ -1474,6 +1513,16 @@ class ProjectedAnnotations extends Messages {
     let matched = 0;
     if (Array.isArray(resource.output)) {
       const handoff = resource.status === 'completed' && resource.output.some(awaitsClient);
+      if (handoff) {
+        if (this.refusals.has(null)) throw new ResponseStreamProtocolError('Unbound projected refusal', id);
+        for (const {index, position, owner, speaker} of this.refusals.values()) {
+          const item = resource.output[index];
+          if (item?.type !== 'message' || item.id !== owner || this.speaker(item, id) !== speaker ||
+              !Array.isArray(item.content) || item.content[position]?.type !== 'refusal') {
+            throw new ResponseStreamProtocolError('Projected refusal lost or changed', id);
+          }
+        }
+      }
       for (const [i, item] of resource.output.entries()) {
         if (item?.type === 'reasoning' && resource.status === 'completed' &&
             (handoff || ['summary','encrypted_content','status','id'].some(key => Object.hasOwn(item, key)))) {
@@ -4084,7 +4133,7 @@ function verifyAnswer(resource, id, format, calls) {
     const content = check.content(item, id);
     const owner = check.speaker(item, id);
     if (owner == null || owner === 'root') {
-      const declined = content.some(([type]) => type === 'refusal');
+      const declined = item.content.some(refusalMarker);
       if (pending && declined && !refused([item])) {
         throw new ResponseStreamProtocolError('Invalid refusal with client action', id);
       }

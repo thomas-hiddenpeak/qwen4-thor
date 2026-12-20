@@ -2706,6 +2706,37 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_projected_refusal_cannot_vanish_before_dispatch(self):
+        part = dict(type='refusal', refusal='Declined')
+        note = dict(type='message', id='m', role='assistant', status='completed', content=[part])
+        event = dict(output_index=1, content_index=0, item_id='m')
+        terminal = dict(self.events[-1], sequence_number=6)
+        for bad in (dict(refusal='Declined'), dict(type='output_text', text='OK', refusal='Declined')):
+            row = dict(event, type='response.content_part.done', part=bad, sequence_number=5)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'refusal part type'):
+                read_response_terminal(self.events[:-1] + [row, terminal], cursor=cursor,
+                                       request=dict(self.request, stream=True))
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+        for request in (None, dict(self.request, stream=False)):
+            for row in (dict(event, type='response.refusal.delta', delta='D'),
+                        dict(event, type='response.refusal.done', refusal='Declined'),
+                        dict(event, type='response.content_part.done', part=part),
+                        dict(type='response.output_item.done', output_index=1, item=note),
+                        dict(type='response.refusal.delta', delta='D')):
+                prefix = self.events[:-1] + [dict(row, sequence_number=5)]
+                for suffix in ([terminal], []):
+                    cursor = ResponseStreamCursor()
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'projected refusal|Projected refusal'):
+                        read_response_terminal(prefix + suffix, request=request, cursor=cursor,
+                                               retrieve_stored=lambda _: self.response)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            agent = dict(agent_name='child')
+            valid = dict(self.response, output=[self.call, dict(note, agent=agent)])
+            row = dict(event, type='response.refusal.done', refusal='Declined', sequence_number=5, agent=agent)
+            self.assertIs(read_response_terminal(self.events[:-1] + [row, dict(terminal, response=valid)],
+                                                 request=request), valid)
+
     def test_new_actions_cannot_reuse_call_ids_from_input_or_resolved_references(self):
         prior = dict(self.call, id='prior')
         key = self.call['call_id']

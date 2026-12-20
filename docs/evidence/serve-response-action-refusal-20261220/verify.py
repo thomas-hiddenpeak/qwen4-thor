@@ -81,6 +81,29 @@ def cases(source):
                         rid=reply['id'], saved=json.dumps(reply), mode=mode, beta=beta,
                         after=cut-1 if cut else None, wire=wire, last=len(flow)-1, calls=src['calls'],
                         before='tool' if structured else 'plain', expected='plain' if allowed else 'rejected')
+        for label in ('absent', 'null', 'no-type', 'part-no-type', 'marker'):
+            sample = rows[kind+'/native/decline/stream']
+            flow = [json.loads(s[6:]) for s in sample['wire'].splitlines() if s.startswith('data: {')]
+            call, note = flow[-1]['response']['output']
+            if label == 'null':
+                note['phase'] = None
+            elif label == 'no-type':
+                del note['type']
+            elif label == 'part-no-type':
+                del note['content'][0]['type']
+            elif label == 'marker':
+                note = dict(type='message')
+            flow = [*flow[:6], flow[-1]]
+            flow[-1]['response']['output'] = [call]
+            del flow[1]['response']['object']
+            flow[1]['response']['output'] = [note]
+            for mode in ('stream', 'lookup', 'key-stream'):
+                wire = STOCK['BASE']['wire'](flow[:-1] if mode == 'lookup' else flow, 0)
+                for beta in (False, True):
+                    key = '/'.join((kind, 'native', 'progress', label, mode))
+                    rows[key + ('-beta' if beta else '')] = dict(
+                        sample, saved=json.dumps(flow[-1]['response']), mode=mode, beta=beta,
+                        wire=wire, last=6, expected='plain' if label == 'marker' else 'rejected')
     return rows
 
 
@@ -125,13 +148,23 @@ def main():
         'tools/serve_responses/stream_client.mjs', 'tools/serve_responses/stream_client.py']
     previous = STOCK['cases']()
     rows = cases(previous)
-    assert len(previous) == 640 and len(rows) == 384
+    assert len(previous) == 640 and len(rows) == 444
     path = HERE/'observations.json.gz'
     if len(sys.argv) > 1:
         work, sdk = map(Path, sys.argv[1:])
         path = collect(work, read(sdk), rows, previous, pins)
     observations = read(path)
     assert observations['previous'] == read(BASE/'observations.json.gz')['new']
+    first = read(HERE/'progress-first.json.gz')
+    assert first['old'] == observations['old'] and first['previous'] == observations['previous']
+    query = read(HERE/'query.json')['results']
+    assert len(query['new']) == len(query['old']) == 3
+    assert all(row['failed'] for row in query['old'].values())
+    assert all(not row['failed'] for row in query['new'].values())
+    assert len(query['mixed_first']) == len(query['mixed_final']) == 2
+    assert all(row['reads'] == 1 for row in query['mixed_first'].values())
+    assert all(row['reads'] == 0 and not row['operations'] for row in query['mixed_final'].values())
+    changes = 0
     for side, field in [('old', 'before'), ('new', 'expected')]:
         counts = Counter()
         assert set(observations[side]) == set(TAGS)
@@ -144,11 +177,19 @@ def main():
                     reads = [True, False] if mode == 'lookup' else [mode not in ('get', 'key-json')]
                     done = mode in ('stream', 'numeric') and state != 'rejected'
                     pos = 1 if mode in ('stream', 'lookup') else row['after']
+                    if '/progress/' in name and state == 'rejected':
+                        reads, pos = [True], None if mode == 'key-stream' else 0
                     expected = [reads, state, done, row['last'] if done else pos]
                     assert results[name] == expected, (side, tag, api, name, results[name], expected)
+                    if side == 'new':
+                        failed = tag.startswith('python-') and '/part-no-type/' in name
+                        prior = observations['old'][tag][api][name] if failed else expected
+                        assert first['new'][tag][api][name] == prior
+                        changes += failed
                     counts[state] += 1
-        assert counts == (dict(plain=3600, tool=240) if side == 'old' else dict(plain=1440, rejected=2400))
-    print('3840 paired SDK probes, 2400 conflicting dispatches stopped, 1440 allowed, 6400 unchanged.')
+        assert counts == (dict(plain=4200, tool=240) if side == 'old' else dict(plain=1560, rejected=2880))
+    assert changes == 96
+    print('4440 paired SDK probes, 2880 conflicting dispatches stopped, 1560 allowed, 6400 unchanged.')
 
 
 if __name__ == '__main__':

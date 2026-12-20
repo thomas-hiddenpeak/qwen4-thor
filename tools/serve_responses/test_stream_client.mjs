@@ -2005,6 +2005,43 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('a projected refusal cannot vanish before dispatch', async () => {
+  const { request, call, response, events } = callFixture();
+  const part = {type:'refusal', refusal:'Declined'};
+  const note = {type:'message', id:'m', role:'assistant', status:'completed', content:[part]};
+  const event = {output_index:1, content_index:0, item_id:'m'};
+  const terminal = {...events.at(-1), sequence_number:6};
+  for (const bad of [{refusal:'Declined'}, {type:'output_text',text:'OK',refusal:'Declined'}]) {
+    const row = {...event, type:'response.content_part.done', part:bad, sequence_number:5};
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([...events.slice(0,-1), row, terminal], {
+      request:{...request, stream:true}, cursor,
+    }), /refusal part type/);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [0,false]);
+  }
+  for (const body of [undefined, {...request, stream:false}]) {
+    for (const row of [{...event, type:'response.refusal.delta', delta:'D'},
+      {...event, type:'response.refusal.done', refusal:'Declined'},
+      {...event, type:'response.content_part.done', part},
+      {type:'response.output_item.done', output_index:1, item:note},
+      {type:'response.refusal.delta', delta:'D'}]) {
+      const prefix = [...events.slice(0,-1), {...row, sequence_number:5}];
+      for (const suffix of [[terminal], []]) {
+        const cursor = new ResponseStreamCursor();
+        await assert.rejects(readResponseTerminal([...prefix, ...suffix], {
+          request:body, cursor, retrieveStored:async () => response,
+        }), /projected refusal/i);
+        assert.deepEqual([cursor.sequence_number, cursor.terminal], [0,false]);
+      }
+    }
+    const agent = {agent_name:'child'};
+    const valid = {...response, output:[call, {...note, agent}]};
+    const row = {...event, type:'response.refusal.done', refusal:'Declined', sequence_number:5, agent};
+    assert.equal(await readResponseTerminal([...events.slice(0,-1), row, {...terminal,response:valid}],
+      {request:body}), valid);
+  }
+});
+
 test('new actions cannot reuse visible call IDs, even across a gap or a local reference', async () => {
   const { request, call, response, events } = callFixture();
   const prior = {...call, id:'prior'};

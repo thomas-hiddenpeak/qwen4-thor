@@ -335,6 +335,19 @@ def _message_phase(item, rid):
     return phase
 
 
+def _refusal_marker(part):
+    # With no discriminator the SDK may retain refusal only as a model extra.
+    return _field(part, 'type') == 'refusal' or _has_field(part, 'refusal')
+
+
+def _progress_marker(item):
+    # Legacy projections can carry a message marker, never a refusal.
+    parts = _field(item, 'content')
+    return (_field(item, 'type') in (None, 'message')
+            and not (_field(item, 'type') is None and _field(item, 'phase') is not None)
+            and (parts is None or isinstance(parts, list) and not any(map(_refusal_marker, parts))))
+
+
 def _check_context(resource, response_id, expected, *, snapshot=False, history=None):
     # Pending GETs may expose partial work. SSE lifecycle events precede it.
     if snapshot:
@@ -342,7 +355,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         if (_field(resource, 'q4t_audio') is not None or _wire_text(resource)
                 or (isinstance(items, list) and items and (
                     _progress_has(resource, 'created_at') or _field(resource, 'object') == 'response' or
-                    any(_field(i, 'type') not in (None, 'message') for i in items)))):
+                    not all(_progress_marker(i) for i in items)))):
             raise ResponseStreamProtocolError('Output in response progress event', response_id)
     # Older SDKs expose completed_at through model_extra but omit it from
     # model_fields_set. A raw dictionary's "model_extra" is ordinary data.
@@ -1370,7 +1383,7 @@ class _Messages:
         values = []
         for part in parts:
             family = _field(part, 'type')
-            if family not in ('output_text', 'refusal'):
+            if family not in ('output_text', 'refusal') or (family == 'output_text' and _refusal_marker(part)):
                 raise ResponseStreamProtocolError('Unexpected message part', rid)
             key = 'text' if family == 'output_text' else 'refusal'
             text = self._value(_field(part, key), rid)
@@ -1399,6 +1412,9 @@ class _Messages:
 
     def accept(self, kind, event, rid):
         item, part = _field(event, 'item'), _field(event, 'part')
+        if (kind in ('response.content_part.added', 'response.content_part.done')
+                and _refusal_marker(part) and _field(part, 'type') != 'refusal'):
+            raise ResponseStreamProtocolError('Invalid refusal part type', rid)
         if kind in ('response.output_item.added', 'response.output_item.done'):
             item_type = _field(item, 'type')
             if item_type not in ('message', 'reasoning'):
@@ -1556,7 +1572,22 @@ class _Messages:
 
 
 class _ProjectedAnnotations(_Messages):
-    """Check supplied citations even when the full message stream is unavailable."""
+    """Bind visible citations and refusals without requiring complete text."""
+
+    def __init__(self, suffix):
+        super().__init__(suffix)
+        self.refusals = {}
+
+    def _remember_refusal(self, index, position, owner, rid):
+        if (not _valid_sequence(index) or index >= 512 or not _valid_sequence(position)
+                or not _short_text(owner, 1024)):
+            # An unpositioned diagnostic must never authorize a tool.
+            self.refusals[None] = None
+            return
+        speaker = self.phases.get(index, (None, None))[1]
+        value = self._value(owner, rid), speaker
+        if self.refusals.setdefault((index, position), value) != value:
+            self.refusals[None] = None
 
     def _parts(self, parts, rid):
         if isinstance(parts, list):
@@ -1574,11 +1605,16 @@ class _ProjectedAnnotations(_Messages):
         if (_field(event, 'agent') is not None and
                 kind.startswith(('response.output_text.', 'response.refusal.', 'response.content_part.'))):
             self.remember_phase(index, dict(type='message', id=owner), rid, event)
+        if kind in ('response.refusal.delta', 'response.refusal.done'):
+            self._remember_refusal(index, position, owner, rid)
+            return True
         if kind == 'response.output_text.annotation.added':
             number = _field(event, 'annotation_index')
             ref = self._annotation(_field(event, 'annotation'), rid)
             pairs = [(position, number, ref)]
         elif kind in ('response.content_part.added', 'response.content_part.done'):
+            if _refusal_marker(_field(event, 'part')):
+                self._remember_refusal(index, position, owner, rid)
             pairs = ((position, n, ref) for _, refs in self._parts([_field(event, 'part')], rid)
                      for n, ref in enumerate(refs))
         elif kind in ('response.output_item.added', 'response.output_item.done'):
@@ -1586,6 +1622,11 @@ class _ProjectedAnnotations(_Messages):
             if _field(item, 'type') != 'message':
                 return False
             owner = _field(item, 'id')
+            content = _field(item, 'content')
+            if isinstance(content, list):
+                for p, part in enumerate(content):
+                    if _refusal_marker(part):
+                        self._remember_refusal(index, p, owner, rid)
             pairs = ((p, n, ref) for p, refs in self._parts(_field(item, 'content'), rid)
                      for n, ref in enumerate(refs))
         else:
@@ -1607,7 +1648,7 @@ class _ProjectedAnnotations(_Messages):
             if previous != value or (known and speaker and known != speaker):
                 raise ResponseStreamProtocolError('Conflicting projected citations', rid)
             self.rows[key] = value, known or speaker
-        return bool(self.rows or self.phases)
+        return bool(self.rows or self.phases or self.refusals)
 
     def verify(self, resource, rid, *, stored):
         if _field(resource, 'status') not in ('completed', 'incomplete') and not self.rows:
@@ -1616,6 +1657,16 @@ class _ProjectedAnnotations(_Messages):
         matched = 0
         items = output if isinstance(output, list) else ()
         handoff = _field(resource, 'status') == 'completed' and any(_awaits_client(item) for item in items)
+        if handoff:
+            if None in self.refusals:
+                raise ResponseStreamProtocolError('Unbound projected refusal', rid)
+            for (index, position), (owner, speaker) in self.refusals.items():
+                item = items[index] if index < len(items) else None
+                parts = _field(item, 'content')
+                if (_field(item, 'type') != 'message' or _field(item, 'id') != owner
+                        or self._speaker(item, rid) != speaker or not isinstance(parts, list)
+                        or position >= len(parts) or _field(parts[position], 'type') != 'refusal'):
+                    raise ResponseStreamProtocolError('Projected refusal lost or changed', rid)
         for i, item in enumerate(items):
             if (_field(item, 'type') == 'reasoning' and _field(resource, 'status') == 'completed'
                     and (handoff or any(_progress_has(item, k) for k in ('summary', 'encrypted_content', 'status', 'id')))):
@@ -4607,6 +4658,14 @@ def _check_projection(resource, rid):
         raise ResponseStreamProtocolError('Invalid output_text projection', rid)
 
 
+def _dispatch_answer(item, rid, structured):
+    """Only ordinary unphased text can introduce a tool without ending the turn."""
+    declined = any(map(_refusal_marker, _field(item, 'content')))
+    if declined and not _refused([item]):
+        raise ResponseStreamProtocolError('Invalid refusal with client action', rid)
+    return structured or declined or _field(item, 'phase') is not None
+
+
 def _verify_answer(resource, rid, fmt, calls):
     if _field(resource, 'status') != 'completed':
         return
@@ -4638,15 +4697,11 @@ def _verify_answer(resource, rid, fmt, calls):
         content = check._content(item, rid)
         if check._speaker(item, rid) in (None, 'root'):
             phase = _field(item, 'phase')
-            declined = any(tag == 'refusal' for tag, _, _ in content)
-            if pending and declined and not _refused([item]):
-                raise ResponseStreamProtocolError('Invalid refusal with client action', rid)
+            if pending and not _dispatch_answer(item, rid, structured):
+                continue
             if phase == 'commentary':
                 if parent is not None:
                     raise ResponseStreamProtocolError(f'Commentary after {label} answer', rid)
-                continue
-            # Plain tools can carry unphased explanatory text.
-            if not structured and not declined and phase is None:
                 continue
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
                 raise ResponseStreamProtocolError(f'Missing or ambiguous {label} response', rid)

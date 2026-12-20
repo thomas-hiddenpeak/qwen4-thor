@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`f2c2ce9d44ea`](evidence/serve-response-action-refusal-20261220/README.md) 在交出 Responses 工具前核对拒答与明确终答。
+当前独立包 [`547eb39869f8`](evidence/serve-response-action-refusal-20261220/README.md) 在交出 Responses 工具前核对拒答与明确终答。
 回退至 [`49cd3d552bcc`](evidence/serve-response-resume-input-20261220/README.md) 时，应用自行核对这些冲突。该版在续读前核对原输入、工具回填和生成选项。在途任务保留签发检查点的版本。
 沿用 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 的已存 Chat 正文检查，恢复时核对原请求是否允许省略正文。
 该包支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
@@ -436,6 +436,8 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 对[普通文本](evidence/serve-response-action-refusal-20261220/README.md)，无阶段或阶段为 `null` 的说明文字可以与工具同轮出现。
 主助手明确给出的 `final_answer` 或任意阶段的拒答均须核对。过程更新不能用来包装拒答。
 工具调用有冲突时，不执行、不确认终态，按上次确认位置和原始记录核实。子代理的拒答单独处理。
+进度快照不能夹带拒答。交给流读取器时传入含 `stream: true` 的原请求。旧式通知只能核对已见拒答的位置、
+消息和归属，无法核对完整正文或证明未收到的片段。不要只凭旧式通知执行工具。
 待办之间不能共用调用 ID。结果和审批的归属字段不能显式传入空串。工具结果和审批从首次出现起不得更换归属或内容。
 进度事件不能夹带工具。完整压缩流依次检查空开场、同一条目的压缩进度和非空结果。
 只查最终资源或从数字位置续读时，仍需保留本地已见记录，单靠后缀无法核对之前的事件。

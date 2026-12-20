@@ -207,6 +207,11 @@ actions are pending. An independent answer or refusal may follow a group
 of explicitly asynchronous calls. A child refusal belongs to that child.
 On a conflict, keep the last confirmed cursor and inspect the original
 operation before doing any work.
+Pass the original request with `stream: true` to check actual message
+contents. A lifecycle snapshot must not contain a refusal. A projected
+stream without that flag can bind a visible refusal to a message, speaker
+and part before tool handoff. It cannot verify the full text. Never
+authorize a tool solely from such a projection.
 
 An explicit phase seen on a message binds its index, ID and speaker until
 the terminal event or same-ID lookup, including a failed turn. A numeric

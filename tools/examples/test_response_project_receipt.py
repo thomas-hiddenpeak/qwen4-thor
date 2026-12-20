@@ -766,9 +766,10 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     lookup.responses, _recovery_client=helper, _response_api=None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
-        with patch.object(lookup.responses, "_message_phase", None):
-            with self.assertRaisesRegex(ValueError, "same source checkout"):
-                self.job().start(capabilities=self.caps)
+        for missing in ("_message_phase", "_dispatch_answer"):
+            with patch.object(lookup.responses, missing, None):
+                with self.assertRaisesRegex(ValueError, "same source checkout"):
+                    self.job().start(capabilities=self.caps)
         self.assertFalse(self.root.exists())
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
@@ -1104,6 +1105,17 @@ class ReleaseLookup(unittest.TestCase):
         self.assertEqual(body["previous_response_id"], "resp_one")
         self.assertEqual(body["input"][0]["call_id"], "call_1")
         self.assertEqual(json.loads(body["input"][0]["output"]), dict(publication_revision=27))
+
+    def test_manual_lookup_needs_a_reader_that_checks_conflicting_answers(self):
+        other = self.root.with_name("other")
+        with patch.object(lookup.responses, "_dispatch_answer", None):
+            with self.assertRaisesRegex(ValueError, "same source checkout"):
+                lookup.prepare(other, **self.options)
+            with self.assertRaisesRegex(ValueError, "same source checkout"):
+                self.dispatch()
+        self.assertFalse(other.exists())
+        self.assertFalse((self.root / "claim").exists())
+        self.read.assert_not_called()
 
     def test_reject_unapproved_tools_and_mismatched_resources(self):
         with self.assertRaises(ValueError):
