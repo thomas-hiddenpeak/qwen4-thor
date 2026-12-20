@@ -75,6 +75,28 @@ def cases():
             add(family+'/'+label,dict(async_case['body'],input=inputs),events,
                 'rejected' if label=='async' else 'both',before='both')
 
+    # Mutate only the application's copy while an SDK request is pending.
+    # The lookup callback path is application-owned and starts after GET.
+    for name, case in list(rows.items()):
+        family, label, mode = name.split('/')
+        if label in ('sealed','resolved') and case['mode'] != 'lookup':
+            rows[family+'/mutate-'+label+'/'+mode] = dict(case, mutate=True)
+
+    old = dict(type='local_shell_call', id='entry1', call_id='key1', status='completed',
+               action=dict(type='exec', command=['read'], env={}))
+    answer = dict(type='local_shell_call_output', id='out1', call_id='key1', output='ok', status='completed')
+    for label, item_id, target in [('id-key','entry2','entry1'), ('key-id','key1','key2'),
+                                   ('new','entry2','key2'), ('same','key2','key2')]:
+        body, flow = BASE['tool']('function')
+        body.update(input=[old,answer], tools=[dict(type='local_shell')])
+        del body['text']
+        item = dict(old, id=item_id, call_id=target)
+        opened = dict(item, status='in_progress', action=dict(type='exec', command=[], env={}))
+        flow[2:-1] = [dict(type='response.output_item.added', output_index=0, item=opened),
+                      dict(type='response.output_item.done', output_index=0, item=item)]
+        flow[-1]['response']['output'] = [item]
+        add('local/'+label,body,flow,'completed' if label in ('new','same') else 'rejected',before='completed')
+
     # Historical device business. Keep the sealed parent and returned
     # child ID as recorded, including the actual saved GET and SSE payload.
     http = json.loads(gzip.decompress(BASE['QUERY'].read_bytes()))

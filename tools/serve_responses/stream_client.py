@@ -175,6 +175,8 @@ def _tool_pin(request, rid, history, proposals):
             elif kind == 'shell_call_output':
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
                                 _field(item, 'caller'), _field(item, 'max_output_length'), _field(item, 'output')))
+            elif kind == 'local_shell_call_output' and _field(item, 'call_id') is None:
+                sources.append((kind, _field(item, 'id')))
             elif kind in _PROGRAM_TYPES:
                 # Program results may include complete video frames.
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
@@ -361,7 +363,7 @@ def _message_phase(item, rid):
     return phase
 
 
-def _check_context(resource, response_id, expected, *, snapshot=False, history=()):
+def _check_context(resource, response_id, expected, *, snapshot=False, history=None):
     # Pending GETs may expose partial work. SSE lifecycle events precede it.
     if snapshot:
         items = _field(resource, 'output')
@@ -397,6 +399,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=(
         check_items = (snapshot or completed) and (
             _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
         results, outstanding = set(), set()
+        owners, aliases = history if history is not None else ((), ())
+        local_aliases = set(aliases)
         compacted = False
         for item in output:
             kind = _field(item, 'type')
@@ -427,8 +431,15 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=(
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
-                    if call in history:
+                    if call in owners:
                         raise ResponseStreamProtocolError('Client call ID already in history', response_id)
+                    if kind == 'local_shell_call':
+                        identifier = _field(item, 'id')
+                        # LocalShellHistory registers both at once. A single
+                        # command may use the same value for both identifiers.
+                        if (not isinstance(identifier, str) or identifier in local_aliases or call in local_aliases):
+                            raise ResponseStreamProtocolError('Repeated local shell identity', response_id)
+                        local_aliases.update((identifier, call))
                     outstanding.add(call)
             identifier = _field(item, 'id')
             if (kind in ('message', 'reasoning') and _progress_has(item, 'id')
@@ -3190,17 +3201,23 @@ def _tool_inputs(inputs, history, rid):
 
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
-    owners = set()
+    owners, local_aliases = set(), set()
 
     def remember(key):
         if isinstance(key, str) and key:
             owners.add(key)
 
     if not isinstance(inputs, (tuple, list)):
-        return owners
+        return owners, local_aliases
     for item in inputs:
         kind = _field(item, 'type')
         remember(_field(item, 'call_id'))
+        if kind in ('local_shell_call', 'local_shell_call_output'):
+            alias = _field(item, 'call_id')
+            if isinstance(alias, str):
+                local_aliases.add(alias)
+            if (kind == 'local_shell_call' or alias is None) and isinstance(_field(item, 'id'), str):
+                local_aliases.add(_field(item, 'id'))
         if kind == 'mcp_approval_request':
             remember(_field(item, 'id'))
         if kind in ('mcp_approval_response', 'mcp_call'):
@@ -3210,7 +3227,7 @@ def _historical_owners(inputs):
         caller = _field(item, 'caller')
         if _field(caller, 'type') == 'program':
             remember(_field(caller, 'caller_id'))
-    return owners
+    return owners, local_aliases
 
 
 class _Catalog:
@@ -4721,7 +4738,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
                      structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
-    _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else ())
+    _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else None)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')
     dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES or _managed_prefix(t) for t in output)
@@ -5505,12 +5522,17 @@ def _response_api(client, response_id, beta, options):
     return lookup.responses
 
 
+def _stored_checks(original, response_id, tool_history, approvals):
+    """Freeze local evidence before either an SDK request or event iteration."""
+    return dict(request=original, response_id=response_id, tool_history=deepcopy(tool_history),
+                mcp_approval_requests=deepcopy(approvals))
+
+
 def recover_stored_response(client, request, *, key, capabilities, multi_agent=False, beta=False,
                             response_id=None, tool_history=None, mcp_approval_requests=None):
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = dict(request=original, response_id=response_id, tool_history=tool_history,
-                  mcp_approval_requests=mcp_approval_requests)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
     reply = _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         with reply as events:
@@ -5524,8 +5546,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
                                         response_id=None, tool_history=None, mcp_approval_requests=None):
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
-    checks = dict(request=original, response_id=response_id, tool_history=tool_history,
-                  mcp_approval_requests=mcp_approval_requests)
+    checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
     reply = await _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         async with reply as events:
@@ -6664,8 +6685,7 @@ def _known_response(request, response_id, multi_agent, tool_history, approvals):
     options = {}
     if multi_agent:
         options['extra_headers'] = {'OpenAI-Beta': 'responses_multi_agent=v1'}
-    checks = dict(request=original, response_id=response_id,
-                  tool_history=deepcopy(tool_history), mcp_approval_requests=deepcopy(approvals))
+    checks = _stored_checks(original, response_id, tool_history, approvals)
     return options, checks
 
 

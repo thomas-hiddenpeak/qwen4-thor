@@ -75,7 +75,7 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-call-history-20261220/README.md) `35fd6d35cce4` 会核对当前动作与可见历史的调用 ID。
+**当前独立客户端**　[新包](evidence/serve-call-history-20261220/README.md) `cc4162a9b158` 会核对当前动作与可见历史的调用 ID。
 回退到 [`0665e2462fe0`](evidence/serve-structured-dispatch-20261220/README.md) 时应用自行核对跨轮调用键。该版仍检查结构化终态、待处理动作和其他输出。
 回退到 [`7de5ebd670d9`](evidence/serve-compact-replay-20261220/README.md) 时应用自行核对整批输出。以上各版均在 Node 续接前拒绝带内部状态的自定义调用和结果。
 回退到 [`2529b55afa00`](evidence/serve-node-compact-history-20261220/README.md) 时另查自定义工具的内部状态。该版可核对网页图片与旧式命令。

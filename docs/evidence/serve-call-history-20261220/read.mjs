@@ -14,7 +14,8 @@ const capabilities = {responses:{creation_receipt:{
   lookup_value:true, recovery:'retrieve_original_resource_or_stream',
   missing_receipt:'stored_write_outcome_unknown'}}};
 for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
-  const { rid, body, saved, beta, mode, history:toolHistory } = row;
+  const { rid, body, saved, beta, mode } = row;
+  const toolHistory = structuredClone(row.history);
   let { after, wire } = row;
   let reads = [];
   const sdk = new OpenAI({ baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture', maxRetries: 0,
@@ -35,6 +36,10 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
       if (stream && after !== null) query.starting_after = String(after);
       assert.deepEqual([...u.searchParams].sort(), Object.entries(query).sort());
       reads.push(stream);
+      if (row.mutate) {
+        const items = toolHistory.referenced_items ?? toolHistory.sealed_prefix.items;
+        for (const item of items) item.call_id = 'different';
+      }
       return new Response(stream ? wire : saved, { headers: {
         'content-type': stream ? 'text/event-stream' : 'application/json' } });
     } });
@@ -63,7 +68,11 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
     state = value.status;
     const options = { request:body, toolHistory };
     const calls = reader.responseClientCalls(value, options);
-    const text = reader.responseStructuredText(value, options);
+    if (name.startsWith('local/')) {
+      assert.equal(calls.length,0);
+      assert.equal(value.output[0].type,'local_shell_call');
+    }
+    const text = name.startsWith('local/') ? null : reader.responseStructuredText(value, options);
     if (text != null) {
       assert.equal(text, '{"revision": 792}');
       state = 'answer';

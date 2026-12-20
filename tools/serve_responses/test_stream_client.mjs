@@ -1849,6 +1849,24 @@ function actions() {
   return { patch, local, request, response };
 }
 
+test('local shell reserves both aliases without reserving unrelated item IDs', () => {
+  const { local, patch, request, response } = actions();
+  const result = {type:'local_shell_call_output',id:'result',call_id:local.call_id,output:'ok'};
+  const original = {...request,input:[local,result]};
+  const fresh = {...local,id:'entry',call_id:'next'};
+  for (const change of [{id:local.id}, {id:local.call_id}, {call_id:local.id}, {call_id:local.call_id}]) {
+    const next = {...fresh,...change};
+    assert.throws(() => readResponseResource(response(next), {request:original}), ResponseStreamProtocolError);
+    assert.throws(() => readResponseResource(response(local,next), {request}), ResponseStreamProtocolError);
+  }
+  const legacy = {...request,input:[{type:result.type,id:local.id,output:'ok'}]};
+  assert.throws(() => readResponseResource(response({...fresh,call_id:local.id}), {request:legacy}), /local shell/);
+  for (const item of [fresh,{...fresh,id:fresh.call_id},{...fresh,call_id:result.id},{...patch,call_id:local.id}]) {
+    const value = response(item);
+    assert.equal(readResponseResource(value,{request:original}),value);
+  }
+});
+
 test('mixed direct actions share request limits and unique identities', () => {
   const { patch, local, request, response } = actions();
   const result = response(patch, local);
@@ -4216,6 +4234,24 @@ test('MCP approval requests are local options for stored history', () => {
   }
   assert.throws(() => readResponseResource(response, { request,
     mcpApprovalRequests: [{ ...proposal, server_label: 'other' }] }), ResponseStreamProtocolError);
+});
+
+test('a marked lookup keeps the local MCP proposal from before the SDK request', async () => {
+  const { decision, proposal, call, response } = approvalFixture();
+  const body = {previous_response_id:'prev',input:[decision]};
+  for (const matching of [true,false]) {
+    const local = {...proposal};
+    const saved = {...response,id:'resp_mcp',previous_response_id:'prev',store:true,metadata:{},background:false,
+      output:[matching ? call : {...call,arguments:'{"line":2}'}]};
+    const client = {responses:{create: async request => {
+      assert.deepEqual(request,{...body,q4t_replay_only:true});
+      local.arguments = '{"line":2}';
+      return saved;
+    }}};
+    const pending = recoverStoredResponse(client, body, {...lookup,mcpApprovalRequests:[local]});
+    if (matching) assert.equal(await pending,saved);
+    else await assert.rejects(pending,ResponseStreamProtocolError);
+  }
 });
 
 test('MCP approval snapshots survive mutation and reject a bad prefix before GET', async () => {

@@ -1,5 +1,6 @@
 """Read the SDK stream and optional same-ID diagnostic from an in-memory transport."""
 import asyncio
+from copy import deepcopy
 import json
 from pathlib import Path
 import sys
@@ -40,6 +41,10 @@ async def run(sync):
         assert sorted(req.url.params.multi_items()) == sorted(query.items())
         assert len(reads) == (1 if not stream and mode == 'lookup' else 0)
         reads.append(stream)
+        if row.get('mutate'):
+            items = history['referenced_items'] if 'referenced_items' in history else history['sealed_prefix']['items']
+            for item in items:
+                item['call_id'] = 'different'
         return httpx.Response(200, content=row['wire' if stream else 'saved'].encode(),
                               headers={'content-type': 'text/event-stream' if stream else 'application/json'})
 
@@ -53,7 +58,7 @@ async def run(sync):
             cursor = reader.ResponseStreamCursor(rid, after)
             body, mode, beta = row['body'], row['mode'], row['beta']
             extra = {'beta':'true'} if beta else {}
-            history = row['history']
+            history = deepcopy(row['history'])
             options = dict(cursor=cursor, request=body, tool_history=history, retrieve_stored=lambda response_id:
                            client.responses.retrieve(response_id, extra_query=extra))
             reads = []
@@ -83,7 +88,11 @@ async def run(sync):
                 assert value.id == rid
                 state = value.status
                 calls = reader.response_client_calls(value, request=body, tool_history=history)
-                text = reader.response_structured_text(value, request=body, tool_history=history)
+                if name.startswith('local/'):
+                    assert not calls and value.output[0].type == 'local_shell_call'
+                    text = None
+                else:
+                    text = reader.response_structured_text(value, request=body, tool_history=history)
                 if text is not None:
                     assert text == '{"revision": 792}', name
                     state = 'answer'
