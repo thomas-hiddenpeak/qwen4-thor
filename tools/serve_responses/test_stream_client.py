@@ -1142,6 +1142,74 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                                          extra_headers={'OpenAI-Beta': 'responses_multi_agent=v1'})
             client.with_options.return_value.responses.create.assert_not_called()
 
+    async def test_recovery_checks_tool_defaults_before_returning_a_pending_id(self):
+        from unittest.mock import Mock, AsyncMock
+        options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        base = dict(id='resp_pending',object='response',status='queued',store=True,background=True,
+                    metadata={},output=[],created_at=1,tool_choice='auto',parallel_tool_calls=True,
+                    max_tool_calls=None)
+        for original in ({},dict(max_tool_calls=None,parallel_tool_calls=None)):
+            body = dict(input='Q',background=True,**original)
+            for change in ({},dict(tool_choice='none'),dict(max_tool_calls=1),dict(parallel_tool_calls=False)):
+                for sync in (False,True):
+                    client = Mock()
+                    send = (Mock if sync else AsyncMock)(return_value=dict(base,**change))
+                    client.with_options.return_value.responses.create = send
+                    error = ResponseStreamProtocolError if change else ResponsePending
+                    with self.subTest(sync=sync,original=original,change=change), self.assertRaises(error) as caught:
+                        if sync:
+                            recover_stored_response(client,body,**options)
+                        else:
+                            await recover_stored_response_async(client,body,**options)
+                    self.assertEqual(caught.exception.response_id,None if change else base['id'])
+                    self.assertEqual(send.call_count,1)
+
+    def test_resume_tool_default_conflict_preserves_the_last_confirmed_position(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        body = dict(input='Q', stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', background=False,
+                    store=True, metadata={}, output=[])
+        cursor = ResponseStreamCursor(base['id'])
+        opening = dict(type='response.created', sequence_number=0, response=base)
+        end = dict(type='response.completed', sequence_number=1,
+                   response=dict(base, status='completed', tool_choice='auto'))
+        bad = dict(end, response=dict(end['response'], tool_choice='none'))
+        get.side_effect = [nullcontext([opening, bad]), nullcontext([end])]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'tool choice'):
+            resume_stored_response(client, body, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+        self.assertIs(resume_stored_response(client, body, cursor=cursor), end['response'])
+        self.assertTrue(cursor.terminal)
+        get.assert_called_with(base['id'], stream=True, starting_after=0)
+
+    def test_tool_defaults_allow_inherited_prompt_settings_and_sparse_notifications(self):
+        from unittest.mock import Mock
+        base = dict(id='resp_a',object='response',status='in_progress',store=True,background=False,
+                    metadata={},output=[])
+        prompt = dict(id='pmpt_test',version='2')
+        client = Mock()
+        def check(request,snapshot,acceptable):
+            client.with_options.return_value.responses.retrieve.return_value = snapshot
+            with self.assertRaises(ResponsePending if acceptable else ResponseStreamProtocolError):
+                retrieve_stored_response(client,request,response_id=base['id'])
+        check(dict(input='Q'),base,True)
+        check(dict(input='Q'),dict(base,parallel_tool_calls=False),False)
+        inherited = dict(base,created_at=1,prompt=prompt,tool_choice='none',parallel_tool_calls=False,max_tool_calls=2)
+        check(dict(prompt=prompt),inherited,True)
+        check(dict(prompt=prompt,parallel_tool_calls=None),inherited,False)
+        check(dict(prompt=prompt,max_tool_calls=None),inherited,False)
+        full = dict(base,created_at=1,tool_choice='auto',parallel_tool_calls=True,max_tool_calls=None)
+        for field in ('tool_choice','parallel_tool_calls','max_tool_calls'):
+            missing = full.copy()
+            del missing[field]
+            check(dict(input='Q'),missing,False)
+        with self.assertRaises(ResponseStreamProtocolError):
+            retrieve_stored_response(None,dict(input='Q',tool_choice=None),response_id=base['id'])
+
     async def test_pending_id_requires_original_operation(self):
         from unittest.mock import AsyncMock, Mock
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))

@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) 时，先检查主助手所有阶段的拒答，再提取结构化答案。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) 时，自行核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) | 检查主助手所有阶段的拒答，再提取结构化答案。 |
 | [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) | 仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。 |
 | [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) | 自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。 |
 | [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) | 逐项比对带审批的续答原文、执行结果和目标服务。 |
@@ -575,6 +576,12 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 需要确认写入归属时查原回执。参见[工具发现历史与变化回放](evidence/serve-conversation-pages-20261220/README.md)。
 
 ### Responses 的 beta 恢复与断点续读
+
+用[独立包 `8ee39d70d590`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
+未指定注册提示时，省略 `tool_choice` 代表 `auto`，不能传 `null`。
+`parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
+若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
+遇到 `ResponseStreamProtocolError` 时，保留已确认的 ID、游标与原键。核对原始记录后从该游标续读，勿重新创建或执行工具。
 
 [实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、
 核验过的独立包和 rev794 主服务的私有实例。拿到 HTTP 头后未读到创建正文时，使用原键查回。

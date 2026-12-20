@@ -458,6 +458,14 @@ Pass the known response ID as well when retrieving an existing resource.
 A mismatched terminal leaves the cursor before that terminal. Resume with
 the original request and the same response ID.
 
+For [stored recovery](../../docs/evidence/serve-response-tool-defaults-20261221/README.md),
+pass the entire original creation body. With no registered prompt, omitted
+`tool_choice` means `auto`. Do not send a null choice. Omitted or null
+`parallel_tool_calls` and `max_tool_calls` echo as true and null respectively.
+A registered prompt can supply omitted settings. Conflicting snapshots
+stop recovery before a polling ID, tool or answer is returned. Generic
+readers accept partial options and cannot infer omitted settings.
+
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect
 to retain the last verified progress state. On a numbered suffix, supply

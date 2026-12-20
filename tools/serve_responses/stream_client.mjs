@@ -143,15 +143,35 @@ function searchDeclarations(tools, id) {
     ? [[i, toolDigest(tool, id)]] : []);
 }
 
-function toolPolicy(request, id, cursor, history, proposals) {
-  const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit } = request;
+function toolCallLimit({max_tool_calls: limit}, id) {
+  if (limit != null && (!Number.isInteger(limit) || limit < 1 || limit > 2147483647)) {
+    throw new ResponseStreamProtocolError('Invalid native tool call limit', id);
+  }
+  return limit;
+}
+
+function toolSettings(request, id, stored = false) {
+  // Partial readers do not have the full request. A registered prompt
+  // can supply omitted settings even on a complete stored lookup.
+  const defaults = stored && request.prompt == null;
+  const {tool_choice: choice = defaults ? 'auto' : undefined} = request;
+  if (choice === null) throw new ResponseStreamProtocolError('Invalid null tool choice', id);
+  const parallel = request.parallel_tool_calls ??
+    (defaults || request.parallel_tool_calls === null ? true : undefined);
   if (parallel != null && typeof parallel !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid parallel tool setting', id);
   }
+  const limit = toolCallLimit(request, id);
   // ResponsesExecution and the wire projector use a required singleton
   // for these explicit choices. Keep the original shape pinned on resume.
   const projected = ['local_shell', 'web_search', 'web_search_2025_08_26'].includes(choice?.type)
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
+  return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
+    stored, checkLimit: defaults || limit !== undefined};
+}
+
+function toolPolicy(request, id, cursor, history, proposals) {
+  const settings = toolSettings(request, id);
   let pin;
   if (cursor) {
     pin = toolPin(request, id, history, proposals);
@@ -162,21 +182,30 @@ function toolPolicy(request, id, cursor, history, proposals) {
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
   const searches = clientTools ? searchDeclarations(request.tools, id) : [];
-  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools, searches };
+  return { ...settings, pin, clientTools, searches };
 }
 
-function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools, searches }) {
+function checkToolSettings(resource, id, {choice, parallel, limit, stored, checkLimit}) {
   const native = Object.hasOwn(resource, 'created_at');
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
     throw new ResponseStreamProtocolError('Response tool choice differs from request', id);
   }
-  // Only native snapshots carry the execution settings reliably. The
-  // original limits are enforced on actual calls independently of echo.
-  if (native && ((parallel != null && resource.parallel_tool_calls !== parallel) ||
-      (limit != null && resource.max_tool_calls !== limit))) {
+  // Item-only readers can apply a stricter local budget than the projection.
+  // Stored readers instead have the complete original submission.
+  if (!native && !stored) return native;
+  if ((parallel != null && (native || Object.hasOwn(resource, 'parallel_tool_calls')) &&
+          resource.parallel_tool_calls !== parallel) ||
+      (checkLimit && (native || Object.hasOwn(resource, 'max_tool_calls')) &&
+          resource.max_tool_calls !== limit)) {
     throw new ResponseStreamProtocolError('Response tool limits differ from request', id);
   }
+  return native;
+}
+
+function checkToolPolicy(resource, id, policy) {
+  const native = checkToolSettings(resource, id, policy);
+  const {clientTools, searches} = policy;
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
   if (clientTools && (Object.hasOwn(resource, 'tools') || (native && (clientTools.length || searches.length)))) {
@@ -3183,10 +3212,7 @@ class Catalog {
     }
     this.blocked = false;
     this.pending = [];
-    const limit = request.max_tool_calls;
-    if (limit != null && (!Number.isInteger(limit) || limit < 1 || limit > 2147483647)) {
-      throw new ResponseStreamProtocolError('Invalid native tool call limit', id);
-    }
+    const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     if (Array.isArray(input)) this.history(input, id);
     // Sealed programs can continue without redeclaring their MCP servers.
@@ -5077,12 +5103,13 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
   // Only a cursor that skipped output or lacks prefix history can start mid-item.
   const suffix = sawOutput || progress === 'resumed';
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
-  let lookup;
+  let lookup, lookupTools;
   if (retrieveStored != null && request?.stream === true && request.background === true) {
     // Snapshot only the binding fields before advancing a mutable SDK iterator.
     const { background, store, metadata } = request;
     lookup = { background, store, metadata: metadataRecord(metadata) ? { ...metadata } : metadata };
     for (const name of generationSettings) lookup[name] = request[name];
+    lookupTools = toolSettings(request, responseId, true);
   }
   const messages = request?.stream === true
     ? new Messages(suffix, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(suffix);
@@ -5175,7 +5202,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
     const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
-    if (lookup) checkRecoveryBinding(resource, lookup, responseId);
+    if (lookup) checkRecoveryBinding(resource, lookup, responseId, lookupTools);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
   // A broken connection or rejected receipt must leave the terminal replayable.
@@ -5195,10 +5222,11 @@ export class ResponsePending extends Error {
   }
 }
 
-function checkRecoveryBinding(resource, original, responseId) {
+function checkRecoveryBinding(resource, original, responseId, tools) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
   checkOperation(resource, operationSettings(original, responseId, true), responseId, true);
+  checkToolSettings(resource, responseId, tools ?? toolSettings(original, responseId, true));
   checkGenerationSettings(resource, original, responseId);
 }
 
@@ -5223,6 +5251,7 @@ function storedRequest(request, responseId) {
     throw new ResponseStreamProtocolError('Expected the original stored JSON body', responseId);
   }
   inferenceSettings(request, responseId);
+  toolSettings(request, responseId, true);
   return structuredClone(request);
 }
 

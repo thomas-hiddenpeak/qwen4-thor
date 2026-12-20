@@ -1,0 +1,43 @@
+{
+  "level": 1,
+  "scope": "Responses stored tool settings before pending ID, tool dispatch and structured answers. In-memory SDK JSON, SSE, recovery, beta and project lookup. No inference or storage changes.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "56529f3dbcc5610d118717c696a96f9ccf881c59f159e659f79ebcf3e551fe0b",
+    "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
+    "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-structured-dispatch-20261220/read.mjs": "b95ca3398b74ca9b356a89820d196fc68954e46537e8015884a354f6244a8854",
+    "docs/evidence/serve-structured-dispatch-20261220/read.py": "777ab31337711336896db6be068294f83f55b6d567a9a1675afd55ed64f6a3ce",
+    "docs/evidence/serve-structured-refusal-20261221/readback.json": "308380c4ded5cdf7f2940f59371b01d83cd895ea91c849e8fbd1fd77e73395d1",
+    "src/server/prompt_registry.cpp": "49bb58d64be20aa0d3545e6bdea3fcbc0a3ea1fcbdd846c885a0cbef60be9c3d",
+    "src/server/prompt_template.cpp": "32ef7a60296c0718e6a37a1fb641e05c5aa43e163308caa33b04044b538d9d69",
+    "src/server/responses_execution.cpp": "954771c0b4fa51866ef926c90263beb96d0f5477abfb28858bccb6564743ff99",
+    "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
+    "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "6d76ee5e2b874b975ce6e0cce170f116644a495d613402ba9a44bde43e37344c",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "34ab3744896a5e5f4c2ad20e6207b2607678bedcfc6a7f78495cd29fa0d556e6",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_receipt.mjs": "c223007c855b25c1fc7e86392b42c1be17f17498e9a906e9124432abf2da4f28",
+    "tools/examples/js/response_project_store.py": "2de4b3c979171ab1d1a66b8e642455782b7e4b8708a4a3b1f2a942020cfb9d35",
+    "tools/examples/js/test_response_project_receipt.mjs": "021b788c29b0164b9b0295df5d85dbe8b33318eb39f71109e423fc60323d50e7",
+    "tools/examples/response_project_receipt.py": "5afcb27ea59b4e272e0d314066328ce48e94fd5fb875e60bc8be80b9da26fff4",
+    "tools/examples/test_response_project_receipt.py": "beb7addb8fb2da58399b8eda8b41d03f84f7562910594022dc72646ef9e037d2",
+    "tools/serve_responses/README.md": "0e8fb9c7b3104b1eaa34a8bebdfd5dc7cace0de7cbd21e9985197fc89b576f93",
+    "tools/serve_responses/stream_client.d.mts": "694bee80ff406cb88837e5ad6b49b452576083b6f010949a3dca3e93d3eee008",
+    "tools/serve_responses/stream_client.mjs": "3eafa2a9f292fef37b67aefd369a7fd5843d2fe9a0873b9fc1720dbdd11c7278",
+    "tools/serve_responses/stream_client.py": "2cbcbacaa3435940572d0ccdafa60d6f78b4b577de826d1bbc9ab95702c668c5",
+    "tools/serve_responses/test_stream_client.mjs": "a35679281d4fa482a97fea031a27cf111fd5067d6783bead9985c1de1ab13f23",
+    "tools/serve_responses/test_stream_client.py": "b0e0d8819f78db3049b5f76765973d7e166c69962fb372074241e03acca84a2f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-response-tool-defaults-20261221/README.md": "4de4e7382e379e3325d857279ed4829b0a40de9c5f65dba3032eb6a028bc1d23",
+    "docs/evidence/serve-response-tool-defaults-20261221/cases.py": "7bc7129496f7a8e264f98ad7b0ac2e55bf366583117c846f632cdd752d5e8c27",
+    "docs/evidence/serve-response-tool-defaults-20261221/observations.json.gz": "e9d8bd25694036c3874bb8053f6f120980507836b25fd9db37330fa9c4dae72e",
+    "docs/evidence/serve-response-tool-defaults-20261221/readback.json": "ca6d08f21a8d234001bde705862ee2566673e2726ccafe195e5c21d47dfb87d7",
+    "docs/evidence/serve-response-tool-defaults-20261221/verify.py": "3753e4a1d3363c594c343200a30e88686a855b02d123d8140594432d1d38861e"
+  },
+  "verify": "docs/evidence/serve-response-tool-defaults-20261221/verify.py"
+}
