@@ -66,7 +66,7 @@
 ## 已核验的源码与独立客户端
 
 **两轮项目查询**　用[本轮 Chat 示例](evidence/serve-chat-answer-proof-20261220/README.md)配合 rev794 和同版源码客户端。
-回答断线后只查原操作。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
+回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 

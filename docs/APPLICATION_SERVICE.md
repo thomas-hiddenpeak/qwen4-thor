@@ -767,7 +767,11 @@ job = ChatReleaseLookup(
 proof = (job.resume if recovering else job.start)(capabilities=caps)
 ```
 
-新操作使用 `chat-release-v3`。工具轮为 SSE，回答轮为 JSON。首次完整回答即使发行号错误也会留下摘要。
+新操作使用 `chat-release-v3`。工具轮为 SSE，回答轮为 JSON。
+[发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
+若返回拒答字符串（含空串），示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
+旧版已经结案的凭据无法补证当时没有拒答。需要复查时请核实首份原始回答。
+首次完整回答即使发行号错误也会留下摘要。
 再次查回的回答有变化时抛出 `UnresolvedRead`，不可换键重发或再次读取资料。
 请保留整个私有目录，包括 `answer-history`、`answer-tip` 和可能存在的 `answer-tip.next`。
 首次中断发生在回答正文到达前时，允许查回。已有 `final` 时在本地复核凭据，不再发出 Chat 请求。

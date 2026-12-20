@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#993 Chat 查询回答](evidence/serve-chat-answer-proof-20261220/README.md)用完整源码配合 rev794。客户端中断两次后查回 794，资料只读一次。保留新版目录。下一步核对可释放空间和部署依赖。
+* [#995 Chat 拒答检查](evidence/serve-chat-lookup-refusal-20261220/README.md) 发行号与拒答同时返回时，项目查询保留未决。升级前保存的凭据需用原回答核对拒答。下一步复核部署与长稳条件。
+* [#993 Chat 查询回答](evidence/serve-chat-answer-proof-20261220/README.md)用完整源码配合 rev794。客户端中断两次后查回 794，资料只读一次。
 * [#991 独立包 2f7e96524458](evidence/serve-implicit-targets-20261220/README.md) 核对同页先后多项函数结果的目标、父程序和重复键。回退 `cc4162a9b158` 时应用自行核对。
 * [#989 跨轮检查](evidence/serve-call-history-20261220/README.md) 绑定查询前的历史及审批原件，拒绝可见历史中的重复调用键或本地命令别名。
 * [#986、#987 终态检查](evidence/serve-structured-dispatch-20261220/README.md) 同步待办不能与结构化最终答复同时交出，首帧归属和压缩阶段均须匹配。

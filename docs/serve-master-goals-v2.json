@@ -40964,6 +40964,16 @@
       "evidence": "evidence/serve-audio-refusal-citations-20261220/change-validation.json",
       "installed": false
     },
+    "project_chat_lookup_refusal": {
+      "level": 1,
+      "state": "accepted_source_example",
+      "issue": 995,
+      "tasks": ["A01", "A07", "A12", "Q01"],
+      "scope": "Refusal strings prevent accepting the release number on a new or recovered answer. Earlier local receipts retain their original verdict.",
+      "evidence": "evidence/serve-chat-lookup-refusal-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_chat_answer_proof": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",

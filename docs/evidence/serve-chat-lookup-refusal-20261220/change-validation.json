@@ -1,0 +1,25 @@
+{
+  "level": 1,
+  "scope": "Chat example answer verdict for refusal strings on a correct number. Recorded transport only. No change to persistence or SDK.",
+  "inputs": {
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "8749def44225b3081b0098fa2a55d80bed766757713f85ee7ad62dfefd37bb20",
+    "tools/examples/test_response_project_receipt.py": "5e75f532518f47052e38d069365ea3c489f2fc95f541e6fc39bc5acf3f9ffb65",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/serve_responses/stream_client.py": "1db11a082b9898b84e7b48a052001df1e193b748d261a552c7b82564e449ab10",
+    "docs/APPLICATION_SERVICE.md": "6d444739d2e80346e99830664ee62c023683f7417ff653fa1b2e73a3610d3250",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/evidence/serve-chat-answer-proof-20261220/change-validation.json": "8810e0867af352648cac1f2a1291dab9e826c7cbba014db0c4aa549a048136aa"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-lookup-refusal-20261220/README.md": "19ae28d3bca55f8f279fff27e8f756553a1a0ae153ab5cb6e13669fa2fad91b3",
+    "docs/evidence/serve-chat-lookup-refusal-20261220/matrix.json": "fc62edfc822d676dc33531dff7e44cdd04454b864b03dfdc7460e6025339f9f7",
+    "docs/evidence/serve-chat-lookup-refusal-20261220/verify.py": "4ff56c556aba4a7985d35df62c463ce81e52abc3bfc8bc5f4cabfef010a96efc"
+  },
+  "verify": "docs/evidence/serve-chat-lookup-refusal-20261220/verify.py"
+}
