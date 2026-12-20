@@ -2067,8 +2067,8 @@ def _assistant_reference(message):
     return message
 
 
-def _project_saved_history(history):
-    """Normalize a private copy of prior replies or already projected inputs."""
+def _check_saved_history(history, *, stored_input=False):
+    """Validate without losing fields that distinguish a saved request."""
     for message in history:
         if not isinstance(message, dict):
             continue
@@ -2083,9 +2083,21 @@ def _project_saved_history(history):
             if isinstance(audio, dict) and set(audio) == {"id"}:
                 _audio_identity("id", audio["id"])
             else:
+                require(not stored_input, "invalid stored audio reference")
                 # Never turn a partial/corrupt response into a usable reference.
                 _audio_message(audio)
-        _assistant_reference(message)
+
+
+def _project_saved_history(history):
+    """Normalize a private copy of prior replies or already projected inputs."""
+    _check_saved_history(history)
+    return _project_assistants(history)
+
+
+def _project_assistants(history):
+    for message in history:
+        if isinstance(message, dict) and message.get("role") == "assistant":
+            _assistant_reference(message)
     return history
 
 
@@ -2486,7 +2498,7 @@ def _check_history_options(page_size, expected_count, shrink_on_pressure):
     require(type(shrink_on_pressure) is bool, "shrink_on_pressure must be boolean")
 
 
-def _stored_turn_inputs(request, count):
+def _stored_turn_inputs(request, count, expected_history_id=None):
     """Pin the caller's inputs before the first callback, matching the stored projection."""
     require(isinstance(request, dict), "expected the original stored Chat request")
     if "prompt" in request:
@@ -2496,7 +2508,10 @@ def _stored_turn_inputs(request, count):
     elif "messages" in request:
         source = request["messages"]
     else:
-        return None  # Receipt-only callers can still bind by a previously observed history ID.
+        # A fresh detail and all its pages can belong to a replacement
+        # created under the same completion ID before our first GET.
+        require(expected_history_id is not None, "stored Chat needs original input or history ID")
+        return None
     require(isinstance(source, list) and 1 <= len(source) <= 4096 and
             (count is None or len(source) == count), "invalid stored Chat input count")
     # Use the same bounded, lossless JSON representation as a submitted request.
@@ -2524,7 +2539,8 @@ def _stored_turn_inputs(request, count):
             # PublicStoredMessage synthesizes this field from refusal parts.
             if parts and msg.get("refusal") in (None, "".join(parts)):
                 msg.pop("refusal", None)
-    return _project_saved_history(messages)
+    _check_saved_history(messages, stored_input=True)
+    return messages
 
 
 def _valid_history_id(value):
@@ -2648,16 +2664,19 @@ class _StoredMessages:
             require(self.file_sources <= 32, "too many stored file sources")
             require(self.audio_parts <= 8, "too many stored audio parts")
             require(self.visual_items <= 8, "too many stored visual items")
-            _project_saved_history([msg])
+            _check_saved_history([msg], stored_input=True)
             self.messages.append(msg)
         self.more, self.after = page["has_more"], page["last_id"]
         require(not self.more or len(self.messages) < (self.expected or 4096), "unexpected next page")
 
-    def finish(self):
+    def finish(self, inputs=None):
         require(not self.more and (self.expected is None or len(self.messages) == self.expected),
                 "incomplete stored Chat history")
         _check_stored_turns(self.messages)
-        return self.messages
+        # Compare the reversible storage projection first. Preparing a new
+        # turn can erase nulls and empty legacy call lists.
+        require(inputs is None or same_json_value(inputs, self.messages), "stored Chat input mismatch")
+        return _project_assistants(self.messages)
 
 
 def restore_stored_messages(completion_id, pages, *, expected_count=None):
@@ -2948,14 +2967,13 @@ class ChatClient:
         """Return a matching answer and input history, or fail without exposing a partial turn."""
         deadline = time.monotonic() + (self.timeout or DEFAULT_REQUEST_TIMEOUT_MS / 1000)
         _check_history_options(page_size, expected_count, shrink_on_pressure)
-        inputs = _stored_turn_inputs(request, expected_count)
+        inputs = _stored_turn_inputs(request, expected_count, expected_history_id)
         if inputs is not None:
             expected_count = len(inputs)
         result, tag = self._stored_completion(completion_id, request, preserve_tool_arguments,
                                               received_sse, expected_history_id, deadline=deadline)
         messages = self._stored_messages(completion_id, page_size, expected_count, shrink_on_pressure,
-                                         True, tag, deadline)
-        require(inputs is None or same_json_value(inputs, messages), "stored Chat input mismatch")
+                                         True, tag, deadline, inputs)
         return dict(completion=result, messages=messages, history_id=tag)
 
     def _stored_completion(self, completion_id, request, preserve_tool_arguments, received_sse,
@@ -3008,7 +3026,7 @@ class ChatClient:
                                      require_history_id, expected_history_id, deadline)
 
     def _stored_messages(self, completion_id, page_size, expected_count, shrink_on_pressure,
-                         require_history_id, expected_history_id, deadline):
+                         require_history_id, expected_history_id, deadline, inputs=None):
         history = _StoredMessages(completion_id, expected_count, require_history_id=require_history_id,
                                   expected_history_id=expected_history_id)
         _check_history_options(page_size, expected_count, shrink_on_pressure)
@@ -3053,7 +3071,7 @@ class ChatClient:
                 # before making copies of potentially nested tool arguments.
                 dump_json(page, max_bytes=MAX_RESPONSE_BYTES)
                 history.add(page, page_size)
-        return history.finish()
+        return history.finish(inputs)
 
     def capabilities(self, *, model="qwen3.8-flash-next", protocol_sha256=None,
                      template_sha256=None):

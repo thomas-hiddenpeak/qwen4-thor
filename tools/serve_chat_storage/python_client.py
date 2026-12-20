@@ -283,7 +283,7 @@ def restore_stored_history(client, completion_id, *, validator, expected_count=N
     return _sync_history(reader, validator)
 
 
-def _sync_history(reader, validator, deadline=None):
+def _sync_history(reader, validator, deadline=None, inputs=None):
     completion_id, expected_count = reader.history.completion_id, reader.history.expected
     while reader.history.more:
         try:
@@ -295,7 +295,7 @@ def _sync_history(reader, validator, deadline=None):
             raise
         reader.add(page, size)
         del page
-    return reader.history.finish()
+    return reader.history.finish(inputs)
 
 
 async def restore_stored_history_async(client, completion_id, *, validator,
@@ -307,7 +307,7 @@ async def restore_stored_history_async(client, completion_id, *, validator,
     return await _async_history(reader, validator)
 
 
-async def _async_history(reader, validator, deadline=None):
+async def _async_history(reader, validator, deadline=None, inputs=None):
     completion_id, expected_count = reader.history.completion_id, reader.history.expected
     while reader.history.more:
         try:
@@ -319,7 +319,7 @@ async def _async_history(reader, validator, deadline=None):
             raise
         reader.add(page, size)
         del page
-    return reader.history.finish()
+    return reader.history.finish(inputs)
 
 
 def _request_timeout(client, deadline):
@@ -356,7 +356,7 @@ class _StoredTurn:
                 request.get('request_id', completion_id) != completion_id):
             raise ValueError('expected the original stored Chat request')
         chat.validate_model_id(request.get('model'))
-        self.inputs = chat._stored_turn_inputs(request, expected_count)
+        self.inputs = chat._stored_turn_inputs(request, expected_count, expected_history_id)
         self.body = chat._pin_receipt(request)
         self.received = chat._received_stream(received_sse, self.body, completion_id)
         self.expected_count = len(self.inputs) if self.inputs is not None else expected_count
@@ -399,8 +399,6 @@ class _StoredTurn:
                               self.shrink, True, self.tag, from_turn=True)
 
     def finish(self, messages):
-        if self.inputs is not None and not chat.same_json_value(self.inputs, messages):
-            raise ValueError('stored Chat input mismatch')
         time_left(self.deadline)
         return dict(completion=self.completion, messages=messages, history_id=self.tag)
 
@@ -417,7 +415,7 @@ def restore_stored_turn(client, completion_id, request, *, validator, page_size=
         turn.bind(response.http_response)
         for chunk in response.iter_bytes(chunk_size=64 * 1024):
             turn.append(chunk)
-    return turn.finish(_sync_history(turn.pages(), validator, turn.deadline))
+    return turn.finish(_sync_history(turn.pages(), validator, turn.deadline, turn.inputs))
 
 
 async def restore_stored_turn_async(client, completion_id, request, *, validator, page_size=100,
@@ -433,4 +431,4 @@ async def restore_stored_turn_async(client, completion_id, request, *, validator
             turn.bind(response.http_response)
             async for chunk in response.iter_bytes(chunk_size=64 * 1024):
                 turn.append(chunk)
-        return turn.finish(await _async_history(turn.pages(), validator, turn.deadline))
+        return turn.finish(await _async_history(turn.pages(), validator, turn.deadline, turn.inputs))

@@ -19,6 +19,15 @@
 ## 从已存 Chat 恢复输入历史
 
 用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。
+使用请求构造器时，保存构造后实际发送的 `messages`。独立包 [73d5328861a9](evidence/serve-chat-stored-turn-wire-20261221/README.md)
+和同版 Python SDK 助手先核对原件，再生成续答消息。保留 `tool_calls` 的缺省、null 和空数组差别，
+推理字段的空别名也须与原件一致。发送历史语音时只保留音频 ID。
+
+如果原请求中已找不到 `messages` 和 `prompt`，请传入事先保存的 `expected_history_id` 或 `expectedHistoryId`。
+只有完成 ID 或消息数量时，整轮恢复会在首次 GET 前停止。可单独查看详情和消息页，先核实归属再处理工具。
+同一输入可能生成不同答案，建议总是同时保存创建时的历史标识。
+
+检查正文时也要保留显式空值。
 例如旧式 `{"role":"function","name":"read","content":null}` 明确返回空结果，去掉 `content` 会丢失必填字段。
 [独立包 5bad7f73ba83](evidence/serve-chat-stored-presence-20261220/README.md) 会在发出 GET 前拒绝这类缺失。
 遇到错误应找回原始请求和历史标识。不得猜测补值、重发请求或执行尚未核对的工具。
