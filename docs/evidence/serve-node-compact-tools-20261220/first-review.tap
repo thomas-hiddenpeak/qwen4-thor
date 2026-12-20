@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: compact metadata matches message roles, local commands, discovery and image policies
+not ok 1 - compact metadata matches message roles, local commands, discovery and image policies
+  ---
+  duration_ms: 29.148029
+  type: 'test'
+  location: 'tools/serve_responses/test_stream_client.mjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   'user phase',
+    +   'developer phase',
+    +   'orphan local',
+    +   'repeated local',
+    +   'unfinished local',
+    +   'unfinished local result',
+    +   'local alias',
+    +   'wrong target',
+    +   'skipped search',
+    +   'image empty',
+    +   'unresolved policy',
+    +   'unexpected policy'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'user phase'
+    1: 'developer phase'
+    2: 'orphan local'
+    3: 'repeated local'
+    4: 'unfinished local'
+    5: 'unfinished local result'
+    6: 'local alias'
+    7: 'wrong target'
+    8: 'skipped search'
+    9: 'image empty'
+    10: 'unresolved policy'
+    11: 'unexpected policy'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://tools/serve_responses/test_stream_client.mjs:98:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: compact only forwards numbers with an unchanged decimal value
+not ok 2 - compact only forwards numbers with an unchanged decimal value
+  ---
+  duration_ms: 3.875424
+  type: 'test'
+  location: 'tools/serve_responses/test_stream_client.mjs:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   '2.00000000000000001',
+    +   '9007199254740993',
+    +   '1e-390',
+    +   '1e390',
+    +   '-0.10000000000000001'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '2.00000000000000001'
+    1: '9007199254740993'
+    2: '1e-390'
+    3: '1e390'
+    4: '-0.10000000000000001'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://tools/serve_responses/test_stream_client.mjs:121:10)
+    async Test.run (node:internal/test_runner/test:1332:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 116.45155

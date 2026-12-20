@@ -1,0 +1,35 @@
+{
+  "level": 1,
+  "scope": "L1 Node standard and beta Responses compact reader. In-memory official SDK and TypeScript, retained service responses. No live model or device change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "c4a80d562a3aaf68143085df68a21e9ea3d70919b1e774e00f5ae6a6747259b0",
+    "tools/serve_responses/stream_client.mjs": "db6f964d7fe2a7ea479570b14cd079c45e7760bbd543f19f199270e7f282b686",
+    "tools/serve_responses/stream_client.py": "347db9e38aeffce1e6ed786747fda507bd29cf954e9f081c13aad3a182cf91c1",
+    "tools/serve_responses/test_stream_client.mjs": "e8640384a0e63a1d4c8f5da56e1966700e9a6d23f4c5f663411eff8c96a3596a",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "docs/SERVE_ACCESS.md": "184e11ccda1d1581af022e7a87c4efdbf88d2706b8d07b813f9e2567c9c0c1a1",
+    "docs/evidence/serve-sse-wire-20261220/readback.json": "91f9de879bd1542279ddb603f4f6dc39ba8803dfba2a14f20c309cc56a9629cd",
+    "docs/evidence/serve-sdk-routes-20261126/compact-six-sdk-wire-20261130.json": "21a3da7e98450313368dc1e1afff50a7b84e0a86b4c9e5f099bc7fe8a13e16d2",
+    "docs/evidence/serve-compact-tools-20261220/cases.py": "aff89f60fa1a7c71ee5d19c6b122a51e846616090f9adc6849222cdcaab75411",
+    "docs/evidence/serve-compact-retained-20261220/https.json.gz": "ebb03a13c0d54c6faeb82fefdf632efd7d2806360229f7a6f7688e5f0e59849b",
+    "docs/evidence/serve-compact-retained-20261220/owned-https.json.gz": "fec056655498890f6321f9a1a33d9e9c0bd1739e7664d9498b9494e3c23e2b34",
+    "docs/evidence/serve-compact-retained-20261220/parent-https.json.gz": "2d235dbf3a60e8d6e56f34cada4e3b598ec11a148cc1673cf650cd60d721fc26"
+  },
+  "artifacts": {
+    "docs/evidence/serve-node-compact-tools-20261220/README.md": "3a29bd0a651b6038e4dbc216f6dd8377f792845fdc91723827b3938db96bfd2c",
+    "docs/evidence/serve-node-compact-tools-20261220/cases.py": "a1eb505017178e526af668f91083ebc53c3edea2152317746fa6aea0fa8b723a",
+    "docs/evidence/serve-node-compact-tools-20261220/client.mts": "013968a6d4cce6df9a25f7e16dff268f9a0181074a92fa6b321138702b1ae412",
+    "docs/evidence/serve-node-compact-tools-20261220/first-review.tap": "7ff1432a1fba346c3dc37da7b1b6c7af70c4c135d8234f4bbde368404c3794c3",
+    "docs/evidence/serve-node-compact-tools-20261220/initial.mts": "d1c684a37a77c9b1e1e49e9907429aade214247d937fcd52fb29aacd257cfb85",
+    "docs/evidence/serve-node-compact-tools-20261220/observations.json.gz": "40c60a0f09269002aa1c2c9939020b456e8a4c29293e51ef58a7281ff986def0",
+    "docs/evidence/serve-node-compact-tools-20261220/probe.mjs": "3408b9cce569e65b9af9c43bf17bd0190903a242e520d65dfe0030e6bf978aad",
+    "docs/evidence/serve-node-compact-tools-20261220/readback.json": "a5bbf5f7fdcc6c6073e179f071e8d466c8ec2188afbb9eb57c25b6b03998eb30",
+    "docs/evidence/serve-node-compact-tools-20261220/verify.py": "8e6db73b5801ddff80a3a54cbf586fd19b6cebf5aa24438dc998640d08da0171"
+  },
+  "verify": "docs/evidence/serve-node-compact-tools-20261220/verify.py"
+}

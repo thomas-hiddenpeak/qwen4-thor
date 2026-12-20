@@ -229,6 +229,55 @@ export function recoverStoredResponse<R extends Resource = Resource>(
   },
 ): Promise<R & ResponseReviewUsage & ResponseSpeech & { object: 'response'; store: true }>;
 
+type CompactState = 'completed' | 'in_progress' | 'incomplete';
+type CompactInputPart =
+  | { type: 'input_text'; text: string }
+  | { type: 'input_image'; detail: 'auto' | 'low' | 'high' | 'original';
+      image_url?: string | null; file_id?: string | null }
+  | { type: 'input_file'; file_id?: string | null; file_url?: string; file_data?: string; filename?: string };
+type CompactOutputPart = { type: 'output_text'; text: string } | { type: 'refusal'; refusal: string };
+type CompactCall = { call_id: string; caller?: Caller | null };
+
+/** Retained inputs and generated items in original order, with the SDK's existing program shapes. */
+export type CompactWindowItem = { id: string } & (
+  | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null;
+      content: CompactInputPart[] }
+  | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
+      content: CompactInputPart[] | CompactOutputPart[] }
+  | (CompactCall & { type: 'function_call'; status: CompactState; name: string; arguments: string; namespace?: string })
+  | (CompactCall & { type: 'custom_tool_call'; status?: CompactState; name: string; input: string; namespace?: string })
+  | (CompactCall & { type: 'function_call_output'; status: CompactState; output: string | CompactInputPart[] })
+  | (CompactCall & { type: 'custom_tool_call_output'; status?: CompactState; output: string | CompactInputPart[] })
+  | (CompactCall & { type: 'shell_call' | 'shell_call_output' | 'apply_patch_call' | 'apply_patch_call_output' })
+  | { type: 'local_shell_call'; call_id: string; status: 'completed' }
+  | { type: 'local_shell_call_output'; call_id: string; output: string; status?: 'completed' | null }
+  | ProgramItem
+  | { type: 'additional_tools'; role: 'developer'; tools: unknown[] }
+  | { type: 'tool_search_call'; execution: 'client' | 'server'; call_id: string | null; status: CompactState; arguments: unknown }
+  | { type: 'tool_search_output'; execution: 'client' | 'server'; call_id: string | null; status: CompactState; tools: unknown[] }
+  | { type: 'compaction'; encrypted_content: string }
+  | { type: 'code_interpreter_call' | 'computer_call' | 'computer_call_output' | 'configuration_update'
+      | 'file_search_call' | 'image_generation_call'
+      | 'mcp_approval_request' | 'mcp_approval_response' | 'mcp_call' | 'mcp_list_tools' | 'reasoning' | 'web_search_call' }
+);
+
+export interface CompactWindow {
+  id: string;
+  object: 'response.compaction';
+  created_at: number;
+  image?: { context_compression: 'enabled' | 'disabled' };
+  output: CompactWindowItem[];
+  usage: {
+    input_tokens: number; output_tokens: number; total_tokens: number;
+    input_tokens_details: { cached_tokens: number; cache_write_tokens?: number };
+    output_tokens_details: { reasoning_tokens: number };
+  };
+}
+
+/** Pass the pending SDK request directly so HTTP status, headers and body can be checked. */
+export function readCompactWindow(
+  request: PromiseLike<unknown> & { asResponse(): PromiseLike<unknown> },
+): Promise<CompactWindow>;
 interface StoredWriteClient {
   post(path: string, options: {
     headers: Record<string, string>; maxRetries: number; signal?: AbortSignal;

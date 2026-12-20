@@ -4,7 +4,9 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `23f93f8babc8` 的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+当前独立包 `4dd3b90b4dec` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+回退到 `23f93f8babc8` 后请保留原上下文，或另取配套的 Node 模块和类型声明。
+这两版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，
@@ -16,10 +18,10 @@ UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额
 回答流异常时保留操作目录，示例会按已确认的 ID 或原键恢复，避免重复查询项目记录。
 
 回退到 `5a8b05d4b931` 后另查流式事件原文。更早的 `c0d51522cae4` 还需另查 HTTP 状态、媒体类型、分段标记和 JSON 原文。
-以上三包在[六版 SDK](evidence/serve-recovery-identity-20261220/README.md)
-上交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
+以上四包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
+交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
 原操作的状态，不要直接重发。调用方原客户端的认证刷新策略不变。SDK 内部接口变化后需复验。
-使用更早的 `c4c7f2924e38` 时用静态 API Key，工作负载身份可能重发。以上四版均可在
+使用更早的 `c4c7f2924e38` 时用静态 API Key，工作负载身份可能重发。以上五版均可在
 [会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件，均在[工具发现后中断](#托管检索或执行已返回后发生中断)时核对原声明、调用与结果。
 沿用 `abf5ea204622` 的[命令和补丁原件核对](#会话追加查回与原结果)。
 保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
@@ -1172,7 +1174,11 @@ rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有
 覆盖标准和 beta 压缩、带图函数结果、自定义工具文件、程序及搜索。使用 rev794 时需要单独取源码。
 自定义工具回合改取 [#976 的服务和配套 Python 模块](evidence/serve-compact-retained-20261220/README.md)。
 标准和 beta 均已验证文件保留及真实续答。回填用 `to_dict()` 保留状态字段的缺省。
-rev794 仍可能拒绝该历史，请沿用原上下文。Node 官方基础调用仍按下方记录使用。
+rev794 仍可能拒绝该历史，请沿用原上下文。
+Node 6.34.0 和 7.47.0 的 `CompactedResponse.output` 不能表达保留的用户消息。用
+[`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)接收尚未等待的标准或 beta 请求。
+[两版对照](evidence/serve-node-compact-tools-20261220/README.md)在内存中核对窗口和续接正文。使用静态项目密钥，
+调用方负责关闭重试和跳转。读取器没有重发权限，也不会替待定工具作执行决定。
 
 独立 Responses 压缩可以通过标准入口或带 `?beta=true` 的 Beta 入口调用。将返回的 `output` 按原顺序作为同一客户下一次请求的 `input`，六版 SDK 都能读回发行号。较旧 SDK 缺少资源方法时，回执记录实际使用的公开 HTTP 方法。 [六版实机回执](evidence/serve-sdk-routes-20261126/compact-six-sdk-20261130.json)
 
