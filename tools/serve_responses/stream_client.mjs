@@ -4672,6 +4672,43 @@ export function responseToolOutputs(resource, results, options) {
   return items;
 }
 
+/** Verify a saved tool-only write locally. Return a private copy in the
+ * original submission order, which is part of the server's receipt key. */
+export function verifiedResponseToolSubmission(resource, results, submitted, options) {
+  const { request, responseId: id, conversationId } = options ?? {};
+  const invalid = () => { throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id); };
+  let body;
+  try {
+    if (!object(submitted) || !storedToolJson(submitted)) invalid();
+    body = conversationId == null ? storedRequest(submitted, id) : structuredClone(submitted);
+  } catch { invalid(); }
+  const outputs = responseToolOutputs(resource, results, options);
+  const owner = value => typeof value === 'string' ? value : value?.id;
+  let rows, conversation = conversationId;
+  if (conversation != null) {
+    rows = body.items;
+    if (!keys(body, ['items']) || !Array.isArray(rows) || rows.length > 20) invalid();
+  } else {
+    rows = body.input;
+    if (!Array.isArray(rows) || Object.hasOwn(body, 'items')) invalid();
+    if (body.previous_response_id != null) {
+      if (body.previous_response_id !== id || body.conversation != null) invalid();
+    } else {
+      conversation = owner(body.conversation);
+      if (conversation == null) invalid();
+    }
+  }
+  if (conversation != null && (!shortText(conversation, 128) || /[^A-Za-z0-9_-]/.test(conversation) ||
+      conversation !== owner(request.conversation) || conversation !== resource.conversation?.id)) invalid();
+  const pending = new Map(outputs.map(row => [row.call_id, row]));
+  for (const row of rows) {
+    if (!pending.has(row?.call_id) || !isDeepStrictEqual(row, pending.get(row.call_id))) invalid();
+    pending.delete(row.call_id);
+  }
+  if (pending.size) invalid();
+  return body;
+}
+
 function validSequence(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }

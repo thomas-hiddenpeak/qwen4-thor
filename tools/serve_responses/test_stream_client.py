@@ -11,7 +11,8 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
-    response_structured_text, response_tool_outputs, recover_stored_response, recover_stored_response_async,
+    response_structured_text, response_tool_outputs, verified_response_tool_submission,
+    recover_stored_response, recover_stored_response_async,
     recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
     resume_stored_response, resume_stored_response_async,
@@ -3961,6 +3962,40 @@ class ToolOutputTests(unittest.TestCase):
 
     def build(self, results, **options):
         return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
+
+    def test_receipt_identity_keeps_original_submission_order(self):
+        results = dict(one=' 1 ', two='book')
+        one, two = self.build(results)
+        def check(body, **options):
+            return verified_response_tool_submission(self.reply, results, body, request=self.request,
+                                                     response_id='r', **options)
+        body = dict(input=[two, one], previous_response_id='r', stream=True, metadata=dict(turn='next'))
+        copy = check(body)
+        self.assertEqual(copy, body)
+        copy['input'][0]['output'] = 'other'
+        self.assertEqual(two['output'], 'book')
+        for bad in [
+            dict(body, previous_response_id='another'), dict(body, conversation='c'),
+            dict(body, store=False), dict(body, input=[one,one]), dict(body, input=[one]),
+            dict(body, input=[two,dict(one,output='1')]), dict(body, input=[two,dict(one,type=two['type'])]),
+            dict(body, input=[one,dict(two,caller=dict(type='program', caller_id='p'))]),
+            dict(body, input=[two,dict(one,call_id=[])]),dict(body,q4t_replay_only=True)
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(ResponseStreamProtocolError):
+                check(bad)
+        append = dict(items=[two, one])
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(append, conversation_id='c')
+        self.request['conversation'] = self.reply['conversation'] = dict(id='c')
+        history = dict(inherited=dict(conversation='c', items=[]))
+        self.assertEqual(check(append, conversation_id='c', tool_history=history),append)
+        for bad in [dict(append, extra_body={}), dict(items=[one]), body]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(bad, conversation_id='c', tool_history=history)
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(append, conversation_id='other', tool_history=history)
+        follow = dict(input=[two, one], conversation='c')
+        self.assertEqual(check(follow, tool_history=history), follow)
 
     def test_inherited_replacement_is_bound_to_the_original_history(self):
         self.reply['output'] = [self.function]

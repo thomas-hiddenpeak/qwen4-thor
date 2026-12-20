@@ -214,15 +214,32 @@ export type ResponseToolOutput = ({ type: 'function_call_output' } | { type: 'cu
   caller?: Extract<Caller, { type: 'program' }>;
 };
 
+export type ResponseToolOutputOptions = ResponseReadOptions & {
+  request: object; responseId: string; confirmedCallIds?: readonly string[];
+};
+
 /** Assemble new items in call order from the original request and completed
  * response. Confirm earlier items only from verified writes for this response. */
 export function responseToolOutputs(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
-  options: ResponseReadOptions & {
-    request: object; responseId: string; confirmedCallIds?: readonly string[];
-  },
+  options: ResponseToolOutputOptions,
 ): ResponseToolOutput[];
+
+/** Validate an original tool-only submission before receipt lookup.
+ * Pass the destination conversation ID for an append. Does not perform I/O. */
+export function verifiedResponseToolSubmission<T extends { items: readonly unknown[] }>(
+  resource: Resource & { output: readonly Tagged[] },
+  results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
+  submitted: T,
+  options: ResponseToolOutputOptions & { conversationId: string },
+): T;
+export function verifiedResponseToolSubmission<T extends { input: readonly unknown[] }>(
+  resource: Resource & { output: readonly Tagged[] },
+  results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
+  submitted: T,
+  options: ResponseToolOutputOptions & { conversationId?: never },
+): T;
 
 /** With request.stream set to true, keep visible messages replayable until their received text is verified. */
 export function readResponseTerminal<R extends Resource>(

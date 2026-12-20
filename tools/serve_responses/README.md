@@ -811,7 +811,7 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Build tool outputs
 
-Use [the standalone client](../../docs/evidence/serve-tool-wire-decimal-20261221/README.md)
+Use [the standalone client](../../docs/evidence/serve-tool-followup-recovery-20261221/README.md)
 with the original request, a completed resource, its saved ID and your local
 execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
 Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
@@ -851,6 +851,23 @@ can publish a replacement before a program from the same batch starts with
 the old declaration. If the output schema is ambiguous, reconcile the
 program's original contract separately. Managed results and settled program
 children cannot be answered again.
+
+### Reconcile a tool write
+
+Save the original path, selector, identity, key, body and local execution
+ledger before the first write. If the acknowledgement is lost, use
+`verified_response_tool_submission` or `verifiedResponseToolSubmission`
+with the original calling response, results, saved body and builder options.
+For a conversation items append also pass the original `conversation_id`
+or `conversationId`. For a follow-up use the saved `previous_response_id`
+or the original conversation in the body.
+
+These helpers only check tool-only writes against the calls, results and
+parent. They return a copy in submitted order. Rebuilding in call order can
+change the operation. Check the rest of the request and authorization
+against trusted records. Use [one lookup](../../docs/SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)
+or read the known response ID. Reconcile mixed inputs separately.
+Never repeat the write or rerun a tool to recover a lost acknowledgement.
 
 ### Program calls and results
 
