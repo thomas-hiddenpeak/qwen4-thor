@@ -45,6 +45,11 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 其他错误时直接抛出。不会自动从头读取失效游标。Node 可传 `signal` 取消。
 遍历会保留已见 ID，不能保证跨请求快照。旧包 rev794 未提供此错误码。
 
+### beta 删除与向量搜索后断线
+
+应用可按[原 ID 查询可见性或活动时间](SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)。
+404 不代表成功删除。活动时间也不能证明搜索已执行。使用新版单次写入助手以避免 Node 分页入口重发。
+
 ### 取消确认丢失后的任务查询
 
 Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态查询](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)。

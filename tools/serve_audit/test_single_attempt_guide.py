@@ -51,6 +51,28 @@ class SingleAttemptGuideTests(unittest.TestCase):
             self.assertEqual(row['next_step'], 'read_visibility')
             self.assertEqual(row['cancelled_status'], '')
 
+    def test_newer_reads_preserve_the_route_and_the_original_evidence(self):
+        evidence = Counter()
+        caveats = []
+        for row in self.rows:
+            if row['prior_dispatch_caveat']:
+                self.assertEqual(row['target'], guide.STORE + '/search')
+                caveats.append(row['sdk'])
+            if row['get_target']:
+                evidence[row['read_pair_evidence']] += row['offline_read_pairs']
+                self.assertEqual(row['original_result_receipt'], 'no')
+            else:
+                self.assertEqual((row['read_pair_evidence'], row['offline_read_pairs']), ('', 0))
+        self.assertEqual(evidence, {guide.CANCEL_READ: 860, guide.OTHER_READ: 460})
+        self.assertCountEqual(caveats, ['node-6.34.0', 'node-7.47.0'])
+
+    def test_read_pairs_require_matching_routes_and_complete_unique_coverage(self):
+        cancel, other = map(guide.read_pairs, (guide.CANCEL_READ, guide.OTHER_READ))
+        for changed in (other[:-1], other + [other[0]], [dict(other[0], get_target='wrong'), *other[1:]],
+                        [dict(other[0], observed_access='wrong'), *other[1:]]):
+            with self.assertRaises(ValueError):
+                guide.with_reads(deepcopy(self.rows), {guide.CANCEL_READ: cancel, guide.OTHER_READ: changed})
+
     def test_repeated_search_can_extend_retention_even_without_hits(self):
         store = '/v1/vector_stores/{vector_store_id}'
         rows = guide.select(self.rows, method='POST', path=store + '/search')

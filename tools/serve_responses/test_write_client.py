@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
+    read_vector_activity, read_vector_activity_async,
     recover_batch_write, recover_batch_write_async, single_write_client,
 )
 
@@ -23,6 +24,42 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class VectorActivityRead(unittest.IsolatedAsyncioTestCase):
+    target = '/v1/vector_stores/vs_fixture/search'
+
+    async def test_exact_target_and_rows(self):
+        for target in (None, '/v1/vector_stores/vs_a', self.target + '?key=value', self.target + '\n',
+                       self.target.replace('vs_fixture', 'vs_'), self.target.replace('vs_', 'vs_a%2f'),
+                       self.target.replace('vs_fixture', 'vs_' + 'a'*126), 'https://invalid' + self.target):
+            with self.assertRaisesRegex(ValueError, 'original'):
+                await read_vector_activity_async(None, target)
+        row = dict(id='vs_fixture', object='vector_store', created_at=10, last_active_at=12,
+                   expires_at=None, status='completed', name='unrelated')
+        for days in (None, 1, 365):
+            if days:
+                row.update(expires_after=dict(anchor='last_active_at', days=days),
+                           expires_at=12 + days*86400, status='expired')
+            expected = {k: row[k] for k in ('id', 'status', 'last_active_at', 'expires_at')}
+            get = AsyncMock(return_value=response(row))
+            self.assertEqual(await read_vector_activity_async(client(get=get)[0], self.target), expected)
+            get.assert_awaited_once_with('/vector_stores/vs_fixture', cast_to=object, options=dict(
+                headers={'OpenAI-Beta': 'assistants=v2', 'X-Stainless-Raw-Response': 'true'},
+                max_retries=0, follow_redirects=False))
+        for change in (dict(id='vs_other'), dict(object='other'), dict(status='queued'),
+                       dict(expires_after=None), dict(expires_at=3), dict(last_active_at=9),
+                       dict(last_active_at=True), dict(expires_after={'days': 365})):
+            get = Mock(return_value=response(dict(row, **change)))
+            with self.assertRaises(ValueError):
+                read_vector_activity(client(get=get)[0], self.target)
+            get.assert_called_once()
+
+    async def test_one_failed_read(self):
+        get = AsyncMock(side_effect=TimeoutError('lost'))
+        with self.assertRaises(TimeoutError):
+            await read_vector_activity_async(client(get=get)[0], self.target)
+        get.assert_awaited_once()
 
 
 class CancellationRead(unittest.IsolatedAsyncioTestCase):

@@ -5,6 +5,11 @@ function betaWrite(method, path, query) {
     method === 'POST' && /^\/responses(?:\/compact|\/input_tokens|\/resp_[A-Za-z0-9_-]{1,123}\/cancel)?\?beta=true$/.test(path);
 }
 
+function noAuthReplay(client, opts) {
+  if (client._workloadIdentityAuth == null) return opts;
+  return {...opts, __metadata:{...opts.__metadata, workloadIdentityTokenRefreshed:true}};
+}
+
 function singleRequestClient(client) {
   const scoped = client.withOptions({maxRetries: 0});
   if (scoped === client || typeof scoped.request !== 'function' ||
@@ -20,9 +25,7 @@ function singleRequestClient(client) {
   // original request metadata and the caller's authentication settings.
   if (scoped._workloadIdentityAuth != null) {
     const request = scoped.request.bind(scoped);
-    scoped.request = input => request(Promise.resolve(input).then(opts => ({
-      ...opts, __metadata:{...opts.__metadata, workloadIdentityTokenRefreshed:true},
-    })), 0);
+    scoped.request = input => request(Promise.resolve(input).then(opts => noAuthReplay(scoped, opts)), 0);
   }
   return scoped;
 }
@@ -39,12 +42,12 @@ export function singleWriteClient(client) {
     throw new TypeError('Configure options before creating a single-write client');
   };
   let used = false;
-  scoped.request = options => {
+  const guard = options => {
     const reused = used;
     used = true;
     // SDK options may be a promise (including multipart preparation). Return
     // the original APIPromise so callers retain asResponse() and withResponse().
-    const guarded = Promise.resolve(options).then(opts => {
+    return Promise.resolve(options).then(opts => {
       if (reused) throw new TypeError('Single-write client already used');
       const method = String(opts.method).toUpperCase();
       if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
@@ -58,8 +61,15 @@ export function singleWriteClient(client) {
       checkFetchOptions(opts.fetchOptions);
       return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
     });
-    return request(guarded, 0);
   };
+  scoped.request = options => request(guard(options), 0);
+  // Vector search is a POST routed through the SDK's page API. This
+  // entry calls makeRequest directly, bypassing the normal request hook.
+  if (typeof scoped.requestAPIList === 'function') {
+    const list = scoped.requestAPIList.bind(scoped);
+    scoped.requestAPIList = (page, options) =>
+      list(page, guard(options).then(opts => noAuthReplay(scoped, opts)));
+  }
   return scoped;
 }
 
@@ -261,4 +271,26 @@ export async function readCancellationStatus(client, target, {signal} = {}) {
     return {id, object, status, state};
   }
   throw new TypeError('Expected the original /v1 cancellation target');
+}
+
+/** Read current activity once. Never repeat a search or infer who last touched the store. */
+export async function readVectorActivity(client, target, {signal} = {}) {
+  const match = typeof target === 'string' &&
+    /^\/v1\/vector_stores\/(vs_[A-Za-z0-9_-]{1,125})\/search$/.exec(target);
+  if (!match) throw new TypeError('Expected the original /v1 vector search target');
+  const path = target.slice(3, -'/search'.length);
+  const data = await readObject(client, path, {'OpenAI-Beta':'assistants=v2'}, signal);
+  const {id, status, created_at, last_active_at, expires_at, expires_after:policy} = data;
+  if (data.object !== 'vector_store' || id !== match[1] ||
+      !['in_progress','completed','expired'].includes(status) ||
+      !count(created_at) || !created_at || !count(last_active_at) || last_active_at < created_at ||
+      !Object.hasOwn(data, 'expires_at')) throw new TypeError('Unexpected vector store activity');
+  if (policy == null) {
+    if (expires_at !== null || status === 'expired') throw new TypeError('Unexpected vector store expiry');
+  } else if (!record(policy) || Object.keys(policy).length !== 2 || policy.anchor !== 'last_active_at' ||
+             !count(policy.days, 365) || !policy.days || !count(expires_at) ||
+             expires_at !== last_active_at + 86400 * policy.days) {
+    throw new TypeError('Unexpected vector store expiry policy');
+  }
+  return {id, status, last_active_at, expires_at};
 }

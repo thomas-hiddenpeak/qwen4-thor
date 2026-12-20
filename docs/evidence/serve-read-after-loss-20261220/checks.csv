@@ -1,0 +1,13 @@
+sdk,original_method,original_target,observed_access,get_target,pairs,visible,pending,activity,reject,unknown
+python-2.8.1,DELETE,/v1/responses/{response_id}?beta=true,sdk_delete,/v1/responses/{response_id}?beta=true,30,4,4,0,8,14
+python-2.8.1,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},62,0,0,10,38,14
+python-2.33.0,DELETE,/v1/responses/{response_id}?beta=true,sdk_delete,/v1/responses/{response_id}?beta=true,30,4,4,0,8,14
+python-2.33.0,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},62,0,0,10,38,14
+python-3.42.1,DELETE,/v1/responses/{response_id}?beta=true,resource,/v1/responses/{response_id}?beta=true,30,4,4,0,8,14
+python-3.42.1,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},62,0,0,10,38,14
+python-3.55.1,DELETE,/v1/responses/{response_id}?beta=true,resource,/v1/responses/{response_id}?beta=true,30,4,4,0,8,14
+python-3.55.1,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},62,0,0,10,38,14
+node-6.34.0,DELETE,/v1/responses/{response_id}?beta=true,sdk_delete,/v1/responses/{response_id}?beta=true,15,2,2,0,4,7
+node-6.34.0,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},31,0,0,5,19,7
+node-7.47.0,DELETE,/v1/responses/{response_id}?beta=true,resource,/v1/responses/{response_id}?beta=true,15,2,2,0,4,7
+node-7.47.0,POST,/v1/vector_stores/{vector_store_id}/search,resource,/v1/vector_stores/{vector_store_id},31,0,0,5,19,7

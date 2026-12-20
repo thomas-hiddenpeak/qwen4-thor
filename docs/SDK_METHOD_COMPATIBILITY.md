@@ -101,6 +101,9 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 
 `sdk_access` 是业务入口，`observed_access` 是本次写入实际使用的入口。`get_history` 只列同版 GET 的历史状态码。
 [540 次离线发送观测](evidence/serve-sdk-beta-recovery-20261219/README.md)未模拟每个写入和后续读取的完整组合。
+另有 36 个方法和版本组合验证了单次写入后显式读取。`offline_read_pairs` 和 `read_pair_evidence`
+给出配对数量及来源，包含错误对照。`prior_dispatch_caveat` 提醒旧版 Node 向量搜索只计了 fetch，
+可能漏计底层转发。取[修复后助手](evidence/serve-read-after-loss-20261220/helpers.json)。
 rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk-recovery-20261128/requests.json)另列每次调用。
 
 **仅限已升级的入口和引擎。** [主备包核对](evidence/serve-file-recovery-20261217/readback.json)显示 rev794 均缺少上传创建回执。
@@ -132,6 +135,36 @@ if (current.id !== uploadId || current.status !== "cancelled" || current.file !=
 只在返回原 ID、已取消且无文件时确认取消状态。仍为 pending、已完成、已过期或报错均不能判定取消成功。
 没有为 `complete` 或 `cancel` 增加回执。混用旧包、回退或能力不明时停用此查询。
 离线工具随仓库交付，停用时仍可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。独立客户端包不含该工具，也不会改变服务端能力。
+
+### 删除后查可见性与搜索后查活动
+
+beta 删除确认丢失时，保留原租户、响应 ID、创建正文及多代理选择。用普通客户端读取一次。
+Python 使用 `retrieve_stored_response(client, original, response_id=rid, beta=True, multi_agent=multi)`，
+异步入口为 `retrieve_stored_response_async`。Node 使用
+`await retrieveStoredResponse(client, original, {responseId: rid, beta: true, multiAgent: multi})`。
+Node 7.47.0 首次删除时，用 `singleWriteClient(client).beta.responses.delete(rid, {}, {headers})`
+把请求头放到第三参数。保留多代理头 `OpenAI-Beta: responses_multi_agent=v1` 的原有选择。
+
+正常读取表示仍可见。`ResponsePending` 表示仍在排队或运行。404、断线或回包冲突时保留未知，
+不要补发 DELETE。独立包 `c0d51522cae4` 对 202、206 和重复字段的检查有
+[#964 所列缺口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/964)，使用该版时须另行核对原始 200 JSON。
+
+向量搜索确认丢失时，把原搜索路径交给[单独分发的写入助手](evidence/serve-read-after-loss-20261220/helpers.json)。
+
+```python
+from tools.serve_responses.write_client import read_vector_activity
+
+target = f"/v1/vector_stores/{store_id}/search"
+activity = read_vector_activity(client, target)
+print(activity["last_active_at"], activity["expires_at"])
+```
+
+异步 Python 用 `await read_vector_activity_async(client, target)`。Node 从 `write_client.mjs` 导入
+`readVectorActivity`，调用 `await readVectorActivity(client, target)`。助手只 GET 原库一次，
+返回 `id`、`status`、`last_active_at` 和 `expires_at`，时间为 Unix 秒。未启用到期策略时
+`expires_at` 为 null。活动时间无法指出上次查询来自谁，也不能查回命中内容。
+旧 Node 助手的分页入口可能重复发送，回退时不要用它发送向量搜索。
+[六版 SDK 对照](evidence/serve-read-after-loss-20261220/README.md)区分实际发送次数与 SDK 调用次数。
 
 ### 取消后读取一次当前状态
 

@@ -38131,6 +38131,28 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "read_after_loss": {
+          "level": 1,
+          "source_base": "62c07d0cb80c1318590acbdec8b5b25578a90606",
+          "evidence": "evidence/serve-read-after-loss-20261220/README.md",
+          "verification": "evidence/serve-read-after-loss-20261220/change-validation.json",
+          "matrix": "evidence/serve-read-after-loss-20261220/checks.csv",
+          "write_helpers": "evidence/serve-read-after-loss-20261220/helpers.json",
+          "sdk_versions": 6,
+          "method_sdk_rows": 12,
+          "offline_pairs": 460,
+          "visible": 20,
+          "pending": 20,
+          "activity": 50,
+          "rejected": 230,
+          "unknown": 140,
+          "node_page_pairs": 16,
+          "original_operation_attribution": false,
+          "reader_followup_issue": 964,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "cancellation_status_read": {
           "level": 1,
           "source_base": "7c1f4052f34839a2a1590f3424ad4ba3d0431178",

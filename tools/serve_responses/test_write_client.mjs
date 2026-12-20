@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, recoverBatchWrite, singleWriteClient} from './write_client.mjs';
+import {readCancellationStatus, readVectorActivity, recoverBatchWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -36,6 +36,28 @@ test('per-request options do not re-enable retries or redirect following', async
     assert.equal(options.fetchOptions.redirect, 'follow');
     assert.equal(options.maxRetries, 5);
   }
+});
+
+test('ordinary and paginated SDK methods share one budget even when preparation is pending', async () => {
+  const page = class {};
+  const {client, attempts} = fixture({_workloadIdentityAuth:{}, async requestAPIList(type, options) {
+    assert.equal(type, page);
+    attempts.push(await options);
+  }});
+  const view = singleWriteClient(client);
+  let resolve;
+  const first = view.requestAPIList(page, new Promise(ready => { resolve = ready; }));
+  await assert.rejects(view.request(opts), /already used/);
+  resolve({...opts, __metadata:{keep:true}, fetchOptions:{redirect:'follow'}});
+  await first;
+  assert.deepEqual(attempts, [{...opts, maxRetries:0, fetchOptions:{redirect:'error'},
+    __metadata:{keep:true, workloadIdentityTokenRefreshed:true}}]);
+  for (const invalid of [{...opts, method:'GET'}, {...opts, fetchOptions:{method:'GET'}}]) {
+    const blocked = singleWriteClient(client);
+    await assert.rejects(blocked.requestAPIList(page, invalid), /Expected|Unexpected/);
+    await assert.rejects(blocked.requestAPIList(page, opts), /already used/);
+  }
+  assert.equal(attempts.length, 1);
 });
 
 test('only exact named beta write paths may carry a query', async () => {
@@ -232,4 +254,43 @@ test('forward an interrupted lookup without a second attempt', async () => {
   const {client} = fixture({post() { ++calls; throw failure; }});
   await assert.rejects(recoverBatchWrite(client, batch, {key:'job', capabilities}), err=>err === failure);
   assert.equal(calls, 1);
+});
+
+test('read current activity only and preserve the original search target', async () => {
+  const path = '/v1/vector_stores/vs_fixture/search';
+  const signal = new AbortController().signal;
+  for (const bad of [null, path+'?key=value', path+'\n', path.replace('vs_fixture','vs_'),
+    path.replace('vs_fixture','vs_'+'x'.repeat(126)), path.replace('vs_','vs_a%2F'), 'https://invalid'+path])
+    await assert.rejects(readVectorActivity(null, bad), /original/);
+  const row = {object:'vector_store', id:'vs_fixture', created_at:10, last_active_at:12,
+    expires_at:null, status:'completed', name:'unrelated'};
+  async function read(value) {
+    let count = 0;
+    const {client} = fixture({get(url, options) {
+      count++;
+      assert.equal(url, '/vector_stores/vs_fixture');
+      assert.deepEqual(options, {headers:{'OpenAI-Beta':'assistants=v2'}, signal, maxRetries:0,
+        fetchOptions:{redirect:'error'}});
+      return {asResponse:async () => Response.json(value)};
+    }});
+    try { return await readVectorActivity(client, path, {signal}); }
+    finally { assert.equal(count, 1); }
+  }
+  for (const days of [null, 1, 365]) {
+    if (days) Object.assign(row, {expires_after:{anchor:'last_active_at', days},
+      expires_at:12+days*86400, status:'expired'});
+    const {id, status, last_active_at, expires_at} = row;
+    assert.deepEqual(await read(row), {id, status, last_active_at, expires_at});
+  }
+  for (const change of [{id:'vs_other'}, {object:'other'}, {status:'queued'}, {expires_after:null},
+    {expires_at:3}, {last_active_at:9}, {last_active_at:true}, {expires_after:{days:365}}])
+    await assert.rejects(read({...row, ...change}), /Unexpected vector/);
+});
+
+test('a lost activity read never repeats the search', async () => {
+  let reads = 0;
+  const failure = new Error('unknown');
+  const {client} = fixture({get() { reads++; return {asResponse:async () => { throw failure; }}; }});
+  await assert.rejects(readVectorActivity(client, '/v1/vector_stores/vs_a/search'), err => err === failure);
+  assert.equal(reads, 1);
 });
