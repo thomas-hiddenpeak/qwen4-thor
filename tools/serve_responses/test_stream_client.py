@@ -4859,6 +4859,65 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             check(dict(items=body['input']), conversation_id='c')
 
+    def test_approval_submission_covers_possible_program_and_direct_callers(self):
+        reply, opts, no = self.proposals()
+        dual = dict(type='mcp', server_label='project', server_url='https://project.invalid',
+                    allowed_callers=['programmatic', 'direct'])
+        only = dict(dual, allowed_callers=['programmatic'])
+        direct = dict(dual, allowed_callers=['direct'])
+        program = dict(type='programmatic_tool_calling')
+        reply['output'][2:] = []
+        reply['output'].insert(1, dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp'))
+        opts.update(mcp_decisions=[no])
+        def check(tools):
+            body = dict(previous_response_id='r', tools=tools, input=[dict(self.decision, approve=False)])
+            self.assertEqual(verified_response_tool_submission(reply, {}, body, **opts), body)
+        request = opts['request']
+        request.update(tools=[program, dual], parallel_tool_calls=False, tool_choice=program)
+        check([])
+        check([only])
+        with self.assertRaises(ResponseStreamProtocolError):
+            check([direct])
+        request.update(parallel_tool_calls=True)
+        check([only])
+        request.pop('tool_choice')
+        check([dual])
+        for tools in ([], [only], [direct]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(tools)
+
+    def test_approval_submission_requires_activation_and_compatible_hidden_hints(self):
+        reply, opts, no = self.proposals()
+        server = dict(type='mcp', server_label='project', tunnel_id='t')
+        deferred = dict(server, defer_loading=True)
+        request = opts['request']
+        opts['mcp_decisions'] = [no]
+        def check(*tools):
+            body = dict(previous_response_id='r', tools=list(tools), input=[dict(self.decision, approve=False)])
+            self.assertEqual(verified_response_tool_submission(reply, {}, body, **opts), body)
+        request.update(tools=[server])
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(deferred)
+        request.update(tools=[dict(type='tool_search'), deferred])
+        reply['output'][:0] = [
+            dict(type='tool_search_call', id='ts', execution='server', call_id=None,
+                 status='completed', arguments=dict(paths=['project'])),
+            dict(type='tool_search_output', id='tso', execution='server', call_id=None,
+                 status='completed', tools=[deferred])]
+        check(deferred)
+        check()
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(dict(server, tunnel_id='other'))
+        reply['previous_response_id'] = 'old'
+        reply['output'] = reply['output'][3:]
+        for flag in (True, False):
+            previous = dict(server, allowed_tools=dict(read_only=flag))
+            request.update(previous_response_id='old', tools=[previous])
+            check(previous)
+            check(server)
+            with self.assertRaises(ResponseStreamProtocolError):
+                check(dict(server, allowed_tools=dict(read_only=not flag)))
+
     def test_decision_only_tool_submission_requires_the_original_target(self):
         reply, opts, no = self.proposals()
         for target in (dict(server_url='https://project.invalid'), dict(tunnel_id='tunnel'), dict(connector_id='c')):

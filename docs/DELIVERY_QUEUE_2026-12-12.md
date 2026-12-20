@@ -107,7 +107,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
-| 审批与函数结果同时续答 | [六版回放](evidence/serve-mcp-mixed-resume-20261221/README.md)核对原文、父对象、服务目标与断点。退回 `8798a42fa951` 或随包版时应用逐项对账，勿重新执行 |
+| 审批与函数结果同时续答 | [源码 L2 与六版回放](evidence/serve-mcp-mixed-resume-20261221/README.md)已核对真实并行调用、两种回填顺序及查回。rev794 上将两类请求分轮发起。退回 `8798a42fa951` 或随包版时应用逐项对账，勿重新执行 |
 | 提交 MCP 审批决定 | [逐条核对](evidence/serve-mcp-review-submission-20261221/README.md)保留原始参数、明确拒绝和未选择项。退回 `fe9e334dc031` 或随包版时手工组装并排除已出现执行回执的提案 |
 | 读取生成设置和用量 | [原文核对](evidence/serve-response-envelope-values-20261221/README.md)涵盖 JSON 与 SSE 的普通和 beta 恢复。退回 `a2a20fc08f50` 或随包版时先核对原始类型、数值范围和精度 |
 | 工具回填丢失回执 | [查回前的本地核对](evidence/serve-tool-followup-recovery-20261221/README.md)按原调用核对父对象、程序归属和结果，保留原写顺序。退回 `cb5610aa5553` 或随包版时由应用人工核对 |

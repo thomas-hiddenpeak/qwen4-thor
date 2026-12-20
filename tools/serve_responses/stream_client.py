@@ -3808,6 +3808,7 @@ class _Catalog:
         self.containers = {}
         self.actions = {}
         self.mcp = {}
+        self.history_mcp = {}
         self.mcp_choices = None
         self.prior_directories = {}
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
@@ -3863,6 +3864,8 @@ class _Catalog:
                     raise ResponseStreamProtocolError('Invalid or duplicate MCP label', rid)
                 servers.add(label)
                 self.mcp[label] = _McpPolicy(tool, rid)
+                if merge:
+                    self.history_mcp[label] = self.mcp[label]
             if kind == 'code_interpreter':
                 owner = _field(tool, 'container')
                 if isinstance(owner, str):
@@ -3937,10 +3940,15 @@ class _Catalog:
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
         hint = directory.get(name) if directory is not None else None
         if kind == 'mcp_approval_request' and self.approval_targets is not None:
-            # A parallel program need not own the proposal. Do not omit a
-            # direct declaration just because another program is waiting.
-            program = bool(parents) and (policy is None or policy.programmatic and not policy.direct)
-            self.approval_targets[identifier] = (policy.target if policy else None, program, hint)
+            # The public approval has no caller. A parallel direct call
+            # remains possible only if allowed by the original selector.
+            direct = ((not parents or self.parallel) and (not policy or policy.direct)
+                      and (self.mcp_choices is None or any(
+                          server == label and tool in (None, name) for server, tool in self.mcp_choices)))
+            program = bool(parents) and (not policy or policy.programmatic)
+            # Keep the proposal policy fixed, but use the final history
+            # activations (including any later discovery) on continuation.
+            self.approval_targets[identifier] = (policy, direct, program, hint, self.history_mcp)
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
         if not self.mcp_visible:
@@ -4047,6 +4055,7 @@ class _Catalog:
                 self.result_slots.clear()
                 self.known_prefix = False
                 self.loaded_mcp.clear()
+                self.history_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
@@ -4151,6 +4160,7 @@ class _Catalog:
                     if self.parallel and label in self.loaded_mcp and initial.differs(self.mcp[label]):
                         self.outgoing_mcp[label] = self.mcp[label]
                     self.mcp[label] = initial
+                    self.history_mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
 
     def program_outputs(self):
@@ -5654,6 +5664,7 @@ def _check_approval_targets(body, proposals, targets, rid):
         raise invalid
     _tool_rows(tools, rid)
     declarations = {}
+    deferred = set()
     for tool in tools:
         if _field(tool, 'type') != 'mcp':
             continue
@@ -5661,17 +5672,31 @@ def _check_approval_targets(body, proposals, targets, rid):
         if not _short_text(label, 256) or label in declarations:
             raise invalid
         declarations[label] = _McpPolicy(tool, rid)
+        if tool.get('defer_loading'):
+            deferred.add(label)
     for proposal in proposals:
         label = proposal['server_label']
-        target, program, hint = targets[proposal['id']]
-        # A sealed program may continue without re-declaring its endpoint.
-        if label not in declarations and program:
-            continue
-        current = declarations.get(label)
-        if (current is None or current.target is None or target is None or current.target != target
-                or not current.allowed(proposal['name'], hint)
-                or not (current.programmatic if program else current.direct)):
+        name = proposal['name']
+        original, direct, program, hint, history = targets[proposal['id']]
+        if not direct and not program:
             raise invalid
+        # ResolveResponsesToolHistory starts with eager declarations and
+        # merges completed searches and additional_tools in history order.
+        posted = declarations.get(label)
+        current = history.get(label, None if label in deferred else posted)
+        if current is None and not direct and posted is None:
+            # Only a sealed program can use its saved definition.
+            continue
+        if current is None or original is None or original.target is None:
+            raise invalid
+        # A reused directory may hide the hint. Require every possible
+        # original value to remain allowed until the caller supplies it.
+        hints = (hint,) if hint is not None else (True, False)
+        for policy in (current, posted):
+            if policy is not None and (policy.target != original.target
+                    or direct and not policy.direct or program and not policy.programmatic
+                    or any(original.allowed(name, h) and not policy.allowed(name, h) for h in hints)):
+                raise invalid
 
 
 def verified_response_tool_submission(resource, results, submitted, *, request, response_id,

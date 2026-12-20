@@ -961,10 +961,17 @@ An items append records history and cannot submit an approval for execution.
 
 Keep the exact reason, including omission, null or an empty string.
 `request_id` must match `approval_request_id` if present. Use new decisions
-without an assigned item ID. Keep the original direct server target and
-resupply it on continuation. A sealed program can carry its own declaration.
+without an assigned item ID. Keep the original direct server target active.
+A deferred declaration needs a completed discovery or an activation in
+history. A sealed program can carry its own declaration. If both callers
+are possible, retain both permissions. With a hidden directory, retain the
+original read-only filter or provide the trusted directory.
 The application still checks tenant, authorization, credentials, actual
 deployment mappings and the remaining request settings.
+
+Use a server built with the [mixed input fix](../../docs/evidence/serve-mcp-mixed-resume-20261221/README.md).
+On rev794 use separate turns for synchronous client calls and MCP proposals.
+Keep previously submitted arrays intact for lookup.
 
 Pass `checked` and the local reader options to the original lookup or GET.
 Keep the last verified cursor. Receiving a tool item alone does not advance

@@ -704,7 +704,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       Object({{"role", String("assistant")}, {"content", String("")}});
   Json calls = Array();
   std::vector<std::pair<Json, std::string>> results;
-  std::vector<std::pair<Json, std::string>> intervening_users;
+  std::vector<std::pair<Json, std::string>> intervening;
   std::unordered_map<std::string, bool> expected;
   std::unordered_map<std::string, std::pair<std::string, std::string>> names;
   std::unordered_set<std::string> returned, call_ids, item_ids, async_ids;
@@ -755,16 +755,16 @@ Status NormalizeResponsesInput(const io::Json& request,
     }
     for (auto& [message, path] : results)
       append(std::move(message), std::move(path));
-    // Responses steering precedes saved results in the public input. The Chat
-    // template requires those tool messages next to their assistant call.
-    for (auto& [message, path] : intervening_users)
+    // Only Chat needs adjacent calls and results. Keep intervening approval
+    // metadata and steering in source order, with their original roles.
+    for (auto& [message, path] : intervening)
       append(std::move(message), std::move(path));
     assistant =
         Object({{"role", String("assistant")}, {"content", String("")}});
     calls = Array();
     call_sources.clear();
     results.clear();
-    intervening_users.clear();
+    intervening.clear();
     automatic_returns = 0;
     reasoning.clear();
     assistant_path.clear();
@@ -786,13 +786,16 @@ Status NormalizeResponsesInput(const io::Json& request,
     const bool user_message = type == "message" &&
                               item.GetString("role") == "user" &&
                               !item.Has("agent");
-    if (!intervening_users.empty()) {
+    if (!intervening.empty()) {
       if (const auto pending = pending_source(); !pending) {
         auto ready = flush();
         if (!ready) return ready;
-      } else if (!user_message && !type.ends_with("_call_output") &&
+      } else if (intervening.back().first.GetString("role") == "user" &&
+                 !user_message && !type.ends_with("_call_output") &&
                  type != "tool_search_output" &&
                  type != "mcp_approval_response") {
+        // Proposals may occur between parallel calls. User input or a
+        // decision closes that batch to further assistant calls.
         return missing_output(*pending);
       }
     }
@@ -872,13 +875,17 @@ Status NormalizeResponsesInput(const io::Json& request,
       // Permission metadata is not a completed tool execution. Keep the
       // actual decision/arguments in their participant role, never synthesize
       // a successful tool result or dispatch from this pure projection.
-      status = flush();
-      if (!status) return status;
-      append(
-          Object({{"role", String(type == "mcp_approval_request" ? "assistant"
-                                                                 : "user")},
-                  {"content", String("[MCP approval]\n" + OutputJson(item))}}),
-          path);
+      auto message = Object(
+          {{"role", String(type == "mcp_approval_request" ? "assistant"
+                                                         : "user")},
+           {"content", String("[MCP approval]\n" + OutputJson(item))}});
+      if (pending_source()) {
+        intervening.emplace_back(std::move(message), path);
+      } else {
+        status = flush();
+        if (!status) return status;
+        append(std::move(message), path);
+      }
     } else if (type == "mcp_call") {
       const auto terminal = item.GetString("status");
       if (terminal != "completed" && terminal != "failed") {
@@ -1092,7 +1099,7 @@ Status NormalizeResponsesInput(const io::Json& request,
       auto message =
           Object({{"role", String(role)}, {"content", std::move(content)}});
       if (defer_user)
-        intervening_users.emplace_back(std::move(message), path);
+        intervening.emplace_back(std::move(message), path);
       else
         append(std::move(message), path);
     } else if (type == "reasoning") {

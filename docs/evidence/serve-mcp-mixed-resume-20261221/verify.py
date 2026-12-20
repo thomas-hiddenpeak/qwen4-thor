@@ -123,3 +123,6 @@ if __name__=='__main__':
     else:
         assert len(sys.argv)==1
         verify(json.loads(gzip.decompress(DATA.read_bytes())),rows)
+        from native_check import verify_native
+        verify_native(rows)
+        subprocess.run(['node',HERE/'native_reader.mjs',ROOT],check=True)

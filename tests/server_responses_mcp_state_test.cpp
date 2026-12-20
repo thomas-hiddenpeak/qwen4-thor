@@ -26,6 +26,7 @@
 #include "q4t/server/responses_execution.h"
 #include "q4t/server/responses_tokens.h"
 #include "q4t/server/responses_tool_search.h"
+#include "q4t/server/responses_mcp_binding.h"
 #include "q4t/server/responses_mcp_media.h"
 #include "q4t/server/responses_owner.h"
 #include "q4t/test.h"
@@ -1349,6 +1350,57 @@ Q4T_TEST(
   Q4T_CHECK(finished.value.Find("error")->GetString("type") == "http_error" &&
             finished.value.Find("error")->GetInt("code") == 503 &&
             state.Inspect(id, Access()).value.GetString("state") == "unknown");
+  return true;
+}
+
+Q4T_TEST(responses_mcp_media_leaves_direct_calls_for_the_client) {
+  Fixture fixture;
+  auto config = Config();
+  config.structured = true;
+  ObjectStore objects(fixture.options);
+  ResponsesMcpState state(objects, config);
+  const auto definition = Definition();
+  const auto catalog = Catalog(state, definition);
+  for (bool custom : {false, true}) {
+    const auto tool = custom ? Value(R"({"type":"custom","name":"local"})")
+                             : Value(R"({"type":"function","name":"local"})");
+    auto request = Object(
+        {{"tools", Array({definition.declaration, tool})},
+         {"input", Array({catalog, Value(R"({"role":"user","content":"read"})")})},
+         {"max_output_tokens", Number(128)}});
+    ResponsesExecution run(objects);
+    Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)));
+    ResponseDelta delta;
+    delta.kind = ResponseDelta::Kind::kTool;
+    delta.tool_start = true;
+    delta.call = {0, "local_call",
+                  ResponsesToolModelName("", "local", custom ? "custom" : "function"),
+                  custom ? "note" : "{}", custom};
+    Q4T_CHECK(run.Append(delta, {}, &wire));
+    delta.call = {1, "project_call", ResponsesMcpModelName("project", "read"),
+                  R"({"path":"docs/MODEL.md"})", false};
+    Q4T_CHECK(run.Append(delta, {}, &wire));
+    bool waiting = false;
+    Q4T_CHECK(Ok(run.RunMcp(2, &waiting, {})) && waiting);
+    const auto pending = run.Output().Snapshot();
+    Q4T_CHECK(Ok(run.PrepareToolMedia(config)));
+    Q4T_CHECK(OutputJson(pending) == OutputJson(run.Output().Snapshot()));
+    Q4T_CHECK(Ok(run.Finish(false, 2, {}, 43, &wire)));
+    const auto& items = run.Output().Snapshot().GetArray("output")->array;
+    Q4T_CHECK(items.size() >= 2);
+    const auto& call = items[items.size() - 2];
+    Q4T_CHECK(call.GetString("call_id") == "local_call" &&
+              call.GetString("status") == "completed");
+    Q4T_CHECK(items.back().GetString("type") == "mcp_approval_request");
+    auto next = Value(R"({"input":[{"role":"user","content":"continue"}]})");
+    Set(&next, "previous_response_id", String(run.Id()));
+    ResponsesExecution invalid(objects);
+    auto rejected = invalid.Prepare(next, config, Access(), 44);
+    Q4T_CHECK(rejected.http_status == 400 && !invalid.Prepared());
+    Q4T_CHECK(rejected.message == "missing output for a tool call");
+  }
   return true;
 }
 

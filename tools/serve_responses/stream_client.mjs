@@ -3163,6 +3163,7 @@ class Catalog {
     this.containers = new Map();
     this.actions = new Map();
     this.mcp = new Map();
+    this.historyMcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
@@ -3212,6 +3213,7 @@ class Catalog {
         }
         servers.add(tool.server_label);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
+        if (merge) this.historyMcp.set(tool.server_label, this.mcp.get(tool.server_label));
       }
       if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
         this.containers.set('code_interpreter_call', tool.container);
@@ -3285,9 +3287,13 @@ class Catalog {
     }
     const hint = directory?.get(name);
     if (snapshot.type === 'mcp_approval_request' && this.approvalTargets) {
-      // A parallel program need not own a direct proposal.
-      const program = parents.size > 0 && (!policy || (policy.programmatic && !policy.direct));
-      this.approvalTargets.set(snapshot.id, {target:policy?.target, program, hint});
+      // The proposal has no caller. Cover every possible caller and use
+      // the final history activations when checking the next request.
+      const direct = (!parents.size || this.parallel) && (!policy || policy.direct) &&
+        (!this.mcpChoices || this.mcpChoices.some(
+          ([server, tool]) => server === label && (tool == null || tool === name)));
+      const program = parents.size > 0 && (!policy || policy.programmatic);
+      this.approvalTargets.set(snapshot.id, {original:policy, direct, program, hint, history:this.historyMcp});
     }
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
     if (!this.mcpVisible) return;
@@ -3389,6 +3395,7 @@ class Catalog {
         this.resultSlots.clear();
         this.knownPrefix = false;
         this.loadedMcp.clear();
+        this.historyMcp.clear();
         this.priorDirectories.clear();
         this.execution = null;
       }
@@ -3498,6 +3505,7 @@ class Catalog {
           this.outgoingMcp.set(t.name, this.mcp.get(t.name));
         }
         this.mcp.set(t.name, initial);
+        this.historyMcp.set(t.name, initial);
       }
       this.activate(expected.map(([row]) => row), schemas);
     }
@@ -4793,20 +4801,31 @@ function checkApprovalTargets(body, proposals, targets, id) {
   if (limit != null && (!Number.isInteger(limit) || limit < proposals.length || limit > 2147483647)) invalid();
   toolRows(tools, id);
   const declarations = new Map();
+  const deferred = new Set();
   for (const tool of tools) {
     if (tool?.type !== 'mcp') continue;
     const label = tool.server_label;
     if (!shortText(label, 256) || declarations.has(label)) invalid();
     declarations.set(label, new McpPolicy(tool, id));
+    if (tool.defer_loading) deferred.add(label);
   }
   for (const proposal of proposals) {
     const label = proposal.server_label;
-    const {target, program, hint} = targets.get(proposal.id);
-    // A sealed program can continue without re-declaring its endpoint.
-    if (!declarations.has(label) && program) continue;
-    const current = declarations.get(label);
-    if (target == null || current?.target !== target || !current.allowed(proposal.name, hint) ||
-        !(program ? current.programmatic : current.direct)) invalid();
+    const {original, direct, program, hint, history} = targets.get(proposal.id);
+    if (!direct && !program) invalid();
+    // Native history activations override eager declarations. Only a
+    // sealed program can continue without a visible active definition.
+    const posted = declarations.get(label);
+    const current = history.get(label) ?? (deferred.has(label) ? undefined : posted);
+    if (!current && !direct && !posted) continue;
+    if (!current || original?.target == null) invalid();
+    // A reused directory may hide the hint. Cover all original possibilities.
+    const hints = hint == null ? [true, false] : [hint];
+    for (const policy of [current, posted]) {
+      if (policy && (policy.target !== original.target ||
+          (direct && !policy.direct) || (program && !policy.programmatic) ||
+          hints.some(h => original.allowed(proposal.name, h) && !policy.allowed(proposal.name, h)))) invalid();
+    }
   }
 }
 

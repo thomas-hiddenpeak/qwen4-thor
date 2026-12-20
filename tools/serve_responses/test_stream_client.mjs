@@ -4903,6 +4903,60 @@ test('mixed results and MCP decisions preserve submitted order and exact choice'
   assert.throws(() => check({items:body.input},{conversationId:'c'}),ResponseStreamProtocolError);
 });
 
+test('MCP approval submissions cover possible program and direct callers', () => {
+  const {reply, opts, no} = proposals();
+  const dual = {type:'mcp',server_label:'project',server_url:'https://project.invalid',
+    allowed_callers:['programmatic','direct']};
+  const only = {...dual,allowed_callers:['programmatic']}, direct = {...dual,allowed_callers:['direct']};
+  const program = {type:'programmatic_tool_calling'};
+  reply.output.pop();
+  reply.output.splice(1,0,{type:'program',id:'p',call_id:'p1',code:'pass',fingerprint:'fp'});
+  opts.mcpDecisions = [no];
+  const check = tools => {
+    const body = {previous_response_id:'r',tools,input:[{...approvalFixture().decision,approve:false}]};
+    assert.deepEqual(verifiedResponseToolSubmission(reply,new Map(),body,opts),body);
+  };
+  Object.assign(opts.request,{tools:[program,dual],parallel_tool_calls:false,tool_choice:program});
+  check([]);
+  check([only]);
+  assert.throws(() => check([direct]),ResponseStreamProtocolError);
+  opts.request.parallel_tool_calls = true;
+  check([only]);
+  delete opts.request.tool_choice;
+  check([dual]);
+  for (const tools of [[],[only],[direct]]) assert.throws(() => check(tools),ResponseStreamProtocolError);
+});
+
+test('MCP approval submissions require activation and compatible hidden hints', () => {
+  const {reply, opts, no} = proposals();
+  const server = {type:'mcp',server_label:'project',tunnel_id:'t'};
+  const deferred = {...server,defer_loading:true};
+  opts.mcpDecisions = [no];
+  const check = (...tools) => {
+    const body = {previous_response_id:'r',tools,input:[{...approvalFixture().decision,approve:false}]};
+    assert.deepEqual(verifiedResponseToolSubmission(reply,new Map(),body,opts),body);
+  };
+  opts.request.tools = [server];
+  assert.throws(() => check(deferred),ResponseStreamProtocolError);
+  opts.request.tools = [{type:'tool_search'},deferred];
+  reply.output.unshift(
+    {type:'tool_search_call',id:'ts',execution:'server',call_id:null,status:'completed',
+      arguments:{paths:['project']}},
+    {type:'tool_search_output',id:'tso',execution:'server',call_id:null,status:'completed',tools:[deferred]});
+  check(deferred);
+  check();
+  assert.throws(() => check({...server,tunnel_id:'other'}),ResponseStreamProtocolError);
+  opts.request.previous_response_id = reply.previous_response_id = 'old';
+  reply.output = reply.output.slice(3);
+  for (const flag of [true,false]) {
+    const previous = {...server,allowed_tools:{read_only:flag}};
+    opts.request.tools = [previous];
+    check(previous);
+    check(server);
+    assert.throws(() => check({...server,allowed_tools:{read_only:!flag}}),ResponseStreamProtocolError);
+  }
+});
+
 test('decision-only tool submissions bind the original target', () => {
   const {reply,opts,no} = proposals();
   const {decision} = approvalFixture();

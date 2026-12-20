@@ -244,7 +244,8 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 按[逐项审批示例](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)核对服务和参数。
 只提交明确作出的决定。同一提案已出现执行回执或原写入结果未知时，
 暂停提交并[核实原操作](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)。
-若同轮还有函数或自定义工具结果，按[实际写入顺序核对整组回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)。
+服务源码可同时返回函数调用和 MCP 提案。按[实际写入顺序核对整组回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)，
+同步结果须全部匹配。rev794 上请将同步函数和需审批的 MCP 分轮发起。
 收到工具的流式结束事件后仍须核对响应终态，续读从最后确认位置开始。
 
 ### Responses 并行工具的图像与视频结果
