@@ -1,0 +1,45 @@
+{
+  "status": "COMPLETED",
+  "command": [
+    "$SDK_PYTHON",
+    "-IB",
+    ".q4t-work/serve-chat-answer-proof-20261220/driver.py",
+    "$REGISTERED_CHECKOUT",
+    ".q4t-work/serve-chat-answer-proof-20261220/live",
+    "$SDK_ENVIRONMENTS"
+  ],
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "nvml_worker_lifetime": "lease",
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "nvml_session": {
+    "status": "OK",
+    "shutdown": {
+      "status": "OK",
+      "pids": null,
+      "worker_lifetime": "lease",
+      "operation": "shutdown",
+      "worker_pid": 3317414,
+      "request_id": "5ab59850ec494c02d191790377735f0a",
+      "api_calls": [
+        "shutdown"
+      ],
+      "seconds": 0.0057580964639782906
+    },
+    "worker_pid": 3317414,
+    "worker_returncode": 0,
+    "worker_reaped": true,
+    "queries": 50,
+    "completed_queries": 50
+  },
+  "finished": {
+    "utc": "2026-12-20T05:54:08.551234+00:00",
+    "monotonic": 5936131.068110867,
+    "pid": 3317412
+  }
+}

@@ -40964,6 +40964,18 @@
       "evidence": "evidence/serve-audio-refusal-citations-20261220/change-validation.json",
       "installed": false
     },
+    "project_chat_answer_proof": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 993,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Chat release lookup binds a complete answer before task validation. Two client exits, two explicit lookups, one source read and local reopen. Older receipts cannot prove unrecorded answers.",
+      "evidence": "evidence/serve-chat-answer-proof-20261220/change-validation.json",
+      "reader": "evidence/serve-implicit-targets-20261220/readback.json",
+      "changes_chat_responses_archive": false,
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_beta_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",
