@@ -15,7 +15,7 @@
 
 发现冲突就停止使用输出，保留原操作与已确认的游标，不派发工具、不重发写请求。按键查回尚未建立可信 ID 时，不能采用冲突回包的 ID。
 [生成独立包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)并比对[八文件摘要](readback.json)。
-版本 `b3326152ba1e` 只替换两种语言的 Responses 读取器。回退到 [`8758cc57df03`](../serve-response-tools-echo-20261220/README.md) 时由应用另查三项。
+版本 `6fc2bc7726b8` 只替换两种语言的 Responses 读取器。回退到 [`8758cc57df03`](../serve-response-tools-echo-20261220/README.md) 时由应用另查三项。
 在途任务保留签发版本。rev794 和主备包内置客户端未变。
 
 ## 核对范围
@@ -25,11 +25,17 @@
 保留原始回包对照，另构造显式缺省、键顺序、字段变化和字段缺失，覆盖开场、进度、终态、流结束后同 ID 读取、直接读取和按键查回。
 首版驱动预期所有错误都带响应 ID。按键查回尚未建立 ID 就遇到冲突时，现核对 Python 的 `None` 和 Node 的 `undefined`。已知 ID 的检查保持原样。
 
+[#1018 首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1018#pullrequestreview-6429402610)指出两处遗漏。
+Python 3.55.1 的精简投影只在 `model_extra` 保留 `store` 时，首版仍交出工具。现在同时核对 SDK 附加字段，
+原始字典仍只用顶层值。另在首帧即终态时，冲突曾使空游标先绑定错误 ID。两端均在绑定前核对选项。
+保留初版 3,420 组对照和 240 项既有工具结果，新增 320 组精简投影，覆盖开场、进度、终态和同 ID 取回，
+逐项检查 `store` 为 true、false、显式空值或未提供的情形。
+
 | 两版配对结果 | 数量 |
 |---|---:|
-| 旧版交出调用或回答，新版阻止 | 1,080 |
+| 旧版交出调用或回答，新版阻止 | 1,240 |
 | 两版均拒绝错误的查回 | 1,440 |
-| 两版均保留合法回包 | 900 |
+| 两版均保留合法回包 | 1,060 |
 
 另核对 240 项原有工具结果。CI 可用 `python3 -IB docs/evidence/serve-response-operation-20261220/verify.py` 核对[离线观测](observations.json.gz)和源文件。
 重采时提供私有工作目录及 SDK 路径清单两个位置参数。工作目录放置 `old.tar.gz`、`new.tar.gz` 和对应解包目录 `old`、`new`。

@@ -322,13 +322,21 @@ def _operation_settings(request, rid, *, stored=False):
 
 
 def _check_operation(resource, expected, rid, *, stored=False):
-    full = stored or _progress_has(resource, 'created_at')
+    # SDKs can retain store in model_extra without listing it in
+    # model_fields_set. A wire key named "model_extra" has no such meaning.
+    extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
+    if not isinstance(extra, Mapping):
+        extra = {}
+    full = stored or 'created_at' in extra or _progress_has(resource, 'created_at')
     if expected.get('background') is False and _field(resource, 'status') == 'queued':
         raise ResponseStreamProtocolError('Queued Response differs from original operation', rid)
     for key, value in expected.items():
-        if not full and not _progress_has(resource, key):
+        if key in extra:
+            actual = extra[key]
+        elif full or _progress_has(resource, key):
+            actual = _field(resource, key)
+        else:
             continue
-        actual = _field(resource, key)
         if key == 'metadata':
             if not isinstance(actual, Mapping) or actual != value:
                 raise ResponseStreamProtocolError('Response metadata differs from original operation', rid)
@@ -5205,6 +5213,9 @@ class _Terminal:
                 if _field(resource, 'status') != _TERMINALS[kind]:
                     raise ResponseStreamProtocolError(
                         'Terminal event and resource status differ', identifier)
+                # Even an uncommitted terminal frame can bind the public ID.
+                # Check before recording it in case the transport fails next.
+                _check_operation(resource, self.context['operation'], identifier)
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
                   or _wire_text(resource)):

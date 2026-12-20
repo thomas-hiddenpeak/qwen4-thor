@@ -5037,6 +5037,23 @@ test('validate supplied operation settings before handing out a tool', () => {
   assert.deepEqual(responseClientCalls(resource, {request:{prompt:resource.prompt}}), resource.output);
 });
 
+test('a conflicting terminal-only response cannot bind the first cursor ID', async () => {
+  const request = { metadata:{job:'one'}, store:true, background:false };
+  const frame = { type:'response.completed', sequence_number:0,
+    response:{ ...request, id:'resp_right', status:'completed' } };
+  const cursor = new ResponseStreamCursor();
+  for (const change of [{metadata:{}}, {store:false}, {background:true}]) {
+    async function* source() {
+      yield { ...frame, response:{...frame.response, id:'resp_wrong', ...change} };
+      assert.fail('advanced beyond a conflicting terminal');
+    }
+    await assert.rejects(readResponseTerminal(source(), {request, cursor}), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], [null, null, false]);
+  }
+  assert.equal(await readResponseTerminal([frame], {request, cursor}), frame.response);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['resp_right', 0, true]);
+});
+
 test('freeze operation metadata before consuming progress', async () => {
   const frames = promptFrames(), cursor = new ResponseStreamCursor();
   const request = { prompt: frames[0].response.prompt, metadata: {job:'one'} };

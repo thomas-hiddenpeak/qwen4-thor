@@ -67,6 +67,27 @@ def scenarios(stock):
                         rows[name] = dict(body=sent, mode=mode, beta=beta, after=None,
                                           rid=final['id'], calls=calls, saved=json.dumps(final), wire=wire,
                                           last=len(frames)-1, valid=valid, route=route, index=index)
+    # Some SDKs retain store only as a model extra. Exercise the original
+    # stream on reduced projections, including a real omission and JSON null.
+    sample = stock['function/native/stream']
+    for position, index in [('opening', 0), ('progress', 1), ('terminal', -1)]:
+        for variant in ('absent', 'true', 'false', 'null'):
+            frames = [json.loads(s[6:]) for s in sample['wire'].splitlines() if s.startswith('data: {')]
+            snapshot = frames[index]['response']
+            del snapshot['created_at']
+            if variant == 'absent':
+                del snapshot['store']
+            else:
+                snapshot['store'] = json.loads(variant)
+            for route in (('direct', 'eof') if index < 0 else ('direct',)):
+                for beta in (False, True):
+                    name = '/'.join(('slim', 'native', position, variant, route, 'beta' if beta else 'ordinary'))
+                    body = dict(sample['body'], store=True)
+                    wire = SAMPLES['wire'](frames[:-1] if route == 'eof' else frames, 0)
+                    rows[name] = dict(body=body, mode='lookup', beta=beta, after=None,
+                                      rid=sample['rid'], calls=sample['calls'], wire=wire,
+                                      saved=json.dumps(frames[-1]['response']), last=len(frames)-1,
+                                      valid=variant in ('true', 'absent'), route=route, index=index)
     return rows
 
 
@@ -153,7 +174,7 @@ def main():
     rows = scenarios(stock)
     controls = {k:v for family in ('custom', 'function')
                 for k,v in BASE['declarations'](stock, family).items() if '/original/' in k}
-    assert len(controls) == 24 and len(rows) == 342
+    assert len(controls) == 24 and len(rows) == 374
     path = HERE/'observations.json.gz'
     if len(sys.argv) > 1:
         work, sdk = map(Path, sys.argv[1:])
@@ -164,7 +185,7 @@ def main():
                                        for api,v in clients.items()} for tag,clients in prior.items()}
     counts = check(record['new'], rows, 'new')
     assert check(record['old'], rows, 'old') == counts
-    assert counts == dict(stopped=1080, preserved=1440, positive=900)
+    assert counts == dict(stopped=1240, preserved=1440, positive=1060)
     print('Responses operation replay on six SDKs:', counts, 'and 240 unchanged tool controls')
 
 

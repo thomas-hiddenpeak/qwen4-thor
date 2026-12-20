@@ -1092,6 +1092,35 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(response_client_calls(resource, request=dict(prompt=request['prompt'])),
                          resource['output'])
 
+    def test_operation_checks_sdk_extras_only_on_sdk_objects(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=resource['prompt'], store=True)
+        del resource['created_at'], resource['store']
+        for value in (False, None, 1):
+            raw = dict(resource, model_extra={'store': value})
+            self.assertEqual(response_client_calls(raw, request=request), resource['output'])
+            sdk = SimpleNamespace(**raw, model_fields_set=set(resource), store=value)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(sdk, request=request)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(raw, store=value, model_extra={'store': True}), request=request)
+
+    def test_terminal_only_operation_conflict_leaves_new_cursor_unbound(self):
+        request = dict(metadata={'job': 'one'}, store=True, background=False)
+        frame = dict(type='response.completed', sequence_number=0,
+                     response=dict(request, id='resp_right', status='completed'))
+        cursor = ResponseStreamCursor()
+        for change in (dict(metadata={}), dict(store=False), dict(background=True)):
+            def source():
+                yield dict(frame, response=dict(frame['response'], id='resp_wrong', **change))
+                self.fail('Advanced beyond a conflicting terminal')
+
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(source(), request=request, cursor=cursor)
+            self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+        self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', 0, True))
+
     def test_operation_tags_are_frozen_before_consuming_progress(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()

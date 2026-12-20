@@ -45,7 +45,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
 * [项目资料查询](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)用同一提交的源码和读取器。Chat 同步 Python 可选严格 JSON。Responses 支持同步、异步 Python 和 Node 交接，包含 beta。保留任务目录、原版本、密钥和输出格式。
-* [独立包 `b3326152ba1e`](evidence/serve-response-operation-20261220/README.md) 核对 Responses 任务标签、保存和后台选项。回退至 `8758cc57df03` 后应用须另查三项。主备服务包内置客户端仍是上方登记版本。
+* [独立包 `6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 核对 Responses 任务标签、保存和后台选项。回退至 `8758cc57df03` 后应用须另查三项。主备服务包内置客户端仍是上方登记版本。
 * [随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)按条件逐项判断。交接命令分别统计部署条件、关联 Issue 与来源回执。语音历史引用和自定义工具压缩等源码修复仍待发包。
 * [查询回归](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)已接入普通 PR。固定 SDK 的阶段命令已本机试跑，完整工作流留到综合发行。
 * [#865 整服务物理内存硬上限](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/865)等待能覆盖导入、服务器和驱动的强制机制及实机证据。R07 与 35B-A3B 暂缓。用户负责[长稳实跑](DELIVERY_QUEUE_2026-12-12.md#当前设备的长稳入口)，安排前复核证据盘 12 GiB 余量。

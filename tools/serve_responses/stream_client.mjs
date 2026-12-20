@@ -4615,6 +4615,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         if (resource.status !== terminals.get(kind)) {
           throw new ResponseStreamProtocolError('Terminal event and resource status differ', responseId);
         }
+        // _record binds the ID even before EOF confirms the terminal.
+        checkOperation(resource, context.operation, responseId);
         terminal = resource;
         terminalSequence = event.sequence_number;
       } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {
