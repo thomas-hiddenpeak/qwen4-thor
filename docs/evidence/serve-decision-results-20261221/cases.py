@@ -60,6 +60,21 @@ def cases(tag):
         return result
 
     add('project', ok['reply'], 'accepted', ok['body'])
+    # The archived SDKs place the registered revision at different indices.
+    for order in ('original', 'swapped'):
+        prompt, result = deepcopy(ok['body']), deepcopy(ok['reply'])
+        choices = prompt['questions'][0]['choices']
+        answer = result['answers'][0]
+        options = answer['probabilities']
+        if order == 'swapped':
+            choices[:2] = reversed(choices[:2])
+            options[:2] = reversed(options[:2])
+        for row, weight in zip(options, [0.5, 0.5, 0], strict=True):
+            row['probability'] = weight
+        answer.update(confidence=0.3, choice=options[0]['value'])
+        add('tie-first-'+order, result, 'accepted', prompt)
+        answer['choice'] = options[1]['value']
+        add('tie-later-'+order, result, 'reject', prompt)
     add('repeat-choice', bad['reply'], 'blocked', bad['body'], 400)
     add('mixed', want='accepted')
     refusal = dict(type='refusal', name='matches_record')

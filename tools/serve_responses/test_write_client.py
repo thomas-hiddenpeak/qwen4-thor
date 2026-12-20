@@ -140,6 +140,22 @@ class Decisions(unittest.IsolatedAsyncioTestCase):
                 create_decision(client(post=post)[0], dict(model='m', input='a', questions=[q]))
         post.assert_not_called()
 
+    def test_tied_choices_use_the_first_typed_option(self):
+        for x, y in [(True, 'true'), ('true', True)]:
+            items = [dict(value=x), dict(value=y)]
+            request = dict(model='m', input='a', questions=[dict(self.question, choices=items)])
+            weights = [dict(v, probability=0.5) for v in items]
+            usage = dict(self.usage, output_tokens=1, total_tokens=13)
+            for i, selected in enumerate((x, y)):
+                answer = dict(self.choice, choice=selected, probabilities=weights)
+                reply = dict(model='m', answers=[answer], usage=usage)
+                base = client(post=Mock(return_value=response(reply)))[0]
+                if i:
+                    with self.assertRaises(ValueError):
+                        create_decision(base, request)
+                else:
+                    self.assertEqual(create_decision(base, request), reply)
+
 
 class InputTokens(unittest.IsolatedAsyncioTestCase):
     result = dict(object='response.input_tokens', input_tokens=0)

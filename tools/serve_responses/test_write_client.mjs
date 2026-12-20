@@ -136,6 +136,22 @@ test('a refusal keeps its position and a following choice keeps its type', async
   }
 });
 
+test('a tied Decision selects the first typed alternative', async () => {
+  for (const [x,y] of [[true,'true'], ['true',true]]) {
+    const choices = [{value:x},{value:y}];
+    const body = {model:'m',input:'a',questions:[{type:'choice',instructions:'choose',choices}]};
+    const answer = {type:'choice',name:null,choice:x,confidence:0.3,
+      probabilities:choices.map(option => ({...option,probability:0.5}))};
+    const usage = {input_tokens:12,output_tokens:1,total_tokens:13,
+      input_tokens_details:{cached_tokens:3,cache_write_tokens:2},output_tokens_details:{reasoning_tokens:0}};
+    const reply = {model:'m',answers:[answer],usage};
+    const {client} = fixture({post:() => ({asResponse:async () => Response.json(reply)})});
+    assert.deepEqual(await createDecision(client, body), reply);
+    answer.choice = y;
+    await assert.rejects(createDecision(client, body), TypeError);
+  }
+});
+
 test('invalid Decision alternatives do not reach the SDK', async () => {
   let calls = 0;
   const {client} = fixture({post() { calls++; }});

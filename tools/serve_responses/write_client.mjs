@@ -555,7 +555,8 @@ function checkDecisionAnswer(answer, {type, name, options}) {
     throw new TypeError('Inconsistent Decision probabilities or confidence');
   }
   if (type === 'choice') {
-    if (!rows.some(row => row.value === answer.choice && row.probability === best)) {
+    // Use the first maximum in wire order, as in the project record check.
+    if (rows.find(row => row.probability === best).value !== answer.choice) {
       throw new TypeError('Decision choice differs from the best candidate');
     }
   } else if (!Number.isFinite(answer.score) || answer.score < 0 || answer.score > options.length - 1 ||

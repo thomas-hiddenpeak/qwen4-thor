@@ -680,8 +680,9 @@ def _decision_answer(answer, question):
         raise ValueError('Inconsistent Decision confidence')
     if kind == 'choice':
         selected = answer['choice']
-        if not any(type(selected) is type(v) and selected == v and p == max(weights)
-                   for v, p in zip(options, weights)):
+        # The project record check selects the first maximum in wire order.
+        best = options[weights.index(max(weights))]
+        if type(selected) is not type(best) or selected != best:
             raise ValueError('Decision choice differs from the best candidate')
     else:
         answer['score'] = _decision_number(answer['score'], len(options) - 1)

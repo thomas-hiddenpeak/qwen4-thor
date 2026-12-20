@@ -3,7 +3,7 @@
   "scope": "Verify Decisions against ordered project questions, including typed choices, refusals, probabilities and usage. Six SDKs on in-memory transports with prior project records. No new model or service behavior.",
   "inputs": {
     "docs/SDK_METHOD_COMPATIBILITY.md": "d493f8e4619b0141b3f4d1cdfe7eb4a5863b1b45e9c782a0936f8a29fd8497d9",
-    "docs/SERVE_ACCESS.md": "8473926033095e2ab134cee6ad3510194ce7415755c83b076d85e36ab3f27588",
+    "docs/SERVE_ACCESS.md": "bd62df86576edaf6f293b8fedb0b57a00c313b4daa231fb1f60e48da00eae525",
     "docs/evidence/serve-batch-results-wire-20261221/helpers.json": "12eb823b8624f11347f088f453caed0e87c9c4cb87c1bd81854da164d054bc1f",
     "docs/evidence/serve-conversation-pages-20261220/sdk.csv": "22d4a08273ee1c1985fd8fc54155bb606e0d1586eced7f2b63f5d27df926a26c",
     "docs/evidence/serve-decisions-http-20261123/result.json": "89457c663bd0345d32f1d2bd51ba564b3712adbc61335bec0a362c31e5f40732",
@@ -17,21 +17,22 @@
     "tools/serve_audit/project_review_business.py": "e09566c65ce9fd387783159d64e99cc3983761c921a2f386257ee8e93c9a4812",
     "tools/serve_live/decisions_acceptance.py": "edfd0a7073d9fec7d0bb47bc3557f015eb8fdb2d77ddc9a1bc975c26267ef9c4",
     "tools/serve_live/decisions_sdk.mjs": "f27a8151c3b646d74ff4503eb860a282574ff6a2c98d2bb4611b65ef82ed8873",
-    "tools/serve_responses/test_write_client.mjs": "a8b3fcd1598cd4e6c8f88861dabc91264c6e9d702cd01d85f1fe1fc71472e535",
-    "tools/serve_responses/test_write_client.py": "58b9685cdfb2bef12220b615b92c1e2ead4d28f8f4b03422af63d1289ef31d6b",
+    "tools/serve_responses/test_write_client.mjs": "42cc88d93cdf17c1010727916f1b4202dad6a07b8a30ab484837395318089e83",
+    "tools/serve_responses/test_write_client.py": "8eff55704282d565bef06f7f6e03d1d4d178f0fc786187b57a2caa53d967d7aa",
     "tools/serve_responses/write_client.d.mts": "7d81b935267908e7af31a53ba80b87a72682666bee726b9b9db7c07e6e482bdc",
-    "tools/serve_responses/write_client.mjs": "16ee807a34040a1e2cc052f49a49c97d819d83687c89e31842b297f66b0a090f",
-    "tools/serve_responses/write_client.py": "4d96e6698b730abd56af17b9fe7989e9cc335aeb3b6b28ca86e70722a58c48b6"
+    "tools/serve_responses/write_client.mjs": "557add1c054d2dfc8d4f3ff5391cf7a794a60939fe326ab19d2aa6ce4fa19a22",
+    "tools/serve_responses/write_client.py": "c3cef1d539124e0034b3954bfe2763d07eac091c0c1c23ff8de45fb7e69d4c7a"
   },
   "artifacts": {
-    "docs/evidence/serve-decision-results-20261221/README.md": "58105ba42e578b022fdd2824f4244ab572470c53960c6c8d175ac8ab2f8b30bf",
-    "docs/evidence/serve-decision-results-20261221/cases.py": "bf377fb17c8ec439f36d39459468c096bf4406d87a5309f3389a387169654188",
-    "docs/evidence/serve-decision-results-20261221/helpers.json": "41d606ab518242fe79eef4cf895b58ffbfdf886b3ce43ce90e219fcb7bd7c4f3",
-    "docs/evidence/serve-decision-results-20261221/observed.json.gz": "7d331bed020c87da36cb6045be78517d9761e99acaf191c0785ad66181613cb7",
+    "docs/evidence/serve-decision-results-20261221/README.md": "f5c675fa3fda0a4fd7f2be6c2fafeadd01b8f78f1b810ffc918775cf93cc55fd",
+    "docs/evidence/serve-decision-results-20261221/cases.py": "6a0a4ba0782f621d46a5e756f6e6d7fcf7d47687b491670d951ad04f44674477",
+    "docs/evidence/serve-decision-results-20261221/first-review.json": "908ac1972aca44ad13c16dcf875c25769dc9d6fe7dd20a68dcfa1100de9e0e22",
+    "docs/evidence/serve-decision-results-20261221/helpers.json": "86ff8853623ec4849bd7a7919ea1df217bbae4df291d7e2e8b2aae934410394f",
+    "docs/evidence/serve-decision-results-20261221/observed.json.gz": "5c113032dd3f2a0cd6a2c0c1d1b6375b8a273f86721cee34c50d4d3b2e0f0236",
     "docs/evidence/serve-decision-results-20261221/probe.mjs": "db580dd5550a507e1c94f7ca4aeb4bf73bfcf32afac5e20f03d0ddd9ada59d52",
     "docs/evidence/serve-decision-results-20261221/probe.py": "0bdc03430bc8def2c20165c81b331ffda9f800b28393b9907a374a48f991c8c8",
     "docs/evidence/serve-decision-results-20261221/types.mts": "a60606a27ffc120f790342ebcc1970893025cc0b1af388ccd7a5018b6938e417",
-    "docs/evidence/serve-decision-results-20261221/verify.py": "05178231cf57888d74b5ec6dc24156826a1ccd7acf7fe7d91096c71b09b779bd"
+    "docs/evidence/serve-decision-results-20261221/verify.py": "597a922cb01024b0db3840ace02c4441dec04f434d39c20c4952d812bc60f623"
   },
   "verify": "docs/evidence/serve-decision-results-20261221/verify.py"
 }
