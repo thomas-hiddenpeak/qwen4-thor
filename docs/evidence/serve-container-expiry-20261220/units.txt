@@ -1,0 +1,4 @@
+[PASS] container_reopens_private_file_after_source_deletion_and_pins_download
+[PASS] container_creation_checks_exact_minutes_before_loading_files
+[PASS] container_idle_expiration_retains_only_metadata_and_never_reopens_data
+3 tests, 3 passed, 0 failed, 0 skipped

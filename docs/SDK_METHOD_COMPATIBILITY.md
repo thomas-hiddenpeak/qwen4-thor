@@ -1452,6 +1452,16 @@ Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 P
 
 ## 容器与文件生命周期
 
+创建时可省略 `expires_after`，默认闲置 20 分钟到期。自定义时使用
+`{"anchor":"last_active_at","minutes":20}`。分钟数必须是正整数，默认对象存储最多允许 43200 分钟。
+[新建时的精确校验](evidence/serve-container-expiry-20261220/README.md)已验源码。超过存储配置上限或带分数时，
+服务在准备文件和技能之前返回 400，参数为 `expires_after.minutes`。若正整数超过上限，消息给出当前可用的最大整分钟数。
+rev794 仍需调用方在提交前检查原始数字。
+
+**检查容器是否仍在**　用 `containers.list` 分页并核对原 ID，同名容器可以有多个。
+对活跃容器调用 `containers.retrieve`、列出容器内文件或读取文件也会刷新活动时间。
+为让闲置工作区按时过期，避免用这些接口做周期探测。过期后仍能看到容器元数据，不能据此推断文件可用。
+
 四版 Python 与两版 Node 的容器及文件资源方法均支持创建、列表、查询、文件下载和删除。对文件分页使用 Python 的 `get_next_page()` 或 Node 的 `getNextPage()`。Thor CPU 验证使用原生 TLS、生产 C++ 处理器和持久对象存储。每版实际下载同一份 5,960 字节的项目发行回执，另一客户端访问容器及其文件内容均得到 404。 [逐请求记录](evidence/serve-container-sdk-lifecycle-20261128/requests.json)
 
 相同流程在 rev604 已发行引擎和网关上完成，66 次成功、24 次预期 404。 [发行包业务回执](evidence/serve-container-sdk-issued-20261128/business.json)

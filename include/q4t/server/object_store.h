@@ -188,6 +188,8 @@ class ObjectStore {
                            std::chrono::steady_clock::time_point deadline,
                            const std::function<bool()>& cancelled = {});
   ObjectStoreHealth Health() const;
+  // The worker enforces the same configured bound at commit time.
+  int64_t MaxTtlSeconds() const noexcept;
   // Trusted owner only, after model, tool and grammar work has drained.
   // The worker closes the last committed prefix at this exact revision and
   // returns only its receipt. Never retry a write with an unknown commit.
