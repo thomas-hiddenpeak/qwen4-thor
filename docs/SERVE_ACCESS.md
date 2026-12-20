@@ -362,7 +362,7 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 
 #### Node 读取压缩窗口
 
-从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `11c16590b875` 取
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `526b5ae1cc54` 取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
 `.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
@@ -607,6 +607,7 @@ HTTP/1.0/1.1支持Content-Length；HTTP/1.1支持有界chunked请求和
 
 将本轮提交的 `tools` 和已审阅的提案交给[独立读取器](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)。
 若服务目标、目录或审批策略与原声明冲突，暂停审批与派发，保留已确认的游标并按原 ID 对账。
+延迟加载时保留已完成的搜索结果或追加声明。只有目录条目无法证明服务已生效。
 远端调用可能已经发生，不能仅凭读取失败重新提交。
 
 Responses现已原生执行MCP工具：列表与过滤、默认逐调用审批、审批

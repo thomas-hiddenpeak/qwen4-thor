@@ -79,7 +79,8 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-mcp-declaration-20261220/README.md) `11c16590b875` 核对 Responses 的 MCP 工具声明、准入与审批策略。升级和回退时保留每个在途任务的签发版本。
+**当前独立客户端**　[新包](evidence/serve-deferred-mcp-20261220/README.md) `526b5ae1cc54` 核对延迟加载 MCP 的激活顺序和发现结果。升级和回退时保留每个在途任务的签发版本。
+回退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时另查目录生效顺序和搜索结果。该版核对 Responses 的 MCP 工具声明、准入与审批策略。
 回退到 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 时由应用另查 MCP 声明。该版核对显式任务标签、保存和后台选项。
 回退到 [`8758cc57df03`](evidence/serve-response-tools-echo-20261220/README.md) 时由应用另查上述三项。该版在交付工具前核对函数和自定义工具的回显。
 回退到 [`547eb39869f8`](evidence/serve-response-action-refusal-20261220/README.md) 时另查函数及自定义工具声明。该版会核对主助手拒答和明确终答。

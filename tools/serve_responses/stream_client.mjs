@@ -2305,7 +2305,9 @@ function argumentBinding(tool, id) {
 
 // Hash only public constraints. Never retain MCP connection details.
 function discoveryPin(tool, id) {
-  if (tool.type === 'mcp') return toolDigest([tool.allowed_tools ?? null, tool.require_approval ?? null], id);
+  if (tool.type === 'mcp') {
+    return toolDigest([tool.server_description ?? null, tool.allowed_tools ?? null, tool.require_approval ?? null], id);
+  }
   if (tool.type !== 'function') return tool.type === 'custom' ? toolDigest(tool.format ?? null, id) : null;
   const { strict, parameters, output_schema } = tool;
   if ((strict != null && typeof strict !== 'boolean') ||
@@ -2391,8 +2393,10 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, e
         if (echo) clientTools.push([identity, tool, target]);
         else clientTools.push([identity, new Set(discoveryOptions(tool, id, 'derive').keys()), tool.strict == null, target]);
       }
-      if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
-      rows.push(discovered ? [row, discoveryPin(tool, id)] : row);
+      const binding = type === 'mcp' && (discovered || (deferredRows && row.deferred)) ?
+        mcpTargetPin(tool, id, discovered) : null;
+      if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id), binding]);
+      rows.push(discovered ? [row, discoveryPin(tool, id), binding] : row);
     }
   }
   return rows;
@@ -3019,6 +3023,7 @@ class Catalog {
     // A prompt or a prior turn may add other tools. It cannot waive a visible
     // eager declaration at dispatch. Apply later input items in order.
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
+    this.loadedMcp = new Set(this.active.filter(t => t.type === 'mcp').map(t => t.name));
     this.execution = null;
     this.program = null;
     this.priorPrograms = new Set();
@@ -3041,6 +3046,8 @@ class Catalog {
       (!Object.hasOwn(request, 'multi_agent') && !(this.closed && this.hasInput)));
     this.actionChoices = null;
     this.options(tools, id);
+    // Server search selects from the initial catalog, even after a history replacement.
+    this.initialMcp = new Map(this.mcp);
     // A projected options object can omit the entire input history.
     if (input == null && (!Array.isArray(request.tools) || this.execution || this.deferred.length)) {
       this.closed = false;
@@ -3094,7 +3101,7 @@ class Catalog {
   verifyMcp(snapshot, directories, parents, id, partial = false) {
     const [identity, data] = snapshot.payload;
     const [label, name, approval] = identity;
-    if (this.mcpVisible && !this.mcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
+    if (this.mcpVisible && !this.loadedMcp.has(label)) throw new ResponseStreamProtocolError('Undeclared MCP server', id);
     const policy = this.mcp.get(label);
     if (snapshot.type === 'mcp_list_tools') {
       for (const [tool, hint] of data[1]) {
@@ -3182,6 +3189,7 @@ class Catalog {
   activate(rows, schemas) {
     // SameSlot replaces function/custom by name within the same namespace.
     const additions = rows.filter(t => t.type !== 'mcp');
+    for (const t of rows) if (t.type === 'mcp') this.loadedMcp.add(t.name);
     const keys = new Set(additions.map(slot));
     this.active = this.active.filter(t => !keys.has(slot(t))).concat(additions);
     for (const key of keys) {
@@ -3257,7 +3265,7 @@ class Catalog {
       throw new ResponseStreamProtocolError('Missing search history result', id);
     }
   }
-  search(row, id, openCancel = false) {
+  search(row, id, openCancel = false, native = false) {
     const { type, execution, status, payload } = row;
     if (this.blocked || ((this.closed || this.execution) && this.execution !== execution)) {
       throw new ResponseStreamProtocolError('Unexpected tool search execution', id);
@@ -3296,14 +3304,17 @@ class Catalog {
         throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
       }
       const schemas = new Map(this.originalSchemas);
-      for (const [index, [row, pin]] of payload.entries()) {
-        const [wanted, allowed] = expected[index];
-        if (!isDeepStrictEqual(row, wanted) || !allowed.has(pin)) {
+      for (const [index, [row, pin, target]] of payload.entries()) {
+        const [wanted, allowed, bound] = expected[index];
+        // Slim public projections can omit the private endpoint.
+        if (!isDeepStrictEqual(row, wanted) || !allowed.has(pin) ||
+            (bound != null && (native || target != null) && target !== bound)) {
           throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
         }
         const schema = allowed.get(pin);
         if (schema) schemas.set(slot(wanted), { schema, advisory: false });
       }
+      for (const [t] of expected) if (t.type === 'mcp') this.mcp.set(t.name, this.initialMcp.get(t.name));
       this.activate(expected.map(([row]) => row), schemas);
     }
   }
@@ -3784,7 +3795,8 @@ class Calls {
         } else if (programTypes.includes(item.type)) {
           program(snapshot);
         } else if (searchTypes.includes(item.type)) {
-          this.catalog.search(snapshot, id, resource.status === 'cancelled' && !row?.done);
+          this.catalog.search(snapshot, id, resource.status === 'cancelled' && !row?.done,
+            Object.hasOwn(resource, 'created_at'));
         }
         if (snapshot.call != null) callIds.add(snapshot.call);
         continue;
