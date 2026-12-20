@@ -2539,6 +2539,39 @@ test('structured phase selects only the final parent answer and refusal', () => 
   }
 });
 
+test('structured handoff keeps only independent answers after all-async calls', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const answer = { ...response.output[0], id:'final', phase:'final_answer' };
+  const root = { ...answer, agent:{agent_name:'root'} };
+  const child = { ...answer, id:'child', agent:{agent_name:'root/reader'} };
+  const { call } = callFixture();
+  const background = { ...call, id:'async', call_id:'slow', name:'extra', async:true };
+  request.tools = [{type:'function', name:'lookup'}, {type:'function', name:'extra', async:true}];
+  const opts = {request};
+  const view = (...output) => ({...response, output, text:request.text});
+  for (const last of [answer, root, { ...answer, phase:null }, response.output[0],
+    { ...answer, content:[{type:'refusal', refusal:'Declined'}] }]) {
+    for (const bad of [view(last,call), view(call,last), view(background,call,last),
+      view(last,background), view(call,background,last)]) {
+      for (const read of [responseStructuredText, readResponseResource, responseClientCalls]) {
+        assert.throws(() => read(bad, opts), /conflicts with client action/);
+      }
+      assert.throws(() => responseClientCalls(bad), /conflicts with client action/);
+    }
+  }
+  for (const parent of [answer, root]) {
+    const independent = view(child, background, parent);
+    assert.equal(responseStructuredText(independent, opts), '{"n":7}');
+    assert.deepEqual(responseClientCalls(independent, opts), [background]);
+  }
+  const note = { ...answer, phase:'commentary' };
+  assert.equal(responseStructuredText(view(child,note,call), opts), null);
+  assert.deepEqual(responseClientCalls(view(child,note,call), opts), [call]);
+  assert.deepEqual(responseClientCalls(view(background,call), opts), [background,call]);
+  assert.throws(() => responseClientCalls(view({...call,async:true},answer), opts),
+    ResponseStreamProtocolError);
+});
+
 test('message phase survives projected lookup without a request', async () => {
   const { response } = structuredFixture('{"n":7}');
   const item = { ...response.output[0], id: 'msg', phase: 'commentary' };
@@ -3259,6 +3292,49 @@ test('the default reader rejects an untagged event before success', async () => 
   const events = [{ type: 'response.created', response }, {}, { type: 'response.completed', response }];
   await assert.rejects(readResponseTerminal(events), error =>
     error instanceof ResponseStreamProtocolError && error.response_id === response.id);
+});
+
+test('output tags and client receipts are checked before delivery', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const { call } = callFixture();
+  const result = {type:'function_call_output', id:'prior', status:'completed', output:'ok'};
+  const approval = {type:'mcp_approval_response', id:'a', request_id:'q', approval_request_id:'q', approve:true};
+  const supplied = {...request, tools:[{name:'lookup', type:'function'}]};
+  const view = (...output) => ({...response, output});
+  for (const item of [null, 7, [], {}, {type:[]}, {type:'configuration_update',id:'c'},
+    {type:'unrecognized'}, {type:'__proto__'}, {type:'compaction',id:'c'}, {...approval,request_id:'wrong'}]) {
+    assert.throws(() => responseClientCalls(view(call,item), {request:supplied}), ResponseStreamProtocolError);
+    assert.throws(() => responseStructuredText(view(item,...response.output), {request}), ResponseStreamProtocolError);
+  }
+  for (const row of [result, {...result,call_id:call.call_id},
+    {...result,type:'custom_tool_call_output',call_id:call.call_id}]) {
+    assert.throws(() => responseClientCalls(view(call,row), {request:supplied}), /conflicts with result/);
+  }
+  const prior = {...result,call_id:'prior'};
+  assert.deepEqual(responseClientCalls(view(prior,call), {request:supplied}), [call]);
+  assert.throws(() => responseClientCalls(view(prior,call,{...prior,id:'again'})), /Duplicate client result/);
+  assert.equal(responseStructuredText(view(approval,...response.output), {request}), '{"n":7}');
+  for (const output of [null, 'text', {}]) {
+    assert.throws(() => readResponseResource({...response,output}), ResponseStreamProtocolError);
+  }
+});
+
+test('supplemental output stays bound across stream and stored lookup', async () => {
+  const item = {type:'compaction',id:'seal',encrypted_content:'recorded'};
+  const event = {type:'response.output_item.done', item, output_index:0, sequence_number:3};
+  const resource = {object:'response',id:'resp_a',status:'completed',output:[item]};
+  for (const output of [[], [{...item,id:'other'}], [{...item,encrypted_content:'changed'}]]) {
+    const cursor = new ResponseStreamCursor(resource.id,2);
+    await assert.rejects(readResponseTerminal([event], {cursor,
+      retrieveStored:()=>({...resource,output})}), /changed at terminal/);
+    assert.equal(cursor.sequence_number,2);
+    assert.equal(cursor.terminal,false);
+  }
+  const cursor = new ResponseStreamCursor(resource.id,2);
+  await assert.rejects(readResponseTerminal([{...event,item:{type:'invented'}}], {cursor}), /item type/);
+  assert.equal(await readResponseTerminal([event,{type:'response.completed', response:resource, sequence_number:4}],
+    {cursor}),resource);
+  assert.equal(cursor.sequence_number,4);
 });
 
 test('completed, failed and incomplete keep the original resource', async () => {
@@ -4187,13 +4263,25 @@ test('structured turns distinguish hosted work from client waits', () => {
     action: { commands: ['pwd'] }, environment: { type: 'local' } };
   const approval = { type: 'mcp_approval_request', id: 'a', server_label: 'docs',
     name: 'read', arguments: '{}' };
-  for (const wait of [search, shell, approval]) assert.equal(read(file, wait), response);
+  const answer = structuredFixture('{}').response.output[0];
+  for (const wait of [search, shell, approval]) {
+    assert.equal(read(file, wait), response);
+    assert.throws(() => read(file, wait, answer), /conflicts with client action/);
+  }
+  for (const act of ['patch', 'local']) {
+    const fixture = actions();
+    fixture.request.text = request.text;
+    assert.throws(() => readResponseResource(fixture.response(fixture[act],answer),
+      {request:fixture.request}), /conflicts with client action/);
+  }
   assert.throws(() => read(file, { ...approval, arguments: '{"x":1,"x":2}' }), /MCP arguments JSON/);
   const hosted = { ...shell, environment: { type: 'container_reference', container_id: 'box' } };
   const receipt = { type: 'shell_call_output', id: 'o', call_id: 'c', status: 'completed',
     output: [{ stdout: 'ok', stderr: '', outcome: { type: 'exit', exit_code: 0 } }] };
   const program = { type: 'program', id: 'p', call_id: 'p1', code: 'pass', fingerprint: 'fp' };
   const end = { type: 'program_output', id: 'po', call_id: 'p1', status: 'completed', result: '{}' };
+  assert.equal(read(hosted, receipt, answer), response);
+  assert.equal(read(program, end, answer), response);
   for (const items of [[file], [web], [hosted, receipt], [program, end], [{ ...search, status: 'incomplete' }]]) {
     assert.throws(() => read(...items), /Missing or ambiguous/);
   }

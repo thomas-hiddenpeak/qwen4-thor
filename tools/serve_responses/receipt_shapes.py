@@ -1,4 +1,4 @@
-"""Build both standalone conversation readers from the public wire union.
+"""Build both standalone readers from the public history and output unions.
 
 References become indexes and identical shapes share one entry. The
 additional public history rules (media selectors, IDs and redaction) remain
@@ -84,24 +84,30 @@ def graph(defs):
     union, public = defs['conversation_item']['allOf']
     if public != {'$ref': '#/$defs/public_history_item'}:
         raise ValueError('Review the public history projection')
-    roots = {}
-    for ref in resolve(union)['anyOf']:
-        item = resolve(ref)
-        kind = resolve(item['properties']['type'])['const']
-        if kind in roots:
-            raise ValueError(f'Duplicate conversation type {kind}')
-        roots[kind] = intern(item)
-    return roots, nodes
+    def variants(ref):
+        roots = {}
+        for variant in resolve(ref)['anyOf']:
+            item = resolve(variant)
+            kind = resolve(item['properties']['type'])['const']
+            if kind in roots:
+                raise ValueError(f'Duplicate item type {kind}')
+            roots[kind] = intern(item)
+        return roots
+
+    return variants(union), variants(defs['output_item']), nodes
 
 
-def render(name, roots, nodes):
+def render(name, roots, output, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
-    start = 'const conversationShapes = {' if js else '_CONVERSATION_SHAPES = {'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
-    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)', start]
-    lines.extend(f"  '{key}': {value}," for key, value in sorted(roots.items()))
-    lines.extend(['};' if js else '}', table])
+    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)']
+    for group, tags in [('conversation', roots), ('output', output)]:
+        label = 'const '+group+'Shapes' if js else '_'+group.upper()+'_SHAPES'
+        lines.append(label+' = {')
+        lines.extend(f"  '{key}': {value}," for key, value in sorted(tags.items()))
+        lines.append('};' if js else '}')
+    lines.append(table)
     for index, node in enumerate(nodes):
         body = json.dumps(node, separators=(',', ':')) if js else repr(node)
         lines.append(f'  {body},  {comment} {index}')
@@ -110,14 +116,14 @@ def render(name, roots, nodes):
 
 
 def generate(check=True):
-    roots, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
+    roots, output, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
     for name in READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, roots, nodes)]
+        lines[begin:end+1] = [render(name, roots, output, nodes)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:

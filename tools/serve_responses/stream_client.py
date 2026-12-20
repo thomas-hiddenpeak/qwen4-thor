@@ -370,11 +370,35 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
         if type(value) is not int and (type(value) is not float or not math.isfinite(value)):
             raise ResponseStreamProtocolError('Invalid response timestamp', response_id)
     output = _field(resource, 'output')
+    completed = _field(resource, 'status') == 'completed'
+    if completed and _progress_has(resource, 'output') and not isinstance(output, list):
+        raise ResponseStreamProtocolError('Invalid response output', response_id)
     if isinstance(output, list):
         if len(output) > 512:
             raise ResponseStreamProtocolError('Response output limit exceeded', response_id)
         seen = set()
+        # A bare stream notification may contain only untyped diagnostic
+        # fragments. It cannot authorize dispatch or a structured answer.
+        check_items = (snapshot or completed) and (
+            _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
+        results, outstanding = set(), set()
         for item in output:
+            kind = _field(item, 'type')
+            if check_items and _other_output(item, response_id) and completed:
+                view = _output_view(item, response_id)
+                if (not _short_text(view.get('id'), 1024)
+                        or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
+                        or (kind == 'mcp_approval_response' and view['request_id'] != view['approval_request_id'])):
+                    raise ResponseStreamProtocolError('Invalid supplemental response output', response_id)
+                if kind in _CLIENT_RESULTS:
+                    key = view.get('approval_request_id' if kind == 'mcp_approval_response' else 'call_id')
+                    if key in results:
+                        raise ResponseStreamProtocolError('Duplicate client result', response_id)
+                    results.add(key)
+            if check_items and _awaits_client(item):
+                call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
+                if isinstance(call, str):
+                    outstanding.add(call)
             identifier = _field(item, 'id')
             if (_field(item, 'type') == 'message' and _progress_has(item, 'id')
                     and not _short_text(identifier, 1024)):
@@ -385,6 +409,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
                 seen.add(identifier)
             if _field(item, 'type') == 'message':
                 _message_phase(item, response_id)
+        if outstanding and any(not key or key in outstanding for key in results):
+            raise ResponseStreamProtocolError('Client action conflicts with result', response_id)
     # A projected ID-only notification may omit context. A native snapshot
     # always reflects the resolved reference, including its concrete version.
     if not snapshot or _progress_has(resource, 'prompt') or _progress_has(resource, 'created_at'):
@@ -1183,6 +1209,7 @@ class _Messages:
         self.rows = {}
         self.size = 0
         self.phases = {}
+        self.other = {}
 
     def _value(self, value, rid):
         if not isinstance(value, str):
@@ -1203,6 +1230,20 @@ class _Messages:
         if not name:
             raise ResponseStreamProtocolError('Missing message agent name', rid)
         return name
+
+    def remember_output(self, index, item, rid, event):
+        if not _other_output(item, rid):
+            return self.remember_phase(index, item, rid, event)
+        done = _field(event, 'type') == 'response.output_item.done'
+        tag, identifier = _field(item, 'type'), _field(item, 'id')
+        if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
+            raise ResponseStreamProtocolError('Invalid supplemental output event', rid)
+        prior = self.other.get(index)
+        if prior and (not done or prior[2] or prior[:2] != (tag, identifier)):
+            raise ResponseStreamProtocolError('Invalid supplemental output event', rid)
+        digest = _json_digest(_output_view(item, rid), rid, 'output item') if done else None
+        self.other[index] = tag, identifier, digest
+        return True
 
     def remember_phase(self, index, item, rid, event=None):
         if _field(item, 'type') != 'message':
@@ -1225,6 +1266,11 @@ class _Messages:
         return True
 
     def verify_phases(self, output, rid):
+        for index, (tag, identifier, digest) in self.other.items():
+            item = output[index] if isinstance(output, list) and index < len(output) else None
+            if (_field(item, 'type') != tag or _field(item, 'id') != identifier or
+                    (digest and _json_digest(_output_view(item, rid), rid, 'output item') != digest)):
+                raise ResponseStreamProtocolError('Supplemental output changed at terminal', rid)
         for index, expected in self.phases.items():
             item = output[index] if isinstance(output, list) and index < len(output) else None
             if (_field(item, 'type') != 'message' or
@@ -1598,13 +1644,7 @@ def _tool_name(value):
     return _short_text(value, 256) and not re.search(r'[\x00-\x1f\x7f<>]', value)
 
 
-def _call_item(item, response_id):
-    kind = _field(item, 'type')
-    identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
-    namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
-    fields = {'type': 'direct'} if caller is None else _supplied_fields(caller, response_id, 'tool caller')
-    owner, parent = fields.get('type'), fields.get('caller_id')
-    status = _field(item, 'status')
+def _call_async(item, response_id):
     # SDK objects synthesize absent optional fields. Only values actually
     # present on the wire participate in the history contract.
     wire_async = _progress_has(item, 'async')
@@ -1614,9 +1654,19 @@ def _call_item(item, response_id):
     extra = item if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
     if sdk_async and (wire_async or isinstance(extra, Mapping) and 'async_' in extra):
         raise ResponseStreamProtocolError('Ambiguous tool async flag', response_id)
-    asynchronous = False
     if wire_async or sdk_async:
-        asynchronous = _field(item, 'async' if wire_async else 'async_')
+        return _field(item, 'async' if wire_async else 'async_')
+    return False
+
+
+def _call_item(item, response_id):
+    kind = _field(item, 'type')
+    identifier, call_id, name = (_field(item, k) for k in ('id', 'call_id', 'name'))
+    namespace, caller = _field(item, 'namespace'), _field(item, 'caller')
+    fields = {'type': 'direct'} if caller is None else _supplied_fields(caller, response_id, 'tool caller')
+    owner, parent = fields.get('type'), fields.get('caller_id')
+    status = _field(item, 'status')
+    asynchronous = _call_async(item, response_id)
     data = _field(item, 'arguments' if kind == 'function_call' else 'input')
     if (not _short_text(identifier, 256) or not _short_text(call_id, 256) or not _tool_name(name)
             or (_progress_has(item, 'status') and status not in ('in_progress', 'completed', 'incomplete'))
@@ -1645,6 +1695,31 @@ _HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_list_tools', 'mcp_approval_request',
                                    'multi_agent_call', 'multi_agent_call_output')
 _SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
+_CLIENT_RESULTS = ('function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
+                   'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output')
+
+
+def _other_output(item, rid):
+    """Keep the dedicated validators for dispatch, message and reasoning projections."""
+    tag = _field(item, 'type')
+    if not isinstance(tag, str) or (tag not in _OUTPUT_SHAPES
+                                   and tag not in ('multi_agent_call', 'multi_agent_call_output')):
+        raise ResponseStreamProtocolError('Invalid response output item type', rid)
+    return tag not in _DISPATCH_TYPES and not _managed_prefix(item) and tag not in ('message', 'reasoning')
+
+
+def _output_view(item, rid):
+    if isinstance(item, dict):
+        return item
+    try:
+        view = item.model_dump(mode='json', by_alias=True, exclude_unset=True)
+    except (AttributeError, TypeError, ValueError, RecursionError):
+        raise ResponseStreamProtocolError('Invalid SDK output item', rid) from None
+    if not isinstance(view, dict):
+        raise ResponseStreamProtocolError('Invalid SDK output item', rid)
+    return view
+
+
 
 
 _HOSTED_PHASES = {
@@ -3449,7 +3524,9 @@ def _refused(output):
     """A native refusal may replace a forced call, even after reasoning."""
     visible = [item for item in output if _field(item, 'type') != 'reasoning'
                and not (_field(item, 'type') == 'message' and
-                        (_field(item, 'agent') is not None or _field(item, 'phase') == 'commentary'))]
+                        ((_field(item, 'agent') is not None and
+                          _field(_field(item, 'agent'), 'agent_name') != 'root')
+                         or _field(item, 'phase') == 'commentary'))]
     if len(visible) != 1:
         return False
     item = visible[0]
@@ -4388,7 +4465,7 @@ def _awaits_client(item):
         return not _managed_prefix(item) and status in (None, 'completed')
     if status != 'completed':
         return False
-    return (kind in _ACTION_TYPES
+    return (kind in _ACTION_TYPES or kind == 'computer_call'
             or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
             or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local'))
 
@@ -4442,20 +4519,33 @@ def _check_projection(resource, rid):
 
 
 def _verify_answer(resource, rid, fmt, calls):
-    if fmt is None or _field(resource, 'status') != 'completed':
+    if _field(resource, 'status') != 'completed':
         return
-    _, schema = fmt
+    # An echoed format can reveal a conflict, never validate an answer.
+    if fmt is None and _field(_field(_field(resource, 'text'), 'format'), 'type') not in (
+            'json_schema', 'json_object'):
+        return
     output = _field(resource, 'output')
     if not isinstance(output, list):
         raise ResponseStreamProtocolError('Missing structured response output', rid)
+    if fmt is None and not any(_awaits_client(item) for item in output):
+        return
     # Only the parent answers the request. Never parse the SDK aggregate.
     check = _Messages(False)
     parent = None
+    waiting = blocked = False
     for item in output:
+        if _awaits_client(item):
+            waiting = True
+            # Only an all-async dispatch can precede an independent answer.
+            if (parent is not None or _field(item, 'type') not in _CALL_TYPES
+                    or _call_async(item, rid) is not True):
+                blocked = True
+            continue
         if _field(item, 'type') != 'message':
             continue
         content = check._content(item, rid)
-        if check._speaker(item, rid) is None:
+        if check._speaker(item, rid) in (None, 'root'):
             if _field(item, 'phase') == 'commentary':
                 if parent is not None:
                     raise ResponseStreamProtocolError('Commentary after structured answer', rid)
@@ -4463,8 +4553,13 @@ def _verify_answer(resource, rid, fmt, calls):
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
             parent, parts = item, content
+    if parent is not None and blocked:
+        raise ResponseStreamProtocolError('Structured answer conflicts with client action', rid)
+    if fmt is None:
+        return
+    _, schema = fmt
     if parent is None:
-        if (calls is not None and calls.prewarm) or any(_awaits_client(item) for item in output):
+        if (calls is not None and calls.prewarm) or waiting:
             return
         raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
     if _refused([parent]):
@@ -4812,11 +4907,11 @@ class _Terminal:
             if kind != 'response.created' and (self.response_id is None
                     or kind in ('response.queued', 'response.in_progress')):
                 raise ResponseStreamProtocolError('Missing initial response.created', self.response_id)
-        pending = self.calls is not None and self.calls.accept(kind, event, self.response_id)
+        pending = False
         if self.messages is not None:
             # Retain explicit phases even in projected streams without a request.
             if kind in ('response.output_item.added', 'response.output_item.done'):
-                pending |= self.messages.remember_phase(
+                pending |= self.messages.remember_output(
                     _field(event, 'output_index'), _field(event, 'item'), self.response_id, event)
             elif kind in ('response.created', 'response.queued', 'response.in_progress'):
                 snapshot = _field(event, 'response')
@@ -4824,6 +4919,9 @@ class _Terminal:
                 if isinstance(output, list):
                     for index, item in enumerate(output):
                         pending |= self.messages.remember_phase(index, item, _field(snapshot, 'id'))
+        if self.calls is not None:
+            pending |= self.calls.accept(kind, event, self.response_id)
+        if self.messages is not None:
             pending |= self.messages.accept(kind, event, self.response_id)
         if self.speech is not None:
             pending |= kind.startswith('response.audio.') or kind in (
@@ -5564,6 +5662,36 @@ _CONVERSATION_SHAPES = {
   'tool_search_output': 329,
   'web_search_call': 73,
 }
+_OUTPUT_SHAPES = {
+  'additional_tools': 431,
+  'apply_patch_call': 356,
+  'apply_patch_call_output': 359,
+  'code_interpreter_call': 92,
+  'compaction': 331,
+  'computer_call': 54,
+  'computer_call_output': 129,
+  'custom_tool_call': 122,
+  'custom_tool_call_output': 479,
+  'file_search_call': 19,
+  'function_call': 476,
+  'function_call_output': 124,
+  'image_generation_call': 429,
+  'local_shell_call': 449,
+  'local_shell_call_output': 453,
+  'mcp_approval_request': 459,
+  'mcp_approval_response': 461,
+  'mcp_call': 478,
+  'mcp_list_tools': 457,
+  'message': 475,
+  'program': 442,
+  'program_output': 445,
+  'reasoning': 81,
+  'shell_call': 337,
+  'shell_call_output': 346,
+  'tool_search_call': 135,
+  'tool_search_output': 329,
+  'web_search_call': 73,
+}
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -6038,6 +6166,13 @@ _CONVERSATION_NODES = (
   {'enum': ['in_progress', 'completed', 'incomplete', 'failed', 'calling']},  # 470
   {'const': 'mcp_call'},  # 471
   {'type': 'object', 'properties': {'approval_request_id': 49, 'arguments': 0, 'error': 468, 'id': 0, 'name': 0, 'output': 49, 'server_label': 0, 'status': 470, 'type': 471}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 472
+  {'anyOf': [393, 395]},  # 473
+  {'type': 'array', 'items': 473},  # 474
+  {'type': 'object', 'properties': {'content': 474, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 475
+  {'type': 'object', 'properties': {'arguments': 0, 'async': 120, 'call_id': 0, 'caller': 97, 'id': 0, 'name': 0, 'namespace': 0, 'status': 52, 'type': 414}, 'required': ['arguments', 'call_id', 'name', 'type'], 'additionalProperties': False},  # 476
+  {'anyOf': [468, 0]},  # 477
+  {'type': 'object', 'properties': {'approval_request_id': 49, 'arguments': 0, 'error': 477, 'id': 0, 'name': 0, 'output': 49, 'server_label': 0, 'status': 470, 'type': 471}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 478
+  {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'created_by': 0, 'id': 0, 'output': 117, 'status': 52, 'type': 118}, 'required': ['call_id', 'id', 'output', 'status', 'type'], 'additionalProperties': False},  # 479
 )
 # END generated conversation shapes
 

@@ -272,11 +272,13 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
 
     def test_referenced_item_fields_follow_the_published_union(self):
         from tools.serve_responses import receipt_shapes
-        from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES
+        from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES, _OUTPUT_SHAPES
         defs = json.loads(receipt_shapes.SCHEMA.read_bytes())['$defs']
-        roots, nodes = receipt_shapes.graph(defs)
+        roots, output, nodes = receipt_shapes.graph(defs)
         self.assertEqual(len(roots), 29)
         self.assertEqual(_CONVERSATION_SHAPES, roots)
+        self.assertEqual(len(output), 28)
+        self.assertEqual(_OUTPUT_SHAPES, output)
         self.assertEqual(_CONVERSATION_NODES, tuple(nodes))
         receipt_shapes.generate(check=True)
 
@@ -2193,6 +2195,39 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
                     read_response_resource(dict(raw, output_text=wrong))
 
+    def test_structured_handoff_only_allows_an_independent_answer_after_async_calls(self):
+        answer = dict(self.response('{"n":7}')['output'][0], id='final', phase='final_answer')
+        root = dict(answer, agent=dict(agent_name='root'))
+        child = dict(answer, id='child', agent=dict(agent_name='root/reader'))
+        call = dict(type='function_call', id='f', call_id='direct', status='completed',
+                    name='lookup', arguments='{}')
+        background = dict(call, id='a', call_id='slow', name='extra', **{'async': True})
+        self.request['tools'] = [dict(type='function', name='lookup'),
+                                 dict(type='function', name='extra', **{'async': True})]
+
+        def view(*output):
+            return dict(self.response(), output=list(output), text=self.request['text'])
+
+        for last in (answer, root, dict(answer, phase=None), self.response('{"n":7}')['output'][0],
+                     dict(answer, content=[dict(type='refusal', refusal='Declined')])):
+            for bad in (view(last, call), view(call, last), view(background, call, last),
+                        view(last, background), view(call, background, last)):
+                for read in (response_structured_text, read_response_resource, response_client_calls):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+                        read(bad, request=self.request)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+                    response_client_calls(bad)
+        for parent in (answer, root):
+            independent = view(child, background, parent)
+            self.assertEqual(response_structured_text(independent, request=self.request), '{"n":7}')
+            self.assertEqual(response_client_calls(independent, request=self.request), [background])
+        interim = view(child, dict(answer, phase='commentary'), call)
+        self.assertIsNone(response_structured_text(interim, request=self.request))
+        self.assertEqual(response_client_calls(interim, request=self.request), [call])
+        self.assertEqual(response_client_calls(view(background, call), request=self.request), [background, call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(view(dict(call, **{'async': True}), answer), request=self.request)
+
     def test_structured_phase_selects_only_final_parent_and_refusal(self):
         resource = self.response('{"n":7}')
         parent = dict(resource['output'][0], phase='final_answer', id='last')
@@ -2468,6 +2503,11 @@ class ClientActionTests(unittest.TestCase):
     def test_selector_replacement_and_structured_action_only(self):
         request = dict(self.request, text=dict(format=dict(type='json_object')), tool_choice='required')
         self.assertEqual(read_response_resource(self.response(self.patch), request=request)['output'], [self.patch])
+        answer = dict(type='message', status='completed', role='assistant',
+                      content=[dict(type='output_text', text='{}')])
+        for action in (self.patch, self.local):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+                read_response_resource(self.response(action, answer), request=request)
         request['input'] = [dict(type='additional_tools', tools=[
             dict(type='apply_patch', allowed_callers=['programmatic'])])]
         with self.assertRaises(ResponseStreamProtocolError):
@@ -3876,8 +3916,12 @@ class HostedCallTests(unittest.TestCase):
                      action=dict(commands=['pwd']), environment=dict(type='local'))
         approval = dict(type='mcp_approval_request', id='a', server_label='docs',
                         name='read', arguments='{}')
+        answer = dict(type='message', status='completed', role='assistant',
+                      content=[dict(type='output_text', text='{}')])
         for wait in (search, shell, approval):
             self.assertIs(self.read(self.file, wait), self.response)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+                self.read(self.file, wait, answer)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP arguments JSON'):
             self.read(self.file, dict(approval, arguments='{"x":1,"x":2}'))
         hosted = dict(shell, environment=dict(type='container_reference', container_id='box'))
@@ -3885,6 +3929,8 @@ class HostedCallTests(unittest.TestCase):
                        output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))])
         program = dict(type='program', id='p', call_id='p1', code='pass', fingerprint='fp')
         end = dict(type='program_output', id='po', call_id='p1', status='completed', result='{}')
+        self.assertIs(self.read(hosted, receipt, answer), self.response)
+        self.assertIs(self.read(program, end, answer), self.response)
         for output in ([self.file], [self.web], [hosted, receipt], [program, end],
                        [dict(search, status='incomplete')]):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing or ambiguous'):
@@ -4569,6 +4615,52 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError) as raised:
             read_response_terminal([created, {}, final])
         self.assertEqual(raised.exception.response_id, 'resp_1')
+
+    def test_output_tags_and_client_receipts_before_delivery(self):
+        req = dict(text=dict(format=dict(type='json_object')), tools=[dict(name='lookup', type='function')])
+        call = dict(type='function_call', name='lookup', call_id='call', id='f', arguments='{}')
+        message = dict(type='message', role='assistant', status='completed',
+                       content=[dict(type='output_text', text='{}')])
+        result = dict(type='function_call_output', id='prior', status='completed', output='ok')
+        approval = dict(type='mcp_approval_response', id='a', request_id='q', approval_request_id='q', approve=True)
+
+        def view(*items):
+            return dict(object='response', id='resp_a', status='completed', output=list(items))
+
+        for item in (None, 7, [], {}, dict(type=[]), dict(type='configuration_update', id='c'),
+                     dict(type='unrecognized'), dict(type='compaction', id='c'), dict(approval, request_id='other')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(view(call, item), request=req)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(view(item, message), request=req)
+        for row in (result, dict(result, call_id='call'), dict(result, type='custom_tool_call_output', call_id='call')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with result'):
+                response_client_calls(view(call, row), request=req)
+        prior = dict(result, call_id='prior')
+        self.assertEqual(response_client_calls(view(prior, call), request=req), [call])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate client result'):
+            response_client_calls(view(prior, call, dict(prior, id='again')))
+        self.assertEqual(response_structured_text(view(approval, message), request=req), '{}')
+        for output in (None, 'text', {}):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(view(), output=output))
+
+    def test_supplemental_output_stays_bound_on_lookup(self):
+        item = dict(type='compaction', id='seal', encrypted_content='recorded')
+        event = dict(type='response.output_item.done', item=item, output_index=0, sequence_number=3)
+        resource = dict(object='response', id='resp_a', status='completed', output=[item])
+        for output in ([], [dict(item, id='other')], [dict(item, encrypted_content='changed')]):
+            cursor = ResponseStreamCursor(resource['id'], 2)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed at terminal'):
+                read_response_terminal([event], cursor=cursor, retrieve_stored=lambda _: dict(resource, output=output))
+            self.assertEqual(cursor.sequence_number, 2)
+            self.assertFalse(cursor.terminal)
+        cursor = ResponseStreamCursor(resource['id'], 2)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'item type'):
+            read_response_terminal([dict(event, item=dict(type='invented'))], cursor=cursor)
+        terminal = dict(type='response.completed', response=resource, sequence_number=4)
+        self.assertIs(read_response_terminal([event, terminal], cursor=cursor), resource)
+        self.assertEqual(cursor.sequence_number, 4)
 
     def test_all_final_resources_preserve_identity_and_output(self):
         for status in ('completed', 'failed', 'incomplete'):
