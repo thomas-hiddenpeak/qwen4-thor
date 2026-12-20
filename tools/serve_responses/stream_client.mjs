@@ -4751,16 +4751,21 @@ function reviewedDecisions(resource, decisions, options, bindings, targets) {
 
 /** Build input items without executing, sending or retrying any operation. */
 export function responseToolOutputs(resource, results, options) {
-  const { responseId: id, request, confirmedCallIds = [] } = options ?? {};
+  const { responseId: id, confirmedCallIds = [] } = options ?? {};
+  return boundResults(resource, results, confirmedCallIds, resultBindings(resource, results, options), id);
+}
+
+function resultBindings(resource, results, options) {
+  const { responseId: id, request } = options ?? {};
   if (!object(request) || typeof id !== 'string' || !id || !(results instanceof Map) || !results.size) {
     throw new ResponseStreamProtocolError('Expected original request, response ID and tool results', id);
   }
   const bindings = new Map();
   readResource(resource, options, false, bindings);
-  return boundResults(resource, results, confirmedCallIds, bindings, id);
+  return bindings;
 }
 
-function boundResults(resource, results, confirmedCallIds, bindings, id) {
+function boundResults(resource, results, confirmedCallIds, bindings, id, immutableParent = false) {
   if (!(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
     throw new ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', id);
   }
@@ -4772,6 +4777,10 @@ function boundResults(resource, results, confirmedCallIds, bindings, id) {
   }
   const items = [];
   for (const [key, { kind, asynchronous, parent, schema }] of bindings) {
+    // A sibling write never adds results to the specified parent.
+    if (confirmed.has(key) && immutableParent && !asynchronous && parent == null) {
+      throw new ResponseStreamProtocolError('Missing synchronous tool result for parent response', id);
+    }
     if (confirmed.has(key) || (asynchronous && !results.has(key))) continue;
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
@@ -4839,19 +4848,20 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     if (!object(submitted) || !storedToolJson(submitted)) invalid();
     body = conversationId == null ? storedRequest(submitted, id) : structuredClone(submitted);
   } catch { invalid(); }
-  let outputs;
+  let bindings;
   const approvals = new Map();
   if (mcpDecisions == null) {
-    outputs = responseToolOutputs(resource, results, options);
+    bindings = resultBindings(resource, results, options);
   } else {
     if (conversationId != null || ['mcpDecisions', 'mcp_decisions', 'mcpApprovalRequests',
       'mcp_approval_requests'].some(k => Object.hasOwn(body, k))) invalid();
-    const bindings = new Map(), targets = new Map();
+    bindings = new Map();
+    const targets = new Map();
     const batch = reviewedDecisions(resource, mcpDecisions, options, bindings, targets);
     checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id);
     for (const item of batch.input) approvals.set(item.approval_request_id, item);
-    outputs = boundResults(resource, results, confirmedCallIds, bindings, id);
   }
+  const outputs = boundResults(resource, results, confirmedCallIds, bindings, id, body.previous_response_id != null);
   const owner = value => {
     if (keys(value, ['id'])) value = value.id;
     if (typeof value !== 'string' || !value) invalid();

@@ -869,6 +869,11 @@ Include every outstanding synchronous function and custom call. Async
 results can follow later. Only exclude a previous write using
 `confirmed_call_ids` or `confirmedCallIds` after checking its receipt for
 this response. A lost acknowledgement requires reconciliation first.
+For a follow-up with `previous_response_id`, include the saved output of
+every direct synchronous call on that parent. A confirmed sibling write
+does not update the parent. Never rerun the tool to rebuild its output.
+Use confirmations for results already present in the target conversation
+or for asynchronous calls.
 Keep the SDK selector, original request, lookup projection and local history
 the same when retrieving the response and assembling its results.
 

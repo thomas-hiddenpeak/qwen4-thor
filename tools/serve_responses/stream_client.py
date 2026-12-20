@@ -5614,16 +5614,21 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     Supply confirmed_call_ids only from a verified earlier write for this response.
     No lookup, execution or submission is performed.
     """
-    rid = response_id
+    bindings = _result_bindings(resource, results, request, response_id, retrieval_include,
+                                mcp_approval_requests, tool_history)
+    return _bound_results(resource, results, confirmed_call_ids, bindings, response_id)
+
+
+def _result_bindings(resource, results, request, rid, retrieval_include, mcp_approval_requests, tool_history):
     if not isinstance(request, Mapping) or not isinstance(rid, str) or not rid or not results:
         raise ResponseStreamProtocolError('Expected original request, response ID and tool results', rid)
     bindings = {}
     _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
                    structured_text=False, output_bindings=bindings)
-    return _bound_results(resource, results, confirmed_call_ids, bindings, rid)
+    return bindings
 
 
-def _bound_results(resource, results, confirmed_call_ids, bindings, rid):
+def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False):
     if (not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
             or not all(isinstance(k, str) for k in confirmed_call_ids)):
         raise ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', rid)
@@ -5634,6 +5639,9 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid):
     items = []
     for key, (identity, schema) in bindings.items():
         kind, _, _, _, _, asynchronous, _, parent = identity
+        # A sibling write never adds results to the specified parent.
+        if key in confirmed and immutable_parent and not asynchronous and parent is None:
+            raise ResponseStreamProtocolError('Missing synchronous tool result for parent response', rid)
         if key in confirmed or asynchronous and key not in results:
             continue
         if key not in results:
@@ -5719,9 +5727,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         raise invalid from None
     approvals = {}
     if mcp_decisions is None:
-        outputs = response_tool_outputs(resource, results, request=request, response_id=rid,
-                                        confirmed_call_ids=confirmed_call_ids, retrieval_include=retrieval_include,
-                                        mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+        bindings = _result_bindings(resource, results, request, rid, retrieval_include,
+                                    mcp_approval_requests, tool_history)
     else:
         if conversation_id is not None or {'mcp_decisions', 'mcpDecisions', 'mcp_approval_requests',
                                            'mcpApprovalRequests'} & body.keys():
@@ -5732,7 +5739,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
                                     approval_targets=targets)
         _check_approval_targets(body, batch['mcp_approval_requests'], targets, rid)
         approvals = {item['approval_request_id']: item for item in batch['input']}
-        outputs = _bound_results(resource, results, confirmed_call_ids, bindings, rid)
+    outputs = _bound_results(resource, results, confirmed_call_ids, bindings, rid,
+                             immutable_parent=body.get('previous_response_id') is not None)
 
     def owner(value):
         if isinstance(value, Mapping) and set(value) == {'id'}:

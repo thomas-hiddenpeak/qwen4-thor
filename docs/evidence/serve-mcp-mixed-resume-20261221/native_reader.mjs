@@ -15,6 +15,10 @@ for (const label of ['allow','deny']) {
   const options = {request,responseId:response.id,mcpDecisions:[{proposal,approve:label==='allow'}]};
   const body = rows[label+'-submission'].request;
   assert.deepEqual(client.verifiedResponseToolSubmission(response,results,body,options),body);
+  if (label==='allow') {
+    assert.throws(() => client.verifiedResponseToolSubmission(response,new Map(),rows.missing.request,
+      {...options,confirmedCallIds:[fn.call_id]}), /synchronous/);
+  }
   const other = rows[(label==='allow'?'deny':'allow')+'-submission'];
   assert.throws(() => client.verifiedResponseToolSubmission(response,results,other.request,options),
     client.ResponseStreamProtocolError);
@@ -24,4 +28,4 @@ for (const label of ['allow','deny']) {
       mcpApprovalRequests:[proposal]}),value);
   }
 }
-console.log('Node: 2 submissions, 2 cross-parent controls, 6 receipts');
+console.log('Node: 2 submissions, 2 cross-parent controls, 1 sibling control, 6 receipts');

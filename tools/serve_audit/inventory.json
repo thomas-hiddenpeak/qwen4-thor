@@ -935,8 +935,8 @@
       ]
     },
     "GET /v1/responses/{response_id}/input_items": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。",
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -945,7 +945,8 @@
         "tools/serve_recovery/test_native_ingress.py",
         "docs/evidence/serve-responses-recovery-20261109/README.md",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md"
       ]
     },
     "POST /v1/chat/completions": {
@@ -1076,8 +1077,8 @@
       ]
     },
     "POST /v1/responses": {
-      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
+      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -1094,7 +1095,10 @@
         "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
         "docs/evidence/serve-hosted-shell-output-20261212/README.md",
         "docs/evidence/serve-response-idle-20261213/README.md",
-        "docs/evidence/serve-response-result-binding-20261214/README.md"
+        "docs/evidence/serve-response-result-binding-20261214/README.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "tests/server_responses_input_test.cpp",
+        "tests/server_responses_mcp_state_test.cpp"
       ]
     },
     "POST /v1/responses/compact": {
@@ -1123,8 +1127,8 @@
       ]
     },
     "POST /v1/responses/input_tokens": {
-      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
+      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 本轮核对共用投影，未另测计数端点。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -1135,7 +1139,9 @@
         "docs/SERVE_FILE_INPUTS_2026-11-10.md",
         "docs/evidence/serve-prepared-source-business-20261116/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-response-result-binding-20261214/README.md"
+        "docs/evidence/serve-response-result-binding-20261214/README.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "tests/server_responses_input_test.cpp"
       ]
     },
     "DELETE /v1/files/{file_id}": {
@@ -4997,14 +5003,14 @@
     "src/server/responses_execution_compaction.cpp": "1cbee18be25373c535a1d2bd1b6096cf432f00bf5f9c13e7cdf4a28080af7393",
     "src/server/responses_execution_files.cpp": "a5008053a8938fa1f0898b98c3f406b4462f0507a34fc9e8540c35a2e7de530d",
     "src/server/responses_execution_inputs.cpp": "35ddbce3ccf18f70cf99e6883d3f6d9365c81f5225bf5d9723b3aad33252c1f2",
-    "src/server/responses_execution_mcp_media.cpp": "396bf75911ed2904c36ff18dd3d8b1ff811d2ca2bf121b9c88b15068b9d50bb1",
+    "src/server/responses_execution_mcp_media.cpp": "4f5a524fea2526ce00c2ae434fda7712ded227b0d105fe223f8efcb582f2880a",
     "src/server/responses_execution_moderation.cpp": "6b235c9d2956f752d8c5ddb76aa9bc16f152ad6bdf90a1ecbf5a874f5fa86732",
     "src/server/responses_file_citations.cpp": "342ffbcface8e1e0a614a46be56488462927856890949e277e86f151d6ce8130",
     "src/server/responses_file_search.cpp": "aa1eabfb6655c692378123ac3dd5886a0f43e4c046b92ae6c5076087498d104a",
     "src/server/responses_file_search_execution.cpp": "7d007d04e6883372f2181d61402d3c5cec4eff10d4e17404694a567e96bc5b45",
     "src/server/responses_file_search_output.cpp": "70734679d62a5c624ab52ff89f78e9fe857c309a6ae35656972fc87610a376c1",
     "src/server/responses_file_search_view.cpp": "a67d232517172e791b2da14dab38087a92389a8f48994d7be5f1687f889d8526",
-    "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
+    "src/server/responses_input.cpp": "d6bf53c86a911586d08ca5140ac83b04fbb46a8465036b0fdb3d0ce5c409a11f",
     "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
     "src/server/responses_jobs.cpp": "5f9d103dda2e411ec6b0904c1f46f24353b16c3e1b4270e71ca738186fd003b0",
     "src/server/responses_json.h": "4dcfe61b01c45b882ea670c4c216b1f8f5fa6767fd76c67088f08b56addf6437",
@@ -6032,8 +6038,8 @@
       ]
     },
     "GET /v1/responses/{response_id}/input_items": {
-      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。",
-      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。",
+      "semantics": "持久Responses读取/删除、input_items、后台原事件续读和取消。 按提交原序读取 MCP 提案、审批和函数结果。",
+      "boundary": "后台拥有任务/准入、取消与过期治理已交付；查询/取消独立额度，未知提交不重放实际执行；剩余输入/工具后端不由状态API代替。 模型输入中重新排列的工具结果不改变公开历史。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6042,7 +6048,8 @@
         "tools/serve_recovery/test_native_ingress.py",
         "docs/evidence/serve-responses-recovery-20261109/README.md",
         "docs/evidence/serve-retention-delivery-20261110/README.md",
-        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md"
+        "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md"
       ]
     },
     "OPTIONS /healthz": {
@@ -6474,8 +6481,8 @@
       ]
     },
     "POST /v1/responses": {
-      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。",
-      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
+      "semantics": "原生Responses JSON/SSE、reasoning/summary/encryption、状态、原生工具执行；namespace/custom/async/discovery/programmatic/MCP已有交付。 可同时返回直接同步调用和 MCP 提案，允许审批决定与结果穿插提交。",
+      "boundary": "实际准备/工具/输出共享父预算、权限与终态；云提供方真实账户、其他内建工具/模型后端及完整SDK矩阵继续A07/A10/A11/A12。 托管 shell 的 direct 离线容器已验收，程序化托管与网络策略分别跟踪。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 发布前仅在本轮媒体预检中跳过尚未交付的直接同步调用。后续必须带齐同步结果，其他分支的写入不会补入指定父响应。rev794 请分轮发起。",
       "evidence": [
         "docs/SERVE_RESPONSES_2026-11-08.md",
         "docs/evidence/serve-responses-background-http-20261109/README.md",
@@ -6491,7 +6498,10 @@
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
         "docs/evidence/serve-vector-file-filters-20261130/native-tls.json",
         "docs/evidence/serve-hosted-shell-output-20261212/README.md",
-        "docs/evidence/serve-response-result-binding-20261214/README.md"
+        "docs/evidence/serve-response-result-binding-20261214/README.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "tests/server_responses_input_test.cpp",
+        "tests/server_responses_mcp_state_test.cpp"
       ]
     },
     "POST /v1/responses/compact": {
@@ -6519,8 +6529,8 @@
       ]
     },
     "POST /v1/responses/input_tokens": {
-      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。",
-      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。",
+      "semantics": "标准input_tokens形状，计数实际初始模板；新表格可执行有界准备，原文件/冻结历史共用准备。 与创建共用同步结果及 MCP 记录的模型输入投影。",
+      "boundary": "计数不是最终答案或Response发布；准备另用固定usage响应头，实际模型步骤依输入而定。实际count-vs-usage已验；不是托管模型token等价保证。 新源码仅为缺省或空值的函数结果 ID 关联同一历史中的唯一待回填调用。rev780 传原 ID。 本轮核对共用投影，未另测计数端点。",
       "evidence": [
         "include/q4t/server/application_routes.h",
         "src/server/chat_input_tokens.cpp",
@@ -6531,7 +6541,9 @@
         "docs/SERVE_FILE_INPUTS_2026-11-10.md",
         "docs/evidence/serve-prepared-source-business-20261116/README.md",
         "docs/SERVE_SURFACE_REAUDIT_2026-11-16.md",
-        "docs/evidence/serve-response-result-binding-20261214/README.md"
+        "docs/evidence/serve-response-result-binding-20261214/README.md",
+        "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+        "tests/server_responses_input_test.cpp"
       ]
     },
     "OPTIONS /v1/responses/input_tokens": {
@@ -14521,5 +14533,11 @@
     "evidence": "docs/evidence/serve-response-result-binding-20261214/README.md",
     "source_qualified": true,
     "registered_revision": 780
+  },
+  "responses_mcp_mixed_review_20261221": {
+    "review": "Preflight excludes only unpublished direct synchronous calls. Preserve wire order and require matching results on continuation. Project them adjacent to their calls for the model even with interleaved MCP proposals and decisions.",
+    "evidence": "docs/evidence/serve-mcp-mixed-resume-20261221/README.md",
+    "source_qualified": true,
+    "registered_revision": 794
   }
 }

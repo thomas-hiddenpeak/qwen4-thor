@@ -40,6 +40,25 @@ test('tool outputs retain call order, typed strings and async acknowledgements',
   assert.throws(() => build({one:'1'}), /original tool declaration/);
 });
 
+test('confirmed write belongs to a conversation, never a sibling response', () => {
+  const request = {input:'go',tools:[{type:'function',name:'read'},{type:'custom',name:'page',async:true}]};
+  const fn = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const custom = {type:'custom_tool_call',id:'c',call_id:'two',name:'page',input:'doc',async:true};
+  const resource = {id:'r',object:'response',status:'completed',output:[fn,custom]};
+  const opts = {request,responseId:'r'};
+  const [one,two] = responseToolOutputs(resource,new Map([['one','1'],['two','page']]),opts);
+  const check = (body,output,confirmed,extra) => verifiedResponseToolSubmission(resource,
+    new Map([[output.call_id,output.output]]),body,{...opts,confirmedCallIds:[confirmed],...extra});
+  assert.throws(() => check({previous_response_id:'r',input:[two]},two,'one'), /synchronous/);
+  const parent = {previous_response_id:'r',input:[one]};
+  assert.deepEqual(check(parent,one,'two'),parent);
+  request.conversation = resource.conversation = {id:'c'};
+  opts.toolHistory = {inherited:{conversation:'c',items:[]}};
+  const body = {conversation:'c',input:[two]}, append = {items:[two]};
+  assert.deepEqual(check(body,two,'one'),body);
+  assert.deepEqual(check(append,two,'one',{conversationId:'c'}),append);
+});
+
 test('tool submissions match saved calls in the actual write order', () => {
   const request = { input:'go', tools:[{ type:'function', name:'read' }] };
   const call = id => ({ type:'function_call', id:'item_'+id, call_id:id, name:'read', arguments:'{}' });
@@ -4900,6 +4919,8 @@ test('mixed results and MCP decisions preserve submitted order and exact choice'
   assert.throws(() => check(body,{mcpDecisions:undefined}),ResponseStreamProtocolError);
   assert.throws(() => verifiedResponseToolSubmission(reply,new Map(),{...body,input:[allow,deny]},opts),
     ResponseStreamProtocolError);
+  assert.throws(() => verifiedResponseToolSubmission(reply,new Map(),{...body,input:[allow,deny]},
+    {...opts,confirmedCallIds:['release']}), /synchronous/);
   assert.throws(() => check({items:body.input},{conversationId:'c'}),ResponseStreamProtocolError);
 });
 

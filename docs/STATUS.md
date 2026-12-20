@@ -58,7 +58,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)按版本区分首次发送助手和断线核对办法。已经发送时不要再调用发送助手。
-* 服务源码已通过[函数调用和 MCP 审批并行返回的实机短验](evidence/serve-mcp-mixed-resume-20261221/README.md)。独立客户端可[组装决定](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)并[核对实际回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)。恢复保留原写入顺序和最后确认的游标。rev794 上请将同步工具和需审批的 MCP 分轮发起。
+* 服务源码已通过[函数调用和 MCP 审批并行返回的实机短验](evidence/serve-mcp-mixed-resume-20261221/README.md)。独立客户端可[组装决定](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)并[核对实际回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)。指定父响应时须带齐直接同步结果，保留原写入顺序和最后确认的游标。rev794 上请将同步工具和需审批的 MCP 分轮发起。
 * 独立客户端可[组装工具结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)和[核对实际回填](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)。恢复时检查[原始声明与发现参数](evidence/serve-tool-wire-decimal-20261221/README.md)以及[用量和生成设置](SDK_METHOD_COMPATIBILITY.md#恢复时核对用量和设置)，包括精简的进度帧和单列的审核计数。rev794 随包版仍由应用核对原文和组装。
 * [流式读取器](evidence/serve-response-stream-end-20261221/README.md)在 Responses 普通和 beta 恢复流读完后确认终态。Node 遇到取消不会提交游标终态。原操作有异常时按原 ID 核对，不重新执行工具。
 * [视频帧检查](evidence/serve-chat-media-fields-20261220/README.md)核对 Chat 视频时间戳和帧来源。rev794 在提交前由应用核对原始数值。下次综合发行验证旧消息可读和越界拒绝。

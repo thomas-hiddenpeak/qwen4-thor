@@ -4,6 +4,7 @@ from hashlib import sha256
 import itertools
 import json
 from pathlib import Path
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -92,6 +93,9 @@ def projection(cases):
 
 
 def device(main):
+    sys.path.insert(0, str(ROOT))
+    from tools.serve_responses.stream_client import (
+        ResponseStreamProtocolError, verified_response_tool_submission)
     first = load('initial.json.gz')['device']
     failure, = (row for row in first['requests'] if row['name']=='paired-parent')
     assert failure['status']==400 and failure['response']['error']['message']=='missing output for a tool call'
@@ -143,6 +147,20 @@ def device(main):
         decision = dict(type='mcp_approval_response',approval_request_id=ask['id'],approve=approved)
         result = dict(type='function_call_output',call_id=fn['call_id'],output=str(final['revision']))
         assert body['input']==([decision,result] if approved else [result,decision])
+        opts = dict(request=parent['request'], response_id=response['id'],
+                    mcp_decisions=[dict(proposal=ask, approve=approved)])
+        results = {fn['call_id']:result['output']}
+        assert verified_response_tool_submission(response, results, body, **opts)==body
+        if approved:
+            missing = rows['missing']['request']
+            assert missing==dict(body, input=[decision])
+            try:
+                verified_response_tool_submission(response, {}, missing,
+                                                  confirmed_call_ids=[fn['call_id']], **opts)
+            except ResponseStreamProtocolError as exc:
+                assert 'synchronous' in str(exc)
+            else:
+                raise AssertionError('sibling write cannot fill a parent result')
         assert sent['key'] and again['key'] and again['request']==dict(body,q4t_replay_only=True)
         receipt = sent['response']
         assert receipt['status']=='completed' and receipt['previous_response_id']==response['id']

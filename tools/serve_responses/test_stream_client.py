@@ -3984,6 +3984,24 @@ class ToolOutputTests(unittest.TestCase):
     def build(self, results, **options):
         return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
 
+    def test_confirmed_write_belongs_to_conversation_not_sibling_response(self):
+        one, two = self.build(dict(one='1', two='page'))
+        opts = dict(request=self.request, response_id='r')
+        parent = dict(input=[two], previous_response_id='r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'synchronous'):
+            verified_response_tool_submission(self.reply, dict(two='page'), parent,
+                                              confirmed_call_ids=['one'], **opts)
+        body = dict(parent, input=[one])
+        self.assertEqual(verified_response_tool_submission(
+            self.reply, dict(one='1'), body, confirmed_call_ids=['two'], **opts), body)
+        self.request['conversation'] = self.reply['conversation'] = dict(id='c')
+        opts.update(tool_history=dict(inherited=dict(conversation='c', items=[])), confirmed_call_ids=['one'])
+        body = dict(conversation='c', input=[two])
+        self.assertEqual(verified_response_tool_submission(self.reply, dict(two='page'), body, **opts), body)
+        append = dict(items=[two])
+        self.assertEqual(verified_response_tool_submission(
+            self.reply, dict(two='page'), append, conversation_id='c', **opts), append)
+
     def test_receipt_identity_keeps_original_submission_order(self):
         results = dict(one=' 1 ', two='book')
         one, two = self.build(results)
@@ -4856,6 +4874,9 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             check(body, mcp_decisions=None)
         with self.assertRaises(ResponseStreamProtocolError):
             verified_response_tool_submission(reply, {}, dict(body, input=[allow, deny]), **opts)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'synchronous'):
+            verified_response_tool_submission(reply, {}, dict(body, input=[allow, deny]),
+                                              confirmed_call_ids=['release'], **opts)
         with self.assertRaises(ResponseStreamProtocolError):
             check(dict(items=body['input']), conversation_id='c')
 
