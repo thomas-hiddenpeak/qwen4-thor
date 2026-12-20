@@ -354,7 +354,7 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
 
 [Evals 阈值与读取器](evidence/serve-eval-pass-threshold-20261217/README.md)的源码修复保留原始十进制阈值。请用服务返回的逐项通过标志核对行状态。SDK 解析成浮点数后可能已经无法分辨临界值。新版读取器还会校验总数和各项计数，评分中途发生错误时允许部分项目已结算。旧包 rev792 的历史评分需用原始分数和阈值复核。
 
-使用[Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `01db17a17d59` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
+使用[Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
 
 运行状态接受 `queued`、`in_progress`、`completed`、`failed` 和 `canceled`，逐行状态接受 `pass`、`fail` 和 `error`。若用量、状态或评分校验失败，请保留原响应和上次成功的游标，按原 ID 核实结果，避免重新提交。rev794 随包读取器未包含这些新增检查。
 

@@ -145,6 +145,31 @@ for (const [i, [kind, records]] of standalone.entries()) {
 }
 assert.deepEqual(mismatches, []);
 
+// A custom SDK transport can return a response with no final URL.
+// Retain the actual request cursor even when the caller omitted scope.after.
+const current = runs[0].id, parent = runs[0].eval_id;
+const cursorRequest = (data, suffix) => new OpenAI({
+  apiKey: 'offline', baseURL: 'http://localhost/v1', maxRetries: 0,
+  fetch: async input => {
+    const url = new URL(input);
+    assert.deepEqual(url.searchParams.getAll('after'), [current]);
+    const result = Response.json(pageOf(data));
+    if (suffix !== undefined) Object.defineProperty(result, 'url', {value:url.origin + url.pathname + suffix});
+    return result;
+  },
+}).evals.runs.list(parent, {after:current});
+const collection = {eval_id:parent};
+await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[0]]), collection), /last_id/);
+await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[1]]),
+  {...collection, after:runs[2].id}), /after/);
+for (const suffix of ['', '?after=other', '?after=' + current + '&after=other']) {
+  await assert.rejects(readEvalPage('eval.run', cursorRequest([runs[1]], suffix), collection), /after/);
+}
+for (const suffix of [undefined, '?after=' + current]) {
+  assert.deepEqual(await readEvalPage('eval.run', cursorRequest([runs[1]], suffix), collection),
+    pageOf([runs[1]]));
+}
+
 // SDK-compatible fetch responses with and without a final URL.
 const runRequest = (data, more, suffix) => ({asResponse: async () => {
   const response = Response.json(pageOf(data, more));

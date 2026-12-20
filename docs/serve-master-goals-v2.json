@@ -38140,7 +38140,7 @@
           "fixed_false_rejections": 32,
           "unchanged_controls": 2310,
           "archive": "q4t-eval-readers.tar.gz",
-          "sha256": "01db17a17d5948fe98646a9985e90bd9da0afc9a5673389d257738c7db22a2c9",
+          "sha256": "98b73b2c1d2da8bd2589e58ec9d59096430c512193b49c2b8dcaebb82e1486a7",
           "compatible_revision": 794,
           "changes_chat_responses_archive": false,
           "installed": false,

@@ -308,8 +308,15 @@ async function checkedPage(kind, request, history) {
   const url = response.url ? new URL(response.url) : undefined;
   const requested = requestedParent(url);
   if (requested) bindParent(history, requested);
-  const after = url?.searchParams.get('after');
-  if (url && history.after) expect(after === history.after, 'after');
+  const cursor = options?.query?.after;
+  const returned = url?.searchParams.getAll('after');
+  if (cursor != null) expect(isString(cursor), 'after');
+  if (returned) {
+    expect(returned.length <= 1, 'after');
+    if (cursor != null) expect(returned[0] === cursor, 'after');
+  }
+  const after = cursor ?? returned?.[0];
+  if ((url || original) && history.after) expect(after === history.after, 'after');
   const {seen} = history;
   if (after) seen.add(after);
   for (const item of page.data) {

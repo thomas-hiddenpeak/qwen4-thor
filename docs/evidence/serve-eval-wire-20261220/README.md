@@ -9,7 +9,7 @@
 无需换设备包。Node 需要支持 JSON 解析回调的 `context.source`，采用 Node 22 或更新版本。
 
 ```bash
-id=01db17a17d5948fe98646a9985e90bd9da0afc9a5673389d257738c7db22a2c9
+id=98b73b2c1d2da8bd2589e58ec9d59096430c512193b49c2b8dcaebb82e1486a7
 mkdir -p "build/clients/$id"
 out="build/clients/$id/q4t-eval-readers.tar.gz"
 git -c tar.umask=0002 archive --format=tar --mtime=2000-01-01T00:00:00Z 'HEAD^{tree}' -- LICENSE tools/serve_responses/eval_client.{py,mjs,d.ts,d.mts} | gzip -n -6 > "$out"
@@ -33,6 +33,7 @@ printf '%s  %s\n' "$id" "$out" | sha256sum --check
   仍需用 `with_raw_response` 和对应类型解析，翻页保留同一检查。关闭原客户端。
   对原客户端直接调用 `parse` 或只传解码后的对象，无法复核原始字段。
   Node 使用标准 SDK 返回的请求对象，详情核对 ID，分页核对所属集合，另传显式父 ID 可交叉验证。
+  在标准 SDK 上，即使自定义 Fetch 不提供最终 URL，也会从原查询取游标。若出现多个游标或与显式游标冲突则拒绝。
   首次创建可返回 201，更新和取消也须核对原 ID。首次写入仍应使用[单次写入助手](../../SDK_METHOD_COMPATIBILITY.md#单次写入)。
 - 假设使用官方 SDK 的标准传输层。SDK 升级时重验 Python 的认证重发及分页绑定、Node 的内部请求选项、
   身份标志和读取器。自定义代理在下游另发请求、原始压缩帧、真实身份提供方和服务重启均不在本次证据内。
