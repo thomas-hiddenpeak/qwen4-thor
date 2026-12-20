@@ -4808,6 +4808,53 @@ test('MCP decisions keep reviewed arguments, order and explicit consent', () => 
   assert.deepEqual(made.mcpApprovalRequests.map(p => p.name), ['read','read']);
 });
 
+test('MCP decision native IDs and instructions without input', () => {
+  const { reply, opts, no } = proposals();
+  opts.request = {instructions:'read',tools:opts.request.tools};
+  reply.instructions = 'read';
+  opts.responseId = reply.id = 'r_-' + '1'.repeat(125);
+  reply.output[1].id = no.proposal.id = 'a'.repeat(128);
+  assert.deepEqual(responseMcpDecisions(reply, [no], opts).input,
+    [{type:'mcp_approval_response',approval_request_id:'a'.repeat(128),approve:false}]);
+  for (const id of ['a/b', 'a\n', '\0', 'a'.repeat(129)]) {
+    assert.throws(() => responseMcpDecisions({...reply,id}, [no], {...opts,responseId:id}), ResponseStreamProtocolError);
+    const proposal = {...no.proposal,id};
+    assert.throws(() => responseMcpDecisions({...reply,output:[reply.output[0],proposal]}, [{...no,proposal}], opts),
+      ResponseStreamProtocolError);
+  }
+  for (const input of [null, 0, {}]) {
+    opts.request.input = input;
+    assert.throws(() => responseMcpDecisions(reply, [no], opts), ResponseStreamProtocolError);
+  }
+});
+
+test('MCP decision sources preserve visible history', () => {
+  const { reply, opts, no } = proposals();
+  for (const form of [{type:'item_reference'}, {type:null}, {}]) {
+    for (const id of ['a','other']) {
+      const request = {...opts.request,input:[{...form,id}]};
+      const build = () => responseMcpDecisions(reply, [no], {...opts, request});
+      if (id === 'other') build();
+      else assert.throws(build, /already in history/);
+    }
+  }
+  const [tool] = opts.request.tools;
+  const tools = [{...tool,server_url:'https://one.invalid'}, {...tool,server_url:'https://two.invalid'}];
+  for (const label of ['other','project']) {
+    tools[0].server_label = label;
+    const build = () => responseMcpDecisions({...reply,tools}, [no], {...opts,request:{...opts.request,tools}});
+    if (label === 'other') build();
+    else assert.throws(build, /duplicate MCP label/);
+  }
+  for (const request of [{input:false}, {input:[null]}, {input:[{}]}, {input:'read',tools:{}},
+    {input:[{id:'x/y'}]}, {input:[{type:'item_reference',id:'a',extra:true}]}, {instructions:'read'},
+    {instructions:false}, {agent:false}, {session:false}, {input:'go',previous_response_id:'x/y'},
+    {input:'read',conversation:{id:'x/y'}}]) {
+    assert.throws(() => responseMcpDecisions({...reply,instructions:'read'}, [no], {...opts,request}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('prior turn cannot leave a receipted MCP proposal pending', () => {
   const { reply, opts, no } = proposals();
   const { call, decision } = approvalFixture();

@@ -4759,6 +4759,55 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(made['input'][0]['approve'], False)
         self.assertEqual([p['name'] for p in made['mcp_approval_requests']], ['read', 'read'])
 
+    def test_mcp_decision_native_ids_and_instructions_without_input(self):
+        reply, opts, no = self.proposals()
+        opts['request'] = dict(instructions='read', tools=self.request['tools'])
+        reply['instructions'] = 'read'
+        valid = 'r_-' + '1' * 125
+        opts['response_id'] = reply['id'] = valid
+        self.proposal['id'] = no['proposal']['id'] = 'a' * 128
+        self.assertEqual(response_mcp_decisions(reply, [no], **opts)['input'],
+                         [dict(self.decision, approval_request_id='a' * 128, approve=False)])
+        for bad in ('a/b', 'a\n', '\x00', 'a' * 129):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, id=bad), [no], request=opts['request'], response_id=bad)
+            changed = dict(self.proposal, id=bad)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, output=[reply['output'][0], changed]),
+                                       [dict(no, proposal=changed)], **opts)
+        for invalid in (None, 0, {}):
+            opts['request']['input'] = invalid
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(reply, [no], **opts)
+
+    def test_mcp_decision_sources_preserve_visible_history(self):
+        reply, opts, no = self.proposals()
+        for form in (dict(type='item_reference'), dict(type=None), {}):
+            for key in ('a', 'other'):
+                request = dict(opts['request'], input=[dict(form, id=key)])
+                if key == 'other':
+                    response_mcp_decisions(reply, [no], response_id='r', request=request)
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                        response_mcp_decisions(reply, [no], response_id='r', request=request)
+        tool, = self.request['tools']
+        targets = [dict(tool, server_url='https://one.invalid'), dict(tool, server_url='https://two.invalid')]
+        for label in ('other', 'project'):
+            targets[0]['server_label'] = label
+            request = dict(opts['request'], tools=targets)
+            resource = dict(reply, tools=targets)
+            if label == 'other':
+                response_mcp_decisions(resource, [no], request=request, response_id='r')
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'duplicate MCP label'):
+                    response_mcp_decisions(resource, [no], request=request, response_id='r')
+        for bad in (dict(input=False), dict(input=[None]), dict(input=[{}]), dict(input='read', tools={}),
+                    dict(input=[dict(id='x/y')]), dict(input=[dict(type='item_reference', id='a', extra=True)]),
+                    dict(instructions='read'), dict(instructions=False), dict(agent=False), dict(session=False),
+                    dict(input='go', previous_response_id='x/y'), dict(input='read', conversation={'id': 'x/y'})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, instructions='read'), [no], request=bad, response_id='r')
+
     def test_prior_turn_cannot_leave_a_receipted_proposal_pending(self):
         reply, opts, no = self.proposals()
         opts['request']['previous_response_id'] = reply['previous_response_id'] = 'p'

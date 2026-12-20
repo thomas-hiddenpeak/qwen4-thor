@@ -4,7 +4,7 @@
 
 ## 使用条件
 
-独立包 `888bb46f8bdb17ce83b3b98bd33ab0fc22dfea19681b9528f6d183f17ebb0aec` 增加 Python、Node 和 TypeScript 的本地组装入口。
+独立包 `67a3ccafdab11b45cc805b30886c8c061ed73ddb767aa9712e9534de91a04a15` 增加 Python、Node 和 TypeScript 的本地组装入口。
 [回退包](../serve-response-envelope-values-20261221/README.md) `fe9e334dc03122d6c946013a5aaf26773cc1a2c91d6ebe634cec067d895bf22a`
 和 rev794 随包版需要应用手工核对并组装，也须核对已有执行回执与提案是否冲突。服务和设备未改。
 [八文件清单](readback.json)中仅两个读取器和一份声明变化。单次写入助手另取同一提交的源码。
@@ -36,6 +36,13 @@
 
 520 组首次写入后模拟连接中断。每组再按原键原正文仅增加 `q4t_replay_only=true` 查询一次。无额外写入。
 同名提案逆序选择、只选一项、原始参数、布尔值、理由字节边界和快照独立性由两端单元测试覆盖。
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1088#pullrequestreview-6432060246)时，
+候选 `888bb46f8bdb` 误拒仅有指令的请求，误收损坏的请求、重复标签、复用历史引用及非法 ID。
+按[输入规则](../../../src/server/responses_input.cpp)、[声明绑定](../../../src/server/responses_mcp_binding.cpp)、
+[历史身份](../../../src/server/responses_state.cpp)及[原生 ID](../../../include/q4t/server/application_routes.h)补齐两端单测。
+覆盖显式、空和省略引用类型，分别检查同 ID 和不同 ID。用 128 位合法 ID 和多种无效值核对两处身份。
+修正后重采上表的六版记录，原始反例保留在评审及单测中。
 
 ## 复核
 
