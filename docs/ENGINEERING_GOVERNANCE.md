@@ -103,10 +103,24 @@ GPU 数值测试和 profile 全阶段使用同一把跨工作区独占锁。竞�
 
 ### 项目资料查询的回归选择
 
-[变更检查](../tools/ci/check_change.py)跟踪三套离线 Python 业务单元的导入和固定样本。
-修改 Chat 读取器会选中项目查询、工具对账和两轮回执。单改 Responses 的 Python 读取器只追加两轮回执。
-同一套测试在一次差异中运行一次。涉及任务持久化的改动仍须提供 L2 证据。新增业务依赖时，同步核对
-`PROJECT_APP_INPUTS` 和[选择器测试](../tools/ci/test_check_change.py)，保留无关改动的反例。
+[变更检查](../tools/ci/check_change.py)跟踪三套 Python 业务单元和 Node 两轮项目查询。
+修改 Python Chat 读取器会选中全部四套。修改 Python Responses 读取器或项目回执实现，
+两种语言都会回放两轮查询。修改 Node 读取器、Python 辅助进程或 SDK 加载器会触发 Node 回放。
+只有 Python 读取 Chat 录制样本。新增依赖时同步核对 `PROJECT_APP_INPUTS` 和
+[选择器测试](../tools/ci/test_check_change.py)，保留无关改动的反例。
+
+同一套测试在一次差异中运行一次。任务持久化改动仍须提供 L2 证据。
+PR 的 Node 项目查询用内存传输，不要求安装 SDK。阶段 CI 在同一组测试中复用已安装的固定 SDK，
+仍然只访问本地样本。若需手动复核或回退选择规则，在仓库根目录运行
+
+```sh
+python3 -IB tools/ci/selected_unit.py tools/examples/test_response_project_receipt.py
+python3 -IB tools/ci/selected_unit.py tools/examples/js/test_response_project_receipt.mjs
+```
+
+阶段模式将 `Q4T_LOOKUP_SDK_DIR` 指向阶段安装目录 `build/public-host/sdk`。
+Node 单元必须有独立 TAP 报告记录通过的用例。两份在模块顶层执行断言的 Evals 脚本另查
+JSON 中的实际分页或字段检查数。空文件、只打印成功字样和全部跳过均不能通过。
 
 ## 六、文档与资产
 

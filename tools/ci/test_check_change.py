@@ -65,6 +65,7 @@ class ImpactTests(unittest.TestCase):
                                      gate.unit_for('tools/examples/test_project_query.py'),
                                      gate.unit_for('tools/examples/test_tool_recovery.py'),
                                      gate.unit_for('tools/examples/test_response_project_receipt.py'),
+                                     gate.unit_for(gate.PROJECT_JS_RECEIPT),
                                      gate.unit_for(gate.AUDIO_SUITE), gate.unit_for(gate.STORED_HISTORY_SUITE),
                                      gate.unit_for(gate.FILE_SUITE),
                                      gate.unit_for(gate.BRIDGE_TEST), gate.unit_for(gate.CLIENT_RECEIPTS_TEST)])
@@ -341,6 +342,43 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(needs['tools/project_tasks/errors.py'], 2)
         self.assertIn(gate.HANDOFF_CHECK, jobs)
 
+    def test_node_project_lookup_follows_shared_inputs_without_an_sdk_install(self):
+        test = 'tools/examples/js/test_response_project_receipt.mjs'
+        helper = 'tools/examples/js/response_project_store.py'
+        self.write(test, '')
+        command = gate.unit_for(test)
+        shared = (
+            'tools/examples/chat_client.py', 'tools/examples/deadline_http.py',
+            'tools/examples/project_records.py', 'tools/examples/response_project_receipt.py',
+            'tools/examples/test_response_project_receipt.py',
+            'tools/project_tasks/store.py', 'tools/project_tasks/errors.py',
+            'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
+            'tools/serve_protocol/sdk.mjs',
+            'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz',
+            'docs/evidence/serve-storage-guard-release-20261216/issued.json',
+        )
+        inputs = [test, helper, 'tools/examples/js/response_project_receipt.mjs', *shared]
+        for path in inputs:
+            with self.subTest(path=path):
+                self.assertEqual(gate.select([path], self.root)[0].count(command), 1)
+        jobs, _, needs = gate.select(inputs, self.root)
+        self.assertEqual(jobs.count(command), 1)
+        self.assertEqual(needs[helper], 1)
+        self.assertEqual(needs['tools/project_tasks/store.py'], 2)
+        for path in ('docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
+                     'tools/examples/js/chat_client.mjs', 'tools/examples/test_chat_client.py',
+                     'tools/examples/project_query.py', 'tools/examples/vision_query.py',
+                     'docs/STATUS.md'):
+            with self.subTest(path=path):
+                self.assertNotIn(command, gate.select([path], self.root)[0])
+        with patch.dict(os.environ, {}, clear=True), patch.object(selected_unit, 'pinned_node_sdk') as sdk:
+            with selected_unit.node_environment(Path(test)) as env:
+                self.assertIsNone(env)
+            sdk.assert_not_called()
+        with patch.object(gate, 'pinned_node_sdk') as sdk, patch.object(gate.subprocess, 'run'):
+            gate.run_jobs([command])
+            sdk.assert_not_called()
+
     def test_chat_suites_share_one_scoped_sdk_setup(self):
         with patch.object(gate, 'pinned_node_sdk') as sdk, patch.object(gate.subprocess, 'run') as run:
             sdk.return_value.__enter__.return_value = self.root
@@ -606,6 +644,33 @@ class ImpactTests(unittest.TestCase):
                                     cwd=self.root, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
+    def test_selected_node_suite_requires_an_executed_test(self):
+        runner = gate.ROOT / 'tools/ci/selected_unit.py'
+        prefix = "import { test } from 'node:test'; "
+        for source, ok in (
+            ('', False),
+            ("console.log('# pass 8\\n# fail 0');", False),
+            (prefix + "test.skip('absent', () => {});", False),
+            (prefix + "test('fails', () => { throw Error(); });", False),
+            (prefix + "import {statSync} from 'node:fs'; test('ran', () => {"
+             "if (!statSync(process.env.Q4T_TEST_OUTPUT_DIR).isDirectory()) throw Error(); });", True),
+        ):
+            with self.subTest(source=source):
+                self.write('test_selection.mjs', source)
+                env = os.environ.copy()
+                env.pop('Q4T_TEST_OUTPUT_DIR', None)
+                result = subprocess.run(['python3', '-IB', runner, 'test_selection.mjs'],
+                                        cwd=self.root, capture_output=True, env=env)
+                self.assertEqual(result.returncode == 0, ok, result)
+        for path, counter in selected_unit.EVAL_JS_TESTS.items():
+            for count in (False, 0, 1):
+                with self.subTest(path=path, count=count):
+                    self.write(path, 'console.log(' + json.dumps(json.dumps({counter: count})) + ');')
+                    result = subprocess.run(['python3', '-IB', runner, path], cwd=self.root,
+                                            env=dict(os.environ, Q4T_NODE_SDK_DIR=str(self.root)),
+                                            capture_output=True)
+                    self.assertEqual(result.returncode == 0, count == 1, result)
+
     def test_reuse_does_not_raise_risk_or_hide_new_device_work(self):
         old = 'docs/evidence/serve-private-tenant-reads-20261215/change-validation.json'
         new = 'docs/evidence/new/change-validation.json'
@@ -643,6 +708,14 @@ class ImpactTests(unittest.TestCase):
         self.assertIn('q4t-rc-*', header)
         self.assertIn('workflow_dispatch:', header)
         self.assertIn('ctest --test-dir build/public-host --no-tests=error', jobs)
+        setup, lookup = jobs.split('      - name: Check Python and Node project release lookups\n')
+        self.assertIn('npm ci --prefix build/public-host/sdk', setup)
+        step = lookup.split('      - name:', 1)[0]
+        self.assertIn('Q4T_LOOKUP_SDK_DIR: ${{ github.workspace }}/build/public-host/sdk', step)
+        for suite in ('tools/examples/test_response_project_receipt.py', gate.PROJECT_JS_RECEIPT):
+            self.assertIn('python3 -IB tools/ci/selected_unit.py ' + suite, step)
+        self.assertNotIn('continue-on-error', step)
+        self.assertNotIn('if:', step)
         normal = (gate.ROOT / '.github/workflows/change-checks.yml').read_text()
         self.assertIn('  pull_request:', normal)
         self.assertIn('synchronize, edited', normal)
