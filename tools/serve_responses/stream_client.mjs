@@ -4917,6 +4917,8 @@ function checkSearchNumbers(response, item, invalid, lossy) {
   results(item);
 }
 
+const recoveryDone = Symbol('recovery end marker');
+
 function checkEventRecord(record, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid recovery event', id); };
   let text, name;
@@ -4941,6 +4943,7 @@ function checkEventRecord(record, id) {
   const payload = data.join('\n');
   if (payload === '[DONE]') {
     if (name && name !== 'message') invalid();
+    return recoveryDone;
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
     checkSearchNumbers(obj.response, obj.item, invalid);
@@ -4957,11 +4960,11 @@ function checkEventRecord(record, id) {
 }
 
 // A failed event must not erase a valid prefix in the same network chunk.
-// Yield one record per pull without cloning or draining the rest of the body.
-function checkedEventBody(body, id) {
+// Yield one record per pull without cloning or buffering the rest of the body.
+function checkedEventBody(body, id, transport) {
   const reader = body.getReader();
   async function* records() {
-    let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true;
+    let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true, ended = false;
     for (;;) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -4991,7 +4994,12 @@ function checkedEventBody(body, id) {
           const record = buffer.subarray(0, size);
           size = 0;
           const checked = checkEventRecord(record, id);
-          if (checked !== null) yield checked;
+          if (checked === null) continue;
+          if (ended) throw new ResponseStreamProtocolError('Event after SSE end marker', id);
+          // Keep the optional marker out of the SDK. It may stop consuming
+          // immediately, before later errors or a transport failure surface.
+          if (checked === recoveryDone) ended = true;
+          else yield checked;
         }
       }
     }
@@ -5007,19 +5015,32 @@ function checkedEventBody(body, id) {
         if (done) {
           reader.releaseLock();
           controller.close();
+          transport.eof = true;
         } else controller.enqueue(value);
       } catch (error) {
+        transport.error = error;
         controller.error(error);
         await reader.cancel(error).catch(() => {});
         reader.releaseLock();
       }
     },
     async cancel(reason) {
+      transport.cancelled = true;
       await reader.cancel(reason).catch(() => {});
       await iterator.return();
       reader.releaseLock();
     },
   }, {highWaterMark:0});
+}
+
+// Some SDKs turn a Fetch AbortError into normal iterator completion. Check
+// the source before readResponseTerminal can publish a terminal cursor.
+async function* throughEof(events, transport, signal, responseId) {
+  yield* events;
+  signal?.throwIfAborted();
+  if (Object.hasOwn(transport, 'error')) throw transport.error;
+  if (!transport.eof || transport.cancelled)
+    throw new ResponseStreamProtocolError('Incomplete recovery transport', responseId);
 }
 
 const webDimensions = ['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height'];
@@ -5045,7 +5066,7 @@ function checkWebDimensions(data, tokens, invalid) {
 
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
-async function checkedRecoveryReply(request, responseId, consume = null, {compact = false} = {}) {
+async function checkedRecoveryReply(request, responseId, consume = null, {compact = false, signal} = {}) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
   if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
@@ -5063,10 +5084,12 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
         (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) throw invalid;
     if (consume) {
       if (!request.responsePromise?.then || !wire.body) throw invalid;
-      const response = new Response(checkedEventBody(wire.body, responseId), {headers:h, status:wire.status});
+      const transport = {};
+      const response = new Response(checkedEventBody(wire.body, responseId, transport),
+        {headers:h, status:wire.status});
       try {
         request.responsePromise = request.responsePromise.then(props => ({...props, response}));
-        return await consume(await request);
+        return await consume(throughEof(await request, transport, signal, responseId));
       } finally {
         // Request context or schema validation can fail before the first
         // iteration, while the SDK does not yet own a reader to close.
@@ -5211,7 +5234,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   if (query) options.query = query;
   const pending = api.create({ ...original, q4t_replay_only: true }, options);
   const resource = await checkedRecoveryReply(pending, responseId, original.stream ?
-    events => readResponseTerminal(recoveryEvents(events, original, responseId), checks) : null);
+    events => readResponseTerminal(recoveryEvents(events, original, responseId), checks) : null, {signal});
   recoveredResource(resource, original, responseId);
   return original.stream ? resource : readResponseResource(resource, checks);
 }
@@ -6571,7 +6594,8 @@ export async function resumeStoredResponse(client, request, params = {}) {
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
-    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }));
+    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }),
+    {signal:options.signal});
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */
