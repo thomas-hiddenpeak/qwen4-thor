@@ -42,6 +42,55 @@ class SDKRecoveryTests(unittest.TestCase):
                               outside_reference=8*6))
         self.assertTrue(all(r['observations'] == '0' for r in sdk if r['declaration'] == 'pending'))
 
+    def test_input_pages_preserve_both_paths_and_the_old_matrix(self):
+        root = matrix.EVIDENCE/recovery.INPUT_PAGES
+        events = recovery.with_input_pages()
+        self.assertEqual(events.encode(), (root/'matrix.csv').read_bytes())
+        self.assertTrue(events.startswith(self.events))
+        added = rows(events)[len(rows(self.events)):]
+        self.assertEqual(len(added), 504)
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4208, 834, 612, 120))
+        affected = {recovery.INPUT_ROUTE, recovery.INPUT_ROUTE+recovery.BETA_SUFFIX}
+        for prior, now in zip(rows(self.sdk), rows(current), strict=True):
+            if now['target'] not in affected:
+                self.assertEqual(prior, now)
+                continue
+            new = [r for r in added if r['path'] == now['target'] and r['sdk'] == now['sdk']]
+            self.assertEqual(len(new), int(now['observations'])-int(prior['observations']))
+            self.assertEqual({r['sdk_access'] for r in new}, {'sdk_get'})
+            self.assertIn('disconnect', now['outcomes'].split())
+            self.assertIn('200/invalid_page', now['outcomes'].split())
+
+    def test_page_failures_and_cursor_changes_cannot_be_published(self):
+        source = recovery.bound_record(matrix.EVIDENCE, recovery.INPUT_PAGES, 'observed.json.gz')
+        for damage in ('omit', 'alias', 'ordering', 'retry', 'selector', 'cursor', 'header', 'outcome'):
+            clients = deepcopy(source)
+            data = clients['node-7.47.0']['node']
+            row = data['workload/beta/explicit']
+            query = row['trace'][0][2]
+            if damage == 'omit':
+                del data['key/regular/lost']
+            elif damage == 'alias':
+                row['trace'] = data['workload/regular/explicit']['trace']
+            elif damage == 'ordering':
+                query[-1][1] = 'desc'
+            elif damage == 'retry':
+                row['trace'] *= 2
+            elif damage == 'selector':
+                query.remove(['beta','true'])
+            elif damage == 'cursor':
+                query[0][1] = 'item_other'
+            elif damage == 'header':
+                data['workload/regular/multi']['trace'][0][4] = None
+            else:
+                data['key/regular/503']['outcome'] = row['outcome']
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.input_page_rows(matrix.EVIDENCE, clients))
+
     def test_query_and_source_remain_explicit(self):
         for sdk in self.inputs['versions']:
             beta = rows(matrix.select(self.sdk, path='/responses?beta=true', method='POST', sdk=sdk))

@@ -449,3 +449,42 @@ export async function readContainerVisibility(client, containerId, {maxPages = 1
   }
   throw new TypeError('Container lookup exceeded the page budget');
 }
+
+const inputId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+
+/** Read one native input page. Commit last_id only after processing the page. */
+export async function readResponseInputPage(client, responseId, options = {}) {
+  const {after = null, order = 'desc', limit = 20, include = [], beta = false,
+    multiAgent = false, signal, ...extra} = options;
+  if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId) ||
+      (after !== null && !inputId(after)) || !['asc', 'desc'].includes(order) ||
+      !count(limit, 100) || !limit || typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
+      !Array.isArray(include) || ![...include].every(k => text(k, 128) && k)) {
+    throw new TypeError('Invalid response input page options');
+  }
+  const query = {limit, order};
+  if (beta) query.beta = 'true';
+  if (after !== null) query.after = after;
+  if (include.length) query.include = [...include];
+  const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
+  const wire = await singleRequestClient(client).get('/responses/'+responseId+'/input_items', {
+    query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
+  }).asResponse();
+  // Item bodies can include arbitrary tool data. Do not apply the receipt
+  // timestamp policy to an unrelated field with the same name.
+  const page = await parseObject(wire, new Set());
+  const {data:rows, has_more:more} = page;
+  if (page.object !== 'list' || !Array.isArray(rows) || rows.length > limit ||
+      typeof more !== 'boolean' || (more && !rows.length)) {
+    throw new TypeError('Unexpected response input page');
+  }
+  const seen = new Set();
+  for (const row of rows) {
+    if (!record(row) || !inputId(row.id) || row.id === after || seen.has(row.id) ||
+        !text(row.type, 128) || !row.type) throw new TypeError('Unexpected response input item');
+    seen.add(row.id);
+  }
+  if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))
+    throw new TypeError('Unexpected response input cursor');
+  return page;
+}

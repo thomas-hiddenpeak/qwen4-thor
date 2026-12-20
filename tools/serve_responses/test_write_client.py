@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
     read_container_visibility, read_container_visibility_async,
+    read_response_input_page, read_response_input_page_async,
     read_vector_activity, read_vector_activity_async,
     recover_batch_write, recover_batch_write_async,
     recover_upload_write, recover_upload_write_async, single_write_client,
@@ -26,6 +27,54 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class InputPages(unittest.IsolatedAsyncioTestCase):
+    page = dict(object='list', data=[dict(type='message', id='item_B')], first_id='item_B',
+                last_id='item_B', has_more=False)
+
+    async def test_single_explicit_page(self):
+        get = AsyncMock(return_value=response(self.page))
+        base = client(get=get)[0]
+        options = dict(limit=1, order='asc', include=['file_search_call.results'], after='item_A')
+        page = await read_response_input_page_async(base, 'resp_a', beta=True, multi_agent=True, **options)
+        self.assertEqual(page, self.page)
+        get.assert_awaited_once()
+        self.assertEqual(get.call_args.args, ('/responses/resp_a/input_items',))
+        params = get.call_args.kwargs['options']
+        self.assertEqual(params['params'], dict(options, beta='true'))
+        self.assertEqual(params['headers']['OpenAI-Beta'], 'responses_multi_agent=v1')
+        self.assertFalse(params['follow_redirects'])
+        self.assertEqual(params['max_retries'], 0)
+
+    def test_empty_page_or_conflicting_identity(self):
+        empty = dict(self.page, data=[], first_id='', last_id='')
+        get = Mock(return_value=response(empty))
+        base = client(get=get)[0]
+        self.assertEqual(read_response_input_page(base, 'resp_a'), empty)
+        self.assertEqual(get.call_args.kwargs['options']['params'], dict(limit=20, order='desc'))
+        for bad in [dict(empty, has_more=True), dict(self.page, object='response'),
+                    dict(self.page, first_id='item_X'), dict(self.page, last_id='item_X'),
+                    dict(self.page, has_more=1), dict(self.page, data=self.page['data'] * 2),
+                    dict(self.page, data=[dict(id='item_B', type='')])]:
+            get.return_value = response(bad)
+            with self.assertRaises(ValueError):
+                read_response_input_page(base, 'resp_a')
+        get.return_value = response(self.page)
+        with self.assertRaises(ValueError):
+            read_response_input_page(base, 'resp_a', after='item_B')
+
+    def test_invalid_options_send_nothing(self):
+        get = Mock()
+        base = client(get=get)[0]
+        for opts in [dict(limit=0), dict(limit=True), dict(limit=101), dict(order='up'),
+                     dict(after='item_?'), dict(include='x'), dict(include=[None]), dict(beta=1),
+                     dict(multi_agent='false'), dict(params={})]:
+            with self.assertRaises((ValueError, TypeError)):
+                read_response_input_page(base, 'resp_a', **opts)
+        with self.assertRaises(ValueError):
+            read_response_input_page(base, 'resp_a?beta=true')
+        get.assert_not_called()
 
 
 class ContainerVisibility(unittest.IsolatedAsyncioTestCase):

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readContainerVisibility, readVectorActivity, recoverBatchWrite,
+import {readCancellationStatus, readContainerVisibility, readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
@@ -23,6 +23,48 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('input pages keep the original selector and explicit cursor', async () => {
+  const page = {object:'list', data:[{type:'message', id:'item_B'}], first_id:'item_B',
+    last_id:'item_B', has_more:false};
+  const query = {limit:1, order:'asc', include:['file_search_call.results'], after:'item_A'};
+  const signal = new AbortController().signal;
+  let count = 0;
+  const {client} = fixture({get(path, opts) {
+    count++;
+    assert.equal(path, '/responses/resp_a/input_items');
+    assert.equal(opts.signal, signal);
+    assert.equal(opts.maxRetries, 0);
+    assert.equal(opts.fetchOptions.redirect, 'error');
+    assert.deepEqual(opts.query, {...query, beta:'true'});
+    assert.equal(opts.headers['OpenAI-Beta'], 'responses_multi_agent=v1');
+    return {asResponse:async () => Response.json(page)};
+  }});
+  assert.deepEqual(await readResponseInputPage(client, 'resp_a',
+    {...query, beta:true, multiAgent:true, signal}), page);
+  assert.equal(count, 1);
+});
+
+test('input pages reject repeated IDs, malformed cursors and invalid options', async () => {
+  const page = {object:'list', data:[{type:'message', id:'item_B'}], first_id:'item_B',
+    last_id:'item_B', has_more:false};
+  const empty = {...page, data:[], first_id:'', last_id:''};
+  let value = empty;
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(value)})});
+  assert.deepEqual(await readResponseInputPage(client, 'resp_a'), empty);
+  for (value of [{...empty, has_more:true}, {...page, object:'response'}, {...page, first_id:'item_X'},
+    {...page, last_id:'item_X'}, {...page, has_more:1}, {...page, data:[...page.data,...page.data]},
+    {...page, data:[{id:'item_B', type:''}]}]) {
+    await assert.rejects(readResponseInputPage(client, 'resp_a'), TypeError);
+  }
+  value = page;
+  await assert.rejects(readResponseInputPage(client, 'resp_a', {after:'item_B'}), TypeError);
+  for (const options of [{limit:0}, {limit:true}, {limit:101}, {order:'up'}, {after:'item_?'},
+    {include:'x'}, {include:[null]}, {beta:1}, {multiAgent:'false'}, {query:{}}]) {
+    await assert.rejects(readResponseInputPage(client, 'resp_a', options), TypeError);
+  }
+  await assert.rejects(readResponseInputPage(client, 'resp_a?beta=true'), TypeError);
+});
 
 test('container observations check the original ID using only collection pages', async () => {
   const [newer, older] = ['b', 'a'].map(ch => 'cntr_' + ch.repeat(32));
