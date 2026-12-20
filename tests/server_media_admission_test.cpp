@@ -279,6 +279,22 @@ Q4T_TEST(media_video_timestamps_and_parameter_paths) {
   return true;
 }
 
+Q4T_TEST(media_video_timestamps_check_original_upper_bound) {
+  const auto check = [](const std::string& last, std::string* param) {
+    return Contract(R"({"video_frames":["x","y"],"video_timestamps":[0,)" +
+                        last + "]}",
+                    "user", param);
+  };
+  std::string param;
+  for (const char* last : {"86399.999999999999", "86400", "8.640e4"})
+    Q4T_CHECK(check(last, &param));
+  for (const char* last : {"86400.000000000001", "8.6400000000000001e4"}) {
+    Q4T_CHECK(!check(last, &param));
+    Q4T_CHECK(param == "messages[0].content[0].video_timestamps[1]");
+  }
+  return true;
+}
+
 Q4T_TEST(media_video_template_splits_temporal_groups) {
   const std::string frames = std::string("\"") + kPng + "\"";
   Json request;

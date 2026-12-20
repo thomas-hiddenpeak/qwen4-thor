@@ -275,6 +275,35 @@ test('visual limit counts sources across pages instead of projected frames', () 
   assert.throws(() => restoreStoredMessages(id, pages), e => e instanceof ProtocolError && e.message === 'too many stored visual items');
 });
 
+test('stored video keeps exact times and checks raw frames', () => {
+  const { id, pages } = storedTrace();
+  const item = pages[0].first_id;
+  const still = { type: 'image_url', image_url: { url: 'YQ==' } };
+  const clip = { video_frames: ['YQ==', 'YQ=='] };
+  const row = { id: item, role: 'user', content: null, content_parts: [still, still],
+    original_content_parts: [clip] };
+  const page = { object: 'list', first_id: item, last_id: item, data: [row], has_more: false };
+  const restore = () => restoreStoredMessages(id, [page])[0].content;
+  for (const times of [[new ExactJsonNumber('5e-324'), 86400], [0, new ExactJsonNumber('86399.999999999999')]]) {
+    clip.video_timestamps = times;
+    assert.deepEqual(restore(), [clip]);
+  }
+  for (const times of [[0, new ExactJsonNumber('86400.000000000001')], [new ExactJsonNumber('1e-600'), 1],
+    [new ExactJsonNumber('-1e-600'), 1], [1, new ExactJsonNumber('1.00000000000000001')]]) {
+    clip.video_timestamps = times;
+    assert.throws(restore, ProtocolError);
+  }
+  delete clip.video_timestamps;
+  const raw = 'UklGRg==';
+  const webp = { type: 'image_url', image_url: { url: 'data:image/webp;base64,' + raw } };
+  clip.video_frames[1] = raw;
+  row.content_parts[1] = webp;
+  assert.throws(restore, ProtocolError);
+  row.original_content_parts = [{ image_url: raw }];
+  row.content_parts = [webp];
+  assert.deepEqual(restore(), [{ image_url: raw }]);
+});
+
 test('stored images and video frames have distinct source formats', () => {
   const { id, pages } = storedTrace();
   const item = pages[0].first_id;

@@ -409,6 +409,32 @@ class StoredChatRecovery(unittest.TestCase):
         with self.assertRaisesRegex(client.ProtocolError, "too many stored visual items"):
             client.restore_stored_messages(cid, pages)
 
+    def test_stored_video_keeps_exact_times_and_checks_raw_frames(self):
+        cid, pages, _ = self.capture()
+        item = pages[0]["first_id"]
+        still = dict(type="image_url", image_url=dict(url="YQ=="))
+        clip = dict(video_frames=["YQ==", "YQ=="])
+        row = dict(id=item, role="user", content=None, content_parts=[still, still],
+                   original_content_parts=[clip])
+        page = dict(object="list", first_id=item, last_id=item, data=[row], has_more=False)
+        for times in ([Decimal("5e-324"), 86400], [0, Decimal("86399.999999999999")]):
+            clip["video_timestamps"] = times
+            self.assertEqual(client.restore_stored_messages(cid, [page])[0]["content"], [clip])
+        for times in ([0, Decimal("86400.000000000001")], [Decimal("1e-600"), 1],
+                      [Decimal("-1e-600"), 1], [1, Decimal("1.00000000000000001")]):
+            clip["video_timestamps"] = times
+            with self.assertRaises(client.ProtocolError):
+                client.restore_stored_messages(cid, [page])
+        del clip["video_timestamps"]
+        raw = "UklGRg=="
+        webp = dict(type="image_url", image_url=dict(url="data:image/webp;base64," + raw))
+        clip["video_frames"][1] = raw
+        row["content_parts"][1] = webp
+        with self.assertRaises(client.ProtocolError):
+            client.restore_stored_messages(cid, [page])
+        row.update(original_content_parts=[dict(image_url=raw)], content_parts=[webp])
+        self.assertEqual(client.restore_stored_messages(cid, [page])[0]["content"], [dict(image_url=raw)])
+
     def test_stored_image_source_and_frame_transport(self):
         cid, pages, _ = self.capture()
         item = pages[0]["first_id"]

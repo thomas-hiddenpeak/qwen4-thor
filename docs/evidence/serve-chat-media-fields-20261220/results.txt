@@ -1,0 +1,22 @@
+[PASS] media_contract_closed_shapes
+[PASS] media_contract_roles_and_locations
+[PASS] media_contract_item_frame_limits
+[PASS] media_transport_base64_and_mime
+[PASS] media_prompt_transport_error_location
+[PASS] media_prompt_valid_template_order
+[PASS] media_plan_expanded_slot_budget
+[PASS] media_plan_placeholder_order
+[PASS] media_plan_tail_error_and_device_limit
+[PASS] media_policy_discovery
+[PASS] media_video_timestamps_and_parameter_paths
+[PASS] media_video_timestamps_check_original_upper_bound
+[PASS] media_video_template_splits_temporal_groups
+[PASS] media_expansion_and_client_budget_are_identical
+[PASS] media_constraints_preserve_input_and_force_output_contract
+[PASS] media_prompt_instruction_names_and_refusal_positions
+[PASS] video_detail_closed_native_and_prepared_contract
+[PASS] video_detail_high_floor_preserves_reference_auto_and_low
+[PASS] video_detail_high_insufficient_budget_rejects_without_downgrade
+[PASS] video_detail_processor_matches_plan_and_preserves_quadrants
+[PASS] video_detail_prompt_admission_and_capacity_are_consistent
+21 tests, 21 passed, 0 failed, 0 skipped

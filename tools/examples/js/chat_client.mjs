@@ -1525,7 +1525,10 @@ function storedImage(image, frame = false) {
   }
   storedBase64(url);
   for (const [prefix, mime] of [['iVBORw0KGgo', 'png'], ['/9j/', 'jpeg'], ['R0lGOD', 'gif'], ['UklGR', 'webp']]) {
-    if (url.startsWith(prefix)) return { ...result, url: 'data:image/' + mime + ';base64,' + url };
+    if (url.startsWith(prefix)) {
+      requireValue(!frame || mime !== 'webp', 'invalid stored video frame format');
+      return { ...result, url: 'data:image/' + mime + ';base64,' + url };
+    }
   }
   return result;
 }
@@ -1703,9 +1706,11 @@ function storedContent(row) {
           requireValue(Array.isArray(times) && times.length === part.video_frames.length, 'invalid frame count');
           let previous = -1;
           for (const t of times) {
-            requireValue(numeric(t) && Number(t) >= 0 && Number(t) <= 86400 && Number(t) > previous,
-              'invalid stored frame timestamp');
-            previous = Number(t);
+            // Check the source bound before comparing adjacent binary64 times.
+            const exact = decimal(t), seconds = Number(t);
+            requireValue(exact.sign >= 0 && compare(exact, decimal(86400)) <= 0 &&
+              (seconds !== 0 || exact.sign === 0) && seconds > previous, 'invalid stored frame timestamp');
+            previous = seconds;
           }
         }
         for (const frame of part.video_frames) projected.push({ type: 'image_url', image_url: storedImage(frame, true) });

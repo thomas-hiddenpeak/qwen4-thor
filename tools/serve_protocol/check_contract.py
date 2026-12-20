@@ -12,7 +12,8 @@ import sys
 from jsonschema import Draft202012Validator, ValidationError, validators
 from referencing import Registry, Resource
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tools.examples.chat_client import ProtocolError, _stored_image, canonical_media_size, chat_file_size
+from tools.examples.chat_client import (ProtocolError, _stored_image, canonical_media_size,
+                                        chat_file_size, video_frame_seconds)
 from tools.serve_protocol import build_contract, cases
 from tools.serve_protocol.audio_validation import audio_items
 from tools.serve_protocol.generation_schema import generation_schema, tool_result_schema
@@ -267,10 +268,11 @@ def video_timeline(validator, enabled, part, schema):
     for index, value in enumerate(times):
         if type(value) not in (int, float, Decimal):
             return  # Invalid item, outside the numeric schema.
-        if not 0 <= value <= 86400:
-            yield ValidationError("invalid video timestamp", path=["video_timestamps", index])
+        try:
+            current = video_frame_seconds(value)
+        except ProtocolError as error:
+            yield ValidationError(str(error), path=["video_timestamps", index])
             return
-        current = float(value)
         if current <= previous:
             yield ValidationError("video timestamps must strictly increase",
                                   path=["video_timestamps", index])

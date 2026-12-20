@@ -243,6 +243,7 @@ Python、Node 源码客户端构造下一轮。rev784 的两份包均包含该�
   走目标模型普通解码。实际视频、工具、冻结历史和自动恢复已验；
   正交旋转/镜像、像素比例、仿射和有限透视已校正，视频high细节可用；
   图像/视频私有缓存已交付，其余格式/后端继续补齐，硬解码和视觉并发未扩展。
+  [Chat 帧格式和时间戳](SDK_METHOD_COMPATIBILITY.md#恢复-chat-视频消息)列出原始数值边界与旧包处理。
   [几何校正与回退](evidence/serve-video-affine-delivery-20261117/README.md) · [MKV 验收](evidence/serve-matroska-input-20261214/README.md)
 - **MTP 推测解码**: 默认开启 T>1 batch verifier（k=3），`--no-mtp` 回退；
   默认使用完整草稿 head，`--mtp-subset-head DIR` 显式启用已验收的

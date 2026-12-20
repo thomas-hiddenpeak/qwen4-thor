@@ -4877,7 +4877,7 @@
     "src/server/mcp_tunnel_api.cpp": "f7b6abc4f9a45861ce3dd07d9fb63be1a3a818370013cc92980781d4852f0d30",
     "src/server/mcp_tunnel_transport.cpp": "46fdacb5379eb33118e46c3066590f39a6ef08dfc64bd135673181d3f50e28d1",
     "src/server/mcp_tunnel_transport_internal.h": "0474e349f1f1256a19e4d2c71efedf3a2edc35337654b6ffc459672d2da36e3c",
-    "src/server/media_admission.cpp": "cb8791e4a45118a830b5a094d518886e0cf0f33d88c8683cb4c0ebeea2a18902",
+    "src/server/media_admission.cpp": "9bd2c492a604cd227dd58257399b5cfe97272e85b5df0c654286252ed69f74ba",
     "src/server/media_cache.cpp": "ad3e2fae8415b04cd2cc233b7aaa61626704433c440675d478e7f69c14253a28",
     "src/server/media_codec_runtime.h": "07451a61a75fae882f46ec1e1d058b7e8f3fedfd6eda64af118887f2a97478a4",
     "src/server/memory_admission.cpp": "d22dcd71a1a8b634af7d419d50dbaf03628dfcf1dee0bc9d82b4cabf7e9aad7a",
