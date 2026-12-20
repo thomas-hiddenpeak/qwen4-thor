@@ -51,7 +51,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[独立包](evidence/serve-deferred-mcp-20261220/README.md)的读取器。
+现版示例配合[同一提交的独立包](#生成与复核独立包)中的读取器。
 交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
