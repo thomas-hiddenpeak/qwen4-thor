@@ -420,6 +420,45 @@ Q4T_TEST(uploads_recover_keyed_writes_after_interrupted_journal_apply) {
   return true;
 }
 
+Q4T_TEST(
+    uploads_create_checks_exact_bytes_and_expiry_before_writing_a_receipt) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  const auto body = [](std::string bytes, std::string seconds) {
+    return R"({"filename":"a.txt","purpose":"user_data",)"
+           R"("mime_type":"text/plain","bytes":)" +
+           bytes + R"(,"expires_after":{"anchor":"created_at","seconds":)" +
+           seconds + "}}";
+  };
+  const auto lookup = "/v1/uploads?q4t_replay_only=true";
+  int index = 0;
+  for (const auto* field : {"bytes", "expires_after"}) {
+    for (const auto* token : {"3600.0000000000001", "3599.9999999999999",
+                              "36000000000000001e-13", "true", "null"}) {
+      const auto key = "exact-" + std::to_string(++index);
+      const auto invalid = std::string_view(field) == "bytes"
+                               ? body(token, "3600")
+                               : body("3", token);
+      const auto count = Count(objects);
+      const auto rejected = Http(objects, Keyed("/v1/uploads", key, invalid));
+      Q4T_CHECK(rejected.starts_with("HTTP/1.1 400"));
+      const auto value = JsonBody(rejected);
+      const auto* error = value.Find("error");
+      Q4T_CHECK(error && error->GetString("code") == "invalid_request" &&
+                error->GetString("param") == field);
+      Q4T_CHECK(Rejected(Http(objects, Keyed(lookup, key, invalid)),
+                         "stored_write_outcome_unknown"));
+      Q4T_CHECK(count >= 0 && Count(objects) == count);
+      const auto create = Keyed("/v1/uploads", key, body("3.0", "3.6e3"));
+      const auto id = JsonBody(Http(objects, create)).GetString("id");
+      Q4T_CHECK(id.starts_with("upload_"));
+      const auto replay = Keyed(lookup, key, body("3", "3600"));
+      Q4T_CHECK(JsonBody(Http(objects, replay)).GetString("id") == id);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(uploads_fields_capacity_mime_defaults_and_scope) {
   Fixture fixture;
   ObjectStore objects(fixture.options);
