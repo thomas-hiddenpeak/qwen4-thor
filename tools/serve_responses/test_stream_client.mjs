@@ -4623,6 +4623,22 @@ test('MCP directory filters, history and approvals', () => {
   assert.throws(() => read({ ...resumed, approval_request_id: 'b' }), /approval/);
 });
 
+test('check MCP declaration on the proposal and the receipt, preserving slim and null projections', () => {
+  const remote = { type: 'mcp', server_label: 'docs' };
+  const ask = { type: 'mcp_approval_request', server_label: 'docs', name: 'read', id: 'a', arguments: '{}' };
+  const call = { ...ask, type: 'mcp_call', id: 'm', approval_request_id: 'a', status: 'completed', output: 'record' };
+  const answer = { type: 'mcp_approval_response', approval_request_id: 'a', approve: true };
+  for (const [item, params] of [[ask, {}], [call, { input: [ask, answer], tool_choice: 'none' }]]) {
+    const resource = { object: 'response', id: 'r', status: 'completed', output: [item] };
+    const request = { ...params, tools: [remote] };
+    assert.equal(readResponseResource(resource, { request }), resource);
+    const echo = { ...remote, allowed_tools: null, allowed_callers: null, require_approval: null };
+    readResponseResource({ ...resource, tools: [echo] }, { request });
+    assert.throws(() => readResponseResource({ ...resource, tools: [{ ...remote, require_approval: 'never' }] },
+      { request }), /client tool declaration/);
+  }
+});
+
 test('MCP selectors and approval precedence preserve program children', () => {
   const { request, response, read } = hostedFixture();
   const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
@@ -4871,6 +4887,36 @@ function promptFrames() {
   return readFileSync(url, 'utf8').split(/\r?\n/).filter(line => line.startsWith('data:'))
     .map(line => JSON.parse(line.slice(5)));
 }
+
+test('check MCP declaration before local dispatch or accepting progress', async () => {
+  const remote = { type: 'mcp', server_label: 'docs', server_description: 'Project',
+    connector_id: 'connector_googledrive', allowed_tools: { read_only: true },
+    require_approval: { always: { tool_names: ['read'] } } };
+  const frames = promptFrames();
+  for (const event of frames) event.response?.tools?.push(structuredClone(remote));
+  const final = frames.at(-1).response;
+  const [local] = final.tools;
+  const submitted = { ...remote, authorization: 'marker', headers: { 'x-test': 'marker' } };
+  const request = { prompt: final.prompt, tools: [local, submitted] };
+  assert.equal(responseClientCalls(final, { request }).length, 1);
+  for (const change of [{ server_label: 'other' }, { server_description: 'changed' },
+    { allowed_tools: { read_only: false } }, { allowed_callers: ['programmatic'] },
+    { require_approval: { never: { tool_names: ['read'] } } },
+    { defer_loading: true }, { connector_id: 'connector_dropbox' }, { tunnel_id: 'marker' },
+    { headers: {} }, { authorization: 'marker' }, { async: false }]) {
+    assert.throws(() => responseClientCalls({ ...final, tools: [local, { ...remote, ...change }] }, { request }),
+      error => error instanceof ResponseStreamProtocolError && !error.message.includes('marker'));
+  }
+  const { connector_id, ...missing } = remote;
+  for (const tools of [[local], [remote, local], [local, remote, remote], [local, missing]]) {
+    assert.throws(() => readResponseResource({ ...final, tools }, { request }), ResponseStreamProtocolError);
+  }
+  frames[1].response.tools.at(-1).require_approval = 'never';
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /client tool declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
 
 test('verify the function echo before accepting progress or handing out calls', async () => {
   const frames = promptFrames();

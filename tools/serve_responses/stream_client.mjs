@@ -157,8 +157,11 @@ function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools })
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
-    for (const [i, [actual, tool]] of returned.entries()) {
-      const [expected, options, implicit] = clientTools[i];
+    for (const [i, [actual, tool, target]] of returned.entries()) {
+      const [expected, options, implicit, bound] = clientTools[i];
+      if (actual !== expected || (bound != null && target !== bound)) {
+        throw new ResponseStreamProtocolError(reason, id);
+      }
       let pin = discoveryPin(tool, id);
       if (tool.type === 'function') {
         if (native && (typeof tool.strict !== 'boolean' || !object(tool.parameters))) {
@@ -169,7 +172,7 @@ function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools })
           if (searchDefaults(ordered, 0, null, 'verify')) pin = toolDigest([true, ordered, tool.output_schema], id);
         }
       }
-      if (actual !== expected || !options.has(pin)) throw new ResponseStreamProtocolError(reason, id);
+      if (!options.has(pin)) throw new ResponseStreamProtocolError(reason, id);
     }
   }
 }
@@ -2329,6 +2332,19 @@ function discoveryOptions(tool, id, echo = null) {
   return options;
 }
 
+function mcpTargetPin(tool, id, echo) {
+  // Native declarations retain one target and omit credentials. A redacted
+  // request can omit the target. Only keep its digest when supplied.
+  if (Object.hasOwn(tool, 'async') || (echo && ['authorization', 'headers'].some(k => Object.hasOwn(tool, k)))) {
+    throw new ResponseStreamProtocolError('Invalid MCP declaration fields', id);
+  }
+  const targets = ['server_url', 'connector_id', 'tunnel_id'].filter(k => Object.hasOwn(tool, k));
+  if (!targets.length) return null;
+  const key = targets[0];
+  if (targets.length !== 1 || !nonempty(tool[key])) throw new ResponseStreamProtocolError('Invalid MCP target', id);
+  return toolDigest([key, tool[key]], id);
+}
+
 function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, echo } = {}) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
@@ -2361,15 +2377,17 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, e
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };
-      if (clientTools && (type === 'function' || type === 'custom')) {
+      if (clientTools) {
         // Only the submitted declaration supplies the permitted schemas.
         if (Object.hasOwn(tool, 'async_') || tool.async === null || tool.defer_loading === null) {
           throw new ResponseStreamProtocolError('Invalid client tool flag', id);
         }
         const groupText = grouped ? group.description ?? null : null;
-        const identity = toolDigest([row, groupText, tool.description ?? null], id);
-        if (echo) clientTools.push([identity, tool]);
-        else clientTools.push([identity, new Set(discoveryOptions(tool, id, 'derive').keys()), tool.strict == null]);
+        const target = type === 'mcp' ? mcpTargetPin(tool, id, echo) : null;
+        const description = type === 'mcp' ? tool.server_description : tool.description;
+        const identity = toolDigest([row, groupText, description ?? null], id);
+        if (echo) clientTools.push([identity, tool, target]);
+        else clientTools.push([identity, new Set(discoveryOptions(tool, id, 'derive').keys()), tool.strict == null, target]);
       }
       if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
       rows.push(discovered ? [row, discoveryPin(tool, id)] : row);

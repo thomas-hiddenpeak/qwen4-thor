@@ -1,6 +1,6 @@
 # Native Responses acceptance and declarations
 
-Keep the original request with each operation. The [current reader](../../docs/evidence/serve-response-operation-20261220/README.md)
+Keep the original request with each operation. The [current reader](../../docs/evidence/serve-mcp-declaration-20261220/README.md)
 checks explicit `metadata`, `store` and `background` before returning a tool
 or a structured answer. An explicit null selects the native default of
 `{}`, `true` and `false` respectively. Pass the entire original request for
@@ -639,6 +639,14 @@ For MCP definitions in a tool search, the readers also compare the public
 fingerprint excludes connection details.
 
 ### Checking an MCP approval result
+
+Pass the submitted tools to check the server label, description, caller and
+loading modes, filters and approval policy before handing off a proposal or
+receipt. Preserve the original target if you need to verify it. A redacted
+request cannot establish which endpoint was used. A slim event may omit the
+catalog. The native declaration must exclude authorization and headers.
+Keep the last verified cursor on conflict and reconcile the operation before
+acting. The remote tool may already have executed.
 
 Use the original create body for the approval turn. Keep the proposal that the
 user reviewed under the same tenant and approval ID. The reader checks proposals

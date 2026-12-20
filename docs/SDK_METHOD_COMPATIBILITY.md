@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 在交出 Responses 工具或回答前核对原请求显式给出的 `metadata`、`store` 和 `background`。
+当前独立包 [`5ba131c3892e`](evidence/serve-mcp-declaration-20261220/README.md) 在移交 MCP 审批或回执前核对原声明。保留每轮提交的工具和审批提案，冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。
+回退至 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 时由应用另查 MCP 声明。该版在交出 Responses 工具或回答前核对原请求显式给出的 `metadata`、`store` 和 `background`。
 三者显式为 `null` 时分别按空对象、开启和关闭核对。普通读取只比对提供的选项。按键查回仍需完整原请求，省略的选项也按缺省值检查。
 首个回包就有冲突时，不能将其中的 ID 当作已经确认的任务。续流保留上次已确认的游标，先核对原请求和操作记录。
 回退到 [`8758cc57df03`](evidence/serve-response-tools-echo-20261220/README.md) 时应用须另查这三项。该版会核对显式提交的函数、自定义工具及回包声明。
@@ -57,7 +58,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[独立包](evidence/serve-response-operation-20261220/README.md) `6fc2bc7726b8` 的读取器。
+现版示例配合[独立包](evidence/serve-mcp-declaration-20261220/README.md) `5ba131c3892e` 的读取器。
 交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
@@ -421,6 +422,11 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 把本轮原始请求交给 Python 或 Node 的 Responses 读取器。若通过上一轮 ID 续接审批，
 在客户端传入[原始提案](../tools/serve_responses/README.md#checking-an-mcp-approval-result)。
 缺少原提案时，仅能按可见字段核对，无法确认原参数全文。
+
+显式提交 `tools` 时，按原顺序核对函数、自定义工具和 MCP。MCP 比对服务标签、说明、工具过滤条件、
+审批规则、允许调用方和延迟加载。明确提供的 URL、连接器或隧道也须匹配。凭据和请求头不得回显。
+精简通知可省略声明。请求里已删除的目标不能据此核实。发现冲突时停止移交，保留最后确认的游标。
+该核对不代表授权执行。
 
 整轮失败、截断或取消后，远端工具可能已经执行。核对事件和同一响应 ID 的记录。
 读取器会比较已见目录、提案、调用归属、参数及工具结果，拒绝把拒批改成执行成功。
