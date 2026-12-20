@@ -4,8 +4,10 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `4a00f3906bb1` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+当前独立包 `2529b55afa00` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
+Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
+解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
 回退到 `4dd3b90b4dec` 时，请另核网页结果。遇到只有 `id` 的旧式命令结果，保留原上下文。
 这两版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
@@ -1182,7 +1184,7 @@ rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有
 rev794 仍可能拒绝该历史，请沿用原上下文。
 Node 6.34.0 和 7.47.0 的 `CompactedResponse.output` 不能表达保留的用户消息。用
 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)接收尚未等待的标准或 beta 请求。
-用 [`4a00f3906bb1`](evidence/serve-node-compact-history-20261220/README.md) 读取旧式本地命令结果。仅当 `call_id` 缺省且 `id` 唯一对应未消费的命令时可续接，不能自行补写调用键。
+用 [`2529b55afa00`](evidence/serve-node-compact-history-20261220/README.md) 读取旧式本地命令结果。仅当 `call_id` 缺省且 `id` 唯一对应未消费的命令时可续接，不能自行补写调用键。
 [两版对照](evidence/serve-node-compact-tools-20261220/README.md)在内存中核对窗口和续接正文。使用静态项目密钥，
 调用方负责关闭重试和跳转。读取器没有重发权限，也不会替待定工具作执行决定。
 

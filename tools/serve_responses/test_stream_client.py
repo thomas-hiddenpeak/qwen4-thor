@@ -313,6 +313,21 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             read(target, ref, dict(row, action=action))
         with self.assertRaises(ResponseStreamProtocolError):
             read(target, row, dict(row, results=[dict(image, image_height=60)]))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(target, ref, dict(row, results=[dict(image, caption='\ud800')]))
+
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        for token in ('50e0', '50.000000000000001', '9007199254740993.0'):
+            data = json.dumps(dict(object='list', data=[row])).replace('"image_height": 50',
+                                                                      '"image_height": '+token)
+            wire = SimpleNamespace(status_code=200, content=data.encode(),
+                                   headers={'content-type':'application/json'})
+            raw = SimpleNamespace(http_response=wire, parse=lambda: json.loads(data))
+            if token == '50e0':
+                self.assertEqual(_checked_recovery_json(raw, None)['data'], [row])
+            else:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _checked_recovery_json(raw, None)
     def test_reference_requires_real_content_and_requested_source(self):
         from unittest.mock import Mock
         client = Mock()

@@ -8,11 +8,11 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "63d6e468d0a3225c530b441bd4cea0197ee138269a86e867978759fe26b6dee4",
-    "tools/serve_responses/stream_client.mjs": "b3ff644fa15c580135e8ccaa68aa300bc079bbb4b5c345827dee3811216e1102",
-    "tools/serve_responses/stream_client.py": "f77e1afaeaea1715aa3dfc9ef9dd66a5e154615b6c0ca4e8969aee4138e0de82",
-    "tools/serve_responses/test_stream_client.mjs": "12e9caa639b349c5f7a68ce121e7aa028b06498d62b4846c81e2ae4d282654bc",
+    "tools/serve_responses/stream_client.mjs": "813c935de228756f335d867187c95e3df2a9ae2a8dd945fa90ad0695859d3100",
+    "tools/serve_responses/stream_client.py": "76e99eda21a904078922ffc29263cff3e7d7c487d6dce73bdece505e065ab7d4",
+    "tools/serve_responses/test_stream_client.mjs": "b1d88781557cb404455c2542de278c5dfc170caf5902f0536acff259bc9a722d",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
-    "docs/SERVE_ACCESS.md": "801c39449fb19cc5cb5fb0b0d772e448d597a4c1f9cb0c83d54a707bfa8c08cb",
+    "docs/SERVE_ACCESS.md": "a9165d25fdd9c8dc77938da9c6cb8650a9d997e437fa02c4736406ea34f620f8",
     "docs/evidence/serve-node-compact-tools-20261220/readback.json": "a5bbf5f7fdcc6c6073e179f071e8d466c8ec2188afbb9eb57c25b6b03998eb30",
     "docs/evidence/serve-node-compact-tools-20261220/observations.json.gz": "40c60a0f09269002aa1c2c9939020b456e8a4c29293e51ef58a7281ff986def0",
     "docs/evidence/serve-node-compact-tools-20261220/client.mts": "013968a6d4cce6df9a25f7e16dff268f9a0181074a92fa6b321138702b1ae412",
@@ -30,7 +30,7 @@
     "include/q4t/server/local_shell_history.h": "89915117a34c35dd4290c2f8f004c2e779f4205ea6d50a0ad7b0528f24965762",
     "tools/serve_responses/build_contract.py": "4dc51833531c35ec4ac0e9371de4b3a1af96bcb8252ec1db833cc02eaf1be169",
     "tools/serve_responses/test_contract.py": "d0ad595e6fbe6c48599b1d7a5c9e6691eb8086aa2b008feed63329b24a31d74a",
-    "tools/serve_responses/test_stream_client.py": "34c96818dfc6fff2cdb9e639f602ebdde31b2d75d2aed1b8e38392e2dade78b9",
+    "tools/serve_responses/test_stream_client.py": "9a355d3fcbf13fb4d3a8d661447cd98547b5499b8f98364b5de3d071d5ed100f",
     "tools/serve_responses/receipt_shapes.py": "6630b0b84b87655ebd74e10b513afe230b93f9c3bc28d2cd555e86ead98a86e6",
     "tools/serve_responses/write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779",
     "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48",
@@ -43,16 +43,16 @@
     "docs/evidence/serve-compact-retained-20261220/parent-https.json.gz": "2d235dbf3a60e8d6e56f34cada4e3b598ec11a148cc1673cf650cd60d721fc26"
   },
   "artifacts": {
-    "docs/evidence/serve-node-compact-history-20261220/README.md": "9a3c1ef34bd99928fd929f047de15b231992c4c78ed19d6c8b90fd306a6dba4b",
+    "docs/evidence/serve-node-compact-history-20261220/README.md": "8b21a4ec27dccd5a029f8521c65a9ac956c3c54fe6ae2a6a6a87e52ca98bff87",
     "docs/evidence/serve-node-compact-history-20261220/cases.py": "6a1abab2d9a06e1ea07d102ea3b9aaefe3eba443139a399d4a2b5308987e0555",
     "docs/evidence/serve-node-compact-history-20261220/legacy.mts": "a20eff1ef9ecba9dc1e1db203d9f2ea5b1b20f85309e3ea11888be0231dff540",
-    "docs/evidence/serve-node-compact-history-20261220/lookup.mjs": "56cda6ca9ff3848298149852c8937758ca189ebec7353bbd8b7acf0cda2c9fd2",
-    "docs/evidence/serve-node-compact-history-20261220/lookup.py": "7518459042cfd9b28f4dc6817e939b1623b784aa5fd46809aa8616243e1bbdd5",
-    "docs/evidence/serve-node-compact-history-20261220/observations.json.gz": "abbba930c50f7b760d0b6c57fe92022b58e3e217168d4d0574f055cc91073ef1",
+    "docs/evidence/serve-node-compact-history-20261220/lookup.mjs": "5e7b5637b0c123551d3e711a4e31f18b7843f7641bda0ef0c6eaad0031be0c65",
+    "docs/evidence/serve-node-compact-history-20261220/lookup.py": "8b3179afecc4b78bcac673347bc50cbde3a2d2cb0dda8d18e3efba7fad161e01",
+    "docs/evidence/serve-node-compact-history-20261220/observations.json.gz": "7123327fda368c5523d5d7403f27a885d2c5e9c9a94b0392e63dc757cd777a18",
     "docs/evidence/serve-node-compact-history-20261220/probe.mjs": "572df2e63cebd2020c73025b2a7a9b7ccf13deb58c53c50c74ab702371eae88a",
-    "docs/evidence/serve-node-compact-history-20261220/readback.json": "817746b87d4faa7dbfc74c58dc14a832df8ca040f2a2531b61fd61d1d68d1180",
-    "docs/evidence/serve-node-compact-history-20261220/receipts.py": "edf7e9d413b26f3efafe0d38472cc8a49141b5db9b8a437773db04fe5a87b30d",
-    "docs/evidence/serve-node-compact-history-20261220/verify.py": "e80aeeaf21e2906f28bfc3ca0cd39dc87d4eb0e9bffca1fe0cd1adfdb733ddf9"
+    "docs/evidence/serve-node-compact-history-20261220/readback.json": "c8c11559a3a398e1e6fd12434d6022a40a7e54cfa84ef47cc8c3aceca2378524",
+    "docs/evidence/serve-node-compact-history-20261220/receipts.py": "be12019a53b0ee1a70d40ff551fe8bc620a45fb041acaf328d11244c8aed0ecc",
+    "docs/evidence/serve-node-compact-history-20261220/verify.py": "33a9e55594cb99bb44e347fa2ce98b532d42519362b5c286cc7f00f63917c021"
   },
   "verify": "docs/evidence/serve-node-compact-history-20261220/verify.py"
 }

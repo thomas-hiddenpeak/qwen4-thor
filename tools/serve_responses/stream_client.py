@@ -2587,7 +2587,7 @@ def _web_receipt(item, rid, catalog, projection):
     if results is not None:
         if not isinstance(results, list) or len(results) > 128:
             invalid()
-        dimensions = ('image_width', 'image_height', 'thumbnail_width', 'thumbnail_height')
+        dimensions = _WEB_DIMENSIONS
         fields = {'type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', *dimensions}
         images = []
         for entry in results:
@@ -5182,6 +5182,29 @@ def _check_recovery_stream(events, rid):
             raise ResponseStreamProtocolError('Cannot check SDK event bytes', rid)
 
 
+_WEB_DIMENSIONS = ('image_width', 'image_height', 'thumbnail_width', 'thumbnail_height')
+
+
+def _check_web_dimensions(page, invalid):
+    # A JSON integer reaches Python intact. Decimal/exponent tokens must
+    # remain integers through the SDK's binary float conversion as well.
+    if not isinstance(page.get('data'), list):
+        return
+    for item in page['data']:
+        if (not isinstance(item, dict) or item.get('type') != 'web_search_call'
+                or not isinstance(item.get('results'), list)):
+            continue
+        for image in item['results']:
+            if not isinstance(image, dict):
+                continue
+            for key in _WEB_DIMENSIONS:
+                token = image.get(key)
+                if isinstance(token, Decimal):
+                    number = float(token)
+                    if not number.is_integer() or number != token or Decimal(str(number)) != token:
+                        raise invalid
+
+
 def _checked_recovery_json(response, rid):
     # Inspect the bytes before the SDK collapses repeated members. Parse
     # through the SDK afterwards to retain resource types and request IDs.
@@ -5200,9 +5223,13 @@ def _checked_recovery_json(response, rid):
         raise invalid
 
     try:
-        if not isinstance(json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject), dict):
+        checked = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject,
+                             parse_float=Decimal if rid is None else float)
+        if not isinstance(checked, dict):
             raise invalid
-    except (ValueError, RecursionError):
+        if rid is None:
+            _check_web_dimensions(checked, invalid)
+    except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
@@ -6164,6 +6191,8 @@ def _write_reference(item, includes):
     if shape is None or not _conversation_shape(item, shape):
         return False
     # Receipt-specific invariants beyond the generic SDK shapes.
+    if kind == 'web_search_call':
+        return _stored_tool_json(item)
     if kind == 'mcp_approval_response':
         return item['request_id'] == item['approval_request_id']
     if kind == 'function_call_output' and 'call_id' not in item:

@@ -41,5 +41,28 @@ add('redacted', visible, '', dict(web, results=None), True)
 add('wrong-type', ref, results, dict(visible, action=dict(type='find', pattern='abc', url='x')), False)
 add('control', ref, '', dict(web, action=dict(type='search', query='abc')), True)
 
+
+# Pass raw lexical numbers through the SDK. Encoding a Python float here would
+# erase the very difference under test before the reader saw the response.
+for key in ('image_height', 'image_width', 'thumbnail_height', 'thumbnail_width'):
+    payload = dict(web, results=[dict(image, **{key: 50})])
+    for kind, source in [('ref', ref), ('match', payload)]:
+        for name, token, valid in [('rounded', '50.000000000000001', False), ('exponent', '50e0', True)]:
+            add('/'.join([kind, name, key]), source, results, payload, valid)
+            wire = json.dumps(rows[-1]['reply'])
+            old = '"'+key+'": 50'
+            assert wire.count(old) == 1
+            rows[-1]['raw'] = wire.replace(old, '"'+key+'": '+token)
+
+for name, value, valid in [('large', 9007199254740993, True), ('exact', 9007199254740992, True)]:
+    add(name, ref, results, dict(web, results=[dict(image, image_height=value)]), valid)
+    rows[-1]['raw'] = json.dumps(rows[-1]['reply'])
+    rows[-1]['node'] = name == 'exact'
+for name, text, valid in [('unpaired', '\ud800', False), ('astral', '🐋', True)]:
+    add('unicode/'+name, ref, results, dict(web, results=[dict(image, source_website_url=text)]), valid)
+    add('query/'+name, ref, '', dict(web, action=dict(type='search', query=text)), valid)
+    for row in rows[-2:]:
+        row['raw'] = json.dumps(row['reply'])
+
 if __name__ == '__main__':
     print(json.dumps(dict(rows=rows, capabilities=dict(application_state=dict(stored_write_receipts=caps)))))

@@ -75,7 +75,7 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-node-compact-history-20261220/README.md) `4a00f3906bb1` 可核对网页搜索图片及引用，Node 可读缺省调用键的旧式命令结果。
+**当前独立客户端**　[新包](evidence/serve-node-compact-history-20261220/README.md) `2529b55afa00` 可核对网页搜索图片及引用，Node 可读缺省调用键的旧式命令结果。
 新包与[回退包](evidence/serve-node-compact-tools-20261220/README.md) `4dd3b90b4dec` 均支持 Node 标准和 beta 压缩。回退后遇到旧式命令保留原上下文，网页结果另核来源与尺寸。
 两版及 [`23f93f8babc8`](evidence/serve-sse-wire-20261220/README.md) 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
 旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。上述四版的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。

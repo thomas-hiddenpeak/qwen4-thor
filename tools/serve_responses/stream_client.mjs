@@ -2304,8 +2304,7 @@ function webReceipt(item, id, catalog, projection) {
   let captions = false;
   if (results != null) {
     if (!Array.isArray(results) || results.length > 128) invalid();
-    const dimensions = ['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height'];
-    const fields = ['type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', ...dimensions];
+    const fields = ['type', 'image_url', 'source_website_url', 'caption', 'thumbnail_url', ...webDimensions];
     images = [];
     for (const image of results) {
       if (image?.type !== 'image_result' || Object.keys(image).some(k => !fields.includes(k))) invalid();
@@ -2318,7 +2317,7 @@ function webReceipt(item, id, catalog, projection) {
         captions = true;
       }
       if (image.thumbnail_url != null) webHost(image.thumbnail_url, id);
-      if (dimensions.some(k => image[k] != null && !Number.isSafeInteger(image[k]))) invalid();
+      if (webDimensions.some(k => image[k] != null && !Number.isSafeInteger(image[k]))) invalid();
       images.push(image);
     }
   }
@@ -4527,6 +4526,27 @@ function checkedEventBody(body, id) {
   }, {highWaterMark:0});
 }
 
+const webDimensions = ['image_width', 'image_height', 'thumbnail_width', 'thumbnail_height'];
+
+// A fractional dimension may already be an integer after JSON.parse.
+// Only inspect actual result rows. Tool payloads can reuse the same keys.
+function checkWebDimensions(data, tokens, invalid) {
+  if (!Array.isArray(data.data)) return;
+  const reject = () => { throw invalid; };
+  for (const item of data.data) {
+    if (item?.type !== 'web_search_call' || !Array.isArray(item.results)) continue;
+    for (const image of item.results) {
+      for (const [key, source] of tokens.get(image) ?? []) {
+        const value = image[key];
+        if (!source || !Number.isInteger(value)) reject();
+        const exact = new DecimalToken(source, reject);
+        if (exact.compare(new DecimalToken(BigInt(value).toString(), reject)) ||
+            exact.compare(new DecimalToken(String(value), reject))) reject();
+      }
+    }
+  }
+}
+
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
 async function checkedRecoveryReply(request, responseId, consume = null, {compact = false} = {}) {
@@ -4563,9 +4583,14 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     // Every colon outside JSON strings contributes one property before
     // decoding. Any fewer properties afterwards means duplicate names.
     let fields = 0, quoted = false, source, data;
+    const dimensions = new WeakMap();
     try {
       source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
-      data = JSON.parse(source, (key, value) => {
+      data = JSON.parse(source, function (key, value, context) {
+        if (!compact && typeof value === 'number' && webDimensions.includes(key)) {
+          if (!dimensions.has(this)) dimensions.set(this, []);
+          dimensions.get(this).push([key, context?.source]);
+        }
         // JSON escapes can introduce unpaired surrogates even in valid UTF-8.
         if (compact && (/[\ud800-\udfff]/u.test(key) ||
             (typeof value === 'string' && /[\ud800-\udfff]/u.test(value)))) throw invalid;
@@ -4593,6 +4618,7 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
       }
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
+    checkWebDimensions(data, dimensions, invalid);
     // Older SDKs treat mixed-case JSON as text before decorating the
     // resource. Fetch headers can be immutable. Normalize only the private
     // promise used for parsing and pass through the original body.
@@ -5595,6 +5621,7 @@ function writeReference(item, includes) {
   if (!Object.hasOwn(conversationShapes, item.type) ||
       !conversationShape(item, conversationShapes[item.type])) return false;
   // Receipt-specific invariants beyond the generic SDK shapes.
+  if (item.type === 'web_search_call') return storedToolJson(item);
   if (item.type === 'mcp_approval_response') return item.request_id === item.approval_request_id;
   if (item.type === 'function_call_output' && !Object.hasOwn(item, 'call_id')) return false;
   if (!['message','function_call_output','custom_tool_call_output'].includes(item.type)) return true;

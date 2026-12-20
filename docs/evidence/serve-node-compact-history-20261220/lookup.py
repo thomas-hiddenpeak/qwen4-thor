@@ -24,6 +24,8 @@ def send(request):
     assert request.headers['idempotency-key']=='probe'
     assert json.loads(request.content)==dict(row['request'], q4t_replay_only=True)
     sent.append('0')
+    if 'raw' in row:
+        return httpx.Response(200, content=row['raw'].encode(), headers={'content-type':'application/json'})
     return httpx.Response(200, json=row['reply'])
 
 

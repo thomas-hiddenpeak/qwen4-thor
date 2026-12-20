@@ -18,6 +18,7 @@ const sdk = new OpenAI({apiKey:'fixture', maxRetries:2, baseURL:'https://q4t.inv
     assert.equal(headers.get('idempotency-key'),'probe');
     assert.deepEqual(JSON.parse(options.body),{...row.request,q4t_replay_only:true});
     sent.push('0');
+    if (row.raw) return new Response(row.raw, {headers:{'content-type':'application/json'}});
     return Response.json(row.reply, {status:200});
   }});
 for (row of rows) {

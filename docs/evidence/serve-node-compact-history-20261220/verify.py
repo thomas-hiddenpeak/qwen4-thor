@@ -60,17 +60,51 @@ def windows(tag, old):
     return results
 
 
-def lookups(tag, old):
-    wrong = {'reference/visible', 'reference/hidden', 'reference/missing', 'both',
-             'restore/no-source', 'restore/bad-width', 'restore/extra'}
-    modes = ('sync', 'async') if tag.startswith('python-') else ('async',)
-    assert len(ROWS) == 25 and sum(row['valid'] for row in ROWS) == 10
-    return [[row['name'], mode, row['valid'] ^ (old and row['name'] in wrong), ['0']]
-            for mode in modes for row in ROWS]
+def lookups(tag, version):
+    python = tag.startswith('python-')
+    modes = ('sync', 'async') if python else ('async',)
+    assert len(ROWS) == 47
+    def accepted(row):
+        name = row['name']
+        ok = row['valid'] if python else row.get('node', row['valid'])
+        if version == 'old':
+            if name in {'reference/visible', 'reference/hidden', 'reference/missing', 'both',
+                        'large', 'exact', 'unicode/astral'} or name.startswith('ref/exponent/'):
+                return False
+            if name in {'restore/no-source', 'restore/bad-width', 'restore/extra', 'query/unpaired'}:
+                return True
+            if name.startswith('match/rounded/'):
+                return True
+        if version == 'review' and ('/rounded/' in name or name.endswith('/unpaired') or name == 'large'):
+            return True
+        return ok
+    return [[row['name'], mode, accepted(row), ['0']] for mode in modes for row in ROWS]
+
+
+def check_public_delta():
+    # Reconstruct both previous documents in memory. Index churn in the
+    # standalone readers must not conceal changes to any other schema.
+    for filename, previous in [
+        ('serve-application-v1.schema.json', '3e4c2684f193fe11ae4fb09c94662c37cd20fe41ab699408082c79462d0da612'),
+        ('serve-openapi-bundle-v1.json', '005934f9bd3368068405ea1a3c2ae5b39cf94d0ebcc531cd511d16338ef53454'),
+    ]:
+        doc = json.loads((ROOT/'docs'/filename).read_bytes())
+        app = doc if '$defs' in doc else doc['components']['schemas']['serve-application-v1.schema.json']
+        defs = app['$defs']
+        web = defs['142']
+        assert web['required'] == ['id', 'status', 'type']
+        assert web['properties'].pop('results')['$ref'].endswith('/$defs/web_history_images')
+        web['required'].insert(0, 'action')
+        added = [key for key in defs if key.startswith('web_history_')]
+        assert len(added) == 10
+        for key in added:
+            del defs[key]
+        assert sha((json.dumps(doc, ensure_ascii=False, indent=2)+'\n').encode()) == previous
 
 
 def main():
     assert __debug__
+    check_public_delta()
     new = json.loads((HERE/'readback.json').read_bytes())
     old = json.loads((NODE/'readback.json').read_bytes())
     assert new['previous_archive_sha256'] == old['final_archive_sha256']
@@ -92,7 +126,13 @@ def main():
     assert data['windows'].keys() == node.keys()
     assert data['lookups'].keys() == data['replays'].keys() == node.keys() | python.keys()
     for tag, runs in data['lookups'].items():
-        assert runs == {key: lookups(tag, key == 'old') for key in ('old', 'new')}
+        assert runs == {key: lookups(tag, key) for key in ('old', 'review', 'new')}
+    assert data['review']['final_archive_sha256'] == '4a00f3906bb1b0bd67245c45810ebfdaf187b384dad044dd0086e207c00daf87'
+    pairs = [runs for runs in data['lookups'].values()]
+    assert sum(r[2] for runs in pairs for r in runs['new']) == 218
+    for key, expected in [('old', (80,108)), ('review', (102,0))]:
+        results = [(a[2],b[2]) for runs in pairs for a,b in zip(runs[key],runs['new'])]
+        assert (results.count((True,False)),results.count((False,True))) == expected
     for tag, runs in data['windows'].items():
         for key, bundle in [('old', old), ('new', new)]:
             expected = windows(tag, key == 'old')
@@ -109,7 +149,7 @@ def main():
         for key in ('examples','new'):
             assert run[key] == sha((json.dumps(baseline[key])+'\n').encode())
         assert 'Ran 20 tests' in run['unit'] and run['unit'].strip().endswith('OK')
-    print('History: 330 Node windows (114 sent), 250 lookups per archive, 6 SDKs, prior wire replays matched.')
+    print('History: 330 Node windows (114 sent), 470 lookups per archive, 6 SDKs, prior wire replays matched.')
 
 
 if __name__ == '__main__':

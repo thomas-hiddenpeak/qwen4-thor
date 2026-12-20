@@ -431,6 +431,19 @@ test('web history binds restored images and requested sources', async () => {
   await assert.rejects(read(target, ref, {...row, action}), ResponseStreamProtocolError);
   await assert.rejects(read(target, row, {...row, results: [{...image, image_height:60}]}),
     ResponseStreamProtocolError);
+  async function raw(token) {
+    const reply = { object: 'list', data: [row], has_more: false, first_id: 'ws', last_id: 'ws' };
+    const text = JSON.stringify(reply).replace('"image_height":50', '"image_height":' + token);
+    const post = () => compactRequest(JSON.parse(text), text);
+    const client = { post, withOptions: () => ({ post, buildURL: path => path }) };
+    return recoverStoredWrite(client, target, {items:[ref]}, writeOptions());
+  }
+  assert.deepEqual((await raw('50e0')).data, [row]);
+  for (const token of ['50.000000000000001', '9007199254740993']) {
+    await assert.rejects(raw(token), ResponseStreamProtocolError);
+  }
+  await assert.rejects(read(target, ref, {...row, results:[{...image, caption:'\ud800'}]}),
+    ResponseStreamProtocolError);
 });
 test('stored references require complete items and requested media on a single POST', async () => {
   const request = { items: [{ type: 'item_reference', id: 'a' }] };
