@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) 时，自行核对初始工具列表和实际调用是否遵守模板限制。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) 时，自行核对向量搜索原件和筛选条件。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) | 核对初始工具列表和实际调用是否遵守模板限制。 |
 | [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) | 核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。 |
 | [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) | 检查主助手所有阶段的拒答，再提取结构化答案。 |
 | [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) | 仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。 |
@@ -525,7 +526,10 @@ Node 从 `tools/serve_responses/vector_search.mjs` 导入 `searchVectorStoreOnce
 默认逐条核对查询。启用 `rewrite_query` 后只核对改写条数和文本约束。回包不含库 ID，
 不能独立证明库归属、改写语义或片段与问题的相关性。
 
-[独立包 `7124f57ed7cd`](evidence/serve-vector-search-direct-20261221/README.md)只含这组功能的读取器。
+Python 保留整数属性。Node 对超出安全整数范围的筛选值和文件属性报错。需要大整数时应在发送前选用 Python。
+已收到含大整数的回复时，用 Python 读取器核对原始文本，不能用舍入后的对象或重新发送请求。
+
+[独立包 `8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md)只含这组功能的读取器。
 自行发送时先用 `prepare_vector_search(query)` 或 `prepareVectorSearch(query)` 取得函数，
 确认单次响应为 200 JSON 后传入原始正文字符串。保留原文才能发现重复字段。
 退回 `af617a8eec20` 时须手工核对原始结果。已发出后如无可信回包，只[查活动时间](#删除后查可见性与搜索后查活动)，不要补搜或翻页。

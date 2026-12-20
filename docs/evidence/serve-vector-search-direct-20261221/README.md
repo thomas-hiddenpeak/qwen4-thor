@@ -20,7 +20,10 @@
 120 个组合保留原断线条件。1,080 条抽核为各方法的历史样本，不能与上述观测相加。
 [解析入口](imports.json)按实装 SDK 版本加载，Python 绑定同步和异步形参，Node 核实具名导出可调用。
 116 个组合通过助手直接发起，四个 Node 压缩组合先保护发送再读取结果。
-另通过 36 项 Python、14 项 Node 检查及 [TypeScript 严格类型检查](types.mts)。
+另通过 39 项 Python、17 项 Node 检查及 [TypeScript 严格类型检查](types.mts)。
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1114#pullrequestreview-6433017499)发现大整数舍入和计费边界。
+Python 按整数核对，Node 拒绝超出安全范围的整数。筛选条件按发送时的数字长度计费。
+可见结果按片段摘要、查询、正文、文件与属性核对进入语料和排序所需的最低字节数。未返回的语料只能由服务端核实。
 
 在本提交根目录执行以下命令。第二行另需本机 JSON，键为表中的六个 SDK 标识，值为 Python 解释器或 Node 包目录的绝对路径。
 
@@ -28,11 +31,12 @@
 d=docs/evidence/serve-vector-search-direct-20261221
 python3 -IB "$d/verify.py"
 python3 -IB "$d/verify.py" --sdk "$SDK_PATHS"
+tsc --strict --module nodenext --target es2022 --noEmit "$d/types.mts"
 ```
 
 ## 取包与回退
 
-[八文件包](readback.json) SHA-256 为 `7124f57ed7cdf800f241202f7525d151faf557cb37732c889fb4d2e1f4b916fb`。
+[八文件包](readback.json) SHA-256 为 `8f95429f921c966af4608c61fdf1b36a3dde882bdd2ba90b8f54c47c6c979927`。
 按[取包和验包说明](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)核实原件。仅更新两种语言的原文读取器和类型。
 发送助手及指引需要完整源码。回退到 `cee77eb21` 和[上一独立包](../serve-prompt-tool-dispatch-20261221/README.md)
 时保留原始请求与回包，手动核对，继续禁用自动重试和分页。已发出的搜索不能再次交给首次入口。

@@ -80,3 +80,31 @@ test('rewrite count and aggregate query byte budget', () => {
   const query = ['x'.repeat(65535),'a'];
   prepareVectorSearch({query})(page([],{search_query:query}));
 });
+
+test('never deliver or send rounded integer attributes', () => {
+  const read = prepareVectorSearch({query:'project'});
+  const raw = page([{...hit,attributes:{revision:9007199254740991}}]);
+  assert.equal(read(raw).data[0].attributes.revision, Number.MAX_SAFE_INTEGER);
+  for (const n of ['9007199254740993','1000000000000000100']) {
+    assert.throws(() => read(raw.replace('9007199254740991', n)), ResponseStreamProtocolError);
+    assert.throws(() => prepareVectorSearch({query:'project',filters:{key:'revision',value:Number(n)}}),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('charge serialized scalar and membership operands', () => {
+  for (const [type,value,limit] of [['eq',1,65471],['lt',1e-6,65464],['in',[10],32703],['nin',[10],32703]]) {
+    const filters = {type,key:'x'.repeat(limit),value};
+    prepareVectorSearch({query:'project',filters});
+    filters.key += 'x';
+    assert.throws(() => prepareVectorSearch({query:'project',filters}), ResponseStreamProtocolError);
+  }
+});
+
+test('rank includes query, chunk digest and exact metadata', () => {
+  const read = prepareVectorSearch({query:'project'});
+  const remaining = (16 << 20) - (7 + 6 + 5 + 64 + 1 + 64 + 5);
+  const raw = page([{...hit,attributes:{n:628},content:[{type:'text',text:'x'.repeat(remaining)}]}]);
+  read(raw.replace('628','628.0'));
+  assert.throws(() => read(raw.replace('628','628.00')), ResponseStreamProtocolError);
+});

@@ -3346,7 +3346,7 @@ def _tool_projection(request, retrieval_include, probabilities):
     return frozenset(selectors or ())
 
 
-def _file_filter(value, rid):
+def _file_filter(value, rid, *, wire=False):
     """Freeze the native vector predicate. An absent key never matches."""
     if value is None:
         return lambda attrs: True
@@ -3387,14 +3387,21 @@ def _file_filter(value, rid):
         try:
             cost = 64 + len(key.encode())
             remaining -= cost
-            values = tuple(scalar(v) for v in operand) if member else (scalar(operand),)
-            for v in values:
+            original = operand if member else (operand,)
+            values = tuple(scalar(v) for v in original)
+            for v in original:
                 if member:
                     if type(v) is bool:
                         invalid()
                     remaining -= cost
                 if isinstance(v, str):
                     remaining -= len(v.encode())
+                elif wire and type(v) in (int, float):
+                    # Charge the SDK spelling, before converting floats to Decimal.
+                    size = len(json.dumps(v))
+                    if size > 16384:
+                        invalid()
+                    remaining -= size
         except UnicodeError:
             invalid()
         if remaining < 0:
@@ -3428,7 +3435,7 @@ def _file_filter(value, rid):
     return compile_filter(value, 0)
 
 
-def _file_limit(tool, rid):
+def _file_limit(tool, rid, *, wire=False):
     limit = _field(tool, 'max_num_results')
     threshold = _field(_field(tool, 'ranking_options'), 'score_threshold')
     limit = 10 if limit is None else limit
@@ -3439,7 +3446,7 @@ def _file_limit(tool, rid):
     stores = _field(tool, 'vector_store_ids')
     if isinstance(stores, (list, tuple)) and not stores:
         limit = 0
-    return limit, threshold, _file_filter(_field(tool, 'filters'), rid)
+    return limit, threshold, _file_filter(_field(tool, 'filters'), rid, wire=wire)
 
 
 def _vector_queries(value):
@@ -3464,14 +3471,14 @@ def prepare_vector_search(request):
             or ranking.get('ranker', 'auto') not in ('none', 'auto', 'default-2024-11-15')
             or ranking.get('score_threshold', 0) is None or request.get('max_num_results', 10) is None):
         raise ResponseStreamProtocolError(invalid, None)
-    limit, threshold, matches = _file_limit(request, None)
+    limit, threshold, matches = _file_limit(request, None, wire=True)
 
     def reject():
         raise ResponseStreamProtocolError('Inconsistent vector search page', None)
 
     def read(text):
-        # The corpus budget excludes the echoed queries and JSON field names.
-        page = _receipt_json(text, None, 'vector search', dict, string_bytes=18 << 20)
+        widths = {}
+        page = _receipt_json(text, None, 'vector search', dict, string_bytes=18 << 20, widths=widths)
         if (page.keys() != {'object', 'search_query', 'data', 'has_more', 'next_page'}
                 or page['object'] != 'vector_store.search_results.page' or page['has_more'] is not False
                 or page['next_page'] is not None or not isinstance(page['data'], list) or len(page['data']) > limit):
@@ -3479,7 +3486,11 @@ def prepare_vector_search(request):
         queries = _vector_queries(page['search_query'])
         if len(queries) != len(expected) or not rewrite and queries != expected:
             reject()
-        previous, last_file, seen, remaining = 1, '', {}, 16 << 20
+        previous, last_file, seen = 1, '', {}
+        # The visible hits are a lower bound on both corpus admission
+        # (encoded attributes) and ranking (queries and per-field costs).
+        corpus = 16 << 20
+        ranking = corpus - sum(len(q.encode()) for q in queries)
         for row in page['data']:
             if not isinstance(row, dict) or row.keys() != {'file_id', 'filename', 'score', 'attributes', 'content'}:
                 reject()
@@ -3492,20 +3503,41 @@ def prepare_vector_search(request):
                     or not threshold <= number <= previous or number == previous and file < last_file):
                 reject()
             previous, last_file, row['score'] = number, file, number
+            metadata = len(file) + len(name.encode()) + 64  # chunk digest
+            corpus -= metadata
+            ranking -= metadata
             attrs = row['attributes']
-            if attrs is not None:
+            if attrs is None:
+                corpus -= 4
+            else:
                 if not isinstance(attrs, dict) or len(attrs) > 16:
                     reject()
+                corpus -= 2 + max(0, len(attrs) - 1)
                 for key, value in attrs.items():
                     if len(key) > 64:
                         reject()
+                    ranking -= len(key.encode()) + 64
+                    corpus -= len(json.dumps(key, ensure_ascii=False).encode()) + 1
                     if type(value) is Decimal:
+                        corpus -= widths[id(value)]
+                        ranking -= widths[id(value)]
+                        # Native attributes compare exact integers, including
+                        # values that round to a different binary64 integer.
+                        if value == value.to_integral_value():
+                            if value and value.adjusted() >= 16384:
+                                reject()
+                            attrs[key] = int(value)
+                            continue
                         numeric = float(value)
                         if not math.isfinite(numeric) or Decimal(str(numeric)) != value:
                             reject()
                         attrs[key] = numeric
                     elif type(value) is not bool and not (isinstance(value, str) and len(value) <= 512):
                         reject()
+                    else:
+                        corpus -= len(json.dumps(value, ensure_ascii=False).encode())
+                        if isinstance(value, str):
+                            ranking -= len(value.encode())
             if not matches(attrs):
                 reject()
             # Multiple chunks of the same file share one metadata snapshot.
@@ -3515,9 +3547,11 @@ def prepare_vector_search(request):
             content = row['content']
             if (not isinstance(content, list) or len(content) != 1 or not isinstance(content[0], dict)
                     or content[0].keys() != {'type', 'text'} or content[0]['type'] != 'text'
-                    or not _short_text(content[0]['text'], remaining)):
+                    or not _short_text(content[0]['text'], min(corpus, ranking))):
                 reject()
-            remaining -= len(content[0]['text'].encode())
+            size = len(content[0]['text'].encode())
+            ranking -= size
+            corpus -= size
         return page
 
     return read
@@ -5016,7 +5050,7 @@ def _json_object(text, rid, label='structured response', *, exact=True):
     return _receipt_json(text, rid, label, dict, exact)
 
 
-def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 << 20, wire=False):
+def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 << 20, wire=False, widths=None):
     def pairs(items):
         result = dict(items)
         if len(result) != len(items):
@@ -5030,7 +5064,10 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
             exponent = token.lower().partition('e')[2]
             if exponent and abs(float(exponent)) > 1000000:
                 raise ValueError
-            return Decimal(token)
+            result = Decimal(token)
+            if widths is not None:
+                widths[id(result)] = len(token)
+            return result
 
     def invalid(_):
         raise ValueError

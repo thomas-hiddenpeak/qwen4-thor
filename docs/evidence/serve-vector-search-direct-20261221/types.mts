@@ -1,5 +1,5 @@
-import {prepareVectorSearch, type VectorSearchRequest} from './stream_client.mjs';
-import {searchVectorStoreOnce} from './vector_search.mjs';
+import {prepareVectorSearch, type VectorSearchRequest} from '../../../tools/serve_responses/stream_client.mjs';
+import {searchVectorStoreOnce} from '../../../tools/serve_responses/vector_search.mjs';
 declare const client: {withOptions(...args: never[]): unknown};
 const request: VectorSearchRequest = {query:['项目记录'],ranking_options:{score_threshold:0.5}};
 const read = prepareVectorSearch(request);

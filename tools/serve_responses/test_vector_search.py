@@ -93,3 +93,30 @@ class VectorSearch(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 read(page(query=invalid))
         prepare_vector_search(dict(query=['x'*65535,'a']))(page(query=['x'*65535,'a']))
+
+    def test_exact_integer_attributes(self):
+        for n in (9007199254740993, 1000000000000000100):
+            read = prepare_vector_search(dict(query='project', filters=dict(key='revision', value=n)))
+            row = read(page(hit(attributes={'revision':n})))['data'][0]
+            self.assertIs(type(row['attributes']['revision']), int)
+            self.assertEqual(row['attributes']['revision'], n)
+            with self.assertRaises(ValueError):
+                read(page(hit(attributes={'revision':int(float(n))})))
+
+    def test_filter_number_bytes(self):
+        for op, value, limit in [('eq', 1, 65471), ('lt', 1e-6, 65467), ('in', [10], 32703), ('nin', [10], 32703)]:
+            filters = dict(type=op, key='x'*limit, value=value)
+            prepare_vector_search(dict(query='project', filters=filters))
+            filters['key'] += 'x'
+            with self.assertRaises(ValueError):
+                prepare_vector_search(dict(query='project', filters=filters))
+
+    def test_rank_includes_query_chunk_digest_and_exact_metadata(self):
+        read = prepare_vector_search(dict(query='project'))
+        row = hit(attributes={'n':628.0})
+        remaining = (16 << 20) - (7 + 6 + 5 + 64 + 1 + 64 + 5)
+        row['content'][0]['text'] = 'x' * remaining
+        raw = page(row)
+        read(raw)
+        with self.assertRaises(ValueError):
+            read(raw.replace('628.0', '628.00'))
