@@ -213,11 +213,18 @@ def _search_declarations(tools, rid):
             raise ResponseStreamProtocolError('Invalid search declaration number', rid)
         if isinstance(value, (list, tuple)):
             return [supplied(v) for v in value]
-        return {k: supplied(v) for k, v in _supplied_fields(value, rid, 'search declaration').items()}
+        fields = _supplied_fields(value, rid, 'search declaration')
+        # SDK 2.8.1 can use FunctionTool for tool_search, leaving execution
+        # only in model_extra. Never interpret an arbitrary schema this way.
+        if not isinstance(value, Mapping) and fields.get('type') == 'tool_search':
+            extra = getattr(value, 'model_extra', None)
+            if isinstance(extra, Mapping) and 'execution' in extra:
+                fields.setdefault('execution', extra['execution'])
+        return {k: supplied(v) for k, v in fields.items()}
 
     try:
         return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
-                     if _field(tool, 'type') in ('file_search', *_WEB_SEARCH_TYPES))
+                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
@@ -244,7 +251,7 @@ def _check_wire_declarations(resource, rid, item=None):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
     # such as scores, probabilities or the contents of result strings.
-    invalid = ResponseStreamProtocolError('Inexact numeric declaration in recovery response', rid)
+    invalid = ResponseStreamProtocolError('Invalid declaration in recovery response', rid)
 
     def inspect(value):
         if isinstance(value, Decimal):
@@ -255,21 +262,45 @@ def _check_wire_declarations(resource, rid, item=None):
             for child in value.values() if isinstance(value, dict) else value:
                 inspect(child)
 
+    def flags(obj, *names):
+        # SDK field models can coerce 1 or "true" to True. Only check
+        # actual declarations, never keys inside arbitrary JSON schemas.
+        if isinstance(obj, dict) and any(obj.get(k) is not None and type(obj[k]) is not bool for k in names):
+            raise invalid
+
+    def declarations(tools):
+        if not isinstance(tools, list):
+            return
+        for tool in tools:
+            family = _field(tool, 'type')
+            if family == 'namespace':
+                declarations(tool.get('tools'))
+            elif family in ('function', 'custom', 'tool_search', 'mcp'):
+                flags(tool, 'async', 'async_', 'defer_loading')
+                if family == 'function':
+                    flags(tool, 'strict')
+                inspect(tool)
+
     def entry(row):
         if isinstance(row, dict):
             if row.get('type') in ('additional_tools', 'tool_search_output'):
+                declarations(row.get('tools'))
+            elif row.get('type') == 'mcp_list_tools':
                 inspect(row.get('tools'))
             elif row.get('type') == 'tool_search_call':
                 inspect(row.get('arguments'))
 
     try:
         if isinstance(resource, dict):
-            tools = resource.get('tools')
-            if isinstance(tools, list):
-                for tool in tools:
-                    if _field(tool, 'type') in ('function', 'namespace', 'custom', 'tool_search'):
-                        inspect(tool)
-            inspect(_field(_field(resource.get('text'), 'format'), 'schema'))
+            declarations(resource.get('tools'))
+            flags(resource, 'parallel_tool_calls')
+            limit = resource.get('max_tool_calls')
+            if limit is not None:
+                if type(limit) not in (int, Decimal) or not 1 <= limit <= 2**31 - 1 or int(limit) != limit:
+                    raise invalid
+            fmt = _field(resource.get('text'), 'format')
+            flags(fmt, 'strict')
+            inspect(_field(fmt, 'schema'))
             for name in ('output', 'data'):
                 rows = resource.get(name)
                 if isinstance(rows, list):
@@ -2080,7 +2111,7 @@ def _mcp_directory(item, rid):
             if key in flags and type(flags[key]) is not bool:
                 raise ResponseStreamProtocolError('Invalid MCP tool hint', rid)
         try:
-            definition = json.dumps([schema, description, hints], sort_keys=True, allow_nan=False,
+            definition = json.dumps(_schema_numbers([schema, description, hints], rid), sort_keys=True, allow_nan=False,
                                     ensure_ascii=False, separators=(',', ':'))
         except (TypeError, ValueError, RecursionError):
             raise ResponseStreamProtocolError('Invalid MCP tool JSON', rid) from None
@@ -3385,7 +3416,7 @@ def _snapshot_item(item, response_id, catalog=None, projection=None):
         try:
             if execution == 'server' and not isinstance(args, Mapping):
                 raise ValueError
-            payload = json.dumps(dict(args) if isinstance(args, Mapping) else args, allow_nan=False, sort_keys=True,
+            payload = json.dumps(_schema_numbers(args, response_id), allow_nan=False, sort_keys=True,
                                  separators=(',', ':'), ensure_ascii=False)
             payload.encode()
         except (TypeError, ValueError, RecursionError):

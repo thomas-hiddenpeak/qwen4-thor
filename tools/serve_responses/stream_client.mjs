@@ -53,6 +53,18 @@ function sameDeclaration(a, b) {
     JSON.stringify(a, sortedKeys) === JSON.stringify(b, sortedKeys);
 }
 
+function declarationSnapshot(value) {
+  // Event comparisons use strict identity. Normalize only the private copy.
+  function normalize(v) {
+    if (v === 0) return 0;
+    if (v && typeof v === 'object') {
+      for (const k of Object.keys(v)) v[k] = normalize(v[k]);
+    }
+    return v;
+  }
+  return normalize(structuredClone(value));
+}
+
 function promptSignature(value, id, resolved) {
   if (value == null) return null;
   const { version, variables } = value;
@@ -127,7 +139,7 @@ function toolPin(request, id, history, proposals) {
 
 function searchDeclarations(tools, id) {
   // Native bindings use the outer index and echo the original declaration.
-  return tools.flatMap((tool, i) => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)
+  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) || webSearchTypes.includes(tool?.type)
     ? [[i, toolDigest(tool, id)]] : []);
 }
 
@@ -1787,7 +1799,7 @@ function mcpDirectory(item, id) {
       }
     }
     // Do not keep mutable SDK objects in the event snapshot.
-    return [name, annotations?.readOnlyHint ?? false, structuredClone([schema, description, annotations])];
+    return [name, annotations?.readOnlyHint ?? false, declarationSnapshot([schema, description, annotations])];
   });
   return [error, entries];
 }
@@ -2878,7 +2890,7 @@ function snapshotItem(item, id, catalog, projection) {
     try {
       if (!Object.hasOwn(item, 'arguments') || (execution === 'server' && !object(item.arguments)) ||
           !storedToolJson(item.arguments)) throw new TypeError();
-      payload = structuredClone(item.arguments);
+      payload = declarationSnapshot(item.arguments);
     } catch {
       throw new ResponseStreamProtocolError('Invalid tool search arguments', id);
     }
@@ -5030,20 +5042,27 @@ function checkWireNumbers(response, item, invalid, lossy) {
       for (const child of Object.values(value)) inspect(child);
     }
   }
+  function field(row, key) {
+    // A client search can take a scalar root. Its loss is recorded against
+    // the parent, possibly alongside unrelated fields such as scores.
+    if (lossy?.get(row)?.has(key)) invalid();
+    inspect(row?.[key]);
+  }
   function declaration(row) {
-    if (row?.type === 'additional_tools' || row?.type === 'tool_search_output') inspect(row.tools);
-    if (row?.type === 'tool_search_call') inspect(row.arguments);
+    if (['additional_tools','tool_search_output','mcp_list_tools'].includes(row?.type)) field(row, 'tools');
+    if (row?.type === 'tool_search_call') field(row, 'arguments');
   }
   function results(row) {
     declaration(row);
     if (row?.type === 'file_search_call' && Array.isArray(row.results)) {
-      for (const result of row.results) inspect(result?.attributes);
+      for (const result of row.results) field(result, 'attributes');
     }
   }
-  inspect(response?.text?.format?.schema);
+  field(response?.text?.format, 'schema');
+  field(response, 'max_tool_calls');
   if (Array.isArray(response?.tools)) {
     for (const tool of response.tools) {
-      if (['function','namespace','custom','tool_search','file_search'].includes(tool?.type) ||
+      if (['function','namespace','custom','mcp','tool_search','file_search'].includes(tool?.type) ||
           webSearchTypes.includes(tool?.type)) inspect(tool);
     }
   }
@@ -5238,7 +5257,7 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     // Every colon outside JSON strings contributes one property before
     // decoding. Any fewer properties afterwards means duplicate names.
     let fields = 0, quoted = false, source, data;
-    const dimensions = new WeakMap(), lossy = new WeakSet();
+    const dimensions = new WeakMap(), lossy = new WeakMap();
     let missingSource = false;
     try {
       source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
@@ -5247,7 +5266,10 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
           if (!context?.source) missingSource = true;
           else {
             // Decide after the enclosing declaration or result is known.
-            const mark = () => lossy.add(this);
+            const mark = () => {
+              if (!lossy.has(this)) lossy.set(this, new Set());
+              lossy.get(this).add(key);
+            };
             if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
                 new DecimalToken(String(value), mark))) mark();
           }
@@ -6442,7 +6464,7 @@ function writeReference(item, includes) {
 }
 
 function sameWriteItem(item, expected) {
-  if (searchTypes.includes(item.type) || item.type === 'additional_tools') {
+  if (searchTypes.includes(item.type) || ['additional_tools','mcp_list_tools'].includes(item.type)) {
     return sameDeclaration(item, expected);
   }
   return isDeepStrictEqual(item, expected);

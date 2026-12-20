@@ -4308,6 +4308,17 @@ function discoveryFixture() {
   return { request, call, result, tool, lookup, response };
 }
 
+test('the client tool search echo binds execution and parameters', () => {
+  const tool = { type:'tool_search', execution:'client', parameters:{ type:'number', minimum:17 } };
+  const request = { tools:[tool] };
+  const resource = { ...discoveryFixture().response, output:[], tools:[structuredClone(tool)] };
+  assert.equal(readResponseResource(resource, {request}), resource);
+  for (const edit of [{execution:'server'}, {parameters:{type:'number', minimum:17.01}}]) {
+    assert.throws(() => readResponseResource({ ...resource, tools:[{ ...tool, ...edit }] }, {request}),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('interruption preserves the server discovery checkpoint', () => {
   const { request, call, result, tool, response } = discoveryFixture();
   const failed = { ...response, status: 'failed', error: { code: 'server_error', message: 'stopped' } };

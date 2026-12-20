@@ -827,8 +827,11 @@ the same when retrieving the response and assembling its results.
 
 When the official SDK supplies the wire body, recovery readers check the
 original JSON and SSE numbers in function and structured output schemas,
-tool discoveries and search arguments. This includes discovery items in
-append receipts. Numeric aliases such as `794` and `794.0` match. A decimal
+tool discoveries, MCP listings and scalar or nested search arguments.
+This includes discovery items in append receipts. Keep the search
+declaration and execution mode unchanged. Use JSON booleans for strict,
+async, deferred and parallel flags. Numeric aliases such as `794` and
+`794.0` match. A decimal
 that rounds to the requested value fails before dispatch. Python retains
 plain integer tokens exactly. Node rejects values that cannot round-trip
 through Number. Keep the original request and the last confirmed cursor.

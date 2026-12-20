@@ -2608,6 +2608,8 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
             dict(response=dict(tools=[dict(type='namespace', tools=[
                 dict(type='function', output_schema=dict(maximum='token'))])])),
             dict(item=dict(type='tool_search_call', arguments=dict(a=['token']))),
+            dict(item=dict(type='tool_search_call', arguments='token')),
+            dict(item=dict(type='mcp_list_tools', tools=[dict(input_schema=dict(minimum='token'))])),
             dict(item=dict(type='tool_search_output', tools=[dict(type='function', parameters={'const':'token'})])),
         ]:
             raw = b'data: ' + json.dumps(dict(sequence_number=2, **part)).encode()
@@ -2617,6 +2619,18 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     _check_event_record(raw.replace(b'"token"', number), 'resp_x')
         _check_event_record(b'data: {"sequence_number":1,"item":{"logprobs":[0.10000000000000001]}}', 'resp_x')
+
+    def test_sdk_must_not_coerce_non_boolean_declaration_flags(self):
+        for value in (1, 1.0, 'true'):
+            for target in [
+                dict(text=dict(format=dict(strict=value))),
+                dict(tools=[dict(type='namespace', tools=[dict(type='function', strict=value)])]),
+                dict(tools=[dict(type='function', defer_loading=value)]),
+                dict(tools=[{'type':'custom', 'async':value}]),
+                dict(parallel_tool_calls=value),
+            ]:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    _check_event_record(b'data: ' + json.dumps(dict(response=target)).encode(), 'resp_x')
 
     def test_text_options_on_tool_dispatch_and_refusal(self):
         tool = PromptBindingTests.frames()[-1]['response']
@@ -4194,6 +4208,17 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.lookup = dict(type='function_call', id='fc_a', call_id='c', name='read', arguments='{}')
         self.response = dict(object='response', id='r', status='completed',
                              output=[self.call, self.result, self.lookup])
+
+    def test_client_search_schema_and_execution_echo(self):
+        tool = dict(type='tool_search', execution='client', parameters=dict(type='number', minimum=17.0))
+        request = dict(self.request, tools=[tool])
+        sdk = SimpleNamespace(type='tool_search', parameters=dict(type='number',minimum=17),
+                              model_fields_set={'type','parameters'}, model_extra=dict(execution='client'))
+        resource = dict(self.response, output=[], tools=[sdk])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        for key, value in [('execution', 'server'), ('parameters', dict(type='number', minimum=17.01))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(resource, tools=[dict(tool, **{key:value})]), request=request)
 
     def test_interruption_preserves_the_server_discovery_checkpoint(self):
         failed = dict(self.response, status='failed', error=dict(code='server_error', message='stopped'))
