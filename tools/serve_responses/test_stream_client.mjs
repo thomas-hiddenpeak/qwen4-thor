@@ -3146,6 +3146,33 @@ test('structured phase selects only the final parent answer and refusal', () => 
   }
 });
 
+test('structured answer respects prior root refusal without skipping validation', () => {
+  const { response, request } = structuredFixture('{"n":7}');
+  const final = { ...response.output[0], phase: 'final_answer', id: 'last' };
+  const refused = { type: 'refusal', refusal: 'Declined' };
+  const note = { ...final, phase: 'commentary', id: 'note', content: [refused] };
+  const progress = { ...final, phase: 'commentary', id: 'progress' };
+  for (const body of [request, { text: { format: { type: 'json_object' } } }]) {
+    for (const owner of [{}, { agent: { agent_name: 'root' } }, { agent: { agent_name: 'reader' } }]) {
+      for (const content of [[refused], [{ ...refused, refusal: '' }], [...progress.content, refused]]) {
+        const output = [{ ...note, ...owner, content }, progress, final];
+        const reply = { ...response, output };
+        const saved = structuredClone(reply);
+        assert.equal(readResponseResource(reply, { request: body }), reply);
+        const expected = owner.agent?.agent_name === 'reader' ? '{"n":7}' : null;
+        assert.equal(responseStructuredText(reply, { request: body }), expected);
+        assert.deepEqual(reply, saved);
+        assert.deepEqual(responseClientCalls(reply, { request: body }), []);
+      }
+    }
+  }
+  const bad = { ...final, content: [{ type: 'output_text', text: '{"n":false}' }] };
+  for (const tail of [[bad], [final, final], [final, progress]]) {
+    assert.throws(() => responseStructuredText({ ...response, output: [note, ...tail] }, { request }),
+      ResponseStreamProtocolError);
+  }
+});
+
 test('plain handoff checks final answers but keeps tool preambles', () => {
   const { response } = structuredFixture('Checking');
   const note = { ...response.output[0], id:'m' };

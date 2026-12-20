@@ -5333,6 +5333,7 @@ def _verify_answer(resource, rid, fmt, calls):
     check = _Messages(False)
     parent = None
     blocked = False
+    commentary_refused = False
     label = 'structured' if structured else 'final'
     for item in output:
         if _awaits_client(item):
@@ -5351,6 +5352,8 @@ def _verify_answer(resource, rid, fmt, calls):
             if phase == 'commentary':
                 if parent is not None:
                     raise ResponseStreamProtocolError(f'Commentary after {label} answer', rid)
+                if any(kind == 'refusal' for kind, _, _ in content):
+                    commentary_refused = True
                 continue
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
                 raise ResponseStreamProtocolError(f'Missing or ambiguous {label} response', rid)
@@ -5374,7 +5377,8 @@ def _verify_answer(resource, rid, fmt, calls):
     value = _json_object(text, rid, exact=schema is not None)
     if schema is not None:
         _check_schema_value(value, schema, rid, 'Structured response fields differ from request')
-    return text
+    # Keep the checked terminal for recovery. Later JSON cannot undo a refusal.
+    return None if commentary_refused else text
 
 
 # Public ResponseErrorCode values from ResponsesFailureCode. Native reasons

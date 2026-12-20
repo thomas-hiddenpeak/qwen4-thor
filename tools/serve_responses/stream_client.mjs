@@ -4513,7 +4513,7 @@ function verifyAnswer(resource, id, format, calls) {
   if (!format && !pending) return;
   // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
-  let parent, parts, blocked = false;
+  let parent, parts, blocked = false, commentaryRefused = false;
   const label = structured ? 'structured' : 'final';
   for (const item of output) {
     if (awaitsClient(item)) {
@@ -4532,6 +4532,7 @@ function verifyAnswer(resource, id, format, calls) {
       }
       if (item.phase === 'commentary') {
         if (parent) throw new ResponseStreamProtocolError(`Commentary after ${label} answer`, id);
+        if (declined) commentaryRefused = true;
         continue;
       }
       // Plain tools can carry unphased explanatory text.
@@ -4562,7 +4563,8 @@ function verifyAnswer(resource, id, format, calls) {
   if (format.schema != null) {
     checkSchemaValue(value, format.schema, id, 'Structured response fields differ from request');
   }
-  return text;
+  // Keep the checked terminal for recovery. Later JSON cannot undo a refusal.
+  return commentaryRefused ? null : text;
 }
 
 // Public ResponseErrorCode values from ResponsesFailureCode. Native reasons

@@ -2875,6 +2875,28 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'phase'):
                 read_response_resource(dict(resource, output=[dict(parent, phase=phase)]))
 
+    def test_structured_answer_respects_prior_root_refusal(self):
+        resource = self.response('{"n":7}')
+        final = dict(resource['output'][0], phase='final_answer', id='last')
+        refused = dict(type='refusal', refusal='Declined')
+        note = dict(final, phase='commentary', id='note', content=[refused])
+        progress = dict(final, phase='commentary', id='progress')
+        for request in (self.request, dict(text=dict(format=dict(type='json_object')))):
+            for owner in ({}, dict(agent=dict(agent_name='root')), dict(agent=dict(agent_name='reader'))):
+                for parts in ([refused], [dict(refused, refusal='')], [*progress['content'], refused]):
+                    output = [dict(note, **owner, content=parts), progress, final]
+                    reply = dict(resource, output=output)
+                    saved = deepcopy(reply)
+                    self.assertIs(read_response_resource(reply, request=request), reply)
+                    expected = '{"n":7}' if owner.get('agent', {}).get('agent_name') == 'reader' else None
+                    self.assertEqual(response_structured_text(reply, request=request), expected)
+                    self.assertEqual(reply, saved)
+                    self.assertEqual(response_client_calls(reply, request=request), [])
+        bad = dict(final, content=self.response('{"n":false}')['output'][0]['content'])
+        for tail in ([bad], [final, final], [final, progress]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(dict(resource, output=[note, *tail]), request=self.request)
+
     def test_message_phase_is_retained_without_a_request(self):
         response = self.response('{"n":7}')
         item = dict(response['output'][0], id='msg', phase='commentary')
