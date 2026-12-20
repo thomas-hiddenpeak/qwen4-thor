@@ -140,6 +140,8 @@ AUDIO = 'serve-audio-results-20261221'
 BATCH = 'serve-batch-results-wire-20261221'
 WINDOW = 'serve-input-count-wire-20261220'
 WRITE = 'serve_responses/write_client'
+GRANTS = 'serve-unconfirmed-direct-20261221'
+UPLOAD_EXAMPLE = '/v1/uploads/upload_'+'1'*32+'/'
 CANCEL_EXAMPLES = {
     '/v1/batches/{batch_id}': ('batch', '/v1/batches/batch_demo', None),
     '/v1/evals/{eval_id}/runs/{run_id}': ('evals', '/v1/evals/eval_demo/runs/evalrun_demo', None),
@@ -148,6 +150,13 @@ CANCEL_EXAMPLES = {
         'vector', '/v1/vector_stores/vs_demo/file_batches/vsfb_demo', 'assistants=v2'),
 }
 DIRECT = {
+    UPLOAD+'complete': DirectResult(GRANTS, WRITE, 'complete_upload_once',
+        'complete/anchor', 'complete/anchor-id', 'complete/anchor-lost', 'completed', UPLOAD_EXAMPLE+'complete'),
+    UPLOAD+'cancel': DirectResult(GRANTS, WRITE, 'cancel_upload_once',
+        'cancel/anchor', 'cancel/anchor-id', 'cancel/anchor-lost', 'cancelled', UPLOAD_EXAMPLE+'cancel'),
+    CHATKIT: DirectResult(GRANTS, WRITE, 'cancel_chatkit_session_once',
+        'chatkit/anchor', 'chatkit/anchor-id', 'chatkit/anchor-lost', 'cancelled',
+        '/v1/chatkit/sessions/cksess_demo/cancel', 'chatkit_beta=v1'),
     DELETE: DirectResult('serve-delete-direct-20261221', WRITE, 'delete_response_once',
         'beta/anchor', 'beta/anchor-id', 'beta/anchor-lost', 'deleted', '/v1/responses/resp_demo',
         method='DELETE'),
@@ -188,7 +197,7 @@ def direct_first_send(spec, language):
         return ('tools/serve_responses/write_client.mjs:singleWriteClient '
                 'tools/serve_responses/stream_client.mjs:readCompactWindow')
     first, *rest = spec.reader.split('_')
-    method = first + ''.join(word.capitalize() for word in rest)
+    method = first + ''.join('ChatKit' if word == 'chatkit' else word.capitalize() for word in rest)
     return f'tools/{spec.module}.mjs:{method}'
 
 
@@ -218,6 +227,7 @@ def with_direct_results(rows, records):
     steps = {p: 'no_result_receipt' for p in COMPUTE}
     steps.update({p+'/cancel': 'read_status' for p in CANCEL})
     steps[DELETE] = 'read_visibility'
+    steps.update(dict.fromkeys((UPLOAD+'complete', UPLOAD+'cancel', CHATKIT), 'unconfirmed'))
     require(set(DIRECT) == set(steps), 'Missing direct result rule')
     for row in rows:
         row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')

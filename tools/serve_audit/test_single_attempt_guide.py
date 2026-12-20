@@ -69,12 +69,13 @@ class SingleAttemptGuideTests(unittest.TestCase):
     def test_direct_checks_do_not_change_original_receipts(self):
         selected = [row for row in self.rows if row['direct_first_send']]
         cancellations = {p+'/cancel' for p in guide.CANCEL}
-        direct = set(guide.COMPUTE) | cancellations | {guide.DELETE}
+        unconfirmed = {guide.UPLOAD+'complete', guide.UPLOAD+'cancel', guide.CHATKIT}
+        direct = set(guide.COMPUTE) | cancellations | {guide.DELETE} | unconfirmed
         self.assertEqual(Counter(row['target'] for row in selected),
                          {target:6 for target in direct})
-        self.assertEqual(sum(row['direct_checks'] for row in selected), 864)
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 1026)
         self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
-            'send_and_check_once':92, 'protect_first_send_then_read_pending':4, '':24})
+            'send_and_check_once':110, 'protect_first_send_then_read_pending':4, '':6})
         for row in self.rows:
             self.assertNotIn('direct_reader', row)
             if row['target'] not in direct:
@@ -85,6 +86,8 @@ class SingleAttemptGuideTests(unittest.TestCase):
             action = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
             if row['target'] == guide.DELETE:
                 action = 'read_visibility'
+            if row['target'] in unconfirmed:
+                action = 'unconfirmed'
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
                               row['direct_delivery']), (action,'no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
@@ -102,6 +105,23 @@ class SingleAttemptGuideTests(unittest.TestCase):
                 if '/responses/compact' in row['target']:
                     self.assertIn('singleWriteClient', row['direct_first_send'])
                     self.assertIn('readCompactWindow', row['direct_first_send'])
+
+    def test_unconfirmed_writes_bind_the_first_call_only(self):
+        records = bound_record(EVIDENCE, guide.GRANTS, 'observed.json.gz')
+        for path, method in ((guide.CHATKIT,'cancelChatKitSessionOnce'),
+                             (guide.UPLOAD+'complete','completeUploadOnce'),
+                             (guide.UPLOAD+'cancel','cancelUploadOnce')):
+            row, = guide.select(self.rows, path=path, sdk='node-7.47.0')
+            self.assertEqual((row['next_step'], row['get_target']), ('unconfirmed',''))
+            self.assertTrue(row['direct_first_send'].endswith(':'+method))
+            with self.assertRaises(ValueError):
+                guide.with_direct_results([dict(row, next_step='read_status')], {guide.GRANTS:records})
+            spec = guide.DIRECT[path]
+            bad = deepcopy(records[row['sdk']])
+            trace = bad['node']['key/'+spec.lost]['trace']
+            trace.append(trace[0])
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
 
     def test_cancel_proof_binds_parent_path_suffix_header_and_read_policy(self):
         for path in guide.CANCEL:

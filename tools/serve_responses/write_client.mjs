@@ -282,6 +282,11 @@ function uploadLookup(request, key, uploadId, capabilities) {
       (uploadId !== null && (typeof uploadId !== 'string' || !/^upload_[0-9a-f]{32}$/.test(uploadId)))) {
     throw new TypeError('Invalid Upload lookup');
   }
+  return {...uploadSource(request), q4t_replay_only: true};
+}
+
+function uploadSource(request) {
+  if (!record(request)) throw new TypeError('Invalid original Upload body');
   // Preserve the MIME spelling bound by the service. No caller-defined
   // serializer can remove the lookup flag or replace the expiry in flight.
   const body = {...request};
@@ -300,7 +305,7 @@ function uploadLookup(request, key, uploadId, capabilities) {
     }
     body.expires_after = expiry;
   }
-  return {...body, q4t_replay_only: true};
+  return body;
 }
 
 function uploadReceipt(value, body, uploadId) {
@@ -324,6 +329,47 @@ function uploadReceipt(value, body, uploadId) {
   if (ttl) {
     if (!count(file.expires_at) || file.expires_at !== file.created_at + ttl) throw invalid;
   } else if (Object.hasOwn(file, 'expires_at')) throw invalid;
+  return value;
+}
+
+function uploadAction(request, uploadId) {
+  if (typeof uploadId !== 'string' || !/^upload_[0-9a-f]{32}$/.test(uploadId)) {
+    throw new TypeError('Expected the original Upload ID');
+  }
+  return uploadSource(request);
+}
+
+/** Send exactly one ordered completion, retaining repeated parts and MD5 spelling. */
+export async function completeUploadOnce(client, request, {uploadId, completion, signal} = {}) {
+  const original = uploadAction(request, uploadId);
+  if (!record(completion)) throw new TypeError('Expected the original Upload completion body');
+  const body = {...completion};
+  if (Object.keys(body).some(k => !['part_ids', 'md5'].includes(k)) ||
+      (Object.hasOwn(body, 'md5') && (typeof body.md5 !== 'string' || !/^[0-9a-fA-F]{32}$/.test(body.md5)))) {
+    throw new TypeError('Invalid Upload completion body');
+  }
+  const parts = body.part_ids;
+  if (!Array.isArray(parts) || parts.length > 8192 || (!parts.length && original.bytes)) {
+    throw new TypeError('Expected an ordered Upload part list');
+  }
+  body.part_ids = Array.from({length:parts.length}, (_,i) => parts[i]);
+  if (body.part_ids.some(v => typeof v !== 'string' || !/^part_[0-9a-f]{32}$/.test(v))) {
+    throw new TypeError('Invalid Upload part ID');
+  }
+  const wire = await singleWriteClient(client).post('/uploads/'+uploadId+'/complete', {body, signal}).asResponse();
+  const value = uploadReceipt(await parseObject(wire, uploadIntegerFields), original, uploadId);
+  if (value.status !== 'completed' || value.file.created_at >= value.expires_at) {
+    throw new TypeError('Expected a completed Upload and its file');
+  }
+  return value;
+}
+
+/** Initial cancellation only. An expired Upload stays expired. */
+export async function cancelUploadOnce(client, request, {uploadId, signal} = {}) {
+  const original = uploadAction(request, uploadId);
+  const wire = await singleWriteClient(client).post('/uploads/'+uploadId+'/cancel', {signal}).asResponse();
+  const value = uploadReceipt(await parseObject(wire, uploadIntegerFields), original, uploadId);
+  if (!['cancelled','expired'].includes(value.status)) throw new TypeError('Unexpected Upload cancellation state');
   return value;
 }
 
@@ -715,6 +761,25 @@ export function parseResponseObject(text, exactFields = integerFields, checkNumb
   return data;
 }
 
+function chatKitIdentity(sessionId, expiresAt) {
+  if (typeof sessionId !== 'string' || !/^cksess_[A-Za-z0-9_-]{1,121}$/.test(sessionId) ||
+      !Number.isSafeInteger(expiresAt) || expiresAt < 1) {
+    throw new TypeError('Expected the original ChatKit session ID and expiry');
+  }
+}
+
+/** Send one cancellation, projecting only identity, expiry and final status. */
+export async function cancelChatKitSessionOnce(client, sessionId, {expiresAt, signal} = {}) {
+  chatKitIdentity(sessionId, expiresAt);
+  const wire = await singleWriteClient(client).post('/chatkit/sessions/'+sessionId+'/cancel',
+    {headers:{'OpenAI-Beta':'chatkit_beta=v1'}, signal}).asResponse();
+  const data = await parseObject(wire);
+  if (data.object !== 'chatkit.session' || data.id !== sessionId || data.expires_at !== expiresAt ||
+      !['cancelled','expired'].includes(data.status)) throw new TypeError('Unexpected ChatKit cancellation receipt');
+  // A full session carries a client secret. Never return the raw object.
+  return {id:data.id, object:data.object, expires_at:data.expires_at, status:data.status};
+}
+
 /** Read current grant state once. It cannot identify a particular cancellation. */
 export async function readChatKitSessionStatus(client, sessionId, {expiresAt, capabilities, signal} = {}) {
   const service = capabilities?.chatkit, info = service?.session_status;
@@ -722,10 +787,7 @@ export async function readChatKitSessionStatus(client, sessionId, {expiresAt, ca
       info.path !== '/v1/chatkit/sessions/{session_id}/status' || info.retention_after_expiry_seconds !== 86400) {
     throw new TypeError('ChatKit session status is unavailable');
   }
-  if (typeof sessionId !== 'string' || !/^cksess_[A-Za-z0-9_-]{1,121}$/.test(sessionId) ||
-      !Number.isSafeInteger(expiresAt) || expiresAt < 1) {
-    throw new TypeError('Expected the original ChatKit session ID and expiry');
-  }
+  chatKitIdentity(sessionId, expiresAt);
   const data = await readObject(client, '/chatkit/sessions/' + sessionId + '/status',
     {'OpenAI-Beta':'chatkit_beta=v1'}, signal);
   if (Object.keys(data).length !== 4 || data.object !== 'q4t.chatkit.session_status' ||

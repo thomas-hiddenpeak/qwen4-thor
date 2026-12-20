@@ -7,7 +7,9 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    cancel_chatkit_session_once, cancel_chatkit_session_once_async,
     cancel_job_once, cancel_job_once_async,
+    cancel_upload_once, cancel_upload_once_async, complete_upload_once, complete_upload_once_async,
     count_response_input_tokens, count_response_input_tokens_async,
     create_decision, create_decision_async, create_embeddings, create_embeddings_async,
     create_moderation, create_moderation_async,
@@ -193,6 +195,28 @@ class InputTokens(unittest.IsolatedAsyncioTestCase):
 
 
 class ChatKitStatus(unittest.IsolatedAsyncioTestCase):
+    def test_cancel_returns_only_identity_expiry_and_state(self):
+        original = dict(object='chatkit.session', id='cksess_x', expires_at=31, status='cancelled')
+        post = Mock(return_value=response(dict(original, client_secret='redacted', user='private')))
+        self.assertEqual(cancel_chatkit_session_once(client(post=post)[0], 'cksess_x', expires_at=31), original)
+        post.assert_called_once_with('/chatkit/sessions/cksess_x/cancel', cast_to=object, options={
+            'headers': {'X-Stainless-Raw-Response':'true','OpenAI-Beta':'chatkit_beta=v1'}})
+        post.return_value.http_response.content = b'{"client_secret":"redacted"'
+        with self.assertRaises(ValueError) as exc:
+            cancel_chatkit_session_once(client(post=post)[0], 'cksess_x', expires_at=31)
+        self.assertFalse(hasattr(exc.exception, 'doc'))
+        self.assertNotIn('redacted', str(exc.exception))
+
+    async def test_cancel_cannot_confirm_a_different_or_active_session(self):
+        row = dict(object='chatkit.session', id='cksess_x', expires_at=31, status='expired')
+        for change in (dict(id='cksess_y'), dict(expires_at=32), dict(status='active'), dict(status='canceled')):
+            post = AsyncMock(return_value=response(dict(row, **change)))
+            with self.assertRaises(ValueError):
+                await cancel_chatkit_session_once_async(client(post=post)[0], row['id'], expires_at=31)
+            post.assert_awaited_once()
+        post = AsyncMock(return_value=response(row))
+        self.assertEqual(await cancel_chatkit_session_once_async(client(post=post)[0], row['id'], expires_at=31), row)
+
     route = dict(method='GET', path='/v1/chatkit/sessions/{session_id}/status',
                  retention_after_expiry_seconds=86400, client_secret=False)
     caps = dict(chatkit=dict(selector='chatkit_beta=v1', session_status=route))
@@ -848,6 +872,50 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
         self.row = dict(id='upload_'+'a'*32, object='upload', bytes=3, filename='资料.txt',
                         purpose='user_data', created_at=3, expires_at=3603, status='pending')
         self.opts = dict(key='create', capabilities=dict(uploads=self.service), upload_id=self.row['id'])
+
+    def test_first_completion_preserves_repeated_parts_and_digest(self):
+        part = 'part_' + 'a'*32
+        original = dict(part_ids=[part,'part_'+'b'*32,part], md5='Ab'*16)
+        file = dict(id='file_'+'c'*32, object='file', created_at=4, purpose='user_data',
+                    filename='资料.txt', bytes=3, status='processed')
+        row = dict(self.row, status='completed', file=file)
+        post = Mock(return_value=response(row))
+        upload = row['id']
+        for body in [original, dict(part_ids=[part])]:
+            self.assertEqual(complete_upload_once(client(post=post)[0], self.spec, upload_id=upload,
+                                                  completion=body), row)
+            post.assert_called_with('/uploads/'+upload+'/complete', cast_to=object, body=body,
+                                    options={'headers':{'X-Stainless-Raw-Response':'true'}})
+        self.assertEqual(post.call_count, 2)
+
+    async def test_bad_completion_does_not_send(self):
+        source, _ = client()
+        part = 'part_'+'b'*32
+        for body in [None, {}, dict(part_ids=[]), dict(part_ids=[part]*8193), dict(part_ids=[part,None]),
+                     dict(part_ids=[part],md5=None), dict(part_ids=[part],md5='f'*31), dict(part_ids=[part],x=1)]:
+            with self.assertRaises(ValueError):
+                await complete_upload_once_async(source, self.spec, upload_id=self.row['id'], completion=body)
+        source.with_options.assert_not_called()
+
+    async def test_upload_action_must_match_status_and_never_replays(self):
+        upload = self.row['id']
+        for status in ('cancelled', 'expired'):
+            value = dict(self.row, status=status)
+            post = Mock(return_value=response(value))
+            self.assertEqual(cancel_upload_once(client(post=post)[0], self.spec, upload_id=upload), value)
+            post.assert_called_once_with('/uploads/'+upload+'/cancel', cast_to=object,
+                                         options={'headers':{'X-Stainless-Raw-Response':'true'}})
+            with self.assertRaises(ValueError):
+                complete_upload_once(client(post=post)[0], self.spec, upload_id=upload,
+                                     completion=dict(part_ids=['part_'+'c'*32]))
+        failure = TimeoutError('unknown')
+        post = AsyncMock(side_effect=[response(self.row), failure])
+        source, _ = client(post=post)
+        with self.assertRaises(ValueError):
+            await cancel_upload_once_async(source, self.spec, upload_id=upload)
+        with self.assertRaises(TimeoutError):
+            await cancel_upload_once_async(source, self.spec, upload_id=upload)
+        self.assertEqual(post.await_count, 2)
 
     def test_no_request_without_original_or_receipt_support(self):
         source, _ = client()

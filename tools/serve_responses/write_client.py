@@ -340,6 +340,16 @@ def _upload_lookup(request, key, upload_id, capabilities):
                                          or not re.fullmatch('upload_[0-9a-f]{32}', upload_id))):
         raise ValueError('Invalid Upload lookup')
 
+    body = _upload_source(request)
+    # Keep the lookup marker in JSON so a proxy cannot drop it with the query.
+    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
+    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
+                options={'headers': headers, 'follow_redirects': False})
+
+
+def _upload_source(request):
+    if not isinstance(request, dict):
+        raise ValueError('Invalid original Upload body')
     # Snapshot the exact fields bound by the service, including the original
     # MIME spelling. The media parameters are checked by the receipt hash.
     body = dict(request)
@@ -357,10 +367,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
                 or expiry['anchor'] != 'created_at' or not _request_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Upload file expiry')
         body['expires_after'] = dict(expiry)
-    # Keep the lookup marker in JSON so a proxy cannot drop it with the query.
-    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
-    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
-                options={'headers': headers, 'follow_redirects': False})
+    return body
 
 
 def _upload_text(value, limit):
@@ -402,6 +409,65 @@ def _upload_receipt(value, body, upload_id):
     if file.keys() != fields:
         raise invalid
     return value
+
+
+def _initial_upload(client, request, upload_id, action, completion=None):
+    original = _upload_source(request)
+    if not isinstance(upload_id, str) or not re.fullmatch(r'upload_[0-9a-f]{32}', upload_id):
+        raise ValueError('Expected the original Upload ID')
+    options = dict(cast_to=object, options={'headers': {'X-Stainless-Raw-Response': 'true'}})
+    if action == 'complete':
+        if not isinstance(completion, dict) or completion.keys() - {'part_ids', 'md5'}:
+            raise ValueError('Expected the original Upload completion body')
+        ids = completion.get('part_ids')
+        if not isinstance(ids, list) or len(ids) > 8192 or (not ids and original['bytes']):
+            raise ValueError('Expected an ordered Upload part list')
+        # Repeated parts and ordering are significant. Do not deduplicate.
+        body = {'part_ids': list(ids)}
+        if any(not isinstance(v, str) or not re.fullmatch('part_[0-9a-f]{32}', v) for v in body['part_ids']):
+            raise ValueError('Invalid Upload part ID')
+        if 'md5' in completion:
+            digest = completion['md5']
+            if not isinstance(digest, str) or not re.fullmatch('[0-9a-fA-F]{32}', digest):
+                raise ValueError('Invalid Upload md5')
+            body['md5'] = digest
+        options['body'] = body
+    path = '/uploads/' + upload_id + '/' + action
+    return single_write_client(client).post(path, **options), original
+
+
+def _initial_upload_result(reply, original, upload_id, action):
+    value = _upload_receipt(_read_object(reply), original, upload_id)
+    if action == 'complete':
+        if value['status'] != 'completed' or value['file']['created_at'] >= value['expires_at']:
+            raise ValueError('Expected a completed Upload and its file')
+    elif value['status'] not in ('cancelled', 'expired'):
+        raise ValueError('Unexpected Upload cancellation state')
+    return value
+
+
+def complete_upload_once(client, request: dict, *, upload_id: str, completion: dict) -> dict:
+    """Submit the ordered parts once. Pass the original creation body as request."""
+    reply, original = _initial_upload(client, request, upload_id, 'complete', completion)
+    return _initial_upload_result(reply, original, upload_id, 'complete')
+
+
+async def complete_upload_once_async(client, request: dict, *, upload_id: str, completion: dict) -> dict:
+    """Async initial completion only. Never retry or look up implicitly."""
+    reply, original = _initial_upload(client, request, upload_id, 'complete', completion)
+    return _initial_upload_result(await reply, original, upload_id, 'complete')
+
+
+def cancel_upload_once(client, request: dict, *, upload_id: str) -> dict:
+    """Send one cancellation. Preserve expired uploads as expired."""
+    reply, original = _initial_upload(client, request, upload_id, 'cancel')
+    return _initial_upload_result(reply, original, upload_id, 'cancel')
+
+
+async def cancel_upload_once_async(client, request: dict, *, upload_id: str) -> dict:
+    """Async initial cancellation. Never retry or look up implicitly."""
+    reply, original = _initial_upload(client, request, upload_id, 'cancel')
+    return _initial_upload_result(await reply, original, upload_id, 'cancel')
 
 
 def recover_upload_write(client, request: dict, *, key: str, upload_id: Optional[str],
@@ -842,6 +908,44 @@ async def count_response_input_tokens_async(client, request: dict, *, beta: bool
     return _input_tokens(await _input_tokens_request(client, request, beta))
 
 
+def _chatkit_identity(session_id, expires_at):
+    if (not isinstance(session_id, str) or not re.fullmatch('cksess_[A-Za-z0-9_-]{1,121}', session_id)
+            or not _batch_count(expires_at) or not expires_at):
+        raise ValueError('Expected the original ChatKit session ID and expiry')
+
+
+def _cancel_chatkit(client, session_id, expires_at):
+    _chatkit_identity(session_id, expires_at)
+    headers = {'OpenAI-Beta': 'chatkit_beta=v1', 'X-Stainless-Raw-Response': 'true'}
+    return single_write_client(client).post('/chatkit/sessions/'+session_id+'/cancel',
+                                            cast_to=object, options={'headers':headers})
+
+
+def _cancelled_chatkit(reply, session_id, expires_at):
+    # The native session also carries the client secret. Return only the
+    # verified state. Do not expose a raw JSON decoding error with its body.
+    try:
+        value = _read_object(reply)
+    except ValueError:
+        value = {}
+    if (value.get('object') != 'chatkit.session' or value.get('id') != session_id
+            or not _batch_count(value.get('expires_at')) or value['expires_at'] != expires_at
+            or value.get('status') not in ('cancelled', 'expired')):
+        raise ValueError('Unexpected ChatKit cancellation receipt')
+    return {k: value[k] for k in ('id', 'object', 'expires_at', 'status')}
+
+
+def cancel_chatkit_session_once(client, session_id: str, *, expires_at: int) -> dict:
+    """Cancel once and return only the verified session identity, expiry and status."""
+    return _cancelled_chatkit(_cancel_chatkit(client, session_id, expires_at), session_id, expires_at)
+
+
+async def cancel_chatkit_session_once_async(client, session_id: str, *, expires_at: int) -> dict:
+    """Async initial cancellation. Never return the client secret."""
+    reply = await _cancel_chatkit(client, session_id, expires_at)
+    return _cancelled_chatkit(reply, session_id, expires_at)
+
+
 def _chatkit_read(client, session_id, expires_at, capabilities):
     service = capabilities.get('chatkit') if isinstance(capabilities, dict) else None
     info = service.get('session_status') if isinstance(service, dict) else None
@@ -850,9 +954,7 @@ def _chatkit_read(client, session_id, expires_at, capabilities):
             or info.get('path') != '/v1/chatkit/sessions/{session_id}/status'
             or info.get('retention_after_expiry_seconds') != 86400):
         raise ValueError('ChatKit session status is unavailable')
-    if (not isinstance(session_id, str) or not re.fullmatch('cksess_[A-Za-z0-9_-]{1,121}', session_id)
-            or not _batch_count(expires_at) or not expires_at):
-        raise ValueError('Expected the original ChatKit session ID and expiry')
+    _chatkit_identity(session_id, expires_at)
     return _read_once(client, '/chatkit/sessions/' + session_id + '/status',
                       {'OpenAI-Beta': 'chatkit_beta=v1'})
 
