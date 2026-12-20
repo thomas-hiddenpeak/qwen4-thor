@@ -3950,7 +3950,7 @@ def _json_object(text, rid, label='structured response', *, exact=True):
     return _receipt_json(text, rid, label, dict, exact)
 
 
-def _receipt_json(text, rid, label, root_type, exact=True):
+def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 << 20):
     def pairs(items):
         result = dict(items)
         if len(result) != len(items):
@@ -3970,7 +3970,6 @@ def _receipt_json(text, rid, label, root_type, exact=True):
         raise ValueError
 
     remaining = 65536
-    string_bytes = 16 << 20
 
     def visit(value, depth):
         nonlocal remaining, string_bytes
@@ -5055,12 +5054,132 @@ def _recovery_headers(wire, rid, expected):
             raise invalid
 
 
+# Match the application envelope size, not the smaller embedded tool/schema
+# budget. Limit each event independently, including an unterminated event.
+_RECOVERY_EVENT_BYTES = 96 << 20
+_SSE_NEWLINE = re.compile(rb'\r\n?|\n')
+
+
+def _check_event_record(record, rid):
+    invalid = ResponseStreamProtocolError('Invalid recovery event', rid)
+    try:
+        text = record.decode('utf-8')
+    except UnicodeError:
+        raise invalid from None
+    name, data = None, []
+    for match in re.finditer(r'[^\n]+', text):
+        line = match.group()
+        if line.startswith('\ufeff'):
+            raise invalid
+        field, _, value = line.partition(':')
+        if field == 'data':
+            data.append(value.removeprefix(' '))
+        elif field == 'event':
+            if name is not None:
+                raise invalid
+            name = value.removeprefix(' ')
+    if not data:
+        if name is not None:
+            raise invalid
+        return None  # A heartbeat or a control-only block.
+    payload = '\n'.join(data)
+    if payload == '[DONE]':
+        if name not in (None, '', 'message'):
+            raise invalid
+    else:
+        obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
+        if (name not in (None, '', 'message') and name != obj.get('type')
+                and not (name == 'error' and 'type' not in obj)):
+            raise invalid
+        if 'sequence_number' in obj:
+            n = obj['sequence_number']
+            if (not isinstance(n, Decimal) or n < 0 or n > (1 << 53) - 1
+                    or n != n.to_integral_value()):
+                raise invalid
+    # The SDK must see exactly these fields. Do not give an ignored line
+    # another chance to become a data field in a different line decoder.
+    header = '' if name is None else 'event: ' + name + '\n'
+    return (header + 'data: ' + '\ndata: '.join(data) + '\n\n').encode()
+
+
+class _RecoveryRecords:
+    """Offer one verified event at a time to the SDK, even within a chunk."""
+
+    def __init__(self, rid):
+        self.rid = rid
+        self.buffer = bytearray()
+        self.after_cr = False
+        self.first = True
+
+    def feed(self, chunk):
+        if not chunk:
+            return
+        pos = int(self.after_cr and chunk.startswith(b'\n'))
+        self.after_cr = chunk.endswith(b'\r')
+        for line in _SSE_NEWLINE.finditer(chunk, pos):
+            if len(self.buffer) + line.start() - pos + 1 > _RECOVERY_EVENT_BYTES:
+                raise ResponseStreamProtocolError('Oversized recovery event', self.rid)
+            self.buffer.extend(chunk[pos:line.start()])
+            pos = line.end()
+            if self.first:
+                self.first = False
+                if self.buffer.startswith(b'\xef\xbb\xbf'):
+                    del self.buffer[:3]
+            if not self.buffer:
+                continue
+            complete = self.buffer[-1] == 10
+            self.buffer.append(10)
+            if complete:
+                record, self.buffer = self.buffer, bytearray()
+                checked = _check_event_record(record, self.rid)
+                if checked is not None:
+                    yield checked
+        if len(self.buffer) + len(chunk) - pos > _RECOVERY_EVENT_BYTES:
+            raise ResponseStreamProtocolError('Oversized recovery event', self.rid)
+        self.buffer.extend(chunk[pos:])
+
+    def finish(self):
+        # A complete comment/retry line can end the transport without an
+        # extra blank line. Data still requires the full frame terminator.
+        if self.buffer and (not self.buffer.endswith(b'\n')
+                            or _check_event_record(self.buffer, self.rid) is not None):
+            raise ResponseStreamProtocolError('Incomplete recovery event', self.rid)
+
+
+class _RecoveryDecoder:
+    """Keep SDK typing, error handling and transport ownership unchanged."""
+
+    def __init__(self, decoder, rid):
+        self.decoder = decoder
+        self.records = _RecoveryRecords(rid)
+
+    def iter_bytes(self, chunks):
+        def checked():
+            for chunk in chunks:
+                yield from self.records.feed(chunk)
+            self.records.finish()
+        return self.decoder.iter_bytes(checked())
+
+    def aiter_bytes(self, chunks):
+        async def checked():
+            async for chunk in chunks:
+                for record in self.records.feed(chunk):
+                    yield record
+            self.records.finish()
+        return self.decoder.aiter_bytes(checked())
+
+
 def _check_recovery_stream(events, rid):
     # Custom event iterators may have no transport. Official SDK streams
     # expose the response as soon as the context manager has been entered.
     wire = getattr(events, 'response', None)
     if wire is not None:
         _recovery_headers(wire, rid, 'text/event-stream')
+        decoder = getattr(events, '_decoder', None)
+        if decoder is not None and not isinstance(decoder, _RecoveryDecoder):
+            events._decoder = _RecoveryDecoder(decoder, rid)
+        elif decoder is None and hasattr(wire, 'iter_bytes'):
+            raise ResponseStreamProtocolError('Cannot check SDK event bytes', rid)
 
 
 def _checked_recovery_json(response, rid):

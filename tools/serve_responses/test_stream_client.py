@@ -595,6 +595,22 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             self.assertIs(http.follow_redirects, True)
             client.request.assert_not_called()
 
+    def test_raw_recovery_event_guard_keeps_valid_prefix_and_bounds_partial_records(self):
+        from tools.serve_responses.stream_client import _RecoveryRecords
+        from unittest.mock import patch
+        reader = _RecoveryRecords('resp_a')
+        first = b'data: {"type":"response.created","sequence_number":0}\n\n'
+        bad = b'data: {"type":"response.completed","response":{"id":null,"id":"resp_a"}}\n\n'
+        chunks = reader.feed(first + bad)
+        self.assertEqual(next(chunks), first)
+        with self.assertRaises(ResponseStreamProtocolError):
+            next(chunks)
+        reader = _RecoveryRecords('resp_a')
+        with patch('tools.serve_responses.stream_client._RECOVERY_EVENT_BYTES', 32):
+            self.assertEqual(list(reader.feed(b':' * 32)), [])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Oversized'):
+                list(reader.feed(b'x'))
+
     def test_check_response_before_sdk_parsing(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         from unittest.mock import Mock

@@ -282,6 +282,7 @@ class RecordedResponses:
         self.requests = []
         self.interrupt = self.pending = self.cut = None
         self.call_status = self.answer_status = 200
+        self.duplicate_at = None
 
     def with_options(self, *, max_retries):
         assert max_retries == 0
@@ -329,9 +330,22 @@ class RecordedResponses:
             response = SimpleNamespace(status_code=self.answer_status, headers={"content-type": "text/event-stream"})
 
             def __iter__(stream):
+                if self.duplicate_at is not None:
+                    frames = ["data: " + json.dumps(event) + "\n\n" for event in self.events()]
+                    frames[self.duplicate_at] = frames[self.duplicate_at].replace(
+                        'data: {', 'data: {"sequence_number":-1,', 1)
+                    return stream._decoder.iter_bytes(["".join(frames).encode()])
                 return iter(self.events()[:self.cut])
 
-        return nullcontext(Events())
+        events = Events()
+        if self.duplicate_at is not None:
+            def decode(chunks):
+                for chunk in chunks:
+                    for frame in chunk.split(b"\n\n"):
+                        if frame:
+                            yield json.loads(frame.removeprefix(b"data: "))
+            events._decoder = SimpleNamespace(iter_bytes=decode)
+        return nullcontext(events)
 
     def retrieve(self, response_id):
         assert response_id in (self.call["id"], self.answer["id"])
@@ -397,6 +411,27 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.resume()
         self.read.assert_called_once()
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-lookup"])
+
+    def test_ambiguous_first_event_uses_original_answer_key(self):
+        self.api.duplicate_at = 0
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertFalse((self.root / "answer-id").exists())
+        self.api.duplicate_at = None
+        self.resume()
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-lookup"])
+        self.assertEqual(self.api.requests[1][1], self.api.requests[2][1])
+
+    def test_ambiguous_delta_recovers_only_by_confirmed_id(self):
+        self.api.duplicate_at = 4
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-id").is_file())
+        proof = self.resume()
+        self.assertEqual(proof["response_id"], self.api.answer["id"])
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
 
     def test_beta_intent_rejects_cross_entry_before_sending(self):
         for value in (None, 0, 1, "true", {}):
