@@ -888,8 +888,15 @@ def _delete_response(client, target, multi_agent):
     headers = {'X-Stainless-Raw-Response': 'true'}
     if multi_agent:
         headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
+    scoped = single_write_client(client)
+    # An inherited header can silently enable a different selection even
+    # when the caller passed multi_agent=False. Check both SDK and transport.
+    for defaults in (getattr(scoped, '_custom_headers', None),
+                     getattr(getattr(scoped, '_client', None), 'headers', None)):
+        if defaults and any(name.lower() == 'openai-beta' for name in defaults):
+            raise ValueError('Remove the default OpenAI-Beta header before deleting a response')
     # Generated resource methods can discard the deletion receipt.
-    reply = single_write_client(client).delete(target[3:], cast_to=object, options={'headers':headers})
+    reply = scoped.delete(target[3:], cast_to=object, options={'headers': headers})
     return reply, match[1]
 
 

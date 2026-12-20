@@ -57,7 +57,7 @@ def verify(data):
                     assert actual[name] == want, (tag, entry, name, actual[name], want)
                     totals[row['want']] += 1
             assert seen == set(actual)
-    assert totals == Counter({'reject':1440, 'deleted':144, 'lost':144, 'blocked':144,
+    assert totals == Counter({'reject':1440, 'deleted':144, 'lost':144, 'blocked':216,
                               **dict.fromkeys(('307','308','404','409','429','503','401','visible','unknown'), 72)})
     print(totals.total(), 'observations', dict(totals))
 

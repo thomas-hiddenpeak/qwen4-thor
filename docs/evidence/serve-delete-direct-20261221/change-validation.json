@@ -2,7 +2,7 @@
   "level": 1,
   "scope": "Single-attempt Response deletion in Python and Node, standard and beta, six SDKs, separate explicit GET. In-memory only.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "46f105b79f0a1397167c71efcfe20836a976bb3ddc98e020452baf4460fb5fb4",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "6cbe151ef5d5674817db04be3fee422691efdeff75347c400fd83075527e6eca",
     "docs/SERVE_ACCESS.md": "2e4d2708a900ceef33a360120b17454c9b925c9aaa1afa08995f8e36f2f365db",
     "docs/evidence/serve-agent-session-retry-20261218/observation.json.gz": "628372a3726eb81ac1b5ac7d8c5ab8c6c9af5738de2a0692b15fa99fa9b3776b",
     "docs/evidence/serve-agent-workspace-retry-20261218/matrix.csv": "a733448f38366714b9827d56acfcc44dcedeb3298e36c39692b0ff2cf258a90d",
@@ -129,22 +129,22 @@
     "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48",
     "tools/serve_responses/stream_client.mjs": "ca670b23cae0c52831720960b382796715d310b6fa477933d019f601f7bb7172",
     "tools/serve_responses/stream_client.py": "00d981eeb78758392b92d82bd7ac1a68627f025ec1570bc832715156c82ede5f",
-    "tools/serve_responses/test_write_client.mjs": "d2a6ea1210ccb631bb4c0d3f121c86b463ebcf470e1a6a0cba31bcb897a81a06",
-    "tools/serve_responses/test_write_client.py": "b58074d93d66fa7038a09a9c743a021fde0cc53fd096f05ce70cf08c888d782d",
+    "tools/serve_responses/test_write_client.mjs": "f7ea5c71b9b8aa299f39c423c1860e228adfa9a714fd86a1ecaa91d5defddb9b",
+    "tools/serve_responses/test_write_client.py": "c22eeb7425b4812214b7df7b1d0f1a73ac5091239f180a65b683de59e647bdac",
     "tools/serve_responses/write_client.d.mts": "3c4c32a0b3e41ec6d4fbe1e756a48fd29a468dedddf0e08e7e09f096c39ef67a",
-    "tools/serve_responses/write_client.mjs": "146e3d767f7da6123930a772c6dd9ffff505b739aaa654529fa19999c026480b",
-    "tools/serve_responses/write_client.py": "534b7e5c749263a08d5052807e8dcaf93f5c05002e9df23f024f44a0dbebf1fb"
+    "tools/serve_responses/write_client.mjs": "7e580f890bdabd5fe6a5f0ef59e1ac720e9391ea188ee399e0c8ea163c59958a",
+    "tools/serve_responses/write_client.py": "a6e6fe08ff787e621d4ee4c6a8d808f6601d36e706b843249588b3559a41579a"
   },
   "artifacts": {
-    "docs/evidence/serve-delete-direct-20261221/README.md": "7ed58717c9c565e89de2245ebf5521d9ce93618e8cc993ad4a710074342d3adc",
-    "docs/evidence/serve-delete-direct-20261221/cases.py": "e43d5accbaea3b053aec430f51d51049b42145ef186a9fd8b117f647424e646e",
+    "docs/evidence/serve-delete-direct-20261221/README.md": "6e9f951bfa02469149f4ab8c5a63dc49a9a7ae98a8769edb745146c2ab652f7f",
+    "docs/evidence/serve-delete-direct-20261221/cases.py": "56b3e4f56ae428dd508e9af47e2d5e6ddfacafb9794de0b751250cd042bbfb05",
     "docs/evidence/serve-delete-direct-20261221/guide.csv": "c008c1f85c114b0cad7f3cae2a04b012b5492f77dfa146f9ae1ebf2be68ea687",
-    "docs/evidence/serve-delete-direct-20261221/helpers.json": "47c4f90a646629daedd6bfaad64359d4b01704fdd767b6510875f9736bda3d44",
-    "docs/evidence/serve-delete-direct-20261221/observed.json.gz": "e05e2903d7a83cbda752901fe0ff1febc27ba6851cd7b790b55f778191da0396",
-    "docs/evidence/serve-delete-direct-20261221/probe.mjs": "69a57e3494121de46db38af0988e8714896acd2e5a4f6bd59c02e8ca4842c5ae",
-    "docs/evidence/serve-delete-direct-20261221/probe.py": "bb75de104bfa1a2c2a5d5e2143862430cbb998698815e99178aab309faaef54f",
+    "docs/evidence/serve-delete-direct-20261221/helpers.json": "9664f49fa951e85c2d33b82119456e40714c9f9451606ddc6ab2a1f3ebfc56b7",
+    "docs/evidence/serve-delete-direct-20261221/observed.json.gz": "ca28f7e086c9dddf5245f427de8bc2caec857b325c82c48631c7744185deda68",
+    "docs/evidence/serve-delete-direct-20261221/probe.mjs": "62d79a5cd1df810c867d3aadd107030e790bbbb16b4a9b096b66183779cd93bd",
+    "docs/evidence/serve-delete-direct-20261221/probe.py": "e8b47078f70ced41b1fb23166a40dbe57757beeb5c79e165fed40a18545c3b5f",
     "docs/evidence/serve-delete-direct-20261221/types.mts": "df09d2519cc4c282fba0c18b6c6f45dec7fa5e4d43bd8cdc3cbd985d0d98faa8",
-    "docs/evidence/serve-delete-direct-20261221/verify.py": "7ed6d81d564868e6632aaedd729ef44c4826ef56b797afc11fa42b8a9d12c4fb"
+    "docs/evidence/serve-delete-direct-20261221/verify.py": "20d9aaa8ba6c6ccf959438f0379817f01c013997158606af4aafd327496f80dd"
   },
   "verify": "docs/evidence/serve-delete-direct-20261221/verify.py"
 }

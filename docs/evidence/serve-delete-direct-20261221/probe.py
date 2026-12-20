@@ -60,7 +60,8 @@ async def run(sync):
                     trace.clear()
                     try:
                         call = delete_response_once if sync else delete_response_once_async
-                        reply = call(client, row['target'], multi_agent=row['multi'])
+                        source = client.with_options(default_headers=row['defaults']) if row.get('defaults') else client
+                        reply = call(source, row['target'], multi_agent=row['multi'])
                         obj = reply if sync else await reply
                     except openai.APIStatusError as exc:
                         outcome = str(exc.status_code)

@@ -16,7 +16,7 @@
 [用例构造](cases.py)取自[已录制的创建、读取与删除](../serve-responses-creation-receipt-20261217/observation.json.gz)。
 真实删除来自普通路径。beta、多代理和故障样本为受控变体。无需联网，没有删除实际数据。
 六版 SDK、Python 同步和异步、Node、固定测试密钥以及适用的内存令牌交换，共 18 个入口与身份组合。
-每个组合 140 例，[传输记录](observed.json.gz)逐条对照方法、路径、查询、重试序号和多代理头。
+每个组合 144 例，[传输记录](observed.json.gz)逐条对照方法、路径、查询、重试序号和多代理头。
 
 | 结果 | 观察数 |
 |---|---:|
@@ -25,9 +25,9 @@
 | 307、308、401、404、409、429、503 各 72 次 | 504 |
 | 丢失确认，停在首次请求 | 144 |
 | 确认丢失后调用方显式 GET，仍然可见或 404 未知 | 72、72 |
-| 多余选择或开关类型错误，在发送前拒绝 | 144 |
+| 多余选择、开关类型错误或预设 Beta 头，在发送前拒绝 | 216 |
 
-共 2,520 次观察。普通删除的六条[索引记录](../serve-conversation-pages-20261220/sdk.csv)
+共 2,592 次观察。初版 2,520 次结果逐一相同，新增预设 Beta 头的 72 次均在发送前阻止。普通删除的六条[索引记录](../serve-conversation-pages-20261220/sdk.csv)
 保留原有的标记重试拒绝，beta 删除的六条保留原有断线结果。
 [上版指引](../serve-cancel-direct-20261221/guide.csv)120 项断线处理策略不变。
 新增六个 beta 的首次发送入口，总数 96，抽核 864 条正常、损坏和断线观察。
@@ -42,7 +42,7 @@ python3 -B -m unittest tools.serve_responses.test_write_client tools.serve_audit
 node --test tools/serve_responses/test_write_client.mjs
 ```
 
-Python 67 项与 Node 48 项通过。将 [TypeScript 用例](types.mts) 和 `write_client.d.mts` 放在同一工作目录，
+Python 68 项与 Node 49 项通过。将 [TypeScript 用例](types.mts) 和 `write_client.d.mts` 放在同一工作目录，
 `tsc --strict --target es2022 --module nodenext --noEmit types.mts` 通过。
 向校验器传入 `--sdk` 和本地 SDK 映射文件可重采并对照。映射为各版本标签到 Python 解释器或 Node 包目录。
 

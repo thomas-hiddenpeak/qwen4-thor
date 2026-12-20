@@ -651,6 +651,15 @@ test('ambiguous deletion and unrecognized options are blocked before sending', a
   }
 });
 
+test('default headers cannot silently enable multi-agent deletion', async () => {
+  const pair = ['oPeNaI-bEtA','responses_multi_agent=v1'];
+  for (const defaultHeaders of [[pair], Object.fromEntries([pair]), new Headers([pair]), new Map([pair]),
+    {values:new Headers([pair]), nulls:new Set()}, [pair].values()]) {
+    const {client} = fixture({_options:{defaultHeaders}});
+    await assert.rejects(deleteResponseOnce(client, '/v1/responses/resp_x'), /OpenAI-Beta/);
+  }
+});
+
 test('a lost DELETE never triggers another request', async () => {
   const failure = new Error('unknown');
   let calls = 0, reads = 0;

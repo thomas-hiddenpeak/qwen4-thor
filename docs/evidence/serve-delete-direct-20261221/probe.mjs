@@ -41,7 +41,8 @@ for (const mode of ['key','workload']) {
     lost = false;
     let outcome;
     try {
-      const receipt = await deleteResponseOnce(client, row.target, {multiAgent:row.multi, signal:new AbortController().signal});
+      const source = row.defaults ? client.withOptions({defaultHeaders:row.defaults}) : client;
+      const receipt = await deleteResponseOnce(source, row.target, {multiAgent:row.multi, signal:new AbortController().signal});
       assert.deepEqual(receipt, row.receipt, row.name);
       outcome = 'deleted';
     } catch (e) {

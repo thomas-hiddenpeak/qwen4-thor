@@ -443,6 +443,7 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 先核对租户、目标和业务授权。需要删除时，从同一版完整源码选择以下一种写法。
 普通路径为 `/v1/responses/{response_id}`，beta 路径保留末尾的 `?beta=true`。
 多代理开关独立于路径，沿用原请求的选择。不要在客户端预设额外的查询参数或 Beta 头。
+助手检测到客户端已配置 `OpenAI-Beta` 时会在发送前停止。Node 请使用可重复读取的常规请求头集合。
 
 ```python
 from tools.serve_responses.write_client import delete_response_once

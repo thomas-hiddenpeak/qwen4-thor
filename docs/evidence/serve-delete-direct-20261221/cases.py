@@ -55,6 +55,8 @@ def cases():
             add('not-found', 'unknown', code=0, read=404, wire='{"error":{"message":"unavailable"}}')
             add('wrong-query', 'blocked', target=path+('&' if beta else '?')+'beta=false')
             add('wrong-flag', 'blocked', flag='false')
+            add('default-beta', 'blocked')
+            rows[-1]['defaults'] = {'oPeNaI-bEtA': 'assistants=v2' if multi else 'responses_multi_agent=v1'}
             target = '/v1/responses/resp_demo'+suffix
             add('anchor', 'deleted', target=target, wire=json.dumps(dict(result,id='resp_demo')))
             add('anchor-id', 'reject', target=target)

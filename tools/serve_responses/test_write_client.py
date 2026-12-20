@@ -448,6 +448,14 @@ class ResponseDelete(unittest.IsolatedAsyncioTestCase):
         delete.assert_awaited_once()
         get.assert_not_called()
 
+    def test_preconfigured_beta_never_selects_a_different_delete(self):
+        beta = {'oPeNaI-bEtA': 'responses_multi_agent=v1'}
+        delete = Mock()
+        for extra in (dict(_custom_headers=beta), dict(_client=SimpleNamespace(headers=beta))):
+            with self.assertRaisesRegex(ValueError, 'OpenAI-Beta'):
+                delete_response_once(client(delete=delete, **extra)[0], '/v1/responses/resp_x')
+        delete.assert_not_called()
+
 
 class CancellationPost(unittest.IsolatedAsyncioTestCase):
     def test_initial_post_has_exact_parent_path_headers_and_no_payload(self):
