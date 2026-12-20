@@ -139,6 +139,39 @@ def observe_soak_space(day, operator, primary, installed):
                 shortfall_bytes=max(0, required - free), meets_reserve=free >= required)
 
 
+def deployment_counts(conditions, *, has_mapping):
+    """Count package states and source cases separately after validating the mapping."""
+    states = ('source_qualified_not_in_registered_pair', 'observed_on_installed_pair',
+              'requires_package_review')
+    by_status = {state: sum(row.get('package_status') == state for row in conditions)
+                 for state in states}
+    # Historical snapshots can have no status or predate the case mapping.
+    by_status['other'] = len(conditions) - sum(by_status.values())
+    mapping = None
+    if has_mapping:
+        groups = [row['source_cases'] for row in conditions if 'source_cases' in row]
+        mapping = dict(conditions=len(groups), other_conditions=len(conditions) - len(groups),
+                       issues=sum(len(group) for group in groups),
+                       receipts=len({path for group in groups for path in group.values()}))
+    return dict(total=len(conditions), by_status=by_status, source_mapping=mapping)
+
+
+def deployment_summary(view):
+    # Never render arbitrary status strings, Issue labels or paths in the CI summary.
+    counts = view['deployment_counts']
+    states = counts['by_status']
+    text = (f"部署条件共 {counts['total']} 项。"
+            f"源码已验但登记双包未含 {states['source_qualified_not_in_registered_pair']} 项，"
+            f"在登记双包观察到 {states['observed_on_installed_pair']} 项，"
+            f"需重新核包 {states['requires_package_review']} 项，其他 {states['other']} 项。"
+            "观察记录也可能是限制。")
+    mapping = counts['source_mapping']
+    if mapping is None:
+        return text + "此版未登记来源映射，涉及的 Issue 和回执数未知。"
+    return (text + f"其中 {mapping['conditions']} 项关联 {mapping['issues']} 个待随包验证的 Issue，"
+            f"对应 {mapping['receipts']} 份不同的来源回执。另查其余 {mapping['other_conditions']} 项条件。")
+
+
 def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
     if soak_space and installed is None:
         raise ValueError('--soak-space requires --installed BUILD')
@@ -189,6 +222,7 @@ def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
                            if r.get('remaining_required')},
                 deferred=scope.get('deferred_by_user', []), tracks=tracks,
                 independent=scope.get('independent_work'), deployment_conditions=changes,
+                deployment_counts=deployment_counts(changes, has_mapping='source_condition_version' in queue),
                 next_release=queue.get('next_integrated_release'),
                 long_run=queue.get('current_soak_operator'))
     if soak_space:
@@ -211,6 +245,7 @@ def job_summary(view):
             f"仍有剩余工作的任务 {len(view['remaining'])} 项，"
             f"条件性部署记录 {len(view['deployment_conditions'])} 项，"
             f"下次发行单列条件 {len(release_conditions(view))} 项。\n\n"
+            f"{deployment_summary(view)}\n\n"
             "核对范围为拟合入的 Git 快照。设备现状和业务验收另查对应回执。\n\n")
 
 
@@ -246,6 +281,7 @@ def describe(view):
     print('列有剩余工作的任务 ·', ' '.join(view['remaining']))
     print('暂缓 ·', ', '.join(view['deferred']))
     print('可并行 ·', view['independent'])
+    print(deployment_summary(view))
     release = view['next_release'] or {}
     print('综合发行 ·', release.get('state', '未知'), release.get('gate', ''))
     for name, item in release_conditions(view).items():

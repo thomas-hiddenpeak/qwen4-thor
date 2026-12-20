@@ -210,9 +210,17 @@ class ServeHandoffTest(unittest.TestCase):
         condition, = view['deployment_conditions']
         self.assertEqual(condition['source_cases'], cases)
         self.assertEqual(condition['evidence'], ['docs/' + path])
+        counts = view['deployment_counts']
+        self.assertEqual(counts['source_mapping'],
+                         dict(conditions=1, other_conditions=0, issues=2, receipts=1))
+        self.assertEqual(counts['by_status']['source_qualified_not_in_registered_pair'], 1)
+        self.assertEqual(counts['by_status']['observed_on_installed_pair'], 0)
         with redirect_stdout(StringIO()) as out:
             handoff.describe(view)
         self.assertIn('#7 #8', out.getvalue())
+        for text in (out.getvalue(), handoff.job_summary(view)):
+            self.assertIn('1 项关联 2 个待随包验证的 Issue，对应 1 份不同的来源回执', text)
+        self.assertNotIn(path, handoff.job_summary(view))
         self.write('docs/' + path, '{"level":1}')
         with self.assertRaisesRegex(ValueError, 'L2'):
             handoff.snapshot(self.root, self.commit(), check=True)
@@ -221,6 +229,34 @@ class ServeHandoffTest(unittest.TestCase):
             handoff.snapshot(self.root, self.commit(), check=True)
         old = handoff.snapshot(self.root, before, check=True)
         self.assertNotIn('source_cases', old['deployment_conditions'][0])
+        self.assertIsNone(old['deployment_counts']['source_mapping'])
+        self.assertIn('Issue 和回执数未知', handoff.job_summary(old))
+
+    def test_package_states_do_not_imply_source_or_delivery_counts(self):
+        self.queue['source_condition_version'] = 1
+        groups = self.queue['conditional_deployment_blockers']
+        groups.extend([dict(self.pending, package_status='source_qualified_not_in_registered_pair'),
+                       dict(condition='other gate', package_status='requires_package_review')])
+        view = handoff.snapshot(self.root, self.commit(), check=True)
+        counts = view['deployment_counts']
+        self.assertEqual(counts, dict(total=3, by_status=dict(
+            source_qualified_not_in_registered_pair=1, observed_on_installed_pair=1,
+            requires_package_review=1, other=0),
+            source_mapping=dict(conditions=0, other_conditions=3, issues=0, receipts=0)))
+        self.assertIn('另查其余 3 项条件', handoff.job_summary(view))
+        self.assertNotIn('other gate', handoff.job_summary(view))
+        groups.clear()
+        empty = handoff.snapshot(self.root, self.commit(), check=True)
+        self.assertEqual(empty['deployment_counts']['source_mapping']['issues'], 0)
+        self.assertEqual(empty['deployment_counts']['total'], 0)
+        self.assertEqual(empty['remaining'], {'R08': ['hard bound']})
+
+    def test_unrecognised_historical_status_stays_out_of_ci_markdown(self):
+        self.pending['package_status'] = 'unreviewed text'
+        view = handoff.snapshot(self.root, self.commit(), check=True)
+        self.assertEqual(view['deployment_counts']['by_status']['other'], 1)
+        self.assertNotIn('unreviewed text', handoff.job_summary(view))
+        self.assertEqual(view['deployment_conditions'][0]['package_status'], 'unreviewed text')
 
     def test_no_claim_for_missing_deployment_evidence(self):
         self.pending.update(source_qualified='evidence/missing/change-validation.json')
