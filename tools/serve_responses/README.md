@@ -708,6 +708,53 @@ child after discovery. Verify these against their previous binding. Direct
 calls cannot use a stale directory to start new work. Preserve the exact
 proposal for approval.
 
+### Preparing MCP decisions
+
+Check the tenant, deployment, actual endpoint, permission and unresolved
+operations in your application first. Keep an independent snapshot of each
+proposal as it was displayed. Supply only the decisions actually made.
+The following example records an explicit denial. No operation is sent.
+
+```python
+from stream_client import response_mcp_decisions
+
+reviewed = [{"proposal": shown_proposal, "approve": False, "reason": "Outside project"}]
+batch = response_mcp_decisions(parent, reviewed, request=parent_body, response_id=parent_id)
+body = {**next_options, "previous_response_id": parent_id, "input": batch["input"]}
+local = {"mcp_approval_requests": batch["mcp_approval_requests"]}
+```
+
+```js
+import { responseMcpDecisions } from './stream_client.mjs';
+
+const reviewed = [{ proposal: shownProposal, approve: false, reason: 'Outside project' }];
+const batch = responseMcpDecisions(parent, reviewed, { request: parentBody, responseId: parentId });
+const body = { ...nextOptions, previous_response_id: parentId, input: batch.input };
+const local = { mcpApprovalRequests: batch.mcpApprovalRequests };
+```
+
+Use the original request and the separately confirmed ID of a completed
+response. Use the native Responses create body. It can supply instructions
+without input. Preserve omission. A null input is invalid. Use application
+IDs of 1 to 128 ASCII letters, digits, underscores or hyphens. A proposal
+cannot reuse a visible input item ID, including the ID in a native compaction
+envelope. Only the service authenticates the sealed content. Give each MCP server in a declaration
+list a distinct label. For a GET, supply the exact retrieval selectors. Pass the
+parent's history and prior approvals to the builder if needed. Supply one
+to 64 reviewed items. Each snapshot must match the ID, type, server label,
+name and exact argument string. Decisions use booleans. A reason may be
+omitted, null or up to 65,536 UTF-8 bytes. Selected items keep the response
+order. No decision is inferred for the rest. An approval already paired
+with a receipt in this response cannot become pending again.
+
+Use this example for a stored parent and a decision-only follow-up. Check
+the effective tools, endpoint, budget, other pending outputs and body
+before sending. Keep the next request, idempotency key and review records
+together. Only the input array goes on the wire. Pass the local options to
+the reader or lookup for that operation. Never run a new create on timeout.
+The [six SDKs](../../docs/evidence/serve-mcp-review-submission-20261221/README.md)
+were checked with isolated transports.
+
 ### Checking an MCP approval result
 
 Pass the submitted tools to check the server label, description, caller and

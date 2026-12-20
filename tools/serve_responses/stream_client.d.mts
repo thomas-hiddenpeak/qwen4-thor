@@ -204,6 +204,22 @@ export function responseClientCalls<T extends Tagged>(
   resource: Resource & { output: readonly T[] }, options?: ResponseReadOptions,
 ): Array<T & { type: 'function_call' | 'custom_tool_call' }>;
 
+export type ResponseMcpProposal = NonNullable<ResponseReadOptions['mcpApprovalRequests']>[number];
+export type ResponseMcpDecision = {
+  proposal: ResponseMcpProposal; approve: boolean; reason?: string | null;
+};
+
+/** Match reviewed proposals without I/O. Send only input. Retain the returned
+ * mcpApprovalRequests locally to check the next receipt. */
+export function responseMcpDecisions(
+  resource: Resource & { output: readonly Tagged[] },
+  decisions: readonly ResponseMcpDecision[],
+  options: ResponseReadOptions & { request: object; responseId: string },
+): {
+  input: { type: 'mcp_approval_response'; approval_request_id: string; approve: boolean; reason?: string | null }[];
+  mcpApprovalRequests: ResponseMcpProposal[];
+};
+
 export type ResponseToolResultPart = (Exclude<CompactInputPart, { type: 'input_file' }> |
   (Extract<CompactInputPart, { type: 'input_file' }> & { detail?: 'auto' | 'low' | 'high' })) & {
     prompt_cache_breakpoint?: { mode: 'explicit'; ttl: '30m' | '12h' };

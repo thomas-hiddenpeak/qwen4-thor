@@ -11,7 +11,7 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
-    response_structured_text, response_tool_outputs, verified_response_tool_submission,
+    response_mcp_decisions, response_structured_text, response_tool_outputs, verified_response_tool_submission,
     recover_stored_response, recover_stored_response_async,
     recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
@@ -4732,6 +4732,129 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 
     def read(self, *items):
         return read_response_resource(dict(self.response, output=list(items)), request=self.request)
+
+    def proposals(self):
+        listing = dict(id='list', type='mcp_list_tools', server_label='project',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        second = dict(self.proposal, id='b', arguments='{"line":2}')
+        reply = dict(self.response, output=[listing, self.proposal, second])
+        opts = dict(response_id='r', request=dict(input='read', tools=self.request['tools']))
+        return reply, opts, dict(proposal=self.proposal.copy(), approve=False)
+
+    def test_mcp_decisions_keep_reviewed_arguments_order_and_explicit_consent(self):
+        reply, opts, no = self.proposals()
+        second = reply['output'][2]
+        yes = dict(proposal=second.copy(), approve=True, reason='💡' * 16384)
+        self.assertEqual(response_client_calls(reply, **opts), [])
+        made = response_mcp_decisions(reply, [yes, no], **opts)
+        self.assertEqual(made['input'], [dict(self.decision, approve=False),
+                                        dict(self.decision, approval_request_id='b', reason=yes['reason'])])
+        self.assertEqual(made['mcp_approval_requests'], [no['proposal'], second])
+        for reason in (None, ''):
+            one = response_mcp_decisions(reply, [dict(no, reason=reason)], **opts)
+            self.assertEqual(one, dict(input=[dict(made['input'][0], reason=reason)],
+                                       mcp_approval_requests=[no['proposal']]))
+        no['approve'] = True
+        no['proposal']['name'] = second['name'] = 'changed'
+        self.assertIs(made['input'][0]['approve'], False)
+        self.assertEqual([p['name'] for p in made['mcp_approval_requests']], ['read', 'read'])
+
+    def test_mcp_decision_native_ids_and_instructions_without_input(self):
+        reply, opts, no = self.proposals()
+        opts['request'] = dict(instructions='read', tools=self.request['tools'])
+        reply['instructions'] = 'read'
+        valid = 'r_-' + '1' * 125
+        opts['response_id'] = reply['id'] = valid
+        self.proposal['id'] = no['proposal']['id'] = 'a' * 128
+        self.assertEqual(response_mcp_decisions(reply, [no], **opts)['input'],
+                         [dict(self.decision, approval_request_id='a' * 128, approve=False)])
+        for bad in ('a/b', 'a\n', '\x00', 'a' * 129):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, id=bad), [no], request=opts['request'], response_id=bad)
+            changed = dict(self.proposal, id=bad)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, output=[reply['output'][0], changed]),
+                                       [dict(no, proposal=changed)], **opts)
+        for invalid in (None, 0, {}):
+            opts['request']['input'] = invalid
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(reply, [no], **opts)
+
+    def test_mcp_decision_sources_preserve_visible_history(self):
+        reply, opts, no = self.proposals()
+        for form in (dict(type='item_reference'), dict(type=None), {}):
+            for key in ('a', 'other'):
+                request = dict(opts['request'], input=[dict(form, id=key)])
+                if key == 'other':
+                    response_mcp_decisions(reply, [no], response_id='r', request=request)
+                else:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                        response_mcp_decisions(reply, [no], response_id='r', request=request)
+        tool, = self.request['tools']
+        targets = [dict(tool, server_url='https://one.invalid'), dict(tool, server_url='https://two.invalid')]
+        for label in ('other', 'project'):
+            targets[0]['server_label'] = label
+            request = dict(opts['request'], tools=targets)
+            resource = dict(reply, tools=targets)
+            if label == 'other':
+                response_mcp_decisions(resource, [no], request=request, response_id='r')
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'duplicate MCP label'):
+                    response_mcp_decisions(resource, [no], request=request, response_id='r')
+        for bad in (dict(input=False), dict(input=[None]), dict(input=[{}]), dict(input='read', tools={}),
+                    dict(input=[dict(id='x/y')]), dict(input=[dict(type='item_reference', id='a', extra=True)]),
+                    dict(instructions='read'), dict(instructions=False), dict(agent=False), dict(session=False),
+                    dict(input='go', previous_response_id='x/y'), dict(input='read', conversation={'id': 'x/y'})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(dict(reply, instructions='read'), [no], request=bad, response_id='r')
+
+    def test_mcp_source_checks_compaction_envelope_and_visible_id(self):
+        reply, _, no = self.proposals()
+
+        def build(sealed, **attrs):
+            request = dict(input=[dict(type='compaction', encrypted_content=sealed, **attrs)])
+            return response_mcp_decisions(reply, [no], request=request, response_id='r')
+
+        valid = 'q4tc1:prior:q4t1:opaque'
+        for attrs in ({}, dict(id=None), dict(id='prior')):
+            self.assertEqual(build(valid, **attrs)['input'], [dict(self.decision, approve=False)])
+        for bad in (True, 1, dict(id='x'), [], ['x'], '', 'data', 'q4tc1:key:q4t1:',
+                    'q4tc1:x/y:q4t1:data', 'q4tc1:a:q4t1:data'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                build(bad)
+        with self.assertRaises(ResponseStreamProtocolError):
+            build(valid, id='other')
+
+    def test_prior_turn_cannot_leave_a_receipted_proposal_pending(self):
+        reply, opts, no = self.proposals()
+        opts['request']['previous_response_id'] = reply['previous_response_id'] = 'p'
+        for order in ([self.call, *reply['output']], [*reply['output'], self.call]):
+            for status in ('completed', 'failed'):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'already has a receipt'):
+                    read_response_resource(dict(reply, output=order, status=status), **opts)
+            other = [dict(i, approval_request_id='other') if i is self.call else i for i in order]
+            made = response_mcp_decisions(dict(reply, output=other), [no], **opts)
+            self.assertEqual(made['input'], [dict(self.decision, approve=False)])
+
+    def test_mcp_decisions_require_exact_review_and_completed_turn(self):
+        reply, opts, no = self.proposals()
+        def reject(decisions, resource=reply, **overrides):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_mcp_decisions(resource, decisions, **{**opts, **overrides})
+
+        for patch in (dict(id='b'), dict(id='z'), dict(id=[]), dict(name='other'), dict(server_label='other'),
+                      dict(arguments='{"line": 1}'), dict(type='mcp_call'), dict(extra=1)):
+            reject([dict(no, proposal=dict(self.proposal, **patch))])
+        for bad in ([], None, [no, no], [no] * 65, [dict(proposal=self.proposal)], [dict(no, id='b')],
+                    [dict(no, approve=0)], [dict(no, approve='false')], [dict(no, reason=False)],
+                    [dict(no, reason='💡' * 16384 + '.')], [dict(no, reason='\ud800')]):
+            reject(bad)
+        reject([no], response_id='wrong')
+        reject([no], request={})
+        reject([no], request=dict(input=[self.decision], tools=self.request['tools']))
+        reject([no], dict(reply, status='incomplete'))
+        reject([no], dict(reply, output=reply['output'] + [self.proposal]))
+        reject([no], dict(reply, output=reply['output'] + [self.call]))
 
     def test_declaration_is_checked_on_the_proposal_and_the_receipt(self):
         remote, = self.request['tools']

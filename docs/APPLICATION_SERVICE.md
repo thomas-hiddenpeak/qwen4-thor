@@ -238,6 +238,13 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 按原键核对回执。只提供本次追加涉及的原函数、自定义工具、MCP 审批、命令或补丁记录，
 合计最多 20 条。命令与补丁原件需要新版独立客户端。原件只在本地比对。
 
+### Responses 的 MCP 审批
+
+返回 `mcp_approval_request` 后，先让有权限的用户审阅原始提案。
+按[逐项审批示例](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)核对服务和参数。
+只提交明确作出的决定。同一提案已出现执行回执或原写入结果未知时，
+暂停提交并[核实原操作](SDK_METHOD_COMPATIBILITY.md#整轮中断后的-mcp-对账)。
+
 ### Responses 并行工具的图像与视频结果
 
 Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)。

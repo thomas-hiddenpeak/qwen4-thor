@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) 时，先按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) 时，手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) | 按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。 |
 | [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) | 查回前核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。 |
 | [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) | 核对原始 JSON 和 SSE 中声明及发现参数的精确数值。 |
 | [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) | 按原调用 ID、调用方和声明手工核对结果并组装。 |
@@ -701,6 +702,23 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 若抛出 `ResponseStreamProtocolError`，保留原记录和最后的安全游标，按同一响应 ID 查回核对。
 不要重发命令。旧包 `259d2e7fea06` 不具备此检查，回退时需由应用单独对账。
 [六版 SDK 对照](evidence/serve-shell-receipt-ownership-20261220/README.md)
+
+### 提交 MCP 审批决定
+
+按客户、原服务配置和响应 ID 取出用户实际审阅的提案快照。应用先核实授权和未决记录。
+Python 的 `response_mcp_decisions` 和 Node 的 `responseMcpDecisions`
+按[示例](../tools/serve_responses/README.md#preparing-mcp-decisions)检查原请求、已完成响应和每条决定。
+只传明确选择的 1 至 64 项，逐条给布尔值。工具同名也要分别按提案 ID、服务标签、名称和参数原文核对。
+一份回包中同一审批 ID 同时出现提案和调用回执时，停止提交并核对执行记录。仅有上一轮 ID 时也适用。
+原生 Responses 请求允许只用 `instructions` 提供指令，此时保留 `input` 缺省。同一批声明的服务标签必须唯一。
+响应 ID 和提案 ID 只使用 1 至 128 个 ASCII 字母、数字、下划线或连字符。已在输入中引用的条目 ID 不能再用于新提案。
+原生压缩条目的 ID 缺省时也核对封装中的可见 ID。只有服务端能确认封装内容。
+
+助手在本地按提案顺序生成 `input`。未选择的提案不产生决定。另存 `mcp_approval_requests`
+或 `mcpApprovalRequests` 供下一轮读取和查回。不要将本地选项发给服务端。
+在首次写入前另核对续接目标、声明、权限、调用预算和其他待回填项。按[单次写入](#单次写入)发送，
+保留原始正文和键。丢失确认后按[恢复步骤](#responses-的-beta-恢复与断点续读)只查回，
+不再次审批。[六版 SDK 记录](evidence/serve-mcp-review-submission-20261221/README.md)
 
 ### 整轮中断后的 MCP 对账
 

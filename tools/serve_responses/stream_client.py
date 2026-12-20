@@ -679,7 +679,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         check_items = (snapshot or completed) and (
             _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
         results, outstanding = set(), set()
-        owners, aliases = history if history is not None else ((), ())
+        owners, aliases, prior_ids = history if history is not None else ((), (), ())
         local_aliases = set(aliases)
         compacted = False
         for item in output:
@@ -711,7 +711,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
-                    if call in owners:
+                    # An MCP proposal's ID is also its item ID. Even an
+                    # unresolved input reference exposes that identifier.
+                    if call in owners or kind == 'mcp_approval_request' and call in prior_ids:
                         raise ResponseStreamProtocolError('Client call ID already in history', response_id)
                     if kind == 'local_shell_call':
                         identifier = _field(item, 'id')
@@ -2112,9 +2114,13 @@ _CLIENT_RESULTS = ('function_call_output', 'custom_tool_call_output', 'local_she
                    'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output')
 
 
+def _application_id(key):
+    return isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key) is not None
+
+
 def _client_key(kind, key):
     if kind in ('computer_call', 'computer_call_output'):
-        return isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key) is not None
+        return _application_id(key)
     return _short_text(key, 1024 if kind == 'mcp_approval_response' else 256)
 
 
@@ -3703,18 +3709,33 @@ def _tool_inputs(request, history, rid):
     return resolved
 
 
+def _compaction_id(item):
+    # Only the public envelope is visible here. The service authenticates it.
+    sealed = _field(item, 'encrypted_content')
+    if isinstance(sealed, str):
+        match = re.match(r'q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)', sealed)
+        if match and _field(item, 'id') in (None, match[1]):
+            return match[1]
+    return None
+
+
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
-    owners, local_aliases = set(), set()
+    owners, local_aliases, prior_ids = set(), set(), set()
 
     def remember(key):
         if isinstance(key, str) and key:
             owners.add(key)
 
     if not isinstance(inputs, (tuple, list)):
-        return owners, local_aliases
+        return owners, local_aliases, prior_ids
     for item in inputs:
         kind = _field(item, 'type')
+        identifier = _field(item, 'id')
+        if identifier is None and kind == 'compaction':
+            identifier = _compaction_id(item)
+        if isinstance(identifier, str):
+            prior_ids.add(identifier)
         remember(_field(item, 'call_id'))
         if kind in ('local_shell_call', 'local_shell_call_output'):
             alias = _field(item, 'call_id')
@@ -3731,7 +3752,7 @@ def _historical_owners(inputs):
         caller = _field(item, 'caller')
         if _field(caller, 'type') == 'program':
             remember(_field(caller, 'caller_id'))
-    return owners, local_aliases
+    return owners, local_aliases, prior_ids
 
 
 class _Catalog:
@@ -3820,6 +3841,7 @@ class _Catalog:
 
     def _options(self, tools, rid, *, merge=False):
         declared = set()
+        servers = set()
         for tool in tools:
             kind = _field(tool, 'type')
             if kind == 'file_search' or kind in _WEB_SEARCH_TYPES:
@@ -3836,8 +3858,9 @@ class _Catalog:
                     limits.append(limit)
             if kind == 'mcp':
                 label = _field(tool, 'server_label')
-                if not _short_text(label, 256):
-                    raise ResponseStreamProtocolError('Invalid MCP label', rid)
+                if not _short_text(label, 256) or label in servers:
+                    raise ResponseStreamProtocolError('Invalid or duplicate MCP label', rid)
+                servers.add(label)
                 self.mcp[label] = _McpPolicy(tool, rid)
             if kind == 'code_interpreter':
                 owner = _field(tool, 'container')
@@ -4691,6 +4714,11 @@ class _Calls:
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
+        # An opaque history can explain a receipt, but it cannot make the
+        # same approval ID pending again, in either output order.
+        if receipts and any(_field(t, 'type') == 'mcp_approval_request' and _field(t, 'id') in receipts
+                            for t in output):
+            raise ResponseStreamProtocolError('MCP proposal already has a receipt', response_id)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
         if self.output_bindings is not None:
             for key, (identity, _) in list(self.output_bindings.items()):
@@ -5461,6 +5489,100 @@ def response_client_calls(resource, *, request=None, response_id=None, retrieval
         raise ResponseStreamProtocolError('Missing response output', _field(resource, 'id'))
     return [item for item in output
             if _field(item, 'type') in _CALL_TYPES and not _managed_prefix(item)]
+
+
+def _check_mcp_source(request, rid):
+    # Missing history may hide a declaration. A damaged input or tools value
+    # must not create that exception for a native Responses request.
+    body = _posted(request, rid)
+    invalid = ResponseStreamProtocolError('Invalid original MCP request', rid)
+    if ('agent' in body or 'session' in body
+            or not any(body.get(k) is not None for k in
+                       ('input', 'instructions', 'previous_response_id', 'conversation', 'prompt'))):
+        raise invalid
+    for key in ('previous_response_id', 'conversation'):
+        value = body.get(key)
+        if value is None:
+            continue
+        if key == 'conversation' and not isinstance(value, str):
+            fields = _supplied_fields(value, rid, 'conversation')
+            if set(fields) != {'id'}:
+                raise invalid
+            value = fields['id']
+        if not _application_id(value):
+            raise invalid
+    tools = body.get('tools', ())
+    if not isinstance(tools, (tuple, list)) or any(not isinstance(_field(t, 'type'), str) for t in tools):
+        raise invalid
+    items = body.get('input', ())
+    if isinstance(items, str):
+        return
+    if not isinstance(items, (tuple, list)):
+        raise invalid
+    for item in items:
+        if _item_reference(item):
+            if (not _application_id(_field(item, 'id'))
+                    or _supplied_fields(item, rid, 'reference').keys() - {'type', 'id'}):
+                raise invalid
+        elif _field(item, 'type') == 'compaction' and _compaction_id(item) is None:
+            raise invalid
+
+
+def response_mcp_decisions(resource, decisions, *, request, response_id, retrieval_include=None,
+                           mcp_approval_requests=None, tool_history=None):
+    """Pair explicit decisions with the proposals actually reviewed, without I/O.
+
+    Only input belongs in the next request. Retain mcp_approval_requests locally
+    for receipt validation. The application owns authorization and its ledger.
+    """
+    rid = response_id
+    if not _application_id(rid) or not isinstance(decisions, (list, tuple)) or not 1 <= len(decisions) <= 64:
+        raise ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', rid)
+    _check_mcp_source(request, rid)
+    # A complete instructions-only body has no implicit input history.
+    # Make that explicit for the local catalog, never in the submitted body.
+    if 'input' not in _posted(request, rid):
+        request = dict(request, input=[])
+    read_response_resource(resource, request=request, response_id=rid, retrieval_include=retrieval_include,
+                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+    output = _field(resource, 'output')
+    if _field(resource, 'status') != 'completed' or not isinstance(output, list):
+        raise ResponseStreamProtocolError('Expected completed MCP proposals', rid)
+
+    pending = {}
+    for decision in decisions:
+        if (not isinstance(decision, Mapping) or set(decision) not in
+                ({'proposal', 'approve'}, {'proposal', 'approve', 'reason'})):
+            raise ResponseStreamProtocolError('Invalid MCP decision fields', rid)
+        proposal = dict(_supplied_fields(decision['proposal'], rid, 'reviewed MCP proposal'))
+        key = proposal.get('id')
+        if (set(proposal) != {'type', 'id', 'server_label', 'name', 'arguments'}
+                or not _application_id(key) or key in pending or type(decision['approve']) is not bool):
+            raise ResponseStreamProtocolError('Invalid or duplicate MCP decision', rid)
+        item = dict(type='mcp_approval_response', approval_request_id=key, approve=decision['approve'])
+        if 'reason' in decision:
+            reason = decision['reason']
+            if reason is not None and reason != '' and not _short_text(reason, 65536):
+                raise ResponseStreamProtocolError('Invalid MCP approval reason', rid)
+            item['reason'] = reason
+        pending[key] = proposal, item
+
+    inputs, reviewed = [], []
+    for current in output:
+        if _field(current, 'type') != 'mcp_approval_request':
+            continue
+        pair = pending.pop(_field(current, 'id'), None)
+        if pair is None:
+            continue
+        proposal, item = pair
+        if proposal != _supplied_fields(current, rid, 'MCP proposal'):
+            raise ResponseStreamProtocolError('Reviewed MCP proposal changed', rid)
+        inputs.append(item)
+        reviewed.append(proposal)
+    if pending:
+        raise ResponseStreamProtocolError('Unknown MCP proposal', rid)
+    _McpApprovals(inputs, reviewed, rid)
+    return dict(input=inputs, mcp_approval_requests=reviewed)
 
 
 def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),

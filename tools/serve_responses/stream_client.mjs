@@ -417,7 +417,10 @@ function checkContext(resource, id, context, snapshot = false, history) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
         }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
-        if (history?.owners.has(key)) throw new ResponseStreamProtocolError('Client call ID already in history', id);
+        // An MCP approval ID is also the item ID, even for an unresolved reference.
+        if (history?.owners.has(key) || (item.type === 'mcp_approval_request' && history?.priorIds.has(key))) {
+          throw new ResponseStreamProtocolError('Client call ID already in history', id);
+        }
         if (item.type === 'local_shell_call') {
           // LocalShellHistory registers both at once. A single command
           // may use the same value for both identifiers.
@@ -1739,10 +1742,12 @@ const dispatchTypes = [...callTypes, ...snapshotTypes];
 const clientResults = ['function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
   'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output'];
 
+function applicationId(key) {
+  return shortText(key, 128) && !/[^a-zA-Z0-9_-]/.test(key);
+}
+
 function clientKey(type, key) {
-  if (type === 'computer_call' || type === 'computer_call_output') {
-    return shortText(key, 128) && !/[^a-zA-Z0-9_-]/.test(key);
-  }
+  if (type === 'computer_call' || type === 'computer_call_output') return applicationId(key);
   return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
 }
 
@@ -3083,15 +3088,24 @@ function toolInputs(request, history, id) {
   return resolved;
 }
 
+// Check the public envelope. Only the service authenticates its contents.
+function compactionId(item) {
+  const sealed = item.encrypted_content;
+  const match = typeof sealed === 'string' && /^q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)/.exec(sealed);
+  return match && (item.id == null || item.id === match[1]) ? match[1] : null;
+}
+
 // Freeze only visible owners. An opaque prefix cannot erase a known key
 // or prove that a new key was never executed by the application.
 function historicalOwners(input) {
-  const owners = new Set(), localAliases = new Set();
+  const owners = new Set(), localAliases = new Set(), priorIds = new Set();
   function remember(key) {
     if (typeof key === 'string' && key) owners.add(key);
   }
-  if (!Array.isArray(input)) return {owners, localAliases};
+  if (!Array.isArray(input)) return {owners, localAliases, priorIds};
   for (const item of input) {
+    const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
+    if (typeof identifier === 'string') priorIds.add(identifier);
     remember(item?.call_id);
     if (item?.type === 'local_shell_call') {
       localAliases.add(item.id);
@@ -3104,7 +3118,7 @@ function historicalOwners(input) {
     if (item?.type === 'mcp_call' && ['completed','failed'].includes(item.status)) remember(item.id);
     if (item?.caller?.type === 'program') remember(item.caller.caller_id);
   }
-  return {owners, localAliases};
+  return {owners, localAliases, priorIds};
 }
 
 // Follow the native eager, additional_tools and completed search order.
@@ -3178,7 +3192,7 @@ class Catalog {
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
   options(tools, id, merge = false) {
-    const declared = new Set();
+    const declared = new Set(), servers = new Set();
     for (const tool of tools) {
       const file = tool?.type === 'file_search';
       if (file || webSearchTypes.includes(tool?.type)) {
@@ -3193,7 +3207,10 @@ class Catalog {
         }
       }
       if (tool?.type === 'mcp') {
-        if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
+        if (!shortText(tool.server_label, 256) || servers.has(tool.server_label)) {
+          throw new ResponseStreamProtocolError('Invalid or duplicate MCP label', id);
+        }
+        servers.add(tool.server_label);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
       }
       if (tool?.type === 'code_interpreter' && typeof tool.container === 'string') {
@@ -4054,6 +4071,10 @@ class Calls {
       }
       matched++;
     }
+    // An opaque history can explain a receipt, but cannot make its ID pending again.
+    if (receipts.size && resource.output.some(t => t?.type === 'mcp_approval_request' && receipts.has(t.id))) {
+      throw new ResponseStreamProtocolError('MCP proposal already has a receipt', id);
+    }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
     if (this.outputBindings) {
       for (const [key, { parent }] of this.outputBindings) {
@@ -4632,6 +4653,81 @@ export function responseClientCalls(resource, options) {
   if (resource.status !== 'completed') return [];
   if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
   return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item));
+}
+
+function checkMcpSource(request, id) {
+  // Invalid inputs must not be interpreted as an opaque prior turn.
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid original MCP request', id); };
+  if (!object(request) || 'agent' in request || 'session' in request ||
+      !['input', 'instructions', 'previous_response_id', 'conversation', 'prompt']
+        .some(k => Object.hasOwn(request, k) && request[k] != null)) invalid();
+  for (const key of ['previous_response_id', 'conversation']) {
+    let value = request[key];
+    if (value == null) continue;
+    if (key === 'conversation' && keys(value, ['id'])) value = value.id;
+    if (!applicationId(value)) invalid();
+  }
+  if ('tools' in request && (!Array.isArray(request.tools) ||
+      request.tools.some(t => typeof t?.type !== 'string'))) invalid();
+  if (!('input' in request) || typeof request.input === 'string') return;
+  if (!Array.isArray(request.input)) invalid();
+  for (const item of request.input) {
+    if (itemReference(item)) {
+      if (!applicationId(item?.id) || (!keys(item, ['id']) && !keys(item, ['id', 'type']))) invalid();
+    } else if (item.type === 'compaction' && compactionId(item) == null) invalid();
+  }
+}
+
+/** Only input goes into the next request. Keep mcpApprovalRequests locally for
+ * receipt validation. The application owns authorization and its ledger. */
+export function responseMcpDecisions(resource, decisions, options) {
+  const { responseId: id, request } = options ?? {};
+  if (!applicationId(id) || !Array.isArray(decisions) || !decisions.length || decisions.length > 64) {
+    throw new ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', id);
+  }
+  checkMcpSource(request, id);
+  // Omission means no input items here. Never modify the submitted body.
+  readResponseResource(resource, 'input' in request ? options : {...options, request:{...request, input:[]}});
+  if (resource.status !== 'completed' || !Array.isArray(resource.output)) {
+    throw new ResponseStreamProtocolError('Expected completed MCP proposals', id);
+  }
+
+  const pending = new Map();
+  const fields = ['type', 'id', 'server_label', 'name', 'arguments'];
+  for (const decision of decisions) {
+    if (!keys(decision, ['proposal', 'approve']) && !keys(decision, ['proposal', 'approve', 'reason'])) {
+      throw new ResponseStreamProtocolError('Invalid MCP decision fields', id);
+    }
+    const { proposal, approve } = decision;
+    if (!keys(proposal, fields) || !applicationId(proposal.id) ||
+        pending.has(proposal.id) || typeof approve !== 'boolean') {
+      throw new ResponseStreamProtocolError('Invalid or duplicate MCP decision', id);
+    }
+    const item = { type: 'mcp_approval_response', approval_request_id: proposal.id, approve };
+    if (Object.hasOwn(decision, 'reason')) {
+      const { reason } = decision;
+      if (reason !== null && reason !== '' && !shortText(reason, 65536)) {
+        throw new ResponseStreamProtocolError('Invalid MCP approval reason', id);
+      }
+      item.reason = reason;
+    }
+    pending.set(proposal.id, [{ ...proposal }, item]);
+  }
+
+  const input = [], mcpApprovalRequests = [];
+  for (const current of resource.output) {
+    if (current.type !== 'mcp_approval_request' || !pending.has(current.id)) continue;
+    const [proposal, item] = pending.get(current.id);
+    if (!keys(current, fields) || fields.some(k => proposal[k] !== current[k])) {
+      throw new ResponseStreamProtocolError('Reviewed MCP proposal changed', id);
+    }
+    pending.delete(current.id);
+    input.push(item);
+    mcpApprovalRequests.push(proposal);
+  }
+  if (pending.size) throw new ResponseStreamProtocolError('Unknown MCP proposal', id);
+  new McpApprovals(input, mcpApprovalRequests, id);
+  return { input, mcpApprovalRequests };
 }
 
 /** Build input items without executing, sending or retrying any operation. */
