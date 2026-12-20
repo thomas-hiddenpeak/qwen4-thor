@@ -506,6 +506,37 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                     await recover_stored_write_async(*args, **self.options())
             self.assertEqual(request, original)
 
+    def test_matching_public_message_cannot_hide_an_invalid_source(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+        image = dict(type='input_image', detail='auto', image_url='data:image/png;base64,AQ==')
+        file = dict(type='input_file', file_data='')
+        for query in ('', '?include%5B%5D=message.input_image.image_url'):
+            for part, valid in [
+                    (image, True), (file, True), (dict(image, file_id=None), True),
+                    (dict(image, image_url=None, file_id='file_ok'), True),
+                    (dict(image, image_url=None), False), (dict(image, file_id='file_ok'), False),
+                    (dict(image, image_url='data:image/png;base64,AB=='), False),
+                    (dict(file, file_id='file_ok'), False), (dict(file, filename=None), False),
+                    (dict(type='input_file'), False), (dict(file, prompt_cache_breakpoint=None), False)]:
+                with self.subTest(query=query, part=part):
+                    request = dict(items=[dict(role='user', content=[part])])
+                    original = deepcopy(request)
+                    shown = dict(part, image_url=None) if not query and 'image_url' in part else part
+                    row = dict(id='a', type='message', role='user', status='completed', content=[shown])
+                    page = dict(object='list', data=[row], has_more=False, first_id='a', last_id='a')
+                    post.reset_mock()
+                    post.return_value = page
+                    args = client, self.target + query, request
+                    if valid:
+                        self.assertEqual(recover_stored_write(*args, **self.options()), page)
+                    else:
+                        with self.assertRaises(ResponseStreamProtocolError):
+                            recover_stored_write(*args, **self.options())
+                    post.assert_called_once()
+                    self.assertEqual(request, original)
+
     def test_append_binds_approval_and_redacts_only_declaration_credentials(self):
         from unittest.mock import Mock
         client = Mock()

@@ -6913,8 +6913,20 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
                 'tool_search_call', 'tool_search_output', 'shell_call', 'shell_call_output'):
         if expected.get('status') is None:
             expected['status'] = 'completed'
-    if kind == 'message' and 'content' not in expected:
-        return False
+    if kind == 'message':
+        if 'content' not in expected:
+            return False
+        parts = expected['content']
+        if isinstance(parts, (list, tuple)) and any(
+                isinstance(p, Mapping) and p.get('type') in ('input_image', 'input_file') for p in parts):
+            # An omitted include hides the original URL, even when the
+            # submitted image had two sources. Check it before redaction.
+            if not _write_reference(item, includes):
+                return False
+            if 'message.input_image.image_url' not in includes and any(
+                    isinstance(p, Mapping) and p.get('type') == 'input_image'
+                    and not _reference_media(p, False) for p in parts):
+                return False
     if kind == 'function_call_output':
         for field in ('name', 'namespace'):
             if expected.get(field) is None:

@@ -105,6 +105,12 @@ For a [guarded Chat metadata receipt](../../docs/evidence/serve-chat-metadata-re
 
 For [conversation append receipts](../../docs/evidence/serve-recovered-item-identity-20261217/README.md), keep the exact original query and JSON body. The readers check the public item view, including tool ownership, approval decisions, attachments and redaction. Treat a mismatched receipt as unresolved. Never dispatch a tool or repeat a write on that basis.
 
+Keep the original media fields for an appended message. The
+[stored write reader](../../docs/evidence/serve-explicit-media-receipts-20261220/README.md)
+checks the submitted source even if the reply hides the image URL.
+An item ID alone cannot supply the hidden source. Retain the operation
+and reconcile any conflicting receipt before taking further action.
+
 For a lost conversation write or stored Chat metadata acknowledgement, use [recover_stored_write, recover_stored_write_async or recoverStoredWrite](../../docs/evidence/serve-stored-write-client-20261217/README.md). Supply the original /v1 path including its query, the JSON body, operation key and native capabilities. Each lookup sends a single marked POST and returns JSON. A missing receipt never falls back to a write.
 
 For [cancelled stream recovery](../../docs/evidence/serve-cancelled-stream-binding-20261217/README.md), supply the original background stream request and a single-ID retrieval callback. A clean EOF can trigger one lookup. Treat a cancelled result as diagnostic, even when a tool argument looks complete.

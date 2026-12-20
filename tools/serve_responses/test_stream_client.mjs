@@ -673,6 +673,35 @@ test('stored append matches visible images and file identity without modifying t
   }
 });
 
+test('matching public messages still require a valid submitted media source', async () => {
+  const image = {type:'input_image', detail:'auto', image_url:'data:image/png;base64,AQ=='};
+  const file = {type:'input_file', file_data:''};
+  for (const query of ['', '?include%5B%5D=message.input_image.image_url']) {
+    for (const [part, valid] of [
+      [image, true], [file, true], [{...image, file_id:null}, true],
+      [{...image, image_url:null, file_id:'file_ok'}, true],
+      [{...image, image_url:null}, false], [{...image, file_id:'file_ok'}, false],
+      [{...image, image_url:'data:image/png;base64,AB=='}, false],
+      [{...file, file_id:'file_ok'}, false], [{...file, filename:null}, false],
+      [{type:'input_file'}, false], [{...file, prompt_cache_breakpoint:null}, false],
+    ]) {
+      const request = {items:[{role:'user', content:[part]}]};
+      const original = structuredClone(request);
+      const shown = !query && 'image_url' in part ? {...part, image_url:null} : part;
+      const row = {id:'a', type:'message', role:'user', status:'completed', content:[shown]};
+      const page = {object:'list', data:[row], has_more:false, first_id:'a', last_id:'a'};
+      let sent = 0;
+      const post = async () => { sent++; return page; };
+      const client = {post, withOptions:() => ({post, buildURL:path => path})};
+      const pending = recoverStoredWrite(client, writePath + query, request, writeOptions());
+      if (valid) assert.deepEqual(await pending, page);
+      else await assert.rejects(pending, ResponseStreamProtocolError);
+      assert.equal(sent, 1);
+      assert.deepEqual(request, original);
+    }
+  }
+});
+
 test('stored append binds approval and redacts only declaration credentials', async () => {
   const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
   const server = { type: 'mcp', server_label: 'docs', server_url: 'https://docs.invalid/mcp' };
