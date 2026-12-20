@@ -219,7 +219,9 @@ def _check_client_tool_echo(resource, rid, client_tools, native):
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
-        for (actual, tool), (expected, options, implicit) in zip(returned, client_tools):
+        for (actual, tool, target), (expected, options, implicit, bound) in zip(returned, client_tools):
+            if actual != expected or (bound is not None and target != bound):
+                raise ResponseStreamProtocolError(reason, rid)
             pin = _discovery_pin(tool, rid)
             if _field(tool, 'type') == 'function':
                 strict, params = _field(tool, 'strict'), _field(tool, 'parameters')
@@ -229,7 +231,7 @@ def _check_client_tool_echo(resource, rid, client_tools, native):
                     ordered = deepcopy(dict(params))
                     if _search_defaults(ordered, echo='verify'):
                         pin = _tool_digest([True, ordered, _field(tool, 'output_schema')], rid).hex()
-            if actual != expected or pin not in options:
+            if pin not in options:
                 raise ResponseStreamProtocolError(reason, rid)
 
 
@@ -2571,6 +2573,25 @@ def _discovery_options(tool, rid, *, echo=None):
     return options
 
 
+def _mcp_target_pin(tool, rid, echo):
+    # PlanResponsesMcpDefinition removes credentials but preserves one target.
+    # A redacted request may lack that target. Never keep its plaintext here.
+    extra = None if isinstance(tool, Mapping) else getattr(tool, 'model_extra', None)
+
+    def supplied(key):
+        return _progress_has(tool, key) or isinstance(extra, Mapping) and key in extra
+
+    if (any(supplied(k) for k in ('async', 'async_'))
+            or echo and any(supplied(k) for k in ('authorization', 'headers'))):
+        raise ResponseStreamProtocolError('Invalid MCP declaration fields', rid)
+    targets = [(k, _field(tool, k)) for k in ('server_url', 'connector_id', 'tunnel_id') if supplied(k)]
+    if not targets:
+        return None
+    if len(targets) != 1 or not isinstance(targets[0][1], str) or not targets[0][1]:
+        raise ResponseStreamProtocolError('Invalid MCP target', rid)
+    return _tool_digest(targets[0], rid)
+
+
 def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None,
                client_tools=None, echo=False):
     """Take parameter schemas only from submitted declarations, never from events."""
@@ -2608,19 +2629,21 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
-            if client_tools is not None and family in ('function', 'custom'):
+            if client_tools is not None:
                 # Keep just the public declaration and locally derived pins.
                 # An echo can confirm a contract, never install a schema.
                 if (_call_async(tool, response_id) is None or
                         (_progress_has(tool, 'defer_loading') and deferred is None)):
                     raise ResponseStreamProtocolError('Invalid client tool flag', response_id)
                 group_text = _field(group, 'description') if namespace else None
-                identity = _tool_digest([row, group_text, _field(tool, 'description')], response_id)
+                target = _mcp_target_pin(tool, response_id, echo) if family == 'mcp' else None
+                description = _field(tool, 'server_description' if family == 'mcp' else 'description')
+                identity = _tool_digest([row, group_text, description], response_id)
                 if echo:
-                    client_tools.append((identity, tool))
+                    client_tools.append((identity, tool, target))
                 else:
                     options = _discovery_options(tool, response_id, echo='derive')
-                    client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None))
+                    client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None, target))
             if deferred_rows is not None and deferred:
                 deferred_rows.append((row, _discovery_options(tool, response_id)))
             rows.append((row, _discovery_pin(tool, response_id)) if discovered else row)
@@ -5216,6 +5239,7 @@ class _Terminal:
                 # Even an uncommitted terminal frame can bind the public ID.
                 # Check before recording it in case the transport fails next.
                 _check_operation(resource, self.context['operation'], identifier)
+                _check_tool_policy(resource, identifier, self.context['tool_policy'])
                 self.response = resource
             elif (_field(resource, 'output') or _field(resource, 'q4t_audio') is not None
                   or _wire_text(resource)):

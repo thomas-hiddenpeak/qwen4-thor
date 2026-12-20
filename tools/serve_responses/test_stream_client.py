@@ -1121,6 +1121,31 @@ class PromptBindingTests(unittest.TestCase):
         self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
         self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', 0, True))
 
+    def test_terminal_mcp_policy_precedes_cursor_binding_even_on_disconnect(self):
+        tool = dict(type='mcp', server_label='docs', tunnel_id='one')
+        request = dict(tools=[tool])
+        frame = dict(type='response.completed', sequence_number=0,
+                     response=dict(id='resp_right', object='response', status='completed', output=[], tools=[tool]))
+        cursor = ResponseStreamCursor()
+        for patch in (dict(require_approval='never'), dict(tunnel_id='other')):
+            def conflict():
+                yield dict(frame, response=dict(frame['response'], id='resp_wrong', tools=[dict(tool, **patch)]))
+                self.fail('Advanced past a conflicting MCP declaration')
+
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+                read_response_terminal(conflict(), request=request, cursor=cursor)
+            self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+
+        def interrupted():
+            yield frame
+            raise ConnectionError('offline')
+
+        with self.assertRaises(ConnectionError):
+            read_response_terminal(interrupted(), request=request, cursor=cursor)
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', None, False))
+        self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
+        self.assertTrue(cursor.terminal)
+
     def test_operation_tags_are_frozen_before_consuming_progress(self):
         frames = self.frames()
         cursor = ResponseStreamCursor()
@@ -1218,6 +1243,38 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource({k:v for k, v in final.items() if k != 'tools'}, request=request)
         frames[1]['response']['tools'][0]['name'] = 'changed'
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+            read_response_terminal(frames, request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
+    def test_mcp_declarations_are_bound_before_local_dispatch(self):
+        remote = dict(type='mcp', server_label='docs', server_description='Project',
+                      connector_id='connector_googledrive', allowed_tools=dict(read_only=True),
+                      require_approval=dict(always=dict(tool_names=['read'])))
+        frames = self.frames()
+        for event in frames:
+            if 'tools' in event.get('response', {}):
+                event['response']['tools'].append(deepcopy(remote))
+        final = frames[-1]['response']
+        local, _ = final['tools']
+        submitted = dict(remote, authorization='marker', headers={'x-test': 'marker'})
+        request = dict(prompt=final['prompt'], tools=[local, submitted])
+        self.assertEqual(len(response_client_calls(final, request=request)), 1)
+        for change in (dict(server_label='other'), dict(server_description='changed'),
+                       dict(allowed_tools=dict(read_only=False)), dict(allowed_callers=['programmatic']),
+                       dict(require_approval=dict(never=dict(tool_names=['read']))),
+                       dict(defer_loading=True), dict(connector_id='connector_dropbox'),
+                       dict(tunnel_id='marker'), dict(headers={}), dict(authorization='marker'), {'async': False}):
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError) as exc:
+                response_client_calls(dict(final, tools=[local, dict(remote, **change)]), request=request)
+            self.assertNotIn('marker', str(exc.exception))
+        for tools in ([local], [remote, local], [local, remote, remote],
+                      [local, {k:v for k,v in remote.items() if k != 'connector_id'}]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(final, tools=tools), request=request)
+        frames[1]['response']['tools'][-1]['require_approval'] = 'never'
         cursor = ResponseStreamCursor()
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
             read_response_terminal(frames, request=request, cursor=cursor)
@@ -4058,6 +4115,17 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
 
     def read(self, *items):
         return read_response_resource(dict(self.response, output=list(items)), request=self.request)
+
+    def test_declaration_is_checked_on_the_proposal_and_the_receipt(self):
+        remote, = self.request['tools']
+        for request, item in ((dict(tools=[remote]), self.proposal), (self.request, self.call)):
+            original = dict(self.response, output=[item])
+            self.assertIs(read_response_resource(original, request=request), original)
+            public = dict(remote, allowed_tools=None, allowed_callers=None, require_approval=None)
+            read_response_resource(dict(original, tools=[public]), request=request)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+                read_response_resource(dict(original, tools=[dict(remote, require_approval='never')]),
+                                       request=request)
 
     def test_local_catalog_history_cannot_issue_an_approval(self):
         request = dict(self.request, input=[self.proposal, dict(id='decision')])

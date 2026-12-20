@@ -4623,6 +4623,22 @@ test('MCP directory filters, history and approvals', () => {
   assert.throws(() => read({ ...resumed, approval_request_id: 'b' }), /approval/);
 });
 
+test('check MCP declaration on the proposal and the receipt, preserving slim and null projections', () => {
+  const remote = { type: 'mcp', server_label: 'docs' };
+  const ask = { type: 'mcp_approval_request', server_label: 'docs', name: 'read', id: 'a', arguments: '{}' };
+  const call = { ...ask, type: 'mcp_call', id: 'm', approval_request_id: 'a', status: 'completed', output: 'record' };
+  const answer = { type: 'mcp_approval_response', approval_request_id: 'a', approve: true };
+  for (const [item, params] of [[ask, {}], [call, { input: [ask, answer], tool_choice: 'none' }]]) {
+    const resource = { object: 'response', id: 'r', status: 'completed', output: [item] };
+    const request = { ...params, tools: [remote] };
+    assert.equal(readResponseResource(resource, { request }), resource);
+    const echo = { ...remote, allowed_tools: null, allowed_callers: null, require_approval: null };
+    readResponseResource({ ...resource, tools: [echo] }, { request });
+    assert.throws(() => readResponseResource({ ...resource, tools: [{ ...remote, require_approval: 'never' }] },
+      { request }), /client tool declaration/);
+  }
+});
+
 test('MCP selectors and approval precedence preserve program children', () => {
   const { request, response, read } = hostedFixture();
   const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
@@ -4872,6 +4888,36 @@ function promptFrames() {
     .map(line => JSON.parse(line.slice(5)));
 }
 
+test('check MCP declaration before local dispatch or accepting progress', async () => {
+  const remote = { type: 'mcp', server_label: 'docs', server_description: 'Project',
+    connector_id: 'connector_googledrive', allowed_tools: { read_only: true },
+    require_approval: { always: { tool_names: ['read'] } } };
+  const frames = promptFrames();
+  for (const event of frames) event.response?.tools?.push(structuredClone(remote));
+  const final = frames.at(-1).response;
+  const [local] = final.tools;
+  const submitted = { ...remote, authorization: 'marker', headers: { 'x-test': 'marker' } };
+  const request = { prompt: final.prompt, tools: [local, submitted] };
+  assert.equal(responseClientCalls(final, { request }).length, 1);
+  for (const change of [{ server_label: 'other' }, { server_description: 'changed' },
+    { allowed_tools: { read_only: false } }, { allowed_callers: ['programmatic'] },
+    { require_approval: { never: { tool_names: ['read'] } } },
+    { defer_loading: true }, { connector_id: 'connector_dropbox' }, { tunnel_id: 'marker' },
+    { headers: {} }, { authorization: 'marker' }, { async: false }]) {
+    assert.throws(() => responseClientCalls({ ...final, tools: [local, { ...remote, ...change }] }, { request }),
+      error => error instanceof ResponseStreamProtocolError && !error.message.includes('marker'));
+  }
+  const { connector_id, ...missing } = remote;
+  for (const tools of [[local], [remote, local], [local, remote, remote], [local, missing]]) {
+    assert.throws(() => readResponseResource({ ...final, tools }, { request }), ResponseStreamProtocolError);
+  }
+  frames[1].response.tools.at(-1).require_approval = 'never';
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames, { request, cursor }), /client tool declaration/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
 test('verify the function echo before accepting progress or handing out calls', async () => {
   const frames = promptFrames();
   const final = frames.at(-1).response;
@@ -5052,6 +5098,44 @@ test('a conflicting terminal-only response cannot bind the first cursor ID', asy
   }
   assert.equal(await readResponseTerminal([frame], {request, cursor}), frame.response);
   assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['resp_right', 0, true]);
+});
+
+test('bind the target serialized by Node when unused MCP selectors are undefined', () => {
+  const tool = { type: 'mcp', server_label: 'docs', server_url: 'https://q4t.invalid/mcp',
+    connector_id: undefined, tunnel_id: undefined };
+  const request = { tools: [tool] };
+  const response = { ...JSON.parse(JSON.stringify(request)), object: 'response', id: 'r',
+    status: 'completed', output: [] };
+  assert.equal(readResponseResource(response, { request }), response);
+  for (const connector_id of [null, 'connector_googledrive']) {
+    const bad = { tools: [{ ...tool, connector_id }] };
+    assert.throws(() => readResponseResource(response, { request: bad }), /MCP target/);
+    assert.throws(() => readResponseResource({ ...response, ...bad }, { request }), /MCP target/);
+  }
+  assert.throws(() => readResponseResource({ ...response, tools: [tool] }, { request }), /MCP target/);
+});
+
+test('terminal MCP policy precedes cursor binding even on disconnect', async () => {
+  const tool = { type: 'mcp', server_label: 'docs', tunnel_id: 'one' };
+  const request = { tools: [tool] }, cursor = new ResponseStreamCursor();
+  const frame = { type: 'response.completed', sequence_number: 0,
+    response: { id: 'resp_right', object: 'response', status: 'completed', output: [], tools: [tool] } };
+  for (const patch of [{ require_approval: 'never' }, { tunnel_id: 'other' }]) {
+    async function* conflict() {
+      yield { ...frame, response: { ...frame.response, id: 'resp_wrong', tools: [{ ...tool, ...patch }] } };
+      assert.fail('advanced past a conflicting MCP declaration');
+    }
+    await assert.rejects(readResponseTerminal(conflict(), { request, cursor }), /client tool declaration/);
+    assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], [null, null, false]);
+  }
+  async function* interrupted() {
+    yield frame;
+    throw new Error('offline');
+  }
+  await assert.rejects(readResponseTerminal(interrupted(), { request, cursor }), /offline/);
+  assert.deepEqual([cursor.response_id, cursor.sequence_number, cursor.terminal], ['resp_right', null, false]);
+  assert.equal(await readResponseTerminal([frame], { request, cursor }), frame.response);
+  assert.equal(cursor.terminal, true);
 });
 
 test('freeze operation metadata before consuming progress', async () => {
