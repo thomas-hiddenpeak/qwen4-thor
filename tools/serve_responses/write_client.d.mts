@@ -3,6 +3,13 @@ export declare function singleWriteClient<T extends {withOptions(...args: never[
   client: T,
 ): Omit<T, 'withOptions'>;
 
+/** Send the original JSON body once and return the exact initial input count. */
+export declare function countResponseInputTokens<T extends object>(
+  client: {withOptions(...args: never[]): unknown},
+  request: T extends readonly unknown[] ? never : T,
+  options?: {beta?: boolean; signal?: AbortSignal},
+): Promise<number>;
+
 /** The Batch view from the server at lookup time, including any partial files. */
 export interface RecoveredBatch {
   id: string;

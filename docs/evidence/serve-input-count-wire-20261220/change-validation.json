@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Check exact Responses input token counts and protect ordinary and beta compact submissions and continuations on six SDKs. In-memory transport only. No new inference, receipts or release.",
+  "inputs": {
+    "docs/SDK_METHOD_COMPATIBILITY.md": "f397bbe237f01fe128fdde45e9ec9d855b310355d208921fb34705d53115f6ef",
+    "docs/SERVE_ACCESS.md": "8f4df5495c3d0a9a5df123a2da7c9223379c829b83c30078be8a6510b0285b79",
+    "docs/evidence/serve-chatkit-session-status-20261220/helpers.json": "735a82267d3bd5299f2c49a8d56dce34d76b6f87c59c03d735b22c9ba02e6bc0",
+    "docs/evidence/serve-compact-retained-20261220/https.json.gz": "ebb03a13c0d54c6faeb82fefdf632efd7d2806360229f7a6f7688e5f0e59849b",
+    "docs/evidence/serve-conversation-pages-20261220/sdk.csv": "22d4a08273ee1c1985fd8fc54155bb606e0d1586eced7f2b63f5d27df926a26c",
+    "docs/evidence/serve-input-tokens-business-20261110/business-02/default-empty.wire": "c293148202d47fe80ef0aae1dc787d7cbe3812a4fe7636d10f449f55988baef0",
+    "docs/evidence/serve-input-tokens-business-20261110/business-02/default-task.wire": "d030e932a97fdf8e0288c8ec126d2e1b89cf8dee0c2f31ca29cdc6d8894c2216",
+    "docs/serve-application-v1.schema.json": "59904e1e5ede5027d2807f233b3cbc3e6b59bea124c61199f633f5c5d3ad1b2e",
+    "src/server/responses_tokens.cpp": "1e928c87897a591f85046f812bd18abd44badfeb9fd4b227f6e4c26bfc8ed8af",
+    "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/stream_client.d.mts": "ccb1582522b06f6a95f667e1b856a1e99bcd1298c88587309ca63077d901ec69",
+    "tools/serve_responses/stream_client.mjs": "60073a2196d9c4918cb2691ca74570a03e4e221113818fd64bf09fc238442875",
+    "tools/serve_responses/stream_client.py": "ec1b3c09f325da7a646af80f77546aeb0286b3f75833eb12b8005231440b0394",
+    "tools/serve_responses/test_write_client.mjs": "adb38a787555e9abc533595ce43a79f2ed9f26b7e1f0b0fba05827e3d568e3d6",
+    "tools/serve_responses/test_write_client.py": "b598e43c05428e27b3c1b7e085d7232cbef47671a0cc453d6fa20acb8d951e3d",
+    "tools/serve_responses/write_client.d.mts": "bba4a4730163e9050f256f58b145f669a61e4e17bb75510c6ceb66caf2c5e81b",
+    "tools/serve_responses/write_client.mjs": "7f799236a5ab02f741a3dd0ed346d997a7838bca2869f35133e4d43e634b410e",
+    "tools/serve_responses/write_client.py": "5b3d9a5df286d0aed4c4cc42e0ba27512ff010170d685383dc4c6bc3fcc6bda7"
+  },
+  "artifacts": {
+    "docs/evidence/serve-input-count-wire-20261220/README.md": "01eb7dd7a97caa6db49f4b46fc11294ac0ee20e8f6aab108573bde8a874c9ba9",
+    "docs/evidence/serve-input-count-wire-20261220/cases.py": "91cbc7fa16e9eadad8b57f230c16395e9982e6191ebba529ea8152735b3812e3",
+    "docs/evidence/serve-input-count-wire-20261220/example.mjs": "024e9b8bd26e0c5a592c9d810a5acbe0f37918e679e1b392fe0d5631e17395ad",
+    "docs/evidence/serve-input-count-wire-20261220/helpers.json": "3493183a0ee62d9d4506ec36018c293ef3ed2a201796c95e3b40c45bc7361e83",
+    "docs/evidence/serve-input-count-wire-20261220/observed.json.gz": "e1fca7bdc825cce6c3ee373cce916d1bda27391be9e34ea9462ee1d09bfee94b",
+    "docs/evidence/serve-input-count-wire-20261220/probe.mjs": "b549b75cc78006cfb203d0ecef30ec4c533796b2908544c9c0fedbd6dcea5ae2",
+    "docs/evidence/serve-input-count-wire-20261220/probe.py": "96f0769174032a02a9c3aba49d81dcc4f4f8256e06c4db2ab4f0200d511ed2b2",
+    "docs/evidence/serve-input-count-wire-20261220/types.mts": "0a8c95143d460c3d079ba1800219c51de488ba0d2759c9239ed93d4d72dcf94b",
+    "docs/evidence/serve-input-count-wire-20261220/verify.py": "159a359b882cf45b05a53b5da6c227047bfad611760017f86918fe3e720bba55"
+  },
+  "verify": "docs/evidence/serve-input-count-wire-20261220/verify.py"
+}

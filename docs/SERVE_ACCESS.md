@@ -303,6 +303,8 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 --max-seq 1`配置；当前托管包已启用，文本MTP保持。分数为本地模型估计，
 实际良性/威胁与图像短验见[业务证据](evidence/serve-moderations-business-20261111/README.md)。
 
+### 核对 Responses 初始输入计数
+
 标准`POST /v1/responses/input_tokens`与SDK
 `responses.inputTokens.count()`已通过计数与真实生成usage业务短验。
 它按本模型真实模板/分词和媒体展开计数，可读取当前客户端的历史与
@@ -310,6 +312,30 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 结果为初始输入，不包含后续摘要/审核等派生步骤。可用
 `personality:"friendly"|"pragmatic"`选择本模型实际提示风格；原生
 Responses生成也接受此字段，以保持计数与生成同源。
+
+预算判断请用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，传入原始请求对象。
+普通路由省略 `beta`，beta 路由传布尔值 `true`。以下为独立调用示例，每次业务只选一个入口。
+
+```python
+from tools.serve_responses.write_client import count_response_input_tokens, count_response_input_tokens_async
+
+tokens = count_response_input_tokens(client, {"input": "hello"})
+# 异步 beta 调用
+# tokens = await count_response_input_tokens_async(async_client, {"input": "hello"}, beta=True)
+```
+
+```javascript
+import {countResponseInputTokens} from './tools/serve_responses/write_client.mjs';
+
+const tokens = await countResponseInputTokens(client, {input: 'hello'}, {beta: true});
+```
+
+仅在收到完整的 HTTP 200 JSON、类型为 `response.input_tokens` 且计数为非负安全整数时返回数字。
+零是有效协议值。断线、错误或回包不完整时保留原错误和请求，不能按零放行。
+[回放](evidence/serve-input-count-wire-20261220/README.md)覆盖状态码、重复字段和舍入风险。
+计数与压缩都没有查回原结果的回执，重算前要确认历史、身份与配额。
+
+### 上下文压缩
 
 上下文压缩可在 Responses 请求指定
 `context_management:[{"type":"compaction","compact_threshold":4096}]`，
@@ -375,28 +401,31 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 
 从[同版独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
-`.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
+`.mts` 文件放在一起。另从[源码](SDK_METHOD_COMPATIBILITY.md#单次写入)取 `write_client.mjs` 和
+`write_client.d.mts` 放到该目录。使用无自动重发的传输和已经确认无需执行工具的历史。
+压缩和续答分别创建一次性副本，阻止 SDK 重试、跳转和 401 后的认证重发。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
 示例中的 `beta` 仅作用于压缩。读取器自身不发请求，无法阻止调用方已开启的认证重发。
 
 ```typescript
 import type OpenAI from 'openai';
 import {readCompactWindow} from './stream_client.mjs';
+import {singleWriteClient} from './write_client.mjs';
 
 export async function continueCompact(client: OpenAI, model: string,
     history: Parameters<OpenAI['responses']['compact']>[0]['input'], beta = false) {
   const body = {model, input: history};
-  const options = {maxRetries: 0, fetchOptions: {redirect: 'error' as const}};
+  const once = singleWriteClient(client);
   const pending = beta
-    ? client.post('/responses/compact?beta=true', {...options, body})
-    : client.responses.compact(body, options);
+    ? once.post('/responses/compact?beta=true', {body})
+    : once.responses.compact(body);
   const window = await readCompactWindow(pending);
   const ids: string[] = [];
   for (const item of window.output) {
     if (item.type === 'message' && item.role === 'user') ids.push(item.id);
   }
-  const answer = await client.post('/responses', {
-    ...options, body: {model, input: window.output, store: false},
+  const answer = await singleWriteClient(client).post('/responses', {
+    body: {model, input: window.output, store: false},
   });
   return {ids, answer};
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readChatKitSessionStatus, readContainerVisibility, readConversationItemPage,
+import {countResponseInputTokens, readCancellationStatus, readChatKitSessionStatus,
+        readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
@@ -24,6 +25,39 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('input counts select one endpoint before sending the original body', async () => {
+  const signal = new AbortController().signal;
+  const sent = [];
+  const {client} = fixture({post(path, options) {
+    sent.push([path, options]);
+    return {asResponse:async () => Response.json({object:'response.input_tokens', input_tokens:0})};
+  }});
+  for (const [request, beta] of [[null,false], [[],false], [{},1], [{},'false']]) {
+    await assert.rejects(countResponseInputTokens(client, request, {beta}), TypeError);
+  }
+  assert.equal(await countResponseInputTokens(client, {}, {beta:true, signal}), 0);
+  assert.deepEqual(sent, [['/responses/input_tokens?beta=true', {body:{}, signal}]]);
+});
+
+test('input counts reject lossy integers and require the exact response envelope', async () => {
+  let raw;
+  const {client} = fixture({post(path) {
+    assert.equal(path, '/responses/input_tokens');
+    return {asResponse:async () => new Response(raw, {headers:{'content-type':'application/json'}})};
+  }});
+  const start = '{"object":"response.input_tokens","input_tokens":';
+  for (const token of ['true', 'null', '"68"', '-1', '9007199254740992', '68.0000000000000001',
+                       '1e-400', '67,"input\\u005ftokens":68']) {
+    raw = start + token + '}';
+    await assert.rejects(countResponseInputTokens(client, {}), TypeError);
+  }
+  for (raw of ['{}', '[]', '{"object":"response","input_tokens":0}', start + '0,"extra":null}']) {
+    await assert.rejects(countResponseInputTokens(client, {}), TypeError);
+  }
+  raw = start + '9007199254740991}';
+  assert.equal(await countResponseInputTokens(client, {}), Number.MAX_SAFE_INTEGER);
+});
 
 test('ChatKit read requires the original grant and an advertised status endpoint', async () => {
   const route = {method:'GET', path:'/v1/chatkit/sessions/{session_id}/status',
