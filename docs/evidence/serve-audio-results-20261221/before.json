@@ -1,0 +1,17 @@
+{
+  "sdk": "python-3.55.1",
+  "trace": [
+    "/v1/audio/speech",
+    "/v1/audio/translations",
+    "/v1/audio/transcriptions"
+  ],
+  "speech_truncated_tail_decoded": 115244,
+  "speech_wrong_event_decoded": 115244,
+  "translation_206_read": true,
+  "transcription_incomplete_stream_returned": [
+    "transcript.text.delta",
+    "transcript.text.segment",
+    "transcript.text.delta",
+    "transcript.text.segment"
+  ]
+}

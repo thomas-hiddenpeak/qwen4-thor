@@ -10,6 +10,10 @@ from urllib.parse import urlsplit
 
 import openai
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.serve_audio.client import read_audio
+from tools.serve_responses.write_client import single_write_client
+
 
 def fields(request):
     body = request.read()
@@ -50,8 +54,12 @@ def run(plan):
     with openai.OpenAI(base_url=plan['base'], api_key=plan['key'], http_client=transport, max_retries=0, timeout=90) as client:
         for request in plan['requests']:
             try:
-                value = client.audio.translations.create(file=('speech.wav',clip,'audio/wav'), **request)
+                body = dict(request, file=('speech.wav',clip,'audio/wav'))
+                reply = single_write_client(client).audio.translations.with_raw_response.create(**body)
+                checked = read_audio(reply, 'translations', body)
+                value = reply.parse()
                 exchanges[-1]['parsed'] = value if isinstance(value, str) else value.model_dump(mode='json',exclude_unset=True)
+                assert exchanges[-1]['parsed'] == checked
             except openai.APIStatusError as exc:
                 exchanges[-1]['error'] = dict(status=exc.status_code, code=exc.code)
     return dict(sdk=plan['sdk'], rows=exchanges)

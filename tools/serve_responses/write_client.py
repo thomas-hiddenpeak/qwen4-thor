@@ -375,6 +375,10 @@ def _read_object(result, *, signed_vector_zero=False):
 
 
 def _response_text(result, expected_media='application/json'):
+    return _response_bytes(result, expected_media).decode('utf-8')
+
+
+def _response_bytes(result, expected_media, *, allow_empty=False):
     wire = result.http_response
     h = wire.headers
     media = h.get('content-type', '')
@@ -389,10 +393,11 @@ def _response_text(result, expected_media='application/json'):
     if length is not None:
         value = length.strip(' \t')
         # The SDK transport, not the decoded content, sees compressed sizes.
-        if (not re.fullmatch('[0-9]+', value) or not value.lstrip('0')
-                or (all(v == 'identity' for v in coding) and value.lstrip('0') != str(len(wire.content)))):
+        size = value.lstrip('0') or '0'
+        if (not re.fullmatch('[0-9]+', value) or (size == '0' and not allow_empty)
+                or (all(v == 'identity' for v in coding) and size != str(len(wire.content)))):
             raise ValueError('Unexpected status response length')
-    return wire.content.decode('utf-8')
+    return wire.content
 
 
 def _parse_object(text, *, signed_vector_zero=False):

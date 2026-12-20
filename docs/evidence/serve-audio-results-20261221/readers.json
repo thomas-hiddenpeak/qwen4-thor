@@ -1,0 +1,356 @@
+{
+  "python-2.8.1": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_798d471d4079ee90a2f208cbe703fb17",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_798d471d4079ee90a2f208cbe703fb17",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_798d471d4079ee90a2f208cbe703fb17",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  },
+  "python-2.33.0": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_b904c470604ea815f6e29789755493a7",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_b904c470604ea815f6e29789755493a7",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_b904c470604ea815f6e29789755493a7",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  },
+  "python-3.42.1": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_bcfb60847d4adb907a1f69bdfcfdc1d5",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_bcfb60847d4adb907a1f69bdfcfdc1d5",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_bcfb60847d4adb907a1f69bdfcfdc1d5",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  },
+  "python-3.55.1": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_3c8c49f572421d250816094ea242ba4a",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_3c8c49f572421d250816094ea242ba4a",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_3c8c49f572421d250816094ea242ba4a",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  },
+  "node-6.34.0": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_447bcd752729a90aedfe23e7997cc20e",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_447bcd752729a90aedfe23e7997cc20e",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_447bcd752729a90aedfe23e7997cc20e",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  },
+  "node-7.47.0": {
+    "session": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_0cf17fc07e253b8438b71e67b3a4f349",
+        "/v1/audio/speech",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "cut": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_0cf17fc07e253b8438b71e67b3a4f349",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Incomplete audio event"
+    },
+    "mismatch": {
+      "paths": [
+        "/v1/agents/sessions",
+        "/v1/agents/sessions/agent_session_0cf17fc07e253b8438b71e67b3a4f349",
+        "/v1/audio/speech"
+      ],
+      "outcome": "Audio event mismatch"
+    },
+    "asr": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "ok"
+    },
+    "lost": {
+      "paths": [
+        "/v1/audio/transcriptions",
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Missing audio terminal"
+    },
+    "partial-asr": {
+      "paths": [
+        "/v1/audio/transcriptions"
+      ],
+      "outcome": "Unexpected status response"
+    },
+    "translation": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "ok"
+    },
+    "partial": {
+      "paths": [
+        "/v1/audio/translations"
+      ],
+      "outcome": "Unexpected status response"
+    }
+  }
+}

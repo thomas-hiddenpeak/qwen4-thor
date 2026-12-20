@@ -612,6 +612,11 @@ async function parseObject(wire, exactFields = integerFields, checkNumber) {
 
 // Shared by the SDK bridge (captured bytes) and direct application clients.
 export async function responseText(wire, expectedMedia = 'application/json', captured) {
+  const bytes = await responseBytes(wire, expectedMedia, captured);
+  return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+}
+
+export async function responseBytes(wire, expectedMedia, captured, allowEmpty = false) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
@@ -619,14 +624,14 @@ export async function responseText(wire, expectedMedia = 'application/json', cap
       media.split(';')[0].trim().toLowerCase() !== expectedMedia ||
       (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
       coding.some(v => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(v)) ||
-      (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) {
+      (length !== null && (!/^[0-9]+$/.test(length) || (!allowEmpty && !/[1-9]/.test(length))))) {
     if (!captured) await wire.body?.cancel().catch(() => {});
     throw new TypeError('Unexpected status response');
   }
   const bytes = captured ?? await wire.arrayBuffer();
   if (length !== null && coding.every(v => v === 'identity') &&
-      length.replace(/^0+/, '') !== String(bytes.byteLength)) throw new TypeError('Unexpected status response length');
-  return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+      (length.replace(/^0+/, '') || '0') !== String(bytes.byteLength)) throw new TypeError('Unexpected status response length');
+  return bytes;
 }
 
 export function parseResponseObject(text, exactFields = integerFields, checkNumber) {
