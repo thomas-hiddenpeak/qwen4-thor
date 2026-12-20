@@ -1,0 +1,109 @@
+{
+  "previous_commit": "124cb0a96ddfbea725f8b9ecec46ac72afb6997c",
+  "first_commit": "f2c72d0cce10a9ff2337cef5759febdfe6bc659a",
+  "results": {
+    "old": {
+      "test_refusal_never_authorizes_a_read_on_create_or_lookup": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "answer-create"
+        ],
+        "failed": [
+          "AssertionError: ResponseStreamProtocolError not raised"
+        ]
+      },
+      "test_pending_call_get_cannot_authorize_a_read_with_a_final_answer": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "call-get",
+          "answer-create"
+        ],
+        "failed": [
+          "AssertionError: ResponseStreamProtocolError not raised"
+        ]
+      },
+      "test_correct_number_after_a_refusal_cannot_prove_the_revision": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "answer-create",
+          "answer-get"
+        ],
+        "failed": [
+          "AssertionError: ValueError not raised"
+        ]
+      }
+    },
+    "new": {
+      "test_refusal_never_authorizes_a_read_on_create_or_lookup": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "call-lookup",
+          "call-lookup",
+          "answer-create"
+        ],
+        "failed": []
+      },
+      "test_pending_call_get_cannot_authorize_a_read_with_a_final_answer": {
+        "reads": 0,
+        "operations": [
+          "call-create",
+          "call-get"
+        ],
+        "failed": []
+      },
+      "test_correct_number_after_a_refusal_cannot_prove_the_revision": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "answer-create",
+          "answer-get",
+          "answer-get"
+        ],
+        "failed": []
+      }
+    },
+    "mixed_first": {
+      "test_refusal_never_authorizes_a_read_on_create_or_lookup": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "answer-create"
+        ],
+        "messages": [
+          "AssertionError: ResponseStreamProtocolError not raised"
+        ]
+      },
+      "test_pending_call_get_cannot_authorize_a_read_with_a_final_answer": {
+        "reads": 1,
+        "operations": [
+          "call-create",
+          "call-get",
+          "answer-create"
+        ],
+        "messages": [
+          "AssertionError: ResponseStreamProtocolError not raised"
+        ]
+      }
+    },
+    "mixed_final": {
+      "test_refusal_never_authorizes_a_read_on_create_or_lookup": {
+        "reads": 0,
+        "operations": [],
+        "messages": [
+          "ValueError: use the Responses reader from the same source checkout"
+        ]
+      },
+      "test_pending_call_get_cannot_authorize_a_read_with_a_final_answer": {
+        "reads": 0,
+        "operations": [],
+        "messages": [
+          "ValueError: use the Responses reader from the same source checkout"
+        ]
+      }
+    }
+  }
+}

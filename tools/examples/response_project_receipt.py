@@ -52,8 +52,16 @@ def _release_tool(model, record, sha256):
                                 additionalProperties=False))
 
 
+def _require_response_reader():
+    required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
+                "_refusal_marker")
+    if not all(callable(getattr(responses, name, None)) for name in required):
+        raise ValueError("use the Responses reader from the same source checkout")
+
+
 def prepare(directory, *, scope, model, record, sha256):
     """Persist both keys and the first body before starting a new operation."""
+    _require_response_reader()
     intent = _response_intent(_scope(scope), model, record, sha256, secrets.token_hex(16))
     _begin(directory, intent)
     return intent["call"]
@@ -95,6 +103,7 @@ def original(directory, *, scope):
 
 
 def _binding(intent, resource):
+    _require_response_reader()
     body = intent["call"]["body"]
     if (resource.get("store") is not True or resource.get("background") is not True
             or resource.get("metadata") != body["metadata"]
@@ -194,9 +203,7 @@ class ResponsesReleaseLookup:
 
     def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False):
         # Check the matching reader before starting any part of the lookup.
-        required = ("_response_api", "_message_phase", "_check_recovery_stream")
-        if not all(callable(getattr(responses, name, None)) for name in required):
-            raise ValueError("use the Responses reader from the same source checkout")
+        _require_response_reader()
         if type(beta) is not bool:
             raise ValueError("expected a boolean Responses beta selector")
         self._beta = beta
@@ -304,6 +311,7 @@ class ResponsesReleaseLookup:
                     or any(item["type"] != "message" or item["role"] != "assistant"
                            or item["status"] != "completed" or item.get("agent") is not None
                            for item in output)
+                    or any(responses._refusal_marker(part) for item in output for part in item["content"])
                     or any(item.get("phase") != "commentary" for item in output[:-1])
                     or output[-1].get("phase") not in (None, "final_answer")
                     or len(output[-1]["content"]) != 1
