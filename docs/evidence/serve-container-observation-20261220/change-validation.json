@@ -1,0 +1,28 @@
+{
+  "level": 1,
+  "scope": "Container visibility by collection only. Six SDKs on in-memory transports using recorded native pages and synthetic controls. No service, state or bundled client change.",
+  "inputs": {
+    "docs/evidence/serve-container-expiry-20261220/change-validation.json": "48e528b4817fe0d16efa817b1059ea678f2328f0c912c0dfe7dcd8b0e36a7258",
+    "docs/evidence/serve-container-expiry-20261220/tls.json": "45f314b014f531d9906ddbb0503690023fbbd6074e8de8b076ba00e440eb3aa7",
+    "docs/evidence/serve-upload-receipt-client-20261220/helpers.json": "f9ded4830913ed4b76f6bddcbbafb005978c635beb3ffb389717bfd253690db7",
+    "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4",
+    "src/server/containers.cpp": "d48be3e250f4d255d24cf2f557882b46ea43f4c4fdf84f35fcdb4611bdf519ff",
+    "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+    "tools/serve_responses/test_write_client.mjs": "b5d1bc56af55defa35c12871f54796148344c5b3f6e65a4d7db17a9ea29e4e6c",
+    "tools/serve_responses/test_write_client.py": "75316e9957e937d1aeb0a9fe52615b284e80ac50f758f4baf21f66886e7f3377",
+    "tools/serve_responses/write_client.d.mts": "3dd99beaa65ce82c5cabde86a5c54c40cf7ff9171b4d2875b65e93b99b6bfe37",
+    "tools/serve_responses/write_client.mjs": "ec8eddef92f65c038b6823a4a9f5bc00819927ce481b77d471933acaf757103d",
+    "tools/serve_responses/write_client.py": "4de32d14594547e97f45c8aa8d523a38e806386c2bbb34e18967eaaba088532b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-container-observation-20261220/README.md": "83d50315a02abc789b8d95d6769bd628b56757d8c0421e379a8dd8bc3040f9f8",
+    "docs/evidence/serve-container-observation-20261220/cases.py": "79efc240aea3c8ced09970a3937948ae9556b8d19ef14058296eafa26bb5b955",
+    "docs/evidence/serve-container-observation-20261220/helpers.json": "0f9c4c3ab3f1fd71d50110b12302ab8cca7bbe79a161f1cd19cb57b95a3f5338",
+    "docs/evidence/serve-container-observation-20261220/observed.json.gz": "423a35b53065c45c34e2148065744b9ef6bbca09b51e1ce10c68df8bf7d8f4f2",
+    "docs/evidence/serve-container-observation-20261220/probe.mjs": "34e97b5e90268bc77e9f7a401f8b232b3e0a28a7f0fc4647be44a57b2669d3ef",
+    "docs/evidence/serve-container-observation-20261220/probe.py": "d62bcc7abcd6db2ba1ed8df2e3b0be2edbd5a11255be35c2c90ff542e4f1e6c2",
+    "docs/evidence/serve-container-observation-20261220/types.mts": "6a1ba7899818b5b2f1b92afb686273236c8fd051f43ffdad1c1d6b1ded82245f",
+    "docs/evidence/serve-container-observation-20261220/verify.py": "78c57979a8fd7a173999d6b1003056c0a5bf299f4cc3f273d93d05f9f718069f"
+  },
+  "verify": "docs/evidence/serve-container-observation-20261220/verify.py"
+}

@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
+    read_container_visibility, read_container_visibility_async,
     read_vector_activity, read_vector_activity_async,
     recover_batch_write, recover_batch_write_async,
     recover_upload_write, recover_upload_write_async, single_write_client,
@@ -25,6 +26,49 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class ContainerVisibility(unittest.IsolatedAsyncioTestCase):
+    newer, older = ('cntr_' + char * 32 for char in 'ba')
+
+    @staticmethod
+    def page(key, more=False, created=10):
+        row = dict(object='container', name='duplicate', id=key, created_at=created,
+                   last_active_at=created, status='running')
+        return dict(object='list', data=[row], first_id=key, last_id=key, has_more=more)
+
+    async def test_only_collection_pages_and_exact_id(self):
+        first = self.page(self.newer, True)
+        last = self.page(self.older)
+        last['data'][0]['status'] = 'expired'
+        get = AsyncMock(side_effect=[response(first), response(last)])
+        result = await read_container_visibility_async(client(get=get)[0], self.older)
+        self.assertEqual(result, dict(id=self.older, state='expired', created_at=10, last_active_at=10))
+        self.assertEqual(get.await_count, 2)
+        for i, call in enumerate(get.await_args_list):
+            self.assertEqual(call.args, ('/containers',))
+            options = call.kwargs['options']
+            self.assertEqual(options['params'], dict(limit=100, order='desc',
+                                                     **({'after': self.newer} if i else {})))
+            self.assertFalse(options['follow_redirects'])
+            self.assertEqual(options['max_retries'], 0)
+        value = read_container_visibility(client(get=Mock(return_value=response(last)))[0], self.newer)
+        self.assertEqual(value, {'state': 'not_seen', 'id': self.newer})
+
+    def test_invalid_or_unfinished_scan_cannot_report_visibility(self):
+        for key in ('', None, self.newer + '/files', self.newer + '\n'):
+            with self.assertRaisesRegex(ValueError, 'original'):
+                read_container_visibility(None, key)
+        first = self.page(self.newer, True)
+        get = Mock(return_value=response(first))
+        with self.assertRaisesRegex(ValueError, 'budget'):
+            read_container_visibility(client(get=get)[0], self.older, max_pages=1)
+        self.assertEqual(get.call_count, 1)
+        for second in (self.page(self.newer, False, 9), self.page(self.older, False, 11),
+                       dict(self.page(self.older), last_id='')):
+            get = Mock(side_effect=[response(first), response(second)])
+            with self.assertRaises(ValueError):
+                read_container_visibility(client(get=get)[0], self.older)
 
 
 class VectorActivityRead(unittest.IsolatedAsyncioTestCase):

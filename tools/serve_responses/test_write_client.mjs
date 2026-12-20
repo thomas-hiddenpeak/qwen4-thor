@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readVectorActivity, recoverBatchWrite, recoverUploadWrite, singleWriteClient} from './write_client.mjs';
+import {readCancellationStatus, readContainerVisibility, readVectorActivity, recoverBatchWrite,
+        recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -22,6 +23,38 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('container observations check the original ID using only collection pages', async () => {
+  const [newer, older] = ['b', 'a'].map(ch => 'cntr_' + ch.repeat(32));
+  const page = (id, more=false, created=10) => ({
+    object:'list', first_id:id, last_id:id, has_more:more,
+    data:[{object:'container', id, name:'duplicate', created_at:created, last_active_at:created,
+      status:id === older ? 'expired' : 'running'}],
+  });
+  const signal = new AbortController().signal;
+  const run = (pages, options={}) => {
+    let index = 0;
+    const {client} = fixture({get(path, opts) {
+      assert.equal(path, '/containers');
+      assert.equal(opts.signal, signal);
+      assert.equal(opts.maxRetries, 0);
+      assert.equal(opts.fetchOptions.redirect, 'error');
+      assert.deepEqual(opts.query, {limit:100, order:'desc', ...(index ? {after:newer} : {})});
+      assert.ok(index < pages.length);
+      return {asResponse:async () => Response.json(pages[index++])};
+    }});
+    return readContainerVisibility(client, older, {signal, ...options});
+  };
+  const first = page(newer, true);
+  assert.deepEqual(await run([first, page(older)]),
+    {id:older, state:'expired', created_at:10, last_active_at:10});
+  assert.deepEqual(await run([page(newer)]), {id:older, state:'not_seen'});
+  await assert.rejects(run([first], {maxPages:1}), /budget/);
+  for (const value of [page(newer, false, 9), page(older, false, 11), {...page(older),last_id:''}])
+    await assert.rejects(run([first, value]), /container/i);
+  for (const bad of [null, '', older + '/files', older + '\n'])
+    await assert.rejects(readContainerVisibility(null, bad), /original/);
+});
 
 test('per-request options do not re-enable retries or redirect following', async () => {
   for (const method of ['post', 'PUT', 'PATCH', 'DELETE']) {
