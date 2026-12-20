@@ -38,7 +38,7 @@ class HistoryAssociation(unittest.TestCase):
 
         url = 'https://example.invalid/' + '图'*2722 + 'xx'
         self.assertEqual(len(url.encode()), 8192)
-        for source in (url, 'data:image/webp;base64,UklGRg==', 'YQ=='):
+        for source in (url, 'data:image/webp;base64,UklGRg==', 'UklGRg==', 'YQ=='):
             check.validate(request(dict(type='image_url', image_url=dict(url=source))))
         for source in ('a', 'YQ', 'AB==', 'data:image/jpeg;base64,', url+'1',
                        'https:///', 'https://user@example.invalid/path', 'https://x/a b'):
@@ -48,7 +48,7 @@ class HistoryAssociation(unittest.TestCase):
                 self.assertEqual(list(error.absolute_path), ['messages', 0, 'content', 0, 'image_url'])
                 self.assertFalse(routes['chat'].is_valid(body))
                 self.assertFalse(routes['preflight'].is_valid(dict(request=body)))
-        for source in ('https://example.invalid/1.png', 'data:image/webp;base64,UklGRg==', 'b'):
+        for source in ('https://example.invalid/1.png', 'data:image/webp;base64,UklGRg==', 'UklGRg==', 'b'):
             body = request(dict(video_frames=['YQ==', dict(url=source)]))
             error = next(check.iter_errors(body))
             self.assertEqual(list(error.absolute_path),
@@ -73,11 +73,13 @@ class HistoryAssociation(unittest.TestCase):
         video = dict(video_frames=['YQ==', 'Yg=='])
         body = dict(messages=[dict(role='user', content=[video])])
         vision.validate(body)
-        for times in ([0, 86400], [-0.0, 0.1], [1, 1.0000000000000002]):
+        for times in ([0, 86400], [-0.0, 0.1], [1, 1.0000000000000002],
+                      strict_json('[5e-324,86399.999999999999]')):
             video['video_timestamps'] = times
             vision.validate(body)
         for times in ([0, 1, 2], [1, 0], [0, -0.0], [1, 1], [False, 1], [1, float('nan')],
-                      strict_json('[1,1.00000000000000001]'), None):
+                      strict_json('[1,1.00000000000000001]'), strict_json('[1e-600,1]'),
+                      strict_json('[0,86400.000000000001]'), None):
             video['video_timestamps'] = times
             with self.subTest(times=times):
                 self.assertFalse(vision.is_valid(body))

@@ -6,6 +6,8 @@
 #include <cmath>
 #include <limits>
 
+#include "q4t/server/schema_decimal.h"
+
 namespace q4t::server {
 std::string VideoGroupTimestamp(double first_seconds, double last_seconds) {
   return std::format("<{:.1f} seconds>", (first_seconds + last_seconds) / 2);
@@ -22,6 +24,19 @@ Status VideoInputDetail(const io::Json& part, vision::ImageDetail* detail) {
   return {};
 }
 namespace {
+// A valid time just below the limit and an invalid time just above it can
+// round to the same double. Order frames by the actual render clock, but
+// check the original JSON when rounding can hide an out-of-range value.
+bool ValidFrameTime(const io::Json& value) {
+  if (!value.IsNumber() || !std::isfinite(value.number) ||
+      value.number < 0 || value.number > 86400)
+    return false;
+  if (value.number != 86400 || value.str.empty()) return true;
+  SchemaDecimal time, limit;
+  return SchemaDecimal::Parse(value.str, &time) &&
+         SchemaDecimal::Parse("86400", &limit) && time.Compare(limit) <= 0;
+}
+
 int Digit(unsigned char c) {
   if (c >= 'A' && c <= 'Z') return c - 'A';
   if (c >= 'a' && c <= 'z') return c - 'a' + 26;
@@ -44,9 +59,7 @@ Status VideoFrameTimes(const io::Json& part, size_t frames,
   for (size_t i = 0; i < frames; ++i) {
     if (values) {
       const auto& value = values->array[i];
-      if (!value.IsNumber() || !std::isfinite(value.number) ||
-          value.number < 0 || value.number > 86400 ||
-          value.number <= previous) {
+      if (!ValidFrameTime(value) || value.number <= previous) {
         *error_field += "[" + std::to_string(i) + "]";
         return Status::Fail(
             "video timestamps must increase within [0,86400] seconds");

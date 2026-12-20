@@ -11,7 +11,17 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选版本对应的提交验包。退到 [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) 时应用核对按 ID 追加的消息原件。再退到 [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) 时应用核对原消息形态和阶段。再退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
+| 回退 | 用所选提交验包。退到 [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) 时由应用核对[视频帧与原始秒数](#恢复-chat-视频消息)。更早版本见下表。 |
+
+| 退回的独立包 | 应用需补做的检查（累加） |
+|---|---|
+| [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) | 核对按 ID 追加的消息原件。 |
+| [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) | 核对原消息形态和阶段。 |
+| [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) | 核对会话追加的媒体来源。 |
+| [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) | 核对调用起始条件和结束状态。 |
+| [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) | 核对参数事件中的显式工具名称。 |
+| [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) | 另查检索声明和历史更新。 |
+| [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) | 核对 MCP 目录生效顺序、发现目标和同名策略。 |
 
 **移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
 发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
@@ -583,7 +593,7 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 
 ### 会话追加查回与原结果
 
-**按 ID 追加并保留了原件**　[当前独立包](evidence/serve-reference-message-lookup-20261220/README.md)支持 Python 的
+**按 ID 追加并保留了原件**　[消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)支持 Python 的
 `stored_message_items` 和 Node 的 `storedMessageItems`。向下方的查回函数传入同一租户此前可信读取的完整公开消息列表。
 每条消息必须唯一对应原请求中的一条 ID 引用。原件只在本地核对，不放进请求正文，不用待查回包充当原件。
 
@@ -750,13 +760,23 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 当前 [rev794 登记包](evidence/serve-combined-delivery-20261217/registration/README.md)已包含下列截至 `4a8a30dfd0f3` 的客户端改动。各分项保留当时的设备号。两项 Evals 创建的正常结果为 201，按原键查回时为 200。启用前确认服务声明和租户范围。已有 v2 程序状态时使用同批回退包。
 
+### 恢复 Chat 视频消息
+
+[新版独立包](evidence/serve-chat-media-fields-20261220/README.md)从原始消息页恢复分组、时间戳和缓存标记。保留原始 JSON，
+Python 读取时使用 `load_json(raw, exact_numbers=True)`，Node 使用 `parseJson(raw, { exactNumbers: true })`。
+先用普通浮点数解析可能抹掉越界的小数或把很小的时间读成零。恢复前检查以下条件。
+
+* 省略 `video_timestamps` 时按 24 帧每秒从零计时。显式 `null` 无效。提供时每帧一个秒数，原值介于 0 和 86400 之间，含两端。转成双精度后必须严格递增，非零值不能变成零。
+* 视频分段的 `detail` 可以省略或写 `auto`、`low`、`high`。单帧对象的 `detail` 只可省略或写 `auto`。帧用内联 PNG、JPEG 或静态 GIF。WebP 可作独立图片。
+* rev794 或回退到 `ecbbdb311` 的服务仍需在发送前由应用核对原值。退回独立包 `26bc9b6d47e6` 时，恢复前也要检查原值与帧类型。旧记录可以按原 ID 读取。若旧记录超限，保留原页并停止自动回填，勿覆盖原件或重复创建。
+
 ### 各次独立客户端验证
 
 [公开条目与输入分页](evidence/serve-response-media-views-20261218/README.md)允许消息图片地址明确隐藏，拒绝缺失或冲突来源。游标须对应首尾项，页内 ID 唯一。查询最多 100 条，追加回执最多 20 条且没有下一页。空页的两个游标为空串。已存 Chat 空页保留 null。配套使用本版 schema 与项目 Validator。设备 rev794 未变。
 
 [Responses 与会话输入](evidence/serve-response-media-sources-20261218/README.md)已修复 8 种图片或文件来源误收。五个请求入口的预检与原生会话写入一致。实机确认错误批次没有写入首项，图片地址默认隐藏，按引用读取的发行号与另一租户的 Chat 均为 794。rev794 仍需客户端在写入前核对来源。图片选 file_id 或 image_url，文件选 file_id、file_url 或 file_data 之一。重新使用已隐藏地址的记录时优先传所属 item_reference。
 
-[Chat 视觉输入与预检](evidence/serve-chat-visual-inputs-20261218/README.md)已在请求前核对图片和帧来源。图片与视频带缓存断点时须显式写出分段类型，文本仍可省略。已存消息的原始分段遵守同一约束。视频帧不能使用远程地址或 WebP data URI。配套使用同版 schema 和扩展校验器即可。实际解码、像素及网络策略仍由服务端检查。设备 rev794 不变。
+[Chat 视觉输入与预检](evidence/serve-chat-visual-inputs-20261218/README.md)已在请求前核对图片和帧来源。图片与视频带缓存断点时须显式写出分段类型，文本仍可省略。已存消息的原始分段遵守同一约束。视频帧不能使用远程地址或 WebP。配套使用同版 schema 和扩展校验器即可。实际解码、像素及网络策略仍由服务端检查。设备 rev794 不变。
 
 独立包 `4a8a30dfd0f3` 加强[会话追加回执核对](evidence/serve-recovered-item-identity-20261217/README.md)。Python 同步、异步和 Node 检查调用归属、隐式配对、附件、审批决定、工具结果及按查询公开的字段。46 组原生写入和查回一致，106 组变造全部拒绝，修复旧版 103 组误收。六版 SDK 最终包 1,920 次模拟查询通过。L1 通过。服务端需声明写入回执能力。设备 rev792 和回退包未变。
 

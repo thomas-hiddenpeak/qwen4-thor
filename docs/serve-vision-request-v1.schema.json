@@ -3069,7 +3069,7 @@
               {
                 "type": "string",
                 "minLength": 1,
-                "description": "Canonical padded standard base64 or exact PNG/JPEG data URL; no network URLs."
+                "description": "Supply a PNG, JPEG or static GIF frame as canonical padded Base64 or a matching data URI. Remote URLs and WebP frames are invalid."
               },
               {
                 "type": "object",
@@ -3077,7 +3077,7 @@
                   "url": {
                     "type": "string",
                     "minLength": 1,
-                    "description": "Canonical padded standard base64 or exact PNG/JPEG data URL; no network URLs."
+                    "description": "Supply a PNG, JPEG or static GIF frame as canonical padded Base64 or a matching data URI. Remote URLs and WebP frames are invalid."
                   },
                   "detail": {
                     "const": "auto"
@@ -3101,7 +3101,7 @@
             "minimum": 0,
             "maximum": 86400
           },
-          "description": "One strictly increasing seconds value per source frame. Omission means 24fps from zero."
+          "description": "One number per frame in [0, 86400] seconds before rounding. Values must increase strictly as doubles. Nonzero times must remain nonzero. Omit for 24 fps from zero."
         },
         "detail": {
           "enum": [

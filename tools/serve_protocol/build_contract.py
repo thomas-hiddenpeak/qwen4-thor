@@ -520,7 +520,7 @@ def file_part_limit(limit):
 def vision_schema():
     result = chat_schema()
     uri = dict(type="string", minLength=1,
-        description="Canonical padded standard base64 or exact PNG/JPEG data URL; no network URLs.")
+        description="Supply a PNG, JPEG or static GIF frame as canonical padded Base64 or a matching data URI. Remote URLs and WebP frames are invalid.")
     url = dict(oneOf=[uri, obj(dict(url=uri, detail=dict(const="auto")), ("url",))])
     image_uri = dict(type="string", minLength=1,
         description="PNG/JPEG/static GIF/WebP bytes in canonical base64 or a data URI, or credential-free HTTP(S) under deployment fetch policy.")
@@ -544,7 +544,7 @@ def vision_schema():
         video_frames=dict(type="array", minItems=2, maxItems=32, items=url),
         video_timestamps=dict(type="array", minItems=2, maxItems=32, uniqueItems=True,
             items=dict(type="number", minimum=0, maximum=86400),
-            description="One strictly increasing seconds value per source frame. Omission means 24fps from zero."),
+            description="One number per frame in [0, 86400] seconds before rounding. Values must increase strictly as doubles. Nonzero times must remain nonzero. Omit for 24 fps from zero."),
         detail=dict(enum=["auto", "low", "high"],
             description="auto/low preserve checkpoint video preprocessing; high requests at least 65536 pixels per frame within the existing aggregate media budget.")), ("video_frames",))
     result["$defs"]["videoPart"]["x-q4t-video-timeline"] = True
@@ -738,7 +738,7 @@ def semantics():
              "src/server/chat_contract.cpp", "src/server/chat_prompt.cpp",
              "src/server/chat_input.cpp", "src/server/chat_generation.cpp",
              "include/q4t/model/vision_positions.h", "include/q4t/vision/configuration.h"],
-         "Explicit media profile (acceptance separate): user only, closed image_url/video_frames/video_timestamps parts, auto detail only, canonical standard padded base64 or exact PNG/JPEG data URLs with matching headers. All item/frame source and geometry limits precede decoding. Video prompt has averaged pair timestamps and one t=1 block per temporal group. Nearest-even geometry matches the fixed reference; odd frames repeat the last frame. Shared host plan expands tokens before preflight/slot/output/client/TPM budgeting; processor reuses the geometry and verifies decoded size. Decoder owned C allocations including prefixes have a 256MiB quota, nonthrowing callbacks and cleanup before quota400 or actual bad_alloc503. Cancellation checks item/frame boundaries and before GPU, not preemption of a C decode/kernel. Attention limit is queried from current device default minus static shared and function dynamic maximum; unknown fails requested media startup. Policy values are exposed in configuration/discovery. These logical limits do not bound allocator internal realloc peaks or reserve whole-server physical RAM. GPU/HTTP acceptance is separate."),
+         "Direct Chat accepts image_url and video_frames only in user messages. Single images allow auto, low, high or original detail. Videos allow auto, low or high detail. Individual frames allow only auto detail and inline PNG, JPEG or static GIF as canonical padded Base64 or a matching data URI. If supplied, video_timestamps must be within [0,86400] seconds before rounding, with one value per frame, strictly increasing as doubles and no underflow to zero. All item/frame source and geometry limits precede decoding. Video prompt has averaged pair timestamps and one t=1 block per temporal group. Nearest-even geometry matches the fixed reference; odd frames repeat the last frame. Shared host plan expands tokens before preflight/slot/output/client/TPM budgeting; processor reuses the geometry and verifies decoded size. Decoder owned C allocations including prefixes have a 256MiB quota, nonthrowing callbacks and cleanup before quota400 or actual bad_alloc503. Cancellation checks item/frame boundaries and before GPU, not preemption of a C decode/kernel. Attention limit is queried from current device default minus static shared and function dynamic maximum; unknown fails requested media startup. Policy values are exposed in configuration/discovery. These logical limits do not bound allocator internal realloc peaks or reserve whole-server physical RAM. GPU/HTTP acceptance is separate."),
         ("runtime-memory-admission", ["src/runtime/system_memory.cpp",
              "src/server/memory_admission.cpp", "src/server/chat_memory.cpp",
              "src/server/chat_http.cpp", "src/server/chat_admission.cpp"],

@@ -2113,8 +2113,19 @@ def _stored_image(image, *, frame=False):
     for prefix, mime in (("iVBORw0KGgo", "png"), ("/9j/", "jpeg"),
                          ("R0lGOD", "gif"), ("UklGR", "webp")):
         if url.startswith(prefix):
+            require(not frame or mime != "webp", "invalid stored video frame format")
             return dict(result, url=f"data:image/{mime};base64,{url}")
     return result
+
+
+def video_frame_seconds(value):
+    """Check the original range, then use the native frame clock for ordering."""
+    require(type(value) in (int, float, Decimal) and
+            (not isinstance(value, Decimal) or value.is_finite()) and
+            0 <= value <= 86400, "invalid video timestamp")
+    seconds = float(value)
+    require(seconds != 0 or value == 0, "video timestamp underflows to zero")
+    return seconds
 
 
 def _cache_breakpoint(part):
@@ -2331,9 +2342,9 @@ def _stored_content(row):
                     require(isinstance(times, list) and len(times) == len(frames), "invalid frame count")
                     previous = -1
                     for t in times:
-                        require(type(t) in (int, float, Decimal) and 0 <= t <= 86400 and
-                                float(t) > previous, "invalid stored frame timestamp")
-                        previous = float(t)
+                        current = video_frame_seconds(t)
+                        require(current > previous, "invalid stored frame timestamp")
+                        previous = current
                 projected.extend(dict(type="image_url", image_url=_stored_image(frame, frame=True))
                                  for frame in frames)
                 if "prompt_cache_breakpoint" in part:

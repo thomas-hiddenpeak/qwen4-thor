@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: signed-zero
++ actual - expected
+... Skipped lines
+
+  [
+    {
+      content: [
+        {
+          type: 'video_frames',
+...
+          video_timestamps: [
++           0,
+-           -0,
+            1
+          ]
+        }
+      ],
+      role: 'user'
