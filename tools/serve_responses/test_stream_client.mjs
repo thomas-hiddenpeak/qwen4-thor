@@ -953,6 +953,39 @@ test('cancel an ambiguous event before reading a later chunk or advancing the cu
   assert.equal(cursor.terminal, false);
 });
 
+test('check data after a recovery end marker even if the SDK stops at that marker', async () => {
+  const done = 'event: message\r\ndata: [DONE]\r\n\r\n';
+  for (const tail of [done, 'data: {"type":"error"}\n\n', 'data: {}\n', 'event: error\n\n']) {
+    const raw = done + ': heartbeat\n\nretry: 10\n\n' + tail;
+    const response = new Response(raw, {headers:{'content-type':'text/event-stream'}});
+    let early = false;
+    const client = {responses: {retrieve() {
+      return {
+        responsePromise: Promise.resolve({response}),
+        asResponse:async () => response,
+        then(resolve, reject) {
+          this.responsePromise.then(async ({response}) => {
+            for await (const chunk of response.body) {
+              if (Buffer.from(chunk).includes('[DONE]')) {
+                early = true;
+                break;
+              }
+            }
+            throw new Error('Expected a protocol error before EOF');
+          }).then(resolve, reject);
+        },
+      };
+    }}};
+    const cursor = new ResponseStreamCursor('resp_bound', 1);
+    await assert.rejects(resumeStoredResponse(client, {
+      model:'q4t', background:true, stream:true, input:'test',
+    }, {cursor}), error => error instanceof ResponseStreamProtocolError && error.response_id === 'resp_bound');
+    assert.equal(early, false);
+    assert.equal(cursor.sequence_number, 1);
+    assert.equal(cursor.terminal, false);
+  }
+});
+
 test('recovery checks HTTP and duplicate members before parsing the SDK object', async () => {
   const source = { model: 'q4t', background: true, input: 'test' };
   const settings = { responseId: 'resp_bound' };

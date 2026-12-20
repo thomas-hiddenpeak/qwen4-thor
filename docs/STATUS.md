@@ -48,7 +48,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [批量向量和审核](SERVE_ACCESS.md#批量向量和审核结果)可用源码助手核对项数、向量索引、用量及审核结论。浮点向量保留负零。无逐条审核 ID 时不能独立证明顺序。
 * [Decisions](SERVE_ACCESS.md#用-decisions-复核项目登记记录)的源码助手按问题顺序核对答案。并列取首个最高项，拒答单列，选择仍须与原记录比对。
 * [多条提示补全](SERVE_ACCESS.md#核对多条提示的补全结果)可用源码助手核对 JSON 和流式结果、显式请求 ID、文字回显和用量边界。丢失回包后无原结果查回。
-* [语音合成、转录和翻译](SERVE_ACCESS.md#核对合成音频与转录结果)可在继续上传前核对回包。普通转录的分段须还原正文，双人时间允许重叠。无原结果查回，试听和模型质量限制保留。接着核对工具回填与类型化结果。
+* [语音合成、转录和翻译](SERVE_ACCESS.md#核对合成音频与转录结果)可在继续上传前核对回包。普通转录的分段须还原正文，双人时间允许重叠。无原结果查回，试听和模型质量限制保留。
 * [ChatKit 状态查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)和[会话防缓存](evidence/serve-chatkit-session-cache-20261220/README.md)已验源码。可选 nginx 前置需重新生成配置以免重复响应头。rev794 双包没有查询入口，取消回执丢失时保留未决操作。
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
@@ -57,7 +57,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
 * [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
-* [当前独立包](evidence/serve-chat-media-fields-20261220/README.md)核对 Chat 视频时间戳和帧来源。rev794 在提交前由应用核对原始数值。下次综合发行验证旧消息可读和越界拒绝。
+* [当前独立包](evidence/serve-response-stream-end-20261221/README.md)在 Responses 普通和 beta 恢复流读完后确认终态。原操作有异常时按原 ID 核对，不重新执行工具。接着检查回填类型与调用时的约束。
+* [视频帧检查](evidence/serve-chat-media-fields-20261220/README.md)核对 Chat 视频时间戳和帧来源。rev794 在提交前由应用核对原始数值。下次综合发行验证旧消息可读和越界拒绝。
 * [消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)可按原件核对会话中的消息引用，退回 `4215bc84acac` 时由应用复核。[旧回执](evidence/serve-message-append-history-20261220/README.md)按原键查回，保留原阶段、引用位置与 token 概率。
 * [媒体核对](evidence/serve-explicit-media-receipts-20261220/README.md)覆盖查回会话追加时的原始媒体来源。回退到 `9dde3349d3d3` 时由应用复核。[工具流读取器](evidence/serve-tool-lifecycle-20261220/README.md)分别检查直接调用和程序子调用的参数与状态。流内截断仍要核对工具结束事件。rev794 随包版本还需检查[显式工具名称](evidence/serve-tool-event-name-20261220/README.md)。
 * Responses [文件与网页检索](evidence/serve-search-declarations-20261220/README.md)在交接结果前核对声明和历史更新。回退时由应用核对。实际资料来源仍需服务端确认。

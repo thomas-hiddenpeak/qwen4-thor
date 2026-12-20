@@ -1,0 +1,94 @@
+{
+  "python-2.33.0": {
+    "version": "2.33.0",
+    "old": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792}
+    ],
+    "new": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792}
+    ]
+  },
+  "python-2.8.1": {
+    "version": "2.8.1",
+    "old": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792}
+    ],
+    "new": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792}
+    ]
+  },
+  "python-3.42.1": {
+    "version": "3.42.1",
+    "old": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792}
+    ],
+    "new": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792}
+    ]
+  },
+  "python-3.55.1": {
+    "version": "3.55.1",
+    "old": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792}
+    ],
+    "new": [
+      {"asynchronous": false, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": false, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": false, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": false, "first": "completed", "final_at_first": true, "methods": ["POST", "POST"], "reads": 1, "revision": 792},
+      {"asynchronous": true, "beta": true, "fault": true, "first": "lookup_invalid", "final_at_first": false, "methods": ["POST", "POST", "GET"], "reads": 1, "revision": 792}
+    ]
+  }
+}

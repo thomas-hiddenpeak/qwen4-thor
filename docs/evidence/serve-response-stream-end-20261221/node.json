@@ -1,0 +1,26 @@
+{
+  "6.34.0": [
+    "✔ structured answer with a late error requires a single GET, beta=false (722.279509ms)",
+    "✔ structured answer with a late error requires a single GET, beta=true (661.061693ms)",
+    "ℹ tests 2",
+    "ℹ suites 0",
+    "ℹ pass 2",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 2021.662529"
+  ],
+  "7.47.0": [
+    "✔ structured answer with a late error requires a single GET, beta=false (762.678568ms)",
+    "✔ structured answer with a late error requires a single GET, beta=true (768.827864ms)",
+    "ℹ tests 2",
+    "ℹ suites 0",
+    "ℹ pass 2",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 2210.944103"
+  ]
+}

@@ -4917,6 +4917,8 @@ function checkSearchNumbers(response, item, invalid, lossy) {
   results(item);
 }
 
+const recoveryDone = Symbol('recovery end marker');
+
 function checkEventRecord(record, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid recovery event', id); };
   let text, name;
@@ -4941,6 +4943,7 @@ function checkEventRecord(record, id) {
   const payload = data.join('\n');
   if (payload === '[DONE]') {
     if (name && name !== 'message') invalid();
+    return recoveryDone;
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
     checkSearchNumbers(obj.response, obj.item, invalid);
@@ -4957,11 +4960,11 @@ function checkEventRecord(record, id) {
 }
 
 // A failed event must not erase a valid prefix in the same network chunk.
-// Yield one record per pull without cloning or draining the rest of the body.
+// Yield one record per pull without cloning or buffering the rest of the body.
 function checkedEventBody(body, id) {
   const reader = body.getReader();
   async function* records() {
-    let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true;
+    let buffer = Buffer.alloc(4096), size = 0, afterCR = false, first = true, ended = false;
     for (;;) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -4991,7 +4994,12 @@ function checkedEventBody(body, id) {
           const record = buffer.subarray(0, size);
           size = 0;
           const checked = checkEventRecord(record, id);
-          if (checked !== null) yield checked;
+          if (checked === null) continue;
+          if (ended) throw new ResponseStreamProtocolError('Event after SSE end marker', id);
+          // Keep the optional marker out of the SDK. It may stop consuming
+          // immediately, before later errors or a transport failure surface.
+          if (checked === recoveryDone) ended = true;
+          else yield checked;
         }
       }
     }

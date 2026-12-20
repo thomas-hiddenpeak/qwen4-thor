@@ -875,6 +875,22 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'Oversized'):
                 list(reader.feed(b'x'))
 
+    def test_recovery_marker_does_not_end_the_sdk_before_http_eof(self):
+        from tools.serve_responses.stream_client import _RecoveryRecords
+        done = b'event: message\r\ndata: [DONE]\r\n\r\n'
+        beat = b': heartbeat\n\nretry: 10\n\n'
+        data = b'data: {"type":"error","message":"late"}\n\n'
+        for tail in (done, data, data[:-1], b'event: error\n\n', b'data: not-json\n\n'):
+            records = _RecoveryRecords('resp_a')
+            for byte in done + beat:
+                self.assertEqual(list(records.feed(bytes([byte]))), [])
+            with self.assertRaises(ResponseStreamProtocolError):
+                list(records.feed(tail))
+                records.finish()
+        records = _RecoveryRecords('resp_a')
+        self.assertEqual(list(records.feed(done + beat + b': pong\r')), [])
+        records.finish()
+
     def test_check_response_before_sdk_parsing(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         from unittest.mock import Mock

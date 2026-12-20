@@ -105,6 +105,21 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('structured answer with a late error requires a single GET, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onAnswer = data => data.join('') + 'data: [DONE]\n\n: ping\n\n' +
+      'event: error\ndata: {"type":"error","message":"private note"}\n\n';
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    const saved = readFileSync(join(f.directory, 'result'));
+    const proof = await f.job().resume(f);
+    assert.equal(proof.publication_revision, 792);
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(readFileSync(join(f.directory, 'result')), saved);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('missing first terminal output preserves the original lookup key, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'cancelled', completed_at: null, output: null });

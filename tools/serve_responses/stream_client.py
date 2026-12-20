@@ -5658,6 +5658,7 @@ def _recovery_headers(wire, rid, expected):
 # budget. Limit each event independently, including an unterminated event.
 _RECOVERY_EVENT_BYTES = 96 << 20
 _SSE_NEWLINE = re.compile(rb'\r\n?|\n')
+_RECOVERY_DONE = object()
 
 
 def _check_event_record(record, rid, searches=None):
@@ -5686,6 +5687,7 @@ def _check_event_record(record, rid, searches=None):
     if payload == '[DONE]':
         if name not in (None, '', 'message'):
             raise invalid
+        return _RECOVERY_DONE
     else:
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
         _check_wire_searches(obj.get('response'), rid, searches)
@@ -5713,6 +5715,7 @@ class _RecoveryRecords:
         self.buffer = bytearray()
         self.after_cr = False
         self.first = True
+        self.ended = False
 
     def feed(self, chunk):
         if not chunk:
@@ -5735,7 +5738,15 @@ class _RecoveryRecords:
             if complete:
                 record, self.buffer = self.buffer, bytearray()
                 checked = _check_event_record(record, self.rid, self.searches)
-                if checked is not None:
+                if checked is None:
+                    continue
+                if self.ended:
+                    raise ResponseStreamProtocolError('Event after SSE end marker', self.rid)
+                if checked is _RECOVERY_DONE:
+                    # SDKs may stop reading at [DONE]. Keep pulling through EOF
+                    # so an error cannot be mistaken for a clean terminal.
+                    self.ended = True
+                else:
                     yield checked
         if len(self.buffer) + len(chunk) - pos > _RECOVERY_EVENT_BYTES:
             raise ResponseStreamProtocolError('Oversized recovery event', self.rid)

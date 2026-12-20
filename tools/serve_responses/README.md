@@ -49,6 +49,13 @@ checks the HTTP status and representation. It rejects duplicate JSON members
 and checks SSE headers before consuming events. On failure keep the last
 verified cursor and reconcile the original operation before any new write.
 
+The [recovery stream reader](../../docs/evidence/serve-response-stream-end-20261221/README.md) handles one
+optional `data: [DONE]` after the Responses terminal event. It reads to
+HTTP body completion before confirming the terminal. A second marker, late
+data or an interrupted transport leaves the result unconfirmed. Finish the
+body at the upstream service, and apply an application deadline if it can
+keep sending heartbeats. Pre-decoded iterators cannot check raw trailers.
+
 After a lost vector search reply, pass the saved path to `read_vector_activity`,
 `read_vector_activity_async` or `readVectorActivity`. Store timestamps cannot
 identify the search. Use the [updated helper](../../docs/SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)

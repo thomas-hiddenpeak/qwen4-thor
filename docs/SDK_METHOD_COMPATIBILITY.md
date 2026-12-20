@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) 时由应用核对[视频帧与原始秒数](#恢复-chat-视频消息)。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) 时由应用检查 Responses 结束标记后的原始字节及传输结果。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) | 核对[视频帧与原始秒数](#恢复-chat-视频消息)。 |
 | [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) | 核对按 ID 追加的消息原件。 |
 | [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) | 核对原消息形态和阶段。 |
 | [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) | 核对会话追加的媒体来源。 |
@@ -57,7 +58,10 @@ Node 续接前拒绝带 `status` 的自定义调用与结果。旧 HTTP 存档�
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，
 包括 UTF-8、重复成员、事件名与类型、序号和完整分隔符。单条事件规范化后上限为 96 MiB。
-只在流开头接受一个 BOM。完整的尾部心跳和重试控制行可以直接结束。请勿给 `[DONE]` 加上错误事件名。
+只在流开头接受一个 BOM。完整的尾部心跳和重试控制行可以直接结束。[当前独立包](evidence/serve-response-stream-end-20261221/README.md)
+在正常读完 HTTP 正文后才确认终态。原生 Responses 只需终态事件，兼容最后附带一次 `data: [DONE]`。
+此后可以有心跳和控制行。若又出现数据、结束标记、残缺帧或断线，不能按成功处理。接入层需及时结束响应正文。
+若前置持续发送心跳，应用还应设置整个操作的时限。仅靠单次读取超时可能持续等待。
 失败时保留原操作、ID 和最后确认的游标，不要重发写入或执行未经核验的工具。
 已读输出片段要等最终快照核验后才能推进公开游标。只提供解码后对象的适配器无法检查原文。
 两轮项目资料查询使用同一提交的示例和读取器。首轮 HTTP 响应不合规时不执行工具。
@@ -804,7 +808,7 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 ### 恢复 Chat 视频消息
 
-[新版独立包](evidence/serve-chat-media-fields-20261220/README.md)从原始消息页恢复分组、时间戳和缓存标记。保留原始 JSON，
+[视频帧检查](evidence/serve-chat-media-fields-20261220/README.md)从原始消息页恢复分组、时间戳和缓存标记。保留原始 JSON，
 Python 读取时使用 `load_json(raw, exact_numbers=True)`，Node 使用 `parseJson(raw, { exactNumbers: true })`。
 先用普通浮点数解析可能抹掉越界的小数或把很小的时间读成零。恢复前检查以下条件。
 
