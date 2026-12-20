@@ -148,6 +148,44 @@ class ChatReleaseTests(unittest.TestCase):
         self.read.assert_called_once()
         self.assertEqual([name for name, _ in self.client.calls], ["tool-first", "answer-first", "answer-lookup"])
 
+    def test_matching_revision_in_refused_answer_cannot_close_lookup(self):
+        wire = json.loads(self.client.wire["answer-first"])
+        wire["choices"][0]["message"]["refusal"] = "declined"
+        self.client.wire["answer-first"] = json.dumps(wire)
+        with self.assertRaisesRegex(ValueError, "lookup refused"):
+            self.job().start(capabilities=self.caps)
+        history = (self.root / "answer-history").read_bytes()
+        with self.assertRaisesRegex(lookup.UnresolvedRead, "answer changed"):
+            self.job().resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual(history, (self.root / "answer-history").read_bytes())
+        self.read.assert_called_once()
+
+    def test_answer_lookup_checks_even_an_empty_refusal(self):
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        wire = json.loads(self.client.wire["answer-lookup"])
+        wire["choices"][0]["message"]["refusal"] = ""
+        self.client.wire["answer-lookup"] = json.dumps(wire)
+        for _ in range(2):
+            with self.assertRaisesRegex(ValueError, "lookup refused"):
+                self.job().resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.assertEqual([name for name, _ in self.client.calls],
+                         ["tool-first", "answer-first", "answer-lookup", "answer-lookup"])
+        self.read.assert_called_once()
+
+    def test_null_refusal_allows_confirming_the_revision(self):
+        wire = json.loads(self.client.wire["answer-first"])
+        wire["choices"][0]["message"]["refusal"] = None
+        self.client.wire["answer-first"] = json.dumps(wire)
+        proof = self.job().start(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.job().resume(capabilities=self.caps), proof)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 2)
+
     def test_check_local_proof_against_claim_source_and_first_answer(self):
         proof = self.job().start(capabilities=self.caps)
         path = self.root / "final"

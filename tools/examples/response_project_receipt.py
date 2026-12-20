@@ -764,9 +764,12 @@ class ChatReleaseLookup:
             history.restore()
             answer = send(saved["body"], key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
+            refused = answer.message.get("refusal") is not None
             accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
-                        and answer.message.get("content") == str(revision))
+                        and not refused and answer.message.get("content") == str(revision))
             history.observe(answer, accepted)
+            if refused:
+                raise ValueError("Chat release lookup refused")
             if not accepted:
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(answer.id, binding, saved["source"])
