@@ -2494,7 +2494,19 @@ def _stored_turn_inputs(request, count):
         require(isinstance(msg, dict), "invalid stored Chat input")
         if msg.get("name") is None:
             msg.pop("name", None)
-        content = msg.setdefault("content", None)
+        # Storage writes null for permitted omissions. Check the original
+        # presence first, while a missing legacy result is distinguishable.
+        if "content" not in msg:
+            calls = msg.get("tool_calls")
+            require(msg.get("role") == "assistant" and (
+                isinstance(calls, list) and calls or
+                isinstance(msg.get("function_call"), dict) or
+                isinstance(msg.get("refusal"), str) or isinstance(msg.get("audio"), dict)),
+                "missing stored Chat input content")
+            msg["content"] = None
+        content = msg["content"]
+        require(content is not None or msg.get("role") in ("assistant", "function"),
+                "unexpected null stored Chat input content")
         if msg.get("role") == "assistant" and isinstance(content, list):
             parts = [v["refusal"] for v in content if isinstance(v, dict) and
                      v.get("type") == "refusal" and isinstance(v.get("refusal"), str)]

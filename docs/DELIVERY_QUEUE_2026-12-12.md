@@ -78,7 +78,8 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-implicit-targets-20261220/README.md) `2f7e96524458` 查回追加结果时，会在自动匹配前检查此前的调用键与父程序。
+**当前独立客户端**　[新包](evidence/serve-chat-stored-presence-20261220/README.md) `5bad7f73ba83` 在整轮恢复前区分原请求的必填正文缺失和显式空值。已登记 rev794 仍须使用唯一完成 ID。
+回退到 [`2f7e96524458`](evidence/serve-implicit-targets-20261220/README.md) 时应用先核实原始正文。该版查回追加结果时，会在自动匹配前检查此前的调用键与父程序。
 回退到 [`cc4162a9b158`](evidence/serve-call-history-20261220/README.md) 时由应用核对追加页内的歧义。该版核对新动作与可见历史的调用 ID。
 回退到 [`0665e2462fe0`](evidence/serve-structured-dispatch-20261220/README.md) 时应用自行核对跨轮调用键。该版仍检查结构化终态、待处理动作和其他输出。
 回退到 [`7de5ebd670d9`](evidence/serve-compact-replay-20261220/README.md) 时应用自行核对整批输出。以上各版均在 Node 续接前拒绝带内部状态的自定义调用和结果。

@@ -100,6 +100,27 @@ test('storedTurn checks the detail identity before delivering any messages', asy
   }
 });
 
+test('storedTurn distinguishes missing original content from explicit null before GET', async () => {
+  let calls = 0;
+  const api = new ChatClient(OpenAI, { baseURL: 'https://q4t.invalid/v1', apiKey: 'fixture',
+    fetchImpl: async () => { calls++; throw new Error('unexpected GET'); } });
+  const legacy = { role: 'assistant', function_call: { name: 'read', arguments: '{}' } };
+  const bodies = [{}, { reasoning: 'r' }, { reasoning_content: 'r', refusal: null },
+    { tool_calls: [], audio: null, function_call: null }, { tool_calls: null }]
+    .map(fields => [{ role: 'assistant', ...fields }]);
+  bodies.push([legacy, { role: 'function', name: 'read' }]);
+  for (const role of ['user', 'system', 'developer', 'tool']) {
+    bodies.push([{ role }], [{ role, content: null }]);
+  }
+  for (const messages of bodies) {
+    const original = structuredClone(messages);
+    await assert.rejects(api.storedTurn(ID, { ...request(false), store: true, messages },
+      { expectedHistoryId: 'a'.repeat(32) }), /stored Chat input content/);
+    assert.deepEqual(messages, original);
+  }
+  assert.equal(calls, 0);
+});
+
 test('storedTurn checks input identity and exact arguments before returning the answer', async () => {
   const { id, pages, source } = storedTrace();
   const input = { ...request(true), request_id: id, store: true };

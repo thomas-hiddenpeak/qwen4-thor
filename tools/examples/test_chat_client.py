@@ -173,6 +173,38 @@ class StoredChatRecovery(unittest.TestCase):
                     agent.stored_turn(cid, body, **options)
             send.assert_not_called()
 
+    def test_missing_input_content_is_not_an_explicit_null_result(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        legacy = dict(role="assistant", function_call=dict(name="read", arguments="{}"))
+        bodies = [[dict(role="assistant", **fields)] for fields in (
+            {}, dict(reasoning="r"), dict(reasoning_content="r", refusal=None),
+            dict(tool_calls=[], audio=None, function_call=None), dict(tool_calls=None))]
+        bodies.append([legacy, dict(role="function", name="read")])
+        with patch.object(api, "_open") as send:
+            for messages in bodies:
+                source = deepcopy(messages)
+                request = dict(store=True, model="qwen3.8-flash-next", messages=messages)
+                with self.subTest(messages=messages), self.assertRaisesRegex(
+                        client.ProtocolError, "missing stored Chat input content"):
+                    api.stored_turn("chat-1", request, expected_history_id="a"*32)
+                self.assertEqual(messages, source)
+                messages[-1]["content"] = None
+                self.assertEqual(client._stored_turn_inputs(request, None)[-1]["content"], None)
+            for role in ("user", "system", "developer", "tool"):
+                for message in (dict(role=role), dict(role=role, content=None)):
+                    with self.assertRaisesRegex(client.ProtocolError, "input content"):
+                        api.stored_turn("chat-1", dict(request, messages=[message]))
+            send.assert_not_called()
+
+    def test_assistant_payload_allows_omitting_content_on_recovery(self):
+        for fields in (dict(refusal=""), dict(refusal="declined"), dict(audio=dict(id="audio_r")),
+                       dict(tool_calls=[CALL]), dict(tool_calls=[CALL["function"]]),
+                       dict(function_call=CALL["function"], tool_calls=[])):
+            source = dict(role="assistant", **fields)
+            projected, = client._stored_turn_inputs(dict(messages=[source]), 1)
+            self.assertIsNone(projected["content"])
+            self.assertNotIn("content", source)
+
     def test_stored_turn_checks_the_original_input_before_returning_tools(self):
         cid, pages, original = self.capture()
         agent = client.ChatClient("https://q4t.invalid/v1")

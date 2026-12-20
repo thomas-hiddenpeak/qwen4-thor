@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `2f7e96524458` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+当前独立包 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 在恢复已存 Chat 时核对原请求是否允许省略正文。
+该包支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
 解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
@@ -539,6 +540,8 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。4 版 Python SDK 使用 `with_raw_response.create` 取响应头，2 版 Node SDK 使用独立客户端。七个读取端合计 70 次离线 HTTP 回放。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
 
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。61 项 L1 回归及四版 SDK 共 272 组模拟传输通过，含取消、超时和旧标识。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
+
+[新版整轮读取](evidence/serve-chat-stored-presence-20261220/README.md)保留助手带调用、拒答字符串或音频引用时合法省略正文的行为。仅有推理或空工具列表时需保留 `content` 字段，可以显式传 null。旧式函数结果同样需要这一字段。回退到 `2f7e96524458` 时应用需先核实原请求的字段是否齐全。
 
 独立包 `467bd399f2b6` 在恢复整轮 Chat 时[核对调用方保存的原始输入](evidence/serve-stored-turn-inputs-20261217/README.md)。首次读取前发生同名重建时，能识别不同的提问、工具调用及结果。当原请求带 `messages` 或 `prompt` 时，客户端自动校验条数和逐条内容。输入相同的两次生成仍需用已保存的历史标识区分。组合读取依赖新版服务。已登记 rev794 保持停止，继续使用唯一完成 ID。
 
