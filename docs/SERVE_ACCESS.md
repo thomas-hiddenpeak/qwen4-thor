@@ -310,29 +310,40 @@ Responses生成也接受此字段，以保持计数与生成同源。
 原始持久历史不删除；截断、无法缩短或认证失败均返回具体错误，
 无可压缩项不编造模型用量。入口原生支持这两种模式，无需外部网关。
 
-Python 客户端压缩历史后，可用同一客户身份把整个窗口传给下一次
-Responses 调用。下面的函数使用既有的 OpenAI 客户端和完整对话历史。
+### 压缩后继续工具回合
+
+用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。请取同一提交的
+[压缩读取器](../tools/serve_responses/compact_client.py)和[程序工具类型](../tools/serve_responses/program_client.py)，
+放在同一目录。rev794 主备包自带的是旧版。八文件 Chat 和 Responses 独立包不含这两个模块。
+下面的示例另用源码[单次写入助手](../tools/serve_responses/write_client.py)，每次写操作各建一个副本。
 
 ```python
-def continue_from_compact_window(client, model, history, next_question):
-    raw = client.responses.with_raw_response.compact(model=model, input=history)
-    window = raw.http_response.json()
-    return client.responses.create(
+from tools.serve_responses.compact_client import CompactWindow
+from tools.serve_responses.write_client import single_write_client
+
+def continue_from_compact_window(client, model, history, next_question, beta=False):
+    target = "/responses/compact" + ("?beta=true" if beta else "")
+    data = single_write_client(client).post(
+        target, cast_to=object, body={"model": model, "input": history}
+    )
+    window = CompactWindow.model_validate(data, strict=True)
+    return single_write_client(client).responses.create(
         model=model,
-        input=[*window["output"], {"role": "user", "content": next_question}],
+        input=[*window.to_dict()["output"], {"role": "user", "content": next_question}],
     )
 ```
 
-官方 Python SDK 2.33.0 和 3.55.1 的内置严格返回类型遇到窗口中保留的
-用户消息会报类型错误。上述函数直接读取 HTTP JSON，保留消息 ID、文件和
-已处理的工具决定。需要逐字段类型校验的客户端可使用仓库里的
-[CompactWindow 类型](../tools/serve_responses/compact_client.py)，通过
-`client.post("/responses/compact", cast_to=CompactWindow, body=...)`
-读取，并将 `window.to_dict()["output"]` 用于后续请求。
+`beta` 在这里仅选择压缩入口。下一轮使用标准 Responses。不要用 SDK 的默认解码代替
+`model_validate(..., strict=True)`。原生严格返回类型在部分 SDK 上无法表示保留的输入。
+[新版两文件](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
+[原生自定义工具历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/976)可能因规范化状态字段被服务拒绝。此时先保持原上下文。
+窗口遭拒时保留原始上下文和上次已确认的结果，不执行或补发工具。发生断线时，压缩请求没有按键查回能力，
+见[丢失响应后的选择](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。
+
 [双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
 和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
 
-从 SDK 2.8.1 的客户端也可以用上面的 `client.post` 调用读取压缩窗口。
+Python SDK 2.8.1 也可以用上面的通用 POST 读取压缩窗口。
 读取器会保留历史 MCP 错误的原始表示，包括字符串和结构化对象。
 两种历史格式及文件、图像窗口已在四个 SDK 版本核对。[版本与回放记录](evidence/serve-program-sdk-reader-20261127/packaged-readers.json)
 

@@ -32,9 +32,23 @@ class StoredMcpCall(McpCall):
     error: str | StructuredError | None = None
 
 
+class RetainedImage(responses.ResponseInputImage):
+    # Older SDKs lack the original-detail option already used by the server.
+    detail: Literal["low", "high", "auto", "original"]
+
+
+_InputPart = Annotated[
+    responses.ResponseInputText | RetainedImage | responses.ResponseInputFile,
+    Field(discriminator="type"),
+]
+
+
 class RetainedMessage(ResponseInputMessageItem):
     """An input message retained as an identified resource in a compact window."""
 
+    type: Literal["message"]
+    role: Literal["user", "system", "developer", "assistant"]
+    content: list[_InputPart]
     status: Literal["in_progress", "completed", "incomplete"] = ...
 
 
@@ -46,28 +60,6 @@ else:
         type: Literal["compaction"]
         encrypted_content: str
         created_by: str | None = None
-
-
-if hasattr(responses, "CompactedResponse"):
-    class CompactWindow(responses.CompactedResponse):
-        """The compact resource can contain both retained inputs and outputs."""
-
-        output: list[RetainedMessage | StoredMcpCall | ResponseOutputItem]
-else:
-    class ApprovalDecision(BaseModel):
-        id: str
-        type: Literal["mcp_approval_response"]
-        approval_request_id: str
-        approve: bool
-        reason: str | None = None
-
-    class CompactWindow(BaseModel):
-        id: str
-        object: Literal["response.compaction"]
-        created_at: int
-        output: list[RetainedMessage | StoredMcpCall | CompactionItem |
-                     ApprovalDecision | ResponseOutputItem]
-        usage: ResponseUsage
 
 
 if hasattr(responses, "ResponseCompactionCompactingEvent"):
@@ -170,18 +162,18 @@ def _program_reader():
     # A compaction-only installation can distribute this module by itself.
     # In a combined installation reuse the co-located, typed program reader.
     sibling = Path(__file__).with_name("program_client.py")
-    if not sibling.is_file():
-        return responses.Response
+    if hasattr(response_output_item, "ProgramOutput") or not sibling.is_file():
+        return responses.Response, responses.ResponseItem
     if __package__:
-        from .program_client import ProgramResponse
-        return ProgramResponse
+        from .program_client import ProgramResponse, ProgramResponseItem
+        return ProgramResponse, ProgramResponseItem
     spec = spec_from_file_location("_q4t_program_client", sibling)
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module.ProgramResponse
+    return module.ProgramResponse, module.ProgramResponseItem
 
 
-_program = responses.Response if hasattr(response_output_item, "ProgramOutput") else _program_reader()
+_program, _history = _program_reader()
 _retained_items = {get_args(model.model_fields["type"].annotation)[0]: model for model in _items}
 if _program is not responses.Response:
     _program_union = get_args(_program.model_fields["output"].annotation)[0]
@@ -189,6 +181,164 @@ if _program is not responses.Response:
         _retained_items[get_args(_model.model_fields["type"].annotation)[0]] = _model
 _retained_items["mcp_call"] = StoredMcpCall
 _RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discriminator="type")]
+
+
+# Standalone compaction returns an input window. A retained media result
+# keeps its entire call span. Do not add these input types to SSE events.
+_window = _retained_items.copy()
+_functions = {"function_call", "custom_tool_call"}
+_results = {"function_call_output", "custom_tool_call_output"}
+_search = {"tool_search_call", "tool_search_output"}
+_client_calls = {"apply_patch_call", "shell_call"}
+_invocations = _functions | _client_calls | {"program"}
+_bound_types = _invocations | {kind + "_output" for kind in _invocations}
+for _model in get_args(get_args(_history)[0]):
+    _tag = get_args(_model.model_fields["type"].annotation)[0]
+    if _tag in _functions | _results:
+        # SDK input parameters may omit status and identifiers, but q4t
+        # canonicalizes these fields before constructing the public window.
+        _extra_fields = {"output": (str | list[_InputPart], ...)} if _tag in _results else {}
+        _window[_tag] = create_model(
+            _model.__name__, __base__=_model, id=(str, ...), call_id=(str, ...),
+            status=(Literal["in_progress", "completed", "incomplete"], ...), **_extra_fields)
+    elif _tag in ("program", "program_output", "tool_search_call", "tool_search_output"):
+        _window[_tag] = _model
+
+if "status" not in _window["shell_call_output"].model_fields:
+    _window["shell_call_output"] = create_model(
+        "ResponseFunctionShellToolCallOutput", __base__=_window["shell_call_output"],
+        status=(Literal["in_progress", "completed", "incomplete"], ...))
+
+if "additional_tools" not in _window:
+    class AdditionalTools(BaseModel):
+        type: Literal["additional_tools"]
+        id: str
+        role: Literal["developer"]
+        tools: _program.model_fields["tools"].annotation
+
+    _window["additional_tools"] = AdditionalTools
+else:
+    # A compact window is re-submitted as input. The SDK output model
+    # allows more roles than the input contract for tool announcements.
+    _window["additional_tools"] = create_model(
+        "AdditionalTools", __base__=_window["additional_tools"], role=(Literal["developer"], ...))
+
+if "mcp_approval_response" not in _window:
+    class ApprovalDecision(BaseModel):
+        id: str
+        type: Literal["mcp_approval_response"]
+        approval_request_id: str
+        approve: bool
+        reason: str | None = None
+
+    _window["mcp_approval_response"] = ApprovalDecision
+
+_WindowItem = Annotated[Union[tuple(_window.values())], Field(discriminator="type")]
+
+
+def _check_discovery(items):
+    # Mirror ResolveResponsesToolHistory. Completed server searches consume
+    # terminal results in order. Progress consumes neither kind of search.
+    seen, pending, completed = set(), set(), set()
+    server_count = 0
+    for item in items:
+        if item.type not in _search:
+            continue
+        if item.execution == "server":
+            if item.call_id is not None:
+                raise ValueError("Server search cannot carry a call ID")
+            if item.type == "tool_search_call":
+                if item.status == "completed":
+                    server_count += 1
+            elif not server_count:
+                raise ValueError("Unexpected server search output")
+            elif item.status != "in_progress":
+                server_count -= 1
+        elif item.type == "tool_search_call":
+            if not item.call_id or len(item.call_id.encode()) > 256 or item.call_id in seen:
+                raise ValueError("Invalid client search call ID")
+            seen.add(item.call_id)
+            if item.status == "completed":
+                pending.add(item.call_id)
+                completed.add(item.call_id)
+        elif item.call_id not in pending:
+            raise ValueError("Unexpected client search output")
+        elif item.status != "in_progress":
+            pending.remove(item.call_id)
+    if server_count or pending:
+        raise ValueError("Missing compact search output")
+    return completed
+
+
+def _program_parent(item, active):
+    caller = getattr(item, "caller", None)
+    if caller is None:
+        return None
+    fields = caller.to_dict() if isinstance(caller, BaseModel) else caller
+    if not isinstance(fields, dict):
+        raise ValueError("Invalid compact tool caller")
+    if fields == {"type": "direct"}:
+        return None
+    parent = fields.get("caller_id")
+    if (not isinstance(parent, str) or fields != {"type": "program", "caller_id": parent}
+            or parent not in active):
+        raise ValueError("Invalid compact program parent")
+    if item.type in _invocations and item.status != "completed":
+        raise ValueError("Unfinished compact program child")
+    return parent
+
+
+def _check_selector(item, call):
+    for field in ("name", "namespace"):
+        selected = getattr(item, field, None)
+        if selected is not None and selected != (getattr(call, field, None) or ""):
+            raise ValueError("Mismatched compact tool result selector")
+
+
+class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
+    """Preserve identified input items and generated output in their original order."""
+
+    id: str
+    object: Literal["response.compaction"]
+    created_at: int
+    output: list[RetainedMessage | _WindowItem]
+    usage: ResponseUsage
+
+    @field_validator("output")
+    @classmethod
+    def _call_spans(cls, items):
+        # Unresolved calls are valid. Each returned result must follow its
+        # matching call exactly once, including in interleaved parallel spans.
+        calls = {}
+        identities, active = set(), set()
+        seen = _check_discovery(items)
+        for item in items:
+            kind = item.type
+            identifier = getattr(item, "id", None)
+            if not identifier or identifier in identities:
+                raise ValueError("Missing or repeated compact item ID")
+            identities.add(identifier)
+            if kind not in _bound_types:
+                continue
+            parent = None if kind in ("program", "program_output") else _program_parent(item, active)
+            if (kind in _client_calls or kind == "shell_call_output") and item.status == "in_progress":
+                raise ValueError("Unfinished compact client tool")
+            if kind in _invocations:
+                if not item.call_id or len(item.call_id.encode()) > 256 or item.call_id in seen:
+                    raise ValueError("Missing or repeated compact tool call ID")
+                seen.add(item.call_id)
+                if kind == "program":
+                    active.add(item.call_id)
+                calls[item.call_id] = item, parent
+            else:
+                call, owner = calls.pop(item.call_id, (None, None))
+                if call is None or kind != call.type + "_output" or owner != parent:
+                    raise ValueError("Mismatched or repeated compact tool result")
+                if kind == "program_output":
+                    active.remove(item.call_id)
+                if kind in _results and parent is None:
+                    _check_selector(item, call)
+        return items
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent

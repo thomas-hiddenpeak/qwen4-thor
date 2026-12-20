@@ -1,0 +1,32 @@
+{
+  "level": 1,
+  "scope": "L1 Python SDK types and examples only. Check retained tools in standard and beta compact windows and in-memory serialization. No model, device, storage or service change.",
+  "inputs": {
+    "docs/evidence/serve-sdk-routes-20261126/compact-six-sdk-wire-20261130.json": "21a3da7e98450313368dc1e1afff50a7b84e0a86b4c9e5f099bc7fe8a13e16d2",
+    "src/server/responses_compaction.cpp": "1ab9d6613fe783371b6d31dd6f59da821885264ef54b0f4167432f8961cc1b92",
+    "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
+    "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
+    "src/server/responses_state.cpp": "56422a7cf8a9181f56e38f949828f65b502c95a8105187d256904726b1aba638",
+    "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
+    "tests/server_responses_compaction_test.cpp": "11337b470c67f5fe71188885d59aed8ccaaa8f3cc96703602a8237c148d6ab11",
+    "tests/server_responses_state_test.cpp": "31226cfaa1947133bf989f57a231035dd75e928d915c129745dcca7bdfc40d3d",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_responses/compact_client.py": "f1356ae79c396aab8fe39517343906d7b9fa4d884ab9b57f68fccc705ff9955a",
+    "tools/serve_responses/compact_window_sdk.py": "f605957a4f1c95d6a52b0aeadf869c3abe584ac5bcae9ed88431a31cb24bea6a",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/test_compact_client.py": "dab126b95710aeb6f6be70eefa4211eeec588f4b8741ebcaa5bc0d6ff11701ec",
+    "tools/serve_responses/test_compact_window_sdk.py": "c8ba41db16d922aaa66a455c0b3d6358348083bf520197dfd6919ea6a7b8f2cf",
+    "tools/serve_responses/test_program_client.py": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b",
+    "tools/serve_responses/write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968"
+  },
+  "artifacts": {
+    "docs/evidence/serve-compact-tools-20261220/README.md": "ef424084e692644fb5d174484e7ba52e2b16cf119be53ec56df1f8eac8d32f8c",
+    "docs/evidence/serve-compact-tools-20261220/cases.py": "aff89f60fa1a7c71ee5d19c6b122a51e846616090f9adc6849222cdcaab75411",
+    "docs/evidence/serve-compact-tools-20261220/files.json": "0bc0cb4b10cefd38e69d11398f2ab0e897aa8253b64f1095dac6674444c2dd76",
+    "docs/evidence/serve-compact-tools-20261220/observations.json.gz": "d79691e5d46bfe750acd8ebb6c4acc486b0fb965c2679dc23b3fc373d3280622",
+    "docs/evidence/serve-compact-tools-20261220/probe.py": "743bf2072297d315f3e0651ef598799e7f2ca1a57660706f57658aba01860d94",
+    "docs/evidence/serve-compact-tools-20261220/verify.py": "f659e6512cbbc01bb0a660ff645b29020604abedc1eb7652a8f1f9893d8dfb6b"
+  },
+  "verify": "docs/evidence/serve-compact-tools-20261220/verify.py"
+}

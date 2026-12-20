@@ -45,6 +45,122 @@ class CompactReader(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValidationError):
                 CompactWindow.model_validate(dict(raw, output=invalid), strict=True)
 
+    def test_compact_history_keeps_parallel_calls_and_media_results(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        common = dict(status="completed", caller={"type": "program", "caller_id": "owner"})
+        owner = dict(type="program", id="pc", call_id="owner", code="return 1", fingerprint="opaque")
+        done = dict(type="program_output", id="po", call_id="owner", result="1", status="completed")
+        fn = dict(id="fc", type="function_call", name="read", arguments="{}", call_id="one", **common)
+        raw = dict(id="cc", type="custom_tool_call", name="raw", input="doc", call_id="two", **common)
+        file = dict(type="input_file", filename="log.txt", file_id="file_1")
+        image = dict(type="input_image", image_url="https://example.com/chart.png", detail="auto")
+        doc = dict(id="co", type="custom_tool_call_output", output=[file], call_id="two", **common)
+        plot = dict(id="fo", type="function_call_output", output=[image], call_id="one", **common)
+        for items in ([fn], [fn, raw, doc, plot], [fn, raw, plot, doc]):
+            window = self.window([owner, *items])
+            typed = CompactWindow.model_validate(window, strict=True)
+            self.assertEqual(typed.to_dict(), window)
+            for item in typed.output[1:]:
+                self.assertEqual(item.caller.caller_id, "owner")
+        for invalid in ([fn, doc], [raw, plot], [fn, fn], [fn, plot, plot], [plot, fn],
+                        [fn, dict(plot, call_id="lost")], [dict(fn, caller={"type": "program"})],
+                        [fn, dict(plot, caller={"type": "program"})], [dict(fn, call_id="")],
+                        [fn, dict(plot, caller={"type": "direct"})], [done, fn], [done, done],
+                        [dict(done, call_id="lost")], [fn, dict(plot, id="fc")]):
+            with self.subTest(invalid=invalid), self.assertRaises(ValidationError):
+                CompactWindow.model_validate(self.window([owner, *invalid]), strict=True)
+        for index, item in enumerate([fn, raw, doc, plot]):
+            for field in ("status", "id", "call_id"):
+                invalid = [fn, raw, doc, plot]
+                invalid[index] = {k: v for k, v in item.items() if k != field}
+                with self.subTest(item=item["type"], field=field), self.assertRaises(ValidationError):
+                    CompactWindow.model_validate(self.window([owner, *invalid]), strict=True)
+
+    def test_compact_program_and_discovery_are_typed(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        definition = dict(type="function", name="read", parameters={}, strict=False,
+                          output_schema={"type": "string"}, allowed_callers=["programmatic"])
+        search = dict(call_id="find", execution="client", status="completed")
+        items = [
+            dict(type="additional_tools", id="add", role="developer", tools=[definition]),
+            dict(type="tool_search_call", id="s1", arguments={"query": "log"}, **search),
+            dict(type="tool_search_output", id="s2", tools=[definition], **search),
+            dict(type="program", id="pc", call_id="p", code="return 1", fingerprint="opaque"),
+            dict(type="program_output", id="po", call_id="p", result="1", status="completed"),
+        ]
+        window = self.window(items)
+        typed = CompactWindow.model_validate(window, strict=True)
+        self.assertEqual(typed.to_dict(), window)
+        self.assertEqual(typed.output[0].tools[0].output_schema, {"type": "string"})
+        for index, override in [(0, {"tools": [dict(definition, output_schema="bad")]}),
+                                (1, {"execution": "other"}), (2, {"tools": [dict(definition, name=2)]}),
+                                (3, {"fingerprint": None}), (4, {"result": 1})]:
+            invalid = items.copy()
+            invalid[index] = dict(items[index], **override)
+            with self.subTest(index=index), self.assertRaises(ValidationError):
+                CompactWindow.model_validate(self.window(invalid), strict=True)
+
+    def test_compact_search_progress_does_not_consume_the_result(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        for execution, key in (("server", None), ("client", "lookup")):
+            header = dict(execution=execution, call_id=key, status="completed")
+            call = dict(type="tool_search_call", id="s", arguments={}, **header)
+            done = dict(type="tool_search_output", id="r", tools=[], **header)
+            progress = dict(done, id="step", status="in_progress")
+            window = self.window([call, progress, done])
+            self.assertEqual(CompactWindow.model_validate(window, strict=True).to_dict(), window)
+            for items in ([call, progress], [done], [call, dict(done, call_id="different")],
+                          [call, done, dict(done, id="again")]):
+                with self.subTest(items=items), self.assertRaises(ValidationError):
+                    CompactWindow.model_validate(self.window(items), strict=True)
+
+    def test_retained_attachments_keep_roles_and_original_detail(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        assistant = dict(type="message", id="msg1", role="assistant", phase="commentary",
+                         status="completed", content=[dict(type="input_text", text="seen"),
+                         dict(type="input_file", filename="note.txt", file_data="QUJD")])
+        image = dict(type="input_image", file_id="file_chart", detail="original")
+        call = dict(type="function_call", id="fc", status="completed", call_id="c",
+                    name="read", namespace="project", arguments="{}")
+        result = dict(type="function_call_output", id="out", status="completed", call_id="c",
+                      output=[image], namespace="project")
+        window = self.window([assistant, call, result])
+        self.assertEqual(CompactWindow.model_validate(window, strict=True).to_dict(), window)
+        mixed = [*assistant["content"], dict(type="output_text", text="seen", annotations=[])]
+        for invalid in ([dict(assistant, content=mixed)], [call, dict(result, namespace="other")],
+                        [call, dict(result, output=[dict(image, detail="invalid")])]):
+            with self.assertRaises(ValidationError):
+                CompactWindow.model_validate(self.window(invalid), strict=True)
+
+    def test_compact_program_requires_live_parent_for_patch_and_shell(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        parent = dict(type="program", id="pc", call_id="p", code="return 1", fingerprint="opaque")
+        done = dict(type="program_output", id="po", call_id="p", result="1", status="completed")
+        owner = dict(caller={"type": "program", "caller_id": "p"}, call_id="c", status="completed")
+        for kind, fields, result in (
+            ("apply_patch_call", dict(operation={"type": "delete_file", "path": "fixture"}), "ok"),
+            ("shell_call", dict(action={"commands": ["fixture"]}),
+             [dict(stdout="ok", stderr="", outcome={"type": "exit", "exit_code": 0})]),
+        ):
+            child = dict(type=kind, id="child", **fields, **owner)
+            output = dict(type=kind+"_output", id="out", output=result, **owner)
+            window = self.window([parent, child, output, done])
+            self.assertEqual(CompactWindow.model_validate(window, strict=True).to_dict(), window)
+            for invalid in ([child], [parent, done, child], [parent, child, dict(output, call_id="other")],
+                            [parent, dict(child, status="in_progress")]):
+                with self.subTest(kind=kind), self.assertRaises(ValidationError):
+                    CompactWindow.model_validate(self.window(invalid), strict=True)
+
     def test_compaction_stream_uses_typed_progress_and_items(self):
         import json
         from importlib import import_module
