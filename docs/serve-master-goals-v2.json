@@ -38098,6 +38098,23 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_upload_receipt": {
+          "issue": 1027,
+          "level": 1,
+          "source_base": "e7c30c48102bad09f878c2f9b4ea48076fd33fb2",
+          "evidence": "evidence/serve-upload-receipt-client-20261220/README.md",
+          "receipt": "evidence/serve-upload-receipt-client-20261220/change-validation.json",
+          "source_files": "evidence/serve-upload-receipt-client-20261220/helpers.json",
+          "sdk_versions": 6,
+          "sdk_modes": 10,
+          "observations": 750,
+          "paired_observations": 170,
+          "fixed_false_confirmations": 110,
+          "requires": "Original create key and JSON, same tenant and uploads.creation_receipt on the active ingress and engine. No support on either rev794 package.",
+          "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_batch_wire": {
           "level": 1,
           "source_base": "0877e501d7a1a61e2b0c4c1c30a21a2b342b69cf",

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readVectorActivity, recoverBatchWrite, singleWriteClient} from './write_client.mjs';
+import {readCancellationStatus, readVectorActivity, recoverBatchWrite, recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -315,4 +315,59 @@ test('a lost activity read never repeats the search', async () => {
   const {client} = fixture({get() { reads++; return {asResponse:async () => { throw failure; }}; }});
   await assert.rejects(readVectorActivity(client, '/v1/vector_stores/vs_a/search'), err => err === failure);
   assert.equal(reads, 1);
+});
+
+const uploadSpec = {bytes:3, filename:'资料.txt', mime_type:'text/plain', purpose:'user_data'};
+const uploadInfo = {header:'Idempotency-Key', lookup_query:'q4t_replay_only=true',
+  retention_seconds:86400, operations:['create','parts'], replay:'current_upload_or_pending_part',
+  missing_receipt:'stored_write_outcome_unknown'};
+const uploads = {profile:'q4t-uploads-v1', endpoint:'/v1/uploads', create:true, creation_receipt:uploadInfo};
+const uploadRow = {id:'upload_'+'a'.repeat(32), object:'upload', bytes:3, filename:'资料.txt',
+  purpose:'user_data', created_at:3, expires_at:3603, status:'pending'};
+const uploadOpts = {key:'create', capabilities:{uploads}, uploadId:uploadRow.id};
+
+test('check the Upload arguments before acquiring a write view', async () => {
+  const client = {withOptions() { assert.fail('opened a write view'); }};
+  for (const k of Object.keys(uploadInfo)) {
+    const capabilities = {uploads:{...uploads, creation_receipt:{...uploadInfo, [k]:null}}};
+    await assert.rejects(recoverUploadWrite(client, uploadSpec, {...uploadOpts, capabilities}), /unavailable/);
+  }
+  for (const delta of [{uploadId:undefined},{uploadId:'upload_A'},{key:'a,b'},{capabilities:{}}]) {
+    await assert.rejects(recoverUploadWrite(client, uploadSpec, {...uploadOpts, ...delta}), TypeError);
+  }
+  for (const delta of [{bytes:true},{bytes:2**33+1},{filename:'例'.repeat(342)},{mime_type:'\0'},
+    {purpose:'batch'},{q4t_replay_only:false},{toJSON:()=>uploadSpec},{expires_after:null},
+    {expires_after:{anchor:'created_at',seconds:3600,toJSON:()=>undefined}}]) {
+    await assert.rejects(recoverUploadWrite(client, {...uploadSpec, ...delta}, uploadOpts), TypeError);
+  }
+});
+
+test('bind the Upload to the known ID and check the raw byte count', async () => {
+  for (const raw of [JSON.stringify({...uploadRow,id:'upload_'+'b'.repeat(32)}),
+    JSON.stringify({...uploadRow,status:'completed'}), JSON.stringify({...uploadRow,file:null}),
+    JSON.stringify(uploadRow).replace('"bytes":3', '"bytes":3.00000000000000001'),
+    JSON.stringify(uploadRow).replace('"bytes":3', '"bytes":4,"by\\u0074es":3')]) {
+    const {client} = fixture({post:()=>({asResponse:async () =>
+      new Response(raw, {headers:{'content-type':'application/json'}})})});
+    await assert.rejects(recoverUploadWrite(client, uploadSpec, uploadOpts), TypeError);
+  }
+});
+
+test('complete against a detached expiry relative to the new file', async () => {
+  const request = {...uploadSpec,expires_after:{anchor:'created_at',seconds:3600}};
+  const signal = new AbortController().signal;
+  const file = {id:'file_'+'b'.repeat(32), object:'file', created_at:7, status:'processed',
+    bytes:3, filename:'资料.txt', purpose:'user_data', expires_at:3607};
+  const completed = {...uploadRow,status:'completed',file};
+  const {client} = fixture({post(path, options) {
+    assert.equal(path, '/uploads');
+    assert.equal(options.signal, signal);
+    assert.deepEqual(options.headers, {'Idempotency-Key':'create'});
+    assert.deepEqual(options.body, {...request, q4t_replay_only:true});
+    request.expires_after.seconds = 3900;
+    return {asResponse:async () => Response.json(completed)};
+  }});
+  assert.deepEqual(await recoverUploadWrite(client, request, {...uploadOpts,signal}), completed);
+  assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
+  await assert.rejects(recoverUploadWrite(client, request, {...uploadOpts,signal}), /receipt/);
 });

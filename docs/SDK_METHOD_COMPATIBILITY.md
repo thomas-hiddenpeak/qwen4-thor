@@ -115,9 +115,9 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用[同一提交的三个文件](evidence/serve-batch-wire-20261220/helpers.json)。
+使用[同一提交的三个文件](evidence/serve-upload-receipt-client-20261220/helpers.json)。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
-核对传输编码、长度、UTF-8 及重复字段。Node 的 Batch 和向量库整数校验需要支持
+核对传输编码、长度、UTF-8 及重复字段。Node 的 Batch、Upload 和向量库整数校验需要支持
 `context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
 
 ### 单次发送后如何核实结果
@@ -137,7 +137,7 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 |---|---|---|
 | Batch、Evals 运行、Threads 运行、向量库文件批次取消 | 对 `get_target` 发 GET，保留所有上级 ID 和适用的 Beta 头。Evals 取消终态为 `canceled`，其余为 `cancelled`。正在取消或运行仍需等终态，任务也可能已完成 | 又一次取消可能中断仍在运行的任务。三个旧版 SDK 的 Evals 专用方法省略末尾的 `/cancel`，本表测的是带该后缀的通用 POST |
 | Responses beta 删除 | 同一租户查询 `GET /v1/responses/{response_id}?beta=true`。保留原多代理设置。200 表示仍可见，404 也可能源于权限或原资源不存在 | 新 DELETE 可能删掉可见对象。不要把 404 记作删除成功 |
-| 上传完成或取消 | 无按 Upload ID 的 GET。已知 File ID 时可另行核对文件内容。未确认结果时保留原 ID、有序 `part_ids` 及 MD5 的值或省略状态 | 完成可能发布文件，取消可能丢弃分片。已完成后同参数完成返回原文件，不同参数冲突。重复完成仍是写操作 |
+| 上传完成或取消 | 无按 Upload ID 的 GET。支持创建回执时可[核对当前上传](#按创建键核对上传)。已知 File ID 时可另行核对文件内容。未确认结果时保留原 ID、有序 `part_ids` 及 MD5 的值或省略状态 | 完成可能发布文件，取消可能丢弃分片。已完成后同参数完成返回原文件，不同参数冲突。重复完成仍是写操作 |
 | ChatKit 会话取消 | 无只读会话查询。保留未决状态，避免记录会话密钥 | 重新取消会使仍有效的会话失效 |
 | 向量搜索 | 同租户 GET `/v1/vector_stores/{vector_store_id}` 查看 `last_active_at`、`expires_at`。无法证明原搜索成功或查回命中内容 | 重搜会重新执行。即使没有命中也会[更新活动时间](../src/server/vector_search_corpus.cpp)，配置 `expires_after` 时可能[延长保留期](../src/server/vector_stores_internal.cpp) |
 | 语音合成、转录、翻译、Completions、Decisions、Embeddings、Moderations，以及普通和 beta 的压缩、输入计数 | 这 11 个直接调用没有可查原结果的回执 | 再次提交会重新计算，可能消耗配额或得到变化的内容。仅在业务接受新执行后重新发起 |
@@ -149,35 +149,44 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 可能漏计底层转发。取[修复后助手](evidence/serve-read-after-loss-20261220/helpers.json)。
 rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk-recovery-20261128/requests.json)另列每次调用。
 
+### 按创建键核对上传
+
 **仅限已升级的入口和引擎。** [主备包核对](evidence/serve-file-recovery-20261217/readback.json)显示 rev794 均缺少上传创建回执。
 确认新服务[支持创建回执](SERVE_ACCESS.md#文件和分片丢失响应后的查回)，且首次创建已留键后，
 在有效期内以原键、原创建 JSON 和 `q4t_replay_only=true` 查询 `POST /v1/uploads`。
 核对原 Upload ID、当前状态和已完成文件。离线表的 `newer_completed_upload_evidence` 仅指这项新版观测。该状态不能证明调用者提交的分片顺序。
 [实机观测](evidence/serve-file-recovery-20261217/README.md)覆盖完成后的查询。[六版 SDK 取消后查回](evidence/serve-upload-cancel-lookup-20261219/README.md)对应
 `newer_cancelled_upload_evidence`。限定于验证过的新版原生存储和入口，Python 为同步调用。
-取消回包丢失时只查创建回执。预先确认[服务支持、操作键与时效](SERVE_ACCESS.md#文件和分片丢失响应后的查回)，
-保留原租户和原始创建参数。以下使用同版单次写入助手，`create_key` 为**创建时**使用的键。
+
+从[同一提交的写入助手](evidence/serve-upload-receipt-client-20261220/README.md)导入。使用原客户端、创建键和当时发出的 JSON。
+`capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
+仅在创建响应丢失且未获 ID 时，显式传入 Python 的 `None` 或 Node 的 `null`。
+以下示例核实取消状态。传入原客户端，助手内部创建一次性副本。
 
 ```python
-current = single_write_client(client).uploads.create(
-    **original_create_body, extra_headers={"Idempotency-Key": create_key},
-    extra_query={"q4t_replay_only": "true"})
-if current.id != upload_id or current.status != "cancelled" or current.file is not None:
+from tools.serve_responses.write_client import recover_upload_write
+
+current = recover_upload_write(
+    client, original_create_body, key=create_key,
+    upload_id=upload_id, capabilities=capabilities)
+if current["status"] != "cancelled":
     raise ValueError("Upload cancellation unconfirmed")
 ```
 
 ```js
-const current = await singleWriteClient(client).uploads.create(originalCreateBody, {
-  headers: {"Idempotency-Key": createKey}, query: {q4t_replay_only: "true"}
+import {recoverUploadWrite} from './tools/serve_responses/write_client.mjs';
+
+const current = await recoverUploadWrite(client, originalCreateBody, {
+  key: createKey, uploadId, capabilities
 });
-if (current.id !== uploadId || current.status !== "cancelled" || current.file != null) {
-  throw new Error("Upload cancellation unconfirmed");
-}
+if (current.status !== "cancelled") throw new Error("Upload cancellation unconfirmed");
 ```
 
-只在返回原 ID、已取消且无文件时确认取消状态。仍为 pending、已完成、已过期或报错均不能判定取消成功。
-没有为 `complete` 或 `cancel` 增加回执。混用旧包、回退或能力不明时停用此查询。
-离线工具随仓库交付，停用时仍可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。独立客户端包不含该工具，也不会改变服务端能力。
+异步 Python 用 `await recover_upload_write_async(...)`，参数相同。助手用 JSON 内的只查标志，核对原生 v1 的 ID、字节数、用途、文件名和上传期限。
+仅 `completed` 允许返回 `file`。核对文件状态、属性和从文件创建起算的有效期后才返回。
+已知原 File ID 时另行比较。按需下载复核内容与摘要。查询只反映当前状态，不能归因到某次完成或取消。
+遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。
+源码助手和离线查询均不在独立 Chat 与 Responses 包内。可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。回退至 `e7c30c481` 后手工核对原始状态和文件。
 
 ### 删除后查可见性与搜索后查活动
 
