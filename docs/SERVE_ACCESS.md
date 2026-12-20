@@ -328,6 +328,9 @@ console.log(result.usage.total_tokens);
 和对应语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留原目录。
 TypeScript 另取[类型声明](../tools/serve_completions/client.d.mts)。Node 使用 22 或更新版本。
 
+若原请求提供 `request_id` 和配套的 `cancel_token`，助手要求回包 ID 与原请求一致。取消令牌应保密，不能用作查回键。
+用量按提示下限和全部候选的生成预算核对。未带后缀的 token ID 请求另核对准确的输入数量。
+`echo=true` 时逐条核对字符串提示前缀，零预算时核对全文。非空 token ID 需要模型解码器才能还原原文，助手无法校验其回显。
 助手按 q4t 的 JSON 和 SSE 格式接收整个回包，内存需求随总回包增加。流式请求等到每个选择结束、
 请求的用量到齐、收到独立的 `[DONE]` 事件并读完传输后才返回。需要增量显示时自行保留预览与未决状态。
 `length` 表示到达长度限制，`content_filter` 表示受内容过滤影响。完整的封包仍需按业务检查答案。

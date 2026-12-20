@@ -16,20 +16,35 @@ const columns = ['tokens', 'token_logprobs', 'top_logprobs', 'text_offset'];
 function plan(request) {
   check(object(request) && text(request.model) && request.model.length, 'missing completion model');
   const {prompt, stream_options: options} = request;
-  let size = 1;
+  let prompts = [prompt ?? ''];
   if (prompt != null && !text(prompt) && !tokens(prompt)) {
     check(Array.isArray(prompt) && (prompt.every(text) || prompt.every(tokens)), 'invalid prompt');
-    size = prompt.length;
+    prompts = prompt;
   }
+  const size = prompts.length, limit = request.max_tokens ?? 16, echo = request.echo ?? false;
   const n = request.n ?? 1, candidates = request.best_of ?? n;
   const stream = request.stream ?? false, usage = options?.include_usage ?? false;
+  const {request_id:id, cancel_token:cancel} = request;
+  if (Object.hasOwn(request, 'request_id') || Object.hasOwn(request, 'cancel_token')) {
+    check(text(id) && /^(?!(?:chat)?cmpl-auto-)[A-Za-z0-9_-]{1,128}$/.test(id) &&
+      text(cancel) && /^[0-9a-f]{64}$/.test(cancel), 'invalid completion credentials');
+  }
   check(count(n) && n > 0 && count(candidates) && candidates >= n && size * candidates <= 128 &&
+    count(limit) && limit <= 2147483647 && typeof echo === 'boolean' &&
     (request.best_of == null || candidates <= 20) && (!stream || n === candidates) &&
     typeof stream === 'boolean' && (options == null || (stream && object(options))) &&
     (!options || !Object.hasOwn(options, 'include_usage') || typeof options.include_usage === 'boolean') &&
     (request.logprobs == null || (count(request.logprobs) && request.logprobs <= 5)),
     'invalid completion options');
-  return {model:request.model, size:size*n, stream, usage, scores:request.logprobs != null};
+  // Token arrays have a known cost without FIM. Empty prompts get one seed
+  // token. The suffix and ordinary strings require the model tokenizer.
+  const exact = request.suffix == null && prompts.every(Array.isArray);
+  const minimum = prompts.reduce((sum, p) => {
+    const length = Array.isArray(p) ? p.length : 0;
+    return sum + (request.suffix == null ? Math.max(1, length) : 3 + length);
+  }, 0);
+  return {model:request.model, id, n, prompts, limit, echo, minimum, exact,
+    maximum:size*candidates*limit, size:size*n, stream, usage, scores:request.logprobs != null};
 }
 
 function json(source) {
@@ -59,9 +74,10 @@ function* events(source) {
   check(/[\r\n]$/.test(source), 'data after DONE');
 }
 
-function usageOf(value) {
-  check(object(value) && count(value.prompt_tokens) && value.prompt_tokens > 0 &&
-    count(value.completion_tokens) && count(value.total_tokens) &&
+function usageOf(value, expected) {
+  check(object(value) && count(value.prompt_tokens) && value.prompt_tokens >= expected.minimum &&
+    (!expected.exact || value.prompt_tokens === expected.minimum) &&
+    count(value.completion_tokens) && value.completion_tokens <= expected.maximum && count(value.total_tokens) &&
     value.total_tokens === value.prompt_tokens + value.completion_tokens, 'invalid completion usage');
   const {prompt_tokens, completion_tokens, total_tokens} = value;
   return {prompt_tokens, completion_tokens, total_tokens};
@@ -91,16 +107,17 @@ function collect(source, expected, observed) {
     }
     ++received;
     check(part.object === 'text_completion' && part.model === model && text(part.id) && part.id &&
+      (expected.id === undefined || part.id === expected.id) &&
       count(part.created) && Array.isArray(part.choices) && !Object.hasOwn(part, 'error'),
       'invalid completion identity');
     identity ??= {id:part.id, created:part.created, model, object:part.object};
     check(part.id === identity.id && part.created === identity.created, 'completion identity changed');
     check(!usage, 'chunk after aggregate usage');
-    if (!stream) usage = usageOf(part.usage);
+    if (!stream) usage = usageOf(part.usage, expected);
     else if (!part.choices.length) {
       check(include && rows.size === size && [...rows.values()].every(r => r.finish_reason),
         'unexpected or early usage');
-      usage = usageOf(part.usage);
+      usage = usageOf(part.usage, expected);
       continue;
     } else {
       check(include ? part.usage === null : !Object.hasOwn(part, 'usage'), 'invalid chunk usage');
@@ -128,6 +145,13 @@ function collect(source, expected, observed) {
   const choices = [...rows.values()].sort((a,b) => a.index - b.index);
   check(choices.length === size && choices.every(row => row.finish_reason), 'incomplete choices');
   check(!include || usage, 'missing aggregate usage');
+  for (const row of choices) {
+    const prompt = expected.prompts[Math.floor(row.index / expected.n)];
+    const prefix = !expected.echo ? '' : text(prompt) ? prompt : prompt.length ? null : '';
+    if (prefix === null) continue;  // Token IDs require the model decoder.
+    check(!expected.limit || usage?.completion_tokens === 0 ? row.text === prefix :
+      row.text.startsWith(prefix), 'completion text disagrees with prompt or budget');
+  }
   return {...identity, choices, ...(usage && {usage})};
 }
 

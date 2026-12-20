@@ -23,7 +23,8 @@ class CompletionTest(unittest.TestCase):
     def test_prompt_multiplicity(self):
         for prompt in (None, 'x', [], [3, 7], ['x'], [[]]):
             plan = _plan(dict(model='alias', n=None, best_of=None, stream=None, prompt=prompt))
-            data = chunk(0, usage=USAGE)
+            usage = dict(USAGE, prompt_tokens=1, total_tokens=3) if not prompt or prompt == [[]] else USAGE
+            data = chunk(0, usage=usage)
             self.assertEqual(_collect(json.dumps(data), plan), data)
         for prompt in (['', 'b'], [[], [5]]):
             plan = _plan(dict(model='alias', prompt=prompt, n=2, best_of=3))
@@ -31,6 +32,22 @@ class CompletionTest(unittest.TestCase):
             for indices in ((0, 1), (0, 1, 3, 2), range(6)):
                 with self.assertRaises(ValueError):
                     _collect(json.dumps(chunk(*indices, usage=USAGE)), plan)
+
+    def test_request_binding(self):
+        plan = _plan(dict(model='alias', request_id='cmpl-1', cancel_token='0'*64,
+                          prompt=['甲', '乙'], n=2, echo=True, max_tokens=0))
+        data = chunk(0, 1, 2, 3, usage=dict(USAGE, completion_tokens=0, total_tokens=2))
+        for row in data['choices']:
+            row['text'] = plan.prompts[row['index'] // 2]
+        self.assertEqual(_collect(json.dumps(data), plan), data)
+        for bad in (dict(data, id='other'), dict(data, usage=USAGE)):
+            with self.assertRaises(ValueError):
+                _collect(json.dumps(bad), plan)
+        data['choices'][2]['text'] = '甲'
+        with self.assertRaises(ValueError):
+            _collect(json.dumps(data), plan)
+        with self.assertRaises(ValueError):
+            _collect(json.dumps(chunk(0, usage=USAGE)), _plan(dict(model='alias', prompt=[3])))
 
     def test_event_boundary(self):
         plan = _plan(dict(model='alias', stream=True, prompt=['a', 'b']))

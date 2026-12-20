@@ -35,7 +35,9 @@ test('official SDK preserves batch token IDs and actual legacy probability shape
     assert.equal(req.method, 'POST');
     assert.deepEqual(JSON.parse(body), request);
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ ...identity, choices: Array.from({length: 4}, (_, index) => ({...choice, index})), usage }));
+    const empty = {...choice, text:'', logprobs:{tokens:[], token_logprobs:[], top_logprobs:[], text_offset:[]}};
+    const choices = [choice, choice, empty, empty].map((row, index) => ({...row, index}));
+    res.end(JSON.stringify({...identity, choices, usage:{prompt_tokens:10, completion_tokens:0, total_tokens:10}}));
   }, base_url => execute({ base_url, action: 'completion', request }));
   assert.equal(result.ok, true);
   assert.deepEqual(result.result.choices[0].logprobs, probability);

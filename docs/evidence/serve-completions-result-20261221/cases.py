@@ -100,5 +100,29 @@ def cases(_tag):
     without = [{k:v for k,v in row.items() if k != 'usage'} for row in parts[:-1]]
     result = {k:v for k,v in final.items() if k != 'usage'}
     add('no-usage-requested', frames(without), 'accepted', dict(stream, stream_options=None), expected=result)
+    def echo(name, want='reject', *, reply_id='run_A', texts=('甲','甲','乙','乙'), echo=True,
+             budget=0, used=0, inputs=2):
+        body = dict(model='example', prompt=['甲','乙'], n=2, echo=echo, max_tokens=budget,
+                    request_id='run_A', cancel_token='0'*64)
+        identity = dict(id=reply_id, object='text_completion', model='example', created=42)
+        choices = [dict(index=i, text=t, logprobs=None, finish_reason='length') for i,t in enumerate(texts)]
+        usage = dict(prompt_tokens=inputs, completion_tokens=used, total_tokens=inputs+used)
+        reply = dict(identity, choices=choices, usage=usage)
+        add('review-json-'+name, json.dumps(reply), want, body, expected=reply)
+        events = [dict(identity, choices=[v], usage=None) for v in choices]
+        events.append(dict(identity, choices=[], usage=usage))
+        add('review-sse-'+name, frames(events), want,
+            dict(body, stream=True, stream_options={'include_usage':True}), expected=reply)
+
+    echo('exact', 'accepted')
+    echo('prefix', 'accepted', budget=1, used=4, texts=('甲1','甲2','乙3','乙4'))
+    echo('request-id', reply_id='run_B')
+    echo('zero-budget', used=1)
+    echo('default-budget', budget=None, used=65)
+    echo('prompt-usage', inputs=1)
+    echo('wrong-echo', texts=('乙','甲','甲','乙'))
+    echo('nonempty', echo=False)
+    echo('extra', texts=('甲1','甲','乙','乙'))
+    echo('wrong-prefix', budget=1, used=4, texts=('乙1','甲2','甲3','乙4'))
     assert len(rows) == len({r['name'] for r in rows})
     return rows

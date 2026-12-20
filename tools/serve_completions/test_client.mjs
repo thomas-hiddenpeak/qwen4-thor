@@ -11,7 +11,9 @@ const response = data => Response.json({...data, usage});
 
 test('prompt cardinality with nullable flags, flat token IDs, and best_of selection', async () => {
   for (const prompt of [null, 'x', [], [3,7], ['x'], [[]]]) {
-    const result = await readCompletion(response(chunk(0)), {...base, prompt, n:null, stream:null});
+    const input = Response.json({...chunk(0), usage: !prompt?.length || Array.isArray(prompt[0]) ?
+      {...usage, prompt_tokens:1, total_tokens:3} : usage});
+    const result = await readCompletion(input, {...base, prompt, n:null, stream:null});
     assert.deepEqual(result.choices, chunk(0).choices);
   }
   for (const prompt of [['', 'b'], [[], [5]]]) {
@@ -22,6 +24,20 @@ test('prompt cardinality with nullable flags, flat token IDs, and best_of select
       await assert.rejects(readCompletion(response(data), request));
     }
   }
+});
+
+test('bind cancellation identity, budget and prompt groups before accepting a reply', async () => {
+  const request = {...base, request_id:'cmpl-test', cancel_token:'0'.repeat(64),
+    prompt:['甲','乙'], n:2, echo:true, max_tokens:0};
+  const data = {...chunk(0,1,2,3), usage:{...usage, completion_tokens:0, total_tokens:2}};
+  for (const row of data.choices) row.text = request.prompt[Math.floor(row.index / 2)];
+  assert.deepEqual(await readCompletion(Response.json(data), request), data);
+  for (const bad of [{...data, id:'other'}, {...data, usage}]) {
+    await assert.rejects(readCompletion(Response.json(bad), request));
+  }
+  data.choices[2].text = '甲';
+  await assert.rejects(readCompletion(Response.json(data), request));
+  await assert.rejects(readCompletion(response(chunk(0)), {...base, prompt:[3]}));
 });
 
 test('only a complete data event can end a stream', () => {

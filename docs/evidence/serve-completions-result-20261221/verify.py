@@ -48,23 +48,31 @@ def verify(data):
     assert compare['old']['short-done'] == ok and isinstance(compare['old']['marker-text'], str)
     for name in ('missing-choice', 'missing-usage', 'short-done', 'marker-only-in-text'):
         assert isinstance(compare['now'][name], str)
-    totals = Counter()
+    initial = json.load(gzip.open(HERE/'first-review.json.gz'))
+    assert set(initial) == set(TAGS)
+    totals, reviewed = Counter(), Counter()
     for tag, record in data.items():
         language, version = tag.split('-')
         assert record['version'] == version
         for entry in (['sync', 'async_'] if language == 'python' else ['node']):
             actual, seen = record[entry], set()
+            before = initial[tag][entry]
+            assert initial[tag]['version'] == version and len(before) == (20 if version == '2.8.1' else 40)
             for auth in (['key'] if version == '2.8.1' else ['key', 'workload']):
                 for row in CASES[tag]:
                     name = auth+'/'+row['name']
                     seen.add(name)
                     trace = [] if row['want'] == 'blocked' else [['POST', '/gateway/v1/completions', [], '0', None]]
                     want = dict(trace=trace, outcome=row['want'])
+                    if row['name'].startswith('review-'):
+                        assert before[name] == dict(trace=trace, outcome='accepted')
+                        reviewed[row['want']] += 1
                     assert actual[name] == want, (tag, entry, name, actual[name], want)
                     totals['control' if row['control'] else row['want']] += 1
             assert seen == set(actual)
     print(len(paths), 'SDK routes,', totals.total(), 'observations', dict(totals))
-    assert (totals['control'], totals['accepted'], totals['reject']) == (36, 126, 612)
+    assert (totals['control'], totals['accepted'], totals['reject']) == (36, 198, 900)
+    assert reviewed == dict(accepted=72, reject=288)
     assert totals['blocked'] == 36
     assert all(totals[v] == 18 for v in ('307', '401', '429', '503', 'lost'))
 
