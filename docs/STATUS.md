@@ -47,7 +47,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
-* [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复，保留无效游标错误。下一步核对写入查回时工具与媒体的字段投影。
+* [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。下一步核对写入查回时工具与媒体的字段投影。
 * [项目资料查询](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)用同一提交的源码和读取器。Chat 同步 Python 可选严格 JSON。Responses 支持同步、异步 Python 和 Node 交接，包含 beta。保留任务目录、原版本、密钥和输出格式。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [当前独立包](evidence/serve-tool-lifecycle-20261220/README.md)分别检查直接调用和程序子调用的参数与状态。流内截断仍要核对工具结束事件。回退时由应用复核。rev794 随包版本还需检查[显式工具名称](evidence/serve-tool-event-name-20261220/README.md)。

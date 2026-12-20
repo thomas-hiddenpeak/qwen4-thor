@@ -110,6 +110,8 @@ class ConversationHistory(unittest.IsolatedAsyncioTestCase):
             read_conversation_item_page(base, 'conv_a', processed_ids=full[:-1])
         empty = dict(self.page, data=[], first_id='', last_id='')
         get.return_value = response(empty)
+        self.assertEqual(read_conversation_item_page(base, 'conv_a'), empty)
+        self.assertNotIn('after', get.call_args.kwargs['options']['params'])
         self.assertEqual(read_conversation_item_page(base, 'conv_a', processed_ids=full), empty)
 
     def test_inconsistent_progress_sends_nothing(self):

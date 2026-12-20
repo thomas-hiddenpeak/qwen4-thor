@@ -39,14 +39,14 @@
     "tools/serve_audit/test_sdk_recovery_matrix.py": "5da04f9046af8aaaa400bd9cfcd2c803247339124bc9cb7a9dc7b311ca4166b7",
     "tools/serve_audit/test_single_attempt_guide.py": "75d9962c6ae697eb7e7fcdd016aaea5bb6a9fbe79fe4ef6237b2341a5e7b6303",
     "tools/serve_audit/test_stored_write_matrix.py": "f08ef8f115fe16df22c3b71506901c4bda4fa76802a3583960be29702f03cce8",
-    "tools/serve_responses/test_write_client.mjs": "3e7e2b7dd0ed6383cef1d96193307c9a4173a4c1407265167df5fe5620eef543",
-    "tools/serve_responses/test_write_client.py": "1c1aeb9396196463df3090ed8a847b548553fa02ce532b4c6f45fdd94b33ab8d",
+    "tools/serve_responses/test_write_client.mjs": "d8330bebfab4e294384039312110a006707ea61a0ff7b816c87ad1c3ee993b02",
+    "tools/serve_responses/test_write_client.py": "f6946611ac3986cd62eba72cf58418476bbe800dfd57917f0efa922770eddd99",
     "tools/serve_responses/write_client.d.mts": "0b8071c6dd4aa995d4a7985747d665e4658ae5a16876faf343668d494fd251f1",
     "tools/serve_responses/write_client.mjs": "ccd2bab88be27c36e74c4085f88360e65cd8cb70041e47e1a8042d0665c223a1",
     "tools/serve_responses/write_client.py": "cda4a16db3baa2e2e218ea4ac919a6b1598d0fe0a4d13609f27e3e10f2eea2a9"
   },
   "artifacts": {
-    "docs/evidence/serve-conversation-pages-20261220/README.md": "46ca47a18da1c122dc64a34a5ef61bc10dee9d00d45f505e0815a98d66474473",
+    "docs/evidence/serve-conversation-pages-20261220/README.md": "cdf5fc8b788b4b49bf560b7045d26817f097ea1e90ff6a222069749714b5a275",
     "docs/evidence/serve-conversation-pages-20261220/cases.py": "3a8d90275fb1a8a24932e1bef15e43b15529fdee253a4dcf6094001c375d4e44",
     "docs/evidence/serve-conversation-pages-20261220/helpers.json": "aeb5f0ae8b4fcb0baa7ed37651f257bee01c09d59e8da9f89f62acdc5a8b732c",
     "docs/evidence/serve-conversation-pages-20261220/matrix.csv": "5f1830672aaa2e95b8c37592a43bbb262e53fd3194b1666027e9fd163d1105d1",

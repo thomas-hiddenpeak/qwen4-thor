@@ -101,6 +101,7 @@ test('conversation progress at the native limit accepts only an actual end', asy
   page.has_more = true;
   await assert.rejects(readConversationItemPage(client, 'conv_a', {processedIds:full.slice(1)}), TypeError);
   page = empty;
+  assert.deepEqual(await readConversationItemPage(client, 'conv_a'), empty);
   assert.deepEqual(await readConversationItemPage(client, 'conv_a', {processedIds:full}), empty);
 });
 
