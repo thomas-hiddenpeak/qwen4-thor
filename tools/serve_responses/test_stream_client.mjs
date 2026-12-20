@@ -4915,6 +4915,47 @@ async function checkpointPrefix(events = [], request) {
   return cursor;
 }
 
+test('resume binds submitted input and settings before a standard or beta GET', async () => {
+  const request = { stream: true, input: 'private question', temperature: 0, top_p: 1,
+    instructions: 'private instruction', reasoning: { effort: 'none' }, max_output_tokens: 512,
+    truncation: 'disabled', store: true, background: true, metadata: { task: 'A' },
+    stream_options: { include_obfuscation: false } };
+  const cursor = await checkpointPrefix([], request);
+  const token = cursor.checkpoint(auth);
+  assert.ok(!token.includes('private'));
+  const responses = { retrieve: () => assert.fail('unexpected GET') };
+  const client = { responses, beta: { responses } };
+  for (const key of Object.keys(request).filter(key => key !== 'stream')) {
+    const missing = { ...request };
+    delete missing[key];
+    for (const changed of [missing, { ...request, [key]: null }]) {
+      const saved = restoreCursor(token);
+      await assert.rejects(resumeStoredResponse(client, changed, { cursor }), /changed/);
+      await assert.rejects(resumeStoredResponse(client, changed, { cursor: saved, beta: true }), /changed/);
+      assert.equal(saved.checkpoint(auth), token);
+      assert.equal(cursor.checkpoint(auth), token);
+    }
+  }
+});
+
+test('resume binds media and local references before iteration', async () => {
+  const message = { type: 'message', id: 'msg_1', role: 'user',
+    content: [{ type: 'input_image', file_id: 'file_A' }] };
+  for (const referenced of [false, true]) {
+    const input = [referenced ? { type: 'item_reference', id: 'msg_1' } : message];
+    const toolHistory = referenced ? { referenced_items: [message] } : undefined;
+    const options = { request: { input, stream: true }, toolHistory };
+    const cursor = new ResponseStreamCursor();
+    const event = { type: 'response.created', response: { id: 'resp_a' }, sequence_number: 0 };
+    await assert.rejects(readResponseTerminal([event], { cursor, ...options }), /before a terminal/);
+    const token = cursor.checkpoint(auth);
+    message.content[0].file_id = 'file_B';
+    await assert.rejects(readResponseTerminal(null, { ...options, cursor: restoreCursor(token) }), /changed/);
+    message.content[0].file_id = 'file_A';
+    await assert.rejects(readResponseTerminal([], { ...options, cursor: restoreCursor(token) }), /before a terminal/);
+  }
+});
+
 test('progress-only checkpoints require the same output events as continuous streams', async () => {
   const call = callFixture();
   Object.assign(call.request, { stream: true, text: { format: { type: 'json_object' } } });

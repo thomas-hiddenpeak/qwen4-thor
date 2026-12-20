@@ -227,6 +227,19 @@ and use the verified terminal before acting on the answer.
 
 ### Cross-process checkpoints
 
+Keep the original request, reader version and local tool history with each
+job. [The updated readers](../../docs/evidence/serve-response-resume-input-20261220/README.md)
+bind the submitted input, including tool result strings and media references,
+to the verified position. They also bind explicit generation, reasoning,
+truncation, metadata, store, background and stream options. Retain explicit
+nulls. Do not reformat a tool result string between reads.
+
+Use the signing version for outstanding jobs across upgrades and rollbacks.
+Both versions use `q4t_rc1` but their digests can differ. The old version
+cannot verify the additional fields. The SDK resume helpers check a verified
+cursor before issuing the GET. A caller opening an SDK stream directly has
+already sent the request by the time the reader checks its input.
+
 For delegated work, both readers bind `multi_agent` to the original
 request and compare the native action, target, event owner and visible
 answer. A queued task invalidates its previous answer. A result carried
@@ -371,7 +384,8 @@ The standalone [Python and Node readers](../../docs/evidence/serve-reasoning-rec
 check explicit reasoning, truncation, sampling, output limits and instructions
 against full snapshots and stored results before returning tools or advancing
 the cursor. Pass the trusted original request on every resume, including
-after restoring a `q4t_rc1` checkpoint. It does not store these options.
+after restoring a `q4t_rc1` checkpoint. The current checkpoint binds their
+digest without storing the original values.
 A mismatch raises `ResponseStreamProtocolError`. Keep the last verified
 cursor and do not retry the original write or dispatch a tool on that basis.
 

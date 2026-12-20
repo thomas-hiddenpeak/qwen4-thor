@@ -1229,6 +1229,49 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
                                        retrieve_stored=lambda _: self.fail('unexpected lookup'))
             self.assertEqual(restored.checkpoint(**self.auth), token)
 
+    async def test_resume_binds_submitted_input_and_settings_before_get(self):
+        from unittest.mock import Mock
+        original = dict(stream=True, input='private question', temperature=0.0, top_p=1,
+                        max_output_tokens=512, instructions='private instruction',
+                        reasoning=dict(effort='none'), truncation='disabled',
+                        metadata=dict(task='A'), store=True, background=True,
+                        stream_options=dict(include_obfuscation=False))
+        cursor = self.prefix(request=dict(extra_body=original))
+        token = cursor.checkpoint(**self.auth)
+        self.assertNotIn('private', token)
+        self.assertEqual(token, self.prefix(request=dict(original, temperature=0)).checkpoint(**self.auth))
+        client = Mock()
+        for key in original.keys() - {'stream'}:
+            missing = original.copy()
+            del missing[key]
+            for changed in (missing, dict(original, **{key: None})):
+                with self.subTest(key=key), self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                    resume_stored_response(client, changed, cursor=cursor)
+                saved = self.restore(token)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                    await resume_stored_response_async(client, changed, cursor=saved, beta=True)
+                self.assertEqual(saved.checkpoint(**self.auth), token)
+                self.assertEqual(cursor.checkpoint(**self.auth), token)
+        client.with_options.assert_not_called()
+
+    def test_resume_binds_media_and_resolved_history_before_iteration(self):
+        message = dict(type='message', id='msg_1', role='user',
+                       content=[dict(type='input_image', file_id='file_A')])
+        for reference in (False, True):
+            inputs = [dict(type='item_reference', id='msg_1') if reference else message]
+            history = dict(referenced_items=[message]) if reference else None
+            opts = dict(request=dict(input=inputs, stream=True), tool_history=history)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([self.created], cursor=cursor, **opts)
+            token = cursor.checkpoint(**self.auth)
+            message['content'][0]['file_id'] = 'file_B'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                read_response_terminal(None, cursor=self.restore(token), **opts)
+            message['content'][0]['file_id'] = 'file_A'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([], cursor=self.restore(token), **opts)
+
     def test_signed_vector_requires_verified_origin_and_trusted_bindings(self):
         cursor = self.prefix()
         self.assertEqual(cursor.checkpoint(**self.auth), self.vector)

@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 在恢复已存 Chat 时核对原请求是否允许省略正文。
+当前独立包 [`420a99be9723`](evidence/serve-response-resume-input-20261220/README.md) 在 Responses 续读前核对原输入、工具回填和生成选项。在途任务保留签发检查点的版本。
+沿用 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 的已存 Chat 正文检查，恢复时核对原请求是否允许省略正文。
 该包支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
@@ -280,7 +281,14 @@ const reply = await recoverStoredResponse(client, body, { key, capabilities, bet
 
 原请求含 `stream=true` 且已有游标时，改用下面的调用。优先沿用已核验的 `cursor`。只有可信 ID 时，用 `ResponseStreamCursor(rid)` 或 `new ResponseStreamCursor(rid)` 从首事件开始。仅有序号不能重建此前的工具执行历史。保留已核验的原请求、工具历史与执行台账，按需传入原投影。已有终态时不再续读。
 
-[新包的续流检查](evidence/serve-responses-progress-20261219/README.md)适用于原游标及其签名检查点。
+用本版从头读取后，普通和 beta 续读助手会在 GET 前核对原游标或签名检查点。
+保留原始 `input`、本地引用资料和工具结果原文，包括字符串内部的空格。
+显式指令、温度、采样上限、输出上限、推理、截断、元数据、存储、后台及流选项也需一致，勿改写显式空值。
+新旧版本仍用 `q4t_rc1`，校验内容有差异。升级和回退均按任务固定签发版本。
+旧版未核对新增内容。遇到不一致保留原位置，勿自动降为数字游标或重复执行工具。
+[版本对照和读端示例](evidence/serve-response-resume-input-20261220/README.md)列出了实际检查范围。
+
+[续流事件检查](evidence/serve-responses-progress-20261219/README.md)适用于原游标及其签名检查点。
 若断点只确认到创建、排队或运行进度，收到终态时仍须有对应的输出事件。
 即使序号连续，缺少工具、消息或启用的音频事件也可能导致协议错误。此时保留原检查点，
 不要执行终态中的调用，也不要重复创建。可从该位置重取完整事件，或按 ID 独立核对已存资源。
