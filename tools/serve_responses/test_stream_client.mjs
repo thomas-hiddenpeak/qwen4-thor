@@ -521,6 +521,28 @@ test('resume uses one trusted unfinished cursor and never resends the body', asy
   assert.equal(cursor.terminal, false);
 });
 
+test('recovery checks HTTP and duplicate members before parsing the SDK object', async () => {
+  const source = { model: 'q4t', background: true, input: 'test' };
+  const settings = { responseId: 'resp_bound' };
+  for (const [status, headers, body] of [
+    [202, {}, '{}'], [206, {}, '{}'], [200, {'content-range':'bytes 0-1/2'}, '{}'],
+    [200, {'content-length':'1'}, '{}'], [200, {'content-type':'text/plain'}, '{}'],
+    [200, {'content-length':'2', 'transfer-encoding':'chunked'}, '{}'],
+    [200, {}, '{"id":0,"\\u0069d":1}'], [200, {}, '{"o":[{"x":0,"x":1}]}'],
+    [200, {}, new Uint8Array([255])], [200, {}, '[]'], [200, {}, '{"n": NaN}'],
+  ]) {
+    let parsed = false;
+    const raw = new Response(body, {status, headers:{'content-type':'application/json', ...headers}});
+    const client = { responses: { retrieve() {
+      return { asResponse:async () => raw, then(resolve) { parsed = true; resolve({}); } };
+    } } };
+    await assert.rejects(retrieveStoredResponse(client, source, settings),
+      error => error instanceof ResponseStreamProtocolError && error.response_id === settings.responseId);
+    assert.equal(parsed, false);
+    assert.equal(raw.bodyUsed, true);
+  }
+});
+
 test('workload identity cannot refresh and resend a cancellation', async () => {
   const failure = new Error('first 401'), calls = [];
   const signal = new AbortController().signal;

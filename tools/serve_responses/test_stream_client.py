@@ -575,9 +575,12 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         http = SimpleNamespace(params={}, follow_redirects=True)
         reply = dict(id='conv_test', object='conversation', created_at=1, metadata={})
         for asynchronous in (False, True):
-            send = (AsyncMock if asynchronous else Mock)(return_value=reply)
+            wire = SimpleNamespace(status_code=200, headers={'content-type': 'application/json'},
+                                   content=json.dumps(reply).encode())
+            raw = SimpleNamespace(http_response=wire, parse=Mock(return_value=reply))
+            send = (AsyncMock if asynchronous else Mock)(return_value=raw)
             private = SimpleNamespace(request=send, _client=http)
-            options = SimpleNamespace(follow_redirects=None)
+            options = SimpleNamespace(follow_redirects=None, headers={'operation': 'test'})
             private.post = lambda path, **kw: private.request(kw['cast_to'], options, stream=False)
             client.with_options.return_value = private
             if asynchronous:
@@ -585,10 +588,29 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             else:
                 value = recover_stored_write(client, self.root, {}, **self.options())
             self.assertEqual(value, reply)
+            raw.parse.assert_called_once_with()
+            self.assertEqual(options.headers, {'operation': 'test', 'X-Stainless-Raw-Response': 'true'})
             self.assertIs(options.follow_redirects, False)
             send.assert_called_once_with(object, options, stream=False)
             self.assertIs(http.follow_redirects, True)
             client.request.assert_not_called()
+
+    def test_check_response_before_sdk_parsing(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        from unittest.mock import Mock
+        mime = {'content-type': 'application/json'}
+        for status, extra, data in (
+                (202, {}, b'{}'), (206, {}, b'{}'), (200, {'content-range': 'bytes 0-1/2'}, b'{}'),
+                (200, {'content-length': '1'}, b'{}'), (200, {'content-type': 'text/plain'}, b'{}'),
+                (200, {'content-length': '2', 'transfer-encoding': 'chunked'}, b'{}'),
+                (200, {}, b'{"id":0,"\\u0069d":1}'), (200, {}, b'{"o":[{"x":0,"x":1}]}'),
+                (200, {}, b'{"s":"\\xff"}'), (200, {}, b'[]'), (200, {}, b'{"n": NaN}')):
+            wire = SimpleNamespace(status_code=status, headers={**mime, **extra}, content=data)
+            raw = SimpleNamespace(http_response=wire, parse=Mock())
+            with self.assertRaises(ResponseStreamProtocolError) as exc:
+                _checked_recovery_json(raw, 'resp_bound')
+            self.assertEqual(exc.exception.response_id, 'resp_bound')
+            raw.parse.assert_not_called()
 
     def test_refuse_unisolated_sdk_or_unknown_redirect_option(self):
         from unittest.mock import Mock

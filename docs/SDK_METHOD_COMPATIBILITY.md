@@ -4,10 +4,19 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `c0d51522cae4` 的 Responses 恢复入口在[六版 SDK](evidence/serve-recovery-identity-20261220/README.md)
+当前独立包 `5a8b05d4b931` 的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
+UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
+事件流只在读取首个事件前核对响应头，未复制流。失败时保留原操作、ID 和最后确认的游标，
+不要重发写入。仅传入已解码对象的适配器不能提供此项 HTTP 保证。
+两轮项目资料查询使用同一提交的示例和读取器。首轮 HTTP 响应不合规时不执行工具。
+回答流响应头异常时保留操作目录并按原键恢复，避免重复查询项目记录。
+
+回退到 `c0d51522cae4` 后另查 HTTP 状态、媒体类型、分段标记和 JSON 原文。
+以上两包在[六版 SDK](evidence/serve-recovery-identity-20261220/README.md)
 上交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和
 原操作的状态，不要直接重发。调用方原客户端的认证刷新策略不变。SDK 内部接口变化后需复验。
-回退到 `c4c7f2924e38` 后使用静态 API Key，工作负载身份可能重发。两包均可在
+使用更早的 `c4c7f2924e38` 时用静态 API Key，工作负载身份可能重发。以上三版均可在
 [会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件，均在[工具发现后中断](#托管检索或执行已返回后发生中断)时核对原声明、调用与结果。
 沿用 `abf5ea204622` 的[命令和补丁原件核对](#会话追加查回与原结果)。
 保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
@@ -146,8 +155,8 @@ Node 7.47.0 首次删除时，用 `singleWriteClient(client).beta.responses.dele
 把请求头放到第三参数。保留多代理头 `OpenAI-Beta: responses_multi_agent=v1` 的原有选择。
 
 正常读取表示仍可见。`ResponsePending` 表示仍在排队或运行。404、断线或回包冲突时保留未知，
-不要补发 DELETE。独立包 `c0d51522cae4` 对 202、206 和重复字段的检查有
-[#964 所列缺口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/964)，使用该版时须另行核对原始 200 JSON。
+不要补发 DELETE。用[已核对原始响应的独立包](evidence/serve-response-wire-20261220/README.md)。
+回退到 `c0d51522cae4` 时须另查 200 JSON，避免误收 202、206 和重复字段。
 
 向量搜索确认丢失时，把原搜索路径交给[单独分发的写入助手](evidence/serve-read-after-loss-20261220/helpers.json)。
 
