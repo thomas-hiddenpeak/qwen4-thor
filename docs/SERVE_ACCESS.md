@@ -294,6 +294,57 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 用 Decisions 复核项目登记记录
+
+先从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check --json`。
+命令成功后，将输出中的 `publication` 对象作为 `publication` 传入下面的示例。
+这份资料反映指定提交的登记状态。实际运行状态另查。使用有权读取这份资料的客户和已核实的模型。
+示例只发登记的版本号与服务意图。版本以项目登记为准，模型选择仅作复核。
+
+```python
+from tools.serve_responses.write_client import create_decision
+
+def check_version(client, model, publication):
+    version = "rev" + str(publication["publication_revision"])
+    data = dict(source="q4t registered publication", default_version=version, desired=publication["desired"])
+    question = dict(type="choice", name="version",
+                    instructions="Select the default version reported in the project record.",
+                    choices=[dict(value=v) for v in ("unknown", version, "rev000")])
+    result = create_decision(client, dict(model=model, questions=[question], input=[
+        dict(role="user", content=[dict(type="input_json", data=data)])]))
+    answer = result["answers"][0]
+    if answer["type"] != "choice" or answer["choice"] != version:
+        raise ValueError("Registration not confirmed")
+    return version
+```
+
+```javascript
+import {createDecision} from './tools/serve_responses/write_client.mjs';
+
+export async function checkVersion(client, model, publication) {
+  const version = 'rev' + publication.publication_revision;
+  const data = {source:'q4t registered publication', default_version:version, desired:publication.desired};
+  const [answer] = (await createDecision(client, {
+    model, input:[{role:'user', content:[{type:'input_json', data}]}],
+    questions:[{type:'choice', name:'version',
+      instructions:'Select the default version reported in the project record.',
+      choices:[version, 'rev000', 'unknown'].map(value => ({value}))}],
+  })).answers;
+  if (answer.type !== 'choice' || answer.choice !== version) throw new Error('Registration not confirmed');
+  return version;
+}
+```
+
+异步 Python 用 `await create_decision_async(client, request)`。[同版助手](SDK_METHOD_COMPATIBILITY.md#单次写入)
+在首次 POST 后核对整个结果。答案按原问题顺序返回，拒答保留 `type="refusal"`，
+不能作为否定结论。布尔值 `true` 与字符串 `"true"` 是两个候选。评分按从零开始的等级下标加权。
+`confidence` 来自完整词表，候选概率只在给定选项间归一化。两者数值可能不同。
+若原问题名称和选项完全相同，回包无法独立证明其语义归属。多题建议用不同名称。
+
+缺题、名称或类型不符、分布或用量矛盾时整次拒绝。结果与登记不符时保留原问题并人工核对。
+断线没有原结果回执，禁止自动重发。新执行会重新计量。[六版 SDK 对照](evidence/serve-decision-results-20261221/README.md)
+区分历史业务与内存模拟。该助手只适用于直接 `POST /v1/decisions`。
+
 ### 批量向量和审核结果
 
 当应用按位置把结果关联到多条输入时，用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)

@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对 Decisions 用项目登记记录作选择时的结果 | A12、Q01。核对原问题、候选、答案和用量能否一一对应。以已验发行记录和六版 SDK 做缺项、值类型和断线对照。失败时保留未决，回退后人工对照原问题 | L1，约 20 至 40 分钟。若影响原生打分或配额，单列 L2 |
+| 核对 Completions 多条提示的结果归属与流式终态 | A12、Q01。复用主线 JSON 与 SSE 样本，先查现有客户端能否发现选择缺项、结束帧缺失及断线重发。按可复现差异补齐。失败时保留未决，回退后人工核实每个选择和结束帧 | L1，约 20 至 40 分钟。若涉及原生调度或计量，另列 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -76,6 +76,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 
 **断线处理**　[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
+[Decisions 复核登记记录](evidence/serve-decision-results-20261221/README.md)须分别核对问题、答案与项目事实。回退到 `8277a41e1` 后由调用方手工核对。拒答和断线均不能当作否定答案。
 [批量向量和审核](evidence/serve-batch-results-wire-20261221/README.md)按原输入核对完整结果。回退到 `d501bff8a` 时须自行校验项数、位置和内容。两项均无原结果回执。
 [输入计数和压缩](evidence/serve-input-count-wire-20261220/README.md)的普通与 beta 请求各只发送一次。回退到 `0d7fff592` 时须自行核对原始计数，Node 压缩仍在发送前用一次性副本保护。两条路径均无法查回原结果。
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
@@ -86,7 +87,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
 单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 另有[删除与搜索后查询](SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)的 12 个组合。
-使用[本版助手](evidence/serve-batch-results-wire-20261221/helpers.json)限制 Node 分页发送并[核验 Batch 和状态回包](evidence/serve-batch-wire-20261220/README.md)。
+使用[本版助手](evidence/serve-decision-results-20261221/helpers.json)限制 Node 分页发送并[核验 Batch 和状态回包](evidence/serve-batch-wire-20261220/README.md)。
 [Files 分页](evidence/serve-files-page-identity-20261220/README.md)在首次 401 和不精确的创建时间处停止。源码 L1 已验。回退至 `e12e18ffa` 时 Node 使用普通密钥并复核原始时间。
 [按原键核对 Upload 和完成文件](evidence/serve-upload-receipt-client-20261220/README.md)已完成源码 L1。仅可在支持创建回执的入口使用。rev794 保持禁用。退回 `e7c30c481` 时需人工核对。
 [上传字节数和文件有效期](evidence/serve-upload-integers-20261220/README.md)已完成源码 L2。rev794 或回退到 `254b07503` 时，先由调用方按 JSON 数字原文检查整数。下次综合发行须在主备两包核对同键修正、旧回执和重开。

@@ -8,7 +8,8 @@ from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
     count_response_input_tokens, count_response_input_tokens_async,
-    create_embeddings, create_embeddings_async, create_moderation, create_moderation_async,
+    create_decision, create_decision_async, create_embeddings, create_embeddings_async,
+    create_moderation, create_moderation_async,
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
@@ -108,6 +109,36 @@ class InferenceResults(unittest.IsolatedAsyncioTestCase):
         post.return_value = response(obj)
         with self.assertRaises(ValueError):
             await create_moderation_async(base, dict(input=group))
+
+
+class Decisions(unittest.IsolatedAsyncioTestCase):
+    question = dict(type='choice', instructions='Select one', choices=[dict(value=True), dict(value='true')])
+    choice = dict(name=None, type='choice', choice=True, confidence=0.3,
+                  probabilities=[dict(value=True, probability=0.8), dict(value='true', probability=0.2)])
+    usage = dict(input_tokens=12, output_tokens=2, total_tokens=14,
+                 input_tokens_details=dict(cached_tokens=3, cache_write_tokens=2),
+                 output_tokens_details=dict(reasoning_tokens=0))
+
+    async def test_refusal_keeps_its_position_and_choice_type(self):
+        request = dict(model='m', input='record',
+                       questions=[dict(name='ok', type='predicate', instructions='Agree?'), self.question])
+        obj = dict(model='m', answers=[dict(name='ok', type='refusal'), self.choice], usage=self.usage)
+        post = AsyncMock(return_value=response(obj))
+        self.assertEqual(await create_decision_async(client(post=post)[0], request), obj)
+        post.assert_awaited_once()
+        self.assertEqual(post.call_args.args, ('/decisions',))
+        for chosen in (1, 'true', False):
+            bad = dict(obj, answers=[obj['answers'][0], dict(self.choice, choice=chosen)])
+            with self.assertRaises(ValueError):
+                create_decision(client(post=Mock(return_value=response(bad)))[0], request)
+
+    def test_invalid_options_do_not_submit(self):
+        post = Mock()
+        for options in ([], [False], [1, 'one'], [False, False], ['a'] * 256):
+            q = dict(self.question, choices=[dict(value=v) for v in options])
+            with self.assertRaises(ValueError):
+                create_decision(client(post=post)[0], dict(model='m', input='a', questions=[q]))
+        post.assert_not_called()
 
 
 class InputTokens(unittest.IsolatedAsyncioTestCase):

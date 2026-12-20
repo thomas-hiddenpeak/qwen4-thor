@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {countResponseInputTokens, createEmbeddings, createModeration,
+import {countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
@@ -112,6 +112,39 @@ test('one moderation content group cannot authorize a two-string batch', async (
   await assert.rejects(createModeration(client, {input:batch}), TypeError);
   row.category_scores.hate = 0.5;
   await assert.rejects(createModeration(client, {input}), TypeError);
+});
+
+test('a refusal keeps its position and a following choice keeps its type', async () => {
+  const signal = new AbortController().signal;
+  const question = {type:'choice',instructions:'Select one',choices:[{value:true},{value:'true'}]};
+  const request = {model:'m',input:'record',questions:[
+    {name:'ok',type:'predicate',instructions:'Agree?'},question]};
+  const choice = {name:null,type:'choice',choice:true,confidence:0.3,
+    probabilities:[{value:true,probability:0.8},{value:'true',probability:0.2}]};
+  const usage = {input_tokens:12,output_tokens:2,total_tokens:14,
+    input_tokens_details:{cached_tokens:3,cache_write_tokens:2},output_tokens_details:{reasoning_tokens:0}};
+  const obj = {model:'m',answers:[{name:'ok',type:'refusal'},choice],usage};
+  const {client} = fixture({post(path, options) {
+    assert.equal(path, '/decisions');
+    assert.deepEqual(options, {signal,body:request});
+    return {asResponse:async () => Response.json(obj)};
+  }});
+  assert.deepEqual(await createDecision(client, request, {signal}), obj);
+  for (const selected of [1, 'true', false]) {
+    choice.choice = selected;
+    await assert.rejects(createDecision(client, request, {signal}), TypeError);
+  }
+});
+
+test('invalid Decision alternatives do not reach the SDK', async () => {
+  let calls = 0;
+  const {client} = fixture({post() { calls++; }});
+  for (const group of [[], [false], [1,'one'], [false,false], Array(256).fill('a')]) {
+    const choices = group.map(value => ({value}));
+    await assert.rejects(createDecision(client, {model:'m', input:'a',
+      questions:[{type:'choice',instructions:'choose',choices}]}), TypeError);
+  }
+  assert.equal(calls, 0);
 });
 
 test('input counts select one endpoint before sending the original body', async () => {
