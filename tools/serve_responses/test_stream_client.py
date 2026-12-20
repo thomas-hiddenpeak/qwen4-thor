@@ -2554,6 +2554,53 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_new_actions_cannot_reuse_call_ids_from_input_or_resolved_references(self):
+        prior = dict(self.call, id='prior')
+        key = self.call['call_id']
+        result = dict(type='function_call_output', id='r', call_id=key, output='done')
+        patch = dict(type='apply_patch_call_output', call_id=key, status='completed')
+        owned = dict(result, call_id='other', caller=dict(type='program', caller_id=key))
+        mcp = dict(type='mcp_call', id=key, status='completed')
+        for inputs in ([prior, result], [result, dict(type='item_reference', id='gap')], [owned],
+                       [patch], [mcp], [dict(type='mcp_approval_request', id=key)]):
+            original = dict(self.request, input=inputs)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                response_client_calls(self.response, request=original)
+            cursor = ResponseStreamCursor()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+                read_response_terminal(self.events, cursor=cursor, request=original)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertFalse(cursor.terminal)
+
+        lookup = dict(self.request, input=[dict(type='item_reference', id='r')])
+        options = dict(request=lookup, tool_history=dict(referenced_items=[result]))
+
+        def mutate():
+            yield self.events[0]
+            result['call_id'] = 'changed'
+            yield from self.events[1:]
+
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'already in history'):
+            read_response_terminal(mutate(), cursor=cursor, **options)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'settings changed'):
+            read_response_terminal(self.events[1:], cursor=cursor, **options)
+        self.assertEqual(response_client_calls(self.response, **options), [self.call])
+        for change in (dict(id='new'), dict(caller=owned['caller']), dict(approval_request_id='a')):
+            cursor = ResponseStreamCursor()
+            original = dict(self.request, input=[dict(mcp, id='prev')])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal(self.events[:1], cursor=cursor, request=original)
+            changed = dict(original, input=[dict(original['input'][0], **change)])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'settings changed'):
+                read_response_terminal(self.events[1:], cursor=cursor, request=changed)
+            self.assertEqual(cursor.sequence_number, 0)
+            self.assertIs(read_response_terminal(self.events[1:], cursor=cursor, request=original), self.response)
+        fresh = dict(self.request, input=[dict(prior, call_id='fresh'), dict(result, call_id='fresh')])
+        self.assertEqual(response_client_calls(self.response, request=fresh), [self.call])
+        interrupted = dict(self.response, status='cancelled')
+        self.assertEqual(response_client_calls(interrupted, request=dict(self.request, input=[prior])), [])
+
     def test_call_resume_from_progress_needs_full_output(self):
         request = dict(self.request, stream=True, text=dict(format=dict(type='json_object')))
         check_progress_resume(self, self.events, request)

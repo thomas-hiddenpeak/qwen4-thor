@@ -1946,6 +1946,49 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('new actions cannot reuse visible call IDs, even across a gap or a local reference', async () => {
+  const { request, call, response, events } = callFixture();
+  const prior = {...call, id:'prior'};
+  const result = {type:'function_call_output', id:'r', call_id:call.call_id, output:'done'};
+  const patch = {type:'apply_patch_call_output', call_id:call.call_id, status:'completed'};
+  const parent = {type:'program', caller_id:call.call_id};
+  const owned = {...result, call_id:'other', caller:parent};
+  const mcp = {type:'mcp_call', id:call.call_id, status:'completed'};
+  for (const input of [[prior,result], [result,{type:'item_reference',id:'gap'}], [owned], [patch], [mcp],
+    [{type:'mcp_approval_request', id:call.call_id}]]) {
+    const original = {...request,input};
+    assert.throws(() => responseClientCalls(response,{request:original}), /already in history/);
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events, {cursor,request:original}), /already in history/);
+    assert.equal(cursor.sequence_number,0);
+    assert.equal(cursor.terminal,false);
+  }
+  const lookup = {...request,input:[{type:'item_reference',id:'r'}]};
+  const options = {request:lookup, toolHistory:{referenced_items:[result]}};
+  async function* mutate() {
+    yield events[0];
+    result.call_id = 'changed';
+    yield* events.slice(1);
+  }
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(mutate(), {...options,cursor}), /already in history/);
+  await assert.rejects(readResponseTerminal(events.slice(1), {...options,cursor}), /settings changed/);
+  assert.deepEqual(responseClientCalls(response,options),[call]);
+  for (const change of [{id:'new'}, {caller:parent}, {approval_request_id:'a'}]) {
+    const cursor = new ResponseStreamCursor();
+    const original = {...request,input:[{...mcp,id:'prev'}]};
+    await assert.rejects(readResponseTerminal(events.slice(0,1), {cursor,request:original}), /before a terminal/);
+    const changed = {...original,input:[{...original.input[0],...change}]};
+    await assert.rejects(readResponseTerminal(events.slice(1), {cursor,request:changed}), /settings changed/);
+    assert.equal(cursor.sequence_number,0);
+    assert.equal(await readResponseTerminal(events.slice(1), {cursor,request:original}),response);
+  }
+  assert.deepEqual(responseClientCalls(response,{request:{...request,input:[{...prior,call_id:'fresh'},
+    {...result,call_id:'fresh'}]}}),[call]);
+  const interrupted = {...response,status:'cancelled'};
+  assert.deepEqual(responseClientCalls(interrupted,{request:{...request,input:[prior]}}),[]);
+});
+
 test('a later failure cannot rewrite an observed call', async () => {
   const { request, call, response, events } = callFixture();
   const frames = events.slice(0, -1);

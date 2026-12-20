@@ -166,6 +166,9 @@ def _tool_pin(request, rid, history, proposals):
         sources = []
         for index, item in enumerate(inputs):
             kind = _field(item, 'type')
+            caller = _field(item, 'caller')
+            if _field(caller, 'type') == 'program' and kind not in ('shell_call', 'shell_call_output'):
+                sources.append(('caller', _field(caller, 'caller_id')))
             if kind == 'shell_call':
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
                                 _field(item, 'caller'), _field(item, 'environment'), _field(item, 'action')))
@@ -175,6 +178,9 @@ def _tool_pin(request, rid, history, proposals):
             elif kind in _PROGRAM_TYPES:
                 # Program results may include complete video frames.
                 sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
+            elif kind == 'mcp_call':
+                sources.append((kind, _field(item, 'id'), _field(item, 'status'),
+                                _field(item, 'approval_request_id'), _field(item, 'call_id')))
             elif (_opaque_tools(item, index) or kind in
                   (*_SEARCH_TYPES, 'additional_tools', 'mcp_list_tools', 'mcp_approval_request',
                    'mcp_approval_response', 'compaction')):
@@ -355,7 +361,7 @@ def _message_phase(item, rid):
     return phase
 
 
-def _check_context(resource, response_id, expected, *, snapshot=False):
+def _check_context(resource, response_id, expected, *, snapshot=False, history=()):
     # Pending GETs may expose partial work. SSE lifecycle events precede it.
     if snapshot:
         items = _field(resource, 'output')
@@ -421,6 +427,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
+                    if call in history:
+                        raise ResponseStreamProtocolError('Client call ID already in history', response_id)
                     outstanding.add(call)
             identifier = _field(item, 'id')
             if (kind in ('message', 'reasoning') and _progress_has(item, 'id')
@@ -3180,11 +3188,37 @@ def _tool_inputs(inputs, history, rid):
     return resolved
 
 
+def _historical_owners(inputs):
+    """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
+    owners = set()
+
+    def remember(key):
+        if isinstance(key, str) and key:
+            owners.add(key)
+
+    if not isinstance(inputs, (tuple, list)):
+        return owners
+    for item in inputs:
+        kind = _field(item, 'type')
+        remember(_field(item, 'call_id'))
+        if kind == 'mcp_approval_request':
+            remember(_field(item, 'id'))
+        if kind in ('mcp_approval_response', 'mcp_call'):
+            remember(_field(item, 'approval_request_id'))
+        if kind == 'mcp_call' and _field(item, 'status') in ('completed', 'failed'):
+            remember(_field(item, 'id'))
+        caller = _field(item, 'caller')
+        if _field(caller, 'type') == 'program':
+            remember(_field(caller, 'caller_id'))
+    return owners
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history):
         inputs = _tool_inputs(request.get('input'), tool_history, response_id)
+        self.prior_owners = _historical_owners(inputs)
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
             request.get(k) is None for k in ('previous_response_id', 'conversation', 'prompt', 'agent', 'session'))
@@ -4687,7 +4721,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
                      structured_text=False):
     if not isinstance(response_id, str) or not response_id or _field(resource, 'id') != response_id:
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
-    _check_context(resource, response_id, context)
+    _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else ())
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')
     dispatch = isinstance(output, list) and any(_field(t, 'type') in _DISPATCH_TYPES or _managed_prefix(t) for t in output)

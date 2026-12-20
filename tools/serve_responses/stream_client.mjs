@@ -122,6 +122,9 @@ function toolPin(request, id, history, proposals) {
   if (Array.isArray(input)) {
     const sources = [];
     for (const [index, item] of input.entries()) {
+      if (item?.caller?.type === 'program' && !['shell_call','shell_call_output'].includes(item.type)) {
+        sources.push(['caller', item.caller.caller_id]);
+      }
       if (item?.type === 'shell_call') {
         sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.environment, item.action]);
       } else if (item?.type === 'shell_call_output') {
@@ -129,6 +132,8 @@ function toolPin(request, id, history, proposals) {
       } else if (programTypes.includes(item?.type)) {
         // Program results may include complete video frames.
         sources.push([item.type, item.id, item.call_id]);
+      } else if (item?.type === 'mcp_call') {
+        sources.push([item.type, item.id, item.status, item.approval_request_id, item.call_id]);
       } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
         'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
         sources.push(item);
@@ -277,7 +282,7 @@ function messagePhase(item, id) {
   return item.phase;
 }
 
-function checkContext(resource, id, context, snapshot = false) {
+function checkContext(resource, id, context, snapshot = false, history) {
   // A pending GET can expose partial work. SSE lifecycle events precede it.
   if (snapshot && (resource.q4t_audio != null || resource.output_text ||
       (Array.isArray(resource.output) && resource.output.length &&
@@ -330,6 +335,7 @@ function checkContext(resource, id, context, snapshot = false) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
         }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
+        if (history?.has(key)) throw new ResponseStreamProtocolError('Client call ID already in history', id);
         outstanding.add(key);
       }
       if (['message','reasoning'].includes(item?.type) && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
@@ -2828,10 +2834,29 @@ function toolInputs(input, history, id) {
   return resolved;
 }
 
+// Freeze only visible owners. An opaque prefix cannot erase a known key
+// or prove that a new key was never executed by the application.
+function historicalOwners(input) {
+  const owners = new Set();
+  function remember(key) {
+    if (typeof key === 'string' && key) owners.add(key);
+  }
+  if (!Array.isArray(input)) return owners;
+  for (const item of input) {
+    remember(item?.call_id);
+    if (item?.type === 'mcp_approval_request') remember(item.id);
+    if (item?.type === 'mcp_approval_response' || item?.type === 'mcp_call') remember(item.approval_request_id);
+    if (item?.type === 'mcp_call' && ['completed','failed'].includes(item.status)) remember(item.id);
+    if (item?.caller?.type === 'program') remember(item.caller.caller_id);
+  }
+  return owners;
+}
+
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
     const input = toolInputs(request.input, toolHistory, id);
+    this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
       ['previous_response_id', 'conversation', 'prompt', 'agent', 'session'].every(k => request[k] == null);
@@ -4140,7 +4165,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   if (!nonempty(id) || resource?.id !== id) {
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
-  checkContext(resource, id, context);
+  checkContext(resource, id, context, false, calls?.catalog.priorOwners);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
   const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type) || managedPrefix(t));
   if (calls?.plain && !calls.rows.size && !dispatch) calls = null;
