@@ -521,6 +521,18 @@ test('resume uses one trusted unfinished cursor and never resends the body', asy
   assert.equal(cursor.terminal, false);
 });
 
+test('workload identity cannot refresh and resend a cancellation', async () => {
+  const failure = new Error('first 401'), calls = [];
+  const signal = new AbortController().signal;
+  const client = Object.freeze({ _workloadIdentityAuth: {}, responses: {
+    async cancel(id, options) { calls.push({ id, options }); throw failure; },
+  } });
+  await assert.rejects(cancelBackgroundResponse(client, { model: 'q4t', background: true, input: 'test' },
+    { responseId: 'resp_x', signal }), error => error === failure);
+  assert.deepEqual(calls, [{ id: 'resp_x', options: { maxRetries: 0, signal, fetchOptions: { redirect: 'error' },
+    __metadata: { workloadIdentityTokenRefreshed: true } } }]);
+});
+
 test('beta routes keep the SDK options separate from the body and projection', async () => {
   const body = { background: true, input: 'Q' };
   const known = { responseId: 'resp_a' };

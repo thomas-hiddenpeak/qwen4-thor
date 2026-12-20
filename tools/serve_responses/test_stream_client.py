@@ -548,6 +548,27 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                         await recover_stored_write_async(client, target, body, **self.options())
                     lookup.post.assert_not_called()
 
+    async def test_workload_replay_is_consumed_only_on_the_private_copy(self):
+        from unittest.mock import AsyncMock, Mock
+        for asynchronous in (False, True):
+            send = AsyncMock() if asynchronous else Mock()
+            private = SimpleNamespace(request=Mock(), _workload_identity_auth=object(), _send_with_auth_retry=send)
+            client = SimpleNamespace(with_options=Mock(return_value=private), _send_with_auth_retry=send)
+            failure = RuntimeError('first 401')
+            send.side_effect = failure
+            private.post = lambda path, **kw: private._send_with_auth_retry(path)
+            call = recover_stored_write_async if asynchronous else recover_stored_write
+            with self.assertRaises(RuntimeError) as caught:
+                result = call(client, self.root, {}, **self.options())
+                if asynchronous:
+                    await result
+            self.assertIs(caught.exception, failure)
+            send.assert_called_once_with('/conversations', retried=True)
+            self.assertIs(client._send_with_auth_retry, send)
+            private._send_with_auth_retry = None
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'authentication replay'):
+                recover_stored_write(client, self.root, {}, **self.options())
+
     async def test_private_request_disables_redirects_without_changing_shared_transport(self):
         from unittest.mock import AsyncMock, Mock
         client = Mock()

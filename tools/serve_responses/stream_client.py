@@ -13,6 +13,7 @@ import urllib.parse
 from collections.abc import Mapping
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
+from functools import partial
 
 
 def _field(value, name):
@@ -5045,6 +5046,13 @@ def _recovery_client(client, response_id=None):
     request = getattr(lookup, 'request', None)
     if lookup is client or not callable(request):
         raise ResponseStreamProtocolError('Expected a private SDK request client', response_id)
+    # Workload identity has a separate one-time 401 replay in supported
+    # SDKs. Keep authentication but consume that retry on this copy only.
+    if getattr(lookup, '_workload_identity_auth', None) is not None:
+        send = getattr(lookup, '_send_with_auth_retry', None)
+        if not callable(send):
+            raise ResponseStreamProtocolError('Cannot disable SDK authentication replay', response_id)
+        lookup._send_with_auth_retry = partial(send, retried=True)
 
     def send_once(cast_to, options, *args, **kwargs):
         if not hasattr(options, 'follow_redirects'):
