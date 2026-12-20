@@ -40038,10 +40038,12 @@
               },
               "type": {
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/155"
+              },
+              "results": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_images"
               }
             },
             "required": [
-              "action",
               "id",
               "status",
               "type"
@@ -55218,6 +55220,95 @@
           },
           "input_tokens_response": {
             "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1168"
+          },
+          "web_history_662": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_661"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_21"
+              }
+            ]
+          },
+          "web_history_21": {
+            "type": "null"
+          },
+          "web_history_661": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_660"
+            }
+          },
+          "web_history_660": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_659"
+              },
+              "image_url": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_3"
+              },
+              "source_website_url": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_3"
+              },
+              "thumbnail_url": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_657"
+              },
+              "caption": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_657"
+              },
+              "image_width": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_658"
+              },
+              "image_height": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_658"
+              },
+              "thumbnail_width": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_658"
+              },
+              "thumbnail_height": {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_658"
+              }
+            },
+            "required": [
+              "type",
+              "image_url",
+              "source_website_url"
+            ],
+            "additionalProperties": false
+          },
+          "web_history_658": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_656"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_21"
+              }
+            ]
+          },
+          "web_history_656": {
+            "type": "integer"
+          },
+          "web_history_657": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_3"
+              },
+              {
+                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_21"
+              }
+            ]
+          },
+          "web_history_3": {
+            "type": "string"
+          },
+          "web_history_659": {
+            "const": "image_result"
+          },
+          "web_history_images": {
+            "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/web_history_662"
           },
           "live_890": {
             "type": "object",

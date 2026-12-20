@@ -361,7 +361,7 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 
 #### Node 读取压缩窗口
 
-从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `4dd3b90b4dec` 取
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `2529b55afa00` 取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
 `.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
@@ -392,6 +392,9 @@ export async function continueCompact(client: OpenAI, model: string,
 
 两版 SDK 的[类型与发送记录](evidence/serve-node-compact-tools-20261220/README.md)覆盖保留的用户 ID、
 带附件的工具结果、程序调用方和搜索结果。读取器核对标记格式，最终由服务核验标记和客户归属。
+[新版读取器](evidence/serve-node-compact-history-20261220/README.md)允许本地命令结果省略 `call_id`，此时 `id` 须唯一对应尚未消费的命令。
+不要把缺省字段填成 `null`。网页记录可仅含观察，读取图片来源时使用 `item.results?.[0]?.source_website_url`，
+先判断 `item.type === 'web_search_call'`。查回会话时仍需原查询的 `include` 选择器。
 只把服务公开的完整窗口按原顺序回填。归档中带内部状态的自定义工具条目仅供核对。
 数字经过 Node 解码再发送时若会改变十进制值，读取器将拒绝该窗口。图像策略可读取 `window.image?.context_compression`。
 收到待定调用时先核实原操作，不要根据历史执行工具。示例返回的 `answer` 尚需按新响应独立校验。

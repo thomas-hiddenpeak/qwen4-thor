@@ -69,6 +69,12 @@ Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态
 
 ### Responses 的历史消息与引用
 
+历史 `web_search_call` 需要 `id` 和 `status`。缺省 `action` 表示只保留观察，不能改写为 `null`。
+`results` 可省略、为 `null` 或为图片数组。每项提供 `type: image_result`、`image_url` 和
+`source_website_url`。宽、高可分别省略或为 `null`，有值时为整数。
+会话查回沿用原请求的 `include`。图片结果与动作中的来源分别由 `web_search_call.results`、
+`web_search_call.action.sources` 控制。屏蔽字段不代表搜索没有结果。[投影对照](evidence/serve-node-compact-history-20261220/README.md)
+
 消息的非空 `phase` 仅供助手使用，例如 `{"role":"assistant","phase":"commentary","content":"正在查版本"}`。
 最终答复用 `final_answer`。用户、开发者和系统消息省略阶段或填 `null`。重新提交时保留原有阶段。
 已保存的助手文本可能以 `input_text` 而非生成的 `output_text` 返回。

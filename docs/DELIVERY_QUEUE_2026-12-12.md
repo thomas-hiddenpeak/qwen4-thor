@@ -15,8 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#975 复核 Node 旧式命令历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975) | A07、A12。仅在可唯一匹配时接受没有 `call_id` 的本地命令结果，并保持字段缺省。失败时保留原上下文 | L1，复用 Python 对照与两版 Node SDK，约 1 小时。与 [#981](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/981) 的网页图片应用合同及两端读取器合批交付，另需 1 至 2 小时 |
-| 已压缩的工具回合再次接入 | A01、A07、A08、Q01。核对 [#976](evidence/serve-compact-retained-20261220/README.md) 的工具窗口在输入计数、再次压缩和实际生成时是否保留相同的历史、用户与状态。异常时保留上次确认的窗口 | L1 合同及既有观测核对约 1 小时。涉及持久状态或实际推理的差异单列 L2 实机组合，预计再需 1 至 2 小时 |
+| [#982 已压缩的工具回合再次接入](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/982) | A01、A07、A08、Q01。核对 [#976](evidence/serve-compact-retained-20261220/README.md) 的工具窗口在输入计数、再次压缩和实际生成时是否保留相同的历史、用户与状态。异常时保留上次确认的窗口 | L1 合同及既有观测核对约 1 小时。涉及持久状态或实际推理的差异单列 L2 实机组合，预计再需 1 至 2 小时 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -76,9 +75,10 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-node-compact-tools-20261220/README.md) `4dd3b90b4dec` 可用 Node 读取标准和 beta 压缩窗口。回退后保留原上下文。
-新包与[回退包](evidence/serve-sse-wire-20261220/README.md) `23f93f8babc8` 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
-旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。三版的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
+**当前独立客户端**　[新包](evidence/serve-node-compact-history-20261220/README.md) `2529b55afa00` 可核对网页搜索图片及引用，Node 可读缺省调用键的旧式命令结果。
+新包与[回退包](evidence/serve-node-compact-tools-20261220/README.md) `4dd3b90b4dec` 均支持 Node 标准和 beta 压缩。回退后遇到旧式命令保留原上下文，网页结果另核来源与尺寸。
+两版及 [`23f93f8babc8`](evidence/serve-sse-wire-20261220/README.md) 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
+旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。上述四版的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
 更早的 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 还要手动核对状态、媒体类型、分段标记和 JSON 原文。
 更早的 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，使用该版时需改用静态 API Key。
 两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。
