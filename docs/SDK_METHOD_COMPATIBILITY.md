@@ -330,14 +330,14 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-delete-direct-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-unconfirmed-direct-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
 * `send_and_check_once` 按表中 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
 * `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
   用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
 
-表中 16 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
+表中 19 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
 空白表示该列没有列出首次调用的助手。
 
@@ -360,6 +360,47 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/upl
 给出配对数量及来源，包含错误对照。`prior_dispatch_caveat` 提醒旧版 Node 向量搜索只计了 fetch，
 可能漏计底层转发。取[修复后助手](evidence/serve-read-after-loss-20261220/helpers.json)。
 rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk-recovery-20261128/requests.json)另列每次调用。
+
+### 首次完成或取消上传
+
+从同一版源码的 `tools/serve_responses/write_client` 取助手。传入原创建正文 `original` 与实际 Upload ID。
+完成和取消只能按业务选择其一。以下示例完成上传，使用保存的有序分片 ID。若使用 MD5，
+在 `completion` 中另加 `md5` 字段，值为原始 32 位十六进制字符串。不要去重、排序或把省略改成 null。
+
+```python
+from tools.serve_responses.write_client import complete_upload_once
+
+completion = {"part_ids": ordered_ids}
+result = complete_upload_once(client, original, upload_id=upload_id, completion=completion)
+print(result["file"]["id"])
+```
+
+```js
+import { completeUploadOnce } from './tools/serve_responses/write_client.mjs'
+
+const completion = {part_ids: orderedIds}
+const result = await completeUploadOnce(client, original, {uploadId, completion})
+console.log(result.file.id)
+```
+
+若要取消，改用 `cancel_upload_once(client, original, upload_id=upload_id)` 或
+`await cancelUploadOnce(client, original, {uploadId})`。异步 Python 入口为 `complete_upload_once_async`
+和 `cancel_upload_once_async`。完成时校验上传及文件元数据，取消时区分 `cancelled` 和 `expired`。
+助手无法从文件元数据证明分片内容、顺序或 MIME。应用仍须保留原始操作。
+
+**失联后不要重发。** rev794 无按 Upload ID 查询的入口。具备相应能力且原创建留键时，
+才可[查当前状态](#按创建键核对上传)。[首发回执和回退](evidence/serve-unconfirmed-direct-20261221/README.md)适用于六版 SDK。
+
+### 首次取消 ChatKit 会话
+
+从同一份写入助手源码选择一个入口，用原始会话 ID 和创建时的到期秒数发送一次。
+
+* Python 用 `cancel_chatkit_session_once(client, session_id, expires_at=expires_at)`，异步版函数名追加 `_async`。
+* Node 用 `await cancelChatKitSessionOnce(client, sessionId, {expiresAt})`。
+
+助手保留 `OpenAI-Beta: chatkit_beta=v1`，只交付 `object`、`id`、`expires_at` 和
+`status`。会话状态为 `expired` 时保留自然过期。原生回包包含凭据，不要记录原文或交给浏览器。
+断线后不自动查询或再次取消。rev794 仍需保留未决状态。
 
 ### 核对 ChatKit 会话状态
 

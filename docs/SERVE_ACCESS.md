@@ -239,6 +239,8 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 | `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
 
 查回上传会话可用[Python 同步、异步和 Node 助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)。
+尚未提交完成或取消时，用[首次发送入口](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)核对原上传和文件。
+原始分片顺序和可选校验值由应用保存，确认丢失后不要重发。
 用原创建键和原请求，已知上传 ID 时一并核对。只有 `completed` 带文件。上传的一小时期限与文件期限分开计算。
 文件从组装时起算，按 `expires_after` 处理。未指定时仅 Batch 输入默认保留 30 天。查回不保证文件尚可下载。
 

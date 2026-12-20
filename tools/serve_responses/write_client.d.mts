@@ -159,13 +159,41 @@ export type RecoveredUpload = UploadSource & {
     }}
 );
 
+type UploadRequest = UploadSource & {
+  mime_type: string;
+  expires_after?: {anchor: 'created_at'; seconds: number};
+};
+
+type UploadAction = {uploadId: string; signal?: AbortSignal};
+
+/** Pass the original creation body and the exact ordered completion. */
+export declare function completeUploadOnce(
+  client: {withOptions(...args: never[]): unknown},
+  request: UploadRequest,
+  options: UploadAction & {completion: {part_ids: readonly string[]; md5?: string}},
+): Promise<Extract<RecoveredUpload, {status: 'completed'}>>;
+
+/** Send the initial cancellation. Expiry is distinct from cancellation. */
+export declare function cancelUploadOnce(
+  client: {withOptions(...args: never[]): unknown},
+  request: UploadRequest,
+  options: UploadAction,
+): Promise<RecoveredUpload & {status: 'cancelled' | 'expired'}>;
+
+/** Report the terminal state of the grant without returning a secret. */
+export declare function cancelChatKitSessionOnce(
+  client: {withOptions(...args: never[]): unknown},
+  sessionId: string,
+  options: {expiresAt: number; signal?: AbortSignal},
+): Promise<{
+  id: string; object: 'chatkit.session'; expires_at: number;
+  status: 'cancelled' | 'expired';
+}>;
+
 /** Use the original create key and body. Pass null only for a lost creation ID. */
 export declare function recoverUploadWrite(
   client: {withOptions(...args: never[]): unknown},
-  request: UploadSource & {
-    mime_type: string;
-    expires_after?: {anchor: 'created_at'; seconds: number};
-  },
+  request: UploadRequest,
   options: {key: string; uploadId: string | null; capabilities: unknown; signal?: AbortSignal},
 ): Promise<RecoveredUpload>;
 

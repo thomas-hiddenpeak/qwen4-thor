@@ -57,6 +57,14 @@ for a cancelled Fetch body even if the SDK iterator returns normally. Finish the
 body at the upstream service, and apply an application deadline if it can
 keep sending heartbeats. Pre-decoded iterators cannot check raw trailers.
 
+For the first [Upload completion or cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传),
+pass the original creation body and Upload ID to the corresponding
+single-use helper. Preserve ordered part IDs and optional MD5 on completion.
+[ChatKit session cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次取消-chatkit-会话)
+returns only the verified ID, object type, expiry and status. Keep the raw
+session out of logs. On rev794 a lost reply to any of these three operations
+remains unconfirmed.
+
 To [delete a stored Response](../../docs/SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)
 once, use `delete_response_once`, `delete_response_once_async` or
 `deleteResponseOnce`. Retain the exact path, including `?beta=true` if used,

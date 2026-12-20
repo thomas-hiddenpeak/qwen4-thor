@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {cancelJobOnce, countResponseInputTokens, createDecision, createEmbeddings, createModeration,
+import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
+        countResponseInputTokens, createDecision, createEmbeddings, createModeration,
         deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
@@ -818,6 +819,74 @@ const uploads = {profile:'q4t-uploads-v1', endpoint:'/v1/uploads', create:true, 
 const uploadRow = {id:'upload_'+'a'.repeat(32), object:'upload', bytes:3, filename:'资料.txt',
   purpose:'user_data', created_at:3, expires_at:3603, status:'pending'};
 const uploadOpts = {key:'create', capabilities:{uploads}, uploadId:uploadRow.id};
+
+test('initial completion snapshots ordered parts and verifies the file', async () => {
+  const uploadId = uploadRow.id;
+  const parts = ['part_'+'b'.repeat(32),'part_'+'a'.repeat(32),'part_'+'b'.repeat(32)];
+  const completion = {part_ids:[...parts], md5:'Ab'.repeat(16)};
+  const file = {object:'file', id:'file_'+'a'.repeat(32),bytes:3,created_at:4,status:'processed',
+    filename:'资料.txt',purpose:'user_data'};
+  const value = {...uploadRow,status:'completed',file};
+  let calls = 0;
+  const {client} = fixture({post(path, options) {
+    calls++;
+    assert.equal(path, '/uploads/'+uploadId+'/complete');
+    return {asResponse:async () => {
+      await Promise.resolve();
+      assert.deepEqual(options.body, {part_ids:parts,md5:'Ab'.repeat(16)});
+      return Response.json(value);
+    }};
+  }});
+  const pending = completeUploadOnce(client, uploadSpec, {uploadId, completion});
+  completion.part_ids.pop();
+  assert.deepEqual(await pending, value);
+  assert.equal(calls, 1);
+});
+
+test('invalid part list or digest never enters the write client', async () => {
+  const part = 'part_'+'a'.repeat(32);
+  for (const completion of [null,{}, {part_ids:[]}, {part_ids:[part,null]}, {part_ids:Array(1)},
+    {part_ids:Array(8193).fill(part)}, {part_ids:[part],md5:null}, {part_ids:[part],md5:'a'.repeat(31)},
+    {part_ids:[part], q4t_replay_only:true}]) {
+    await assert.rejects(completeUploadOnce({}, uploadSpec, {uploadId:uploadRow.id, completion}), /Upload/);
+  }
+});
+
+test('Upload cancellation never converts expiry or pending work into cancellation', async () => {
+  let calls = 0;
+  for (const status of ['expired','cancelled','pending']) {
+    const value = {...uploadRow,status};
+    const {client} = fixture({post(path, options) {
+      calls++;
+      assert.equal(path,'/uploads/'+value.id+'/cancel');
+      assert.equal(options.body, undefined);
+      return {asResponse:async () => Response.json(value)};
+    }});
+    const task = cancelUploadOnce(client, uploadSpec, {uploadId:value.id});
+    if (status === 'pending') await assert.rejects(task, /cancellation/);
+    else assert.deepEqual(await task, value);
+  }
+  assert.equal(calls, 3);
+});
+
+test('ChatKit cancellation binds grant and expiry and omits client secrets', async () => {
+  const row = {id:'cksess_a',object:'chatkit.session',expires_at:31,status:'cancelled'};
+  let value = row;
+  const {client} = fixture({post(path, options) {
+    assert.equal(path,'/chatkit/sessions/cksess_a/cancel');
+    assert.equal(options.headers['OpenAI-Beta'], 'chatkit_beta=v1');
+    assert.equal(options.body,undefined);
+    return {asResponse:async () => Response.json({...value,user:'private',client_secret:'redacted'})};
+  }});
+  const send = () => cancelChatKitSessionOnce(client, row.id, {expiresAt:31});
+  assert.deepEqual(await send(), row);
+  value = {...row,status:'expired'};
+  assert.deepEqual(await send(), value);
+  for (const wrong of [{id:'cksess_b'}, {expires_at:32}, {status:'active'}, {status:'canceled'}]) {
+    value = {...row,...wrong};
+    await assert.rejects(send(), /cancellation/);
+  }
+});
 
 test('check the Upload arguments before acquiring a write view', async () => {
   const client = {withOptions() { assert.fail('opened a write view'); }};
