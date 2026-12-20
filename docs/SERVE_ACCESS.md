@@ -348,6 +348,43 @@ def continue_from_compact_window(client, model, history, next_question, beta=Fal
 [双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
 和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
 
+#### Node 读取压缩窗口
+
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `7fbfb6ff589b` 取
+`tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
+`.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
+将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
+示例中的 `beta` 仅作用于压缩。读取器自身不发请求，无法阻止调用方已开启的认证重发。
+
+```typescript
+import type OpenAI from 'openai';
+import {readCompactWindow} from './stream_client.mjs';
+
+export async function continueCompact(client: OpenAI, model: string,
+    history: Parameters<OpenAI['responses']['compact']>[0]['input'], beta = false) {
+  const body = {model, input: history};
+  const options = {maxRetries: 0, fetchOptions: {redirect: 'error' as const}};
+  const pending = beta
+    ? client.post('/responses/compact?beta=true', {...options, body})
+    : client.responses.compact(body, options);
+  const window = await readCompactWindow(pending);
+  const ids: string[] = [];
+  for (const item of window.output) {
+    if (item.type === 'message' && item.role === 'user') ids.push(item.id);
+  }
+  const answer = await client.post('/responses', {
+    ...options, body: {model, input: window.output, store: false},
+  });
+  return {ids, answer};
+}
+```
+
+两版 SDK 的[类型与发送记录](evidence/serve-node-compact-tools-20261220/README.md)覆盖保留的用户 ID、
+带附件的工具结果、程序调用方和搜索结果。读取器核对标记格式，最终由服务核验标记和客户归属。
+只把服务公开的完整窗口按原顺序回填。归档中带内部状态的自定义工具条目仅供核对。
+收到待定调用时先核实原操作，不要根据历史执行工具。示例返回的 `answer` 尚需按新响应独立校验。
+任一步发生异常都要保留已确认的上下文，核实已发请求的结果后再处理。
+
 Python SDK 2.8.1 也可以用上面的通用 POST 读取压缩窗口。
 读取器会保留历史 MCP 错误的原始表示，包括字符串和结构化对象。
 两种历史格式及文件、图像窗口已在四个 SDK 版本核对。[版本与回放记录](evidence/serve-program-sdk-reader-20261127/packaged-readers.json)

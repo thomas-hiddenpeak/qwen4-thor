@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#975 Node 压缩后继续工具回合](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975) | A07、A12、Q01。对照 Python 同组场景，核实标准与 beta 窗口的类型、关联和实际发送方式。异常时保留上次确认的上下文，避免重复执行 | L1 约 1 至 2 小时。复用 SDK、TypeScript 和已存业务记录。服务端持久状态变更另走 L2 |
+| Python 压缩窗口的异常响应 | A07、A12、Q01。与 [Node](evidence/serve-node-compact-tools-20261220/README.md) 同样检查标准和 beta 的 HTTP 状态、编码、重复字段、标记及用量。拒绝异常后仍须能回到已确认的上下文 | L1 约 1 至 2 小时，复用四版 SDK、既有窗口和传输替身。若涉及服务持久状态另走 L2 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -75,8 +75,9 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-sse-wire-20261220/README.md) `23f93f8babc8` 核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
-回退包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。两版均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
+**当前独立客户端**　[新包](evidence/serve-node-compact-tools-20261220/README.md) `7fbfb6ff589b` 可用 Node 读取标准和 beta 压缩窗口。回退后保留原上下文。
+新包与[回退包](evidence/serve-sse-wire-20261220/README.md) `23f93f8babc8` 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
+旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。三版的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
 更早的 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 还要手动核对状态、媒体类型、分段标记和 JSON 原文。
 更早的 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，使用该版时需改用静态 API Key。
 两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。
@@ -93,7 +94,7 @@
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
 | 两轮查询真实项目资料 | 取[同版源码示例](evidence/serve-project-beta-20261220/README.md)与读写器。同步 Python 可选 beta，保留整个操作目录。异步 Python 和 Node 的[断线、取消与续读](evidence/serve-beta-async-20261220/README.md)另有实测 |
-| 压缩后回填工具结果 | Python 用[同提交的两个类型模块](evidence/serve-compact-tools-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包不含这两个模块 |
+| 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 用[同提交的两个类型模块](evidence/serve-compact-tools-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包不含这两个模块 |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
 | 已验源码，设备尚未更新 | [历史媒体与工具组合、工作区归约和 Batch](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本轮协作与接续)以及[存储、资源与写入保护](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本组交付与下一次发行)按对应依赖部署。不要把主线源码的验收当作 rev794 的保证 |
 

@@ -5397,6 +5397,123 @@ function referenceMedia(part, mask) {
   return referenceData(value, image);
 }
 
+// Unlike generated Response.output, compact windows also contain retained
+// inputs. Validate the original shapes without turning a file into a redacted
+// receipt or adding internal lifecycle fields to the next request.
+function compactItem(item, id) {
+  const {type, status} = item;
+  if (!Object.hasOwn(conversationShapes, type)) return false;
+  let view = item;
+  if (type === 'custom_tool_call' || type === 'custom_tool_call_output') {
+    if (Object.hasOwn(item, 'status')) {
+      if (!['completed', 'in_progress', 'incomplete'].includes(status)) return false;
+      view = {...item};
+      delete view.status;
+    }
+  } else if (type === 'mcp_call' && typeof item.error === 'string') {
+    if (status !== 'failed') return false;
+    jsonObject(item.error, id, 'compact MCP error', false);
+    view = {...item, error:JSON.parse(item.error)};
+  } else if (type === 'mcp_approval_response') {
+    view = {request_id:item.approval_request_id, ...item};
+    if (view.request_id !== view.approval_request_id) return false;
+  }
+  if (!conversationShape(view, conversationShapes[type])) return false;
+  if (type === 'function_call') jsonObject(item.arguments, id, 'compact function arguments', false);
+  if (callTypes.includes(type) && (!toolName(item.name) ||
+      (item.namespace != null && !toolName(item.namespace)))) return false;
+  if (type === 'additional_tools' && item.role !== 'developer') return false;
+  if (!['message', 'function_call_output', 'custom_tool_call_output'].includes(type)) return true;
+  const parts = type === 'message' ? item.content : item.output;
+  if (typeof parts === 'string') return true;
+  if (type === 'message') {
+    if (!['system','developer','assistant','user'].includes(item.role)) return false;
+    const generated = part => ['output_text','refusal'].includes(part.type);
+    if (!parts.length) return false;
+    if (parts.some(generated)) return item.role === 'assistant' && parts.every(generated);
+  }
+  return parts.every(part => part.type === 'input_text' ||
+    (['input_image','input_file'].includes(part.type) && referenceMedia(part, false)));
+}
+
+function compactHistory(items, id) {
+  const ids = new Set(), used = new Set(), calls = new Map(), parents = new Set();
+  const searches = new Set();
+  let server = 0, customStatus;
+  const kinds = [...callTypes, 'program', 'shell_call', 'apply_patch_call'];
+  for (const item of items) {
+    if (!object(item) || typeof item.type !== 'string' || typeof item.id !== 'string' ||
+        !/^[A-Za-z0-9_-]{1,128}$/.test(item.id) || ids.has(item.id) || !compactItem(item, id)) return false;
+    ids.add(item.id);
+    const {type, call_id:call, status, execution} = item;
+    if (type === 'compaction') {
+      const prefix = 'q4tc1:'+item.id+':q4t1:';
+      if (item !== items.at(-1) || !item.encrypted_content.startsWith(prefix) ||
+          item.encrypted_content.length === prefix.length) return false;
+      continue;
+    }
+    if (searchTypes.includes(type)) {
+      const start = type === 'tool_search_call';
+      if (execution === 'server') {
+        if (call !== null) return false;
+        if (start) {
+          if (status === 'completed') ++server;
+        } else if (!server) return false;
+        else if (status !== 'in_progress') --server;
+      } else if (start) {
+        if (!shortText(call, 256) || used.has(call)) return false;
+        used.add(call);
+        if (status === 'completed') searches.add(call);
+      } else if (!searches.has(call)) return false;
+      else if (status !== 'in_progress') searches.delete(call);
+      continue;
+    }
+    const start = kinds.includes(type);
+    if (!start && !kinds.some(kind => type === kind+'_output')) continue;
+    if (type === 'custom_tool_call' || type === 'custom_tool_call_output') {
+      customStatus ??= Object.hasOwn(item, 'status');
+      if (customStatus !== Object.hasOwn(item, 'status')) return false;
+    }
+    if (!shortText(call, 256)) return false;
+    const owner = item.caller?.type === 'program' ? item.caller.caller_id : null;
+    if (owner !== null && (!parents.has(owner) || (start && (status ?? 'completed') !== 'completed'))) return false;
+    if (['shell_call','shell_call_output','apply_patch_call'].includes(type) && status === 'in_progress') return false;
+    if (start) {
+      if (used.has(call)) return false;
+      used.add(call);
+      if (type === 'program') parents.add(call);
+      calls.set(call, {item, owner});
+    } else {
+      const previous = calls.get(call);
+      if (!previous || previous.owner !== owner || type !== previous.item.type+'_output') return false;
+      if (type === 'program_output') parents.delete(call);
+      if (owner === null && type === 'function_call_output' && ['name','namespace'].some(
+        key => Object.hasOwn(item, key) && item[key] !== (previous.item[key] ?? ''))) return false;
+      calls.delete(call);
+    }
+  }
+  // A retained call can still be pending. Discovery must have finished.
+  return !server && !searches.size;
+}
+
+/** Read a pending SDK compact request once. Never invoke tools or submit the continuation. */
+export async function readCompactWindow(request) {
+  if (typeof request?.asResponse !== 'function') {
+    throw new ResponseStreamProtocolError('Expected an unawaited SDK compact request');
+  }
+  const window = await checkedRecoveryReply(request);
+  const id = window?.id;
+  if (!object(window) || window.object !== 'response.compaction' || typeof id !== 'string' ||
+      Object.keys(window).some(k => !['id','object','created_at','output','usage','image'].includes(k)) ||
+      (Object.hasOwn(window,'image') && !object(window.image)) ||
+      !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) || !validSequence(window.created_at) ||
+      !object(window.usage) || !Array.isArray(window.output) || window.output.length > 4096 ||
+      window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id)) {
+    throw new ResponseStreamProtocolError('Invalid compact input window', id);
+  }
+  checkUsage(window, id);
+  return window;
+}
 const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_output',
   'shell_call', 'shell_call_output', 'apply_patch_call', 'apply_patch_call_output',
   'local_shell_call', 'local_shell_call_output',

@@ -3,8 +3,64 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
+  readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+
+function compactResponse() {
+  return {id:'resp_window',object:'response.compaction',created_at:1,
+    usage:{input_tokens:2,output_tokens:1,total_tokens:3,
+      input_tokens_details:{cached_tokens:1},output_tokens_details:{reasoning_tokens:0}},
+    output:[
+      {type:'message',id:'user',role:'user',status:'completed',content:[{type:'input_text',text:'Read'}]},
+      {type:'custom_tool_call',id:'cc',call_id:'call',name:'lookup',input:'version'},
+      {type:'custom_tool_call_output',id:'result',call_id:'call',
+        output:[{type:'input_file',filename:'v.txt',file_data:'data:text/plain;base64,Nzk0'}]},
+      {type:'compaction',id:'cmp_one',encrypted_content:'q4tc1:cmp_one:q4t1:fixture'},
+    ]};
+}
+
+function compactRequest(data, raw = JSON.stringify(data), status = 200, headers = {}) {
+  const wire = new Response(raw, {status, headers:{'content-type':'application/json', ...headers}});
+  return Object.assign(Promise.resolve(data), {asResponse:async () => wire});
+}
+
+test('compact input windows preserve the public form and reject malformed histories', async () => {
+  const value = compactResponse();
+  const original = structuredClone(value);
+  assert.deepEqual(await readCompactWindow(compactRequest(value)), original);
+  assert.deepEqual(value, original);
+  const [message, call, output, marker] = value.output;
+  const stored = [{...call,status:'completed'},{...output,status:'completed'}];
+  const archived = {...value,output:[...stored,marker]};
+  assert.deepEqual(await readCompactWindow(compactRequest(archived)), archived);
+  for (const bad of [
+    {object:'response'}, {id:'cmp_wrong'}, {created_at:-1}, {usage:null},
+    {usage:{...value.usage,total_tokens:4}}, {usage:{...value.usage,output_tokens:1.5}},
+    {usage:{...value.usage,input_tokens_details:{cached_tokens:2,cache_write_tokens:1}}},
+    {output:[]}, {output:[call]}, {output:[{...marker,id:'cmp_other'}]},
+    {output:[{...marker,encrypted_content:'q4tc1:cmp_one:q4t1:'}]},
+    {output:[marker,message]}, {output:[call,stored[1],marker]}, {output:[call,call,marker]},
+    {output:[call,{...output,id:call.id},marker]}, {output:[{...call,status:null},marker]},
+    {output:[{...message,role:'tool'},marker]}, {output:[{...message,content:[]},marker]},
+    {output:[{...call,type:'function_call',input:undefined,arguments:'{}'},marker]},
+    {output:[{type:'function_call',id:'fn',name:'abc',call_id:'c',status:'completed',arguments:'[]'},marker]},
+    {output:[call,{...output,output:[{...output.output[0],file_id:'extra'}]},marker]},
+    {output:[{type:'mcp_call',id:'m',name:'read',arguments:'{}',server_label:'test',
+      status:'failed',error:'{"type":"unknown"}'},marker]},
+  ]) {
+    await assert.rejects(readCompactWindow(compactRequest({...value,...bad})), ResponseStreamProtocolError);
+  }
+});
+
+test('compact requires the SDK transport and one intact JSON reply', async () => {
+  const value = compactResponse(), text = JSON.stringify(value);
+  await assert.rejects(readCompactWindow(Promise.resolve(value)), ResponseStreamProtocolError);
+  for (const args of [[text,206], [text,200,{'content-type':'text/plain'}],
+    [text,200,{'content-range':'bytes 0-1/2'}], [text,200,{'content-length':'1'}],
+    [text.replace('"id":','"id":"other","id":')], [text.slice(0,-1)], [Buffer.from([255])]]) {
+    await assert.rejects(readCompactWindow(compactRequest(value,...args)), ResponseStreamProtocolError);
+  }
+});
 
 const receipt = { header: 'Idempotency-Key', requires_store: true, lookup_field: 'q4t_replay_only',
   lookup_value: true, recovery: 'retrieve_original_resource_or_stream',
