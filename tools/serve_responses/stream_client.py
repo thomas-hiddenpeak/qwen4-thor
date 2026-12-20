@@ -4611,21 +4611,23 @@ def _verify_answer(resource, rid, fmt, calls):
     if _field(resource, 'status') != 'completed':
         return
     # An echoed format can reveal a conflict, never validate an answer.
-    if fmt is None and _field(_field(_field(resource, 'text'), 'format'), 'type') not in (
-            'json_schema', 'json_object'):
-        return
+    structured = fmt is not None or _field(_field(_field(resource, 'text'), 'format'), 'type') in (
+        'json_schema', 'json_object')
     output = _field(resource, 'output')
     if not isinstance(output, list):
+        if not structured:
+            return
         raise ResponseStreamProtocolError('Missing structured response output', rid)
-    if fmt is None and not any(_awaits_client(item) for item in output):
+    pending = any(_awaits_client(item) for item in output)
+    if fmt is None and not pending:
         return
     # Only the parent answers the request. Never parse the SDK aggregate.
     check = _Messages(False)
     parent = None
-    waiting = blocked = False
+    blocked = False
+    label = 'structured' if structured else 'final'
     for item in output:
         if _awaits_client(item):
-            waiting = True
             # Only an all-async dispatch can precede an independent answer.
             if (parent is not None or _field(item, 'type') not in _CALL_TYPES
                     or _call_async(item, rid) is not True):
@@ -4635,20 +4637,27 @@ def _verify_answer(resource, rid, fmt, calls):
             continue
         content = check._content(item, rid)
         if check._speaker(item, rid) in (None, 'root'):
-            if _field(item, 'phase') == 'commentary':
+            phase = _field(item, 'phase')
+            declined = any(tag == 'refusal' for tag, _, _ in content)
+            if pending and declined and not _refused([item]):
+                raise ResponseStreamProtocolError('Invalid refusal with client action', rid)
+            if phase == 'commentary':
                 if parent is not None:
-                    raise ResponseStreamProtocolError('Commentary after structured answer', rid)
+                    raise ResponseStreamProtocolError(f'Commentary after {label} answer', rid)
+                continue
+            # Plain tools can carry unphased explanatory text.
+            if not structured and not declined and phase is None:
                 continue
             if parent is not None or _field(item, 'status') not in (None, 'completed'):
-                raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
+                raise ResponseStreamProtocolError(f'Missing or ambiguous {label} response', rid)
             parent, parts = item, content
     if parent is not None and blocked:
-        raise ResponseStreamProtocolError('Structured answer conflicts with client action', rid)
+        raise ResponseStreamProtocolError(f'{label.title()} answer conflicts with client action', rid)
     if fmt is None:
         return
     _, schema = fmt
     if parent is None:
-        if (calls is not None and calls.prewarm) or waiting:
+        if (calls is not None and calls.prewarm) or pending:
             return
         raise ResponseStreamProtocolError('Missing or ambiguous structured response', rid)
     if _refused([parent]):

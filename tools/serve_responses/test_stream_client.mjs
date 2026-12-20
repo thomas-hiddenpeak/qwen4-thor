@@ -2641,6 +2641,33 @@ test('structured phase selects only the final parent answer and refusal', () => 
   }
 });
 
+test('plain handoff checks final answers but keeps tool preambles', () => {
+  const { response } = structuredFixture('Checking');
+  const note = { ...response.output[0], id:'m' };
+  const final = { ...note, phase:'final_answer' };
+  const refusal = { ...note, content:[{type:'refusal', refusal:'Declined'}] };
+  const { call } = callFixture();
+  const slow = { ...call, async:true };
+  const view = (...output) => ({object:'response', id:'resp_x', status:'completed', output});
+  for (const last of [final, refusal, {...refusal,phase:null}, {...refusal,agent:{agent_name:'root'}}]) {
+    for (const bad of [view(call,last), view(last,call), view(last,slow)]) {
+      for (const read of [readResponseResource, responseClientCalls]) {
+        assert.throws(() => read(bad), /conflicts with client action/);
+      }
+    }
+    assert.deepEqual(responseClientCalls(view(slow,last)), [slow]);
+  }
+  for (const bad of [{...refusal,phase:'commentary'}, {...refusal,content:[{type:'refusal',refusal:''}]},
+    {...refusal,content:[...note.content,...refusal.content]}]) {
+    assert.throws(() => responseClientCalls(view(slow,bad)), /Invalid refusal/);
+  }
+  for (const preamble of [note, {...note,phase:null}, {...note,phase:'commentary'},
+    {...refusal,agent:{agent_name:'root/reader'}}]) {
+    assert.deepEqual(responseClientCalls(view(preamble,call)), [call]);
+  }
+  assert.deepEqual(responseClientCalls(view(refusal)), []);
+});
+
 test('structured handoff keeps only independent answers after all-async calls', () => {
   const { response, request } = structuredFixture('{"n":7}');
   const answer = { ...response.output[0], id:'final', phase:'final_answer' };

@@ -4061,16 +4061,20 @@ function verifyAnswer(resource, id, format, calls) {
   if (resource.status !== 'completed') return;
   // A stored projection can identify a conflict even without the request.
   // Only the submitted format can validate or deliver the answer.
-  if (!format && !['json_schema', 'json_object'].includes(resource.text?.format?.type)) return;
+  const structured = format || ['json_schema', 'json_object'].includes(resource.text?.format?.type);
   const { output } = resource;
-  if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
-  if (!format && !output.some(awaitsClient)) return;
+  if (!Array.isArray(output)) {
+    if (!structured) return;
+    throw new ResponseStreamProtocolError('Missing structured response output', id);
+  }
+  const pending = output.some(awaitsClient);
+  if (!format && !pending) return;
   // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
-  let parent, parts, waiting = false, blocked = false;
+  let parent, parts, blocked = false;
+  const label = structured ? 'structured' : 'final';
   for (const item of output) {
     if (awaitsClient(item)) {
-      waiting = true;
       // ContinueAsyncTools permits a separate answer after an all-async
       // dispatch. An approval, client action or synchronous call must wait.
       if (parent || !callTypes.includes(item.type) || item.async !== true) blocked = true;
@@ -4080,23 +4084,30 @@ function verifyAnswer(resource, id, format, calls) {
     const content = check.content(item, id);
     const owner = check.speaker(item, id);
     if (owner == null || owner === 'root') {
+      const declined = content.some(([type]) => type === 'refusal');
+      if (pending && declined && !refused([item])) {
+        throw new ResponseStreamProtocolError('Invalid refusal with client action', id);
+      }
       if (item.phase === 'commentary') {
-        if (parent) throw new ResponseStreamProtocolError('Commentary after structured answer', id);
+        if (parent) throw new ResponseStreamProtocolError(`Commentary after ${label} answer`, id);
         continue;
       }
+      // Plain tools can carry unphased explanatory text.
+      if (!structured && !declined && item.phase == null) continue;
       if (parent || (item.status != null && item.status !== 'completed')) {
-        throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
+        throw new ResponseStreamProtocolError(`Missing or ambiguous ${label} response`, id);
       }
       parent = item;
       parts = content;
     }
   }
   if (parent && blocked) {
-    throw new ResponseStreamProtocolError('Structured answer conflicts with client action', id);
+    const kind = structured ? 'Structured' : 'Final';
+    throw new ResponseStreamProtocolError(`${kind} answer conflicts with client action`, id);
   }
   if (!format) return;
   if (!parent) {
-    if (calls?.prewarm || waiting) return;
+    if (calls?.prewarm || pending) return;
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
   }
   if (refused([parent])) return;

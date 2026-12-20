@@ -505,6 +505,57 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def resume(self):
         return self.job().resume(capabilities=self.caps)
 
+    def test_refusal_never_authorizes_a_read_on_create_or_lookup(self):
+        note = dict(type="message", id="msg_extra", role="assistant", status="completed",
+                    content=[dict(type="refusal", refusal="Declined")])
+        self.api.call["output"].insert(0, note)
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "client action"):
+            self.job().start(capabilities=self.caps)
+        note["phase"] = "commentary"
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "client action"):
+            self.resume()
+        self.read.assert_not_called()
+        for name in ("call-id", "claim", "result", "final"):
+            self.assertFalse((self.root / name).exists())
+        note["content"] = [dict(type="output_text", text="Checking")]
+        self.api.call["output_text"] = "Checking"
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "call-lookup", "answer-create"])
+        self.read.assert_called_once()
+
+    def test_pending_call_get_cannot_authorize_a_read_with_a_final_answer(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = None
+        self.api.call["output"].append(dict(
+            type="message", id="msg_last", role="assistant", status="completed",
+            phase="final_answer", content=[dict(type="output_text", text="792")]))
+        self.api.call["output_text"] = "792"
+        with self.assertRaisesRegex(lookup.responses.ResponseStreamProtocolError, "client action"):
+            self.resume()
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get"])
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+
+    def test_correct_number_after_a_refusal_cannot_prove_the_revision(self):
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        rows = self.api.answer["output"]
+        rows.insert(0, dict(type="message", id="msg_note", role="assistant", status="completed",
+                            phase="commentary", content=[dict(type="refusal", refusal="Declined")]))
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.resume()
+        del rows[0]
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "answer-create", "answer-get", "answer-get"])
+
     def test_invalid_call_headers_do_not_authorize_a_project_read(self):
         self.api.call_status = 206
         with self.assertRaises(lookup.responses.ResponseStreamProtocolError):

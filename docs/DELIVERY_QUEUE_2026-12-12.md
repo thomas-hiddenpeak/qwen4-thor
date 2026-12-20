@@ -78,7 +78,8 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-response-resume-input-20261220/README.md) `49cd3d552bcc` 在 Responses 续读前核对原输入与生成选项。升级和回退时保留每个在途任务的签发版本。
+**当前独立客户端**　[新包](evidence/serve-response-action-refusal-20261220/README.md) `f2c2ce9d44ea` 交付 Responses 工具前核对主助手拒答和明确终答。升级和回退时保留每个在途任务的签发版本。
+回退到 [`49cd3d552bcc`](evidence/serve-response-resume-input-20261220/README.md) 时应用另查上述冲突。该版在续读前核对原输入与生成选项。项目查询的回答检查需采用当前完整源码。
 回退到 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 时应用自行核对原输入和选项。该版可区分已存 Chat 的必填正文缺失和显式空值。已登记 rev794 仍须使用唯一完成 ID。
 回退到 [`2f7e96524458`](evidence/serve-implicit-targets-20261220/README.md) 时应用先核实原始正文。该版查回追加结果时，会在自动匹配前检查此前的调用键与父程序。
 回退到 [`cc4162a9b158`](evidence/serve-call-history-20261220/README.md) 时由应用核对追加页内的歧义。该版核对新动作与可见历史的调用 ID。

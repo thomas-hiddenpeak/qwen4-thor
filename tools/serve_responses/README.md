@@ -199,6 +199,15 @@ It accepts `final_answer`, a missing phase or a null phase. Updates cannot
 replace a final answer or excuse a required tool. Multiple parent answers
 and parent updates after an answer fail the structured check.
 
+Check the terminal response before dispatching even a plain-text tool.
+The readers reject a parent refusal or explicit `final_answer` alongside
+a synchronous action. Unphased plain text may introduce a tool. A parent
+refusal cannot be a progress update or share a message with text while
+actions are pending. An independent answer or refusal may follow a group
+of explicitly asynchronous calls. A child refusal belongs to that child.
+On a conflict, keep the last confirmed cursor and inspect the original
+operation before doing any work.
+
 An explicit phase seen on a message binds its index, ID and speaker until
 the terminal event or same-ID lookup, including a failed turn. A numeric
 cursor only covers events received on this read. Visible `created_at`

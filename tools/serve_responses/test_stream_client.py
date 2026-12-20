@@ -2301,6 +2301,32 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'output_text projection'):
                     read_response_resource(dict(raw, output_text=wrong))
 
+    def test_plain_handoff_checks_final_answers_but_keeps_tool_preambles(self):
+        note = dict(self.response('Checking')['output'][0], id='m')
+        final = dict(note, phase='final_answer')
+        refusal = dict(note, content=[dict(type='refusal', refusal='Declined')])
+        call = dict(type='function_call', id='f', call_id='c', status='completed',
+                    name='lookup', arguments='{}')
+        slow = dict(call, **{'async': True})
+
+        def view(*output):
+            return dict(self.response(), output=list(output))
+
+        for last in (final, refusal, dict(refusal, phase=None), dict(refusal, agent=dict(agent_name='root'))):
+            for bad in (view(call, last), view(last, call), view(last, slow)):
+                for read in (read_response_resource, response_client_calls):
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'conflicts with client action'):
+                        read(bad)
+            self.assertEqual(response_client_calls(view(slow, last)), [slow])
+        for bad in (dict(refusal, phase='commentary'), dict(refusal, content=[dict(type='refusal', refusal='')]),
+                    dict(refusal, content=note['content'] + refusal['content'])):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid refusal'):
+                response_client_calls(view(slow, bad))
+        for preamble in (note, dict(note, phase=None), dict(note, phase='commentary'),
+                         dict(refusal, agent=dict(agent_name='root/reader'))):
+            self.assertEqual(response_client_calls(view(preamble, call)), [call])
+        self.assertEqual(response_client_calls(view(refusal)), [])
+
     def test_structured_handoff_only_allows_an_independent_answer_after_async_calls(self):
         answer = dict(self.response('{"n":7}')['output'][0], id='final', phase='final_answer')
         root = dict(answer, agent=dict(agent_name='root'))

@@ -304,6 +304,7 @@ class ResponsesReleaseLookup:
                     or any(item["type"] != "message" or item["role"] != "assistant"
                            or item["status"] != "completed" or item.get("agent") is not None
                            for item in output)
+                    or any(part["type"] == "refusal" for item in output for part in item["content"])
                     or any(item.get("phase") != "commentary" for item in output[:-1])
                     or output[-1].get("phase") not in (None, "final_answer")
                     or len(output[-1]["content"]) != 1
