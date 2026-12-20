@@ -477,6 +477,8 @@ must return `tools: []`. Never submit `tools: null`.
 An inherited required choice cannot be fulfilled by an ordinary text
 answer alone. With zero output tokens, an empty result or just the MCP
 directory can be a template prewarm if the caller omitted cache options.
+An MCP target restricted to program callers requires budget for both the
+program and its new MCP call even under automatic tool selection.
 
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect

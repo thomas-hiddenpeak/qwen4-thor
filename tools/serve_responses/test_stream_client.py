@@ -4974,6 +4974,12 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         one = dict(reply, output=reply['output'][:2], max_tool_calls=1)
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
             response_mcp_decisions(one, [dict(review, approve=True)], **opts)
+        automatic = dict(one, tool_choice='auto')
+        self.assertEqual(response_client_calls(automatic, **opts), [])
+        opts['request']['tools'][0]['allowed_callers'] = ['programmatic']
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            response_mcp_decisions(automatic, [dict(review, approve=True)], **opts)
+        opts['request']['tools'][0]['allowed_callers'] = ['direct']
         listing = reply['output'][0]
         refusal = dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')])
         denied = dict(reply, tool_choice='required', output=[listing, refusal])

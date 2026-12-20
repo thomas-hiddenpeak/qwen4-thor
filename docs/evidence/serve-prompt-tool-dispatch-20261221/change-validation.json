@@ -3,7 +3,7 @@
   "scope": "Responses output constrained by resolved tool choice, budgets and initial catalog. In-memory SDK JSON, SSE, recovery, beta and project lookup. No inference or storage changes.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "be7f4c544c0b079e95f395f752aa7b01bc4944ff20112347d0146112af65e74b",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "0d5335996dc65c1c406d836368f7fe0cba6d4dd6bc527663b5ad58e7d0e2cf40",
     "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
     "docs/evidence/serve-program-choice-20261216/http.json.gz": "ddacc6e9d1c3b00b0625cd913f811bf552fb66e6d3feedc9cdee456f2a5b6e14",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
@@ -34,18 +34,18 @@
     "tools/examples/js/test_response_project_receipt.mjs": "021b788c29b0164b9b0295df5d85dbe8b33318eb39f71109e423fc60323d50e7",
     "tools/examples/response_project_receipt.py": "5afcb27ea59b4e272e0d314066328ce48e94fd5fb875e60bc8be80b9da26fff4",
     "tools/examples/test_response_project_receipt.py": "beb7addb8fb2da58399b8eda8b41d03f84f7562910594022dc72646ef9e037d2",
-    "tools/serve_responses/README.md": "1e4746cfd842906405cd93a5f120f3f92212929992693410e75e6ba83c464e4b",
+    "tools/serve_responses/README.md": "b17b56e2c9e3824395c1b20ee4034256e289ab84247586c9acc75dd8d2074e5e",
     "tools/serve_responses/stream_client.d.mts": "694bee80ff406cb88837e5ad6b49b452576083b6f010949a3dca3e93d3eee008",
-    "tools/serve_responses/stream_client.mjs": "c2a981cf42eca1c8303455a726a05a1c9a00fea7bfa9208e1c59dbd8fe8e8079",
-    "tools/serve_responses/stream_client.py": "587dbf2e078e29c6a9ca5cb967a7f0d11a5f2050086234d3e493270a384d9300",
-    "tools/serve_responses/test_stream_client.mjs": "f42e9f70a34f14796b586b27531d1fa96b2e0996e1fbe761bbce31ae40643937",
-    "tools/serve_responses/test_stream_client.py": "04e528d141c3533c29946959a1c7dd4d8845db0aa8e68c04f5648fc9845e8737"
+    "tools/serve_responses/stream_client.mjs": "ca670b23cae0c52831720960b382796715d310b6fa477933d019f601f7bb7172",
+    "tools/serve_responses/stream_client.py": "00d981eeb78758392b92d82bd7ac1a68627f025ec1570bc832715156c82ede5f",
+    "tools/serve_responses/test_stream_client.mjs": "2e5983b0f39899daa0512fc0fa690372ad97ccb01d8bd80a21c1cb8d722372d3",
+    "tools/serve_responses/test_stream_client.py": "ce53af42a5ac6bd265b304a16d39f8c99ab8bb5e82b00dd0c83b5813b7373024"
   },
   "artifacts": {
-    "docs/evidence/serve-prompt-tool-dispatch-20261221/README.md": "b356e4577b9e88d5e5dde4ae1297d18a8837c219c3608fa5b5e24f05e31edb0e",
+    "docs/evidence/serve-prompt-tool-dispatch-20261221/README.md": "af5c617cdd44f551850a2f6e7f04c2519401a024b8c06c6b5295553ec4545176",
     "docs/evidence/serve-prompt-tool-dispatch-20261221/cases.py": "f77f15a8f5e59519e01ed31e2a9a2e5ff0ae9e768d9f20b7b06efc9d6b0a531b",
-    "docs/evidence/serve-prompt-tool-dispatch-20261221/observations.json.gz": "8ce534c3e949ec08c16993cce84bd38c56ba6bf3c8bef9b2bf7dc708700e6305",
-    "docs/evidence/serve-prompt-tool-dispatch-20261221/readback.json": "548fe2a962d29816530b5a181816d6993323b8ba9e07e762b167fcc1a653adba",
+    "docs/evidence/serve-prompt-tool-dispatch-20261221/observations.json.gz": "ba0d93576585f32d8026d9fbf450671b06faaabcc538525c966c88b1344081aa",
+    "docs/evidence/serve-prompt-tool-dispatch-20261221/readback.json": "110dc6df96113e212ee51cea851a0424cb6569acd89b9761525b7f6649e59949",
     "docs/evidence/serve-prompt-tool-dispatch-20261221/verify.py": "8f59719db86e9713b60dffa50564a82b78043ce0a8f41ac41bf592342de5776a"
   },
   "verify": "docs/evidence/serve-prompt-tool-dispatch-20261221/verify.py"

@@ -4019,10 +4019,11 @@ class _Catalog:
         if not self.mcp_visible:
             # A hidden turn cannot turn an explicitly direct-only target
             # into a program child. Prior approval results returned above.
-            if not selected:
-                if label in self.loaded_mcp and policy and not policy.programmatic:
+            visible = policy if label in self.loaded_mcp else None
+            if not selected or (visible and not visible.direct):
+                if visible and not visible.programmatic:
                     raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
-                # An unselected new MCP call requires at least one charged
+                # An indirect new MCP call requires at least one charged
                 # program even if the invocation is hidden in earlier history.
                 self.mcp_requires_program = True
             return

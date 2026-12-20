@@ -3367,8 +3367,9 @@ class Catalog {
     if (!this.mcpVisible) {
       // Prior approval results returned above. Hidden history cannot
       // turn an explicitly direct-only target into a program child.
-      if (!selected) {
-        if (this.loadedMcp.has(label) && policy && !policy.programmatic) {
+      const visible = this.loadedMcp.has(label) ? policy : null;
+      if (!selected || (visible && !visible.direct)) {
+        if (visible && !visible.programmatic) {
           throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
         }
         // Charge at least one program even when its start is hidden.

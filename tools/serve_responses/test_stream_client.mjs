@@ -5025,6 +5025,11 @@ test('prompt does not permit new MCP approval when tools are disabled', () => {
   opts.request.tools[0].allowed_callers.push('programmatic');
   const one = { ...reply, output: reply.output.slice(0, 2), max_tool_calls: 1 };
   assert.throws(() => responseMcpDecisions(one, review, opts), /budget/);
+  const automatic = { ...one, tool_choice: 'auto' };
+  assert.deepEqual(responseClientCalls(automatic, opts), []);
+  opts.request.tools[0].allowed_callers = ['programmatic'];
+  assert.throws(() => responseMcpDecisions(automatic, review, opts), /budget/);
+  opts.request.tools[0].allowed_callers = ['direct'];
   const [listing] = reply.output;
   const refusal = { type: 'message', role: 'assistant', content: [{ type: 'refusal', refusal: 'No' }] };
   const denied = { ...reply, tool_choice: 'required', output: [listing, refusal] };
