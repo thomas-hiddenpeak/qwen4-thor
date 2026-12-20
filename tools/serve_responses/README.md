@@ -737,7 +737,8 @@ Use the original request and the separately confirmed ID of a completed
 response. Use the native Responses create body. It can supply instructions
 without input. Preserve omission. A null input is invalid. Use application
 IDs of 1 to 128 ASCII letters, digits, underscores or hyphens. A proposal
-cannot reuse a visible input item ID. Give each MCP server in a declaration
+cannot reuse a visible input item ID, including the ID in a native compaction
+envelope. Only the service authenticates the sealed content. Give each MCP server in a declaration
 list a distinct label. For a GET, supply the exact retrieval selectors. Pass the
 parent's history and prior approvals to the builder if needed. Supply one
 to 64 reviewed items. Each snapshot must match the ID, type, server label,

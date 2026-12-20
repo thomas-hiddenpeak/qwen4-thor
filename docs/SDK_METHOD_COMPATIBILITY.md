@@ -712,6 +712,7 @@ Python 的 `response_mcp_decisions` 和 Node 的 `responseMcpDecisions`
 一份回包中同一审批 ID 同时出现提案和调用回执时，停止提交并核对执行记录。仅有上一轮 ID 时也适用。
 原生 Responses 请求允许只用 `instructions` 提供指令，此时保留 `input` 缺省。同一批声明的服务标签必须唯一。
 响应 ID 和提案 ID 只使用 1 至 128 个 ASCII 字母、数字、下划线或连字符。已在输入中引用的条目 ID 不能再用于新提案。
+原生压缩条目的 ID 缺省时也核对封装中的可见 ID。只有服务端能确认封装内容。
 
 助手在本地按提案顺序生成 `input`。未选择的提案不产生决定。另存 `mcp_approval_requests`
 或 `mcpApprovalRequests` 供下一轮读取和查回。不要将本地选项发给服务端。

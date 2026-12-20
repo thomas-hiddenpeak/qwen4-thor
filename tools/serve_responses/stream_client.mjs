@@ -3088,6 +3088,13 @@ function toolInputs(request, history, id) {
   return resolved;
 }
 
+// Check the public envelope. Only the service authenticates its contents.
+function compactionId(item) {
+  const sealed = item.encrypted_content;
+  const match = typeof sealed === 'string' && /^q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)/.exec(sealed);
+  return match && (item.id == null || item.id === match[1]) ? match[1] : null;
+}
+
 // Freeze only visible owners. An opaque prefix cannot erase a known key
 // or prove that a new key was never executed by the application.
 function historicalOwners(input) {
@@ -3097,7 +3104,8 @@ function historicalOwners(input) {
   }
   if (!Array.isArray(input)) return {owners, localAliases, priorIds};
   for (const item of input) {
-    if (typeof item?.id === 'string') priorIds.add(item.id);
+    const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
+    if (typeof identifier === 'string') priorIds.add(identifier);
     remember(item?.call_id);
     if (item?.type === 'local_shell_call') {
       localAliases.add(item.id);
@@ -4666,7 +4674,7 @@ function checkMcpSource(request, id) {
   for (const item of request.input) {
     if (itemReference(item)) {
       if (!applicationId(item?.id) || (!keys(item, ['id']) && !keys(item, ['id', 'type']))) invalid();
-    } else if (item.type === 'compaction' && !item.encrypted_content) invalid();
+    } else if (item.type === 'compaction' && compactionId(item) == null) invalid();
   }
 }
 

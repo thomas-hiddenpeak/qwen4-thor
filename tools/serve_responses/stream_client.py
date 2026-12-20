@@ -3709,6 +3709,16 @@ def _tool_inputs(request, history, rid):
     return resolved
 
 
+def _compaction_id(item):
+    # Only the public envelope is visible here. The service authenticates it.
+    sealed = _field(item, 'encrypted_content')
+    if isinstance(sealed, str):
+        match = re.match(r'q4tc1:([A-Za-z0-9_-]{1,128}):q4t1:(?=.)', sealed)
+        if match and _field(item, 'id') in (None, match[1]):
+            return match[1]
+    return None
+
+
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
     owners, local_aliases, prior_ids = set(), set(), set()
@@ -3721,8 +3731,11 @@ def _historical_owners(inputs):
         return owners, local_aliases, prior_ids
     for item in inputs:
         kind = _field(item, 'type')
-        if isinstance(_field(item, 'id'), str):
-            prior_ids.add(_field(item, 'id'))
+        identifier = _field(item, 'id')
+        if identifier is None and kind == 'compaction':
+            identifier = _compaction_id(item)
+        if isinstance(identifier, str):
+            prior_ids.add(identifier)
         remember(_field(item, 'call_id'))
         if kind in ('local_shell_call', 'local_shell_call_output'):
             alias = _field(item, 'call_id')
@@ -5511,7 +5524,7 @@ def _check_mcp_source(request, rid):
             if (not _application_id(_field(item, 'id'))
                     or _supplied_fields(item, rid, 'reference').keys() - {'type', 'id'}):
                 raise invalid
-        elif _field(item, 'type') == 'compaction' and not _field(item, 'encrypted_content'):
+        elif _field(item, 'type') == 'compaction' and _compaction_id(item) is None:
             raise invalid
 
 

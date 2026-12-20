@@ -4,7 +4,7 @@
 
 ## 使用条件
 
-独立包 `67a3ccafdab11b45cc805b30886c8c061ed73ddb767aa9712e9534de91a04a15` 增加 Python、Node 和 TypeScript 的本地组装入口。
+独立包 `8798a42fa951b1e4578341cac5814b86eaa4c4222ab341754125fe81668bd846` 增加 Python、Node 和 TypeScript 的本地组装入口。
 [回退包](../serve-response-envelope-values-20261221/README.md) `fe9e334dc03122d6c946013a5aaf26773cc1a2c91d6ebe634cec067d895bf22a`
 和 rev794 随包版需要应用手工核对并组装，也须核对已有执行回执与提案是否冲突。服务和设备未改。
 [八文件清单](readback.json)中仅两个读取器和一份声明变化。单次写入助手另取同一提交的源码。
@@ -43,6 +43,11 @@
 [历史身份](../../../src/server/responses_state.cpp)及[原生 ID](../../../include/q4t/server/application_routes.h)补齐两端单测。
 覆盖显式、空和省略引用类型，分别检查同 ID 和不同 ID。用 128 位合法 ID 和多种无效值核对两处身份。
 修正后重采上表的六版记录，原始反例保留在评审及单测中。
+
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1088#pullrequestreview-6432077006)发现
+`67a3ccafdab1` 会把非字符串的压缩内容当作已有历史。两端现按[压缩封装](../../../src/server/responses_compaction.cpp)
+核对标记、可见身份以及内容非空。缺省 ID 时也核对封装中的条目 ID。两端单测保留非字符串、
+空内容、错误格式、ID 冲突及三种有效 ID 写法，六版 SDK 按更新后的文件重采。内容认证由服务负责。
 
 ## 复核
 

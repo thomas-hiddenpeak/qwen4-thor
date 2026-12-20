@@ -4808,6 +4808,23 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 response_mcp_decisions(dict(reply, instructions='read'), [no], request=bad, response_id='r')
 
+    def test_mcp_source_checks_compaction_envelope_and_visible_id(self):
+        reply, _, no = self.proposals()
+
+        def build(sealed, **attrs):
+            request = dict(input=[dict(type='compaction', encrypted_content=sealed, **attrs)])
+            return response_mcp_decisions(reply, [no], request=request, response_id='r')
+
+        valid = 'q4tc1:prior:q4t1:opaque'
+        for attrs in ({}, dict(id=None), dict(id='prior')):
+            self.assertEqual(build(valid, **attrs)['input'], [dict(self.decision, approve=False)])
+        for bad in (True, 1, dict(id='x'), [], ['x'], '', 'data', 'q4tc1:key:q4t1:',
+                    'q4tc1:x/y:q4t1:data', 'q4tc1:a:q4t1:data'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                build(bad)
+        with self.assertRaises(ResponseStreamProtocolError):
+            build(valid, id='other')
+
     def test_prior_turn_cannot_leave_a_receipted_proposal_pending(self):
         reply, opts, no = self.proposals()
         opts['request']['previous_response_id'] = reply['previous_response_id'] = 'p'

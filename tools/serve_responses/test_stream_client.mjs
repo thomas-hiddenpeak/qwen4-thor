@@ -4855,6 +4855,21 @@ test('MCP decision sources preserve visible history', () => {
   }
 });
 
+test('MCP decision source checks compaction envelope and visible ID', () => {
+  const { reply, no } = proposals();
+  const build = (encrypted_content, attrs = {}) => responseMcpDecisions(reply, [no], {
+    responseId:'r', request:{input:[{type:'compaction',encrypted_content,...attrs}]} });
+  const valid = 'q4tc1:prior:q4t1:opaque';
+  for (const attrs of [{}, {id:null}, {id:'prior'}]) {
+    assert.deepEqual(build(valid, attrs).input, [{...approvalFixture().decision,approve:false}]);
+  }
+  for (const bad of [true, 1, {id:'x'}, [], ['x'], '', 'data', 'q4tc1:key:q4t1:',
+    'q4tc1:x/y:q4t1:data', 'q4tc1:a:q4t1:data']) {
+    assert.throws(() => build(bad), ResponseStreamProtocolError);
+  }
+  assert.throws(() => build(valid, {id:'other'}), ResponseStreamProtocolError);
+});
+
 test('prior turn cannot leave a receipted MCP proposal pending', () => {
   const { reply, opts, no } = proposals();
   const { call, decision } = approvalFixture();
