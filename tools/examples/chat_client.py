@@ -1670,7 +1670,7 @@ class _ChoiceStream:
             message["refusal"] = "".join(self.refusal)
             if not content:
                 message["content"] = None
-        if reasoning:
+        if self.reasoning_field is not None:
             message[self.reasoning_field] = reasoning
         if self.calls:
             message["tool_calls"] = [dict(id=c["id"], type=c["type"], **{c["type"]:
@@ -3266,6 +3266,9 @@ class ChatClient:
         bind = with_history_id or expected_history_id is not None
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         credentials = request_credentials(body)
+        # The server may default a missing model and commit a stored write.
+        # Require the identity _checked_completion will compare before POST.
+        validate_model_id(body.get("model"))
         _check_chat_mode(body, require_input=True)
         body = _pin_receipt(body)
         require_usage = stream_requires_usage(body)

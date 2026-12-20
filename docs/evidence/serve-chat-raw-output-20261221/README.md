@@ -4,7 +4,7 @@
 
 ## 交付
 
-[独立包](readback.json) SHA-256 为 `b43e4267cb2084ed63d39b9188df032c47b2f496ec686a5451ac0e65f4063239`。
+[独立包](readback.json) SHA-256 为 `cda5b83c0f4d0bd91799890b30cd165e4d5fb3c8ba36e0c666cf0be48b2be1e4`。
 Python SDK 的同步与异步 [整轮读取](../../../tools/serve_chat_storage/python_client.py) 另取同一提交的源码和依赖。
 [上一版](../serve-chat-stored-turn-wire-20261221/README.md)为 `73d5328861a9672b9e8aed7df7bd71cab58f74a1a878efb75083a522700449a5`。
 回退时仅用已解析的消息请求新建。为在途任务保留原来的读取器、原请求、键、历史标识和流片段。
@@ -35,8 +35,17 @@ Python SDK 的同步与异步 [整轮读取](../../../tools/serve_chat_storage/p
 
 每个 POST 入口的 176 个场景包括 48 个原文成功、96 个字段混入、24 个流终止标记丢失、8 个断线前缀不符。
 后面三类停止交付。409 保留写入未知，503 保留后端失能。首次单测复现两端单独调用工具选择校验时
-错误放行了请求内声明的函数。修复后 Python 独立入口 23 项、SDK 助手 18 项、Node 18 项定向检查通过。
+错误放行了请求内声明的函数。修复后 Python 独立入口 25 项、SDK 助手 18 项、Node 19 项定向检查通过。
 [观测](observations.json.gz)保留两版每次请求的次数、结果或错误。
+
+## 独立评审后的补验
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1094#pullrequestreview-6432449608)对应候选 `b43e4267cb20`。
+[补验](review.json.gz)对首轮和最终独立包各测三种入口，每端 60 个场景。Python 普通请求漏写模型名时，
+原生可以用默认模型执行，首轮 4 个场景先发送才报身份错误。两版 Node 始终零发送。修复后全部在发送前停止。
+每端另有 24 个 JSON、24 个 SSE 和 8 个前缀场景。原样模式下，首轮只有 JSON 拒绝显式空字符串推理字段。
+两端现保留两个推理别名中实际出现的字段，空字符串同样参与模式检查及前缀核对。null 占位符仍可忽略。
+原始 831、330 组与最终包再次核对通过，没有把首轮包登记成回退包。
 
 ## 复核
 
@@ -46,4 +55,4 @@ Python SDK 的同步与异步 [整轮读取](../../../tools/serve_chat_storage/p
 另将两版 `tools/serve_chat_storage/python_client.py` 放在对应的解包树内。
 按上方命令构建输出探针到工作目录的 `parser`，沿用输入探针的生成头。
 在复核命令后依次传入工作目录、输入探针路径、六版 SDK 路径映射 JSON 及有 schema 依赖的 Python。
-结果另存到工作目录，原件保持不变。
+结果另存到工作目录，原件保持不变。补验由 [review_controls.py](review_controls.py) 的 `collect_review` 另行驱动，首轮包可从受审提交重建。

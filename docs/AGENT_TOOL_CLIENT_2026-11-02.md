@@ -18,8 +18,8 @@
 
 ## 让 Chat 原样返回文本
 
-[独立包 b43e4267cb20](evidence/serve-chat-raw-output-20261221/README.md) 的 Python `complete` 和 Node `chat` 接受两种输入。
-已有完整提示时直接传请求对象，保留换行和空格。示例只展示请求体。
+[独立包 cda5b83c0f4d](evidence/serve-chat-raw-output-20261221/README.md) 的 Python `complete` 和 Node `chat` 接受两种输入。
+两端均需在发送前明确给出 `model`，便于核对回包。已有完整提示时直接传请求对象，保留换行和空格。示例只展示请求体。
 
 ```json
 {"model":"qwen3.8-flash-next","prompt":"今天的版本是","stream":false}

@@ -13,6 +13,7 @@ PREV = HERE.parent/'serve-chat-stored-turn-wire-20261221'
 ROOT = HERE.parents[2]
 sys.path.insert(0,str(HERE))
 from fixtures import TEXT, bodies, fixtures, split_probes
+from review_controls import check_review
 
 SDK = Path('tools/serve_chat_storage/python_client.py')
 TAGS = ('python', 'python-2.8.1', 'python-2.33.0', 'python-3.42.1', 'python-3.55.1',
@@ -141,6 +142,9 @@ def verify(obs):
     assert Counter(r['verdict'] for r in post.values())==dict(
         ok=48,mixed=96,changed=8,truncated=24,reject=61,backend=2,missing=38)
     assert Counter(r['verdict'] for r in get.values())==dict(ok=8,mixed=16,changed=4,parsed=2)
+    review = json.loads(gzip.decompress((HERE/'review.json.gz').read_bytes()))
+    assert review['first_package']['final_archive_sha256']=='b43e4267cb2084ed63d39b9188df032c47b2f496ec686a5451ac0e65f4063239'
+    check_review(review, post, TEXT)
     v = versions()
     old,new = v['old'],v['new']
     assert old['final_archive_sha256']==new['previous_archive_sha256']!=new['final_archive_sha256']

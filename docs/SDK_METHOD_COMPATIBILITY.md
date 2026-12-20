@@ -939,7 +939,7 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。61 项 L1 回归及四版 SDK 共 272 组模拟传输通过，含取消、超时和旧标识。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
 
-[原样返回文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)是 q4t 的 Chat 扩展。独立包 [`b43e4267cb20`](evidence/serve-chat-raw-output-20261221/README.md) 支持 `prompt` 或 `messages` 配 `parse_response=false` 的 JSON、SSE、带键创建和查回。Python SDK 同步及异步整轮读取请配同版仓库源码。不要给官方 SDK 添加未声明的顶层关键字。
+[原样返回文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)是 q4t 的 Chat 扩展。独立包 [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) 支持 `prompt` 或 `messages` 配 `parse_response=false` 的 JSON、SSE、带键创建和查回。Python SDK 同步及异步整轮读取请配同版仓库源码。不要给官方 SDK 添加未声明的顶层关键字。
 
 [已存 Chat 整轮恢复](evidence/serve-chat-stored-turn-wire-20261221/README.md)在返回续答消息前核对原件。
 请用[原请求及历史标识](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。没有 `messages` 和 `prompt` 时，须在首次 GET 前提供可信的历史标识。

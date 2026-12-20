@@ -2307,6 +2307,30 @@ class ClientContracts(unittest.TestCase):
                     api.complete(dict(request, **change))
             send.assert_not_called()
 
+    def test_model_identity_required_before_a_stored_write(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        with patch.object(api, "_open") as send:
+            for body in (dict(prompt="q"), dict(messages=[dict(role="user", content="q")],
+                                                parse_response=False)):
+                for streaming in (False, True):
+                    for fields in ({}, dict(model=None), dict(model=""), dict(model="a b")):
+                        with self.assertRaisesRegex(client.ProtocolError, "model identifier"):
+                            api.complete(dict(body, store=True, stream=streaming, **fields))
+            send.assert_not_called()
+
+    def test_raw_stream_keeps_empty_reasoning_presence(self):
+        for key in ("reasoning", "reasoning_content"):
+            for value in ("", None):
+                wire = stream([{key: value}, {"content": "ok"}], finish="stop")
+                result = client.read_sse(io.BytesIO(wire))
+                if value is None:
+                    self.assertNotIn(key, result.message)
+                    client.validate_tool_selection(dict(prompt="q"), result)
+                else:
+                    self.assertEqual(result.message[key], "")
+                    with self.assertRaises(client.ProtocolError):
+                        client.validate_tool_selection(dict(prompt="q"), result)
+
     def test_transport_single_post_and_matching_identity(self):
         request = client.make_request([{"role": "user", "content": "q"}], [])
         for base in ("http://localhost:18096", "http://localhost:18096/v1/"):

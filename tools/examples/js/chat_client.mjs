@@ -1282,7 +1282,7 @@ function streamMessage(state) {
   }
   if (state.refusal !== null) msg.refusal = state.refusal;
   if (state.annotations !== null) msg.annotations = state.annotations;
-  if (reasoning) msg[reasoningField] = reasoning;
+  if (reasoningField !== undefined) msg[reasoningField] = reasoning;
   if (calls.length) msg.tool_calls = calls;
   if (state.functionCall) msg.function_call = state.functionCall;
   return msg;
@@ -1336,7 +1336,7 @@ function checkReceivedStream(state, result) {
       continue;
     }
     if (part.content) starts(msg.content, part.content);
-    if (part.reasoning) starts(msg[part.reasoningField], part.reasoning);
+    if (part.reasoningField !== undefined) starts(msg[part.reasoningField], part.reasoning);
     if (part.refusal !== null) starts(msg.refusal, part.refusal);
     if (part.annotations) items(msg.annotations, part.annotations);
     for (const [key, values] of Object.entries(part.logprobs ?? {})) {

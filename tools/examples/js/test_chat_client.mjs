@@ -1018,6 +1018,23 @@ test('raw Chat keeps literal tool markup and refuses parsed fields', async () =>
   assert.equal(run.requests.length, 0);
 });
 
+test('raw Chat stream keeps empty reasoning fields distinct from null', () => {
+  for (const name of ['reasoning', 'reasoning_content']) {
+    for (const value of ['', null]) {
+      const events = streamEvents();
+      events.splice(1, 0, event({ [name]: value }));
+      const { result } = parseSseWire(encode(events));
+      if (value === null) {
+        assert.equal(Object.hasOwn(result.message, name), false);
+        validateToolSelection({ prompt: 'q' }, result);
+      } else {
+        assert.equal(result.message[name], '');
+        assert.throws(() => validateToolSelection({ prompt: 'q' }, result), ProtocolError);
+      }
+    }
+  }
+});
+
 test('stored completion uses one GET and checks the original output contract', async () => {
   const input = { ...request(true), store: true };
   const read = (payload, options) => client(Buffer.from(JSON.stringify(payload)), { apiKey: 'fixture', ...options });
