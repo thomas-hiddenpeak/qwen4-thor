@@ -1,9 +1,8 @@
 /** Index downloaded q4t Batch JSONL only after both result files pass. */
 import { createHash } from 'node:crypto';
-import { parseResponseObject, validateBatchReceipt } from './write_client.mjs';
+import { batchFileBytes, parseResponseObject, validateBatchReceipt } from './write_client.mjs';
 
 const inputLimit = 200_000_000;
-const fileLimit = 8 * 2 ** 30;
 const inputLine = 96 << 20;
 const resultLine = (192 << 20) + 65536;
 const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -105,16 +104,11 @@ function downloads(batch, files, ttl) {
   for (const entry of files) {
     check(record(entry?.file) && Object.hasOwn(entry, 'chunks'), 'expected File and byte chunks');
     const {file, chunks} = entry;
-    const {id, bytes} = file;
+    const {id} = file;
     check(text(id) && pending.has(id), 'unexpected result file');
     const {lane, filename} = pending.get(id);
     pending.delete(id);
-    check(Number.isSafeInteger(file.created_at) && file.created_at > 0 &&
-      Number.isSafeInteger(file.expires_at) && file.expires_at - file.created_at === ttl,
-    'inconsistent result File expiry');
-    check(file.object === 'file' && file.filename === filename && file.purpose === 'batch_output' &&
-      file.status === 'processed' && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= fileLimit,
-    'invalid result File metadata');
+    const bytes = batchFileBytes(file, id, filename, ttl);
     plan.push({lane, id, bytes, chunks, sha256:entry.sha256});
   }
   check(!pending.size, 'missing result file');

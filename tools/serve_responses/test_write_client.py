@@ -10,6 +10,7 @@ from tools.serve_responses.write_client import (
     count_response_input_tokens, count_response_input_tokens_async,
     create_decision, create_decision_async, create_embeddings, create_embeddings_async,
     create_moderation, create_moderation_async,
+    read_batch_snapshot, read_batch_snapshot_async,
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
@@ -561,7 +562,89 @@ class SingleWrite(unittest.TestCase):
         self.assertIs(source.request, send)
 
 
+class BatchSnapshot(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        request = dict(input_file_id='file_'+'b'*32, endpoint='/v1/responses', completion_window='24h',
+                       metadata={'run':'1'}, output_expires_after=dict(anchor='created_at',seconds=3600))
+        self.request = request
+        self.job = dict(id='batch_'+'f'*32, object='batch', created_at=10, expires_at=86410,
+                        metadata={'run':'1'}, input_file_id=request['input_file_id'],
+                        endpoint=request['endpoint'], completion_window='24h', errors=None,
+                        status='completed', in_progress_at=11, finalizing_at=12, completed_at=14,
+                        model='fixture', request_counts=dict(total=2, completed=1, failed=1))
+        self.files = []
+        for lane, suffix, key in [('output','_output.jsonl','a'),('error','_errors.jsonl','c')]:
+            ident = self.job[lane+'_file_id'] = 'file_'+key*32
+            self.files.append(dict(id=ident,object='file',purpose='batch_output',status='processed',
+                                   filename=self.job['id']+suffix,bytes=17,created_at=13,expires_at=3613))
+
+    async def test_snapshot_uses_one_client_and_keeps_the_original_request(self):
+        data = iter([self.job,*self.files])
+        async def read(*args, **kwargs):
+            self.request['metadata']['run']='2'
+            self.request['output_expires_after']['seconds']=9000
+            return response(next(data))
+        get = AsyncMock(side_effect=read)
+        source, _ = client(get=get)
+        result = await read_batch_snapshot_async(source,self.request,batch_id=self.job['id'])
+        self.assertEqual(result,dict(batch=self.job,files=self.files))
+        source.with_options.assert_called_once_with(max_retries=0)
+        self.assertEqual([c.args[0] for c in get.call_args_list],
+                         ['/batches/'+self.job['id']]+['/files/'+f['id'] for f in self.files])
+        for call in get.call_args_list:
+            self.assertEqual(call.kwargs['options'],dict(headers={'X-Stainless-Raw-Response':'true'},
+                                                         follow_redirects=False,max_retries=0))
+
+    def test_snapshot_rejects_retargeted_inputs_before_read(self):
+        source, _ = client()
+        for ident,body in [(self.job['id']+'?x',self.request),
+                           (self.job['id'],dict(self.request,q4t_replay_only=True))]:
+            with self.assertRaises(ValueError):
+                read_batch_snapshot(source,body,batch_id=ident)
+        source.with_options.assert_not_called()
+
+    def test_snapshot_preserves_capacity_failure_without_fetching_prefixes(self):
+        job = dict(self.job,status='failed',failed_at=14,errors=dict(object='list',data=[
+            dict(code='batch_output_capacity_exceeded',message='partial',line=2)]))
+        del job['completed_at']
+        get = Mock(return_value=response(job))
+        source, _ = client(get=get)
+        self.assertEqual(read_batch_snapshot(source,self.request,batch_id=job['id']),dict(batch=job,files=[]))
+        self.assertEqual(get.call_count,1)
+
+    def test_snapshot_rejects_the_first_bad_file_and_never_returns_a_prefix(self):
+        for i in range(2):
+            for update in (dict(id=self.files[1-i]['id']),dict(expires_at=3614),dict(status='deleted')):
+                replies = [self.job,*self.files[:i],dict(self.files[i],**update)]
+                get = Mock(side_effect=[response(v) for v in replies])
+                source, _ = client(get=get)
+                with self.assertRaises(ValueError):
+                    read_batch_snapshot(source,self.request,batch_id=self.job['id'])
+                self.assertEqual(get.call_count,i+2)
+
+    def test_snapshot_propagates_read_errors(self):
+        get = Mock(side_effect=[response(self.job),response(self.files[0]),OSError('lost')])
+        source, _ = client(get=get)
+        with self.assertRaisesRegex(OSError,'lost'):
+            read_batch_snapshot(source,self.request,batch_id=self.job['id'])
+        self.assertEqual(get.call_count,3)
+
+
 class BatchLookup(unittest.IsolatedAsyncioTestCase):
+    async def test_original_ttl_accepts_integer_numbers_without_rewriting(self):
+        for raw in ('3600.0','3.6e3','2592000.0'):
+            expires = dict(anchor='created_at',seconds=json.loads(raw))
+            body = dict(self.request,output_expires_after=expires)
+            for sync in (True,False):
+                post = (Mock if sync else AsyncMock)(return_value=response(self.initial))
+                source, _ = client(post=post)
+                fn = recover_batch_write if sync else recover_batch_write_async
+                task = fn(source,body,key='job',capabilities=self.caps)
+                self.assertEqual(task if sync else await task,self.initial)
+                sent = post.call_args.kwargs['body']['output_expires_after']['seconds']
+                self.assertIs(type(sent),float)
+                self.assertEqual(sent,expires['seconds'])
+
     def setUp(self):
         self.info = dict(header='Idempotency-Key', lookup_field='q4t_replay_only',
                          lookup_value=True, retention_seconds=86400, replay='current_resource',

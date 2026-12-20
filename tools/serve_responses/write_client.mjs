@@ -222,6 +222,46 @@ export async function recoverBatchWrite(client, request, {key, capabilities, sig
 }
 
 const uploadPurposes = ['assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals'];
+// Use the same File contract for SDK readback and later offline indexing.
+export function batchFileBytes(file, id, filename, ttl) {
+  if (!count(file.created_at) || !file.created_at || !count(file.expires_at) ||
+      file.expires_at - file.created_at !== ttl) {
+    throw new TypeError('Inconsistent result File expiry');
+  }
+  if (file.object !== 'file' || file.id !== id || file.filename !== filename ||
+      file.purpose !== 'batch_output' || file.status !== 'processed' ||
+      !count(file.bytes, 8 * 2 ** 30) || !file.bytes) {
+    throw new TypeError('Invalid result File metadata');
+  }
+  return file.bytes;
+}
+
+/** Read one job plus its result metadata. Do not fetch content or poll. */
+export async function readBatchSnapshot(client, request, {batchId, signal}) {
+  if (typeof batchId !== 'string' || !/^batch_[0-9a-f]{32}$/.test(batchId)) {
+    throw new TypeError('Expected original Batch ID');
+  }
+  const body = batchRequest(request);
+  const ttl = body.output_expires_after?.seconds ?? 2592000;
+  const scoped = singleRequestClient(client);
+  const raw = await getObject(scoped, '/batches/' + batchId, {}, signal);
+  const batch = batchReceipt(raw, body);
+  if (batch.id !== batchId) throw new TypeError('Unexpected Batch ID');
+  const files = [];
+  // A failed finalization can expose a partial prefix. Preserve only the
+  // job and its diagnostics in that case.
+  if (['completed','cancelled','expired'].includes(batch.status)) {
+    for (const [lane, suffix] of [['output','_output.jsonl'], ['error','_errors.jsonl']]) {
+      const id = batch[lane + '_file_id'];
+      if (id == null) continue;
+      const file = await getObject(scoped, '/files/' + id, {}, signal, uploadIntegerFields);
+      batchFileBytes(file, id, batchId + suffix, ttl);
+      files.push(file);
+    }
+  }
+  return {batch, files};
+}
+
 const uploadIntegerFields = new Set(['bytes', 'created_at', 'expires_at']);
 const uploadFields = ['id', 'object', 'bytes', 'filename', 'purpose', 'created_at', 'status'];
 const uploadText = (v, limit) => text(v, limit) && v.length > 0 &&
@@ -610,10 +650,14 @@ export async function createDecision(client, request, {signal} = {}) {
 }
 
 async function readObject(client, path, headers, signal) {
-  const wire = await singleRequestClient(client).get(path, {
+  return getObject(singleRequestClient(client), path, headers, signal);
+}
+
+async function getObject(scoped, path, headers, signal, fields) {
+  const wire = await scoped.get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
   }).asResponse();
-  return parseObject(wire);
+  return parseObject(wire, fields);
 }
 
 async function parseObject(wire, exactFields = integerFields, checkNumber) {

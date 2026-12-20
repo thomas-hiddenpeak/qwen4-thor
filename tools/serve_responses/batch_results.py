@@ -2,10 +2,9 @@
 import hashlib
 import re
 
-from .write_client import _parse_object, validate_batch_receipt
+from .write_client import _batch_file_bytes, _parse_object, validate_batch_receipt
 
 _INPUT_LIMIT = 200_000_000
-_FILE_LIMIT = 8 << 30
 _INPUT_LINE = 96 << 20
 _RESULT_LINE = (192 << 20) + 65536
 _ROW_ID = re.compile('batch_req_tool_run_[0-9a-f]{32}')
@@ -108,16 +107,10 @@ def _files(batch, files, ttl):
         _check(isinstance(entry, dict) and isinstance(entry.get('file'), dict)
                and 'chunks' in entry, 'expected File and byte chunks')
         file = entry['file']
-        ident, size = file.get('id'), file.get('bytes')
+        ident = file.get('id')
         _check(_text(ident) and ident in pending, 'unexpected result file')
         lane, filename = pending.pop(ident)
-        created, expires = file.get('created_at'), file.get('expires_at')
-        _check(type(created) is int and type(expires) is int
-               and 0 < created < expires < 2**53 and expires - created == ttl,
-               'inconsistent result File expiry')
-        _check(file.get('object') == 'file' and file.get('filename') == filename
-               and file.get('purpose') == 'batch_output' and file.get('status') == 'processed'
-               and type(size) is int and 0 < size <= _FILE_LIMIT, 'invalid result File metadata')
+        size = _batch_file_bytes(file, ident, filename, ttl)
         plan.append((lane, ident, size, entry['chunks'], entry.get('sha256')))
     _check(not pending, 'missing result file')
     return plan

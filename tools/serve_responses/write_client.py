@@ -97,6 +97,13 @@ def _batch_count(value, maximum=(1 << 53) - 1):
     return type(value) is int and 0 <= value <= maximum
 
 
+def _request_integer(value, minimum, maximum):
+    # An original JSON number such as 3.0 can arrive as a Python float.
+    # Only the caller's creation body uses this check. Decode replies exactly.
+    return ((type(value) is int or type(value) is float and value.is_integer())
+            and minimum <= value <= maximum)
+
+
 def _batch_text(value, maximum):
     return isinstance(value, str) and len(value) <= maximum and not re.search(r'[\ud800-\udfff]', value)
 
@@ -140,8 +147,7 @@ def _batch_request(request):
     if 'output_expires_after' in body:
         expiry = body['output_expires_after']
         if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
-                or expiry['anchor'] != 'created_at' or not _batch_count(expiry['seconds'], 2592000)
-                or expiry['seconds'] < 3600):
+                or expiry['anchor'] != 'created_at' or not _request_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Batch file expiry')
         body['output_expires_after'] = dict(expiry)
     return body
@@ -241,6 +247,68 @@ def validate_batch_receipt(value: dict, request: dict) -> dict:
     return _batch_receipt(value, _batch_request(request))
 
 
+def _batch_file_bytes(file, ident, filename, ttl):
+    created, expires = file.get('created_at'), file.get('expires_at')
+    if (not _batch_count(created) or not created or not _batch_count(expires)
+            or expires - created != ttl):
+        raise ValueError('Inconsistent result File expiry')
+    size = file.get('bytes')
+    if (file.get('object') != 'file' or file.get('id') != ident
+            or file.get('filename') != filename or file.get('purpose') != 'batch_output'
+            or file.get('status') != 'processed' or not _batch_count(size, 8 << 30) or not size):
+        raise ValueError('Invalid result File metadata')
+    return size
+
+
+def _batch_snapshot_plan(client, request, batch_id):
+    if not isinstance(batch_id, str) or not re.fullmatch('batch_[0-9a-f]{32}', batch_id):
+        raise ValueError('Expected original Batch ID')
+    body = _batch_request(request)
+    ttl = body.get('output_expires_after', {}).get('seconds', 2592000)
+    return _single_request_client(client), body, ttl
+
+
+def _batch_snapshot_task(result, body, batch_id):
+    batch = _batch_receipt(_read_object(result), body)
+    if batch['id'] != batch_id:
+        raise ValueError('Unexpected Batch ID')
+    # Failed finalization can expose a partial prefix. Preserve the job and
+    # its diagnostics without selecting any of those files for consumption.
+    plan = []
+    if batch['status'] in ('completed', 'cancelled', 'expired'):
+        for lane, suffix in (('output', '_output.jsonl'), ('error', '_errors.jsonl')):
+            ident = batch[lane + '_file_id']
+            if ident is not None:
+                plan.append((ident, batch_id + suffix))
+    return batch, plan
+
+
+def read_batch_snapshot(client, request: dict, *, batch_id: str) -> dict:
+    """Read one known job and its result File metadata. Never poll or download content."""
+    scoped, body, ttl = _batch_snapshot_plan(client, request, batch_id)
+    result = _get_raw(scoped, '/batches/' + batch_id, {})
+    batch, plan = _batch_snapshot_task(result, body, batch_id)
+    files = []
+    for ident, filename in plan:
+        file = _read_object(_get_raw(scoped, '/files/' + ident, {}))
+        _batch_file_bytes(file, ident, filename, ttl)
+        files.append(file)
+    return dict(batch=batch, files=files)
+
+
+async def read_batch_snapshot_async(client, request: dict, *, batch_id: str) -> dict:
+    """Async variant. A failed read at any step propagates without a partial result."""
+    scoped, body, ttl = _batch_snapshot_plan(client, request, batch_id)
+    result = await _get_raw(scoped, '/batches/' + batch_id, {})
+    batch, plan = _batch_snapshot_task(result, body, batch_id)
+    files = []
+    for ident, filename in plan:
+        file = _read_object(await _get_raw(scoped, '/files/' + ident, {}))
+        _batch_file_bytes(file, ident, filename, ttl)
+        files.append(file)
+    return dict(batch=batch, files=files)
+
+
 def recover_batch_write(client, request: dict, *, key: str, capabilities: dict) -> dict:
     """Look up a lost Batch creation reply once. Return the current raw Batch."""
     options = _batch_lookup(request, key, capabilities)
@@ -253,13 +321,6 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     options = _batch_lookup(request, key, capabilities)
     result = await single_write_client(client).post('/batches', **options)
     return _batch_receipt(_read_object(result), options['body'])
-
-
-def _upload_integer(value, minimum, maximum):
-    # An original JSON number such as 3.0 can arrive as a Python float.
-    # Only the caller's creation body uses this check. Decode replies exactly.
-    return ((type(value) is int or type(value) is float and value.is_integer())
-            and minimum <= value <= maximum)
 
 
 def _upload_lookup(request, key, upload_id, capabilities):
@@ -285,7 +346,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     purpose = body.get('purpose')
     if (body.keys() - {'bytes', 'filename', 'mime_type', 'purpose', 'expires_after'}
             or purpose not in ('assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals')
-            or not _upload_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
+            or not _request_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
             or not _upload_text(body.get('filename'), 1024)
             or not _upload_text(body.get('mime_type'), 255)
             or purpose in ('batch', 'fine-tune') and not body['filename'].endswith('.jsonl')):
@@ -293,7 +354,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     if 'expires_after' in body:
         expiry = body['expires_after']
         if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
-                or expiry['anchor'] != 'created_at' or not _upload_integer(expiry['seconds'], 3600, 2592000)):
+                or expiry['anchor'] != 'created_at' or not _request_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Upload file expiry')
         body['expires_after'] = dict(expiry)
     # Keep the lookup marker in JSON so a proxy cannot drop it with the query.
@@ -376,10 +437,14 @@ _CANCEL_TARGETS = (
 
 
 def _read_once(client, path, headers):
+    return _get_raw(_single_request_client(client), path, headers)
+
+
+def _get_raw(scoped, path, headers):
     # Inspect the wire response before SDK parsing discards duplicate names.
     options = dict(headers={**headers, 'X-Stainless-Raw-Response': 'true'},
                    max_retries=0, follow_redirects=False)
-    return _single_request_client(client).get(path, cast_to=object, options=options)
+    return scoped.get(path, cast_to=object, options=options)
 
 
 def _read_object(result, *, signed_vector_zero=False):

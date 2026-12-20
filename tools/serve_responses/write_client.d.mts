@@ -112,6 +112,24 @@ export interface BatchRequest {
   output_expires_after?: {anchor: 'created_at'; seconds: number};
 }
 
+export interface BatchResultFile {
+  id: string;
+  object: 'file';
+  filename: string;
+  purpose: 'batch_output';
+  status: 'processed';
+  bytes: number;
+  created_at: number;
+  expires_at: number;
+}
+
+/** One task GET plus at most two metadata GETs, never result contents. */
+export declare function readBatchSnapshot(
+  client: {withOptions(...args: never[]): unknown},
+  request: BatchRequest,
+  options: {batchId: string; signal?: AbortSignal},
+): Promise<{batch: RecoveredBatch; files: BatchResultFile[]}>;
+
 /** Check a raw Batch resource against the original creation request. */
 export declare function validateBatchReceipt(value: unknown, request: BatchRequest): RecoveredBatch;
 
