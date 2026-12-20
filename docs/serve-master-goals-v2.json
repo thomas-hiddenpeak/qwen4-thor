@@ -38125,6 +38125,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "compact_tools_python": {
+          "level": 1,
+          "evidence": "evidence/serve-compact-tools-20261220/README.md",
+          "receipt": "evidence/serve-compact-tools-20261220/change-validation.json",
+          "reader": "evidence/serve-compact-tools-20261220/files.json",
+          "sdk_versions": 4,
+          "sdk_modes": 8,
+          "paired_observations": 1280,
+          "fixed_false_acceptances": 356,
+          "fixed_false_rejections": 56,
+          "unaltered_original_controls": 16,
+          "verified_next_inputs": 240,
+          "rejected_before_continuation": 1040,
+          "compatible_revision": 794,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "eval_wire": {
           "level": 1,
           "evidence": "evidence/serve-eval-wire-20261220/README.md",

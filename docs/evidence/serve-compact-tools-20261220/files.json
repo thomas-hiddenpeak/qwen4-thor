@@ -1,0 +1,16 @@
+{
+  "base": "ae3350bbcd098457463882521edac52963eee603",
+  "original": {
+    "compact_client.py": "6a09f7086ec4651247a4b0593411039c6e467c0b544bd4297bd74443e6af71f7",
+    "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+  },
+  "current": {
+    "compact_client.py": "bea9b2d098d312d660eacba23b6c85708bc1249baa88010c4088e091b0051fa2",
+    "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944"
+  },
+  "observed_on_revision": 794,
+  "matched_original": [
+    "primary",
+    "fallback"
+  ]
+}
