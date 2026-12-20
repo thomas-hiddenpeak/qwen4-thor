@@ -136,16 +136,90 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertEqual(len(self.client.calls), 2)
         self.assertNotIn(b"fixture", (self.root / "intent").read_bytes())
 
-    def test_reject_wrong_revision_and_missing_or_corrupted_receipts(self):
+    def test_wrong_complete_answer_cannot_be_replaced_by_a_correct_lookup(self):
         self.client.wire["answer-first"] = self.client.wire["answer-first"].replace('"792"', '"793"')
         with self.assertRaises(ValueError):
             self.job().start(capabilities=self.caps)
+        evidence = (self.root / "answer-history").read_bytes()
+        with self.assertRaisesRegex(lookup.UnresolvedRead, "answer changed"):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(evidence, (self.root / "answer-history").read_bytes())
         self.assertFalse((self.root / "final").exists())
-        self.assertEqual(self.job().resume(capabilities=self.caps)["publication_revision"], 792)
+        self.read.assert_called_once()
+        self.assertEqual([name for name, _ in self.client.calls], ["tool-first", "answer-first", "answer-lookup"])
+
+    def test_check_local_proof_against_claim_source_and_first_answer(self):
+        proof = self.job().start(capabilities=self.caps)
+        path = self.root / "final"
+        current = lookup._load(path)
+        for change in (dict(publication_revision=1), dict(publication_revision=792.0),
+                       dict(sha256="f"*64), dict(citation="other"), dict(call_id="different"),
+                       dict(completion_id=lookup._load(self.root / "claim")["completion_id"]),
+                       dict(completion_id="bad"), dict(completion_id="chatcmpl-auto-" + "f"*32)):
+            path.unlink()
+            lookup._save(path, dict(current, answer=dict(proof, **change)))
+            with self.assertRaises((ValueError, lookup.UnresolvedRead)):
+                self.job().resume(capabilities=self.caps)
+        path.unlink()
+        lookup._save(path, dict(current, history="0"*64))
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
         (self.root / "final").write_bytes(b"{")
         with self.assertRaises(ValueError):
             self.job().resume(capabilities=self.caps)
         (self.root / "claim").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 2)
+
+    def test_exit_after_answer_sync_keeps_identity_before_final(self):
+        save = lookup._save
+
+        def crash(path, data):
+            if path.name == "final":
+                raise OSError("before final commit")
+            save(path, data)
+
+        with patch.object(lookup, "_save", crash), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        original = self.client.wire["answer-lookup"]
+        data = json.loads(original)
+        for change in (dict(id="chatcmpl-auto-" + "f"*32), dict(created=data["created"]+1)):
+            self.client.wire["answer-lookup"] = json.dumps(dict(data, **change))
+            with self.assertRaisesRegex(lookup.UnresolvedRead, "answer changed"):
+                self.job().resume(capabilities=self.caps)
+        self.client.wire["answer-lookup"] = original
+        self.assertEqual(self.job().resume(capabilities=self.caps)["completion_id"], data["id"])
+        self.assertEqual([name for name, _ in self.client.calls],
+                         ["tool-first", "answer-first"] + ["answer-lookup"]*3)
+        self.read.assert_called_once()
+
+    def test_broken_history_stops_before_chat_lookup(self):
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "answer-history"
+        previous = path.read_bytes()
+        for broken in (b"", previous[:-1], previous + b"x"):
+            path.write_bytes(broken)
+            with self.assertRaises(lookup.UnresolvedRead):
+                self.job().resume(capabilities=self.caps)
+        path.unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        self.assertEqual(len(self.client.calls), 2)
+
+    def test_pending_history_commit_is_finished_before_lookup(self):
+        with patch.object(lookup._ChatAnswerHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-tip.next").exists())
+        proof = self.job().resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertFalse((self.root / "answer-tip.next").exists())
+        history = self.root / "answer-history"
+        history.write_bytes(history.read_bytes()[:32])
         with self.assertRaises(lookup.UnresolvedRead):
             self.job().resume(capabilities=self.caps)
         self.read.assert_called_once()

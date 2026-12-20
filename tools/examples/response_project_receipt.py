@@ -473,16 +473,18 @@ class _AnswerHistory(_EventLog):
         os.replace(self.pending, self.tip)
         store.sync(self.path.parent)
 
+    def _restore_frame(self, row):
+        rid, count, prefix = row["id"], row["count"], row["prefix"]
+        if (not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+                or self.rid not in (None, rid) or type(count) is not int
+                or not self.count < count <= 512 or not isinstance(prefix, str)
+                or not re.fullmatch("[0-9a-f]{64}", prefix)):
+            raise UnresolvedRead("invalid answer history")
+        self.rid, self.count, self.prefix = rid, count, prefix
+
     def restore(self):
         for frame in self.frames(for_append=True):
-            row = json.loads(frame)
-            rid, count, prefix = row["id"], row["count"], row["prefix"]
-            if (not isinstance(rid, str) or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
-                    or self.rid not in (None, rid) or type(count) is not int
-                    or not self.count < count <= 512 or not isinstance(prefix, str)
-                    or not re.fullmatch("[0-9a-f]{64}", prefix)):
-                raise UnresolvedRead("invalid answer history")
-            self.rid, self.count, self.prefix = rid, count, prefix
+            self._restore_frame(json.loads(frame))
         expected = dict(size=self.size, digest=self.digest.hex())
         if os.path.lexists(self.pending):
             if self.rid is None or _load(self.pending) != expected:
@@ -602,6 +604,41 @@ class _ChatEvents(_EventLog):
             self._extend(record)
 
 
+class _ChatAnswerHistory(_AnswerHistory):
+    """One complete Chat answer, including an answer that failed the task."""
+
+    # Both stored creations in this example request server-generated IDs.
+    identifier = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
+
+    def __init__(self, root, saved):
+        super().__init__(root, ["chat", saved])
+        self.accepted = False
+
+    def _restore_frame(self, row):
+        if (self.rid is not None or not isinstance(row, dict)
+                or not isinstance(row.get("id"), str)
+                or not self.identifier.fullmatch(row["id"])
+                or not isinstance(row.get("answer"), str)
+                or not re.fullmatch("[0-9a-f]{64}", row["answer"])
+                or type(row.get("accepted")) is not bool):
+            raise UnresolvedRead("invalid Chat answer history")
+        self.rid, self.prefix, self.accepted = row["id"], row["answer"], row["accepted"]
+
+    def observe(self, answer, accepted):
+        if not self.identifier.fullmatch(answer.id):
+            raise ValueError("invalid Chat answer ID")
+        # Stored metadata can change. Bind the original generation itself.
+        digest = store.digest([answer.id, answer.model, answer.created,
+                               answer.finish_reason, answer.message])
+        if self.rid is not None:
+            if (self.rid, self.prefix, self.accepted) != (answer.id, digest, accepted):
+                raise UnresolvedRead("stored Chat answer changed")
+            return
+        row = dict(id=answer.id, answer=digest, accepted=accepted)
+        self.record(store.encode(row))
+        self._restore_frame(row)
+
+
 class ChatReleaseLookup:
     """Two stored Chat turns with explicit restart and one local read at most.
 
@@ -638,7 +675,7 @@ class ChatReleaseLookup:
 
     def start(self, *, capabilities):
         job = secrets.token_hex(16)
-        intent = dict(version="chat-release-v2", scope=self._scope(), **self.source,
+        intent = dict(version="chat-release-v3", scope=self._scope(), **self.source,
                       call=dict(body=self._first(), key=job + "-call"), answer_key=job + "-answer")
         chat_client._check_creation_receipt(intent["call"]["body"], intent["call"]["key"],
                                             capabilities, None)
@@ -658,10 +695,13 @@ class ChatReleaseLookup:
         store.private(root, True)
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
-            if (intent.get("version") not in ("chat-release-v1", "chat-release-v2")
+            version = intent.get("version")
+            if (version not in ("chat-release-v1", "chat-release-v2", "chat-release-v3")
                     or intent["scope"] != self._scope()
                     or intent["record"] != self.source["record"] or intent["sha256"] != self.source["sha256"]
-                    or intent["call"]["body"] != self._first()):
+                    or store.digest(intent["call"]["body"]) != store.digest(self._first())
+                    or not re.fullmatch("[0-9a-f]{32}-call", intent["call"]["key"])
+                    or intent["answer_key"] != intent["call"]["key"][:-5] + "-answer"):
                 raise ValueError("unrelated Chat operation")
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
@@ -673,18 +713,36 @@ class ChatReleaseLookup:
                 saved = _load(result)
                 if saved["claim"] != store.digest(binding) or saved["source"]["sha256"] != intent["sha256"]:
                     raise ValueError("unrelated Chat tool result")
+                history = _ChatAnswerHistory(root, saved)
                 if os.path.lexists(final):
                     receipt = _load(final)
-                    if receipt["result"] != store.digest(saved):
+                    proof = receipt.get("answer")
+                    if not isinstance(proof, dict):
+                        raise ValueError("missing Chat answer proof")
+                    rid = proof.get("completion_id")
+                    if not isinstance(rid, str) or not history.identifier.fullmatch(rid):
+                        raise ValueError("invalid Chat answer ID")
+                    expected = self._proof(rid, binding, saved["source"])
+                    if (receipt["result"] != store.digest(saved) or rid == binding["completion_id"]
+                            or store.digest(proof) != store.digest(expected)):
                         raise ValueError("unrelated Chat answer")
-                    return receipt["answer"]
+                    if version == "chat-release-v3" or "history" in receipt or history.exists():
+                        history.restore()
+                        if (not history.accepted or history.rid != rid
+                                or history.digest.hex() != receipt.get("history")):
+                            raise UnresolvedRead("unrelated final Chat answer history")
+                    return expected
+                if version != "chat-release-v3" and not history.exists():
+                    # No complete answer was recorded by the legacy reader.
+                    history.create()
                 send = self.api.recover_stored_completion
             else:
-                if os.path.lexists(result) or os.path.lexists(final):
+                if any(os.path.lexists(p) for p in (result, final, root / "answer-history",
+                                                   root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Chat receipt missing its claim")
                 first = self.api.create_stored_completion if start else self.api.recover_stored_completion
                 options = {}
-                if intent["version"] == "chat-release-v2":
+                if version != "chat-release-v1":
                     events = _ChatEvents(root, intent)
                     received = events.read()
                     options["sink"] = events
@@ -699,16 +757,25 @@ class ChatReleaseLookup:
                 source = _read_revision(intent)
                 follow = self._followup(intent["call"]["body"], turn, binding["call_id"], source)
                 saved = dict(claim=store.digest(binding), source=source, body=follow)
+                history = _ChatAnswerHistory(root, saved)
+                history.create()
                 _save(result, saved)
                 send = self.api.create_stored_completion
+            history.restore()
             answer = send(saved["body"], key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
-            if (answer.id == binding["completion_id"] or answer.finish_reason != "stop"
-                    or answer.message.get("content") != str(revision)):
+            accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
+                        and answer.message.get("content") == str(revision))
+            history.observe(answer, accepted)
+            if not accepted:
                 raise ValueError("answer does not match the pinned publication")
-            proof = dict(completion_id=answer.id, call_id=binding["call_id"], **saved["source"])
-            _save(final, dict(result=store.digest(saved), answer=proof))
+            proof = self._proof(answer.id, binding, saved["source"])
+            _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
+
+    @staticmethod
+    def _proof(identifier, binding, source):
+        return dict(completion_id=identifier, call_id=binding["call_id"], **source)
 
     def _claim(self, intent, turn):
         calls = turn.message.get("tool_calls") or []
