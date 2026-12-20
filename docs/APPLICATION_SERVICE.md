@@ -765,6 +765,14 @@ streamWidget(card("发行 " + actionContext.state_variables.revision));
 
 [项目查询错误处理](#发行记录查询的错误处理)适用于以下 Chat 和 Responses 示例，包括 beta Responses。
 
+新任务使用 [v4 操作目录](evidence/serve-project-event-tail-20261220/README.md)。
+Chat 工具流的 `received`、Responses 回答流的 `answer-events` 记录最后一个完整事件的摘要。
+恢复或离线核对时，即使恰好从完整事件间截短，也会报 `lookup_unresolved`。
+保留整个目录和原请求，核对原服务记录。不要删除文件、降级格式、换键或再读资料。
+回退应用时保留能读 v4 的完整源码，继续用它处理已建任务。
+旧目录按原版本接续，无法补证过去有没有丢失完整事件。请另行保护目录和备份，
+本地摘要无法识别整份事件文件连同摘要一起回退到自洽的旧副本。
+
 使用同步 Python 的 [`ChatReleaseLookup`](evidence/serve-chat-answer-proof-20261220/README.md) 时，给 `ChatClient` 配置直接可达的原生 TLS 地址、CA 和密钥。
 用当前源码中的 `tools/examples/chat_client.py` 或[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)中的同版文件。
 先取 `caps = api.capabilities(model=model)`，确认支持 `application_state.stored_chat_creation_receipt`。
@@ -780,7 +788,7 @@ job = ChatReleaseLookup(
 proof = (job.resume if recovering else job.start)(capabilities=caps)
 ```
 
-新操作使用 `chat-release-v3`。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
+新操作使用 `chat-release-v4`。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
 要让正文符合[发行记录 Schema](evidence/serve-chat-release-schema-20261220/README.md)，
 在创建和每次恢复时都给 `ChatReleaseLookup` 传 `structured=True`。
 服务需声明 `structured_output.available` 和 `json_schema`。回答轮只接受含整数字段
@@ -788,7 +796,7 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 切换格式会在请求前停止。保持客户端和传输配置稳定。查询在每次发送和返回时核对身份。
 遇到地址或密钥变化时保留整个操作目录，按原身份核对。已收到并核验的完整回答不能用不同的查回结果替换。
 已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
-回退到旧源码时只接续原纯数字任务，已启用结构化格式的任务保留配套源码。
+旧源码仅处理其支持的原有任务。回退前同时核对目录版本和回答格式。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
 若返回拒答字符串（含空串），同步示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
 旧版已经结案的凭据无法补证当时没有拒答。需要复查时请核实首份原始回答。
@@ -925,7 +933,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 
 ### Responses 任务记录与手动接续
 
-新操作使用 `responses-release-v3`，应用在判定成功前同步私有的 `answer-history`。
+新操作使用 `responses-release-v4`，应用在判定成功前同步私有的 `answer-history`。
 该文件保存回答 ID 与有序输出摘要。相同更新后可追加独立最终消息。保留 `answer-tip` 和可能出现的
 `answer-tip.next`，同步已完成时重开可以接续提交。出现冲突、缺件或不完整写入错误时，
 保留整个操作目录，核实原服务记录，不删除文件重试。旧版未完成操作从升级后的首次有效回答开始核对摘要。

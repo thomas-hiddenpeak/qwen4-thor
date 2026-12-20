@@ -79,6 +79,11 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 无需覆盖已登记服务包。[项目查询和中断对账](#项目工具中断后逐项对账)使用同版本项目源码，
 八文件独立包不含查询示例、对账助手或本地资料。
 
+同步和异步 Python、Node 的项目查询使用同一套 [v4 事件记录](evidence/serve-project-event-tail-20261220/README.md)。
+Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢复和离线核对均会停止。
+保留目录，按[操作说明](APPLICATION_SERVICE.md#客户端与恢复边界)核对。旧目录仍按原格式读取。
+下方 rev794 的跨客户端业务记录来自当时的源码。新目录另在 Thor 上用六版 SDK 和本地录制验证。
+
 同步 Python 的 [Chat 发行记录查询](evidence/serve-chat-release-schema-20261220/README.md)
 使用 `ChatClient` 和完整源码中的 `ChatReleaseLookup`。可选 `structured=True` 只约束回答轮。
 已存普通任务保留默认值。丢失回答后按原键和原格式查回，见[使用说明](APPLICATION_SERVICE.md#客户端与恢复边界)。

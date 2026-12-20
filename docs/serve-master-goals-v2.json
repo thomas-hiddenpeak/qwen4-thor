@@ -41427,6 +41427,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_lookup_event_tail": {
+      "level": 2,
+      "state": "accepted_source_example",
+      "issue": 1057,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Detect complete-frame truncation in new Chat tool and Responses answer journals before recovery or offline proof. Thor private directories, six SDK versions and old/new process handoffs. Earlier directories retain their original guarantees.",
+      "evidence": "evidence/serve-project-event-tail-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_lookup_error_codes": {
       "level": 1,
       "state": "accepted_source_example",

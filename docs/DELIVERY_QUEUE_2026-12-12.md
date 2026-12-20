@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对工具查询断线时的部分输出 | A07、A08、A12、Q01。用现有项目查询流核对已收到的工具名、部分参数和结构化答案。查回结果若与可见内容冲突，应保留未决操作并停止回填。按原键、目录和原读端回退 | L1，源码和内存传输对照约 20 至 40 分钟。涉及写入、恢复状态或实际派发时另走 L2 |
+| 核对项目查询首轮的工具执行条件 | A07、A08、A12、Q01。用已有 Chat 和 Responses 录制核对工具与拒答、未完成状态并存时的首发及查回。出现冲突须在认领和读资料前停止。保留原目录，按原键和配套读端核对 | L1，源码对照约 20 至 40 分钟。涉及状态或实际派发走 L2，预计另需 30 至 60 分钟 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -69,7 +69,8 @@
 ## 已核验的源码与独立客户端
 
 **两轮项目查询**　用[本轮 Chat 示例](evidence/serve-chat-answer-proof-20261220/README.md)配合 rev794 和同版源码客户端。
-可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。退回旧源码时只接续原纯数字任务。
+可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。
+新建的 Chat 和 Responses 任务保留[v4 读取器](evidence/serve-project-event-tail-20261220/README.md)。查回前会核对事件文件是否被截短。旧目录按原版本接续。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
 **断线处理**　[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。

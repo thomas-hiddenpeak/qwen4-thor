@@ -26,6 +26,41 @@ def damage_receipt(root):
     path.write_bytes(store.encode(data))
 
 
+def check_clean_cuts(case, path, resume, calls):
+    data = path.read_bytes()
+    count = len(calls)
+    offset = 32
+    try:
+        while offset < len(data):
+            with case.subTest(file=path.name, length=offset):
+                path.write_bytes(data[:offset])
+                with case.assertRaises(lookup.UnresolvedRead):
+                    resume()
+                case.assertEqual(len(calls), count)
+                case.assertEqual(path.read_bytes(), data[:offset])
+            offset += 36 + int.from_bytes(data[offset:offset + 4], "big")
+        case.assertEqual(offset, len(data))
+        case.assertGreater(offset, 32)
+    finally:
+        path.write_bytes(data)
+
+
+def check_version_binding(case, resume, calls):
+    path = case.root / "intent"
+    data = path.read_bytes()
+    count = len(calls)
+    intent = lookup._load(path)
+    case.assertTrue(intent["version"].endswith("-v4"))
+    intent["version"] = intent["version"].removesuffix("-v4") + "-v3"
+    try:
+        path.write_bytes(store.encode(dict(value=intent, sha256=store.digest(intent))))
+        with case.assertRaisesRegex(ValueError, "unrelated"):
+            resume()
+        case.assertEqual(len(calls), count)
+    finally:
+        path.write_bytes(data)
+
+
 class RecordedChat:
     """Exercise ChatClient over the recorded transport, including lost replies."""
 
@@ -464,6 +499,45 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertEqual(self.job().resume(capabilities=self.caps)["call_id"], call_id)
         self.read.assert_called_once()
 
+    def test_truncated_tool_prefix_cannot_authorize_a_read_or_proof(self):
+        call = self.cut_before_arguments_finish()
+        path = self.root / "received"
+
+        def resume():
+            return self.job().resume(capabilities=self.caps)
+
+        check_clean_cuts(self, path, resume, self.client.calls)
+        check_version_binding(self, resume, self.client.calls)
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        proof = resume()
+        self.assertEqual(proof["call_id"], call)
+        check_clean_cuts(self, path, resume, self.client.calls)
+        self.assertEqual(resume(), proof)
+        self.read.assert_called_once()
+
+    def test_v4_tail_write_interruptions_and_cross_operation_swap(self):
+        self.root.mkdir(mode=0o700)
+        log = lookup._EventLog(self.root / "events", ["test"], pin_tail=True)
+        log.create()
+        log.record(b"one")
+        saved = log.path.read_bytes()
+        other = lookup._EventLog(log.path, ["different"], pin_tail=True)
+        with self.assertRaises(lookup.UnresolvedRead):
+            next(other.frames())
+        pwrite = os.pwrite
+        for target, length in ((len(saved), 5), (0, 0), (0, 15)):
+            def short(fd, data, offset):
+                return pwrite(fd, data[:length] if offset == target else data, offset)
+
+            with patch.object(lookup.os, "pwrite", short), self.assertRaises(lookup.UnresolvedRead):
+                log.record(b"two")
+            with self.assertRaises(lookup.UnresolvedRead):
+                next(log.frames())
+            log.path.write_bytes(saved)
+        log.record(b"two")
+        self.assertEqual(list(log.frames()), [b"one", b"two"])
+
     def test_repeated_interruptions_pin_longer_replays_only(self):
         frames = self.client.wire["tool-first"].split("\r\n\r\n")
         replay = self.client.wire["tool-lookup"]
@@ -681,6 +755,21 @@ class ResponsesRecoveryTests(unittest.TestCase):
 
     def resume(self):
         return self.job().resume(capabilities=self.caps)
+
+    def test_truncated_answer_prefix_stops_before_get_and_offline_proof(self):
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        path = self.root / "answer-events"
+        check_clean_cuts(self, path, self.resume, self.api.requests)
+        check_version_binding(self, self.resume, self.api.requests)
+        self.assertFalse((self.root / "final").exists())
+        proof = self.resume()
+        self.assertEqual(proof["publication_revision"], 792)
+        check_clean_cuts(self, path, self.resume, self.api.requests)
+        self.assertEqual(self.resume(), proof)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
 
     def test_item_only_projection_never_authorizes_the_project_read(self):
         for key in ("created_at", "tools"):
@@ -1677,6 +1766,13 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
     async def test_cancel_in_stream_then_sync_only_gets_pinned_id(self):
         await self.cancel(5)
         self.assertTrue(self.closed)
+        path = self.root / "answer-events"
+        prefix = path.read_bytes()
+        path.write_bytes(prefix[:32 + 36 + int.from_bytes(prefix[32:36], "big")])
+        with self.assertRaises(lookup.UnresolvedRead):
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(len(self.api.requests), 2)
+        path.write_bytes(prefix)
         proof = self.job(sync=True).resume(capabilities=self.caps)
         self.assertEqual(proof["response_id"], self.api.answer["id"])
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
@@ -1938,6 +2034,11 @@ class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
         received = self.root / "received"
         prefix = received.read_bytes()
         self.assertGreater(len(prefix), 32)
+        received.write_bytes(prefix[:32])
+        with self.assertRaises(lookup.UnresolvedRead):
+            await job.resume_async(capabilities=self.caps)
+        self.assertFalse((self.root / "claim").exists())
+        received.write_bytes(prefix)
         for opts in ({}, dict(structured=True, tenant="other")):
             with self.assertRaises(ValueError):
                 await self.job(**opts).resume_async(capabilities=self.caps)

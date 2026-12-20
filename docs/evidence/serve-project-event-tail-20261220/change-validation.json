@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-project-event-tail-20261220/host.json"
+  },
+  "scope": "Review v4 Chat tool and Responses answer records on Thor across interruptions, whole frame cuts, process handoffs and six SDKs with memory transports. No live service or package changes.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "6988578a1ad65b2789b0c9a9d3f058511a60961016cd67c97b6daf2f2b623d72",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "b0d1ee0dd212daa4c16bb578de27199e43695df8d7f70747b18e05083be951e0",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-project-async-20261220/change-validation.json": "d8a22c72ba8ddc9cd0f44ffc087d6fa8784552ad5a5c93c2c2e02fd70b14dc4c",
+    "docs/evidence/serve-chat-project-async-20261220/observation.json.gz": "55cfb683adb654abe125443f2cab95f87406835580b2f145e68239d498115807",
+    "docs/evidence/serve-project-async-20261220/change-validation.json": "3104a9604574bc9f2027df5b960746303d81bce02363b2fa684cc9c8b5039798",
+    "docs/evidence/serve-project-async-20261220/observation.json.gz": "6b51e0dd394e227da0ca258063e160e7fd78311a6b726d03f1f62866e5850676",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "d0b3ad2634b7c6b862be175d58a4ab0a67b211820f7d0b0134d22be5613c105b",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "c183476a12bee1216ef81ea43af9534d9be69e8152e0caaf3432e35921e93b6f",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_receipt.mjs": "c550e00ba75879f65873f2086a711602e7d3032362c2207de0218aa6b6ec8d80",
+    "tools/examples/js/response_project_store.py": "2de4b3c979171ab1d1a66b8e642455782b7e4b8708a4a3b1f2a942020cfb9d35",
+    "tools/examples/js/test_response_project_receipt.mjs": "6a1f5e14b76b010f74583c11cdd62e036f5bc546fb063df3a0f3bf63edf1cb09",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "5c6f9c49b9de9a0655780d3abdd9c9386bd1faff25b786cb2b9c129e869f50ba",
+    "tools/examples/test_project_query.py": "ab61037e7453d6d275c2060afbc4e16320141f7fc35cefb75a9522538ac44e83",
+    "tools/examples/test_response_project_receipt.py": "667c26bf39f19f6cab1ee4d2e039c6d182e1fde3a955c9d0f8881060527eb91f",
+    "tools/examples/test_tool_recovery.py": "a5374257111b12e35295d2a0ccf3b4c34ba009a58691fb66d23956332d81b57c",
+    "tools/examples/tool_recovery.py": "e0b7f547d8f7c7e666c0aeae2178108921d7398824ddf5c45779cddc3cac0da7",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "ccb1582522b06f6a95f667e1b856a1e99bcd1298c88587309ca63077d901ec69",
+    "tools/serve_responses/stream_client.mjs": "60073a2196d9c4918cb2691ca74570a03e4e221113818fd64bf09fc238442875",
+    "tools/serve_responses/stream_client.py": "ec1b3c09f325da7a646af80f77546aeb0286b3f75833eb12b8005231440b0394"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-event-tail-20261220/README.md": "a863700de3980db99f65281ecd777864ed3f7eb037ae4b45f270bfb1893ebb7c",
+    "docs/evidence/serve-project-event-tail-20261220/after.json": "49c3a164f32f4b6050674d3f9fec3a9f7efa41e344ebe5190aa75cc71003468f",
+    "docs/evidence/serve-project-event-tail-20261220/before.json": "e673b05c8eacc7a49d44fcc43c0c45eba4bec867ed466817da95dde8f0f1a3dc",
+    "docs/evidence/serve-project-event-tail-20261220/collect.py": "4ca2db0eb5d16a49f3715eeccf1e6855a656a0e233c167ac096a29cada0c9ed4",
+    "docs/evidence/serve-project-event-tail-20261220/contracts.json.gz": "1116abd55acdab1f7c4140ff65bc3551504505d88978c3e14c4f9fe8e8111165",
+    "docs/evidence/serve-project-event-tail-20261220/host.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-project-event-tail-20261220/matrix.py": "df1fa0b3de0d22302ac4bc9919962ba00db1d68046870b67bb7def83a74c01c7",
+    "docs/evidence/serve-project-event-tail-20261220/probe.py": "c704308d21f397e05c2aba08a95a9f027c55eb9dae58f7825f312eb363ac1159",
+    "docs/evidence/serve-project-event-tail-20261220/reopen.json": "631c413f040890880363ff054d8ccf074738586515df45f511e758cc53a7736c",
+    "docs/evidence/serve-project-event-tail-20261220/reopen.py": "0db874ec00070789fd98bc10b71906c3ae8858faddb766ef20d6a2708b9f85de",
+    "docs/evidence/serve-project-event-tail-20261220/verify.py": "e48594189cd872c7619365a0f02cb65d4e6724e4f21b99ec88053dc927a524e3"
+  },
+  "verify": "docs/evidence/serve-project-event-tail-20261220/verify.py"
+}

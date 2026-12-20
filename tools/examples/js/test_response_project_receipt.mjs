@@ -105,6 +105,25 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('cut at an answer event boundary stops before GET, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onAnswer = data => data.slice(0, 5).join('');
+    await assert.rejects(f.job().start(f));
+    const path = join(f.directory, 'answer-events');
+    const prefix = readFileSync(path);
+    const end = 32 + 36 + prefix.readUInt32BE(32);
+    assert.ok(end < prefix.length);
+    writeFileSync(path, prefix.subarray(0, end));
+    await assert.rejects(f.job().resume(f), hasCode('lookup_unresolved'));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create']);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    writeFileSync(path, prefix);
+    assert.equal((await f.job().resume(f)).publication_revision, 792);
+    writeFileSync(path, prefix.subarray(0, 32));
+    await assert.rejects(f.job().resume(f), hasCode('lookup_unresolved'));
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', 'answer-get']);
+  });
+
   test('pending ID, typed answer, offline reopen, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onCall = call => Response.json({ ...call, status: 'queued', output: [], usage: null, completed_at: null });
@@ -265,6 +284,25 @@ function chatSetup(t) {
   };
   return f;
 }
+
+test('Chat detects a missing tool event before sending or reading', async t => {
+  const f = chatSetup(t);
+  f.wire['tool-first'] = f.wire['tool-first'].split('\r\n\r\n').slice(0, 2).join('\r\n\r\n') + '\r\n\r\n';
+  await assert.rejects(f.job().start(f.settings));
+  const path = join(f.directory, 'received');
+  const prefix = readFileSync(path);
+  const end = 32 + 36 + prefix.readUInt32BE(32);
+  assert.ok(end < prefix.length);
+  writeFileSync(path, prefix.subarray(0, end));
+  await assert.rejects(f.job().resume(f.settings), hasCode('lookup_unresolved'));
+  assert.equal(f.log.length, 1);
+  assert.ok(!existsSync(join(f.directory, 'claim')));
+  writeFileSync(path, prefix);
+  assert.equal((await f.job().resume(f.settings)).publication_revision, 792);
+  writeFileSync(path, prefix.subarray(0, 32));
+  await assert.rejects(f.job().resume({}), hasCode('lookup_unresolved'));
+  assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'tool-lookup', 'answer-first']);
+});
 
 test('Chat keeps one key per turn across lookup and local proof', async t => {
   const f = chatSetup(t);

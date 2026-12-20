@@ -1,0 +1,65 @@
+[
+  {
+    "transport": "chat",
+    "cut": false,
+    "frames_size": [
+      814,
+      814
+    ],
+    "outcome": "ProtocolError",
+    "reads": 0,
+    "final": false,
+    "calls": [
+      "tool-first",
+      "tool-lookup"
+    ]
+  },
+  {
+    "transport": "chat",
+    "cut": true,
+    "frames_size": [
+      814,
+      357
+    ],
+    "outcome": "ok 792",
+    "reads": 1,
+    "final": true,
+    "calls": [
+      "tool-first",
+      "tool-lookup",
+      "answer-first"
+    ]
+  },
+  {
+    "transport": "responses",
+    "cut": false,
+    "frames_size": [
+      3209,
+      3209
+    ],
+    "outcome": "ResponseStreamProtocolError",
+    "reads": 1,
+    "final": false,
+    "calls": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  },
+  {
+    "transport": "responses",
+    "cut": true,
+    "frames_size": [
+      3209,
+      1275
+    ],
+    "outcome": "ok 792",
+    "reads": 1,
+    "final": true,
+    "calls": [
+      "call-create",
+      "answer-create",
+      "answer-get"
+    ]
+  }
+]
