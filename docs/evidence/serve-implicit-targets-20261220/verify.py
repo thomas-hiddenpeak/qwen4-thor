@@ -62,11 +62,25 @@ def cases():
         yield shape, 'no-name', [dict(out, name='')], [second], True, False
         yield shape, 'mismatch', [second, out], [], False, True
         yield shape, 'content', [second, out], [], False, True
+        custom_out = dict(type='custom_tool_call_output', call_id='second', output='archived')
+        for suffix, result in [('omit', out), ('null', dict(out, call_id=None))]:
+            for label, incoming, error_index in [
+                ('future', [result, second], 0),
+                ('repeat', [result, explicit], 1),
+                ('custom-first', [custom_out, result], 0),
+                ('custom-last', [result, custom_out], 1),
+                ('program-result', [result, dict(explicit, caller=q)], 1),
+                ('later-private', [result, dict(second, caller=q)], None),
+                ('unrelated', [result, first], None),
+            ]:
+                yield shape, 'review-' + label + '-' + suffix, incoming, [second], error_index, False
+        yield shape, 'review-no-history', [out, second], [], 0, False
+        yield shape, 'review-explicit-only', [custom_out, explicit], [], None, False
 
 
 def canonical(item, index):
     row = dict(item, id=f'i{index}')
-    if row['type'] != 'custom_tool_call':
+    if row['type'] in ('function_call', 'function_call_output'):
         row.setdefault('status', 'completed')
     if row['type'] == 'function_call_output':
         for k in ('call_id', 'name', 'namespace'):
@@ -92,8 +106,10 @@ def fixtures():
         key = shape + '/' + name
         rows.append(dict(name=key, body=dict(items=items), reply=page, posts=1, local=None,
                          target='/v1/conversations/conv_replay/items', key='original'))
-        native = f'400 invalid_request items[{len(items)-1}].call_id' if conflict else 'ok ' + ' '.join(keys)
-        expected.append((key, native, not rejected, not conflict and not rejected))
+        review = name.startswith('review-')
+        error = conflict if review else (len(items) - 1 if conflict else None)
+        native = f'400 invalid_request items[{error}].call_id' if error is not None else 'ok ' + ' '.join(keys)
+        expected.append((key, native, not rejected, error is None and not rejected))
     return rows, requests, expected
 
 
@@ -105,8 +121,8 @@ def observe(work, paths):
 
     def execute(tag):
         captures = {}
-        for name in ('old', 'new', 'bound'):
-            root = work / ('old' if name == 'old' else 'new')
+        for name in ('old', 'first', 'new', 'bound'):
+            root = work / ('new' if name == 'bound' else name)
             payload = json.dumps(originals).encode() if name == 'bound' else data
             command = ([paths[tag], '-IB', BASE/'targets.py', root, name] if tag.startswith('python-')
                        else ['node', BASE/'targets.mjs', root, paths[tag], name])
@@ -127,13 +143,15 @@ def verify(record):
     total = corrected = controls = replay = 0
     for tag, captures in record['sdk'].items():
         modes = ('sync', 'async') if tag.startswith('python-') else ('async',)
-        assert set(captures) == {'old', 'new', 'bound'}
+        assert set(captures) == {'old', 'first', 'new', 'bound'}
         assert captures['bound'] == prior['sdk'][tag]['bound']
         replay += len(captures['bound']) + len(prior['sdk'][tag]['unbound'])
-        for pack, index in [('old', 2), ('new', 3)]:
+        for pack, index in [('old', 2), ('first', 3), ('new', 3)]:
             expected = []
             for mode in modes:
-                expected.extend([[mode, case[0], case[index], 1] for case in checks])
+                for case in checks:
+                    accept = case[index] or (pack == 'first' and '/review-' in case[0])
+                    expected.append([mode, case[0], accept, 1])
                 expected.extend([row for row in prior['sdk'][tag]['unbound'] if row[0] == mode])
             actual = captures[pack]
             assert len(actual) == len(expected)
@@ -145,6 +163,11 @@ def verify(record):
     previous = json.loads((HERE.parent / 'serve-call-history-20261220/readback.json').read_bytes())
     pins = json.loads((HERE/'readback.json').read_bytes())
     assert previous['final_archive_sha256'] == pins['previous_archive_sha256'] != pins['final_archive_sha256']
+    first = json.loads((HERE/'first.json').read_bytes())
+    assert first['previous_archive_sha256'] == previous['final_archive_sha256']
+    assert first['final_archive_sha256'] != pins['final_archive_sha256']
+    assert first['files'].keys() == pins['files'].keys()
+    assert sorted(k for k in pins['files'] if pins['files'][k] != first['files'][k]) == pins['changed']
     assert len(pins['files']) == 8 and pins['files'].keys() == previous['files'].keys()
     assert sorted(k for k in pins['files'] if pins['files'][k] != previous['files'][k]) == pins['changed']
     assert pins['changed'] == ['tools/serve_responses/stream_client.' + ext for ext in ('mjs', 'py')]
@@ -154,8 +177,9 @@ def verify(record):
 if __name__ == '__main__':
     if len(sys.argv) == 3:
         work = Path(sys.argv[2]).resolve()
-        for root, package in [('new', HERE), ('old', HERE.parent / 'serve-call-history-20261220')]:
-            for rel, digest in json.loads((package/'readback.json').read_bytes())['files'].items():
+        for root, manifest in [('new', HERE/'readback.json'), ('first', HERE/'first.json'),
+                               ('old', HERE.parent/'serve-call-history-20261220/readback.json')]:
+            for rel, digest in json.loads(manifest.read_bytes())['files'].items():
                 assert sha256((work/root/rel).read_bytes()).hexdigest() == digest
         captured = observe(work, json.loads(Path(sys.argv[1]).read_bytes()))
         (work/'observations.json.gz').write_bytes(gzip.compress(json.dumps(captured).encode(), mtime=0))

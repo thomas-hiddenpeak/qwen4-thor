@@ -6432,18 +6432,28 @@ _WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
                 'mcp_approval_request', 'mcp_approval_response')
 
 
-def _write_tool_pairs(rows):
+def _write_tool_pairs(rows, sources=None):
     # Explicit outputs can precede their calls. Only direct invocations are
     # bound by the public page. Program ownership needs private sealed state.
     calls = {}
-    for row in rows:
+    hidden = {}
+    for i, row in enumerate(rows):
         if row['type'] in _CALL_TYPES and _field(row.get('caller'), 'type') != 'program':
             key = row['call_id']
             calls[key] = None if key in calls else row
+        elif (sources is not None and row['type'] == 'function_call_output'
+              and _field(row.get('caller'), 'type') != 'program'
+              and sources[i].get('id') is None and sources[i].get('call_id') is None
+              and row['call_id'] not in calls):
+            # Inference requires a prior direct call, even if it was off-page.
+            # Its key cannot also bind a later call or any other output.
+            hidden[row['call_id']] = row['id']
     for row in rows:
         if row['type'] not in ('function_call_output', 'custom_tool_call_output'):
             continue
         key = row['call_id']
+        if key in hidden and (key in calls or row['id'] != hidden[key]):
+            return False
         if key not in calls:
             continue  # Archival fragments need not include the original call.
         call = calls[key]
@@ -6650,7 +6660,7 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
                     or (saved and row['id'] in saved and not _write_value_matches(row, saved[row['id']]))):
                 raise invalid
             ids.append(row['id'])
-        if (not _write_tool_pairs(rows) or reply.get('first_id') != (ids[0] if ids else '') or
+        if (not _write_tool_pairs(rows, original['items']) or reply.get('first_id') != (ids[0] if ids else '') or
                 reply.get('last_id') != (ids[-1] if ids else '')):
             raise invalid
     else:

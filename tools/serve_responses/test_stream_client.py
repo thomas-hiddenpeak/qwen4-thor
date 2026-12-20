@@ -449,7 +449,7 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             data = []
             for i, item in enumerate(items):
                 row = dict(item, id=f'i{i}')
-                if item['type'] != 'custom_tool_call':
+                if item['type'] in ('function_call', 'function_call_output'):
                     row['status'] = 'completed'
                 if item is output:
                     row['call_id'] = 'second'
@@ -464,6 +464,15 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         for prefix in ([call, other], [owned, answer, other], [owned, dict(answer, caller=dict(owner, caller_id='q'))]):
             with self.assertRaises(ResponseStreamProtocolError):
                 lookup(*prefix, second, output)
+
+        explicit = dict(output, call_id='second')
+        custom = dict(type='custom_tool_call_output', call_id='second', output='archived')
+        lookup(explicit, second)
+        lookup(explicit, custom)
+        lookup(output, dict(second, caller=owner))
+        for rows in ([output, second], [output, explicit], [custom, output], [output, custom]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(*rows)
 
     async def test_append_checks_only_public_image_value_and_keeps_file_identity(self):
         from unittest.mock import AsyncMock, Mock

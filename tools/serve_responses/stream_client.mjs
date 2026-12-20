@@ -5876,17 +5876,24 @@ const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_outp
   'local_shell_call', 'local_shell_call_output',
   'mcp_approval_request', 'mcp_approval_response'];
 
-function writeToolPairs(rows) {
+function writeToolPairs(rows, sources) {
   // Explicit outputs can precede their calls. Program ownership needs
   // private sealed state, so only direct calls bind on the public page.
   const calls = new Map();
-  for (const row of rows) {
+  const hidden = new Map();
+  for (const [i, row] of rows.entries()) {
     if (callTypes.includes(row.type) && row.caller?.type !== 'program') {
       calls.set(row.call_id, calls.has(row.call_id) ? null : row);
+    } else if (sources && row.type === 'function_call_output' && row.caller?.type !== 'program' &&
+        sources[i].id == null && sources[i].call_id == null && !calls.has(row.call_id)) {
+      // Inference requires a prior direct call, even if it was off-page.
+      // Its key cannot also bind a later call or any other output.
+      hidden.set(row.call_id, row.id);
     }
   }
   for (const row of rows) {
     if (!['function_call_output', 'custom_tool_call_output'].includes(row.type)) continue;
+    if (hidden.has(row.call_id) && (calls.has(row.call_id) || row.id !== hidden.get(row.call_id))) return false;
     if (!calls.has(row.call_id)) continue;  // Archival fragment.
     const call = calls.get(row.call_id);
     if (!call || row.type !== call.type + '_output' || row.caller?.type === 'program' ||
@@ -6037,7 +6044,7 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
           (saved.has(row.id) && !isDeepStrictEqual(row, saved.get(row.id)))) invalid();
       ids.push(row.id);
     }
-    if (!writeToolPairs(reply.data) || reply.first_id !== (ids[0] ?? '') ||
+    if (!writeToolPairs(reply.data, original.items) || reply.first_id !== (ids[0] ?? '') ||
         reply.last_id !== (ids.at(-1) ?? '')) invalid();
   } else {
     const chat = route === writeChat;

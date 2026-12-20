@@ -1,5 +1,5 @@
-// Feed canonicalized history and incoming items directly to the native binder.
-// This exercises the target selector only, with no store or model state.
+// Feed canonicalized rows to the native selector and public binding checks.
+// No schema, private program contract, store or model is required.
 #include <iostream>
 #include <string>
 
@@ -16,8 +16,17 @@ int main() {
       return 1;
     auto& items = row.array[1].array;
     if (items.empty()) return 1;
-    const auto reply = q4t::server::ResolveFunctionOutputIds(
+    auto reply = q4t::server::ResolveFunctionOutputIds(
         row.array[0].array, items, "items");
+    if (reply.ok()) {
+      auto all = row.array[0];
+      all.array.insert(all.array.end(), items.begin(), items.end());
+      q4t::io::Json bindings;
+      reply = q4t::server::BindToolResultContracts({}, all, &bindings);
+      if (!reply.ok()) return 3;
+      reply = q4t::server::CheckConversationToolResults(
+          row.array[0].array, items, bindings, {});
+    }
     if (reply.ok()) {
       std::cout << "ok";
       for (const auto& item : items) {

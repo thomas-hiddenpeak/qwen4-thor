@@ -550,7 +550,7 @@ test('only inferred outputs require a consistent call prefix', async () => {
   const lookup = async (...items) => {
     const data = items.map((item, i) => {
       const row = { ...item, id: 'i' + i };
-      if (item.type !== 'custom_tool_call') row.status = 'completed';
+      if (['function_call', 'function_call_output'].includes(item.type)) row.status = 'completed';
       if (item === output) row.call_id = 'second';
       return row;
     });
@@ -563,6 +563,14 @@ test('only inferred outputs require a consistent call prefix', async () => {
   for (const prefix of [[call, other], [owned, answer, other],
     [owned, { ...answer, caller: { ...caller, caller_id: 'q' } }]]) {
     await assert.rejects(lookup(...prefix, second, output), ResponseStreamProtocolError);
+  }
+  const explicit = { ...output, call_id: 'second' };
+  const custom = { type: 'custom_tool_call_output', call_id: 'second', output: 'archived' };
+  await lookup(explicit, second);
+  await lookup(explicit, custom);
+  await lookup(output, { ...second, caller });
+  for (const rows of [[output, second], [output, explicit], [custom, output], [output, custom]]) {
+    await assert.rejects(lookup(...rows), ResponseStreamProtocolError);
   }
 });
 
