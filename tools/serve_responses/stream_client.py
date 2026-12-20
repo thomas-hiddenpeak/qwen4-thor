@@ -2689,7 +2689,7 @@ def _hosted_identity(item, kind, rid):
     return fields
 
 
-def _check_native_budget(output, limit, rid, managed):
+def _check_native_budget(output, limit, rid, managed, requires_program):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
     used = managed
     programs, exhausted, children = set(), set(), set()
@@ -2741,7 +2741,7 @@ def _check_native_budget(output, limit, rid, managed):
             agents[call] = None
     if any(agents.values()):
         raise ResponseStreamProtocolError('Missing hosted result', rid)
-    if used + len((programs - exhausted) | children) > limit:
+    if used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
@@ -3878,6 +3878,7 @@ class _Catalog:
         self.history_mcp = {}
         self.mcp_choices = None
         self.prior_directories = {}
+        self.mcp_requires_program = False
         self.approvals = _McpApprovals(request.get('input'), mcp_approval_requests, response_id)
         self.approval_targets = None
         self.has_input = inputs is not None
@@ -4018,8 +4019,12 @@ class _Catalog:
         if not self.mcp_visible:
             # A hidden turn cannot turn an explicitly direct-only target
             # into a program child. Prior approval results returned above.
-            if not selected and policy and not policy.programmatic:
-                raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
+            if not selected:
+                if label in self.loaded_mcp and policy and not policy.programmatic:
+                    raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
+                # An unselected new MCP call requires at least one charged
+                # program even if the invocation is hidden in earlier history.
+                self.mcp_requires_program = True
             return
         # RunMcp may publish a direct proposal after a program starts waiting.
         direct_proposal = (self.parallel and kind == 'mcp_approval_request'
@@ -4293,7 +4298,8 @@ def _call_selection(catalog, choice):
 
     def resolve(family, target, candidate):
         # Native ToolSelection prefers global, then qualified, then unique bare names.
-        members = [(n, ns) for t, n, ns, *_ in catalog.active if t == family]
+        members = [(n, ns) for t, n, ns, *_ in catalog.active
+                   if t == family and (n, ns) in catalog.loaded]
         # Hidden history can add the candidate, but cannot erase a visible
         # global match or resolve an ambiguous unqualified name.
         if not catalog.closed and candidate not in members:
@@ -4327,9 +4333,14 @@ def _call_selection(catalog, choice):
     return permits, named, required
 
 
+def _directory_only(output):
+    # MCP discovery can publish directories before generation or prewarm.
+    return isinstance(output, list) and all(_field(t, 'type') == 'mcp_list_tools' for t in output)
+
+
 def _refused(output):
     """A native refusal may replace a forced call, even after reasoning."""
-    visible = [item for item in output if _field(item, 'type') != 'reasoning'
+    visible = [item for item in output if _field(item, 'type') not in ('reasoning', 'mcp_list_tools')
                and not (_field(item, 'type') == 'message' and
                         ((_field(item, 'agent') is not None and
                           _field(_field(item, 'agent'), 'agent_name') != 'root')
@@ -4383,7 +4394,7 @@ class _Calls:
             self.required_any = True
             self.plain = False
         # PublicPromptCacheOptions does not echo the template's prewarm flag.
-        if (policy['may_prewarm'] and _field(resource, 'output') == []
+        if (policy['may_prewarm'] and _directory_only(_field(resource, 'output'))
                 and _field(_field(resource, 'usage'), 'output_tokens') == 0):
             self.prewarm = True
         if seen.get('parallel_tool_calls') is False:
@@ -4611,7 +4622,7 @@ class _Calls:
                 return
         if not isinstance(output, list) or len(output) > 512:
             raise ResponseStreamProtocolError('Invalid response output', response_id)
-        if not interrupted and self.prewarm and output:
+        if not interrupted and self.prewarm and not _directory_only(output):
             raise ResponseStreamProtocolError('Unexpected prewarm output', response_id)
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
@@ -4853,7 +4864,7 @@ class _Calls:
             raise ResponseStreamProtocolError('Missing MCP approval receipt', response_id)
         if pending:
             raise ResponseStreamProtocolError('Missing managed function result', response_id)
-        _check_native_budget(output, self.catalog.max_calls, response_id, managed)
+        _check_native_budget(output, self.catalog.max_calls, response_id, managed, self.catalog.mcp_requires_program)
         if matched != self.rows.keys():
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):

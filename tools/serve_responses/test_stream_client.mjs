@@ -2538,6 +2538,8 @@ test('prompt selector prefers global and rejects ambiguous bare names', () => {
   }
   reply.tool_choice = { ...tool, name: 'docs.lookup' };
   assert.deepEqual(responseClientCalls(reply, { request: original }), [nested]);
+  const hidden = { ...original, input: [{ type: 'item_reference', id: 'msg_prior' }] };
+  assert.deepEqual(responseClientCalls(reply, { request: hidden }), [nested]);
 });
 
 test('prompt required accepts only possible prewarm or real work', () => {
@@ -5020,6 +5022,19 @@ test('prompt does not permit new MCP approval when tools are disabled', () => {
   Object.assign(reply, { prompt: opts.request.prompt, tool_choice: 'none' });
   const review = [{ ...no, approve: true }];
   assert.throws(() => responseMcpDecisions(reply, review, opts), /selector/);
+  opts.request.tools[0].allowed_callers.push('programmatic');
+  const one = { ...reply, output: reply.output.slice(0, 2), max_tool_calls: 1 };
+  assert.throws(() => responseMcpDecisions(one, review, opts), /budget/);
+  const [listing] = reply.output;
+  const refusal = { type: 'message', role: 'assistant', content: [{ type: 'refusal', refusal: 'No' }] };
+  const denied = { ...reply, tool_choice: 'required', output: [listing, refusal] };
+  assert.equal(readResponseResource(denied, opts), denied);
+  const usage = { input_tokens: 2, output_tokens: 0, total_tokens: 2,
+    input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } };
+  const warm = { ...denied, output: [listing], usage };
+  assert.equal(readResponseResource(warm, opts), warm);
+  assert.throws(() => readResponseResource({ ...warm, output: [{ ...listing, tools: 'bad' }] }, opts),
+    ResponseStreamProtocolError);
   reply.tool_choice = 'auto';
   assert.equal(responseMcpDecisions(reply, review, opts).input[0].approve, true);
   const { request, response } = approvalFixture();

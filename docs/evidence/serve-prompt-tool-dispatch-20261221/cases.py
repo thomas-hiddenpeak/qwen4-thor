@@ -53,6 +53,9 @@ def fixtures():
                 for event in flow:
                     if 'response' in event:
                         event['response'].update(prompt=prompt,tool_choice=choice)
+                if label == 'exact':
+                    hidden = dict(body,input=[dict(type='item_reference',id='msg_prior')])
+                    add(family+'/reference',hidden,flow)
                 add(family+'/'+label,body,flow,label in ('none','other','excluded') or
                     (label=='bare' and len(namespaces)>1))
             continue

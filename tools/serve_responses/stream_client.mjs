@@ -2271,7 +2271,7 @@ function hostedIdentity(item, id) {
 }
 
 // Count visible work charged by ResponsesExecution, across the whole turn.
-function checkNativeBudget(output, limit, id, managed) {
+function checkNativeBudget(output, limit, id, managed, requiresProgram) {
   let used = managed;
   const programs = new Set(), exhausted = new Set(), children = new Set();
   const agents = new Map(), answers = new Map();
@@ -2318,7 +2318,9 @@ function checkNativeBudget(output, limit, id, managed) {
   }
   for (const call of exhausted) programs.delete(call);
   for (const parent of children) programs.add(parent);
-  if (used + programs.size > limit) throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
+  if (used + Math.max(Number(requiresProgram), programs.size) > limit) {
+    throw new ResponseStreamProtocolError('Native tool call budget exceeded', id);
+  }
 }
 
 // Snapshot identities and dispatch rights. Schemas and credentials stay with
@@ -3234,6 +3236,7 @@ class Catalog {
     this.historyMcp = new Map();
     this.mcpChoices = null;
     this.priorDirectories = new Map();
+    this.mcpRequiresProgram = false;
     this.approvals = new McpApprovals(request.input, mcpApprovalRequests, id);
     this.hasInput = input != null;
     this.parallel = request.parallel_tool_calls !== false;
@@ -3364,8 +3367,12 @@ class Catalog {
     if (!this.mcpVisible) {
       // Prior approval results returned above. Hidden history cannot
       // turn an explicitly direct-only target into a program child.
-      if (!selected && policy && !policy.programmatic) {
-        throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
+      if (!selected) {
+        if (this.loadedMcp.has(label) && policy && !policy.programmatic) {
+          throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
+        }
+        // Charge at least one program even when its start is hidden.
+        this.mcpRequiresProgram = true;
       }
       return;
     }
@@ -3644,8 +3651,8 @@ function callSelection(catalog, choice) {
     catalog.blocked = !selectors.some(([type]) => type === 'tool_search');
   }
   function resolve([type, target], candidate) {
-    const members = catalog.active.filter(t => t.type === type);
-    if (!catalog.closed && !members.includes(candidate)) members.push(candidate);
+    const members = catalog.active.filter(t => t.type === type && catalog.loaded.has(slot(t)));
+    if (!catalog.closed && !catalog.loaded.has(slot(candidate))) members.push(candidate);
     // Use the server's global, qualified and unique bare name order.
     for (const match of [t => t.namespace == null && t.name === target,
       t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
@@ -3674,8 +3681,13 @@ function callSelection(catalog, choice) {
   return { permits, named, required };
 }
 
+function directoryOnly(output) {
+  // MCP directories may be published before generation or prewarm.
+  return Array.isArray(output) && output.every(item => item?.type === 'mcp_list_tools');
+}
+
 function refused(output) {
-  const visible = output.filter(item => item?.type !== 'reasoning' &&
+  const visible = output.filter(item => !['reasoning','mcp_list_tools'].includes(item?.type) &&
     !(item?.type === 'message' && ((item.agent != null && item.agent.agent_name !== 'root') ||
       item.phase === 'commentary')));
   const [item] = visible;
@@ -3721,7 +3733,7 @@ class Calls {
       this.plain = false;
     }
     // The public cache options omit the template's prewarm flag.
-    if (policy.mayPrewarm && Array.isArray(resource.output) && !resource.output.length &&
+    if (policy.mayPrewarm && directoryOnly(resource.output) &&
         resource.usage?.output_tokens === 0) this.prewarm = true;
     if (seen.parallel_tool_calls === false) {
       this.single = true;
@@ -3962,7 +3974,9 @@ class Calls {
     if (!Array.isArray(resource.output) || resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Invalid response output', id);
     }
-    if (!interrupted && this.prewarm && resource.output.length) throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
+    if (!interrupted && this.prewarm && !directoryOnly(resource.output)) {
+      throw new ResponseStreamProtocolError('Unexpected prewarm output', id);
+    }
     const ids = new Set(), receipts = new Set(), parents = new Set(this.catalog.priorPrograms);
     const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
@@ -4208,7 +4222,7 @@ class Calls {
       }
     }
     if (pending) throw new ResponseStreamProtocolError('Missing managed function result', id);
-    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed);
+    checkNativeBudget(resource.output, this.catalog.maxCalls, id, managed, this.catalog.mcpRequiresProgram);
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);

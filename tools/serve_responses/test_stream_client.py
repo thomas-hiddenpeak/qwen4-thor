@@ -3353,6 +3353,8 @@ class ResponseCallTests(unittest.TestCase):
                 response_client_calls(reply, request=dict(body, tools=tools))
         reply['tool_choice'] = dict(tool, name='docs.lookup')
         self.assertEqual(response_client_calls(reply, request=body), [nested])
+        hidden = dict(body, input=[dict(type='item_reference', id='msg_prior')])
+        self.assertEqual(response_client_calls(reply, request=hidden), [nested])
 
     def test_prompt_required_accepts_only_possible_prewarm_or_real_work(self):
         body = dict(prompt=dict(id='pmpt_a', version='1'))
@@ -4968,6 +4970,20 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         reply.update(prompt=opts['request']['prompt'], tool_choice='none')
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
             response_mcp_decisions(reply, [dict(review, approve=True)], **opts)
+        opts['request']['tools'][0]['allowed_callers'].append('programmatic')
+        one = dict(reply, output=reply['output'][:2], max_tool_calls=1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            response_mcp_decisions(one, [dict(review, approve=True)], **opts)
+        listing = reply['output'][0]
+        refusal = dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')])
+        denied = dict(reply, tool_choice='required', output=[listing, refusal])
+        self.assertIs(read_response_resource(denied, **opts), denied)
+        usage = dict(input_tokens=2, output_tokens=0, total_tokens=2,
+                     input_tokens_details=dict(cached_tokens=0), output_tokens_details=dict(reasoning_tokens=0))
+        warm = dict(denied, output=[listing], usage=usage)
+        self.assertIs(read_response_resource(warm, **opts), warm)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(warm, output=[dict(listing, tools='bad')]), **opts)
         reply['tool_choice'] = 'auto'
         self.assertTrue(response_mcp_decisions(reply, [dict(review, approve=True)], **opts)['input'][0]['approve'])
         followup = dict(self.request, prompt=reply['prompt'])
