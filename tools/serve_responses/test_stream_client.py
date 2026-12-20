@@ -280,6 +280,39 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(_CONVERSATION_NODES, tuple(nodes))
         receipt_shapes.generate(check=True)
 
+    def test_web_history_binds_restored_images_and_include_selectors(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+        web = dict(id='ws', type='web_search_call', status='completed')
+        image = dict(type='image_result', image_url='https://example.org/a',
+                     source_website_url='https://example.org', image_height=50)
+        row = dict(web, results=[image])
+        action = dict(type='search', sources=[dict(type='url', url='https://example.org')])
+        target = self.target + '?include%5B%5D=web_search_call.results'
+        both = target + '&include%5B%5D=web_search_call.action.sources'
+
+        def read(path, source, item):
+            page = dict(object='list', data=[item], has_more=False, first_id='ws', last_id='ws')
+            post.return_value = page
+            result = recover_stored_write(client, path, dict(items=[source]), **self.options())
+            self.assertEqual(result, page)
+
+        ref = dict(type='item_reference', id='ws')
+        for source in (ref, web):
+            read(target, source, row)
+            read(self.target, source, dict(web, results=None))
+            for bad in (dict(row, results=[{}]), dict(row, results=[dict(image, image_width=True)]),
+                        dict(row, action=None), dict(row, status='other')):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read(target, source, bad)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read(self.target, source, row)
+        read(both, ref, dict(row, action=action))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(target, ref, dict(row, action=action))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(target, row, dict(row, results=[dict(image, image_height=60)]))
     def test_reference_requires_real_content_and_requested_source(self):
         from unittest.mock import Mock
         client = Mock()

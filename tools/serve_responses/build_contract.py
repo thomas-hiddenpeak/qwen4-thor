@@ -89,6 +89,32 @@ def graph_definitions(graph, prefix='', roots=None):
     return definitions
 
 
+def web_search_history(definitions, graph):
+    """Add the native HTTP history fields absent from the pinned SDK."""
+    def web_call(source):
+        nodes = source['nodes']
+        indexes = set()
+        for name in ('input_item', 'conversation_item', 'output_item'):
+            variants = nodes[source['roots'][name]]['variants']
+            index, = [i for i in variants if any(
+                f['name'] == 'type' and nodes[f['type']].get('value') == 'web_search_call'
+                for f in nodes[i].get('fields', []))]
+            indexes.add(index)
+        shared, = indexes
+        return shared
+
+    native = json.loads((ROOT/'src/server/contracts/openai_item_types_v1.json').read_bytes())
+    assert native['profile'] == 'q4t-openai-item-types-v1'
+    fields = {f['name']: f for f in native['nodes'][web_call(native)]['fields']}
+    item = definitions[str(web_call(graph))]
+    assert set(item['properties']) == fields.keys() - {'results'}
+    assert fields['action']['optional'] and fields['results']['optional']
+    # Keep action validation in the SDK graph. Import only the image result
+    # subtree, including the independent nullable dimensions and source URL.
+    images = dict(native, roots={'images': fields['results']['type']})
+    definitions.update(graph_definitions(images, 'web_history_', ('images',)))
+    item['required'].remove('action')
+    item['properties']['results'] = ref('web_history_images')
 def text_metadata_bounds(definitions, graph, prefix=''):
     """Express the static subset of the native per-part history checks."""
     for index, node in enumerate(graph['nodes']):
@@ -321,6 +347,7 @@ def schema(graph):
     assert graph['profile'] == 'q4t-openai-application-types-v1'
     definitions = graph_definitions(graph)
     text_metadata_bounds(definitions, graph)
+    web_search_history(definitions, graph)
     # Both SDK generations expose the same retention policy with different
     # punctuation. The native store and current HTTP representation use "_".
     create = graph['nodes'][graph['roots']['response_create']]

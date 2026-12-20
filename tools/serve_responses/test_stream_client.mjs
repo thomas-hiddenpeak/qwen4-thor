@@ -121,6 +121,39 @@ test('compact only forwards numbers with an unchanged decimal value', async () =
   assert.deepEqual(accepted, []);
 });
 
+test('compact local results preserve a legacy ID and validate text before forwarding', async () => {
+  const value = compactResponse();
+  const [message, , , seal] = value.output;
+  const cmd = {type:'local_shell_call', id:'cmd', call_id:'op', status:'completed',
+    action:{type:'exec', command:['read'], env:{}}};
+  const result = {type:'local_shell_call_output', id:'op', output:'ok'};
+  const item = {type:'message',id:'a',role:'assistant',status:'completed'};
+  const cited = (index, text='🪶') => ({...item, content:[{type:'output_text', text,
+    annotations:[{type:'file_citation',file_id:'f',filename:'record',index}]}]});
+  const failures = [];
+  for (const [name, valid, history] of [
+    ['legacy', true, [cmd,result]], ['explicit', true, [cmd,{...result,call_id:'op'}]],
+    ['null', false, [cmd,{...result,call_id:null}]], ['orphan', false, [result]],
+    ['duplicate', false, [cmd,result,{...result,id:'again',call_id:'op'}]],
+    ['late', false, [cmd,{...result,id:'other',call_id:'op'},result]],
+    ['conflict', false, [cmd,{...cmd,id:'next',call_id:'other'},{...result,call_id:'other'}]],
+    ['code point', true, [cited(1)]], ['outside text', false, [cited(2)]],
+    ['broken text', false, [{...message,content:[{type:'input_text',text:'\ud800'}]}]],
+    ['broken key', false, [{type:'tool_search_call',id:'s',execution:'client',status:'incomplete',
+      arguments:{['\udc00']:1},call_id:'search'}]],
+  ]) {
+    const window = {...value,output:[...history,seal]}, before = structuredClone(window);
+    try {
+      assert.deepEqual(await readCompactWindow(compactRequest(window)), before);
+      if (!valid) failures.push(name);
+    } catch (e) {
+      if (!(e instanceof ResponseStreamProtocolError)) throw e;
+      if (valid) failures.push(name);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
 test('compact requires the SDK transport and one intact JSON reply', async () => {
   const value = compactResponse(), text = JSON.stringify(value);
   await assert.rejects(readCompactWindow(Promise.resolve(value)), ResponseStreamProtocolError);
@@ -370,6 +403,35 @@ test('stored append matches order, function output, references and text without 
   assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
 });
 
+test('web history binds restored images and requested sources', async () => {
+  const web = { id: 'ws', type: 'web_search_call', status: 'completed' };
+  const image = { type: 'image_result', image_url: 'https://example.org/a',
+    source_website_url: 'https://example.org', image_height: 50 };
+  const row = { ...web, results: [image] };
+  const action = { type: 'search', sources: [{ type: 'url', url: 'https://example.org' }] };
+  const target = writePath + '?include%5B%5D=web_search_call.results';
+  const both = target + '&include%5B%5D=web_search_call.action.sources';
+  async function read(path, source, item) {
+    const page = { object: 'list', data: [item], has_more: false, first_id: 'ws', last_id: 'ws' };
+    const post = async () => page;
+    const client = { post, withOptions: () => ({ post, buildURL: path => path }) };
+    assert.deepEqual(await recoverStoredWrite(client, path, {items:[source]}, writeOptions()), page);
+  }
+  const ref = { type: 'item_reference', id: 'ws' };
+  for (const source of [ref, web]) {
+    await read(target, source, row);
+    await read(writePath, source, { ...web, results: null });
+    for (const bad of [{ ...row, results: [{}] }, { ...row, results: [{...image, image_width:true}] },
+      { ...row, action: null }, { ...row, status: 'other' }]) {
+      await assert.rejects(read(target, source, bad), ResponseStreamProtocolError);
+    }
+    await assert.rejects(read(writePath, source, row), ResponseStreamProtocolError);
+  }
+  await read(both, ref, {...row, action});
+  await assert.rejects(read(target, ref, {...row, action}), ResponseStreamProtocolError);
+  await assert.rejects(read(target, row, {...row, results: [{...image, image_height:60}]}),
+    ResponseStreamProtocolError);
+});
 test('stored references require complete items and requested media on a single POST', async () => {
   const request = { items: [{ type: 'item_reference', id: 'a' }] };
   const hidden = { type: 'input_image', image_url: null, detail: 'auto' };

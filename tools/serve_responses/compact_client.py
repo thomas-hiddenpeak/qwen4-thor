@@ -504,15 +504,7 @@ def _compact_item(item, reader):
     if "created_by" in item or (kind != "compaction" and item.get("encrypted_content") is not None):
         raise ValueError("Unexpected stored compact field")
     view = item
-    if kind == "web_search_call":
-        # Historical observations need not carry the original search action.
-        # RetainedWebSearch checks results even on the older read graph.
-        if item.keys() - {"id", "status", "type", "action", "results"}:
-            raise ValueError("Unexpected compact web search field")
-        if "action" not in item:
-            return
-        view = {key: value for key, value in item.items() if key != "results"}
-    elif kind == "mcp_approval_response":
+    if kind == "mcp_approval_response":
         view = {"request_id": item.get("approval_request_id"), **item}
     elif kind == "local_shell_call_output" and "call_id" not in item:
         # The read schema includes a resolved target. Validate the original

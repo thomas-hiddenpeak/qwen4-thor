@@ -107,6 +107,28 @@ def wire_values(root):
 
 class ApplicationContract(unittest.TestCase):
 
+    def test_web_history_allows_observations_without_actions(self):
+        web = dict(type='web_search_call', id='ws', status='incomplete')
+        image = dict(type='image_result', image_url='https://example.org/a',
+                     source_website_url='https://example.org', thumbnail_height=24, image_width=None)
+        observed = dict(web, results=[image])
+        for name in ('input_item', 'conversation_item', 'output_item', 'compact_window_item',
+                     'response_request_item', 'conversation_write_item'):
+            for item in (web, observed, dict(web, results=None),
+                         dict(observed, action=dict(type='search', queries=['a']))):
+                self.assertFalse(errors(item, name), (name, item))
+            for item in (dict(web, action=None), dict(web, action=dict(type='find_in_page')),
+                         dict(web, results=[dict(type='image_result', image_url='x')]),
+                         dict(web, results=[dict(image, thumbnail_height=1.5)]),
+                         dict(web, results=[dict(image, extra=True)])):
+                self.assertTrue(errors(item, name), (name, item))
+        for name in ('response_create', 'response_compact', 'input_tokens_request'):
+            self.assertFalse(errors(dict(model='cpu', input=[observed]), name), name)
+            self.assertTrue(errors(dict(model='cpu', input=[dict(web, results=[{}])]), name), name)
+        page = dict(object='list', data=[observed], first_id='ws', last_id='ws', has_more=False)
+        for name in ('conversation_items', 'conversation_append', 'input_items_list'):
+            self.assertFalse(errors(page, name), name)
+            self.assertTrue(errors(dict(page, data=[dict(web, results=[{}])]), name), name)
     def test_history_citation_and_token_domains(self):
         ref = dict(type='url_citation', url='doc:release', title='来源', start_index=0, end_index=1)
         token = dict(token='a', bytes=[97], logprob=0)
