@@ -10,6 +10,7 @@ import unicodedata
 from datetime import date, timedelta
 import sys
 import urllib.parse
+from collections import namedtuple
 from collections.abc import Mapping
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
@@ -355,6 +356,14 @@ def _message_phase(item, rid):
 
 
 def _check_context(resource, response_id, expected, *, snapshot=False):
+    # Pending GETs may expose partial work. SSE lifecycle events precede it.
+    if snapshot:
+        items = _field(resource, 'output')
+        if (_field(resource, 'q4t_audio') is not None or _wire_text(resource)
+                or (isinstance(items, list) and items and (
+                    _progress_has(resource, 'created_at') or _field(resource, 'object') == 'response' or
+                    any(_field(i, 'type') not in (None, 'message') for i in items)))):
+            raise ResponseStreamProtocolError('Output in response progress event', response_id)
     # Older SDKs expose completed_at through model_extra but omit it from
     # model_fields_set. A raw dictionary's "model_extra" is ordinary data.
     extra = None if isinstance(resource, Mapping) else getattr(resource, 'model_extra', None)
@@ -382,6 +391,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
         check_items = (snapshot or completed) and (
             _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
         results, outstanding = set(), set()
+        compacted = False
         for item in output:
             kind = _field(item, 'type')
             if check_items and _other_output(item, response_id) and completed:
@@ -390,6 +400,10 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
                         or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
                         or (kind == 'mcp_approval_response' and view['request_id'] != view['approval_request_id'])):
                     raise ResponseStreamProtocolError('Invalid supplemental response output', response_id)
+                if kind == 'compaction':
+                    if compacted or not view.get('encrypted_content') or 'status' in view:
+                        raise ResponseStreamProtocolError('Invalid completed compaction', response_id)
+                    compacted = True
                 if kind in _CLIENT_RESULTS:
                     key = view.get('approval_request_id' if kind == 'mcp_approval_response' else 'call_id')
                     if key in results:
@@ -398,9 +412,11 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
             if check_items and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
                 if isinstance(call, str):
+                    if call in outstanding:
+                        raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
                     outstanding.add(call)
             identifier = _field(item, 'id')
-            if (_field(item, 'type') == 'message' and _progress_has(item, 'id')
+            if (kind in ('message', 'reasoning') and _progress_has(item, 'id')
                     and not _short_text(identifier, 1024)):
                 raise ResponseStreamProtocolError('Invalid message ID', response_id)
             if isinstance(identifier, str):
@@ -1197,6 +1213,9 @@ def _check_container_owners(resource, rid, history):
                                 raise ResponseStreamProtocolError('Unmatched container citation owner', rid)
 
 
+_Supplement = namedtuple('_Supplement', 'tag identifier digest done running')
+
+
 class _Messages:
     """Compare received message and reasoning intervals with their terminal parts."""
 
@@ -1232,17 +1251,37 @@ class _Messages:
         return name
 
     def remember_output(self, index, item, rid, event):
-        if not _other_output(item, rid):
+        running = _field(event, 'type') == 'response.compaction.compacting'
+        if not running and not _other_output(item, rid):
             return self.remember_phase(index, item, rid, event)
         done = _field(event, 'type') == 'response.output_item.done'
-        tag, identifier = _field(item, 'type'), _field(item, 'id')
+        tag = 'compaction' if running else _field(item, 'type')
+        identifier = _field(event, 'item_id') if running else _field(item, 'id')
         if not _valid_sequence(index) or index >= 512 or not _short_text(identifier, 1024):
             raise ResponseStreamProtocolError('Invalid supplemental output event', rid)
         prior = self.other.get(index)
-        if prior and (not done or prior[2] or prior[:2] != (tag, identifier)):
+        if prior and (prior.done or prior.tag != tag or prior.identifier != identifier or
+                      (not running and not done) or (running and prior.running)):
             raise ResponseStreamProtocolError('Invalid supplemental output event', rid)
-        digest = _json_digest(_output_view(item, rid), rid, 'output item') if done else None
-        self.other[index] = tag, identifier, digest
+        # Compaction is progressive. Other supplemental results and approvals
+        # are already complete when added, including the action they settle.
+        view = None if running else _output_view(item, rid)
+        if tag == 'compaction':
+            if running:
+                valid = prior is not None or self.suffix
+            elif done:
+                valid = prior.running if prior else self.suffix or isinstance(self, _ProjectedAnnotations)
+                valid = (valid and isinstance(view.get('encrypted_content'), str)
+                         and view['encrypted_content'] and 'status' not in view)
+            else:
+                valid = view == dict(type=tag, id=identifier, encrypted_content='')
+            if not valid:
+                raise ResponseStreamProtocolError('Invalid compaction event', rid)
+        digest = (None if tag == 'compaction' and not done else
+                  _json_digest(view, rid, 'output item'))
+        if prior and prior.digest and prior.digest != digest:
+            raise ResponseStreamProtocolError('Supplemental output changed in stream', rid)
+        self.other[index] = _Supplement(tag, identifier, digest, done, running)
         return True
 
     def remember_phase(self, index, item, rid, event=None):
@@ -1265,10 +1304,13 @@ class _Messages:
         self.phases[index] = (identifier, speaker, phase or (previous and previous[2]))
         return True
 
-    def verify_phases(self, output, rid):
-        for index, (tag, identifier, digest) in self.other.items():
+    def verify_phases(self, output, rid, *, complete):
+        if complete and not self.suffix and not isinstance(self, _ProjectedAnnotations) and isinstance(output, list):
+            if any(_field(item, 'type') == 'compaction' and i not in self.other for i, item in enumerate(output)):
+                raise ResponseStreamProtocolError('Missing compaction event', rid)
+        for index, (tag, identifier, digest, done, _) in self.other.items():
             item = output[index] if isinstance(output, list) and index < len(output) else None
-            if (_field(item, 'type') != tag or _field(item, 'id') != identifier or
+            if (_field(item, 'type') != tag or _field(item, 'id') != identifier or (complete and not done) or
                     (digest and _json_digest(_output_view(item, rid), rid, 'output item') != digest)):
                 raise ResponseStreamProtocolError('Supplemental output changed at terminal', rid)
         for index, expected in self.phases.items():
@@ -1574,9 +1616,20 @@ class _ProjectedAnnotations(_Messages):
             return
         output = _field(resource, 'output')
         matched = 0
-        for i, item in enumerate(output if isinstance(output, list) else ()):
+        items = output if isinstance(output, list) else ()
+        handoff = _field(resource, 'status') == 'completed' and any(_awaits_client(item) for item in items)
+        for i, item in enumerate(items):
+            if (_field(item, 'type') == 'reasoning' and _field(resource, 'status') == 'completed'
+                    and (handoff or any(_progress_has(item, k) for k in ('summary', 'encrypted_content', 'status', 'id')))):
+                if not _progress_has(item, 'summary'):
+                    item = dict(type='reasoning', content=_field(item, 'content'), summary=[],
+                                encrypted_content=_field(item, 'encrypted_content'))
+                self._snapshot(item, rid)
             if _field(item, 'type') != 'message':
                 continue
+            if handoff:
+                self._content(dict(role=_field(item, 'role') if _progress_has(item, 'role') else 'assistant',
+                                   content=_field(item, 'content') if _progress_has(item, 'content') else []), rid)
             for p, refs in self._parts(_field(item, 'content'), rid):
                 for n, ref in enumerate(refs):
                     expected = self.rows.get((i, p, n))
@@ -4638,7 +4691,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
     _review(resource, policy, response_id, saw_output)
     _check_projection(resource, response_id)
     if messages is not None:
-        messages.verify_phases(output, response_id)
+        messages.verify_phases(output, response_id, complete=not stored and status == 'completed')
         messages.verify(resource, response_id, stored=stored)
         _check_container_owners(resource, response_id, calls.catalog.shells.calls if calls else {})
     if calls is not None:
@@ -4910,7 +4963,7 @@ class _Terminal:
         pending = False
         if self.messages is not None:
             # Retain explicit phases even in projected streams without a request.
-            if kind in ('response.output_item.added', 'response.output_item.done'):
+            if kind in ('response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'):
                 pending |= self.messages.remember_output(
                     _field(event, 'output_index'), _field(event, 'item'), self.response_id, event)
             elif kind in ('response.created', 'response.queued', 'response.in_progress'):

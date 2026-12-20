@@ -278,6 +278,13 @@ function messagePhase(item, id) {
 }
 
 function checkContext(resource, id, context, snapshot = false) {
+  // A pending GET can expose partial work. SSE lifecycle events precede it.
+  if (snapshot && (resource.q4t_audio != null || resource.output_text ||
+      (Array.isArray(resource.output) && resource.output.length &&
+       (Object.hasOwn(resource, 'created_at') || resource.object === 'response' ||
+        resource.output.some(item => item?.type != null && item.type !== 'message'))))) {
+    throw new ResponseStreamProtocolError('Output in response progress event', id);
+  }
   if ((Object.hasOwn(resource, 'created_at') && !Number.isFinite(resource.created_at)) ||
       (resource.completed_at != null && !Number.isFinite(resource.completed_at))) {
     throw new ResponseStreamProtocolError('Invalid response timestamp', id);
@@ -296,9 +303,16 @@ function checkContext(resource, id, context, snapshot = false) {
     const seen = new Set();
     const results = new Set();
     const outstanding = new Set();
+    let compacted = false;
     for (const item of resource.output) {
       if (checkItems && otherOutput(item, id) && resource.status === 'completed') {
         checkOtherOutput(item, id);
+        if (item.type === 'compaction') {
+          if (compacted || !item.encrypted_content || Object.hasOwn(item, 'status')) {
+            throw new ResponseStreamProtocolError('Invalid completed compaction', id);
+          }
+          compacted = true;
+        }
         if (clientResults.includes(item.type)) {
           const key = item.type === 'mcp_approval_response' ? item.approval_request_id : item.call_id;
           if (results.has(key)) throw new ResponseStreamProtocolError('Duplicate client result', id);
@@ -306,9 +320,11 @@ function checkContext(resource, id, context, snapshot = false) {
         }
       }
       if (checkItems && awaitsClient(item)) {
-        outstanding.add(item.type === 'mcp_approval_request' ? item.id : item.call_id);
+        const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
+        if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
+        outstanding.add(key);
       }
-      if (item?.type === 'message' && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
+      if (['message','reasoning'].includes(item?.type) && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
         throw new ResponseStreamProtocolError('Invalid message ID', id);
       }
       if (typeof item?.id === 'string') {
@@ -1092,14 +1108,36 @@ class Messages {
   }
 
   rememberOutput(index, item, id, event) {
-    if (!otherOutput(item, id)) return this.rememberPhase(index, item, id, event);
+    const running = event.type === 'response.compaction.compacting';
+    if (!running && !otherOutput(item, id)) return this.rememberPhase(index, item, id, event);
     const done = event.type === 'response.output_item.done';
+    const type = running ? 'compaction' : item.type;
+    const identifier = running ? event.item_id : item.id;
     const prior = this.other.get(index);
-    if (!validSequence(index) || index >= 512 || !shortText(item.id, 1024) ||
-        (prior && (!done || prior.digest || prior.id !== item.id || prior.type !== item.type))) {
+    if (!validSequence(index) || index >= 512 || !shortText(identifier, 1024) ||
+        (prior && (prior.done || prior.id !== identifier || prior.type !== type ||
+          (!running && !done) || (running && prior.running)))) {
       throw new ResponseStreamProtocolError('Invalid supplemental output event', id);
     }
-    this.other.set(index, {type:item.type, id:item.id, digest:done ? toolDigest(item,id) : null});
+    // Only compaction is progressive here. Results and approvals are
+    // published whole, including the action they settle, even on added.
+    const compact = type === 'compaction';
+    if (compact) {
+      let valid;
+      if (running) valid = prior || this.suffix;
+      else if (done) {
+        valid = prior ? prior.running : this.suffix || this instanceof ProjectedAnnotations;
+        valid &&= nonempty(item.encrypted_content) && !Object.hasOwn(item, 'status');
+      } else {
+        valid = keys(item, ['type','id','encrypted_content']) && item.encrypted_content === '';
+      }
+      if (!valid) throw new ResponseStreamProtocolError('Invalid compaction event', id);
+    }
+    const digest = compact && !done ? null : toolDigest(item, id);
+    if (prior?.digest && prior.digest !== digest) {
+      throw new ResponseStreamProtocolError('Supplemental output changed in stream', id);
+    }
+    this.other.set(index, {type, id:identifier, digest, done, running});
     return true;
   }
 
@@ -1124,10 +1162,14 @@ class Messages {
     return true;
   }
 
-  verifyPhases(output, id) {
+  verifyPhases(output, id, complete) {
+    if (complete && !this.suffix && !(this instanceof ProjectedAnnotations) &&
+        Array.isArray(output) && output.some((item,i) => item?.type === 'compaction' && !this.other.has(i))) {
+      throw new ResponseStreamProtocolError('Missing compaction event', id);
+    }
     for (const [index, seen] of this.other) {
       const item = Array.isArray(output) ? output[index] : null;
-      if (item?.type !== seen.type || item.id !== seen.id ||
+      if (item?.type !== seen.type || item.id !== seen.id || (complete && !seen.done) ||
           (seen.digest && toolDigest(item,id) !== seen.digest)) {
         throw new ResponseStreamProtocolError('Supplemental output changed at terminal', id);
       }
@@ -1438,8 +1480,16 @@ class ProjectedAnnotations extends Messages {
     if (!['completed', 'incomplete'].includes(resource.status) && !this.rows.size) return;
     let matched = 0;
     if (Array.isArray(resource.output)) {
+      const handoff = resource.status === 'completed' && resource.output.some(awaitsClient);
       for (const [i, item] of resource.output.entries()) {
+        if (item?.type === 'reasoning' && resource.status === 'completed' &&
+            (handoff || ['summary','encrypted_content','status','id'].some(key => Object.hasOwn(item, key)))) {
+          this.snapshot(Object.hasOwn(item, 'summary') ? item : {...item, summary:[]}, id);
+        }
         if (item?.type !== 'message') continue;
+        if (handoff && (Object.hasOwn(item, 'role') || Object.hasOwn(item, 'content'))) {
+          this.content({role:'assistant', content:[], ...item}, id);
+        }
         for (const [p, n, ref] of this.parts(item.content, id)) {
           const expected = this.rows.get([i, p, n].join('/'));
           if (expected) {
@@ -4089,7 +4139,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
-  messages?.verifyPhases(resource.output, id);
+  messages?.verifyPhases(resource.output, id, !stored && resource.status === 'completed');
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
@@ -4345,7 +4395,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     let pending = false;
     // Retain explicit phases even in projected streams without a request.
-    if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
+    if (['response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'].includes(kind)) {
       if (messages.rememberOutput(event.output_index, event.item, responseId, event)) pending = true;
     } else if (snapshots.has(kind) && Array.isArray(event.response?.output)) {
       for (const [index, item] of event.response.output.entries()) {

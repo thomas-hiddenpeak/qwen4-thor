@@ -3312,6 +3312,13 @@ test('output tags and client receipts are checked before delivery', () => {
   }
   const prior = {...result,call_id:'prior'};
   assert.deepEqual(responseClientCalls(view(prior,call), {request:supplied}), [call]);
+  assert.deepEqual(responseClientCalls(view({type:'reasoning'},call)), [call]);
+  for (const item of [{type:'reasoning', id:5}, {type:'reasoning', summary:'bad'},
+    {type:'reasoning', content:[{}]}, {type:'message', content:5}, {type:'message', role:'user'},
+    {type:'compaction', id:'s', encrypted_content:''},
+    {type:'computer_call', id:'c', call_id:call.call_id, pending_safety_checks:[], status:'completed'}]) {
+    assert.throws(() => responseClientCalls(view(call,item)), ResponseStreamProtocolError);
+  }
   assert.throws(() => responseClientCalls(view(prior,call,{...prior,id:'again'})), /Duplicate client result/);
   assert.equal(responseStructuredText(view(approval,...response.output), {request}), '{"n":7}');
   for (const output of [null, 'text', {}]) {
@@ -3335,6 +3342,23 @@ test('supplemental output stays bound across stream and stored lookup', async ()
   assert.equal(await readResponseTerminal([event,{type:'response.completed', response:resource, sequence_number:4}],
     {cursor}),resource);
   assert.equal(cursor.sequence_number,4);
+});
+
+test('published results cannot change the settled action or the approval on lookup', async () => {
+  for (const item of [
+    {type:'function_call_output',id:'r',status:'completed',call_id:'old',output:'ran'},
+    {type:'mcp_approval_response',id:'r',approval_request_id:'a',request_id:'a',approve:true}]) {
+    const changed = item.approve ? {...item,approve:false} : {...item,call_id:'new'};
+    const event = {type:'response.output_item.added',item,output_index:0,sequence_number:3};
+    const saved = {object:'response',id:'resp_a',status:'completed',output:[changed]};
+    const cursor = new ResponseStreamCursor('resp_a',2);
+    await assert.rejects(readResponseTerminal([event], {cursor,retrieveStored:()=>saved}), /changed at terminal/);
+    const done = {...event,type:'response.output_item.done',item:changed,sequence_number:4};
+    await assert.rejects(readResponseTerminal([event,done], {cursor}), /changed in stream/);
+    assert.equal(cursor.sequence_number,2);
+    const good = {...saved,output:[item]};
+    assert.equal(await readResponseTerminal([event], {cursor,retrieveStored:()=>good}),good);
+  }
 });
 
 test('completed, failed and incomplete keep the original resource', async () => {
@@ -3416,6 +3440,7 @@ test('progress snapshots and transitions must be valid before the cursor advance
     { cursor: new ResponseStreamCursor('resp_a', 0) }), final.response);
   const invalid = [queued, { ...start, sequence_number: 1 }];
   for (const patch of [{ status: 'failed' }, { status: 'queued' }, { status: null }, { output: {} },
+    { output: [{type:'message'}] }, { output_text:'bad' }, { q4t_audio:{} },
     { object: 'thread' }, { error: {} }, { completed_at: 1 }, { incomplete_details: {} }]) {
     invalid.push({ ...running, response: { ...active, ...patch } });
   }

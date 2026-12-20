@@ -125,7 +125,53 @@ def cases():
             terminal['output'].append(dict(seal, encrypted_content='different') if label == 'changed' else extra)
         allowed = label in ('prior','seal','declarations','approval')
         add('sibling/'+label, body, flow, 'tool' if allowed else 'rejected', 'tool')
+    # Bind supplemental records from their first publication. A caller
+    # reading only the final resource cannot see changes in the prefix.
+    for label in ('progress', 'owner', 'owner-eof', 'unchanged', 'collision', 'reasoning',
+                  'seal-ok', 'seal-empty', 'seal-id', 'seal-duplicate', 'seal-orphan'):
+        body, flow = BASE['tool']('function')
+        terminal = flow[-1]['response']
+        if label == 'progress':
+            flow[1]['response'] = dict(flow[1]['response'], output=[result])
+        elif label in ('owner','owner-eof','unchanged'):
+            prior = dict(result, call_id='prior')
+            flow.insert(-1, dict(type='response.output_item.added', output_index=1,
+                                item=prior if label == 'unchanged' else result))
+            if label != 'owner-eof':
+                flow.insert(-1, dict(type='response.output_item.done', output_index=1, item=prior))
+            terminal['output'].append(prior)
+        elif label == 'collision':
+            terminal['output'].append(dict(type='computer_call', id='c', call_id='call_878',
+                                           pending_safety_checks=[], status='completed'))
+        elif label == 'reasoning':
+            terminal['output'].append(dict(type='reasoning', id='rs', status='completed', summary='bad'))
+        else:
+            progress = dict(type='response.compaction.compacting', output_index=0,
+                            item_id='other' if label == 'seal-id' else 'seal')
+            if label == 'seal-orphan':
+                flow.insert(2, progress)
+            else:
+                for event in flow[2:-1]:
+                    event['output_index'] = 1
+                empty = dict(seal, encrypted_content='')
+                final = empty if label == 'seal-empty' else seal
+                flow[2:2] = [dict(type='response.output_item.added', output_index=0, item=empty),
+                             progress, dict(type='response.output_item.done', output_index=0, item=final)]
+                if label == 'seal-duplicate':
+                    flow.insert(4, progress)
+                terminal['output'].insert(0, final)
+        allowed = label in ('seal-ok','unchanged')
+        add('review/'+label, body, flow, 'tool' if allowed else 'rejected', 'tool')
     for name, row in cases.items():
+        if name.startswith('review/reasoning/') and row['mode'] not in ('get','key-json'):
+            row['before'] = 'rejected'
+        if name.startswith(('review/progress/', 'review/owner/', 'review/owner-eof/',
+                            'review/seal-id/', 'review/seal-duplicate/', 'review/seal-orphan/',
+                            'sibling/seal/')):
+            visible = row['mode'] in ('stream','lookup','key-stream')
+            if name.startswith('review/owner-eof/') and row['mode']=='numeric':
+                visible = True
+            row['expected'] = 'rejected' if visible else 'tool'
         if name.startswith(('sibling/changed/', 'sibling/lost/')) and row['mode'] in ('get','key-json'):
             row['expected'] = 'tool'
         if '/answer/' in name and row['mode'] in ('stream','lookup'):

@@ -4638,6 +4638,13 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
                 response_client_calls(view(call, row), request=req)
         prior = dict(result, call_id='prior')
         self.assertEqual(response_client_calls(view(prior, call), request=req), [call])
+        self.assertEqual(response_client_calls(view(dict(type='reasoning'), call)), [call])
+        for item in (dict(type='reasoning', id=5), dict(type='reasoning', summary='bad'),
+                     dict(type='reasoning', content=[{}]), dict(type='message', content=5),
+                     dict(type='message', role='user'), dict(type='compaction', id='s', encrypted_content=''),
+                     dict(type='computer_call', id='c', call_id='call', pending_safety_checks=[], status='completed')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(view(call, item))
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Duplicate client result'):
             response_client_calls(view(prior, call, dict(prior, id='again')))
         self.assertEqual(response_structured_text(view(approval, message), request=req), '{}')
@@ -4661,6 +4668,22 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         terminal = dict(type='response.completed', response=resource, sequence_number=4)
         self.assertIs(read_response_terminal([event, terminal], cursor=cursor), resource)
         self.assertEqual(cursor.sequence_number, 4)
+
+    def test_added_result_or_approval_is_bound_on_lookup(self):
+        for item in (dict(type='function_call_output', id='r', status='completed', call_id='old', output='ran'),
+                     dict(type='mcp_approval_response', id='r', approval_request_id='a', request_id='a', approve=True)):
+            changed = dict(item, approve=False) if 'approve' in item else dict(item, call_id='new')
+            event = dict(type='response.output_item.added', item=item, output_index=0, sequence_number=3)
+            saved = dict(object='response', id='resp_a', status='completed', output=[changed])
+            cursor = ResponseStreamCursor('resp_a', 2)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed at terminal'):
+                read_response_terminal([event], cursor=cursor, retrieve_stored=lambda _: saved)
+            done = dict(event, type='response.output_item.done', item=changed, sequence_number=4)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed in stream'):
+                read_response_terminal([event, done], cursor=cursor)
+            self.assertEqual(cursor.sequence_number, 2)
+            good = dict(saved, output=[item])
+            self.assertIs(read_response_terminal([event], cursor=cursor, retrieve_stored=lambda _: good), good)
 
     def test_all_final_resources_preserve_identity_and_output(self):
         for status in ('completed', 'failed', 'incomplete'):
@@ -4760,6 +4783,7 @@ class StreamCursorTests(unittest.IsolatedAsyncioTestCase):
         invalid = [queued, dict(start, sequence_number=1)]
         invalid += [dict(running, response=dict(active, **patch)) for patch in (
             dict(status='failed'), dict(status='queued'), dict(status=None), dict(output={}),
+            dict(output=[dict(type='message')]), dict(output_text='bad'), dict(q4t_audio={}),
             dict(object='thread'), dict(error={}), dict(completed_at=1), dict(incomplete_details={}))]
         invalid += [dict(running, response={k: v for k, v in active.items() if k != omitted})
                     for omitted in ('output', 'object', 'status')]

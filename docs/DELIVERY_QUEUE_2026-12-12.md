@@ -75,7 +75,7 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-structured-dispatch-20261220/README.md) `0f10e6065074` 核对结构化终态、待处理动作及其他输出。
+**当前独立客户端**　[新包](evidence/serve-structured-dispatch-20261220/README.md) `3abf545f0904` 核对结构化终态、待处理动作及其他输出。
 回退到 [`7de5ebd670d9`](evidence/serve-compact-replay-20261220/README.md) 时应用自行核对整批输出。两版均在 Node 续接前拒绝带内部状态的自定义调用和结果。
 回退到 [`2529b55afa00`](evidence/serve-node-compact-history-20261220/README.md) 时另查自定义工具的内部状态。该版可核对网页图片与旧式命令。
 再退到 [`4dd3b90b4dec`](evidence/serve-node-compact-tools-20261220/README.md) 时，旧式命令保留原上下文，网页结果另核来源与尺寸。

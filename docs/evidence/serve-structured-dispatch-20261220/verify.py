@@ -26,11 +26,13 @@ def main():
     assert actual['phases'] == json.loads(gzip.decompress((PHASE/'observation.json.gz').read_bytes()))['new']
     assert sum(len(m) for tag in actual['phases'].values() for m in tag.values()) == 1270
     tests = json.loads((HERE/'unit.json').read_bytes())
-    assert 'Ran 281 tests' in tests['python'] and tests['python'].endswith('OK\n')
-    assert '# pass 275\n# fail 0' in tests['node']
+    assert 'Ran 282 tests' in tests['python'] and tests['python'].endswith('OK\n')
+    assert '# pass 276\n# fail 0' in tests['node']
+    assert 'No output supplied on this projection' in tests['review_projection']
     assert 'FAILED (errors=3)' in tests['first_python'] and '# fail 1' in tests['first_node']
     cases = CASES['cases']()
-    assert len(cases) == 484 and sum(c['beta'] for c in cases.values()) == 242
+    assert len(cases) == 616 and sum(c['beta'] for c in cases.values()) == 308
+    assert sum(c['mode'].startswith('key-') for c in cases.values()) == 200
     changes, resumed = Counter(), 0
     for version, field in [('old','before'),('new','expected')]:
         assert set(actual[version]) == set(CASES['BASE']['TAGS'])
@@ -49,6 +51,19 @@ def main():
                     calls = [True, False] if kind == 'lookup' else [kind not in ('get', 'key-json')]
                     done = kind in ('stream', 'numeric') and state != 'rejected'
                     position = case['after'] if kind in ('get','numeric','key-json','key-stream') else 1
+                    if version == 'old' and kind == 'lookup' and key.startswith('review/seal-'):
+                        # The old reader acknowledged the entire compaction
+                        # prefix before seeing the four function events.
+                        position = case['last'] - 5
+                    # Reject a conflicting event before a GET if the stream
+                    # itself proves the conflict. Do not advance the prefix.
+                    if version == 'new' and kind == 'lookup' and key.startswith((
+                            'review/progress/', 'review/owner/', 'review/seal-empty/', 'review/seal-id/',
+                            'review/seal-duplicate/', 'review/seal-orphan/', 'sibling/seal/',
+                            'sibling/changed/', 'sibling/lost/')):
+                        calls = [True]
+                    if version == 'new' and kind in ('stream','lookup') and key.startswith('review/progress/'):
+                        position = 0
                     expected = [calls, state, done, case['last'] if done else position]
                     if version == 'new':
                         prior = actual['old'][tag][mode][key][1]
@@ -60,11 +75,11 @@ def main():
                             resumed += 1
                     assert results[key] == expected, (version, tag, mode, key, results[key], expected)
                     totals[state] += 1
-        assert totals == (Counter(both=1440, plain=160, tool=2990, rejected=240, **{'sdk-error':10})
-                          if version=='old' else Counter(both=240, plain=160, tool=1280, rejected=3160))
-    assert changes == {('both','rejected'):1200, ('tool','rejected'):1710, ('sdk-error','rejected'):10}
+        assert totals == (Counter(both=1440, plain=160, tool=4230, rejected=320, **{'sdk-error':10})
+                          if version=='old' else Counter(both=240, plain=160, tool=1800, rejected=3960))
+    assert changes == {('both','rejected'):1200, ('tool','rejected'):2430, ('sdk-error','rejected'):10}
     assert resumed == 80
-    print('Dispatch: 4840 paired SDK cases, 2910 unsafe yields and 10 SDK errors fixed, 80 resumes, 1270 regressions.')
+    print('Dispatch: 6160 paired SDK cases, 3630 unsafe yields and 10 SDK errors fixed, 80 resumes, 1270 regressions.')
 
 
 if __name__ == '__main__':
