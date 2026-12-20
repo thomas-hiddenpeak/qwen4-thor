@@ -107,6 +107,27 @@ export declare function readContainerVisibility(
   | {id: string; state: 'running' | 'expired'; created_at: number; last_active_at: number}
 >;
 
+type HistoryPage = {
+  object: 'list';
+  data: Array<{id: string; type: string; [key: string]: unknown}>;
+  first_id: string;
+  last_id: string;
+  has_more: boolean;
+};
+
+/** Read one conversation page after the last processed ID. */
+export declare function readConversationItemPage(
+  client: {withOptions(...args: never[]): unknown},
+  conversationId: string,
+  options?: {
+    processedIds?: readonly string[];
+    order?: 'asc' | 'desc';
+    limit?: number;
+    include?: readonly string[];
+    signal?: AbortSignal;
+  },
+): Promise<HistoryPage>;
+
 /** Single input page with checked cursors. Items carry their original fields. */
 export declare function readResponseInputPage(
   client: {withOptions(...args: never[]): unknown},
@@ -120,10 +141,4 @@ export declare function readResponseInputPage(
     multiAgent?: boolean;
     signal?: AbortSignal;
   },
-): Promise<{
-  object: 'list';
-  data: Array<{id: string; type: string; [key: string]: unknown}>;
-  first_id: string;
-  last_id: string;
-  has_more: boolean;
-}>;
+): Promise<HistoryPage>;

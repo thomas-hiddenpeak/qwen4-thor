@@ -1,4 +1,4 @@
-"""Make one SDK write without following redirects or retrying a lost response."""
+"""Single-attempt SDK writes and explicit readback helpers."""
 from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
@@ -576,14 +576,18 @@ async def read_container_visibility_async(client, container_id: str, *, max_page
 _ITEM_ID = re.compile(r'[A-Za-z0-9_-]{1,128}')
 
 
-def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
-                        include=(), beta=False, multi_agent=False):
-    if (not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id)
-            or after is not None and (not isinstance(after, str) or not _ITEM_ID.fullmatch(after))
-            or order not in ('asc', 'desc') or not _batch_count(limit, 100) or not limit
+def _history_request(client, path, processed, order, limit, include, *, beta=False, multi_agent=False):
+    if (order not in ('asc', 'desc') or not _batch_count(limit, 100) or not limit
             or type(beta) is not bool or type(multi_agent) is not bool
             or not isinstance(include, (list, tuple)) or not all(_batch_text(k, 128) and k for k in include)):
-        raise ValueError('Invalid response input page options')
+        raise ValueError('Invalid history page options')
+    if (not isinstance(processed, (list, tuple)) or len(processed) > 4096
+            or not all(isinstance(k, str) and _ITEM_ID.fullmatch(k) for k in processed)):
+        raise ValueError('Invalid history progress')
+    seen = set(processed)
+    if len(seen) != len(processed):
+        raise ValueError('Repeated history progress')
+    after = processed[-1] if processed else None
     # A single query source preserves beta on SDKs that replace embedded
     # parameters. Keep selection validation on the server.
     params = dict(limit=limit, order=order)
@@ -597,36 +601,64 @@ def _input_page_request(client, response_id, *, after=None, order='desc', limit=
     if multi_agent:
         headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
     options = dict(headers=headers, params=params, max_retries=0, follow_redirects=False)
-    result = _single_request_client(client).get(
-        '/responses/'+response_id+'/input_items', cast_to=object, options=options)
-    return result, after, limit
+    result = _single_request_client(client).get(path, cast_to=object, options=options)
+    return result, seen, limit
 
 
-def _input_page(result, after, limit):
+def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
+                        include=(), beta=False, multi_agent=False):
+    if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
+        raise ValueError('Invalid response ID')
+    return _history_request(client, '/responses/'+response_id+'/input_items',
+                            () if after is None else (after,), order, limit, include,
+                            beta=beta, multi_agent=multi_agent)
+
+
+def _conversation_page_request(client, conversation_id, *, processed_ids=(), order='desc',
+                               limit=20, include=()):
+    if not isinstance(conversation_id, str) or not re.fullmatch(r'conv_[A-Za-z0-9_-]{1,123}', conversation_id):
+        raise ValueError('Invalid conversation ID')
+    return _history_request(client, '/conversations/'+conversation_id+'/items',
+                            processed_ids, order, limit, include)
+
+
+def _history_page(result, seen, limit):
     page = _read_object(result)
     rows, more = page.get('data'), page.get('has_more')
     if (page.get('object') != 'list' or not isinstance(rows, list) or len(rows) > limit
             or type(more) is not bool or (more and not rows)):
-        raise ValueError('Unexpected response input page')
-    seen = set()
+        raise ValueError('Unexpected history page')
     for row in rows:
         key = row.get('id') if isinstance(row, dict) else None
-        if (not isinstance(key, str) or not _ITEM_ID.fullmatch(key) or key == after
+        if (not isinstance(key, str) or not _ITEM_ID.fullmatch(key)
                 or key in seen or not _batch_text(row.get('type'), 128) or not row['type']):
-            raise ValueError('Unexpected response input item')
+            raise ValueError('Unexpected history item')
         seen.add(key)
     if (page.get('first_id') != (rows[0]['id'] if rows else '')
             or page.get('last_id') != (rows[-1]['id'] if rows else '')):
-        raise ValueError('Unexpected response input cursor')
+        raise ValueError('Unexpected history cursor')
+    if len(seen) > 4096 or (more and len(seen) == 4096):
+        raise ValueError('History changed beyond the conversation item limit')
     return page
 
 
 def read_response_input_page(client, response_id: str, **options) -> dict:
     """Read a single native input page. Save last_id only after processing the page."""
-    return _input_page(*_input_page_request(client, response_id, **options))
+    return _history_page(*_input_page_request(client, response_id, **options))
 
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
     """Async single page. Reuse the last committed cursor after a lost reply."""
-    result, after, limit = _input_page_request(client, response_id, **options)
-    return _input_page(await result, after, limit)
+    result, seen, limit = _input_page_request(client, response_id, **options)
+    return _history_page(await result, seen, limit)
+
+
+def read_conversation_item_page(client, conversation_id: str, **options) -> dict:
+    """Pass processed_ids in reading order. Only append IDs after committing a page."""
+    return _history_page(*_conversation_page_request(client, conversation_id, **options))
+
+
+async def read_conversation_item_page_async(client, conversation_id: str, **options) -> dict:
+    """Read once and propagate a removed cursor without restarting at the first page."""
+    result, seen, limit = _conversation_page_request(client, conversation_id, **options)
+    return _history_page(await result, seen, limit)

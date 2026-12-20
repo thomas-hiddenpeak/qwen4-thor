@@ -7,6 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 import sys
+import tarfile
 from urllib.parse import urlencode
 
 if not __package__:
@@ -1493,6 +1494,96 @@ def with_input_pages(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+CONVERSATION_PAGES = 'serve-conversation-pages-20261220'
+CURRENT_TABLE = CONVERSATION_PAGES
+
+
+def _conversation_origin(evidence):
+    stage = evidence/'serve-tool-discovery-business-20261113'
+    source = stage/'business.tar.gz'
+    require(sha256(source.read_bytes()).hexdigest() ==
+            json.loads((stage/'sha256.json').read_bytes())[source.name], 'Changed tool discovery history')
+    with tarfile.open(source) as bundle:
+        request = json.load(bundle.extractfile('business-02/conversation-items.request.json'))
+        page = json.load(bundle.extractfile('business-02/conversation-items.wire'))
+    items = page['data']
+    require(request['action'] == 'conversation_items' and request['query'] == dict(order='asc', limit=100)
+            and len(items) == len({row['id'] for row in items}) == 6
+            and items[1]['type'] == 'tool_search_call' and items[3]['type'] == 'custom_tool_call'
+            and page['first_id'] == items[0]['id'] and page['last_id'] == items[-1]['id']
+            and page['has_more'] is False, 'Incomplete conversation fixture')
+    return request['id'], page
+
+
+def _conversation_expected(page):
+    """Map each control to its last committed position, expected payload and summary."""
+    items = page['data']
+
+    def subset(rows, more=False):
+        return dict(object='list', data=rows, has_more=more, first_id=rows[0]['id'] if rows else '',
+                    last_id=rows[-1]['id'] if rows else '')
+
+    yield 'captured', 0, page, '200/page'
+    yield 'first', 0, subset(items[:2], True), '200/page'
+    yield 'lost', 2, 'lost', 'disconnect'
+    for number, code in {**_PAGE_ERRORS, '503':'conversation_read_memory_exhausted'}.items():
+        deleted = number == '400'
+        yield ('removed' if deleted else number, 2, [int(number), code, 'after' if deleted else None],
+               number+'/'+code)
+    yield 'explicit', 2, subset(items[2:4], True), '200/page'
+    yield 'last', 4, subset(items[4:]), '200/page'
+    yield 'empty', 6, subset([]), '200/empty'
+    yield 'appended', 6, subset([dict(items[0], id='item_appended')]), '200/page'
+    yield 'reattached', 6, 'reject', '200/repeated_item'
+    yield 'mixed', 6, 'reject', '200/repeated_item'
+    yield 'descending', 0, subset([items[5], items[4]], True), '200/page'
+
+
+def conversation_page_rows(evidence, clients):
+    versions = sdk_index(evidence)
+    require(set(versions) == clients.keys(), 'Missing conversation SDK')
+    cid, page = _conversation_origin(evidence)
+    cases = list(_conversation_expected(page))
+    for sdk in versions:
+        results = clients[sdk]
+        modes = ('node',) if sdk.startswith('node-') else ('sync', 'async_')
+        auth = ('key',) if sdk == 'python-2.8.1' else ('key', 'workload')
+        require(results.keys() == {'version', *modes} and results['version'] == sdk.split('-')[1],
+                'Wrong conversation SDK or mode')
+        for mode in modes:
+            records = results[mode]
+            expected = {a+'/'+case[0] for a in auth for case in cases}
+            require(records.keys() == expected, 'Missing conversation observation')
+            for a in auth:
+                for case, processed, result, summary in cases:
+                    query = [['limit', '100' if case == 'captured' else '2'],
+                             ['order', 'desc' if case == 'descending' else 'asc']]
+                    if case != 'captured':
+                        query.insert(0, ['include[]', 'file_search_call.results'])
+                    if processed:
+                        query.insert(0, ['after', page['data'][processed-1]['id']])
+                    label = a+'/'+case
+                    trace = [['GET', '/gateway'+APPEND.format(conversation_id=cid), query, '0', None]]
+                    require(fingerprint(records[label]) == fingerprint(dict(trace=trace, outcome=result)),
+                            f'Changed conversation request, cursor or outcome for {sdk}/{mode}/{label}')
+                    op = 'page_sync' if mode == 'sync' else 'page_async'
+                    source = 'offline_sdk' if case == 'captured' else 'offline_variant'
+                    yield ('GET', APPEND, sdk, 'sdk_get', op, 'json', a+'-'+case, source, 1, '0',
+                           summary, CONVERSATION_PAGES)
+
+
+def with_conversation_pages(evidence=EVIDENCE, *, clients=None):
+    prefix = with_input_pages(evidence)
+    require(prefix.encode() == (evidence/INPUT_PAGES/'matrix.csv').read_bytes(),
+            'Published input page recovery matrix changed')
+    if clients is None:
+        clients = bound_record(evidence, CONVERSATION_PAGES, 'observed.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(conversation_page_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1522,9 +1613,9 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_input_pages()
+    table = with_conversation_pages()
     if opts.check:
-        require((EVIDENCE/INPUT_PAGES/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
+        require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:
         print(select(table, sdk=opts.sdk, path=opts.path, operation=opts.operation,
                      error_code=opts.error_code, method=opts.method, source=opts.source,

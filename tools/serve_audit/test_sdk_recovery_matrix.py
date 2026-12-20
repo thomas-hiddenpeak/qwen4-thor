@@ -49,7 +49,7 @@ class SDKRecoveryTests(unittest.TestCase):
         self.assertTrue(events.startswith(self.events))
         added = rows(events)[len(rows(self.events)):]
         self.assertEqual(len(added), 504)
-        current = matrix.build()
+        current = matrix.join(observations=events, **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         report = matrix.summary(current)
         self.assertEqual((report['observations'], report['with_observations'],
@@ -90,6 +90,52 @@ class SDKRecoveryTests(unittest.TestCase):
                 data['key/regular/503']['outcome'] = row['outcome']
             with self.subTest(damage=damage), self.assertRaises(ValueError):
                 list(recovery.input_page_rows(matrix.EVIDENCE, clients))
+
+    def test_conversation_recovery_only_changes_the_six_list_entries(self):
+        root = matrix.EVIDENCE/recovery.CONVERSATION_PAGES
+        prior = matrix.EVIDENCE/recovery.INPUT_PAGES
+        events = recovery.with_conversation_pages()
+        self.assertEqual(events.encode(), (root/'matrix.csv').read_bytes())
+        self.assertTrue(events.encode().startswith((prior/'matrix.csv').read_bytes()))
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4514, 840, 612, 120))
+        changed = set()
+        for old, new in zip(rows((prior/'sdk.csv').read_text()), rows(current), strict=True):
+            if old == new:
+                continue
+            self.assertEqual((new['method'], new['target']), ('GET', recovery.APPEND))
+            self.assertEqual(new['sources'], 'offline_sdk offline_variant')
+            self.assertEqual(new['observed_access'], 'sdk_get')
+            self.assertTrue({'400/invalid_request', '200/empty', '200/repeated_item', 'disconnect'}
+                            <= set(new['outcomes'].split()))
+            changed.add(new['sdk'])
+        self.assertEqual(changed, set(self.inputs['versions']))
+
+    def test_conversation_cannot_lose_progress_errors_or_history(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.CONVERSATION_PAGES, 'observed.json.gz')
+        for damage in ('restart', 'extra_get', 'missing', 'wrong_item', 'cursor_param', 'empty', 'mixed'):
+            clients = deepcopy(original)
+            data = clients['python-3.55.1']['async_']
+            retry = data['workload/explicit']['trace']
+            if damage == 'restart':
+                retry[0][2].pop(0)
+            elif damage == 'extra_get':
+                data['workload/removed']['trace'] *= 2
+            elif damage == 'missing':
+                data.pop('key/reattached')
+            elif damage == 'wrong_item':
+                data['key/captured']['outcome']['data'][3]['input'] = 'changed'
+            elif damage == 'cursor_param':
+                data['workload/removed']['outcome'][-1] = 'limit'
+            elif damage == 'empty':
+                data['key/removed']['outcome'] = data['key/empty']['outcome']
+            else:
+                data['key/mixed']['outcome'] = data['key/appended']['outcome']
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.conversation_page_rows(matrix.EVIDENCE, clients))
 
     def test_query_and_source_remain_explicit(self):
         for sdk in self.inputs['versions']:
