@@ -38131,6 +38131,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "cancellation_status_read": {
+          "level": 1,
+          "source_base": "7c1f4052f34839a2a1590f3424ad4ba3d0431178",
+          "evidence": "evidence/serve-cancellation-readback-20261220/README.md",
+          "verification": "evidence/serve-cancellation-readback-20261220/change-validation.json",
+          "matrix": "evidence/serve-cancellation-readback-20261220/checks.csv",
+          "write_helpers": "evidence/serve-cancellation-readback-20261220/helpers.json",
+          "sdk_versions": 6,
+          "method_sdk_rows": 24,
+          "offline_cancel_read_pairs": 630,
+          "classified": 170,
+          "rejected": 220,
+          "unknown": 240,
+          "unchanged_write_observations": 510,
+          "original_operation_attribution": false,
+          "model_starts": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_beta_recovery": {
           "level": 1,
           "verification": "evidence/serve-sdk-beta-recovery-20261219/change-validation.json",

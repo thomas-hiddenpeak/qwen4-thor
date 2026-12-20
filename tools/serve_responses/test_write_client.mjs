@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {recoverBatchWrite, singleWriteClient} from './write_client.mjs';
+import {readCancellationStatus, recoverBatchWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -170,6 +170,60 @@ test('cancel during finalization and preserve partial capacity failure', async (
     {...failed, errors:{object:'list', data:[{...error, code:'conflict'}]}}]) {
     await assert.rejects(lookup(invalid), /Inconsistent/);
   }
+});
+
+test('read cancellation state for exactly the original job and parent', async () => {
+  for (const [path, object, parent, id, running] of [
+    ['batches/batch_x','batch',{},'batch_x','cancelling'],
+    ['evals/eval_a/runs/evalrun_x','eval.run',{eval_id:'eval_a'},'evalrun_x','queued'],
+    ['threads/thread_a/runs/run_x','thread.run',{thread_id:'thread_a'},'run_x','requires_action'],
+    ...['vector_store.file_batch','vector_store.files_batch'].map(name =>
+      ['vector_stores/vs_x/file_batches/vsfb_a',name,{vector_store_id:'vs_x'},'vsfb_a','in_progress']),
+  ]) {
+    const target = '/v1/'+path+'/cancel';
+    const cancelled = object === 'eval.run' ? 'canceled' : 'cancelled';
+    const wrong = object === 'eval.run' ? 'cancelled' : 'canceled';
+    const signal = new AbortController().signal;
+    const row = {object, ...parent, id, status:running};
+    const lookup = async value => {
+      let calls = 0;
+      const {client} = fixture({async get(url, options) {
+        calls++;
+        assert.equal(url, '/'+path);
+        const headers = parent.thread_id || parent.vector_store_id ? {'OpenAI-Beta':'assistants=v2'} : {};
+        assert.deepEqual(options, {headers, signal, maxRetries:0, fetchOptions:{redirect:'error'}});
+        return value;
+      }});
+      try { return await readCancellationStatus(client, target, {signal}); }
+      finally { assert.equal(calls, 1); }
+    };
+    for (const [status, state] of [[running,'pending'],[cancelled,'cancelled'],['completed','other_terminal']]) {
+      assert.deepEqual(await lookup({...row,status}), {id,object,status,state});
+    }
+    for (const bad of [null, [], {...row,status:wrong}, {...row,status:true}, {...row,id:'other'},
+      {...row,object:'other'}, ...Object.keys(parent).map(k => ({...row,[k]:'other'}))]) {
+      await assert.rejects(lookup(bad), /Unexpected cancellation/);
+    }
+  }
+});
+
+test('reject an ambiguous cancellation path before reading', async () => {
+  for (const target of [null, '/v1/batches/batch_x', '/v1/batches/batch_x/cancel?beta=true',
+    '/v1/batches/batch_x/cancel\n','/v1/threads/thread_a/runs/run_%2F/cancel',
+    '/v1/evals/eval_x/runs/run_x/cancel','/v1/uploads/upload_x/cancel',
+    '/v1/batches/batch_'+'a'.repeat(123)+'/cancel','https://example.invalid/v1/batches/batch_x/cancel']) {
+    await assert.rejects(readCancellationStatus({}, target), /original/);
+  }
+  const {client} = fixture({baseURL:url+'?x=1'});
+  await assert.rejects(readCancellationStatus(client, '/v1/batches/batch_x/cancel'), /Unexpected SDK query/);
+});
+
+test('an interrupted cancellation read stays unknown', async () => {
+  let reads = 0;
+  const failure = new Error('unknown');
+  const {client} = fixture({async get() { reads++; throw failure; }});
+  await assert.rejects(readCancellationStatus(client, '/v1/batches/batch_x/cancel'), err => err === failure);
+  assert.equal(reads, 1);
 });
 
 test('forward an interrupted lookup without a second attempt', async () => {

@@ -5,20 +5,25 @@ function betaWrite(method, path, query) {
     method === 'POST' && /^\/responses(?:\/compact|\/input_tokens|\/resp_[A-Za-z0-9_-]{1,123}\/cancel)?\?beta=true$/.test(path);
 }
 
-/** Use one generated SDK write with retries and redirect following disabled.
- * Keep the original client for reads. If the reply is lost, reconcile before
- * submitting another write. Only the disposable view is consumed.
- */
-export function singleWriteClient(client) {
+function singleRequestClient(client) {
   const scoped = client.withOptions({maxRetries: 0});
   if (scoped === client || typeof scoped.request !== 'function' ||
       typeof scoped.buildURL !== 'function') {
     throw new TypeError('Expected a private SDK request client');
   }
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
-    throw new TypeError('Unexpected SDK query on write');
+    throw new TypeError('Unexpected SDK query');
   }
   checkFetchOptions(scoped.fetchOptions);
+  return scoped;
+}
+
+/** Use one generated SDK write with retries and redirect following disabled.
+ * Keep the original client for reads. If the reply is lost, reconcile before
+ * submitting another write. Only the disposable view is consumed.
+ */
+export function singleWriteClient(client) {
+  const scoped = singleRequestClient(client);
   const request = scoped.request.bind(scoped);
   // A fresh SDK copy would discard the request guard.
   scoped.withOptions = () => {
@@ -180,4 +185,43 @@ export async function recoverBatchWrite(client, request, {key, capabilities, sig
     headers: {'Idempotency-Key': key}, body, signal,
   });
   return batchReceipt(result, body);
+}
+
+
+// A lost cancel reply is followed only by a read of the original resource.
+// Both vector batch discriminators are native, depending on the SDK profile.
+const cancellationTargets = [
+  [/^\/v1\/batches\/(batch_[A-Za-z0-9_-]{1,122})\/cancel$/,
+    ['batch'], null, 'cancelled', ['validating','in_progress','finalizing','cancelling'],
+    ['completed','failed','expired']],
+  [/^\/v1\/evals\/(eval_[A-Za-z0-9_-]{1,123})\/runs\/(evalrun_[A-Za-z0-9_-]{1,120})\/cancel$/,
+    ['eval.run'], 'eval_id', 'canceled', ['queued','in_progress'], ['completed','failed']],
+  [/^\/v1\/threads\/(thread_[A-Za-z0-9_-]{1,121})\/runs\/(run_[A-Za-z0-9_-]{1,124})\/cancel$/,
+    ['thread.run'], 'thread_id', 'cancelled', ['queued','in_progress','requires_action','cancelling'],
+    ['completed','failed','expired','incomplete']],
+  [/^\/v1\/vector_stores\/(vs_[A-Za-z0-9_-]{1,125})\/file_batches\/(vsfb_[A-Za-z0-9_-]{1,123})\/cancel$/,
+    ['vector_store.files_batch','vector_store.file_batch'], 'vector_store_id', 'cancelled',
+    ['in_progress'], ['completed','failed']],
+];
+
+/** Read current state once. Errors including a 404 leave the outcome unknown. */
+export async function readCancellationStatus(client, target, {signal} = {}) {
+  for (const [pattern, kinds, parent, cancelled, pending, other] of cancellationTargets) {
+    const match = typeof target === 'string' && pattern.exec(target);
+    if (!match) continue;
+    const path = target.slice(3, -'/cancel'.length);
+    const headers = ['thread_id','vector_store_id'].includes(parent) ? {'OpenAI-Beta': 'assistants=v2'} : {};
+    const data = await singleRequestClient(client).get(path, {
+      headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
+    });
+    if (!kinds.includes(data?.object) || data.id !== match.at(-1) || (parent && data[parent] !== match[1])) {
+      throw new TypeError('Unexpected cancellation lookup resource');
+    }
+    const {id, object, status} = data;
+    const state = status === cancelled ? 'cancelled' : pending.includes(status) ? 'pending' :
+      other.includes(status) ? 'other_terminal' : null;
+    if (!state) throw new TypeError('Unexpected cancellation lookup status');
+    return {id, object, status, state};
+  }
+  throw new TypeError('Expected the original /v1 cancellation target');
 }

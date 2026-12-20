@@ -43,3 +43,16 @@ export declare function recoverBatchWrite(
   },
   options: {key: string; capabilities: unknown; signal?: AbortSignal},
 ): Promise<RecoveredBatch>;
+
+
+/** A current observation. It cannot establish which request changed the job. */
+export declare function readCancellationStatus(
+  client: {withOptions(...args: never[]): unknown},
+  target: string,
+  options?: {signal?: AbortSignal},
+): Promise<{
+  id: string;
+  object: 'batch' | 'eval.run' | 'thread.run' | 'vector_store.files_batch' | 'vector_store.file_batch';
+  status: string;
+  state: 'cancelled' | 'pending' | 'other_terminal';
+}>;

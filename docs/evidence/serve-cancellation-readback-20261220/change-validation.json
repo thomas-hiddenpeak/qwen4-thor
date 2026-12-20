@@ -1,0 +1,40 @@
+{
+  "level": 1,
+  "scope": "L1 Python sync and async and Node one-shot status read after four cancellation methods. Native job resources and SDK memory transports only. No live cancellation, persistence or service change.",
+  "inputs": {
+    "docs/evidence/serve-assistant-search-citations-20261213/wire.json.gz": "db11710cc420c759425917a907bbb09563e04d24f637beb0d5f80959bba59a69",
+    "docs/evidence/serve-batch-write-recovery-20261217/wire.json.gz": "e45fafa7dbb9c6fdfd1d7ca4230b2e2d040d6c1182671291935d8527c5107041",
+    "docs/evidence/serve-eval-write-recovery-20261217/wire.json.gz": "6883b10b2f2c3c06b1c00378c4e68bc4065282e6004f18d3128886b30d44e090",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/helpers.json": "9ccd5ac26d9e0fc7b0de256901797a493568e6d4b9cd550c1ce2afdcba619fe7",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/post_probe.mjs": "523b31ec4058aefdbd6fcd9996112d58a3f15c1af536dafadda73cc5e68a843b",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/post_probe.py": "49f5f97085137f386e8db7bce31985d2f496002226e772059b223596b8a65e30",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/results.json.gz": "8c1c02d4ce5daea4b9800e776a27e607661b8249d611f49686070f89970335d2",
+    "docs/evidence/serve-sdk-beta-recovery-20261219/sdk.csv": "c43f798b3bc6094788720397c33e027b7169fa90f6601517af23054d05e811c0",
+    "docs/evidence/serve-vector-batch-presentation-20261130/capacity.json": "762af7e7a9109010a8c1970fd7de8765cf28e62d7194bbaed8eb71853c85da2c",
+    "src/server/assistant_run_view.cpp": "74faae7015de34b74a21b185c6a489ef51e366c57a17d16e3b61cd97599f53e9",
+    "src/server/batch_state.cpp": "824be75ccc7cdbfebb6d100acf603f304a1cf1c1e2d1476847e82232acdf2361",
+    "src/server/eval_execution.cpp": "22a5dc8a99f501614f29c7e727d49ff0a427ac1e48c9bda054385237065fad49",
+    "src/server/eval_runs.cpp": "015c7341959c301c7cb4fadf39fef96c0a9c1416ec27e2b58f50e8268bb7bdd4",
+    "src/server/http_request.cpp": "a30da57821feb5475cf693900ea87dc334210b62eed657b1f5a9dcb1c82614f0",
+    "src/server/vector_store_api.cpp": "aa655501dfa7672c573f3b0021e0001057c0de5dac1101815e35185aacc296c1",
+    "src/server/vector_store_batches.cpp": "8e4550c28941f916dfd3f240341d52907380f1c3942ab4fa5bbcc0dc8379eeb8",
+    "tools/serve_audit/single_attempt_guide.py": "8bf250801c155b961812bb6792fcba6716c7bc2c3cd39c57488f75f3a075949c",
+    "tools/serve_responses/test_write_client.mjs": "77dd928571a06d5413b7a111fa5dede228c35b78239ade2ffdf64844acc5ea37",
+    "tools/serve_responses/test_write_client.py": "7fa325b279ba94e678c1c3cfd64ecf9c7403c3aee4c6ed5bea6f04635b606c7f",
+    "tools/serve_responses/write_client.d.mts": "4c63c63d89eb8328b5ec156368f55b15d39f4f752f285358beeffd07084abb03",
+    "tools/serve_responses/write_client.mjs": "b34d25b0e62fa2617a733f52bb9404aacdf563374bbe2b0a8695f2dd191ae273",
+    "tools/serve_responses/write_client.py": "9092190cdf66d6d1ccd50fb474c6f812e32869153c24df98e77eafb6529cab67"
+  },
+  "artifacts": {
+    "docs/evidence/serve-cancellation-readback-20261220/README.md": "55f919fdf64d8025e6dfee10e8755b2d3bc0f0de6634f9153754f48a6bd4778a",
+    "docs/evidence/serve-cancellation-readback-20261220/cases.py": "57b0c07e5ab9a9462f86a1230a770f1d02a5c632e7d61421526e1b8d964dd718",
+    "docs/evidence/serve-cancellation-readback-20261220/checks.csv": "0b4cd3ceac4af08cb0c91c05fd364d5582349ddfa4659bc4d3efd529ab6491ce",
+    "docs/evidence/serve-cancellation-readback-20261220/helpers.json": "c9e1cd248f676d2d814908a35f8800fd6918a4e52d8c376ea9bda95942a5fb98",
+    "docs/evidence/serve-cancellation-readback-20261220/observed.json.gz": "85460d516b08ab8fd859db72d337a84ab0cf90db0f8ecfa069067e4f0ede226d",
+    "docs/evidence/serve-cancellation-readback-20261220/read.mjs": "5c9e36a022975131a8a02e32ad0e92b042600c0348570c8accea0225ce6f096c",
+    "docs/evidence/serve-cancellation-readback-20261220/read.py": "726c12f5c3bd7c4e79a30aa058cbe6edb4bde61e047444c11b210357c8da7035",
+    "docs/evidence/serve-cancellation-readback-20261220/types.mts": "350adc6f2654f6ffac8d89e0758ce917d9a4010da74402e426e402d3b4ea50ef",
+    "docs/evidence/serve-cancellation-readback-20261220/verify.py": "84b813341cf1f0593cd70861adc5f00580978e855f2f8eab876286e07171b3b1"
+  },
+  "verify": "docs/evidence/serve-cancellation-readback-20261220/verify.py"
+}
