@@ -241,6 +241,68 @@ def validate_batch_receipt(value: dict, request: dict) -> dict:
     return _batch_receipt(value, _batch_request(request))
 
 
+def _batch_file_bytes(file, ident, filename, ttl):
+    created, expires = file.get('created_at'), file.get('expires_at')
+    if (not _batch_count(created) or not created or not _batch_count(expires)
+            or expires - created != ttl):
+        raise ValueError('Inconsistent result File expiry')
+    size = file.get('bytes')
+    if (file.get('object') != 'file' or file.get('id') != ident
+            or file.get('filename') != filename or file.get('purpose') != 'batch_output'
+            or file.get('status') != 'processed' or not _batch_count(size, 8 << 30) or not size):
+        raise ValueError('Invalid result File metadata')
+    return size
+
+
+def _batch_snapshot_plan(client, request, batch_id):
+    if not isinstance(batch_id, str) or not re.fullmatch('batch_[0-9a-f]{32}', batch_id):
+        raise ValueError('Expected original Batch ID')
+    body = _batch_request(request)
+    ttl = body.get('output_expires_after', {}).get('seconds', 2592000)
+    return _single_request_client(client), body, ttl
+
+
+def _batch_snapshot_task(result, body, batch_id):
+    batch = _batch_receipt(_read_object(result), body)
+    if batch['id'] != batch_id:
+        raise ValueError('Unexpected Batch ID')
+    # Failed finalization can expose a partial prefix. Preserve the job and
+    # its diagnostics without selecting any of those files for consumption.
+    plan = []
+    if batch['status'] in ('completed', 'cancelled', 'expired'):
+        for lane, suffix in (('output', '_output.jsonl'), ('error', '_errors.jsonl')):
+            ident = batch[lane + '_file_id']
+            if ident is not None:
+                plan.append((ident, batch_id + suffix))
+    return batch, plan
+
+
+def read_batch_snapshot(client, request: dict, *, batch_id: str) -> dict:
+    """Read one known job and its result File metadata. Never poll or download content."""
+    scoped, body, ttl = _batch_snapshot_plan(client, request, batch_id)
+    result = _get_raw(scoped, '/batches/' + batch_id, {})
+    batch, plan = _batch_snapshot_task(result, body, batch_id)
+    files = []
+    for ident, filename in plan:
+        file = _read_object(_get_raw(scoped, '/files/' + ident, {}))
+        _batch_file_bytes(file, ident, filename, ttl)
+        files.append(file)
+    return dict(batch=batch, files=files)
+
+
+async def read_batch_snapshot_async(client, request: dict, *, batch_id: str) -> dict:
+    """Async variant. A failed read at any step propagates without a partial result."""
+    scoped, body, ttl = _batch_snapshot_plan(client, request, batch_id)
+    result = await _get_raw(scoped, '/batches/' + batch_id, {})
+    batch, plan = _batch_snapshot_task(result, body, batch_id)
+    files = []
+    for ident, filename in plan:
+        file = _read_object(await _get_raw(scoped, '/files/' + ident, {}))
+        _batch_file_bytes(file, ident, filename, ttl)
+        files.append(file)
+    return dict(batch=batch, files=files)
+
+
 def recover_batch_write(client, request: dict, *, key: str, capabilities: dict) -> dict:
     """Look up a lost Batch creation reply once. Return the current raw Batch."""
     options = _batch_lookup(request, key, capabilities)
@@ -376,10 +438,14 @@ _CANCEL_TARGETS = (
 
 
 def _read_once(client, path, headers):
+    return _get_raw(_single_request_client(client), path, headers)
+
+
+def _get_raw(scoped, path, headers):
     # Inspect the wire response before SDK parsing discards duplicate names.
     options = dict(headers={**headers, 'X-Stainless-Raw-Response': 'true'},
                    max_retries=0, follow_redirects=False)
-    return _single_request_client(client).get(path, cast_to=object, options=options)
+    return scoped.get(path, cast_to=object, options=options)
 
 
 def _read_object(result, *, signed_vector_zero=False):

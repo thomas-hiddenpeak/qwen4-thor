@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {countResponseInputTokens, createDecision, createEmbeddings, createModeration,
-        readCancellationStatus, readChatKitSessionStatus,
+        readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
@@ -470,6 +470,81 @@ const initial = {...batch, id:'batch_'+'b'.repeat(32), object:'batch', created_a
 const rawBatch = asResponse => recoverBatchWrite(
   fixture({post:()=>({asResponse})}).client, batch, {key:'job', capabilities});
 const lookup = reply => rawBatch(async () => Response.json(reply));
+
+function snapshotFixture() {
+  const request = {...batch,metadata:{run:'1'},output_expires_after:{anchor:'created_at',seconds:3600}};
+  const job = {...initial,metadata:{run:'1'},status:'completed',in_progress_at:2,finalizing_at:3,
+    completed_at:4,model:'fixture',request_counts:{total:2,completed:1,failed:1}};
+  const files = [['output','_output.jsonl','c'],['error','_errors.jsonl','d']].map(([lane,suffix,c]) => {
+    const id = job[lane+'_file_id'] = 'file_'+c.repeat(32);
+    return {id,object:'file',status:'processed',purpose:'batch_output',filename:job.id+suffix,
+      bytes:17,created_at:3,expires_at:3603};
+  });
+  return {request,job,files};
+}
+
+test('snapshot uses a detached request and one private client for GETs', async () => {
+  const {request,job,files} = snapshotFixture();
+  const {signal} = new AbortController();
+  const replies = [job,...files], calls = [];
+  const {client} = fixture({get(path,options) {
+    calls.push([path,options]);
+    return {asResponse:async () => Response.json(replies.shift())};
+  }});
+  const pending = readBatchSnapshot(client,request,{batchId:job.id, signal});
+  request.metadata.run = '2';
+  request.output_expires_after.seconds = 9000;
+  assert.deepEqual(await pending,{batch:job,files});
+  assert.deepEqual(calls.map(([path])=>path),['/batches/'+job.id,...files.map(f=>'/files/'+f.id)]);
+  for (const [,opts] of calls) {
+    assert.equal(opts.signal,signal);
+    assert.equal(opts.maxRetries,0);
+    assert.equal(opts.fetchOptions.redirect,'error');
+  }
+});
+
+test('snapshot refuses retargeted inputs without transport', async () => {
+  const client = {withOptions() { assert.fail('unexpected client'); }};
+  await assert.rejects(readBatchSnapshot(client,batch,{batchId:initial.id+'?x'}),TypeError);
+  await assert.rejects(readBatchSnapshot(client,{...batch,q4t_replay_only:true},{batchId:initial.id}),TypeError);
+});
+
+test('snapshot preserves a capacity failure without reading partial files', async () => {
+  const {request,job} = snapshotFixture();
+  delete job.completed_at;
+  Object.assign(job,{status:'failed',failed_at:4,errors:{object:'list',data:[
+    {code:'batch_output_capacity_exceeded',message:'partial',line:2}]}});
+  const {client} = fixture({get(path) {
+    assert.equal(path,'/batches/'+job.id);
+    return {asResponse:async ()=>Response.json(job)};
+  }});
+  assert.deepEqual(await readBatchSnapshot(client,request,{batchId:job.id}),{batch:job,files:[]});
+});
+
+test('snapshot stops at the first bad file without handing off any prefix', async () => {
+  const {request,job,files} = snapshotFixture();
+  for (const i of [0,1]) {
+    for (const change of [{id:files[1-i].id},{expires_at:3604},{status:'deleted'}]) {
+      const replies = [job,...files.slice(0,i),{...files[i],...change}];
+      const {client} = fixture({get:()=>({asResponse:async () => {
+        assert.ok(replies.length);
+        return Response.json(replies.shift());
+      }})});
+      await assert.rejects(readBatchSnapshot(client,request,{batchId:job.id}),TypeError);
+      assert.equal(replies.length,0);
+    }
+  }
+});
+
+test('snapshot propagates the second File read error', async () => {
+  const {request,job,files} = snapshotFixture();
+  const replies = [job,files[0]];
+  const {client} = fixture({get:()=>({asResponse:async () => {
+    if (!replies.length) throw new Error('lost');
+    return Response.json(replies.shift());
+  }})});
+  await assert.rejects(readBatchSnapshot(client,request,{batchId:job.id}),/lost/);
+});
 
 test('inspect raw Batch replies once and keep the non-enumerable SDK request ID', async () => {
   const headers = {'content-type':'application/json', 'x-request-id':'trace'};

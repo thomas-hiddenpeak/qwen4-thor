@@ -294,6 +294,34 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 已知 Batch ID 时读取任务和文件信息
+
+已保存任务 ID 时，优先按 ID 查询，不需要创建回执键。使用同一客户、同一入口和首次提交的
+`original`。一次调用只读一次任务。对有结果文件的 `completed`、`cancelled` 或 `expired`，
+再按成功文件、错误文件的顺序各读一次元数据。没有对应 ID 时跳过。不会下载文件内容或自动轮询。
+
+```python
+from tools.serve_responses.write_client import read_batch_snapshot, read_batch_snapshot_async
+
+view = read_batch_snapshot(client, original, batch_id=saved_id)
+# 异步客户端改用下面一行
+# view = await read_batch_snapshot_async(async_client, original, batch_id=saved_id)
+batch = view["batch"]
+print(batch["status"], [file["id"] for file in view["files"]])
+```
+
+```js
+import { readBatchSnapshot } from './tools/serve_responses/write_client.mjs';
+
+const {batch, files} = await readBatchSnapshot(client, original, {batchId: savedId});
+console.log(batch.status, files.map(file => file.id));
+```
+
+进行中和 `failed` 都保留任务本身并返回空文件列表。先查看 `status` 和 `errors`，
+失败时可能只写出了部分行。任一次读取失败都不会返回部分查询结果。HTTP 和连接错误沿用 SDK 异常，
+回包或绑定冲突抛出 Python `ValueError` 或 Node `TypeError`。保留已知 ID，先核实租户和任务再决定何时重读。
+这些 GET 不会锁定文件，后续下载仍可能过期。取得可信原始字节后按下节完整核对。
+
 ### 按原输入核对 Batch 结果文件
 
 任务 `completed` 仍可能有失败行，HTTP 200 的 Responses 也可能处于 `cancelled`。
