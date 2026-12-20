@@ -66,6 +66,18 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 使用 `ChatClient` 和完整源码中的 `ChatReleaseLookup`。可选 `structured=True` 只约束回答轮。
 已存普通任务保留默认值。丢失回答后按原键和原格式查回，见[使用说明](APPLICATION_SERVICE.md#客户端与恢复边界)。
 
+同一目录支持 [Chat 跨客户端交接](evidence/serve-chat-project-async-20261220/README.md)。
+使用同一提交的完整源码、固定密钥和直接连接的 `/v1` 入口，SDK 组织与项目留空。
+异步 Python 和 Node 都需要本地 Python 进程。下表为 rev794 私有主包更换 TLS 入口前后的实际交接。
+
+| Chat 回答 | 工具流首帧后中断 | 查回工具、读原件，提交回答后丢失正文 | 换入口后按原键查回答 | 在原目录离线复核 |
+|---|---|---|---|---|
+| 普通数字 | 异步 Python 2.8.1 | Node 6.34.0 | 异步 Python 3.42.1 | Node 7.47.0、同步 ChatClient |
+| 严格 JSON | Node 7.47.0 | 异步 Python 2.33.0 | Node 6.34.0 | 异步 Python 3.55.1、同步 ChatClient |
+
+六版 SDK 另用内存传输检查冲突、中断、身份和离线复核。服务端先完成工具流，客户端只收到首帧。
+未确认远端已保存时，仍按原键查回，无法查回需对账。Chat 和 Responses 各用独立任务目录。
+
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
 现版示例配合[同一提交的独立包](#生成与复核独立包)中的读取器。

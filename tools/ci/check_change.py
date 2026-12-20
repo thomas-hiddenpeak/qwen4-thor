@@ -52,12 +52,13 @@ PROJECT_JOURNAL_INPUTS = PROJECT_CHAT_INPUTS | {
     'tools/examples/agent_tools_demo.py', 'tools/examples/test_deadline_http.py',
     'tools/examples/test_chat_client.py', 'tools/examples/tool_recovery.py',
 }
-# The Node lookup uses the Python store and the recorded Responses fixture.
-# Only the Python suite also replays the Chat recording.
+# Both SDK drivers use the Python peer and replay Chat and Responses.
 PROJECT_RECEIPT_INPUTS = PROJECT_CHAT_INPUTS | {
     'tools/examples/response_project_receipt.py', 'tools/examples/project_records.py',
+    'tools/examples/js/response_project_store.py',
     'tools/serve_responses/stream_client.py',
     'tools/project_tasks/store.py', 'tools/project_tasks/errors.py',
+    'docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
     'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz',
     'docs/evidence/serve-storage-guard-release-20261216/issued.json',
 }
@@ -67,12 +68,9 @@ PROJECT_APP_INPUTS = {
     'tools/examples/test_project_query.py': PROJECT_JOURNAL_INPUTS | {
         'tools/examples/project_records.py',
     },
-    'tools/examples/test_response_project_receipt.py': PROJECT_RECEIPT_INPUTS | {
-        'docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
-    },
+    'tools/examples/test_response_project_receipt.py': PROJECT_RECEIPT_INPUTS,
     PROJECT_JS_RECEIPT: PROJECT_RECEIPT_INPUTS | {
         'tools/examples/test_response_project_receipt.py',
-        'tools/examples/js/response_project_store.py',
         'tools/serve_responses/stream_client.mjs', 'tools/serve_protocol/sdk.mjs',
     },
 }

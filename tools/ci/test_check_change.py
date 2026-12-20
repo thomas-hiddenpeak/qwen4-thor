@@ -324,6 +324,7 @@ class ImpactTests(unittest.TestCase):
             'tools/examples/agent_tools_demo.py': {query, recovery},
             'tools/examples/project_query.py': {query},
             'tools/examples/response_project_receipt.py': {lookup},
+            'tools/examples/js/response_project_store.py': {lookup},
             'tools/examples/tool_recovery.py': {query, recovery},
             'tools/serve_responses/stream_client.py': {lookup},
             'tools/project_tasks/store.py': {lookup},
@@ -364,6 +365,7 @@ class ImpactTests(unittest.TestCase):
             'tools/project_tasks/store.py', 'tools/project_tasks/errors.py',
             'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
             'tools/serve_protocol/sdk.mjs',
+            'docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
             'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz',
             'docs/evidence/serve-storage-guard-release-20261216/issued.json',
         )
@@ -375,8 +377,7 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(jobs.count(command), 1)
         self.assertEqual(needs[helper], 1)
         self.assertEqual(needs['tools/project_tasks/store.py'], 2)
-        for path in ('docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
-                     'tools/examples/js/chat_client.mjs', 'tools/examples/test_chat_client.py',
+        for path in ('tools/examples/js/chat_client.mjs', 'tools/examples/test_chat_client.py',
                      'tools/examples/project_query.py', 'tools/examples/vision_query.py',
                      'docs/STATUS.md'):
             with self.subTest(path=path):
