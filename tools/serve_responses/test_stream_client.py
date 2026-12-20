@@ -4638,6 +4638,16 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
                 response_client_calls(view(call, row), request=req)
         prior = dict(result, call_id='prior')
         self.assertEqual(response_client_calls(view(prior, call), request=req), [call])
+        action = dict(type='computer_call', id='c', pending_safety_checks=[], status='completed')
+        for key in ('', 'bad id', 'bad\n', 'x'*129):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'computer call ID'):
+                response_client_calls(view(call, dict(action, call_id=key)))
+        self.assertEqual(response_client_calls(view(call, dict(action, call_id='a'*128))), [call])
+        for row in (dict(result, call_id=''), dict(result, type='custom_tool_call_output', call_id=''),
+                    dict(approval, request_id='', approval_request_id='')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(view(row, message), request=req)
+        self.assertEqual(response_structured_text(view(result, message), request=req), '{}')
         self.assertEqual(response_client_calls(view(dict(type='reasoning'), call)), [call])
         for item in (dict(type='reasoning', id=5), dict(type='reasoning', summary='bad'),
                      dict(type='reasoning', content=[{}]), dict(type='message', content=5),

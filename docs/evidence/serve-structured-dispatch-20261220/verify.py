@@ -31,8 +31,8 @@ def main():
     assert 'No output supplied on this projection' in tests['review_projection']
     assert 'FAILED (errors=3)' in tests['first_python'] and '# fail 1' in tests['first_node']
     cases = CASES['cases']()
-    assert len(cases) == 616 and sum(c['beta'] for c in cases.values()) == 308
-    assert sum(c['mode'].startswith('key-') for c in cases.values()) == 200
+    assert len(cases) == 640 and sum(c['beta'] for c in cases.values()) == 320
+    assert sum(c['mode'].startswith('key-') for c in cases.values()) == 208
     changes, resumed = Counter(), 0
     for version, field in [('old','before'),('new','expected')]:
         assert set(actual[version]) == set(CASES['BASE']['TAGS'])
@@ -55,6 +55,8 @@ def main():
                         # The old reader acknowledged the entire compaction
                         # prefix before seeing the four function events.
                         position = case['last'] - 5
+                    if version == 'old' and kind == 'lookup' and key.startswith('review/empty-approval/'):
+                        position = 3  # Both approval events were already acknowledged.
                     # Reject a conflicting event before a GET if the stream
                     # itself proves the conflict. Do not advance the prefix.
                     if version == 'new' and kind == 'lookup' and key.startswith((
@@ -75,11 +77,11 @@ def main():
                             resumed += 1
                     assert results[key] == expected, (version, tag, mode, key, results[key], expected)
                     totals[state] += 1
-        assert totals == (Counter(both=1440, plain=160, tool=4230, rejected=320, **{'sdk-error':10})
-                          if version=='old' else Counter(both=240, plain=160, tool=1800, rejected=3960))
-    assert changes == {('both','rejected'):1200, ('tool','rejected'):2430, ('sdk-error','rejected'):10}
+        assert totals == (Counter(both=1440, plain=160, tool=4350, answer=120, rejected=320, **{'sdk-error':10})
+                          if version=='old' else Counter(both=240, plain=160, tool=1800, rejected=4200))
+    assert changes == {('both','rejected'):1200, ('tool','rejected'):2550, ('answer','rejected'):120, ('sdk-error','rejected'):10}
     assert resumed == 80
-    print('Dispatch: 6160 paired SDK cases, 3630 unsafe yields and 10 SDK errors fixed, 80 resumes, 1270 regressions.')
+    print('Dispatch: 6400 paired SDK cases, 3870 unsafe yields and 10 SDK errors fixed, 80 resumes, 1270 regressions.')
 
 
 if __name__ == '__main__':

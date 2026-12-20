@@ -3312,6 +3312,16 @@ test('output tags and client receipts are checked before delivery', () => {
   }
   const prior = {...result,call_id:'prior'};
   assert.deepEqual(responseClientCalls(view(prior,call), {request:supplied}), [call]);
+  const action = {type:'computer_call', id:'c', pending_safety_checks:[], status:'completed'};
+  for (const call_id of ['', 'bad id', 'bad\n', 'x'.repeat(129)]) {
+    assert.throws(() => responseClientCalls(view(call,{...action,call_id})), /computer call ID/);
+  }
+  assert.deepEqual(responseClientCalls(view(call,{...action,call_id:'a'.repeat(128)})), [call]);
+  for (const row of [{...result,call_id:''}, {...result,type:'custom_tool_call_output',call_id:''},
+    {...approval,request_id:'',approval_request_id:''}]) {
+    assert.throws(() => responseStructuredText(view(row,...response.output), {request}), ResponseStreamProtocolError);
+  }
+  assert.equal(responseStructuredText(view(result,...response.output), {request}), '{"n":7}');
   assert.deepEqual(responseClientCalls(view({type:'reasoning'},call)), [call]);
   for (const item of [{type:'reasoning', id:5}, {type:'reasoning', summary:'bad'},
     {type:'reasoning', content:[{}]}, {type:'message', content:5}, {type:'message', role:'user'},

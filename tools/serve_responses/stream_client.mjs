@@ -314,13 +314,21 @@ function checkContext(resource, id, context, snapshot = false) {
           compacted = true;
         }
         if (clientResults.includes(item.type)) {
-          const key = item.type === 'mcp_approval_response' ? item.approval_request_id : item.call_id;
+          const field = item.type === 'mcp_approval_response' ? 'approval_request_id' : 'call_id';
+          const key = item[field];
+          // A projected function result may omit its owner, never empty it.
+          if (Object.hasOwn(item, field) && !clientKey(item.type, key)) {
+            throw new ResponseStreamProtocolError('Invalid client result ID', id);
+          }
           if (results.has(key)) throw new ResponseStreamProtocolError('Duplicate client result', id);
           results.add(key);
         }
       }
       if (checkItems && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
+        if (item.type === 'computer_call' && !clientKey(item.type, key)) {
+          throw new ResponseStreamProtocolError('Invalid computer call ID', id);
+        }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
         outstanding.add(key);
       }
@@ -1589,6 +1597,13 @@ const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actio
 const dispatchTypes = [...callTypes, ...snapshotTypes];
 const clientResults = ['function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
   'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output'];
+
+function clientKey(type, key) {
+  if (type === 'computer_call' || type === 'computer_call_output') {
+    return shortText(key, 128) && !/[^a-zA-Z0-9_-]/.test(key);
+  }
+  return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
+}
 
 // Calls and messages have dedicated, projection-aware validators. Use the
 // published output union for the remaining tags, never the history union.

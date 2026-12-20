@@ -405,12 +405,19 @@ def _check_context(resource, response_id, expected, *, snapshot=False):
                         raise ResponseStreamProtocolError('Invalid completed compaction', response_id)
                     compacted = True
                 if kind in _CLIENT_RESULTS:
-                    key = view.get('approval_request_id' if kind == 'mcp_approval_response' else 'call_id')
+                    field = 'approval_request_id' if kind == 'mcp_approval_response' else 'call_id'
+                    key = view.get(field)
+                    # A projected function result may omit its owner. A supplied
+                    # owner must identify the action that received the result.
+                    if field in view and not _client_key(kind, key):
+                        raise ResponseStreamProtocolError('Invalid client result ID', response_id)
                     if key in results:
                         raise ResponseStreamProtocolError('Duplicate client result', response_id)
                     results.add(key)
             if check_items and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
+                if kind == 'computer_call' and not _client_key(kind, call):
+                    raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
@@ -1750,6 +1757,12 @@ _SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
 _CLIENT_RESULTS = ('function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
                    'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output')
+
+
+def _client_key(kind, key):
+    if kind in ('computer_call', 'computer_call_output'):
+        return isinstance(key, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', key) is not None
+    return _short_text(key, 1024 if kind == 'mcp_approval_response' else 256)
 
 
 def _other_output(item, rid):

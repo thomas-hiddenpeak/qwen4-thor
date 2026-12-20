@@ -162,6 +162,25 @@ def cases():
                 terminal['output'].insert(0, final)
         allowed = label in ('seal-ok','unchanged')
         add('review/'+label, body, flow, 'tool' if allowed else 'rejected', 'tool')
+    for label, item in [
+            ('empty-action', dict(type='computer_call', id='c', call_id='', pending_safety_checks=[],
+                                  status='completed')),
+            ('empty-approval', dict(type='mcp_approval_response', id='a', approval_request_id='',
+                                    request_id='', approve=True))]:
+        body, flow = BASE['tool']('function')
+        if label == 'empty-approval':
+            # The complete answer is readable on its own. No pending call
+            # is needed to make an explicitly empty result key invalid.
+            flow[2:-1] = deepcopy(message)
+            flow[-1]['response']['output'] = [item, message[-1]['item']]
+            index = 0
+        else:
+            flow[-1]['response']['output'].append(item)
+            index = 1
+        position = 2 if index == 0 else len(flow)-1
+        flow[position:position] = [dict(type='response.output_item.'+step, output_index=index, item=item)
+                                   for step in ('added','done')]
+        add('review/'+label, body, flow, 'rejected', 'tool' if index else 'answer')
     for name, row in cases.items():
         if name.startswith('review/reasoning/') and row['mode'] not in ('get','key-json'):
             row['before'] = 'rejected'
