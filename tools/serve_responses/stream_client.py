@@ -151,47 +151,19 @@ def _tool_digest(value, rid):
 
 
 def _tool_pin(request, rid, history, proposals):
-    # Only retain a hash. Never put credentials, schemas or media on a cursor.
-    # A change to the reader mode could suppress event reconciliation even
-    # with the same tools. Bind the options that select those checks too.
-    keys = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-            'previous_response_id', 'conversation', 'agent', 'session',
-            'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs',
-            'include', 'prompt_cache_options')
-    values = {key: request[key] for key in keys if request.get(key) is not None}
-    inputs = _tool_inputs(request.get('input'), history, rid)
-    if inputs is not None:
-        values['has_input'] = True
-    if isinstance(inputs, (list, tuple)):
-        sources = []
-        for index, item in enumerate(inputs):
-            kind = _field(item, 'type')
-            caller = _field(item, 'caller')
-            if _field(caller, 'type') == 'program' and kind not in ('shell_call', 'shell_call_output'):
-                sources.append(('caller', _field(caller, 'caller_id')))
-            if kind == 'shell_call':
-                sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
-                                _field(item, 'caller'), _field(item, 'environment'), _field(item, 'action')))
-            elif kind == 'shell_call_output':
-                sources.append((kind, _field(item, 'id'), _field(item, 'call_id'), _field(item, 'status'),
-                                _field(item, 'caller'), _field(item, 'max_output_length'), _field(item, 'output')))
-            elif kind == 'local_shell_call_output' and _field(item, 'call_id') is None:
-                sources.append((kind, _field(item, 'id')))
-            elif kind in _PROGRAM_TYPES:
-                # Program results may include complete video frames.
-                sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
-            elif kind == 'mcp_call':
-                sources.append((kind, _field(item, 'id'), _field(item, 'status'),
-                                _field(item, 'approval_request_id'), _field(item, 'call_id')))
-            elif (_opaque_tools(item, index) or kind in
-                  (*_SEARCH_TYPES, 'additional_tools', 'mcp_list_tools', 'mcp_approval_request',
-                   'mcp_approval_response', 'compaction')):
-                sources.append(item)
-            elif isinstance(_field(item, 'call_id'), str):
-                # Other tools share the call ID namespace.
-                sources.append((kind, _field(item, 'id'), _field(item, 'call_id')))
-        if sources:
-            values['history'] = sources
+    # Bind the submitted JSON, including nulls and options absent from the
+    # response (e.g. seed). _posted already merged the Python SDK wrapper.
+    # Keep local evidence separate from the body. Only the digest survives.
+    body = dict(request)
+    body.pop('extra_body', None)
+    for key in (*_GENERATION_SETTINGS, 'seed', 'top_logprobs', 'max_tool_calls', 'request_timeout_ms'):
+        value = body.get(key)
+        # Node serializes integral generation values such as 0.0 as 0.
+        if type(value) is float and value.is_integer():
+            body[key] = int(value)
+    values = {'request': body} if body else {}
+    if history is not None:
+        values['history'] = history
     if proposals is not None:
         values['proposals'] = proposals
     return _tool_digest(values, rid)
@@ -212,7 +184,7 @@ def _tool_policy(request, rid, cursor, history, proposals):
     if cursor is not None:
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
-            raise ResponseStreamProtocolError('Request tool settings changed or reader mode changed on resume', rid)
+            raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, pin=pin)
 
@@ -6758,6 +6730,9 @@ def _resume(request, cursor, multi_agent, include, tool_history, approvals):
     options, checks = _retrieval(request, rid, multi_agent, include, tool_history, approvals)
     if cursor.terminal or checks['request'].get('stream') is not True:
         raise ResponseStreamProtocolError('Expected an unfinished streaming Response', rid)
+    # Check local bindings before GET, then recheck on stream entry.
+    _request_context(checks['request'], rid, cursor, checks['tool_history'],
+                     checks['mcp_approval_requests'])
     options['stream'] = True
     if cursor.sequence_number is not None:
         options['starting_after'] = cursor.sequence_number

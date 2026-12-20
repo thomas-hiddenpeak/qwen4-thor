@@ -362,7 +362,7 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 
 #### Node 读取压缩窗口
 
-从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `5bad7f73ba83` 取
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `49cd3d552bcc` 取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
 `.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。

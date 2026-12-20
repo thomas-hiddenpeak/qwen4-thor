@@ -109,43 +109,10 @@ function toolDigest(value, id) {
 }
 
 function toolPin(request, id, history, proposals) {
-  // Only retain a hash. Never put credentials, schemas or media on a cursor.
-  const values = {};
-  // Changing the reader mode could suppress event reconciliation on resume.
-  for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-    'previous_response_id', 'conversation', 'agent', 'session',
-    'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs', 'include', 'prompt_cache_options']) {
-    if (request[key] != null) values[key] = request[key];
-  }
-  const input = toolInputs(request.input, history, id);
-  if (input != null) values.has_input = true;
-  if (Array.isArray(input)) {
-    const sources = [];
-    for (const [index, item] of input.entries()) {
-      if (item?.caller?.type === 'program' && !['shell_call','shell_call_output'].includes(item.type)) {
-        sources.push(['caller', item.caller.caller_id]);
-      }
-      if (item?.type === 'shell_call') {
-        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.environment, item.action]);
-      } else if (item?.type === 'shell_call_output') {
-        sources.push([item.type, item.id, item.call_id, item.status, item.caller, item.max_output_length, item.output]);
-      } else if (item?.type === 'local_shell_call_output' && item.call_id == null) {
-        sources.push([item.type, item.id]);
-      } else if (programTypes.includes(item?.type)) {
-        // Program results may include complete video frames.
-        sources.push([item.type, item.id, item.call_id]);
-      } else if (item?.type === 'mcp_call') {
-        sources.push([item.type, item.id, item.status, item.approval_request_id, item.call_id]);
-      } else if (opaqueTools(item, index) || [...searchTypes, 'additional_tools', 'mcp_list_tools',
-        'mcp_approval_request', 'mcp_approval_response', 'compaction'].includes(item?.type)) {
-        sources.push(item);
-      } else if (typeof item?.call_id === 'string') {
-        // Other tools share the call ID namespace.
-        sources.push([item.type, item.id, item.call_id]);
-      }
-    }
-    if (sources.length) values.history = sources;
-  }
+  // Bind the submitted JSON, including nulls and options absent from the
+  // response (e.g. seed). Only the digest survives on the cursor.
+  const values = Object.keys(request).length ? { request } : {};
+  if (history != null) values.history = history;
   if (proposals != null) values.proposals = proposals;
   return toolDigest(values, id);
 }
@@ -163,7 +130,7 @@ function toolPolicy(request, id, cursor, history, proposals) {
   if (cursor) {
     pin = toolPin(request, id, history, proposals);
     if (cursor._toolPin != null && pin !== cursor._toolPin) {
-      throw new ResponseStreamProtocolError('Request tool settings changed or reader mode changed on resume', id);
+      throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
   }
   return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin };
@@ -6152,6 +6119,8 @@ export async function resumeStoredResponse(client, request, params = {}) {
   if (cursor.terminal || checks.request.stream !== true) {
     throw new ResponseStreamProtocolError('Expected an unfinished streaming Response', responseId);
   }
+  // Reject a changed request before GET as well as on stream entry.
+  requestContext(checks.request, responseId, cursor, checks.toolHistory, checks.mcpApprovalRequests);
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
