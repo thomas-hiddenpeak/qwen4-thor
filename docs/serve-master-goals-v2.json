@@ -38872,6 +38872,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_single_attempt_direct_results": {
+          "level": 1,
+          "issue": 1085,
+          "verification": "evidence/serve-single-result-guide-20261221/change-validation.json",
+          "evidence": "evidence/serve-single-result-guide-20261221/README.md",
+          "source_base": "4514dd90da9aac2accdaf074be15ccb6543470d1",
+          "guide": "evidence/serve-single-result-guide-20261221/guide.csv",
+          "imports": "evidence/serve-single-result-guide-20261221/imports.json",
+          "historical_method_sdk_rows": 120,
+          "preserved_prior_columns": 25,
+          "sdk_versions": 6,
+          "first_send_method_sdk_rows": 66,
+          "send_and_check_once": 62,
+          "protect_first_send_then_read_pending": 4,
+          "historical_direct_checks": 594,
+          "new_result_receipts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_conversation_page_recovery": {
           "level": 1,
           "issue": 1043,

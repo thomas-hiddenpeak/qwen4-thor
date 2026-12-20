@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import sys
+from typing import NamedTuple
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -120,6 +121,102 @@ def with_reads(rows, tables):
     return rows
 
 
+class DirectResult(NamedTuple):
+    stage: str
+    module: str
+    reader: str
+    accepted: str
+    rejected: str
+    lost: str
+    success: str | int = 'accepted'
+
+
+# Pin one good, one damaged and one lost reply in each recorded SDK mode.
+# Never use the count of all samples: some deliberately use old clients.
+AUDIO = 'serve-audio-results-20261221'
+BATCH = 'serve-batch-results-wire-20261221'
+WINDOW = 'serve-input-count-wire-20261220'
+WRITE = 'serve_responses/write_client'
+DIRECT = {
+    '/v1/audio/speech': DirectResult(AUDIO, 'serve_audio/client', 'create_speech',
+        'speech/wire', 'speech/partial', 'speech/0'),
+    '/v1/audio/transcriptions': DirectResult(AUDIO, 'serve_audio/client', 'create_transcription',
+        'transcriptions/json', 'transcriptions/cut', 'transcriptions/0'),
+    '/v1/audio/translations': DirectResult(AUDIO, 'serve_audio/client', 'create_translation',
+        'translations/text', 'translations/srt-cut', 'translations/0'),
+    '/v1/completions': DirectResult('serve-completions-result-20261221',
+        'serve_completions/client', 'create_completion', 'batch-json', 'short', 'status-0'),
+    '/v1/decisions': DirectResult('serve-decision-results-20261221', WRITE, 'create_decision',
+        'project', 'tie-later-original', 'disconnect'),
+    '/v1/embeddings': DirectResult(BATCH, WRITE, 'create_embeddings', 'embeddings/default/original',
+        'embeddings/default/short-batch', 'embeddings/default/disconnect'),
+    '/v1/moderations': DirectResult(BATCH, WRITE, 'create_moderation', 'moderations/text/original',
+        'moderations/text/short-batch', 'moderations/text/disconnect'),
+}
+for selection, suffix in (('standard', ''), ('beta', '?beta=true')):
+    for action, module, reader, success in (
+            ('input_tokens', WRITE, 'count_response_input_tokens', 68),
+            ('compact', 'serve_responses/compact_client', 'compact_window', 'window')):
+        prefix = f'{selection}/{action}/'
+        DIRECT['/v1/responses/' + action + suffix] = DirectResult(
+            WINDOW, module, reader, prefix+'original', prefix+'partial', prefix+'disconnect', success)
+
+
+def direct_first_send(spec, language):
+    if language == 'python':
+        function = f'tools/{spec.module}.py:{spec.reader}'
+        return f'{function} {function}_async'
+    if spec.reader == 'compact_window':
+        # The reader must receive the pending APIPromise, not a parsed value.
+        return ('tools/serve_responses/write_client.mjs:singleWriteClient '
+                'tools/serve_responses/stream_client.mjs:readCompactWindow')
+    first, *rest = spec.reader.split('_')
+    method = first + ''.join(word.capitalize() for word in rest)
+    return f'tools/{spec.module}.mjs:{method}'
+
+
+def direct_checks(row, spec, capture):
+    language, version = row['sdk'].split('-')
+    entries = ('sync', 'async_') if language == 'python' else ('node',)
+    require(capture.get('version') == version and set(capture) == {'version', *entries},
+            'Direct result SDK or modes changed')
+    path, _, selector = row['target'].partition('?')
+    require(selector in ('', 'beta=true'), 'Unexpected SDK selector')
+    query = [['beta', 'true']] if selector else []
+    trace = [['POST', '/gateway'+path, query, '0', None]]
+    cases = ((spec.accepted, spec.success), (spec.rejected, 'reject'), (spec.lost, 'lost'))
+    checked = 0
+    for entry in entries:
+        for auth in (('key',) if version == '2.8.1' else ('key', 'workload')):
+            for name, expected in cases:
+                item = capture[entry].get(auth+'/'+name)
+                require(item == dict(trace=trace, outcome=expected)
+                        and type(item['outcome']) is type(expected),
+                        f'Direct result mismatch for {row["sdk"]} {entry} {row["target"]} {auth}/{name}')
+                checked += 1
+    return checked
+
+
+def with_direct_results(rows, records):
+    require(set(DIRECT) == set(COMPUTE), 'Missing direct result rule')
+    for row in rows:
+        row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')
+        spec = DIRECT.get(row['target'])
+        if spec is None:
+            continue
+        require(row['method'] == 'POST' and row['next_step'] == 'no_result_receipt'
+                and row['original_result_receipt'] == row['automatic_retry'] == 'no',
+                'Direct checks cannot authorize retries or confirm a lost result')
+        capture = records.get(spec.stage, {}).get(row['sdk'], {})
+        language = row['sdk'].split('-')[0]
+        pending = language == 'node' and spec.reader == 'compact_window'
+        row.update(direct_first_send=direct_first_send(spec, language),
+                   direct_phase='protect_first_send_then_read_pending' if pending else 'send_and_check_once',
+                   direct_source=spec.stage, direct_delivery='source_checkout',
+                   direct_checks=direct_checks(row, spec, capture))
+    return rows
+
+
 def build():
     catalogue = sdk.build()
     require((sdk.EVIDENCE / sdk.recovery.CURRENT_TABLE / 'sdk.csv').read_bytes() == catalogue.encode(),
@@ -128,7 +225,10 @@ def build():
     verify_packages(inputs['reference']['publication'],
                     bound_record(sdk.EVIDENCE, files.STAGE, 'readback.json'))
     rows = list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions']))
-    return with_reads(rows, {stage: read_pairs(stage) for stage in (CANCEL_READ, OTHER_READ)})
+    rows = with_reads(rows, {stage: read_pairs(stage) for stage in (CANCEL_READ, OTHER_READ)})
+    records = {stage: bound_record(sdk.EVIDENCE, stage, 'observed.json.gz')
+               for stage in sorted({spec.stage for spec in DIRECT.values()})}
+    return with_direct_results(rows, records)
 
 
 def select(rows, *, method=None, path=None, sdk=None):
