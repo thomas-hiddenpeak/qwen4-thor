@@ -299,6 +299,8 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 已保存任务 ID 时，优先按 ID 查询，不需要创建回执键。使用同一客户、同一入口和首次提交的
 `original`。一次调用只读一次任务。对有结果文件的 `completed`、`cancelled` 或 `expired`，
 再按成功文件、错误文件的顺序各读一次元数据。没有对应 ID 时跳过。不会下载文件内容或自动轮询。
+原请求期限是 3600 至 2592000 之间的整数秒，Python 从 `3600.0` 或 `3.6e3` 读出的整数值也能核对。
+请保留可信的原始请求。已被浮点解码器舍入的数值不能用来证明原始写法。
 
 ```python
 from tools.serve_responses.write_client import read_batch_snapshot, read_batch_snapshot_async

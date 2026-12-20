@@ -68,6 +68,12 @@ def scenarios():
     negative('wrong-input')['request']['input_file_id'] = 'file_other'
     negative('wrong-metadata',base='native')['request']['metadata']['fixture'] = 'wrong'
     negative('wrong-expiry',1,base='native')['request'].pop('output_expires_after')
+    for key in ('native','custom-ttl'):
+        item = rows['integral-'+key] = deepcopy(rows[key])
+        item['request']['output_expires_after']['seconds'] = 3600.0
+    for key,value in [('low',3599.0),('high',2592001.0),('bool',True),('fraction',3600.1)]:
+        item = negative('invalid-ttl-'+key,-1,base='native')
+        item['request']['output_expires_after']['seconds'] = value
     for step in range(3):
         def change(label):
             return negative(f'{step}/{label}',step)['replies'][step]

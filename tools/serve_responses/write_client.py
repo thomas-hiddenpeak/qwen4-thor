@@ -97,6 +97,13 @@ def _batch_count(value, maximum=(1 << 53) - 1):
     return type(value) is int and 0 <= value <= maximum
 
 
+def _request_integer(value, minimum, maximum):
+    # An original JSON number such as 3.0 can arrive as a Python float.
+    # Only the caller's creation body uses this check. Decode replies exactly.
+    return ((type(value) is int or type(value) is float and value.is_integer())
+            and minimum <= value <= maximum)
+
+
 def _batch_text(value, maximum):
     return isinstance(value, str) and len(value) <= maximum and not re.search(r'[\ud800-\udfff]', value)
 
@@ -140,8 +147,7 @@ def _batch_request(request):
     if 'output_expires_after' in body:
         expiry = body['output_expires_after']
         if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
-                or expiry['anchor'] != 'created_at' or not _batch_count(expiry['seconds'], 2592000)
-                or expiry['seconds'] < 3600):
+                or expiry['anchor'] != 'created_at' or not _request_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Batch file expiry')
         body['output_expires_after'] = dict(expiry)
     return body
@@ -317,13 +323,6 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     return _batch_receipt(_read_object(result), options['body'])
 
 
-def _upload_integer(value, minimum, maximum):
-    # An original JSON number such as 3.0 can arrive as a Python float.
-    # Only the caller's creation body uses this check. Decode replies exactly.
-    return ((type(value) is int or type(value) is float and value.is_integer())
-            and minimum <= value <= maximum)
-
-
 def _upload_lookup(request, key, upload_id, capabilities):
     service = capabilities.get('uploads') if isinstance(capabilities, dict) else None
     info = service.get('creation_receipt') if isinstance(service, dict) else None
@@ -347,7 +346,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     purpose = body.get('purpose')
     if (body.keys() - {'bytes', 'filename', 'mime_type', 'purpose', 'expires_after'}
             or purpose not in ('assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals')
-            or not _upload_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
+            or not _request_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
             or not _upload_text(body.get('filename'), 1024)
             or not _upload_text(body.get('mime_type'), 255)
             or purpose in ('batch', 'fine-tune') and not body['filename'].endswith('.jsonl')):
@@ -355,7 +354,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     if 'expires_after' in body:
         expiry = body['expires_after']
         if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
-                or expiry['anchor'] != 'created_at' or not _upload_integer(expiry['seconds'], 3600, 2592000)):
+                or expiry['anchor'] != 'created_at' or not _request_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Upload file expiry')
         body['expires_after'] = dict(expiry)
     # Keep the lookup marker in JSON so a proxy cannot drop it with the query.

@@ -631,6 +631,20 @@ class BatchSnapshot(unittest.IsolatedAsyncioTestCase):
 
 
 class BatchLookup(unittest.IsolatedAsyncioTestCase):
+    async def test_original_ttl_accepts_integer_numbers_without_rewriting(self):
+        for raw in ('3600.0','3.6e3','2592000.0'):
+            expires = dict(anchor='created_at',seconds=json.loads(raw))
+            body = dict(self.request,output_expires_after=expires)
+            for sync in (True,False):
+                post = (Mock if sync else AsyncMock)(return_value=response(self.initial))
+                source, _ = client(post=post)
+                fn = recover_batch_write if sync else recover_batch_write_async
+                task = fn(source,body,key='job',capabilities=self.caps)
+                self.assertEqual(task if sync else await task,self.initial)
+                sent = post.call_args.kwargs['body']['output_expires_after']['seconds']
+                self.assertIs(type(sent),float)
+                self.assertEqual(sent,expires['seconds'])
+
     def setUp(self):
         self.info = dict(header='Idempotency-Key', lookup_field='q4t_replay_only',
                          lookup_value=True, retention_seconds=86400, replay='current_resource',

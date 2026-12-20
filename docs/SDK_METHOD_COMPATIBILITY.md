@@ -906,7 +906,7 @@ const page = await recoverStoredWrite(client, target, body, {
 
 ### 按操作选择恢复方式
 
-[已知 Batch ID](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)时使用同版源码按 ID 读取。任务未完成时保留 ID，失败时查诊断。有结果的终态再核对文件元数据。Python 同步、异步和 Node 共 [730 组离线 SDK 对照](evidence/serve-batch-snapshot-20261221/README.md)，其中 80 组继续核对到结果行。文件内容需调用方另行取得。
+[已知 Batch ID](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)时使用同版源码按 ID 读取。任务未完成时保留 ID，失败时查诊断。有结果的终态再核对文件元数据。Python 同步、异步和 Node 共 [790 组离线 SDK 对照](evidence/serve-batch-snapshot-20261221/README.md)，其中 90 组继续核对到结果行。文件内容需调用方另行取得。
 
 [Batch 文件核对](SERVE_ACCESS.md#按原输入核对-batch-结果文件)只需同版源码。Python 与 Node 都在完整核对后返回逐行位置、摘要、HTTP 和 Responses 状态，支持分块读取。独立 Chat 和 Responses 包不含此功能。[业务样本与反例](evidence/serve-batch-result-index-20261221/README.md)包括取消、失败和回退。
 

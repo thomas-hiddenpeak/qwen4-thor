@@ -35,7 +35,8 @@ def collect(plan, work, cases):
 
 
 def verify(observations, cases):
-    assert len(cases)==73 and set(observations)==VERSIONS
+    assert len(cases)==79 and set(observations)==VERSIONS
+    baseline = read(HERE/'initial.json.gz')
     previous = read(INDEX/'observations.json.gz')['python']
     counts = Counter()
     gets = paths = 0
@@ -54,10 +55,16 @@ def verify(observations, cases):
                     expected['index'] = previous[test['index']][0]
                     paths += 1
                 assert row==expected,(name,mode,case)
+                if case.startswith(('integral-','invalid-ttl-')):
+                    prior = baseline[name][mode][case]
+                    if runtime=='python' and case.startswith('integral-'):
+                        assert prior==dict(outcome='reject',paths=[])
+                    else:
+                        assert prior==row
                 counts[row['outcome']] += 1
                 gets += len(row['paths'])
-    assert gets==1450 and paths==80
-    assert counts==dict(accept=130,reject=420,lost=30,**{k:30 for k in ('307','401','404','429','503')})
+    assert gets==1500 and paths==90
+    assert counts==dict(accept=150,reject=460,lost=30,**{k:30 for k in ('307','401','404','429','503')})
     print(f'Batch snapshots: {sum(counts.values())} checked, {gets} GETs, {paths} indexed, {dict(counts)}')
 
 

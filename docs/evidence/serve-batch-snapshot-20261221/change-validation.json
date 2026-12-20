@@ -3,8 +3,8 @@
   "scope": "Single bounded reads for Batch and result metadata via six SDK versions, joined to existing result cases. No server changes or live transport.",
   "inputs": {
     "docs/APPLICATION_SERVICE.md": "3fb0a59b5e8c92a37476b2e82a82f854d043ef03f95736ce4e8cd810b8b1d43a",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "0510278a0c6056ef0755b6438a097766a31b7529d494ba98df7788eb73be7742",
-    "docs/SERVE_ACCESS.md": "9bb73822a042f155bf9280cf5c9520cc998181e7a7f91777a4c27924d999aa3b",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "a65c69e2bbd698a4a8d91e6e83e1a07bcae47684dc40c2edca8b62476abb5eca",
+    "docs/SERVE_ACCESS.md": "93985462e75fa1051cb8cf189780d85fdad876b421ebfdb4fa2122485eadcb4c",
     "docs/evidence/serve-batch-business-20261111/cancel-create.wire": "9f91f03dfd309b05ea8e527bd177875cd50ba2723d4ac3b704dd70d59819246b",
     "docs/evidence/serve-batch-business-20261111/cancel-input.jsonl": "9c12bd118e8c54bcc6b92bbd52ed578b1dfde71fa3858e5a6dd5c273ec71422b",
     "docs/evidence/serve-batch-business-20261111/cancel-output.wire": "9a1368bf2831f7b782d8222848f8ade4d2648cdb6ab197a2e6f1c14118297e3c",
@@ -31,6 +31,7 @@
     "docs/evidence/serve-batch-result-index-20261221/cases.py": "6192d9d066b22c0c5830d499b4e2bd8fbd24a71da50823ccdc43efa2f3669ad4",
     "docs/evidence/serve-batch-result-index-20261221/observations.json.gz": "623087c8be0311871966b38677d4ce59d145392c4089b5142fed4ee8dd6383ce",
     "docs/evidence/serve-batch-result-index-20261221/types.mts": "c128bdf907f33b080445ffecc10e1a7fd7717f6fe590c6c48821d80ec1b0c488",
+    "docs/evidence/serve-batch-write-recovery-20261217/wire.json.gz": "e45fafa7dbb9c6fdfd1d7ca4230b2e2d040d6c1182671291935d8527c5107041",
     "docs/evidence/serve-embeddings-business-20261111/batch-output.wire": "71294206603d9a8eae3af1176f4b65b8346c32567f76380513326cd0bfe5dcac",
     "docs/evidence/serve-embeddings-business-20261111/batch-poll-3.wire": "ae4887039663e4d70bff93d0d1bab4b639bea199897976603e2d9c08a6bfb8ed",
     "docs/evidence/serve-embeddings-business-20261111/cancel-error.wire": "18ade85af319200c3d51350365ad2fb3c5ca9f12e8d1b2dbe9100f3c2462b892",
@@ -40,6 +41,10 @@
     "docs/evidence/serve-moderations-business-20261111/batch-output.wire": "b3a6369a711222d6031ca7a12d2a7f3f509d652e7d0332e16ec1681740cea340",
     "docs/evidence/serve-moderations-business-20261111/batch-poll-79.wire": "39e066146fba05cf1ba8671a74051ffde21884443cf98f73371a9a7f5e559e3e",
     "docs/evidence/serve-program-batch-20261220/https.json.gz": "2c52a1db48b47760a3d7c1eae8b63e45a2c3ccce1c352012df0367aac63eed7a",
+    "docs/evidence/serve-sdk-batch-receipts-20261218/cases.py": "ecb7b6c1b0a2d62700d9140c568fc8efe126361638dfb51305639a92d494aca7",
+    "docs/evidence/serve-sdk-batch-receipts-20261218/pages.json.gz": "31bc5ae929340ef7e1b5a12d78c415ebd4fc03cd19fee4474df317ae5eb27477",
+    "docs/evidence/serve-sdk-batch-receipts-20261218/python_probe.py": "a6d2465d82bff6d7de40fd080125ff6b26569ff4c55a4ba258d1e086831b987e",
+    "docs/evidence/serve-sdk-batch-receipts-20261218/results.json.gz": "1fb957ee5c3b86239e19498639ad5074c12d61a6ae5c8423fda2abfe07df4cd6",
     "docs/evidence/serve-sdk-batch-receipts-20261218/types.mts": "90e42469d058c9ada17b4f4810f2bc9034bf9e8a4adac820c866839c5dd41f8e",
     "include/q4t/server/batch_input.h": "389c1db76ded317d26cad1f30c749cf2dcaf19b081ca030169454bf651f7093d",
     "include/q4t/server/binary_store.h": "4af31fef3eba71bb7c63b65d5206d992289274ae43317b49ec3224b43448f513",
@@ -66,19 +71,20 @@
     "tools/serve_responses/test_batch_results.mjs": "984629692e72a0c1aabb21403f79729526919e1680beefff7b600b52cb97efa4",
     "tools/serve_responses/test_batch_results.py": "1330b6d20af9a34a54343b3b1b9a57b1d71d274f9957ceeec53b1633ab45a8cc",
     "tools/serve_responses/test_write_client.mjs": "96cc8633e2cfcc932881412ef2a4be13a5b47f1d7ba86fabc81cb38350b5f8c3",
-    "tools/serve_responses/test_write_client.py": "86f5440d671121d7b41dddedacacee15a241fc5ae80d0e148e890bc7fba1ab3a",
+    "tools/serve_responses/test_write_client.py": "398283b22dfddd1031b2b96e63ff2a4a324f5748c5544ba34e5c0ec4c1bf80ad",
     "tools/serve_responses/write_client.d.mts": "de5660eeaa01cae70c6a191696034c1b2ecc45a1cfa07e905b06ef368991fe88",
     "tools/serve_responses/write_client.mjs": "07d880054f1a8245cd4acc0e8476c3d6c394982a430b438d7ac4e31b467f794c",
-    "tools/serve_responses/write_client.py": "720f4c763b08437c50a3cd86c39e75a0c60fde4865a960a1516973c71019cd2b"
+    "tools/serve_responses/write_client.py": "27f183cbf11a12be38316b7fa70498150b95bb26725a5a79d4b262740fe5a32e"
   },
   "artifacts": {
-    "docs/evidence/serve-batch-snapshot-20261221/README.md": "5aef01b2798fc1f03fc0a24279bf8d88b4fb7f1231683ee26377561cbf039090",
+    "docs/evidence/serve-batch-snapshot-20261221/README.md": "03b72d8196ab38461b73ea513389c316b965dd0bf2aba08675a9c2f544963e5c",
+    "docs/evidence/serve-batch-snapshot-20261221/initial.json.gz": "394e44a4214ba6e9816c6bd2543a0c7403675f6107aad264a1a75008946db8cd",
     "docs/evidence/serve-batch-snapshot-20261221/node_probe.mjs": "1b914be52461ba9d19cdc9af7e7f87c7f605b53cfee36ce76338e9164672540b",
-    "docs/evidence/serve-batch-snapshot-20261221/observations.json.gz": "bf3ecc71efa610a3968a080c64fa738ee0e4f8e992a4bb34f79c4f2bc91fd082",
+    "docs/evidence/serve-batch-snapshot-20261221/observations.json.gz": "7af90e67f0841ca074c8df6c04538b378c9002f3096eecd6e4f113a0e21b13b7",
     "docs/evidence/serve-batch-snapshot-20261221/python_probe.py": "2efd514dda89390299dae927e8b2235cfd278f9a3e6b0a0c7394fb41fa52557d",
-    "docs/evidence/serve-batch-snapshot-20261221/scenarios.py": "dadda0941339146dcc57cb980da382307fbdf9e98a0b00458c07bf26887e201f",
+    "docs/evidence/serve-batch-snapshot-20261221/scenarios.py": "40f7fae3fc305bd243c97bc9aa1582a7227bb4478699cd29b2225729b466de72",
     "docs/evidence/serve-batch-snapshot-20261221/types.mts": "b2d9b7fbab24939509517925e4c4acf678c8eae4c80130fc12e9587625b72969",
-    "docs/evidence/serve-batch-snapshot-20261221/verify.py": "be8d5464a3637680b926da9fdb2ddcdd72f91b7542df7178a87c3cc78c750611"
+    "docs/evidence/serve-batch-snapshot-20261221/verify.py": "2916e2603c220bfe677d7d6e7fc76f48191e1167914ba68a545b9eaa8917d417"
   },
   "verify": "docs/evidence/serve-batch-snapshot-20261221/verify.py"
 }
