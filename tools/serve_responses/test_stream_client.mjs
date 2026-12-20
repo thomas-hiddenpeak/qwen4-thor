@@ -3,8 +3,117 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
+  inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText,
+  responseToolOutputs, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+
+test('tool outputs retain call order, typed strings and async acknowledgements', () => {
+  const request = {input:'go', tools:[{type:'function',name:'read',output_schema:{type:'integer'}},
+    {type:'namespace',name:'docs',tools:[{type:'custom',name:'read',async:true}]}]};
+  const fn = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const custom = {type:'custom_tool_call',id:'c',call_id:'two',name:'read',namespace:'docs',input:'page',async:true};
+  const resource = {id:'r',object:'response',status:'completed',output:[fn,custom]};
+  const build = (results, confirmedCallIds) => responseToolOutputs(resource, new Map(Object.entries(results)),
+    {request,responseId:'r',confirmedCallIds});
+  const one = {type:'function_call_output',call_id:'one',output:' 1.0 '};
+  const two = {type:'custom_tool_call_output',call_id:'two',output:'page'};
+  assert.deepEqual(build({two:'page',one:' 1.0 '}), [one,two]);
+  assert.deepEqual(build({one:' 1.0 '}), [one]);
+  assert.deepEqual(build({two:'page'}, ['one']), [two]);
+  for (const results of [{},{two:'page'},{one:'1', f:'x'},{one:true},{one:'1.00000000000000001'},
+    {one:'false'},{one:'{}{}'}]) assert.throws(() => build(results), ResponseStreamProtocolError);
+  for (const ids of [['one'],['two','two'],['x']]) assert.throws(() => build({one:'1'},ids), ResponseStreamProtocolError);
+  const parts = [{type:'input_image',detail:'auto',file_id:'file_1'},
+    {type:'input_file',file_id:'file_2'},{type:'input_text',text:'✓'}];
+  const [item] = build({one:parts});
+  parts[0].image_url = 'https://example.org/second';
+  assert.ok(!Object.hasOwn(item.output[0],'image_url'));
+  for (const value of [parts,[{type:'input_video_frames'}],[{type:'input_file'}],'\ud800',Array(1)]) {
+    assert.throws(() => build({one:value}), ResponseStreamProtocolError);
+  }
+  for (const change of [{id:'other'},{status:'incomplete'},{output:[]}]) {
+    assert.throws(() => responseToolOutputs({...resource,...change}, new Map([['one','1']]),
+      {request,responseId:'r'}), ResponseStreamProtocolError);
+  }
+  delete request.tools;
+  request.previous_response_id = resource.previous_response_id = 'prior';
+  assert.throws(() => build({one:'1'}), /original tool declaration/);
+});
+
+test('tool outputs bind inherited replacements to the original history', () => {
+  const fn = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const tool = {type:'function',name:'read',output_schema:{type:'integer'}};
+  const changed = {type:'additional_tools',role:'developer',tools:[{...tool,output_schema:{type:'boolean'}}]};
+  for (const key of ['conversation','previous_response_id']) {
+    const request = {input:'go',tools:[tool],[key]:'old'};
+    const resource = {id:'r',object:'response',status:'completed',output:[fn],
+      [key]:key === 'conversation' ? {id:'old'} : 'old'};
+    const build = (value,toolHistory) => responseToolOutputs(resource,new Map([['one',value]]),
+      {request,responseId:'r',toolHistory});
+    const prefix = {inherited:{[key]:'old',items:[changed]}};
+    assert.equal(build('true',prefix)[0].output,'true');
+    delete request.input;
+    request.instructions = resource.instructions = 'Read';
+    assert.equal(build('true',prefix)[0].output,'true');
+    assert.ok(!Object.hasOwn(request,'input'));
+    request.input = null;
+    assert.throws(() => build('true',prefix), ResponseStreamProtocolError);
+    request.input = 'go';
+    for (const history of [undefined,prefix,{inherited:{[key]:'other',items:[]}}]) {
+      assert.throws(() => build('1',history), ResponseStreamProtocolError);
+    }
+    prefix.inherited.items = [];
+    assert.equal(build('1',prefix)[0].output,'1');
+    request.input = [changed];
+    assert.equal(build('true')[0].output,'true');
+  }
+});
+
+test('tool outputs bind only open children from the original program', () => {
+  const request = {input:'go',tools:[{type:'programmatic_tool_calling'},
+    {type:'function',name:'read',allowed_callers:['programmatic'],output_schema:{type:'boolean'}}]};
+  const program = {type:'program',id:'p',call_id:'parent',code:'text(42)',fingerprint:'seal'};
+  const caller = {type:'program',caller_id:'parent'};
+  const child = {type:'function_call',id:'f',call_id:'c',arguments:'{}',name:'read',caller};
+  const resource = {id:'r',object:'response',status:'completed',output:[program,child]};
+  const build = value => responseToolOutputs(resource, new Map([['c', value]]), {request,responseId:'r'});
+  assert.deepEqual(build('true'), [{type:'function_call_output',call_id:'c',caller,output:'true'}]);
+  request.tools.push({type:'mcp',server_label:'read',server_url:'https://example.org',allowed_callers:['programmatic']});
+  assert.deepEqual(build('true')[0].caller,caller);
+  assert.throws(() => build('1'), ResponseStreamProtocolError);
+  resource.output.push({type:'program_output',id:'p2',call_id:'parent',result:'42',status:'completed'});
+  assert.throws(() => build('true'), ResponseStreamProtocolError);
+  request.input = [program];
+  resource.output = [child];
+  assert.throws(() => build('true'), /original program/);
+});
+
+test('tool outputs retain distinct contracts across deferred activation', () => {
+  const tool = {type:'function',name:'read',defer_loading:true,output_schema:{type:'integer'}};
+  const earlier = {type:'function',name:'read',output_schema:{type:'boolean'}};
+  const request = {input:[{type:'additional_tools',role:'developer',tools:[earlier]}],
+    tools:[{type:'tool_search'},{...tool}]};
+  const read = {type:'function_call',id:'fc_a',call_id:'c',name:'read',arguments:'{}'};
+  const search = {type:'tool_search_call',id:'ts_a',execution:'server',call_id:null,status:'completed',
+    arguments:{paths:['read']}};
+  const found = {type:'tool_search_output',id:'tso_a',execution:'server',call_id:null,status:'completed',tools:[tool]};
+  const resource = {id:'r',object:'response',status:'completed',output:[{...read,id:'before',call_id:'prior'},search,found,read]};
+  const build = (c, prior) => responseToolOutputs(resource, new Map([['c',c],['prior',prior]]), {request,responseId:'r'});
+  assert.deepEqual(build('12','true').map(row => row.output), ['true','12']);
+  assert.throws(() => build('true','true'), /differs from declaration/);
+  assert.throws(() => build('12','12'), /differs from declaration/);
+  for (const t of [earlier,tool,request.tools[1]]) t.allowed_callers = ['programmatic'];
+  request.tools.push({type:'programmatic_tool_calling'});
+  read.caller = {type:'program',caller_id:'parent'};
+  resource.output = [search,found,{type:'program',id:'p',call_id:'parent',code:'text(42)',fingerprint:'seal'},read];
+  const child = () => responseToolOutputs(resource,new Map([['c','12']]),{request,responseId:'r'});
+  assert.throws(child,/original program/);
+  request.parallel_tool_calls = false;
+  assert.equal(child()[0].output,'12');
+  request.parallel_tool_calls = true;
+  earlier.output_schema = {type:'integer'};
+  assert.equal(child()[0].output,'12');
+});
 
 function compactResponse() {
   return {id:'resp_window',object:'response.compaction',created_at:1,

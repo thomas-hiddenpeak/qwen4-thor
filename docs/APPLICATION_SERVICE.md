@@ -240,6 +240,10 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 
 ### Responses 并行工具的图像与视频结果
 
+Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)。
+用调用的 `call_id` 作键。值为工具字符串原文，或 `input_text`、`input_image`、`input_file` 组成的数组。
+独立客户端检查可见声明与内容来源，实际文件的可用性、权限和媒体解析由服务核实。
+
 同轮多个同步调用必须配齐结果。同名工具应逐条保留 `call_id`。若收到 `missing output for a tool call`，
 新版源码的 `error.param` 指向首个还未回答的同步调用。显式调用和条目引用指向本次的 `input[i]`，
 继承调用指向 `conversation` 或 `previous_response_id`。先按原记录核对每个 ID，补齐缺项后再提交。

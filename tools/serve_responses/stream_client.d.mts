@@ -150,6 +150,9 @@ export interface ResponseReadOptions {
   /** Trusted local snapshots for the tool catalog only. Never posted, never
    * treated as current MCP approval decisions. Supply each reference once. */
   toolHistory?: {
+    /** Trusted complete resolved items before this request, including an explicitly verified empty history. */
+    inherited?: ({ conversation: string; previous_response_id?: never } |
+      { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
   };
@@ -200,6 +203,26 @@ export function responseStructuredText(
 export function responseClientCalls<T extends Tagged>(
   resource: Resource & { output: readonly T[] }, options?: ResponseReadOptions,
 ): Array<T & { type: 'function_call' | 'custom_tool_call' }>;
+
+export type ResponseToolResultPart = (Exclude<CompactInputPart, { type: 'input_file' }> |
+  (Extract<CompactInputPart, { type: 'input_file' }> & { detail?: 'auto' | 'low' | 'high' })) & {
+    prompt_cache_breakpoint?: { mode: 'explicit'; ttl: '30m' | '12h' };
+  };
+export type ResponseToolOutput = ({ type: 'function_call_output' } | { type: 'custom_tool_call_output' }) & {
+  call_id: string;
+  output: string | ResponseToolResultPart[];
+  caller?: Extract<Caller, { type: 'program' }>;
+};
+
+/** Assemble new items in call order from the original request and completed
+ * response. Confirm earlier items only from verified writes for this response. */
+export function responseToolOutputs(
+  resource: Resource & { output: readonly Tagged[] },
+  results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
+  options: ResponseReadOptions & {
+    request: object; responseId: string; confirmedCallIds?: readonly string[];
+  },
+): ResponseToolOutput[];
 
 /** With request.stream set to true, keep visible messages replayable until their received text is verified. */
 export function readResponseTerminal<R extends Resource>(

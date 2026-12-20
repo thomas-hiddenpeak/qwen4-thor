@@ -2697,7 +2697,7 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                     or any(v is not None and type(v) is not bool for v in (asynchronous, deferred))):
                 raise ResponseStreamProtocolError('Invalid discovery declaration', response_id)
             if schemas is not None and family == 'function':
-                schemas[name, space] = _argument_binding(tool, response_id)
+                schemas[name, space] = (*_argument_binding(tool, response_id), _field(tool, 'output_schema'))
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
             if client_tools is not None:
@@ -3456,8 +3456,9 @@ def _opaque_tools(item, index):
     return _item_reference(item) or (index == 0 and _field(item, 'type') == 'compaction')
 
 
-def _tool_inputs(inputs, history, rid):
+def _tool_inputs(request, history, rid):
     """Apply caller-trusted, local evidence only to the tool catalog."""
+    inputs = request.get('input')
     if history is None:
         return inputs
 
@@ -3468,8 +3469,28 @@ def _tool_inputs(inputs, history, rid):
     def bounded(items):
         return isinstance(items, (list, tuple)) and len(items) <= 4096
 
-    require(isinstance(history, Mapping) and history and bounded(inputs) and
-            not history.keys() - {'referenced_items', 'sealed_prefix'})
+    require(isinstance(history, Mapping) and history and
+            not history.keys() - {'referenced_items', 'sealed_prefix', 'inherited'})
+    inherited = ()
+    if 'inherited' in history:
+        # Use a snapshot from *before* this request. An empty prefix is an
+        # explicit assertion about one particular conversation or response.
+        prior = history['inherited']
+        keys = [k for k in ('previous_response_id', 'conversation') if request.get(k) is not None]
+        require(len(keys) == 1 and isinstance(prior, Mapping) and set(prior) == {keys[0], 'items'})
+        key = keys[0]
+        target = request[key]
+        if key == 'conversation' and not isinstance(target, str):
+            target = _field(target, 'id')
+        require(isinstance(target, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', target)
+                and prior[key] == target and bounded(prior['items']))
+        inherited = prior['items']
+        require(all(not _opaque_tools(t, i) for i, t in enumerate(inherited)))
+        if 'input' not in request:
+            inputs = []
+        elif isinstance(inputs, str):
+            inputs = [dict(type='message', role='user', content=inputs)]
+    require(bounded(inputs))
     references = history.get('referenced_items', ())
     require(bounded(references))
     by_id = {}
@@ -3505,6 +3526,8 @@ def _tool_inputs(inputs, history, rid):
                 and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
         resolved = [*prefix, *resolved]
 
+    require(len(inherited) + len(resolved) <= 4096)
+    resolved = [*inherited, *resolved]
     seen = set()
     for item in resolved:
         key = _field(item, 'id')
@@ -3550,7 +3573,7 @@ class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history):
-        inputs = _tool_inputs(request.get('input'), tool_history, response_id)
+        inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners = _historical_owners(inputs)
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
@@ -3574,6 +3597,17 @@ class _Catalog:
         # replacements and opaque input items still take effect in order.
         self.loaded = {(name, space) for family, name, space, *_ in self.active
                        if family != 'mcp'}
+        # An inherited declaration can override even an eager function.
+        # Keep dispatch checks, but never infer its output schema from an echo.
+        hidden = (any(request.get(k) is not None for k in ('prompt', 'agent', 'session'))
+                  or any(request.get(k) is not None for k in ('previous_response_id', 'conversation'))
+                  and (not tool_history or 'inherited' not in tool_history)
+                  or isinstance(inputs, (tuple, list)) and any(
+                      _field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content') for t in inputs)
+                  and (not tool_history or 'sealed_prefix' not in tool_history))
+        self.result_slots = set() if hidden else self.loaded.copy()
+        self.known_prefix = not hidden
+        self.ambiguous_outputs = None
         self.loaded_mcp = {r[1] for r in self.active if r[0] == 'mcp'}
         self.execution = None
         self.program = None
@@ -3788,6 +3822,7 @@ class _Catalog:
             if key in schemas:
                 self.schemas[key] = schemas[key]
         self.loaded.update(keys)
+        self.result_slots.update(keys)
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
     def _history(self, items, rid):
@@ -3815,6 +3850,8 @@ class _Catalog:
             if _opaque_tools(item, index):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
+                self.result_slots.clear()
+                self.known_prefix = False
                 self.loaded_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
@@ -3899,8 +3936,21 @@ class _Catalog:
                         (bound is not None and (native or target is not None) and target != bound)):
                     raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
                 if allowed[pin] is not None:
-                    schemas[wanted[1:3]] = (allowed[pin], False)
+                    key = wanted[1:3]
+                    schemas[key] = (allowed[pin], False, schemas[key][2])
             for wanted, _, _ in expected:
+                # In one parallel batch search results are published before
+                # program creation, but the program uses the pre-search tools.
+                # Public item order cannot distinguish this from a later turn.
+                if (self.ambiguous_outputs is not None and self.parallel
+                        and wanted[0] == 'function' and wanted[4]):
+                    key = wanted[1:3]
+                    if key not in self.result_slots:
+                        if not self.known_prefix:
+                            self.ambiguous_outputs.add(key)
+                    elif (any(r[:3] == wanted[:3] and r[4] and r[5] == wanted[5] for r in self.active)
+                          and not _write_value_matches(self.schemas[key][2], schemas[key][2])):
+                        self.ambiguous_outputs.add(key)
                 if wanted[0] == 'mcp':
                     label = wanted[1]
                     initial = self.initial_mcp[label]
@@ -3908,6 +3958,14 @@ class _Catalog:
                         self.outgoing_mcp[label] = self.mcp[label]
                     self.mcp[label] = initial
             self._activate([r for r, _, _ in expected], schemas)
+
+    def program_outputs(self):
+        # A program seals the declarations available at its own start.
+        return {(family, name, space, asynchronous):
+                self.schemas[name, space][2] if family == 'function' else None
+                for family, name, space, _, child, asynchronous, _ in self.active
+                if family in ('function', 'custom') and child and (name, space) in self.result_slots
+                and (name, space) not in self.ambiguous_outputs}
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
@@ -4014,6 +4072,7 @@ class _Calls:
     """Bind the item, argument events and completed call by output position."""
 
     def __init__(self, catalog, permits, suffix, *, single, required, prewarm, plain, projection):
+        self.output_bindings = None
         self.projection = projection
         self.catalog = catalog
         self.plain = plain
@@ -4250,6 +4309,7 @@ class _Calls:
         ids, matched, receipts = set(), set(), set()
         directories = self.catalog.prior_directories.copy()
         parents = self.catalog.prior_programs - self.catalog.ended_programs
+        programs = {}
         call_ids = parents | self.catalog.ended_programs
         declared = {_field(t, 'call_id') for t in output
                     if _field(t, 'type') == 'program' and isinstance(_field(t, 'call_id'), str)}
@@ -4270,6 +4330,8 @@ class _Calls:
                 if call in call_ids:
                     raise ResponseStreamProtocolError('Duplicate program call', response_id)
                 parents.add(call)
+                if self.output_bindings is not None:
+                    programs[call] = self.catalog.program_outputs()
             else:
                 require_parent(call)
                 parents.remove(call)
@@ -4443,6 +4505,20 @@ class _Calls:
             if call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
             self.catalog.arguments(identity, data, response_id)
+            if self.output_bindings is not None:
+                # Capture in item order. Later search results may replace this slot.
+                kind, _, _, name, space, asynchronous, _, _ = identity
+                if parent is not None:
+                    family = 'function' if kind == 'function_call' else 'custom'
+                    key = (family, name, space, asynchronous)
+                    if key not in programs.get(parent, {}):
+                        raise ResponseStreamProtocolError('Missing original program declaration', response_id)
+                    schema = programs[parent][key]
+                elif (name, space) not in self.catalog.result_slots:
+                    raise ResponseStreamProtocolError('Missing original tool declaration', response_id)
+                else:
+                    schema = self.catalog.schemas[name, space][2] if kind == 'function_call' else None
+                self.output_bindings[call_id] = (identity, schema)
             call_ids.add(call_id)
             if row is None and (stored or self.suffix or (self.plain and not self.catalog.closed)):
                 continue
@@ -4451,6 +4527,10 @@ class _Calls:
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
+        if self.output_bindings is not None:
+            for key, (identity, _) in list(self.output_bindings.items()):
+                if identity[7] is not None and identity[7] not in parents:
+                    del self.output_bindings[key]
         # The native server commits each completed search and its result
         # together, even when a later part of the response fails.
         if self.catalog.pending:
@@ -5167,7 +5247,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
 
 
 def _read_resource(resource, request, response_id, retrieval_include, mcp_approval_requests, tool_history,
-                   *, structured_text):
+                   *, structured_text, output_bindings=None):
     if response_id is None:
         response_id = _field(resource, 'id')
     request, scores = _Probabilities.for_request(request, retrieval_include, response_id)
@@ -5179,15 +5259,15 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     messages = _ProjectedAnnotations(False)
     if scores is not None and _progress_has(resource, 'created_at') and isinstance(_field(resource, 'output'), list):
         messages = _Messages(False, scores, request.get('include'), retrieval_include)
+    calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
+                       tool_history=tool_history, projection=_tool_projection(request, retrieval_include, scores))
+    calls.output_bindings = output_bindings
+    if output_bindings is not None:
+        calls.catalog.ambiguous_outputs = set()
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=context,
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,
-                            speech=speech, calls=_calls_for(request, response_id=response_id,
-                                                            mcp_approval_requests=mcp_approval_requests,
-                                                            tool_history=tool_history,
-                                                            projection=_tool_projection(
-                                                                request, retrieval_include, scores)),
-                            messages=messages, stored=True)
+                            speech=speech, calls=calls, messages=messages, stored=True)
 
 
 def read_response_resource(resource, *, request=None, response_id=None, retrieval_include=None,
@@ -5216,6 +5296,50 @@ def response_client_calls(resource, *, request=None, response_id=None, retrieval
         raise ResponseStreamProtocolError('Missing response output', _field(resource, 'id'))
     return [item for item in output
             if _field(item, 'type') in _CALL_TYPES and not _managed_prefix(item)]
+
+
+def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),
+                          retrieval_include=None, mcp_approval_requests=None, tool_history=None):
+    """Build new input items from original declarations and results keyed by call_id.
+
+    Supply confirmed_call_ids only from a verified earlier write for this response.
+    No lookup, execution or submission is performed.
+    """
+    rid = response_id
+    if (not isinstance(request, Mapping) or not isinstance(rid, str) or not rid
+            or not isinstance(results, Mapping) or not results
+            or not isinstance(confirmed_call_ids, (list, tuple))
+            or not all(isinstance(k, str) for k in confirmed_call_ids)):
+        raise ResponseStreamProtocolError('Expected original request, response ID and tool results', rid)
+    bindings = {}
+    _read_resource(resource, request, rid, retrieval_include, mcp_approval_requests, tool_history,
+                   structured_text=False, output_bindings=bindings)
+    confirmed = set(confirmed_call_ids)
+    if (_field(resource, 'status') != 'completed' or len(confirmed) != len(confirmed_call_ids)
+            or confirmed.intersection(results) or (confirmed | set(results)) - bindings.keys()):
+        raise ResponseStreamProtocolError('Unknown, repeated or unfinished tool result', rid)
+    items = []
+    for key, (identity, schema) in bindings.items():
+        kind, _, _, _, _, asynchronous, _, parent = identity
+        if key in confirmed or asynchronous and key not in results:
+            continue
+        if key not in results:
+            raise ResponseStreamProtocolError('Missing synchronous tool result', rid)
+        tag = kind + '_output'
+        value = results[key]
+        shape = _CONVERSATION_NODES[_CONVERSATION_SHAPES[tag]]['properties']['output']
+        if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
+                or isinstance(value, list) and any(not _reference_media(part, False)
+                    for part in value if part['type'] in ('input_image', 'input_file'))):
+            raise ResponseStreamProtocolError('Invalid tool result content', rid)
+        if schema is not None and isinstance(value, str):
+            parsed = _receipt_json(value, rid, 'tool result', object)
+            _check_schema_value(parsed, schema, rid, 'Tool result differs from declaration')
+        item = dict(type=tag, call_id=key, output=deepcopy(value))
+        if parent is not None:
+            item['caller'] = dict(type='program', caller_id=parent)
+        items.append(item)
+    return items
 
 
 def _valid_sequence(value):
