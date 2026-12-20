@@ -294,6 +294,44 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 批量向量和审核结果
+
+当应用按位置把结果关联到多条输入时，用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)
+一次提交并核对整份 HTTP 200 JSON。传入原始 SDK 客户端、普通 JSON 对象和已经核实的模型 ID。
+下面两次调用彼此独立，按需选用。模型别名见下文。
+
+```python
+from tools.serve_responses.write_client import create_embeddings, create_moderation
+
+vectors = create_embeddings(client, {"model": model, "input": ["a", "b"]})
+reports = create_moderation(client, {"model": model, "input": ["a", "b"]})
+flags = [row["flagged"] for row in reports["results"]]
+```
+
+```javascript
+import {createEmbeddings, createModeration} from './tools/serve_responses/write_client.mjs';
+
+const vectors = await createEmbeddings(client, {model, input: ['a', 'b']});
+const reports = await createModeration(client, {model, input: ['a', 'b']});
+const flags = reports.results.map(row => row.flagged);
+```
+
+异步 Python 分别用 `await create_embeddings_async(...)`、`await create_moderation_async(...)`。
+返回普通字典或对象。使用模型别名时，另传实际返回的规范名，Python 用
+`expected_model=model_id`，Node 用第三个参数 `{expectedModel: modelId}`。审核可省略模型，
+省略时建议给出规范名，便于识别错误服务。向量专用模型只用于向量请求。
+
+* 向量输入 `[1, 2]` 是一条序列，`[[1], [2]]` 是两条。按下标核对项数、维度、编码、
+  有限值、归一化和用量。每条最多 8,192 个输入 token，整批最多 300,000 个。文本只能核对总量的可达范围。
+  主模型默认 2,560 维，可选 `qwen3-embedding-0.6b` 默认 1,024 维。
+  省略编码时按 SDK 习惯请求 base64 并返回数值数组。显式 `base64` 保留字符串，
+  显式 `float` 返回数组并保留负零。结果整批读入内存，调用方按可用空间控制批量。
+* 审核按下节的输入分组核对数量、13 类的适用输入、分数与标记。字符串数组按顺序与结果配对。
+  审核没有逐条 ID。若中间环节对调了相同形状的审核结果或替换了向量内容，仅靠字段无法证明归属。
+* 任一项异常均不交付部分结果。保留错误和原输入，不能把缺失审核视为准许，也不能补空向量。
+  断线后无原结果回执，自动重试、代理重发和跳转都应关闭。重算会另计用量。
+  [对照记录](evidence/serve-batch-results-wire-20261221/README.md)列出六版 SDK 和验证边界。
+
 ### 内容审核
 
 `POST /v1/moderations`及官方SDK `moderations.create()`提供原生审核：

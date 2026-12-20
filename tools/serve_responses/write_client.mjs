@@ -319,6 +319,176 @@ export async function countResponseInputTokens(client, request, {beta = false, s
   return value.input_tokens;
 }
 
+function resultModel(request, expectedModel) {
+  if (!record(request) || !Object.hasOwn(request, 'input') ||
+      (Object.hasOwn(request, 'model') && (typeof request.model !== 'string' || !request.model)) ||
+      (expectedModel !== undefined && (typeof expectedModel !== 'string' || !expectedModel))) {
+    throw new TypeError('Expected a JSON request with input and valid model IDs');
+  }
+  return expectedModel ?? request.model;
+}
+
+function embeddingPlan(body, expectedModel) {
+  const model = resultModel(body, expectedModel);
+  const native = model === 'qwen3-embedding-0.6b';
+  const width = native ? 1024 : 2560;
+  const {dimensions = width, encoding_format:encoding = 'base64', input} = body;
+  if (!body.model || !['base64', 'float'].includes(encoding) ||
+      !count(dimensions, width) || dimensions < (native ? 32 : 1)) {
+    throw new TypeError('Invalid embedding model, encoding or dimensions');
+  }
+  const inputs = typeof input === 'string' || (Array.isArray(input) && typeof input[0] === 'number')
+    ? [input] : input;
+  if (!Array.isArray(inputs) || !inputs.length || inputs.length > 2048) {
+    throw new TypeError('Expected embedding inputs');
+  }
+  let tokens;
+  if (!Array.from(inputs).every(x => typeof x === 'string' && x)) {
+    tokens = 0;
+    for (const seq of inputs) {
+      if (!Array.isArray(seq) || !seq.length || seq.length > 8192 ||
+          !Array.from(seq).every(id => count(id)) || (tokens += seq.length) > 300000) {
+        throw new TypeError('Expected text or token ID sequences');
+      }
+    }
+  }
+  return {model, size:inputs.length, dimensions, encoding, tokens};
+}
+
+function embeddingVector(encoded, size, encoding) {
+  let vector = encoded;
+  if (encoding === 'base64') {
+    if (typeof encoded !== 'string' || encoded.length !== Math.ceil(size * 4 / 3) * 4) {
+      throw new TypeError('Invalid embedding size');
+    }
+    const bytes = Buffer.from(encoded, 'base64');
+    if (bytes.length !== size * 4 || bytes.toString('base64') !== encoded) {
+      throw new TypeError('Invalid embedding encoding');
+    }
+    vector = Array.from({length:size}, (_, i) => bytes.readFloatLE(i * 4));
+  }
+  if (!Array.isArray(vector) || vector.length !== size ||
+      !vector.every(x => Number.isFinite(x) && Math.abs(x) <= 1)) {
+    throw new TypeError('Invalid embedding components');
+  }
+  const norm = vector.reduce((sum, x) => sum + x*x, 0);
+  if (Math.abs(norm - 1) >= 2e-6) throw new TypeError('Invalid embedding norm');
+  return vector;
+}
+
+const embeddingIntegers = new Set(['index', 'total_tokens', 'prompt_tokens']);
+
+/** Check a full q4t embedding result. Decode implicit base64 as the SDK does. */
+export async function createEmbeddings(client, request, {expectedModel, signal} = {}) {
+  const body = structuredClone(request);
+  const {model, size, dimensions, encoding, tokens} = embeddingPlan(body, expectedModel);
+  const decode = body.encoding_format === undefined;
+  body.encoding_format = encoding;
+  const wire = await singleWriteClient(client).post('/embeddings', {body, signal}).asResponse();
+  const value = await parseObject(wire, embeddingIntegers, exactEmbeddingNumber);
+  const {data, usage} = value;
+  if (!hasFields(value, ['object','model','usage','data']) || value.object !== 'list' ||
+      value.model !== model || !Array.isArray(data) || data.length !== size ||
+      !hasFields(usage, ['prompt_tokens','total_tokens']) ||
+      !count(usage.prompt_tokens, Math.min(300000, size * 8192)) || usage.prompt_tokens < size ||
+      usage.prompt_tokens !== usage.total_tokens || (tokens !== undefined && tokens !== usage.prompt_tokens)) {
+    throw new TypeError('Incomplete embedding result or inconsistent usage');
+  }
+  for (const [index, row] of data.entries()) {
+    if (!hasFields(row, ['object','index','embedding']) || row.object !== 'embedding' || row.index !== index) {
+      throw new TypeError('Unexpected embedding index');
+    }
+    const vector = embeddingVector(row.embedding, dimensions, encoding);
+    if (decode) row.embedding = vector;
+  }
+  return value;
+}
+
+const moderationCategories = [
+  'harassment', 'harassment/threatening', 'hate', 'hate/threatening',
+  'illicit', 'illicit/violent', 'self-harm', 'self-harm/instructions',
+  'self-harm/intent', 'sexual', 'sexual/minors', 'violence', 'violence/graphic',
+];
+const imageCategories = new Set([...moderationCategories.slice(6,10), ...moderationCategories.slice(11)]);
+
+function hasFields(value, keys) {
+  return record(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k));
+}
+
+function moderationPlan(input) {
+  if (typeof input === 'string') return {size:1, text:true, image:false};
+  if (!Array.isArray(input) || !input.length || input.length > 256) {
+    throw new TypeError('Expected moderation inputs');
+  }
+  if (input.length <= 32 && Array.from(input).every(x => typeof x === 'string')) {
+    return {size:input.length, text:true, image:false};
+  }
+  const kinds = new Set();
+  for (const part of input) {
+    if (!record(part) || !['text', 'image_url'].includes(part.type)) {
+      throw new TypeError('Expected one moderation content group');
+    }
+    if (part.type === 'text') {
+      if (!hasFields(part, ['type','text']) || typeof part.text !== 'string') {
+        throw new TypeError('Invalid moderation text part');
+      }
+    } else if (!hasFields(part, ['type','image_url']) || !hasFields(part.image_url, ['url']) ||
+        typeof part.image_url.url !== 'string' || !part.image_url.url) {
+      throw new TypeError('Invalid moderation image part');
+    }
+    kinds.add(part.type);
+  }
+  return {size:1, text:kinds.has('text'), image:kinds.has('image_url')};
+}
+
+function checkModeration(row, plan) {
+  const fields = ['categories','category_scores','category_applied_input_types'];
+  if (!hasFields(row, ['flagged', ...fields]) || !fields.every(k => hasFields(row[k], moderationCategories))) {
+    throw new TypeError('Missing moderation category');
+  }
+  let flagged = false;
+  for (const name of moderationCategories) {
+    const types = plan.text ? ['text'] : [];
+    if (plan.image && imageCategories.has(name)) types.push('image');
+    const actual = row.category_applied_input_types[name];
+    const score = row.category_scores[name];
+    if (!Array.isArray(actual) || actual.length !== types.length || actual.some((t,i) => t !== types[i]) ||
+        !Number.isFinite(score) || score < 0 || score > 1 || (!types.length && score !== 0) ||
+        row.categories[name] !== (score >= 0.5)) {
+      throw new TypeError('Inconsistent moderation category');
+    }
+    flagged ||= row.categories[name];
+  }
+  if (row.flagged !== flagged) throw new TypeError('Inconsistent moderation flag');
+}
+
+function exactEmbeddingNumber(value, source) {
+  return (value !== 0 && Math.abs(value) !== 1) || exactInteger(source);
+}
+
+// Do not let a rounded decimal cross an endpoint or the decision threshold.
+function exactScore(value, source) {
+  if (value === 0 || value === 1) return exactInteger(source);
+  if (value !== 0.5) return true;
+  return typeof source === 'string' && /^0*50*$/.test(source.split(/[eE]/)[0].replace('.', ''));
+}
+
+/** Check all q4t results before exposing a moderation decision. */
+export async function createModeration(client, request, {expectedModel, signal} = {}) {
+  const body = structuredClone(request);
+  const model = resultModel(body, expectedModel);
+  const plan = moderationPlan(body.input);
+  const wire = await singleWriteClient(client).post('/moderations', {body, signal}).asResponse();
+  const value = await parseObject(wire, integerFields, exactScore);
+  if (!hasFields(value, ['id','model','results']) || !text(value.id, 128) || !value.id ||
+      !text(value.model, Number.MAX_SAFE_INTEGER) || !value.model || (model && value.model !== model) ||
+      !Array.isArray(value.results) || value.results.length !== plan.size) {
+    throw new TypeError('Incomplete moderation result');
+  }
+  for (const row of value.results) checkModeration(row, plan);
+  return value;
+}
+
 async function readObject(client, path, headers, signal) {
   const wire = await singleRequestClient(client).get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
@@ -326,7 +496,7 @@ async function readObject(client, path, headers, signal) {
   return parseObject(wire);
 }
 
-async function parseObject(wire, exactFields = integerFields) {
+async function parseObject(wire, exactFields = integerFields, checkNumber) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
@@ -351,6 +521,7 @@ async function parseObject(wire, exactFields = integerFields) {
         fields += Object.keys(value).length;
       if (Number.isSafeInteger(value) && exactFields.has(key) &&
           !exactInteger(context?.source)) return NaN;
+      if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
       return value;
     });
   } catch (error) {

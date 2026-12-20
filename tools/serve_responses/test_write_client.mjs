@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {countResponseInputTokens, readCancellationStatus, readChatKitSessionStatus,
+import {countResponseInputTokens, createEmbeddings, createModeration,
+        readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
@@ -25,6 +26,93 @@ function fixture(overrides = {}) {
   };
   return {client, attempts};
 }
+
+test('malformed or mixed input groups are rejected before submission', async () => {
+  let calls = 0;
+  const {client} = fixture({post() { calls++; }});
+  for (const input of [[], [true], ['a',[1]], [[-1]], [null], [''], [[1],[]], Array(2)]) {
+    await assert.rejects(createEmbeddings(client, {input, model:'m'}), TypeError);
+  }
+  for (const input of [[], [1], ['ok',{type:'text'}], Array(33).fill('x'), [{}],
+                       [{type:'text'}], [{type:'image_url', image_url:'invalid'}]]) {
+    await assert.rejects(createModeration(client, {input}), TypeError);
+  }
+  assert.equal(calls, 0);
+});
+
+test('explicit floats keep signed zero and reject rounded endpoints', async () => {
+  const original = '{"object":"list","model":"m","data":[{"object":"embedding","index":0,' +
+    '"embedding":[1,-0.0]}],"usage":{"prompt_tokens":1,"total_tokens":1}}';
+  const run = raw => {
+    const {client} = fixture({post:() => ({
+      asResponse:async () => new Response(raw, {headers:{'content-type':'application/json'}}),
+    })});
+    return createEmbeddings(client, {model:'m',input:'x',dimensions:2,encoding_format:'float'});
+  };
+  for (const zero of ['-0.0','-0','-0e1']) {
+    const values = (await run(original.replace('-0.0', zero))).data[0].embedding;
+    assert.deepEqual(values, [1,-0]);
+  }
+  for (const n of ['1.0000000000000001','-1.0000000000000001','0.99999999999999999']) {
+    await assert.rejects(run(original.replace('[1,', '['+n+',')), TypeError);
+  }
+});
+
+test('text embedding usage respects both per-item and aggregate bounds', async () => {
+  for (const [n, maximum] of [[1,8192], [2,16384], [37,300000]]) {
+    const input = n === 1 ? 'x' : Array(n).fill('x');
+    const data = Array.from({length:n}, (_, index) => ({object:'embedding',index,embedding:'AACAPw=='}));
+    const run = total => {
+      const usage = {prompt_tokens:total,total_tokens:total};
+      const {client} = fixture({post:() => ({
+        asResponse:async () => Response.json({object:'list',model:'m',data,usage}),
+      })});
+      return createEmbeddings(client, {model:'m', input, dimensions:1});
+    };
+    assert.equal((await run(maximum)).data.length, n);
+    await assert.rejects(run(maximum+1), TypeError);
+  }
+});
+
+test('token IDs form one input and default encoding leaves the request unchanged', async () => {
+  const body = {model:'alias', input:[1,2], dimensions:1};
+  const data = {object:'list', model:'m', usage:{prompt_tokens:2,total_tokens:2},
+    data:[{object:'embedding',index:0,embedding:'AACAPw=='}]};
+  const signal = new AbortController().signal;
+  const {client} = fixture({post(path, opts) {
+    assert.equal(path, '/embeddings');
+    assert.equal(opts.signal, signal);
+    assert.equal(opts.body.encoding_format, 'base64');
+    return {asResponse:async () => Response.json(data)};
+  }});
+  const options = {signal, expectedModel:'m'};
+  const reply = await createEmbeddings(client, body, options);
+  assert.deepEqual(reply.data[0].embedding, [1]);
+  assert.ok(!Object.hasOwn(body, 'encoding_format'));
+  for (const input of [[[1],[2]], [1]]) {
+    await assert.rejects(createEmbeddings(client, {...body, input}, options), TypeError);
+  }
+});
+
+test('one moderation content group cannot authorize a two-string batch', async () => {
+  const categories = ['harassment','harassment/threatening','hate','hate/threatening','illicit',
+    'illicit/violent','self-harm','self-harm/instructions','self-harm/intent','sexual','sexual/minors',
+    'violence','violence/graphic'];
+  const fields = value => Object.fromEntries(categories.map(k => [k,value]));
+  const row = {flagged:false, categories:fields(false), category_scores:fields(0),
+    category_applied_input_types:fields(['text'])};
+  const obj = {id:'modr_one', model:'m', results:[row]};
+  const {client} = fixture({post(path) {
+    assert.equal(path, '/moderations');
+    return {asResponse:async () => Response.json(obj)};
+  }});
+  const batch = ['one','two'];
+  const input = batch.map(text => ({type:'text', text}));
+  assert.deepEqual(await createModeration(client, {input}), obj);
+  await assert.rejects(createModeration(client, {input:batch}), TypeError);
+  row.category_scores.hate = 0.5;
+  await assert.rejects(createModeration(client, {input}), TypeError);
+});
 
 test('input counts select one endpoint before sending the original body', async () => {
   const signal = new AbortController().signal;
