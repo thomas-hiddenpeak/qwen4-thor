@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| Python 压缩窗口的异常响应 | A07、A12、Q01。与 [Node](evidence/serve-node-compact-tools-20261220/README.md) 同样检查标准和 beta 的 HTTP 状态、编码、重复字段、标记及用量。拒绝异常后仍须能回到已确认的上下文 | L1 约 1 至 2 小时，复用四版 SDK、既有窗口和传输替身。若涉及服务持久状态另走 L2 |
+| [#979 Python 压缩窗口的异常响应](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/979) | A07、A12、Q01。与 [Node](evidence/serve-node-compact-tools-20261220/README.md) 同样检查标准和 beta 的 HTTP 状态、编码、重复字段、标记及用量。拒绝异常后仍须能回到已确认的上下文 | L1 约 1 至 2 小时，复用四版 SDK、既有窗口和传输替身。若涉及服务持久状态另走 L2 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -75,7 +75,7 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-node-compact-tools-20261220/README.md) `7fbfb6ff589b` 可用 Node 读取标准和 beta 压缩窗口。回退后保留原上下文。
+**当前独立客户端**　[新包](evidence/serve-node-compact-tools-20261220/README.md) `4dd3b90b4dec` 可用 Node 读取标准和 beta 压缩窗口。回退后保留原上下文。
 新包与[回退包](evidence/serve-sse-wire-20261220/README.md) `23f93f8babc8` 均核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
 旧包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。三版的恢复入口均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
 更早的 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 还要手动核对状态、媒体类型、分段标记和 JSON 原文。

@@ -39,7 +39,7 @@ def windows(tag):
 
 
 def faults():
-    errors = dict.fromkeys('range length mime duplicate utf8 truncated empty usage invalid'.split(), 200)
+    errors = dict.fromkeys('range length mime duplicate utf8 truncated empty usage invalid precision policy phase orphan'.split(), 200)
     errors.update(partial=206)
     errors.update({'http-'+str(n): n for n in (400, 401, 429, 502)})
     return {tag+'/'+name: dict(path='/v1/responses/compact'+suffix, status=status, count=1)
@@ -60,7 +60,10 @@ def main():
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest() == sha, name
     data = json.loads(gzip.decompress((HERE/'observations.json.gz').read_bytes()))
     assert data['node'] == 'v24.18.0' and data['compiler'] == 'Version 5.9.3'
-    assert '# pass 4\n# fail 0' in data['tests']
+    baseline = (HERE/'first-review.tap').read_text()
+    assert '# fail 2' in baseline and all(token in baseline for token in (
+        '9007199254740993', 'user phase', 'orphan local', 'skipped search', 'image empty'))
+    assert '# pass 6\n# fail 0' in data['tests']
     assert set(data['runs']) == {'node-6.34.0', 'node-7.47.0'}
     for tag, run in data['runs'].items():
         assert 'error TS2367' in run['baseline']
@@ -76,7 +79,7 @@ def main():
             assert actual[key] == value, (tag, key)
     example = (HERE/'client.mts').read_text().split('import type {CompactWindowItem}')[0].rstrip()
     assert example in (ROOT/'docs/SERVE_ACCESS.md').read_text()
-    print('Compact Node: 2 SDKs, 102 continuations (10 retained Thor cases), 344 rejected windows, 56 faults.')
+    print('Compact Node: 2 SDKs, 102 continuations (10 retained Thor cases), 344 rejected windows, 72 faults.')
 
 
 if __name__ == '__main__':

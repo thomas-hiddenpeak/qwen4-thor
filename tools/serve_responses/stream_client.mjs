@@ -4529,7 +4529,7 @@ function checkedEventBody(body, id) {
 
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
-async function checkedRecoveryReply(request, responseId, consume = null) {
+async function checkedRecoveryReply(request, responseId, consume = null, {exactNumbers = false} = {}) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
   if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
@@ -4577,6 +4577,17 @@ async function checkedRecoveryReply(request, responseId, consume = null) {
       if (quoted && source[i] === '\\') ++i;
       else if (source[i] === '"') quoted = !quoted;
       else if (!quoted && source[i] === ':') --fields;
+      else if (exactNumbers && !quoted && /[-0-9]/.test(source[i])) {
+        // JSON syntax is already checked. Compare the signed window's
+        // decimal value with what the SDK can put on the wire again.
+        const start = i;
+        while (i + 1 < source.length && /[-+0-9.eE]/.test(source[i + 1])) ++i;
+        const token = source.slice(start, i + 1);
+        const value = Number(token);
+        const reject = () => { throw invalid; };
+        if (!Number.isFinite(value) || new DecimalToken(token, reject).compare(
+            new DecimalToken(String(value), reject))) throw invalid;
+      }
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
     // Older SDKs treat mixed-case JSON as text before decorating the
@@ -5428,6 +5439,7 @@ function compactItem(item, id) {
   if (typeof parts === 'string') return true;
   if (type === 'message') {
     if (!['system','developer','assistant','user'].includes(item.role)) return false;
+    if (item.phase != null && item.role !== 'assistant') return false;
     const generated = part => ['output_text','refusal'].includes(part.type);
     if (!parts.length) return false;
     if (parts.some(generated)) return item.role === 'assistant' && parts.every(generated);
@@ -5438,9 +5450,9 @@ function compactItem(item, id) {
 
 function compactHistory(items, id) {
   const ids = new Set(), used = new Set(), calls = new Map(), parents = new Set();
-  const searches = new Set();
+  const searches = new Set(), searchIds = new Set(), localAliases = new Map();
   let server = 0, customStatus;
-  const kinds = [...callTypes, 'program', 'shell_call', 'apply_patch_call'];
+  const kinds = [...callTypes, 'program', 'shell_call', 'apply_patch_call', 'local_shell_call'];
   for (const item of items) {
     if (!object(item) || typeof item.type !== 'string' || typeof item.id !== 'string' ||
         !/^[A-Za-z0-9_-]{1,128}$/.test(item.id) || ids.has(item.id) || !compactItem(item, id)) return false;
@@ -5461,9 +5473,13 @@ function compactHistory(items, id) {
         } else if (!server) return false;
         else if (status !== 'in_progress') --server;
       } else if (start) {
-        if (!shortText(call, 256) || used.has(call)) return false;
-        used.add(call);
-        if (status === 'completed') searches.add(call);
+        if (!shortText(call, 256) || searchIds.has(call)) return false;
+        searchIds.add(call);
+        if (status === 'completed') {
+          if (used.has(call)) return false;
+          used.add(call);
+          searches.add(call);
+        }
       } else if (!searches.has(call)) return false;
       else if (status !== 'in_progress') searches.delete(call);
       continue;
@@ -5475,6 +5491,14 @@ function compactHistory(items, id) {
       if (customStatus !== Object.hasOwn(item, 'status')) return false;
     }
     if (!shortText(call, 256)) return false;
+    if (type === 'local_shell_call' || type === 'local_shell_call_output') {
+      if (status != null && status !== 'completed') return false;
+      if (start) {
+        if (localAliases.has(item.id) || localAliases.has(call)) return false;
+        localAliases.set(item.id, call);
+        localAliases.set(call, call);
+      } else if (localAliases.has(item.id) && localAliases.get(item.id) !== call) return false;
+    }
     const owner = item.caller?.type === 'program' ? item.caller.caller_id : null;
     if (owner !== null && (!parents.has(owner) || (start && (status ?? 'completed') !== 'completed'))) return false;
     if (['shell_call','shell_call_output','apply_patch_call'].includes(type) && status === 'in_progress') return false;
@@ -5501,11 +5525,12 @@ export async function readCompactWindow(request) {
   if (typeof request?.asResponse !== 'function') {
     throw new ResponseStreamProtocolError('Expected an unawaited SDK compact request');
   }
-  const window = await checkedRecoveryReply(request);
+  const window = await checkedRecoveryReply(request, undefined, null, {exactNumbers:true});
   const id = window?.id;
   if (!object(window) || window.object !== 'response.compaction' || typeof id !== 'string' ||
       Object.keys(window).some(k => !['id','object','created_at','output','usage','image'].includes(k)) ||
-      (Object.hasOwn(window,'image') && !object(window.image)) ||
+      (Object.hasOwn(window,'image') && (!object(window.image) || Object.keys(window.image).length !== 1 ||
+        !['enabled','disabled'].includes(window.image.context_compression))) ||
       !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) || !validSequence(window.created_at) ||
       !object(window.usage) || !Array.isArray(window.output) || window.output.length > 4096 ||
       window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id)) {

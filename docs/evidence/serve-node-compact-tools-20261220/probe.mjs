@@ -79,6 +79,11 @@ for (const beta of [false,true]) {
     ['empty',JSON.stringify({...window,output:[]}),200,json],
     ['usage',JSON.stringify({...window,usage:null}),200,json],
     ['invalid',JSON.stringify({...window,output:window.output.slice(0,-1)}),200,json],
+    ['precision',text.replace(/"input_tokens":(\d+)/,'"input_tokens":$1.00000000000000001'),200,json],
+    ['policy',JSON.stringify({...window,image:{}}),200,json],
+    ['phase',JSON.stringify({...window,output:[{...window.output[0],phase:'commentary'},...window.output.slice(1)]}),200,json],
+    ['orphan',JSON.stringify({...window,output:[
+      {type:'local_shell_call_output',id:'orphan',call_id:'local',output:'ok'},...window.output]}),200,json],
     ...[400,401,429,502].map(status=>['http-'+status,JSON.stringify({error:{message:'test'}}),status,json]),
   ];
   for (const [name,raw,status,headers] of bad) {

@@ -52,6 +52,75 @@ test('compact input windows preserve the public form and reject malformed histor
   }
 });
 
+test('compact metadata matches message roles, local commands, discovery and image policies', async () => {
+  const value = compactResponse();
+  const [message, , , marker] = value.output;
+  const local = {type:'local_shell_call', id:'cmd', call_id:'op', status:'completed',
+    action:{type:'exec', command:['read'], env:{}}};
+  const result = {type:'local_shell_call_output', id:'done', call_id:'op', output:'ok'};
+  const search = {type:'tool_search_call', id:'find', execution:'client', call_id:'shared',
+    arguments:{}, status:'incomplete'};
+  const tool = {type:'function_call', id:'fn', status:'completed', async:true,
+    call_id:'shared', name:'read', arguments:'{}'};
+  const checks = [
+    ['user phase', false, [{...message,phase:'commentary'}]],
+    ['developer phase', false, [{...message,role:'developer',phase:'final_answer'}]],
+    ['assistant phase', true, [{...message,role:'assistant',phase:'commentary'}]],
+    ['null phase', true, [{...message,phase:null}]],
+    ['local completed', true, [local,result]],
+    ['orphan local', false, [result]],
+    ['repeated local', false, [local,result,{...result,id:'again'}]],
+    ['unfinished local', false, [{...local,status:'in_progress'},result]],
+    ['unfinished local result', false, [local,{...result,status:'incomplete'}]],
+    ['local alias', false, [local,{...local,id:'other',call_id:local.id}]],
+    ['wrong target', false, [local,{...local,id:'other',call_id:'second'},{...result,id:'second'}]],
+    ['skipped search', true, [search,tool]],
+    ['duplicate search', false, [search,{...search,id:'find2'}]],
+    ['completed search conflict', false, [{...search,status:'completed'},
+      {type:'tool_search_output',id:'found',call_id:'shared',execution:'client',tools:[],status:'completed'},tool]],
+    ['image enabled', true, [message], {context_compression:'enabled'}],
+    ['image disabled', true, [message], {context_compression:'disabled'}],
+    ['image empty', false, [message], {}],
+    ['unresolved policy', false, [message], {context_compression:'auto'}],
+    ['unexpected policy', false, [message], {context_compression:'disabled',other:1}],
+  ];
+  const failures = [];
+  for (const [name, expected, items, image] of checks) {
+    const window = {...value,output:[...items,marker],...(image ? {image} : {})};
+    try {
+      assert.deepEqual(await readCompactWindow(compactRequest(window)), window);
+      if (!expected) failures.push(name);
+    } catch (e) {
+      if (!(e instanceof ResponseStreamProtocolError)) throw e;
+      if (expected) failures.push(name);
+    }
+  }
+  assert.deepEqual(failures, []);
+});
+
+test('compact only forwards numbers with an unchanged decimal value', async () => {
+  const value = compactResponse();
+  value.output.splice(-1, 0, {type:'tool_search_call',id:'find',call_id:'s',
+    status:'incomplete',execution:'client',arguments:{n:10,label:'9007199254740993'}});
+  const text = JSON.stringify(value);
+  for (const numeric of ['1e1','10.000','0.1e2']) {
+    const source = text.replace('"n":10', '"n":'+numeric);
+    assert.deepEqual(await readCompactWindow(compactRequest(JSON.parse(source),source)), value);
+  }
+  const accepted = [];
+  for (const [key, token] of [['input_tokens','2.00000000000000001'], ['n','9007199254740993'],
+      ['n','1e-390'], ['n','1e390'], ['n','-0.10000000000000001']]) {
+    const source = text.replace(key === 'n' ? '"n":10' : '"input_tokens":2', '"'+key+'":'+token);
+    try {
+      await readCompactWindow(compactRequest(JSON.parse(source),source));
+      accepted.push(token);
+    } catch (e) {
+      if (!(e instanceof ResponseStreamProtocolError)) throw e;
+    }
+  }
+  assert.deepEqual(accepted, []);
+});
+
 test('compact requires the SDK transport and one intact JSON reply', async () => {
   const value = compactResponse(), text = JSON.stringify(value);
   await assert.rejects(readCompactWindow(Promise.resolve(value)), ResponseStreamProtocolError);

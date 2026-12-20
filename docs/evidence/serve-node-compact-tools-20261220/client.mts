@@ -41,7 +41,13 @@ export function inspect(item: CompactWindowItem) {
     }
   }
   if (item.type === 'program') item.fingerprint.toLowerCase();
+  if (item.type === 'local_shell_call_output') item.output.trim();
   if (item.type === 'tool_search_output') void item.tools.length;
   if (item.type === 'compaction') item.encrypted_content.trim();
   return id;
+}
+
+export function imagePolicy(window: Awaited<ReturnType<typeof readCompactWindow>>) {
+  const policy: 'enabled' | 'disabled' | undefined = window.image?.context_compression;
+  return policy;
 }
