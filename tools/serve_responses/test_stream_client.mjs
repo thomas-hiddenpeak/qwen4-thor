@@ -238,6 +238,53 @@ test('stored write checks capability, target, original body and operation key be
   assert.equal(sent, 0);
 });
 
+test('locally saved messages survive an async update and bind the original order', async () => {
+  const item = {id:'a', type:'message', role:'user', status:'completed', content:[{type:'input_text', text:'same'}]};
+  const other = {...item, id:'b'};
+  let saved = structuredClone([item, other]);
+  const body = {items:[{id:'a', type:null}, {id:'b'}]};
+  const page = {object:'list', first_id:'a', last_id:'b', data:[item,other], has_more:false};
+  let sent = 0;
+  const lookup = reply => recoverStoredWrite({async post(path, options) {
+    sent++;
+    assert.deepEqual(options.body, {...body, q4t_replay_only:true});
+    saved[0].content[0].text = 'late';
+    return reply;
+  }}, writePath, body, {...writeOptions(), storedMessageItems:saved});
+  assert.deepEqual(await lookup(page), page);
+  assert.equal(item.content[0].text, 'same');
+  await assert.rejects(lookup(page), ResponseStreamProtocolError);
+  saved = structuredClone([item,other]);
+  await assert.rejects(lookup({...page, first_id:'b', last_id:'a', data:[other,item]}), ResponseStreamProtocolError);
+  assert.equal(sent, 3);
+  const failed = new Error('first lookup failed');
+  await assert.rejects(recoverStoredWrite({async post() {sent++; throw failed;}}, writePath, body,
+    {...writeOptions(), storedMessageItems:saved}), error => error === failed);
+  assert.equal(sent, 4);
+});
+
+test('local message originals must correspond to unique references before POST', async () => {
+  const item = {id:'a', type:'message', role:'assistant', status:'completed', content:[{type:'refusal', refusal:'stop'}]};
+  const missing = {...item, content:[{type:'output_text', text:'x', annotations:[]}]};
+  const tool = {id:'a', type:'function_call_output', call_id:'f', status:'completed', output:'v1'};
+  const cycle = structuredClone(item);
+  cycle.content.push(cycle);
+  const sparse = new Array(1);
+  const ref = {id:'a'};
+  const pair = [ref, {id:'b'}];
+  let sent = 0;
+  for (const [items, storedMessageItems, storedToolItems, path=writePath] of [
+    [[ref],[item],null,'/v1/conversations'], [[ref],[cycle]], [[ref],[missing]],
+    [[ref],[{...item,role:'user'}]], [[ref,ref],[item]], [pair,[item,item]], [pair,[item],[tool]],
+    [[item],[item]], [Array(21).fill(ref),[item]], [[ref],sparse], [[ref],Object.assign([item],{extra:1})],
+    [[ref],[{...item,content:Object.assign([...item.content],{extra:1})}]],
+  ]) {
+    await assert.rejects(recoverStoredWrite({post() { sent++; }}, path, {items},
+      {...writeOptions(), storedMessageItems, storedToolItems}), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 0);
+});
+
 test('stored append keeps retained result checks local and immutable across await', async () => {
   const row = { id: '__proto__', type: 'function_call_output', call_id: 'original', status: 'completed',
     output: [{ type: 'input_text', text: 'answer' }] };

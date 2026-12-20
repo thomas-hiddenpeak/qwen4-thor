@@ -74,6 +74,15 @@ Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-�
 
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 
+For [appended message references](../../docs/evidence/serve-reference-message-lookup-20261220/README.md),
+pass the original public rows as `stored_message_items` in Python or
+`storedMessageItems` in Node. Keep the rows from a trusted earlier read by
+the same tenant. Only supply entries referenced by ID in this append.
+The reader projects the saved rows using the original query and checks
+their positions locally. Missing snapshots leave only ID and public shape
+checks. Use separate lists for messages and tools, totaling up to 20 unique
+IDs. Verify the archive before relying on these options.
+
 For an [append by item ID](../../docs/SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果),
 pass `stored_tool_items` in Python or `storedToolItems` in Node to check the original
 public conversation entries locally. Keep the entries from a trusted earlier read

@@ -613,6 +613,65 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     lookup(bad, reply)
 
+    async def test_saved_messages_are_local_and_stable_across_await(self):
+        from unittest.mock import AsyncMock, Mock
+        item = dict(type='message', role='user', status='completed', id='a',
+                    content=[dict(type='input_text', text='same')])
+        other = dict(item, id='b')
+        saved = deepcopy([item, other])
+        request = dict(items=[dict(id='a', type=None), dict(id='b')])
+        page = dict(object='list', data=[item, other], first_id='a', last_id='b', has_more=False)
+        client = Mock()
+        async def receive(path, **options):
+            self.assertEqual(options['body'], dict(request, q4t_replay_only=True))
+            saved[0]['content'][0]['text'] = 'late'
+            return page
+        send = client.with_options.return_value.post = AsyncMock(side_effect=receive)
+        async def lookup():
+            return await recover_stored_write_async(client, self.target, request,
+                                                    stored_message_items=saved, **self.options())
+        self.assertEqual(await lookup(), page)
+        self.assertEqual(item['content'][0]['text'], 'same')
+        with self.assertRaises(ResponseStreamProtocolError):
+            await lookup()
+        saved[:] = deepcopy([item, other])
+        send.side_effect = None
+        send.return_value = dict(page, data=[other, item], first_id='b', last_id='a')
+        with self.assertRaises(ResponseStreamProtocolError):
+            await lookup()
+        self.assertEqual(send.await_count, 3)
+        failed = RuntimeError('first lookup failed')
+        send.side_effect = failed
+        with self.assertRaises(RuntimeError) as caught:
+            await lookup()
+        self.assertIs(caught.exception, failed)
+        self.assertEqual(send.await_count, 4)
+
+    def test_saved_messages_require_unique_public_reference_before_post(self):
+        from unittest.mock import Mock
+        client = Mock()
+        item = dict(type='message', role='assistant', status='completed', id='a',
+                    content=[dict(type='refusal', refusal='stop')])
+        ref = dict(id='a')
+        tool = dict(id='a', type='function_call_output', call_id='f', status='completed', output='v1')
+        cycle = deepcopy(item)
+        cycle['content'].append(cycle)
+        missing = dict(item, content=[dict(type='output_text', text='x', annotations=[])])
+        for path, request, messages, tools in [
+                (self.root, [ref], [item], None),
+                (self.target, [ref], [cycle], None),
+                (self.target, [ref], [missing], None),
+                (self.target, [ref], [dict(item, role='user')], None),
+                (self.target, [ref, ref], [item], None),
+                (self.target, [ref, dict(id='b')], [item, item], None),
+                (self.target, [ref, dict(id='b')], [item], [tool]),
+                (self.target, [item], [item], None),
+                (self.target, [ref]*21, [item], None)]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, path, dict(items=request), stored_message_items=messages,
+                                     stored_tool_items=tools, **self.options())
+        self.assertFalse(client.mock_calls)
+
     def test_append_binds_approval_and_redacts_only_declaration_credentials(self):
         from unittest.mock import Mock
         client = Mock()
