@@ -1,6 +1,7 @@
 """Local contract for direct OpenAI and AsyncOpenAI writes."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+import struct
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock
@@ -45,6 +46,37 @@ class InferenceResults(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 create_moderation(base, dict(input=inputs))
         post.assert_not_called()
+
+    def test_embedding_float_boundary(self):
+        row = dict(object='embedding', index=0, embedding=[1, -0.0])
+        reply = response(dict(object='list', model='m', data=[row],
+                              usage=dict(prompt_tokens=1, total_tokens=1)))
+        base = client(post=Mock(return_value=reply))[0]
+        request = dict(model='m', input='x', dimensions=2, encoding_format='float')
+        original = reply.http_response.content
+        for zero in (b'-0.0', b'-0', b'-0e1'):
+            reply.http_response.content = original.replace(b'-0.0', zero)
+            values = create_embeddings(base, request)['data'][0]['embedding']
+            self.assertEqual(struct.pack('<2f', *values), struct.pack('<2f', 1, -0.0))
+        for number in (b'1.0000000000000001', b'-1.0000000000000001', b'0.99999999999999999'):
+            reply.http_response.content = original.replace(b'[1,', b'[' + number + b',')
+            with self.assertRaises(ValueError):
+                create_embeddings(base, request)
+
+    def test_embedding_text_budget(self):
+        post = Mock()
+        base = client(post=post)[0]
+        for n, maximum in ((1, 8192), (2, 16384), (37, 300000)):
+            request = dict(model='m', input='x' if n == 1 else ['x'] * n, dimensions=1)
+            rows = [dict(object='embedding', index=i, embedding='AACAPw==') for i in range(n)]
+            for total in (maximum, maximum + 1):
+                post.return_value = response(dict(object='list', model='m', data=rows,
+                                                  usage=dict(prompt_tokens=total, total_tokens=total)))
+                if total == maximum:
+                    self.assertEqual(len(create_embeddings(base, request)['data']), n)
+                else:
+                    with self.assertRaises(ValueError):
+                        create_embeddings(base, request)
 
     async def test_embedding_ids_and_alias(self):
         data = dict(object='list', model='m', usage=dict(prompt_tokens=2, total_tokens=2),

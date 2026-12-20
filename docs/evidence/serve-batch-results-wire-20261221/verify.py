@@ -56,7 +56,7 @@ def verify(data):
                     assert actual[name] == want, (tag, entry, name, actual[name], want)
                     totals['control' if row['control'] else row['want']] += 1
             assert seen == set(actual)
-    assert (totals['control'], totals['accepted'], totals['reject']) == (54, 180, 1458)
+    assert (totals['control'], totals['accepted'], totals['reject']) == (54, 216, 1530)
     assert all(totals[v] == 54 for v in ('307', '401', '429', '503', 'lost'))
     print(len(paths), 'SDK routes,', totals.total(), 'observations', dict(totals))
 

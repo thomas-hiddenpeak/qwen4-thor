@@ -40,6 +40,40 @@ test('malformed or mixed input groups are rejected before submission', async () 
   assert.equal(calls, 0);
 });
 
+test('explicit floats keep signed zero and reject rounded endpoints', async () => {
+  const original = '{"object":"list","model":"m","data":[{"object":"embedding","index":0,' +
+    '"embedding":[1,-0.0]}],"usage":{"prompt_tokens":1,"total_tokens":1}}';
+  const run = raw => {
+    const {client} = fixture({post:() => ({
+      asResponse:async () => new Response(raw, {headers:{'content-type':'application/json'}}),
+    })});
+    return createEmbeddings(client, {model:'m',input:'x',dimensions:2,encoding_format:'float'});
+  };
+  for (const zero of ['-0.0','-0','-0e1']) {
+    const values = (await run(original.replace('-0.0', zero))).data[0].embedding;
+    assert.deepEqual(values, [1,-0]);
+  }
+  for (const n of ['1.0000000000000001','-1.0000000000000001','0.99999999999999999']) {
+    await assert.rejects(run(original.replace('[1,', '['+n+',')), TypeError);
+  }
+});
+
+test('text embedding usage respects both per-item and aggregate bounds', async () => {
+  for (const [n, maximum] of [[1,8192], [2,16384], [37,300000]]) {
+    const input = n === 1 ? 'x' : Array(n).fill('x');
+    const data = Array.from({length:n}, (_, index) => ({object:'embedding',index,embedding:'AACAPw=='}));
+    const run = total => {
+      const usage = {prompt_tokens:total,total_tokens:total};
+      const {client} = fixture({post:() => ({
+        asResponse:async () => Response.json({object:'list',model:'m',data,usage}),
+      })});
+      return createEmbeddings(client, {model:'m', input, dimensions:1});
+    };
+    assert.equal((await run(maximum)).data.length, n);
+    await assert.rejects(run(maximum+1), TypeError);
+  }
+});
+
 test('token IDs form one input and default encoding leaves the request unchanged', async () => {
   const body = {model:'alias', input:[1,2], dimensions:1};
   const data = {object:'list', model:'m', usage:{prompt_tokens:2,total_tokens:2},

@@ -89,6 +89,10 @@ async def run(sync):
                                     raw = base64.b64decode(item['embedding'], validate=True)
                                     item['embedding'] = list(struct.unpack(f'<{len(raw)//4}f', raw))
                             assert obj == want, row['name']
+                            if embeddings and row['body']['encoding_format'] == 'float':
+                                for got, expected in zip(obj['data'], want['data'], strict=True):
+                                    fmt = '<' + str(len(expected['embedding'])) + 'f'
+                                    assert struct.pack(fmt, *got['embedding']) == struct.pack(fmt, *expected['embedding'])
                             json.dumps(obj, allow_nan=False)
                             outcome = 'accepted'
                     assert body == row['request']

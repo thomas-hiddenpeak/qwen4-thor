@@ -97,6 +97,8 @@ def cases():
             add('usage', reply=dict(obj, usage=dict(obj['usage'], total_tokens=0)))
             add('index-precision', reply=raw.replace('"index":0', '"index":1e-400', 1))
             if sample == 'default':
+                impossible = len(body['input'])*8192 + 1
+                add('per-input-usage', reply=dict(obj, usage=dict(prompt_tokens=impossible, total_tokens=impossible)))
                 add('reversed', reply=dict(obj, data=obj['data'][::-1]))
                 bad = deepcopy(obj)
                 bad['data'][1]['index'] = 0
@@ -111,6 +113,10 @@ def cases():
                 for label, item in [('nan', float('nan')), ('zero', 0.0), ('inf', float('inf'))]:
                     vector(label, base64.b64encode(struct.pack('<32f', *([item]*32))).decode())
             if sample == 'ids':
+                signed = dict(first, embedding=[1, -0.0] + [0]*(len(first['embedding'])-2))
+                signed_raw = json.dumps(dict(obj, data=[signed]))
+                add('signed-zero', 'accepted', signed_raw)
+                add('rounded', reply=signed_raw.replace('[1, -0.0', '[1.0000000000000001, -0.0'))
                 vector('float-width', first['embedding'][1:])
                 vector('float-type', [True, *first['embedding'][1:]])
                 vector('float-norm', [0]*len(first['embedding']))

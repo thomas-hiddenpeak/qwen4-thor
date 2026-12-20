@@ -370,7 +370,7 @@ def _read_once(client, path, headers):
     return _single_request_client(client).get(path, cast_to=object, options=options)
 
 
-def _read_object(result):
+def _read_object(result, *, signed_vector_zero=False):
     wire = result.http_response
     h = wire.headers
     media = h.get('content-type', '')
@@ -393,6 +393,12 @@ def _read_object(result):
         value = dict(pairs)
         if len(value) != len(pairs):
             raise ValueError('Duplicate status response field')
+        # Preserve negative zero in arrays only. Object members such as
+        # embedding indices still use the ordinary exact integer contract.
+        if signed_vector_zero:
+            for key, field in pairs:
+                if isinstance(field, Decimal) and field.is_zero():
+                    value[key] = 0
         return value
 
     def invalid(_):
@@ -405,13 +411,19 @@ def _read_object(result):
             value = Decimal(text)
         except InvalidOperation:
             raise ValueError('Invalid JSON number') from None
+        if signed_vector_zero and value.is_zero() and value.is_signed():
+            return value
         if 0 <= value <= (1 << 53) - 1 and value == value.to_integral_value():
             return int(value)
         return value
 
+    def signed_integer(text):
+        return Decimal(text) if text == '-0' else int(text)
+
     try:
         body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
-                          parse_constant=invalid, parse_float=exact_number)
+                          parse_constant=invalid, parse_float=exact_number,
+                          parse_int=signed_integer if signed_vector_zero else int)
     except RecursionError:
         raise ValueError('Unexpected status response JSON') from None
     if not isinstance(body, dict):
@@ -479,6 +491,8 @@ def _embedding_vector(encoded, size, encoding):
                 or not all(type(x) in (int, Decimal) and -1 <= x <= 1 for x in encoded)):
             raise ValueError('Invalid embedding components')
         vector = list(map(float, encoded))
+        if any(abs(v) in (0, 1) and original != v for v, original in zip(vector, encoded)):
+            raise ValueError('Rounded embedding endpoint')
     # Use the normalization bound from the native business acceptance.
     if not all(-1 <= x <= 1 for x in vector) or abs(math.fsum(x*x for x in vector) - 1) >= 2e-6:
         raise ValueError('Invalid embedding norm')
@@ -487,12 +501,13 @@ def _embedding_vector(encoded, size, encoding):
 
 def _embedding_reply(result, plan):
     model, count, tokens, size, encoding, decode = plan
-    data = _read_object(result)
+    data = _read_object(result, signed_vector_zero=encoding == 'float')
+    maximum = min(300000, count * 8192)
     usage = data.get('usage')
     if (data.keys() != {'object', 'model', 'usage', 'data'} or data['object'] != 'list'
             or data['model'] != model or not isinstance(data['data'], list) or len(data['data']) != count
             or not isinstance(usage, dict) or usage.keys() != {'prompt_tokens', 'total_tokens'}
-            or not all(_batch_count(n, 300000) and n >= count for n in usage.values())
+            or not all(_batch_count(n, maximum) and n >= count for n in usage.values())
             or usage['prompt_tokens'] != usage['total_tokens']
             or tokens is not None and usage['prompt_tokens'] != tokens):
         raise ValueError('Incomplete embedding result or inconsistent usage')

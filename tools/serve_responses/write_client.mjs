@@ -385,12 +385,12 @@ export async function createEmbeddings(client, request, {expectedModel, signal} 
   const decode = body.encoding_format === undefined;
   body.encoding_format = encoding;
   const wire = await singleWriteClient(client).post('/embeddings', {body, signal}).asResponse();
-  const value = await parseObject(wire, embeddingIntegers);
+  const value = await parseObject(wire, embeddingIntegers, exactEmbeddingNumber);
   const {data, usage} = value;
   if (!hasFields(value, ['object','model','usage','data']) || value.object !== 'list' ||
       value.model !== model || !Array.isArray(data) || data.length !== size ||
       !hasFields(usage, ['prompt_tokens','total_tokens']) ||
-      !count(usage.prompt_tokens, 300000) || usage.prompt_tokens < size ||
+      !count(usage.prompt_tokens, Math.min(300000, size * 8192)) || usage.prompt_tokens < size ||
       usage.prompt_tokens !== usage.total_tokens || (tokens !== undefined && tokens !== usage.prompt_tokens)) {
     throw new TypeError('Incomplete embedding result or inconsistent usage');
   }
@@ -462,6 +462,10 @@ function checkModeration(row, plan) {
   if (row.flagged !== flagged) throw new TypeError('Inconsistent moderation flag');
 }
 
+function exactEmbeddingNumber(value, source) {
+  return (value !== 0 && Math.abs(value) !== 1) || exactInteger(source);
+}
+
 // Do not let a rounded decimal cross an endpoint or the decision threshold.
 function exactScore(value, source) {
   if (value === 0 || value === 1) return exactInteger(source);
@@ -475,7 +479,7 @@ export async function createModeration(client, request, {expectedModel, signal} 
   const model = resultModel(body, expectedModel);
   const plan = moderationPlan(body.input);
   const wire = await singleWriteClient(client).post('/moderations', {body, signal}).asResponse();
-  const value = await parseObject(wire, integerFields, true);
+  const value = await parseObject(wire, integerFields, exactScore);
   if (!hasFields(value, ['id','model','results']) || !text(value.id, 128) || !value.id ||
       !text(value.model, Number.MAX_SAFE_INTEGER) || !value.model || (model && value.model !== model) ||
       !Array.isArray(value.results) || value.results.length !== plan.size) {
@@ -492,7 +496,7 @@ async function readObject(client, path, headers, signal) {
   return parseObject(wire);
 }
 
-async function parseObject(wire, exactFields = integerFields, moderation = false) {
+async function parseObject(wire, exactFields = integerFields, checkNumber) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
@@ -517,8 +521,7 @@ async function parseObject(wire, exactFields = integerFields, moderation = false
         fields += Object.keys(value).length;
       if (Number.isSafeInteger(value) && exactFields.has(key) &&
           !exactInteger(context?.source)) return NaN;
-      if (moderation && typeof value === 'number' && moderationCategories.includes(key) &&
-          !exactScore(value, context?.source)) return NaN;
+      if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
       return value;
     });
   } catch (error) {
