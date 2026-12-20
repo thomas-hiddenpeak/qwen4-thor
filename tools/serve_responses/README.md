@@ -468,6 +468,17 @@ readers accept partial options and cannot infer omitted settings.
 The same live cursor compares the observed prompt settings across a cut.
 Neither a numeric position nor `q4t_rc1` carries these echoes. Retain the
 first snapshot and check the resolved permissions before dispatch.
+The [prompt-aware readers](../../docs/evidence/serve-prompt-tool-dispatch-20261221/README.md)
+also apply the resolved selector, parallelism and budget to the output.
+A selector of `none` rules out a new direct call. A running program can
+still resume its own child. Do not grant permissions from returned tool
+definitions. For a fresh request without tools, a full stored snapshot
+must return `tools: []`. Never submit `tools: null`.
+An inherited required choice cannot be fulfilled by an ordinary text
+answer alone. With zero output tokens, an empty result or just the MCP
+directory can be a template prewarm if the caller omitted cache options.
+An MCP target restricted to program callers requires budget for both the
+program and its new MCP call even under automatic tool selection.
 
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect

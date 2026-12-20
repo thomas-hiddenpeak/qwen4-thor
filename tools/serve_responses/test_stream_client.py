@@ -1146,7 +1146,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         from unittest.mock import Mock, AsyncMock
         options = dict(key='k', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
         base = dict(id='resp_pending',object='response',status='queued',store=True,background=True,
-                    metadata={},output=[],created_at=1,tool_choice='auto',parallel_tool_calls=True,
+                    metadata={},output=[],created_at=1,tools=[],tool_choice='auto',parallel_tool_calls=True,
                     max_tool_calls=None)
         for original in ({},dict(max_tool_calls=None,parallel_tool_calls=None)):
             body = dict(input='Q',background=True,**original)
@@ -1156,13 +1156,14 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                     send = (Mock if sync else AsyncMock)(return_value=dict(base,**change))
                     client.with_options.return_value.responses.create = send
                     error = ResponseStreamProtocolError if change else ResponsePending
-                    with self.subTest(sync=sync,original=original,change=change), self.assertRaises(error) as caught:
-                        if sync:
-                            recover_stored_response(client,body,**options)
-                        else:
-                            await recover_stored_response_async(client,body,**options)
-                    self.assertEqual(caught.exception.response_id,None if change else base['id'])
-                    self.assertEqual(send.call_count,1)
+                    with self.subTest(sync=sync, original=original, change=change):
+                        with self.assertRaises(error) as caught:
+                            if sync:
+                                recover_stored_response(client, body, **options)
+                            else:
+                                await recover_stored_response_async(client, body, **options)
+                        self.assertEqual(caught.exception.response_id, None if change else base['id'])
+                        self.assertEqual(send.call_count, 1)
 
     def test_resume_tool_default_conflict_preserves_the_last_confirmed_position(self):
         from contextlib import nullcontext
@@ -1227,7 +1228,7 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         check(dict(prompt=prompt),inherited,True)
         check(dict(prompt=prompt,parallel_tool_calls=None),inherited,False)
         check(dict(prompt=prompt,max_tool_calls=None),inherited,False)
-        full = dict(base,created_at=1,tool_choice='auto',parallel_tool_calls=True,max_tool_calls=None)
+        full = dict(base,created_at=1,tools=[],tool_choice='auto',parallel_tool_calls=True,max_tool_calls=None)
         for field in ('tool_choice','parallel_tool_calls','max_tool_calls'):
             missing = full.copy()
             del missing[field]
@@ -3315,6 +3316,94 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_prompt_restricts_actual_dispatch_without_granting_calls(self):
+        body = dict(self.request, prompt=dict(id='pmpt_a', version='1'))
+        reply = dict(self.response, prompt=body['prompt'])
+        other = dict(type='function', name='other')
+        for choice in ('none', other, dict(type='allowed_tools', mode='auto', tools=[other])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(reply, tool_choice=choice), request=body)
+        second = dict(self.call, id='fc_b', call_id='call_b')
+        multiple = dict(reply, output=[self.call, second])
+        for options in (dict(parallel_tool_calls=False), dict(tool_choice=body['tools'][0])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(multiple, **options), request=body)
+        self.assertEqual(response_client_calls(dict(multiple, parallel_tool_calls=True), request=body),
+                         [self.call, second])
+        self.assertEqual(response_client_calls(dict(reply, tool_choice='none', output=[]), request=body), [])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(reply, tool_choice=other, output=[]), request=body)
+        # A program resumed from history can finish even with new direct calls disabled.
+        program = dict(type='program', id='p', call_id='run', code='run()', fingerprint='seal')
+        child = dict(self.call, caller=dict(type='program', caller_id='run'))
+        self.assertEqual(response_client_calls(dict(reply, output=[child], tool_choice='none'),
+                                               request=dict(body, input=[program])), [child])
+
+    def test_prompt_selector_prefers_global_and_rejects_ambiguous_bare_names(self):
+        prompt = dict(id='pmpt_a', version='1')
+        tool = self.request['tools'][0]
+        group = dict(type='namespace', name='docs', tools=[tool])
+        body = dict(input='Q', prompt=prompt, tools=[tool, group])
+        reply = dict(self.response, prompt=prompt, tool_choice=tool)
+        self.assertEqual(response_client_calls(reply, request=body), [self.call])
+        nested = dict(self.call, namespace='docs')
+        reply['output'] = [nested]
+        for tools in ([tool, group], [group, dict(group, name='also')]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(reply, request=dict(body, tools=tools))
+        reply['tool_choice'] = dict(tool, name='docs.lookup')
+        self.assertEqual(response_client_calls(reply, request=body), [nested])
+        hidden = dict(body, input=[dict(type='item_reference', id='msg_prior')])
+        self.assertEqual(response_client_calls(reply, request=hidden), [nested])
+
+    def test_prompt_required_accepts_only_possible_prewarm_or_real_work(self):
+        body = dict(prompt=dict(id='pmpt_a', version='1'))
+        usage = dict(input_tokens=2, output_tokens=0, total_tokens=2,
+                     input_tokens_details=dict(cached_tokens=0), output_tokens_details=dict(reasoning_tokens=0))
+        for choice in ('required', self.request['tools'][0]):
+            reply = dict(self.response, prompt=body['prompt'], tool_choice=choice, output=[], usage=usage)
+            self.assertIs(read_response_resource(reply, request=body), reply)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=dict(body, prompt_cache_options={}))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(reply, usage=dict(usage, output_tokens=1, total_tokens=3)), request=body)
+            msg = dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')])
+            self.assertEqual(response_client_calls(dict(reply, output=[msg]), request=body), [])
+        web = dict(type='web_search_call', id='ws_a', status='completed',
+                   action=dict(type='search', query='q', queries=['q']))
+        self.assertEqual(response_client_calls(dict(reply, output=[web], tool_choice='required'), request=body), [])
+
+    def test_stored_empty_tool_list_must_match_the_initial_catalog(self):
+        from unittest.mock import Mock
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        usage = dict(input_tokens=8, output_tokens=2, total_tokens=10,
+                     input_tokens_details=dict(cached_tokens=5), output_tokens_details=dict(reasoning_tokens=2))
+        reply = dict(self.response, output=[], store=True, background=False, metadata={}, usage=usage,
+                     tool_choice='auto', parallel_tool_calls=True, max_tool_calls=None, created_at=1)
+        options = dict(response_id=reply['id'])
+        for body in (dict(input='Q'), dict(input='Q', tools=[])):
+            for bad in (reply, dict(reply, tools=None), dict(reply, tools=[dict(type='web_search')])):
+                get.return_value = bad
+                with self.assertRaises(ResponseStreamProtocolError):
+                    retrieve_stored_response(client, body, **options)
+            get.return_value = dict(reply, tools=[])
+            self.assertIs(retrieve_stored_response(client, body, **options), get.return_value)
+        get.reset_mock()
+        with self.assertRaises(ResponseStreamProtocolError):
+            retrieve_stored_response(client, dict(input='Q', tools=None), **options)
+        get.assert_not_called()
+
+    def test_prompt_restricts_charged_work(self):
+        body = dict(prompt=dict(id='pmpt_a', version='1'))
+        file = dict(type='file_search_call', id='fs_a', status='completed', queries=['q'], results=None)
+        web = dict(type='web_search_call', id='ws_a', status='completed',
+                   action=dict(type='search', query='q', queries=['q']))
+        reply = dict(self.response, prompt=body['prompt'], output=[file, web])
+        self.assertIs(read_response_resource(reply, request=body), reply)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            read_response_resource(dict(reply, max_tool_calls=1), request=body)
+
     def test_direct_and_program_calls_have_distinct_start_conditions(self):
         events = deepcopy(self.events)
         start = events[1]['item']
@@ -4873,6 +4962,39 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         reply = dict(self.response, output=[listing, self.proposal, second])
         opts = dict(response_id='r', request=dict(input='read', tools=self.request['tools']))
         return reply, opts, dict(proposal=self.proposal.copy(), approve=False)
+
+    def test_prompt_does_not_permit_new_mcp_approval_when_tools_are_disabled(self):
+        reply, opts, review = self.proposals()
+        opts['request']['tools'][0]['allowed_callers'] = ['direct']
+        opts['request']['prompt'] = dict(id='pmpt_a', version='1')
+        reply.update(prompt=opts['request']['prompt'], tool_choice='none')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
+            response_mcp_decisions(reply, [dict(review, approve=True)], **opts)
+        opts['request']['tools'][0]['allowed_callers'].append('programmatic')
+        one = dict(reply, output=reply['output'][:2], max_tool_calls=1)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            response_mcp_decisions(one, [dict(review, approve=True)], **opts)
+        automatic = dict(one, tool_choice='auto')
+        self.assertEqual(response_client_calls(automatic, **opts), [])
+        opts['request']['tools'][0]['allowed_callers'] = ['programmatic']
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'budget'):
+            response_mcp_decisions(automatic, [dict(review, approve=True)], **opts)
+        opts['request']['tools'][0]['allowed_callers'] = ['direct']
+        listing = reply['output'][0]
+        refusal = dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')])
+        denied = dict(reply, tool_choice='required', output=[listing, refusal])
+        self.assertIs(read_response_resource(denied, **opts), denied)
+        usage = dict(input_tokens=2, output_tokens=0, total_tokens=2,
+                     input_tokens_details=dict(cached_tokens=0), output_tokens_details=dict(reasoning_tokens=0))
+        warm = dict(denied, output=[listing], usage=usage)
+        self.assertIs(read_response_resource(warm, **opts), warm)
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(dict(warm, output=[dict(listing, tools='bad')]), **opts)
+        reply['tool_choice'] = 'auto'
+        self.assertTrue(response_mcp_decisions(reply, [dict(review, approve=True)], **opts)['input'][0]['approve'])
+        followup = dict(self.request, prompt=reply['prompt'])
+        done = dict(self.response, prompt=reply['prompt'], tool_choice='none')
+        self.assertIs(read_response_resource(done, request=followup), done)
 
     def test_mcp_decisions_keep_reviewed_arguments_order_and_explicit_consent(self):
         reply, opts, no = self.proposals()
