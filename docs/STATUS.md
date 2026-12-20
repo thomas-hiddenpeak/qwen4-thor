@@ -44,7 +44,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
-* [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)随源码交付。仅限支持创建回执的新版入口和引擎。rev794 保留原件和未决状态，禁用该查询。
+* [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)随源码交付。两端均接受原创建参数中的整值小数。仅限支持创建回执的新版入口和引擎。rev794 保留原件和未决状态，禁用该查询。
 * [项目资料查询](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)用同一提交的源码和读取器。Chat 同步 Python 可选严格 JSON。Responses 支持同步、异步 Python 和 Node 交接，包含 beta。保留任务目录、原版本、密钥和输出格式。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * Responses [文件与网页检索](evidence/serve-search-declarations-20261220/README.md)在交接结果前核对声明和历史更新。回退时由应用核对。实际资料来源仍需服务端确认。

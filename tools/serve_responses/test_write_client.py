@@ -344,6 +344,9 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 recover_upload_write(source, self.spec, **dict(self.opts, **delta))
         for delta in (dict(bytes=True), dict(bytes=2**33+1), dict(filename='例'*342), dict(mime_type='\0'),
+                      *(dict(bytes=n) for n in (3.5, float('inf'), float('nan'))),
+                      *(dict(expires_after=dict(anchor='created_at', seconds=n))
+                        for n in (True, 3600.1, float('-inf'), float('nan'), 2592001.0)),
                       dict(purpose='batch'), dict(q4t_replay_only=False), dict(expires_after=None)):
             with self.assertRaises(ValueError):
                 recover_upload_write(source, dict(self.spec, **delta), **self.opts)
@@ -356,6 +359,18 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
             with self.subTest(delta=delta), self.assertRaises(ValueError):
                 recover_upload_write(client(post=post)[0], self.spec, **self.opts)
             post.assert_called_once()
+
+    async def test_integral_json_numbers_in_the_original_body(self):
+        request = dict(self.spec, bytes=3.0, expires_after=dict(anchor='created_at', seconds=3.6e3))
+        for asynchronous in (False, True):
+            call = recover_upload_write_async if asynchronous else recover_upload_write
+            post = (AsyncMock if asynchronous else Mock)(return_value=response(self.row))
+            result = call(client(post=post)[0], request, **self.opts)
+            self.assertEqual(await result if asynchronous else result, self.row)
+            post.assert_called_once()
+            sent = post.call_args.kwargs['body']
+            self.assertIs(type(sent['bytes']), float)
+            self.assertIs(type(sent['expires_after']['seconds']), float)
 
     async def test_completion_clock_and_snapshot(self):
         file = dict(id='file_'+'b'*32, object='file', created_at=7, status='processed',

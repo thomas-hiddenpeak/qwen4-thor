@@ -4,7 +4,7 @@ from functools import partial
 import json
 import re
 from threading import Lock
-from typing import TypeVar
+from typing import Optional, TypeVar
 
 _Client = TypeVar('_Client')
 
@@ -239,6 +239,13 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     return _batch_receipt(_read_object(result), options['body'])
 
 
+def _upload_integer(value, minimum, maximum):
+    # An original JSON number such as 3.0 can arrive as a Python float.
+    # Only the caller's creation body uses this check. Decode replies exactly.
+    return ((type(value) is int or type(value) is float and value.is_integer())
+            and minimum <= value <= maximum)
+
+
 def _upload_lookup(request, key, upload_id, capabilities):
     service = capabilities.get('uploads') if isinstance(capabilities, dict) else None
     info = service.get('creation_receipt') if isinstance(service, dict) else None
@@ -262,7 +269,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     purpose = body.get('purpose')
     if (body.keys() - {'bytes', 'filename', 'mime_type', 'purpose', 'expires_after'}
             or purpose not in ('assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals')
-            or not _batch_count(body.get('bytes'), (200 << 20) if purpose == 'batch' else (8 << 30))
+            or not _upload_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
             or not _upload_text(body.get('filename'), 1024)
             or not _upload_text(body.get('mime_type'), 255)
             or purpose in ('batch', 'fine-tune') and not body['filename'].endswith('.jsonl')):
@@ -270,8 +277,7 @@ def _upload_lookup(request, key, upload_id, capabilities):
     if 'expires_after' in body:
         expiry = body['expires_after']
         if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
-                or expiry['anchor'] != 'created_at' or not _batch_count(expiry['seconds'], 2592000)
-                or expiry['seconds'] < 3600):
+                or expiry['anchor'] != 'created_at' or not _upload_integer(expiry['seconds'], 3600, 2592000)):
             raise ValueError('Invalid Upload file expiry')
         body['expires_after'] = dict(expiry)
     # Keep the lookup marker in JSON so a proxy cannot drop it with the query.
@@ -321,7 +327,7 @@ def _upload_receipt(value, body, upload_id):
     return value
 
 
-def recover_upload_write(client, request: dict, *, key: str, upload_id: str | None,
+def recover_upload_write(client, request: dict, *, key: str, upload_id: Optional[str],
                          capabilities: dict) -> dict:
     """Read the current Upload once. Pass None only for a lost creation ID."""
     options = _upload_lookup(request, key, upload_id, capabilities)
@@ -329,7 +335,7 @@ def recover_upload_write(client, request: dict, *, key: str, upload_id: str | No
     return _upload_receipt(_read_object(result), options['body'], upload_id)
 
 
-async def recover_upload_write_async(client, request: dict, *, key: str, upload_id: str | None,
+async def recover_upload_write_async(client, request: dict, *, key: str, upload_id: Optional[str],
                                      capabilities: dict) -> dict:
     """Async lookup using the create key, never a complete or cancel request."""
     options = _upload_lookup(request, key, upload_id, capabilities)

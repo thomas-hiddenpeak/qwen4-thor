@@ -36,10 +36,18 @@ def collect(sdk, old):
 
 def verify(data):
     assert set(data) == set(TAGS)
-    totals, changes = Counter(), Counter()
+    totals, changes, numeric = Counter(), Counter(), Counter()
+    first = json.load(gzip.open(HERE/'first-numeric.json.gz'))
     for tag, pair in data.items():
         language, version = tag.split('-')
         modes = ['sync', 'async_'] if language == 'python' else ['node']
+        assert first[tag]['version'] == version and first[tag]['prior'] is False
+        for mode in modes:
+            for name, (verdict, sent) in first[tag][mode].items():
+                assert name in {'seconds-3600.0', 'seconds-3600.1', 'bytes-integral', 'bytes-fractional'}
+                current, after = pair['current'][mode][name]
+                assert sent == ([] if language == 'python' else after)
+                numeric[language, verdict, current] += 1
         for side in ('previous', 'current'):
             prior = side == 'previous'
             measured = pair[side]
@@ -62,9 +70,13 @@ def verify(data):
                         assert observed == row['result'], (tag, mode, name, observed)
                         totals[observed] += 1
     assert changes == {('cancelled','cancelled'):60, ('cancelled','reject'):110}, changes
-    assert totals == dict(pending=70, cancelled=60, expired=10, completed=60, blocked=40, reject=430,
+    assert numeric == {('python','blocked','pending'):8, ('python','blocked','completed'):8,
+                       ('python','blocked','blocked'):16, ('node','blocked','blocked'):4,
+                       ('node','pending','pending'):2, ('node','completed','completed'):2}, numeric
+    assert totals == dict(pending=80, cancelled=60, expired=10, completed=70, blocked=60, reject=430,
                           lost=10, **{str(status):10 for status in (307, 308, 401, 409, 429, 500, 503)}), totals
-    print('750 Upload cases, 170 old comparisons, 110 false confirmations corrected, 60 preserved')
+    print('790 Upload cases, 170 old comparisons, 110 false confirmations corrected, 60 preserved, '
+          '16 integral input refusals corrected from first review')
 
 
 if __name__ == '__main__':

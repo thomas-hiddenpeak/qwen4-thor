@@ -87,5 +87,11 @@ def fixtures():
         add('wrong-clock-'+name, request, dict(row, file=wrong))
         correct = dict(row['file'], expires_at=file['created_at']+(ttl or 2592000))
         add('ttl-'+name, request, dict(row, file=correct), 'completed')
+        if ttl == 3600:
+            for seconds, verdict in ((3.6e3, 'completed'), (3600.1, 'blocked')):
+                spec_ttl = dict(request, expires_after=dict(anchor='created_at', seconds=seconds))
+                add('seconds-'+str(seconds), spec_ttl, dict(row, file=correct), verdict)
+    add('bytes-integral', dict(original, bytes=3.0), pending, 'pending')
+    add('bytes-fractional', dict(original, bytes=3.5), pending, 'blocked')
     assert len({r['name'] for r in rows}) == len(rows)
     return rows
