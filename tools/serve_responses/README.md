@@ -71,6 +71,12 @@ once, use `delete_response_once`, `delete_response_once_async` or
 and the original multi-agent flag. A lost reply leaves the deletion
 unconfirmed. An explicit GET can only establish current visibility.
 
+For the [initial vector search](../../docs/SDK_METHOD_COMPATIBILITY.md#首次搜索向量库),
+use `search_vector_store_once`, `search_vector_store_once_async` or
+`searchVectorStoreOnce` from the full checkout. Each checks the original
+query constraints and terminal page before returning hits. Searching
+again can extend retention even for empty results.
+
 After a lost vector search reply, pass the saved path to `read_vector_activity`,
 `read_vector_activity_async` or `readVectorActivity`. Store timestamps cannot
 identify the search. Use the [updated helper](../../docs/SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)

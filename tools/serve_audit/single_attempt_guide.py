@@ -150,6 +150,8 @@ CANCEL_EXAMPLES = {
         'vector', '/v1/vector_stores/vs_demo/file_batches/vsfb_demo', 'assistants=v2'),
 }
 DIRECT = {
+    STORE+'/search': DirectResult('serve-vector-search-direct-20261221', 'serve_responses/vector_search',
+        'search_vector_store_once', 'anchor', 'anchor-query', 'anchor-lost', 'page', '/v1/vector_stores/vs_demo/search'),
     UPLOAD+'complete': DirectResult(GRANTS, WRITE, 'complete_upload_once',
         'complete/anchor', 'complete/anchor-id', 'complete/anchor-lost', 'completed', UPLOAD_EXAMPLE+'complete'),
     UPLOAD+'cancel': DirectResult(GRANTS, WRITE, 'cancel_upload_once',
@@ -224,17 +226,11 @@ def direct_checks(row, spec, capture):
 
 
 def with_direct_results(rows, records):
-    steps = {p: 'no_result_receipt' for p in COMPUTE}
-    steps.update({p+'/cancel': 'read_status' for p in CANCEL})
-    steps[DELETE] = 'read_visibility'
-    steps.update(dict.fromkeys((UPLOAD+'complete', UPLOAD+'cancel', CHATKIT), 'unconfirmed'))
-    require(set(DIRECT) == set(steps), 'Missing direct result rule')
+    require({(spec.method, path) for path, spec in DIRECT.items()} == RULES.keys(), 'Missing direct result rule')
     for row in rows:
-        row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')
         spec = DIRECT.get(row['target'])
-        if spec is None:
-            continue
-        require(row['method'] == spec.method and row['next_step'] == steps[row['target']]
+        rule = RULES.get((row['method'], row['target']))
+        require(spec and rule and (row['next_step'], row['get_target'], row['resend_risk']) == rule
                 and row['original_result_receipt'] == row['automatic_retry'] == 'no',
                 'Direct checks cannot authorize retries or confirm a lost result')
         capture = records.get(spec.stage, {}).get(row['sdk'], {})

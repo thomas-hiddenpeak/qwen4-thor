@@ -3442,6 +3442,87 @@ def _file_limit(tool, rid):
     return limit, threshold, _file_filter(_field(tool, 'filters'), rid)
 
 
+def _vector_queries(value):
+    if (not isinstance(value, list) or not 1 <= len(value) <= 16
+            or not all(_short_text(q, 65536) for q in value) or sum(len(q.encode()) for q in value) > 65536):
+        raise ResponseStreamProtocolError('Invalid vector search queries', None)
+    return tuple(value)
+
+
+def prepare_vector_search(request):
+    """Freeze native search constraints before sending. The returned reader takes raw JSON text."""
+    invalid = 'Invalid vector search request'
+    if not isinstance(request, dict) or request.keys() - {
+            'query', 'filters', 'rewrite_query', 'ranking_options', 'max_num_results'}:
+        raise ResponseStreamProtocolError(invalid, None)
+    query = request.get('query')
+    expected = _vector_queries([query] if isinstance(query, str) else query)
+    rewrite = request.get('rewrite_query', False)
+    ranking = request.get('ranking_options', {})
+    if (type(rewrite) is not bool or not isinstance(ranking, dict)
+            or ranking.keys() - {'ranker', 'score_threshold'}
+            or ranking.get('ranker', 'auto') not in ('none', 'auto', 'default-2024-11-15')
+            or ranking.get('score_threshold', 0) is None or request.get('max_num_results', 10) is None):
+        raise ResponseStreamProtocolError(invalid, None)
+    limit, threshold, matches = _file_limit(request, None)
+
+    def reject():
+        raise ResponseStreamProtocolError('Inconsistent vector search page', None)
+
+    def read(text):
+        # The corpus budget excludes the echoed queries and JSON field names.
+        page = _receipt_json(text, None, 'vector search', dict, string_bytes=18 << 20)
+        if (page.keys() != {'object', 'search_query', 'data', 'has_more', 'next_page'}
+                or page['object'] != 'vector_store.search_results.page' or page['has_more'] is not False
+                or page['next_page'] is not None or not isinstance(page['data'], list) or len(page['data']) > limit):
+            reject()
+        queries = _vector_queries(page['search_query'])
+        if len(queries) != len(expected) or not rewrite and queries != expected:
+            reject()
+        previous, last_file, seen, remaining = 1, '', {}, 16 << 20
+        for row in page['data']:
+            if not isinstance(row, dict) or row.keys() != {'file_id', 'filename', 'score', 'attributes', 'content'}:
+                reject()
+            file, name, score = row['file_id'], row['filename'], row['score']
+            if (not isinstance(file, str) or not re.fullmatch(r'file_[A-Za-z0-9_-]{1,123}', file)
+                    or not _short_text(name, 1024) or type(score) is not Decimal or not 0 < score <= 1):
+                reject()
+            number = float(score)
+            if (number <= 0 or score not in (Decimal(str(number)), Decimal(format(number, '.17g')))
+                    or not threshold <= number <= previous or number == previous and file < last_file):
+                reject()
+            previous, last_file, row['score'] = number, file, number
+            attrs = row['attributes']
+            if attrs is not None:
+                if not isinstance(attrs, dict) or len(attrs) > 16:
+                    reject()
+                for key, value in attrs.items():
+                    if len(key) > 64:
+                        reject()
+                    if type(value) is Decimal:
+                        numeric = float(value)
+                        if not math.isfinite(numeric) or Decimal(str(numeric)) != value:
+                            reject()
+                        attrs[key] = numeric
+                    elif type(value) is not bool and not (isinstance(value, str) and len(value) <= 512):
+                        reject()
+            if not matches(attrs):
+                reject()
+            # Multiple chunks of the same file share one metadata snapshot.
+            identity = (name, None if attrs is None else {k:(type(v), v) for k,v in attrs.items()})
+            if seen.setdefault(file, identity) != identity:
+                reject()
+            content = row['content']
+            if (not isinstance(content, list) or len(content) != 1 or not isinstance(content[0], dict)
+                    or content[0].keys() != {'type', 'text'} or content[0]['type'] != 'text'
+                    or not _short_text(content[0]['text'], remaining)):
+                reject()
+            remaining -= len(content[0]['text'].encode())
+        return page
+
+    return read
+
+
 def _file_receipt(item, rid, catalog, visible):
     """Freeze native file-search evidence without retaining retrieved documents."""
     def invalid():
