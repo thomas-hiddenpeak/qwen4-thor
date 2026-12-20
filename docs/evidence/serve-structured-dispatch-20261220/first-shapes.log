@@ -1,0 +1,11 @@
+FAIL: test_sdk_conversation_members (test_receipt_shapes.ReceiptShapeTest.test_sdk_conversation_members)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tools/serve_responses/test_receipt_shapes.py", line 26, in test_sdk_conversation_members
+    self.assertIs(valid, vector['accepted'], vector['name'])
+AssertionError: True is not False : conversation_item_2_missing_action
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.004s
+
+FAILED (failures=1)

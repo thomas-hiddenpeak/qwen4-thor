@@ -278,17 +278,61 @@ function messagePhase(item, id) {
 }
 
 function checkContext(resource, id, context, snapshot = false) {
+  // A pending GET can expose partial work. SSE lifecycle events precede it.
+  if (snapshot && (resource.q4t_audio != null || resource.output_text ||
+      (Array.isArray(resource.output) && resource.output.length &&
+       (Object.hasOwn(resource, 'created_at') || resource.object === 'response' ||
+        resource.output.some(item => item?.type != null && item.type !== 'message'))))) {
+    throw new ResponseStreamProtocolError('Output in response progress event', id);
+  }
   if ((Object.hasOwn(resource, 'created_at') && !Number.isFinite(resource.created_at)) ||
       (resource.completed_at != null && !Number.isFinite(resource.completed_at))) {
     throw new ResponseStreamProtocolError('Invalid response timestamp', id);
+  }
+  if (resource.status === 'completed' && Object.hasOwn(resource, 'output') && !Array.isArray(resource.output)) {
+    throw new ResponseStreamProtocolError('Invalid response output', id);
   }
   if (Array.isArray(resource.output)) {
     if (resource.output.length > 512) {
       throw new ResponseStreamProtocolError('Response output limit exceeded', id);
     }
+    // A bare stream notification may carry only untyped diagnostic
+    // fragments. It cannot authorize dispatch or a structured answer.
+    const checkItems = (snapshot || resource.status === 'completed') &&
+      (resource.object === 'response' || resource.output.some(item => item?.type != null));
     const seen = new Set();
+    const results = new Set();
+    const outstanding = new Set();
+    let compacted = false;
     for (const item of resource.output) {
-      if (item?.type === 'message' && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
+      if (checkItems && otherOutput(item, id) && resource.status === 'completed') {
+        checkOtherOutput(item, id);
+        if (item.type === 'compaction') {
+          if (compacted || !item.encrypted_content || Object.hasOwn(item, 'status')) {
+            throw new ResponseStreamProtocolError('Invalid completed compaction', id);
+          }
+          compacted = true;
+        }
+        if (clientResults.includes(item.type)) {
+          const field = item.type === 'mcp_approval_response' ? 'approval_request_id' : 'call_id';
+          const key = item[field];
+          // A projected function result may omit its owner, never empty it.
+          if (Object.hasOwn(item, field) && !clientKey(item.type, key)) {
+            throw new ResponseStreamProtocolError('Invalid client result ID', id);
+          }
+          if (results.has(key)) throw new ResponseStreamProtocolError('Duplicate client result', id);
+          results.add(key);
+        }
+      }
+      if (checkItems && awaitsClient(item)) {
+        const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
+        if (item.type === 'computer_call' && !clientKey(item.type, key)) {
+          throw new ResponseStreamProtocolError('Invalid computer call ID', id);
+        }
+        if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
+        outstanding.add(key);
+      }
+      if (['message','reasoning'].includes(item?.type) && Object.hasOwn(item, 'id') && !shortText(item.id, 1024)) {
         throw new ResponseStreamProtocolError('Invalid message ID', id);
       }
       if (typeof item?.id === 'string') {
@@ -296,6 +340,10 @@ function checkContext(resource, id, context, snapshot = false) {
         seen.add(item.id);
       }
       if (item?.type === 'message') messagePhase(item, id);
+    }
+    // A client handoff cannot authorize work already reported as performed.
+    if (outstanding.size && [...results].some(key => !key || outstanding.has(key))) {
+      throw new ResponseStreamProtocolError('Client action conflicts with result', id);
     }
   }
   if (!snapshot || Object.hasOwn(resource, 'prompt') || Object.hasOwn(resource, 'created_at')) {
@@ -1063,7 +1111,42 @@ class Messages {
     this.sealed = (include ?? []).includes(selector) && (retrievalInclude == null || retrievalInclude.includes(selector));
     this.rows = new Map();
     this.phases = new Map();
+    this.other = new Map();
     this.size = 0;
+  }
+
+  rememberOutput(index, item, id, event) {
+    const running = event.type === 'response.compaction.compacting';
+    if (!running && !otherOutput(item, id)) return this.rememberPhase(index, item, id, event);
+    const done = event.type === 'response.output_item.done';
+    const type = running ? 'compaction' : item.type;
+    const identifier = running ? event.item_id : item.id;
+    const prior = this.other.get(index);
+    if (!validSequence(index) || index >= 512 || !shortText(identifier, 1024) ||
+        (prior && (prior.done || prior.id !== identifier || prior.type !== type ||
+          (!running && !done) || (running && prior.running)))) {
+      throw new ResponseStreamProtocolError('Invalid supplemental output event', id);
+    }
+    // Only compaction is progressive here. Results and approvals are
+    // published whole, including the action they settle, even on added.
+    const compact = type === 'compaction';
+    if (compact) {
+      let valid;
+      if (running) valid = prior || this.suffix;
+      else if (done) {
+        valid = prior ? prior.running : this.suffix || this instanceof ProjectedAnnotations;
+        valid &&= nonempty(item.encrypted_content) && !Object.hasOwn(item, 'status');
+      } else {
+        valid = keys(item, ['type','id','encrypted_content']) && item.encrypted_content === '';
+      }
+      if (!valid) throw new ResponseStreamProtocolError('Invalid compaction event', id);
+    }
+    const digest = compact && !done ? null : toolDigest(item, id);
+    if (prior?.digest && prior.digest !== digest) {
+      throw new ResponseStreamProtocolError('Supplemental output changed in stream', id);
+    }
+    this.other.set(index, {type, id:identifier, digest, done, running});
+    return true;
   }
 
   rememberPhase(index, item, id, event) {
@@ -1087,7 +1170,18 @@ class Messages {
     return true;
   }
 
-  verifyPhases(output, id) {
+  verifyPhases(output, id, complete) {
+    if (complete && !this.suffix && !(this instanceof ProjectedAnnotations) &&
+        Array.isArray(output) && output.some((item,i) => item?.type === 'compaction' && !this.other.has(i))) {
+      throw new ResponseStreamProtocolError('Missing compaction event', id);
+    }
+    for (const [index, seen] of this.other) {
+      const item = Array.isArray(output) ? output[index] : null;
+      if (item?.type !== seen.type || item.id !== seen.id || (complete && !seen.done) ||
+          (seen.digest && toolDigest(item,id) !== seen.digest)) {
+        throw new ResponseStreamProtocolError('Supplemental output changed at terminal', id);
+      }
+    }
     for (const [index, expected] of this.phases) {
       const item = Array.isArray(output) ? output[index] : null;
       if (item?.type !== 'message' || item.id !== expected.identifier ||
@@ -1394,8 +1488,16 @@ class ProjectedAnnotations extends Messages {
     if (!['completed', 'incomplete'].includes(resource.status) && !this.rows.size) return;
     let matched = 0;
     if (Array.isArray(resource.output)) {
+      const handoff = resource.status === 'completed' && resource.output.some(awaitsClient);
       for (const [i, item] of resource.output.entries()) {
+        if (item?.type === 'reasoning' && resource.status === 'completed' &&
+            (handoff || ['summary','encrypted_content','status','id'].some(key => Object.hasOwn(item, key)))) {
+          this.snapshot(Object.hasOwn(item, 'summary') ? item : {...item, summary:[]}, id);
+        }
         if (item?.type !== 'message') continue;
+        if (handoff && (Object.hasOwn(item, 'role') || Object.hasOwn(item, 'content'))) {
+          this.content({role:'assistant', content:[], ...item}, id);
+        }
         for (const [p, n, ref] of this.parts(item.content, id)) {
           const expected = this.rows.get([i, p, n].join('/'));
           if (expected) {
@@ -1493,6 +1595,32 @@ const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
   'multi_agent_call', 'multi_agent_call_output'];
 const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actionTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
+const clientResults = ['function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
+  'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output'];
+
+function clientKey(type, key) {
+  if (type === 'computer_call' || type === 'computer_call_output') {
+    return shortText(key, 128) && !/[^a-zA-Z0-9_-]/.test(key);
+  }
+  return shortText(key, type === 'mcp_approval_response' ? 1024 : 256);
+}
+
+// Calls and messages have dedicated, projection-aware validators. Use the
+// published output union for the remaining tags, never the history union.
+function otherOutput(item, id) {
+  if (!object(item) || !Object.hasOwn(item, 'type') || typeof item.type !== 'string' ||
+      !(Object.hasOwn(outputShapes, item.type) || ['multi_agent_call','multi_agent_call_output'].includes(item.type))) {
+    throw new ResponseStreamProtocolError('Invalid response output item type', id);
+  }
+  return !dispatchTypes.includes(item.type) && !managedPrefix(item) && !['message','reasoning'].includes(item.type);
+}
+
+function checkOtherOutput(item, id) {
+  if (!shortText(item.id, 1024) || !conversationShape(item, outputShapes[item.type]) ||
+      (item.type === 'mcp_approval_response' && item.request_id !== item.approval_request_id)) {
+    throw new ResponseStreamProtocolError('Invalid supplemental response output', id);
+  }
+}
 
 const hostedEvents = new Map();
 for (const [tool, steps] of [
@@ -3085,7 +3213,8 @@ function callsFor(request, suffix = false, id, mcpApprovalRequests, toolHistory,
 
 function refused(output) {
   const visible = output.filter(item => item?.type !== 'reasoning' &&
-    !(item?.type === 'message' && (item.agent != null || item.phase === 'commentary')));
+    !(item?.type === 'message' && ((item.agent != null && item.agent.agent_name !== 'root') ||
+      item.phase === 'commentary')));
   const [item] = visible;
   const parts = item?.content;
   return visible.length === 1 && item?.type === 'message' && item.role === 'assistant' &&
@@ -3878,7 +4007,7 @@ function awaitsClient(item) {
   if (kind === 'mcp_approval_request') return status == null;
   if (callTypes.includes(kind)) return !managedPrefix(item) && (status == null || status === 'completed');
   if (status !== 'completed') return false;
-  return actionTypes.includes(kind) ||
+  return actionTypes.includes(kind) || kind === 'computer_call' ||
     (kind === 'tool_search_call' && item.execution === 'client') ||
     (kind === 'shell_call' && item.environment?.type === 'local');
 }
@@ -3919,16 +4048,28 @@ function checkProjection(resource, id) {
 }
 
 function verifyAnswer(resource, id, format, calls) {
-  if (!format || resource.status !== 'completed') return;
+  if (resource.status !== 'completed') return;
+  // A stored projection can identify a conflict even without the request.
+  // Only the submitted format can validate or deliver the answer.
+  if (!format && !['json_schema', 'json_object'].includes(resource.text?.format?.type)) return;
   const { output } = resource;
   if (!Array.isArray(output)) throw new ResponseStreamProtocolError('Missing structured response output', id);
+  if (!format && !output.some(awaitsClient)) return;
   // Only the parent answers the request. Never parse the SDK aggregate.
   const check = new Messages(false);
-  let parent, parts;
+  let parent, parts, waiting = false, blocked = false;
   for (const item of output) {
+    if (awaitsClient(item)) {
+      waiting = true;
+      // ContinueAsyncTools permits a separate answer after an all-async
+      // dispatch. An approval, client action or synchronous call must wait.
+      if (parent || !callTypes.includes(item.type) || item.async !== true) blocked = true;
+      continue;
+    }
     if (item?.type !== 'message') continue;
     const content = check.content(item, id);
-    if (check.speaker(item, id) == null) {
+    const owner = check.speaker(item, id);
+    if (owner == null || owner === 'root') {
       if (item.phase === 'commentary') {
         if (parent) throw new ResponseStreamProtocolError('Commentary after structured answer', id);
         continue;
@@ -3940,8 +4081,12 @@ function verifyAnswer(resource, id, format, calls) {
       parts = content;
     }
   }
+  if (parent && blocked) {
+    throw new ResponseStreamProtocolError('Structured answer conflicts with client action', id);
+  }
+  if (!format) return;
   if (!parent) {
-    if (calls?.prewarm || output.some(awaitsClient)) return;
+    if (calls?.prewarm || waiting) return;
     throw new ResponseStreamProtocolError('Missing or ambiguous structured response', id);
   }
   if (refused([parent])) return;
@@ -4009,7 +4154,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
   checkUsage(resource, id);
   review(resource, policy, id, sawOutput);
   checkProjection(resource, id);
-  messages?.verifyPhases(resource.output, id);
+  messages?.verifyPhases(resource.output, id, !stored && resource.status === 'completed');
   messages?.verify(resource, id, stored);
   if (messages) checkContainerOwners(resource, id, calls?.catalog.shells.calls);
   calls?.verify(resource, id, stored);
@@ -4263,15 +4408,16 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         (responseId == null || snapshots.has(kind))) {
       throw new ResponseStreamProtocolError('Missing initial response.created', responseId);
     }
-    let pending = calls?.accept(kind, event, responseId);
+    let pending = false;
     // Retain explicit phases even in projected streams without a request.
-    if (['response.output_item.added', 'response.output_item.done'].includes(kind)) {
-      if (messages.rememberPhase(event.output_index, event.item, responseId, event)) pending = true;
+    if (['response.output_item.added', 'response.output_item.done', 'response.compaction.compacting'].includes(kind)) {
+      if (messages.rememberOutput(event.output_index, event.item, responseId, event)) pending = true;
     } else if (snapshots.has(kind) && Array.isArray(event.response?.output)) {
       for (const [index, item] of event.response.output.entries()) {
         if (messages.rememberPhase(index, item, event.response.id)) pending = true;
       }
     }
+    if (calls?.accept(kind, event, responseId)) pending = true;
     if (messages?.accept(kind, event, responseId)) pending = true;
     if (speech) {
       pending ||= kind.startsWith('response.audio.') ||
@@ -4324,7 +4470,7 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     if (retrieveStored == null || typeof responseId !== 'string' || !responseId) {
       throw new ResponseStreamProtocolError('Stream ended before a terminal response', responseId);
     }
-    const resource = await retrieveStored(responseId);
+    const resource = await checkedRecoveryReply(retrieveStored(responseId), responseId);
     if (lookup) checkRecoveryBinding(resource, lookup, responseId);
     return verifyTerminal(resource, responseId, { ...checks, stored: true });
   }
@@ -4619,6 +4765,17 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
     checkWebDimensions(data, dimensions, invalid);
+    // The official SDK eagerly builds output_text. Check the rows it will
+    // traverse before it can throw a bare TypeError on a damaged receipt.
+    if (!compact && data.object === 'response') {
+      if (!Array.isArray(data.output) || data.output.some(row => !object(row) ||
+          (row.type === 'message' && (!Array.isArray(row.content) ||
+            row.content.some(part => !object(part) ||
+              (part.type === 'output_text' && typeof part.text !== 'string')))))) {
+        throw new ResponseStreamProtocolError('Invalid SDK response output',
+          responseId ?? (shortText(data.id, 1024) ? data.id : undefined));
+      }
+    }
     // An archived Fetch response has no associated SDK promise. Keep the
     // checked body exactly as recorded, including legacy internal states.
     if (compact === 'archive') return data;
@@ -4875,6 +5032,36 @@ const conversationShapes = {
   'mcp_call': 472,
   'mcp_list_tools': 457,
   'message': 413,
+  'program': 442,
+  'program_output': 445,
+  'reasoning': 81,
+  'shell_call': 337,
+  'shell_call_output': 346,
+  'tool_search_call': 135,
+  'tool_search_output': 329,
+  'web_search_call': 73,
+};
+const outputShapes = {
+  'additional_tools': 431,
+  'apply_patch_call': 356,
+  'apply_patch_call_output': 359,
+  'code_interpreter_call': 92,
+  'compaction': 331,
+  'computer_call': 54,
+  'computer_call_output': 129,
+  'custom_tool_call': 122,
+  'custom_tool_call_output': 479,
+  'file_search_call': 19,
+  'function_call': 476,
+  'function_call_output': 124,
+  'image_generation_call': 429,
+  'local_shell_call': 449,
+  'local_shell_call_output': 453,
+  'mcp_approval_request': 459,
+  'mcp_approval_response': 461,
+  'mcp_call': 478,
+  'mcp_list_tools': 457,
+  'message': 475,
   'program': 442,
   'program_output': 445,
   'reasoning': 81,
@@ -5358,6 +5545,13 @@ const conversationNodes = [
   {"enum":["in_progress","completed","incomplete","failed","calling"]},  // 470
   {"const":"mcp_call"},  // 471
   {"type":"object","properties":{"approval_request_id":49,"arguments":0,"error":468,"id":0,"name":0,"output":49,"server_label":0,"status":470,"type":471},"required":["arguments","id","name","server_label","type"],"additionalProperties":false},  // 472
+  {"anyOf":[393,395]},  // 473
+  {"type":"array","items":473},  // 474
+  {"type":"object","properties":{"content":474,"id":0,"phase":402,"role":404,"status":52,"type":412},"required":["content","id","role","status","type"],"additionalProperties":false},  // 475
+  {"type":"object","properties":{"arguments":0,"async":120,"call_id":0,"caller":97,"id":0,"name":0,"namespace":0,"status":52,"type":414},"required":["arguments","call_id","name","type"],"additionalProperties":false},  // 476
+  {"anyOf":[468,0]},  // 477
+  {"type":"object","properties":{"approval_request_id":49,"arguments":0,"error":477,"id":0,"name":0,"output":49,"server_label":0,"status":470,"type":471},"required":["arguments","id","name","server_label","type"],"additionalProperties":false},  // 478
+  {"type":"object","properties":{"call_id":0,"caller":97,"created_by":0,"id":0,"output":117,"status":52,"type":118},"required":["call_id","id","output","status","type"],"additionalProperties":false},  // 479
 ];
 // END generated conversation shapes
 

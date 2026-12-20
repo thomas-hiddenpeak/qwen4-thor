@@ -3,28 +3,45 @@ import json
 import unittest
 
 from tools.serve_responses import receipt_shapes as shapes
-from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _conversation_shape
+from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _OUTPUT_SHAPES, _conversation_shape
 
 
 class ReceiptShapeTest(unittest.TestCase):
-    def test_sdk_conversation_members(self):
+    def test_sdk_conversation_and_output_members(self):
         fixture = shapes.SCHEMA.parents[1]/'tests/fixtures/responses_items/sdk_vectors.json'
-        seen = set()
+        tables = {'conversation_item': _CONVERSATION_SHAPES, 'output_item': _OUTPUT_SHAPES}
+        seen = {name: set() for name in tables}
+        http_only = []
         for vector in json.loads(fixture.read_bytes())['vectors']:
-            if vector['shape'] != 'conversation_item':
+            shape = vector['shape']
+            if shape not in tables:
                 continue
             item = vector['input']
             kind = item.get('type') if isinstance(item, dict) else None
-            if vector['accepted']:
-                seen.add(kind)
+            expected = vector['accepted']
+            if 'http_accepted' in vector:
+                # The pinned SDK requires an action. The native HTTP oracle
+                # also includes observations where no action was reported.
+                self.assertFalse(expected)
+                self.assertEqual(kind, 'web_search_call')
+                self.assertNotIn('action', item)
+                expected = vector['http_accepted']
+                self.assertIs(type(expected), bool)
+                if expected:
+                    http_only.append(shape)
+            if expected:
+                seen[shape].add(kind)
                 # The stored public view adds these aliases to SDK input.
                 if kind == 'local_shell_call_output':
                     item.setdefault('call_id', item['id'])
                 if kind == 'mcp_approval_response':
                     item.setdefault('request_id', item['approval_request_id'])
-            valid = kind in _CONVERSATION_SHAPES and _conversation_shape(item, _CONVERSATION_SHAPES[kind])
-            self.assertIs(valid, vector['accepted'], vector['name'])
-        self.assertEqual(seen, _CONVERSATION_SHAPES.keys())
+            table = tables[shape]
+            valid = kind in table and _conversation_shape(item, table[kind])
+            self.assertIs(valid, expected, vector['name'])
+        self.assertCountEqual(http_only, tables.keys())
+        for shape, table in tables.items():
+            self.assertEqual(seen[shape], table.keys())
 
     def test_unknown_or_recursive_rules_block_generation(self):
         for rule in ({'oneOf': []}, {'$ref': '#/$defs/variant'},

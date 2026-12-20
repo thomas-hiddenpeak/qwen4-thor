@@ -43,8 +43,9 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#982、#984 独立包 7de5ebd670d9](evidence/serve-compact-replay-20261220/README.md) 的 Node 读取器阻止误发存档中的工具状态。计数与生成的提示在再次压缩前后分别一致。回退 `2529b55afa00` 需另查内部状态。
-* [#981、#975 网页与命令](evidence/serve-node-compact-history-20261220/README.md)支持图片查回及旧式命令。接下来核对结构化回答与工具交错时的 SDK 续读和分派。
+* [#986、#987 独立包 0665e2462fe0](evidence/serve-structured-dispatch-20261220/README.md) 核对结构化终态与待办动作、首帧归属、空调用键、压缩事件及存档结果，避免误交工具。已核对 444 个会话和输出向量。回退 `7de5ebd670d9` 要自行核对整批输出。下一步检查中断前已见动作和历史回填的身份。
+* [#982、#984 工具压缩](evidence/serve-compact-replay-20261220/README.md) 阻止 Node 把旧存档的内部状态发到下一轮，计数和生成使用的提示一致。
+* [#981、#975 网页与命令](evidence/serve-node-compact-history-20261220/README.md)支持图片查回及旧式命令。回退至 `4dd3b90b4dec` 时另查网页记录。
 * [#979 Python 压缩窗口](evidence/serve-python-compact-wire-20261220/README.md)在续接前核验原始响应，使用同一提交的四个文件。四版 SDK 已按新会话图重验。
 * [#976 自定义工具压缩](evidence/serve-compact-retained-20261220/README.md)标准及 beta 续答均读出 794，失败、取消和截断后的异步调用状态已核对。服务和 Python 读取器需同取新源码。两次摘要生成失败已保留。
 * [#971 Evals 独立包 98b73b2c1d2d](evidence/serve-eval-wire-20261220/README.md)查回遇到 401 只发一次，分页即使缺少最终 URL 仍检查原游标。

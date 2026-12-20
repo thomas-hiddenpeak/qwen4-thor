@@ -4,14 +4,14 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `7de5ebd670d9` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+当前独立包 `0665e2462fe0` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
 解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
 新版 [Node 读取器](evidence/serve-compact-replay-20261220/README.md)在续接前拒绝带 `status` 的自定义调用与结果。
 旧 HTTP 存档可单独交给 `inspectCompactArchive` 核对。回退至 `2529b55afa00` 后应用要自行拒绝这类字段。
 再回退到 `4dd3b90b4dec` 时，请另核网页结果。遇到只有 `id` 的旧式命令结果，保留原上下文。
-这三版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+这四版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，
@@ -399,7 +399,15 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 `responseStructuredText(resource, { request: body })` 取主助手的最终 JSON。
 例如先收到 `commentary` 的版本 791，再收到 `final_answer` 的版本 792，只提取后者。
 无阶段或阶段为 `null` 的单一回答仍可用。SDK 的 `output_text` 可能合并过程消息和子代理文字。
-若有待处理工具、预热、最终拒答或非成功状态，先处理该状态，没有回答时返回空值。
+若仅有待处理工具、预热、最终拒答或非成功状态，没有回答时返回空值。
+[新包](evidence/serve-structured-dispatch-20261220/README.md)在交出任何动作前核对同一响应的其他条目。完整回包中有未知类型、
+已经带结果的同一客户端调用，或主助手最终答复、拒答与同步待办同时出现时，停止并保留原操作。
+待办之间不能共用调用 ID。结果和审批的归属字段不能显式传入空串。工具结果和审批从首次出现起不得更换归属或内容。
+进度事件不能夹带工具。完整压缩流依次检查空开场、同一条目的压缩进度和非空结果。
+只查最终资源或从数字位置续读时，仍需保留本地已见记录，单靠后缀无法核对之前的事件。
+所有待办都是明确的异步函数或自定义工具时，后续可有独立答复。答复不能证明工具已执行。
+保留原始创建请求，核对调用 ID 和本地执行记录后再操作。缺少原请求时不能恢复声明约束。
+回退到 `7de5ebd670d9` 时由调用方另行检查上述冲突。
 只有过程更新、多个主回答或主回答后再跟过程更新，均不能作为成功的结构化回答。
 每轮最多 512 个输出条目，已给出的 ID 不得重复。精简消息可以省略 ID，显式无效 ID 会被拒绝。
 
