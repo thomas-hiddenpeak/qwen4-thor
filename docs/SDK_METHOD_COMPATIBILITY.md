@@ -86,6 +86,11 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
+使用[同一提交的三个文件](evidence/serve-batch-wire-20261220/helpers.json)。
+[Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
+核对传输编码、长度、UTF-8 及重复字段。Node 的 Batch 和向量库整数校验需要支持
+`context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
+
 ### 单次发送后如何核实结果
 
 **先停自动重试和跳转。** 保留原客户端身份、父对象、目标、选择器、请求和已知 ID。用原客户端读取，同一资源的当前状态不能证明哪次写入生效。看不到结果时保留未决操作，避免自动补写。

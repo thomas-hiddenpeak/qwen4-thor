@@ -277,6 +277,10 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 返回当前任务的原始对象。Python 使用 `batch["id"]`，Node 使用 `batch.id`。成功查回后检查 `status`、`errors` 和两类文件。即使 HTTP 成功，任务仍可能失败、取消或只有部分结果。能力不符、原请求不合法或回执冲突会抛出 Python `ValueError` 或 Node `TypeError`。HTTP 与连接错误保留 SDK 异常。不要自动重建任务。
 
+从[同一版源码](evidence/serve-batch-wire-20261220/README.md)获取助手，Node 使用 22 或更新版本。
+查回须收到完整的 200 响应。202、206、长度冲突、重复字段或异常计数都不能确认创建结果。
+保留原键和原任务信息供核对。独立 Chat 和 Responses 客户端包不含此助手。
+
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
 ### 内容审核

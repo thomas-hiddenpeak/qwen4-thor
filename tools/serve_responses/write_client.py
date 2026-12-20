@@ -131,8 +131,9 @@ def _batch_lookup(request, key, capabilities):
                 or expiry['seconds'] < 3600):
             raise ValueError('Invalid Batch file expiry')
         body['output_expires_after'] = dict(expiry)
+    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
     return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
-                options={'headers': {'Idempotency-Key': key}, 'follow_redirects': False})
+                options={'headers': headers, 'follow_redirects': False})
 
 
 def _batch_usage(usage):
@@ -227,14 +228,15 @@ def _batch_receipt(value, body):
 def recover_batch_write(client, request: dict, *, key: str, capabilities: dict) -> dict:
     """Look up a lost Batch creation reply once. Return the current raw Batch."""
     options = _batch_lookup(request, key, capabilities)
-    return _batch_receipt(single_write_client(client).post('/batches', **options), options['body'])
+    result = single_write_client(client).post('/batches', **options)
+    return _batch_receipt(_read_object(result), options['body'])
 
 
 async def recover_batch_write_async(client, request: dict, *, key: str, capabilities: dict) -> dict:
     """Async lookup without re-uploading the input or resubmitting the job."""
     options = _batch_lookup(request, key, capabilities)
     result = await single_write_client(client).post('/batches', **options)
-    return _batch_receipt(result, options['body'])
+    return _batch_receipt(_read_object(result), options['body'])
 
 
 # The original cancellation target selects one resource, never a list or a
@@ -263,10 +265,22 @@ def _read_once(client, path, headers):
 
 def _read_object(result):
     wire = result.http_response
-    media = wire.headers.get('content-type', '')
-    if (wire.status_code != 200 or 'content-range' in wire.headers or ',' in media
-            or media.partition(';')[0].strip().lower() != 'application/json'):
+    h = wire.headers
+    media = h.get('content-type', '')
+    length = h.get('content-length')
+    transfer = h.get('transfer-encoding')
+    coding = [v.strip().lower() for v in h.get('content-encoding', 'identity').split(',')]
+    if (wire.status_code != 200 or 'content-range' in h or ',' in media
+            or media.partition(';')[0].strip().lower() != 'application/json'
+            or (transfer is not None and (length is not None or transfer.strip().lower() != 'chunked'))
+            or any(v not in ('gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity') for v in coding)):
         raise ValueError('Unexpected status response')
+    if length is not None:
+        value = length.strip(' \t')
+        # The SDK transport, not the decoded content, sees compressed sizes.
+        if (not re.fullmatch('[0-9]+', value) or not value.lstrip('0')
+                or (all(v == 'identity' for v in coding) and value.lstrip('0') != str(len(wire.content)))):
+            raise ValueError('Unexpected status response length')
 
     def unique(pairs):
         value = dict(pairs)
@@ -288,8 +302,11 @@ def _read_object(result):
             return int(value)
         return value
 
-    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
-                      parse_constant=invalid, parse_float=exact_number)
+    try:
+        body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
+                          parse_constant=invalid, parse_float=exact_number)
+    except RecursionError:
+        raise ValueError('Unexpected status response JSON') from None
     if not isinstance(body, dict):
         raise ValueError('Expected status response object')
     return body

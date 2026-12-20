@@ -140,7 +140,29 @@ const batch = {input_file_id:'file_'+'a'.repeat(32), endpoint:'/v1/responses', c
 const initial = {...batch, id:'batch_'+'b'.repeat(32), object:'batch', created_at:1, expires_at:86401,
   status:'validating', request_counts:{total:0, completed:0, failed:0},
   errors:null, output_file_id:null, error_file_id:null, metadata:null};
-const lookup = reply => recoverBatchWrite(fixture({post:()=>reply}).client, batch, {key:'job', capabilities});
+const rawBatch = asResponse => recoverBatchWrite(
+  fixture({post:()=>({asResponse})}).client, batch, {key:'job', capabilities});
+const lookup = reply => rawBatch(async () => Response.json(reply));
+
+test('inspect raw Batch replies once and keep the non-enumerable SDK request ID', async () => {
+  const headers = {'content-type':'application/json', 'x-request-id':'trace'};
+  const raw = JSON.stringify(initial);
+  const value = await rawBatch(async () => new Response(raw, {headers}));
+  assert.equal(value._request_id, 'trace');
+  assert.deepEqual(value, initial);
+  for (const [status, extra, text] of [
+    [206, {}, raw], [200, {'content-length':'1'}, raw], [200, {'content-encoding':'unknown'}, raw],
+    [200, {}, '{"\\u0069d":null,' + raw.slice(1)],
+    [200, {}, raw.replace('"total":0', '"total":1e-400')],
+  ]) {
+    let calls = 0;
+    await assert.rejects(rawBatch(async () => {
+      ++calls;
+      return new Response(text, {status, headers:{...headers, ...extra}});
+    }), TypeError);
+    assert.equal(calls, 1);
+  }
+});
 
 test('invalid lookup does not create a write view', async () => {
   const client = {withOptions() { assert.fail('opened a write view'); }};
@@ -172,7 +194,7 @@ test('send a detached snapshot of the original body with the lookup marker', asy
     assert.deepEqual(options.body, {...request, q4t_replay_only:true});
     assert.notEqual(options.body.metadata, metadata);
     assert.notEqual(options.body.output_expires_after, request.output_expires_after);
-    return {...initial, metadata};
+    return {asResponse:async () => Response.json({...initial, metadata})};
   }});
   assert.deepEqual(await recoverBatchWrite(client, request, {key, capabilities, signal}), {...initial, metadata});
   assert.equal(Object.hasOwn(request, 'q4t_replay_only'), false);
@@ -181,11 +203,11 @@ test('send a detached snapshot of the original body with the lookup marker', asy
 test('cancel during finalization and preserve partial capacity failure', async () => {
   const cancelling = {...initial, model:'q4t', in_progress_at:2, request_counts:{total:1, completed:1, failed:0},
     status:'cancelling', finalizing_at:3, cancelling_at:4};
-  assert.equal(await lookup(cancelling), cancelling);
+  assert.deepEqual(await lookup(cancelling), cancelling);
   assert.equal((await lookup({...cancelling, status:'finalizing'})).cancelling_at, 4);
   const error = {code:'batch_output_capacity_exceeded', line:1, message:'full'};
   const failed = {...cancelling, status:'failed', failed_at:5, errors:{object:'list', data:[error]}};
-  assert.equal(await lookup(failed), failed);
+  assert.deepEqual(await lookup(failed), failed);
   for (const invalid of [{...initial, model:false}, {...initial, cancelling_at:2},
     {...cancelling, status:'completed', completed_at:5, output_file_id:'file_'+'c'.repeat(32)},
     {...failed, errors:{object:'list', data:[{...error, line:2}]}},

@@ -38085,6 +38085,23 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_batch_wire": {
+          "level": 1,
+          "source_base": "0877e501d7a1a61e2b0c4c1c30a21a2b342b69cf",
+          "evidence": "evidence/serve-batch-wire-20261220/README.md",
+          "receipt": "evidence/serve-batch-wire-20261220/change-validation.json",
+          "source_files": "evidence/serve-batch-wire-20261220/helpers.json",
+          "sdk_versions": 6,
+          "sdk_modes": 10,
+          "paired_observations": 1030,
+          "fixed_false_acceptances": 436,
+          "fixed_false_rejections": 34,
+          "unchanged_controls": 2570,
+          "compatible_revision": 794,
+          "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_batch_receipts": {
           "level": 1,
           "evidence": "evidence/serve-sdk-batch-receipts-20261218/README.md",
