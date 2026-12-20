@@ -6188,6 +6188,7 @@ _OUTPUT_SHAPES = {
   'tool_search_output': 329,
   'web_search_call': 73,
 }
+_APPEND_MESSAGE_SHAPE = 494
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -6669,6 +6670,21 @@ _CONVERSATION_NODES = (
   {'anyOf': [468, 0]},  # 477
   {'type': 'object', 'properties': {'approval_request_id': 49, 'arguments': 0, 'error': 477, 'id': 0, 'name': 0, 'output': 49, 'server_label': 0, 'status': 470, 'type': 471}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 478
   {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'created_by': 0, 'id': 0, 'output': 117, 'status': 52, 'type': 118}, 'required': ['call_id', 'id', 'output', 'status', 'type'], 'additionalProperties': False},  # 479
+  {'enum': ['user', 'assistant', 'system', 'developer']},  # 480
+  {'type': 'object', 'properties': {'content': 117, 'phase': 402, 'role': 480, 'type': 412}, 'required': ['content', 'role'], 'additionalProperties': False},  # 481
+  {'enum': ['user', 'system', 'developer']},  # 482
+  {'type': 'object', 'properties': {'content': 116, 'role': 482, 'status': 52, 'type': 412}, 'required': ['content', 'role'], 'additionalProperties': False},  # 483
+  {'type': 'string', 'pattern': '^[A-Za-z0-9_-]{1,128}(?![\\s\\S])'},  # 484
+  {'type': 'object', 'properties': {'content': 116, 'role': 482, 'status': 52, 'type': 412, 'id': 484, 'phase': 2}, 'required': ['type', 'id', 'role', 'content', 'status'], 'additionalProperties': False},  # 485
+  {'anyOf': [19, 54, 73, 81, 92, 119, 122, 124, 129, 135, 329, 331, 337, 346, 356, 359, 413, 415, 429, 431, 441, 442, 445, 449, 453, 457, 459, 461, 472]},  # 486
+  {'allOf': [485, 486]},  # 487
+  {'enum': ['input_text', 'input_image', 'input_file']},  # 488
+  {'properties': {'type': 488}},  # 489
+  {'type': 'array', 'minItems': 1, 'items': 489},  # 490
+  {'allOf': [116, 490]},  # 491
+  {'type': 'object', 'properties': {'content': 491, 'role': 404, 'status': 52, 'type': 412, 'id': 484, 'phase': 402}, 'required': ['type', 'id', 'role', 'content', 'status'], 'additionalProperties': False},  # 492
+  {'allOf': [492, 486]},  # 493
+  {'anyOf': [481, 483, 475, 487, 493]},  # 494
 )
 # END generated conversation shapes
 
@@ -6914,19 +6930,18 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
         if expected.get('status') is None:
             expected['status'] = 'completed'
     if kind == 'message':
-        if 'content' not in expected:
+        # Check the original wire form before adding status or converting
+        # text. Old short messages can have phases that new writes reject.
+        submitted = (dict(source, content=list(source['content']))
+                     if isinstance(source.get('content'), tuple) else source)
+        if (not _conversation_shape(submitted, _APPEND_MESSAGE_SHAPE)
+                or not _write_reference(item, includes)):
             return False
         parts = expected['content']
-        if isinstance(parts, (list, tuple)) and any(
-                isinstance(p, Mapping) and p.get('type') in ('input_image', 'input_file') for p in parts):
-            # An omitted include hides the original URL, even when the
-            # submitted image had two sources. Check it before redaction.
-            if not _write_reference(item, includes):
-                return False
-            if 'message.input_image.image_url' not in includes and any(
-                    isinstance(p, Mapping) and p.get('type') == 'input_image'
-                    and not _reference_media(p, False) for p in parts):
-                return False
+        # Hiding image URLs could erase evidence of a second source.
+        if ('message.input_image.image_url' not in includes and isinstance(parts, (list, tuple))
+                and any(p['type'] == 'input_image' and not _reference_media(p, False) for p in parts)):
+            return False
     if kind == 'function_call_output':
         for field in ('name', 'namespace'):
             if expected.get(field) is None:

@@ -1,4 +1,4 @@
-"""Build both standalone readers from the public history and output unions.
+"""Build both standalone readers from public histories, outputs and append messages.
 
 References become indexes and identical shapes share one entry. The
 additional public history rules (media selectors, IDs and redaction) remain
@@ -28,6 +28,11 @@ def graph(defs):
         return defs[ref['$ref'].split('/')[-1]]
 
     def intern(schema):
+        # The retained message IDs use the same ASCII alphabet as public
+        # history IDs, with the length expressed outside the pattern.
+        if schema == {'type': 'string', 'minLength': 1, 'maxLength': 128,
+                      'pattern': r'^[A-Za-z0-9_-]+(?![\s\S])'}:
+            return intern({'type': 'string', 'pattern': r'^[A-Za-z0-9_-]{1,128}(?![\s\S])'})
         if '$ref' in schema:
             key = schema['$ref']
             if key in active:
@@ -94,10 +99,29 @@ def graph(defs):
             roots[kind] = intern(item)
         return roots
 
-    return variants(union), variants(defs['output_item']), nodes
+    roots, outputs = variants(union), variants(defs['output_item'])
+    # Use the receipt union. It preserves historical phases that are no
+    # longer accepted on new writes. Media sources depend on the selector.
+    receipts = defs['conversation_receipt_item']
+    if (set(receipts) != {'anyOf', 'allOf'} or
+            receipts['allOf'] != [{'$ref': '#/$defs/submitted_media_item'}]):
+        raise ValueError('Review the append receipt projection')
+    messages = []
+    for ref in receipts['anyOf']:
+        item = resolve(ref)
+        if 'properties' not in item:
+            if ref['$ref'] not in ('#/$defs/retained_input_message', '#/$defs/retained_assistant_input'):
+                raise ValueError('Review the retained message types')
+            messages.append(ref)
+        elif {'role', 'content'} <= item['properties'].keys():
+            messages.append(ref)
+    if len(messages) != 5:
+        raise ValueError('Review the append message alternatives')
+    message = intern({'anyOf': messages})
+    return roots, outputs, message, nodes
 
 
-def render(name, roots, output, nodes):
+def render(name, roots, output, message, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
@@ -107,6 +131,7 @@ def render(name, roots, output, nodes):
         lines.append(label+' = {')
         lines.extend(f"  '{key}': {value}," for key, value in sorted(tags.items()))
         lines.append('};' if js else '}')
+    lines.append(f'const appendMessageShape = {message};' if js else f'_APPEND_MESSAGE_SHAPE = {message}')
     lines.append(table)
     for index, node in enumerate(nodes):
         body = json.dumps(node, separators=(',', ':')) if js else repr(node)
@@ -116,14 +141,14 @@ def render(name, roots, output, nodes):
 
 
 def generate(check=True):
-    roots, output, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
+    roots, output, message, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
     for name in READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, roots, output, nodes)]
+        lines[begin:end+1] = [render(name, roots, output, message, nodes)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:

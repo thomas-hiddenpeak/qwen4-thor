@@ -702,6 +702,36 @@ test('matching public messages still require a valid submitted media source', as
   }
 });
 
+test('append checks the submitted message form while retaining old phase receipts', async () => {
+  const text = {type:'input_text', text:'old'};
+  const answer = {type:'output_text', text:'answer', annotations:[]};
+  const old = {role:'user', content:'old', phase:'commentary'};
+  const retained = {type:'message', id:'a', role:'assistant', status:'completed',
+    phase:'final_answer', content:[text]};
+  for (const [source, valid] of [
+    [old,true], [{...old, phase:null},true], [retained,true], [{...retained, content:[answer]},true],
+    [{...old, phase:false},false], [{...old, phase:'unknown'},false],
+    [{...old, role:'invented'},false], [{...old, status:'completed'},false],
+    [{...retained, content:[text,answer]},false], [{...retained, content:[{...text, text:1}]},false],
+    [{...retained, role:'developer'},false], [{...retained, status:'unknown'},false],
+  ]) {
+    const body = {items:[source]};
+    const original = structuredClone(body);
+    const parts = typeof source.content === 'string' ? [text] : source.content;
+    const content = parts.map(p => p.type === 'output_text' ? {...p, logprobs:[]} : p);
+    const row = {...source, type:'message', id:'a', status:source.status ?? 'completed', content};
+    const page = {object:'list', data:[row], has_more:false, first_id:'a', last_id:'a'};
+    let sent = 0;
+    const post = async () => { sent++; return page; };
+    const client = {post, withOptions:() => ({post, buildURL:path => path})};
+    const lookup = recoverStoredWrite(client, writePath, body, writeOptions());
+    if (valid) assert.deepEqual(await lookup, page);
+    else await assert.rejects(lookup, ResponseStreamProtocolError);
+    assert.equal(sent, 1);
+    assert.deepEqual(original, body);
+  }
+});
+
 test('stored append binds approval and redacts only declaration credentials', async () => {
   const decision = { type: 'mcp_approval_response', approval_request_id: 'auth', approve: false };
   const server = { type: 'mcp', server_label: 'docs', server_url: 'https://docs.invalid/mcp' };

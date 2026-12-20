@@ -70,7 +70,7 @@ Keep the outcome unknown on errors. Do not repeat the cancellation.
 
 Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-cancellation-readback-20261220/helpers.json) are separate from the reader archive.
 
-[Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
+[Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. Both readers also use the generated forms for messages submitted with a replay-only append. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 
@@ -110,6 +110,12 @@ Keep the original media fields for an appended message. The
 checks the submitted source even if the reply hides the image URL.
 An item ID alone cannot supply the hidden source. Retain the operation
 and reconcile any conflicting receipt before taking further action.
+
+For [older conversation messages](../../docs/evidence/serve-message-append-history-20261220/README.md),
+keep each role, phase, type and content part as submitted. Preserve omitted
+fields and explicit nulls. A lookup can recover a past non-assistant message
+with a phase even when the same message would fail a new append. Keep a
+conflicting write unresolved and never resubmit an edited message as recovery.
 
 For a lost conversation write or stored Chat metadata acknowledgement, use [recover_stored_write, recover_stored_write_async or recoverStoredWrite](../../docs/evidence/serve-stored-write-client-20261217/README.md). Supply the original /v1 path including its query, the JSON body, operation key and native capabilities. Each lookup sends a single marked POST and returns JSON. A missing receipt never falls back to a write.
 

@@ -5424,6 +5424,7 @@ const outputShapes = {
   'tool_search_output': 329,
   'web_search_call': 73,
 };
+const appendMessageShape = 494;
 const conversationNodes = [
   {"type":"string"},  // 0
   {"type":"array","items":0},  // 1
@@ -5905,6 +5906,21 @@ const conversationNodes = [
   {"anyOf":[468,0]},  // 477
   {"type":"object","properties":{"approval_request_id":49,"arguments":0,"error":477,"id":0,"name":0,"output":49,"server_label":0,"status":470,"type":471},"required":["arguments","id","name","server_label","type"],"additionalProperties":false},  // 478
   {"type":"object","properties":{"call_id":0,"caller":97,"created_by":0,"id":0,"output":117,"status":52,"type":118},"required":["call_id","id","output","status","type"],"additionalProperties":false},  // 479
+  {"enum":["user","assistant","system","developer"]},  // 480
+  {"type":"object","properties":{"content":117,"phase":402,"role":480,"type":412},"required":["content","role"],"additionalProperties":false},  // 481
+  {"enum":["user","system","developer"]},  // 482
+  {"type":"object","properties":{"content":116,"role":482,"status":52,"type":412},"required":["content","role"],"additionalProperties":false},  // 483
+  {"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"},  // 484
+  {"type":"object","properties":{"content":116,"role":482,"status":52,"type":412,"id":484,"phase":2},"required":["type","id","role","content","status"],"additionalProperties":false},  // 485
+  {"anyOf":[19,54,73,81,92,119,122,124,129,135,329,331,337,346,356,359,413,415,429,431,441,442,445,449,453,457,459,461,472]},  // 486
+  {"allOf":[485,486]},  // 487
+  {"enum":["input_text","input_image","input_file"]},  // 488
+  {"properties":{"type":488}},  // 489
+  {"type":"array","minItems":1,"items":489},  // 490
+  {"allOf":[116,490]},  // 491
+  {"type":"object","properties":{"content":491,"role":404,"status":52,"type":412,"id":484,"phase":402},"required":["type","id","role","content","status"],"additionalProperties":false},  // 492
+  {"allOf":[492,486]},  // 493
+  {"anyOf":[481,483,475,487,493]},  // 494
 ];
 // END generated conversation shapes
 
@@ -6271,15 +6287,13 @@ function writeItemMatches(item, source, includes, sealed) {
     expected.status ??= 'completed';
   }
   if (kind === 'message') {
-    if (!Object.hasOwn(expected, 'content')) return false;
+    // Check the original form before defaults. Older short messages can
+    // have phases that are no longer accepted on new writes.
+    if (!conversationShape(source, appendMessageShape) || !writeReference(item, includes)) return false;
     const parts = expected.content;
-    if (Array.isArray(parts) && parts.some(p => ['input_image','input_file'].includes(p?.type))) {
-      // Public messages hide unrequested image URLs. Validate the supplied
-      // source before redaction can erase a second or malformed source.
-      if (!writeReference(item, includes)) return false;
-      if (!includes.has('message.input_image.image_url') &&
-          parts.some(p => p?.type === 'input_image' && !referenceMedia(p, false))) return false;
-    }
+    // Hiding image URLs could erase evidence of a second source.
+    if (!includes.has('message.input_image.image_url') && Array.isArray(parts) &&
+        parts.some(p => p.type === 'input_image' && !referenceMedia(p, false))) return false;
   }
   if (kind === 'function_call_output') {
     for (const key of ['name', 'namespace']) if (expected[key] == null) delete expected[key];
