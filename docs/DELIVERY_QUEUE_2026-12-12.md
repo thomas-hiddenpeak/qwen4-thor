@@ -37,7 +37,7 @@
 
 ## 已登记版本与使用限制
 
-**可部署范围**　rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包均支持写入结果查回、程序工具调用方约束和新版挂起状态。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
+**可部署范围**　rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 `126c029f02a1`。两包支持[部分写入结果查回](SDK_METHOD_COMPATIBILITY.md#按操作选择恢复方式)、程序工具调用方约束和新版挂起状态。已有 v2 状态时只能在这对包之间回退，不能降回 rev792。 [设备回执](evidence/serve-combined-delivery-20261217/issued.json) · [登记复核](evidence/serve-combined-delivery-20261217/registration/README.md) · [六向接续](evidence/serve-combined-continuity-20261217/README.md)
 
 **写操作只发送一次。** rev794 主备包无法识别会话删除等操作的重试。写入时关闭 SDK 和代理的自动重试，
 同时关闭 HTTP 自动跳转。仅把重试上限设为零仍可能在 307 或 308 后重复发送。
@@ -142,7 +142,15 @@ python3 -IB tools/ci/release_capacity.py \
 
 ### 随包差异的核对
 
-沿用 [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 的映射，19 条待发行记录按历史消息、工具与视频、程序结果重放、Batch 输入、策略与配额恢复、贪心解码、语音引用和自定义工具压缩分组。#931 和 #933 共用一份回执，验收时仍要分别检查。上传取消后查回纳入原文件组。
+用[交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)读取所选提交的部署条件。
+以 `c1ad5a6e5` 为例，21 项条件中，20 项的源码已验但登记双包尚未包含，一项是在登记双包观察到的限制。
+后者涉及文件、上传会话和分片创建结果，不能据此启用重试。上传取消后查回也在这一组。
+
+其中 8 项采用 [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 的来源映射，
+关联 19 个待随包验证的 Issue 和 18 份不同的回执。分别涉及历史消息、工具与视频、程序结果重放、
+Batch 输入、策略与配额恢复、贪心解码、语音引用和自定义工具压缩。#931 和 #933 共用一份回执，验收时仍要分别检查。
+其余 13 项仍按每项条件和适用部署核对。选择候选时以实际提交为准。
+
 交接、来源清单和默认双包核对共用[同一映射](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。回退旧版工具时人工逐项对照原始回执。对现有部署只查依赖的场景，独立客户端和项目示例按各自渠道验收。
 
 签封后、登记前，用[只读核对工具](../tools/ci/release_conditions.py)将当前队列与两包证据对齐。
