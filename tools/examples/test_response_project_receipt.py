@@ -26,6 +26,19 @@ def damage_receipt(root):
     path.write_bytes(store.encode(data))
 
 
+def without_tool(call, kind):
+    if kind == "refusal":
+        message = dict(type="message", id="msg_declined", role="assistant", status="completed",
+                       content=[dict(type="refusal", refusal="private reason")])
+        return dict(call, output=[message])
+    terminal = dict(call, status=kind, completed_at=None, output=[])
+    if kind == "incomplete":
+        terminal["incomplete_details"] = dict(reason="max_output_tokens")
+    if kind == "failed":
+        terminal["error"] = dict(code="server_error", message="private reason")
+    return terminal
+
+
 def check_clean_cuts(case, path, resume, calls):
     data = path.read_bytes()
     count = len(calls)
@@ -926,6 +939,52 @@ class ResponsesRecoveryTests(unittest.TestCase):
                          ["call-create", "call-lookup", "call-lookup", "answer-create"])
         self.read.assert_called_once()
 
+    def test_valid_terminal_without_dispatch_cannot_become_a_tool_after_lookup(self):
+        parent = self.root
+        for kind in ("refusal", "incomplete", "failed", "cancelled"):
+            with self.subTest(kind=kind):
+                self.root = parent.with_name(kind)
+                self.api = RecordedResponses()
+                self.api.interrupt = "call-create"
+                with self.assertRaises(ConnectionResetError):
+                    self.job().start(capabilities=self.caps)
+                self.api.interrupt = None
+                good = self.api.call
+                self.api.call = without_tool(good, kind)
+                code = "lookup_refused" if kind == "refusal" else "lookup_no_call"
+                for _ in range(2):
+                    with self.assertRaises(lookup.ReleaseLookupError) as err:
+                        self.resume()
+                    self.assertEqual(err.exception.code, code)
+                    self.api.call = good
+                self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-lookup"])
+                for name in ("claim", "final", "answer-id"):
+                    self.assertFalse((self.root / name).exists())
+                for path in self.root.iterdir():
+                    self.assertNotIn(b"private reason", path.read_bytes())
+                self.read.assert_not_called()
+
+    def test_torn_first_turn_decision_and_missing_halves_keep_operation_unresolved(self):
+        self.api.call = without_tool(self.api.call, "refusal")
+        save = lookup._save
+
+        def interrupt(path, data):
+            if path.name == "call-end":
+                raise OSError("interrupted")
+            save(path, data)
+
+        with patch.object(lookup, "_save", interrupt), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        result = self.root / "result"
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        save(self.root / "call-end", dict(result=store.digest(lookup._load(result))))
+        result.unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.resume()
+        self.assertEqual(len(self.api.requests), 1)
+        self.read.assert_not_called()
+
     def test_pending_call_get_cannot_authorize_a_read_with_a_final_answer(self):
         self.api.pending = "queued"
         with self.assertRaises(lookup.responses.ResponsePending):
@@ -1519,6 +1578,25 @@ class ReleaseLookup(unittest.TestCase):
         self.assertEqual(body["input"][0]["call_id"], "call_1")
         self.assertEqual(json.loads(body["input"][0]["output"]), dict(publication_revision=27))
 
+    def test_manual_handoff_preserves_first_refusal_in_either_order(self):
+        denied = without_tool(self.resource, "refusal")
+        for fn in (lambda: self.dispatch(denied), self.dispatch,
+                   lambda: lookup.original(self.root, scope=self.scope)):
+            with self.assertRaises(lookup.ReleaseLookupError) as stopped:
+                fn()
+            self.assertEqual(stopped.exception.code, "lookup_refused")
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        self.root = self.root.with_name("other")
+        data = lookup.prepare(self.root, **self.options)
+        self.resource["metadata"] = data["body"]["metadata"]
+        self.assertTrue(self.dispatch()[2])
+        with self.assertRaises(ValueError):
+            self.dispatch(without_tool(self.resource, "refusal"))
+        self.assertFalse(self.dispatch()[2])
+        self.assertFalse((self.root / "call-end").exists())
+        self.read.assert_called_once()
+
     def test_manual_lookup_needs_a_reader_that_checks_conflicting_answers(self):
         other = self.root.with_name("other")
         with patch.object(lookup.responses, "_dispatch_answer", None):
@@ -1740,6 +1818,23 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.closed)
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create"])
         self.read.assert_called_once()
+
+    async def test_polled_refusal_is_final_across_async_sync_handoff(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job(sync=True).start(capabilities=self.caps)
+        self.api.pending = None
+        good = self.api.call
+        self.api.call = without_tool(good, "refusal")
+        with self.assertRaises(lookup.ReleaseLookupError) as stopped:
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(stopped.exception.code, "lookup_refused")
+        self.api.call = good
+        with self.assertRaises(lookup.ReleaseLookupError) as reopened:
+            self.job(sync=True).resume(capabilities=self.caps)
+        self.assertEqual(reopened.exception.code, "lookup_refused")
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get"])
+        self.read.assert_not_called()
 
     async def cancel(self, at):
         self.wait_at = at

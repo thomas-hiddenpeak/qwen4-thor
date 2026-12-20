@@ -69,6 +69,9 @@ Node 先核对异常属于示例导出的 `ReleaseLookupError`。即使 HTTP 409
 恰好为 `lookup_refused`，也要按原来的冲突处理。HTTP 200 内的错误事件另归为 `lookup_remote`。
 普通与 beta Responses 的[六版 SDK 对照](evidence/serve-project-error-codes-20261220/README.md)
 还覆盖了进行中响应、首帧中断后按 ID 取回、拒答与错误发行号。
+确认 [Responses 首轮终态](evidence/serve-project-call-decision-20261220/README.md)后，
+同步和异步 Python、Node 在原目录保留拒答 `lookup_refused` 或无调用 `lookup_no_call`。
+此时不再读取资料或发起查回。排队与进行中仍返回 `ResponsePending`。
 
 独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和

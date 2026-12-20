@@ -12,6 +12,7 @@ const lookupErrors = Object.freeze({
   lookup_busy: 'release lookup already in progress',
   lookup_unresolved: 'inspect unresolved release lookup',
   lookup_refused: 'release lookup refused',
+  lookup_no_call: 'release lookup ended without a tool call',
   lookup_mismatch: 'answer does not match the pinned publication',
   lookup_invalid: 'invalid release lookup or receipt',
   lookup_remote: 'release lookup received an in-band service error',

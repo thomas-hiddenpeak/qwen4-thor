@@ -1,0 +1,53 @@
+{
+  "level": 2,
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-project-call-decision-20261220/host.json"
+  },
+  "scope": "Persist terminal first-turn decisions without dispatch for Responses project lookups. Thor private operations, four entry paths and six SDK versions. No live service or package changes.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "d69503e8681c10d1ef30cbdf5dc3ef1963d7cf21f6fcdfc9aa04dc1bee51d1eb",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "85bc1c067bd0bab8c1784f9b772a13cead22f6af72c1621481a72fd804e7e060",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-project-async-20261220/change-validation.json": "d8a22c72ba8ddc9cd0f44ffc087d6fa8784552ad5a5c93c2c2e02fd70b14dc4c",
+    "docs/evidence/serve-chat-project-async-20261220/observation.json.gz": "55cfb683adb654abe125443f2cab95f87406835580b2f145e68239d498115807",
+    "docs/evidence/serve-project-async-20261220/change-validation.json": "3104a9604574bc9f2027df5b960746303d81bce02363b2fa684cc9c8b5039798",
+    "docs/evidence/serve-project-async-20261220/observation.json.gz": "6b51e0dd394e227da0ca258063e160e7fd78311a6b726d03f1f62866e5850676",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "d0b3ad2634b7c6b862be175d58a4ab0a67b211820f7d0b0134d22be5613c105b",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "c183476a12bee1216ef81ea43af9534d9be69e8152e0caaf3432e35921e93b6f",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_receipt.mjs": "c223007c855b25c1fc7e86392b42c1be17f17498e9a906e9124432abf2da4f28",
+    "tools/examples/js/response_project_store.py": "2de4b3c979171ab1d1a66b8e642455782b7e4b8708a4a3b1f2a942020cfb9d35",
+    "tools/examples/js/test_response_project_receipt.mjs": "7110e81bda0a55fd81b243e64cc008654e03370bff38baf6c5b118fae85a7c35",
+    "tools/examples/project_query.py": "5afcf5e091be4561f225d9fb9306b4fbeb599fd3a02cf336d247e7e719c69ce6",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "1f1634baca49ab575591dc71dc59f497ce28ed0901ad4cdbd6252d59f8bc58eb",
+    "tools/examples/test_project_query.py": "ab61037e7453d6d275c2060afbc4e16320141f7fc35cefb75a9522538ac44e83",
+    "tools/examples/test_response_project_receipt.py": "b478d7e0e3bfd706892de2c73c8fba20e95b0525e04ad3db2f6dc4b6cd211161",
+    "tools/examples/test_tool_recovery.py": "a5374257111b12e35295d2a0ccf3b4c34ba009a58691fb66d23956332d81b57c",
+    "tools/examples/tool_recovery.py": "e0b7f547d8f7c7e666c0aeae2178108921d7398824ddf5c45779cddc3cac0da7",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.d.mts": "ccb1582522b06f6a95f667e1b856a1e99bcd1298c88587309ca63077d901ec69",
+    "tools/serve_responses/stream_client.mjs": "60073a2196d9c4918cb2691ca74570a03e4e221113818fd64bf09fc238442875",
+    "tools/serve_responses/stream_client.py": "ec1b3c09f325da7a646af80f77546aeb0286b3f75833eb12b8005231440b0394"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-call-decision-20261220/README.md": "ddf3ee2505c6c1170b75d22724e75de83c2bd36e81a5f4c0b9a83f7177043c6d",
+    "docs/evidence/serve-project-call-decision-20261220/after.json": "22318bf75ccc484dad47486aa82a3fa57615bd387d4b0ddb0dbaa609a80d82f5",
+    "docs/evidence/serve-project-call-decision-20261220/before.json": "aaf18607af3d78f7c5e51990e793a9549860cc069fb94df2c98147e88103c66e",
+    "docs/evidence/serve-project-call-decision-20261220/collect.py": "2a4dc24f0817b9b6c6474df8375c10466fc4ffd7d5ba740fe4f710dbb9d466a7",
+    "docs/evidence/serve-project-call-decision-20261220/contracts.json.gz": "82976d6ea6dd3176fb58b04091de74f32135d624d1eb66e2ece296eba8059365",
+    "docs/evidence/serve-project-call-decision-20261220/host.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-project-call-decision-20261220/matrix.py": "5e9cfecee5b4f2225bee6802b10f7218346b1aa0753dffe81115e82e5340dda8",
+    "docs/evidence/serve-project-call-decision-20261220/probe.py": "f4edd129bee39fded1dd57c920d29f915654c12c00842d375e7bd89d03144413",
+    "docs/evidence/serve-project-call-decision-20261220/rollback.json": "12e1604b2794c454b4ebab77642666c5938ad1ee2476c55123145a23d3dcbeca",
+    "docs/evidence/serve-project-call-decision-20261220/rollback.py": "577337f4299dcc1b657e9e908db11be4368407e799ff2dcea237371f43bb7e0d",
+    "docs/evidence/serve-project-call-decision-20261220/verify.py": "753605a7b631e614aa243a2c2809698c54f4c33ef59c8808feb8f4603c51c70f"
+  },
+  "verify": "docs/evidence/serve-project-call-decision-20261220/verify.py"
+}

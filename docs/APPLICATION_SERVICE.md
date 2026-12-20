@@ -920,7 +920,8 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 |---|---|
 | `lookup_busy` | 确认原调用已退出并释放锁，再从原目录接手 |
 | `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
-| `lookup_refused` | 已核验的回答中出现拒答。保留拒答结论，即使同时出现正确数字也不能交付 |
+| `lookup_refused` | 首轮已确认拒答，或回答中出现拒答。保留原结论，即使随后出现调用或正确数字也不能交付 |
+| `lookup_no_call` | Responses 首轮已经结束，没有可执行的调用。核对原件中的取消、失败或未完成原因，禁止重发、轮询或回填 |
 | `lookup_mismatch` | 回答与固定记录不符。核对原回答、资料摘要和发行号，不用后来的正确回答覆盖首份历史 |
 | `lookup_invalid` | 回包或本地凭据无效，包括空正文、格式不符或凭据摘要错误。先核实身份、格式、流和原始记录 |
 | `lookup_remote` | HTTP 成功后在响应体中收到服务错误。保留原始错误并核对服务端结果 |
@@ -932,6 +933,13 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 [六版 SDK 核对](evidence/serve-project-error-codes-20261220/README.md)列出适用入口和回退条件。
 
 ### Responses 任务记录与手动接续
+
+首轮已核验的[拒答和无调用终态](evidence/serve-project-call-decision-20261220/README.md)
+会在操作目录保留 `result` 和 `call-end`，不产生读取凭据 `claim` 或成功凭据 `final`。
+只有 `result` 不能证明已读资料。重开会在本地返回原分类。请保留两个文件和原服务记录，
+缺件或冲突时人工对账。普通和 beta 的 SDK 入口以及手工传入已完成资源的入口沿用相同判定。
+排队或进行中仍按原 ID 轮询。断线或无效回包无法确认终态，核实原请求后按既有规则查回。
+旧程序没保存的拒答无法自动补证，升级前先对照在途任务的首次响应。
 
 新操作使用 `responses-release-v4`，应用在判定成功前同步私有的 `answer-history`。
 该文件保存回答 ID 与有序输出摘要。相同更新后可追加独立最终消息。保留 `answer-tip` 和可能出现的
