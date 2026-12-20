@@ -811,7 +811,7 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Build tool outputs
 
-Use [the standalone client](../../docs/evidence/serve-tool-result-builder-20261221/README.md)
+Use [the standalone client](../../docs/evidence/serve-tool-wire-decimal-20261221/README.md)
 with the original request, a completed resource, its saved ID and your local
 execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
 Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
@@ -824,6 +824,16 @@ results can follow later. Only exclude a previous write using
 this response. A lost acknowledgement requires reconciliation first.
 Keep the SDK selector, original request, lookup projection and local history
 the same when retrieving the response and assembling its results.
+
+When the official SDK supplies the wire body, recovery readers check the
+original JSON and SSE numbers in function and structured output schemas,
+tool discoveries and search arguments. This includes discovery items in
+append receipts. Numeric aliases such as `794` and `794.0` match. A decimal
+that rounds to the requested value fails before dispatch. Python retains
+plain integer tokens exactly. Node rejects values that cannot round-trip
+through Number. Keep the original request and the last confirmed cursor.
+Predecoded resources and values already rounded by the caller require
+separate checks against the original bytes.
 
 Function strings use the active local `output_schema` at the call position.
 The reader checks JSON values with the same rules as structured responses.

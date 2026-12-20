@@ -104,7 +104,8 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
-| 组装 Responses 工具回填 | [当前独立包](evidence/serve-tool-result-builder-20261221/README.md)按调用 ID、原声明和程序归属生成条目。同步需配齐，异步可补交。退回 `be5caf651fba` 或设备版时由应用手工核对组装 |
+| 恢复带数值约束的工具及回答 | [独立包](evidence/serve-tool-wire-decimal-20261221/README.md)在官方 SDK 解码前检查普通和 beta 回包的数值变化。退回 `1dde966fa986` 或随包版时先核对原始声明与发现参数 |
+| 组装 Responses 工具回填 | [结果助手](evidence/serve-tool-result-builder-20261221/README.md)按调用 ID、原声明和程序归属生成条目。同步需配齐，异步可补交。退回 `be5caf651fba` 或设备版时由应用手工核对组装 |
 | 确认 Responses 工具或答案流的结束 | [流式读取器](evidence/serve-response-stream-end-20261221/README.md)在普通和 beta 按键查回及按 ID 续读时检查结束标记后的异常。退到 `19e0e43e0e41` 或设备随包版时额外核对原始流和 HTTP 结束。未确认前不派发工具 |
 | 恢复带时间戳的 Chat 视频 | [视频帧检查](evidence/serve-chat-media-fields-20261220/README.md)核对原始秒数与帧类型。退回 `26bc9b6d47e6` 后由调用方核对。原生改动等下次综合发行 |
 | 按 ID 追加后的原件核对 | [消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)支持按原选择器核对保留的公开消息。退到 `4215bc84acac` 或随包版时由应用复核 |

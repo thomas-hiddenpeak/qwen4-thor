@@ -475,6 +475,25 @@ test('stored append binds shell and patch entries to retained public items', asy
   assert.equal(sent, 7);
 });
 
+test('discovery receipts check decimal tokens and accept signed zero', async () => {
+  const row = { type: 'tool_search_call', id: 'c', execution: 'server', call_id: null,
+    status: 'in_progress', arguments: { pending: [0, true, null] } };
+  const page = { object:'list', first_id:'c', last_id:'c', has_more:false, data:[row] };
+  const read = (number, reference) => {
+    const raw = JSON.stringify(page).replace('[0,', '[' + number + ',');
+    const client = { post: () => compactRequest(JSON.parse(raw), raw) };
+    const options = reference ? { ...writeOptions(), storedToolItems:[row] } : writeOptions();
+    return recoverStoredWrite(client, writePath, { items:[reference ? { id:'c' } : row] }, options);
+  };
+  for (const reference of [false, true]) {
+    const result = await read('-0.0', reference);
+    assert.ok(Object.is(result.data[0].arguments.pending[0], -0));
+    for (const bad of ['1e-400', 'false', 'null', '"0"', '0.125']) {
+      await assert.rejects(read(bad, reference), ResponseStreamProtocolError);
+    }
+  }
+});
+
 test('discovery records keep public defaults without dispatch', async () => {
   const child = { type: 'function', name: 'read', parameters: { properties: { authorization: { const: true } } } };
   const ns = { type: 'namespace', name: 'project', description: 'docs', tools: [child] };
