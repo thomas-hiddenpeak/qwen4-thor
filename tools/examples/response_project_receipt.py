@@ -6,6 +6,7 @@ client with the saved body and key. Never dispatch unverified stream deltas.
 """
 import asyncio
 from contextlib import closing
+from copy import copy
 import hashlib
 import inspect
 import json
@@ -53,6 +54,11 @@ def _release_tool(model, record, sha256):
                 description="Read the device publication revision.",
                 parameters=dict(type="object", properties={}, required=[],
                                 additionalProperties=False))
+
+
+def _release_schema():
+    return dict(type="object", properties=dict(publication_revision=dict(type="integer")),
+                required=["publication_revision"], additionalProperties=False)
 
 
 def _require_response_reader():
@@ -265,9 +271,7 @@ class ResponsesReleaseLookup:
             intent["selector"] = "beta=true"
         if self._structured:
             intent["answer_format"] = "json_schema"
-            intent["call"]["body"]["tools"][0]["output_schema"] = dict(
-                type="object", properties=dict(publication_revision=dict(type="integer")),
-                required=["publication_revision"], additionalProperties=False)
+            intent["call"]["body"]["tools"][0]["output_schema"] = _release_schema()
         return dict(intent, version=version)
 
     def start(self, *, capabilities):
@@ -795,10 +799,14 @@ class ChatReleaseLookup:
 
     The caller owns a private directory per operation. An interrupted POST
     only permits lookup. The process that commits the tool result is the
-    only one allowed to initiate the answer POST.
+    only one allowed to initiate the answer POST. Keep structured unchanged
+    on resume. It selects a strict JSON answer after the streaming tool turn.
     """
 
-    def __init__(self, directory, api, *, tenant, model, record, sha256):
+    def __init__(self, directory, api, *, tenant, model, record, sha256, structured=False):
+        if type(structured) is not bool:
+            raise ValueError("expected a boolean structured answer selector")
+        self._structured = structured
         self.root = store.local(directory)
         self.api = api
         self.tenant = _scope(tenant)
@@ -806,11 +814,39 @@ class ChatReleaseLookup:
         self.tool = _release_tool(model, record, sha256)
         self.model = model
 
-    def _scope(self):
+    def _scope(self, api=None):
         # An API key rotation requires explicit reconciliation. Persist only
         # the digest, never the authorization value.
-        return store.digest([str(self.root), self.api.base, self.tenant,
-                             self.api.api_key, self.model, self.source])
+        if api is None:
+            api = self.api
+        binding = [str(self.root), api.base, self.tenant, api.api_key, self.model, self.source]
+        if self._structured:
+            binding.append("answer=json_schema")
+        return store.digest(binding)
+
+    def _check_identity(self, intent):
+        if intent["scope"] != self._scope():
+            raise ValueError("Chat lookup identity changed")
+
+    def _request(self, intent, *, create, **options):
+        # Snapshot the ChatClient endpoint and key before checking them. A
+        # rotation during the request must not redirect the next request or
+        # allow a different caller to claim a result.
+        client = copy(self.api)
+        if intent["scope"] != self._scope(client):
+            raise ValueError("Chat lookup identity changed")
+        send = client.create_stored_completion if create else client.recover_stored_completion
+        answer = send(**options)
+        self._check_identity(intent)
+        return answer
+
+    def _check_format(self, capabilities):
+        if not self._structured:
+            return
+        caps = capabilities.get("structured_output") if isinstance(capabilities, dict) else None
+        formats = caps.get("response_format") if isinstance(caps, dict) else None
+        if not isinstance(formats, list) or "json_schema" not in formats or caps.get("available") is not True:
+            raise ValueError("Chat release lookup requires JSON Schema support")
 
     def _first(self):
         return dict(model=self.model, temperature=0, seed=42, max_tokens=128,
@@ -828,6 +864,9 @@ class ChatReleaseLookup:
         job = secrets.token_hex(16)
         intent = dict(version="chat-release-v3", scope=self._scope(), **self.source,
                       call=dict(body=self._first(), key=job + "-call"), answer_key=job + "-answer")
+        if self._structured:
+            self._check_format(capabilities)
+            intent["answer_format"] = "json_schema"
         chat_client._check_creation_receipt(intent["call"]["body"], intent["call"]["key"],
                                             capabilities, None)
         self.root.mkdir(mode=0o700)
@@ -849,6 +888,9 @@ class ChatReleaseLookup:
             version = intent.get("version")
             if (version not in ("chat-release-v1", "chat-release-v2", "chat-release-v3")
                     or intent["scope"] != self._scope()
+                    or (self._structured and (version != "chat-release-v3" or
+                                              intent.get("answer_format") != "json_schema"))
+                    or (not self._structured and "answer_format" in intent)
                     or intent["record"] != self.source["record"] or intent["sha256"] != self.source["sha256"]
                     or store.digest(intent["call"]["body"]) != store.digest(self._first())
                     or not re.fullmatch("[0-9a-f]{32}-call", intent["call"]["key"])
@@ -882,16 +924,19 @@ class ChatReleaseLookup:
                         if (not history.accepted or history.rid != rid
                                 or history.digest.hex() != receipt.get("history")):
                             raise UnresolvedRead("unrelated final Chat answer history")
+                    self._check_identity(intent)
                     return expected
                 if version != "chat-release-v3" and not history.exists():
                     # No complete answer was recorded by the legacy reader.
                     history.create()
-                send = self.api.recover_stored_completion
+                create_answer = False
             else:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-history",
                                                    root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Chat receipt missing its claim")
-                first = self.api.create_stored_completion if start else self.api.recover_stored_completion
+                # A fresh answer may still need to be created. Existing
+                # results and local proofs require no new generation.
+                self._check_format(capabilities)
                 options = {}
                 if version != "chat-release-v1":
                     events = _ChatEvents(root, intent)
@@ -902,7 +947,7 @@ class ChatReleaseLookup:
                             raise UnresolvedRead("another process already received this Chat")
                         events.continue_from(received, intent["call"]["body"])
                         options["received_sse"] = received
-                turn = first(capabilities=capabilities, **intent["call"], **options)
+                turn = self._request(intent, create=start, capabilities=capabilities, **intent["call"], **options)
                 binding = self._claim(intent, turn)
                 _save(claim, binding)
                 source = _read_revision(intent)
@@ -911,19 +956,21 @@ class ChatReleaseLookup:
                 history = _ChatAnswerHistory(root, saved)
                 history.create()
                 _save(result, saved)
-                send = self.api.create_stored_completion
+                create_answer = True
             history.restore()
-            answer = send(saved["body"], key=intent["answer_key"], capabilities=capabilities)
+            answer = self._request(intent, create=create_answer, body=saved["body"],
+                                   key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
             refused = answer.message.get("refusal") is not None
             accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
-                        and not refused and answer.message.get("content") == str(revision))
+                        and not refused and self._matches(answer.message.get("content"), revision))
             history.observe(answer, accepted)
             if refused:
                 raise ValueError("Chat release lookup refused")
             if not accepted:
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(answer.id, binding, saved["source"])
+            self._check_identity(intent)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
 
@@ -941,12 +988,24 @@ class ChatReleaseLookup:
         return dict(intent=store.digest(intent), completion_id=turn.id,
                     call_id=calls[0]["id"], message=store.digest(turn.message))
 
-    @staticmethod
-    def _followup(body, turn, call_id, source):
+    def _matches(self, content, revision):
+        if not self._structured:
+            return content == str(revision)
+        if not isinstance(content, str):
+            return False
+        parsed = chat_client.load_json(content, exact_numbers=True)
+        # A float can round-trip its JSON spelling yet compare equal to a
+        # different integer in Python. Compare the decimal values on the wire.
+        return chat_client.same_json_value(parsed, {"publication_revision": revision})
+
+    def _followup(self, body, turn, call_id, source):
         value = json.dumps(dict(publication_revision=source["publication_revision"]))
         messages = chat_client.append_tool_results(body["messages"], turn, {call_id: value})
-        messages.append(dict(role="user", content="Reply with only the numeric publication_revision "
-                             "from the returned tool result."))
+        instruction = ("Return the publication_revision integer from the tool result in the requested JSON object."
+                       if self._structured else
+                       "Reply with only the numeric publication_revision from the returned tool result.")
+        messages.append(dict(role="user", content=instruction))
         follow = dict(body, messages=messages, stream=False, tool_choice="none")
         del follow["stream_options"]
-        return follow
+        return (chat_client.with_json_schema(follow, _release_schema(), name="release")
+                if self._structured else follow)

@@ -767,7 +767,15 @@ job = ChatReleaseLookup(
 proof = (job.resume if recovering else job.start)(capabilities=caps)
 ```
 
-新操作使用 `chat-release-v3`。工具轮为 SSE，回答轮为 JSON。
+新操作使用 `chat-release-v3`。工具轮为 SSE，回答轮为 JSON。默认回答正文是纯数字。
+要让正文符合[发行记录 Schema](evidence/serve-chat-release-schema-20261220/README.md)，
+在创建和每次恢复时都给 `ChatReleaseLookup` 传 `structured=True`。
+服务需声明 `structured_output.available` 和 `json_schema`。回答轮只接受含整数字段
+`publication_revision` 的单个对象，值必须与指定记录完全相符。返回的凭据字段不变。
+切换格式会在请求前停止。保持客户端和传输配置稳定。查询在每次发送和返回时核对身份。
+遇到地址或密钥变化时保留整个操作目录，按原身份核对。已收到并核验的完整回答不能用不同的查回结果替换。
+已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
+回退到旧源码时只接续原纯数字任务，已启用结构化格式的任务保留配套源码。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
 若返回拒答字符串（含空串），示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
 旧版已经结案的凭据无法补证当时没有拒答。需要复查时请核实首份原始回答。
