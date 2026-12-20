@@ -19,6 +19,18 @@ cannot replace a declaration or expand a caller's permissions. Subsequent
 Item-only projections can omit the catalog. The release lookup example
 requires full replies before reading a record or confirming an answer.
 
+For [file and web search](../../docs/evidence/serve-search-declarations-20261220/README.md),
+keep the original tool order, store IDs, filters, ranking and web settings.
+The response reflects the initial declarations. Apply history in order when
+checking the results. Each update replaces the first slot of its exact type.
+Retain the other slots. Matching declarations alone cannot establish which
+index the server used. Python recovery helpers also check the original JSON
+and SSE before SDK type conversions. Object-only readers see decoded fields.
+Select `file_search_call.results` to check attributes against the active
+filters. One declaration must explain the entire page, including the score
+threshold and count. Missing attributes fail even `ne` and `nin`. Recovery
+helpers reject precision loss in visible file attributes.
+
 For keyed recovery, retrieval, resume and cancellation, the
 [HTTP response check](../../docs/evidence/serve-response-wire-20261220/README.md)
 checks the HTTP status and representation. It rejects duplicate JSON members

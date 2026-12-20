@@ -117,6 +117,12 @@ function toolPin(request, id, history, proposals) {
   return toolDigest(values, id);
 }
 
+function searchDeclarations(tools, id) {
+  // Native bindings use the outer index and echo the original declaration.
+  return tools.flatMap((tool, i) => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)
+    ? [[i, toolDigest(tool, id)]] : []);
+}
+
 function toolPolicy(request, id, cursor, history, proposals) {
   const { tool_choice: choice, parallel_tool_calls: parallel, max_tool_calls: limit } = request;
   if (parallel != null && typeof parallel !== 'boolean') {
@@ -135,10 +141,11 @@ function toolPolicy(request, id, cursor, history, proposals) {
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
-  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools };
+  const searches = clientTools ? searchDeclarations(request.tools, id) : [];
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools, searches };
 }
 
-function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools }) {
+function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools, searches }) {
   const native = Object.hasOwn(resource, 'created_at');
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
@@ -152,9 +159,12 @@ function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools })
   }
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
-  if (clientTools && (Object.hasOwn(resource, 'tools') || (native && clientTools.length))) {
+  if (clientTools && (Object.hasOwn(resource, 'tools') || (native && (clientTools.length || searches.length)))) {
     const returned = [];
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
+    if (!isDeepStrictEqual(searchDeclarations(resource.tools, id), searches)) {
+      throw new ResponseStreamProtocolError('Response search declaration differs from request', id);
+    }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
     for (const [i, [actual, tool, target]] of returned.entries()) {
@@ -2700,6 +2710,53 @@ function checkFileCitations(resource, id) {
   }
 }
 
+function fileFilter(filter, id) {
+  if (filter == null) return () => true;
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search filter', id); };
+  let nodes = 256, remaining = 65536;
+  function compile(spec, depth) {
+    if (--nodes < 0 || depth > 16 || !object(spec)) invalid();
+    const { type: op = 'eq', key, value } = spec;
+    if (op === 'and' || op === 'or') {
+      if (!keys(spec, ['type', 'filters']) || !Array.isArray(spec.filters) || spec.filters.length > 256) invalid();
+      const children = spec.filters.map(child => compile(child, depth + 1));
+      return attrs => op === 'and' ? children.every(test => test(attrs)) : children.some(test => test(attrs));
+    }
+    if (typeof key !== 'string' || /[\uD800-\uDFFF]/u.test(key) ||
+        !['eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin'].includes(op) ||
+        Object.keys(spec).some(k => !['type', 'key', 'value'].includes(k) && spec[k] !== undefined)) invalid();
+    const member = op === 'in' || op === 'nin';
+    if (member && (!Array.isArray(value) || value.length > 128)) invalid();
+    const cost = 64 + Buffer.byteLength(key);
+    remaining -= cost;
+    for (const scalar of member ? value : [value]) {
+      if (member) remaining -= cost;
+      if (typeof scalar === 'string') {
+        if (/[\uD800-\uDFFF]/u.test(scalar)) invalid();
+        remaining -= Buffer.byteLength(scalar);
+      } else if (!Number.isFinite(scalar) && (member || typeof scalar !== 'boolean')) invalid();
+    }
+    if (remaining < 0) invalid();
+    const members = member ? new Set(value) : null;
+    return attrs => {
+      if (attrs === null || !Object.hasOwn(attrs, key)) return false;
+      const actual = attrs[key];
+      if (member) return members.has(actual) === (op === 'in');
+      if (typeof actual !== typeof value) return op === 'ne';
+      if (op === 'eq') return actual === value;
+      if (op === 'ne') return actual !== value;
+      // Native ordering compares UTF-8 bytes, not UTF-16 code units.
+      const order = typeof actual === 'string' ? Buffer.compare(Buffer.from(actual), Buffer.from(value)) :
+        Number(actual) - Number(value);
+      if (op === 'gt') return order > 0;
+      if (op === 'gte') return order >= 0;
+      if (op === 'lt') return order < 0;
+      return order <= 0;
+    };
+  }
+  return compile(filter, 0);
+}
+
 function fileLimit(tool, id) {
   const limit = tool.max_num_results ?? 10;
   const threshold = tool.ranking_options?.score_threshold ?? 0;
@@ -2707,7 +2764,8 @@ function fileLimit(tool, id) {
       !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
     throw new ResponseStreamProtocolError('Invalid file search limits', id);
   }
-  return [limit, threshold];
+  const empty = Array.isArray(tool.vector_store_ids) && !tool.vector_store_ids.length;
+  return [empty ? 0 : limit, threshold, fileFilter(tool.filters, id)];
 }
 
 function fileReceipt(item, id, catalog, visible) {
@@ -2753,7 +2811,8 @@ function fileReceipt(item, id, catalog, visible) {
     }
     // The result has no declaration index. A single tool must explain all rows.
     if (catalog.fileLimits.length && !catalog.fileLimits.some(
-      ([limit, threshold]) => rows.length <= limit && minimum >= threshold)) invalid();
+      ([limit, threshold, matches]) =>
+        rows.length <= limit && minimum >= threshold && rows.every(row => matches(row[3])))) invalid();
   }
   return createHash('sha256').update(JSON.stringify([queries, rows], sortedKeys)).digest('hex');
 }
@@ -3038,6 +3097,7 @@ class Catalog {
     this.directOnly = true;
     this.fileLimits = [];
     this.webLimits = [];
+    this.searchSlots = new Map();
     this.priorWeb = Array.isArray(input) && input.some(
       item => ['web_search_call', 'item_reference'].includes(item?.type));
     this.containers = new Map();
@@ -3071,11 +3131,21 @@ class Catalog {
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
-  options(tools, id) {
+  options(tools, id, merge = false) {
     const declared = new Set();
     for (const tool of tools) {
-      if (tool?.type === 'file_search') this.fileLimits.push(fileLimit(tool, id));
-      if (webSearchTypes.includes(tool?.type)) this.webLimits.push(webLimit(tool, id));
+      const file = tool?.type === 'file_search';
+      if (file || webSearchTypes.includes(tool?.type)) {
+        // Match the first exact-type slot replaced by native history.
+        const limits = file ? this.fileLimits : this.webLimits;
+        const limit = file ? fileLimit(tool, id) : webLimit(tool, id);
+        const slot = this.searchSlots.get(tool.type);
+        if (merge && slot !== undefined) limits[slot] = limit;
+        else {
+          if (slot === undefined) this.searchSlots.set(tool.type, limits.length);
+          limits.push(limit);
+        }
+      }
       if (tool?.type === 'mcp') {
         if (!shortText(tool.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP label', id);
         this.mcp.set(tool.server_label, new McpPolicy(tool, id));
@@ -3284,7 +3354,7 @@ class Catalog {
       }
       const schemas = new Map();
       this.activate(toolRows(item.tools, id, { schemas }), schemas);
-      this.options(item.tools, id);
+      this.options(item.tools, id, true);
     }
     if (this.closed && (clients.size || servers)) {
       throw new ResponseStreamProtocolError('Missing search history result', id);
@@ -4787,6 +4857,32 @@ function recoveryOptions(client, signal, responseId) {
 // Application envelope limit, independent of the embedded tool/schema budget.
 const recoveryEventBytes = 96 << 20;
 
+function checkSearchNumbers(response, item, invalid, lossy) {
+  // Only numeric declarations and visible attributes participate here.
+  // Other fields (e.g. token logprobs) retain their original contracts.
+  function inspect(value) {
+    if (value instanceof DecimalToken) {
+      const number = Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
+      if (!Number.isFinite(number) || value.compare(new DecimalToken(String(number), invalid))) invalid();
+    } else if (value && typeof value === 'object') {
+      if (lossy?.has(value)) invalid();
+      for (const child of Object.values(value)) inspect(child);
+    }
+  }
+  function results(row) {
+    if (row?.type === 'file_search_call' && Array.isArray(row.results)) {
+      for (const result of row.results) inspect(result?.attributes);
+    }
+  }
+  if (Array.isArray(response?.tools)) {
+    for (const tool of response.tools) {
+      if (tool?.type === 'file_search' || webSearchTypes.includes(tool?.type)) inspect(tool);
+    }
+  }
+  if (Array.isArray(response?.output)) response.output.forEach(results);
+  results(item);
+}
+
 function checkEventRecord(record, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid recovery event', id); };
   let text, name;
@@ -4813,6 +4909,7 @@ function checkEventRecord(record, id) {
     if (name && name !== 'message') invalid();
   } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
+    checkSearchNumbers(obj.response, obj.item, invalid);
     if (name && name !== 'message' && name !== obj.type &&
         !(name === 'error' && !Object.hasOwn(obj, 'type'))) invalid();
     const n = obj.sequence_number;
@@ -4948,10 +5045,20 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     // Every colon outside JSON strings contributes one property before
     // decoding. Any fewer properties afterwards means duplicate names.
     let fields = 0, quoted = false, source, data;
-    const dimensions = new WeakMap();
+    const dimensions = new WeakMap(), lossy = new WeakSet();
+    let missingSource = false;
     try {
       source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
       data = JSON.parse(source, function (key, value, context) {
+        if (!compact && typeof value === 'number' && context?.source !== String(value)) {
+          if (!context?.source) missingSource = true;
+          else {
+            // Decide only after the parent is known to be a search field.
+            const mark = () => lossy.add(this);
+            if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
+                new DecimalToken(String(value), mark))) mark();
+          }
+        }
         if (!compact && typeof value === 'number' && webDimensions.includes(key)) {
           if (!dimensions.has(this)) dimensions.set(this, []);
           dimensions.get(this).push([key, context?.source]);
@@ -4987,6 +5094,14 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     // The official SDK eagerly builds output_text. Check the rows it will
     // traverse before it can throw a bare TypeError on a damaged receipt.
     if (!compact && data.object === 'response') {
+      const reject = () => { throw invalid; };
+      if (missingSource && ((Array.isArray(data.tools) && data.tools.some(
+        tool => tool?.type === 'file_search' || webSearchTypes.includes(tool?.type))) ||
+        (Array.isArray(data.output) && data.output.some(row => row?.type === 'file_search_call')))) {
+        // Older JSON parsers do not expose a token to the reviver.
+        checkSearchNumbers(receiptJson(source, responseId, 'recovery search', object, true, recoveryEventBytes),
+          null, reject);
+      } else checkSearchNumbers(data, null, reject, lossy);
       if (!Array.isArray(data.output) || data.output.some(row => !object(row) ||
           (row.type === 'message' && (!Array.isArray(row.content) ||
             row.content.some(part => !object(part) ||

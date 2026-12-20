@@ -5556,6 +5556,122 @@ function fileSearchReceipt() {
   return { tool, request, hit, item, end };
 }
 
+test('file search confirms the initial store settings and slot before handoff', () => {
+  const { tool, request, end } = fileSearchReceipt();
+  const other = { ...tool, vector_store_ids: ['vs_b'] };
+  const tools = [tool, { type: 'web_search' }, other];
+  request.tools = tools;
+  const resource = { ...end(), tools: structuredClone(tools) };
+  assert.equal(readResponseResource(resource, { request }), resource);
+  readResponseResource(end(), { request });
+  readResponseResource(resource);
+  for (const rows of [[], tools.slice(0, 2), [...tools].reverse(), [tools[1], tool, other], [...tools, other],
+    [{ ...tool, filters: null }, ...tools.slice(1)],
+    [{ ...tool, ranking_options: { score_threshold: 0.5 } }, ...tools.slice(1)]]) {
+    assert.throws(() => readResponseResource({ ...resource, tools: rows }, { request }), /search declaration/);
+  }
+  assert.throws(() => readResponseResource({ ...end(), created_at: 1 }, { request }), ResponseStreamProtocolError);
+});
+
+test('visible file attributes use native filter types, missing keys and UTF-8 order', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  const attributes = { rank: 3, text: '𐀀', approved: true };
+  const resource = end({ results: [{ ...hit, attributes }] });
+  for (const [filters, valid] of [
+    [{ key: 'rank', value: 3 }, true], [{ type: 'in', key: 'rank', value: ['3', 3] }, true],
+    [{ type: 'nin', key: 'approved', value: [1] }, true], [{ type: 'ne', key: 'approved', value: 1 }, true],
+    [{ type: 'gt', key: 'text', value: '\ue000' }, true],
+    [{ type: 'and', filters: [] }, true], [{ type: 'or', filters: [] }, false],
+    [{ type: 'gte', key: 'approved', value: 1 }, false],
+    [{ type: 'ne', key: 'toString', value: '' }, false], [{ type: 'nin', key: 'absent', value: [] }, false],
+    [{ type: 'in', key: 'approved', value: [true] }, false],
+    [{ type: 'and', filters: Array(256).fill({ key: 'rank', value: 3 }) }, false],
+  ]) {
+    const read = () => readResponseResource(resource, { request: { ...request, tools: [{ ...tool, filters }] } });
+    if (valid) assert.equal(read(), resource);
+    else assert.throws(read, ResponseStreamProtocolError);
+  }
+});
+
+test('all visible file hits fit the same live filter, limit and store', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  const byRank = { ...tool, filters: { key: 'rank', value: 1 } };
+  const byScore = { ...tool, ranking_options: { score_threshold: 0.95 } };
+  const other = { ...hit, attributes: { rank: 2 }, score: 1 };
+  const resource = end({ results: [hit, other] });
+  for (const tools of [[byRank, byScore], [byRank, { ...tool, filters: { key: 'rank', value: 2 } }],
+    [{ ...tool, vector_store_ids: [] }]]) {
+    const options = { request: { ...request, tools } };
+    assert.throws(() => readResponseResource(resource, options), /file search receipt/);
+    readResponseResource(end({ results: [] }), options);
+    readResponseResource(end({ results: null }), { ...options, retrievalInclude: [] });
+  }
+  assert.equal(readResponseResource(resource, { request: { ...request, tools: [byScore, tool] } }), resource);
+});
+
+test('history replaces only the first file search of the same type', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  const narrowed = { ...tool, max_num_results: 1 };
+  const resource = { ...end({ results: [hit, hit] }), tools: [tool] };
+  const update = spec => ({ type: 'additional_tools', role: 'developer', tools: [spec] });
+  const read = (...input) => readResponseResource(resource, { request: { ...request, input, tools: resource.tools } });
+  assert.throws(() => read(update(tool), update(narrowed)), /file search receipt/);
+  assert.equal(read(update(narrowed), update(tool)), resource);
+  resource.tools.push({ ...tool, vector_store_ids: ['vs_b'] });
+  assert.equal(read(update(narrowed)), resource);
+});
+
+test('pin search declarations before consuming SDK events', async () => {
+  const { tool, request } = fileSearchReceipt();
+  const cursor = new ResponseStreamCursor();
+  async function* events() {
+    tool.vector_store_ids[0] = 'vs_changed';
+    yield { type: 'response.created', sequence_number: 0, response: { id: 'r', tools: [tool] } };
+  }
+  await assert.rejects(readResponseTerminal(events(), { request, cursor }), /search declaration/);
+  assert.equal(cursor.response_id ?? null, null);
+  assert.equal(cursor.sequence_number ?? null, null);
+});
+
+test('visible search attributes cannot change numeric value during JSON or SSE recovery', async () => {
+  const { item, hit } = fileSearchReceipt();
+  const target = 'resp_bound';
+  for (const token of ['1e23', '9007199254740992', '9007199254740993', '3.00000000000000001']) {
+    const rawItem = JSON.stringify({ ...item, results: [{ ...hit, attributes: { rank: 'TOKEN' } }] })
+      .replace('"TOKEN"', token);
+    const valid = ['1e23', '9007199254740992'].includes(token);
+    for (const stream of [false, true]) {
+      const payload = stream ? 'data: {"type":"response.output_item.done","item":' + rawItem + '}\n\n' :
+        '{"object":"response","output":[' + rawItem + ']}';
+      const response = new Response(payload, { headers: {
+        'content-type': stream ? 'text/event-stream' : 'application/json',
+      } });
+      const stop = new Error('typed SDK boundary');
+      let received = false;
+      const client = { responses: { retrieve() {
+        return {
+          responsePromise: Promise.resolve({ response }),
+          asResponse: async () => response,
+          then(resolve, reject) {
+            this.responsePromise.then(async ({ response }) => {
+              if (stream) await response.text();
+              received = true;
+              throw stop;
+            }).then(resolve, reject);
+          },
+        };
+      } } };
+      const cursor = new ResponseStreamCursor(target, 1);
+      const source = { model: 'q4t', input: 'test', stream };
+      const read = stream ? resumeStoredResponse(client, source, { cursor }) :
+        retrieveStoredResponse(client, source, { responseId: target });
+      await assert.rejects(read, e => valid ? e === stop : e instanceof ResponseStreamProtocolError);
+      assert.equal(received, valid);
+      assert.equal(cursor.sequence_number, 1);
+    }
+  }
+});
+
 test('stored file results use the selected GET projection', () => {
   const { request, hit, end } = fileSearchReceipt();
   const hidden = { ...request, include: [] };
@@ -5691,6 +5807,29 @@ function webSearchReceipt() {
   const read = retrievalInclude => readResponseResource(resource, { request, retrievalInclude });
   return { page, hit, action, item, resource, tool, request, read };
 }
+
+test('web search checks the selected type and nested options', () => {
+  const { resource, tool, read } = webSearchReceipt();
+  resource.tools = [Object.fromEntries(Object.entries(tool).reverse())];
+  tool.user_location = undefined;
+  read();
+  for (const change of [{ filters: { allowed_domains: ['news.example.org'] } },
+    { image_settings: { max_results: 1, caption: false } }, { external_web_access: false },
+    { user_location: null }, { type: 'web_search_2025_08_26' }]) {
+    resource.tools = [{ ...tool, ...change }];
+    assert.throws(() => read(), /search declaration/);
+  }
+});
+
+test('web history only replaces declarations of the exact type', () => {
+  const { resource, tool, request, read } = webSearchReceipt();
+  resource.tools = [tool];
+  const other = { ...tool, filters: { allowed_domains: ['different.test'] } };
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [other] }];
+  assert.throws(read, /web search receipt/);
+  other.type = 'web_search_2025_08_26';
+  read();
+});
 
 test('web pages and images are independently projected with optional dimensions', () => {
   const { request, resource, read, item, hit, page } = webSearchReceipt();
