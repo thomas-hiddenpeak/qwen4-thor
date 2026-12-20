@@ -235,9 +235,27 @@ class BatchLookup(unittest.IsolatedAsyncioTestCase):
                             errors=None, output_file_id=None, error_file_id=None, metadata=None)
 
     def lookup(self, reply, request=None):
-        post = Mock(return_value=reply)
+        post = Mock(return_value=response(reply))
         source, _ = client(post=post)
         return recover_batch_write(source, request or self.request, key='job', capabilities=self.caps)
+
+    def test_batch_inspects_raw_receipt_before_accepting_an_id(self):
+        raw = json.dumps(self.initial)
+        for code, headers, text in (
+                (206, {}, raw), (200, {'content-length': '1'}, raw),
+                (200, {'content-encoding': 'unknown'}, raw),
+                (200, {}, r'{"\u0069d":null,' + raw[1:]),
+                (200, {}, raw.replace('"total": 0', '"total": 1e-400'))):
+            result = response(self.initial)
+            wire = result.http_response
+            wire.status_code = code
+            wire.headers.update(headers)
+            wire.content = text.encode()
+            post = Mock(return_value=result)
+            source, _ = client(post=post)
+            with self.subTest(code=code, headers=headers), self.assertRaises(ValueError):
+                recover_batch_write(source, self.request, key='job', capabilities=self.caps)
+            post.assert_called_once()
 
     def test_invalid_lookup_never_opens_a_write_view(self):
         source, _ = client()
@@ -262,29 +280,30 @@ class BatchLookup(unittest.IsolatedAsyncioTestCase):
         metadata = {'📋'*64:'📝'*512}
         expiry = dict(anchor='created_at', seconds=2592000)
         request = dict(self.request, metadata=metadata, output_expires_after=expiry)
-        response = dict(self.initial, metadata=metadata.copy())
+        expected = dict(self.initial, metadata=metadata.copy())
 
         async def send(path, **opts):
             self.assertIsNot(opts['body']['metadata'], metadata)
             self.assertIsNot(opts['body']['output_expires_after'], expiry)
-            return response
+            return response(expected)
 
         post = AsyncMock(side_effect=send)
         source, _ = client(post=post)
         reply = await recover_batch_write_async(source, request, key='!'*255, capabilities=self.caps)
-        self.assertIs(reply, response)
+        self.assertEqual(reply, expected)
+        headers = {'Idempotency-Key':'!'*255, 'X-Stainless-Raw-Response':'true'}
         post.assert_awaited_once_with('/batches', cast_to=object, body=dict(request, q4t_replay_only=True),
-                                     options=dict(headers={'Idempotency-Key':'!'*255}, follow_redirects=False))
+                                     options=dict(headers=headers, follow_redirects=False))
         self.assertNotIn('q4t_replay_only', request)
 
     def test_cancel_during_finalization_and_capacity_failure(self):
         running = dict(self.initial, model='q4t', in_progress_at=2, request_counts=dict(total=1, completed=1, failed=0))
         cancelling = dict(running, status='cancelling', finalizing_at=3, cancelling_at=4)
-        self.assertIs(self.lookup(cancelling), cancelling)
+        self.assertEqual(self.lookup(cancelling), cancelling)
         self.assertEqual(self.lookup(dict(cancelling, status='finalizing'))['cancelling_at'], 4)
         err = dict(code='batch_output_capacity_exceeded', line=1, message='full')
         failed = dict(cancelling, status='failed', failed_at=5, errors=dict(object='list', data=[err]))
-        self.assertIs(self.lookup(failed), failed)
+        self.assertEqual(self.lookup(failed), failed)
         for invalid in (dict(self.initial, model=False), dict(self.initial, cancelling_at=2),
                         dict(cancelling, status='completed', completed_at=5, output_file_id='file_'+'c'*32),
                         dict(failed, errors=dict(object='list', data=[dict(err, line=2)])),

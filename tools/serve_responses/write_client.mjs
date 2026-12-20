@@ -200,45 +200,73 @@ function batchReceipt(value, body) {
 /** Look up a lost creation response once, without re-uploading or resubmitting. */
 export async function recoverBatchWrite(client, request, {key, capabilities, signal} = {}) {
   const body = batchLookup(request, key, capabilities);
-  const result = await singleWriteClient(client).post('/batches', {
+  const requestOnce = singleWriteClient(client).post('/batches', {
     headers: {'Idempotency-Key': key}, body, signal,
   });
-  return batchReceipt(result, body);
+  const wire = await requestOnce.asResponse();
+  const result = batchReceipt(await parseObject(wire), body);
+  // Preserve the non-enumerable request ID previously added by the SDK.
+  return Object.defineProperty(result, '_request_id', {
+    value: wire.headers.get('x-request-id'), enumerable: false,
+  });
 }
 
+// Verify the original spelling before accepting a rounded day, timestamp,
+// line number, request or token count as an integer.
+const integerFields = new Set([
+  'days', 'created_at', 'last_active_at', 'expires_at', 'in_progress_at', 'finalizing_at',
+  'cancelling_at', 'completed_at', 'cancelled_at', 'failed_at', 'expired_at', 'line',
+  'total', 'completed', 'failed', 'input_tokens', 'output_tokens', 'total_tokens',
+  'cached_tokens', 'reasoning_tokens',
+]);
 
-// Use the original spelling for fields that the vector store publishes as
-// integers. Parsing 3.0000000000000000001 as a Number would accept 3 days.
 function exactInteger(token) {
   if (typeof token !== 'string') return false;
   const [mantissa, exponent = '0'] = token.toLowerCase().replace(/^-/, '').split('e');
   const digits = mantissa.replace('.', '');
   const shift = Number(exponent) - (mantissa.split('.')[1] ?? '').length;
-  return shift >= 0 || (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
+  return shift >= 0 || /^0+$/.test(digits) ||
+    (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
 }
 
 async function readObject(client, path, headers, signal) {
   const wire = await singleRequestClient(client).get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
   }).asResponse();
-  const media = wire.headers.get('content-type') ?? '';
-  if (wire.status !== 200 || wire.headers.has('content-range') || media.includes(',') ||
-      media.split(';')[0].trim().toLowerCase() !== 'application/json') {
-    await wire.body?.cancel();
+  return parseObject(wire);
+}
+
+async function parseObject(wire) {
+  const h = wire.headers, media = h.get('content-type') ?? '';
+  const length = h.get('content-length'), transfer = h.get('transfer-encoding');
+  const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
+  if (wire.status !== 200 || h.has('content-range') || media.includes(',') ||
+      media.split(';')[0].trim().toLowerCase() !== 'application/json' ||
+      (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
+      coding.some(v => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(v)) ||
+      (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) {
+    await wire.body?.cancel().catch(() => {});
     throw new TypeError('Unexpected status response');
   }
   const bytes = await wire.arrayBuffer();
+  if (length !== null && coding.every(v => v === 'identity') &&
+      length.replace(/^0+/, '') !== String(bytes.byteLength)) throw new TypeError('Unexpected status response length');
   const text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
   // As in files_client, compare the number of names after decoding to the
   // number of unquoted colons. This catches escaped and nested duplicates.
-  let fields = 0, quoted = false;
-  const data = JSON.parse(text, (key, value, context) => {
-    if (value !== null && typeof value === 'object' && !Array.isArray(value))
-      fields += Object.keys(value).length;
-    if (Number.isSafeInteger(value) && ['days','created_at','last_active_at','expires_at'].includes(key) &&
-        !exactInteger(context?.source)) return NaN;
-    return value;
-  });
+  let fields = 0, quoted = false, data;
+  try {
+    data = JSON.parse(text, (key, value, context) => {
+      if (value !== null && typeof value === 'object' && !Array.isArray(value))
+        fields += Object.keys(value).length;
+      if (Number.isSafeInteger(value) && integerFields.has(key) &&
+          !exactInteger(context?.source)) return NaN;
+      return value;
+    });
+  } catch (error) {
+    if (!(error instanceof SyntaxError || error instanceof RangeError)) throw error;
+    throw new TypeError('Unexpected status response JSON');
+  }
   for (let i = 0; i < text.length; ++i) {
     if (quoted && text[i] === '\\') ++i;
     else if (text[i] === '"') quoted = !quoted;
