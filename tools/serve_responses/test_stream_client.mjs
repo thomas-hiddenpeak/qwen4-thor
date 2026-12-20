@@ -2005,6 +2005,28 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('argument events bind each explicit name even on a suffix', async () => {
+  const {request, events, response} = callFixture();
+  for (const slot of [2, 3]) {
+    for (const name of [null, '', false, ' lookup', 'search']) {
+      const changed = events.slice();
+      changed[slot] = {...events[slot], name};
+      for (const after of [null, 1]) {
+        const cursor = new ResponseStreamCursor('resp_a', after);
+        await assert.rejects(readResponseTerminal(after ? changed.slice(2) : changed,
+          {request, cursor}), ResponseStreamProtocolError);
+        assert.deepEqual([cursor.terminal, cursor.sequence_number], [false, after ?? 0]);
+      }
+    }
+    const valid = events.slice();
+    valid[slot] = {...events[slot], name:'lookup'};
+    assert.equal(await readResponseTerminal(valid, {request}), response);
+  }
+  const prefix = [{...events[2], name:'search'}, {...events[3], name:'lookup'}];
+  await assert.rejects(readResponseTerminal([...prefix, ...events.slice(4)],
+    {request, cursor:new ResponseStreamCursor('resp_a', 1)}), ResponseStreamProtocolError);
+});
+
 test('a projected refusal cannot vanish before dispatch', async () => {
   const { request, call, response, events } = callFixture();
   const part = {type:'refusal', refusal:'Declined'};
@@ -2122,7 +2144,7 @@ test('partial calls need no arguments.done or parseable payload', async () => {
     const end = { type: 'response.' + status, sequence_number: frames.length, response: saved };
     assert.equal(await readResponseTerminal([...frames, end], { request }), saved);
     assert.deepEqual(responseClientCalls(saved, { request }), []);
-    for (const change of [{ delta: '{"other":' }, { item_id: 'foreign' }]) {
+    for (const change of [{ delta: '{"other":' }, { item_id: 'foreign' }, { name: 'other' }]) {
       const bad = [...frames, end];
       bad[2] = { ...bad[2], ...change };
       await assert.rejects(readResponseTerminal(bad, { request }), ResponseStreamProtocolError);

@@ -4089,9 +4089,15 @@ class _Calls:
             data = _field(event, 'delta' if action == 'delta' else field)
             if not isinstance(data, str):
                 raise ResponseStreamProtocolError('Invalid tool argument data', response_id)
+            # Older events omit the name. A later omission must not erase
+            # the binding from an earlier delta, including on a suffix.
+            if _progress_has(event, 'name'):
+                name = _field(event, 'name')
+                if (not _tool_name(name) or row.setdefault('name', name) != name
+                        or ('start' in row and row['start'][3] != name)):
+                    raise ResponseStreamProtocolError('Conflicting tool argument name', response_id)
             if action == 'done':
                 row['end'] = data
-                row['name'] = _field(event, 'name')  # Absent on older streams.
             else:
                 row['parts'].append(data)
         else:

@@ -2942,6 +2942,28 @@ class ResponseCallTests(unittest.TestCase):
         for n, event in enumerate(self.events):
             event['sequence_number'] = n
 
+    def test_argument_events_bind_each_explicit_name(self):
+        for slot in (2, 3):
+            for name in (None, '', False, ' lookup', 'search'):
+                events = list(self.events)
+                events[slot] = dict(events[slot], name=name)
+                for after in (None, 1):
+                    cursor = ResponseStreamCursor('resp_a', after)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal(events[2:] if after else events,
+                                               cursor=cursor, request=self.request)
+                    self.assertFalse(cursor.terminal)
+                    self.assertEqual(cursor.sequence_number, after or 0)
+        # A conflicting suffix cannot be repaired by naming the correct tool at done.
+        prefix = [dict(self.events[2], name='search'), dict(self.events[3], name='lookup')]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(prefix + self.events[4:], request=self.request,
+                                   cursor=ResponseStreamCursor('resp_a', 1))
+        for index in (2, 3):
+            events = list(self.events)
+            events[index] = dict(events[index], name='lookup')
+            self.assertIs(read_response_terminal(events, request=self.request), self.response)
+
     def test_projected_refusal_cannot_vanish_before_dispatch(self):
         part = dict(type='refusal', refusal='Declined')
         note = dict(type='message', id='m', role='assistant', status='completed', content=[part])
@@ -3058,7 +3080,7 @@ class ResponseCallTests(unittest.TestCase):
             end = dict(type='response.' + state, sequence_number=len(events), response=saved)
             self.assertIs(read_response_terminal(events + [end], request=self.request), saved)
             self.assertEqual(response_client_calls(saved, request=self.request), [])
-            for change in (dict(delta='{"other":'), dict(item_id='foreign')):
+            for change in (dict(delta='{"other":'), dict(item_id='foreign'), dict(name='other')):
                 bad = list(events)
                 bad[2] = dict(bad[2], **change)
                 with self.assertRaises(ResponseStreamProtocolError):
