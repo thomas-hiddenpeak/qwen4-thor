@@ -913,7 +913,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 | `lookup_unresolved` | 读取已认领但结果缺失，或历史无法核实。保留目录和原始回执，人工对账 |
 | `lookup_refused` | 已核验的回答中出现拒答。保留拒答结论，即使同时出现正确数字也不能交付 |
 | `lookup_mismatch` | 回答与固定记录不符。核对原回答、资料摘要和发行号，不用后来的正确回答覆盖首份历史 |
-| `lookup_invalid` | 回包、校验条件或本地凭据无效，先核实身份、格式、流和原始记录 |
+| `lookup_invalid` | 回包或本地凭据无效，包括空正文、格式不符或凭据摘要错误。先核实身份、格式、流和原始记录 |
 | `lookup_remote` | HTTP 成功后在响应体中收到服务错误。保留原始错误并核对服务端结果 |
 | `lookup_failed` | 本地辅助进程报告其他失败或无法识别的分类。检查配套源码及本地存储 |
 

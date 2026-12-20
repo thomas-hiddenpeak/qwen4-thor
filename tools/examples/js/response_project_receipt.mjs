@@ -95,11 +95,16 @@ function chatIdentity(client) {
 }
 
 async function transfer(response, exchange, signal) {
+  if (!response.body) {
+    signal?.throwIfAborted();
+    throw new ReleaseLookupError('lookup_invalid');
+  }
   const reader = response.body.getReader();
   const cancel = () => { reader.cancel().catch(() => {}); };
   signal?.addEventListener('abort', cancel, { once: true });
   try {
-    if (response.redirected) throw new Error('Unexpected redirect on release lookup');
+    signal?.throwIfAborted();
+    if (response.redirected) throw new ReleaseLookupError('lookup_invalid');
     let ack = await exchange({ status_code: response.status,
       headers: Object.fromEntries(response.headers) });
     while (ack.ready === true) {

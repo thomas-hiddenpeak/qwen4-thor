@@ -48,4 +48,15 @@ for version in ('6.34.0', '7.47.0'):
     assert general.count(' - Responses lookup errors after an interrupted answer, beta=') == 2
     assert 'SDK status errors retain their original code' in status
     assert 'In-band errors cannot supply a local lookup code' in remote
-print('Release lookup errors: 12 before/after pairs, 96 Responses cases, 32 Chat Python runs, 34 Node tests')
+review = json.loads(gzip.decompress((HERE/'review.json.gz').read_bytes()))
+assert review['intent-before.log'].count("None != 'lookup_invalid'") == 2
+assert "TypeError: Cannot read properties of null (reading 'getReader')" in review['empty-before.tap']
+assert review['intent-after.log'].endswith('OK\n') and '# pass 1\n# fail 0' in review['empty-after.tap']
+for version in ('2.8.1', '2.33.0', '3.42.1', '3.55.1'):
+    text = review['fix-python-'+version+'.log']
+    assert 'Ran 2 tests' in text and text.endswith('OK\n')
+for version in ('6.34.0', '7.47.0'):
+    text = review['fix-node-'+version+'.tap']
+    assert 'Damaged intent and empty 200 or 204' in text
+    assert '# pass 4\n# fail 0\n# cancelled 0\n# skipped 0' in text
+print('Release lookup errors: 12 pairs, 96 Responses cases, 32 Python and 34 Node runs, review controls passed')

@@ -18,3 +18,13 @@ for version in ('6.34.0', '7.47.0'):
 raw = json.dumps(logs, separators=(',', ':')).encode()
 assert b'/home/' not in raw and b'Bearer ' not in raw and b'private note' not in raw
 (work/'contracts.json.gz').write_bytes(gzip.compress(raw, mtime=0))
+
+review = {}
+for name in ('intent-before.log', 'empty-before.tap', 'intent-after.log', 'empty-after.tap',
+             'fix-node-6.34.0.tap', 'fix-node-7.47.0.tap',
+             'fix-python-2.8.1.log', 'fix-python-2.33.0.log', 'fix-python-3.42.1.log', 'fix-python-3.55.1.log'):
+    text = (work/name).read_text().replace(str(Path.cwd()), '$ROOT')
+    review[name] = re.sub(r'Executing <Task .*? took [0-9.]+ seconds\n', '', text)
+raw = json.dumps(review).encode()
+assert b'/home/' not in raw and b'Bearer ' not in raw
+(work/'review.json.gz').write_bytes(gzip.compress(raw, mtime=0))

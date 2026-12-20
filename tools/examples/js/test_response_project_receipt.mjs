@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -244,6 +244,7 @@ function chatSetup(t) {
       log.push([name, key]);
       const opts = { headers: { 'Content-Type': requests[name].headers['content-type'] } };
       const raw = wire[name];
+      if (f.empty) return new Response(null, { status: f.empty });
       if (f.fault === 'rotate') client.apiKey = 'changed';
       if (f.fault === 'partial') return new Response(raw.slice(0, 20), opts);
       if (f.fault === 'conflict') return new Response(wire.missing, { status: 409 });
@@ -371,6 +372,26 @@ test('In-band errors cannot supply a local lookup code or error text', async t =
     await assert.rejects(f.job().start(f), hasCode('lookup_remote'));
     assert.deepEqual(f.requests, ['call-create', 'answer-create']);
     assert.ok(!existsSync(join(f.directory, 'final')));
+  }
+});
+
+test('Damaged intent and empty 200 or 204 are invalid without a second send', async t => {
+  for (const status of [200, 204]) {
+    for (const mode of ['chat', 'ordinary', 'beta']) {
+      const chat = mode === 'chat';
+      const f = chat ? chatSetup(t) : setup(t, { beta: mode === 'beta' });
+      if (chat) f.empty = status;
+      else f.onCall = () => new Response(null, { status });
+      await assert.rejects(f.job().start(chat ? f.settings : f), hasCode('lookup_invalid'));
+      const path = join(f.directory, 'intent');
+      const original = readFileSync(path, 'utf8');
+      const changed = original.replace(/"sha256":"[a-f0-9]{64}"/, '"sha256":"' + '0'.repeat(64) + '"');
+      assert.notEqual(original, changed);
+      writeFileSync(path, changed);
+      await assert.rejects(f.job().resume(chat ? f.settings : f), hasCode('lookup_invalid'));
+      assert.equal((chat ? f.log : f.requests).length, 1);
+      assert.ok(!existsSync(join(f.directory, 'claim')));
+    }
   }
 });
 

@@ -48,7 +48,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。
-* [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答和回包错误，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
+* [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [当前独立包](evidence/serve-reference-message-lookup-20261220/README.md)可按原件核对会话中的消息引用，退回 `4215bc84acac` 时由应用复核。[旧回执](evidence/serve-message-append-history-20261220/README.md)按原键查回，保留原阶段、引用位置与 token 概率。
 * [媒体核对](evidence/serve-explicit-media-receipts-20261220/README.md)覆盖查回会话追加时的原始媒体来源。回退到 `9dde3349d3d3` 时由应用复核。[工具流读取器](evidence/serve-tool-lifecycle-20261220/README.md)分别检查直接调用和程序子调用的参数与状态。流内截断仍要核对工具结束事件。rev794 随包版本还需检查[显式工具名称](evidence/serve-tool-event-name-20261220/README.md)。

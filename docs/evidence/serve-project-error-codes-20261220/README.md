@@ -28,6 +28,16 @@ HTTP 200 响应中的错误另归为 `lookup_remote`。分类本身不能证明�
 本次交付取完整主线源码，独立读取器和设备包未变。回退到 `d91764dde` 时，
 保留原目录并用配套源码核对原件。旧版可能用同一提示表示不同错误，不能据此自动重发。
 
+## 评审补验
+
+[#1054 首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1054#pullrequestreview-6430614213)
+指出两处遗漏。[首败与复测](review.json.gz)保留直接 Python 入口将损坏的凭据摘要报成未知分类、
+Node 遇到空正文时抛出 `TypeError` 的记录。修正本地凭据和应用回包的校验异常，Node 在读流前
+检查正文，保留调用方取消。修复后在 Python 两种入口核对损坏的 Chat 和 Responses 目录。
+四版 AsyncOpenAI 分别检查 Chat，Responses 使用本地传输。两版 Node SDK 各通过四项，
+含普通和 beta Responses、Chat、无正文的 200 与 204、损坏凭据和取消。
+应用回包无效仍保留原始记录。任意外部 `ValueError` 不会自动归为应用错误。
+
 ## 离线复核
 
 在仓库根目录执行以下命令。另可用装有对应 SDK 的 Python 运行 `matrix.py`，

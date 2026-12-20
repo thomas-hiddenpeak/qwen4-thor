@@ -19,6 +19,13 @@ from tools.examples import response_project_receipt as lookup
 from tools.project_tasks import store
 
 
+def damage_receipt(root):
+    path = root / "intent"
+    data = json.loads(path.read_bytes())
+    data["sha256"] = "0" * 64
+    path.write_bytes(store.encode(data))
+
+
 class RecordedChat:
     """Exercise ChatClient over the recorded transport, including lost replies."""
 
@@ -1537,6 +1544,20 @@ class ReleaseLookup(unittest.TestCase):
 
 
 class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
+    async def test_damaged_intent_is_invalid_before_sending(self):
+        self.api.interrupt = "call-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job(sync=True).start(capabilities=self.caps)
+        damage_receipt(self.root)
+        with self.assertRaises(ValueError) as sync:
+            self.job(sync=True).resume(capabilities=self.caps)
+        with self.assertRaises(ValueError) as asynchronous:
+            await self.job().resume_async(capabilities=self.caps)
+        for failure in (sync, asynchronous):
+            self.assertEqual(lookup.release_lookup_error_code(failure.exception), "lookup_invalid")
+        self.assertEqual(len(self.api.requests), 1)
+        self.read.assert_not_called()
+
     def setUp(self):
         ResponsesRecoveryTests.setUp(self)
         self.api.structured()
@@ -1729,6 +1750,20 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
 
 
 class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
+    async def test_damaged_intent_is_invalid_before_sending(self):
+        self.data.interrupt = "tool-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job(sync=True).start(capabilities=self.caps)
+        damage_receipt(self.root)
+        with self.assertRaises(ValueError) as sync:
+            self.job(sync=True).resume(capabilities=self.caps)
+        with self.assertRaises(ValueError) as asynchronous:
+            await self.job().resume_async(capabilities=self.caps)
+        for failure in (sync, asynchronous):
+            self.assertEqual(lookup.release_lookup_error_code(failure.exception), "lookup_invalid")
+        self.assertEqual(len(self.data.calls), 1)
+        self.assertFalse((self.root / "claim").exists())
+
     def test_foreign_codes_and_unknown_peer_errors_are_not_local_decisions(self):
         remote = dict(code="lookup_refused", message="private note")
         for error in (lookup.chat_client.RemoteError(409, remote),
