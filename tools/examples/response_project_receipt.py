@@ -4,7 +4,10 @@ The application owns the directory, scope (endpoint and tenant), and approved
 record. Send each creation once. After an interruption use only the lookup
 client with the saved body and key. Never dispatch unverified stream deltas.
 """
+import asyncio
+from contextlib import closing
 import hashlib
+import inspect
 import json
 import os
 import re
@@ -54,7 +57,7 @@ def _release_tool(model, record, sha256):
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
-                "_refusal_marker")
+                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -211,7 +214,7 @@ def _wire(value):
 
 
 class ResponsesReleaseLookup:
-    """Resume a stored JSON tool turn and SSE answer using a synchronous SDK.
+    """Resume a stored JSON tool turn and SSE answer using either Python SDK client.
 
     On ResponsePending, let the caller choose when to resume. Never poll,
     retry an ambiguous send or dispatch an event delta on the caller's behalf.
@@ -234,10 +237,14 @@ class ResponsesReleaseLookup:
         self.tenant = _scope(tenant)
         self.options = dict(model=model, record=record, sha256=sha256)
 
+    def _identity(self):
+        _check_static_client(self.api)
+        return [str(self.root), self.tenant, str(self.api.base_url),
+                self.api.api_key, getattr(self.api, "organization", None),
+                getattr(self.api, "project", None)]
+
     def _expected(self, job, version="responses-release-v3"):
-        binding = [str(self.root), self.tenant, str(self.api.base_url),
-                   self.api.api_key, getattr(self.api, "organization", None),
-                   getattr(self.api, "project", None)]
+        binding = self._identity()
         # Preserve the exact scope and layout of existing default operations.
         # Include the selector in the beta binding as well as the intent, so
         # dropping the field cannot turn the record into a default operation.
@@ -260,15 +267,73 @@ class ResponsesReleaseLookup:
         return dict(intent, version=version)
 
     def start(self, *, capabilities):
-        intent = self._expected(secrets.token_hex(16))
-        self._check(intent, capabilities)
-        # Reject invalid SDK defaults before reserving a new operation.
-        responses._response_api(self.api, None, self._beta, {})
-        _begin(self.root, intent)
-        return self._run(capabilities, start=True)
+        return self._drive(capabilities, start=True)
 
     def resume(self, *, capabilities):
-        return self._run(capabilities, start=False)
+        return self._drive(capabilities, start=False)
+
+    async def start_async(self, *, capabilities):
+        return await self._drive_async(capabilities, start=True)
+
+    async def resume_async(self, *, capabilities):
+        return await self._drive_async(capabilities, start=False)
+
+    def _open(self, capabilities, start, *, asynchronous):
+        if inspect.iscoroutinefunction(getattr(self.api, "request", None)) != asynchronous:
+            raise TypeError("use the matching sync or async SDK client")
+        # Even an offline proof must use the original unmodified endpoint.
+        responses._response_api(self.api, None, self._beta, {})
+        return self._steps(capabilities, start=start)
+
+    def _request(self, step, identity):
+        if identity != self._identity():
+            raise ValueError("SDK scope changed during release lookup")
+        options = dict(step["options"])
+        rid = step.get("id")
+        api = responses._response_api(self.api, rid, self._beta, options)
+        return api.retrieve(rid, **options) if rid else api.create(**options)
+
+    def _drive(self, capabilities, *, start):
+        identity = self._identity()
+        with closing(self._open(capabilities, start, asynchronous=False)) as steps:
+            step = next(steps)
+            while "proof" not in step:
+                reply = self._request(step, identity)
+                if not step["options"].get("stream"):
+                    step = steps.send(reply)
+                    continue
+                with reply as stream:
+                    responses._check_recovery_stream(stream, None)
+                    for event in stream:
+                        steps.send(event)
+                step = steps.send(_END)
+            return step["proof"]
+
+    async def _drive_async(self, capabilities, *, start):
+        identity = self._identity()
+        with closing(self._open(capabilities, start, asynchronous=True)) as steps:
+            step = await _advance(steps, None)
+            while "proof" not in step:
+                reply = await self._request(step, identity)
+                if not step["options"].get("stream"):
+                    step = await _advance(steps, reply)
+                    continue
+                async with reply as stream:
+                    responses._check_recovery_stream(stream, None)
+                    async for event in stream:
+                        await _advance(steps, event)
+                step = await _advance(steps, _END)
+            return step["proof"]
+
+    def _steps(self, capabilities, *, start):
+        # Only the SDK transport varies. Keep one writer across both turns
+        # and one validation path for every client, including local reopens.
+        if start:
+            intent = self._expected(secrets.token_hex(16))
+            self._check(intent, capabilities)
+            _begin(self.root, intent)
+        proof = yield from self._run(capabilities, start=start)
+        yield {"proof": proof}
 
     @staticmethod
     def _check(intent, capabilities):
@@ -323,7 +388,7 @@ class ResponsesReleaseLookup:
                                                    root / "answer-tip", root / "answer-tip.next")):
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
-                first = self._turn(intent["call"], capabilities, create=start)
+                first = yield from self._turn(intent["call"], capabilities, create=start)
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
@@ -333,7 +398,7 @@ class ResponsesReleaseLookup:
                 # No evidence for terminal-only fields prior to upgrading.
                 history.create()
             history.restore()
-            reply = self._turn(saved["answer"], capabilities, create=create_answer, log=log)
+            reply = yield from self._turn(saved["answer"], capabilities, create=create_answer, log=log)
             history.observe(reply)
             source = saved["source"]
             output = reply["output"]
@@ -366,36 +431,32 @@ class ResponsesReleaseLookup:
             if create or pin["operation"] != digest:
                 raise ValueError("unrelated Responses polling record")
             if log is None:
-                return _wire(responses.retrieve_stored_response(
-                    self.api, body, response_id=pin["id"], beta=self._beta))
+                return _wire((yield from _retrieve(body, pin["id"])))
         if log is not None:
             prefix = list(log.read())
             if prefix:
                 if create:
                     raise UnresolvedRead("another process already received this answer")
                 rid = pin["id"] if pin is not None else None
-
-                def retrieve(identifier):
-                    # An exit after syncing response.created but before saving
-                    # the separate ID still permits exactly one verified GET.
-                    if pin is None:
-                        _save(path, dict(operation=digest, id=identifier))
-                    return responses.retrieve_stored_response(
-                        self.api, body, response_id=identifier, beta=self._beta)
-
-                events = (responses._recovery_event(e, body, rid) for e in prefix)
-                return _wire(responses.read_response_terminal(
-                    events, response_id=rid, cursor=responses.ResponseStreamCursor(),
-                    request=body, retrieve_stored=retrieve))
+                terminal = _terminal(body, rid, retrieve=True)
+                for event in prefix:
+                    terminal.accept(responses._recovery_event(event, body, rid))
+                if terminal.finish() is not None:
+                    raise UnresolvedRead("unexpected terminal event in answer prefix")
+                # A crash between syncing response.created and saving the ID
+                # still permits exactly one verified GET.
+                rid = terminal.response_id
+                if pin is None:
+                    _save(path, dict(operation=digest, id=rid))
+                reply = yield from _retrieve(body, rid)
+                return _wire(terminal.verify(reply, stored=True))
             if pin is not None:
                 raise UnresolvedRead("missing Responses creation event")
 
         original, options = responses._recovery_options(body, key, capabilities, False, None)
         if create:
             options["extra_body"] = original
-        # A 307/308 can resend a POST even with SDK retries disabled.
-        # Use the same one-request client for both sends and receipt lookups.
-        reply = responses._response_api(self.api, None, self._beta, options).create(**options)
+        reply = yield {"options": options}
         if not body["stream"]:
             try:
                 resource = responses._recovered(reply, original, None)
@@ -404,29 +465,76 @@ class ResponsesReleaseLookup:
                 raise
             return _wire(responses.read_response_resource(resource, request=original))
 
-        cursor = responses.ResponseStreamCursor()
+        terminal = _terminal(original, None, retrieve=False)
+        while reply is not _END:
+            terminal.accept(responses._recovery_event(reply, original, terminal.response_id))
+            # Pin each accepted event before requesting more bytes.
+            kind = responses._field(reply, "type")
+            if kind == "response.created":
+                snapshot = responses._field(reply, "response")
+                try:
+                    responses._recovered(snapshot, original, terminal.response_id)
+                except responses.ResponsePending as pending:
+                    if log is not None:
+                        log.record(store.encode(_wire(reply)))
+                    _save(path, dict(operation=digest, id=pending.response_id))
+            elif log is not None and kind not in responses._TERMINALS:
+                log.record(store.encode(_wire(reply)))
+            reply = yield
+        resource = terminal.finish()
+        return _wire(responses._recovered(resource, original, terminal.response_id))
 
-        def checked(events):
-            for event in events:
-                yield responses._recovery_event(event, original, cursor.response_id)
-                # The terminal reader has now accepted the event, including
-                # sequence, identity and request context. Pin before next I/O.
-                if responses._field(event, "type") == "response.created":
-                    snapshot = responses._field(event, "response")
-                    try:
-                        responses._recovered(snapshot, original, cursor.response_id)
-                    except responses.ResponsePending as pending:
-                        if log is not None:
-                            log.record(store.encode(_wire(event)))
-                        _save(path, dict(operation=digest, id=pending.response_id))
-                elif log is not None and responses._field(event, "type") not in responses._TERMINALS:
-                    log.record(store.encode(_wire(event)))
 
-        with reply as stream:
-            responses._check_recovery_stream(stream, cursor.response_id)
-            resource = responses.read_response_terminal(checked(stream), cursor=cursor,
-                                                        request=original)
-        return _wire(responses._recovered(resource, original, cursor.response_id))
+def _check_static_client(api):
+    # A key callback can leave its last token in api_key while the SDK
+    # resolves a different key just before sending the next request.
+    transport = getattr(api, "_client", None)
+    if (not isinstance(api.api_key, str) or not api.api_key
+            or getattr(api, "_api_key_provider", None) is not None
+            or getattr(api, "_workload_identity_auth", None) is not None
+            or getattr(api, "_provider", None) is not None
+            or getattr(transport, "auth", None) is not None):
+        raise ValueError("expected a static SDK credential")
+    reserved = {"authorization", "api-key", "x-api-key", "host", "idempotency-key",
+                "openai-organization", "openai-project", "openai-beta"}
+    for headers in (getattr(api, "_custom_headers", None), getattr(transport, "headers", None)):
+        if headers and any(name.lower() in reserved for name in headers):
+            raise ValueError("unexpected identity or routing header on release lookup")
+
+
+_END = object()
+
+
+def _terminal(body, rid, *, retrieve):
+    # Same incremental checker as read_response_terminal[_async]. Commit a
+    # terminal only after clean exhaustion, never on cancellation or failure.
+    return responses._Terminal(rid, responses.ResponseStreamCursor(), retrieve,
+                               body, None, None, None)
+
+
+def _retrieve(body, rid):
+    options, checks = responses._retrieval(body, rid, False, (), None, None)
+    reply = yield {"id": rid, "options": options}
+    return responses._retrieved(reply, checks)
+
+
+async def _advance(steps, value):
+    # fsync and the project read must not block the event loop. Finish a
+    # running local transition before closing the generator and its lock.
+    work = asyncio.get_running_loop().run_in_executor(None, steps.send, value)
+    try:
+        return await asyncio.shield(work)
+    except asyncio.CancelledError:
+        while not work.done():
+            try:
+                await asyncio.shield(work)
+            except asyncio.CancelledError:
+                continue
+            except Exception:
+                break
+        if not work.cancelled():
+            work.exception()
+        raise
 
 
 class _EventLog:

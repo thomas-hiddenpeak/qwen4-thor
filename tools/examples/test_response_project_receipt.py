@@ -1,6 +1,8 @@
 """Local interruption and binding contracts for a two-turn project lookup."""
 from copy import deepcopy
-from contextlib import nullcontext
+from contextlib import asynccontextmanager, nullcontext
+import asyncio
+import threading
 from email.message import Message
 import gzip
 import hashlib
@@ -1335,3 +1337,174 @@ class ReleaseLookup(unittest.TestCase):
         with self.assertRaises(store.ContractError):
             self.dispatch()
         self.read.assert_called_once()
+
+
+class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        ResponsesRecoveryTests.setUp(self)
+        self.api.structured()
+        self.reached = asyncio.Event()
+        self.wait_at = None
+        self.closed = False
+
+    def client(self):
+        api = self.api
+
+        @asynccontextmanager
+        async def stream(data):
+            async def frames():
+                for i, item in enumerate(data):
+                    if self.wait_at == i:
+                        self.reached.set()
+                        await asyncio.Future()
+                    yield item
+            try:
+                yield frames()
+            finally:
+                self.closed = True
+
+        def copy(**kwargs):
+            client = api.with_options(**kwargs)
+            sync = client.request
+
+            async def request(endpoint, options, *args, **kw):
+                result = sync(endpoint, options, *args, **kw)
+                if kw.get("stream"):
+                    with result as events:
+                        return stream(list(events))
+                if self.wait_at == "json":
+                    self.reached.set()
+                    await asyncio.Future()
+                return result
+
+            client.request = request
+            return client
+
+        async def request():
+            raise AssertionError("must use a private SDK client")
+
+        return SimpleNamespace(base_url=api.base_url, api_key=api.api_key,
+                               request=request, with_options=copy)
+
+    def job(self, *, sync=False, **options):
+        return lookup.ResponsesReleaseLookup(
+            self.root, self.api if sync else self.client(),
+            **dict(self.api.options, structured=True, **options))
+
+    async def test_wrong_driver_fails_before_creating_an_intent(self):
+        with self.assertRaises(TypeError):
+            self.job().start(capabilities=self.caps)
+        with self.assertRaises(TypeError):
+            await self.job(sync=True).start_async(capabilities=self.caps)
+        self.assertFalse(self.root.exists())
+        self.assertEqual(self.api.requests, [])
+
+    async def test_pending_sync_handoff_and_offline_proof(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job(sync=True).start(capabilities=self.caps)
+        self.api.pending = None
+        with self.assertRaises(ValueError):
+            await self.job(tenant="wrong").resume_async(capabilities=self.caps)
+        proof = await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(proof, self.job(sync=True).resume(capabilities=self.caps))
+        self.assertTrue(self.closed)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create"])
+        self.read.assert_called_once()
+
+    async def cancel(self, at):
+        self.wait_at = at
+        task = asyncio.create_task(self.job().start_async(capabilities=self.caps))
+        await asyncio.wait_for(self.reached.wait(), timeout=5)
+        with self.assertRaises(BlockingIOError):
+            await self.job().resume_async(capabilities=self.caps)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertFalse((self.root / "final").exists())
+        self.wait_at = None
+
+    async def test_cancel_before_body_permits_only_original_key_lookup(self):
+        await self.cancel("json")
+        self.read.assert_not_called()
+        proof = await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        create, replay, answer = self.api.requests
+        self.assertEqual(replay, ("call-lookup", create[1], dict(create[2], q4t_replay_only=True)))
+        self.assertEqual(answer[0], "answer-create")
+        self.read.assert_called_once()
+
+    async def test_cancel_in_stream_then_sync_only_gets_pinned_id(self):
+        await self.cancel(5)
+        self.assertTrue(self.closed)
+        proof = self.job(sync=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["response_id"], self.api.answer["id"])
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
+    async def test_scope_cannot_change_between_requests(self):
+        job = self.job()
+        original = self.read._mock_wraps
+
+        def rotate(intent):
+            job.api.api_key = "other"
+            return original(intent)
+
+        self.read.side_effect = rotate
+        with self.assertRaisesRegex(ValueError, "scope changed"):
+            await job.start_async(capabilities=self.caps)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create"])
+        self.assertFalse((self.root / "final").exists())
+
+    async def test_overrides_cannot_start_resume_or_obtain_cached_proof(self):
+        for cached in (False, True):
+            if cached:
+                await self.job().start_async(capabilities=self.caps)
+            requests = list(self.api.requests)
+            for field, value in (
+                    ("_custom_headers", {"oPeNaI-prOJect": "other"}),
+                    ("_client", SimpleNamespace(headers={"openai-beta": "other"})),
+                    ("_client", SimpleNamespace(auth=object())),
+                    ("_workload_identity_auth", object()),
+                    ("_api_key_provider", lambda: "other")):
+                job = self.job()
+                setattr(job.api, field, value)
+                with self.assertRaises(ValueError):
+                    await (job.resume_async if cached else job.start_async)(capabilities=self.caps)
+                self.assertEqual(self.root.exists(), cached)
+            self.assertEqual(self.api.requests, requests)
+
+    async def test_cancel_during_read_drains_before_unlock_without_sending_answer(self):
+        release = threading.Event()
+        loop = asyncio.get_running_loop()
+        original = self.read._mock_wraps
+
+        def blocked(intent):
+            loop.call_soon_threadsafe(self.reached.set)
+            if not release.wait(timeout=5):
+                raise TimeoutError
+            return original(intent)
+
+        self.read.side_effect = blocked
+        task = asyncio.create_task(self.job().start_async(capabilities=self.caps))
+        try:
+            await asyncio.wait_for(self.reached.wait(), timeout=5)
+            for _ in range(2):
+                task.cancel()
+                await asyncio.sleep(0)
+                self.assertFalse(task.done())
+            with self.assertRaises(BlockingIOError):
+                self.job(sync=True).resume(capabilities=self.caps)
+        finally:
+            release.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create"])
+        self.assertTrue((self.root / "result").is_file())
+        self.api.interrupt = "answer-lookup"
+        with self.assertRaises(ConnectionResetError):
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual(self.api.requests[-1][0], "answer-lookup")
+        self.read.assert_called_once()
+        self.assertFalse((self.root / "final").exists())

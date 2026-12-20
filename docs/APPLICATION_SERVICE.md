@@ -778,7 +778,7 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 v1、v2 的历史凭据只能证明原来记录的字段。旧任务开始写入新历史后，请保留新版程序接续。
 回退时仅给新任务使用旧程序，并由应用核对回答是否改变。
 
-使用同步 Python 的 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
+使用 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
 `start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，
 不要改址或换键重发。使用当前完整源码中的示例，读取器采用同版源码或[已核验的独立包](evidence/serve-response-action-refusal-20261220/README.md)。
 rev794 的服务端支持创建回执，主备包内的旧读取器不适用于本示例。
@@ -814,7 +814,34 @@ except ResponsePending as pending:
 见[四版 SDK 查询真实发行号](evidence/serve-project-beta-20261220/README.md)。
 回退时请保留原目录及可读取该目录的源码，普通入口只用于新任务或原普通目录。
 
-首轮同步查询若同时收到主助手的拒答或 `final_answer`，保留操作目录，停止认领和读取资料。
+**跨客户端接手查询。** [异步 Python 和 Node](evidence/serve-project-async-20261220/README.md)
+可接手上述同步任务。使用同一份完整源码、同一绝对路径和同一操作系统用户。保持租户、静态 API Key、
+组织、项目、服务地址、模型、入口、回答格式及固定资料完全一致。使用专用客户端，操作中不要更改配置。
+通过 SDK 参数指定身份。不要使用动态密钥、额外 HTTP 认证或在 SDK 和 HTTP 默认请求头中另设
+授权、组织、项目、Host、beta 及幂等键。即使只取本地成功凭据，示例也会先核对配置。
+传入 `AsyncOpenAI` 时，改用 `await job.start_async(capabilities=capabilities)` 和
+`await job.resume_async(capabilities=capabilities)`。捕获 `ResponsePending` 的方式相同。
+
+Node 使用 OpenAI SDK 发送请求。以下代码从仓库根目录的 ES 模块恢复上例。
+运行时需有可执行的 `python3`。示例通过匿名管道将绑定信息（含密钥）和响应字节交给
+同版 Python 子进程，供其核验并访问本地资料。使用可信源码和执行路径。目录中只保存身份摘要。
+
+```js
+import { ResponsesReleaseLookup } from './tools/examples/js/response_project_receipt.mjs';
+const job = new ResponsesReleaseLookup(operationDir, client, {
+  tenant, model, beta: true, structured: true,
+  record: 'docs/evidence/serve-combined-delivery-20261217/issued.json',
+  sha256: '43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83',
+});
+const proof = await job.resume({ capabilities, signal });
+```
+
+新任务用 `job.start({ capabilities, signal })`。可省略 `signal`。遇到 `ResponsePending`，保留
+`response_id` 和 `status`。取消本地等待不会取消远端后台任务。等原调用退出、释放目录锁再接手。
+若认领已写入而资料结果缺失，或查不到原创建回执，先对账。不要重复读取或自动重发。
+Node 示例对每次响应限制 1 MiB，超限保留已确认进度。回退时保留目录与配套读取器，用同步 Python 接手。
+
+首轮查询若同时收到主助手的拒答或 `final_answer`，保留操作目录，停止认领和读取资料。
 第二轮遇到拒答，即使另有正确的发行号，也不会保存 `final`。
 回答可以先有主助手的 `commentary` 更新。只有随后唯一的主助手最终消息按所选格式给出固定发行号，
 或直接给出该最终消息，才保存 `final`。最终消息允许省略阶段或给出 `null`。

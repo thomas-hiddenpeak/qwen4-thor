@@ -1,0 +1,101 @@
+{
+  "live_commit": "dffccf7c960b8d4561eb62f26c759ae44b358858",
+  "programs": {
+    "tools/examples/response_project_receipt.py": {
+      "live": "385333fa023ae9e38d26d30e7f70e07a5a0de7a424e6becc1e4c9f931c246d3b",
+      "checked": "655265832824600cf433620f9b8b1e3568bd07e78b78342edf781e82a2125b3c",
+      "preflight_edits": [
+        {
+          "line": 241,
+          "original": [],
+          "added": [
+            "        _check_static_client(self.api)\n"
+          ]
+        },
+        {
+          "line": 284,
+          "original": [
+            "        if start:\n",
+            "            # Reject invalid SDK defaults before reserving a new operation.\n",
+            "            responses._response_api(self.api, None, self._beta, {})\n"
+          ],
+          "added": [
+            "        # Even an offline proof must use the original unmodified endpoint.\n",
+            "        responses._response_api(self.api, None, self._beta, {})\n"
+          ]
+        },
+        {
+          "line": 486,
+          "original": [],
+          "added": [
+            "\n",
+            "\n",
+            "def _check_static_client(api):\n",
+            "    # A key callback can leave its last token in api_key while the SDK\n",
+            "    # resolves a different key just before sending the next request.\n",
+            "    transport = getattr(api, \"_client\", None)\n",
+            "    if (not isinstance(api.api_key, str) or not api.api_key\n",
+            "            or getattr(api, \"_api_key_provider\", None) is not None\n",
+            "            or getattr(api, \"_workload_identity_auth\", None) is not None\n",
+            "            or getattr(api, \"_provider\", None) is not None\n",
+            "            or getattr(transport, \"auth\", None) is not None):\n",
+            "        raise ValueError(\"expected a static SDK credential\")\n",
+            "    reserved = {\"authorization\", \"api-key\", \"x-api-key\", \"host\", \"idempotency-key\",\n",
+            "                \"openai-organization\", \"openai-project\", \"openai-beta\"}\n",
+            "    for headers in (getattr(api, \"_custom_headers\", None), getattr(transport, \"headers\", None)):\n",
+            "        if headers and any(name.lower() in reserved for name in headers):\n",
+            "            raise ValueError(\"unexpected identity or routing header on release lookup\")\n"
+          ]
+        }
+      ]
+    },
+    "tools/examples/js/response_project_receipt.mjs": {
+      "live": "1bbbb483efc205bf353ca047720a4e8a9b363d0f7b353e3ec088582e6b7cf56b",
+      "checked": "4d58a18ac174c17169924beb53b7b4e7ad32d2fbfc6c91ee0125a92ce518a334",
+      "preflight_edits": [
+        {
+          "line": 11,
+          "original": [],
+          "added": [
+            "function checkDefaults(client) {\n",
+            "  // The SDK can retain the last resolved key even for a rotating provider.\n",
+            "  if (typeof client._options?.apiKey === 'function' || client._provider != null) {\n",
+            "    throw new TypeError('Expected a static SDK credential');\n",
+            "  }\n",
+            "  const headers = client._options?.defaultHeaders ?? {};\n",
+            "  let names;\n",
+            "  if (headers.values instanceof Headers && headers.nulls instanceof Set) {\n",
+            "    // SDK-normalized environment defaults, including explicit deletions.\n",
+            "    names = [...headers.values.keys(), ...headers.nulls];\n",
+            "  } else if (headers instanceof Headers || Array.isArray(headers)) {\n",
+            "    names = Array.from(headers, pair => pair[0]);\n",
+            "  } else if (headers[Symbol.iterator]) {\n",
+            "    throw new TypeError('Expected reusable SDK default headers');\n",
+            "  } else {\n",
+            "    names = Object.keys(headers);\n",
+            "  }\n",
+            "  const reserved = new Set(['authorization', 'api-key', 'x-api-key', 'host', 'idempotency-key',\n",
+            "    'openai-organization', 'openai-project', 'openai-beta']);\n",
+            "  if (names.some(name => reserved.has(name.toLowerCase()))) {\n",
+            "    throw new TypeError('Unexpected identity or routing header on release lookup');\n",
+            "  }\n",
+            "}\n",
+            "\n"
+          ]
+        },
+        {
+          "line": 36,
+          "original": [],
+          "added": [
+            "  checkDefaults(client);\n"
+          ]
+        }
+      ]
+    },
+    "tools/examples/js/response_project_store.py": {
+      "live": "6073061561888964d887b7c7a3b7cfd737c28d00e06b744334e2808bcdae89ac",
+      "checked": "6073061561888964d887b7c7a3b7cfd737c28d00e06b744334e2808bcdae89ac",
+      "preflight_edits": []
+    }
+  }
+}
