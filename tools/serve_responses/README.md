@@ -1,7 +1,18 @@
 # Native Responses acceptance and declarations
 
+Pass the original `tools` to the [current reader](../../docs/evidence/serve-response-tools-echo-20261220/README.md).
+Native snapshots must confirm the submitted functions, custom tools and
+their public contracts, including namespace descriptions and grammars.
+The reader derives valid schema defaults locally. Reloading a request may
+reorder object keys. Only a generated `required` list can reorder its full
+set of names. An echo
+cannot replace a declaration or expand a caller's permissions. Subsequent
+`additional_tools` and search results still govern the active catalog.
+Item-only projections can omit the catalog. The release lookup example
+requires full replies before reading a record or confirming an answer.
+
 For keyed recovery, retrieval, resume and cancellation, the
-[current reader](../../docs/evidence/serve-response-wire-20261220/README.md)
+[HTTP response check](../../docs/evidence/serve-response-wire-20261220/README.md)
 checks the HTTP status and representation. It rejects duplicate JSON members
 and checks SSE headers before consuming events. On failure keep the last
 verified cursor and reconcile the original operation before any new write.

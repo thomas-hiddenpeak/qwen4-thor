@@ -43,6 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
+* [#1009 独立包 8758cc57df03](evidence/serve-response-tools-echo-20261220/README.md) 读取 Responses 时核对函数和自定义工具的公开声明。回退至 `547eb39869f8` 时另查工具目录，项目示例同步回退。
 * [#1007 跨客户端项目查询](evidence/serve-project-async-20261220/README.md) 异步 Python 和 Node 可交接。普通与 beta 均找回 794。用静态密钥，不在默认头覆盖身份。Node 需同版 Python 工具。
 * [#1005 结构化项目查询](evidence/serve-project-typed-20261220/README.md) 同步 Python 可选 `structured=True`。rev794 私有实例换入口后找回 794，只读一次。取完整源码，保留任务原格式和目录。
 * [#1003 独立包 547eb39869f8](evidence/serve-response-action-refusal-20261220/README.md) 交付工具前核对主助手的拒答和明确终答。回退至 `49cd3d552bcc` 后应用自行检查。查询示例另用完整源码。
