@@ -4915,6 +4915,20 @@ async function checkpointPrefix(events = [], request) {
   return cursor;
 }
 
+test('checkpoints distinguish presence for each create field', async () => {
+  const schema = new URL('../../docs/serve-application-v1.schema.json', import.meta.url);
+  const defs = JSON.parse(readFileSync(schema, 'utf8')).$defs;
+  const create = defs.agent_history_response_create;
+  const shape = create.$ref ? defs[create.$ref.split('/').at(-1)] : create;
+  const fields = Object.keys(shape.properties).filter(key => key !== 'q4t_replay_only');
+  assert.ok(['seed', 'context_management', 'multi_agent'].every(key => fields.includes(key)));
+  const token = (await checkpointPrefix()).checkpoint(auth);
+  for (const field of fields) {
+    await assert.rejects(readResponseTerminal([], { cursor: restoreCursor(token),
+      request: { [field]: null } }), /changed/, field);
+  }
+});
+
 test('resume binds submitted input and settings before a standard or beta GET', async () => {
   const request = { stream: true, input: 'private question', temperature: 0, top_p: 1,
     instructions: 'private instruction', reasoning: { effort: 'none' }, max_output_tokens: 512,

@@ -109,20 +109,9 @@ function toolDigest(value, id) {
 }
 
 function toolPin(request, id, history, proposals) {
-  // Only retain a hash. Never put credentials, schemas or media on a cursor.
-  const values = {};
-  // Changing the reader mode could suppress event reconciliation on resume.
-  for (const key of ['tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-    'previous_response_id', 'conversation', 'agent', 'session',
-    'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs', 'include', 'prompt_cache_options']) {
-    if (request[key] != null) values[key] = request[key];
-  }
-  // A result can change without changing its call ID. Pin the submitted
-  // values and local evidence. Catalog validates references independently.
-  for (const key of ['input', 'reasoning', 'truncation', 'metadata', 'store', 'background',
-    'stream_options', ...generationSettings]) {
-    if (Object.hasOwn(request, key)) values[key] = request[key];
-  }
+  // Bind the submitted JSON, including nulls and options absent from the
+  // response (e.g. seed). Only the digest survives on the cursor.
+  const values = Object.keys(request).length ? { request } : {};
   if (history != null) values.history = history;
   if (proposals != null) values.proposals = proposals;
   return toolDigest(values, id);

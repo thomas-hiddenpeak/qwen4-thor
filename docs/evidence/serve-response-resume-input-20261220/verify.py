@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import re
 import subprocess
 import sys
 
@@ -59,6 +60,21 @@ def cases(cross, side):
         add(kind + '-media', image, change)
         add(kind + '-original-media', image, deepcopy(image['request']), valid=True)
 
+    # Additional native options can change the operation without an echo
+    # in the stored resource. Keep the same wire bytes in these controls.
+    extra = dict(seed=1234, personality='friendly', image=dict(context_compression='disabled'),
+                 access_programs={}, context_management=[dict(type='compaction', compact_threshold=3000)])
+    changes = dict(seed=5678, personality='pragmatic', image=dict(context_compression='auto'),
+                   access_programs=dict(cyber='standard'),
+                   context_management=[dict(type='compaction', compact_threshold=6000)])
+    for kind in ('query', 'function', 'custom'):
+        original = rows[kind + '-complete']
+        options = dict(original['request'], **extra)
+        base = dict(original, request=options)
+        add(kind + '-native-options', base, dict(options), valid=True)
+        for key, value in changes.items():
+            add(kind + '-changed-' + key, base, dict(options, **{key: value}))
+
     # Present the other package's genuine checkpoint for the same program.
     # Neither reader may silently turn the mismatch into a numeric cursor.
     other = cross['new' if side == 'old' else 'old']
@@ -103,6 +119,14 @@ def collect(work, config):
 
 
 def verify(data):
+    root = HERE.parents[2]
+    source = (root/'src/server/responses_plan.cpp').read_text().split('Status ParseResponsesEnvelope(')[1]
+    native = set(re.findall(r'"([a-z_0-9]+)"', source.split('InputFields(request,')[1].split('}')[0]))
+    defs = read(root/'docs/serve-application-v1.schema.json')['$defs']
+    shape = defs['agent_history_response_create']
+    if '$ref' in shape:
+        shape = defs[shape['$ref'].split('/')[-1]]
+    assert len(native) == 40 and native == set(shape['properties']) - {'q4t_replay_only'}
     previous, current = (read(p/'readback.json') for p in (PRIOR, HERE))
     assert previous['final_archive_sha256'] == current['previous_archive_sha256']
     assert previous['files'].keys() == current['files'].keys() and len(current['files']) == 8
@@ -162,7 +186,7 @@ def verify(data):
                         assert result['sent'] == sent, (label, result)
                         counts['mismatch' if mismatch else 'fixed'] += 1
     assert tokens[0] != tokens[1]
-    assert counts == dict(fixed=680, retained=240, mismatch=40, prior=1000, cross=180), counts
+    assert counts == dict(fixed=1280, retained=360, mismatch=40, prior=1000, cross=180), counts
     print('Responses resume input:', counts)
 
 

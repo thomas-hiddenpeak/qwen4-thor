@@ -151,25 +151,17 @@ def _tool_digest(value, rid):
 
 
 def _tool_pin(request, rid, history, proposals):
-    # Only retain a hash. Never put credentials, schemas or media on a cursor.
-    # A change to the reader mode could suppress event reconciliation even
-    # with the same tools. Bind the options that select those checks too.
-    keys = ('tools', 'tool_choice', 'parallel_tool_calls', 'max_tool_calls',
-            'previous_response_id', 'conversation', 'agent', 'session',
-            'model', 'stream', 'q4t_audio', 'moderation', 'multi_agent', 'top_logprobs',
-            'include', 'prompt_cache_options')
-    values = {key: request[key] for key in keys if request.get(key) is not None}
-    # IDs alone do not bind a function result or a message. Include the
-    # submitted values and the local evidence used to resolve references.
-    # _Catalog still resolves and validates that evidence independently.
-    for key in ('input', 'reasoning', 'truncation', 'metadata', 'store', 'background',
-                'stream_options', *_GENERATION_SETTINGS):
-        if key in request:
-            value = request[key]
-            # A JSON integer such as temperature=0.0 is written as 0 by Node.
-            if key in _GENERATION_SETTINGS and type(value) is float and value.is_integer():
-                value = int(value)
-            values[key] = value
+    # Bind the submitted JSON, including nulls and options absent from the
+    # response (e.g. seed). _posted already merged the Python SDK wrapper.
+    # Keep local evidence separate from the body. Only the digest survives.
+    body = dict(request)
+    body.pop('extra_body', None)
+    for key in (*_GENERATION_SETTINGS, 'seed', 'top_logprobs', 'max_tool_calls', 'request_timeout_ms'):
+        value = body.get(key)
+        # Node serializes integral generation values such as 0.0 as 0.
+        if type(value) is float and value.is_integer():
+            body[key] = int(value)
+    values = {'request': body} if body else {}
     if history is not None:
         values['history'] = history
     if proposals is not None:

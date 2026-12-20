@@ -8,15 +8,17 @@
     "tools/examples/js/chat_client.mjs": "38286bcbef3a4198902e69e914045b7fe30502b4dbfb74ea541eb872694e3865",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "f587e1c594fb05672aa0ae3c4edeee4cdff86eec958833124f2bb3cb3d62f0fb",
-    "tools/serve_responses/stream_client.mjs": "e6b023bab13b5910875f4c2f8596035bb6ef448026d1dffd72744b9aa7d5e328",
-    "tools/serve_responses/stream_client.py": "2a28a7a9f55a2e047b5a2431e2a827d32941bcdf71f4ceca76920f62b64fb1d4",
-    "tools/serve_responses/test_stream_client.mjs": "eaa48d6f134d965d61029ebd942cb3035a6aef4bcb88821f7e75993bc4fe5663",
-    "tools/serve_responses/test_stream_client.py": "74a6a22d21cde881993dfa0a6681683db4571eb5a36f04187c455aa89091a4bb",
+    "tools/serve_responses/stream_client.mjs": "3f1b382e33aa8cced02c54cfb95b5c5a4d2bb039fcef865fb244f6307e001f17",
+    "tools/serve_responses/stream_client.py": "9d78572c5182c3bcc4ececd9b3af35411d67c7a161fb84b744242d6bb861436f",
+    "tools/serve_responses/test_stream_client.mjs": "70c4bcde090d7a5d7f82c4505f6007f59cad49ba5da6c9fd9e295a96a204bfa4",
+    "tools/serve_responses/test_stream_client.py": "6c050928ef35dd23955ec3bd2a4f6ee43afe9ee9cff63ec340e14eb3fde1fe06",
     "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
-    "tools/serve_responses/README.md": "bd5bd2ec969e3a318c1dfc42b15dd511069c0de28ffc6028f54f14937b3f82bd",
-    "docs/SERVE_ACCESS.md": "ee5c9f18100d72d5de5ebaa1b2f16544f920d5b97d720ce61c4ef1a23d3190fe",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "d159ba32a7a8864eac3839abab9013f02a6859f38675af993d006cca876e5325",
+    "docs/serve-application-v1.schema.json": "1987502fa062603ef6ebebe3ad41ec749f7c059a526afbe526ceaed88a307aba",
+    "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
+    "tools/serve_responses/README.md": "6b89adc72ebff95727bbf3f31f1be187037110188daa9797c764fe6fe03d324a",
+    "docs/SERVE_ACCESS.md": "7dfb6c5658827032bf01afd9b202fc8f187cfd114cbffdfa2cd67e3cb7146ff8",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "e0892d0f252ee45accd28fd28d8ee30f66316e41c5a44f6cf58c366ae31e8888",
     "docs/evidence/serve-chat-stored-presence-20261220/readback.json": "c996d50213cfb8a44035b4f148d2ea2b68683eb2b378244d6bd44eb4bb4bfee4",
     "docs/evidence/serve-responses-progress-20261219/verify.py": "2d98d08605837f9d4dd4beb0aae4f499919c2271efd41cf02ace58538c73fe0e",
     "docs/evidence/serve-responses-progress-20261219/observation.json.gz": "4fae619ebf88ec4862359d4146fdd8d3bb1a7337dc8a1c234a6e995b4ba66a3f",
@@ -31,12 +33,12 @@
     "docs/evidence/serve-program-choice-20261216/choice_cases.py": "472660ed86e9eefeb27c32541799031392ffb43b07a1f0dae0ed71ef488575ee"
   },
   "artifacts": {
-    "docs/evidence/serve-response-resume-input-20261220/README.md": "f9f40f7f1267a67b86c043dd67ce510ab1e3256122983631390a841bc5d00037",
-    "docs/evidence/serve-response-resume-input-20261220/observations.json.gz": "0acf03c3ad35ff501c01c7e74da68fe1d0ede7180880f0ceda0037c5c063f6f6",
+    "docs/evidence/serve-response-resume-input-20261220/README.md": "5acbbf6cd75fb51f52b6db2ac7a536dbad5a15e2d1a2eda5d1e3f15708518659",
+    "docs/evidence/serve-response-resume-input-20261220/observations.json.gz": "2f90e201dcce2721404c0e3d53ad554a93b25bce9fffdb965c0d7975ec864dfe",
     "docs/evidence/serve-response-resume-input-20261220/read.mjs": "d179550a0f03d676719530a9dd61843e5680ad99660afb3ce6cc992826d38a9e",
     "docs/evidence/serve-response-resume-input-20261220/read.py": "2348b7dba9ece9d3b77f18b8341e33fed976adc0ae816c5886d43d4315823720",
-    "docs/evidence/serve-response-resume-input-20261220/readback.json": "3ea8860239e43851050971f1ea852cdc57ba679da3575e8577286f62e24734bb",
-    "docs/evidence/serve-response-resume-input-20261220/verify.py": "9cebaf1092555f6b8a66c4b630e50360b94982037c0ddb078d30a37d72194f82"
+    "docs/evidence/serve-response-resume-input-20261220/readback.json": "39de1c3675a99fff0c699c5660582ad53d812e927408ba548eec1673662f520c",
+    "docs/evidence/serve-response-resume-input-20261220/verify.py": "ae059ac5dced7fcd5b696ef110469b4733572c4c9c3f11e66b31c82ff4cb3bb7"
   },
   "verify": "docs/evidence/serve-response-resume-input-20261220/verify.py"
 }

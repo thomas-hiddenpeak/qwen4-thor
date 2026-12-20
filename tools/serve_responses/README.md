@@ -229,10 +229,11 @@ and use the verified terminal before acting on the answer.
 
 Keep the original request, reader version and local tool history with each
 job. [The updated readers](../../docs/evidence/serve-response-resume-input-20261220/README.md)
-bind the submitted input, including tool result strings and media references,
-to the verified position. They also bind explicit generation, reasoning,
-truncation, metadata, store, background and stream options. Retain explicit
-nulls. Do not reformat a tool result string between reads.
+bind the submitted JSON and local evidence to the verified position. This
+includes tool result strings, media references and options that the server
+may omit from a snapshot, such as the seed. Pass the effective JSON body
+to the SDK resume helpers. Retain explicit nulls. Do not reformat a tool
+result string between reads.
 
 Use the signing version for outstanding jobs across upgrades and rollbacks.
 Both versions use `q4t_rc1` but their digests can differ. The old version

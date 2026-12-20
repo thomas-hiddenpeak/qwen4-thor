@@ -1229,6 +1229,21 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
                                        retrieve_stored=lambda _: self.fail('unexpected lookup'))
             self.assertEqual(restored.checkpoint(**self.auth), token)
 
+    def test_checkpoint_distinguishes_presence_for_each_create_field(self):
+        from pathlib import Path
+        schema = Path(__file__).resolve().parents[2] / 'docs/serve-application-v1.schema.json'
+        defs = json.loads(schema.read_bytes())['$defs']
+        create = defs['agent_history_response_create']
+        if '$ref' in create:
+            create = defs[create['$ref'].split('/')[-1]]
+        # The lookup marker is not part of a submitted creation request.
+        fields = set(create['properties']) - {'q4t_replay_only'}
+        self.assertTrue({'seed', 'context_management', 'multi_agent'} <= fields)
+        token = self.prefix().checkpoint(**self.auth)
+        for field in fields:
+            with self.subTest(field=field), self.assertRaisesRegex(ResponseStreamProtocolError, 'changed'):
+                read_response_terminal([], cursor=self.restore(token), request={field: None})
+
     async def test_resume_binds_submitted_input_and_settings_before_get(self):
         from unittest.mock import Mock
         original = dict(stream=True, input='private question', temperature=0.0, top_p=1,
