@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Bind explicit tool names across Responses argument events and stored readbacks. Compare the verified old and new reader archives over six SDKs, native records and negative controls with in-memory transports. No service or device changes.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "db49bbf6d26a02b29b0d0be0f490dcddb28943a824650cd92740280651654d73",
+    "docs/evidence/serve-responses-stored-terminal-20261211/packaged-lookup-http.json.gz": "6320cf6f22d9094467814c994b290aaad15884227d2109eab8bf1c80e26aa569",
+    "docs/evidence/serve-search-declarations-20261220/readback.json": "ab6ab4a6ea33fcba699d83cb33e301a0fe0dcd43077ff108078a5958e08379e8",
+    "docs/serve-application-v1.schema.json": "1987502fa062603ef6ebebe3ad41ec749f7c059a526afbe526ceaed88a307aba",
+    "src/server/responses_api.cpp": "af9c9fee096e80822356e2f9de6c48ee01a0ca220faa77aa4bfdd88ba3461568",
+    "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/ci/selected_unit.py": "a3b7502b29a11c2c550b39ecd157c303fba6ca52dcb467ac068460c06976aba5",
+    "tools/examples/chat_client.py": "d97fe7976610228d70e4d901568bdbefd5d164d6a1aabe15b8de72807fcea369",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "38286bcbef3a4198902e69e914045b7fe30502b4dbfb74ea541eb872694e3865",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/examples/js/response_project_receipt.mjs": "4d58a18ac174c17169924beb53b7b4e7ad32d2fbfc6c91ee0125a92ce518a334",
+    "tools/examples/js/test_response_project_receipt.mjs": "041987feab0e536c21ffa0048d54385ec43850d793ba43059a659d3244535a4e",
+    "tools/examples/response_project_receipt.py": "1f7e332ccaef8d1f15e6dcb9f4dcc2f9cb33994a6acdf7fc9bdc89050f0eb219",
+    "tools/examples/test_response_project_receipt.py": "437323eb97625775492beba007e9f016a611058bbf3c390ecba920924335d2db",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/README.md": "8a016d80e4258307568de4670605f0adf335c995494bd048e3b60b92c6c42709",
+    "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
+    "tools/serve_responses/stream_client.d.mts": "f587e1c594fb05672aa0ae3c4edeee4cdff86eec958833124f2bb3cb3d62f0fb",
+    "tools/serve_responses/stream_client.mjs": "4215a4487244cdb537d2770c1b6737a5b91d37656f4bb0cab52bce625369f1ab",
+    "tools/serve_responses/stream_client.py": "8f7dce94efcaca04c7807d3acea26a8147d0968e4141a0f1f15f0b8aade95256",
+    "tools/serve_responses/test_stream_client.mjs": "5d5ba9017dfe0b2874ed5a16bc11c188a7f8af45980635ca28dd3a05b383c44f",
+    "tools/serve_responses/test_stream_client.py": "f1a111710e082387909166265152c8cb5dc5134ab5eb09e9c8ace8997a508491"
+  },
+  "artifacts": {
+    "docs/evidence/serve-tool-event-name-20261220/README.md": "1b0c01fe751763e221051f5f1643e6f9043d26601aad9216cfd1daf5da3e8e9a",
+    "docs/evidence/serve-tool-event-name-20261220/cases.py": "3a0cad08865bbc1bb5c07d9be3f42abafdff19ad8b8104b6c5f31077456ba1e9",
+    "docs/evidence/serve-tool-event-name-20261220/observations.json.gz": "f20408aa1d3facec23434cfeebd4b359620b07afad28db903edc7b7eda40501b",
+    "docs/evidence/serve-tool-event-name-20261220/read.mjs": "8b3e9a2adc6f8781a5cc4a7be6b804012c06995be5498e7a5b41b9b0183f02c4",
+    "docs/evidence/serve-tool-event-name-20261220/read.py": "256855aa188e66146c3ab712c9f1eade6860ce1b8ac4349106903fffccc28280",
+    "docs/evidence/serve-tool-event-name-20261220/readback.json": "cb981c8810de8869176067acf3b72d8ff7319df4e421e3be3d4abf63cdb8a35a",
+    "docs/evidence/serve-tool-event-name-20261220/verify.py": "e0ed091f7eeb3be56526df3ae6f7e55ffa7b09ea111f2f680dd841426c8f7b7c"
+  },
+  "verify": "docs/evidence/serve-tool-event-name-20261220/verify.py"
+}

@@ -19,6 +19,11 @@ cannot replace a declaration or expand a caller's permissions. Subsequent
 Item-only projections can omit the catalog. The release lookup example
 requires full replies before reading a record or confirming an answer.
 
+For [tool argument events](../../docs/evidence/serve-tool-event-name-20261220/README.md),
+an omitted name is allowed. Every supplied name must match the call,
+including after a numeric cursor or a stored lookup. Keep the last verified
+position on a conflict. A terminal resource alone cannot certify unseen events.
+
 For [file and web search](../../docs/evidence/serve-search-declarations-20261220/README.md),
 keep the original tool order, store IDs, filters, ranking and web settings.
 The response reflects the initial declarations. Apply history in order when

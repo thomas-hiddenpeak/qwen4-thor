@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对 Responses 工具流在断线前后的参数与终态 | A07、A12、Q01。复用已记录的工具事件，核对 Python 和 Node 在中途续读、终态回读及参数不一致时能否阻止错误回填。若发现差异先保留反例，回退时由调用方复核原始事件和已保存回答 | L1，约 20 到 35 分钟。仅涉及客户端与协议，服务状态变更另列 L2 |
+| 核对工具调用在开始、结束和中断时的状态 | A07、A12、Q01。对照原生回读与六版 SDK，区分直接调用的增量参数和程序子调用的完整参数，核对并行项、错误终态和未完成输出。复用既有真实流，回退时应用复查原始调用状态 | L1，约 20 到 35 分钟。客户端与合同可独立推进，状态存储改动另列 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -91,7 +91,8 @@
 
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
-| 查回已有文件或网页检索结果 | 向[独立读取器](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)传入初始工具和原输入。按原位置核对声明，再按可见历史核对结果限制。退回前版时由应用核对。[六版 SDK 对照](evidence/serve-search-declarations-20261220/README.md)仅覆盖回包，实际访问范围另查服务记录 |
+| 恢复工具参数事件 | [独立包](evidence/serve-tool-event-name-20261220/README.md)核对每个显式名称。回退到 `3ed47875dcc3` 或使用 rev794 随包版本时应用逐项核对。 |
+| 查回已有文件或网页检索结果 | 向[独立读取器](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)传入初始工具和原输入。按原位置核对声明，再按可见历史核对结果限制。退回到 `180773aa8869` 时由应用核对。[六版 SDK 对照](evidence/serve-search-declarations-20261220/README.md)仅覆盖回包，实际访问范围另查服务记录 |
 | 两轮查询真实项目资料 | 取[同版完整源码](evidence/serve-project-async-20261220/README.md)与对应读取器。Python 同步、异步与 Node 可接续同一目录，保留路径、入口、身份和[回答格式](evidence/serve-project-typed-20261220/README.md)。Node 需本地 Python 3。回退由同步 Python 接手 |
 | 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 新请求用[同提交的四个文件](evidence/serve-python-compact-wire-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包仅含其中的 `stream_client.py` |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |

@@ -3589,10 +3589,17 @@ class Calls {
       const field = tool === 'function_call' ? 'arguments' : 'input';
       data = action === 'delta' ? event.delta : event[field];
       if (typeof data !== 'string') throw new ResponseStreamProtocolError('Invalid tool argument data', id);
-      if (action === 'done') {
-        row.end = data;
-        row.name = event.name; // Older streams can omit the name.
-      } else row.parts.push(data);
+      // A suffix may start at a named delta. Keep that name even if later
+      // events omit it, as older streams do.
+      if (Object.hasOwn(event, 'name')) {
+        if (!toolName(event.name) || (row.name != null && row.name !== event.name) ||
+            (row.start && row.start[3] !== event.name)) {
+          throw new ResponseStreamProtocolError('Conflicting tool argument name', id);
+        }
+        row.name = event.name;
+      }
+      if (action === 'done') row.end = data;
+      else row.parts.push(data);
     } else {
       const item = callItem(event.item, id);
       data = item.data;
