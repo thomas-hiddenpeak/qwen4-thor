@@ -63,7 +63,7 @@ class SingleAttemptGuideTests(unittest.TestCase):
                 self.assertEqual(row['original_result_receipt'], 'no')
             else:
                 self.assertEqual((row['read_pair_evidence'], row['offline_read_pairs']), ('', 0))
-        self.assertEqual(evidence, {guide.CANCEL_READ: 860, guide.OTHER_READ: 460})
+        self.assertEqual(evidence, {guide.CANCEL_READ: 860, guide.OTHER_READ: 560})
         self.assertCountEqual(caveats, ['node-6.34.0', 'node-7.47.0'])
 
     def test_read_pairs_require_matching_routes_and_complete_unique_coverage(self):

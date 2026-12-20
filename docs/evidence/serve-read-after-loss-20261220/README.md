@@ -16,10 +16,10 @@
 校验第一次请求和后续读取的路径、选择器、正文、重试次数与同一资源 ID。未接入实际业务。
 
 [12 个目标与版本组合](checks.csv)关联[原始矩阵](../serve-sdk-beta-recovery-20261219/sdk.csv)。
-[460 组观测](observed.json.gz)含 20 组已完成仍可见、20 组等待或执行中、50 组取得活动时间、
-230 组冲突及 140 组错误。等待状态保留 `ResponsePending`，404 不等于成功删除。
+[560 组观测](observed.json.gz)含 20 组已完成仍可见、20 组等待或执行中、90 组取得活动时间、
+290 组冲突及 140 组错误。等待状态保留 `ResponsePending`，404 不等于成功删除。
 按 ID 读取的 SDK 资源校验仍可能接受 202、206 和具有重复键的响应。额外 60 组反例均复现，
-由 [#964](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/964) 跟进，不计入此处 460 组。
+由 [#964](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/964) 跟进，不计入此处 560 组。
 [向量库 GET](../../../src/server/vector_stores.cpp)不触发活动更新。过期策略与
 [原生表示](../../../src/server/vector_stores_internal.cpp)保持一致。状态取服务端值，避免客户端时钟偏差。
 
@@ -36,6 +36,11 @@
 另外两组确认搜索页本身没有下一页。新实现保留 SDK 分页对象，普通和分页入口共用一次机会。
 SDK 内部接口调整时需重新核对。复跑前批的 860 组取消读取、36 组身份和 510 组发送，
 旧夹具下观测未变。Node 搜索的真实转发数以本批分派计数为准。
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/965#pullrequestreview-6427473164)
+另发现 16 组合法小数或指数表示被 Python 拒绝，两组近整数小数被 Node 误收。按
+[原生精确整数](../../../src/server/output_schema.cpp)对照，Python 先按 Decimal 精确读取，
+Node 使用解析回调中的数字原文。增加 40 组合法整数与 60 组不可舍入为整数的天数或时间戳。
 
 ## 核验
 

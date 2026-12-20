@@ -104,7 +104,7 @@ def expected(case):
 
 
 def verify(data):
-    assert len(CASES) == len({c['name'] for c in CASES}) == 46 and set(data) == set(TAGS)
+    assert len(CASES) == len({c['name'] for c in CASES}) == 56 and set(data) == set(TAGS)
     with (BETA/'sdk.csv').open() as f:
         index = {(r['sdk'], r['method'], r['target']): r for r in csv.DictReader(f)}
     stream = io.StringIO()
@@ -131,7 +131,7 @@ def verify(data):
                       [('visible',), ('queued', 'in_progress'), ('activity',), ('reject',), ('unknown',)]]
             assert sum(totals) == len(part)*len(modes)
             writer.writerow([tag, method, target, prior['observed_access'], get, sum(totals), *totals])
-    print('460 write/GET pairs, 20 visible, 20 pending, 50 activity, 230 rejected, 140 unknown')
+    print('560 write/GET pairs, 20 visible, 20 pending, 90 activity, 290 rejected, 140 unknown')
     print('16 Node page pairs, including 12 second sends and two unwanted reads prevented')
     return stream.getvalue().encode()
 

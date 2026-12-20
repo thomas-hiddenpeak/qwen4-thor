@@ -72,7 +72,7 @@
 单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 另有[删除与搜索后查询](SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)的 12 个组合。
 使用[修复版助手](evidence/serve-read-after-loss-20261220/helpers.json)限制 Node 分页发送。回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
-离线指南保留原 540 组发送观测，另列 1,320 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
+离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
 **当前独立客户端**　[新包](evidence/serve-recovery-identity-20261220/README.md) `c0d51522cae4` 的 Responses 恢复入口交还首次 401。
 回退包 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，回退时使用静态 API Key。两版均支持 15 类会话原件。

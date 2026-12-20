@@ -1,4 +1,5 @@
 """Make one SDK write without following redirects or retrying a lost response."""
+from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
 import re
@@ -276,7 +277,19 @@ def _read_object(result):
     def invalid(_):
         raise ValueError('Invalid JSON number')
 
-    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+    def exact_number(text):
+        # A native integer can retain decimal or exponent notation. Do not
+        # round a fractional token into a valid timestamp or policy day.
+        try:
+            value = Decimal(text)
+        except InvalidOperation:
+            raise ValueError('Invalid JSON number') from None
+        if 0 <= value <= (1 << 53) - 1 and value == value.to_integral_value():
+            return int(value)
+        return value
+
+    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
+                      parse_constant=invalid, parse_float=exact_number)
     if not isinstance(body, dict):
         raise ValueError('Expected status response object')
     return body

@@ -42,6 +42,14 @@ def fixtures():
             add('indexing', dict(policy(1), status='in_progress'), 'activity')
             add('expired', dict(policy(365), status='expired'), 'activity')
             add('updated', policy(3), 'activity')
+            for i, token in enumerate(('3.0', '3e0', '30e-1', '0.03E+2', '3.5',
+                                       '3.0000000000000000001', '2.9999999999999999999')):
+                add('numeric-days-' + str(i), policy(3), 'activity' if i < 4 else 'reject')
+                cases[-1]['wire'] = json.dumps(policy(3)).replace('"days": 3', '"days": ' + token)
+            for field in ('created_at', 'last_active_at', 'expires_at'):
+                add('rounded-' + field, policy(3))
+                key = json.dumps(field) + ': ' + str(policy(3)[field])
+                cases[-1]['wire'] = json.dumps(policy(3)).replace(key, key + '.0000000001')
             add('status', dict(data, status='unknown'))
             add('no-policy', dict(data, status='expired'))
             add('missing-expiry', {k: v for k, v in data.items() if k != 'expires_at'})

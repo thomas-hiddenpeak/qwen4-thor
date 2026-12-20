@@ -207,8 +207,16 @@ export async function recoverBatchWrite(client, request, {key, capabilities, sig
 }
 
 
-// A lost cancel reply is followed only by a read of the original resource.
-// Both vector batch discriminators are native, depending on the SDK profile.
+// Use the original spelling for fields that the vector store publishes as
+// integers. Parsing 3.0000000000000000001 as a Number would accept 3 days.
+function exactInteger(token) {
+  if (typeof token !== 'string') return false;
+  const [mantissa, exponent = '0'] = token.toLowerCase().replace(/^-/, '').split('e');
+  const digits = mantissa.replace('.', '');
+  const shift = Number(exponent) - (mantissa.split('.')[1] ?? '').length;
+  return shift >= 0 || (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
+}
+
 async function readObject(client, path, headers, signal) {
   const wire = await singleRequestClient(client).get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
@@ -224,9 +232,11 @@ async function readObject(client, path, headers, signal) {
   // As in files_client, compare the number of names after decoding to the
   // number of unquoted colons. This catches escaped and nested duplicates.
   let fields = 0, quoted = false;
-  const data = JSON.parse(text, (_, value) => {
+  const data = JSON.parse(text, (key, value, context) => {
     if (value !== null && typeof value === 'object' && !Array.isArray(value))
       fields += Object.keys(value).length;
+    if (Number.isSafeInteger(value) && ['days','created_at','last_active_at','expires_at'].includes(key) &&
+        !exactInteger(context?.source)) return NaN;
     return value;
   });
   for (let i = 0; i < text.length; ++i) {
@@ -239,6 +249,7 @@ async function readObject(client, path, headers, signal) {
   return data;
 }
 
+// Both vector batch discriminators are native, depending on the SDK profile.
 const cancellationTargets = [
   [/^\/v1\/batches\/(batch_[A-Za-z0-9_-]{1,122})\/cancel$/,
     ['batch'], null, 'cancelled', ['validating','in_progress','finalizing','cancelling'],

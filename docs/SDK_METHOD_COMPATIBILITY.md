@@ -162,7 +162,8 @@ print(activity["last_active_at"], activity["expires_at"])
 异步 Python 用 `await read_vector_activity_async(client, target)`。Node 从 `write_client.mjs` 导入
 `readVectorActivity`，调用 `await readVectorActivity(client, target)`。助手只 GET 原库一次，
 返回 `id`、`status`、`last_active_at` 和 `expires_at`，时间为 Unix 秒。未启用到期策略时
-`expires_at` 为 null。活动时间无法指出上次查询来自谁，也不能查回命中内容。
+`expires_at` 为 null。按数字原文核对整数关系，Node 入口需要支持 JSON 解析回调的 `context.source`（项目 CI 使用 Node 22 及以上）。
+活动时间无法指出上次查询来自谁，也不能查回命中内容。
 旧 Node 助手的分页入口可能重复发送，回退时不要用它发送向量搜索。
 [六版 SDK 对照](evidence/serve-read-after-loss-20261220/README.md)区分实际发送次数与 SDK 调用次数。
 
