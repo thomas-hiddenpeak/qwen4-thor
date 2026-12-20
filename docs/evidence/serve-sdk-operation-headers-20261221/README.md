@@ -8,13 +8,13 @@
 
 ## 获取与回退
 
-* [Chat 和 Responses 八文件包](readback.json) `686643b6a17b62221a03974a99938705c77cf6075bf093b5321cc54955399745` 按[交接命令](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)核验。
+* [Chat 和 Responses 八文件包](readback.json) `f954a6e6cc64d88914bf491ed78ff16cb01cf3f1eceaffded43b0c287d0aa2da` 按[交接命令](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)核验。
   另取同提交的[写入助手](helpers.json)和[两轮查询](../../../tools/examples/response_project_receipt.py)及其 [Node 入口](../../../tools/examples/js/response_project_receipt.mjs)。
 * [Evals 五文件包](eval-readback.json)在本次提交执行下列命令生成，保留 LICENSE。仅在校验通过后使用。
 * 回退到 `98d360de2706760f5c9a65acac2ea09e91240815` 的源码、[Chat 和 Responses](../serve-response-selector-headers-20261221/README.md) `61c6c2c05cb5` 和 [Evals](../serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 时，手工排除预设操作头，保留原始请求、键和回执。设备 rev794 未变。
 
 ```bash
-id=21787c2480e4dfcc7fd992c7a50390004855a907a489e89998ab4c6210b71121
+id=5aed83ddcea091e3f4d3c31091499c74918314524473a332df6baa07a25cc896
 mkdir -p "build/clients/$id"
 out="build/clients/$id/q4t-eval-readers.tar.gz"
 git -c tar.umask=0002 archive --format=tar --mtime=2000-01-01T00:00:00Z 'HEAD^{tree}' -- LICENSE tools/serve_responses/eval_client.{py,mjs,d.ts,d.mts} | gzip -n -6 > "$out"
@@ -36,7 +36,12 @@ printf '%s  %s\n' "$id" "$out" | sha256sum --check
 
 独立 [Node Chat](chat.mjs) 另有 [36 对](chat.json)。7.47.0 从 `OPENAI_CUSTOM_HEADERS` 读入键或计数的 12 组在发送前停止。
 正常头和 6.34.0 没读入的配置共 24 组保持原结果。两轮项目查询在创建意图或使用本地记录前检查绑定。
-共 245 项定向检查及两套 Node Evals 合同通过。[关联回放](related.py)复核 1,224 组既有选择器、84 组边界和 72 组 Evals 认证观察。
+共 247 项定向检查及两套 Node Evals 合同通过。[关联回放](related.py)复核 1,224 组既有选择器、84 组边界和 72 组 Evals 认证观察。
+首轮独立评审的 [96 对观察](late.json)以 `797277f16` 为对照。[两版 Node](late.mjs) 各 8 次异步改写共享 Fetch 选项，
+原键和计数一度被替换为全局键和 7。私有副本固定选项后保持原值。预设覆盖仍拒绝。
+[四版 Python](late.py) 覆盖普通和 beta、同步和异步。3.x 的 16 次克隆时引入环境操作头均在创建意图前拒绝。
+两版 Node 各另跑 6 项两轮项目查询检查。首轮合同检查还发现 Node Chat 文件摘要过期，已按唯一的生成差异更新。
+
 覆盖标准 SDK 的客户端组装，不覆盖下游代理改写、自定义传输或服务端持久性。文件及分片的二进制正文另验。
 
 `python3 -IB docs/evidence/serve-sdk-operation-headers-20261221/verify.py` 核对本提交固定记录与源码。

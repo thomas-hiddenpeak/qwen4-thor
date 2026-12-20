@@ -123,7 +123,7 @@ def _release_schema():
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
                 "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
-                "_check_client_tool_echo")
+                "_check_client_tool_echo", "_guard_operation_headers")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -430,7 +430,7 @@ class ResponsesReleaseLookup:
         if inspect.iscoroutinefunction(getattr(self.api, "request", None)) != asynchronous:
             raise TypeError("use the matching sync or async SDK client")
         # Even an offline proof must use the original unmodified endpoint.
-        responses._response_api(self.api, None, self._beta, {})
+        responses._response_api(self.api, None, self._beta, {}, writing=True)
         return self._steps(capabilities, start=start)
 
     def _request(self, step, identity):
@@ -438,7 +438,7 @@ class ResponsesReleaseLookup:
             raise ValueError("SDK scope changed during release lookup")
         options = dict(step["options"])
         rid = step.get("id")
-        api = responses._response_api(self.api, rid, self._beta, options)
+        api = responses._response_api(self.api, rid, self._beta, options, writing=not rid)
         return api.retrieve(rid, **options) if rid else api.create(**options)
 
     def _drive(self, capabilities, *, start):

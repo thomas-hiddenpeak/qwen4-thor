@@ -244,6 +244,8 @@ function guardOperationHeaders(scoped) {
   }
   checkDefaults();
   if (typeof scoped.buildHeaders === 'function') {
+    // The SDK merges fetchOptions after buildHeaders on this private copy.
+    scoped.fetchOptions = {...scoped.fetchOptions};
     const build = scoped.buildHeaders.bind(scoped);
     scoped.buildHeaders = async args => {
       // The SDK also accepts a nullable header set for generated methods.

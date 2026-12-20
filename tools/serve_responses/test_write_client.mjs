@@ -679,6 +679,19 @@ test('operation defaults cannot leak into bare writes or overwrite a key', async
   }
 });
 
+test('caller fetch options cannot replace headers during async request preparation', async () => {
+  const shared = {cache:'no-store'};
+  const {client} = fixture({fetchOptions:shared});
+  const view = singleWriteClient(client);
+  const pending = view.request(opts);
+  queueMicrotask(() => {
+    shared.headers = {'Idempotency-Key':'global', 'X-Stainless-Retry-Count':'7'};
+  });
+  await pending;
+  assert.deepEqual(view.fetchOptions,{cache:'no-store'});
+  assert.equal(shared.headers['Idempotency-Key'],'global');
+});
+
 test('verify the actual SDK count and operation key after credential resolution', async () => {
   for (const [count,key,late] of [['0','selected',false], ['7','selected',false],
     ['0','other',false], ['0','selected',true]]) {

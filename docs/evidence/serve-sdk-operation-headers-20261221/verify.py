@@ -130,6 +130,39 @@ def check_chat(source, prior, sdk):
     print('36 Chat SDK pairs, 12 inherited configurations stopped')
 
 
+def check_late(source, sdk):
+    data = json.loads((HERE/'late.json').read_bytes())
+    assert set(data)=={'initial','fixed'}
+    for phase, observed in data.items():
+        assert set(observed)==set(TAGS)
+        for tag, item in observed.items():
+            assert item['version']==tag.split('-')[1]
+            expected = {}
+            if tag.startswith('node-'):
+                for mode in ('pre','clean','late'):
+                    for action in ('anonymous','keyed','recover','recover-beta','cancel','cancel-beta','eval','stored'):
+                        key = None if action=='anonymous' or action.startswith('cancel') else 'chosen'
+                        values = [['global','7']] if mode=='late' and phase=='initial' else [[key,'0']]
+                        expected[mode+'/'+action] = [] if mode=='pre' else values
+            else:
+                for mode in ('clean','count','key'):
+                    for beta in (False,True):
+                        for asynchronous in (False,True):
+                            stop = phase=='fixed' and mode!='clean' and tag.startswith('python-3.')
+                            expected[f'{mode}/{beta}/{asynchronous}'] = 'stopped' if stop else 'allowed'
+            assert item['results']==expected, (phase,tag)
+    if sdk:
+        dirs = json.loads(sdk.read_bytes())
+        def run(tag):
+            cmd = ([dirs[tag],'-IB',HERE/'late.py'] if tag.startswith('python-') else
+                   ['node',HERE/'late.mjs',source,dirs[tag]])
+            result = subprocess.check_output(cmd,cwd=ROOT,input=json.dumps(CAPABILITIES).encode(),timeout=45)
+            assert json.loads(result)==data['fixed'][tag], tag
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(run,TAGS))
+    print('96 review controls, 16 late Fetch overrides and 16 environment conflicts fixed')
+
+
 def check_sources(source, prior):
     helpers = json.loads((HERE/'helpers.json').read_bytes())
     assert helpers['previous']=={k:v for k,v in json.loads(
@@ -171,6 +204,7 @@ if __name__=='__main__':
             out.write(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))
     else:
         check_sources(args.source,args.prior)
+        check_late(args.source,args.sdk)
         check_chat(args.source,args.prior,args.sdk)
         before,after = (json.loads(gzip.decompress((HERE/(side+'.json.gz')).read_bytes()))
                         for side in ('before','after'))

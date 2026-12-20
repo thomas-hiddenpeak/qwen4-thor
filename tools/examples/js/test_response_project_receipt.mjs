@@ -242,6 +242,15 @@ test('overrides cannot start, resume or obtain an offline proof', async t => {
   assert.equal(attempts, 0);
 });
 
+test('recheck defaults added by the SDK copy before recording any intent', async t => {
+  const f = setup(t);
+  f.client.buildHeaders = () => {};
+  f.client.withOptions = () => clientFor(() => assert.fail('unexpected request'),
+    {defaultHeaders:{'x-stainless-retry-count':'7'}});
+  await assert.rejects(f.job().start(f), /identity or routing header/);
+  assert.equal(existsSync(f.directory), false);
+});
+
 test('default query or fetch override refused before new intent', async t => {
   for (const defaults of [{ defaultQuery: { a: 'b' } }, { fetchOptions: { method: 'DELETE' } }]) {
     const f = setup(t, { defaults });

@@ -90,6 +90,9 @@ function singleRequestClient(client) {
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
+  // Both SDKs merge fetchOptions after building headers. Copy first so
+  // pending auth or multipart work cannot observe later caller changes.
+  scoped.fetchOptions = {...scoped.fetchOptions};
   checkFetchOptions(scoped.fetchOptions);
   // The supported SDKs budget a workload-identity 401 replay separately
   // from maxRetries. Consume it on the disposable copy, preserving the
@@ -138,8 +141,9 @@ export function singleWriteClient(client) {
         checkResponseHeaders(scoped);
       }
       guardOperationHeaders(scoped);
-      checkFetchOptions(opts.fetchOptions);
-      return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
+      const fetchOptions = {...opts.fetchOptions, redirect: 'error'};
+      checkFetchOptions(fetchOptions);
+      return {...opts, maxRetries: 0, fetchOptions};
     });
   };
   scoped.request = options => request(guard(options), 0);

@@ -5887,6 +5887,9 @@ function guardOperationHeaders(scoped, responseId) {
   }
   checkDefaults();
   if (typeof scoped.buildHeaders === 'function') {
+    // The SDK merges fetchOptions after buildHeaders on this private copy.
+    scoped.fetchOptions = {...scoped.fetchOptions};
+    recoveryOptions(scoped, undefined, responseId);
     const build = scoped.buildHeaders.bind(scoped);
     scoped.buildHeaders = async args => {
       // The SDK also accepts a nullable header set for generated methods.
@@ -5926,7 +5929,12 @@ function responseAPI(client, path, responseId, beta = false, writing = false) {
   if (!explicitHeaders(client, ['openai-beta'])) {
     throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
   }
-  if (writing) client = operationClient(client, responseId);
+  if (writing) {
+    client = operationClient(client, responseId);
+    if (!explicitHeaders(client, ['openai-beta'])) {
+      throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
+    }
+  }
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
     throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);

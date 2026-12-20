@@ -149,7 +149,7 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 
 [Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
-[Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `21787c2480e4` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
+[Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
 [前版](evidence/serve-eval-wire-20261220/README.md)六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
 可配合 rev794 使用。退到 `98b73b2c1d2d` 时手工排除默认操作头。退到 `20f793f7d67a` 时还需改用静态密钥，并另行核验原文。
@@ -297,7 +297,7 @@ const answer = await recoverStoredResponse(client, checked, {
 查回沿用原键。重试计数交由 SDK 生成，不能手动改为首次请求。保留原请求和已发送的键，
 已有请求丢失确认时先核实结果，不能清理默认值后直接补发。
 
-使用[客户端 `686643b6a17b` 和同版写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)。
+使用[客户端 `f954a6e6cc64` 和同版写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)。
 Node Chat 会检查 SDK 从环境读到的默认值。两轮项目查询另取同提交示例，预检失败时不写入新意图。
 自定义传输和代理须正确透传这两个头。
 
