@@ -52,7 +52,8 @@ verified cursor and reconcile the original operation before any new write.
 The [recovery stream reader](../../docs/evidence/serve-response-stream-end-20261221/README.md) handles one
 optional `data: [DONE]` after the Responses terminal event. It reads to
 HTTP body completion before confirming the terminal. A second marker, late
-data or an interrupted transport leaves the result unconfirmed. Finish the
+data or an interrupted transport leaves the result unconfirmed. Node checks
+for a cancelled Fetch body even if the SDK iterator returns normally. Finish the
 body at the upstream service, and apply an application deadline if it can
 keep sending heartbeats. Pre-decoded iterators cannot check raw trailers.
 

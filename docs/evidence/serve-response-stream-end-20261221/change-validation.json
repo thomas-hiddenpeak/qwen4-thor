@@ -3,7 +3,7 @@
   "scope": "Check optional end markers and late data or transport errors before completing Responses recovery. SDK stream contracts, project query and standalone readers. In-memory transport only.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "ff5f586c4655dbe33d1f6d9f6dfe63ac05dbbd2587b1c76783cfe7be3ed7a718",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "b45e3a5a3e948474c04257657e31a51887f8b5640fc11c54e6d76db5dc3ccfaf",
     "docs/evidence/serve-chat-media-fields-20261220/readback.json": "25b8b41c85e766068ed1c3a84397fb26ee13eb486aee7c095ca147d4c5322c42",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
     "docs/evidence/serve-project-typed-20261220/observation.json.gz": "375db8a1fcb1971c0efd153f70c3de03c9d4adda6c435f863c8ffa7c955ec03b",
@@ -33,21 +33,24 @@
     "tools/serve_protocol/package-lock.json": "43bc8635a13863855baf97c43373b62f80b00ff0c59ead02a7a4927f74db3e0c",
     "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681",
     "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
-    "tools/serve_responses/README.md": "6a197fd865c032b09ada5042020d87272325caed10cb2f263823faff310b1aac",
+    "tools/serve_responses/README.md": "f1809af87019895cf52cb47cf5ac6cddd2c55badbd271a962a8658f389592d9a",
     "tools/serve_responses/stream_client.d.mts": "ccb1582522b06f6a95f667e1b856a1e99bcd1298c88587309ca63077d901ec69",
-    "tools/serve_responses/stream_client.mjs": "9481c4f0640eca7ca057dce3c81145962bc60460d137806a5c139ea12a074358",
+    "tools/serve_responses/stream_client.mjs": "4e82a00bfaa07802c93a345aab173a8b0924703b69550faaab69508f12dcd53e",
     "tools/serve_responses/stream_client.py": "4824055d1e40611ac6605429e60d8beb1d5d977e06f154ee895f6e59256921f1",
-    "tools/serve_responses/test_stream_client.mjs": "355926abf59c30a29522e6e3f738b93042b4f9ccb778489289b9028874df7db1",
+    "tools/serve_responses/test_stream_client.mjs": "d6041744ce4a1a72cfaa6cd6ea8144731857d99e02460af234a634673b9d3ca9",
     "tools/serve_responses/test_stream_client.py": "412e9f3141bad63c127743b6e38ea53aa030dc5cdc9969577e38f545948c357b"
   },
   "artifacts": {
-    "docs/evidence/serve-response-stream-end-20261221/README.md": "f26af10ea2f833ab9b3fdd6ceea492a07a427be0e68b6aa5366f395a7f28a168",
+    "docs/evidence/serve-response-stream-end-20261221/README.md": "d576aed4c361e61e7412029cc58e86c9ef741e49a45a6ba6e592eab874731d9e",
+    "docs/evidence/serve-response-stream-end-20261221/abort.json.gz": "3fc15e7b0c6acf6c389ffedbf6e9437868260dd0c438873aa0222bf2529d437a",
+    "docs/evidence/serve-response-stream-end-20261221/abort.py": "502dca3562fdfb95254565fe4770a798bcfec7f60d9e21d370f6d381aae4c2b4",
+    "docs/evidence/serve-response-stream-end-20261221/first-review.json": "e640134165274efab1be8d9077973f91fe8266833867d5cb84989292878ac2f0",
     "docs/evidence/serve-response-stream-end-20261221/node.json": "ec4179d8afc1490ea14a93ca0cd8ac64d9cd63e92c9740fb6795a96762302aee",
     "docs/evidence/serve-response-stream-end-20261221/observed.json.gz": "d0a11629ad6899e3ca8029be2ad81d3b2ec9c2e658270bc1710dda6024815eb5",
     "docs/evidence/serve-response-stream-end-20261221/project.json": "041f15b8c815f3ca41d1578b09bc722a9bf7bba4770698f7fda073514ec20f65",
     "docs/evidence/serve-response-stream-end-20261221/project.py": "630f665f69eed361da0bfb1e64dc27be0c8a22d9143f682d1730df70f49c7236",
-    "docs/evidence/serve-response-stream-end-20261221/readback.json": "e640134165274efab1be8d9077973f91fe8266833867d5cb84989292878ac2f0",
-    "docs/evidence/serve-response-stream-end-20261221/verify.py": "f0318d14fddf5d3a0e33514967a00500de3b545ccbdab849e9f23d395abdeccf"
+    "docs/evidence/serve-response-stream-end-20261221/readback.json": "31aa851d53641f07e6faaaa56c1ece378301018c26890fa97a50e6639b29e407",
+    "docs/evidence/serve-response-stream-end-20261221/verify.py": "7697d44d8c7821f536647eb871a6ed9826cb3ae856dc4fe60636032641dba2db"
   },
   "verify": "docs/evidence/serve-response-stream-end-20261221/verify.py"
 }

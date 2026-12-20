@@ -986,6 +986,47 @@ test('check data after a recovery end marker even if the SDK stops at that marke
   }
 });
 
+test('normal SDK iterator completion cannot hide an abort or early return', async () => {
+  for (const mode of ['transport', 'signal', 'early']) {
+    const abort = new AbortController();
+    const reason = new DOMException('cancelled', 'AbortError');
+    const body = new ReadableStream({
+      pull(controller) {
+        if (mode === 'transport') controller.error(reason);
+        else controller.close();
+      },
+    }, {highWaterMark:0});
+    const response = new Response(body, {headers:{'content-type':'text/event-stream'}});
+    const client = {responses:{retrieve(id,query,options) {
+      assert.equal(options.signal, abort.signal);
+      return {
+        responsePromise:Promise.resolve({response}),
+        asResponse:async () => response,
+        then(resolve, reject) {
+          this.responsePromise.then(({response}) => (async function* () {
+            if (mode === 'early') return;
+            try {
+              await response.text();
+              if (mode === 'signal') abort.abort(reason);
+            } catch (error) {
+              if (error !== reason) throw error;
+            }
+          })()).then(resolve,reject);
+        },
+      };
+    }}};
+    const cursor = new ResponseStreamCursor('resp_bound',1);
+    await assert.rejects(resumeStoredResponse(client, {
+      model:'q4t',background:true,stream:true,input:'test',
+    }, {cursor, signal:abort.signal}), error => mode === 'early' ?
+      error instanceof ResponseStreamProtocolError && error.message.includes('Incomplete recovery transport') :
+      error === reason);
+    assert.equal(body.locked, false);
+    assert.equal(cursor.sequence_number, 1);
+    assert.equal(cursor.terminal, false);
+  }
+});
+
 test('recovery checks HTTP and duplicate members before parsing the SDK object', async () => {
   const source = { model: 'q4t', background: true, input: 'test' };
   const settings = { responseId: 'resp_bound' };

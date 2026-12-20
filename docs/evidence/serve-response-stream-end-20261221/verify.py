@@ -180,3 +180,4 @@ if __name__ == '__main__':
         data = json.load(gzip.open(target))
     verify(data)
     project()
+    runpy.run_path(str(HERE/'abort.py'))['verify']()

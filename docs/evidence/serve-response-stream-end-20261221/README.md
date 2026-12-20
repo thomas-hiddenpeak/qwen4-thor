@@ -2,7 +2,7 @@
 
 [#1075](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1075) · A07、A12、Q01 · L1 · [用法与回退](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
 
-[独立包](readback.json) `69e144dc4f22ea1f21cc85b28e574627ca7526457f1f94677162537af7a883e2`
+[独立包](readback.json) `be5caf651fbad94edde581e7c81787c4563fb010781b398aaec6f97051117ff1`
 与[回退包](../serve-chat-media-fields-20261220/README.md) `19e0e43e0e41ff60b5289bf4c149977cbfc1b95240a786ce4d7c807f36c3b59e`
 各八个文件。仅更换 Python、Node 的 Responses 读取器。回退或仍用 rev794 随包版本时，
 应用要在执行工具或交付答案前另核对原始流尾和 HTTP 正文结束。两轮项目查询还需同提交的应用源码。
@@ -41,6 +41,19 @@ Node 6.34.0 和 7.47.0。逐项核对请求方法、查询参数、操作键、�
 经[共享存储入口](../../../tools/examples/js/test_response_project_receipt.mjs)检查同一故障与接续行为。
 这些记录只证明客户端结算，未复测[已发行服务的实机查询](../serve-project-typed-20261220/README.md)。
 
+## 独立评审补验
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1076#pullrequestreview-6431535480)还指出 Node SDK 可以把
+`AbortError` 转为迭代结束。[首版候选](first-review.json)在此路径仍有漏检。
+[48 组成对记录](abort.json.gz)包含普通和 beta 的查回及续读，分别在终态前、终态后和可选标记后
+注入取消，另有相同位置的自然结束。两个 Node 版本各 8 组收到终态后被中止却仍确认成功，
+另各 4 组在终态前取消时误报协议错误。修复后 24 次均保留 `AbortError`，续读未提交终态。
+自然结束的 16 个正常终态及 8 个缺失终态判定不变。取消样本模拟 Fetch 正文中止，不是真实设备断网。
+
+在 SDK 迭代结束把控制权交给终态核验之前，先检查调用方取消、底层读取异常和实际 EOF。
+另用[单元](../../../tools/serve_responses/test_stream_client.mjs)核对调用方取消原因及 SDK 未读正文就正常返回。
+首版至最终包仅变化 Node 的 Responses 读取器，重放受影响的 96 组标记检查和 232 组既有对照结果完全一致。
+
 ## 复核
 
 仓库根目录运行 `python3 -IB docs/evidence/serve-response-stream-end-20261221/verify.py` 核对存档。
@@ -50,11 +63,12 @@ Node 6.34.0 和 7.47.0。逐项核对请求方法、查询参数、操作键、�
 ```bash
 d=docs/evidence/serve-response-stream-end-20261221
 python3 -IB "$d/verify.py" "$sdk" "$work"
+python3 -IB "$d/abort.py" "$work" "$sdk" "$work/new"
 TMPDIR="$work" "$python" -IB "$d/project.py" "$work"
 Q4T_LOOKUP_SDK_DIR="$pkg" Q4T_LOOKUP_SDK_VERSION="$version" \
   node --test --test-name-pattern='structured answer with a late error' \
   tools/examples/js/test_response_project_receipt.mjs
 ```
 
-第一条命令在工作目录新建 `paired.json.gz`。后两条分别对各 Python 和 Node 版本执行。
+第一条命令在工作目录新建 `paired.json.gz`。[取消检查](abort.py)使用工作目录中的临时传输脚本。后两条分别对各 Python 和 Node 版本执行。
 安装和复核 SDK 时应重新确认原始流检查仍发生在 SDK 解析之前。
