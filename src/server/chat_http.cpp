@@ -668,9 +668,11 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       }
       return true;
     };
-    if (!ReadHttpRequest(fd, &method, &path, &body, 30000, &lease,
-                         &failure_status, &headers, admit, {}, state, {},
-                         &body_stream)) {
+    const bool received = ReadHttpRequest(fd, &method, &path, &body, 30000,
+                                          &lease, &failure_status, &headers,
+                                          admit, {}, state, {}, &body_stream);
+    if (headers.response_no_store) context.PreventStorage();
+    if (!received) {
       if (!headers.request_id.empty()) context.SetTraceId(headers.request_id);
       context.RecordReceiveFailure(headers.failure, failure_status,
                                    headers.system_error);

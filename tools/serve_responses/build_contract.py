@@ -1597,6 +1597,9 @@ def add_openapi(paths, response, error):
         elif path.startswith('/v1/chatkit/'):
             operation.setdefault('parameters', []).append(dict(name='OpenAI-Beta',
                 **{'in':'header'}, required=True, schema=dict(type='string', const='chatkit_beta=v1')))
+            if result in ('chatkit_session', 'chatkit_session_status'):
+                success.setdefault('headers', {})['Cache-Control'] = dict(
+                    schema=dict(type='string', const='no-store'))
             if path.endswith('/cancel'):
                 operation['description'] = 'Cancel the session and revoke future use of its client secret.'
             elif path.endswith('/status'):

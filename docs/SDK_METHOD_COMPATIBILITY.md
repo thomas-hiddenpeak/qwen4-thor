@@ -203,6 +203,9 @@ rev588 六版客户端的[上传与文件接管记录](evidence/serve-upload-sdk
 此 GET 属于 q4t 扩展，单独记在 [L2 记录](evidence/serve-chatkit-session-status-20261220/README.md)中。
 原有 231 个方法和单次写入记录保持不变。
 
+会话创建、取消和查询都应绕过应用缓存。新版[直连与原生 TLS](evidence/serve-chatkit-session-cache-20261220/README.md)
+已核对 `Cache-Control: no-store`。从较早的入口升级时，仍需清理已缓存的回包。
+
 从同一提交取[三个源码文件](evidence/serve-chatkit-session-status-20261220/helpers.json)。
 只保存原项目标识、会话 ID 和到期秒数用于核对。不要将会话密钥写入恢复日志。
 使用原项目管理客户端，从当前入口的 `GET /v1/capabilities` 取得 `capabilities`。

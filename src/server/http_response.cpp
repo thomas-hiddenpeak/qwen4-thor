@@ -830,7 +830,9 @@ bool SendFixedResponse(int fd, int code, const char* status,
       "\r\nContent-Length: " + std::to_string(body.size()) + "\r\n" +
       RequestHeaders(fd) +
       (context ? context->ResponsesSdkVaryHeader() : "") +
-      (no_store ? "Cache-Control: no-store\r\n" : "") +
+      (no_store || (context && context->NoStore())
+           ? "Cache-Control: no-store\r\n"
+           : "") +
       ChatHistoryHeader(history_id) +
       (code == 401 ? "WWW-Authenticate: Bearer realm=\"q4t\"\r\n" : "") +
       retry_header +

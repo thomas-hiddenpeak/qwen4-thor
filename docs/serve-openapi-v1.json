@@ -15507,6 +15507,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
               }
             },
             "content": {
@@ -15624,6 +15630,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
               }
             },
             "content": {
@@ -15705,6 +15717,12 @@
                   "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
                 },
                 "description": "Trace only; not cancellation credentials or an idempotency key"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
               }
             },
             "content": {

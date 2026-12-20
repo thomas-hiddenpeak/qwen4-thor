@@ -427,6 +427,13 @@ bool ReadHttpRequest(int fd, std::string* method, std::string* path,
   for (unsigned char c : raw_target)
     if (c <= 0x20 || c >= 0x7F || c == '#') return false;
 
+  // A session reply can contain a secret or a revocation decision. Identify
+  // the target before rejecting headers, independent of the caller's method.
+  const auto chatkit = ParseChatKitRoute(target).kind;
+  headers->response_no_store = chatkit == ChatKitRouteKind::kSessions ||
+                               chatkit == ChatKitRouteKind::kCancel ||
+                               chatkit == ChatKitRouteKind::kSessionStatus;
+
   size_t length = 0;
   bool seen_length = false, seen_host = false;
   bool seen_id = false, seen_type = false;

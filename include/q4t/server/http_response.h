@@ -151,6 +151,8 @@ class HttpResponseContext {
   void SetAssistantsBeta(bool enabled) { assistants_beta_ = enabled; }
   bool ChatKitBeta() const { return chatkit_beta_; }
   void SetChatKitBeta(bool enabled) { chatkit_beta_ = enabled; }
+  bool NoStore() const { return no_store_; }
+  void PreventStorage() { no_store_ = true; }
   bool AgentsBeta() const { return agents_beta_; }
   void SetAgentsBeta(bool enabled) { agents_beta_ = enabled; }
   bool ResponsesMultiAgent() const { return responses_multi_agent_; }
@@ -317,6 +319,7 @@ class HttpResponseContext {
   bool assistants_beta_ = false;
   bool agents_beta_ = false;
   bool chatkit_beta_ = false;
+  bool no_store_ = false;
   std::string agent_event_key_;
   std::shared_ptr<const StoredWrite> response_write_;
   ClientRateDomain rate_domain_ = ClientRateDomain::kOnline;

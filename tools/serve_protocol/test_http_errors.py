@@ -67,6 +67,19 @@ class HttpErrors(unittest.TestCase):
                 requirements = paths[path][method].get('security', document['security'])
                 self.assertEqual(requirements, [{name: []} for name in expected])
 
+    def test_chatkit_session_responses_prevent_storage(self):
+        root = Path(__file__).resolve().parents[2] / 'docs'
+        for name in ('serve-openapi-v1.json', 'serve-openapi-bundle-v1.json'):
+            paths = json.loads((root / name).read_bytes())['paths']
+            base = '/v1/chatkit/sessions'
+            for method, suffix in (('post', ''), ('post', '/{session_id}/cancel'),
+                                   ('get', '/{session_id}/status')):
+                headers = paths[base+suffix][method]['responses']['200']['headers']
+                self.assertEqual(headers['Cache-Control']['schema'], dict(type='string', const='no-store'))
+                self.assertIn('X-Request-Id', headers)
+            other = paths['/v1/chatkit/threads']['get']['responses']['200']['headers']
+            self.assertNotIn('Cache-Control', other)
+
     def test_media_and_vector_header_contracts(self):
         paths = self.document['paths']
         store = '/v1/vector_stores/{vector_store_id}'
