@@ -1352,6 +1352,7 @@ rev632 的 SDK 业务矩阵新增文件挂接、按 ID 读取挂接记录及解�
 
 直接合成、转录、翻译的[源码助手](SERVE_ACCESS.md#核对合成音频与转录结果)通过官方资源入口发送一次。
 [六版 SDK 的 18 个组合](evidence/serve-audio-results-20261221/README.md)核对原始响应与接续条件。
+普通转录核对分段正文、字幕时间与概率字节，双人转录保留重叠语音。
 这三种操作没有原结果回执。语音助手与独立 Chat 和 Responses 包分开交付。
 
 独立 Completions 通过 `create_completion`、`create_completion_async` 或 `createCompletion`

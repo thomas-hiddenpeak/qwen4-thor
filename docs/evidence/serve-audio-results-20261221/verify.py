@@ -57,7 +57,11 @@ def verify(data):
                         translation=([translation],'ok'), partial=([translation],'Unexpected status response'))
         assert adapters[tag] == {k:dict(paths=v[0],outcome=v[1]) for k,v in expected.items()}
     print('Checked 48 reader outcomes and follow-up paths')
-    totals = Counter()
+    first = json.loads((HERE/'first-review.json').read_bytes())
+    assert first['head'] == '93c72b38ff14c3d9e8c4efa24cb42cba76e3114b'
+    reviews = first['observations']
+    assert set(reviews) == set(TAGS)
+    fixed, totals = Counter(), Counter()
     for tag, record in data.items():
         language, version = tag.split('-')
         assert record['version'] == version
@@ -71,8 +75,15 @@ def verify(data):
                     want = dict(trace=trace, outcome=row['want'])
                     assert actual[name] == want, (tag, entry, name, actual[name], want)
                     totals[row['want']] += 1
-            assert seen == set(actual)
-    assert totals == dict(accepted=306, reject=810, lost=54, **{'307':54, '401':54, '429':54, '503':54})
+                    if '/review-' in name:
+                        old = reviews[tag][entry].pop(name)
+                        expected = 'reject' if language == 'python' and name.endswith('review-fraction') else 'accepted'
+                        assert old == expected
+                        fixed[old,row['want']] += 1
+            assert seen == set(actual) and not reviews[tag][entry]
+    assert fixed == {('accepted','reject'):184, ('reject','reject'):14, ('accepted','accepted'):144}
+    print('First review',dict(fixed))
+    assert totals == dict(accepted=450, reject=1008, lost=54, **{'307':54, '401':54, '429':54, '503':54})
     print(len(paths), 'SDK routes,', totals.total(), 'observations', dict(totals))
 
 

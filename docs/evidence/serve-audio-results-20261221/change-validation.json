@@ -2,8 +2,8 @@
   "level": 1,
   "scope": "Validate Speech bytes, named audio events and ASR responses before passing results downstream. Offline six-SDK replay and reader checks only, no inference or deployment.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "dba4912d6e15afa9769aaeedb3a7d9a3d13d1beddf5134e113bcdd6763a0480c",
-    "docs/SERVE_ACCESS.md": "b4e8ffeaa2e288ba48861ceb07de31fdd94d9e1e022d17698170c9538ccdef88",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "39b876b814f095617f6cb467406e57864866cd3426fba5eb94325fef2d360322",
+    "docs/SERVE_ACCESS.md": "d6ea081af53d21c924cc0c49eb453cb5eac17d488818d9c084caa83b3ab477ce",
     "docs/evidence/serve-audio-translation-20261124/issued-six-sdk-20261130.json": "2ab4b4898d5bf99d30e9fe1df8f377e2ae046e6698276118e08368bf2412743b",
     "docs/evidence/serve-audio-translation-20261124/issued-six-sdk-wire-20261130.json": "2cf97daf87994dd8074a31617b81da67390903047c1cf411e72715b14391b14b",
     "docs/evidence/serve-completions-result-20261221/helpers.json": "39f2df78a9b8c44625f3a10aaa01bd73abc00b51f30ed0a1aac60b0fac330fe0",
@@ -36,10 +36,10 @@
     "src/server/speech_request.cpp": "1b234ea1e3ef088425dc975b81a4962953109a3dad0c35d7c20effa0be49a008",
     "src/server/token_logprobs.cpp": "9f9dfa9d1bf9e29b1e971461ba0cd000a7f6eea8cc5d25799f3bfb1e91581f32",
     "tools/serve_audio/client.d.mts": "5d294fb94d93acd3ffb0368c19d5ff344ec807bb9b4599b1ccbe51cb007dd35c",
-    "tools/serve_audio/client.mjs": "0e7c6efd993373aaa3eef6da27dc59fb2f0729ffc5cedd623d7ca1c614957a24",
-    "tools/serve_audio/client.py": "8e44275c1ff6cdc410725c2ab465b4f00c0223589a33caaae65007f2bcf37602",
-    "tools/serve_audio/test_client.mjs": "e34e7480cc9a426b52fc94df4a80c73620aea4ca89a5adbb612b7b7c34b04260",
-    "tools/serve_audio/test_client.py": "ce63459f29e1a4db0cc45376845a0adad9a2d4e5af9038c739b37f7ceea3663e",
+    "tools/serve_audio/client.mjs": "1fedbb2929e78d678e86ead2dc9799ff1a87adb380db5e0ec685d982fc147bbb",
+    "tools/serve_audio/client.py": "d3162c545e28844a74f265a8a7a58a68480ff985562253d6e2d19ea8247a4535",
+    "tools/serve_audio/test_client.mjs": "b2174b5bfd13db171eb336f82259fa6f1ecda372192f4889f6793c1428fea694",
+    "tools/serve_audio/test_client.py": "15908c274646c23b35cab16b7d22d9ac349d7993217feca82f16b3e9523f851e",
     "tools/serve_audit/session_speech_business.py": "d4d56855cd26da2fa15a4d1b8d56db5acf7849adda9fc47d6854b98b014b9fed",
     "tools/serve_audit/session_speech_reader.mjs": "f9043720b57c8aba3f086a60bd5cc2f30413c833ede43ce8a194af320815a994",
     "tools/serve_audit/session_speech_reader.py": "6e34bd00ccbd788885a5d4965885b73c18fe9f7bdacc54a8dbf34b29bda9a04f",
@@ -54,19 +54,20 @@
     "tools/serve_responses/write_client.py": "84945c09625661b92a4d67a7fd14804d6027cd393bfcc069757a951807a69b45"
   },
   "artifacts": {
-    "docs/evidence/serve-audio-results-20261221/README.md": "13f8ba0b213915767cf535c018a514731057fc517eaca0f9c2d2800e29809438",
+    "docs/evidence/serve-audio-results-20261221/README.md": "c96d024294a0ed7f2732e59c66ce17048378cdfd267514483ed23f01989d1624",
     "docs/evidence/serve-audio-results-20261221/adapter.mjs": "3919f02c8dd99103c63f0ac1417d831df56cddc2191abb9737d719d706eace57",
     "docs/evidence/serve-audio-results-20261221/adapter.py": "bd7e95e746618cbc0f715e70930484da7c922bb49563548461398ce2a041f7e3",
     "docs/evidence/serve-audio-results-20261221/before.json": "901ed758b09ebec10863d9349dd6bbc92aaedb53fe491f83480bab4e22bd8ff0",
-    "docs/evidence/serve-audio-results-20261221/cases.py": "e4d83a65f9620932458693ad94cc42c0224aa28699c82b39aca6b5ea39b03365",
+    "docs/evidence/serve-audio-results-20261221/cases.py": "fe84f832c6daca849b0f24d704669c5ec8556036f5662f097b752a7d764f4c70",
+    "docs/evidence/serve-audio-results-20261221/first-review.json": "267c2606a7c8f943eb63e14e5d5fc355c72dba0c5f633a46e9a0cadc6d399378",
     "docs/evidence/serve-audio-results-20261221/helpers.json": "5e104de6105045950f17c78d44c97d0797dc56cff7c440e5b5c335aaf5456caa",
-    "docs/evidence/serve-audio-results-20261221/observed.json.gz": "55c89a123944ca37fef6162fc9378675854e2298ba65c240a879e5ed5ae31e1a",
-    "docs/evidence/serve-audio-results-20261221/probe.mjs": "cda53e03c8545d0aec5941c788b5645841505a97abc96f7023fac75d206acf73",
-    "docs/evidence/serve-audio-results-20261221/probe.py": "51d7ae203a1a89c7444c197566c0a7afcbc5ca5b85b7c537b9b21339462b972a",
+    "docs/evidence/serve-audio-results-20261221/observed.json.gz": "6addf03047c615f39e912e32044b2672264d054010e4b38ed1b51aab287ac73a",
+    "docs/evidence/serve-audio-results-20261221/probe.mjs": "64156e361d89bf5a7f8f728acc9636bc032dd16b7a71be6ba9480000ae013fc5",
+    "docs/evidence/serve-audio-results-20261221/probe.py": "f550caf313fd8a4db139971a786bfb535758513cee0360019837b6b707f62796",
     "docs/evidence/serve-audio-results-20261221/readers.json": "32b85037876858cf6842314fe402498872ff7df0ec3bea85d39949982d1d014a",
     "docs/evidence/serve-audio-results-20261221/readers.py": "96958c5158c5b941367839d0feef2bed094f6d459d03b236ca435979bb27f0ca",
     "docs/evidence/serve-audio-results-20261221/types.mts": "068e3deddb3d850f371c569e82672da65baecdfaf86a362e465169d5a22b2604",
-    "docs/evidence/serve-audio-results-20261221/verify.py": "5f05a707915d1895cb6417619eba72edeeb527deafd80b1c6e558f58e0bb1679"
+    "docs/evidence/serve-audio-results-20261221/verify.py": "ee775d44af3366055f40d6fd8d3224f5e76c64c47dc02c29eceec0f5f7068177"
   },
   "verify": "docs/evidence/serve-audio-results-20261221/verify.py"
 }

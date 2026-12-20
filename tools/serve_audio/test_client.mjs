@@ -35,7 +35,8 @@ test('word and segment intervals belong to the recorded duration', async () => {
   const value = {text:'a',language:'english',duration:1,usage:{type:'duration',seconds:1},
     words:[{word:'a', start:0.1,end:0.8}],segments:[{id:0,start:0,end:1,text:'a'}]};
   assert.deepEqual(await asr(value,options),value);
-  for (const bad of [{segments:null},{words:[{word:'a',start:1,end:2}]},{usage:{type:'duration',seconds:true}}]) {
+  for (const bad of [{segments:null},{segments:[]},{text:'b'},{words:[...value.words,...value.words]},
+    {words:[{word:'a',start:1,end:2}]},{usage:{type:'duration',seconds:true}}]) {
     await assert.rejects(asr({...value,...bad},options));
   }
 });
@@ -44,6 +45,9 @@ test('transcription token probabilities and exact usage', async () => {
   const row = {token:'a',logprob:-0.5,bytes:[97]}, value = {text:'a',logprobs:[row],usage};
   const opts = {include:['logprobs']};
   assert.deepEqual(await asr(value,opts),value);
+  await assert.rejects(asr({...value,logprobs:[]},opts));
+  const badBytes = JSON.stringify(value).replace('[97]','[97.0000000000000001]');
+  await assert.rejects(readAudio(raw(badBytes,'application/json'),'transcriptions',{...model,...opts}));
   for (const bad of [{bytes:[true]}, {logprob:0.1}, {bytes:[256]}]) {
     await assert.rejects(asr({...value,logprobs:[{...row,...bad}]},opts));
   }
@@ -64,7 +68,8 @@ test('subtitle order, interval and final delimiter', async () => {
     {...model,response_format:'srt'});
   const cue = '1\n00:00:01,500 --> 00:00:03,000\nTest\n\n';
   assert.equal(await read(cue),cue);
-  for (const bad of [cue.slice(0,-1),'2'+cue.slice(1),cue.replace('03,000','01,000')]) {
+  for (const bad of [cue.slice(0,-1),'2'+cue.slice(1),cue.replace('03,000','01,000'),
+    cue+'2'+cue.slice(1),cue.replace('00:03,000','10:00,001')]) {
     await assert.rejects(read(bad));
   }
 });

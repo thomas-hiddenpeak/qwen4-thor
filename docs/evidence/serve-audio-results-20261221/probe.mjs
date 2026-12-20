@@ -31,8 +31,10 @@ for (const mode of ['key','workload']) {
       if (row.route === 'speech') assert.deepEqual(JSON.parse(options.body),row.request);
       else {
         const form = await new Request(url,options).formData();
-        assert.deepEqual([...form.keys()].sort(),Object.keys({...row.request,file:0}).sort());
-        for (const [key,value] of Object.entries(row.request)) assert.equal(form.get(key),String(value));
+        const fields = Object.entries(row.request).map(([key,value]) =>
+          Array.isArray(value) ? [key+'[]',value] : [key,[String(value)]]);
+        assert.deepEqual([...form.keys()].sort(),[...fields.map(([key])=>key),'file'].sort());
+        for (const [key,value] of fields) assert.deepEqual(form.getAll(key),value);
         const file = form.get('file');
         assert.equal(file.name, 'clip.wav');
         assert.equal(file.type, 'audio/wav');

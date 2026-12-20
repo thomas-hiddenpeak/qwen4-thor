@@ -150,5 +150,45 @@ def cases(tag):
         case('speech','native-'+fmt,body,media,data,'accepted',
              dict(digest=sha256(data).hexdigest(),usage=None), headers={'transfer-encoding':'chunked'})
         case('speech','damaged-'+fmt,body,media,data[:-1] if fmt != 'flac' else data[:42])
+    # Synthetic paired controls for ordinary timestamps, kept separate from
+    # the overlapping speaker observations above.
+    verbose = dict(asr_request, response_format='verbose_json')
+    word_only = dict(verbose,timestamp_granularities=['word'])
+    a, b = dict(id=0,start=0,end=1,text='a'), dict(id=1,start=1,end=2,text='b')
+    aligned = dict(text='a b', language='english', duration=2, usage=dict(type='duration',seconds=2))
+    words = [dict(word='a',start=0,end=1),dict(word='b',start=1,end=2)]
+    probability = dict(asr_request,include=['logprobs'])
+    scored = dict(text='a',usage=json.loads(original)['usage'],
+                  logprobs=[dict(token='a',bytes=[97],logprob=-0.5)])
+
+    def check(name, body, value, valid=False, override=None):
+        raw = override if override is not None else json.dumps(value).encode()
+        case('transcriptions','review-'+name,body,'application/json',raw,
+             'accepted' if valid else 'reject',value)
+
+    check('clips',verbose,dict(aligned,segments=[a,b]),True)
+    check('silence',verbose,dict(aligned,text='',segments=[]),True)
+    check('lost-clips',verbose,dict(aligned,segments=[]))
+    check('wrong-clips',verbose,dict(aligned,segments=[a,dict(b,text='c')]))
+    check('empty-clip',verbose,dict(aligned,text='',segments=[dict(a,text='')]))
+    check('overlap',verbose,dict(aligned,segments=[a,dict(b,start=0.9)]))
+    check('word-only',word_only,dict(aligned,words=words),True)
+    check('punctuation',word_only,dict(aligned,text='!',words=[]),True)
+    check('word-order',word_only,dict(aligned,words=words[::-1]))
+    check('bytes',probability,scored,True)
+    check('score-silence',probability,dict(scored,text='',logprobs=[]),True)
+    check('lost-scores',probability,dict(scored,logprobs=[]))
+    check('fraction',probability,scored,override=json.dumps(scored).replace(
+          '[97]', '[97.0000000000000001]').encode())
+    for fmt,media in [('srt','application/x-subrip'),('vtt','text/vtt')]:
+        first = '1\n00:00:03,000 --> 00:00:04,000\na\n\n'
+        for name,start,end in [('limit','00:00:04,000','00:10:00,000'),
+                               ('past','00:00:04,000','00:10:00,001'),
+                               ('order','00:00:01,000','00:00:02,000')]:
+            cues = first+'2\n'+start+' --> '+end+'\nb\n\n'
+            if fmt == 'vtt':
+                cues = 'WEBVTT\n\n'+cues.replace(',','.')
+            case('translations','review-'+fmt+'-'+name,dict(model='whisper-1',response_format=fmt),
+                 media,cues.encode(),'accepted' if name=='limit' else 'reject',cues)
     assert len(rows) == len({r['name'] for r in rows})
     return dict(rows=rows, audio=base64.b64encode(wav).decode())

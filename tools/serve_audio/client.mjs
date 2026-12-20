@@ -1,12 +1,12 @@
 // Complete q4t Speech and ASR replies, including named SSE terminal events.
 import {isDeepStrictEqual} from 'node:util';
-import {parseResponseObject, responseBytes, singleWriteClient} from '../serve_responses/write_client.mjs';
+import {exactInteger, parseResponseObject, responseBytes, singleWriteClient}
+  from '../serve_responses/write_client.mjs';
 
 const speech = {wav:'audio/wav', pcm:'audio/pcm', mp3:'audio/mpeg', aac:'audio/aac',
   opus:'audio/ogg', flac:'audio/flac'};
 const plain = {text:'text/plain', srt:'application/x-subrip', vtt:'text/vtt'};
 const sse = 'text/event-stream';
-const counts = new Set(['input_tokens','output_tokens','total_tokens','audio_tokens','text_tokens','id']);
 const count = v => Number.isSafeInteger(v) && v >= 0;
 const seconds = v => Number.isFinite(v) && v >= 0 && v <= 600;
 const text = v => typeof v === 'string' && !/[\uD800-\uDFFF]/u.test(v);
@@ -18,7 +18,9 @@ function check(ok, message = 'Inconsistent audio result') {
 }
 
 function json(source) {
-  const obj = parseResponseObject(source, counts, Number.isFinite);
+  // Check array elements (including token bytes) as well as named counts.
+  const obj = parseResponseObject(source, new Set(), (value, token) =>
+    Number.isFinite(value) && (!Number.isInteger(value) || exactInteger(token)));
   check(!Object.hasOwn(obj,'error'), 'Audio error');
   return obj;
 }
@@ -139,22 +141,33 @@ function subtitles(source, fmt) {
   const stamp = '[0-9]{2}:[0-5][0-9]:[0-5][0-9]' + (fmt === 'vtt' ? '\\.' : ',') + '[0-9]{3}';
   const times = new RegExp('^' + stamp + ' --> ' + stamp + '$');
   check(source.endsWith('\n\n'), 'Incomplete subtitle');
+  const limit = fmt === 'vtt' ? '00:10:00.000' : '00:10:00,000';
+  let previous = '';
   for (const [index,cue] of source.slice(0,-2).split('\n\n').entries()) {
     const lines = cue.split('\n');
     check(lines.length === 3 && lines[0] === String(index+1) && lines[2] &&
-      times.test(lines[1]) && lines[1].slice(0,12) < lines[1].slice(-12), 'Invalid subtitle cue');
+      times.test(lines[1]), 'Invalid subtitle cue');
+    const [start,end] = lines[1].split(' --> ');
+    check(previous <= start && start < end && end <= limit, 'Invalid subtitle timing');
+    previous = end;
   }
 }
 
 function segments(result, diarized) {
   check(seconds(result.duration) && Array.isArray(result.segments));
+  let previous = 0;
   for (const [i,row] of result.segments.entries()) {
     check(object(row) && seconds(row.start) && seconds(row.end) &&
       row.start <= row.end && row.end <= result.duration && text(row.text));
     if (diarized) check(row.type === 'transcript.text.segment' && row.id === String(i) &&
       text(row.speaker) && row.speaker);
-    else check(row.id === i);
+    else {
+      check(row.id === i && row.text && previous <= row.start);
+      previous = row.end;
+    }
   }
+  if (!diarized) check(result.segments.map(row=>row.text).join(' ') === result.text,
+    'Segment text mismatch');
 }
 
 function probabilities(rows) {
@@ -208,8 +221,13 @@ function transcript(data, request, translation, fmt, stream) {
     const stamps = request.timestamp_granularities?.length ? request.timestamp_granularities : ['segment'];
     if (stamps.includes('segment')) segments(result,false);
     if (stamps.includes('word')) {
-      check(Array.isArray(result.words) && result.words.every(row => object(row) && text(row.word) &&
-        seconds(row.start) && seconds(row.end) && row.start <= row.end && row.end <= result.duration));
+      check(Array.isArray(result.words));
+      let previous = 0;
+      for (const row of result.words) {
+        check(object(row) && text(row.word) && row.word && seconds(row.start) && seconds(row.end) &&
+          previous <= row.start && row.start <= row.end && row.end <= result.duration);
+        previous = row.end;
+      }
     }
   } else {
     usage(result.usage,true);
@@ -227,7 +245,8 @@ function transcript(data, request, translation, fmt, stream) {
       }
       check(offset === result.text.length, 'Speaker text mismatch');
     }
-    if (logprobs) probabilities(result.logprobs);
+    if (logprobs) check(Boolean(probabilities(result.logprobs).length) === Boolean(result.text),
+      'Transcript probability coverage mismatch');
   }
   return result;
 }

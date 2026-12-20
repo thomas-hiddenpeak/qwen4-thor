@@ -44,7 +44,8 @@ class AudioResultTest(unittest.TestCase):
         value = dict(text='a', language='english', duration=1, usage=dict(type='duration',seconds=1),
                      words=[dict(word='a',start=0.1,end=0.8)], segments=[dict(id=0,start=0,end=1,text='a')])
         self.assertEqual(asr(value,**args), value)
-        for change in [dict(segments=None),dict(words=[dict(word='a',start=1,end=2)]),
+        for change in [dict(segments=None),dict(segments=[]),dict(text='b'),
+                       dict(words=value['words']*2),dict(words=[dict(word='a',start=1,end=2)]),
                        dict(usage=dict(type='duration',seconds=True))]:
             with self.assertRaises(ValueError):
                 asr(dict(value,**change),**args)
@@ -53,6 +54,9 @@ class AudioResultTest(unittest.TestCase):
         row = dict(token='a',logprob=-0.5,bytes=[97])
         value = dict(text='a', logprobs=[row],usage=USAGE)
         self.assertEqual(asr(value, include=['logprobs']), value)
+        for bad in [dict(value,logprobs=[]), json.dumps(value).replace('[97]','[97.0000000000000001]').encode()]:
+            with self.assertRaises(ValueError):
+                asr(bad, include=['logprobs'])
         for change in [dict(bytes=[True]),dict(logprob=0.1),dict(bytes=[256])]:
             with self.assertRaises(ValueError):
                 asr(dict(value,logprobs=[dict(row,**change)]),include=['logprobs'])
@@ -71,7 +75,8 @@ class AudioResultTest(unittest.TestCase):
     def test_subtitle_shape(self):
         body = dict(MODEL,response_format='srt')
         cue = b'1\n00:00:01,500 --> 00:00:03,000\nTest\n\n'
-        for raw in [cue,cue[:-1],b'2'+cue[1:],cue.replace(b'03,000',b'01,000')]:
+        for raw in [cue,cue[:-1],b'2'+cue[1:],cue.replace(b'03,000',b'01,000'),
+                    cue+b'2'+cue[1:],cue.replace(b'00:03,000',b'10:00,001')]:
             if raw == cue:
                 self.assertEqual(read_audio(response(raw,'application/x-subrip'),'translations',body), cue.decode())
             else:

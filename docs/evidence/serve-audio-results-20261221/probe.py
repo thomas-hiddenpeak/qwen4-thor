@@ -39,7 +39,13 @@ def check_upload(request, row):
         else:
             fields[name] = part.get_payload(decode=True).decode()
     assert fields.pop('file')
-    assert fields == {k:str(v).lower() if type(v) is bool else str(v) for k,v in row['request'].items()}, fields
+    expected = {}
+    for key, value in row['request'].items():
+        if isinstance(value,list):
+            assert len(value) == 1
+            key, value = key+'[]', value[0]
+        expected[key] = str(value).lower() if type(value) is bool else str(value)
+    assert fields == expected, fields
 
 
 async def run(sync):

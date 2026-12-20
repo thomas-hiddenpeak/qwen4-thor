@@ -161,16 +161,21 @@ def _subtitles(text, fmt):
         return  # Silent recordings have no cues.
     stamp = r'[0-9]{2}:[0-5][0-9]:[0-5][0-9]' + (r'\.' if fmt == 'vtt' else ',') + '[0-9]{3}'
     _check(text.endswith('\n\n'), 'Incomplete subtitle')
+    previous = ''
+    limit = '00:10:00.000' if fmt == 'vtt' else '00:10:00,000'
     for i, cue in enumerate(text[:-2].split('\n\n'), 1):
         lines = cue.split('\n')
         _check(len(lines) == 3 and lines[0] == str(i) and lines[2]
-               and re.fullmatch(stamp+' --> '+stamp, lines[1]) and lines[1][:12] < lines[1][-12:],
-               'Invalid subtitle cue')
+               and re.fullmatch(stamp+' --> '+stamp, lines[1]), 'Invalid subtitle cue')
+        start, end = lines[1].split(' --> ')
+        _check(previous <= start < end <= limit, 'Invalid subtitle timing')
+        previous = end
 
 
 def _segments(result, diarized):
     duration = result.get('duration')
     _check(_seconds(duration) and isinstance(result.get('segments'), list))
+    previous = 0
     for i, row in enumerate(result['segments']):
         _check(isinstance(row, dict) and _seconds(row.get('start')) and _seconds(row.get('end'))
                and row['start'] <= row['end'] <= duration and _text(row.get('text')))
@@ -178,7 +183,12 @@ def _segments(result, diarized):
             _check(row.get('type') == 'transcript.text.segment' and row.get('id') == str(i)
                    and _text(row.get('speaker')) and row['speaker'])
         else:
-            _check(_count(row.get('id')) and row['id'] == i)
+            _check(_count(row.get('id')) and row['id'] == i and row['text']
+                   and previous <= row['start'])
+            previous = row['end']
+    if not diarized:
+        _check(' '.join(row['text'] for row in result['segments']) == result['text'],
+               'Segment text mismatch')
 
 
 def _probabilities(rows):
@@ -243,9 +253,12 @@ def _transcript(data, request, translation, fmt, stream):
             _segments(result, False)
         if 'word' in stamps:
             _check(isinstance(result.get('words'), list))
+            previous = 0
             for row in result['words']:
-                _check(isinstance(row, dict) and _text(row.get('word')) and _seconds(row.get('start'))
-                       and _seconds(row.get('end')) and row['start'] <= row['end'] <= result['duration'])
+                _check(isinstance(row, dict) and _text(row.get('word')) and row['word']
+                       and _seconds(row.get('start')) and _seconds(row.get('end'))
+                       and previous <= row['start'] <= row['end'] <= result['duration'])
+                previous = row['end']
     else:
         _usage(result.get('usage'), transcription=True)
         if diarized:
@@ -261,7 +274,8 @@ def _transcript(data, request, translation, fmt, stream):
                 offset += len(row['text'])
             _check(offset == len(result['text']), 'Speaker text mismatch')
         if logprobs:
-            _probabilities(result.get('logprobs'))
+            _check(bool(_probabilities(result.get('logprobs'))) == bool(result['text']),
+                   'Transcript probability coverage mismatch')
     return _numbers(result)
 
 
