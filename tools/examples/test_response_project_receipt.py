@@ -38,6 +38,19 @@ class RecordedChat:
                             record="docs/evidence/serve-storage-guard-release-20261216/issued.json",
                             sha256=business["reads"][0]["source"]["sha256"])
 
+    def structured(self):
+        schema = dict(type="object", properties={"publication_revision": dict(type="integer")},
+                      required=["publication_revision"], additionalProperties=False)
+        for name in ("answer-first", "answer-lookup"):
+            expected = json.loads(self.requests[name]["body"])
+            expected["messages"][-1]["content"] = (
+                "Return the publication_revision integer from the tool result in the requested JSON object.")
+            expected = lookup.chat_client.with_json_schema(expected, schema, name="release")
+            self.requests[name]["body"] = json.dumps(expected)
+            wire = json.loads(self.wire[name])
+            wire["choices"][0]["message"]["content"] = '{"publication_revision": 792}'
+            self.wire[name] = json.dumps(wire)
+
     def open(self, request, timeout):
         assert request.full_url == self.api.base + "/chat/completions" and request.get_method() == "POST"
         body = json.loads(request.data)
@@ -76,6 +89,94 @@ class ChatReleaseTests(unittest.TestCase):
 
     def job(self, **changes):
         return lookup.ChatReleaseLookup(self.root, self.client.api, **dict(self.client.options, **changes))
+
+    def test_structured_chat_preserves_format_across_lost_replies_and_local_reopen(self):
+        self.client.structured()
+        self.client.interrupt = "tool-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job(structured=True).start(capabilities=self.caps)
+        with self.assertRaises(ValueError):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        self.read.assert_not_called()
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.read.assert_called_once()
+        body = lookup._load(self.root / "result")["body"]
+        self.assertEqual(body["response_format"], dict(type="json_schema", json_schema=dict(
+            name="release", strict=True, schema=dict(type="object", additionalProperties=False,
+                required=["publication_revision"], properties={"publication_revision": {"type": "integer"}}))))
+        self.assertEqual(json.loads(body["messages"][-2]["content"]), {"publication_revision": 792})
+        with self.assertRaises(ValueError):
+            self.job().resume(capabilities=self.caps)
+        # No fresh decoding is needed for the recovery of an existing answer.
+        caps = dict(self.caps, structured_output=dict(available=False))
+        proof = self.job(structured=True).resume(capabilities=caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.job(structured=True).resume(capabilities=None), proof)
+        with self.assertRaises(ValueError):
+            self.job().resume(capabilities=None)
+        names, keys = zip(*self.client.calls)
+        self.assertEqual(names, ("tool-first", "tool-lookup", "answer-first", "answer-lookup"))
+        self.assertEqual(keys[::2], keys[1::2])
+        self.assertNotEqual(keys[0], keys[2])
+        self.read.assert_called_once()
+
+    def test_structured_chat_preflight_never_starts_an_unusable_or_plain_job(self):
+        for value in (None, "true", 1):
+            with self.assertRaises(ValueError):
+                self.job(structured=value)
+        for value in (None, {}, dict(available=True, response_format=["text"]),
+                      dict(available=False, response_format=["json_schema"]),
+                      dict(available=True, response_format="json_schema")):
+            with self.assertRaisesRegex(ValueError, "Schema"):
+                self.job(structured=True).start(capabilities=dict(self.caps, structured_output=value))
+        self.assertFalse(self.root.exists())
+        self.assertEqual(self.client.calls, [])
+        self.client.interrupt = "tool-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job().start(capabilities=self.caps)
+        self.assertNotIn("answer_format", lookup._load(self.root / "intent"))
+        with self.assertRaises(ValueError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        self.read.assert_not_called()
+
+    def test_structured_chat_changed_revision_cannot_be_replaced_by_recovery(self):
+        self.client.structured()
+        first = json.loads(self.client.wire["answer-first"])
+        first["choices"][0]["message"]["content"] = '{"publication_revision": 793}'
+        self.client.wire["answer-first"] = json.dumps(first)
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job(structured=True).start(capabilities=self.caps)
+        self.assertTrue((self.root / "answer-tip").exists())
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+
+    def test_structured_chat_rejects_ambiguous_and_refused_answers(self):
+        self.client.structured()
+        self.client.interrupt = "answer-first"
+        with self.assertRaises(ConnectionResetError):
+            self.job(structured=True).start(capabilities=self.caps)
+        wire = json.loads(self.client.wire["answer-lookup"])
+        message = wire["choices"][0]["message"]
+        for bad in ('{"publication_revision": true}', '{"publication_revision": "792"}',
+                    '{"publication_revision": 792.0000000000000001}', '{"publication_revision": 792, "x": 1}',
+                    '{"publication_revision": 793, "publication_revision": 792}', '{}', '792'):
+            message["content"] = bad
+            self.client.wire["answer-lookup"] = json.dumps(wire)
+            with self.subTest(bad=bad), self.assertRaises(lookup.chat_client.ProtocolError):
+                self.job(structured=True).resume(capabilities=self.caps)
+            self.assertFalse((self.root / "final").exists())
+        message.update(content=None, refusal="declined")
+        self.client.wire["answer-lookup"] = json.dumps(wire)
+        with self.assertRaisesRegex(ValueError, "lookup refused"):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
 
     def test_lost_both_replies_and_local_completion(self):
         self.client.interrupt = "tool-first"

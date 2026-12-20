@@ -48,6 +48,10 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 无需覆盖已登记服务包。[项目查询和中断对账](#项目工具中断后逐项对账)使用同版本项目源码，
 八文件独立包不含查询示例、对账助手或本地资料。
 
+同步 Python 的 [Chat 发行记录查询](evidence/serve-chat-release-schema-20261220/README.md)
+使用 `ChatClient` 和完整源码中的 `ChatReleaseLookup`。可选 `structured=True` 只约束回答轮。
+已存普通任务保留默认值。丢失回答后按原键和原格式查回，见[使用说明](APPLICATION_SERVICE.md#客户端与恢复边界)。
+
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
 现版示例配合[独立包](evidence/serve-response-tools-echo-20261220/README.md) `8758cc57df03` 的读取器。

@@ -1,0 +1,374 @@
+[
+  {
+    "name": "v1",
+    "sha256": "c5224396c3cf074db82fd6a60a53f675dc5960f34a2459eb758516bed8ad6182",
+    "rows": [
+      {
+        "case": "tool-first",
+        "version": "chat-release-v1",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "tool-lookup",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "answer-first",
+        "version": "chat-release-v1",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "final",
+        "version": "chat-release-v1",
+        "states": [
+          792,
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      },
+      {
+        "case": "typed",
+        "version": "chat-release-v1",
+        "states": [
+          792,
+          792.0,
+          "ValueError"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      },
+      {
+        "case": "quality",
+        "version": "chat-release-v1",
+        "states": [
+          "ValueError",
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      }
+    ]
+  },
+  {
+    "name": "before",
+    "sha256": "4734c7f9c28008222bbbe80f791188e43a2fdab08ce415513351b877ff59ec44",
+    "rows": [
+      {
+        "case": "tool-first",
+        "version": "chat-release-v2",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "tool-lookup",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "answer-first",
+        "version": "chat-release-v2",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "final",
+        "version": "chat-release-v2",
+        "states": [
+          792,
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      },
+      {
+        "case": "typed",
+        "version": "chat-release-v2",
+        "states": [
+          792,
+          792.0,
+          "ValueError"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      },
+      {
+        "case": "quality",
+        "version": "chat-release-v2",
+        "states": [
+          "ValueError",
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": false,
+        "final": true
+      }
+    ]
+  },
+  {
+    "name": "current",
+    "sha256": "1cca3fd07b1f5e9b5eb3c5102b48455f73daeecca98da38341e85ebe9131b86b",
+    "rows": [
+      {
+        "case": "tool-first",
+        "version": "chat-release-v3",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "tool-lookup",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "answer-first",
+        "version": "chat-release-v3",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "final",
+        "version": "chat-release-v3",
+        "states": [
+          792,
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "typed",
+        "version": "chat-release-v3",
+        "states": [
+          792,
+          "ValueError",
+          "ValueError"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "quality",
+        "version": "chat-release-v3",
+        "states": [
+          "ValueError",
+          "UnresolvedRead"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": false
+      }
+    ]
+  },
+  {
+    "name": "main-v3",
+    "sha256": "0648702dbef0d6b99c74c2aebeab3f7f8838284a28a126c9da4115da0b44175a",
+    "rows": [
+      {
+        "case": "tool-first",
+        "version": "chat-release-v3",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "tool-lookup",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "answer-first",
+        "version": "chat-release-v3",
+        "states": [
+          "ConnectionResetError",
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "final",
+        "version": "chat-release-v3",
+        "states": [
+          792,
+          792,
+          792
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "typed",
+        "version": "chat-release-v3",
+        "states": [
+          792,
+          "ValueError",
+          "ValueError"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first"
+        ],
+        "retained": true,
+        "history": true,
+        "final": true
+      },
+      {
+        "case": "quality",
+        "version": "chat-release-v3",
+        "states": [
+          "ValueError",
+          "UnresolvedRead"
+        ],
+        "reads": 1,
+        "calls": [
+          "tool-first",
+          "answer-first",
+          "answer-lookup"
+        ],
+        "retained": true,
+        "history": true,
+        "final": false
+      }
+    ]
+  }
+]

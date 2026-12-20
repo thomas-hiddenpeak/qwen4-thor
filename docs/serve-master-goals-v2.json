@@ -41047,6 +41047,18 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_chat_structured_lookup": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 1011,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Synchronous Python ChatReleaseLookup with an optional strict JSON Schema answer. Two client exits, one read, two generations, two keyed lookups, offline reopen and plain directory compatibility.",
+      "evidence": "evidence/serve-chat-release-schema-20261220/change-validation.json",
+      "reader": "evidence/serve-response-tools-echo-20261220/readback.json",
+      "changes_chat_responses_archive": false,
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_chat_answer_proof": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",
