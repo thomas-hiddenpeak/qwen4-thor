@@ -120,7 +120,7 @@ def with_reads(rows, tables):
 
 def build():
     catalogue = sdk.build()
-    require((sdk.EVIDENCE / sdk.recovery.INPUT_PAGES / 'sdk.csv').read_bytes() == catalogue.encode(),
+    require((sdk.EVIDENCE / sdk.recovery.CURRENT_TABLE / 'sdk.csv').read_bytes() == catalogue.encode(),
             'Stale SDK recovery index')
     inputs = sdk.inputs()
     verify_packages(inputs['reference']['publication'],

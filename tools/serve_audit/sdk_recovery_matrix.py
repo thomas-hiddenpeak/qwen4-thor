@@ -154,8 +154,8 @@ def select(table, *, method=None, path=None, sdk=None, scope=None, single_attemp
 
 
 def build(evidence=EVIDENCE):
-    events = recovery.with_input_pages(evidence)
-    require(events.encode() == (evidence/recovery.INPUT_PAGES/'matrix.csv').read_bytes(),
+    events = recovery.with_conversation_pages(evidence)
+    require(events.encode() == (evidence/recovery.CURRENT_TABLE/'matrix.csv').read_bytes(),
             'Published write recovery matrix changed')
     return join(observations=events, **inputs(evidence))
 
@@ -176,7 +176,7 @@ if __name__ == '__main__':
         cli.error('--check applies to both complete tables')
     catalogue = build()
     if args.check:
-        require((EVIDENCE/recovery.INPUT_PAGES/'sdk.csv').read_bytes() == catalogue.encode(),
+        require((EVIDENCE/recovery.CURRENT_TABLE/'sdk.csv').read_bytes() == catalogue.encode(),
                 'Stale SDK recovery index')
     else:
         view = select(catalogue, single_attempt_only=args.single_attempt_only, **filters)

@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
     read_container_visibility, read_container_visibility_async,
+    read_conversation_item_page, read_conversation_item_page_async,
     read_response_input_page, read_response_input_page_async,
     read_vector_activity, read_vector_activity_async,
     recover_batch_write, recover_batch_write_async,
@@ -74,6 +75,55 @@ class InputPages(unittest.IsolatedAsyncioTestCase):
                 read_response_input_page(base, 'resp_a', **opts)
         with self.assertRaises(ValueError):
             read_response_input_page(base, 'resp_a?beta=true')
+        get.assert_not_called()
+
+
+class ConversationHistory(unittest.IsolatedAsyncioTestCase):
+    page = dict(object='list', first_id='tc_B', last_id='tc_B', has_more=False,
+                data=[dict(id='tc_B', type='custom_tool_call', input='original')])
+
+    async def test_one_call_from_last_committed_item(self):
+        get = AsyncMock(return_value=response(self.page))
+        base, _ = client(get=get)
+        ids = ['item_Z', 'item_A']
+        page = await read_conversation_item_page_async(
+            base, 'conv_a', processed_ids=ids, order='asc', limit=1, include=['file_search_call.results'])
+        self.assertEqual(page, self.page)
+        self.assertEqual(ids, ['item_Z', 'item_A'])
+        get.assert_awaited_once()
+        self.assertEqual(get.call_args.args, ('/conversations/conv_a/items',))
+        options = get.call_args.kwargs['options']
+        self.assertEqual(options['params'], dict(after='item_A', order='asc', limit=1,
+                                                 include=['file_search_call.results']))
+        self.assertFalse(options['follow_redirects'])
+        self.assertEqual(options['max_retries'], 0)
+
+    def test_reattachment_limit_and_empty_page(self):
+        get = Mock(return_value=response(self.page))
+        base, _ = client(get=get)
+        full = [str(i) for i in range(4096)]
+        for prior in [['tc_B','item_A'], ['item_A','tc_B'], full]:
+            with self.assertRaises(ValueError):
+                read_conversation_item_page(base, 'conv_a', processed_ids=prior)
+        get.return_value = response(dict(self.page, has_more=True))
+        with self.assertRaises(ValueError):
+            read_conversation_item_page(base, 'conv_a', processed_ids=full[:-1])
+        empty = dict(self.page, data=[], first_id='', last_id='')
+        get.return_value = response(empty)
+        self.assertEqual(read_conversation_item_page(base, 'conv_a', processed_ids=full), empty)
+
+    def test_inconsistent_progress_sends_nothing(self):
+        get = Mock()
+        base, _ = client(get=get)
+        for ids in ['item_Z', ['a', 'a'], [None], ['a?'], [str(i) for i in range(4097)]]:
+            with self.assertRaises(ValueError):
+                read_conversation_item_page(base, 'conv_a', processed_ids=ids)
+        for bad in ('conv_', 'resp_a', 'conv_a/items', 'conv_a?beta=true'):
+            with self.assertRaises(ValueError):
+                read_conversation_item_page(base, bad)
+        for extra in (dict(after='a'), dict(beta=True), dict(multi_agent=True)):
+            with self.assertRaises(TypeError):
+                read_conversation_item_page(base, 'conv_a', **extra)
         get.assert_not_called()
 
 

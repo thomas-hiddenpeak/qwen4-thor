@@ -456,18 +456,37 @@ const inputId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.t
 export async function readResponseInputPage(client, responseId, options = {}) {
   const {after = null, order = 'desc', limit = 20, include = [], beta = false,
     multiAgent = false, signal, ...extra} = options;
-  if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId) ||
-      (after !== null && !inputId(after)) || !['asc', 'desc'].includes(order) ||
-      !count(limit, 100) || !limit || typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
-      !Array.isArray(include) || ![...include].every(k => text(k, 128) && k)) {
+  if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId))
     throw new TypeError('Invalid response input page options');
-  }
+  return historyPage(client, '/responses/'+responseId+'/input_items', after === null ? [] : [after],
+    {order, limit, include, beta, multiAgent, signal});
+}
+
+/** Supply all processed IDs in reading order. Do not advance on failure. */
+export async function readConversationItemPage(client, conversationId, options = {}) {
+  const {processedIds = [], order = 'desc', limit = 20, include = [], signal, ...extra} = options;
+  if (Object.keys(extra).length || !inputId(conversationId) || !/^conv_.+/.test(conversationId))
+    throw new TypeError('Invalid conversation page options');
+  return historyPage(client, '/conversations/'+conversationId+'/items', processedIds,
+    {order, limit, include, beta:false, multiAgent:false, signal});
+}
+
+async function historyPage(client, path, processed, {order, limit, include, beta, multiAgent, signal}) {
+  if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
+      typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
+      !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
+    throw new TypeError('Invalid history page options');
+  if (!Array.isArray(processed) || processed.length > 4096 || ![...processed].every(inputId))
+    throw new TypeError('Invalid history progress');
+  const seen = new Set(processed);
+  if (seen.size !== processed.length) throw new TypeError('Repeated history progress');
+  const after = processed.length ? processed[processed.length - 1] : null;
   const query = {limit, order};
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
   if (include.length) query.include = [...include];
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
-  const wire = await singleRequestClient(client).get('/responses/'+responseId+'/input_items', {
+  const wire = await singleRequestClient(client).get(path, {
     query, headers, signal, maxRetries:0, fetchOptions:{redirect:'error'},
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
@@ -476,15 +495,16 @@ export async function readResponseInputPage(client, responseId, options = {}) {
   const {data:rows, has_more:more} = page;
   if (page.object !== 'list' || !Array.isArray(rows) || rows.length > limit ||
       typeof more !== 'boolean' || (more && !rows.length)) {
-    throw new TypeError('Unexpected response input page');
+    throw new TypeError('Unexpected history page');
   }
-  const seen = new Set();
   for (const row of rows) {
-    if (!record(row) || !inputId(row.id) || row.id === after || seen.has(row.id) ||
-        !text(row.type, 128) || !row.type) throw new TypeError('Unexpected response input item');
+    if (!record(row) || !inputId(row.id) || seen.has(row.id) ||
+        !text(row.type, 128) || !row.type) throw new TypeError('Unexpected history item');
     seen.add(row.id);
   }
   if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))
-    throw new TypeError('Unexpected response input cursor');
+    throw new TypeError('Unexpected history cursor');
+  if (seen.size > 4096 || (more && seen.size === 4096))
+    throw new TypeError('History changed beyond the conversation item limit');
   return page;
 }

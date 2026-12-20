@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readCancellationStatus, readContainerVisibility, readResponseInputPage, readVectorActivity, recoverBatchWrite,
+import {readCancellationStatus, readContainerVisibility, readConversationItemPage,
+        readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
@@ -64,6 +65,55 @@ test('input pages reject repeated IDs, malformed cursors and invalid options', a
     await assert.rejects(readResponseInputPage(client, 'resp_a', options), TypeError);
   }
   await assert.rejects(readResponseInputPage(client, 'resp_a?beta=true'), TypeError);
+});
+
+test('conversation progress is captured before the request, including non-tail IDs', async () => {
+  const page = {object:'list', first_id:'tc_B', last_id:'tc_B', has_more:false,
+    data:[{id:'tc_B', type:'custom_tool_call', input:'original'}]};
+  const signal = new AbortController().signal;
+  const processedIds = ['item_Z','item_A'];
+  let gets = 0;
+  const {client} = fixture({get:(path, options) => {
+    gets++;
+    assert.equal(path, '/conversations/conv_a/items');
+    assert.deepEqual(options.query, {order:'asc', after:'item_A', limit:1, include:['file_search_call.results']});
+    assert.equal(options.fetchOptions.redirect, 'error');
+    assert.equal(options.maxRetries, 0);
+    assert.equal(options.signal, signal);
+    return {asResponse:async () => Response.json(page)};
+  }});
+  const opts = {processedIds, limit:1, order:'asc', include:['file_search_call.results'], signal};
+  assert.deepEqual(await readConversationItemPage(client, 'conv_a', opts), page);
+  assert.deepEqual(processedIds, ['item_Z','item_A']);
+  processedIds.unshift('tc_B');
+  const pending = readConversationItemPage(client, 'conv_a', opts);
+  processedIds.shift();
+  await assert.rejects(pending, /history item/);
+  assert.equal(gets, 2);
+});
+
+test('conversation progress at the native limit accepts only an actual end', async () => {
+  const full = Array.from({length:4096}, (_, i) => String(i));
+  const empty = {object:'list', first_id:'', last_id:'', has_more:false, data:[]};
+  let page = {...empty, data:[{id:'t', type:'message'}], first_id:'t', last_id:'t'};
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
+  await assert.rejects(readConversationItemPage(client, 'conv_a', {processedIds:full}), TypeError);
+  page.has_more = true;
+  await assert.rejects(readConversationItemPage(client, 'conv_a', {processedIds:full.slice(1)}), TypeError);
+  page = empty;
+  assert.deepEqual(await readConversationItemPage(client, 'conv_a', {processedIds:full}), empty);
+});
+
+test('invalid progress and Responses-only switches never send a conversation request', async () => {
+  let gets = 0;
+  const {client} = fixture({get:() => { gets++; }});
+  for (const processedIds of ['a', ['a','a'], [null], ['a?'], Array(1), Array(4097)])
+    await assert.rejects(readConversationItemPage(client, 'conv_a', {processedIds}), TypeError);
+  for (const bad of ['conv_', 'resp_a', 'conv_a/items', 'conv_a?beta=true'])
+    await assert.rejects(readConversationItemPage(client, bad), TypeError);
+  for (const opts of [{after:'a'}, {beta:true}, {multiAgent:true}])
+    await assert.rejects(readConversationItemPage(client, 'conv_a', opts), TypeError);
+  assert.equal(gets, 0);
 });
 
 test('container observations check the original ID using only collection pages', async () => {

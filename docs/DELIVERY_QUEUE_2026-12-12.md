@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对会话项在分页间变化时的恢复 | A08、A12、Q01。沿用六版 SDK 和原生历史页，区分已删除游标、追加项、权限失败与空页。保留处理位置，避免重放工具。退回时人工核对原会话与已处理 ID | L1，约 20 到 35 分钟。先查现有读取路径和合同，涉及持久状态单列 L2 |
+| 核对会话写入查回时工具与媒体字段的投影 | A01、A07、A08、A12。对照服务端、原始回包和两端读取器，检查省略、显式空值、嵌套字段和选择器，防止错误凭据被确认。回退时保留原数据与回执，人工对照 | L1，约 25 到 40 分钟。仅客户端与合同。需要改动持久化时单列 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -70,14 +70,15 @@
 可选[严格 JSON 回答](evidence/serve-chat-release-schema-20261220/README.md)。新建和恢复时都传 `structured=True`。退回旧源码时只接续原纯数字任务。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-input-item-recovery-20261220/sdk.csv)按方法、完整路径和版本关联[4,208 条恢复记录](evidence/serve-input-item-recovery-20261220/matrix.csv)。保留前 3,704 条，新增 504 条[输入项分页观测](evidence/serve-input-item-recovery-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+**断线处理**　[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
+[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)保留全部已处理 ID。退回 `2311af8d0` 时人工核对重现条目和已失效的游标。
 其中四个取消方法另有[取消后单次状态读取](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)，
 按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
 单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 另有[删除与搜索后查询](SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)的 12 个组合。
-使用[本版助手](evidence/serve-input-item-recovery-20261220/helpers.json)限制 Node 分页发送并[核验 Batch 和状态回包](evidence/serve-batch-wire-20261220/README.md)。
+使用[本版助手](evidence/serve-conversation-pages-20261220/helpers.json)限制 Node 分页发送并[核验 Batch 和状态回包](evidence/serve-batch-wire-20261220/README.md)。
 [Files 分页](evidence/serve-files-page-identity-20261220/README.md)在首次 401 和不精确的创建时间处停止。源码 L1 已验。回退至 `e12e18ffa` 时 Node 使用普通密钥并复核原始时间。
 [按原键核对 Upload 和完成文件](evidence/serve-upload-receipt-client-20261220/README.md)已完成源码 L1。仅可在支持创建回执的入口使用。rev794 保持禁用。退回 `e7c30c481` 时需人工核对。
 [上传字节数和文件有效期](evidence/serve-upload-integers-20261220/README.md)已完成源码 L2。rev794 或回退到 `254b07503` 时，先由调用方按 JSON 数字原文检查整数。下次综合发行须在主备两包核对同键修正、旧回执和重开。
