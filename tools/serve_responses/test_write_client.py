@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    count_response_input_tokens, count_response_input_tokens_async,
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
@@ -29,6 +30,38 @@ def client(**extra):
 def response(value):
     return SimpleNamespace(http_response=SimpleNamespace(
         status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class InputTokens(unittest.IsolatedAsyncioTestCase):
+    result = dict(object='response.input_tokens', input_tokens=0)
+
+    async def test_request_and_selector(self):
+        post = AsyncMock(return_value=response(self.result))
+        base = client(post=post)[0]
+        self.assertEqual(await count_response_input_tokens_async(base, {}, beta=True), 0)
+        post.assert_awaited_once_with('/responses/input_tokens?beta=true', body={}, cast_to=object,
+                                     options={'headers': {'X-Stainless-Raw-Response': 'true'}})
+        for request, beta in [(None, False), ([], False), ({}, 1), ({}, 'false')]:
+            with self.assertRaises(ValueError):
+                count_response_input_tokens(base, request, beta=beta)
+        post.assert_called_once()
+
+    def test_exact_count(self):
+        post = Mock(return_value=response(self.result))
+        base = client(post=post)[0]
+        for token in ('true', 'null', '"68"', '-1', '9007199254740992', '68.0000000000000001',
+                      '1e-400', r'67,"input\u005ftokens":68'):
+            post.return_value.http_response.content = (
+                '{"object":"response.input_tokens","input_tokens":' + token + '}').encode()
+            with self.assertRaises(ValueError):
+                count_response_input_tokens(base, {})
+        for data in [{}, [], dict(self.result, object='response'), dict(self.result, extra=None)]:
+            post.return_value = response(data)
+            with self.assertRaises(ValueError):
+                count_response_input_tokens(base, {})
+        post.return_value = response(dict(self.result, input_tokens=(1 << 53) - 1))
+        self.assertEqual(count_response_input_tokens(base, {}), (1 << 53) - 1)
+        self.assertEqual(post.call_args.args, ('/responses/input_tokens',))
 
 
 class ChatKitStatus(unittest.IsolatedAsyncioTestCase):

@@ -1,4 +1,4 @@
-# 当前状态（2026-12-20）
+# 当前状态（2026-12-21）
 
 ## 当前实际默认
 
@@ -44,13 +44,14 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
+* 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。接着核对批量向量和审核结果。
 * [ChatKit 状态查询](SDK_METHOD_COMPATIBILITY.md#核对-chatkit-会话状态)和[会话防缓存](evidence/serve-chatkit-session-cache-20261220/README.md)已验源码。可选 nginx 前置需重新生成配置以免重复响应头。rev794 双包没有查询入口，取消回执丢失时保留未决操作。
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
 * [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
-* [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。接着核对 ChatKit 取消后的状态读取。
+* [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [当前独立包](evidence/serve-chat-media-fields-20261220/README.md)核对 Chat 视频时间戳和帧来源。rev794 在提交前由应用核对原始数值。下次综合发行验证旧消息可读和越界拒绝。
 * [消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)可按原件核对会话中的消息引用，退回 `4215bc84acac` 时由应用复核。[旧回执](evidence/serve-message-append-history-20261220/README.md)按原键查回，保留原阶段、引用位置与 token 概率。

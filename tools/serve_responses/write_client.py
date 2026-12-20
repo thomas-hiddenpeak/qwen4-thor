@@ -415,6 +415,32 @@ def _read_object(result):
     return body
 
 
+def _input_tokens_request(client, request, beta):
+    if not isinstance(request, dict) or type(beta) is not bool:
+        raise ValueError('Expected an input token request and boolean beta selector')
+    path = '/responses/input_tokens' + ('?beta=true' if beta else '')
+    return single_write_client(client).post(
+        path, cast_to=object, body=request, options={'headers': {'X-Stainless-Raw-Response': 'true'}})
+
+
+def _input_tokens(result):
+    value = _read_object(result)
+    if (value.keys() != {'object', 'input_tokens'} or value['object'] != 'response.input_tokens'
+            or not _batch_count(value['input_tokens'])):
+        raise ValueError('Unexpected Responses input token count')
+    return value['input_tokens']
+
+
+def count_response_input_tokens(client, request: dict, *, beta: bool = False) -> int:
+    """Count the initial input once. Only a complete, exact q4t reply yields a budget."""
+    return _input_tokens(_input_tokens_request(client, request, beta))
+
+
+async def count_response_input_tokens_async(client, request: dict, *, beta: bool = False) -> int:
+    """Asynchronous counterpart for AsyncOpenAI."""
+    return _input_tokens(await _input_tokens_request(client, request, beta))
+
+
 def _chatkit_read(client, session_id, expires_at, capabilities):
     service = capabilities.get('chatkit') if isinstance(capabilities, dict) else None
     info = service.get('session_status') if isinstance(service, dict) else None

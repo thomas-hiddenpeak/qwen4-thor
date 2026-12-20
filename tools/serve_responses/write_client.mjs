@@ -304,6 +304,21 @@ function exactInteger(token) {
     (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
 }
 
+/** Count initial input once, before SDK decoding can discard duplicate or rounded fields. */
+export async function countResponseInputTokens(client, request, {beta = false, signal} = {}) {
+  if (!record(request) || typeof beta !== 'boolean') {
+    throw new TypeError('Expected an input token request and boolean beta selector');
+  }
+  const path = '/responses/input_tokens' + (beta ? '?beta=true' : '');
+  const wire = await singleWriteClient(client).post(path, {body:request, signal}).asResponse();
+  const value = await parseObject(wire);
+  if (Object.keys(value).length !== 2 || !Object.hasOwn(value, 'object') || value.object !== 'response.input_tokens' ||
+      !Object.hasOwn(value, 'input_tokens') || !count(value.input_tokens)) {
+    throw new TypeError('Unexpected Responses input token count');
+  }
+  return value.input_tokens;
+}
+
 async function readObject(client, path, headers, signal) {
   const wire = await singleRequestClient(client).get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},
