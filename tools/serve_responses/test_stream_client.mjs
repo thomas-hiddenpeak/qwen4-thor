@@ -4,7 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText,
-  responseToolOutputs, verifiedResponseToolSubmission, ResponseStreamProtocolError,
+  responseMcpDecisions, responseToolOutputs, verifiedResponseToolSubmission, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 test('tool outputs retain call order, typed strings and async acknowledgements', () => {
@@ -4779,6 +4779,68 @@ function approvalFixture() {
   const read = (...output) => readResponseResource({ ...response, output }, { request });
   return { proposal, decision, request, call, response, read };
 }
+
+function proposals() {
+  const { proposal, request, response } = approvalFixture();
+  const listing = { id:'list', type:'mcp_list_tools', server_label:'project',
+    tools:[{name:'read', input_schema:{type:'object'}}] };
+  const second = { ...proposal, id:'b', arguments:'{"line":2}' };
+  const reply = { ...response, output:[listing, proposal, second] };
+  const opts = { responseId:'r', request:{input:'read',tools:request.tools} };
+  return { reply, opts, no:{proposal:{...proposal}, approve:false}, second };
+}
+
+test('MCP decisions keep reviewed arguments, order and explicit consent', () => {
+  const { reply, opts, no, second } = proposals();
+  const yes = { proposal:{...second}, approve:true, reason:'💡'.repeat(16384) };
+  assert.deepEqual(responseClientCalls(reply, opts), []);
+  const made = responseMcpDecisions(reply, [yes, no], opts);
+  const { decision } = approvalFixture();
+  assert.deepEqual(made.input, [{...decision,approve:false}, {...decision,approval_request_id:'b',reason:yes.reason}]);
+  assert.deepEqual(made.mcpApprovalRequests, [no.proposal, second]);
+  for (const reason of [null, '']) {
+    assert.deepEqual(responseMcpDecisions(reply, [{...no,reason}], opts),
+      {input:[{...made.input[0],reason}],mcpApprovalRequests:[no.proposal]});
+  }
+  no.approve = true;
+  no.proposal.name = second.name = 'changed';
+  assert.equal(made.input[0].approve, false);
+  assert.deepEqual(made.mcpApprovalRequests.map(p => p.name), ['read','read']);
+});
+
+test('prior turn cannot leave a receipted MCP proposal pending', () => {
+  const { reply, opts, no } = proposals();
+  const { call, decision } = approvalFixture();
+  opts.request.previous_response_id = reply.previous_response_id = 'p';
+  for (const order of [[call,...reply.output],[...reply.output,call]]) {
+    for (const status of ['completed','failed']) {
+      assert.throws(() => readResponseResource({...reply,output:order,status}, opts), /already has a receipt/);
+    }
+    const output = order.map(i => i === call ? {...i,approval_request_id:'other'} : i);
+    assert.deepEqual(responseMcpDecisions({...reply,output}, [no], opts).input, [{...decision,approve:false}]);
+  }
+});
+
+test('MCP decisions require an exact review and a completed turn', () => {
+  const { reply, opts, no } = proposals();
+  const { decision, call } = approvalFixture();
+  const reject = (decisions, resource = reply, overrides = {}) =>
+    assert.throws(() => responseMcpDecisions(resource, decisions, {...opts,...overrides}), ResponseStreamProtocolError);
+  for (const patch of [{id:'b'}, {id:'z'}, {id:[]}, {name:'other'}, {server_label:'other'},
+    {arguments:'{"line": 1}'}, {type:'mcp_call'}, {extra:1}]) {
+    reject([{...no,proposal:{...no.proposal,...patch}}]);
+  }
+  for (const bad of [[], null, [no, no], Array(65).fill(no), [{proposal:no.proposal}], [{...no,id:'b'}],
+    [{...no,approve:0}], [{...no,approve:'false'}], [{...no,reason:false}], [{...no,reason:undefined}],
+    [{...no,reason:'💡'.repeat(16384)+'.'}], [{...no,reason:'\ud800'}],
+    [Object.assign(Object.create({approve:true}), {proposal:no.proposal})]]) reject(bad);
+  reject([no], reply, {responseId:'wrong'});
+  reject([no], reply, {request:{}});
+  reject([no], reply, {request:{...opts.request,input:[decision]}});
+  reject([no], {...reply,status:'incomplete'});
+  reject([no], {...reply,output:[...reply.output,no.proposal]});
+  reject([no], {...reply,output:[...reply.output,call]});
+});
 
 test('local catalog history cannot issue an approval', () => {
   const { proposal, decision, request, response } = approvalFixture();

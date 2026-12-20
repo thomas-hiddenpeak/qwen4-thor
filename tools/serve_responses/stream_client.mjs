@@ -4054,6 +4054,10 @@ class Calls {
       }
       matched++;
     }
+    // An opaque history can explain a receipt, but cannot make its ID pending again.
+    if (receipts.size && resource.output.some(t => t?.type === 'mcp_approval_request' && receipts.has(t.id))) {
+      throw new ResponseStreamProtocolError('MCP proposal already has a receipt', id);
+    }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
     if (this.outputBindings) {
       for (const [key, { parent }] of this.outputBindings) {
@@ -4632,6 +4636,58 @@ export function responseClientCalls(resource, options) {
   if (resource.status !== 'completed') return [];
   if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
   return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item));
+}
+
+/** Only input goes into the next request. Keep mcpApprovalRequests locally for
+ * receipt validation. The application owns authorization and its ledger. */
+export function responseMcpDecisions(resource, decisions, options) {
+  const { responseId: id, request } = options ?? {};
+  if (!shortText(id, 1024) || !Array.isArray(decisions) || !decisions.length || decisions.length > 64 ||
+      !object(request) || !['input', 'previous_response_id', 'conversation', 'prompt', 'agent', 'session']
+        .some(k => Object.hasOwn(request, k) && request[k] != null)) {
+    throw new ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', id);
+  }
+  readResponseResource(resource, options);
+  if (resource.status !== 'completed' || !Array.isArray(resource.output)) {
+    throw new ResponseStreamProtocolError('Expected completed MCP proposals', id);
+  }
+
+  const pending = new Map();
+  const fields = ['type', 'id', 'server_label', 'name', 'arguments'];
+  for (const decision of decisions) {
+    if (!keys(decision, ['proposal', 'approve']) && !keys(decision, ['proposal', 'approve', 'reason'])) {
+      throw new ResponseStreamProtocolError('Invalid MCP decision fields', id);
+    }
+    const { proposal, approve } = decision;
+    if (!keys(proposal, fields) || !shortText(proposal.id, 1024) ||
+        pending.has(proposal.id) || typeof approve !== 'boolean') {
+      throw new ResponseStreamProtocolError('Invalid or duplicate MCP decision', id);
+    }
+    const item = { type: 'mcp_approval_response', approval_request_id: proposal.id, approve };
+    if (Object.hasOwn(decision, 'reason')) {
+      const { reason } = decision;
+      if (reason !== null && reason !== '' && !shortText(reason, 65536)) {
+        throw new ResponseStreamProtocolError('Invalid MCP approval reason', id);
+      }
+      item.reason = reason;
+    }
+    pending.set(proposal.id, [{ ...proposal }, item]);
+  }
+
+  const input = [], mcpApprovalRequests = [];
+  for (const current of resource.output) {
+    if (current.type !== 'mcp_approval_request' || !pending.has(current.id)) continue;
+    const [proposal, item] = pending.get(current.id);
+    if (!keys(current, fields) || fields.some(k => proposal[k] !== current[k])) {
+      throw new ResponseStreamProtocolError('Reviewed MCP proposal changed', id);
+    }
+    pending.delete(current.id);
+    input.push(item);
+    mcpApprovalRequests.push(proposal);
+  }
+  if (pending.size) throw new ResponseStreamProtocolError('Unknown MCP proposal', id);
+  new McpApprovals(input, mcpApprovalRequests, id);
+  return { input, mcpApprovalRequests };
 }
 
 /** Build input items without executing, sending or retrying any operation. */

@@ -4691,6 +4691,11 @@ class _Calls:
             if 'done' in row and row['done'][2] not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Tool call differs from terminal', response_id)
             matched.add(index)
+        # An opaque history can explain a receipt, but it cannot make the
+        # same approval ID pending again, in either output order.
+        if receipts and any(_field(t, 'type') == 'mcp_approval_request' and _field(t, 'id') in receipts
+                            for t in output):
+            raise ResponseStreamProtocolError('MCP proposal already has a receipt', response_id)
         _check_shell_pairs(output, self.catalog, declared, response_id, interrupted, self.rows)
         if self.output_bindings is not None:
             for key, (identity, _) in list(self.output_bindings.items()):
@@ -5461,6 +5466,61 @@ def response_client_calls(resource, *, request=None, response_id=None, retrieval
         raise ResponseStreamProtocolError('Missing response output', _field(resource, 'id'))
     return [item for item in output
             if _field(item, 'type') in _CALL_TYPES and not _managed_prefix(item)]
+
+
+def response_mcp_decisions(resource, decisions, *, request, response_id, retrieval_include=None,
+                           mcp_approval_requests=None, tool_history=None):
+    """Pair explicit decisions with the proposals actually reviewed, without I/O.
+
+    Only input belongs in the next request. Retain mcp_approval_requests locally
+    for receipt validation. The application owns authorization and its ledger.
+    """
+    rid = response_id
+    original = _posted(request, rid)
+    if (not _short_text(rid, 1024) or not isinstance(decisions, (list, tuple)) or not 1 <= len(decisions) <= 64
+            or not any(original.get(k) is not None for k in
+                       ('input', 'previous_response_id', 'conversation', 'prompt', 'agent', 'session'))):
+        raise ResponseStreamProtocolError('Expected original request, response ID and MCP decisions', rid)
+    read_response_resource(resource, request=request, response_id=rid, retrieval_include=retrieval_include,
+                           mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+    output = _field(resource, 'output')
+    if _field(resource, 'status') != 'completed' or not isinstance(output, list):
+        raise ResponseStreamProtocolError('Expected completed MCP proposals', rid)
+
+    pending = {}
+    for decision in decisions:
+        if (not isinstance(decision, Mapping) or set(decision) not in
+                ({'proposal', 'approve'}, {'proposal', 'approve', 'reason'})):
+            raise ResponseStreamProtocolError('Invalid MCP decision fields', rid)
+        proposal = dict(_supplied_fields(decision['proposal'], rid, 'reviewed MCP proposal'))
+        key = proposal.get('id')
+        if (set(proposal) != {'type', 'id', 'server_label', 'name', 'arguments'}
+                or not _short_text(key, 1024) or key in pending or type(decision['approve']) is not bool):
+            raise ResponseStreamProtocolError('Invalid or duplicate MCP decision', rid)
+        item = dict(type='mcp_approval_response', approval_request_id=key, approve=decision['approve'])
+        if 'reason' in decision:
+            reason = decision['reason']
+            if reason is not None and reason != '' and not _short_text(reason, 65536):
+                raise ResponseStreamProtocolError('Invalid MCP approval reason', rid)
+            item['reason'] = reason
+        pending[key] = proposal, item
+
+    inputs, reviewed = [], []
+    for current in output:
+        if _field(current, 'type') != 'mcp_approval_request':
+            continue
+        pair = pending.pop(_field(current, 'id'), None)
+        if pair is None:
+            continue
+        proposal, item = pair
+        if proposal != _supplied_fields(current, rid, 'MCP proposal'):
+            raise ResponseStreamProtocolError('Reviewed MCP proposal changed', rid)
+        inputs.append(item)
+        reviewed.append(proposal)
+    if pending:
+        raise ResponseStreamProtocolError('Unknown MCP proposal', rid)
+    _McpApprovals(inputs, reviewed, rid)
+    return dict(input=inputs, mcp_approval_requests=reviewed)
 
 
 def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),
