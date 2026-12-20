@@ -156,6 +156,17 @@ class ChatReleaseTests(unittest.TestCase):
         self.assertFalse((self.root / "final").exists())
         self.read.assert_called_once()
 
+    def test_structured_chat_compares_the_decimal_revision_even_above_2_to_53(self):
+        job = self.job(structured=True)
+        body = lookup.chat_client.with_json_schema(job._first(), lookup._release_schema())
+        for number in ("1.0000000000000002e17", "100000000000000020.0", "100000000000000020"):
+            content = '{"publication_revision":' + number + '}'
+            reply = SimpleNamespace(finish_reason="stop", message=dict(content=content))
+            lookup.chat_client.validate_structured_receipt(body, reply)
+            self.assertTrue(job._matches(content, 100000000000000020))
+            self.assertFalse(job._matches(content, 100000000000000016))
+        self.assertFalse(job._matches('{"publication_revision":true}', 1))
+
     def test_structured_chat_rejects_ambiguous_and_refused_answers(self):
         self.client.structured()
         self.client.interrupt = "answer-first"
@@ -238,6 +249,49 @@ class ChatReleaseTests(unittest.TestCase):
         self.read.assert_called_once()
         self.assertEqual(len(self.client.calls), 2)
         self.assertNotIn(b"fixture", (self.root / "intent").read_bytes())
+
+    def test_chat_identity_rotation_during_either_turn_stops_the_handoff(self):
+        root = self.root
+        for structured in (False, True):
+            for step in ("tool", "read", "answer", "proof"):
+                with self.subTest(structured=structured, step=step):
+                    self.root = root.with_name(f"rotation-{structured}-{step}")
+                    self.client = client = RecordedChat()
+                    if structured:
+                        client.structured()
+                    self.read.reset_mock()
+                    send = client.open
+                    observe = lookup._ChatAnswerHistory.observe
+
+                    def rotate(request, timeout):
+                        response = send(request, timeout)
+                        if len(client.calls) == 1 and step == "tool":
+                            client.api.api_key = "other"
+                        elif len(client.calls) == 2 and step == "answer":
+                            client.api.base = "https://other.invalid/v1"
+                        return response
+
+                    def after_read(intent):
+                        source = self.read(intent)
+                        if step == "read":
+                            client.api.api_key = "other"
+                        return source
+
+                    def after_answer(history, answer, accepted):
+                        observe(history, answer, accepted)
+                        if step == "proof":
+                            client.api.api_key = "other"
+
+                    client.open = rotate
+                    with (patch.object(lookup, "_read_revision", after_read),
+                          patch.object(lookup._ChatAnswerHistory, "observe", after_answer),
+                          self.assertRaisesRegex(ValueError, "identity changed")):
+                        self.job(structured=structured).start(capabilities=self.caps)
+                    self.assertEqual(len(client.calls), 1 if step in ("tool", "read") else 2)
+                    self.assertEqual(self.read.call_count, int(step != "tool"))
+                    self.assertEqual((self.root / "claim").exists(), step != "tool")
+                    self.assertFalse((self.root / "final").exists())
+                    self.assertNotIn(b"other", (self.root / "intent").read_bytes())
 
     def test_wrong_complete_answer_cannot_be_replaced_by_a_correct_lookup(self):
         self.client.wire["answer-first"] = self.client.wire["answer-first"].replace('"792"', '"793"')

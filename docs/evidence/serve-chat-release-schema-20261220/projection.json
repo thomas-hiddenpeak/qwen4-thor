@@ -1,0 +1,27 @@
+{
+  "tool": "data: {\"id\":\"chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30\",\"object\":\"chat.completion.chunk\",\"created\":1797756104,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\",\"content\":\"\"},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30\",\"object\":\"chat.completion.chunk\",\"created\":1797756104,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"call_chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30_0\",\"type\":\"function\",\"function\":{\"name\":\"read_release_record\",\"arguments\":\"{\"}}]},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30\",\"object\":\"chat.completion.chunk\",\"created\":1797756104,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"}\"}}]},\"finish_reason\":null,\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30\",\"object\":\"chat.completion.chunk\",\"created\":1797756104,\"model\":\"qwen3.8-flash-next\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_calls\",\"logprobs\":null}],\"service_tier\":\"default\",\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-auto-d6bbc914fc61d76fe52a461851105f30\",\"object\":\"chat.completion.chunk\",\"created\":1797756104,\"model\":\"qwen3.8-flash-next\",\"service_tier\":\"default\",\"choices\":[],\"usage\":{\"prompt_tokens\":345,\"completion_tokens\":32,\"total_tokens\":377}}\r\n\r\ndata: [DONE]\r\n\r\n",
+  "answer": {
+    "id": "chatcmpl-auto-fa0e7271983be6e6290fd0bc85a51adc",
+    "object": "chat.completion",
+    "created": 1797756108,
+    "model": "qwen3.8-flash-next",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\"publication_revision\": 794}"
+        },
+        "finish_reason": "stop",
+        "logprobs": null
+      }
+    ],
+    "service_tier": "default",
+    "usage": {
+      "prompt_tokens": 312,
+      "completion_tokens": 10,
+      "total_tokens": 322
+    },
+    "metadata": null
+  }
+}

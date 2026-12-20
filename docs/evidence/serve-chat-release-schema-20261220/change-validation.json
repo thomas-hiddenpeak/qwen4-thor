@@ -1,6 +1,6 @@
 {
   "level": 2,
-  "scope": "Synchronous Chat release lookup binds strict JSON and an exact revision across two keyed reads. Private rev794 TLS, two process exits, single source read, two generations and two keyed lookups. Four application versions, 20 ordinary controls. No issued package changed.",
+  "scope": "Structured Chat lookup, live f278f574c and L1 decimal and identity recheck with captured SSE and stored response. Private rev794 TLS, two process exits, single source read, two generations and two keyed lookups. Four application versions, 20 ordinary controls. No issued package changed.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "d97fe7976610228d70e4d901568bdbefd5d164d6a1aabe15b8de72807fcea369",
@@ -16,15 +16,15 @@
     "docs/evidence/serve-chat-answer-proof-20261220/migration.json": "e2f229a3194167a62c6850dc665e280711a44d43ec78d65ace73015dd4158008",
     "docs/evidence/serve-chat-answer-proof-20261220/exercise.py": "3cd8d176e458423805fadc0bbd51ed322f4fedd6b3d75dad6073fffb380c1901",
     "docs/SDK_METHOD_COMPATIBILITY.md": "c6e13528ff75b2bc1de0b3f0b24316bfc1556304f27839dc35b9ba31f0c94ace",
-    "docs/APPLICATION_SERVICE.md": "65ca2660189883180b001e6181bd9afc09f6f0627cd46c5173f936805aa43557",
+    "docs/APPLICATION_SERVICE.md": "2cb84f924282fedb1a912d1585e0c0030d20d58ce8b43c92451b20becbe071c0",
     "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
     "docs/evidence/serve-combined-delivery-20261217/registration/packages.json": "978d92de33ba3a4a04da835d3b425b68a8b6bf53b92f5d356309ca7178f88d00",
     "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
     "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
     "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
     "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
-    "tools/examples/response_project_receipt.py": "1cca3fd07b1f5e9b5eb3c5102b48455f73daeecca98da38341e85ebe9131b86b",
-    "tools/examples/test_response_project_receipt.py": "0be5c069f20b8b493df24280cbfd79819d63298d615d080f308afc8cd7f7735d",
+    "tools/examples/response_project_receipt.py": "1f7e332ccaef8d1f15e6dcb9f4dcc2f9cb33994a6acdf7fc9bdc89050f0eb219",
+    "tools/examples/test_response_project_receipt.py": "437323eb97625775492beba007e9f016a611058bbf3c390ecba920924335d2db",
     "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
     "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
     "tools/serve_realtime/ingress_fixture.py": "4e0e3208b5ccab7c8764b5e2b26142dcd640fb1dff2d8b43d6c6a90a34f73835",
@@ -38,15 +38,18 @@
     "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e"
   },
   "artifacts": {
-    "docs/evidence/serve-chat-release-schema-20261220/README.md": "52518e200d0226c5b407ea28808944d397d02a5ceb7b86516399bca51cb58048",
+    "docs/evidence/serve-chat-release-schema-20261220/README.md": "9afe955aad80fcd9d1b3e64d54f9c70f6decc60cc4ad58b974e58bfdcc359eb3",
     "docs/evidence/serve-chat-release-schema-20261220/action.py": "8ebb751ba2c744dea43b0b4692fe50d8f3e092b1ef78c0f239e8a585a34b6b5f",
     "docs/evidence/serve-chat-release-schema-20261220/lease.json": "93da0bbb9a52c68b74c8fc4a6e3f8b60bc5902626f25f475375a98008f6c09ba",
     "docs/evidence/serve-chat-release-schema-20261220/migrate.py": "19080306f9d8eef62700a5d0019280d63e7643e15d8e2fb82e8d49bade8bdf58",
-    "docs/evidence/serve-chat-release-schema-20261220/migration.json": "11059d5aa6f7511dad105534bce6ad436b7faa16986e6374703a6ad1dd4a1b50",
+    "docs/evidence/serve-chat-release-schema-20261220/migration.json": "9c8c877fabd62f66d358518b4a8f5dc1221ea17a6b407a9b808e3ec4370eabb9",
     "docs/evidence/serve-chat-release-schema-20261220/observation.json.gz": "13329f584bd00c4401ac6db5c8de3b695c4cbee8ade347257e245f182301a9d8",
     "docs/evidence/serve-chat-release-schema-20261220/prepare.sh": "9561592285fec387b618d90b8ba455353b40afb8a1b5f92d0115ebf250be3db0",
-    "docs/evidence/serve-chat-release-schema-20261220/tests.log": "beea5a61cc18d99748a144de88dfa6ff91ca478451b767700af21255115f72bd",
-    "docs/evidence/serve-chat-release-schema-20261220/verify.py": "9a226b5e32e895f2ed741e1df71c9556dac8fb61153c8fa5eac7b7b7a7eae334"
+    "docs/evidence/serve-chat-release-schema-20261220/projection.json": "d1314219cf5d129b2902c80164fc67f9ccc791e9384575a52bcd5b76295c6c49",
+    "docs/evidence/serve-chat-release-schema-20261220/replay.py": "cf57744c1e40a7d217938f2b42c73ce7cb0232ad12abc210f19b4470713b48e8",
+    "docs/evidence/serve-chat-release-schema-20261220/review.json": "5e9a46a9e2f144ff67910c2b11395c33be6f733dc9023d95251230cad5381eb5",
+    "docs/evidence/serve-chat-release-schema-20261220/tests.log": "52518568731e60f5e1ac963368dbdc7c73d9358d750d777c134068797556a28d",
+    "docs/evidence/serve-chat-release-schema-20261220/verify.py": "373a98ea59e3d6661124f9e1394607a05a0562ec1422485388d34a13bed4de31"
   },
   "verify": "docs/evidence/serve-chat-release-schema-20261220/verify.py",
   "device": {

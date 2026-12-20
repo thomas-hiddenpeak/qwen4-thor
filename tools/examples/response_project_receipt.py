@@ -6,6 +6,7 @@ client with the saved body and key. Never dispatch unverified stream deltas.
 """
 import asyncio
 from contextlib import closing
+from copy import copy
 import hashlib
 import inspect
 import json
@@ -813,13 +814,31 @@ class ChatReleaseLookup:
         self.tool = _release_tool(model, record, sha256)
         self.model = model
 
-    def _scope(self):
+    def _scope(self, api=None):
         # An API key rotation requires explicit reconciliation. Persist only
         # the digest, never the authorization value.
-        binding = [str(self.root), self.api.base, self.tenant, self.api.api_key, self.model, self.source]
+        if api is None:
+            api = self.api
+        binding = [str(self.root), api.base, self.tenant, api.api_key, self.model, self.source]
         if self._structured:
             binding.append("answer=json_schema")
         return store.digest(binding)
+
+    def _check_identity(self, intent):
+        if intent["scope"] != self._scope():
+            raise ValueError("Chat lookup identity changed")
+
+    def _request(self, intent, *, create, **options):
+        # Snapshot the ChatClient endpoint and key before checking them. A
+        # rotation during the request must not redirect the next request or
+        # allow a different caller to claim a result.
+        client = copy(self.api)
+        if intent["scope"] != self._scope(client):
+            raise ValueError("Chat lookup identity changed")
+        send = client.create_stored_completion if create else client.recover_stored_completion
+        answer = send(**options)
+        self._check_identity(intent)
+        return answer
 
     def _check_format(self, capabilities):
         if not self._structured:
@@ -905,11 +924,12 @@ class ChatReleaseLookup:
                         if (not history.accepted or history.rid != rid
                                 or history.digest.hex() != receipt.get("history")):
                             raise UnresolvedRead("unrelated final Chat answer history")
+                    self._check_identity(intent)
                     return expected
                 if version != "chat-release-v3" and not history.exists():
                     # No complete answer was recorded by the legacy reader.
                     history.create()
-                send = self.api.recover_stored_completion
+                create_answer = False
             else:
                 if any(os.path.lexists(p) for p in (result, final, root / "answer-history",
                                                    root / "answer-tip", root / "answer-tip.next")):
@@ -917,7 +937,6 @@ class ChatReleaseLookup:
                 # A fresh answer may still need to be created. Existing
                 # results and local proofs require no new generation.
                 self._check_format(capabilities)
-                first = self.api.create_stored_completion if start else self.api.recover_stored_completion
                 options = {}
                 if version != "chat-release-v1":
                     events = _ChatEvents(root, intent)
@@ -928,7 +947,7 @@ class ChatReleaseLookup:
                             raise UnresolvedRead("another process already received this Chat")
                         events.continue_from(received, intent["call"]["body"])
                         options["received_sse"] = received
-                turn = first(capabilities=capabilities, **intent["call"], **options)
+                turn = self._request(intent, create=start, capabilities=capabilities, **intent["call"], **options)
                 binding = self._claim(intent, turn)
                 _save(claim, binding)
                 source = _read_revision(intent)
@@ -937,9 +956,10 @@ class ChatReleaseLookup:
                 history = _ChatAnswerHistory(root, saved)
                 history.create()
                 _save(result, saved)
-                send = self.api.create_stored_completion
+                create_answer = True
             history.restore()
-            answer = send(saved["body"], key=intent["answer_key"], capabilities=capabilities)
+            answer = self._request(intent, create=create_answer, body=saved["body"],
+                                   key=intent["answer_key"], capabilities=capabilities)
             revision = saved["source"]["publication_revision"]
             refused = answer.message.get("refusal") is not None
             accepted = (answer.id != binding["completion_id"] and answer.finish_reason == "stop"
@@ -950,6 +970,7 @@ class ChatReleaseLookup:
             if not accepted:
                 raise ValueError("answer does not match the pinned publication")
             proof = self._proof(answer.id, binding, saved["source"])
+            self._check_identity(intent)
             _save(final, dict(result=store.digest(saved), answer=proof, history=history.digest.hex()))
             return proof
 
@@ -973,8 +994,9 @@ class ChatReleaseLookup:
         if not isinstance(content, str):
             return False
         parsed = chat_client.load_json(content, exact_numbers=True)
-        return (isinstance(parsed, dict) and type(parsed.get("publication_revision")) is not bool
-                and parsed == {"publication_revision": revision})
+        # A float can round-trip its JSON spelling yet compare equal to a
+        # different integer in Python. Compare the decimal values on the wire.
+        return chat_client.same_json_value(parsed, {"publication_revision": revision})
 
     def _followup(self, body, turn, call_id, source):
         value = json.dumps(dict(publication_revision=source["publication_revision"]))

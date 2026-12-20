@@ -1,0 +1,126 @@
+{
+  "live_commit": "f278f574c7666f236380b2bdbe014b3e53f87e97",
+  "live": "1cca3fd07b1f5e9b5eb3c5102b48455f73daeecca98da38341e85ebe9131b86b",
+  "checked": "1f7e332ccaef8d1f15e6dcb9f4dcc2f9cb33994a6acdf7fc9bdc89050f0eb219",
+  "edits": [
+    {
+      "line": 9,
+      "original": [],
+      "added": [
+        "from copy import copy\n"
+      ]
+    },
+    {
+      "line": 817,
+      "original": [
+        "    def _scope(self):\n"
+      ],
+      "added": [
+        "    def _scope(self, api=None):\n"
+      ]
+    },
+    {
+      "line": 820,
+      "original": [
+        "        binding = [str(self.root), self.api.base, self.tenant, self.api.api_key, self.model, self.source]\n"
+      ],
+      "added": [
+        "        if api is None:\n",
+        "            api = self.api\n",
+        "        binding = [str(self.root), api.base, self.tenant, api.api_key, self.model, self.source]\n"
+      ]
+    },
+    {
+      "line": 826,
+      "original": [],
+      "added": [
+        "\n",
+        "    def _check_identity(self, intent):\n",
+        "        if intent[\"scope\"] != self._scope():\n",
+        "            raise ValueError(\"Chat lookup identity changed\")\n",
+        "\n",
+        "    def _request(self, intent, *, create, **options):\n",
+        "        # Snapshot the ChatClient endpoint and key before checking them. A\n",
+        "        # rotation during the request must not redirect the next request or\n",
+        "        # allow a different caller to claim a result.\n",
+        "        client = copy(self.api)\n",
+        "        if intent[\"scope\"] != self._scope(client):\n",
+        "            raise ValueError(\"Chat lookup identity changed\")\n",
+        "        send = client.create_stored_completion if create else client.recover_stored_completion\n",
+        "        answer = send(**options)\n",
+        "        self._check_identity(intent)\n",
+        "        return answer\n"
+      ]
+    },
+    {
+      "line": 927,
+      "original": [],
+      "added": [
+        "                    self._check_identity(intent)\n"
+      ]
+    },
+    {
+      "line": 932,
+      "original": [
+        "                send = self.api.recover_stored_completion\n"
+      ],
+      "added": [
+        "                create_answer = False\n"
+      ]
+    },
+    {
+      "line": 940,
+      "original": [
+        "                first = self.api.create_stored_completion if start else self.api.recover_stored_completion\n"
+      ],
+      "added": []
+    },
+    {
+      "line": 950,
+      "original": [
+        "                turn = first(capabilities=capabilities, **intent[\"call\"], **options)\n"
+      ],
+      "added": [
+        "                turn = self._request(intent, create=start, capabilities=capabilities, **intent[\"call\"], **options)\n"
+      ]
+    },
+    {
+      "line": 959,
+      "original": [
+        "                send = self.api.create_stored_completion\n"
+      ],
+      "added": [
+        "                create_answer = True\n"
+      ]
+    },
+    {
+      "line": 961,
+      "original": [
+        "            answer = send(saved[\"body\"], key=intent[\"answer_key\"], capabilities=capabilities)\n"
+      ],
+      "added": [
+        "            answer = self._request(intent, create=create_answer, body=saved[\"body\"],\n",
+        "                                   key=intent[\"answer_key\"], capabilities=capabilities)\n"
+      ]
+    },
+    {
+      "line": 973,
+      "original": [],
+      "added": [
+        "            self._check_identity(intent)\n"
+      ]
+    },
+    {
+      "line": 997,
+      "original": [
+        "        return (isinstance(parsed, dict) and type(parsed.get(\"publication_revision\")) is not bool\n",
+        "                and parsed == {\"publication_revision\": revision})\n"
+      ],
+      "added": [
+        "        # A float can round-trip its JSON spelling yet compare equal to a\n",
+        "        # different integer in Python. Compare the decimal values on the wire.\n",
+        "        return chat_client.same_json_value(parsed, {\"publication_revision\": revision})\n"
+      ]
+    }
+  ]
+}

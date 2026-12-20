@@ -8,6 +8,7 @@ test_wrong_driver_fails_before_creating_an_intent (test_response_project_receipt
 test_answer_lookup_checks_even_an_empty_refusal (test_response_project_receipt.ChatReleaseTests.test_answer_lookup_checks_even_an_empty_refusal) ... ok
 test_broken_history_stops_before_chat_lookup (test_response_project_receipt.ChatReleaseTests.test_broken_history_stops_before_chat_lookup) ... ok
 test_capture_limit_and_short_write_fail_before_read (test_response_project_receipt.ChatReleaseTests.test_capture_limit_and_short_write_fail_before_read) ... ok
+test_chat_identity_rotation_during_either_turn_stops_the_handoff (test_response_project_receipt.ChatReleaseTests.test_chat_identity_rotation_during_either_turn_stops_the_handoff) ... ok
 test_check_local_proof_against_claim_source_and_first_answer (test_response_project_receipt.ChatReleaseTests.test_check_local_proof_against_claim_source_and_first_answer) ... ok
 test_claim_without_result_requires_inspection (test_response_project_receipt.ChatReleaseTests.test_claim_without_result_requires_inspection) ... ok
 test_exit_after_answer_sync_keeps_identity_before_final (test_response_project_receipt.ChatReleaseTests.test_exit_after_answer_sync_keeps_identity_before_final) ... ok
@@ -23,6 +24,7 @@ test_pending_history_commit_is_finished_before_lookup (test_response_project_rec
 test_reject_changed_endpoint_tenant_key_or_record (test_response_project_receipt.ChatReleaseTests.test_reject_changed_endpoint_tenant_key_or_record) ... ok
 test_repeated_interruptions_pin_longer_replays_only (test_response_project_receipt.ChatReleaseTests.test_repeated_interruptions_pin_longer_replays_only) ... ok
 test_structured_chat_changed_revision_cannot_be_replaced_by_recovery (test_response_project_receipt.ChatReleaseTests.test_structured_chat_changed_revision_cannot_be_replaced_by_recovery) ... ok
+test_structured_chat_compares_the_decimal_revision_even_above_2_to_53 (test_response_project_receipt.ChatReleaseTests.test_structured_chat_compares_the_decimal_revision_even_above_2_to_53) ... ok
 test_structured_chat_preflight_never_starts_an_unusable_or_plain_job (test_response_project_receipt.ChatReleaseTests.test_structured_chat_preflight_never_starts_an_unusable_or_plain_job) ... ok
 test_structured_chat_preserves_format_across_lost_replies_and_local_reopen (test_response_project_receipt.ChatReleaseTests.test_structured_chat_preserves_format_across_lost_replies_and_local_reopen) ... ok
 test_structured_chat_rejects_ambiguous_and_refused_answers (test_response_project_receipt.ChatReleaseTests.test_structured_chat_rejects_ambiguous_and_refused_answers) ... ok
@@ -80,6 +82,6 @@ test_wrong_answer_then_changed_parent_never_commit (test_response_project_receip
 test_wrong_structured_revision_cannot_be_corrected_by_changing_history (test_response_project_receipt.ResponsesRecoveryTests.test_wrong_structured_revision_cannot_be_corrected_by_changing_history) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.546s
+Ran 82 tests in 1.796s
 
 OK

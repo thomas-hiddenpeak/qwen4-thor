@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+import runpy
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +32,20 @@ def check(result):
     for name, expected in pins['files'].items():
         assert digest(ROOT/name) == expected
     assert len(pins['files']) == 8 and r['reader'] == pins['files']['tools/serve_responses/stream_client.py']
-    assert r['program'] == digest(ROOT/'tools/examples/response_project_receipt.py')
+    # Reconstruct the actual application that ran on Thor from the local
+    # changes made after independent review. No Git history is needed.
+    edits = load(HERE/'review.json')
+    assert edits['live_commit'] == 'f278f574c7666f236380b2bdbe014b3e53f87e97'
+    path = ROOT/'tools/examples/response_project_receipt.py'
+    assert digest(path) == edits['checked']
+    lines = path.read_text().splitlines(keepends=True)
+    assert [x['line'] for x in edits['edits']] == [9, 817, 820, 826, 927, 932, 940, 950, 959, 961, 973, 997]
+    for change in reversed(edits['edits']):
+        start = change['line']-1
+        end = start+len(change['added'])
+        assert lines[start:end] == change['added']
+        lines[start:end] = change['original']
+    assert sha256(''.join(lines).encode()).hexdigest() == r['program'] == edits['live']
     registered = load(ISSUE/'issued.json')['publication']
     package = load(ISSUE/'registration/packages.json')['primary']
     assert r['revision'] == registered['publication_revision'] == 794
@@ -108,14 +122,15 @@ def migrations():
         assert len(entry['rows']) == 5
         assert all(row['reads'] == 1 and row['retained'] for row in entry['rows'])
     log = (HERE/'tests.log').read_text()
-    assert log.count(' ... ok\n') == 80 and re.search(r'Ran 80 tests in .*\n\nOK\s*$', log)
-    assert sum(line.startswith('test_structured_chat_') for line in log.splitlines()) == 4
+    assert log.count(' ... ok\n') == 82 and re.search(r'Ran 82 tests in .*\n\nOK\s*$', log)
+    assert sum(line.startswith('test_structured_chat_') for line in log.splitlines()) == 5
 
 
 if __name__ == '__main__':
     data = json.loads(gzip.decompress((HERE/'observation.json.gz').read_bytes()))
     check(data)
     migrations()
+    runpy.run_path(str(HERE/'replay.py'), run_name='__main__')
     for path, value in [
         (('result', 'history'), '0'*64),
         (('result', 'actions', 0, 'rows', 2, 'format', 'json_schema', 'strict'), False),
@@ -137,4 +152,4 @@ if __name__ == '__main__':
         except AssertionError:
             continue
         raise AssertionError(path)
-    print('Structured Chat rev794, one read, two generations, two lookups, local reopen, 20 migrations, 80 tests')
+    print('Structured Chat rev794, one read, two generations, two lookups, local reopen, 20 migrations, 82 tests')
