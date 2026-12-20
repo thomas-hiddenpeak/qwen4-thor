@@ -2,7 +2,7 @@
 
 [#1083](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1083) · A01、A07、A12 · L1 · [使用与回退](../../SDK_METHOD_COMPATIBILITY.md#恢复时核对用量和设置)
 
-[当前独立包](readback.json) `c766b03be144da71c520c6b2a0eda8a1631e5a0a35e09f7c7c17a8c5513c405c`
+[当前独立包](readback.json) `fe9e334dc03122d6c946013a5aaf26773cc1a2c91d6ebe634cec067d895bf22a`
 与[回退包](../serve-tool-followup-recovery-20261221/README.md) `a2a20fc08f50e839c411ba9e78be6e0bcbcd3eaa6b333a451d1d10faa16682f1` 各八文件。
 只改 Python 与 Node 的 Responses 读取器。退回前一版或 rev794 随包版时，先按原文核对设置、标志、时间戳和计数。
 保留操作键、原请求、响应 ID 和确认位置，避免误确认后继续派发或覆盖游标。
@@ -37,8 +37,17 @@
 保留在 SDK 模型的扩展字段中。只在检查该扩展字段时按等值整数计算，保留响应本身，原始计数仍按十进制核对。
 首次准备时工作区未展开前一版的摘要目录，补齐路径后重新取包并核对。
 
+## 独立评审补验
+
+[#1084 首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1084#pullrequestreview-6431906409)
+发现精简进度快照省略 `object`、`created_at` 和 `output` 后绕过检查，另有原生审核用量的独立四个字段需要核对。
+现在由读取入口区分 Responses 和其他写入回执。按实际出现的字段核对，保留审核与业务用量的独立合计及最多两次审核的上限。
+[新增对照](review.py)采用[首审版](pre.json)与最终版，各 1,650 次，另查 330 次没有原文回调的 Node 读取。
+[结果](review.json.gz)中 530 次正确接受、1,120 次正确拒绝，修正 188 次误接受（含 52 次错误确认终态）与 320 次误拒。
+两条审核报告用构造的忙碌错误及零用量模拟，覆盖四个计数的等值、下溢和类型替换。
+
 在仓库根目录运行 `python3 -IB docs/evidence/serve-response-envelope-values-20261221/verify.py`
 [离线复核](verify.py)。[变更回执](change-validation.json)绑定来源、读取器、测试及采集记录。
-重新采集要将已验两包解开到独立工作目录下的 `old` 和 `new`，依次传入 SDK 路径表和该工作目录。
+重新采集要将回退包、首审包、最终包解开到独立工作目录下的 `old`、`pre` 和 `new`，依次传入 SDK 路径表和该工作目录。
 路径表按脚本的版本名指向 Python 解释器或 Node 包。检查仅适用于恢复入口可读取原文的场景。
 没有实网、模型、设备切换或性能测量。反例数量不代表线上发生率。

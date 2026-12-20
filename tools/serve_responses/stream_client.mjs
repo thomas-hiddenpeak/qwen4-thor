@@ -5068,7 +5068,7 @@ function recoveryOptions(client, signal, responseId) {
 // Application envelope limit, independent of the embedded tool/schema budget.
 const recoveryEventBytes = 96 << 20;
 
-function checkWireNumbers(response, item, invalid, lossy) {
+function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
   // Check declarations, search arguments and attributes before the SDK
   // rounds them. Scores, logprobs and result strings keep their own rules.
   let numbers = false;
@@ -5132,8 +5132,8 @@ function checkWireNumbers(response, item, invalid, lossy) {
     if (exact && exact.compare(new DecimalToken(String(n), invalid)) &&
         exact.compare(nativeDouble(n))) invalid();
   }
-  if (response && (response.object === 'response' ||
-      (Object.hasOwn(response, 'status') && Object.hasOwn(response, 'output')))) {
+  // Progress snapshots can omit both object and output.
+  if (response && !writeReceipt) {
     for (const key of ['background', 'store']) {
       if (Object.hasOwn(response, key) && typeof response[key] !== 'boolean') invalid();
     }
@@ -5147,6 +5147,9 @@ function checkWireNumbers(response, item, invalid, lossy) {
     for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(usage, key);
     for (const key of ['cached_tokens', 'cache_write_tokens']) count(usage?.input_tokens_details, key);
     count(usage?.output_tokens_details, 'reasoning_tokens');
+    const cost = response.q4t_moderation_usage;
+    for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(cost, key);
+    count(cost, 'model_steps', 0, 2);
   }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
@@ -5306,7 +5309,8 @@ function checkWebDimensions(data, tokens, invalid) {
 
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
-async function checkedRecoveryReply(request, responseId, consume = null, {compact = false, signal} = {}) {
+async function checkedRecoveryReply(request, responseId, consume = null,
+                                    {compact = false, signal, writeReceipt = false} = {}) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
   if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
@@ -5393,11 +5397,11 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     checkWebDimensions(data, dimensions, invalid);
     if (!compact) {
       const reject = () => { throw invalid; };
-      if (checkWireNumbers(data, null, reject, lossy) && missingSource) {
+      if (checkWireNumbers(data, null, reject, lossy, writeReceipt) && missingSource) {
         // Older revivers omit context.source. Reparse only when a number
         // actually appeared in a checked part of the response or receipt.
         checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes),
-          null, reject);
+          null, reject, undefined, writeReceipt);
       }
     }
     // The official SDK eagerly builds output_text. Check the rows it will
@@ -6789,7 +6793,7 @@ export async function recoverStoredWrite(client, target, request,
   const reply = await checkedRecoveryReply(lookup.post(path, {
     headers: { 'Idempotency-Key': key }, ...recoveryOptions(lookup, signal),
     body: { ...checks.original, q4t_replay_only: true },
-  }));
+  }), undefined, null, {writeReceipt:true});
   return writeReceipt(reply, checks);
 }
 

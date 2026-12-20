@@ -3,7 +3,7 @@
   "scope": "Check Responses numbers, flags, and token accounting before SDK conversion during recovery in six offline SDK versions.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "05313f3a9eba6bf1c07d071f7ec1af03d8d2f773f141333f07f1b66484f83b8c",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "1bf2caf2dfd01e15eb03d3a1e30565d044bedda4f6f69e971544168b4f6c5af8",
     "docs/evidence/serve-response-control-targets-20261218/cases.py": "c8a58ef2463a1882ada79a40a2c26e89708619ac2305b3ff1b831fc3f12be55d",
     "docs/evidence/serve-response-wire-20261220/cases.py": "7ce5ae7bbda4dde7aac09ad7fb6a0257ba8e26f26c5af392420a8a5cdab104ef",
     "docs/evidence/serve-responses-creation-receipt-20261217/change-validation.json": "8de8d3673266cc103bbc73d3d03bbafc4d355c72449d0461f81db2b61a6ba2e3",
@@ -26,19 +26,22 @@
     "tools/serve_responses/README.md": "193001f983eeb683106daeb245e5f5253c1856a22caea043827c629a8780ba71",
     "tools/serve_responses/receipt_shapes.py": "c9b8a55c1a714679918a07ce1210840922856e7693cb793a136ef29ecfde7375",
     "tools/serve_responses/stream_client.d.mts": "5548ef54493756bfad628655ca3429c2085e38256b605bfa453d504b526545da",
-    "tools/serve_responses/stream_client.mjs": "e818b1c716efb03ec69968f623567d34a58ba183006b709d2f330349aaadcef7",
-    "tools/serve_responses/stream_client.py": "5cb89e05ca61e6b1d38a3e7637f2cda18ee56ff7b12f8efb3f36284f92dfbcdd",
-    "tools/serve_responses/test_stream_client.mjs": "0c9cc9ba4e46828d423502e882eea87f1f0d304e814a5b473eeb52e1383c69f3",
-    "tools/serve_responses/test_stream_client.py": "42282e51a8232809328153acf869db4622e255851b4b91b05adff5b6edf162c9"
+    "tools/serve_responses/stream_client.mjs": "a293eb7ddf537f6c1c52a0d8ef435ceb332bd0378709323f1635f3b82ffd56bc",
+    "tools/serve_responses/stream_client.py": "909141584a53012277784189e4b5c1a588576bd519b4dd6ac69c95adcfc48b84",
+    "tools/serve_responses/test_stream_client.mjs": "de4f429da967fcc2801584a20935aefa9111a03d8bbe8e8f5aa9af0421ae6660",
+    "tools/serve_responses/test_stream_client.py": "0df99e950c013c02d5f52f049e23a2a951230d08db0a1a9776d70b0a2eb70d25"
   },
   "artifacts": {
-    "docs/evidence/serve-response-envelope-values-20261221/README.md": "79969aee92ead397c27fd7921723414317578a5abcdb229b89d2c09bb09aaa7c",
+    "docs/evidence/serve-response-envelope-values-20261221/README.md": "30b2a4d6a63cdeaebe80776ab0649158b044c2c9076328ceb6b1fc2a35cf22af",
     "docs/evidence/serve-response-envelope-values-20261221/cases.py": "979b742459c7dfbdd85158ab5ab4ebeb4c85f082de74fdaddc844a53b73c44ec",
     "docs/evidence/serve-response-envelope-values-20261221/first.json": "58238e435502bfcb3e5dcd54da08c7c015f533d8457073ccaa382606d1df8cfe",
     "docs/evidence/serve-response-envelope-values-20261221/first.json.gz": "790e7d9793251ba41ec2a6469b5486e5894d413490aa8c186350f0370ccc702a",
-    "docs/evidence/serve-response-envelope-values-20261221/observed.json.gz": "e41c7d83a78f75ccd6aaf5de9233e29d8ac15465fb8c3026efb84c41eae5ed6f",
-    "docs/evidence/serve-response-envelope-values-20261221/readback.json": "340877e43c0fbd73a8c00432ddf162545b25e14f2e0fc7a135b00c9e9e7db195",
-    "docs/evidence/serve-response-envelope-values-20261221/verify.py": "d842dce10487416396cfbfc5551e0c3694801d3e66a94b1a7e94fd07eab1b236"
+    "docs/evidence/serve-response-envelope-values-20261221/observed.json.gz": "4807f0d714e157e0579a5bf667602c31883d6fbbafb5970abae4934675e6a2b7",
+    "docs/evidence/serve-response-envelope-values-20261221/pre.json": "340877e43c0fbd73a8c00432ddf162545b25e14f2e0fc7a135b00c9e9e7db195",
+    "docs/evidence/serve-response-envelope-values-20261221/readback.json": "156871990d96bc6b974b7bb12d2563487788a46d2207d55c446bf999d67b7d6e",
+    "docs/evidence/serve-response-envelope-values-20261221/review.json.gz": "d28c3e338b27871a483829514828d3a5f8c1bfdee35ce9ffe10f90c58a98c346",
+    "docs/evidence/serve-response-envelope-values-20261221/review.py": "8b6185ced10d65067c3780b639ec882c7e5919727fe3c54a0302e1ce8875a00c",
+    "docs/evidence/serve-response-envelope-values-20261221/verify.py": "b4f7ad573c96f0b9f6cd2878bb1c48f4bd53adf12f6c51a35820c3f5ba97e7b2"
   },
   "verify": "docs/evidence/serve-response-envelope-values-20261221/verify.py"
 }

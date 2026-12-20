@@ -248,11 +248,8 @@ def _check_search_attributes(item, rid):
 
 
 def _check_wire_settings(resource, rid):
-    # Check only Responses envelopes. Other recovery targets and arbitrary
-    # JSON in metadata, schemas and tool results have their own contracts.
-    if not isinstance(resource, dict) or not (
-            resource.get('object') == 'response' or ('status' in resource and 'output' in resource)):
-        return
+    # Called only on a Responses resource, including sparse progress
+    # snapshots. The event can omit both object and output.
     invalid = ResponseStreamProtocolError('Invalid recovery response settings or usage', rid)
 
     def count(row, name, lower=0, upper=2**53 - 1):
@@ -293,9 +290,14 @@ def _check_wire_settings(resource, rid):
         for key in ('cached_tokens', 'cache_write_tokens'):
             count(usage.get('input_tokens_details'), key)
         count(usage.get('output_tokens_details'), 'reasoning_tokens')
+    cost = resource.get('q4t_moderation_usage')
+    if isinstance(cost, dict):
+        for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+            count(cost, key)
+        count(cost, 'model_steps', 0, 2)
 
 
-def _check_wire_declarations(resource, rid, item=None):
+def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
     # such as scores, probabilities or the contents of result strings.
@@ -345,7 +347,8 @@ def _check_wire_declarations(resource, rid, item=None):
 
     try:
         if isinstance(resource, dict):
-            _check_wire_settings(resource, rid)
+            if not write_receipt:
+                _check_wire_settings(resource, rid)
             declarations(resource.get('tools'))
             flags(resource, 'parallel_tool_calls')
             limit = resource.get('max_tool_calls')
@@ -805,8 +808,9 @@ def _check_usage(resource, response_id):
         # Python SDK 2.x leaves this extension untyped. A wire integer
         # such as 0.0 remains a float in model_extra. Never cast strings,
         # booleans or fractions, or change the caller's resource.
-        if (type(written) is float and written.is_integer() and not isinstance(details, Mapping)
-                and 'cache_write_tokens' in (getattr(details, 'model_extra', None) or {})):
+        extra = None if isinstance(details, Mapping) else getattr(details, 'model_extra', None)
+        if (type(written) is float and written.is_integer()
+                and isinstance(extra, Mapping) and 'cache_write_tokens' in extra):
             written = int(written)
         if not _valid_sequence(written) or written > inputs - cached:
             raise ResponseStreamProtocolError('Invalid response cache writes', response_id)
@@ -878,6 +882,10 @@ def _review(resource, policy, response_id, saw_output=False):
             or not all(_valid_report(r) for r in reports.values())):
         raise ResponseStreamProtocolError('Invalid moderation reports', response_id)
     models = [r['model'] for r in reports.values() if r['type'] == 'moderation_result']
+    # Like cache_write_tokens, this extension has no SDK integer model.
+    # Work on a private copy after the wire check, without casting flags.
+    if isinstance(cost, Mapping) and len(cost) == 4:
+        cost = {k: int(v) if type(v) is float and v.is_integer() else v for k, v in cost.items()}
     if (len(set(models)) > 1 or not isinstance(cost, Mapping)
             or set(cost) != {'input_tokens', 'output_tokens', 'total_tokens', 'model_steps'}
             or not all(_valid_sequence(n) for n in cost.values())
@@ -6159,7 +6167,7 @@ def _check_web_dimensions(page, invalid):
                         raise invalid
 
 
-def _checked_recovery_json(response, rid, searches=None):
+def _checked_recovery_json(response, rid, searches=None, *, write_receipt=False):
     # Inspect the bytes before the SDK collapses repeated members. Parse
     # through the SDK afterwards to retain resource types and request IDs.
     invalid = ResponseStreamProtocolError('Invalid recovery JSON response', rid)
@@ -6185,7 +6193,7 @@ def _checked_recovery_json(response, rid, searches=None):
             _check_web_dimensions(checked, invalid)
     except (ValueError, RecursionError, InvalidOperation, OverflowError):
         raise invalid from None
-    _check_wire_declarations(checked, rid)
+    _check_wire_declarations(checked, rid, write_receipt=write_receipt)
     _check_wire_searches(checked, rid, searches)
     # The SDK compares the media token literally when cast_to is object.
     # Normalize only for parsing, leaving the original response intact.
@@ -6199,11 +6207,11 @@ def _checked_recovery_json(response, rid, searches=None):
         wire.headers['content-type'] = media
 
 
-async def _await_recovery_json(request, rid, searches):
-    return _checked_recovery_json(await request, rid, searches)
+async def _await_recovery_json(request, rid, searches, write_receipt):
+    return _checked_recovery_json(await request, rid, searches, write_receipt=write_receipt)
 
 
-def _recovery_client(client, response_id=None, *, check_json=False, searches=None):
+def _recovery_client(client, response_id=None, *, check_json=False, searches=None, write_receipt=False):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
     lookup = client.with_options(max_retries=0)
@@ -6242,8 +6250,8 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
         options.headers = values
         result = request(cast_to, options, *args, **kwargs)
         if isawaitable(result):
-            return _await_recovery_json(result, response_id, searches)
-        return _checked_recovery_json(result, response_id, searches)
+            return _await_recovery_json(result, response_id, searches, write_receipt)
+        return _checked_recovery_json(result, response_id, searches, write_receipt=write_receipt)
 
     lookup.request = send_once
     return lookup
@@ -7550,7 +7558,7 @@ def recover_stored_write(client, target, request, *, key, capabilities,
                          stored_tool_items=None, stored_message_items=None):
     """Keep the exact /v1 target. Bind saved tool and message entries locally."""
     options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items, stored_message_items)
-    reply = _recovery_client(client, check_json=True).post(target[3:], **options)
+    reply = _recovery_client(client, check_json=True, write_receipt=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
@@ -7558,7 +7566,7 @@ async def recover_stored_write_async(client, target, request, *, key, capabiliti
                                      stored_tool_items=None, stored_message_items=None):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
     options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items, stored_message_items)
-    reply = await _recovery_client(client, check_json=True).post(target[3:], **options)
+    reply = await _recovery_client(client, check_json=True, write_receipt=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 

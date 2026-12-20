@@ -27,11 +27,12 @@ def receipts():
     return dict(old=old, new=new)
 
 
-def collect(sdk, work, rows):
+def collect(sdk, work, rows, *, packages=None, prior='old'):
+    packages = packages or receipts()
     sample = json.dumps(rows).encode()
     def test(key):
         branch, version, legacy = key
-        root = work/branch
+        root = work/(branch if branch=='new' else prior)
         cmd = ([sdk[version], '-IB', DRIVERS/'read.py', root] if version.startswith('python-')
                else ['node', DRIVERS/'read.mjs', root, sdk[version]])
         if legacy:
@@ -39,7 +40,8 @@ def collect(sdk, work, rows):
         return json.loads(subprocess.check_output(cmd, input=sample, timeout=90))
 
     result = {}
-    for label, pack in receipts().items():
+    for label, pack in packages.items():
+        label = label if label=='new' else prior
         for file, expected in pack['files'].items():
             assert sha256((work/label/file).read_bytes()).hexdigest() == expected
             if label == 'new':
@@ -71,11 +73,10 @@ def request(case, version):
     return [method, path + ('?' + '&'.join(args) if args else ''), key, body]
 
 
-def verify(receipt, rows):
-    assert receipt['archives'] == {k:v['final_archive_sha256'] for k,v in receipts().items()}
+def audit(receipt, rows, packages):
+    assert receipt['archives'] == {k:v['final_archive_sha256'] for k,v in packages.items()}
     assert receipt['legacy'] == {k:v for k,v in receipt['new'].items() if k.startswith('node-')}
     counts = Counter()
-    assert len(rows['rows']) == 486
     for version in VERSIONS:
         before, after = (receipt[branch][version] for branch in ('old','new'))
         assert before['version'] == after['version'] == version.split('-')[1]
@@ -101,6 +102,12 @@ def verify(receipt, rows):
                         counts['old_false_terminal'] += 1
                 else:
                     assert new[2:] == [None,None]
+    return counts
+
+
+def verify(receipt, rows):
+    assert len(rows['rows']) == 486
+    counts = audit(receipt,rows,receipts())
     assert counts == dict(accepted=1200,rejected=3660,old_false_accept=2894,
                           old_false_reject=40,old_false_terminal=586)
     # The 2.x model treats cache_write_tokens as a custom extension.
@@ -108,7 +115,8 @@ def verify(receipt, rows):
     first = json.loads((HERE/'first.json').read_bytes())
     assert first['previous_archive_sha256']==receipt['archives']['old']
     assert first['final_archive_sha256'] not in receipt['archives'].values()
-    assert sorted(name for name,h in first['files'].items() if receipts()['new']['files'][name]!=h)==[
+    reviewed = json.loads((HERE/'pre.json').read_bytes())
+    assert sorted(name for name,h in first['files'].items() if reviewed['files'][name]!=h)==[
         'tools/serve_responses/stream_client.py']
     controls = json.loads(gzip.decompress((HERE/'first.json.gz').read_bytes()))
     expected = {}
@@ -133,3 +141,5 @@ if __name__ == '__main__':
     else:
         assert len(sys.argv) == 1
         verify(json.loads(gzip.decompress(DATA.read_bytes())), rows)
+    import review
+    review.check()

@@ -1406,7 +1406,8 @@ test('stored response settings and counts retain their wire values', async () =>
   }
   for (const value of ['"temperature":2.9802322387695313e-8', '"temperature":1e-400',
     '"max_output_tokens":32.000000000000001', '"top_p":1.1', '"top_logprobs":false',
-    '"max_output_tokens":0', '"top_logprobs":1e-400', '"top_p":"1"']) {
+    '"max_output_tokens":0', '"top_logprobs":1e-400', '"top_p":"1"',
+    '"q4t_moderation_usage":{"model_steps":1e-400}']) {
     await assert.rejects(read(value),ResponseStreamProtocolError);
   }
 });
