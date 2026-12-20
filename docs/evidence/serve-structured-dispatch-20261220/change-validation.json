@@ -14,6 +14,9 @@
     "tools/serve_responses/test_stream_client.py": "7fe66f4bec3052e73cf527f95c356a446cc24b81c622f0a5d53828d4a3afca13",
     "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_responses/test_receipt_shapes.py": "a2fe2e6b47ad4377380005b63a948007d729ab29c67d8b99f5f777a097a166f3",
+    "tests/server_responses_item_shape_test.cpp": "1d3d1568215f61476ab5ae3ae9d92426c3261e43070e7a062fc4e6490a83637f",
+    "tests/fixtures/responses_items/sdk_vectors.json": "901074871eeb9c2a02d75499b1ede05a1a3f31fc3f33ad83dbe00af7e0b091d2",
     "docs/SERVE_ACCESS.md": "a7dcf06a91046e09c286e406492fb93d22395ae1f4bb021919a0734bcc5050bb",
     "docs/SDK_METHOD_COMPATIBILITY.md": "505685160648abbaa71fbcc2cf5b023cabf828e124326f25620040aeb47221e1",
     "docs/evidence/serve-compact-replay-20261220/readback.json": "3c85b28aa4dc1c4c23015148817fda79872ad6ab86b39edc923e9eaffa569e2f",
@@ -34,8 +37,9 @@
     "tests/server_responses_async_test.cpp": "f7f0823bf3876c82eeb9ca05e5302c76b96ab7481e1d99d8d975d80d009703fd"
   },
   "artifacts": {
-    "docs/evidence/serve-structured-dispatch-20261220/README.md": "29c3af09e5f24dabd5672ea0a033d0280fafbdc0c3efc743b79f577f2bea5238",
+    "docs/evidence/serve-structured-dispatch-20261220/README.md": "62b01d6c29ac8770b1663ad8dd8fada9b74b480cbc18584d4c0b652cea484b05",
     "docs/evidence/serve-structured-dispatch-20261220/cases.py": "4ff1baf6a08fe6c3984145d51f2f62331e4d740b608ea4f30b3f90d9b2d936e6",
+    "docs/evidence/serve-structured-dispatch-20261220/first-shapes.log": "bdc10319957ecc17dafb7fd8b17724766d0da4317c974f1632df1c6da0be53db",
     "docs/evidence/serve-structured-dispatch-20261220/observations.json.gz": "fa9423cd1935f226dc2eb037afa10e4f544f5ea79b7b5ab804cef8806cfca781",
     "docs/evidence/serve-structured-dispatch-20261220/read.mjs": "b95ca3398b74ca9b356a89820d196fc68954e46537e8015884a354f6244a8854",
     "docs/evidence/serve-structured-dispatch-20261220/read.py": "777ab31337711336896db6be068294f83f55b6d567a9a1675afd55ed64f6a3ce",

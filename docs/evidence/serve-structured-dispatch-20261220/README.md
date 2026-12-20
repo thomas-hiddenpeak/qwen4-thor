@@ -51,3 +51,11 @@ rev794 设备包保持原状。客户端不运行工具，也不替代业务侧�
 在对应提交的仓库根目录运行 `python3 -IB docs/evidence/serve-structured-dispatch-20261220/verify.py` 可复核。
 重新采集用 `run.py`，依次传入包含按原目录解包的 `old/`、`new/` 的工作目录和 SDK 路径映射 JSON。
 映射中的 `python-版本` 指向解释器，`node-版本` 指向 openai 模块目录。
+
+### 网页观察的两种来源
+
+[第一次选择器检查](first-shapes.log)发现旧包和候选包都接受省略动作的网页观察，旧测试只采用 SDK 的否定预期。
+[原始向量](../../../tests/fixtures/responses_items/sdk_vectors.json)同时记录 HTTP 结果。
+[读取器测试](../../../tools/serve_responses/test_receipt_shapes.py)与[原生判断](../../../tests/server_responses_item_shape_test.cpp)
+分别核对 SDK 拒绝、HTTP 结果及缺省动作，每个集合只有一项由 HTTP 单独允许。
+新增复核 219 个输出向量，保留 225 个会话向量。四项生成器检查通过，未改写原始向量。
