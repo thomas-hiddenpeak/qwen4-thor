@@ -539,6 +539,47 @@ test('stored output text checks numeric bounds adjacent to schema references', a
   }
 });
 
+test('only inferred outputs require a consistent call prefix', async () => {
+  const call = { type: 'function_call', call_id: 'first', name: 'lookup', arguments: '{}' };
+  const other = { type: 'custom_tool_call', call_id: 'first', name: 'scan', input: 'query' };
+  const second = { ...call, call_id: 'second', name: 'version' };
+  const output = { type: 'function_call_output', name: 'version', output: [{ type: 'input_text', text: 'v1' }] };
+  const caller = { type: 'program', caller_id: 'p' };
+  const owned = { ...call, caller };
+  const answer = { type: 'function_call_output', call_id: 'first', output: 'ok', caller };
+  const wildcard = { type: 'function_call_output', output: 'v1' };
+  const another = { ...wildcard, name: 'lookup' };
+  const lookup = async (...items) => {
+    const data = items.map((item, i) => {
+      const row = { ...item, id: 'i' + i };
+      if (['function_call', 'function_call_output'].includes(item.type)) row.status = 'completed';
+      if (item === output || item === wildcard) row.call_id = 'second';
+      if (item === another) row.call_id = 'first';
+      return row;
+    });
+    const page = { object: 'list', data, has_more: false, first_id: 'i0', last_id: data.at(-1).id };
+    assert.deepEqual(await recoverStoredWrite({ post: async () => page }, writePath, { items }, writeOptions()), page);
+  };
+  await lookup(owned, answer, second, output);
+  await lookup(second, output, call, other);
+  await lookup(call, other, second, { ...output, call_id: 'second' });
+  for (const prefix of [[call, other], [owned, answer, other],
+    [owned, { ...answer, caller: { ...caller, caller_id: 'q' } }]]) {
+    await assert.rejects(lookup(...prefix, second, output), ResponseStreamProtocolError);
+  }
+  const explicit = { ...output, call_id: 'second' };
+  const custom = { type: 'custom_tool_call_output', call_id: 'second', output: 'archived' };
+  await lookup(explicit, second);
+  await lookup(explicit, custom);
+  await lookup(output, { ...second, caller });
+  await lookup(wildcard, call, another);
+  await lookup(output, another);
+  for (const rows of [[output, second], [output, explicit], [custom, output], [output, custom],
+    [wildcard, another], [second, wildcard, another], [output, { ...second, caller }, call, another]]) {
+    await assert.rejects(lookup(...rows), ResponseStreamProtocolError);
+  }
+});
+
 test('referenced tools bind only direct calls in the page, in either order', async () => {
   const read = async (...data) => {
     const request = { items: data.map(({ id }) => ({ id })) };

@@ -5659,29 +5659,6 @@ def _write_value_matches(actual, expected):
     return type(actual) is type(expected) and actual == expected
 
 
-def _write_target_matches(target, source, prior):
-    if not isinstance(target, str) or not target:
-        return False
-    # An existing item's original target takes precedence over new calls.
-    if source.get('id') is not None:
-        return True
-    parent = _field(source.get('caller'), 'caller_id')
-    pending = []
-    for row in prior:
-        if _field(row.get('caller'), 'caller_id') != parent:
-            continue
-        if row['type'] == 'function_call' and row.get('status') == 'completed':
-            if all(source.get(k) is None or source[k] == row.get(k, '') for k in ('name', 'namespace')):
-                pending.append(row.get('call_id'))
-        elif row['type'] == 'function_call_output' and row.get('call_id') in pending:
-            pending.remove(row['call_id'])
-    # Earlier conversation history can supply a target absent from this page.
-    if pending:
-        return pending == [target]
-    return not any(row['type'] in ('function_call', 'function_call_output', 'custom_tool_call')
-                   and row.get('call_id') == target for row in prior)
-
-
 def _write_message_content(content, includes):
     if isinstance(content, str):
         return [dict(type='input_text', text=content)]
@@ -6418,18 +6395,65 @@ _WRITE_TOOLS = (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output',
                 'mcp_approval_request', 'mcp_approval_response')
 
 
-def _write_tool_pairs(rows):
-    # Explicit outputs can precede their calls. Only direct invocations are
-    # bound by the public page. Program ownership needs private sealed state.
-    calls = {}
-    for row in rows:
-        if row['type'] in _CALL_TYPES and _field(row.get('caller'), 'type') != 'program':
+def _write_inferred_targets(rows, inferred, history):
+    # A later implicit result can prove that a second candidate was already
+    # pending at an earlier match. Keep unobserved names and namespaces
+    # unknown: they match wildcards but need not match an explicit selector.
+    pending = {key: (_field(row.get('caller'), 'caller_id'), row.get('name'), row.get('namespace'))
+               for key, row in history.items()}
+    seen = set(history)
+    # PendingFunctions checks consistency only up to the last inference.
+    for i, row in enumerate(rows[:max(inferred) + 1]):
+        key = row.get('call_id')
+        if not key:
+            continue
+        owner = _field(row.get('caller'), 'caller_id')
+        if row['type'] in _CALL_TYPES:
+            if key in seen:
+                return False
+            seen.add(key)
+            if (row['type'] == 'function_call' and row.get('status', 'completed') == 'completed'
+                    and owner != '' and row.get('name')):
+                pending[key] = (owner, row['name'], row.get('namespace', ''))
+        elif row['type'] == 'function_call_output':
+            if i in inferred:
+                name, space = row.get('name'), row.get('namespace')
+                matches = [k for k, (parent, n, ns) in pending.items()
+                           if parent == owner and (name is None or name == n) and (space is None or space == ns)]
+                if owner == '' or name == '' or matches != [key]:
+                    return False
+            if key in pending and pending.pop(key)[0] != owner:
+                return False
+    return True
+
+
+def _write_tool_pairs(rows, sources=None):
+    # Explicit outputs can precede calls. Existing items can restore an
+    # original target. Only a fresh, implicit output proves a pending call.
+    calls, history = {}, {}
+    seen, inferred = set(), set()
+    for i, row in enumerate(rows):
+        if row['type'] in _CALL_TYPES:
             key = row['call_id']
-            calls[key] = None if key in calls else row
+            seen.add(key)
+            if _field(row.get('caller'), 'type') != 'program':
+                calls[key] = None if key in calls else row
+        elif (sources is not None and row['type'] == 'function_call_output'
+              and sources[i].get('id') is None and sources[i].get('call_id') is None):
+            inferred.add(i)
+            if row['call_id'] not in seen:
+                history[row['call_id']] = row
+    if inferred and not _write_inferred_targets(rows, inferred, history):
+        return False
     for row in rows:
         if row['type'] not in ('function_call_output', 'custom_tool_call_output'):
             continue
         key = row['call_id']
+        # A proven off-page direct call cannot bind twice. Public program
+        # fragments do not establish private invocation-time bindings.
+        if (key in history and _field(history[key].get('caller'), 'type') != 'program'
+                and (key in calls or row['id'] != history[key]['id'])):
+            return False
         if key not in calls:
             continue  # Archival fragments need not include the original call.
         call = calls[key]
@@ -6463,7 +6487,9 @@ def _write_reference(item, includes):
                if part['type'] in ('input_image', 'input_file'))
 
 
-def _write_item_matches(item, source, includes, prior, sealed):
+def _write_item_matches(item, source, includes, prior=(), sealed=False):
+    # Existing request validators pass an empty prefix positionally. Target
+    # inference needs the full page and runs in _write_tool_pairs instead.
     kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
     if ((kind == 'item_reference' or item['type'] == 'web_search_call' or item['type'] in _WRITE_TOOLS)
             and not _write_reference(item, includes)):
@@ -6496,7 +6522,7 @@ def _write_item_matches(item, source, includes, prior, sealed):
             if expected.get(field) is None:
                 expected.pop(field, None)
         if expected.get('call_id') is None:
-            if not _write_target_matches(item.get('call_id'), source, prior):
+            if not item.get('call_id'):  # The public shape already requires a string.
                 return False
             expected['call_id'] = item['call_id']
     elif kind in ('tool_search_call', 'tool_search_output'):
@@ -6609,7 +6635,7 @@ def _write_original_tools(append, items, originals, includes):
         if source.get('type') in (None, 'item_reference'):
             if set(source) - {'type', 'id'}:
                 raise invalid
-        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, (), False):
+        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes):
             raise invalid
     if not _write_tool_pairs(list(saved.values())):
         raise invalid
@@ -6632,11 +6658,11 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
             if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
                     or not _short_text(row.get('type'), 128)
-                    or not _write_item_matches(row, source, includes, rows[:i], i < last_seal)
+                    or not _write_item_matches(row, source, includes, sealed=i < last_seal)
                     or (saved and row['id'] in saved and not _write_value_matches(row, saved[row['id']]))):
                 raise invalid
             ids.append(row['id'])
-        if (not _write_tool_pairs(rows) or reply.get('first_id') != (ids[0] if ids else '') or
+        if (not _write_tool_pairs(rows, original['items']) or reply.get('first_id') != (ids[0] if ids else '') or
                 reply.get('last_id') != (ids[-1] if ids else '')):
             raise invalid
     else:

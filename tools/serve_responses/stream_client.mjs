@@ -4968,27 +4968,6 @@ function writeLookup(target, request, key, capabilities, storedToolItems) {
   return { route, identifier: match?.[1] ?? chat?.[1], original, includes, saved };
 }
 
-function writeTargetMatches(target, source, prior) {
-  if (typeof target !== 'string' || !target) return false;
-  // An existing item's original target takes precedence over new calls.
-  if (source.id != null) return true;
-  const pending = [];
-  for (const row of prior) {
-    if (row.caller?.caller_id !== source.caller?.caller_id) continue;
-    if (row.type === 'function_call' && row.status === 'completed') {
-      if (['name', 'namespace'].every(k => source[k] == null || source[k] === (row[k] ?? ''))) {
-        pending.push(row.call_id);
-      }
-    } else if (row.type === 'function_call_output' && pending.includes(row.call_id)) {
-      pending.splice(pending.indexOf(row.call_id), 1);
-    }
-  }
-  // Earlier conversation history can supply a target absent from this page.
-  if (pending.length) return pending.length === 1 && pending[0] === target;
-  return !prior.some(row => ['function_call', 'function_call_output', 'custom_tool_call'].includes(row.type)
-    && row.call_id === target);
-}
-
 function writeMessageContent(content, includes) {
   if (typeof content === 'string') return [{ type: 'input_text', text: content }];
   if (!Array.isArray(content)) return null;
@@ -5863,17 +5842,65 @@ const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_outp
   'local_shell_call', 'local_shell_call_output',
   'mcp_approval_request', 'mcp_approval_response'];
 
-function writeToolPairs(rows) {
-  // Explicit outputs can precede their calls. Program ownership needs
-  // private sealed state, so only direct calls bind on the public page.
-  const calls = new Map();
-  for (const row of rows) {
-    if (callTypes.includes(row.type) && row.caller?.type !== 'program') {
-      calls.set(row.call_id, calls.has(row.call_id) ? null : row);
+function writeInferredTargets(rows, inferred, history) {
+  // A later implicit result can prove that a second candidate was already
+  // pending at an earlier match. Unknown fields match wildcards but need
+  // not match an explicit selector.
+  const pending = new Map(history);
+  const seen = new Set(history.keys());
+  // PendingFunctions checks consistency only up to the last inference.
+  const last = Math.max(...inferred);
+  for (let i = 0; i <= last; i++) {
+    const row = rows[i], key = row.call_id;
+    if (!key) continue;
+    const owner = row.caller?.caller_id;
+    if (callTypes.includes(row.type)) {
+      if (seen.has(key)) return false;
+      seen.add(key);
+      if (row.type === 'function_call' && (row.status ?? 'completed') === 'completed' &&
+          owner !== '' && row.name) {
+        pending.set(key, row);
+      }
+    } else if (row.type === 'function_call_output') {
+      if (inferred.has(i)) {
+        const matches = [...pending.values()].filter(call => {
+          const space = call.type === 'function_call' ? (call.namespace ?? '') : call.namespace;
+          return call.caller?.caller_id === owner && (row.name == null || row.name === call.name) &&
+            (row.namespace == null || row.namespace === space);
+        });
+        if (owner === '' || row.name === '' || matches.length !== 1 || matches[0].call_id !== key) return false;
+      }
+      if (pending.has(key) && pending.get(key).caller?.caller_id !== owner) return false;
+      pending.delete(key);
     }
   }
+  return true;
+}
+
+function writeToolPairs(rows, sources) {
+  // Explicit outputs can precede calls. Existing items can restore an
+  // original target. Only a fresh, implicit output proves a pending call.
+  const calls = new Map(), history = new Map();
+  const seen = new Set(), inferred = new Set();
+  for (const [i, row] of rows.entries()) {
+    if (callTypes.includes(row.type)) {
+      seen.add(row.call_id);
+      if (row.caller?.type !== 'program') {
+        calls.set(row.call_id, calls.has(row.call_id) ? null : row);
+      }
+    } else if (sources && row.type === 'function_call_output' &&
+        sources[i].id == null && sources[i].call_id == null) {
+      inferred.add(i);
+      if (!seen.has(row.call_id)) history.set(row.call_id, row);
+    }
+  }
+  if (inferred.size && !writeInferredTargets(rows, inferred, history)) return false;
   for (const row of rows) {
     if (!['function_call_output', 'custom_tool_call_output'].includes(row.type)) continue;
+    // A proven off-page direct call cannot bind twice. Public program
+    // fragments do not establish private invocation-time bindings.
+    const old = history.get(row.call_id);
+    if (old && old.caller?.type !== 'program' && (calls.has(row.call_id) || row.id !== old.id)) return false;
     if (!calls.has(row.call_id)) continue;  // Archival fragment.
     const call = calls.get(row.call_id);
     if (!call || row.type !== call.type + '_output' || row.caller?.type === 'program' ||
@@ -5897,7 +5924,7 @@ function writeReference(item, includes) {
   return parts.every(part => !['input_image','input_file'].includes(part.type) || referenceMedia(part, mask));
 }
 
-function writeItemMatches(item, source, includes, prior, sealed) {
+function writeItemMatches(item, source, includes, sealed) {
   const kind = source.type || (Object.hasOwn(source, 'role') ? 'message' : 'item_reference');
   if ((kind === 'item_reference' || item.type === 'web_search_call' || writeTools.includes(item.type)) &&
       !writeReference(item, includes)) return false;
@@ -5922,7 +5949,7 @@ function writeItemMatches(item, source, includes, prior, sealed) {
   if (kind === 'function_call_output') {
     for (const key of ['name', 'namespace']) if (expected[key] == null) delete expected[key];
     if (expected.call_id == null) {
-      if (!writeTargetMatches(item.call_id, source, prior)) return false;
+      if (!item.call_id) return false;  // The public shape already requires a string.
       expected.call_id = item.call_id;
     }
   } else if (kind === 'tool_search_call' || kind === 'tool_search_output') {
@@ -6002,7 +6029,7 @@ function writeOriginalTools(append, items, originals, includes) {
     const [source] = matches;
     if (source.type == null || source.type === 'item_reference') {
       if (Object.keys(source).some(k => !['type', 'id'].includes(k))) invalid();
-    } else if (source.type !== row.type || !writeItemMatches(row, source, includes, [], false)) invalid();
+    } else if (source.type !== row.type || !writeItemMatches(row, source, includes, false)) invalid();
     saved.set(row.id, row);
   }
   if (!writeToolPairs([...saved.values()])) invalid();
@@ -6020,11 +6047,11 @@ async function writeReceipt(reply, { route, identifier, original, includes, save
     for (const [i, row] of reply.data.entries()) {
       if (!object(row) || typeof row.id !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(row.id) ||
           ids.includes(row.id) || !shortText(row.type, 128) ||
-          !writeItemMatches(row, original.items[i], includes, reply.data.slice(0, i), i < lastSeal) ||
+          !writeItemMatches(row, original.items[i], includes, i < lastSeal) ||
           (saved.has(row.id) && !isDeepStrictEqual(row, saved.get(row.id)))) invalid();
       ids.push(row.id);
     }
-    if (!writeToolPairs(reply.data) || reply.first_id !== (ids[0] ?? '') ||
+    if (!writeToolPairs(reply.data, original.items) || reply.first_id !== (ids[0] ?? '') ||
         reply.last_id !== (ids.at(-1) ?? '')) invalid();
   } else {
     const chat = route === writeChat;

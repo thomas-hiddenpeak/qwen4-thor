@@ -434,6 +434,54 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 recover_stored_write(client, self.target, request, **self.options())
 
+    def test_only_inferred_outputs_require_a_consistent_call_prefix(self):
+        from unittest.mock import Mock
+        client = Mock()
+        call = dict(type='function_call', call_id='first', name='lookup', arguments='{}')
+        other = dict(type='custom_tool_call', call_id='first', name='scan', input='query')
+        second = dict(call, call_id='second', name='version')
+        output = dict(type='function_call_output', name='version', output=[dict(type='input_text', text='v1')])
+        owner = dict(type='program', caller_id='p')
+        owned = dict(call, caller=owner)
+        answer = dict(type='function_call_output', call_id='first', output='ok', caller=owner)
+        wildcard = dict(type='function_call_output', output='v1')
+        another = dict(wildcard, name='lookup')
+
+        def lookup(*items):
+            data = []
+            for i, item in enumerate(items):
+                row = dict(item, id=f'i{i}')
+                if item['type'] in ('function_call', 'function_call_output'):
+                    row['status'] = 'completed'
+                if item is output or item is wildcard:
+                    row['call_id'] = 'second'
+                if item is another:
+                    row['call_id'] = 'first'
+                data.append(row)
+            page = dict(object='list', data=data, has_more=False, first_id='i0', last_id=data[-1]['id'])
+            client.with_options.return_value.post.return_value = page
+            self.assertEqual(recover_stored_write(client, self.target, dict(items=list(items)), **self.options()), page)
+
+        lookup(owned, answer, second, output)
+        lookup(second, output, call, other)
+        lookup(call, other, second, dict(output, call_id='second'))
+        for prefix in ([call, other], [owned, answer, other], [owned, dict(answer, caller=dict(owner, caller_id='q'))]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(*prefix, second, output)
+
+        explicit = dict(output, call_id='second')
+        custom = dict(type='custom_tool_call_output', call_id='second', output='archived')
+        lookup(explicit, second)
+        lookup(explicit, custom)
+        lookup(output, dict(second, caller=owner))
+        lookup(wildcard, call, another)
+        lookup(output, another)
+        for rows in ([output, second], [output, explicit], [custom, output], [output, custom],
+                     [wildcard, another], [second, wildcard, another],
+                     [output, dict(second, caller=owner), call, another]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(*rows)
+
     async def test_append_checks_only_public_image_value_and_keeps_file_identity(self):
         from unittest.mock import AsyncMock, Mock
         client = Mock()
