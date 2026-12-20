@@ -38280,6 +38280,8 @@
           "whole_task_complete": false
         },
         "responses_tool_submission": {
+          "parent_controls": 40,
+          "prior_false_get": 20,
           "level": 1,
           "issue": 1081,
           "evidence": "evidence/serve-tool-followup-recovery-20261221/README.md",
@@ -38299,7 +38301,7 @@
           "unknown": 90,
           "conflict": 90,
           "changes_chat_responses_archive": true,
-          "sha256": "cb36dfb5902b39ca209d379ca9e94bef6cfe7cbd357e27b52a4707653f260b35",
+          "sha256": "a2a20fc08f50e839c411ba9e78be6e0bcbcd3eaa6b333a451d1d10faa16682f1",
           "installed": false,
           "whole_task_complete": false
         },
@@ -41757,7 +41759,7 @@
       "prior_reader_delivery": "evidence/serve-tool-wire-decimal-20261221/README.md",
       "prior_sha256": "cb5610aa55536ef415216c5c21c26645e1c56ed46b1e50855403f3803efb4a6d",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "cb36dfb5902b39ca209d379ca9e94bef6cfe7cbd357e27b52a4707653f260b35",
+      "sha256": "a2a20fc08f50e839c411ba9e78be6e0bcbcd3eaa6b333a451d1d10faa16682f1",
       "model_starts": 0,
       "live_tool_requests": 0,
       "sdk_versions": 6,

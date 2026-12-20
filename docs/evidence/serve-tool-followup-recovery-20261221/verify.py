@@ -27,7 +27,8 @@ def receipts():
     return dict(old=old, new=new)
 
 
-def collect(sdk, work, rows):
+def collect(sdk, work, rows, packages=None):
+    packages = packages or receipts()
     sample = json.dumps(rows).encode()
     def test(key):
         branch, version = key
@@ -37,12 +38,12 @@ def collect(sdk, work, rows):
         return json.loads(subprocess.check_output(cmd, input=sample, timeout=90))
 
     result = {}
-    for label, pack in receipts().items():
+    for label, pack in packages.items():
         for file, expected in pack['files'].items():
             assert sha256((work/label/file).read_bytes()).hexdigest() == expected
             if label == 'new':
                 assert sha256((ROOT/file).read_bytes()).hexdigest() == expected
-    keys = [(branch, v) for branch in ('old','new') for v in VERSIONS]
+    keys = [(branch, v) for branch in packages for v in VERSIONS]
     with ThreadPoolExecutor(max_workers=3) as pool:
         for (branch,v), run in zip(keys, pool.map(test, keys), strict=True):
             result.setdefault(branch, {})[v] = run
@@ -117,6 +118,38 @@ def verify(records, samples):
     print('1420 pairs',dict(counts),dict(methods))
 
 
+def review(samples):
+    # The first version accepted an impossible parent reference and used
+    # the known ID to return the video answer even after a local change.
+    parent = samples['rows']['video/get']
+    owner = parent['body']['conversation']
+    good = dict(parent['body'],conversation=dict(id=owner))
+    bad = dict(parent['body'],conversation=dict(id=owner,previous_response_id='resp_other'))
+    rows = dict(exact=dict(parent,body=good),extra=dict(parent,changed=bad))
+    packages = dict(first=json.loads((HERE/'first.json').read_bytes()),new=receipts()['new'])
+    file = HERE/'review.json.gz'
+    if len(sys.argv)==3:
+        records = collect(json.loads(Path(sys.argv[1]).read_bytes()),Path(sys.argv[2]),
+                          dict(samples,rows=rows),packages)
+        records['archives'] = {k:v['final_archive_sha256'] for k,v in packages.items()}
+    else:
+        records = json.loads(gzip.decompress(file.read_bytes()))
+    assert records['archives']=={k:v['final_archive_sha256'] for k,v in packages.items()}
+    for version in VERSIONS:
+        for mode in (['node'] if version.startswith('node-') else ['sync','async_']):
+            for name, row in rows.items():
+                for beta in (False,True):
+                    label = ('beta-' if beta else '')+name
+                    old, new = [records[k][version][mode][label] for k in packages]
+                    sent = expected_operation(label,row,beta,version)
+                    assert old==['answer',sent,[0,False],[0,False],row['answer']]
+                    expected = old if name=='exact' else ['local',sent[:1],[0,False],[0,False],None]
+                    assert new==expected
+    if len(sys.argv)==3:
+        file.write_bytes(gzip.compress(json.dumps(records,sort_keys=True,separators=(',',':')).encode(),mtime=0))
+    print('40 parent controls, 20 stopped before GET')
+
+
 if __name__=='__main__':
     rows=cases()
     if len(sys.argv)==3:
@@ -127,3 +160,4 @@ if __name__=='__main__':
     else:
         assert len(sys.argv)==1
         verify(json.loads(gzip.decompress(DATA.read_bytes())),rows)
+    review(rows)

@@ -5466,8 +5466,14 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
                                     mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
 
     def owner(value):
-        return value if isinstance(value, str) else _field(value, 'id')
+        if isinstance(value, Mapping) and set(value) == {'id'}:
+            value = value['id']
+        if not isinstance(value, str) or not value:
+            raise invalid
+        return value
 
+    original = _posted(request, rid).get('conversation')
+    destination = owner(original) if original is not None else None
     if conversation_id is not None:
         rows = body.get('items')
         if set(body) != {'items'} or not isinstance(rows, list) or len(rows) > 20:
@@ -5481,11 +5487,9 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
                 raise invalid
         else:
             conversation_id = owner(body.get('conversation'))
-            if conversation_id is None:
-                raise invalid
     if conversation_id is not None and (
             not isinstance(conversation_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', conversation_id)
-            or conversation_id != owner(_posted(request, rid).get('conversation'))
+            or conversation_id != destination
             or conversation_id != _field(_field(resource, 'conversation'), 'id')):
         raise invalid
     pending = {row['call_id']: row for row in outputs}

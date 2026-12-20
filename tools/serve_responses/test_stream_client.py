@@ -3996,6 +3996,16 @@ class ToolOutputTests(unittest.TestCase):
             check(append, conversation_id='other', tool_history=history)
         follow = dict(input=[two, one], conversation='c')
         self.assertEqual(check(follow, tool_history=history), follow)
+        exact = dict(follow, conversation=dict(id='c'))
+        self.assertEqual(check(exact, tool_history=history), exact)
+        extra = dict(id='c', previous_response_id='resp_other')
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(dict(follow, conversation=extra), tool_history=history)
+        self.request['conversation'] = extra
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(append, conversation_id='c', tool_history=history)
+        with self.assertRaises(ResponseStreamProtocolError):
+            check(body, tool_history=history)
 
     def test_inherited_replacement_is_bound_to_the_original_history(self):
         self.reply['output'] = [self.function]

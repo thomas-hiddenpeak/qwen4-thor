@@ -4683,7 +4683,12 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     body = conversationId == null ? storedRequest(submitted, id) : structuredClone(submitted);
   } catch { invalid(); }
   const outputs = responseToolOutputs(resource, results, options);
-  const owner = value => typeof value === 'string' ? value : value?.id;
+  const owner = value => {
+    if (keys(value, ['id'])) value = value.id;
+    if (typeof value !== 'string' || !value) invalid();
+    return value;
+  };
+  const destination = request.conversation == null ? null : owner(request.conversation);
   let rows, conversation = conversationId;
   if (conversation != null) {
     rows = body.items;
@@ -4695,11 +4700,10 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
       if (body.previous_response_id !== id || body.conversation != null) invalid();
     } else {
       conversation = owner(body.conversation);
-      if (conversation == null) invalid();
     }
   }
   if (conversation != null && (!shortText(conversation, 128) || /[^A-Za-z0-9_-]/.test(conversation) ||
-      conversation !== owner(request.conversation) || conversation !== resource.conversation?.id)) invalid();
+      conversation !== destination || conversation !== resource.conversation?.id)) invalid();
   const pending = new Map(outputs.map(row => [row.call_id, row]));
   for (const row of rows) {
     if (!pending.has(row?.call_id) || !isDeepStrictEqual(row, pending.get(row.call_id))) invalid();

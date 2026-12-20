@@ -57,7 +57,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [Chat 发行号查询](evidence/serve-chat-project-async-20261220/README.md)和 [Responses 查询](evidence/serve-project-async-20261220/README.md)均可由同步、异步 Python 和 Node 接手。按[错误分类](APPLICATION_SERVICE.md#发行记录查询的错误处理)处理未决读取、拒答、空正文和凭据损坏，保留原目录、版本、密钥和输出格式。使用同一提交的完整源码。
 * [v4 查询目录](evidence/serve-project-event-tail-20261220/README.md)能发现完整末帧丢失。[Responses 首轮已拒答或无调用终止](evidence/serve-project-call-decision-20261220/README.md)后不再派发。回包残缺时核实原操作并查回。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
-* 独立客户端可以[组装同步和异步结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)，在[丢失回执后核对实际回填](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)，按提交顺序查回。[恢复读取](evidence/serve-tool-wire-decimal-20261221/README.md)核对原始声明和发现参数。rev794 随包版仍由应用核对原文和组装。接着修复用量和生成设置在 SDK 转型后的误确认。
+* 独立客户端可以[组装同步和异步结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)，在[丢失回执后核对实际回填](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)，检查原会话引用并按提交顺序查回。[恢复读取](evidence/serve-tool-wire-decimal-20261221/README.md)核对原始声明和发现参数。rev794 随包版仍由应用核对原文和组装。接着修复用量和生成设置在 SDK 转型后的误确认。
 * [流式读取器](evidence/serve-response-stream-end-20261221/README.md)在 Responses 普通和 beta 恢复流读完后确认终态。Node 遇到取消不会提交游标终态。原操作有异常时按原 ID 核对，不重新执行工具。
 * [视频帧检查](evidence/serve-chat-media-fields-20261220/README.md)核对 Chat 视频时间戳和帧来源。rev794 在提交前由应用核对原始数值。下次综合发行验证旧消息可读和越界拒绝。
 * [消息引用检查](evidence/serve-reference-message-lookup-20261220/README.md)可按原件核对会话中的消息引用，退回 `4215bc84acac` 时由应用复核。[旧回执](evidence/serve-message-append-history-20261220/README.md)按原键查回，保留原阶段、引用位置与 token 概率。

@@ -67,6 +67,13 @@ test('tool submissions match saved calls in the actual write order', () => {
   assert.throws(() => check(body,{conversationId:'c',toolHistory}),ResponseStreamProtocolError);
   const follow = {input:body.input,conversation:'c'};
   assert.deepEqual(check(follow,{toolHistory}),follow);
+  const exact = {...follow,conversation:{id:'c'}};
+  assert.deepEqual(check(exact,{toolHistory}),exact);
+  const extra = {id:'c',previous_response_id:'resp_other'};
+  assert.throws(() => check({...follow,conversation:extra},{toolHistory}),ResponseStreamProtocolError);
+  request.conversation = extra;
+  assert.throws(() => check(append,{conversationId:'c',toolHistory}),ResponseStreamProtocolError);
+  assert.throws(() => check(body,{toolHistory}),ResponseStreamProtocolError);
 });
 
 test('tool outputs bind inherited replacements to the original history', () => {

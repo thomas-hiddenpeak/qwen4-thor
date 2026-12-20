@@ -2,7 +2,7 @@
 
 [#1081](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1081) · A07、A08、A12、Q01 · L1 · [用法与回退](../../SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)
 
-[八文件包](readback.json) `cb36dfb5902b39ca209d379ca9e94bef6cfe7cbd357e27b52a4707653f260b35`。
+[八文件包](readback.json) `a2a20fc08f50e839c411ba9e78be6e0bcbcd3eaa6b333a451d1d10faa16682f1`。
 [前一版](../serve-tool-wire-decimal-20261221/README.md) `cb5610aa55536ef415216c5c21c26645e1c56ed46b1e50855403f3803efb4a6d`。
 变化限于两端 Responses 读取器与 TypeScript 声明。单次写入另用同一提交下的
 [Python](../../../tools/serve_responses/write_client.py) 和 [Node](../../../tools/serve_responses/write_client.mjs) 助手。
@@ -43,11 +43,20 @@
 初次组包时漏选声明文件，源码比对拒绝该包。补齐三个文件后重建。制作程序调用方反例时，
 共用的嵌套对象影响了原件，改为独立副本后重新采集。移除旧包驱动对预期分类的引用后，记录摘要相同。
 
+## 首审反例
+
+[#1082 首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1082#pullrequestreview-6431851557)
+发现取会话 ID 会略过[服务拒绝](../../../src/server/responses_plan.cpp)的多余字段。
+原请求和提交正文的会话引用现在都只接受字符串或仅含 `id` 的对象。
+[40 份新旧包对照](review.json.gz)沿用视频首帧与已知 ID，20 份合法引用保留答案，
+另 20 份在本地副本的会话对象中添加 `previous_response_id`。
+[首版](first.json)均发出 GET 并交付答案，修订版均在读取前停止并保持游标 0。
+
 ## 复核
 
 在仓库根目录执行 `python3 -IB docs/evidence/serve-tool-followup-recovery-20261221/verify.py`。
 [校验器](verify.py)从来源重建样本，对照两个包的离线记录与[输入摘要](change-validation.json)。
-重新采集需在独立工作目录 `old` 与 `new` 中按根路径解开已验的两个包，再给脚本依次传入
+重新采集需在独立工作目录 `old`、`first` 与 `new` 中依次解开前一版、首审版与最终版，再给脚本依次传入
 SDK 路径表和工作目录。路径表的键是脚本中的版本名，值为解释器或 Node 包目录。传输只使用内存。
 [类型样例](types.mts)复制到工作目录下一级，分别解析两版 Node SDK，以
 `tsc --strict --noEmit --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext types.mts`

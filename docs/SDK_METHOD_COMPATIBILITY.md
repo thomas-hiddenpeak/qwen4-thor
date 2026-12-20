@@ -238,7 +238,8 @@ const answer = await recoverStoredResponse(client, checked, {
 调用不符或业务答案错误时保留现场，不重新写入。收到排队状态时保留 ID 等待后续读取。
 
 原写为会话追加时，传入仅含 `items` 的实际正文和原路径中的 `conversation_id` 或 `conversationId`。
-第一轮请求和响应须属于该会话。沿用上节的可信历史、异步确认集合和读取选项。
+第一轮请求和响应须属于该会话。请求中的 `conversation` 只能是字符串或只含 `id` 的对象。
+沿用上节的可信历史、异步确认集合和读取选项。
 将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
 混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
 
