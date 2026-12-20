@@ -146,11 +146,21 @@ class StoredToolPages(StoredPageFixture, unittest.TestCase):
                 dict(expected_count=2), dict(preserve_tool_arguments='false'), dict(page_size=0)]:
             with self.subTest(opts=opts), self.assertRaises(ValueError):
                 self.turn(**opts)
-        for fields in (dict(request_id='other'), dict(store=False), dict(parse_response=False)):
+        for fields in (dict(request_id='other'), dict(store=False), dict(parse_response=None),
+                       dict(parse_response=False, tool_choice='auto')):
             with self.assertRaises(ValueError):
                 self.turn(dict(self.stored, **fields))
         detail.assert_not_called()
         self.call.assert_not_called()
+
+    def test_unparsed_turn_restores_raw_prompt_and_message_inputs(self):
+        self.setup_detail()
+        raw = dict(self.stored, parse_response=False)
+        prompt = raw.pop('messages')[0]['content']
+        for request in (dict(raw, prompt=prompt), dict(self.stored, parse_response=False)):
+            result = self.turn(request)
+            self.assertEqual(result['messages'], self.stored['messages'])
+            self.assertEqual(result['completion'].message['content'], 'record 42')
 
     def test_turn_never_reads_pages_after_invalid_or_over_budget_detail(self):
         detail, stream = self.setup_detail()

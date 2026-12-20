@@ -16,6 +16,25 @@
 
 接入时先[选择和核验客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。下文的单项归档分别记录当时的测试版本。需要检查旧任务时，保留创建任务时使用的源码和原始回包。
 
+## 让 Chat 原样返回文本
+
+[独立包 b43e4267cb20](evidence/serve-chat-raw-output-20261221/README.md) 的 Python `complete` 和 Node `chat` 接受两种输入。
+已有完整提示时直接传请求对象，保留换行和空格。示例只展示请求体。
+
+```json
+{"model":"qwen3.8-flash-next","prompt":"今天的版本是","stream":false}
+```
+
+`prompt` 是非空字符串。不要同时传 `messages`、工具或模板选项，显式 null 也算传入。
+此时省略 `parse_response` 或传 false。需要消息模板时改用 `messages` 并显式设为 false。
+Python 可用 `make_request(messages, [], parse_response=False)`，Node 可用 `makeRequest(messages, { parse_response: false })`。
+保留普通函数声明仅用于渲染模板。需要派发工具、拆出推理字段或使用 JSON 约束时，请用默认解析模式的消息请求。
+
+原样模式只把标签当作正文，即使看起来像工具调用也不能执行。离线读回包时，仍须用 `validate_tool_selection` 或 `validateToolSelection` 核对原请求。
+存储时另加 `store: true`，按上文保存原键、生成选项、原始 SSE 片段和历史标识。查回时保留原来的输入形式。
+原始提示在已存消息页中表现为一条用户消息。请勿把这条消息改作原请求重新提交。
+回退到 `73d5328861a9` 时仅用已解析的消息请求新建任务，原样请求保留原记录和新版读取器。
+
 ## 从已存 Chat 恢复输入历史
 
 用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。

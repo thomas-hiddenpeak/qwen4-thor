@@ -352,10 +352,10 @@ class _StoredTurn:
         if type(preserve_tool_arguments) is not bool:
             raise ValueError('preserve_tool_arguments must be boolean')
         if (not isinstance(request, dict) or request.get('store') is not True or
-                request.get('parse_response', True) is not True or
                 request.get('request_id', completion_id) != completion_id):
             raise ValueError('expected the original stored Chat request')
         chat.validate_model_id(request.get('model'))
+        chat._check_chat_mode(request, require_input=False)
         self.inputs = chat._stored_turn_inputs(request, expected_count, expected_history_id)
         self.body = chat._pin_receipt(request)
         self.received = chat._received_stream(received_sse, self.body, completion_id)

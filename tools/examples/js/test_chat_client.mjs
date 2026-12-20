@@ -142,7 +142,8 @@ test('storedTurn checks input identity and exact arguments before returning the 
         return new Response(stringifyJson(replies.shift()), {
           headers: { 'Content-Type': 'application/json', 'X-Q4T-Chat-History': 'a'.repeat(32) } });
       } });
-    return api.storedTurn(id, { ...input, ...fields }, options);
+    const base = Object.hasOwn(fields, 'prompt') ? { model: MODEL, store: true, request_id: id } : input;
+    return api.storedTurn(id, { ...base, ...fields }, options);
   };
   for (const fields of [{ messages: source, prompt }, { prompt: null }, { messages: null },
     { messages: [] }, { messages: [null] }]) await assert.rejects(read([], fields), ProtocolError);
@@ -986,6 +987,37 @@ test('Chat receipt checks generated identity and never creates on lookup failure
   assert.equal(cut.requests.length, 1);
 });
 
+test('raw Chat keeps literal tool markup and refuses parsed fields', async () => {
+  const content = '<think>分析</think><tool_call>lookup</tool_call>';
+  const input = { model: MODEL, prompt: '  raw\n', store: true };
+  const fn = { name: 'read', arguments: '{}' };
+  const tools = [{ type: 'function', function: { name: 'read' } }];
+  const raw = makeRequest([{ role: 'user', content: 'q' }],
+    { parse_response: false, tools, stream: false, request_id: ID, cancel_token: HEX });
+  for (const body of [input, { ...input, parse_response: false }, raw]) {
+    const reply = jsonResponse({ role: 'assistant', content });
+    const run = client(Buffer.from(JSON.stringify(reply)));
+    assert.deepEqual((await run.api.chat(body)).message, reply.choices[0].message);
+    assert.deepEqual(JSON.parse(run.requests[0].body), body);
+    for (const patch of [{ refusal: 'no' }, { reasoning: 'r' }, { reasoning_content: 'r' },
+      { tool_calls: [{ type: 'function', id: 'a', function: fn }] }, { function_call: fn }]) {
+      const finish = patch.tool_calls ? 'tool_calls' : patch.function_call ? 'function_call' : 'stop';
+      const wrong = jsonResponse({ role: 'assistant', content: null, ...patch }, finish);
+      if (finish === 'tool_calls') {
+        const { result } = parseJsonWire(Buffer.from(JSON.stringify(wrong)));
+        assert.throws(() => validateToolSelection(body, result), ProtocolError);
+      }
+      await assert.rejects(client(Buffer.from(JSON.stringify(wrong))).api.chat(body), ProtocolError);
+    }
+  }
+  const run = client(Buffer.from(''));
+  for (const patch of [{ prompt: '' }, { prompt: null }, { messages: null }, { tools: null },
+    { parse_response: true }, { tool_choice: null }, { include_reasoning: false }]) {
+    await assert.rejects(run.api.chat({ ...input, ...patch }), ProtocolError);
+  }
+  assert.equal(run.requests.length, 0);
+});
+
 test('stored completion uses one GET and checks the original output contract', async () => {
   const input = { ...request(true), store: true };
   const read = (payload, options) => client(Buffer.from(JSON.stringify(payload)), { apiKey: 'fixture', ...options });
@@ -1015,7 +1047,8 @@ test('stored completion uses one GET and checks the original output contract', a
   for (const id of ['', 'a/b', 'a?b', 'a\n', 'a'.repeat(129), null]) {
     await assert.rejects(api.storedCompletion(id, {model:MODEL,store:true}), ProtocolError);
   }
-  for (const patch of [{store:false},{request_id:'wrong'},{parse_response:false}]) {
+  for (const patch of [{store:false},{request_id:'wrong'},{parse_response:null},
+    {parse_response:false,tool_choice:'auto'}]) {
     await assert.rejects(api.storedCompletion(ID, {...input,...patch}), ProtocolError);
   }
   await assert.rejects(api.storedCompletion(ID, input, {signal:AbortSignal.abort()}));

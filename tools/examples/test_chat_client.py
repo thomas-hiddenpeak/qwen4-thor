@@ -218,7 +218,12 @@ class StoredChatRecovery(unittest.TestCase):
         single = dict(pages[0], data=[first], last_id=first["id"], has_more=False)
 
         def read(source, inputs, mutate=None, **options):
-            calls = iter([whole(identifier=cid), *source])
+            request = dict(body, **inputs)
+            detail = whole(identifier=cid)
+            if "prompt" in inputs:
+                del request["tools"]
+                detail = whole(dict(role="assistant", content="raw"), "stop", cid)
+            calls = iter([detail, *source])
 
             def open_response(*_args):
                 if mutate:
@@ -228,7 +233,7 @@ class StoredChatRecovery(unittest.TestCase):
                 return response
 
             with patch.object(agent, "_open", side_effect=open_response):
-                return agent.stored_turn(cid, dict(body, **inputs), **options)
+                return agent.stored_turn(cid, request, **options)
 
         self.assertEqual(read([single], dict(prompt=prompt))["messages"], original[:1])
         with self.assertRaisesRegex(client.ProtocolError, "input mismatch"):
@@ -2264,10 +2269,43 @@ class ClientContracts(unittest.TestCase):
         for ident in ("", "a/b", "a?b", "a\n", "a"*129, None):
             with self.assertRaises(client.ProtocolError):
                 api.stored_completion(ident, dict(model=body["model"], store=True))
-        for patch in (dict(store=False), dict(request_id="wrong"), dict(parse_response=False)):
+        for patch in (dict(store=False), dict(request_id="wrong"), dict(parse_response=None),
+                      dict(parse_response=False, tool_choice="auto")):
             with self.assertRaises(client.ProtocolError):
                 api.stored_completion("request-1", dict(body, **patch))
         api.opener.open.assert_not_called()
+
+    def test_raw_output_keeps_tool_markup_and_refuses_parsed_fields(self):
+        api = client.ChatClient("https://q4t.invalid/v1")
+        text = "<think>分析</think><tool_call>lookup</tool_call>"
+        reply = whole(dict(role="assistant", content=text), "stop")
+        request = dict(model=reply["model"], prompt="  raw\n", store=True)
+        raw = client.make_request([dict(role="user", content="q")], LOOKUP_TOOLS,
+                                  parse_response=False, stream=False)
+        self.assertNotIn("tool_choice", raw)
+        self.assertNotIn("parallel_tool_calls", raw)
+        for body in (request, dict(request, parse_response=False), raw):
+            value = dict(reply, id=body.get("request_id", "request-1"))
+            with patch.object(api, "_open", return_value=Response(json.dumps(value).encode(), "application/json")) as send:
+                self.assertEqual(api.complete(body).message, value["choices"][0]["message"])
+                self.assertEqual(json.loads(send.call_args.args[0].data), body)
+            for patch_fields in (dict(refusal="no"), dict(reasoning="r"), dict(reasoning_content="r"),
+                                 dict(tool_calls=[CALL]), dict(function_call=CALL["function"])):
+                finish = next((k for k in ("tool_calls", "function_call") if k in patch_fields), "stop")
+                bad = whole(dict(role="assistant", content=None, **patch_fields), finish, value["id"])
+                if finish == "tool_calls":
+                    result = client.read_json(io.BytesIO(json.dumps(bad).encode()))
+                    with self.assertRaises(client.ProtocolError):
+                        client.validate_tool_selection(body, result)
+                with patch.object(api, "_open", return_value=Response(json.dumps(bad).encode(), "application/json")):
+                    with self.assertRaises(client.ProtocolError):
+                        api.complete(body)
+        with patch.object(api, "_open") as send:
+            for change in (dict(prompt=""), dict(prompt=None), dict(messages=None), dict(tools=None),
+                           dict(parse_response=True), dict(tool_choice=None), dict(include_reasoning=False)):
+                with self.assertRaises(client.ProtocolError):
+                    api.complete(dict(request, **change))
+            send.assert_not_called()
 
     def test_transport_single_post_and_matching_identity(self):
         request = client.make_request([{"role": "user", "content": "q"}], [])
