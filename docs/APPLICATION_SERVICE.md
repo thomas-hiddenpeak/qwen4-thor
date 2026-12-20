@@ -817,6 +817,8 @@ except ResponsePending as pending:
 **跨客户端接手查询。** [异步 Python 和 Node](evidence/serve-project-async-20261220/README.md)
 可接手上述同步任务。使用同一份完整源码、同一绝对路径和同一操作系统用户。保持租户、静态 API Key、
 组织、项目、服务地址、模型、入口、回答格式及固定资料完全一致。使用专用客户端，操作中不要更改配置。
+通过 SDK 参数指定身份。不要使用动态密钥、额外 HTTP 认证或在 SDK 和 HTTP 默认请求头中另设
+授权、组织、项目、Host、beta 及幂等键。即使只取本地成功凭据，示例也会先核对配置。
 传入 `AsyncOpenAI` 时，改用 `await job.start_async(capabilities=capabilities)` 和
 `await job.resume_async(capabilities=capabilities)`。捕获 `ResponsePending` 的方式相同。
 

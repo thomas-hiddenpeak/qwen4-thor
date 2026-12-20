@@ -25,6 +25,15 @@ beta 查询在 Node 收到创建回执头后丢弃正文，异步 Python 按键�
 13 份受保护文件未变，端口可重新绑定。[独占租约](lease.json)用时约 52.8 秒。
 未观察到其他计算进程，采样间隔内的短时干扰不能排除。本轮未重启模型，未执行发行或长稳。
 
+## 身份预检修订
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1008#pullrequestreview-6429074519)发现
+默认项目请求头可能覆盖 SDK 属性，动态密钥回调也可能在提交时换身份。
+原实机记录对应 `dffccf7c9`，当时使用静态密钥和无冲突的默认头。保留[原件和修订版的摘要与差异](client-identities.json)。
+复核程序逐处撤销客户端预检的变化后比对实机源码摘要，资料工具、操作目录格式和恢复逻辑沿用原验收。
+修订后六版 SDK 通过 366 项身份冲突检查。新建、丢失回执后恢复和本地读取均未向错误身份发请求或交出凭据。
+本次修订仅复验 L1 客户端行为，未再次启动模型。
+
 ## 本地复核
 
 ```bash
@@ -33,16 +42,17 @@ node --test --test-reporter=tap tools/examples/js/test_response_project_receipt.
 python3 -IB docs/evidence/serve-project-async-20261220/verify.py
 ```
 
-[本地合同](contracts.json.gz)覆盖四版 AsyncOpenAI 各 6 组及两版 Node 各 7 组。
+[本地合同](contracts.json.gz)覆盖四版 AsyncOpenAI 各 6 组及两版 Node 各 8 组。
 Node 默认测试使用本地传输夹具。指定 `Q4T_LOOKUP_SDK_DIR`、`Q4T_LOOKUP_SDK_VERSION`
 可换成对应 SDK 的内存传输，版本为 6.34.0 或 7.47.0。
 Python 覆盖单写锁、等待 JSON、工具读取中多次取消和流中断后接管。
-核验程序另拒绝 11 项被改动的记录，包括工具绑定、入口、进度和结算。
+核验程序另拒绝 12 项被改动的记录，包括工具绑定、入口、进度和结算。
 
 复现实机时参考[环境与独占命令](../serve-project-beta-20261220/README.md)。
 在根目录下用新建的 `.q4t-work` 子目录保存 `client_handoff.py --check` 的 `client.json`。
 用 `prepare.py 工作目录 独立包文件` 复核八个文件并准备驱动。SDK 环境表还要提供
 `node-6.34.0` 和 `node-7.47.0` 的安装目录。把四版解释器执行工作目录 `matrix.py` 的输出存成
-`python-版本.json`，两个 Node 版本的 TAP 存成 `node-版本.tap`。用同一把 GPU 租约运行工作目录
+`python-版本.json`，四版 `identity.py` 的输出存成 `identity-版本.json`，两个 Node 版本的 TAP 存成
+`node-版本.tap`。用同一把 GPU 租约运行工作目录
 `driver.py`，上限 1 次模型启动、20 个业务请求、10 分钟。用 `collect.py 工作目录` 提取到新的
 `collected/`。保留原始结果并另查密钥脱敏、设备身份和未变的交付渠道。

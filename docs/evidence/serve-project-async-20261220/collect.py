@@ -64,4 +64,5 @@ store('observation.json.gz', dict(client=client, result=result, ends=ends, ledge
       events=rows(lease/'events.jsonl'), queries=rows(lease/'nvml-queries.jsonl')))
 node = {v: (work/f'node-{v}.tap').read_text() for v in ('6.34.0', '7.47.0')}
 store('contracts.json.gz', dict(node=node,
+      identity=[load(path) for path in sorted(work.glob('identity-*.json'))],
       python=[load(path) for path in sorted(work.glob('python-*.json'))]))

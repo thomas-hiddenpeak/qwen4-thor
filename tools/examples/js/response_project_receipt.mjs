@@ -8,7 +8,32 @@ import { ResponsePending } from '../../serve_responses/stream_client.mjs';
 
 const worker = fileURLToPath(new URL('./response_project_store.py', import.meta.url));
 
+function checkDefaults(client) {
+  // The SDK can retain the last resolved key even for a rotating provider.
+  if (typeof client._options?.apiKey === 'function' || client._provider != null) {
+    throw new TypeError('Expected a static SDK credential');
+  }
+  const headers = client._options?.defaultHeaders ?? {};
+  let names;
+  if (headers.values instanceof Headers && headers.nulls instanceof Set) {
+    // SDK-normalized environment defaults, including explicit deletions.
+    names = [...headers.values.keys(), ...headers.nulls];
+  } else if (headers instanceof Headers || Array.isArray(headers)) {
+    names = Array.from(headers, pair => pair[0]);
+  } else if (headers[Symbol.iterator]) {
+    throw new TypeError('Expected reusable SDK default headers');
+  } else {
+    names = Object.keys(headers);
+  }
+  const reserved = new Set(['authorization', 'api-key', 'x-api-key', 'host', 'idempotency-key',
+    'openai-organization', 'openai-project', 'openai-beta']);
+  if (names.some(name => reserved.has(name.toLowerCase()))) {
+    throw new TypeError('Unexpected identity or routing header on release lookup');
+  }
+}
+
 function identity(client, path) {
+  checkDefaults(client);
   const { apiKey, baseURL, organization, project, fetchOptions = {} } = client;
   if (typeof baseURL !== 'string' || /[?#]/.test(baseURL) ||
       /[?#]/.test(client.buildURL(path, {})) || typeof apiKey !== 'string' || !apiKey ||

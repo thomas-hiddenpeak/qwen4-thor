@@ -32,7 +32,7 @@ function clientFor(fetch, defaults) {
     return { asResponse: () => fetch(url, { method: body ? 'POST' : 'GET', body: JSON.stringify(body),
       headers: config.headers, signal: config.signal, ...config.fetchOptions }) };
   }
-  return { ...opts, buildURL: path => opts.baseURL + path + (opts.defaultQuery ? '?a=b' : ''),
+  return { ...opts, _options: opts, buildURL: path => opts.baseURL + path + (opts.defaultQuery ? '?a=b' : ''),
     responses: {
       create: (body, config) => run('/responses', config.query, config, body),
       retrieve: (id, query, config) => run('/responses/' + id, query, config),
@@ -134,6 +134,34 @@ for (const beta of [false, true]) {
     assert.deepEqual(f.requests, ['call-create', 'call-lookup', 'answer-create', 'answer-get']);
   });
 }
+
+test('overrides cannot start, resume or obtain an offline proof', async t => {
+  const f = setup(t);
+  const variants = ['aUthORIZATION', 'OpenAI-Organization', 'OpEnAI-PrOJect', 'openai-beta',
+    'idempotency-key', 'Host'].map(k => ({ defaultHeaders: { [k]: 'other' } }));
+  variants.push({ defaultHeaders: new Headers({ 'OpenAI-Project': 'other' }) },
+    { defaultHeaders: [['OpenAI-Project', 'other']] }, { apiKey: async () => 'other' });
+  let attempts = 0;
+  for (const phase of ['start', 'resume', 'local']) {
+    if (phase === 'resume') {
+      f.onCall = () => { throw new Error('lost'); };
+      await assert.rejects(f.job().start(f));
+      f.onCall = null;
+    } else if (phase === 'local') {
+      await f.job().resume(f);
+    }
+    for (const defaults of variants) {
+      const other = clientFor(() => { attempts++; throw new Error('unexpected request'); }, defaults);
+      // A rotating SDK client may expose its previously resolved token.
+      other.apiKey = f.client.apiKey;
+      const job = new ResponsesReleaseLookup(f.directory, other, { ...sample.options, structured: true });
+      await assert.rejects(job[phase === 'start' ? 'start' : 'resume'](f),
+        /static SDK credential|identity or routing header/);
+      assert.equal(existsSync(f.directory), phase !== 'start');
+    }
+  }
+  assert.equal(attempts, 0);
+});
 
 test('default query or fetch override refused before new intent', async t => {
   for (const defaults of [{ defaultQuery: { a: 'b' } }, { fetchOptions: { method: 'DELETE' } }]) {

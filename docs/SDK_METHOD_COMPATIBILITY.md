@@ -69,6 +69,8 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 | beta | Node 7.47.0 | AsyncOpenAI 2.33.0 | Node 7.47.0 | AsyncOpenAI 3.55.1 |
 
 两条查询均开启结构化回答。表格表示实际交接顺序，每列仅覆盖所列版本。
+另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
+示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
 [Responses 独立客户端](evidence/serve-sdk-beta-recovery-20261219/README.md) `18cf19d97828` 支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。单次写入助手另取同提交源码。[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 

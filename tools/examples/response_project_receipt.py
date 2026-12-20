@@ -238,6 +238,7 @@ class ResponsesReleaseLookup:
         self.options = dict(model=model, record=record, sha256=sha256)
 
     def _identity(self):
+        _check_static_client(self.api)
         return [str(self.root), self.tenant, str(self.api.base_url),
                 self.api.api_key, getattr(self.api, "organization", None),
                 getattr(self.api, "project", None)]
@@ -280,9 +281,8 @@ class ResponsesReleaseLookup:
     def _open(self, capabilities, start, *, asynchronous):
         if inspect.iscoroutinefunction(getattr(self.api, "request", None)) != asynchronous:
             raise TypeError("use the matching sync or async SDK client")
-        if start:
-            # Reject invalid SDK defaults before reserving a new operation.
-            responses._response_api(self.api, None, self._beta, {})
+        # Even an offline proof must use the original unmodified endpoint.
+        responses._response_api(self.api, None, self._beta, {})
         return self._steps(capabilities, start=start)
 
     def _request(self, step, identity):
@@ -483,6 +483,23 @@ class ResponsesReleaseLookup:
             reply = yield
         resource = terminal.finish()
         return _wire(responses._recovered(resource, original, terminal.response_id))
+
+
+def _check_static_client(api):
+    # A key callback can leave its last token in api_key while the SDK
+    # resolves a different key just before sending the next request.
+    transport = getattr(api, "_client", None)
+    if (not isinstance(api.api_key, str) or not api.api_key
+            or getattr(api, "_api_key_provider", None) is not None
+            or getattr(api, "_workload_identity_auth", None) is not None
+            or getattr(api, "_provider", None) is not None
+            or getattr(transport, "auth", None) is not None):
+        raise ValueError("expected a static SDK credential")
+    reserved = {"authorization", "api-key", "x-api-key", "host", "idempotency-key",
+                "openai-organization", "openai-project", "openai-beta"}
+    for headers in (getattr(api, "_custom_headers", None), getattr(transport, "headers", None)):
+        if headers and any(name.lower() in reserved for name in headers):
+            raise ValueError("unexpected identity or routing header on release lookup")
 
 
 _END = object()

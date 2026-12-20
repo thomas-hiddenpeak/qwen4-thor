@@ -1457,6 +1457,24 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([r[0] for r in self.api.requests], ["call-create"])
         self.assertFalse((self.root / "final").exists())
 
+    async def test_overrides_cannot_start_resume_or_obtain_cached_proof(self):
+        for cached in (False, True):
+            if cached:
+                await self.job().start_async(capabilities=self.caps)
+            requests = list(self.api.requests)
+            for field, value in (
+                    ("_custom_headers", {"oPeNaI-prOJect": "other"}),
+                    ("_client", SimpleNamespace(headers={"openai-beta": "other"})),
+                    ("_client", SimpleNamespace(auth=object())),
+                    ("_workload_identity_auth", object()),
+                    ("_api_key_provider", lambda: "other")):
+                job = self.job()
+                setattr(job.api, field, value)
+                with self.assertRaises(ValueError):
+                    await (job.resume_async if cached else job.start_async)(capabilities=self.caps)
+                self.assertEqual(self.root.exists(), cached)
+            self.assertEqual(self.api.requests, requests)
+
     async def test_cancel_during_read_drains_before_unlock_without_sending_answer(self):
         release = threading.Event()
         loop = asyncio.get_running_loop()

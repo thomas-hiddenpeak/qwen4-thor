@@ -28,8 +28,31 @@ def verify(data):
     assert r['reader'] == reader['files']['tools/serve_responses/stream_client.py']
     for name, expected in reader['files'].items():
         assert hashlib.sha256((HERE.parents[2] / name).read_bytes()).hexdigest() == expected
-    program = HERE.parents[2] / 'tools/examples/response_project_receipt.py'
-    assert r['program'] == hashlib.sha256(program.read_bytes()).hexdigest()
+    # Keep the actual L2 identities. The review fix changes only local
+    # preflight. Reverse every recorded hunk and require byte identity.
+    inputs = load(HERE / 'client-identities.json')
+    assert inputs['live_commit'] == 'dffccf7c960b8d4561eb62f26c759ae44b358858'
+    pins = inputs['programs']
+    expected = {
+        'tools/examples/response_project_receipt.py': (r['program'], [241, 284, 486]),
+        'tools/examples/js/response_project_receipt.mjs': (
+            '1bbbb483efc205bf353ca047720a4e8a9b363d0f7b353e3ec088582e6b7cf56b', [11, 36]),
+        'tools/examples/js/response_project_store.py': (
+            '6073061561888964d887b7c7a3b7cfd737c28d00e06b744334e2808bcdae89ac', []),
+    }
+    assert pins.keys() == expected.keys()
+    for name, (live, locations) in expected.items():
+        source = (HERE.parents[2] / name).read_bytes()
+        assert hashlib.sha256(source).hexdigest() == pins[name]['checked']
+        lines = source.decode().splitlines(keepends=True)
+        edits = pins[name]['preflight_edits']
+        assert [edit['line'] for edit in edits] == locations
+        for edit in reversed(edits):
+            start = edit['line'] - 1
+            end = start + len(edit['added'])
+            assert lines[start:end] == edit['added']
+            lines[start:end] = edit['original']
+        assert hashlib.sha256(''.join(lines).encode()).hexdigest() == live == pins[name]['live']
     assert r['sdk'] == '3.55.1' and r['revision'] == pub['publication_revision'] == 794
     assert r['engine'] == pub['engine'] == package['binary']
     assert r['manifest'] == pub['primary'] == package['manifest_sha256']
@@ -159,7 +182,15 @@ def contracts():
     host = json.loads(gzip.decompress((HERE/'contracts.json.gz').read_bytes()))
     assert set(host['node']) == {'6.34.0', '7.47.0'}
     for output in host['node'].values():
-        assert '\n# tests 7\n# suites 0\n# pass 7\n# fail 0\n# cancelled 0\n# skipped 0\n' in output
+        assert '\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n' in output
+        assert 'ok ' in output and 'overrides cannot start, resume or obtain an offline proof' in output
+    assert [row['version'] for row in host['identity']] == [row['version'] for row in host['python']]
+    headers = ('aUthORIZATION', 'OpenAI-Organization', 'OpEnAI-PrOJect', 'openai-beta', 'idempotency-key', 'Host')
+    blocked = [[stage, origin, field] for stage in ('new', 'lost', 'local')
+               for origin in ('sdk', 'http', 'callback')
+               for field in (headers if origin != 'callback' else ('provider',))]
+    for row in host['identity']:
+        assert row['sync'] == row['async'] == dict(blocked=blocked, requests=0)
     host = host['python']
     assert sorted(data['version'] for data in host) == ['2.33.0', '2.8.1', '3.42.1', '3.55.1']
     for data in host:
@@ -198,7 +229,7 @@ def main():
         (('actions', 7, 'gateway'), data['result']['gateways'][0]),
         (('observations', -1, 'alpha', 'tokens'), 500),
         (('observations', 2, 'alpha', 'reserved'), 1),
-        (('unchanged',), False), (('ports_free',), False)]
+        (('program',), 'other'), (('unchanged',), False), (('ports_free',), False)]
     for path, value in changes:
         mutated = copy.deepcopy(data)
         node = mutated['result']
