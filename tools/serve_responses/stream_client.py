@@ -5634,7 +5634,7 @@ class _RecoveryDecoder:
         return self.decoder.aiter_bytes(checked())
 
 
-def _check_recovery_stream(events, rid, original):
+def _check_recovery_stream(events, rid, original=None):
     # Custom event iterators may have no transport. Official SDK streams
     # expose the response as soon as the context manager has been entered.
     wire = getattr(events, 'response', None)
@@ -5760,11 +5760,13 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
 
 
 def _requested_searches(original, rid):
-    tools = original.get('tools')
+    # The project lookup transport also uses these guards for endpoint
+    # preflight and function-only queries without a search request.
+    tools = _field(original, 'tools')
     return _search_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
 
 
-def _response_api(client, response_id, beta, options, original):
+def _response_api(client, response_id, beta, options, original=None):
     if type(beta) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
     json_reply = not options.get('stream')
