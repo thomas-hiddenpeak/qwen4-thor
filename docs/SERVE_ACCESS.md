@@ -361,7 +361,7 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 
 #### Node 读取压缩窗口
 
-从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `2529b55afa00` 取
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `7de5ebd670d9` 取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
 `.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
@@ -395,7 +395,11 @@ export async function continueCompact(client: OpenAI, model: string,
 [新版读取器](evidence/serve-node-compact-history-20261220/README.md)允许本地命令结果省略 `call_id`，此时 `id` 须唯一对应尚未消费的命令。
 不要把缺省字段填成 `null`。网页记录可仅含观察，读取图片来源时使用 `item.results?.[0]?.source_website_url`，
 先判断 `item.type === 'web_search_call'`。查回会话时仍需原查询的 `include` 选择器。
-只把服务公开的完整窗口按原顺序回填。归档中带内部状态的自定义工具条目仅供核对。
+只把服务公开的完整窗口按原顺序回填。自定义调用和结果不能携带 `status`。
+遇到这类[存档字段](evidence/serve-compact-replay-20261220/README.md)，新版 `readCompactWindow` 会拒绝续接。回退到 `2529b55afa00` 后应用需自行拒绝。
+只读核对旧存档时，从同一模块导入 `inspectCompactArchive`，将保留原状态码、响应头和正文的未读
+Fetch `Response` 交给 `await inspectCompactArchive(savedResponse)`。它读取副本，原响应仍可读取。
+存档检查无法确认服务端签记与租户归属，不能将结果发回服务，也不要删除字段后重试。
 数字经过 Node 解码再发送时若会改变十进制值，读取器将拒绝该窗口。图像策略可读取 `window.image?.context_compression`。
 收到待定调用时先核实原操作，不要根据历史执行工具。示例返回的 `answer` 尚需按新响应独立校验。
 任一步发生异常都要保留已确认的上下文，核实已发请求的结果后再处理。

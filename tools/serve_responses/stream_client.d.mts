@@ -249,15 +249,15 @@ type CompactWebAction =
 type CompactCall = { call_id: string; caller?: Caller | null };
 
 /** Retained inputs and generated items in original order, with the SDK's existing program shapes. */
-export type CompactWindowItem = { id: string } & (
+type RetainedItem<CustomStatus extends CompactState> = { id: string } & (
   | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null;
       content: CompactInputPart[] }
   | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
       content: CompactInputPart[] | CompactOutputPart[] }
   | (CompactCall & { type: 'function_call'; status: CompactState; name: string; arguments: string; namespace?: string })
-  | (CompactCall & { type: 'custom_tool_call'; status?: CompactState; name: string; input: string; namespace?: string })
+  | (CompactCall & { type: 'custom_tool_call'; status?: CustomStatus; name: string; input: string; namespace?: string })
   | (CompactCall & { type: 'function_call_output'; status: CompactState; output: string | CompactInputPart[] })
-  | (CompactCall & { type: 'custom_tool_call_output'; status?: CompactState; output: string | CompactInputPart[] })
+  | (CompactCall & { type: 'custom_tool_call_output'; status?: CustomStatus; output: string | CompactInputPart[] })
   | (CompactCall & { type: 'shell_call' | 'shell_call_output' | 'apply_patch_call' | 'apply_patch_call_output' })
   | { type: 'local_shell_call'; call_id: string; status: 'completed' }
   | { type: 'local_shell_call_output'; call_id?: string; output: string; status?: 'completed' | null }
@@ -272,6 +272,8 @@ export type CompactWindowItem = { id: string } & (
       | 'file_search_call' | 'image_generation_call'
       | 'mcp_approval_request' | 'mcp_approval_response' | 'mcp_call' | 'mcp_list_tools' | 'reasoning' }
 );
+
+export type CompactWindowItem = RetainedItem<never>;
 
 export interface CompactWindow {
   id: string;
@@ -290,6 +292,13 @@ export interface CompactWindow {
 export function readCompactWindow(
   request: PromiseLike<unknown> & { asResponse(): PromiseLike<unknown> },
 ): Promise<CompactWindow>;
+
+/** A saved HTTP reply may contain internal tool state. Do not submit it as input. */
+export type CompactArchive = Readonly<Omit<CompactWindow, 'output'> & {
+  output: readonly RetainedItem<CompactState>[];
+}>;
+export function inspectCompactArchive(response: Response): Promise<CompactArchive>;
+
 interface StoredWriteClient {
   post(path: string, options: {
     headers: Record<string, string>; maxRetries: number; signal?: AbortSignal;
