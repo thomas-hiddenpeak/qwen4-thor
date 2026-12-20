@@ -3486,7 +3486,9 @@ def _tool_inputs(request, history, rid):
                 and prior[key] == target and bounded(prior['items']))
         inherited = prior['items']
         require(all(not _opaque_tools(t, i) for i, t in enumerate(inherited)))
-        if isinstance(inputs, str):
+        if 'input' not in request:
+            inputs = []
+        elif isinstance(inputs, str):
             inputs = [dict(type='message', role='user', content=inputs)]
     require(bounded(inputs))
     references = history.get('referenced_items', ())

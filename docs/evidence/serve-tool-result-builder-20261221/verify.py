@@ -12,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 from cases import cases
-from review import verify as verify_review
+from review import samples, verify as verify_review
 
 VERSIONS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0')
 PRIOR = HERE.parent / 'serve-response-stream-end-20261221'
@@ -103,6 +103,9 @@ if __name__ == '__main__':
         validators = load_validators()
         for name, route, body in bodies(rows):
             validators[route].validate(body)
+        for name,(req, *_) in samples().items():
+            if name.startswith('input-'):
+                assert validators['responses'].is_valid(req) == (not name.startswith('input-null-'))
         data = collect(json.loads(Path(sys.argv[1]).read_bytes()), Path(sys.argv[2]), rows)
         data['bodies'] = [list(t) for t in bodies(rows)]
         data['archives'] = {k:v['final_archive_sha256'] for k,v in receipts().items()}

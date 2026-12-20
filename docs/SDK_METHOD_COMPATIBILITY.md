@@ -170,6 +170,7 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 例如 `history = {"inherited": {"conversation": saved_conversation_id, "items": prior_items}}`。
 沿用上一响应时将内层的 `conversation` 换成 `previous_response_id` 及其原 ID。仅在确认原历史为空时使用空数组。
 读取、续读和组装均传同一份本地 `tool_history` 或 `toolHistory`，不发给服务。合计最多 4,096 项。
+已用 `instructions` 并省略 `input` 时，核对历史仍保留原请求。不要补写 `input: null`。
 缺少前缀时不能仅按本轮初始声明推断原结果类型。并行搜索可能在程序启动前回显下一轮声明，
 有歧义的程序结果需核实实际执行合同后另行处理。
 
@@ -177,6 +178,7 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 使用原会话时可另作为追加的 `items`，不要重复提交。普通和 beta 查询取回的完整响应都能使用。
 以原请求中本地可核实的声明为准。函数字符串按原 `output_schema` 检查，保留原始精度和空白。
 通用正则、文件权限和服务端封存的历史仍须服务核对。图文和文件数组见[多媒体回填](APPLICATION_SERVICE.md#responses-并行工具的图像与视频结果)。
+回包的数值约束可能在 SDK 解码时舍入。涉及精确边界时另核对原始声明，见 [#1079](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1079)。
 
 所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
 `confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。

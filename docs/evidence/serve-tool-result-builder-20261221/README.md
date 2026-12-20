@@ -2,7 +2,7 @@
 
 [#1077](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1077) · A07、A12、Q01 · L1 · [用法与回退](../../SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)
 
-[独立包](readback.json) `cc8cd364f8e6af84b2b13324c00a9412db8ba64482c48b6ec6f3547a8bc77896`
+[独立包](readback.json) `1dde966fa98619fd3b71271a33e804b9993d9d3a46d688f777c97c4ac1bcfad9`
 与[回退包](../serve-response-stream-end-20261221/README.md) `be5caf651fbad94edde581e7c81787c4563fb010781b398aaec6f97051117ff1`
 各八文件，更新两端 Responses 读取器与 TypeScript 声明。退回旧包或仍用 rev794 随包版时，
 保留原操作键、请求、响应、调用与回执，由应用手工核对结果并组装。无需改变服务或已有任务目录。
@@ -50,5 +50,11 @@
 已复核相同声明、无关槽位与串行搜索。原有 700 组再次通过。
 只向本地校验传入历史快照。调用方必须自行确认它覆盖调用前的准确历史。
 
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1078#pullrequestreview-6431657318)发现提供
+`instructions` 并合法省略 `input` 时继承记录未被接受。[第二版](https://github.com/thomas-hiddenpeak/qwen4-thor/commit/a69339c10944466ef77e033c3e830bbc428fd29b)
+与最终包再对照两种历史 ID 的省略、空数组和空值，共 24 组。4 组省略由误拒改为通过，显式空值仍拒绝。
+其余 20 组和上述 108 组均未改变。原请求与游标绑定仍区分省略和空数组。
+
 [补验脚本](review.py)无参数可核对记录。重新采集时以工作目录为参数。
-在目录内准备修正版 `new.tar.gz` 和 `new`，在其 `first` 子目录内同名放置首版包与解压内容。
+在目录内准备最终版 `new.tar.gz` 和 `new`，在 `first` 和 `second` 子目录内同名放置前两版包与解压内容。
+原始回复中数值约束在 SDK 转换前的精度问题由 [#1079](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1079) 跟踪。

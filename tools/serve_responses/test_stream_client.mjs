@@ -52,6 +52,13 @@ test('tool outputs bind inherited replacements to the original history', () => {
       {request,responseId:'r',toolHistory});
     const prefix = {inherited:{[key]:'old',items:[changed]}};
     assert.equal(build('true',prefix)[0].output,'true');
+    delete request.input;
+    request.instructions = resource.instructions = 'Read';
+    assert.equal(build('true',prefix)[0].output,'true');
+    assert.ok(!Object.hasOwn(request,'input'));
+    request.input = null;
+    assert.throws(() => build('true',prefix), ResponseStreamProtocolError);
+    request.input = 'go';
     for (const history of [undefined,prefix,{inherited:{[key]:'other',items:[]}}]) {
       assert.throws(() => build('1',history), ResponseStreamProtocolError);
     }

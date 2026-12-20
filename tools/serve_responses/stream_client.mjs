@@ -3016,7 +3016,8 @@ function toolInputs(request, history, id) {
     require(valid(target) && prior[key] === target && bounded(prior.items));
     inherited = prior.items;
     for (const [i, item] of inherited.entries()) require(!opaqueTools(item, i));
-    if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
+    if (!Object.hasOwn(request, 'input')) input = [];
+    else if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
   }
   require(bounded(input));
   const references = Object.hasOwn(history, 'referenced_items') ? history.referenced_items : [];

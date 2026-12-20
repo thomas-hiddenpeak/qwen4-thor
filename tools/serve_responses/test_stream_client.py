@@ -3917,6 +3917,14 @@ class ToolOutputTests(unittest.TestCase):
             self.reply[key] = dict(id='old') if key == 'conversation' else 'old'
             prefix = dict(inherited={key:'old', 'items':[change]})
             self.assertEqual(self.build(dict(one='true'), tool_history=prefix)[0]['output'], 'true')
+            del self.request['input']
+            self.request['instructions'] = self.reply['instructions'] = 'Read'
+            self.assertEqual(self.build(dict(one='true'), tool_history=prefix)[0]['output'], 'true')
+            self.assertNotIn('input', self.request)
+            self.request['input'] = None
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.build(dict(one='true'), tool_history=prefix)
+            self.request['input'] = 'go'
             for history in (None, prefix, dict(inherited={key:'other', 'items':[]})):
                 with self.assertRaises(ResponseStreamProtocolError):
                     self.build(dict(one='1'), tool_history=history)

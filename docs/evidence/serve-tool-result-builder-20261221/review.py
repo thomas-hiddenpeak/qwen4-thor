@@ -9,6 +9,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 FIRST = 'a68c6250034eb34a3848150266973c619968490db23a5c758c6e5a07c30dc07f'
+SECOND = 'cc8cd364f8e6af84b2b13324c00a9412db8ba64482c48b6ec6f3547a8bc77896'
 DATA = HERE/'review.json'
 PYTHON = """
 import json,sys
@@ -69,6 +70,11 @@ def samples():
         add(key+'-last',dict(req,input=[dict(replace,id='again',tools=[initial])]),res,history([replace]),'1')
         if key=='conversation':
             add(key+'-object',dict(req,conversation=dict(id='old')),res,history([replace]),'true')
+        saved = dict(req,model='qwen3.8-flash-next',instructions='Read')
+        del saved['input']
+        response = dict(res,model=saved['model'],instructions=saved['instructions'])
+        for variant,extra,expected in [('omitted',{},'true'),('null',dict(input=None),None),('empty',dict(input=[]),'true')]:
+            add('input-'+variant+'-'+key,dict(saved,**extra),response,history([replace]),expected)
     add('hidden-reasoning',dict(input=[dict(type='reasoning',encrypted_content='seal')],tools=[initial]),
         reply,None,None)
     add('saved-reasoning',dict(input=[dict(type='reasoning',encrypted_content='seal')],tools=[initial]),
@@ -104,7 +110,7 @@ def samples():
 def capture(work, rows):
     current = json.loads((HERE/'readback.json').read_bytes())['final_archive_sha256']
     result = {}
-    for name,pkg,expected in (('first',work/'first',FIRST),('final',work,current)):
+    for name,pkg,expected in (('first',work/'first',FIRST),('second',work/'second',SECOND),('final',work,current)):
         data = (pkg/'new.tar.gz').read_bytes()
         assert sha256(data).hexdigest()==expected
         import tarfile
@@ -125,12 +131,15 @@ def verify(data=None):
     if data is None:
         data = json.loads(DATA.read_bytes())
     assert data['first']['archive'] == FIRST
+    assert data['second']['archive'] == SECOND
     assert data['final']['archive']==json.loads((HERE/'readback.json').read_bytes())['final_archive_sha256']
     for language in ('python','node'):
-        old, new = (data[stage][language] for stage in ('first','final'))
-        assert rows.keys()==old.keys()==new.keys()
-        counts = Counter((old[k],new[k]) for k in rows)
-        print(language, len(rows), dict(counts))
+        old, second, new = (data[stage][language] for stage in ('first','second','final'))
+        assert rows.keys()==old.keys()==second.keys()==new.keys()
+        counts = Counter((old[k],new[k]) for k in rows if not k.startswith('input-'))
+        changes = {k for k in rows if second[k]!=new[k]}
+        assert changes == {'input-omitted-' + key + '/true' for key in ('conversation','previous_response_id')}
+        print(language, len(rows), dict(counts), 'omitted input corrected', len(changes))
         assert old['conversation-unknown/1'] and old['parallel/1']
         assert old['mcp-1/1']==(language=='python')
         failed = [k for k,(_,_,_,_,ok) in rows.items() if new[k]!=ok]
