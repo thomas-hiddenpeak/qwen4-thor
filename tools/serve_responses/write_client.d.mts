@@ -45,6 +45,34 @@ export declare function recoverBatchWrite(
 ): Promise<RecoveredBatch>;
 
 
+type UploadSource = {
+  bytes: number;
+  filename: string;
+  purpose: 'assistants' | 'batch' | 'fine-tune' | 'vision' | 'user_data' | 'evals';
+};
+
+export type RecoveredUpload = UploadSource & {
+  id: string;
+  object: 'upload';
+  created_at: number;
+  expires_at: number;
+} & (
+  | {status: 'pending' | 'expired' | 'cancelled'; file?: never}
+  | {status: 'completed'; file: UploadSource & {
+      id: string; object: 'file'; status: 'processed'; created_at: number; expires_at?: number;
+    }}
+);
+
+/** Use the original create key and body. Pass null only for a lost creation ID. */
+export declare function recoverUploadWrite(
+  client: {withOptions(...args: never[]): unknown},
+  request: UploadSource & {
+    mime_type: string;
+    expires_after?: {anchor: 'created_at'; seconds: number};
+  },
+  options: {key: string; uploadId: string | null; capabilities: unknown; signal?: AbortSignal},
+): Promise<RecoveredUpload>;
+
 /** A current observation. It cannot establish which request changed the job. */
 export declare function readCancellationStatus(
   client: {withOptions(...args: never[]): unknown},

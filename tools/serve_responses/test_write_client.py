@@ -8,7 +8,8 @@ from unittest.mock import AsyncMock, Mock
 from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
     read_vector_activity, read_vector_activity_async,
-    recover_batch_write, recover_batch_write_async, single_write_client,
+    recover_batch_write, recover_batch_write_async,
+    recover_upload_write, recover_upload_write_async, single_write_client,
 )
 
 
@@ -320,3 +321,72 @@ class BatchLookup(unittest.IsolatedAsyncioTestCase):
         self.assertIs(exc.exception, failure)
         post.assert_called_once()
         source.with_options.assert_called_once()
+
+
+class UploadLookup(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.spec = dict(bytes=3, filename='资料.txt', mime_type='text/plain', purpose='user_data')
+        self.info = dict(header='Idempotency-Key', lookup_query='q4t_replay_only=true',
+                         retention_seconds=86400, operations=['create', 'parts'],
+                         replay='current_upload_or_pending_part', missing_receipt='stored_write_outcome_unknown')
+        self.service = dict(profile='q4t-uploads-v1', endpoint='/v1/uploads', create=True, creation_receipt=self.info)
+        self.row = dict(id='upload_'+'a'*32, object='upload', bytes=3, filename='资料.txt',
+                        purpose='user_data', created_at=3, expires_at=3603, status='pending')
+        self.opts = dict(key='create', capabilities=dict(uploads=self.service), upload_id=self.row['id'])
+
+    def test_no_request_without_original_or_receipt_support(self):
+        source, _ = client()
+        for field in self.info:
+            service = dict(self.service, creation_receipt=dict(self.info, **{field: None}))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                recover_upload_write(source, self.spec, **dict(self.opts, capabilities=dict(uploads=service)))
+        for delta in (dict(upload_id=''), dict(upload_id='upload_A'), dict(key='a,b'), dict(capabilities={})):
+            with self.assertRaises(ValueError):
+                recover_upload_write(source, self.spec, **dict(self.opts, **delta))
+        for delta in (dict(bytes=True), dict(bytes=2**33+1), dict(filename='例'*342), dict(mime_type='\0'),
+                      *(dict(bytes=n) for n in (3.5, float('inf'), float('nan'))),
+                      *(dict(expires_after=dict(anchor='created_at', seconds=n))
+                        for n in (True, 3600.1, float('-inf'), float('nan'), 2592001.0)),
+                      dict(purpose='batch'), dict(q4t_replay_only=False), dict(expires_after=None)):
+            with self.assertRaises(ValueError):
+                recover_upload_write(source, dict(self.spec, **delta), **self.opts)
+        source.with_options.assert_not_called()
+
+    def test_status_and_known_id_are_binding(self):
+        for delta in (dict(id='upload_'+'b'*32), dict(status='completed'), dict(file=None),
+                      dict(bytes=4), dict(expires_at=3604), dict(status='cancelled', file={})):
+            post = Mock(return_value=response(dict(self.row, **delta)))
+            with self.subTest(delta=delta), self.assertRaises(ValueError):
+                recover_upload_write(client(post=post)[0], self.spec, **self.opts)
+            post.assert_called_once()
+
+    async def test_integral_json_numbers_in_the_original_body(self):
+        request = dict(self.spec, bytes=3.0, expires_after=dict(anchor='created_at', seconds=3.6e3))
+        for asynchronous in (False, True):
+            call = recover_upload_write_async if asynchronous else recover_upload_write
+            post = (AsyncMock if asynchronous else Mock)(return_value=response(self.row))
+            result = call(client(post=post)[0], request, **self.opts)
+            self.assertEqual(await result if asynchronous else result, self.row)
+            post.assert_called_once()
+            sent = post.call_args.kwargs['body']
+            self.assertIs(type(sent['bytes']), float)
+            self.assertIs(type(sent['expires_after']['seconds']), float)
+
+    async def test_completion_clock_and_snapshot(self):
+        file = dict(id='file_'+'b'*32, object='file', created_at=7, status='processed',
+                    bytes=3, filename='资料.txt', purpose='user_data', expires_at=3607)
+        self.spec['expires_after'] = dict(anchor='created_at', seconds=3600)
+        expected = dict(self.row, status='completed', file=file)
+
+        async def send(path, **opts):
+            self.assertEqual(path, '/uploads')
+            self.assertEqual(opts['options']['headers']['Idempotency-Key'], 'create')
+            self.assertEqual(opts['body'], dict(self.spec, q4t_replay_only=True))
+            self.spec['expires_after']['seconds'] = 3900
+            return response(expected)
+
+        result = await recover_upload_write_async(client(post=send)[0], self.spec, **self.opts)
+        self.assertEqual(result, expected)
+        self.assertNotIn('q4t_replay_only', self.spec)
+        with self.assertRaises(ValueError):
+            recover_upload_write(client(post=lambda *a, **k: response(expected))[0], self.spec, **self.opts)

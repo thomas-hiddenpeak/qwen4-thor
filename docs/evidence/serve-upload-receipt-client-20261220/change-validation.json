@@ -1,0 +1,26 @@
+{
+  "level": 1,
+  "scope": "SDK Upload receipt and declaration only. Six SDKs use in-memory transports, with preserved native shapes and synthetic negatives. No deployment, service, state or Chat/Responses package change.",
+  "inputs": {
+    "docs/evidence/serve-batch-wire-20261220/helpers.json": "fc06b868542bd8c064c38badec219b36483d257b44f415af5ee6d93979d75a2d",
+    "docs/evidence/serve-upload-cancel-lookup-20261219/observation.json.gz": "73fa0ac1866f16fc88da9d541b702a156147b57840d944d8f2f4762dd9af83fd",
+    "docs/evidence/serve-upload-media-parameters-20261212/thor.json": "0fdddfaca25009dd326aeac81b2b60f621f248a307910a1d5a2332e609c57eb6",
+    "tools/serve_responses/test_write_client.mjs": "81ef0df7b5df9c0afa473c968c65cb971e97e6b90a478bb4628f0f5eb0be7b67",
+    "tools/serve_responses/test_write_client.py": "f3346f38eb25c9637fb1b411b48162edb5748f08b5e03490e60d5bc830029437",
+    "tools/serve_responses/write_client.d.mts": "4777044b1316b5b5fbc3ab7a3f8a6696e37d11566d3870098e2d75e34fb9df4d",
+    "tools/serve_responses/write_client.mjs": "f58b4f85001a66e6d7b9e92cebd12b1319c1f74ef82cfd7ea8e73dd6c73a3c3a",
+    "tools/serve_responses/write_client.py": "40452306624dcd9822d9de87e463a6d4b5ee24e235b94b2875a25b5dfe23c034"
+  },
+  "artifacts": {
+    "docs/evidence/serve-upload-receipt-client-20261220/README.md": "33a5592216fd1e068737b09f2237cadd0a7f08d81ef8715c52680b2721923262",
+    "docs/evidence/serve-upload-receipt-client-20261220/cases.py": "762236cc52594efbb7c01a79a3b8ed91eab53456f2d14199d155cbc4a63d2e79",
+    "docs/evidence/serve-upload-receipt-client-20261220/first-numeric.json.gz": "81984017e0645508a1fdfc02a7a3bd09b05fbcd16fdaf9aee92fcca16aad2ab2",
+    "docs/evidence/serve-upload-receipt-client-20261220/helpers.json": "f9ded4830913ed4b76f6bddcbbafb005978c635beb3ffb389717bfd253690db7",
+    "docs/evidence/serve-upload-receipt-client-20261220/observed.json.gz": "c917a11ba270d6b0c218ffddfd8e00d709cc00aef5f1d24e63db6eb779b7f544",
+    "docs/evidence/serve-upload-receipt-client-20261220/probe.mjs": "47fbf843610dcab10e7b6b05f9d63d8f4ab561c4f84e9e0de477cf351c7a9f4b",
+    "docs/evidence/serve-upload-receipt-client-20261220/probe.py": "1d9bb48fd296c7ac3828378397381047acb9373f9a1d65d423ab89b8f39b0488",
+    "docs/evidence/serve-upload-receipt-client-20261220/types.mts": "307d0c7dee386950dc0a6d2a5c8de1798167fb9d9c89ac66f5eebe342dc0f6ef",
+    "docs/evidence/serve-upload-receipt-client-20261220/verify.py": "1e870b9cb7e250b1f0224e2b8ec2041d649446852cd584df6234395a6f8bcf39"
+  },
+  "verify": "docs/evidence/serve-upload-receipt-client-20261220/verify.py"
+}

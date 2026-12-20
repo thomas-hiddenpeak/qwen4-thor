@@ -4,7 +4,7 @@ from functools import partial
 import json
 import re
 from threading import Lock
-from typing import TypeVar
+from typing import Optional, TypeVar
 
 _Client = TypeVar('_Client')
 
@@ -238,6 +238,109 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     result = await single_write_client(client).post('/batches', **options)
     return _batch_receipt(_read_object(result), options['body'])
 
+
+def _upload_integer(value, minimum, maximum):
+    # An original JSON number such as 3.0 can arrive as a Python float.
+    # Only the caller's creation body uses this check. Decode replies exactly.
+    return ((type(value) is int or type(value) is float and value.is_integer())
+            and minimum <= value <= maximum)
+
+
+def _upload_lookup(request, key, upload_id, capabilities):
+    service = capabilities.get('uploads') if isinstance(capabilities, dict) else None
+    info = service.get('creation_receipt') if isinstance(service, dict) else None
+    if (not isinstance(info, dict) or service.get('profile') != 'q4t-uploads-v1'
+            or service.get('endpoint') != '/v1/uploads' or service.get('create') is not True
+            or info.get('header') != 'Idempotency-Key' or info.get('retention_seconds') != 86400
+            or info.get('lookup_query') != 'q4t_replay_only=true'
+            or info.get('operations') != ['create', 'parts']
+            or info.get('replay') != 'current_upload_or_pending_part'
+            or info.get('missing_receipt') != 'stored_write_outcome_unknown'):
+        raise ValueError('Upload creation lookup is unavailable')
+    if (not isinstance(key, str) or not re.fullmatch(r'[!-+\--~]{1,255}', key)
+            or not isinstance(request, dict)
+            or upload_id is not None and (not isinstance(upload_id, str)
+                                         or not re.fullmatch('upload_[0-9a-f]{32}', upload_id))):
+        raise ValueError('Invalid Upload lookup')
+
+    # Snapshot the exact fields bound by the service, including the original
+    # MIME spelling. The media parameters are checked by the receipt hash.
+    body = dict(request)
+    purpose = body.get('purpose')
+    if (body.keys() - {'bytes', 'filename', 'mime_type', 'purpose', 'expires_after'}
+            or purpose not in ('assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals')
+            or not _upload_integer(body.get('bytes'), 0, (200 << 20) if purpose == 'batch' else (8 << 30))
+            or not _upload_text(body.get('filename'), 1024)
+            or not _upload_text(body.get('mime_type'), 255)
+            or purpose in ('batch', 'fine-tune') and not body['filename'].endswith('.jsonl')):
+        raise ValueError('Invalid original Upload body')
+    if 'expires_after' in body:
+        expiry = body['expires_after']
+        if (not isinstance(expiry, dict) or expiry.keys() != {'anchor', 'seconds'}
+                or expiry['anchor'] != 'created_at' or not _upload_integer(expiry['seconds'], 3600, 2592000)):
+            raise ValueError('Invalid Upload file expiry')
+        body['expires_after'] = dict(expiry)
+    # Keep the lookup marker in JSON so a proxy cannot drop it with the query.
+    headers = {'Idempotency-Key': key, 'X-Stainless-Raw-Response': 'true'}
+    return dict(cast_to=object, body=dict(body, q4t_replay_only=True),
+                options={'headers': headers, 'follow_redirects': False})
+
+
+def _upload_text(value, limit):
+    return (_batch_text(value, limit) and 0 < len(value.encode('utf-8')) <= limit
+            and '\0' not in value)
+
+
+def _upload_receipt(value, body, upload_id):
+    invalid = ValueError('Unexpected Upload receipt')
+    fields = {'id', 'object', 'bytes', 'filename', 'purpose', 'created_at', 'status'}
+
+    def matches(row, kind):
+        return (row.get('object') == kind and isinstance(row.get('id'), str)
+                and re.fullmatch(kind + '_[0-9a-f]{32}', row['id'])
+                and _batch_count(row.get('bytes')) and _batch_count(row.get('created_at'))
+                and row['created_at'] > 0
+                and all(row.get(k) == body[k] for k in ('bytes', 'filename', 'purpose')))
+
+    if (not matches(value, 'upload') or upload_id is not None and value['id'] != upload_id
+            or not _batch_count(value.get('expires_at'))
+            or value['expires_at'] != value['created_at'] + 3600):
+        raise invalid
+    status = value.get('status')
+    if status != 'completed':
+        if status not in ('pending', 'cancelled', 'expired') or value.keys() != fields | {'expires_at'}:
+            raise invalid
+        return value
+    file = value.get('file')
+    if (value.keys() != fields | {'expires_at', 'file'} or not isinstance(file, dict)
+            or not matches(file, 'file') or file.get('status') != 'processed'
+            or file['created_at'] < value['created_at']):
+        raise invalid
+    # File expiry starts at assembly. Only Batch inputs have a default TTL.
+    ttl = body.get('expires_after', {}).get('seconds', 2592000 if body['purpose'] == 'batch' else 0)
+    if ttl:
+        fields.add('expires_at')
+        if not _batch_count(file.get('expires_at')) or file['expires_at'] != file['created_at'] + ttl:
+            raise invalid
+    if file.keys() != fields:
+        raise invalid
+    return value
+
+
+def recover_upload_write(client, request: dict, *, key: str, upload_id: Optional[str],
+                         capabilities: dict) -> dict:
+    """Read the current Upload once. Pass None only for a lost creation ID."""
+    options = _upload_lookup(request, key, upload_id, capabilities)
+    result = single_write_client(client).post('/uploads', **options)
+    return _upload_receipt(_read_object(result), options['body'], upload_id)
+
+
+async def recover_upload_write_async(client, request: dict, *, key: str, upload_id: Optional[str],
+                                     capabilities: dict) -> dict:
+    """Async lookup using the create key, never a complete or cancel request."""
+    options = _upload_lookup(request, key, upload_id, capabilities)
+    result = await single_write_client(client).post('/uploads', **options)
+    return _upload_receipt(_read_object(result), options['body'], upload_id)
 
 # The original cancellation target selects one resource, never a list or a
 # second cancellation. The GET establishes only its current visible state.

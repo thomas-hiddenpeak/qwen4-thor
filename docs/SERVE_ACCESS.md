@@ -235,6 +235,10 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 | `/v1/uploads` | 原创建 JSON，键顺序可变。也可在原 JSON 加 `q4t_replay_only: true` | 同一 Upload 当前状态，已完成时含原 File 信息 |
 | `/v1/uploads/{upload_id}/parts` | 原 Upload ID 和分片字节。不同位置即便字节相同也要分配不同操作键 | 仅在会话仍为 pending 时返回原 Part。会话有效期一小时 |
 
+查回上传会话可用[Python 同步、异步和 Node 助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)。
+用原创建键和原请求，已知上传 ID 时一并核对。只有 `completed` 带文件。上传的一小时期限与文件期限分开计算。
+文件从组装时起算，按 `expires_after` 处理。未指定时仅 Batch 输入默认保留 30 天。查回不保证文件尚可下载。
+
 Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 用 `singleWriteClient(client)` 发起单次写入，在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
 
 ```python

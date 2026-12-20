@@ -211,6 +211,81 @@ export async function recoverBatchWrite(client, request, {key, capabilities, sig
   });
 }
 
+const uploadPurposes = ['assistants', 'batch', 'fine-tune', 'vision', 'user_data', 'evals'];
+const uploadIntegerFields = new Set(['bytes', 'created_at', 'expires_at']);
+const uploadFields = ['id', 'object', 'bytes', 'filename', 'purpose', 'created_at', 'status'];
+const uploadText = (v, limit) => text(v, limit) && v.length > 0 &&
+  !v.includes('\0') && new TextEncoder().encode(v).length <= limit;
+
+function uploadLookup(request, key, uploadId, capabilities) {
+  const service = capabilities?.uploads;
+  const info = service?.creation_receipt;
+  if (service?.profile !== 'q4t-uploads-v1' || service.endpoint !== '/v1/uploads' ||
+      service.create !== true || info?.header !== 'Idempotency-Key' || info.retention_seconds !== 86400 ||
+      info.lookup_query !== 'q4t_replay_only=true' || !Array.isArray(info.operations) ||
+      info.operations.length !== 2 || info.operations[0] !== 'create' || info.operations[1] !== 'parts' ||
+      info.replay !== 'current_upload_or_pending_part' ||
+      info.missing_receipt !== 'stored_write_outcome_unknown') {
+    throw new TypeError('Upload creation lookup is unavailable');
+  }
+  if (typeof key !== 'string' || !/^[!-+\--~]{1,255}$/.test(key) || !record(request) ||
+      (uploadId !== null && (typeof uploadId !== 'string' || !/^upload_[0-9a-f]{32}$/.test(uploadId)))) {
+    throw new TypeError('Invalid Upload lookup');
+  }
+  // Preserve the MIME spelling bound by the service. No caller-defined
+  // serializer can remove the lookup flag or replace the expiry in flight.
+  const body = {...request};
+  if (Object.keys(body).some(k => !['bytes','filename','mime_type','purpose','expires_after'].includes(k)) ||
+      !uploadPurposes.includes(body.purpose) || !count(body.bytes, body.purpose === 'batch' ? 200 * 2**20 : 2**33) ||
+      !uploadText(body.filename, 1024) || !uploadText(body.mime_type, 255) ||
+      (['batch', 'fine-tune'].includes(body.purpose) && !body.filename.endsWith('.jsonl'))) {
+    throw new TypeError('Invalid original Upload body');
+  }
+  if (Object.hasOwn(body, 'expires_after')) {
+    if (!record(body.expires_after)) throw new TypeError('Invalid Upload file expiry');
+    const expiry = {...body.expires_after};
+    if (Object.keys(expiry).length !== 2 || expiry.anchor !== 'created_at' ||
+        !count(expiry.seconds, 2592000) || expiry.seconds < 3600) {
+      throw new TypeError('Invalid Upload file expiry');
+    }
+    body.expires_after = expiry;
+  }
+  return {...body, q4t_replay_only: true};
+}
+
+function uploadReceipt(value, body, uploadId) {
+  const invalid = new TypeError('Unexpected Upload receipt');
+  const matches = (row, kind, id, ...extra) => record(row) && row.object === kind &&
+    Object.keys(row).every(k => uploadFields.includes(k) || extra.includes(k)) &&
+    typeof row.id === 'string' && id.test(row.id) && count(row.created_at) && row.created_at > 0 &&
+    ['bytes', 'filename', 'purpose'].every(k => row[k] === body[k]);
+  if (!matches(value, 'upload', /^upload_[0-9a-f]{32}$/, 'expires_at', 'file') ||
+      (uploadId !== null && value.id !== uploadId) ||
+      !count(value.expires_at) || value.expires_at !== value.created_at + 3600) throw invalid;
+  if (value.status !== 'completed') {
+    if (!['pending','cancelled','expired'].includes(value.status) || Object.hasOwn(value, 'file')) throw invalid;
+    return value;
+  }
+  const file = value.file;
+  if (!matches(file, 'file', /^file_[0-9a-f]{32}$/, 'expires_at') ||
+      file.status !== 'processed' || file.created_at < value.created_at) throw invalid;
+  // The file clock starts at assembly, independently of the upload deadline.
+  const ttl = body.expires_after?.seconds ?? (body.purpose === 'batch' ? 2592000 : 0);
+  if (ttl) {
+    if (!count(file.expires_at) || file.expires_at !== file.created_at + ttl) throw invalid;
+  } else if (Object.hasOwn(file, 'expires_at')) throw invalid;
+  return value;
+}
+
+/** Pass null only when the original create reply and upload ID were lost. */
+export async function recoverUploadWrite(client, request, {key, uploadId, capabilities, signal} = {}) {
+  const body = uploadLookup(request, key, uploadId, capabilities);
+  const wire = await singleWriteClient(client).post('/uploads', {
+    headers: {'Idempotency-Key': key}, body, signal,
+  }).asResponse();
+  return uploadReceipt(await parseObject(wire, uploadIntegerFields), body, uploadId);
+}
+
 // Verify the original spelling before accepting a rounded day, timestamp,
 // line number, request or token count as an integer.
 const integerFields = new Set([
@@ -236,7 +311,7 @@ async function readObject(client, path, headers, signal) {
   return parseObject(wire);
 }
 
-async function parseObject(wire) {
+async function parseObject(wire, exactFields = integerFields) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
@@ -259,7 +334,7 @@ async function parseObject(wire) {
     data = JSON.parse(text, (key, value, context) => {
       if (value !== null && typeof value === 'object' && !Array.isArray(value))
         fields += Object.keys(value).length;
-      if (Number.isSafeInteger(value) && integerFields.has(key) &&
+      if (Number.isSafeInteger(value) && exactFields.has(key) &&
           !exactInteger(context?.source)) return NaN;
       return value;
     });
