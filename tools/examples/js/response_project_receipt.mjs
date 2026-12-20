@@ -62,6 +62,19 @@ function request(client, binding, beta, { id, options }, signal) {
   return result.asResponse();
 }
 
+function chatIdentity(client) {
+  const path = '/chat/completions';
+  const binding = identity(client, path);
+  // The original ChatClient operation does not bind SDK organizations
+  // or projects. Do not silently drop either when switching clients.
+  if (binding.organization !== null || binding.project !== null ||
+      !binding.base_url.endsWith('/v1/') ||
+      String(client.buildURL(path, {})) !== binding.base_url.slice(0, -1) + path) {
+    throw new TypeError('Expected a /v1 Chat endpoint and an unscoped static key');
+  }
+  return binding;
+}
+
 async function transfer(response, exchange, signal) {
   const reader = response.body.getReader();
   const cancel = () => { reader.cancel().catch(() => {}); };
@@ -73,6 +86,7 @@ async function transfer(response, exchange, signal) {
     while (ack.ready === true) {
       signal?.throwIfAborted();
       const { value, done } = await reader.read();
+      signal?.throwIfAborted();
       if (done) return await exchange({ end: true });
       for (let offset = 0; offset < value.length; offset += 32768) {
         const chunk = Buffer.from(value.subarray(offset, offset + 32768));
@@ -89,6 +103,11 @@ async function transfer(response, exchange, signal) {
 }
 
 async function drive(client, command, signal) {
+  function checkChat() {
+    if (command.chat && JSON.stringify(chatIdentity(client)) !== JSON.stringify(command.identity)) {
+      throw new Error('SDK scope changed during Chat lookup');
+    }
+  }
   signal?.throwIfAborted();
   const first = JSON.stringify(command) + '\n';
   if (Buffer.byteLength(first) > 1024 * 1024) throw new RangeError('Oversized release settings');
@@ -102,6 +121,7 @@ async function drive(client, command, signal) {
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   async function exchange(packet) {
     signal?.throwIfAborted();
+    if (packet?.end) checkChat();
     child.stdin.write(packet ? JSON.stringify(packet) + '\n' : first);
     const { value, done } = await lines.next();
     signal?.throwIfAborted();
@@ -115,10 +135,23 @@ async function drive(client, command, signal) {
     let item = await exchange();
     while (item.request) {
       signal?.throwIfAborted();
-      const response = await request(client, command.identity, command.settings.beta,
-        item.request, signal);
-      item = await transfer(response, exchange, signal);
+      if (command.chat) {
+        checkChat();
+        const { body, key, timeout } = item.request;
+        const timer = AbortSignal.timeout(timeout * 1000);
+        const stop = signal ? AbortSignal.any([signal, timer]) : timer;
+        const response = await client.chat.completions.create(body, {
+          headers: { 'Idempotency-Key': key }, maxRetries: 0,
+          signal: stop, fetchOptions: { redirect: 'error' },
+        }).asResponse();
+        item = await transfer(response, exchange, stop);
+      } else {
+        const response = await request(client, command.identity, command.settings.beta,
+          item.request, signal);
+        item = await transfer(response, exchange, signal);
+      }
     }
+    checkChat();
     if (!Number.isSafeInteger(item.proof?.publication_revision)) {
       throw new Error('Expected an exact publication revision');
     }
@@ -129,6 +162,23 @@ async function drive(client, command, signal) {
     child.stdin.end();
     await closed;
     signal?.throwIfAborted();
+  }
+}
+
+export class ChatReleaseLookup {
+  constructor(directory, client, { tenant, model, record, sha256, structured = false }) {
+    if (typeof structured !== 'boolean') throw new TypeError('Expected a boolean Chat selector');
+    this.directory = resolve(directory);
+    this.client = client;
+    this.settings = Object.freeze({ tenant, model, record, sha256, structured });
+  }
+
+  start(options) { return this.#run(true, options); }
+  resume(options) { return this.#run(false, options); }
+
+  async #run(start, { capabilities = null, signal } = {}) {
+    return drive(this.client, { chat: true, start, capabilities, directory: this.directory,
+      identity: chatIdentity(this.client), settings: this.settings }, signal);
   }
 }
 

@@ -1702,3 +1702,199 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.api.requests[-1][0], "answer-lookup")
         self.read.assert_called_once()
         self.assertFalse((self.root / "final").exists())
+
+
+class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        work = store.ROOT / ".q4t-work"
+        work.mkdir(exist_ok=True)
+        tmp = tempfile.TemporaryDirectory(dir=work)
+        self.addCleanup(tmp.cleanup)
+        self.root = store.local(tmp.name) / "operation"
+        self.data = RecordedChat()
+        self.caps = self.data.caps
+        self.pause = asyncio.Event()
+        self.fault = None
+        self.api = await self.client()
+
+    def response(self, body, key):
+        name = ("tool" if body["stream"] else "answer") + (
+            "-lookup" if body.get("q4t_replay_only") else "-first")
+        self.assertEqual(body, json.loads(self.data.requests[name]["body"]))
+        self.assertTrue(key.endswith("-call" if body["stream"] else "-answer"))
+        self.data.calls.append((name, key))
+        headers = {"content-type": self.data.requests[name]["headers"]["content-type"]}
+        if self.fault == "range":
+            headers["content-range"] = "bytes 0-100/999"
+        if self.fault == "length":
+            headers["content-length"] = "2"
+        if self.fault == "conflict":
+            return 409, headers, self.data.wire["missing"].encode()
+        if self.fault in (307, 308):
+            headers["location"] = "https://q4t.invalid/v1/chat/completions"
+            return self.fault, headers, b""
+        return 200, headers, self.data.wire[name].encode()
+
+    async def chunks(self, raw):
+        if self.fault == "cut":
+            yield b"".join(raw.splitlines(keepends=True)[:2])
+            self.pause.set()
+            await asyncio.Future()
+        if self.fault == "rotate":
+            self.api.api_key = "changed"
+        if self.fault == "lost" and not raw.startswith(b"data:"):
+            raise ConnectionResetError()
+        if self.fault == "partial":
+            yield raw[:35]
+            return
+        yield raw[:30]
+        yield raw[30:]
+
+    async def client(self):
+        version = os.environ.get("Q4T_CHAT_PY_SDK")
+        if version:
+            import openai
+            if version.startswith("3."):
+                import httpx2 as httpx
+            else:
+                import httpx
+            self.assertEqual(openai.__version__, version)
+            case = self
+
+            class Stream(httpx.AsyncByteStream):
+                async def __aiter__(self):
+                    async for part in case.chunks(self.data):
+                        yield part
+
+            async def send(request):
+                self.assertEqual(str(request.url), "https://q4t.invalid/v1/chat/completions")
+                self.assertEqual(request.method, "POST")
+                self.assertEqual(request.headers["x-stainless-retry-count"], "0")
+                self.assertEqual(request.headers["authorization"], "Bearer fixture")
+                code, headers, data = self.response(json.loads(request.content),
+                                                     request.headers["idempotency-key"])
+                stream = Stream()
+                stream.data = data
+                return httpx.Response(code, headers=headers, stream=stream)
+
+            http = httpx.AsyncClient(transport=httpx.MockTransport(send), follow_redirects=True)
+            api = openai.AsyncOpenAI(base_url=self.data.api.base, api_key="fixture", http_client=http)
+            self.addAsyncCleanup(api.close)
+            return api
+
+        @asynccontextmanager
+        async def create(extra_body, extra_headers, **body):
+            code, headers, data = self.response(dict(body, **extra_body), extra_headers["Idempotency-Key"])
+            yield SimpleNamespace(http_response=None, status_code=code, headers=headers,
+                                  iter_bytes=lambda: self.chunks(data))
+
+        async def request(*args):
+            raise AssertionError("private transport only")
+
+        def copy(max_retries):
+            self.assertEqual(max_retries, 0)
+            raw = SimpleNamespace(create=create)
+            sdk = SimpleNamespace(completions=SimpleNamespace(with_streaming_response=raw))
+            return SimpleNamespace(**vars(self.api), chat=sdk)
+
+        return SimpleNamespace(base_url=self.data.api.base + "/", api_key="fixture",
+                               with_options=copy, request=request)
+
+    def job(self, *, sync=False, **options):
+        return lookup.ChatReleaseLookup(self.root, self.data.api if sync else self.api,
+                                        **dict(self.data.options, **options))
+
+    async def test_cancel_conflicting_replay_lost_answer_and_offline_proof(self):
+        self.data.structured()
+        self.fault = "cut"
+        job = self.job(structured=True)
+        task = asyncio.create_task(job.start_async(capabilities=self.caps))
+        try:
+            done, _ = await asyncio.wait([task, wait := asyncio.create_task(self.pause.wait())],
+                                         timeout=10, return_when=asyncio.FIRST_COMPLETED)
+            if task in done:
+                await task
+            self.assertIn(wait, done)
+            with self.assertRaises(BlockingIOError):
+                self.job(sync=True, structured=True).resume(capabilities=self.caps)
+        finally:
+            wait.cancel()
+            task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        received = self.root / "received"
+        prefix = received.read_bytes()
+        self.assertGreater(len(prefix), 32)
+        for opts in ({}, dict(structured=True, tenant="other")):
+            with self.assertRaises(ValueError):
+                await self.job(**opts).resume_async(capabilities=self.caps)
+        self.assertEqual(len(self.data.calls), 1)
+        original = self.data.wire["tool-lookup"]
+        rid = json.loads(original.splitlines()[0][6:])["id"]
+        self.data.wire["tool-lookup"] = original.replace(rid, "chatcmpl-auto-" + "a" * 32)
+        self.fault = None
+        with self.assertRaises(ValueError):
+            await job.resume_async(capabilities=self.caps)
+        self.assertEqual(received.read_bytes(), prefix)
+        self.assertFalse((self.root / "claim").exists())
+        self.data.wire["tool-lookup"] = original
+        self.fault = "lost"
+        with self.assertRaises(ConnectionResetError):
+            await job.resume_async(capabilities=self.caps)
+        claim = (self.root / "claim").read_bytes()
+        self.assertFalse((self.root / "final").exists())
+        proof = self.job(sync=True, structured=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(await job.resume_async(capabilities=None), proof)
+        self.assertEqual((self.root / "claim").read_bytes(), claim)
+        calls, keys = zip(*self.data.calls)
+        self.assertEqual(calls, ("tool-first", "tool-lookup", "tool-lookup", "answer-first", "answer-lookup"))
+        self.assertEqual(len(set(keys)), 2)
+
+    async def test_bad_or_incomplete_first_response_requires_original_key(self):
+        for fault in ("range", "partial", "length", "conflict", "rotate"):
+            with self.subTest(fault=fault):
+                self.root = self.root.with_name(fault)
+                self.fault = fault
+                self.data.calls.clear()
+                with self.assertRaisesRegex(Exception, r"invalid release|409|SDK scope changed"):
+                    await self.job().start_async(capabilities=self.caps)
+                self.assertFalse((self.root / "claim").exists())
+                self.assertEqual(len(self.data.calls), 1)
+                self.api.api_key = "fixture"
+                self.fault = None
+                proof = await self.job().resume_async(capabilities=self.caps)
+                self.assertEqual(proof["publication_revision"], 792)
+                calls, keys = zip(*self.data.calls)
+                self.assertEqual(calls, ("tool-first", "tool-lookup", "answer-first"))
+                self.assertEqual(keys[0], keys[1])
+
+    async def test_wrong_client_or_ambiguous_scope_fails_before_intent(self):
+        with self.assertRaises(TypeError):
+            await self.job(sync=True).start_async(capabilities=self.caps)
+        self.api.project = "unbound"
+        with self.assertRaises(ValueError):
+            await self.job().start_async(capabilities=self.caps)
+        self.api.project = None
+        self.api._custom_headers = {"OPENAI-project": "unbound"}
+        with self.assertRaises(ValueError):
+            await self.job().start_async(capabilities=self.caps)
+        self.assertFalse(self.root.exists())
+        self.assertEqual(self.data.calls, [])
+
+    async def test_redirect_or_unresolved_read_never_resubmits(self):
+        for status in (307, 308):
+            self.root = self.root.with_name(str(status))
+            self.data.calls.clear()
+            self.fault = status
+            with self.assertRaisesRegex(Exception, "invalid release|307|308"):
+                await self.job().start_async(capabilities=self.caps)
+            self.assertEqual(len(self.data.calls), 1)
+            self.assertFalse((self.root / "claim").exists())
+        self.fault = "lost"
+        with self.assertRaises(ConnectionResetError):
+            await self.job().resume_async(capabilities=self.caps)
+        (self.root / "result").unlink()
+        with self.assertRaises(lookup.UnresolvedRead):
+            await self.job().resume_async(capabilities=self.caps)
+        self.assertEqual([name for name, _ in self.data.calls], ["tool-first", "tool-lookup", "answer-first"])

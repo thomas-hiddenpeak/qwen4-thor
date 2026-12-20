@@ -787,14 +787,42 @@ proof = (job.resume if recovering else job.start)(capabilities=caps)
 已有最终凭据可以离线核对，使用原身份和格式调用 `resume(capabilities=None)`。
 回退到旧源码时只接续原纯数字任务，已启用结构化格式的任务保留配套源码。
 [发行号查询](evidence/serve-chat-lookup-refusal-20261220/README.md)只有在 `refusal` 缺省或为 null 时才接受正确数字。
-若返回拒答字符串（含空串），示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
+若返回拒答字符串（含空串），同步示例报告 `Chat release lookup refused`，保留原始观察，不写入最终凭据。
 旧版已经结案的凭据无法补证当时没有拒答。需要复查时请核实首份原始回答。
 首次完整回答即使发行号错误也会留下摘要。
-再次查回的回答有变化时抛出 `UnresolvedRead`，不可换键重发或再次读取资料。
+再次查回的回答有变化时，同步 Python 抛出 `UnresolvedRead`，不可换键重发或再次读取资料。
 请保留整个私有目录，包括 `answer-history`、`answer-tip` 和可能存在的 `answer-tip.next`。
 首次中断发生在回答正文到达前时，允许查回。已有 `final` 时在本地复核凭据，不再发出 Chat 请求。
 v1、v2 的历史凭据只能证明原来记录的字段。旧任务开始写入新历史后，请保留新版程序接续。
 回退时仅给新任务使用旧程序，并由应用核对回答是否改变。
+
+**把 Chat 查询交给另一个客户端。** [实测接续](evidence/serve-chat-project-async-20261220/README.md)
+沿用上述目录。使用同一份完整源码、同一系统用户和绝对路径。保持租户、模型、记录、摘要、
+回答格式、静态密钥和直接可达的 `/v1` 地址一致。同步 Chat 目录没有绑定 SDK 组织和项目，
+请在专用 SDK 客户端中留空这两项，包括环境默认值。避免默认查询参数、动态密钥、额外认证、
+自定义身份头和底层自动重发。示例对两轮请求关闭 SDK 重试及自动跳转。
+
+异步 Python 把上例的 `api` 换成 `AsyncOpenAI`。新任务只调用一次
+`await job.start_async(capabilities=caps)`。接手用 `await job.resume_async(capabilities=caps)`。
+Node 传入配置了相同地址、CA 信任和密钥的 OpenAI 客户端。下例接手普通任务，
+严格 JSON 任务需在两端始终启用 `structured`。
+
+```js
+import { ChatReleaseLookup } from './tools/examples/js/response_project_receipt.mjs';
+const job = new ChatReleaseLookup(operationDir, client, {
+  tenant, model, structured: false,
+  record: 'docs/evidence/serve-combined-delivery-20261217/issued.json',
+  sha256: '43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83',
+});
+const proof = await job.resume({ capabilities, signal });
+```
+
+Node 新建用 `job.start({ capabilities, signal })`，可省略 `signal`。两种入口通过匿名管道把身份
+和响应字节交给同版短时 Python 进程。异步 Python 使用当前解释器，Node 从可信 PATH 运行 `python3`。
+目录只保留身份摘要。每次响应最多 1 MiB。取消本地等待后，等原调用退出并释放锁再接手。
+若原工具读取已认领而没有结果、查不回原响应或原件不符，保留现场并对账。禁止另起相同业务。
+已有最终凭据时异步 Python 用 `resume_async(capabilities=None)`，Node 用 `resume({})`，
+两者只核对本地记录。需要回退时，同版同步 Python 仍可处理原目录。
 
 使用 `ResponsesReleaseLookup` 时，给 SDK 配置直接可达的服务地址，去掉默认查询参数。
 `start` 和 `resume` 各请求均关闭 SDK 重试和自动跳转。遇到 307 或 308，保留目录，核对入口与原业务，

@@ -41385,6 +41385,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "chat_project_async_lookup": {
+      "level": 2,
+      "state": "accepted_source_example_and_rev794_private_primary",
+      "issue": 1051,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "AsyncOpenAI and Node use the synchronous Chat release ledger. Plain and strict JSON queries crossed client interruptions and a TLS ingress change. Four generations, four original-key lookups, one local read per operation and offline proof in three clients.",
+      "evidence": "evidence/serve-chat-project-async-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_async_lookup": {
       "level": 2,
       "state": "accepted_source_example_and_rev794_private_primary",

@@ -104,9 +104,10 @@ GPU 数值测试和 profile 全阶段使用同一把跨工作区独占锁。竞�
 ### 项目资料查询的回归选择
 
 [变更检查](../tools/ci/check_change.py)跟踪三套 Python 业务单元和 Node 两轮项目查询。
-修改 Python Chat 读取器会选中全部四套。修改 Python Responses 读取器或项目回执实现，
-两种语言都会回放两轮查询。修改 Node 读取器、Python 辅助进程或 SDK 加载器会触发 Node 回放。
-只有 Python 读取 Chat 录制样本。新增依赖时同步核对 `PROJECT_APP_INPUTS` 和
+修改 Python Chat 读取器会选中全部四套。修改 Python Responses 读取器、项目回执实现、
+共享的 Python 辅助进程或 Chat、Responses 录制样本，两种语言都会回放两轮查询。
+修改 Node Responses 读取器或 SDK 加载器会触发 Node 回放。
+新增依赖时同步核对 `PROJECT_APP_INPUTS` 和
 [选择器测试](../tools/ci/test_check_change.py)，保留无关改动的反例。
 
 同一套测试在一次差异中运行一次。任务持久化改动仍须提供 L2 证据。

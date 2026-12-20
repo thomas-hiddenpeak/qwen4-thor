@@ -5,14 +5,17 @@ record. Send each creation once. After an interruption use only the lookup
 client with the saved body and key. Never dispatch unverified stream deltas.
 """
 import asyncio
+import base64
 from contextlib import closing
 from copy import copy
 import hashlib
 import inspect
 import json
 import os
+from pathlib import Path
 import re
 import secrets
+import sys
 
 from tools.examples import chat_client
 from tools.examples.project_records import ProjectRecords
@@ -532,6 +535,10 @@ async def _advance(steps, value):
     # fsync and the project read must not block the event loop. Finish a
     # running local transition before closing the generator and its lock.
     work = asyncio.get_running_loop().run_in_executor(None, steps.send, value)
+    return await _finish_local(work)
+
+
+async def _finish_local(work):
     try:
         return await asyncio.shield(work)
     except asyncio.CancelledError:
@@ -794,6 +801,92 @@ class _ChatAnswerHistory(_AnswerHistory):
         self._restore_frame(row)
 
 
+def _chat_identity(api):
+    _check_static_client(api)
+    base = str(api.base_url)
+    if (not base.endswith("/v1/") or getattr(api, "organization", None) is not None
+            or getattr(api, "project", None) is not None):
+        raise ValueError("expected a /v1 Chat endpoint and an unscoped static key")
+    return dict(base_url=base, api_key=api.api_key)
+
+
+async def _chat_transfer(api, request, exchange):
+    # Keep all nonstandard fields, including q4t_replay_only, on both turns.
+    body = dict(request["body"])
+    send = api.chat.completions.with_streaming_response.create
+    async with send(model=body.pop("model"), messages=body.pop("messages"),
+                    stream=body.pop("stream"), extra_body=body,
+                    extra_headers={"Idempotency-Key": request["key"]}) as wire:
+        if getattr(wire.http_response, "history", ()):
+            raise ValueError("unexpected redirect on release lookup")
+        ack = await exchange(dict(status_code=wire.status_code, headers=dict(wire.headers)))
+        async for data in wire.iter_bytes():
+            for offset in range(0, len(data), 32768):
+                if ack.get("ready") is not True:
+                    raise ValueError("missing release lookup acknowledgement")
+                chunk = base64.b64encode(data[offset:offset + 32768]).decode("ascii")
+                ack = await exchange(dict(chunk=chunk))
+        if ack.get("ready") is not True:
+            raise ValueError("missing release lookup acknowledgement")
+        return await exchange(dict(end=True))
+
+
+async def _chat_drive(api, command):
+    """Use the same local peer as Node, leaving HTTP with AsyncOpenAI."""
+    if not inspect.iscoroutinefunction(getattr(api, "request", None)):
+        raise TypeError("use an async SDK client")
+    identity = _chat_identity(api)
+    client = responses._recovery_client(api)
+    if _chat_identity(client) != identity:
+        raise ValueError("unexpected Chat request identity")
+    first = store.encode(dict(command, chat=True, identity=identity)) + b"\n"
+    if len(first) > store.MAX_WIRE_BYTES:
+        raise ValueError("oversized release settings")
+    worker = Path(__file__).resolve().parent / "js" / "response_project_store.py"
+    child = await asyncio.create_subprocess_exec(
+        sys.executable, "-IB", str(worker), stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        limit=store.MAX_WIRE_BYTES, env={"PATH": os.defpath, "PYTHONUTF8": "1"})
+
+    def check_scope():
+        if _chat_identity(api) != identity or _chat_identity(client) != identity:
+            raise ValueError("SDK scope changed during Chat lookup")
+
+    async def exchange(packet=None):
+        check_scope()
+        data = first if packet is None else store.encode(packet) + b"\n"
+        if len(data) > store.MAX_WIRE_BYTES:
+            raise ValueError("oversized release lookup packet")
+        child.stdin.write(data)
+        await child.stdin.drain()
+        line = await child.stdout.readline()
+        if not line:
+            raise RuntimeError("project store stopped before acknowledgement")
+        item = json.loads(line)
+        if "error" in item:
+            if item["error"] == "inspect unresolved release lookup":
+                raise UnresolvedRead(item["error"])
+            if item["error"] == "release lookup already in progress":
+                raise BlockingIOError(item["error"])
+            raise ValueError(item["error"])
+        return item
+
+    try:
+        item = await exchange()
+        while "request" in item:
+            check_scope()
+            request = item["request"]
+            async with asyncio.timeout(request["timeout"]):
+                item = await _chat_transfer(client, request, exchange)
+    finally:
+        # Closing without an end frame abandons an interrupted HTTP body.
+        # Wait out any in-flight local commit, even on repeated cancellation.
+        child.stdin.close()
+        await _finish_local(asyncio.create_task(child.wait()))
+    check_scope()
+    return item["proof"]
+
+
 class ChatReleaseLookup:
     """Two stored Chat turns with explicit restart and one local read at most.
 
@@ -809,6 +902,7 @@ class ChatReleaseLookup:
         self._structured = structured
         self.root = store.local(directory)
         self.api = api
+        self._tenant = tenant
         self.tenant = _scope(tenant)
         self.source = dict(record=record, sha256=sha256)
         self.tool = _release_tool(model, record, sha256)
@@ -879,6 +973,19 @@ class ChatReleaseLookup:
     def resume(self, *, capabilities):
         """Reconcile existing turns. Never recreate an unconfirmed request."""
         return self._run(capabilities, start=False)
+
+    async def start_async(self, *, capabilities):
+        """Use an AsyncOpenAI client to start a new Chat operation once."""
+        return await self._drive_async(capabilities, start=True)
+
+    async def resume_async(self, *, capabilities):
+        """Recover a synchronous, asynchronous or Node operation in place."""
+        return await self._drive_async(capabilities, start=False)
+
+    async def _drive_async(self, capabilities, *, start):
+        settings = dict(tenant=self._tenant, model=self.model, structured=self._structured, **self.source)
+        return await _chat_drive(self.api, dict(directory=str(self.root), settings=settings,
+                                                capabilities=capabilities, start=start))
 
     def _run(self, capabilities, *, start):
         root = store.local(self.root)

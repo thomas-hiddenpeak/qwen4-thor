@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { loadSdk } from '../../serve_protocol/sdk.mjs';
-import { ResponsesReleaseLookup } from './response_project_receipt.mjs';
+import { ChatReleaseLookup, ResponsesReleaseLookup } from './response_project_receipt.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const work = join(root, '.q4t-work');
@@ -33,6 +33,9 @@ function clientFor(fetch, defaults) {
       headers: config.headers, signal: config.signal, ...config.fetchOptions }) };
   }
   return { ...opts, _options: opts, buildURL: path => opts.baseURL + path + (opts.defaultQuery ? '?a=b' : ''),
+    chat: { completions: {
+      create: (body, config) => run('/chat/completions', undefined, config, body),
+    } },
     responses: {
       create: (body, config) => run('/responses', config.query, config, body),
       retrieve: (id, query, config) => run('/responses/' + id, query, config),
@@ -198,4 +201,109 @@ test('duplicate key, changed ID, trailing event or incomplete SSE leaves no proo
     assert.equal(existsSync(join(f.directory, 'final')), false);
     assert.deepEqual(f.requests, ['call-create', 'answer-create']);
   }
+});
+
+const chatSample = JSON.parse(execFileSync('python3', ['-IB', '-c', [
+  'import sys,json; sys.path.insert(0,".")',
+  'from tools.examples.test_response_project_receipt import RecordedChat',
+  'c=RecordedChat(); c.structured()',
+  'print(json.dumps(dict(options=c.options, caps=c.caps, requests=c.requests, wire=c.wire)))',
+].join('\n')], { cwd: root, maxBuffer: 2 << 20 }));
+
+function chatSetup(t) {
+  const temp = mkdtempSync(join(work, 'chat-js-'));
+  t.after(() => rmSync(temp, { recursive: true }));
+  const directory = join(temp, 'operation');
+  const { options, caps, requests, wire } = structuredClone(chatSample);
+  const log = [];
+  const f = { directory, log, wire, settings: { capabilities: caps }, abort: new AbortController() };
+  f.job = (changes, defaults) => {
+    const client = clientFor(async (url, init) => {
+      assert.equal(String(url), 'https://q4t.invalid/v1/chat/completions');
+      assert.equal(init.redirect, 'error');
+      assert.equal(init.method, 'POST');
+      const headers = new Headers(init.headers);
+      if (sdk) assert.equal(headers.get('x-stainless-retry-count'), '0');
+      const body = JSON.parse(init.body);
+      const name = (body.stream ? 'tool' : 'answer') + (body.q4t_replay_only ? '-lookup' : '-first');
+      const key = headers.get('idempotency-key');
+      assert.deepEqual(body, JSON.parse(requests[name].body));
+      assert.ok(key.endsWith(body.stream ? '-call' : '-answer'));
+      log.push([name, key]);
+      const opts = { headers: { 'Content-Type': requests[name].headers['content-type'] } };
+      const raw = wire[name];
+      if (f.fault === 'rotate') client.apiKey = 'changed';
+      if (f.fault === 'partial') return new Response(raw.slice(0, 20), opts);
+      if (f.fault === 'conflict') return new Response(wire.missing, { status: 409 });
+      if (f.fault === 'redirect') return new Response('', { status: 308, headers: { location: url } });
+      if (f.fault === 'length') opts.headers['Content-Length'] = '3';
+      if (f.fault === 'lost' && !body.stream) throw new Error('lost answer');
+      if (f.fault === 'cut') {
+        return new Response(new ReadableStream({
+          start(controller) {
+            controller.enqueue(Buffer.from(raw.split(/\r?\n\r?\n/)[0] + '\n\n'));
+          },
+          pull() { f.abort.abort(); },
+        }), opts);
+      }
+      return new Response(raw, opts);
+    }, defaults);
+    return new ChatReleaseLookup(directory, client, { ...options, structured: true, ...changes });
+  };
+  return f;
+}
+
+test('Chat keeps one key per turn across lookup and local proof', async t => {
+  const f = chatSetup(t);
+  f.fault = 'partial';
+  await assert.rejects(f.job().start(f.settings));
+  assert.equal(readFileSync(join(f.directory, 'received')).length, 32);
+  for (const changes of [{ structured: false }, { tenant: 'other' }]) {
+    await assert.rejects(f.job(changes).resume(f.settings));
+  }
+  assert.equal(f.log.length, 1);
+  f.fault = 'lost';
+  await assert.rejects(f.job().resume(f.settings));
+  assert.ok(existsSync(join(f.directory, 'result')));
+  assert.ok(!existsSync(join(f.directory, 'final')));
+  f.fault = undefined;
+  const proof = await f.job().resume(f.settings);
+  assert.equal(proof.publication_revision, 792);
+  await assert.rejects(f.job({}, { apiKey: 'other' }).resume({}));
+  assert.deepEqual(await f.job().resume({}), proof);
+  assert.deepEqual(f.log.map(([n]) => n), ['tool-first', 'tool-lookup', 'answer-first', 'answer-lookup']);
+  assert.equal(new Set(f.log.map(([, key]) => key)).size, 2);
+});
+
+test('Chat cancellation, bad length, conflict or key change cannot commit a tool', async t => {
+  for (const fault of ['cut', 'length', 'conflict', 'rotate', 'redirect']) {
+    const f = chatSetup(t);
+    f.fault = fault;
+    await assert.rejects(f.job().start({ ...f.settings, signal: f.abort.signal }),
+      fault === 'cut' ? { name: 'AbortError' } : undefined);
+    assert.ok(!existsSync(join(f.directory, 'claim')));
+    assert.equal(f.log.length, 1);
+    f.fault = undefined;
+    assert.equal((await f.job().resume(f.settings)).publication_revision, 792);
+    assert.deepEqual(f.log.map(([n]) => n), ['tool-first', 'tool-lookup', 'answer-first']);
+  }
+});
+
+test('Chat rejects implicit SDK routing before writing an intent', async t => {
+  const f = chatSetup(t);
+  for (const opts of [{ project: 'other' }, { defaultQuery: { beta: 'true' } },
+    { defaultHeaders: { 'IDEMPOTENCY-KEY': 'other' } }, { baseURL: 'https://q4t.invalid' }]) {
+    await assert.rejects(f.job({}, opts).start(f.settings));
+  }
+  assert.ok(!existsSync(f.directory));
+  assert.equal(f.log.length, 0);
+});
+
+test('Chat unresolved local read does not send an answer or repeat the tool', async t => {
+  const f = chatSetup(t);
+  f.fault = 'lost';
+  await assert.rejects(f.job().start(f.settings));
+  rmSync(join(f.directory, 'result'));
+  await assert.rejects(f.job().resume(f.settings), /inspect unresolved release lookup/);
+  assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'answer-first']);
 });

@@ -1,6 +1,8 @@
-"""Private stdio peer for the Node example. No network or general tool API."""
+"""Private stdio peer for SDK lookups. No network or general tool API."""
 import base64
 from contextlib import closing
+from email.message import Message
+import io
 import json
 from pathlib import Path
 import sys
@@ -63,11 +65,39 @@ def _transfer(steps, step):
     return steps.send(lookup._END)
 
 
+class _ChatPipe(lookup.chat_client.ChatClient):
+    """Run the synchronous checker and disk protocol over parent-owned HTTP."""
+
+    def _open(self, request, timeout):
+        raise RuntimeError("the store cannot open a network connection")
+
+    def _post(self, path, body, timeout, *, key=None):
+        if path != "/chat/completions" or not key:
+            raise ValueError("expected a stored Chat request")
+        _send(request=dict(body=body, key=key, timeout=timeout))
+        wire = _receive()
+        headers = Message()
+        for name, value in wire["headers"].items():
+            headers[name] = value
+        response = io.BufferedReader(lookup.chat_client._ChunkInput(_read_body()))
+        response.headers = headers
+        response.status = wire["status_code"]
+        return response
+
+
 def main():
     command = _receive()
     # The binding travels on an anonymous pipe, never in argv, logs or the
     # operation directory. The SDK remains in the parent process.
     api = SimpleNamespace(**command["identity"])
+    if command.get("chat") is True:
+        client = _ChatPipe(api.base_url, api_key=api.api_key)
+        if client.base + "/" != api.base_url:
+            raise ValueError("expected an explicit /v1 endpoint")
+        job = lookup.ChatReleaseLookup(command["directory"], client, **command["settings"])
+        run = job.start if command["start"] else job.resume
+        _send(proof=run(capabilities=command["capabilities"]))
+        return
     job = lookup.ResponsesReleaseLookup(command["directory"], api, **command["settings"])
     with closing(job._steps(command["capabilities"], start=command["start"])) as steps:
         step = next(steps)
