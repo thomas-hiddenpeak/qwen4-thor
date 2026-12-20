@@ -185,12 +185,12 @@ def _tool_policy(request, rid, cursor, history, proposals):
         pin = _tool_pin(request, rid, history, proposals)
         if cursor._tool_pin is not None and cursor._tool_pin != pin:
             raise ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', rid)
-    functions = None
+    client_tools = None
     if isinstance(request.get('tools'), (list, tuple)):
-        functions = []
-        _tool_rows(request['tools'], rid, functions=functions)
+        client_tools = []
+        _tool_rows(request['tools'], rid, client_tools=client_tools)
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
-                parallel=parallel, limit=limit, pin=pin, functions=functions)
+                parallel=parallel, limit=limit, pin=pin, client_tools=client_tools)
 
 
 def _check_tool_policy(resource, rid, policy):
@@ -206,20 +206,31 @@ def _check_tool_policy(resource, rid, policy):
         if ((parallel is not None and _field(resource, 'parallel_tool_calls') is not parallel)
                 or (limit is not None and (type(actual) not in (int, float) or actual != limit))):
             raise ResponseStreamProtocolError('Response tool limits differ from request', rid)
-    _check_function_echo(resource, rid, policy['functions'], native)
+    _check_client_tool_echo(resource, rid, policy['client_tools'], native)
 
 
-def _check_function_echo(resource, rid, functions, native):
+def _check_client_tool_echo(resource, rid, client_tools, native):
     # ResponsesExecution publishes the initial declarations. Discovery
     # and additional_tools alter the active set used to check calls.
     supplied = _progress_has(resource, 'tools')
-    if functions is not None and (supplied or (native and functions)):
+    if client_tools is not None and (supplied or (native and client_tools)):
         returned = []
-        _tool_rows(_field(resource, 'tools'), rid, functions=returned, echo=True)
-        if len(returned) != len(functions) or any(
-                actual != expected or pin not in options
-                for (actual, pin), (expected, options) in zip(returned, functions)):
-            raise ResponseStreamProtocolError('Response function declaration differs from request', rid)
+        _tool_rows(_field(resource, 'tools'), rid, client_tools=returned, echo=True)
+        reason = 'Response client tool declaration differs from request'
+        if len(returned) != len(client_tools):
+            raise ResponseStreamProtocolError(reason, rid)
+        for (actual, tool), (expected, options, implicit) in zip(returned, client_tools):
+            pin = _discovery_pin(tool, rid)
+            if _field(tool, 'type') == 'function':
+                strict, params = _field(tool, 'strict'), _field(tool, 'parameters')
+                if native and (type(strict) is not bool or not isinstance(params, Mapping)):
+                    raise ResponseStreamProtocolError(reason, rid)
+                if implicit and strict is True and pin not in options and params is not None:
+                    ordered = deepcopy(dict(params))
+                    if _search_defaults(ordered, echo='verify'):
+                        pin = _tool_digest([True, ordered, _field(tool, 'output_schema')], rid).hex()
+            if actual != expected or pin not in options:
+                raise ResponseStreamProtocolError(reason, rid)
 
 
 _GENERATION_SETTINGS = ('max_output_tokens', 'temperature', 'top_p', 'instructions')
@@ -2412,7 +2423,7 @@ def _can_infer_defaults(schema, root):
     return True
 
 
-def _search_defaults(schema, depth=0, root=None):
+def _search_defaults(schema, depth=0, root=None, *, echo=None):
     """Apply StrictDefaults to a private copy, only for an omitted strict flag."""
     if depth > 64 or not isinstance(schema, dict):
         return False
@@ -2423,13 +2434,23 @@ def _search_defaults(schema, depth=0, root=None):
             or (isinstance(kind, (list, tuple)) and 'object' in kind)):
         if schema.get('additionalProperties', False) is not False:
             return False
+        if echo == 'verify' and ('properties' not in schema or 'additionalProperties' not in schema):
+            return False
         props = schema.setdefault('properties', {})
         if not isinstance(props, dict):
             return False
-        schema.update(additionalProperties=False, required=list(props))
+        # A reloaded request can have a different object key order. Only
+        # implicit strict defaults generate required from the property set.
+        keys = sorted(props) if echo else list(props)
+        if echo == 'verify':
+            required = schema.get('required')
+            if (not isinstance(required, list) or not all(isinstance(k, str) for k in required)
+                    or sorted(required) != keys):
+                return False
+        schema.update(additionalProperties=False, required=keys)
 
     def child(node):
-        return _search_defaults(node, depth+1, root)
+        return _search_defaults(node, depth+1, root, echo=echo)
 
     for key in ('properties', '$defs'):
         members = schema.get(key, {})
@@ -2478,7 +2499,7 @@ def _discovery_pin(tool, rid):
     return _tool_digest([strict, params, output], rid).hex()
 
 
-def _discovery_options(tool, rid):
+def _discovery_options(tool, rid, *, echo=None):
     """Bind every permitted projection to parameters derived locally."""
     options = {_discovery_pin(tool, rid): None}
     if _field(tool, 'type') != 'function':
@@ -2496,13 +2517,13 @@ def _discovery_options(tool, rid):
         # selected strict defaults, enforce the same locally derived fields.
         options[pin(False, params)] = None
         normalized = deepcopy(dict(params))
-        if _search_defaults(normalized):
+        if _search_defaults(normalized, echo=echo):
             options[pin(True, normalized)] = normalized
     return options
 
 
 def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None,
-               functions=None, echo=False):
+               client_tools=None, echo=False):
     """Take parameter schemas only from submitted declarations, never from events."""
     rows = []
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
@@ -2538,14 +2559,19 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
-            if functions is not None and family == 'function':
+            if client_tools is not None and family in ('function', 'custom'):
                 # Keep just the public declaration and locally derived pins.
                 # An echo can confirm a contract, never install a schema.
-                _call_async(tool, response_id)
-                identity = _tool_digest([row, _field(tool, 'description')], response_id)
-                pins = (_discovery_pin(tool, response_id) if echo else
-                        frozenset(_discovery_options(tool, response_id)))
-                functions.append((identity, pins))
+                if (_call_async(tool, response_id) is None or
+                        (_progress_has(tool, 'defer_loading') and deferred is None)):
+                    raise ResponseStreamProtocolError('Invalid client tool flag', response_id)
+                group_text = _field(group, 'description') if namespace else None
+                identity = _tool_digest([row, group_text, _field(tool, 'description')], response_id)
+                if echo:
+                    client_tools.append((identity, tool))
+                else:
+                    options = _discovery_options(tool, response_id, echo='derive')
+                    client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None))
             if deferred_rows is not None and deferred:
                 deferred_rows.append((row, _discovery_options(tool, response_id)))
             rows.append((row, _discovery_pin(tool, response_id)) if discovered else row)

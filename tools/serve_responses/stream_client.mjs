@@ -133,12 +133,12 @@ function toolPolicy(request, id, cursor, history, proposals) {
       throw new ResponseStreamProtocolError('Input, generation options, reader mode or tool settings changed on resume', id);
     }
   }
-  const functions = Array.isArray(request.tools) ? [] : null;
-  if (functions) toolRows(request.tools, id, { functions });
-  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, functions };
+  const clientTools = Array.isArray(request.tools) ? [] : null;
+  if (clientTools) toolRows(request.tools, id, { clientTools });
+  return { choice: projected == null ? null : toolDigest(projected, id), parallel, limit, pin, clientTools };
 }
 
-function checkToolPolicy(resource, id, { choice, parallel, limit, functions }) {
+function checkToolPolicy(resource, id, { choice, parallel, limit, clientTools }) {
   const native = Object.hasOwn(resource, 'created_at');
   if (choice != null && (native || Object.hasOwn(resource, 'tool_choice')) &&
       toolDigest(resource.tool_choice ?? null, id) !== choice) {
@@ -152,12 +152,24 @@ function checkToolPolicy(resource, id, { choice, parallel, limit, functions }) {
   }
   // Check the original public declarations. Later discoveries and
   // replacements belong to the separate active catalog used for calls.
-  if (functions && (Object.hasOwn(resource, 'tools') || (native && functions.length))) {
+  if (clientTools && (Object.hasOwn(resource, 'tools') || (native && clientTools.length))) {
     const returned = [];
-    toolRows(resource.tools, id, { functions: returned, echo: true });
-    if (returned.length !== functions.length || returned.some(([identity, pin], i) =>
-      identity !== functions[i][0] || !functions[i][1].has(pin))) {
-      throw new ResponseStreamProtocolError('Response function declaration differs from request', id);
+    toolRows(resource.tools, id, { clientTools: returned, echo: true });
+    const reason = 'Response client tool declaration differs from request';
+    if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
+    for (const [i, [actual, tool]] of returned.entries()) {
+      const [expected, options, implicit] = clientTools[i];
+      let pin = discoveryPin(tool, id);
+      if (tool.type === 'function') {
+        if (native && (typeof tool.strict !== 'boolean' || !object(tool.parameters))) {
+          throw new ResponseStreamProtocolError(reason, id);
+        }
+        if (implicit && tool.strict === true && !options.has(pin) && tool.parameters != null) {
+          const ordered = structuredClone(tool.parameters);
+          if (searchDefaults(ordered, 0, null, 'verify')) pin = toolDigest([true, ordered, tool.output_schema], id);
+        }
+      }
+      if (actual !== expected || !options.has(pin)) throw new ResponseStreamProtocolError(reason, id);
     }
   }
 }
@@ -2188,19 +2200,28 @@ function canInferDefaults(schema, root) {
   return true;
 }
 
-function searchDefaults(schema, depth = 0, root = null) {
+function searchDefaults(schema, depth = 0, root = null, echo = null) {
   if (depth > 64 || !object(schema)) return false;
   if (root && !canInferDefaults(schema, root)) return false;
   const kind = schema.type;
   if (Object.hasOwn(schema, 'properties') || kind === 'object' ||
       (Array.isArray(kind) && kind.includes('object'))) {
     if (Object.hasOwn(schema, 'additionalProperties') && schema.additionalProperties !== false) return false;
+    if (echo === 'verify' && (!Object.hasOwn(schema, 'properties') ||
+        !Object.hasOwn(schema, 'additionalProperties'))) return false;
     if (!Object.hasOwn(schema, 'properties')) schema.properties = {};
     if (!object(schema.properties)) return false;
+    // Persisting the request can reorder object keys. Only a generated
+    // required list can use a canonical comparison of all members.
+    const keys = Object.keys(schema.properties);
+    if (echo) keys.sort();
+    if (echo === 'verify' && (!Array.isArray(schema.required) || schema.required.length !== keys.length ||
+        !schema.required.every(k => typeof k === 'string') ||
+        schema.required.slice().sort().some((key, i) => key !== keys[i]))) return false;
     schema.additionalProperties = false;
-    schema.required = Object.keys(schema.properties);
+    schema.required = keys;
   }
-  const child = value => searchDefaults(value, depth + 1, root);
+  const child = value => searchDefaults(value, depth + 1, root, echo);
   for (const key of ['properties', '$defs']) {
     if (Object.hasOwn(schema, key) &&
         (!object(schema[key]) || !Object.values(schema[key]).every(child))) return false;
@@ -2242,7 +2263,7 @@ function discoveryPin(tool, id) {
   return toolDigest([strict, parameters, output_schema], id);
 }
 
-function discoveryOptions(tool, id) {
+function discoveryOptions(tool, id, echo = null) {
   const options = new Map([[discoveryPin(tool, id), null]]);
   if (tool.type !== 'function') return options;
   const { strict, parameters, output_schema } = tool;
@@ -2254,12 +2275,12 @@ function discoveryOptions(tool, id) {
     // parameters computed locally, never a schema copied from a search event.
     options.set(pin(false, params), null);
     const normalized = structuredClone(params);
-    if (searchDefaults(normalized)) options.set(pin(true, normalized), normalized);
+    if (searchDefaults(normalized, 0, null, echo)) options.set(pin(true, normalized), normalized);
   }
   return options;
 }
 
-function toolRows(tools, id, { discovered, schemas, deferredRows, functions, echo } = {}) {
+function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, echo } = {}) {
   if (!Array.isArray(tools) || tools.length > 128) {
     throw new ResponseStreamProtocolError('Invalid discovery tool list', id);
   }
@@ -2291,12 +2312,15 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, functions, ech
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };
-      if (functions && type === 'function') {
+      if (clientTools && (type === 'function' || type === 'custom')) {
         // Only the submitted declaration supplies the permitted schemas.
-        if (Object.hasOwn(tool, 'async_')) throw new ResponseStreamProtocolError('Invalid tool async flag', id);
-        const identity = toolDigest([row, tool.description ?? null], id);
-        const pins = echo ? discoveryPin(tool, id) : new Set(discoveryOptions(tool, id).keys());
-        functions.push([identity, pins]);
+        if (Object.hasOwn(tool, 'async_') || tool.async === null || tool.defer_loading === null) {
+          throw new ResponseStreamProtocolError('Invalid client tool flag', id);
+        }
+        const groupText = grouped ? group.description ?? null : null;
+        const identity = toolDigest([row, groupText, tool.description ?? null], id);
+        if (echo) clientTools.push([identity, tool]);
+        else clientTools.push([identity, new Set(discoveryOptions(tool, id, 'derive').keys()), tool.strict == null]);
       }
       if (deferredRows && row.deferred) deferredRows.push([row, discoveryOptions(tool, id)]);
       rows.push(discovered ? [row, discoveryPin(tool, id)] : row);

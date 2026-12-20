@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`f61723179fd5`](evidence/serve-response-tools-echo-20261220/README.md) 在交出 Responses 调用前核对显式提交的函数及回包声明。
+当前独立包 [`8758cc57df03`](evidence/serve-response-tools-echo-20261220/README.md) 在交出 Responses 调用前核对显式提交的函数、自定义工具及回包声明。
 回退至 [`547eb39869f8`](evidence/serve-response-action-refusal-20261220/README.md) 时应用须另查声明。该版会核对拒答与明确终答。
 回退至 [`49cd3d552bcc`](evidence/serve-response-resume-input-20261220/README.md) 时，应用自行核对这些冲突。该版在续读前核对原输入、工具回填和生成选项。在途任务保留签发检查点的版本。
 沿用 [`5bad7f73ba83`](evidence/serve-chat-stored-presence-20261220/README.md) 的已存 Chat 正文检查，恢复时核对原请求是否允许省略正文。
@@ -50,9 +50,9 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[独立包](evidence/serve-response-tools-echo-20261220/README.md) `f61723179fd5` 的读取器。
-交接已有任务时保留原版本。旧凭据需按原始回包另查函数身份、输入和输出约束。
-历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答检查的读取器会在创建任务前停止。
+现版示例配合[独立包](evidence/serve-response-tools-echo-20261220/README.md) `8758cc57df03` 的读取器。
+交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
+历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
 [beta 两轮工具恢复](evidence/serve-project-beta-20261220/README.md)在同一私有实例上切换四版同步 Python SDK，
 覆盖首发回复丢失、原键查到在途任务、按 ID 查询、单次资料读取和流式回答中断。

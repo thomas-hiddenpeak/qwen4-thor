@@ -1145,7 +1145,7 @@ class PromptBindingTests(unittest.TestCase):
             read_response_resource({k:v for k, v in final.items() if k != 'tools'}, request=request)
         frames[1]['response']['tools'][0]['name'] = 'changed'
         cursor = ResponseStreamCursor()
-        with self.assertRaisesRegex(ResponseStreamProtocolError, 'function declaration'):
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
             read_response_terminal(frames, request=request, cursor=cursor)
         self.assertEqual(cursor.sequence_number, 0)
         self.assertFalse(cursor.terminal)
@@ -1164,6 +1164,64 @@ class PromptBindingTests(unittest.TestCase):
                 response_client_calls(invalid, request=request)
         self.assertEqual(original, tool)
 
+    def test_reordered_request_only_changes_implicit_required_order(self):
+        frames = self.frames()
+        final = frames[-1]['response']
+        request = dict(prompt=final['prompt'], tools=deepcopy(final['tools']))
+        tool = request['tools'][0]
+        del tool['strict'], tool['parameters']['required'], tool['parameters']['additionalProperties']
+        cursor = ResponseStreamCursor()
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_terminal(frames[:2], request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 1)
+        restored = json.loads(json.dumps(request, sort_keys=True))
+        self.assertNotEqual(list(tool['parameters']['properties']),
+                            list(restored['tools'][0]['parameters']['properties']))
+        self.assertIs(read_response_terminal(frames[2:], request=restored, cursor=cursor), final)
+        for flag in ('async', 'defer_loading'):
+            bad = deepcopy(final)
+            bad['tools'][0][flag] = None
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=restored)
+        explicit = dict(request, tools=deepcopy(final['tools']))
+        explicit['tools'][0]['parameters']['required'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=explicit)
+        empty = dict(type='function', name='empty', strict=False)
+        explicit['tools'] = [*final['tools'], empty]
+        for absent in (empty, dict(empty, parameters=None)):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
+                response_client_calls(dict(final, tools=[*final['tools'], absent]), request=explicit)
+
+    def test_nested_default_order_keeps_literal_data_and_custom_grammar(self):
+        final = self.frames()[-1]['response']
+        nested = dict(type='object', properties=dict(z=dict(type='string'), a=dict(type='number')),
+                      default=dict(required=['z', 'a']))
+        schema = dict(type='object', properties=dict(rows=dict(type='array', items=nested)))
+        custom = dict(type='custom', name='raw', format=dict(type='grammar', syntax='regex', definition='read'))
+        final['tools'].extend([custom, dict(type='function', name='other', parameters=schema)])
+        request = dict(prompt=final['prompt'], tools=json.loads(json.dumps(final['tools'], sort_keys=True)))
+        final['tools'][2]['strict'] = True
+        schema.update(required=['rows'], additionalProperties=False)
+        nested.update(required=['z', 'a'], additionalProperties=False)
+        self.assertEqual(response_client_calls(final, request=request), final['output'])
+        for invalid in (['a'], ['a', 'a'], ['a', 'z', 'other']):
+            nested['required'] = invalid
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(final, request=request)
+        nested['required'] = ['z', 'a']
+        nested['default']['required'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+        nested['default']['required'].reverse()
+        custom['format']['definition'] = 'write'
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+        custom['format']['definition'] = 'read'
+        final['tools'].reverse()
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(final, request=request)
+
     def test_prompt_keeps_explicit_tool_bindings_and_subsequent_replacements(self):
         frames = self.frames()
         final = frames[-1]['response']
@@ -1173,7 +1231,7 @@ class PromptBindingTests(unittest.TestCase):
         self.assertEqual(response_client_calls(final, request=request), final['output'])
         tool['parameters']['properties']['path'] = dict(type='string', format='hostname')
         cursor = ResponseStreamCursor()
-        with self.assertRaisesRegex(ResponseStreamProtocolError, 'function declaration'):
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'client tool declaration'):
             read_response_terminal(frames, request=request, cursor=cursor)
         self.assertIsNone(cursor.sequence_number)
         # Even when the initial echo agrees, validate the arguments against

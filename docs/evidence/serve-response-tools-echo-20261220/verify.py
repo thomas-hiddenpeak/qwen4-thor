@@ -18,14 +18,21 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def declarations(stock):
-    source = stock['function/native/stream']
+def declarations(stock, family):
+    source = stock[family+'/native/stream']
     original = [json.loads(s[6:]) for s in source['wire'].splitlines() if s.startswith('data: {')]
-    assert len(original) == 43
+    assert len(original) == (43 if family == 'function' else 41)
     rows = {}
-    for label in ('original', 'null-default', 'omit-default', 'unbound-prompt',
-                  'missing', 'empty', 'namespace', 'name', 'strict', 'parameters', 'output_schema',
-                  'callers', 'async', 'defer', 'description', 'duplicate', 'created', 'progress'):
+    valid_labels = ['original', 'unbound-prompt', 'null-callers']
+    invalid = ['missing', 'empty', 'namespace', 'name', 'callers', 'async', 'defer', 'description',
+               'duplicate', 'group-description', 'group-missing', 'null-defer', 'created', 'progress']
+    if family == 'function':
+        valid_labels += ['null-default', 'omit-default', 'reloaded']
+        invalid += ['strict', 'parameters', 'output_schema', 'missing-strict', 'null-strict',
+                    'required-duplicate', 'required-short', 'required-extra']
+    else:
+        invalid += ['format', 'syntax', 'definition']
+    for label in valid_labels+invalid:
         body = deepcopy(source['body'])
         frames = deepcopy(original)
         request = body['tools'][0]['tools'][0]
@@ -33,13 +40,42 @@ def declarations(stock):
         assert resource['tools'] == body['tools']
         group = resource['tools'][0]
         tool = group['tools'][0]
-        valid = label in ('original', 'omit-default', 'null-default', 'unbound-prompt')
-        if label in ('omit-default', 'null-default'):
+        valid = label in valid_labels
+        if label in ('omit-default', 'null-default', 'reloaded'):
             del request['parameters']['additionalProperties'], request['parameters']['required']
-            if label == 'omit-default':
-                del request['strict']
-            else:
+            if label == 'null-default':
                 request['strict'] = None
+            else:
+                del request['strict']
+            if label == 'reloaded':
+                body = json.loads(json.dumps(body, sort_keys=True))
+        elif label == 'null-callers':
+            tool['allowed_callers'] = None
+        elif label == 'group-description':
+            group['description'] = 'Other instructions'
+        elif label == 'group-missing':
+            del group['description']
+        elif label == 'null-defer':
+            tool['defer_loading'] = None
+        elif label in ('missing-strict', 'null-strict'):
+            del request['strict'], tool['strict']
+            if label == 'null-strict':
+                request['strict'] = tool['strict'] = None
+        elif label.startswith('required-'):
+            del request['strict']
+            names = tool['parameters']['required']
+            if label == 'required-duplicate':
+                names[1] = names[0]
+            elif label == 'required-extra':
+                names.append('other')
+            else:
+                names.pop()
+        elif label == 'format':
+            tool['format'] = dict(type='text')
+        elif label == 'syntax':
+            tool['format']['syntax'] = 'lark'
+        elif label == 'definition':
+            tool['format']['definition'] = 'other'
         elif label == 'unbound-prompt':
             del body['tools']
             # Simulate a local caller that knows only the prompt and its
@@ -74,14 +110,17 @@ def declarations(stock):
             group['tools'].append(deepcopy(tool))
         elif label in ('created', 'progress'):
             early = frames[int(label == 'progress')]['response']['tools'][0]['tools'][0]
-            early['output_schema'] = {'type': 'string'}
+            if family == 'function':
+                early['output_schema'] = {'type': 'string'}
+            else:
+                early['format']['definition'] = 'other'
         modes = ('stream', 'lookup', 'key-stream') if label in ('created', 'progress') else (
             'get', 'stream', 'numeric', 'lookup', 'key-json', 'key-stream')
         for mode in modes:
             cut = len(frames)-2 if mode == 'numeric' else 0
             wire = STOCK['BASE']['wire'](frames[cut:-1] if mode == 'lookup' else frames[cut:], cut)
             for beta in (False, True):
-                key = 'function/native/'+label+'/'+mode+('-beta' if beta else '')
+                key = family+'/native/'+label+'/'+mode+('-beta' if beta else '')
                 rows[key] = dict(body=dict(body, stream=False) if mode == 'key-json' else body,
                                  rid=resource['id'], saved=json.dumps(resource), mode=mode,
                                  beta=beta, after=cut-1 if cut else None, wire=wire,
@@ -101,8 +140,8 @@ def main():
         assert sha256((HERE.parents[2]/path).read_bytes()).hexdigest() == digest
     stock = STOCK['cases']()
     previous = OLD['cases'](stock)
-    rows = declarations(stock)
-    assert len(rows) == 204 and len(previous) == 444
+    rows = {**declarations(stock, 'function'), **declarations(stock, 'custom')}
+    assert len(rows) == 552 and len(previous) == 444
     path = HERE/'observations.json.gz'
     if len(sys.argv) > 1:
         work, sdk = map(Path, sys.argv[1:])
@@ -132,9 +171,9 @@ def main():
                     expected = [reads, 'rejected' if bad else 'plain', done, position]
                     assert results[name] == expected, (side, tag, api, name, results[name], expected)
                     changes += int(bad)
-    assert changes == 1560
-    print('Function declarations verified on 6 SDK versions, 1560 conflicts stopped, '
-          '480 positive checks and 4440 previous observations preserved')
+    assert changes == 4440
+    print('Client tool declarations verified on 6 SDK versions, 4440 conflicts stopped, '
+          '1080 positive checks and 4440 previous observations preserved')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 {
   "level": 1,
-  "scope": "L1 standalone Responses checks before tool handoff. Check explicit function declarations on native progress and completions before committing a call or ticket. Local SDK transports and archived events. No server, storage format or deployment changes.",
+  "scope": "L1 standalone Responses checks before tool handoff. Check explicit function and custom tool declarations on native progress and completions before committing a call or ticket. Local SDK transports and archived events. No server, storage format or deployment changes.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "tools/examples/chat_client.py": "d97fe7976610228d70e4d901568bdbefd5d164d6a1aabe15b8de72807fcea369",
@@ -8,22 +8,22 @@
     "tools/examples/js/chat_client.mjs": "38286bcbef3a4198902e69e914045b7fe30502b4dbfb74ea541eb872694e3865",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "f587e1c594fb05672aa0ae3c4edeee4cdff86eec958833124f2bb3cb3d62f0fb",
-    "tools/serve_responses/stream_client.mjs": "cd31df21905acabade274525011bd5e39973afe56a09c9b8912a788578e064e7",
-    "tools/serve_responses/stream_client.py": "f31126dd1ce0b9eb148c00f7bebcc0948a918245beeece7de512b7adc7ddfe81",
-    "tools/serve_responses/test_stream_client.mjs": "cdac5d582ec4d203e859142cf7b8f5776b5631ee65ae62c58a634294df886774",
-    "tools/serve_responses/test_stream_client.py": "beed684165d546e5f0b62845957ad9adcb38bf685e2231040c232f9caf0dedfc",
+    "tools/serve_responses/stream_client.mjs": "650e451b7739a6b5633a12d6a22057ec54253947737518b179502d88aad5c81b",
+    "tools/serve_responses/stream_client.py": "8291fe1d99d4e6450fe24fff2522cb96e652bceadfeef20d356ce9faf58d312b",
+    "tools/serve_responses/test_stream_client.mjs": "33319e8dd5c7986e5d6595a470fa02a7404302346f6235456c206bbff3ddb72c",
+    "tools/serve_responses/test_stream_client.py": "f21f861dec24873df0f119995cf54db445ed3c17ec0f725bb62dcb1b3a58fda3",
     "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
     "docs/serve-application-v1.schema.json": "1987502fa062603ef6ebebe3ad41ec749f7c059a526afbe526ceaed88a307aba",
     "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
-    "tools/serve_responses/README.md": "aad2abdbbf826cf1c688c01481f166069c7295dc100ca30e6a28f881bd39e689",
-    "docs/SERVE_ACCESS.md": "8448d25e96fc631d5328923b8c6ca28a50e6d79e212c019207e5ca55699e765d",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "440a84fc4ac9fe7c28e6b479ad7d8d3a72dcb5161c84a3504f0bb5d2402ec3d1",
-    "tools/examples/response_project_receipt.py": "0ff58e873a7afa7bdee154aab360a53259d65c2ba27ac83de30ccbea3f16d137",
-    "tools/examples/test_response_project_receipt.py": "62c348f2d6549bf4323644e3b556981601b9dad896bd45486b33c1feabbf27cb",
+    "tools/serve_responses/README.md": "e86299bd6d3faba8e75d432e86738118a60db158576c08adab42258805879b69",
+    "docs/SERVE_ACCESS.md": "17ef8c5664aa605fa62ec36b9545daba66faa3b544d00b7142343d442c074027",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "6e26941baaa821fdadb69d37aa92a4f3a0a7f6222f28be99d19879251f3c9c1a",
+    "tools/examples/response_project_receipt.py": "0648702dbef0d6b99c74c2aebeab3f7f8838284a28a126c9da4115da0b44175a",
+    "tools/examples/test_response_project_receipt.py": "890c24ec9dcc874c25c9dad3a74cbeb52933cda5ab62c474a14cbfbe189990f2",
     "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
     "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
-    "docs/APPLICATION_SERVICE.md": "bcbae45f35b26ee2ade97b52413b10d62e8828a59663a02df0e7d509b08d8e41",
+    "docs/APPLICATION_SERVICE.md": "5a66fc1d8457d0ba01826c9fe8082145b9c74de2d705a1a46cf4baf905f1b49f",
     "src/server/responses_execution.cpp": "954771c0b4fa51866ef926c90263beb96d0f5477abfb28858bccb6564743ff99",
     "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
     "src/server/responses_tool_search.cpp": "42b50b7e4333a91a0636c950ecc7a3d69472e3ba2691f7237489f66c8cd7a3a1",
@@ -47,10 +47,10 @@
     "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0"
   },
   "artifacts": {
-    "docs/evidence/serve-response-tools-echo-20261220/README.md": "117d2033741b1ddd0495825fe72ccd69d8374fe43cf63dfe35eb11a7fcc62d6b",
-    "docs/evidence/serve-response-tools-echo-20261220/observations.json.gz": "d5f5d41552362932a0c8b52217467cc452e5566e28ca424e7b3db77d798f94b4",
-    "docs/evidence/serve-response-tools-echo-20261220/readback.json": "c7ffae426a77b3e23de678baaec914bade50afe0e6008ac2c61ec52eabd93e05",
-    "docs/evidence/serve-response-tools-echo-20261220/verify.py": "47a4908fa3f2ebc298fc9975899149d943479d48646ea123d42faaee556f1bac"
+    "docs/evidence/serve-response-tools-echo-20261220/README.md": "0784b2eebe3de93d12480fb70aa95a39633124338001ab1da7e926c68710c2ff",
+    "docs/evidence/serve-response-tools-echo-20261220/observations.json.gz": "9673c2c000cfb10d5935d4a09b518ab99f2fbe28060969db292a6fdca65e9be5",
+    "docs/evidence/serve-response-tools-echo-20261220/readback.json": "4d0b06c28a0e115f1b0a57269e3845f4aa54307c1c56bdc57de7e17ad943f8c4",
+    "docs/evidence/serve-response-tools-echo-20261220/verify.py": "ded5113ec8a814fb2d2b20147963d4e19dab38390fe335f4d66218c93612710f"
   },
   "verify": "docs/evidence/serve-response-tools-echo-20261220/verify.py"
 }

@@ -57,7 +57,7 @@ def _release_tool(model, record, sha256):
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
-                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved", "_check_function_echo")
+                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved", "_check_client_tool_echo")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -108,6 +108,10 @@ def original(directory, *, scope):
 def _binding(intent, resource):
     _require_response_reader()
     body = intent["call"]["body"]
+    # Both automatic and manual handoffs require a confirmed catalog.
+    # A reduced item projection can never authorize a project read.
+    if not resource.get("tools"):
+        raise ValueError("missing release function declaration")
     if (resource.get("store") is not True or resource.get("background") is not True
             or resource.get("metadata") != body["metadata"]
             or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
@@ -389,10 +393,6 @@ class ResponsesReleaseLookup:
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = yield from self._turn(intent["call"], capabilities, create=start)
-                # The project workflow requires a full native response.
-                # Never dispatch from a reduced item-only projection.
-                if not first.get("tools"):
-                    raise ValueError("missing release function declaration")
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True

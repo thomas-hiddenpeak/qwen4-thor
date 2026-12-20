@@ -529,13 +529,13 @@ class ResponsesRecoveryTests(unittest.TestCase):
     def test_changed_tool_echo_stops_before_claim_or_final(self):
         self.api.structured()
         schema = self.api.call["tools"][0].pop("output_schema")
-        with self.assertRaisesRegex(ValueError, "function declaration"):
+        with self.assertRaisesRegex(ValueError, "client tool declaration"):
             self.job(structured=True).start(capabilities=self.caps)
         self.assertFalse((self.root / "claim").exists())
         self.read.assert_not_called()
         self.api.call["tools"][0]["output_schema"] = schema
         self.api.answer["tools"][0]["strict"] = False
-        with self.assertRaisesRegex(ValueError, "function declaration"):
+        with self.assertRaisesRegex(ValueError, "client tool declaration"):
             self.job(structured=True).resume(capabilities=self.caps)
         self.read.assert_called_once()
         self.assertFalse((self.root / "answer-id").exists())
@@ -914,7 +914,7 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     lookup.responses, _recovery_client=helper, _response_api=None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
-        for missing in ("_message_phase", "_dispatch_answer", "_check_function_echo"):
+        for missing in ("_message_phase", "_dispatch_answer", "_check_client_tool_echo"):
             with patch.object(lookup.responses, missing, None):
                 with self.assertRaisesRegex(ValueError, "same source checkout"):
                     self.job().start(capabilities=self.caps)
@@ -1229,7 +1229,7 @@ class ReleaseLookup(unittest.TestCase):
                          name="read_release_record", arguments="{}", status="completed")
         echo = ("model", "background", "store", "metadata", "temperature",
                 "max_output_tokens", "instructions", "reasoning", "tool_choice",
-                "parallel_tool_calls")
+                "parallel_tool_calls", "tools")
         self.resource = dict(object="response", id="resp_one", output=[self.call],
                              status="completed", **{k: deepcopy(self.first["body"][k])
                                                     for k in echo})
@@ -1237,6 +1237,17 @@ class ReleaseLookup(unittest.TestCase):
     def dispatch(self, resource=None):
         return lookup.answer_request(self.root, scope=self.scope,
                                      resource=self.resource if resource is None else resource)
+
+    def test_manual_lookup_stops_before_claim_without_the_declared_tool(self):
+        reduced = {key: value for key, value in self.resource.items() if key != "tools"}
+        for bad in (reduced, dict(reduced, tools=[]),
+                    dict(reduced, tools=[dict(self.resource["tools"][0], strict=False)])):
+            with self.assertRaises(ValueError):
+                self.dispatch(bad)
+            self.assertFalse((self.root / "claim").exists())
+            self.read.assert_not_called()
+        self.assertTrue(self.dispatch()[2])
+        self.read.assert_called_once()
 
     def test_two_independent_keys_and_one_read(self):
         self.assertEqual(lookup.original(self.root, scope=self.scope), self.first)
