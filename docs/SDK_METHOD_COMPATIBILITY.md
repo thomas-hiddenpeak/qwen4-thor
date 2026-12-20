@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) 时，仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) 时，先检查主助手所有阶段的拒答，再提取结构化答案。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) | 仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。 |
 | [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) | 自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。 |
 | [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) | 逐项比对带审批的续答原文、执行结果和目标服务。 |
 | [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) | 手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。 |
@@ -790,6 +791,12 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 例如先收到 `commentary` 的版本 791，再收到 `final_answer` 的版本 792，只提取后者。
 无阶段或阶段为 `null` 的单一回答仍可用。SDK 的 `output_text` 可能合并过程消息和子代理文字。
 若仅有待处理工具、预热、最终拒答或非成功状态，没有回答时返回空值。
+
+[独立包 `7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) 还会检查主助手的过程消息。
+其中只要有 `refusal` 片段，即便后续 JSON 通过 schema 检查，提取结果也是 Python 的 `None` 或 Node 的 `null`。
+子助手单独拒答不会抹去主助手的有效答案。检查原始资源的 `output` 和 `status` 区分拒答、工具待办和未完成。
+服务端 `completed` 仅说明处理结束。保留已核实的拒答和游标，不用聚合文本补答案。
+
 [终态检查](evidence/serve-structured-dispatch-20261220/README.md)在交出任何动作前核对同一响应的其他条目。完整回包中有未知类型、
 已经带结果的同一客户端调用，或主助手最终答复、拒答与同步待办同时出现时，停止并保留原操作。
 对[普通文本](evidence/serve-response-action-refusal-20261220/README.md)，无阶段或阶段为 `null` 的说明文字可以与工具同轮出现。
