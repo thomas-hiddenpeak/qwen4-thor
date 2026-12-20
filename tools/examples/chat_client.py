@@ -1206,6 +1206,20 @@ def _check_stream_names(extensions, declared):
     require(extensions.isdisjoint(declared), "declared tool name changed after input began")
 
 
+def _parsed_chat(request):
+    prompt = "prompt" in request
+    parsed = request.get("parse_response", not prompt)
+    require(type(parsed) is bool and not (prompt and parsed), "invalid parse_response")
+    return parsed
+
+
+def _check_raw_choice(request, message, finish):
+    if not _parsed_chat(request):
+        require(not message.get("tool_calls") and finish not in ("tool_calls", "function_call")
+                and all(message.get(k) is None for k in ("function_call", "reasoning", "reasoning_content", "refusal")),
+                "parsed fields in raw Chat output")
+
+
 def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
     """Bind each completed tool turn to its parsed Chat request.
 
@@ -1241,6 +1255,8 @@ def validate_tool_selection(request, result, *, preserve_tool_arguments=False):
     choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
     for choice in choices:
         message, finish = choice["message"], choice["finish_reason"]
+        # Offline callers can use this check independently of the HTTP client.
+        _check_raw_choice(request, message, finish)
         if finish in ("length", "content_filter") or message.get("refusal") is not None:
             continue
         if finish == "stop":
@@ -1305,6 +1321,34 @@ def validate_moderation_receipt(request, result):
             return direction
 
 
+def _check_chat_mode(request, *, require_input):
+    """Match the native input selector and the controls that need parsed replies."""
+    prompt = "prompt" in request
+    messages = "messages" in request
+    require(not (prompt and messages) and (prompt or messages or not require_input),
+            "provide exactly one of prompt or messages")
+    if messages:
+        require(isinstance(request["messages"], list) and request["messages"], "messages are required")
+    if _parsed_chat(request):
+        return
+    if prompt:
+        _text(request["prompt"], "invalid Chat prompt", True)
+        require(not {"tools", "verbosity", "enable_thinking", "preserve_thinking",
+                     "reasoning_effort", "add_vision_id", "chat_template_kwargs"}.intersection(request),
+                "Chat template options require messages")
+    require(not {"tool_choice", "parallel_tool_calls", "reasoning_field",
+                 "include_reasoning"}.intersection(request) and
+            all(request.get(k) is None for k in ("functions", "function_call", "thinking_token_budget")),
+            "Chat controls require parsed messages")
+    fmt = request.get("response_format")
+    require(fmt is None or fmt == {"type": "text"}, "output constraints require parsed messages")
+    # A non-strict function can still be rendered into the input template.
+    if request.get("tools") is not None:
+        _, _, _, tools = _tool_declarations(request)
+        require(all(kind == "function" and (spec.get("strict") is None or spec["strict"] is False)
+                    for (kind, _), spec in tools.items()), "constrained tools require parsed messages")
+
+
 def validate_output_receipts(request, result):
     """Check request-dependent output before delivery, dispatch or recovery."""
     input_blocked = validate_moderation_receipt(request, result) == "input"
@@ -1317,6 +1361,7 @@ def validate_output_receipts(request, result):
             field in ("reasoning", "reasoning_content")), "invalid reasoning controls")
     choices = result.choices if isinstance(result, MultiCompletion) else [vars(result)]
     for choice in choices:
+        _check_raw_choice(request, choice["message"], choice["finish_reason"])
         for name in ("reasoning", "reasoning_content"):
             if choice["message"].get(name) is not None:
                 require(include and field in (None, name), "unexpected Chat reasoning field")
@@ -1625,7 +1670,7 @@ class _ChoiceStream:
             message["refusal"] = "".join(self.refusal)
             if not content:
                 message["content"] = None
-        if reasoning:
+        if self.reasoning_field is not None:
             message[self.reasoning_field] = reasoning
         if self.calls:
             message["tool_calls"] = [dict(id=c["id"], type=c["type"], **{c["type"]:
@@ -2694,7 +2739,7 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                  thinking=False, max_tokens=512, timeout_ms=DEFAULT_REQUEST_TIMEOUT_MS,
                  session_id=None, reasoning_field=None, include_reasoning=None,
                  thinking_token_budget=None, stop=None, json_schema=None,
-                 schema_name="answer", moderation=None, include_usage=True):
+                 schema_name="answer", moderation=None, include_usage=True, parse_response=True):
     require(isinstance(messages, list) and messages, "messages are required")
     require(isinstance(tools, list), "tools must be a list")
     require(type(stream) is bool and type(thinking) is bool and
@@ -2704,13 +2749,15 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
     timeout_ms = request_timeout_ms(timeout_ms)
     history = _project_saved_history(deepcopy(messages))
     body = dict(model=model, messages=history, tools=deepcopy(tools),
-                parse_response=True, temperature=0, top_p=1, n=1,
+                parse_response=parse_response, temperature=0, top_p=1, n=1,
                 stream=stream, max_tokens=max_tokens, tool_choice="auto",
                 parallel_tool_calls=True, request_timeout_ms=timeout_ms,
                 request_id="agent-" + secrets.token_hex(16),
                 cancel_token=secrets.token_hex(32), chat_template_kwargs=dict(
                     enable_thinking=thinking, preserve_thinking=True,
                     reasoning_effort="low"))
+    if parse_response is False:
+        del body["tool_choice"], body["parallel_tool_calls"]
     if moderation is not None:
         require(isinstance(moderation, dict), "moderation must be an object")
         body["moderation"] = deepcopy(moderation)
@@ -2745,6 +2792,7 @@ def make_request(messages, tools, *, model="qwen3.8-flash-next", stream=True,
                 all(c in "0123456789abcdef" for c in session_id),
                 "invalid session capability")
         body["session_id"] = session_id
+    _check_chat_mode(body, require_input=True)
     return (with_json_schema(body, json_schema, name=schema_name)
             if json_schema is not None else body)
 
@@ -2984,9 +3032,9 @@ class ChatClient:
         require_history = deadline is not None or expected_history_id is not None
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         require(isinstance(request, dict) and request.get("store") is True and
-                request.get("parse_response", True) is True and
                 request.get("request_id", completion_id) == completion_id,
                 "expected the original stored Chat request")
+        _check_chat_mode(request, require_input=False)
         validate_model_id(request.get("model"))
         body = _pin_receipt(request)
         received = _received_stream(received_sse, body, completion_id)
@@ -3218,9 +3266,10 @@ class ChatClient:
         bind = with_history_id or expected_history_id is not None
         require(type(preserve_tool_arguments) is bool, "preserve_tool_arguments must be boolean")
         credentials = request_credentials(body)
-        require(body.get("parse_response", True) is True and
-                isinstance(body.get("messages"), list) and body["messages"],
-                "this client requires parsed messages")
+        # The server may default a missing model and commit a stored write.
+        # Require the identity _checked_completion will compare before POST.
+        validate_model_id(body.get("model"))
+        _check_chat_mode(body, require_input=True)
         body = _pin_receipt(body)
         require_usage = stream_requires_usage(body)
         stream = body.get("stream") is True

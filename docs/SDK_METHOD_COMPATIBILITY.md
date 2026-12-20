@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) 时，自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`73d5328861a9`](evidence/serve-chat-stored-turn-wire-20261221/README.md) 时，仅用已解析的消息请求新建 Chat。原样文本任务保留原记录和新版读取器。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`dd86db4fe974`](evidence/serve-mcp-mixed-resume-20261221/README.md) | 自行核对 Chat 原始工具列表、推理字段、音频 ID 和历史归属。 |
 | [`8798a42fa951`](evidence/serve-mcp-review-submission-20261221/README.md) | 逐项比对带审批的续答原文、执行结果和目标服务。 |
 | [`fe9e334dc031`](evidence/serve-response-envelope-values-20261221/README.md) | 手工核对并组装 MCP 审批决定，排除已出现执行回执的提案。 |
 | [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) | 按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。 |
@@ -937,6 +938,8 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 独立包 `0e46c62c7934` 提供 Python `with_history_id=True` 和 Node `withHistoryId: true`，按需返回回答和历史标识。[已存 Chat 的创建标识](evidence/serve-chat-creation-history-20261217/README.md)通过源码 L2。即使两次创建的请求体逐字节相同，首次 GET 也能凭旧标识识别同名重建并返回 409。JSON 与 SSE 的带键查回保留原标识。4 版 Python SDK 使用 `with_raw_response.create` 取响应头，2 版 Node SDK 使用独立客户端。七个读取端合计 70 次离线 HTTP 回放。已登记 rev794 的主备包保持停止，仍须为每轮生成使用唯一完成 ID。
 
 [Python SDK 同步和异步助手](evidence/serve-sdk-stored-turn-20261217/README.md)支持 `restore_stored_turn` 和 `restore_stored_turn_async`。详情、消息页和缩页重试共用时间预算，核对原始输入后才返回回答。61 项 L1 回归及四版 SDK 共 272 组模拟传输通过，含取消、超时和旧标识。这两个入口随仓库源码交付，依赖服务端历史标识。独立包 `467bd399f2b6` 保持不变。已登记 rev794 保持停止，仍须使用唯一完成 ID。
+
+[原样返回文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)是 q4t 的 Chat 扩展。独立包 [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) 支持 `prompt` 或 `messages` 配 `parse_response=false` 的 JSON、SSE、带键创建和查回。Python SDK 同步及异步整轮读取请配同版仓库源码。不要给官方 SDK 添加未声明的顶层关键字。
 
 [已存 Chat 整轮恢复](evidence/serve-chat-stored-turn-wire-20261221/README.md)在返回续答消息前核对原件。
 请用[原请求及历史标识](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)。没有 `messages` 和 `prompt` 时，须在首次 GET 前提供可信的历史标识。

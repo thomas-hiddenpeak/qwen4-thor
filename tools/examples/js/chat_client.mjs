@@ -494,6 +494,21 @@ function toolDeclarations(request) {
   return { legacy, legacyOutput, parallel, reference, tools, declared };
 }
 
+function parsedChat(request) {
+  const prompt = Object.hasOwn(request, 'prompt');
+  const parsed = Object.hasOwn(request, 'parse_response') ? request.parse_response : !prompt;
+  requireValue(typeof parsed === 'boolean' && !(prompt && parsed), 'invalid parse_response');
+  return parsed;
+}
+
+function checkRawChoice(request, message, finish) {
+  if (!parsedChat(request)) {
+    requireValue(!message.tool_calls?.length && !['tool_calls', 'function_call'].includes(finish) &&
+      ['function_call', 'reasoning', 'reasoning_content', 'refusal'].every(k => message[k] == null),
+    'parsed fields in raw Chat output');
+  }
+}
+
 // Check the whole batch before exposing any complete reply to the application.
 // Business validation and execution rights still belong to prepareToolCalls.
 export function validateToolSelection(request, result, { preserveToolArguments = false } = {}) {
@@ -523,6 +538,8 @@ export function validateToolSelection(request, result, { preserveToolArguments =
   for (const [name, type] of allowed) requireValue(declared.get(name) === type, 'unknown selected tool');
   requireValue(!required || allowed.size > 0, 'missing required tool declaration');
   for (const {message, finish_reason:finish} of result.choices ?? [result]) {
+    // This public check is also used on offline wire data.
+    checkRawChoice(request, message, finish);
     checkStreamNames(extendedNames.get(message), declared);
     if (['length', 'content_filter'].includes(finish) || message.refusal != null) continue;
     if (finish === 'stop') {
@@ -951,6 +968,33 @@ function validateModerationReceipt(request, result) {
   }
 }
 
+function checkChatMode(request, requireInput) {
+  const prompt = Object.hasOwn(request, 'prompt'), messages = Object.hasOwn(request, 'messages');
+  requireValue(!(prompt && messages) && (prompt || messages || !requireInput),
+    'provide exactly one of prompt or messages');
+  if (messages) requireValue(Array.isArray(request.messages) && request.messages.length, 'messages are required');
+  if (parsedChat(request)) return;
+  const has = k => Object.hasOwn(request, k);
+  if (prompt) {
+    text(request.prompt, 'invalid Chat prompt', true);
+    requireValue(!['tools', 'verbosity', 'enable_thinking', 'preserve_thinking',
+      'reasoning_effort', 'add_vision_id', 'chat_template_kwargs'].some(has),
+    'Chat template options require messages');
+  }
+  requireValue(!['tool_choice', 'parallel_tool_calls', 'reasoning_field', 'include_reasoning'].some(has) &&
+    ['functions', 'function_call', 'thinking_token_budget'].every(k => request[k] == null),
+  'Chat controls require parsed messages');
+  const fmt = request.response_format;
+  requireValue(fmt == null || (object(fmt) && Object.keys(fmt).length === 1 && fmt.type === 'text'),
+    'output constraints require parsed messages');
+  // Non-strict functions can be part of the input template even in raw mode.
+  if (request.tools != null) {
+    const { tools } = toolDeclarations(request);
+    requireValue(tools.every(t => t.type === 'function' && (t.function.strict == null ||
+      t.function.strict === false)), 'constrained tools require parsed messages');
+  }
+}
+
 function validateOutputReceipts(request, result) {
   const inputBlocked = validateModerationReceipt(request, result) === 'input';
   validateAudioReceipt(request, result);
@@ -960,7 +1004,7 @@ function validateOutputReceipts(request, result) {
   const names = ['reasoning', 'reasoning_content'];
   requireValue(typeof include === 'boolean' && (field === undefined || names.includes(field)),
     'invalid reasoning controls');
-  for (const { message } of result.choices ?? [result]) {
+  for (const { message, finish_reason: finish } of result.choices ?? [result]) {
     for (const name of names) {
       if (message[name] != null) requireValue(include && (field === undefined || field === name),
         'unexpected Chat reasoning field');
@@ -1238,7 +1282,7 @@ function streamMessage(state) {
   }
   if (state.refusal !== null) msg.refusal = state.refusal;
   if (state.annotations !== null) msg.annotations = state.annotations;
-  if (reasoning) msg[reasoningField] = reasoning;
+  if (reasoningField !== undefined) msg[reasoningField] = reasoning;
   if (calls.length) msg.tool_calls = calls;
   if (state.functionCall) msg.function_call = state.functionCall;
   return msg;
@@ -1292,7 +1336,7 @@ function checkReceivedStream(state, result) {
       continue;
     }
     if (part.content) starts(msg.content, part.content);
-    if (part.reasoning) starts(msg[part.reasoningField], part.reasoning);
+    if (part.reasoningField !== undefined) starts(msg[part.reasoningField], part.reasoning);
     if (part.refusal !== null) starts(msg.refusal, part.refusal);
     if (part.annotations) items(msg.annotations, part.annotations);
     for (const [key, values] of Object.entries(part.logprobs ?? {})) {
@@ -2031,6 +2075,7 @@ export function makeRequest(messages, options = {}, { jsonSchema, schemaName = '
   requireValue(Number.isInteger(budget) && budget >= 1 && budget <= 2147483647, 'invalid output budget');
   if (request.stream !== true && !Object.hasOwn(options, 'stream_options')) delete request.stream_options;
   checkRequestOptions(request);
+  checkChatMode(request, true);
   return jsonSchema === undefined ? request : withJsonSchema(request, jsonSchema, { name: schemaName });
 }
 
@@ -2319,9 +2364,9 @@ export class ChatClient {
     checkStoredId(completionId);
     requireValue(typeof preserveToolArguments === 'boolean', 'preserveToolArguments must be boolean');
     requireValue(object(request) && request.store === true && request.model === this.model &&
-      (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
       (!Object.hasOwn(request, 'request_id') || request.request_id === completionId),
     'expected the original stored Chat request');
+    checkChatMode(request, false);
     const received = receivedStream(receivedSse, request, completionId);
     const query = expectedHistoryId === undefined ? undefined :
       { q4t_history_id: checkHistoryId(expectedHistoryId) };
@@ -2476,9 +2521,8 @@ export class ChatClient {
     // A receipt lookup adds q4t_replay_only and its value after validation.
     const request = cloneRequest(input, receipt?.lookup ? 2 : 0);
     const credentials = checkRequestOptions(request);
-    requireValue(Array.isArray(request.messages) && request.messages.length &&
-      (!Object.hasOwn(request, 'parse_response') || request.parse_response === true) &&
-      request.model === this.model, 'client requires parsed messages and the served model');
+    requireValue(request.model === this.model, 'client requires the served model');
+    checkChatMode(request, true);
     const headers = {};
     if (receipt) {
       const caps = validateCapabilities(receipt.capabilities, this.model, this.protocolSha256, this.templateSha256);
