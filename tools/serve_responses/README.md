@@ -63,6 +63,15 @@ for a cancelled Fetch body even if the SDK iterator returns normally. Finish the
 body at the upstream service, and apply an application deadline if it can
 keep sending heartbeats. Pre-decoded iterators cannot check raw trailers.
 
+For [File and Upload Part recovery](../../docs/SERVE_ACCESS.md#文件和分片丢失响应后的查回),
+require the endpoint's creation receipts, absent in rev794. Submit with
+`create_file_once` or `add_upload_part_once`. If the reply is lost, look up
+with `recover_file_write` or `recover_upload_part`. Python async adds
+`_async`. Node uses `createFileOnce`, `addUploadPartOnce`, `recoverFileWrite`
+and `recoverUploadPart`. Save the original bytes, metadata, owner and key
+per operation. Preserve the lookup query across proxies. A missing receipt
+leaves the result unknown. Use these helpers from a single source checkout.
+
 For the first [Upload completion or cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传),
 pass the original creation body and Upload ID to the corresponding
 single-use helper. Preserve ordered part IDs and optional MD5 on completion.

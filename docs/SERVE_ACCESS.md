@@ -261,17 +261,31 @@ Uploads已提供原生创建、分块、顺序/MD5完成及取消，生成标准
 明确收到这项新建校验错误后可修正并使用原键。响应丢失时先按原请求查回，不能据此改写参数。
 rev794 在提交前须由调用方检查原始数字，支持创建回执的服务也要单独核对数字校验版本。
 
-Python 示例使用可重复读取的 `bytes`，大文件每次从同一版本的文件起点重新打开。Node 用 `singleWriteClient(client)` 发起单次写入，在方法的第二个参数中使用 `{headers: {'Idempotency-Key': key}, query: {q4t_replay_only: 'true'}}`，分片方法把选项作为第三个参数传入。仅在需要恢复时执行以下代码。
+**文件和分片**　使用[同一提交的源码助手](evidence/serve-multipart-receipt-helpers-20261221/README.md)。首次提交和查回都须传实际入口的能力文档。
+首次提交文件用 `create_file_once` 或 `createFileOnce`，提交分片用 `add_upload_part_once` 或 `addUploadPartOnce`。
+下例仅用于响应丢失后的查回。两种语言的调用都只发送一次。已知原 ID 时另传
+`file_id` 或 `part_id`（Node 为 `fileId` 或 `partId`），助手会校验它。Python 异步方法加 `_async` 并使用 `await`。
 
 ```python
-from tools.serve_responses.write_client import single_write_client
+from tools.serve_responses.write_client import recover_file_write
 
-file = single_write_client(client).files.create(
-    purpose="user_data", file=("answer.txt", payload, "text/plain"),
-    extra_headers={"Idempotency-Key": key},
-    extra_query={"q4t_replay_only": "true"},
-)
+original = dict(data=payload, filename="answer.txt", mime_type="text/plain", purpose="user_data")
+file = recover_file_write(client, original, key=file_key, capabilities=capabilities)
 ```
+
+```js
+import {recoverUploadPart} from './tools/serve_responses/write_client.mjs';
+
+const part = await recoverUploadPart(client, partBytes, {
+  uploadId, key: partKey, capabilities,
+});
+```
+
+保存原始 `bytes` 或 `Uint8Array`。文件上限 512 MiB，Batch 文件 200 MiB，分片 64 MiB，按实际服务上限取小值。
+为避免 SDK 改写，文件名不含控制字符、双引号和反斜杠，媒体类型用首尾无空格的可打印 ASCII，Node 还要求小写。
+若首次指定了 `expires_after`，查回时保留原对象。回包会核对文件名、用途、长度、期限或分片所属会话。
+媒体类型与内容由服务按键比对，回包不含原字节。需要检查内容时另行下载核对。
+关闭代理重试，确保查询串透传。响应异常时保留未决状态。
 
 带正数 SDK 重试计数的请求只查回执。`504 object_commit_unknown` 表示提交结果未明。`409 stored_write_outcome_unknown` 表示当前没有可用回执，不能由此推断原写入失败。`409 idempotency_key_conflict` 要求核对键、目标和内容。`stored_result_unavailable` 或 `upload_not_pending` 表示原资源不可再取或分片会话已结束。已知 ID 时优先检查原资源，完成与取消仍用原 Upload ID。不要换键盲重发。首次请求没有提供键，或超过回执期后普通重发，均可能产生新资源。
 

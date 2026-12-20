@@ -1,0 +1,21 @@
+{
+  "status": "COMPLETED",
+  "compute_backend": "nvml",
+  "poll_interval_seconds": 1.0,
+  "poll_scope": "cooperative flock plus /proc and NVIDIA compute polling",
+  "performance_acceptance": false,
+  "child_returncode": 0,
+  "external_lease": false,
+  "lease_inherited_by_child": true,
+  "explicit_inherited_fd_count": 0,
+  "finished": {
+    "utc": "2026-12-20T23:51:28.619234+00:00",
+    "monotonic": 6000771.136111152,
+    "pid": 3716389
+  },
+  "events_sha256": "d69b4a065f0bf3b8f8e926bc275893b6dc748e8dda5122792fa05c2a5a1da34d",
+  "exit_sha256": "c81a3533a490f58aff0336e6d30e63a1e1bc49634e42be98687cb092e0918887",
+  "polls": 11,
+  "conflicts": 0,
+  "queries_sha256": "32d1fb2bac3d6e7f236d9331e266ae437cf978f25a68dbd1af3fb3119cc4e05d"
+}

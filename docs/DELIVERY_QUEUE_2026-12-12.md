@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 核对带文件的首次写入和断线查回 | A08、A12、Q01。六版 SDK 走实际 multipart 组装，核实文件、分片的操作键、正文及次数。确认丢失时只能按服务声明查回。退回现有助手时手工保存原始字段和字节 | L1，约 30 至 60 分钟。涉及服务端持久状态另列 L2 |
+| 核对从创建上传会话到取回文件的完整过程 | A08、A12、Q01。以已声明创建回执的入口和六版 SDK 核对首次创建、原键查回、分片和完成。区别首次成功与重复键返回已有状态，禁止用丢失确认推断失败。回退时保留原键、字节和顺序，手动核对首次创建结果 | L1，约 30 至 60 分钟。若涉及服务端状态变更，另列 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -90,7 +90,7 @@
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+**断线处理**　[SDK 兼容索引](evidence/serve-multipart-receipt-helpers-20261221/sdk.csv)按方法、完整路径和版本关联[4,574 条恢复记录](evidence/serve-multipart-receipt-helpers-20261221/matrix.csv)。保留前 4,514 条（含 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)），新增 60 条[文件与分片记录](evidence/serve-multipart-receipt-helpers-20261221/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
 [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 120 个首次发送时检查回包的组合和源码入口。
 [向量搜索](evidence/serve-vector-search-direct-20261221/README.md)的六个组合校验终页，回退到 `cee77eb21` 时手工核对，失联后只能查库的活动时间。

@@ -147,7 +147,7 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
 示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
-[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
+[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-multipart-receipt-helpers-20261221/sdk.csv)按方法、完整路径和版本关联[4,574 条恢复记录](evidence/serve-multipart-receipt-helpers-20261221/matrix.csv)。保留前 4,514 条（含 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)），新增 60 条[文件与分片记录](evidence/serve-multipart-receipt-helpers-20261221/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
@@ -1153,6 +1153,8 @@ Python SDK 同步与异步入口取同版仓库，独立包包含标准库 Pytho
 
 已存 Chat 完成列表与消息页的[共享校验器](evidence/serve-stored-page-cursors-20261217/README.md)核对首尾游标、空页和重复 ID。四版 Python SDK 的消息页对照保留 20 次合法读取，拒绝此前直接校验误收的 40 次异常读取。分页助手的判定及错误文本保持一致。请使用同一提交的应用 schema、助手和扩展校验器。
 
+[文件和分片助手](evidence/serve-multipart-receipt-helpers-20261221/README.md)覆盖 Python 同步、异步和 Node。首次用 `create_file_once` 或 `add_upload_part_once`，断线后分别用 `recover_file_write` 或 `recover_upload_part`。Python 异步加 `_async`，Node 用对应小驼峰名称。两种操作都要求服务声明创建回执。20 次丢失确认均在原生 TLS 夹具查回原 ID，查无回执的 20 次均保留 409。按同一提交取源码，不随独立读取器发布。见[操作示例](SERVE_ACCESS.md#文件和分片丢失响应后的查回)。
+
 文件、上传会话和分片支持[按原键查回](evidence/serve-file-recovery-20261217/README.md)。六版 SDK 在丢失成功回包后重试和显式查询共 54 次，保留 18 个原资源。另外 24 个冲突或缺回执调用均只发出一次请求。Thor 一次启动、41 条 TLS 请求，完成分片校验、Batch 和另一客户的在线 Chat，各只结算一次。源码 L2 已通过。已登记 rev794 的主备包均不提供这三项回执，依赖此能力的部署需同时更新入口和引擎。见[查回示例与错误处理](SERVE_ACCESS.md#文件和分片丢失响应后的查回)。
 
 已存 Chat 的[共享校验器](evidence/serve-stored-tool-fields-20261217/README.md)现按角色检查调用字段、工具结果和旧式函数返回值，并拒绝同批重复 ID。四版 Python SDK 的单页对照保留 32 次合法读取，拒绝此前直接校验误收的 52 次异常读取。分页助手原有判定和错误文本保持一致。涉及原始工具记录时，请从同一提交使用助手和扩展校验器。
@@ -1774,7 +1776,7 @@ CSV 中的 `resource` 可以直接使用对应的资源方法。`generic` 表示
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先查[SDK 与恢复组合](evidence/serve-conversation-pages-20261220/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-conversation-pages-20261220/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
+断线后先查[SDK 与恢复组合](evidence/serve-multipart-receipt-helpers-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-multipart-receipt-helpers-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

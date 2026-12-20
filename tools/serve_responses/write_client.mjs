@@ -351,7 +351,7 @@ const uploadFields = ['id', 'object', 'bytes', 'filename', 'purpose', 'created_a
 const uploadText = (v, limit) => text(v, limit) && v.length > 0 &&
   !v.includes('\0') && new TextEncoder().encode(v).length <= limit;
 
-function uploadLookup(request, key, uploadId, capabilities) {
+function uploadCapability(capabilities) {
   const service = capabilities?.uploads;
   const info = service?.creation_receipt;
   if (service?.profile !== 'q4t-uploads-v1' || service.endpoint !== '/v1/uploads' ||
@@ -362,6 +362,11 @@ function uploadLookup(request, key, uploadId, capabilities) {
       info.missing_receipt !== 'stored_write_outcome_unknown') {
     throw new TypeError('Upload creation lookup is unavailable');
   }
+  return service;
+}
+
+function uploadLookup(request, key, uploadId, capabilities) {
+  uploadCapability(capabilities);
   if (typeof key !== 'string' || !/^[!-+\--~]{1,255}$/.test(key) || !record(request) ||
       (uploadId !== null && (typeof uploadId !== 'string' || !/^upload_[0-9a-f]{32}$/.test(uploadId)))) {
     throw new TypeError('Invalid Upload lookup');
@@ -392,28 +397,131 @@ function uploadSource(request) {
   return body;
 }
 
-function uploadReceipt(value, body, uploadId) {
-  const invalid = new TypeError('Unexpected Upload receipt');
-  const matches = (row, kind, id, ...extra) => record(row) && row.object === kind &&
+function uploadMetadata(row, body, kind, id, ...extra) {
+  return record(row) && row.object === kind &&
     Object.keys(row).every(k => uploadFields.includes(k) || extra.includes(k)) &&
     typeof row.id === 'string' && id.test(row.id) && count(row.created_at) && row.created_at > 0 &&
     ['bytes', 'filename', 'purpose'].every(k => row[k] === body[k]);
-  if (!matches(value, 'upload', /^upload_[0-9a-f]{32}$/, 'expires_at', 'file') ||
+}
+
+function uploadReceipt(value, body, uploadId) {
+  const invalid = new TypeError('Unexpected Upload receipt');
+  if (!uploadMetadata(value, body, 'upload', /^upload_[0-9a-f]{32}$/, 'expires_at', 'file') ||
       (uploadId !== null && value.id !== uploadId) ||
       !count(value.expires_at) || value.expires_at !== value.created_at + 3600) throw invalid;
   if (value.status !== 'completed') {
     if (!['pending','cancelled','expired'].includes(value.status) || Object.hasOwn(value, 'file')) throw invalid;
     return value;
   }
-  const file = value.file;
-  if (!matches(file, 'file', /^file_[0-9a-f]{32}$/, 'expires_at') ||
-      file.status !== 'processed' || file.created_at < value.created_at) throw invalid;
+  if (processedFile(value.file, body).created_at < value.created_at) throw invalid;
+  return value;
+}
+
+function processedFile(file, body, fileId = null) {
+  const invalid = new TypeError('Unexpected processed File receipt');
+  if (!uploadMetadata(file, body, 'file', /^file_[0-9a-f]{32}$/, 'expires_at') ||
+      file.status !== 'processed' || (fileId !== null && file.id !== fileId)) throw invalid;
   // The file clock starts at assembly, independently of the upload deadline.
   const ttl = body.expires_after?.seconds ?? (body.purpose === 'batch' ? 2592000 : 0);
   if (ttl) {
     if (!count(file.expires_at) || file.expires_at !== file.created_at + ttl) throw invalid;
   } else if (Object.hasOwn(file, 'expires_at')) throw invalid;
-  return value;
+  return file;
+}
+
+function multipartClient(client, path, key, lookup, signal) {
+  if (typeof key !== 'string' || !/^[!-+\--~]{1,255}$/.test(key)) {
+    throw new TypeError('Invalid multipart operation key');
+  }
+  const scoped = singleWriteClient(client);
+  const build = scoped.buildRequest.bind(scoped);
+  // Losing the marker would turn a receipt lookup into a fresh creation.
+  const target = scoped.buildURL(path, {}) + (lookup ? '?q4t_replay_only=true' : '');
+  scoped.buildRequest = async (...args) => {
+    const result = await build(...args);
+    const {url, req} = result;
+    if (String(url) !== target || req.method.toUpperCase() !== 'POST' ||
+        req.headers.get('idempotency-key') !== key || req.headers.has('content-type') ||
+        !(req.body instanceof FormData)) {
+      throw new TypeError('Unexpected multipart request');
+    }
+    return result;
+  };
+  return {scoped, options:{signal,headers:{'Idempotency-Key':key},
+    query:lookup ? {q4t_replay_only:'true'} : {}}};
+}
+
+function checkBinary(data, limit, maximum) {
+  if (!(data instanceof Uint8Array) || !(data.buffer instanceof ArrayBuffer) ||
+      !count(limit, maximum) || data.byteLength > limit) {
+    throw new TypeError('Expected original bytes within the advertised limit');
+  }
+}
+
+async function fileTransfer(client, request, {key, capabilities, signal, fileId = null}, lookup) {
+  const service = capabilities?.files;
+  const info = service?.creation_receipt;
+  if (service?.profile !== 'q4t-files-v1' || service.endpoint !== '/v1/files' ||
+      service.create !== true || service.multipart !== true || info?.header !== 'Idempotency-Key' ||
+      info.retention_seconds !== 86400 || info.lookup_query !== 'q4t_replay_only=true' ||
+      info.match !== 'same_client_key_metadata_and_file_bytes' ||
+      info.missing_receipt !== 'stored_write_outcome_unknown') {
+    throw new TypeError('File creation receipt is unavailable');
+  }
+  if (!record(request) || Object.hasOwn(request,'bytes') ||
+      (fileId !== null && (!lookup || typeof fileId !== 'string' || !/^file_[0-9a-f]{32}$/.test(fileId)))) {
+    throw new TypeError('Invalid File request');
+  }
+  const {data,...metadata} = request;
+  checkBinary(data, service.max_file_bytes, 512 * 2**20);
+  const original = uploadSource({...metadata, bytes:data.byteLength});
+  const {filename, mime_type, purpose, expires_after} = original;
+  // File lowercases the MIME type. FormData also escapes names, and the
+  // native multipart reader treats backslashes as quoted-pair escapes.
+  if (/[\x00-\x1f"\\\x7f]/.test(filename) || !/^[!-~][ -~]*$/.test(mime_type) ||
+      mime_type.endsWith(' ') || mime_type !== mime_type.toLowerCase()) {
+    throw new TypeError('Expected round-trippable File metadata');
+  }
+  const {scoped, options} = multipartClient(client, '/files', key, lookup, signal);
+  const file = new File([data], filename, {type:mime_type});
+  const body = expires_after ? {file,purpose,expires_after} : {file,purpose};
+  const wire = await scoped.files.create(body, options).asResponse();
+  return processedFile(await parseObject(wire, uploadIntegerFields), original, fileId);
+}
+
+export async function createFileOnce(client, request, options) {
+  return fileTransfer(client, request, options, false);
+}
+
+export async function recoverFileWrite(client, request, options) {
+  return fileTransfer(client, request, options, true);
+}
+
+async function partTransfer(client, data, {key, capabilities, uploadId, partId = null, signal}, lookup) {
+  const service = uploadCapability(capabilities);
+  checkBinary(data, service.max_part_bytes, 64 * 2**20);
+  if (service.parts !== true || typeof uploadId !== 'string' || !/^upload_[0-9a-f]{32}$/.test(uploadId) ||
+      (partId !== null && (!lookup || typeof partId !== 'string' || !/^part_[0-9a-f]{32}$/.test(partId)))) {
+    throw new TypeError('Invalid Upload Part or unavailable receipt');
+  }
+  const {scoped, options} = multipartClient(client, '/uploads/'+uploadId+'/parts', key, lookup, signal);
+  const body = {data:new File([data],'blob')};
+  const wire = await scoped.uploads.parts.create(uploadId,body,options).asResponse();
+  const row = await parseObject(wire, uploadIntegerFields);
+  if (Object.keys(row).length !== 4 || row.object !== 'upload.part' || row.upload_id !== uploadId ||
+      !count(row.created_at) || row.created_at === 0 || typeof row.id !== 'string' ||
+      !/^part_[0-9a-f]{32}$/.test(row.id) || (partId !== null && row.id !== partId)) {
+    throw new TypeError('Unexpected Upload Part receipt');
+  }
+  return row;
+}
+
+export async function addUploadPartOnce(client, data, options) {
+  return partTransfer(client, data, options, false);
+}
+
+export async function recoverUploadPart(client, data, options) {
+  return partTransfer(client, data, options, true);
 }
 
 function uploadAction(request, uploadId) {
