@@ -241,6 +241,7 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 ### Responses 并行工具的图像与视频结果
 
 Python 和 Node 可用[独立客户端按原调用组装结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)。
+若[回填后丢失回执](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)，保留实际提交的数组顺序，按原操作查回。不要再次执行工具。
 用调用的 `call_id` 作键。值为工具字符串原文，或 `input_text`、`input_image`、`input_file` 组成的数组。
 独立客户端检查可见声明与内容来源，实际文件的可用性、权限和媒体解析由服务核实。
 

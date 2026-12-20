@@ -4,7 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText,
-  responseToolOutputs, ResponseStreamProtocolError,
+  responseToolOutputs, verifiedResponseToolSubmission, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 test('tool outputs retain call order, typed strings and async acknowledgements', () => {
@@ -38,6 +38,42 @@ test('tool outputs retain call order, typed strings and async acknowledgements',
   delete request.tools;
   request.previous_response_id = resource.previous_response_id = 'prior';
   assert.throws(() => build({one:'1'}), /original tool declaration/);
+});
+
+test('tool submissions match saved calls in the actual write order', () => {
+  const request = { input:'go', tools:[{ type:'function', name:'read' }] };
+  const call = id => ({ type:'function_call', id:'item_'+id, call_id:id, name:'read', arguments:'{}' });
+  const resource = { id:'r', object:'response', status:'completed', output:[call('one'),call('two')] };
+  const results = new Map([['one',' 1 '],['two',[{type:'input_file',file_id:'file_v'}]]]);
+  const opts = { request, responseId:'r' };
+  const [one,two] = responseToolOutputs(resource, results, opts);
+  const check = (body, options) => verifiedResponseToolSubmission(resource,results,body,{ ...opts,...options });
+  const body = { input:[two,one], previous_response_id:'r', stream:true };
+  const saved = check(body);
+  assert.deepEqual(saved,body);
+  saved.input[0].output[0].file_id = 'other';
+  assert.equal(two.output[0].file_id,'file_v');
+  for (const change of [
+    {previous_response_id:'other'}, {conversation:'c'}, {store:false}, {input:[two]}, {input:[one,one]},
+    {input:[two,{...one,output:'1'}]}, {input:[one,{...two,type:'custom_tool_call_output'}]},
+    {input:[one,{...two,caller:{type:'program',caller_id:'p'}}]}, {q4t_replay_only:true}
+  ]) assert.throws(() => check({...body,...change}),ResponseStreamProtocolError);
+  const append = {items:body.input};
+  assert.throws(() => check(append,{conversationId:'c'}),ResponseStreamProtocolError);
+  request.conversation = resource.conversation = { id:'c' };
+  const toolHistory = { inherited:{conversation:'c',items:[]} };
+  assert.deepEqual(check(append,{conversationId:'c',toolHistory}),append);
+  assert.throws(() => check(append,{conversationId:'other',toolHistory}),ResponseStreamProtocolError);
+  assert.throws(() => check(body,{conversationId:'c',toolHistory}),ResponseStreamProtocolError);
+  const follow = {input:body.input,conversation:'c'};
+  assert.deepEqual(check(follow,{toolHistory}),follow);
+  const exact = {...follow,conversation:{id:'c'}};
+  assert.deepEqual(check(exact,{toolHistory}),exact);
+  const extra = {id:'c',previous_response_id:'resp_other'};
+  assert.throws(() => check({...follow,conversation:extra},{toolHistory}),ResponseStreamProtocolError);
+  request.conversation = extra;
+  assert.throws(() => check(append,{conversationId:'c',toolHistory}),ResponseStreamProtocolError);
+  assert.throws(() => check(body,{toolHistory}),ResponseStreamProtocolError);
 });
 
 test('tool outputs bind inherited replacements to the original history', () => {

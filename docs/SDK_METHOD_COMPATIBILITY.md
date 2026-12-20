@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) 时先核对原始 JSON 和 SSE 中声明及发现参数的精确数值。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) 时，查回前由应用核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) | 核对原始 JSON 和 SSE 中声明及发现参数的精确数值。 |
 | [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) | 按原调用 ID、调用方和声明手工核对结果并组装。 |
 | [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) | 检查 Responses 结束标记后的原始字节及传输结果。 |
 | [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) | 核对[视频帧与原始秒数](#恢复-chat-视频消息)。 |
@@ -193,6 +194,54 @@ Python 可保留纯整数 `9007199254740993`，Node 无法无损读回该值。
 所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
 `confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。
 无法确认原声明、程序归属或终态时停止组装，保留原记录。托管工具不应再执行。细节见[交接说明](../tools/serve_responses/README.md#build-tool-outputs)。
+
+### 工具回填丢失回执
+
+先冻结本地执行结果。不要重跑工具或重新组装已发出的写入。并行结果的实际提交顺序可能与调用顺序相反，
+调换数组元素会改变原操作的身份。请在首次发送前，保存原客户端身份、普通或 beta 选择、路径、操作键、
+完整 JSON 请求体和已确认位置。保留第一轮调用及对应的本地执行记录，另行核对原文和授权。
+
+下例适用于只有工具结果的续答，首次请求无继承历史，第二次写入带 `previous_response_id`，
+尚未收到第二个响应 ID。传入第二次实际发送的正文 `submitted`，使用第二次的键与原选择器。
+`capabilities` 来自同一入口的 `GET /v1/capabilities`。
+
+```python
+from tools.serve_responses.stream_client import (
+    verified_response_tool_submission, recover_stored_response,
+)
+
+checked = verified_response_tool_submission(
+    reply, {call_id: result_text}, submitted,
+    request=original_request, response_id=saved_id,
+)
+answer = recover_stored_response(
+    client, checked, key=key, capabilities=capabilities, beta=was_beta,
+)
+```
+
+```js
+import {verifiedResponseToolSubmission, recoverStoredResponse}
+  from './tools/serve_responses/stream_client.mjs';
+
+const checked = verifiedResponseToolSubmission(
+  reply, new Map([[callId, resultText]]), submitted,
+  {request: originalRequest, responseId: savedId},
+);
+const answer = await recoverStoredResponse(client, checked, {
+  key, capabilities, beta: wasBeta,
+});
+```
+
+核对函数只在本地检查结果集合、内容、程序归属与父对象，返回保留提交顺序的副本。
+其余生成参数、路径、身份、已确认的调用 ID 和执行结果需有可信记录。已获得第二个响应 ID 时，
+直接用副本按[原 ID 读取或续读](#responses-的-beta-恢复与断点续读)。查回结果未知、键冲突、
+调用不符或业务答案错误时保留现场，不重新写入。收到排队状态时保留 ID 等待后续读取。
+
+原写为会话追加时，传入仅含 `items` 的实际正文和原路径中的 `conversation_id` 或 `conversationId`。
+第一轮请求和响应须属于该会话。请求中的 `conversation` 只能是字符串或只含 `id` 的对象。
+沿用上节的可信历史、异步确认集合和读取选项。
+将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
+混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
 
 ### 单次写入
 

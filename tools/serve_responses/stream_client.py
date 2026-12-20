@@ -5444,6 +5444,64 @@ def response_tool_outputs(resource, results, *, request, response_id, confirmed_
     return items
 
 
+def verified_response_tool_submission(resource, results, submitted, *, request, response_id,
+                                      conversation_id=None, confirmed_call_ids=(), retrieval_include=None,
+                                      mcp_approval_requests=None, tool_history=None):
+    """Check a saved tool-only write and return its original body for lookup.
+
+    The tool builder emits call order, but the receipt binds submitted order.
+    For an items append pass the original target conversation ID. This does
+    not confirm that the write succeeded, or perform any I/O.
+    """
+    rid = response_id
+    invalid = ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
+    try:
+        if not isinstance(submitted, dict) or not _stored_tool_json(submitted):
+            raise invalid
+        body = deepcopy(submitted) if conversation_id is not None else _stored_request(submitted, rid)
+    except RecursionError:
+        raise invalid from None
+    outputs = response_tool_outputs(resource, results, request=request, response_id=rid,
+                                    confirmed_call_ids=confirmed_call_ids, retrieval_include=retrieval_include,
+                                    mcp_approval_requests=mcp_approval_requests, tool_history=tool_history)
+
+    def owner(value):
+        if isinstance(value, Mapping) and set(value) == {'id'}:
+            value = value['id']
+        if not isinstance(value, str) or not value:
+            raise invalid
+        return value
+
+    original = _posted(request, rid).get('conversation')
+    destination = owner(original) if original is not None else None
+    if conversation_id is not None:
+        rows = body.get('items')
+        if set(body) != {'items'} or not isinstance(rows, list) or len(rows) > 20:
+            raise invalid
+    else:
+        rows = body.get('input')
+        if not isinstance(rows, list) or 'items' in body:
+            raise invalid
+        if body.get('previous_response_id') is not None:
+            if body['previous_response_id'] != rid or body.get('conversation') is not None:
+                raise invalid
+        else:
+            conversation_id = owner(body.get('conversation'))
+    if conversation_id is not None and (
+            not isinstance(conversation_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', conversation_id)
+            or conversation_id != destination
+            or conversation_id != _field(_field(resource, 'conversation'), 'id')):
+        raise invalid
+    pending = {row['call_id']: row for row in outputs}
+    for row in rows:
+        key = _field(row, 'call_id')
+        if not isinstance(key, str) or key not in pending or not _write_value_matches(row, pending.pop(key)):
+            raise invalid
+    if pending:
+        raise invalid
+    return body
+
+
 def _valid_sequence(value):
     return type(value) is int and 0 <= value <= 2**53 - 1
 
