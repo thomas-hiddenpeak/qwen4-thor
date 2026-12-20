@@ -5424,6 +5424,8 @@ const outputShapes = {
   'tool_search_output': 329,
   'web_search_call': 73,
 };
+const appendMessageShape = 494;
+const legacyReceiptMessage = 508;
 const conversationNodes = [
   {"type":"string"},  // 0
   {"type":"array","items":0},  // 1
@@ -5905,6 +5907,35 @@ const conversationNodes = [
   {"anyOf":[468,0]},  // 477
   {"type":"object","properties":{"approval_request_id":49,"arguments":0,"error":477,"id":0,"name":0,"output":49,"server_label":0,"status":470,"type":471},"required":["arguments","id","name","server_label","type"],"additionalProperties":false},  // 478
   {"type":"object","properties":{"call_id":0,"caller":97,"created_by":0,"id":0,"output":117,"status":52,"type":118},"required":["call_id","id","output","status","type"],"additionalProperties":false},  // 479
+  {"enum":["user","assistant","system","developer"]},  // 480
+  {"type":"object","properties":{"content":117,"phase":402,"role":480,"type":412},"required":["content","role"],"additionalProperties":false},  // 481
+  {"enum":["user","system","developer"]},  // 482
+  {"type":"object","properties":{"content":116,"role":482,"status":52,"type":412},"required":["content","role"],"additionalProperties":false},  // 483
+  {"type":"string","pattern":"^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"},  // 484
+  {"type":"object","properties":{"content":116,"role":482,"status":52,"type":412,"id":484,"phase":2},"required":["type","id","role","content","status"],"additionalProperties":false},  // 485
+  {"anyOf":[19,54,73,81,92,119,122,124,129,135,329,331,337,346,356,359,413,415,429,431,441,442,445,449,453,457,459,461,472]},  // 486
+  {"allOf":[485,486]},  // 487
+  {"enum":["input_text","input_image","input_file"]},  // 488
+  {"properties":{"type":488}},  // 489
+  {"type":"array","minItems":1,"items":489},  // 490
+  {"allOf":[116,490]},  // 491
+  {"type":"object","properties":{"content":491,"role":404,"status":52,"type":412,"id":484,"phase":402},"required":["type","id","role","content","status"],"additionalProperties":false},  // 492
+  {"allOf":[492,486]},  // 493
+  {"anyOf":[481,483,475,487,493]},  // 494
+  {"type":"object","properties":{"file_id":0,"filename":0,"index":3,"type":364},"required":["file_id","filename","index","type"],"additionalProperties":false},  // 495
+  {"type":"object","properties":{"end_index":3,"start_index":3,"title":0,"type":368,"url":0},"required":["end_index","start_index","title","type","url"],"additionalProperties":false},  // 496
+  {"type":"object","properties":{"container_id":0,"end_index":3,"file_id":0,"filename":0,"start_index":3,"type":376},"required":["container_id","end_index","file_id","filename","start_index","type"],"additionalProperties":false},  // 497
+  {"type":"object","properties":{"file_id":0,"index":3,"type":378},"required":["file_id","index","type"],"additionalProperties":false},  // 498
+  {"anyOf":[495,496,497,498]},  // 499
+  {"type":"array","items":499},  // 500
+  {"type":"object","properties":{"bytes":382,"logprob":3,"token":0},"required":["bytes","logprob","token"],"additionalProperties":false},  // 501
+  {"type":"array","items":501},  // 502
+  {"type":"object","properties":{"bytes":382,"logprob":3,"token":0,"top_logprobs":502},"required":["bytes","logprob","token","top_logprobs"],"additionalProperties":false},  // 503
+  {"type":"array","items":503},  // 504
+  {"type":"object","properties":{"annotations":500,"logprobs":504,"text":0,"type":392},"required":["annotations","text","type"],"additionalProperties":false},  // 505
+  {"anyOf":[505,395]},  // 506
+  {"type":"array","items":506},  // 507
+  {"type":"object","properties":{"content":507,"id":0,"phase":402,"role":404,"status":52,"type":412},"required":["content","id","role","status","type"],"additionalProperties":false},  // 508
 ];
 // END generated conversation shapes
 
@@ -6256,8 +6287,9 @@ function writeItemMatches(item, source, includes, sealed) {
   if (kind === 'item_reference') {
     // A reference only binds the ID. The public view must still be redacted.
     const visible = { ...item };
-    return item.id === source.id &&
-      writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
+    return (source.type == null || source.type === 'item_reference') &&
+      Object.keys(source).every(k => k === 'id' || k === 'type') &&
+      item.id === source.id && writeProjection(visible, includes) && isDeepStrictEqual(item, visible);
   }
   if (kind === 'compaction_trigger') {
     return item.type === 'compaction' && typeof item.encrypted_content === 'string' &&
@@ -6271,15 +6303,18 @@ function writeItemMatches(item, source, includes, sealed) {
     expected.status ??= 'completed';
   }
   if (kind === 'message') {
-    if (!Object.hasOwn(expected, 'content')) return false;
-    const parts = expected.content;
-    if (Array.isArray(parts) && parts.some(p => ['input_image','input_file'].includes(p?.type))) {
-      // Public messages hide unrequested image URLs. Validate the supplied
-      // source before redaction can erase a second or malformed source.
-      if (!writeReference(item, includes)) return false;
-      if (!includes.has('message.input_image.image_url') &&
-          parts.some(p => p?.type === 'input_image' && !referenceMedia(p, false))) return false;
+    // Check the original form before defaults. Older short messages can
+    // have phases that are no longer accepted on new writes.
+    // Exact historical outputs predate the metadata bounds. Require the
+    // old SDK shape on both sides and compare the projection below.
+    if (!(conversationShape(source, appendMessageShape) && writeReference(item, includes)) &&
+        !(conversationShape(source, legacyReceiptMessage) && conversationShape(item, legacyReceiptMessage))) {
+      return false;
     }
+    const parts = expected.content;
+    // Hiding image URLs could erase evidence of a second source.
+    if (!includes.has('message.input_image.image_url') && Array.isArray(parts) &&
+        parts.some(p => p.type === 'input_image' && !referenceMedia(p, false))) return false;
   }
   if (kind === 'function_call_output') {
     for (const key of ['name', 'namespace']) if (expected[key] == null) delete expected[key];

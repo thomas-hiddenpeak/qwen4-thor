@@ -6188,6 +6188,8 @@ _OUTPUT_SHAPES = {
   'tool_search_output': 329,
   'web_search_call': 73,
 }
+_APPEND_MESSAGE_SHAPE = 494
+_LEGACY_RECEIPT_MESSAGE = 508
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -6669,11 +6671,40 @@ _CONVERSATION_NODES = (
   {'anyOf': [468, 0]},  # 477
   {'type': 'object', 'properties': {'approval_request_id': 49, 'arguments': 0, 'error': 477, 'id': 0, 'name': 0, 'output': 49, 'server_label': 0, 'status': 470, 'type': 471}, 'required': ['arguments', 'id', 'name', 'server_label', 'type'], 'additionalProperties': False},  # 478
   {'type': 'object', 'properties': {'call_id': 0, 'caller': 97, 'created_by': 0, 'id': 0, 'output': 117, 'status': 52, 'type': 118}, 'required': ['call_id', 'id', 'output', 'status', 'type'], 'additionalProperties': False},  # 479
+  {'enum': ['user', 'assistant', 'system', 'developer']},  # 480
+  {'type': 'object', 'properties': {'content': 117, 'phase': 402, 'role': 480, 'type': 412}, 'required': ['content', 'role'], 'additionalProperties': False},  # 481
+  {'enum': ['user', 'system', 'developer']},  # 482
+  {'type': 'object', 'properties': {'content': 116, 'role': 482, 'status': 52, 'type': 412}, 'required': ['content', 'role'], 'additionalProperties': False},  # 483
+  {'type': 'string', 'pattern': '^[A-Za-z0-9_-]{1,128}(?![\\s\\S])'},  # 484
+  {'type': 'object', 'properties': {'content': 116, 'role': 482, 'status': 52, 'type': 412, 'id': 484, 'phase': 2}, 'required': ['type', 'id', 'role', 'content', 'status'], 'additionalProperties': False},  # 485
+  {'anyOf': [19, 54, 73, 81, 92, 119, 122, 124, 129, 135, 329, 331, 337, 346, 356, 359, 413, 415, 429, 431, 441, 442, 445, 449, 453, 457, 459, 461, 472]},  # 486
+  {'allOf': [485, 486]},  # 487
+  {'enum': ['input_text', 'input_image', 'input_file']},  # 488
+  {'properties': {'type': 488}},  # 489
+  {'type': 'array', 'minItems': 1, 'items': 489},  # 490
+  {'allOf': [116, 490]},  # 491
+  {'type': 'object', 'properties': {'content': 491, 'role': 404, 'status': 52, 'type': 412, 'id': 484, 'phase': 402}, 'required': ['type', 'id', 'role', 'content', 'status'], 'additionalProperties': False},  # 492
+  {'allOf': [492, 486]},  # 493
+  {'anyOf': [481, 483, 475, 487, 493]},  # 494
+  {'type': 'object', 'properties': {'file_id': 0, 'filename': 0, 'index': 3, 'type': 364}, 'required': ['file_id', 'filename', 'index', 'type'], 'additionalProperties': False},  # 495
+  {'type': 'object', 'properties': {'end_index': 3, 'start_index': 3, 'title': 0, 'type': 368, 'url': 0}, 'required': ['end_index', 'start_index', 'title', 'type', 'url'], 'additionalProperties': False},  # 496
+  {'type': 'object', 'properties': {'container_id': 0, 'end_index': 3, 'file_id': 0, 'filename': 0, 'start_index': 3, 'type': 376}, 'required': ['container_id', 'end_index', 'file_id', 'filename', 'start_index', 'type'], 'additionalProperties': False},  # 497
+  {'type': 'object', 'properties': {'file_id': 0, 'index': 3, 'type': 378}, 'required': ['file_id', 'index', 'type'], 'additionalProperties': False},  # 498
+  {'anyOf': [495, 496, 497, 498]},  # 499
+  {'type': 'array', 'items': 499},  # 500
+  {'type': 'object', 'properties': {'bytes': 382, 'logprob': 3, 'token': 0}, 'required': ['bytes', 'logprob', 'token'], 'additionalProperties': False},  # 501
+  {'type': 'array', 'items': 501},  # 502
+  {'type': 'object', 'properties': {'bytes': 382, 'logprob': 3, 'token': 0, 'top_logprobs': 502}, 'required': ['bytes', 'logprob', 'token', 'top_logprobs'], 'additionalProperties': False},  # 503
+  {'type': 'array', 'items': 503},  # 504
+  {'type': 'object', 'properties': {'annotations': 500, 'logprobs': 504, 'text': 0, 'type': 392}, 'required': ['annotations', 'text', 'type'], 'additionalProperties': False},  # 505
+  {'anyOf': [505, 395]},  # 506
+  {'type': 'array', 'items': 506},  # 507
+  {'type': 'object', 'properties': {'content': 507, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 508
 )
 # END generated conversation shapes
 
 
-def _conversation_shape(value, index):
+def _conversation_shape(value, index, arrays=list):
     """Follow the static, acyclic wire union. Never interpret a supplied schema."""
     node = _CONVERSATION_NODES[index]
     if not node:
@@ -6682,34 +6713,34 @@ def _conversation_shape(value, index):
         return _write_value_matches(value, node['const'])
     if 'enum' in node and not any(_write_value_matches(value, v) for v in node['enum']):
         return False
-    if 'anyOf' in node and not any(_conversation_shape(value, i) for i in node['anyOf']):
+    if 'anyOf' in node and not any(_conversation_shape(value, i, arrays) for i in node['anyOf']):
         return False
-    if 'allOf' in node and not all(_conversation_shape(value, i) for i in node['allOf']):
+    if 'allOf' in node and not all(_conversation_shape(value, i, arrays) for i in node['allOf']):
         return False
-    if 'if' in node and _conversation_shape(value, node['if']):
-        return _conversation_shape(value, node['then'])
+    if 'if' in node and _conversation_shape(value, node['if'], arrays):
+        return _conversation_shape(value, node['then'], arrays)
     kind = node.get('type')
     if isinstance(value, Mapping):
         if kind not in (None, 'object') or any(k not in value for k in node.get('required', ())):
             return False
         props = node.get('properties', {})
-        if 'type' in props and 'type' in value and not _conversation_shape(value['type'], props['type']):
+        if 'type' in props and 'type' in value and not _conversation_shape(value['type'], props['type'], arrays):
             return False
         for key, child in value.items():
             if key == 'type' and key in props:
                 continue
             rule = props.get(key, node.get('additionalProperties'))
-            if rule is False or (rule is not None and not _conversation_shape(child, rule)):
+            if rule is False or (rule is not None and not _conversation_shape(child, rule, arrays)):
                 return False
         return True
-    if isinstance(value, list):
+    if isinstance(value, arrays):
         if kind not in (None, 'array') or not node.get('minItems', 0) <= len(value) <= node.get('maxItems', len(value)):
             return False
-        if 'items' in node and not all(_conversation_shape(v, node['items']) for v in value):
+        if 'items' in node and not all(_conversation_shape(v, node['items'], arrays) for v in value):
             return False
         if node.get('uniqueItems') and len(value) != len(set(value)):
             return False  # The generator restricts this to scalar enums.
-        return 'contains' not in node or any(_conversation_shape(v, node['contains']) for v in value)
+        return 'contains' not in node or any(_conversation_shape(v, node['contains'], arrays) for v in value)
     if isinstance(value, str):
         if kind not in (None, 'string') or len(value) < node.get('minLength', 0):
             return False
@@ -6895,7 +6926,8 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
     if kind == 'item_reference':
         # A reference only binds the ID. The public view must still be redacted.
         visible = dict(item)
-        return (item['id'] == source.get('id')
+        return (source.get('type') in (None, 'item_reference') and source.keys() <= {'id', 'type'}
+                and item['id'] == source.get('id')
                 and _write_projection(visible, includes)
                 and _write_value_matches(item, visible))
     if kind == 'compaction_trigger':
@@ -6914,19 +6946,21 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
         if expected.get('status') is None:
             expected['status'] = 'completed'
     if kind == 'message':
-        if 'content' not in expected:
-            return False
+        # Check the original wire form before adding status or converting
+        # text. Old short messages can have phases that new writes reject.
+        # The SDK sends nested tuples as arrays. Only allow them on input.
+        if not (_conversation_shape(source, _APPEND_MESSAGE_SHAPE, (list, tuple))
+                and _write_reference(item, includes)):
+            # Exact historical outputs predate the metadata bounds. Require
+            # the old SDK shape on both sides and compare the projection below.
+            if not (_conversation_shape(source, _LEGACY_RECEIPT_MESSAGE, (list, tuple))
+                    and _conversation_shape(item, _LEGACY_RECEIPT_MESSAGE)):
+                return False
         parts = expected['content']
-        if isinstance(parts, (list, tuple)) and any(
-                isinstance(p, Mapping) and p.get('type') in ('input_image', 'input_file') for p in parts):
-            # An omitted include hides the original URL, even when the
-            # submitted image had two sources. Check it before redaction.
-            if not _write_reference(item, includes):
-                return False
-            if 'message.input_image.image_url' not in includes and any(
-                    isinstance(p, Mapping) and p.get('type') == 'input_image'
-                    and not _reference_media(p, False) for p in parts):
-                return False
+        # Hiding image URLs could erase evidence of a second source.
+        if ('message.input_image.image_url' not in includes and isinstance(parts, (list, tuple))
+                and any(p['type'] == 'input_image' and not _reference_media(p, False) for p in parts)):
+            return False
     if kind == 'function_call_output':
         for field in ('name', 'namespace'):
             if expected.get(field) is None:

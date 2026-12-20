@@ -274,7 +274,10 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         from tools.serve_responses import receipt_shapes
         from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES, _OUTPUT_SHAPES
         defs = json.loads(receipt_shapes.SCHEMA.read_bytes())['$defs']
-        roots, output, nodes = receipt_shapes.graph(defs)
+        from tools.serve_responses.stream_client import _APPEND_MESSAGE_SHAPE, _LEGACY_RECEIPT_MESSAGE
+        roots, output, message, legacy, nodes = receipt_shapes.graph(defs)
+        self.assertEqual(legacy, _LEGACY_RECEIPT_MESSAGE)
+        self.assertEqual(message, _APPEND_MESSAGE_SHAPE)
         self.assertEqual(len(roots), 29)
         self.assertEqual(_CONVERSATION_SHAPES, roots)
         self.assertEqual(len(output), 28)
@@ -536,6 +539,79 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                             recover_stored_write(*args, **self.options())
                     post.assert_called_once()
                     self.assertEqual(request, original)
+
+    async def test_append_message_shapes_preserve_legacy_receipts(self):
+        from unittest.mock import AsyncMock, Mock
+        client = Mock()
+        send = client.with_options.return_value.post = AsyncMock()
+        text = dict(type='input_text', text='old')
+        answer = dict(type='output_text', text='answer', annotations=[])
+        old = dict(role='user', content='old', phase='commentary')
+        retained = dict(type='message', id='a', role='assistant', status='completed',
+                        phase='final_answer', content=[text])
+        for source, valid in [
+                (old, True), (dict(old, phase=None), True), (retained, True),
+                (dict(old, content=(text,)), True), (dict(retained, content=[answer]), True),
+                (dict(old, phase=False), False), (dict(old, phase='unknown'), False),
+                (dict(old, role='invented'), False), (dict(old, status='completed'), False),
+                (dict(retained, content=[text, answer]), False),
+                (dict(retained, content=[dict(text, text=1)]), False),
+                (dict(retained, role='developer'), False),
+                (dict(retained, status='unknown'), False)]:
+            with self.subTest(source=source):
+                body = dict(items=[source])
+                original = deepcopy(body)
+                parts = [text] if isinstance(source['content'], str) else source['content']
+                shown = [dict(p, logprobs=[]) if p['type'] == 'output_text' else p for p in parts]
+                row = dict(source, type='message', id='a', status=source.get('status', 'completed'),
+                           content=shown)
+                page = dict(object='list', data=[row], has_more=False, first_id='a', last_id='a')
+                send.reset_mock()
+                send.return_value = page
+                lookup = recover_stored_write_async(client, self.target, body, **self.options())
+                if valid:
+                    self.assertEqual(await lookup, page)
+                else:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        await lookup
+                send.assert_awaited_once()
+                self.assertEqual(body, original)
+
+    def test_append_nested_request_tuples_and_historical_output(self):
+        from unittest.mock import Mock
+        client = Mock()
+        post = client.with_options.return_value.post
+        target = self.target + '?include=message.output_text.logprobs'
+        top = dict(token='A', logprob=-1, bytes=(65,))
+        score = dict(top, top_logprobs=(top,))
+        text = dict(type='output_text', text='A', annotations=(), logprobs=(score,))
+        item = dict(type='message', role='assistant', id='a', status='completed', content=(text,))
+        def lookup(source, reply):
+            result = dict(object='list', data=[reply], has_more=False, first_id='a', last_id='a')
+            post.return_value = result
+            self.assertEqual(recover_stored_write(client, target, dict(items=[source]),
+                                                  **self.options()), result)
+        for token in (score, dict(score, logprob=1), dict(score, bytes=(256,))):
+            source = dict(item, content=(dict(text, logprobs=(token,)),))
+            original = deepcopy(source)
+            reply = json.loads(json.dumps(source))
+            lookup(source, reply)
+            self.assertEqual(source, original)
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(source, source)  # A reply must contain JSON arrays.
+            reply['content'][0]['text'] = 'different'
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(source, reply)
+        for token in (dict(score, bytes=(True,)), dict(score, top_logprobs=(dict(top, logprob='1'),))):
+            source = dict(item, content=(dict(text, logprobs=(token,)),))
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup(source, json.loads(json.dumps(source)))
+        reply = json.loads(json.dumps(item))
+        for ref in (dict(id='a'), dict(id='a', type=None), dict(id='a', type='item_reference')):
+            lookup(ref, reply)
+            for bad in (dict(ref, phase=0), dict(ref, type=False), dict(ref, type='')):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    lookup(bad, reply)
 
     def test_append_binds_approval_and_redacts_only_declaration_credentials(self):
         from unittest.mock import Mock

@@ -56,6 +56,19 @@ class ReceiptShapeTest(unittest.TestCase):
             with self.subTest(rule=rule), self.assertRaises(ValueError):
                 shapes.graph(defs)
 
+    def test_new_receipt_forms_require_an_explicit_reader_decision(self):
+        for change in ('new', 'removed', 'condition'):
+            defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+            receipt = defs['conversation_receipt_item']
+            if change == 'new':
+                receipt['anyOf'].append(receipt['anyOf'][0])
+            elif change == 'removed':
+                receipt['anyOf'].remove({'$ref': '#/$defs/retained_input_message'})
+            else:
+                receipt['allOf'] = []
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                shapes.graph(defs)
+
     def test_numeric_siblings_and_annotation_locations(self):
         annotation = dict(type='file_citation', index=0, filename='notes.md', file_id='f')
         token = dict(token='A', logprob=-0.5, bytes=[0, 255], top_logprobs=[])

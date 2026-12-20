@@ -91,6 +91,10 @@ Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态
 即便正文含旧阶段也要原样保留，查询时只增加 `q4t_replay_only: true`。查不到回执时结果仍未知。
 rev794 尚无此修复。使用已保存的合法文本时，可以在同一租户下用 `{"type":"item_reference","id":"item_…"}` 引用。
 
+[历史元数据的按键查回](evidence/serve-message-append-history-20261220/README.md)也保留更早版本已写入的引用位置、token 概率和字节。
+原键查回时不要裁剪范围、替换候选或删除分段。查回成功只确认先前的操作，续聊与新写入仍须符合当前约束。
+只保存了条目 ID 时无法核对隐藏的原文。请保留原始正文和查询参数。
+
 #### 在新一轮继续使用图片
 
 启用媒体的[新版 Responses 源码](evidence/serve-history-attachments-20261220/README.md)允许

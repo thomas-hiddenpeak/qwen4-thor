@@ -11,7 +11,7 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选版本对应的提交验包。回退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
+| 回退 | 用所选版本对应的提交验包。回退到 [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) 时应用核对原消息形态和阶段。再退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
 
 **移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
 发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
@@ -564,7 +564,14 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 
 ### 会话追加查回与原结果
 
-**追加的消息包含图片或文件**　[当前独立包](evidence/serve-explicit-media-receipts-20261220/README.md)核对显式消息的媒体来源。
+**查回以前版本写入的消息**　[当前独立包](evidence/serve-message-append-history-20261220/README.md)按只查合同判断原消息。
+保留角色、类型、分段与阶段原值，包括省略和显式 `null` 的区别。旧版用户、开发者或系统消息带
+`commentary` 或 `final_answer` 时，仍可按原键核对已有回执。当前写入禁止这些组合。
+旧版助手输出中已保存的引用位置和 token 概率也须原样保留。查回成功后仍须单独判断能否续聊。
+仅按条目 ID 引用时，不要添加角色或正文等字段。`type` 可以省略、为 `null` 或为 `item_reference`。
+收到协议错误时保留原键和未决状态，不要删除阶段或改写内容后重发。
+
+**追加的消息包含图片或文件**　[媒体核对](evidence/serve-explicit-media-receipts-20261220/README.md)核对显式消息的媒体来源。
 保留提交前的原始图片和文件字段，尤其是未选择 `message.input_image.image_url` 时。
 回包中的空地址可能表示隐藏。只提供条目 ID 时，读取器只能核对公开字段。
 原始消息须提供一个有效来源。空文件可用，图片的内联数据不能为空。

@@ -243,8 +243,14 @@ def history_inputs(definitions):
             {'if': present('data', dict(maxItems=0)),
              'then': dict(properties=dict(first_id=empty, last_id=empty, has_more=dict(const=False))),
              'else': dict(properties=dict(first_id=identifier, last_id=identifier))}])
-    definitions['conversation_append'] = dict(allOf=[ref('conversation_items'),
-        dict(properties=dict(data=dict(maxItems=20), has_more=dict(const=False)))])
+    # A lookup can return an old append verbatim. Keep the list, cursor,
+    # projection and ID checks. The exact source is checked by the reader.
+    append = copy.deepcopy(resolve(definitions['conversation_items']))
+    rows = copy.deepcopy(resolve(append['properties']['data']))
+    rows['items'] = dict(anyOf=[rows['items'], ref('legacy_receipt_message')])
+    rows['maxItems'] = 20
+    append['properties'].update(data=rows, has_more=dict(const=False))
+    definitions['conversation_append'] = append
     # Constrain new submissions only. Older stored records remain readable.
     definitions['submitted_message_phase'] = when(
         present('role', dict(enum=['user', 'developer', 'system'])),
@@ -346,6 +352,14 @@ def generation_inputs(definitions, create, count):
 def schema(graph):
     assert graph['profile'] == 'q4t-openai-application-types-v1'
     definitions = graph_definitions(graph)
+    # Before history metadata validation the store accepted the SDK's
+    # original assistant output. Keep just that graph for exact lookups.
+    output, = (i for i in graph['nodes'][graph['roots']['input_item']]['variants']
+               if {'id', 'phase', 'content', 'role', 'status', 'type'} ==
+               {f['name'] for f in graph['nodes'][i].get('fields', [])})
+    history = graph_definitions(dict(graph, roots={'message': output}),
+                                'legacy_receipt_', ('message',))
+    definitions.update(history)
     text_metadata_bounds(definitions, graph)
     web_search_history(definitions, graph)
     # Both SDK generations expose the same retention policy with different
@@ -948,8 +962,7 @@ def schema(graph):
     definitions['item_include_query'] = obj(dict(include=include))
     # Stored batches share ResolveItems with live requests, but retain their
     # own declaration rules, persistence budget and twenty-item limit.
-    batch = dict(type='array', maxItems=20, items=dict(anyOf=[
-        ref('conversation_receipt_item'), ref('compact_legacy_mcp_call')]))
+    batch = dict(type='array', maxItems=20)
     batch['if'] = dict(contains=dict(type='object', required=['type', 'error'],
         properties=dict(type=dict(const='mcp_call'), error=dict(type='string'))))
     batch['then'] = dict(contains=definitions['compact_replay_input']['contains'])
@@ -960,13 +973,17 @@ def schema(graph):
     create['x-q4t-conversation-tools'] = 'append'
 
     # Find reads an existing receipt before ResolveItems. The lookup must
-    # reproduce the original body, even if the role once had a legacy phase.
+    # reproduce the original body, including historical phases and text
+    # metadata. Leave ID, count, tool and compaction checks on both paths.
+    lookup = dict(anyOf=[ref('conversation_receipt_item'), ref('legacy_receipt_message'),
+                         ref('compact_legacy_mcp_call')])
+    write = dict(anyOf=[ref('conversation_write_item'), ref('compact_legacy_mcp_call')])
     for name in ('conversation_create', 'conversation_items_create'):
         root(name).setdefault('allOf', []).append({
             'if': dict(required=['q4t_replay_only'], properties=dict(q4t_replay_only=dict(const=True))),
-            'else': dict(properties=dict(items=dict(items=ref('submitted_message_phase'))))})
+            'then': dict(properties=dict(items=dict(items=lookup))),
+            'else': {'properties': dict(items=dict(items=write)), 'x-q4t-history-citations': 'items'}})
         root(name)['x-q4t-history-item-ids'] = 'items'
-        root(name)['x-q4t-history-citations'] = 'items'
     for name in ('conversation_create', 'conversation_update'):
         root(name)['properties']['metadata'] = copy.deepcopy(request['properties']['metadata'])
     definitions['response_deleted'] = obj(dict(id=dict(type='string'),

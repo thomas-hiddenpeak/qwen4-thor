@@ -47,10 +47,11 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [容器有效期](SDK_METHOD_COMPATIBILITY.md#容器与文件生命周期)按闲置整分钟计算。源码会提示当前上限，rev794 先由调用方校验。轮询详情会续期。用[源码助手](evidence/serve-container-observation-20261220/README.md)按列表核对 ID，未找到时保留未决操作。
 * [Files 分页](APPLICATION_SERVICE.md#文件列表自动缩页)遇到 401 或错误排序时间时停止。确认身份与最后处理的游标后再读取。源码助手与服务包分开交付。
 * [Upload 查回助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)仅限支持回执的入口和引擎。[创建时的精确整数校验](evidence/serve-upload-integers-20261220/README.md)已验源码。rev794 提交前由调用方校验，保留原件和未决状态，禁用该查询。
-* [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。下一步核对原消息和引用的角色及阶段。
+* [Responses 输入项](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)分普通与 beta 按页重取。源码助手保留首次错误，调用方在整页处理后保存游标。[会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)用已处理 ID 检查重复。空会话和有效末项后可返回空页，失效游标会报错。
 * [项目资料查询](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)用同一提交的源码和读取器。Chat 同步 Python 可选严格 JSON。Responses 支持同步、异步 Python 和 Node 交接，包含 beta。保留任务目录、原版本、密钥和输出格式。
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
-* [当前独立包](evidence/serve-explicit-media-receipts-20261220/README.md)查回会话追加时核对原始媒体来源。回退到 `9dde3349d3d3` 时由应用复核。[工具流读取器](evidence/serve-tool-lifecycle-20261220/README.md)分别检查直接调用和程序子调用的参数与状态。流内截断仍要核对工具结束事件。rev794 随包版本还需检查[显式工具名称](evidence/serve-tool-event-name-20261220/README.md)。
+* [当前独立包](evidence/serve-message-append-history-20261220/README.md)区分旧版可查消息和新写入。退回 `703b81f96ad5` 时由应用复核消息形态和阶段。旧引用位置和 token 概率须原样保留。下一步核对仅按 ID 引用的恢复。
+* [媒体核对](evidence/serve-explicit-media-receipts-20261220/README.md)覆盖查回会话追加时的原始媒体来源。回退到 `9dde3349d3d3` 时由应用复核。[工具流读取器](evidence/serve-tool-lifecycle-20261220/README.md)分别检查直接调用和程序子调用的参数与状态。流内截断仍要核对工具结束事件。rev794 随包版本还需检查[显式工具名称](evidence/serve-tool-event-name-20261220/README.md)。
 * Responses [文件与网页检索](evidence/serve-search-declarations-20261220/README.md)在交接结果前核对声明和历史更新。回退时由应用核对。实际资料来源仍需服务端确认。
 * [随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)按条件逐项判断。交接命令分别统计部署条件、关联 Issue 与来源回执。语音历史引用和自定义工具压缩等源码修复仍待发包。
 * [查询回归](ENGINEERING_GOVERNANCE.md#项目资料查询的回归选择)已接入普通 PR。固定 SDK 的阶段命令已本机试跑，完整工作流留到综合发行。
