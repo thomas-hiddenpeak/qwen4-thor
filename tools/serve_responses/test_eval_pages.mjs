@@ -228,6 +228,11 @@ const lookup = {key: 'original-1', capabilities: {evals: {write_receipts: receip
 const body = Object.freeze({name: 'first', toJSON() { return {name: this.name}; }});
 const writes = rows.filter(r => r.method === 'POST').slice(0, 3);
 const recover = row => recoverEvalWrite(actor([{...row, lookup: true}]), row.path, body, lookup);
+for (const name of ['IDEMPOTENCY-Key', 'x-Stainless-retry-count']) {
+  const sdk = new OpenAI({apiKey:'offline',baseURL:'http://localhost/v1',defaultHeaders:{[name]:'7'},
+    fetch:() => assert.fail('unexpected request')});
+  await assert.rejects(recoverEvalWrite(sdk, '/v1/evals', body, lookup), /operation headers/);
+}
 for (const overrides of [{baseURL: 'http://localhost/v1?tenant=x'}, {defaultQuery: {extra: '1'}},
     ...['method', 'headers', 'body', 'signal'].map(k => ({fetchOptions: {[k]: undefined}}))]) {
   const sdk = new OpenAI({apiKey: 'offline', baseURL: 'http://localhost/v1', ...overrides,

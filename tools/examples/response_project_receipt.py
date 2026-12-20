@@ -651,9 +651,10 @@ def _check_static_client(api):
             or getattr(transport, "auth", None) is not None):
         raise ValueError("expected a static SDK credential")
     reserved = {"authorization", "api-key", "x-api-key", "host", "idempotency-key",
-                "openai-organization", "openai-project", "openai-beta"}
+                "openai-organization", "openai-project", "openai-beta", "x-stainless-retry-count"}
+    reserved.update(name.encode("ascii") for name in tuple(reserved))
     for headers in (getattr(api, "_custom_headers", None), getattr(transport, "headers", None)):
-        if headers and any(name.lower() in reserved for name in headers):
+        if headers and any(name.lower() in reserved for name in headers.keys()):
             raise ValueError("unexpected identity or routing header on release lookup")
 
 

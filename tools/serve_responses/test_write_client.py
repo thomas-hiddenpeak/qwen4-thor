@@ -583,11 +583,43 @@ class CancellationRead(unittest.IsolatedAsyncioTestCase):
 
 
 class SingleWrite(unittest.TestCase):
+    def test_operation_headers_belong_to_one_write(self):
+        for key in ('iDemPotency-Key', b'X-Stainless-Retry-count'):
+            headers = {key: '7'}
+            for extra in (dict(_custom_headers=headers), dict(_client=SimpleNamespace(headers=headers))):
+                source, send = client(**extra)
+                with self.assertRaisesRegex(ValueError, 'operation headers'):
+                    single_write_client(source)
+                self.assertEqual(headers, {key: '7'})
+                send.assert_not_called()
+
+    def test_final_headers_after_credentials(self):
+        for count, keys, late in [(['0'], ['local'], False), (['7'], ['local'], False),
+                                  (['0'], ['local', 'global'], False), (['0'], ['local'], True)]:
+            shared = {}
+            def build(opts):
+                if late:
+                    shared['idempotency-key'] = 'changed'
+                wire = {'idempotency-key':keys, 'x-stainless-retry-count':count}
+                return SimpleNamespace(url=SimpleNamespace(path='/v1/threads'),
+                                       headers=SimpleNamespace(get_list=wire.get))
+            source, _ = client(base_url=SimpleNamespace(path='/v1/'), _build_request=build,
+                               _custom_headers=shared)
+            scoped = single_write_client(source)
+            opts = SimpleNamespace(headers={b'Idempotency-Key': b'local'})
+            if not late and count == ['0'] and keys == ['local']:
+                scoped._build_request(opts)
+            else:
+                with self.assertRaisesRegex(ValueError, 'operation headers'):
+                    scoped._build_request(opts)
+
     def test_gateway_named_responses_keeps_other_resources(self):
         headers = {'OpenAI-Beta':'assistants=v2'}
         for prefix in ('/responses/v1/', '/partner/responses/v1/'):
             base = SimpleNamespace(path=prefix)
-            build = Mock(return_value=SimpleNamespace(url=SimpleNamespace(path=prefix+'threads')))
+            wire = {'idempotency-key':[], 'x-stainless-retry-count':['0']}
+            build = Mock(return_value=SimpleNamespace(url=SimpleNamespace(path=prefix+'threads'),
+                                                      headers=SimpleNamespace(get_list=wire.get)))
             source, _ = client(base_url=base, _build_request=build, _custom_headers=headers)
             scoped = single_write_client(source)
             scoped._build_request(options(path='/threads'))

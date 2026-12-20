@@ -46,7 +46,7 @@ function checkDefaults(client) {
     names = Object.keys(headers);
   }
   const reserved = new Set(['authorization', 'api-key', 'x-api-key', 'host', 'idempotency-key',
-    'openai-organization', 'openai-project', 'openai-beta']);
+    'openai-organization', 'openai-project', 'openai-beta', 'x-stainless-retry-count']);
   if (names.some(name => reserved.has(name.toLowerCase()))) {
     throw new TypeError('Unexpected identity or routing header on release lookup');
   }

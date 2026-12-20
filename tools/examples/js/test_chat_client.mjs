@@ -807,6 +807,28 @@ function creationOptions() {
   return { key: '!' + '~'.repeat(254), capabilities };
 }
 
+test('SDK operation headers are never shared by new Chat transactions', async () => {
+  for (const name of ['Idempotency-key','x-STAINLESS-retry-count']) {
+    const defaults = new Headers([[name,'7']]);
+    class Preconfigured extends OpenAI {
+      constructor(options) { super({...options, defaultHeaders:defaults}); }
+    }
+    let calls = 0;
+    const api = new ChatClient(Preconfigured, {apiKey:'fixture',fetchImpl:async () => {
+      calls++;
+      throw new Error('unexpected send');
+    }});
+    const input = {...request(false),store:true};
+    for (const method of ['chat','createStoredCompletion','recoverStoredCompletion']) {
+      await assert.rejects(api[method](input,method==='chat'?{}:creationOptions()), /operation headers/);
+    }
+    await assert.rejects(api.preflight(input), /operation headers/);
+    await assert.rejects(api.cancel(input), /operation headers/);
+    assert.equal(calls,0);
+    assert.equal(defaults.get(name),'7');
+  }
+});
+
 test('stored Chat creation and explicit recovery keep the same key and request', async () => {
   for (const stream of [true, false]) {
     const input = { ...request(stream), store: true };

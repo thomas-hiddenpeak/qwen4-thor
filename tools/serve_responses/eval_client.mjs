@@ -216,6 +216,64 @@ async function readEvalJSON(response, page = false, created = false) {
   return data;
 }
 
+function explicitHeaders(client, forbidden) {
+  const defaults = client._options?.defaultHeaders;
+  if (!defaults) return true;
+  let names;
+  if (defaults instanceof Headers || defaults instanceof Map) names = [...defaults.keys(), ...Object.keys(defaults)];
+  else if (Array.isArray(defaults)) names = defaults.map(row => row[0]);
+  else if (typeof defaults[Symbol.iterator] === 'function') return false;
+  else {
+    names = Object.keys(defaults);
+    // The SDK can merge environment headers into a nullable header set.
+    if (defaults.values instanceof Headers) {
+      names.push(...defaults.values.keys());
+      if (defaults.nulls instanceof Set) names.push(...defaults.nulls);
+    }
+  }
+  return names.every(name => typeof name === 'string' && !forbidden.includes(name.toLowerCase()));
+}
+
+// All three helpers are distributed separately. Only instrument a private
+// SDK instance. Check the final headers after asynchronous authentication.
+function guardOperationHeaders(scoped) {
+  function checkDefaults() {
+    if (!explicitHeaders(scoped, ['idempotency-key', 'x-stainless-retry-count'])) {
+      throw new TypeError('Remove default operation headers before writing');
+    }
+  }
+  checkDefaults();
+  if (typeof scoped.buildHeaders === 'function') {
+    const build = scoped.buildHeaders.bind(scoped);
+    scoped.buildHeaders = async args => {
+      // The SDK also accepts a nullable header set for generated methods.
+      const supplied = args.options.headers ?? {};
+      const fields = supplied.values instanceof Headers ? supplied.values : supplied;
+      const pairs = fields instanceof Headers || fields instanceof Map || Array.isArray(fields)
+        ? [...fields] : Object.entries(fields);
+      const keys = pairs.filter(([name]) => name.toLowerCase() === 'idempotency-key')
+        .flatMap(([,value]) => value ?? []);
+      const headers = await build(args);
+      checkDefaults();
+      if (headers.get('x-stainless-retry-count') !== '0' ||
+          keys.length > 1 || headers.get('idempotency-key') !== (keys[0] ?? null)) {
+        throw new TypeError('Unexpected SDK operation headers');
+      }
+      return headers;
+    };
+  }
+  return scoped;
+}
+
+function operationClient(client) {
+  if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client);
+  const scoped = client.withOptions?.({maxRetries:0});
+  if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
+    throw new TypeError('Expected a private SDK request client');
+  }
+  return guardOperationHeaders(scoped);
+}
+
 // Only a marked lookup may leave this helper, including on legacy SDKs.
 export async function recoverEvalWrite(client, target, request, {key, capabilities, signal} = {}) {
   const match = isString(target) && /^\/v1\/evals(?:\/(eval_[a-zA-Z0-9_-]{1,123})(\/runs)?)?$/.exec(target);
@@ -239,6 +297,7 @@ export async function recoverEvalWrite(client, target, request, {key, capabiliti
     throw new TypeError('Invalid Evals write lookup');
   }
   const path = target.slice(3);
+  client = operationClient(client);
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {}))) ||
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(client.fetchOptions ?? {}, key))) {
