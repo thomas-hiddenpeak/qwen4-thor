@@ -1,5 +1,10 @@
 # Native Responses acceptance and declarations
 
+The [standalone reader](../../docs/evidence/serve-recovery-identity-20261220/README.md)
+surfaces the first 401 during keyed lookup, retrieval, resume, cancellation
+and stored write reconciliation. This includes workload identity in the
+tested SDKs. Recheck after SDK updates and use a static API key on rollback.
+
 After losing a cancellation reply for a Batch, Eval run, Thread run or
 vector store file batch, use the [single status read](../../docs/SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)
 in `write_client.py` or `write_client.mjs`. Supply the original client and
@@ -9,7 +14,7 @@ and the single-write helper surface the first 401, including when using
 workload identity on the tested SDK versions.
 Keep the outcome unknown on errors. Do not repeat the cancellation.
 
-Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-sdk-beta-recovery-20261219/helpers.json) are separate from the reader archive.
+Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读) for a marked lookup, an ID read or a single cancellation. For one streaming GET, pass the original streaming body and the verified cursor to `resume_stored_response`, `resume_stored_response_async` or `resumeStoredResponse`. Set the boolean `beta` option independently of the multi-agent header. The matching [single-write helpers](../../docs/evidence/serve-cancellation-readback-20261220/helpers.json) are separate from the reader archive.
 
 [Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 

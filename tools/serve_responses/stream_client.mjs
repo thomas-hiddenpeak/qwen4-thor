@@ -4412,7 +4412,12 @@ function recoveryOptions(client, signal, responseId) {
   if (['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(defaults, key))) {
     throw new ResponseStreamProtocolError('Unexpected SDK fetch override', responseId);
   }
-  return { maxRetries: 0, signal, fetchOptions: { redirect: 'error' } };
+  const options = { maxRetries: 0, signal, fetchOptions: { redirect: 'error' } };
+  // The SDK can replay a 401 independently of maxRetries. Consume that
+  // allowance on this request without changing the caller's client.
+  if (client._workloadIdentityAuth != null)
+    options.__metadata = { workloadIdentityTokenRefreshed: true };
+  return options;
 }
 
 function responseAPI(client, path, responseId, beta = false) {

@@ -71,8 +71,8 @@
 按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
 单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 
-**当前独立客户端**　[新包](evidence/serve-appended-discovery-20261220/README.md) `c4c7f2924e38` 支持 15 类会话原件。
-回退包 [`ce0b23fbcf3a`](evidence/serve-discovery-interruptions-20261220/README.md) 只接受原 12 类，需另行核对工具搜索和补充声明的追加回执。
+**当前独立客户端**　[新包](evidence/serve-recovery-identity-20261220/README.md) `c0d51522cae4` 的 Responses 恢复入口交还首次 401。
+回退包 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，回退时使用静态 API Key。两版均支持 15 类会话原件。
 两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。
 两版均核对中断前的命令片段、解释器输入和历史结果。
 两版均核对命令归属，区分[过程更新与结构化回答](evidence/serve-structured-phase-20261219/README.md)，
