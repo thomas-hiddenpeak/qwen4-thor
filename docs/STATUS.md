@@ -45,7 +45,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
-* 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)先检查工具选择、并行和次数限制，再返回轮询 ID、工具或答案。接着核对未声明工具时的结果交付。
+* 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)先检查工具设置，再返回轮询 ID、工具或答案。通用读取器保留检查点的字段变更诊断。接着核对未声明工具时的结果交付。
 * Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)并[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)。设备包未更新。
 * [批量向量和审核](SERVE_ACCESS.md#批量向量和审核结果)可用源码助手核对项数、向量索引、用量及审核结论。浮点向量保留负零。无逐条审核 ID 时不能独立证明顺序。
 * [Decisions](SERVE_ACCESS.md#用-decisions-复核项目登记记录)的源码助手按问题顺序核对答案。并列取首个最高项，拒答单列，选择仍须与原记录比对。

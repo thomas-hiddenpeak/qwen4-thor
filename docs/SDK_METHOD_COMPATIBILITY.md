@@ -577,7 +577,7 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 
 ### Responses 的 beta 恢复与断点续读
 
-用[独立包 `8ee39d70d590`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
+用[独立包 `fb79c435f658`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
 未指定注册提示时，省略 `tool_choice` 代表 `auto`，不能传 `null`。
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。

@@ -393,7 +393,7 @@ def _tool_settings(request, rid, *, stored=False):
     # complete submission a registered prompt can supply omitted fields.
     defaults = stored and request.get('prompt') is None
     choice = request.get('tool_choice', 'auto' if defaults else None)
-    if choice is None and 'tool_choice' in request:
+    if stored and choice is None and 'tool_choice' in request:
         raise ResponseStreamProtocolError('Invalid null tool choice', rid)
     parallel = request.get('parallel_tool_calls')
     if parallel is None and (defaults or 'parallel_tool_calls' in request):

@@ -155,7 +155,7 @@ function toolSettings(request, id, stored = false) {
   // can supply omitted settings even on a complete stored lookup.
   const defaults = stored && request.prompt == null;
   const {tool_choice: choice = defaults ? 'auto' : undefined} = request;
-  if (choice === null) throw new ResponseStreamProtocolError('Invalid null tool choice', id);
+  if (stored && choice === null) throw new ResponseStreamProtocolError('Invalid null tool choice', id);
   const parallel = request.parallel_tool_calls ??
     (defaults || request.parallel_tool_calls === null ? true : undefined);
   if (parallel != null && typeof parallel !== 'boolean') {
