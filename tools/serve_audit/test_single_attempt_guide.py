@@ -66,6 +66,68 @@ class SingleAttemptGuideTests(unittest.TestCase):
         self.assertEqual(evidence, {guide.CANCEL_READ: 860, guide.OTHER_READ: 560})
         self.assertCountEqual(caveats, ['node-6.34.0', 'node-7.47.0'])
 
+    def test_direct_checks_do_not_change_original_receipts(self):
+        selected = [row for row in self.rows if row['direct_reader']]
+        self.assertEqual(Counter(row['target'] for row in selected),
+                         {target:6 for target in guide.COMPUTE})
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 594)
+        for row in self.rows:
+            if row['target'] not in guide.COMPUTE:
+                self.assertEqual((row['direct_reader'],row['direct_source'],row['direct_delivery'],
+                                  row['direct_checks']), ('','','',0))
+                continue
+            self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
+                              row['direct_delivery']), ('no_result_receipt','no','no','source_checkout'))
+            self.assertTrue(row['direct_source'])
+            if row['sdk'].startswith('python-'):
+                sync, async_ = row['direct_reader'].split()
+                self.assertEqual(sync+'_async', async_)
+                self.assertIn('.py:', sync)
+                self.assertEqual(row['direct_checks'], 6 if row['sdk']=='python-2.8.1' else 12)
+            else:
+                self.assertIn('.mjs:', row['direct_reader'])
+                self.assertEqual(row['direct_checks'], 6)
+                if '/responses/compact' in row['target']:
+                    self.assertIn('singleWriteClient', row['direct_reader'])
+                    self.assertIn('readCompactWindow', row['direct_reader'])
+
+    def test_direct_proof_binds_sdk_selector_attempt_and_outcome(self):
+        row, = guide.select(self.rows, path='/responses/input_tokens?beta=true', sdk='python-3.55.1')
+        spec = guide.DIRECT[row['target']]
+        capture = bound_record(EVIDENCE, spec.stage, 'observed.json.gz')[row['sdk']]
+        self.assertEqual(guide.direct_checks(row, spec, capture), 12)
+        for bad in (dict(capture, version='2.8.1'), dict(capture, async_={}),
+                    dict(capture, sync={}), dict(capture, node=capture['sync'])):
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
+        for key, value in (
+            ('outcome', 68.0), ('outcome', 'accepted'),
+            ('trace', [['POST', '/gateway/v1/responses/input_tokens', [], '0', None]]),
+            ('trace', [['POST', '/gateway/v1/responses/compact', [['beta','true']], '0', None]]),
+            ('trace', [['POST', '/gateway/v1/responses/input_tokens', [['beta','true']], '1', None]]),
+        ):
+            bad = deepcopy(capture)
+            bad['async_']['workload/'+spec.accepted][key] = value
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
+        for name in (spec.accepted, spec.rejected, spec.lost):
+            bad = deepcopy(capture)
+            bad['sync']['key/'+name]['trace'] *= 2
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
+            del bad['sync']['key/'+name]
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
+
+    def test_response_delete_evidence_is_not_shared_across_selectors(self):
+        for version in self.versions:
+            ordinary, = [row for row in self.index if row['method']=='DELETE'
+                         and row['target']=='/v1/responses/{response_id}' and row['sdk']==version]
+            marked, = guide.select(self.rows, method='DELETE', sdk=version)
+            self.assertEqual(ordinary['outcomes'], '409/stored_write_outcome_unknown')
+            self.assertEqual((marked['outcomes'],marked['get_target']), ('disconnect',guide.DELETE))
+            self.assertEqual((marked['direct_reader'],marked['original_result_receipt']), ('','no'))
+
     def test_read_pairs_require_matching_routes_and_complete_unique_coverage(self):
         cancel, other = map(guide.read_pairs, (guide.CANCEL_READ, guide.OTHER_READ))
         for changed in (other[:-1], other + [other[0]], [dict(other[0], get_target='wrong'), *other[1:]],

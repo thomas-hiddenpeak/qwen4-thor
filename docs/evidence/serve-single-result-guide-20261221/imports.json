@@ -1,0 +1,260 @@
+{
+  "node-6.34.0": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.mjs:createSpeech"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.mjs:createTranscription"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.mjs:createTranslation"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.mjs:createCompletion"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.mjs:createDecision"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.mjs:createEmbeddings"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.mjs:createModeration"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/write_client.mjs:singleWriteClient",
+      "tools/serve_responses/stream_client.mjs:readCompactWindow"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/write_client.mjs:singleWriteClient",
+      "tools/serve_responses/stream_client.mjs:readCompactWindow"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.mjs:countResponseInputTokens"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.mjs:countResponseInputTokens"
+    ]
+  },
+  "node-7.47.0": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.mjs:createSpeech"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.mjs:createTranscription"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.mjs:createTranslation"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.mjs:createCompletion"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.mjs:createDecision"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.mjs:createEmbeddings"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.mjs:createModeration"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/write_client.mjs:singleWriteClient",
+      "tools/serve_responses/stream_client.mjs:readCompactWindow"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/write_client.mjs:singleWriteClient",
+      "tools/serve_responses/stream_client.mjs:readCompactWindow"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.mjs:countResponseInputTokens"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.mjs:countResponseInputTokens"
+    ]
+  },
+  "python-2.33.0": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.py:create_speech",
+      "tools/serve_audio/client.py:create_speech_async"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.py:create_transcription",
+      "tools/serve_audio/client.py:create_transcription_async"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.py:create_translation",
+      "tools/serve_audio/client.py:create_translation_async"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.py:create_completion",
+      "tools/serve_completions/client.py:create_completion_async"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.py:create_decision",
+      "tools/serve_responses/write_client.py:create_decision_async"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.py:create_embeddings",
+      "tools/serve_responses/write_client.py:create_embeddings_async"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.py:create_moderation",
+      "tools/serve_responses/write_client.py:create_moderation_async"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ]
+  },
+  "python-2.8.1": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.py:create_speech",
+      "tools/serve_audio/client.py:create_speech_async"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.py:create_transcription",
+      "tools/serve_audio/client.py:create_transcription_async"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.py:create_translation",
+      "tools/serve_audio/client.py:create_translation_async"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.py:create_completion",
+      "tools/serve_completions/client.py:create_completion_async"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.py:create_decision",
+      "tools/serve_responses/write_client.py:create_decision_async"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.py:create_embeddings",
+      "tools/serve_responses/write_client.py:create_embeddings_async"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.py:create_moderation",
+      "tools/serve_responses/write_client.py:create_moderation_async"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ]
+  },
+  "python-3.42.1": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.py:create_speech",
+      "tools/serve_audio/client.py:create_speech_async"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.py:create_transcription",
+      "tools/serve_audio/client.py:create_transcription_async"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.py:create_translation",
+      "tools/serve_audio/client.py:create_translation_async"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.py:create_completion",
+      "tools/serve_completions/client.py:create_completion_async"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.py:create_decision",
+      "tools/serve_responses/write_client.py:create_decision_async"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.py:create_embeddings",
+      "tools/serve_responses/write_client.py:create_embeddings_async"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.py:create_moderation",
+      "tools/serve_responses/write_client.py:create_moderation_async"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ]
+  },
+  "python-3.55.1": {
+    "/v1/audio/speech": [
+      "tools/serve_audio/client.py:create_speech",
+      "tools/serve_audio/client.py:create_speech_async"
+    ],
+    "/v1/audio/transcriptions": [
+      "tools/serve_audio/client.py:create_transcription",
+      "tools/serve_audio/client.py:create_transcription_async"
+    ],
+    "/v1/audio/translations": [
+      "tools/serve_audio/client.py:create_translation",
+      "tools/serve_audio/client.py:create_translation_async"
+    ],
+    "/v1/completions": [
+      "tools/serve_completions/client.py:create_completion",
+      "tools/serve_completions/client.py:create_completion_async"
+    ],
+    "/v1/decisions": [
+      "tools/serve_responses/write_client.py:create_decision",
+      "tools/serve_responses/write_client.py:create_decision_async"
+    ],
+    "/v1/embeddings": [
+      "tools/serve_responses/write_client.py:create_embeddings",
+      "tools/serve_responses/write_client.py:create_embeddings_async"
+    ],
+    "/v1/moderations": [
+      "tools/serve_responses/write_client.py:create_moderation",
+      "tools/serve_responses/write_client.py:create_moderation_async"
+    ],
+    "/v1/responses/compact": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/compact?beta=true": [
+      "tools/serve_responses/compact_client.py:compact_window",
+      "tools/serve_responses/compact_client.py:compact_window_async"
+    ],
+    "/v1/responses/input_tokens": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ],
+    "/v1/responses/input_tokens?beta=true": [
+      "tools/serve_responses/write_client.py:count_response_input_tokens",
+      "tools/serve_responses/write_client.py:count_response_input_tokens_async"
+    ]
+  }
+}

@@ -293,9 +293,21 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 ```bash
 python3 -IB tools/serve_audit/single_attempt_guide.py --sdk python-3.55.1
+python3 -IB tools/serve_audit/single_attempt_guide.py --path '/responses/compact?beta=true' --sdk node-7.47.0
 python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/responses/{response_id}?beta=true' --sdk node-6.34.0
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
+
+**收到结果时**，按[查询结果](evidence/serve-single-result-guide-20261221/guide.csv)中的 `direct_reader` 选用源码助手。
+11 个方法有直接校验，覆盖六版 SDK。用 `direct_delivery=source_checkout` 指示的同版完整源码。
+Python 选同步或异步函数。Node 压缩要先用 `singleWriteClient` 保护首次写入，
+再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。保持普通或 beta 选择。
+`direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
+空白表示该列没有列出直接校验入口。
+
+**没有收到结果时**，只按 `next_step` 和 `get_target` 核对。直接校验无法还原丢失的回包。
+普通 Responses 删除另有[标记重试被拒的记录](evidence/serve-session-write-retry-20261218/README.md)，
+不能套用到 beta，也不能从 409 判断原操作成功。[覆盖与回退](evidence/serve-single-result-guide-20261221/README.md)
 
 | 丢失响应的操作 | rev794 可做的核对 | 重发风险 |
 |---|---|---|
