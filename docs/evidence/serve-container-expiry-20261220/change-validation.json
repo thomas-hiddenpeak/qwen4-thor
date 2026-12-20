@@ -10,6 +10,7 @@
     "docs/evidence/serve-upload-integers-20261220/host-link.json": "2541a6e10a01a9d485e710a29a3c58d1618ce87259146b317e85fdc1664eb0e8",
     "docs/evidence/serve-upload-integers-20261220/native.json": "1d5987aa2af3311495f64b3c36a1fcbd6ab1581aa42e5205cbe987a0fe68f4e3",
     "docs/evidence/serve-upload-integers-20261220/vectors.py": "ab383d644bd16ce5bf4b131f962a33acb239ee33505bd6b5d39c67c37030904d",
+    "docs/serve-input-semantics-v1.json": "3d9bf8ff3aa34da34c01678d6b527aa0320672e8113876ecd494088eb4307a53",
     "include/q4t/server/object_store.h": "8e40b66d25624c116aaed7ea9836479102dd2d4ff36758b1a9a48153461be6c7",
     "src/server/container_files.cpp": "e442730a05aa9f27c82d57fb5d07425aafdc40952b4300f19b543bd125b7c1a4",
     "src/server/containers.cpp": "cff1e3b01e1662e80fa7d54c15b81c7e3451d1a0d086d6329bbba8a21c86e467",
