@@ -11,7 +11,7 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选版本对应的提交验包。回退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
+| 回退 | 用所选版本对应的提交验包。回退到 [`9dde3349d3d3`](evidence/serve-tool-lifecycle-20261220/README.md) 时应用核对会话追加的媒体来源。再退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
 
 **移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
 发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
@@ -19,7 +19,7 @@
 首个回包有冲突时，不要使用未经确认的 ID。恢复已存 Chat 时也要核对原请求是否允许省略正文。
 
 **继续读取工具参数**　提供原请求和最后已确认的游标。
-[当前独立包](evidence/serve-tool-lifecycle-20261220/README.md)区分两种开始条件。直接调用以空参数开始，程序子调用一次给出完整参数。
+[工具流读取器](evidence/serve-tool-lifecycle-20261220/README.md)区分两种开始条件。直接调用以空参数开始，程序子调用一次给出完整参数。
 若开始项提供状态，分别应为 `in_progress` 和 `completed`。自定义工具可以省略状态。未完成的调用不能交给工具执行。
 已看到工具项而流内直接收到 `response.incomplete` 时，仍须先收到该项的 `response.output_item.done`。
 若缺帧，保留最近确认位置。通过同 ID 查询可另取未完成的参数供诊断。
@@ -563,6 +563,14 @@ python3 -IB tools/serve_audit/sdk_recovery_matrix.py --single-attempt-only --sdk
 详见[六版 SDK 对照和源码示例](evidence/serve-structured-phase-20261219/README.md)。
 
 ### 会话追加查回与原结果
+
+**追加的消息包含图片或文件**　[当前独立包](evidence/serve-explicit-media-receipts-20261220/README.md)核对显式消息的媒体来源。
+保留提交前的原始图片和文件字段，尤其是未选择 `message.input_image.image_url` 时。
+回包中的空地址可能表示隐藏。只提供条目 ID 时，读取器只能核对公开字段。
+原始消息须提供一个有效来源。空文件可用，图片的内联数据不能为空。
+函数与自定义工具数组结果使用其实际来源。字符串结果按原文比较。
+遇到 `ResponseStreamProtocolError` 时保留原键和未决状态，先核对会话与原始请求，禁止自动补写。
+
 
 向 `/v1/conversations/{conversation_id}/items` 追加已存工具条目后断线，
 先核对服务已声明支持该路径的 `stored_write_receipts`。沿用原客户端身份、完整目标

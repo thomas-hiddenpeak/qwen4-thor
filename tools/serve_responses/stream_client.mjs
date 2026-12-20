@@ -6270,7 +6270,17 @@ function writeItemMatches(item, source, includes, sealed) {
     'tool_search_call', 'tool_search_output', 'shell_call', 'shell_call_output'].includes(kind)) {
     expected.status ??= 'completed';
   }
-  if (kind === 'message' && !Object.hasOwn(expected, 'content')) return false;
+  if (kind === 'message') {
+    if (!Object.hasOwn(expected, 'content')) return false;
+    const parts = expected.content;
+    if (Array.isArray(parts) && parts.some(p => ['input_image','input_file'].includes(p?.type))) {
+      // Public messages hide unrequested image URLs. Validate the supplied
+      // source before redaction can erase a second or malformed source.
+      if (!writeReference(item, includes)) return false;
+      if (!includes.has('message.input_image.image_url') &&
+          parts.some(p => p?.type === 'input_image' && !referenceMedia(p, false))) return false;
+    }
+  }
   if (kind === 'function_call_output') {
     for (const key of ['name', 'namespace']) if (expected[key] == null) delete expected[key];
     if (expected.call_id == null) {
