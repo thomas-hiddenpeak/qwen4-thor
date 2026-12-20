@@ -212,6 +212,35 @@ def _recovered(value, parent, run):
     return result
 
 
+def _guard_operation_headers(client):
+    """Guard a private SDK copy, including changes during async credential resolution."""
+    def reject_defaults():
+        for headers in (getattr(client, '_custom_headers', None),
+                        getattr(getattr(client, '_client', None), 'headers', None)):
+            if hasattr(type(headers), 'keys') and any(
+                    k.lower() in ('idempotency-key', 'x-stainless-retry-count',
+                                  b'idempotency-key', b'x-stainless-retry-count') for k in headers.keys()):
+                raise ValueError('Remove default operation headers before writing')
+
+    reject_defaults()
+    build = getattr(client, '_build_request', None)
+    if callable(build):
+        def checked(options, *args, **kwargs):
+            request = build(options, *args, **kwargs)
+            reject_defaults()
+            # Compare the assembled wire with this operation, never a global key.
+            headers = getattr(options, 'headers', None) or {}
+            keys = [v.decode('ascii') if isinstance(v, bytes) else v for k, v in headers.items()
+                    if k.lower() in ('idempotency-key', b'idempotency-key')]
+            if (len(keys) > 1 or request.headers.get_list('idempotency-key') != keys
+                    or request.headers.get_list('x-stainless-retry-count') != ['0']):
+                raise ValueError('Unexpected SDK operation headers')
+            return request
+
+        client._build_request = checked
+    return client
+
+
 def _receipt_client(client):
     lookup = client.with_options(max_retries=0)
     if (lookup is client or "?" in str(lookup.base_url) or "#" in str(lookup.base_url) or lookup.default_query
@@ -327,14 +356,14 @@ def checked_eval_reads(client):
 def recover_eval_write(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Look up an original keyed POST once and return the current owned resource."""
     options, parent, run = _lookup(target, request, key, capabilities)
-    value = _receipt_client(client).post(target[3:], **options)
+    value = _guard_operation_headers(_receipt_client(client)).post(target[3:], **options)
     return _recovered(_read_json(value), parent, run)
 
 
 async def recover_eval_write_async(client, target, request, *, key, capabilities) -> EvalDefinition | EvalRun:
     """Async lookup with no automatic retry or fallback to the original mutation."""
     options, parent, run = _lookup(target, request, key, capabilities)
-    value = await _receipt_client(client).post(target[3:], **options)
+    value = await _guard_operation_headers(_receipt_client(client)).post(target[3:], **options)
     return _recovered(_read_json(value), parent, run)
 
 

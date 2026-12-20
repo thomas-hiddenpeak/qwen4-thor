@@ -958,6 +958,24 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
 
+    async def test_write_recovery_rejects_operation_defaults(self):
+        from unittest.mock import Mock
+        request = dict(input='Q', background=True)
+        lookup = dict(key='chosen', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        for beta in (True, False):
+            for name in ('Idempotency-key', b'x-stainless-Retry-Count'):
+                client = Mock()
+                private = client.with_options.return_value
+                private._client.headers = {name: '7'}
+                for sync, asynchronous, opts in [
+                        (recover_stored_response, recover_stored_response_async, lookup),
+                        (cancel_background_response, cancel_background_response_async, dict(response_id='resp_a'))]:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'operation headers'):
+                        sync(client, request, beta=beta, **opts)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'operation headers'):
+                        await asynchronous(client, request, beta=beta, **opts)
+                self.assertFalse(private.responses.mock_calls or private.beta.responses.mock_calls)
+
     async def test_multi_agent_is_never_selected_by_recovery_defaults(self):
         from unittest.mock import Mock
         request = dict(input='Q', background=True)

@@ -12,7 +12,7 @@ function noAuthReplay(client, opts) {
 
 // The reader and the write helper also ship independently. Do not consume
 // one-shot defaults to inspect them or change the caller's client.
-function explicitResponseHeaders(client) {
+function explicitHeaders(client, forbidden) {
   const defaults = client._options?.defaultHeaders;
   if (!defaults) return true;
   let names;
@@ -22,13 +22,47 @@ function explicitResponseHeaders(client) {
   else {
     names = Object.keys(defaults);
     // The SDK can merge environment headers into a nullable header set.
-    if (defaults.values instanceof Headers) names.push(...defaults.values.keys());
+    if (defaults.values instanceof Headers) {
+      names.push(...defaults.values.keys());
+      if (defaults.nulls instanceof Set) names.push(...defaults.nulls);
+    }
   }
-  return names.every(name => typeof name === 'string' && name.toLowerCase() !== 'openai-beta');
+  return names.every(name => typeof name === 'string' && !forbidden.includes(name.toLowerCase()));
+}
+
+// All three helpers are distributed separately. Only instrument a private
+// SDK instance. Check the final headers after asynchronous authentication.
+function guardOperationHeaders(scoped) {
+  function checkDefaults() {
+    if (!explicitHeaders(scoped, ['idempotency-key', 'x-stainless-retry-count'])) {
+      throw new TypeError('Remove default operation headers before writing');
+    }
+  }
+  checkDefaults();
+  if (typeof scoped.buildHeaders === 'function') {
+    const build = scoped.buildHeaders.bind(scoped);
+    scoped.buildHeaders = async args => {
+      // The SDK also accepts a nullable header set for generated methods.
+      const supplied = args.options.headers ?? {};
+      const fields = supplied.values instanceof Headers ? supplied.values : supplied;
+      const pairs = fields instanceof Headers || fields instanceof Map || Array.isArray(fields)
+        ? [...fields] : Object.entries(fields);
+      const keys = pairs.filter(([name]) => name.toLowerCase() === 'idempotency-key')
+        .flatMap(([,value]) => value ?? []);
+      const headers = await build(args);
+      checkDefaults();
+      if (headers.get('x-stainless-retry-count') !== '0' ||
+          keys.length > 1 || headers.get('idempotency-key') !== (keys[0] ?? null)) {
+        throw new TypeError('Unexpected SDK operation headers');
+      }
+      return headers;
+    };
+  }
+  return scoped;
 }
 
 function checkResponseHeaders(client) {
-  if (!explicitResponseHeaders(client)) {
+  if (!explicitHeaders(client, ['openai-beta'])) {
     throw new TypeError('Remove the default OpenAI-Beta header before using Responses');
   }
   // Only touch the disposable client. The caller can update shared defaults
@@ -56,6 +90,9 @@ function singleRequestClient(client) {
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
+  // Both SDKs merge fetchOptions after building headers. Copy first so
+  // pending auth or multipart work cannot observe later caller changes.
+  scoped.fetchOptions = {...scoped.fetchOptions};
   checkFetchOptions(scoped.fetchOptions);
   // The supported SDKs budget a workload-identity 401 replay separately
   // from maxRetries. Consume it on the disposable copy, preserving the
@@ -103,8 +140,10 @@ export function singleWriteClient(client) {
           (version >= 0 && /^responses(?:\/|$)/.test(actual.slice(version + 4)))) {
         checkResponseHeaders(scoped);
       }
-      checkFetchOptions(opts.fetchOptions);
-      return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
+      guardOperationHeaders(scoped);
+      const fetchOptions = {...opts.fetchOptions, redirect: 'error'};
+      checkFetchOptions(fetchOptions);
+      return {...opts, maxRetries: 0, fetchOptions};
     });
   };
   scoped.request = options => request(guard(options), 0);

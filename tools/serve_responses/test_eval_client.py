@@ -215,6 +215,11 @@ class EvalClientTest(unittest.TestCase):
         transport = openai.DefaultHttpxClient(transport=http.MockTransport(reply), trust_env=False)
         with openai.OpenAI(**args, http_client=transport) as client:
             status = 200
+            for name in ('IDEMPOTENCY-key', 'x-stainless-RETRY-count'):
+                other = client.with_options(default_headers={name:'7'})
+                with self.assertRaisesRegex(ValueError, 'operation headers'):
+                    recover_eval_write(other, '/v1/evals', body, **options)
+            self.assertFalse(calls)
             for row in rows:
                 value = row['reply']
                 result = recover_eval_write(client, row['path'], body, **options)

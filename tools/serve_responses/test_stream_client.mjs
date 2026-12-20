@@ -1294,6 +1294,18 @@ test('fetch defaults cannot replace a marked request or its cancellation signal'
   }
 });
 
+test('reject operation defaults on normal and beta lookup and cancel', async () => {
+  for (const name of ['IDEMPOTENCY-key', 'x-stainless-retry-count']) {
+    const client = {_options:{defaultHeaders:new Headers([[name,'7']])}};
+    const body = {input:'Q',background:true};
+    for (const beta of [false,true]) {
+      const bad = {name:ResponseStreamProtocolError.name,message:/operation headers/};
+      await assert.rejects(recoverStoredResponse(client,body,{...lookup,beta}),bad);
+      await assert.rejects(cancelBackgroundResponse(client,body,{responseId:'resp_a',beta}),bad);
+    }
+  }
+});
+
 test('recovery never inherits a multi-agent selector or consumes header iterators', async () => {
   const pair = ['OPENAI-beta', 'responses_multi_agent=v1'];
   const once = [pair].values();

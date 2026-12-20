@@ -1,0 +1,506 @@
+{
+  "old": {
+    "node-6.34.0": {
+      "key/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "key/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ],
+      "count/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "count/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "count/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "count/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "count/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "count/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ],
+      "clean/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "clean/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ]
+    },
+    "node-7.47.0": {
+      "key/chat/true": [
+        [
+          "global",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/chat/false": [
+        [
+          "global",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "key/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ],
+      "count/chat/true": [
+        [
+          null,
+          "7",
+          null,
+          true
+        ]
+      ],
+      "count/chat/false": [
+        [
+          null,
+          "7",
+          null,
+          false
+        ]
+      ],
+      "count/createStoredCompletion/true": [
+        [
+          "chosen",
+          "7",
+          null,
+          true
+        ]
+      ],
+      "count/createStoredCompletion/false": [
+        [
+          "chosen",
+          "7",
+          null,
+          false
+        ]
+      ],
+      "count/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "7",
+          true,
+          true
+        ]
+      ],
+      "count/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "7",
+          true,
+          false
+        ]
+      ],
+      "clean/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "clean/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ]
+    }
+  },
+  "new": {
+    "node-6.34.0": {
+      "key/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "key/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "key/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "key/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ],
+      "count/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "count/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "count/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "count/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "count/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "count/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ],
+      "clean/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "clean/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ]
+    },
+    "node-7.47.0": {
+      "key/chat/true": [],
+      "key/chat/false": [],
+      "key/createStoredCompletion/true": [],
+      "key/createStoredCompletion/false": [],
+      "key/recoverStoredCompletion/true": [],
+      "key/recoverStoredCompletion/false": [],
+      "count/chat/true": [],
+      "count/chat/false": [],
+      "count/createStoredCompletion/true": [],
+      "count/createStoredCompletion/false": [],
+      "count/recoverStoredCompletion/true": [],
+      "count/recoverStoredCompletion/false": [],
+      "clean/chat/true": [
+        [
+          null,
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/chat/false": [
+        [
+          null,
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/createStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          null,
+          true
+        ]
+      ],
+      "clean/createStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          null,
+          false
+        ]
+      ],
+      "clean/recoverStoredCompletion/true": [
+        [
+          "chosen",
+          "0",
+          true,
+          true
+        ]
+      ],
+      "clean/recoverStoredCompletion/false": [
+        [
+          "chosen",
+          "0",
+          true,
+          false
+        ]
+      ]
+    }
+  }
+}

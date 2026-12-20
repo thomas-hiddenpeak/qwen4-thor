@@ -1937,6 +1937,8 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
             requests = list(self.api.requests)
             for field, value in (
                     ("_custom_headers", {"oPeNaI-prOJect": "other"}),
+                    ("_custom_headers", {b"IDEMPOTENCY-Key": "global"}),
+                    ("_client", SimpleNamespace(headers={"x-stainless-RETRY-count": "7"})),
                     ("_client", SimpleNamespace(headers={"openai-beta": "other"})),
                     ("_client", SimpleNamespace(auth=object())),
                     ("_workload_identity_auth", object()),
@@ -2228,9 +2230,10 @@ class AsyncChatTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await self.job().start_async(capabilities=self.caps)
         self.api.project = None
-        self.api._custom_headers = {"OPENAI-project": "unbound"}
-        with self.assertRaises(ValueError):
-            await self.job().start_async(capabilities=self.caps)
+        for name in ("OPENAI-project", "X-Stainless-Retry-Count", b"idempotency-key"):
+            self.api._custom_headers = {name: "unbound"}
+            with self.assertRaises(ValueError):
+                await self.job().start_async(capabilities=self.caps)
         self.assertFalse(self.root.exists())
         self.assertEqual(self.data.calls, [])
 

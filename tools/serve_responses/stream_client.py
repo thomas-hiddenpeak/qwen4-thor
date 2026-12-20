@@ -6687,6 +6687,35 @@ async def _await_recovery_json(request, rid, searches, write_receipt):
     return _checked_recovery_json(await request, rid, searches, write_receipt=write_receipt)
 
 
+def _guard_operation_headers(client, response_id=None):
+    """Guard a private SDK copy, including changes during async credential resolution."""
+    def reject_defaults():
+        for headers in (getattr(client, '_custom_headers', None),
+                        getattr(getattr(client, '_client', None), 'headers', None)):
+            if hasattr(type(headers), 'keys') and any(
+                    k.lower() in ('idempotency-key', 'x-stainless-retry-count',
+                                  b'idempotency-key', b'x-stainless-retry-count') for k in headers.keys()):
+                raise ResponseStreamProtocolError('Remove default operation headers before writing', response_id)
+
+    reject_defaults()
+    build = getattr(client, '_build_request', None)
+    if callable(build):
+        def checked(options, *args, **kwargs):
+            request = build(options, *args, **kwargs)
+            reject_defaults()
+            # Compare the assembled wire with this operation, never a global key.
+            headers = getattr(options, 'headers', None) or {}
+            keys = [v.decode('ascii') if isinstance(v, bytes) else v for k, v in headers.items()
+                    if k.lower() in ('idempotency-key', b'idempotency-key')]
+            if (len(keys) > 1 or request.headers.get_list('idempotency-key') != keys
+                    or request.headers.get_list('x-stainless-retry-count') != ['0']):
+                raise ResponseStreamProtocolError('Unexpected SDK operation headers', response_id)
+            return request
+
+        client._build_request = checked
+    return client
+
+
 def _recovery_client(client, response_id=None, *, check_json=False, searches=None, write_receipt=False):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
@@ -6730,6 +6759,8 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
         return _checked_recovery_json(result, response_id, searches, write_receipt=write_receipt)
 
     lookup.request = send_once
+    if write_receipt:
+        _guard_operation_headers(lookup, response_id)
     return lookup
 
 
@@ -6752,12 +6783,14 @@ def _explicit_response_headers(client):
     return True
 
 
-def _response_api(client, response_id, beta, options, original=None):
+def _response_api(client, response_id, beta, options, original=None, *, writing=False):
     if type(beta) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
     json_reply = not options.get('stream')
     searches = _requested_searches(original, response_id) if json_reply else None
     lookup = _recovery_client(client, response_id, check_json=json_reply, searches=searches)
+    if writing:
+        _guard_operation_headers(lookup, response_id)
     if not _explicit_response_headers(lookup):
         raise ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', response_id)
     # Credentials may be resolved asynchronously. Check the merged HTTP
@@ -6794,7 +6827,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     """Use one SDK lookup with the original JSON body. Never retry a creation."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
-    reply = _response_api(client, response_id, beta, options, checks['request']).create(**options)
+    reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events:
             _check_recovery_stream(events, response_id, checks['request'])
@@ -6808,7 +6841,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     """Async variant of recover_stored_response. No implicit polling or tool execution."""
     original, options = _recovery_options(request, key, capabilities, multi_agent, response_id)
     checks = _stored_checks(original, response_id, tool_history, mcp_approval_requests)
-    reply = await _response_api(client, response_id, beta, options, checks['request']).create(**options)
+    reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
             _check_recovery_stream(events, response_id, checks['request'])
@@ -8177,7 +8210,8 @@ def cancel_background_response(client, request, *, response_id, multi_agent=Fals
                                tool_history=None, mcp_approval_requests=None):
     """Cancel the supplied ID once. Check the actual status, or retrieve by ID after an error."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = _response_api(client, response_id, beta, options, checks['request']).cancel(response_id, **options)
+    api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
+    reply = api.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 
@@ -8185,7 +8219,8 @@ async def cancel_background_response_async(client, request, *, response_id, mult
                                            tool_history=None, mcp_approval_requests=None):
     """Async cancellation. Never retry, poll or run a tool on behalf of the caller."""
     options, checks = _cancellation(request, response_id, multi_agent, tool_history, mcp_approval_requests)
-    reply = await _response_api(client, response_id, beta, options, checks['request']).cancel(response_id, **options)
+    api = _response_api(client, response_id, beta, options, checks['request'], writing=True)
+    reply = await api.cancel(response_id, **options)
     return _retrieved(reply, checks)
 
 

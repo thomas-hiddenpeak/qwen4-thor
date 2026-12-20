@@ -2243,6 +2243,25 @@ function checkPreflight(plan, request, includePrompt, includeTokenIds, pin) {
     plan.token_ids.every(integer), 'invalid preflight token IDs');
 }
 
+// Some SDKs add OPENAI_CUSTOM_HEADERS even when the caller constructs a
+// new client for every transaction. Inspect the actual SDK configuration.
+function writeSDK(sdk) {
+  const defaults = sdk._options?.defaultHeaders;
+  if (!defaults) return sdk;
+  const names = Object.keys(defaults);
+  if (defaults.values instanceof Headers && defaults.nulls instanceof Set) {
+    names.push(...defaults.values.keys(), ...defaults.nulls);
+  } else if (defaults instanceof Headers || defaults instanceof Map || Array.isArray(defaults)) {
+    names.push(...Array.from(defaults, pair => pair[0]));
+  } else {
+    requireValue(!defaults[Symbol.iterator], 'Cannot verify default operation headers');
+  }
+  requireValue(names.every(name => typeof name === 'string' &&
+    !['idempotency-key', 'x-stainless-retry-count'].includes(name.toLowerCase())),
+    'Remove default operation headers before writing');
+  return sdk;
+}
+
 export class ChatClient {
   #apiKey;
   constructor(OpenAI, { baseURL = 'http://127.0.0.1:8080/v1', model = 'qwen3.8-flash-next',
@@ -2459,7 +2478,7 @@ export class ChatClient {
   // says the server accepted the request, not that the original work drained.
   async cancel(input, { signal, sink } = {}) {
     const body = requestCredentials(input, true);
-    const response = await this.transaction((sdk, abort) => sdk.post('/requests/cancel',
+    const response = await this.transaction((sdk, abort) => writeSDK(sdk).post('/requests/cancel',
       { body, signal: abort, maxRetries: 0 }), { signal, sink }, 65536, 'application/json', 202);
     const raw = parseJson(new TextDecoder('utf-8', { fatal: true }).decode(response.raw));
     const interpreted = { ...response.value };
@@ -2476,7 +2495,7 @@ export class ChatClient {
     const body = cloneRequest({ request: input, include_prompt: includePrompt, include_token_ids: includeTokenIds });
     const { request } = body;
     checkRequestOptions(request);
-    const response = await this.transaction((sdk, abort) => sdk.post('/chat/preflight',
+    const response = await this.transaction((sdk, abort) => writeSDK(sdk).post('/chat/preflight',
       { body, signal: abort, maxRetries: 0 }), { signal, sink }, 8 * 1024 * 1024, 'application/json');
     const interpreted = { ...response.value };
     delete interpreted._request_id;
@@ -2533,7 +2552,7 @@ export class ChatClient {
     const expectedId = credentials?.request_id ?? receipt?.completionId;
     const received = receivedStream(receipt?.receivedSse, request, expectedId);
     const response = await this.transaction(async (sdk, signal) => {
-      const result = await sdk.chat.completions.create(request, { signal, maxRetries: 0, headers });
+      const result = await writeSDK(sdk).chat.completions.create(request, { signal, maxRetries: 0, headers });
       if (!request.stream) return result;
       const events = [];
       for await (const event of result) events.push(event);

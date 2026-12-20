@@ -47,7 +47,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。
-* [Responses 的两项选择](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)分别设置。使用无默认 `OpenAI-Beta` 的客户端，配合新版独立包和同版写入助手。网关前缀可以与资源同名。下一步按 #1117 处理预设操作键与重试计数。
+* [Responses 的两项选择](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)分别设置。避免默认 `OpenAI-Beta`。使用[同版客户端和写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)，逐次指定操作键并让 SDK 记录次数。异步请求已隔离共享 Fetch 选项，项目查询会核对副本。下一步按 #1119 核对文件和分片写入。
 * 源码可核对[上传完成、取消和 ChatKit 撤销](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)。rev794 丢失这三类回包后仍须保留未决状态。
 * [向量搜索](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)按原请求检查终页与可见结果预算。单次发送表已覆盖 20 个方法与六版 SDK。
 * Batch [元数据合同](SERVE_ACCESS.md#batch-提交查询与丢失响应恢复)已对齐空键。源码可[按 ID 单次查询](SERVE_ACCESS.md#已知-batch-id-时读取任务和文件信息)并[核对两类结果](SERVE_ACCESS.md#按原输入核对-batch-结果文件)。设备包未更新。

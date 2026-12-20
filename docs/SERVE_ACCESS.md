@@ -16,6 +16,10 @@
 Responses 客户端和网关不要全局注入 `OpenAI-Beta`。按原请求独立指定多代理头和 beta 查询。
 使用[同版读取器和写入助手](evidence/serve-response-selector-headers-20261221/README.md)在请求发出前检查默认选择。
 
+网关和应用的全局配置中移除 `Idempotency-Key` 与 `X-Stainless-Retry-Count`，包括 SDK 读取的环境默认头。
+把操作键留给一次写入和它的按键查回，保留 SDK 实际生成的重试计数。
+[操作头检查](evidence/serve-sdk-operation-headers-20261221/README.md)仅覆盖相应客户端，代理仍须原样传递这些值。
+
 部署 rev794 时，SDK 写操作可用[单次写入用法](SDK_METHOD_COMPATIBILITY.md#单次写入)同时禁用重试和 HTTP 重定向。每个写操作使用新副本，代理也须关闭重发。断线后先核对原操作结果。
 
 [首次搜索向量库](SDK_METHOD_COMPATIBILITY.md#首次搜索向量库)只提交一次，核对终页后再使用片段。
@@ -750,7 +754,7 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
 
 [Evals 阈值与读取器](evidence/serve-eval-pass-threshold-20261217/README.md)的源码修复保留原始十进制阈值。请用服务返回的逐项通过标志核对行状态。SDK 解析成浮点数后可能已经无法分辨临界值。新版读取器还会校验总数和各项计数，评分中途发生错误时允许部分项目已结算。旧包 rev792 的历史评分需用原始分数和阈值复核。
 
-使用[Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
+使用[Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
 
 运行状态接受 `queued`、`in_progress`、`completed`、`failed` 和 `canceled`，逐行状态接受 `pass`、`fail` 和 `error`。若用量、状态或评分校验失败，请保留原响应和上次成功的游标，按原 ID 核实结果，避免重新提交。rev794 随包读取器未包含这些新增检查。
 

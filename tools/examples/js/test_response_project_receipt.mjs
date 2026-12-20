@@ -217,7 +217,7 @@ for (const beta of [false, true]) {
 test('overrides cannot start, resume or obtain an offline proof', async t => {
   const f = setup(t);
   const variants = ['aUthORIZATION', 'OpenAI-Organization', 'OpEnAI-PrOJect', 'openai-beta',
-    'idempotency-key', 'Host'].map(k => ({ defaultHeaders: { [k]: 'other' } }));
+    'idempotency-key', 'Host', 'X-Stainless-Retry-Count'].map(k => ({ defaultHeaders: { [k]: 'other' } }));
   variants.push({ defaultHeaders: new Headers({ 'OpenAI-Project': 'other' }) },
     { defaultHeaders: [['OpenAI-Project', 'other']] }, { apiKey: async () => 'other' });
   let attempts = 0;
@@ -240,6 +240,15 @@ test('overrides cannot start, resume or obtain an offline proof', async t => {
     }
   }
   assert.equal(attempts, 0);
+});
+
+test('recheck defaults added by the SDK copy before recording any intent', async t => {
+  const f = setup(t);
+  f.client.buildHeaders = () => {};
+  f.client.withOptions = () => clientFor(() => assert.fail('unexpected request'),
+    {defaultHeaders:{'x-stainless-retry-count':'7'}});
+  await assert.rejects(f.job().start(f), /identity or routing header/);
+  assert.equal(existsSync(f.directory), false);
 });
 
 test('default query or fetch override refused before new intent', async t => {
@@ -388,7 +397,8 @@ test('Chat cancellation, bad length, conflict or key change cannot commit a tool
 test('Chat rejects implicit SDK routing before writing an intent', async t => {
   const f = chatSetup(t);
   for (const opts of [{ project: 'other' }, { defaultQuery: { beta: 'true' } },
-    { defaultHeaders: { 'IDEMPOTENCY-KEY': 'other' } }, { baseURL: 'https://q4t.invalid' }]) {
+    { defaultHeaders: { 'IDEMPOTENCY-KEY': 'other' } }, { defaultHeaders: { 'x-stainless-retry-count': '7' } },
+    { baseURL: 'https://q4t.invalid' }]) {
     await assert.rejects(f.job({}, opts).start(f.settings));
   }
   assert.ok(!existsSync(f.directory));

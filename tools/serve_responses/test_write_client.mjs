@@ -665,6 +665,49 @@ test('only Responses writes and input pages reject defaults before sending', asy
   assert.equal(await singleWriteClient(other.client).request({method:'POST',path:'/threads'}),'answer');
 });
 
+test('operation defaults cannot leak into bare writes or overwrite a key', async () => {
+  for (const name of ['IDEMPOTENCY-KEY','x-stainless-Retry-Count']) {
+    const pair = [name,'7'];
+    for (const defaultHeaders of [[pair], new Map([pair]), Object.fromEntries([pair]),
+      new Headers([pair]), {values:new Headers([pair]),nulls:new Set()}]) {
+      const {client,attempts} = fixture({_options:{defaultHeaders}});
+      const view = singleWriteClient(client);
+      await assert.rejects(view.request(opts), /operation headers/);
+      await assert.rejects(view.request(opts), /already used/);
+      assert.deepEqual(attempts, []);
+    }
+  }
+});
+
+test('caller fetch options cannot replace headers during async request preparation', async () => {
+  const shared = {cache:'no-store'};
+  const {client} = fixture({fetchOptions:shared});
+  const view = singleWriteClient(client);
+  const pending = view.request(opts);
+  queueMicrotask(() => {
+    shared.headers = {'Idempotency-Key':'global', 'X-Stainless-Retry-Count':'7'};
+  });
+  await pending;
+  assert.deepEqual(view.fetchOptions,{cache:'no-store'});
+  assert.equal(shared.headers['Idempotency-Key'],'global');
+});
+
+test('verify the actual SDK count and operation key after credential resolution', async () => {
+  for (const [count,key,late] of [['0','selected',false], ['7','selected',false],
+    ['0','other',false], ['0','selected',true]]) {
+    const defaultHeaders = {};
+    const {client} = fixture({_options:{defaultHeaders}, async buildHeaders() {
+      if (late) defaultHeaders['Idempotency-Key'] = 'global';
+      return new Headers({'Idempotency-Key':key, 'X-Stainless-Retry-Count':count});
+    }});
+    const view = singleWriteClient(client);
+    await view.request(opts);
+    const actual = view.buildHeaders({options:{headers:{'idempotency-key':'selected'}}});
+    if (late || count !== '0' || key !== 'selected') await assert.rejects(actual, /operation headers/);
+    else assert.equal((await actual).get('idempotency-key'), key);
+  }
+});
+
 test('a gateway prefix or host named responses is not an API selector', async () => {
   for (const baseURL of ['https://fixture.invalid/responses/v1','https://responses/v1']) {
     const {client} = fixture({baseURL,buildURL:path=>baseURL+path,

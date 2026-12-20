@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) 时，先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md) 前，手工排除环境、SDK 和 HTTP 客户端的默认操作键与重试计数。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) | 先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。 |
 | [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) | 核对向量搜索原件和筛选条件。 |
 | [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) | 核对初始工具列表和实际调用是否遵守模板限制。 |
 | [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) | 核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。 |
@@ -148,10 +149,10 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 
 [Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。[SDK 兼容索引](evidence/serve-conversation-pages-20261220/sdk.csv)按方法、完整路径和版本关联[4,514 条恢复记录](evidence/serve-conversation-pages-20261220/matrix.csv)。保留前 4,208 条，新增 306 条[会话分页观测](evidence/serve-conversation-pages-20261220/README.md)。20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
-[Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `98b73b2c1d2d` 按原键查回时只发一次，保留首次 401。
+[Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
-六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
-可配合 rev794 使用。设备主备包与 Chat、Responses 独立包均未变。回退到 `20f793f7d67a` 时改用静态密钥，并另行核验原文。
+[前版](evidence/serve-eval-wire-20261220/README.md)六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
+可配合 rev794 使用。退到 `98b73b2c1d2d` 时手工排除默认操作头。退到 `20f793f7d67a` 时还需改用静态密钥，并另行核验原文。
 
 会话追加查回核对[公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)、调用与结果绑定。Chat 音频需要核对标签后的格式，实际解码依赖服务端。
 文件检索中，核查引用是否来自先前命中需要选择 `file_search_call.results`。Chat 生成结果每条消息最多 4,096 条引用，整个请求最多 65,536 个 JSON 键和值。
@@ -290,6 +291,15 @@ const answer = await recoverStoredResponse(client, checked, {
 若已提交，保留原件按键或按 ID 核实，不要拆开重发。六版 SDK 的普通和 beta 回放另覆盖改写决定、跨任务游标和流中缺帧。
 
 ### 单次写入
+
+**操作键逐次传入。** 清除 SDK、底层 HTTP 客户端和 `OPENAI_CUSTOM_HEADERS` 中的默认
+`Idempotency-Key` 与 `X-Stainless-Retry-Count`。需要回执时只对本次请求设置一个键，
+查回沿用原键。重试计数交由 SDK 生成，不能手动改为首次请求。保留原请求和已发送的键，
+已有请求丢失确认时先核实结果，不能清理默认值后直接补发。
+
+使用[客户端 `f954a6e6cc64` 和同版写入助手](evidence/serve-sdk-operation-headers-20261221/README.md)。
+Node Chat 会检查 SDK 从环境读到的默认值。两轮项目查询另取同提交示例，预检失败时不写入新意图。
+自定义传输和代理须正确透传这两个头。
 
 已配置的服务基址应直接指向最终入口，可含网关路径前缀。不要在基址或客户端默认选项附加查询。需要超时、TLS 或连接池配置时先配置原 SDK 客户端。创建、更新、上传、工具回填和删除等可能留下持久副作用的操作，每次取一个新副本，只调用一个直接写方法。使用 rev794 也能生效。
 

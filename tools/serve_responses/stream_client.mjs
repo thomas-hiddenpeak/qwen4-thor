@@ -5859,7 +5859,7 @@ async function checkedRecoveryReply(request, responseId, consume = null,
 
 // The reader and the write helper also ship independently. Do not consume
 // one-shot defaults to inspect them or change the caller's client.
-function explicitResponseHeaders(client) {
+function explicitHeaders(client, forbidden) {
   const defaults = client._options?.defaultHeaders;
   if (!defaults) return true;
   let names;
@@ -5869,19 +5869,71 @@ function explicitResponseHeaders(client) {
   else {
     names = Object.keys(defaults);
     // The SDK can merge environment headers into a nullable header set.
-    if (defaults.values instanceof Headers) names.push(...defaults.values.keys());
+    if (defaults.values instanceof Headers) {
+      names.push(...defaults.values.keys());
+      if (defaults.nulls instanceof Set) names.push(...defaults.nulls);
+    }
   }
-  return names.every(name => typeof name === 'string' && name.toLowerCase() !== 'openai-beta');
+  return names.every(name => typeof name === 'string' && !forbidden.includes(name.toLowerCase()));
 }
 
-function responseAPI(client, path, responseId, beta = false) {
+// All three helpers are distributed separately. Only instrument a private
+// SDK instance. Check the final headers after asynchronous authentication.
+function guardOperationHeaders(scoped, responseId) {
+  function checkDefaults() {
+    if (!explicitHeaders(scoped, ['idempotency-key', 'x-stainless-retry-count'])) {
+      throw new ResponseStreamProtocolError('Remove default operation headers before writing', responseId);
+    }
+  }
+  checkDefaults();
+  if (typeof scoped.buildHeaders === 'function') {
+    // The SDK merges fetchOptions after buildHeaders on this private copy.
+    scoped.fetchOptions = {...scoped.fetchOptions};
+    recoveryOptions(scoped, undefined, responseId);
+    const build = scoped.buildHeaders.bind(scoped);
+    scoped.buildHeaders = async args => {
+      // The SDK also accepts a nullable header set for generated methods.
+      const supplied = args.options.headers ?? {};
+      const fields = supplied.values instanceof Headers ? supplied.values : supplied;
+      const pairs = fields instanceof Headers || fields instanceof Map || Array.isArray(fields)
+        ? [...fields] : Object.entries(fields);
+      const keys = pairs.filter(([name]) => name.toLowerCase() === 'idempotency-key')
+        .flatMap(([,value]) => value ?? []);
+      const headers = await build(args);
+      checkDefaults();
+      if (headers.get('x-stainless-retry-count') !== '0' ||
+          keys.length > 1 || headers.get('idempotency-key') !== (keys[0] ?? null)) {
+        throw new ResponseStreamProtocolError('Unexpected SDK operation headers', responseId);
+      }
+      return headers;
+    };
+  }
+  return scoped;
+}
+
+function operationClient(client, responseId) {
+  if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client, responseId);
+  const scoped = client.withOptions?.({maxRetries:0});
+  if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
+    throw new ResponseStreamProtocolError('Expected a private SDK request client', responseId);
+  }
+  return guardOperationHeaders(scoped, responseId);
+}
+
+function responseAPI(client, path, responseId, beta = false, writing = false) {
   if (typeof beta !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
   }
   // Ask the SDK for the unprojected target. Only selectors explicitly
   // validated by the caller below may be added to the GET request.
-  if (!explicitResponseHeaders(client)) {
+  if (!explicitHeaders(client, ['openai-beta'])) {
     throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
+  }
+  if (writing) {
+    client = operationClient(client, responseId);
+    if (!explicitHeaders(client, ['openai-beta'])) {
+      throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
+    }
   }
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
@@ -5915,7 +5967,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const headers = { 'Idempotency-Key': key, 'OpenAI-Beta': multiAgent ? 'responses_multi_agent=v1' : null };
   const original = storedRequest(request, responseId);
   const checks = storedChecks(original, responseId, toolHistory, mcpApprovalRequests);
-  const { api, query } = responseAPI(client, '/responses', responseId, beta);
+  const { api, query } = responseAPI(client, '/responses', responseId, beta, true);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
   const pending = api.create({ ...original, q4t_replay_only: true }, options);
@@ -7228,6 +7280,8 @@ export async function recoverStoredWrite(client, target, request,
       return query ? base + '?' + query : base;
     };
   }
+  if (lookup === client) lookup = operationClient(client);
+  else guardOperationHeaders(lookup);
   const reply = await checkedRecoveryReply(lookup.post(path, {
     headers: { 'Idempotency-Key': key }, ...recoveryOptions(lookup, signal),
     body: { ...checks.original, q4t_replay_only: true },
@@ -7299,7 +7353,7 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
     throw new ResponseStreamProtocolError('Expected a background request', responseId);
   }
   requestContext(original, responseId, undefined, toolHistory, mcpApprovalRequests);
-  const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta);
+  const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta, true);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.
   const pending = named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options);

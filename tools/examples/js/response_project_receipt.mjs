@@ -46,7 +46,7 @@ function checkDefaults(client) {
     names = Object.keys(headers);
   }
   const reserved = new Set(['authorization', 'api-key', 'x-api-key', 'host', 'idempotency-key',
-    'openai-organization', 'openai-project', 'openai-beta']);
+    'openai-organization', 'openai-project', 'openai-beta', 'x-stainless-retry-count']);
   if (names.some(name => reserved.has(name.toLowerCase()))) {
     throw new TypeError('Unexpected identity or routing header on release lookup');
   }
@@ -66,9 +66,31 @@ function identity(client, path) {
     organization: organization ?? null, project: project ?? null };
 }
 
-function request(client, binding, beta, { id, options }, signal) {
+// Keep checking the caller's identity before each exchange, but send from
+// a private client. SDKs merge fetchOptions after awaiting authentication.
+function lookupClient(original, command) {
+  if (typeof original.buildHeaders !== 'function') return original;
+  const defaults = original._options?.defaultHeaders;
+  let defaultHeaders;
+  if (defaults instanceof Headers) defaultHeaders = new Headers(defaults);
+  else if (Array.isArray(defaults)) defaultHeaders = defaults.map(([k,v]) => [k,v]);
+  else if (defaults) {
+    defaultHeaders = {...defaults};
+    if (defaults.values instanceof Headers) defaultHeaders.values = new Headers(defaults.values);
+    if (defaults.nulls instanceof Set) defaultHeaders.nulls = new Set(defaults.nulls);
+  }
+  const client = original.withOptions({maxRetries:0, defaultHeaders, fetchOptions:{...original.fetchOptions}});
+  const binding = command.chat ? chatIdentity(client) : identity(client, '/responses');
+  if (client === original || JSON.stringify(binding) !== JSON.stringify(command.identity)) {
+    throw new TypeError('Expected a private client with the original lookup identity');
+  }
+  return client;
+}
+
+function request(original, client, binding, beta, { id, options }, signal) {
   const path = id ? '/responses/' + id : '/responses';
-  if (JSON.stringify(identity(client, path)) !== JSON.stringify(binding)) {
+  if (JSON.stringify(identity(original, path)) !== JSON.stringify(binding) ||
+      JSON.stringify(identity(client, path)) !== JSON.stringify(binding)) {
     throw new Error('SDK scope changed during release lookup');
   }
   const named = beta && client.beta?.responses;
@@ -134,6 +156,7 @@ async function drive(client, command, signal) {
     }
   }
   signal?.throwIfAborted();
+  const sender = lookupClient(client, command);
   const first = JSON.stringify(command) + '\n';
   if (Buffer.byteLength(first) > 1024 * 1024) throw new RangeError('Oversized release settings');
   const child = spawn('python3', ['-IB', worker], {
@@ -165,13 +188,13 @@ async function drive(client, command, signal) {
         const { body, key, timeout } = item.request;
         const timer = AbortSignal.timeout(timeout * 1000);
         const stop = signal ? AbortSignal.any([signal, timer]) : timer;
-        const response = await client.chat.completions.create(body, {
+        const response = await sender.chat.completions.create(body, {
           headers: { 'Idempotency-Key': key }, maxRetries: 0,
           signal: stop, fetchOptions: { redirect: 'error' },
         }).asResponse();
         item = await transfer(response, exchange, stop);
       } else {
-        const response = await request(client, command.identity, command.settings.beta,
+        const response = await request(client, sender, command.identity, command.settings.beta,
           item.request, signal);
         item = await transfer(response, exchange, signal);
       }
