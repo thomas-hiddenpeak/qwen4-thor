@@ -37,18 +37,24 @@ def fixtures():
         events = [json.loads(s[6:]) for s in raw.splitlines() if s.startswith('data: {')]
         if family.endswith('/native'):
             target = body['tool_choice']
+            bare = dict(target,name=events[-1]['response']['output'][0]['name'])
+            namespaces = [tool['name'] for tool in body['tools']
+                          if any(t['name']==bare['name'] for t in tool['tools'])]
+            assert namespaces == (['project','catalog'] if family=='function/native' else ['project'])
+            public = events[-1]['response']['tools']
             prompt = dict(id='pmpt_a',version='1')
             body = dict(body,prompt=prompt)
             del body['tool_choice']
             wrong = dict(target,name='other')
-            for label,choice in [('exact',target), ('auto','auto'), ('none','none'),
+            for label,choice in [('exact',target), ('bare',bare), ('auto','auto'), ('none','none'),
                                  ('other',wrong), ('allowed',dict(type='allowed_tools',mode='auto',tools=[target])),
                                  ('excluded',dict(type='allowed_tools',mode='required',tools=[wrong]))]:
                 flow = deepcopy(events)
                 for event in flow:
                     if 'response' in event:
                         event['response'].update(prompt=prompt,tool_choice=choice)
-                add(family+'/'+label,body,flow,label in ('none','other','excluded'))
+                add(family+'/'+label,body,flow,label in ('none','other','excluded') or
+                    (label=='bare' and len(namespaces)>1))
             continue
 
         # Use just the recorded final structured message as a fresh answer.
@@ -67,6 +73,11 @@ def fixtures():
                 event['response'].update(previous_response_id=None,tools=[],tool_choice='auto',
                                          parallel_tool_calls=True,max_tool_calls=None)
         del base[-1]['response']['output'][0]
+        flow = deepcopy(base)
+        for event in flow:
+            if 'response' in event:
+                event['response'].update(prompt=prompt,tools=public,tool_choice='required')
+        add(family+'/required',dict(body,prompt=prompt),flow,True)
         extra = [dict(type='web_search')]
         for submitted in ('empty','absent'):
             sent = dict(body,tools=[]) if submitted=='empty' else body

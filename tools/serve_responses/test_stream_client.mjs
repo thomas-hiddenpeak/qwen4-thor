@@ -2523,6 +2523,43 @@ test('prompt restricts actual dispatch without granting calls', () => {
   assert.deepEqual(read({ output: [child], tool_choice: 'none' }, { ...body, input: [program] }), [child]);
 });
 
+test('prompt selector prefers global and rejects ambiguous bare names', () => {
+  const { request, response, call } = callFixture();
+  const prompt = { id: 'pmpt_a', version: '1' };
+  const tool = request.tools[0];
+  const group = { type: 'namespace', name: 'docs', tools: [tool] };
+  const original = { input: 'Q', prompt, tools: [tool, group] };
+  const reply = { ...response, prompt, tool_choice: tool };
+  assert.deepEqual(responseClientCalls(reply, { request: original }), [call]);
+  const nested = { ...call, namespace: 'docs' };
+  reply.output = [nested];
+  for (const tools of [[tool, group], [group, { ...group, name: 'also' }]]) {
+    assert.throws(() => responseClientCalls(reply, { request: { ...original, tools } }), ResponseStreamProtocolError);
+  }
+  reply.tool_choice = { ...tool, name: 'docs.lookup' };
+  assert.deepEqual(responseClientCalls(reply, { request: original }), [nested]);
+});
+
+test('prompt required accepts only possible prewarm or real work', () => {
+  const { request, response } = callFixture();
+  const body = { prompt: { id: 'pmpt_a', version: '1' } };
+  const usage = { input_tokens: 2, output_tokens: 0, total_tokens: 2,
+    input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } };
+  const base = { ...response, prompt: body.prompt, output: [], usage };
+  for (const tool_choice of ['required', request.tools[0]]) {
+    const reply = { ...base, tool_choice };
+    assert.equal(readResponseResource(reply, { request: body }), reply);
+    assert.throws(() => readResponseResource(reply, { request: { ...body, prompt_cache_options: {} } }),
+      ResponseStreamProtocolError);
+    assert.throws(() => readResponseResource({ ...reply, usage: { ...usage, output_tokens: 1, total_tokens: 3 } },
+      { request: body }), ResponseStreamProtocolError);
+    const msg = { type: 'message', role: 'assistant', content: [{ type: 'refusal', refusal: 'No' }] };
+    assert.deepEqual(responseClientCalls({ ...reply, output: [msg] }, { request: body }), []);
+  }
+  const { web } = hostedFixture();
+  assert.deepEqual(responseClientCalls({ ...base, output: [web], tool_choice: 'required' }, { request: body }), []);
+});
+
 test('stored empty tool list must match the initial catalog', async () => {
   const { response } = callFixture();
   const reply = { ...response, output: [], store: true, background: false, metadata: {}, usage: usageFixture().usage,
@@ -4975,6 +5012,20 @@ function proposals() {
   const opts = { responseId:'r', request:{input:'read',tools:request.tools} };
   return { reply, opts, no:{proposal:{...proposal}, approve:false}, second };
 }
+
+test('prompt does not permit new MCP approval when tools are disabled', () => {
+  const { reply, opts, no } = proposals();
+  opts.request.tools[0].allowed_callers = ['direct'];
+  opts.request.prompt = { id: 'pmpt_a', version: '1' };
+  Object.assign(reply, { prompt: opts.request.prompt, tool_choice: 'none' });
+  const review = [{ ...no, approve: true }];
+  assert.throws(() => responseMcpDecisions(reply, review, opts), /selector/);
+  reply.tool_choice = 'auto';
+  assert.equal(responseMcpDecisions(reply, review, opts).input[0].approve, true);
+  const { request, response } = approvalFixture();
+  const done = { ...response, prompt: reply.prompt, tool_choice: 'none' };
+  assert.equal(readResponseResource(done, { request: { ...request, prompt: reply.prompt } }), done);
+});
 
 test('MCP decisions keep reviewed arguments, order and explicit consent', () => {
   const { reply, opts, no, second } = proposals();

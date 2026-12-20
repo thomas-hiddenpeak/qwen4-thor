@@ -79,9 +79,9 @@ def check(rows, observations):
                     expected = [reads, state, done, position]
                     assert record[name] == expected, (side, tag, api, name, record[name], expected)
                     counts[state] += 1
-        assert counts == (dict(plain=1440,answer=800) if side == 'old'
-                          else dict(plain=720,answer=240,rejected=1280))
-    print('2240 paired SDK reads, 960 preserved, 1280 new rejections')
+        assert counts == (dict(plain=1680,answer=920) if side == 'old'
+                          else dict(plain=840,answer=240,rejected=1520))
+    print('2600 paired SDK reads, 1080 preserved, 1520 new rejections')
 
 
 if __name__ == '__main__':

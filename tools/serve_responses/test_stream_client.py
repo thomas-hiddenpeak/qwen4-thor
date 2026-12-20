@@ -3339,6 +3339,38 @@ class ResponseCallTests(unittest.TestCase):
         self.assertEqual(response_client_calls(dict(reply, output=[child], tool_choice='none'),
                                                request=dict(body, input=[program])), [child])
 
+    def test_prompt_selector_prefers_global_and_rejects_ambiguous_bare_names(self):
+        prompt = dict(id='pmpt_a', version='1')
+        tool = self.request['tools'][0]
+        group = dict(type='namespace', name='docs', tools=[tool])
+        body = dict(input='Q', prompt=prompt, tools=[tool, group])
+        reply = dict(self.response, prompt=prompt, tool_choice=tool)
+        self.assertEqual(response_client_calls(reply, request=body), [self.call])
+        nested = dict(self.call, namespace='docs')
+        reply['output'] = [nested]
+        for tools in ([tool, group], [group, dict(group, name='also')]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(reply, request=dict(body, tools=tools))
+        reply['tool_choice'] = dict(tool, name='docs.lookup')
+        self.assertEqual(response_client_calls(reply, request=body), [nested])
+
+    def test_prompt_required_accepts_only_possible_prewarm_or_real_work(self):
+        body = dict(prompt=dict(id='pmpt_a', version='1'))
+        usage = dict(input_tokens=2, output_tokens=0, total_tokens=2,
+                     input_tokens_details=dict(cached_tokens=0), output_tokens_details=dict(reasoning_tokens=0))
+        for choice in ('required', self.request['tools'][0]):
+            reply = dict(self.response, prompt=body['prompt'], tool_choice=choice, output=[], usage=usage)
+            self.assertIs(read_response_resource(reply, request=body), reply)
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(reply, request=dict(body, prompt_cache_options={}))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(dict(reply, usage=dict(usage, output_tokens=1, total_tokens=3)), request=body)
+            msg = dict(type='message', role='assistant', content=[dict(type='refusal', refusal='No')])
+            self.assertEqual(response_client_calls(dict(reply, output=[msg]), request=body), [])
+        web = dict(type='web_search_call', id='ws_a', status='completed',
+                   action=dict(type='search', query='q', queries=['q']))
+        self.assertEqual(response_client_calls(dict(reply, output=[web], tool_choice='required'), request=body), [])
+
     def test_stored_empty_tool_list_must_match_the_initial_catalog(self):
         from unittest.mock import Mock
         client = Mock()
@@ -4928,6 +4960,19 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         reply = dict(self.response, output=[listing, self.proposal, second])
         opts = dict(response_id='r', request=dict(input='read', tools=self.request['tools']))
         return reply, opts, dict(proposal=self.proposal.copy(), approve=False)
+
+    def test_prompt_does_not_permit_new_mcp_approval_when_tools_are_disabled(self):
+        reply, opts, review = self.proposals()
+        opts['request']['tools'][0]['allowed_callers'] = ['direct']
+        opts['request']['prompt'] = dict(id='pmpt_a', version='1')
+        reply.update(prompt=opts['request']['prompt'], tool_choice='none')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'selector'):
+            response_mcp_decisions(reply, [dict(review, approve=True)], **opts)
+        reply['tool_choice'] = 'auto'
+        self.assertTrue(response_mcp_decisions(reply, [dict(review, approve=True)], **opts)['input'][0]['approve'])
+        followup = dict(self.request, prompt=reply['prompt'])
+        done = dict(self.response, prompt=reply['prompt'], tool_choice='none')
+        self.assertIs(read_response_resource(done, request=followup), done)
 
     def test_mcp_decisions_keep_reviewed_arguments_order_and_explicit_consent(self):
         reply, opts, no = self.proposals()

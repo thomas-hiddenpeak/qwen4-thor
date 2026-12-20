@@ -174,6 +174,7 @@ function toolSettings(request, id, stored = false) {
     ? { type: 'allowed_tools', mode: 'required', tools: [choice] } : choice;
   return {choice: projected == null ? null : toolDigest(projected, id), parallel, limit: limit ?? null,
     promptTools: request.prompt == null ? null : {},
+    mayPrewarm: request.prompt_cache_options === undefined,
     stored, emptyCatalog, checkLimit: defaults || limit !== undefined};
 }
 
@@ -3350,17 +3351,24 @@ class Catalog {
       throw new ResponseStreamProtocolError('Unlisted MCP tool', id);
     }
     const hint = directory?.get(name);
+    const selected = !this.mcpChoices || this.mcpChoices.some(
+      ([server, tool]) => server === label && (tool == null || tool === name));
     if (snapshot.type === 'mcp_approval_request' && this.approvalTargets) {
       // The proposal has no caller. Cover every possible caller and use
       // the final history activations when checking the next request.
-      const direct = (!parents.size || this.parallel) && (!policy || policy.direct) &&
-        (!this.mcpChoices || this.mcpChoices.some(
-          ([server, tool]) => server === label && (tool == null || tool === name)));
+      const direct = (!parents.size || this.parallel) && (!policy || policy.direct) && selected;
       const program = parents.size > 0 && (!policy || policy.programmatic);
       this.approvalTargets.set(snapshot.id, {original:policy, direct, program, hint, history:this.historyMcp});
     }
     if (policy && !policy.allowed(name, hint)) throw new ResponseStreamProtocolError('MCP hint conflicts with request', id);
-    if (!this.mcpVisible) return;
+    if (!this.mcpVisible) {
+      // Prior approval results returned above. Hidden history cannot
+      // turn an explicitly direct-only target into a program child.
+      if (!selected && policy && !policy.programmatic) {
+        throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
+      }
+      return;
+    }
     // RunMcp may publish a direct proposal after a program starts waiting.
     const directProposal = this.parallel && snapshot.type === 'mcp_approval_request' && policy && !policy.programmatic;
     if (parents.size && !directProposal) {
@@ -3371,8 +3379,7 @@ class Catalog {
       }
       return;
     }
-    if ((policy && !policy.direct) || (this.mcpChoices && !this.mcpChoices.some(
-      ([server, tool]) => server === label && (tool == null || tool === name)))) {
+    if ((policy && !policy.direct) || !selected) {
       throw new ResponseStreamProtocolError('MCP selector conflicts with request', id);
     }
     if (policy && hint != null) {
@@ -3636,8 +3643,9 @@ function callSelection(catalog, choice) {
     if (!selectors.some(([type]) => type === 'programmatic_tool_calling')) catalog.program = false;
     catalog.blocked = !selectors.some(([type]) => type === 'tool_search');
   }
-  function resolve([type, target]) {
+  function resolve([type, target], candidate) {
     const members = catalog.active.filter(t => t.type === type);
+    if (!catalog.closed && !members.includes(candidate)) members.push(candidate);
     // Use the server's global, qualified and unique bare name order.
     for (const match of [t => t.namespace == null && t.name === target,
       t => t.namespace && t.namespace + '.' + t.name === target, t => t.name === target]) {
@@ -3650,6 +3658,7 @@ function callSelection(catalog, choice) {
     const family = kind === 'function_call' ? 'function' : 'custom';
     // A resumed program has a sealed catalog from its original turn.
     if (owner === 'program' && catalog.priorPrograms.has(parent)) return parents.has(parent);
+    let candidate = { type: family, name, namespace };
     if (catalog.closed || catalog.loaded.has(slot({ name, namespace }))) {
       const found = catalog.active.filter(t => t.type === family && t.name === name && t.namespace === namespace);
       if (found.length !== 1 || asynchronous !== found[0].async) return false;
@@ -3657,11 +3666,10 @@ function callSelection(catalog, choice) {
         return found[0].child && (!catalog.closed || (catalog.program && parents.has(parent)));
       }
       if (!found[0].direct) return false;
-      if (catalog.closed) return !selectors || selectors.some(choice => resolve(choice) === found[0]);
+      candidate = found[0];
     }
     return owner === 'program' || selectors == null || selectors.some(
-      ([type, target]) => family === type &&
-        (target === name || (namespace != null && target === namespace + '.' + name)));
+      choice => family === choice[0] && resolve(choice, candidate) === candidate);
   }
   return { permits, named, required };
 }
@@ -3688,6 +3696,7 @@ class Calls {
     this.suffix = suffix;
     this.single = single;
     this.required = required;
+    this.requiredAny = false;
     this.prewarm = prewarm;
     this.legacyFailure = false;
     this.rows = new Map();
@@ -3697,8 +3706,8 @@ class Calls {
     // Only narrow an omitted option. Never install tools from the response.
     const seen = policy.promptTools;
     if (!seen) return;
+    const choice = resource.tool_choice;
     if (policy.choice == null && Object.hasOwn(seen, 'tool_choice')) {
-      const choice = resource.tool_choice;
       if (choice == null) throw new ResponseStreamProtocolError('Missing resolved prompt tool choice', id);
       const { permits, named, required } = callSelection(this.catalog, choice);
       this.permits = permits;
@@ -3707,6 +3716,13 @@ class Calls {
       if (required) this.plain = false;
       if (choice === 'none') this.catalog.agentEnabled = false;
     }
+    if (choice === 'required' || (choice?.type === 'allowed_tools' && choice.mode === 'required')) {
+      this.requiredAny = true;
+      this.plain = false;
+    }
+    // The public cache options omit the template's prewarm flag.
+    if (policy.mayPrewarm && Array.isArray(resource.output) && !resource.output.length &&
+        resource.usage?.output_tokens === 0) this.prewarm = true;
     if (seen.parallel_tool_calls === false) {
       this.single = true;
       this.catalog.parallel = false;
@@ -4196,6 +4212,10 @@ class Calls {
     if (matched !== this.rows.size) throw new ResponseStreamProtocolError('Tool missing from terminal', id);
     if (this.required && !this.prewarm && !direct && !refused(resource.output)) {
       throw new ResponseStreamProtocolError('Required direct tool call missing', id);
+    }
+    if (this.requiredAny && !this.prewarm && !refused(resource.output) &&
+        !resource.output.some(item => dispatchTypes.includes(item?.type) && item.type !== 'mcp_list_tools')) {
+      throw new ResponseStreamProtocolError('Required prompt tool call missing', id);
     }
   }
 }

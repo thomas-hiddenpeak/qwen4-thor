@@ -474,6 +474,9 @@ A selector of `none` rules out a new direct call. A running program can
 still resume its own child. Do not grant permissions from returned tool
 definitions. For a fresh request without tools, a full stored snapshot
 must return `tools: []`. Never submit `tools: null`.
+An inherited required choice cannot be fulfilled by an ordinary text
+answer alone. An empty result with zero output tokens can be a template
+prewarm if the caller left the cache options unspecified.
 
 For a complete native stream, event numbers must be consecutive from zero
 even when the caller omits the cursor. Keep the same cursor on disconnect

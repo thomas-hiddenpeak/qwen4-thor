@@ -414,6 +414,7 @@ def _tool_settings(request, rid, *, stored=False):
     return dict(choice=_tool_digest(public, rid) if public is not None else None,
                 parallel=parallel, limit=limit, stored=stored, empty_catalog=empty_catalog,
                 prompt_tools={} if request.get('prompt') is not None else None,
+                may_prewarm='prompt_cache_options' not in request,
                 check_limit=defaults or 'max_tool_calls' in request)
 
 
@@ -4002,12 +4003,12 @@ class _Catalog:
         if (complete or directory is not None) and name not in (directory or {}):
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
         hint = directory.get(name) if directory is not None else None
+        selected = self.mcp_choices is None or any(
+            server == label and tool in (None, name) for server, tool in self.mcp_choices)
         if kind == 'mcp_approval_request' and self.approval_targets is not None:
             # The public approval has no caller. A parallel direct call
             # remains possible only if allowed by the original selector.
-            direct = ((not parents or self.parallel) and (not policy or policy.direct)
-                      and (self.mcp_choices is None or any(
-                          server == label and tool in (None, name) for server, tool in self.mcp_choices)))
+            direct = (not parents or self.parallel) and (not policy or policy.direct) and selected
             program = bool(parents) and (not policy or policy.programmatic)
             # Keep the proposal policy fixed, but use the final history
             # activations (including any later discovery) on continuation.
@@ -4015,6 +4016,10 @@ class _Catalog:
         if policy and not policy.allowed(name, hint):
             raise ResponseStreamProtocolError('MCP hint conflicts with request', rid)
         if not self.mcp_visible:
+            # A hidden turn cannot turn an explicitly direct-only target
+            # into a program child. Prior approval results returned above.
+            if not selected and policy and not policy.programmatic:
+                raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
             return
         # RunMcp may publish a direct proposal after a program starts waiting.
         direct_proposal = (self.parallel and kind == 'mcp_approval_request'
@@ -4025,8 +4030,7 @@ class _Catalog:
                     and policy.requires_approval(name, hint) and kind != 'mcp_approval_request')):
                 raise ResponseStreamProtocolError('MCP program call conflicts with request', rid)
             return
-        if ((policy and not policy.direct) or (self.mcp_choices is not None and not any(
-                server == label and tool in (None, name) for server, tool in self.mcp_choices))):
+        if (policy and not policy.direct) or not selected:
             raise ResponseStreamProtocolError('MCP selector conflicts with request', rid)
         if policy and hint is not None:
             required = policy.requires_approval(name, hint)
@@ -4287,9 +4291,13 @@ def _call_selection(catalog, choice):
             catalog.program = False
         catalog.blocked = not any(t == 'tool_search' for t, _ in selectors)
 
-    def resolve(family, target):
+    def resolve(family, target, candidate):
         # Native ToolSelection prefers global, then qualified, then unique bare names.
         members = [(n, ns) for t, n, ns, *_ in catalog.active if t == family]
+        # Hidden history can add the candidate, but cannot erase a visible
+        # global match or resolve an ambiguous unqualified name.
+        if not catalog.closed and candidate not in members:
+            members.append(candidate)
         for matches in ([(n, ns) for n, ns in members if ns is None and n == target],
                         [(n, ns) for n, ns in members if ns and ns + '.' + n == target],
                         [(n, ns) for n, ns in members if n == target]):
@@ -4314,12 +4322,8 @@ def _call_selection(catalog, choice):
                 return child and (not catalog.closed or (catalog.program and parent in parents))
             if not direct:
                 return False
-            if catalog.closed:
-                return selectors is None or any(
-                    t == family and resolve(t, target) == (family, name, space) for t, target in selectors)
         return owner == 'program' or selectors is None or any(
-            family == t and (target == name or (space and target == space + '.' + name))
-            for t, target in selectors)
+            t == family and resolve(t, target, (name, space)) == (family, name, space) for t, target in selectors)
     return permits, named, required
 
 
@@ -4352,6 +4356,7 @@ class _Calls:
         self.suffix = suffix
         self.single = single
         self.required = required
+        self.required_any = False
         self.prewarm = prewarm
         self.legacy_failure = False
         self.rows = {}
@@ -4363,8 +4368,8 @@ class _Calls:
         seen = policy['prompt_tools']
         if seen is None:
             return
+        choice = _field(resource, 'tool_choice')
         if policy['choice'] is None and 'tool_choice' in seen:
-            choice = _field(resource, 'tool_choice')
             if choice is None:
                 raise ResponseStreamProtocolError('Missing resolved prompt tool choice', rid)
             self.permits, named, self.required = _call_selection(self.catalog, choice)
@@ -4373,6 +4378,14 @@ class _Calls:
                 self.plain = False
             if choice == 'none':
                 self.catalog.agent_enabled = False
+        if choice == 'required' or (_field(choice, 'type') == 'allowed_tools'
+                                    and _field(choice, 'mode') == 'required'):
+            self.required_any = True
+            self.plain = False
+        # PublicPromptCacheOptions does not echo the template's prewarm flag.
+        if (policy['may_prewarm'] and _field(resource, 'output') == []
+                and _field(_field(resource, 'usage'), 'output_tokens') == 0):
+            self.prewarm = True
         if seen.get('parallel_tool_calls') is False:
             self.single = True
             self.catalog.parallel = False
@@ -4845,6 +4858,10 @@ class _Calls:
             raise ResponseStreamProtocolError('Tool missing from terminal', response_id)
         if self.required and not self.prewarm and not direct and not _refused(output):
             raise ResponseStreamProtocolError('Required direct tool call missing', response_id)
+        if (self.required_any and not self.prewarm and not _refused(output)
+                and not any(_field(item, 'type') in _DISPATCH_TYPES
+                            and _field(item, 'type') != 'mcp_list_tools' for item in output)):
+            raise ResponseStreamProtocolError('Required prompt tool call missing', response_id)
 
 
 def _schema_ref(root, ref):
