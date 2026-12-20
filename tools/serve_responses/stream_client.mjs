@@ -2530,10 +2530,13 @@ function snapshotItem(item, id, catalog, projection) {
   if (type === 'tool_search_output') {
     payload = toolRows(item.tools, id, true);
   } else {
-    if (!object(item.arguments)) {
+    try {
+      if (!Object.hasOwn(item, 'arguments') || (execution === 'server' && !object(item.arguments)) ||
+          !storedToolText(item.arguments)) throw new TypeError();
+      payload = structuredClone(item.arguments);
+    } catch {
       throw new ResponseStreamProtocolError('Invalid tool search arguments', id);
     }
-    payload = structuredClone(item.arguments);
   }
   return { type, id: item.id, execution, call, status, payload };
 }
@@ -2782,7 +2785,10 @@ class Catalog {
         declared.add(tool.type);
         this.actions.set(tool.type, [...owners]);
       }
-      if (tool?.type === 'tool_search') this.execution = tool.execution ?? 'server';
+      if (tool?.type === 'tool_search') {
+        this.execution = tool.execution ?? 'server';
+        if (this.execution === 'client') this.searchSchema = structuredClone(tool.parameters ?? { type: 'object' });
+      }
       if (tool?.type === 'programmatic_tool_calling') this.program = tool.enabled !== false;
       if (tool?.type !== 'namespace' && !directTools.includes(tool?.type)) this.directOnly = false;
     }
@@ -2960,15 +2966,21 @@ class Catalog {
     }
     if (type === 'tool_search_call') {
       // Cancel can preserve the unopened argument object.
-      if (openCancel && status === 'in_progress' && !Object.keys(payload).length) return;
-      if (status === 'incomplete' && (execution !== 'server' || !Object.keys(payload).length)) return;
+      if (openCancel && status === 'in_progress' && keys(payload, [])) return;
+      if (status === 'incomplete' && keys(payload, [])) return;
       if (status !== 'completed' && status !== 'incomplete') {
         throw new ResponseStreamProtocolError('Invalid completed search call', id);
       }
+      if (this.execution === 'client') {
+        const value = receiptJson(JSON.stringify(payload), id, 'tool search arguments', () => true);
+        checkSchemaValue(value, this.searchSchema, id, 'Search arguments differ from declaration');
+      }
       if (execution === 'server') {
         const { paths } = payload;
+        // The schema counts characters. Only execution also checks the byte limit.
+        const limit = status === 'completed' ? 256 : 4 * 256;
         if (Object.keys(payload).length !== 1 || !Array.isArray(paths) || !paths.length || paths.length > 16 ||
-            paths.some(p => !shortText(p, 256))) {
+            paths.some(p => !shortText(p, limit) || [...p].length > 256)) {
           throw new ResponseStreamProtocolError('Invalid server search paths', id);
         }
         if (status === 'completed') this.pending.push(paths);
@@ -3443,7 +3455,7 @@ class Calls {
             start = { ...snapshot, status: 'in_progress', payload: [identity, data] };
           }
           const openFailure = resource.status === 'failed' && item.type === 'tool_search_call' &&
-            snapshot.status === 'incomplete';
+            snapshot.status === 'incomplete' && keys(snapshot.payload, []);
           if (!row.snapshot || (row.start && !isDeepStrictEqual(row.start, start)) ||
               (row.done && !isDeepStrictEqual(row.done, snapshot)) ||
               (!row.start && !this.suffix) || (!row.done && !stored && !openFailure)) {
@@ -5312,7 +5324,7 @@ function storedToolText(value) {
     // Unlike Array.every, iteration also visits holes in caller-built arrays.
     for (const part of value) if (!storedToolText(part)) return false;
   }
-  return value !== undefined;
+  return value === null || typeof value === 'boolean' || Array.isArray(value);
 }
 
 function writeOriginalTools(append, items, originals, includes) {

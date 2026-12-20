@@ -107,4 +107,28 @@ def fixtures():
         add('unexecuted', events[:3])
         if status == 'failed':
             add('unexecuted', [*events[:3], dict(events[-1], sequence_number=3)])
+            resource['output'][0]['arguments'] = {'paths': ['wrong']}
+            add('unpublished', [*events[:3], dict(events[-1], sequence_number=3)], conflict=True)
+        for family, payload in [('array', [7]), ('string', 'find'), ('null', None), ('boolean', True),
+                                ('integer', 42), ('missing', None), ('default', []), ('wrong', [False])]:
+            body, resource, _ = interrupted('json')
+            search = dict(type='tool_search', execution='client')
+            if family in ('array', 'wrong'):
+                search['parameters'] = dict(type='array', items=dict(type='integer'))
+            elif family != 'default':
+                search['parameters'] = dict(type='null' if family == 'missing' else family)
+            resource['tools'] = body['tools'] = [search]
+            call = dict(resource['output'][0], execution='client', call_id='client', arguments=payload)
+            if family == 'missing':
+                del call['arguments']
+            resource['output'] = [call]
+            add('client-' + family, conflict=family in ('missing', 'default', 'wrong'))
+        for n in (86, 256, 257):
+            body, resource, _ = interrupted('json')
+            resource['parallel_tool_calls'] = body['parallel_tool_calls'] = True
+            resource['max_tool_calls'] = body['max_tool_calls'] = 1
+            first = resource['output'][0]
+            resource['output'].insert(1, dict(first, id='ts_2', status='incomplete',
+                                               arguments={'paths': ['书' * n]}))
+            add('skipped-' + str(n), conflict=n > 256)
     return cases

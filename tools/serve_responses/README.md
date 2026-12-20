@@ -408,6 +408,9 @@ in order. The readers compare visible declarations and both item events
 when present. A skipped search or one awaiting client input may have no
 server result. A previous response ID alone cannot prove a hidden schema.
 Keep the last verified cursor on a conflict and do not reissue the search.
+Client search arguments default to an object. A declared schema can also
+allow an array, a scalar or explicit null. Preserve the original JSON for
+numeric precision and validate it against the full schema before dispatch.
 
 The [standalone readers](../../docs/evidence/serve-reader-formats-20261216/README.md) check
 `date`, `time`, `date-time`, `duration`, `uuid`, `ipv4`, `ipv6`, `email` and

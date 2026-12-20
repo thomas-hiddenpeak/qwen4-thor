@@ -2,7 +2,7 @@
 
 [#955](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/955) · L1 · [读取和恢复](../../SDK_METHOD_COMPATIBILITY.md#托管检索或执行已返回后发生中断)
 
-独立客户端 `3d69dead6a88cfd1dfa4a5782987f4f42c33d78aadf0786e5f130073fbb7c33a`。回退到
+独立客户端 `ce0b23fbcf3ace03538a44409c5b592eed7e5739dca56e0511e529a472132334`。回退到
 [`abf5ea204622a2b14705394a49051d7e8b34c01997d2088c2478aff157c50bc9`](../serve-appended-actions-20261220/README.md) 时，
 应用须自行比对中断前已见的搜索、结果及原始声明。两包各八个文件，
 [回读](readback.json)仅 Python 和 Node 的 Responses 读取器有变化，无需切换 rev794。
@@ -18,6 +18,12 @@
 结束帧。旧日志若只有序号 0 的失败资源，仍核对资源内部配对。对只有上一轮 ID 的历史不推断不可见的工具声明。
 未成功的响应不产出可执行的客户端调用。发生冲突时游标不越过尚未核验的输出。
 
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/956#pullrequestreview-6427234089)
+发现客户端非对象参数和预算跳过的多字节路径被误拒，另有缺失结束帧的非空参数被误收。
+新增 340 组对照。按[原生声明](../../../src/server/responses_tool_search.cpp)区分客户端 JSON 根类型，
+只对已执行的服务器路径追加字节上限。完整失败流缺少结束帧时只接受原始空参数。
+成功终态和非基本多文种平面的字符另以两端单元检查。
+
 ## 对照和复核
 
 [场景](cases.py)复用 [Thor 工具发现](../serve-tool-discovery-business-20261113/business.tar.gz)
@@ -26,13 +32,13 @@
 未重跑模型，未连接服务或执行工具。无新增实机故障或模型质量结论。
 
 Python 2.8.1、2.33.0、3.42.1、3.55.1 的同步和异步入口以及 Node 6.34.0、7.47.0
-各跑 126 例。两包 1,260 组配对中新增拒绝 590 组冲突。510 组合法记录继续可读，160 组仍被拒绝。
+各跑 160 例。两包 1,600 组配对中新增拒绝 720 组冲突。720 组合法记录继续可读，160 组仍被拒绝。
 
 | 路径 | 配对 | 纠正误收 |
 |---|---:|---:|
-| 按 ID 读取 | 540 | 330 |
+| 按 ID 读取 | 870 | 450 |
 | 流中断后按同一 ID 查回 | 510 | 180 |
-| 从头读取 SSE | 110 | 40 |
+| 从头读取 SSE | 120 | 50 |
 | beta 从序号 5 之后续读 | 100 | 40 |
 
 在仓库根目录运行 `python3 -IB docs/evidence/serve-discovery-interruptions-20261220/verify.py` 复核

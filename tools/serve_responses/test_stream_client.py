@@ -3193,6 +3193,29 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read([client, dict(client, id='second')], config)
 
+    def test_discovery_allows_declared_client_roots_and_skipped_unicode_paths(self):
+        client = dict(self.call, execution='client', call_id='client')
+        def read(call, schema):
+            resource = dict(self.response, output=[call])
+            request = dict(self.request, tools=[dict(type='tool_search', execution='client', parameters=schema)])
+            self.assertIs(read_response_resource(resource, request=request), resource)
+        read(dict(client, arguments=[7]), dict(type='array', items=dict(type='integer')))
+        read(dict(client, arguments=None), dict(type='null'))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(client, arguments=[False]), dict(type='array', items=dict(type='integer')))
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(client, arguments=None), None)
+        request = dict(self.request, max_tool_calls=1, parallel_tool_calls=True)
+        skipped = dict(self.call, id='second', status='incomplete', arguments={'paths': ['𠮷' * 256]})
+        resource = dict(self.response, output=[self.call, skipped, self.result])
+        self.assertIs(read_response_resource(resource, request=request), resource)
+        skipped['arguments']['paths'][0] += 'x'
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=request)
+        resource['output'] = [dict(self.call, arguments={'paths': ['书' * 86]}), dict(self.result, tools=[])]
+        with self.assertRaises(ResponseStreamProtocolError):
+            read_response_resource(resource, request=request)
+
     def test_discovery_in_legacy_failure_snapshot(self):
         failed = dict(self.response, status='failed', output=[self.call, self.result],
                       error=dict(code='server_error', message='stopped'))

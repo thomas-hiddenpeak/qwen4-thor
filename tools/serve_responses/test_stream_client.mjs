@@ -3324,6 +3324,27 @@ test('interruption preserves the server discovery checkpoint', () => {
   assert.throws(() => read([client, { ...client, id: 'second' }], config), ResponseStreamProtocolError);
 });
 
+test('discovery allows declared client roots and skipped Unicode paths', () => {
+  const { request, call, result, response } = discoveryFixture();
+  const read = (args, parameters) => {
+    const resource = { ...response, output: [{ ...call, execution: 'client', call_id: 'client', arguments: args }] };
+    const tools = [{ type: 'tool_search', execution: 'client', parameters }];
+    assert.equal(readResponseResource(resource, { request: { ...request, tools } }), resource);
+  };
+  read([7], { type: 'array', items: { type: 'integer' } });
+  read(null, { type: 'null' });
+  assert.throws(() => read([false], { type: 'array', items: { type: 'integer' } }), ResponseStreamProtocolError);
+  assert.throws(() => read(null, null), ResponseStreamProtocolError);
+  const options = { request: { ...request, max_tool_calls: 1, parallel_tool_calls: true } };
+  const skipped = { ...call, id: 'second', status: 'incomplete', arguments: { paths: ['𠮷'.repeat(256)] } };
+  const resource = { ...response, output: [call, skipped, result] };
+  assert.equal(readResponseResource(resource, options), resource);
+  skipped.arguments.paths[0] += 'x';
+  assert.throws(() => readResponseResource(resource, options), ResponseStreamProtocolError);
+  resource.output = [{ ...call, arguments: { paths: ['书'.repeat(86)] } }, { ...result, tools: [] }];
+  assert.throws(() => readResponseResource(resource, options), ResponseStreamProtocolError);
+});
+
 test('discovery in legacy failure snapshot', async () => {
   const { request, call, result, response } = discoveryFixture();
   const failed = { ...response, status: 'failed', output: [call, result],

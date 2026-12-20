@@ -44,7 +44,7 @@ def verify(results):
     assert {p for p, digest in proof['files'].items() if prior['files'][p] != digest} == set(proof['changed']) == {
         'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs'}
     cases = fixtures()
-    assert len(cases) == 126 and sum(c['old'] != c['new'] for c in cases.values()) == 59
+    assert len(cases) == 160 and sum(c['old'] != c['new'] for c in cases.values()) == 72
     assert sum(c['beta'] for c in cases.values()) == 10
     assert set(results) == {'old', 'new'}
     for version, clients in results.items():
@@ -63,7 +63,7 @@ def verify(results):
                     reads = [True, False] if path == 'lookup' else [path != 'get']
                     expected = [reads, state, terminal, c['last'] if terminal else position]
                     assert row == expected, (version, tag, mode, key, row, expected)
-    print('1260 pairs, 590 corrected, 670 preserved, 100 beta, 510 same-ID lookups per reader')
+    print('1600 pairs, 720 corrected, 880 preserved, 100 beta, 510 same-ID lookups per reader')
 
 
 if __name__ == '__main__':

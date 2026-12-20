@@ -2837,11 +2837,19 @@ def _snapshot_item(item, response_id, catalog=None, projection=None):
     if kind == 'tool_search_output':
         payload = _tool_rows(_field(item, 'tools'), response_id, discovered=True)
     else:
-        args = _field(item, 'arguments')
+        # Older SDKs keep the field only in model_extra. An explicit null
+        # can satisfy a client declaration, but a missing field cannot.
+        extra = None if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
+        if isinstance(extra, Mapping) and 'arguments' in extra:
+            args = extra['arguments']
+        elif _progress_has(item, 'arguments'):
+            args = _field(item, 'arguments')
+        else:
+            raise ResponseStreamProtocolError('Missing tool search arguments', response_id)
         try:
-            if not isinstance(args, Mapping):
+            if execution == 'server' and not isinstance(args, Mapping):
                 raise ValueError
-            payload = json.dumps(dict(args), allow_nan=False, sort_keys=True,
+            payload = json.dumps(dict(args) if isinstance(args, Mapping) else args, allow_nan=False, sort_keys=True,
                                  separators=(',', ':'), ensure_ascii=False)
             payload.encode()
         except (TypeError, ValueError, RecursionError):
@@ -3131,6 +3139,9 @@ class _Catalog:
                 self.actions[kind] = tuple(owners)
             if kind == 'tool_search':
                 self.execution = _field(tool, 'execution') or 'server'
+                if self.execution == 'client':
+                    schema = _field(tool, 'parameters')
+                    self.search_schema = {'type': 'object'} if schema is None else deepcopy(schema)
             if kind == 'programmatic_tool_calling':
                 self.program = _field(tool, 'enabled') is not False
             if kind != 'namespace' and kind not in _DIRECT_TOOLS:
@@ -3314,15 +3325,20 @@ class _Catalog:
             # or executed call cannot use this state.
             if open_cancel and status == 'in_progress' and payload == '{}':
                 return
-            if status == 'incomplete' and (execution != 'server' or payload == '{}'):
+            if status == 'incomplete' and payload == '{}':
                 return
             if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid completed search call', rid)
+            if self.execution == 'client':
+                value = _receipt_json(payload, rid, 'tool search arguments', object)
+                _check_schema_value(value, self.search_schema, rid, 'Search arguments differ from declaration')
             if execution == 'server':
                 args = json.loads(payload)
                 paths = args.get('paths')
+                # The schema counts characters. Only execution also checks the byte limit.
+                limit = 256 if status == 'completed' else 4 * 256
                 if (set(args) != {'paths'} or not isinstance(paths, list) or not 1 <= len(paths) <= 16
-                        or any(not _short_text(p, 256) for p in paths)):
+                        or any(not _short_text(p, limit) or len(p) > 256 for p in paths)):
                     raise ResponseStreamProtocolError('Invalid server search paths', rid)
                 if status == 'completed':
                     self.pending.append(paths)
@@ -3796,7 +3812,7 @@ class _Calls:
                             data = row['start'][5][1]  # Resumed calls can start with complete arguments.
                         start = snapshot[:4] + ('in_progress', (identity, data))
                     open_failure = (state == 'failed' and kind == 'tool_search_call'
-                                    and snapshot[4] == 'incomplete')
+                                    and snapshot[4:] == ('incomplete', '{}'))
                     if (not row.get('snapshot') or row.get('start', start) != start
                             or row.get('done', snapshot) != snapshot or ('start' not in row and not self.suffix)
                             or ('done' not in row and not stored and not open_failure)):
