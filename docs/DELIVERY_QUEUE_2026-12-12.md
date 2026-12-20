@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 取消确认丢失后核对当前对象 | A08、A09、A12。对照单次发送清单，核对 Batch、Evals、Threads、向量库文件批次的读取目标、状态、父 ID 和请求次数。复用实机记录，不再次取消。保留原单次发送工具 | L1 约 1 至 2 小时。若改变持久状态或实际取消走 L2，单组半天至一天 |
+| beta 删除和向量搜索后只读核对 | A07、A08、A11、A12。复用已有记录，确认查询保留 beta 和上级 ID，区分可见性、活动时间与操作成功。按原指南回退，不重发写请求 | L1 约 1 至 2 小时。需改持久状态时另走 L2，单组半天至一天 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -65,7 +65,11 @@
 
 ## 已核验的源码与独立客户端
 
-**断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+**断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+
+其中四个取消方法另有[取消后单次状态读取](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)，
+按[24 个组合](evidence/serve-cancellation-readback-20261220/checks.csv)复用原生资源、模拟确认丢失，不能由当前状态推断操作归属。
+单次写入助手随源码交付，回退到 `7c1f4052f` 时需手动查状态并避开会在 401 后重发的工作负载身份模式。
 
 **当前独立客户端**　[新包](evidence/serve-appended-discovery-20261220/README.md) `c4c7f2924e38` 支持 15 类会话原件。
 回退包 [`ce0b23fbcf3a`](evidence/serve-discovery-interruptions-20261220/README.md) 只接受原 12 类，需另行核对工具搜索和补充声明的追加回执。

@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#957 会话追加](evidence/serve-appended-discovery-20261220/README.md)已在独立包通过 L1，支持 15 类原件，损坏的本地记录在发送前拒绝。接着核对取消确认丢失后的单次读取。
+* [#959 取消后单次查询](evidence/serve-cancellation-readback-20261220/README.md)已在写入助手源码通过 L1，覆盖四类任务，拦截 401 重发并拒绝重复字段。接着核对独立客户端的重发边界、beta 删除与向量搜索。
 * [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 已将 18 条待发行记录纳入[随包核对](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)，仍须按部署场景验包。
 * rev794 的写请求同时关闭自动重试和 HTTP 跳转，见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)。
 * [独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)与设备内置文件有版本差异。两轮项目查询的 [beta 示例](evidence/serve-project-beta-20261220/README.md)需要同版源码。最新[语音历史引用](evidence/serve-audio-refusal-citations-20261220/README.md)修复尚未随设备包交付。

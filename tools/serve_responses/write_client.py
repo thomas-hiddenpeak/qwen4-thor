@@ -1,4 +1,6 @@
 """Make one SDK write without following redirects or retrying a lost response."""
+from functools import partial
+import json
 import re
 from threading import Lock
 from typing import TypeVar
@@ -18,13 +20,7 @@ def _beta_write(method, path, params):
         path)
 
 
-def single_write_client(client: _Client) -> _Client:
-    """Return a disposable OpenAI or AsyncOpenAI view for one write.
-
-    Call a single generated method or a relative SDK POST/PUT/PATCH/DELETE.
-    Use the original client for reads and closing the shared HTTP transport.
-    A transport error leaves the outcome unknown. Reconcile before resubmitting.
-    """
+def _single_request_client(client):
     # Keep this helper usable on its own, including with older reader packages.
     scoped = client.with_options(max_retries=0)
     request = getattr(scoped, 'request', None)
@@ -33,7 +29,26 @@ def single_write_client(client: _Client) -> _Client:
     base = str(getattr(scoped, 'base_url', ''))
     if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
             or getattr(getattr(scoped, '_client', None), 'params', None)):
-        raise ValueError('Unexpected SDK query on write')
+        raise ValueError('Unexpected SDK query')
+    # The supported SDKs budget a workload-identity 401 replay separately
+    # from max_retries. Exhaust only that replay on this disposable copy.
+    if getattr(scoped, '_workload_identity_auth', None) is not None:
+        send = getattr(scoped, '_send_with_auth_retry', None)
+        if not callable(send):
+            raise ValueError('Cannot disable SDK authentication replay')
+        scoped._send_with_auth_retry = partial(send, retried=True)
+    return scoped
+
+
+def single_write_client(client: _Client) -> _Client:
+    """Return a disposable OpenAI or AsyncOpenAI view for one write.
+
+    Call a single generated method or a relative SDK POST/PUT/PATCH/DELETE.
+    Use the original client for reads and closing the shared HTTP transport.
+    A transport error leaves the outcome unknown. Reconcile before resubmitting.
+    """
+    scoped = _single_request_client(client)
+    request = scoped.request
     # A failed attempt also consumes this view. Guard concurrent use before
     # returning an async coroutine or entering a synchronous transport.
     used = Lock()
@@ -219,3 +234,92 @@ async def recover_batch_write_async(client, request: dict, *, key: str, capabili
     options = _batch_lookup(request, key, capabilities)
     result = await single_write_client(client).post('/batches', **options)
     return _batch_receipt(result, options['body'])
+
+
+# The original cancellation target selects one resource, never a list or a
+# second cancellation. The GET establishes only its current visible state.
+_CANCEL_TARGETS = (
+    (r'/v1/batches/(batch_[A-Za-z0-9_-]{1,122})/cancel',
+     ('batch',), None, 'cancelled',
+     ('validating', 'in_progress', 'finalizing', 'cancelling'), ('completed', 'failed', 'expired')),
+    (r'/v1/evals/(eval_[A-Za-z0-9_-]{1,123})/runs/(evalrun_[A-Za-z0-9_-]{1,120})/cancel',
+     ('eval.run',), 'eval_id', 'canceled', ('queued', 'in_progress'), ('completed', 'failed')),
+    (r'/v1/threads/(thread_[A-Za-z0-9_-]{1,121})/runs/(run_[A-Za-z0-9_-]{1,124})/cancel',
+     ('thread.run',), 'thread_id', 'cancelled',
+     ('queued', 'in_progress', 'requires_action', 'cancelling'), ('completed', 'failed', 'expired', 'incomplete')),
+    (r'/v1/vector_stores/(vs_[A-Za-z0-9_-]{1,125})/file_batches/(vsfb_[A-Za-z0-9_-]{1,123})/cancel',
+     ('vector_store.files_batch', 'vector_store.file_batch'), 'vector_store_id', 'cancelled',
+     ('in_progress',), ('completed', 'failed')),
+)
+
+
+def _read_once(client, path, headers):
+    # Inspect the wire response before SDK parsing discards duplicate names.
+    options = dict(headers={**headers, 'X-Stainless-Raw-Response': 'true'},
+                   max_retries=0, follow_redirects=False)
+    return _single_request_client(client).get(path, cast_to=object, options=options)
+
+
+def _read_object(result):
+    wire = result.http_response
+    media = wire.headers.get('content-type', '')
+    if (wire.status_code != 200 or 'content-range' in wire.headers or ',' in media
+            or media.partition(';')[0].strip().lower() != 'application/json'):
+        raise ValueError('Unexpected status response')
+
+    def unique(pairs):
+        value = dict(pairs)
+        if len(value) != len(pairs):
+            raise ValueError('Duplicate status response field')
+        return value
+
+    def invalid(_):
+        raise ValueError('Invalid JSON number')
+
+    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+    if not isinstance(body, dict):
+        raise ValueError('Expected status response object')
+    return body
+
+
+def _cancellation_read(client, target):
+    for pattern, kinds, parent, cancelled, pending, other in _CANCEL_TARGETS:
+        match = re.fullmatch(pattern, target) if isinstance(target, str) else None
+        if match:
+            break
+    else:
+        raise ValueError('Expected the original /v1 cancellation target')
+    headers = {'OpenAI-Beta': 'assistants=v2'} if parent in ('thread_id', 'vector_store_id') else {}
+    path = target[3:-len('/cancel')]
+    result = _read_once(client, path, headers)
+    return result, (match.groups(), kinds, parent, cancelled, pending, other)
+
+
+def _cancellation_status(result, policy):
+    resource = _read_object(result)
+    ids, kinds, parent, cancelled, pending, other = policy
+    if (resource.get('object') not in kinds
+            or resource.get('id') != ids[-1] or (parent and resource.get(parent) != ids[0])):
+        raise ValueError('Unexpected cancellation lookup resource')
+    status = resource.get('status')
+    if status == cancelled:
+        state = 'cancelled'
+    elif status in pending:
+        state = 'pending'
+    elif status in other:
+        state = 'other_terminal'
+    else:
+        raise ValueError('Unexpected cancellation lookup status')
+    return dict(id=ids[-1], object=resource['object'], status=status, state=state)
+
+
+def read_cancellation_status(client, target: str) -> dict:
+    """Read a known job once after losing a cancel reply. Pass the original /v1/.../cancel path."""
+    resource, policy = _cancellation_read(client, target)
+    return _cancellation_status(resource, policy)
+
+
+async def read_cancellation_status_async(client, target: str) -> dict:
+    """Async variant. Errors, including a 404, leave the outcome unknown."""
+    resource, policy = _cancellation_read(client, target)
+    return _cancellation_status(await resource, policy)

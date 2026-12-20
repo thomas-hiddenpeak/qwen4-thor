@@ -130,6 +130,50 @@ if (current.id !== uploadId || current.status !== "cancelled" || current.file !=
 没有为 `complete` 或 `cancel` 增加回执。混用旧包、回退或能力不明时停用此查询。
 离线工具随仓库交付，停用时仍可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。独立客户端包不含该工具，也不会改变服务端能力。
 
+### 取消后读取一次当前状态
+
+仅适用于 Batch、Evals 运行、Threads 运行和向量库文件批次。取消确认丢失后，用原租户的
+普通 SDK 客户端和应用事先保存的完整取消路径，显式读取一次。不要从未核验的错误回包构造路径。
+使用同一版[写入助手源码](evidence/serve-cancellation-readback-20261220/helpers.json)，
+无需更换服务。八文件客户端包不包含这三个文件。
+
+```python
+from tools.serve_responses.write_client import read_cancellation_status
+
+target = f"/v1/batches/{batch_id}/cancel"
+current = read_cancellation_status(client, target)
+print(current["status"], current["state"])
+```
+
+异步 Python 使用 `await read_cancellation_status_async(client, target)`。
+
+```js
+import { readCancellationStatus } from './tools/serve_responses/write_client.mjs'
+
+const target = `/v1/threads/${threadId}/runs/${runId}/cancel`
+const current = await readCancellationStatus(client, target)
+console.log(current.status, current.state)
+```
+
+另两种路径为 `/v1/evals/{eval_id}/runs/{run_id}/cancel` 和
+`/v1/vector_stores/{vector_store_id}/file_batches/{batch_id}/cancel`。传入实际 ID。助手只向去掉
+`/cancel` 的目标发 GET，禁用本次重试和跳转。Threads 和向量库文件批次使用 `assistants=v2`。
+核对 `object`、ID、适用的父 ID 与状态后，返回 `id`、`object`、`status` 和 `state`。
+
+| state | 应用处理 |
+|---|---|
+| `cancelled` | 当前已取消。原生 `status` 在 Evals 为 `canceled`，其余为 `cancelled` |
+| `pending` | 还没有终态。保留当前任务和原始状态，包含等待工具回填或正在取消 |
+| `other_terminal` | 已以其他结果结束。按原 ID 读取并处理结果，保留可能存在的部分产物 |
+
+查询要求 HTTP 200、JSON 类型、无分段标记和重复字段。使用本版单次写入助手和状态查询时，
+六版 SDK 中支持工作负载身份的版本也会交还首次 401，不在认证刷新后重发业务请求。
+此约束使用 SDK 内部接口，升级 SDK 后需复核。原 SDK 客户端的重试配置保持不变。
+抛出错误时仍无法确认，含 404。不要据此重发取消。当前状态不能证明哪一次操作生效，
+也不校验输出文件或费用。回退时按[原指南](#单次发送后如何核实结果)手动核对。
+[六版 SDK 回放](evidence/serve-cancellation-readback-20261220/README.md)按[24 个方法和版本组合](evidence/serve-cancellation-readback-20261220/checks.csv)
+补充已有发送观测。Responses 后台任务和 Upload 分别使用各自的恢复流程。
+
 ### Responses 的 beta 恢复与断点续读
 
 [实机短验](evidence/serve-beta-live-20261219/README.md)覆盖 OpenAI Python SDK 3.55.1 同步客户端、

@@ -45,6 +45,12 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 其他错误时直接抛出。不会自动从头读取失效游标。Node 可传 `signal` 取消。
 遍历会保留已见 ID，不能保证跨请求快照。旧包 rev794 未提供此错误码。
 
+### 取消确认丢失后的任务查询
+
+Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态查询](SDK_METHOD_COMPATIBILITY.md#取消后读取一次当前状态)。
+按原目标核对父对象与任务，区分取消、等待和其他终态。查不到时保持未知，避免重复取消。
+[六版 SDK 的组合检查](evidence/serve-cancellation-readback-20261220/README.md)复用原生记录。
+
 ### 取消后台任务时内存不足
 
 独立包 `c8692a12ecbe` 在后台流结束后[核对已收片段与查询结果](evidence/serve-cancelled-stream-binding-20261217/README.md)。取消时可保留部分文本和工具参数，调用选择器不分派工具。应用须传入原请求并使用原租户。没有收齐流式事件时，查询仅核对实际观察到的片段。

@@ -1,10 +1,12 @@
 """Local contract for direct OpenAI and AsyncOpenAI writes."""
 from concurrent.futures import ThreadPoolExecutor
+import json
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock
 
 from tools.serve_responses.write_client import (
+    read_cancellation_status, read_cancellation_status_async,
     recover_batch_write, recover_batch_write_async, single_write_client,
 )
 
@@ -16,6 +18,69 @@ def options(method='post', path='/containers'):
 def client(**extra):
     copy = SimpleNamespace(request=Mock(return_value='answer'), **extra)
     return SimpleNamespace(with_options=Mock(return_value=copy), max_retries=3), copy.request
+
+
+def response(value):
+    return SimpleNamespace(http_response=SimpleNamespace(
+        status_code=200, headers={'content-type': 'application/json'}, content=json.dumps(value).encode()))
+
+
+class CancellationRead(unittest.IsolatedAsyncioTestCase):
+    def test_exact_target_and_status_spelling(self):
+        for path, kind, fields, identifier, state in (
+            ('batches/batch_x', 'batch', {}, 'batch_x', 'cancelling'),
+            ('threads/thread_a/runs/run_a', 'thread.run', {'thread_id': 'thread_a'}, 'run_a', 'requires_action'),
+            ('evals/eval_a/runs/evalrun_x', 'eval.run', {'eval_id': 'eval_a'}, 'evalrun_x', 'queued'),
+            *(('vector_stores/vs_a/file_batches/vsfb_x', name, {'vector_store_id': 'vs_a'}, 'vsfb_x', 'in_progress')
+              for name in ('vector_store.file_batch', 'vector_store.files_batch'))):
+            target = '/v1/' + path + '/cancel'
+            cancelled = 'canceled' if kind == 'eval.run' else 'cancelled'
+            row = dict(id=identifier, object=kind, **fields)
+            headers = {'OpenAI-Beta': 'assistants=v2'} if kind.startswith(('thread.', 'vector_store.')) else {}
+            headers['X-Stainless-Raw-Response'] = 'true'
+            for status, group in ((state, 'pending'), (cancelled, 'cancelled'), ('completed', 'other_terminal')):
+                get = Mock(return_value=response(dict(row, status=status)))
+                source, _ = client(get=get)
+                self.assertEqual(read_cancellation_status(source, target),
+                                 dict(id=identifier, object=kind, status=status, state=group))
+                get.assert_called_once_with('/' + path, cast_to=object,
+                                            options=dict(headers=headers, max_retries=0, follow_redirects=False))
+                source.with_options.assert_called_once_with(max_retries=0)
+            wrong = 'cancelled' if cancelled == 'canceled' else 'canceled'
+            for resource in [None, [], dict(row, status=wrong), dict(row, status=True),
+                             dict(row, status='completed', id='other'), dict(row, status=state, object='other'),
+                             *(dict(row, status=state, **{k: 'other'}) for k in fields)]:
+                get = Mock(return_value=response(resource))
+                with self.assertRaises(ValueError):
+                    read_cancellation_status(client(get=get)[0], target)
+                get.assert_called_once()
+
+    async def test_invalid_target_and_extra_query_prevent_read(self):
+        get = AsyncMock()
+        source, _ = client(get=get)
+        for target in (None, '/v1/batches/batch_x', '/v1/batches/batch_x/cancel?beta=true',
+                       '/v1/batches/batch_x/cancel\n', '/v1/threads/thread_a/runs/run_%2F/cancel',
+                       '/v1/evals/eval_x/runs/run_x/cancel', '/v1/uploads/upload_x/cancel',
+                       '/v1/batches/batch_' + 'a' * 123 + '/cancel', 'https://example.invalid/v1/batches/batch_x/cancel'):
+            with self.assertRaises(ValueError):
+                await read_cancellation_status_async(source, target)
+        source.with_options.assert_not_called()
+        with self.assertRaises(ValueError):
+            await read_cancellation_status_async(client(get=get, default_query={'x': 1})[0],
+                                                 '/v1/batches/batch_x/cancel')
+        get.assert_not_called()
+
+    async def test_does_not_poll_or_retry(self):
+        failure = TimeoutError('unknown')
+        get = AsyncMock(side_effect=[response(dict(id='batch_x', object='batch', status='finalizing')), failure])
+        source, _ = client(get=get)
+        target = '/v1/batches/batch_x/cancel'
+        self.assertEqual((await read_cancellation_status_async(source, target))['state'], 'pending')
+        get.assert_awaited_once()
+        with self.assertRaises(TimeoutError) as exc:
+            await read_cancellation_status_async(source, target)
+        self.assertIs(exc.exception, failure)
+        self.assertEqual(get.await_count, 2)
 
 
 class SingleWrite(unittest.TestCase):
