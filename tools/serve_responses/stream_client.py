@@ -247,6 +247,54 @@ def _check_search_attributes(item, rid):
                     raise ResponseStreamProtocolError('Inexact file search attribute', rid)
 
 
+def _check_wire_settings(resource, rid):
+    # Check only Responses envelopes. Other recovery targets and arbitrary
+    # JSON in metadata, schemas and tool results have their own contracts.
+    if not isinstance(resource, dict) or not (
+            resource.get('object') == 'response' or ('status' in resource and 'output' in resource)):
+        return
+    invalid = ResponseStreamProtocolError('Invalid recovery response settings or usage', rid)
+
+    def count(row, name, lower=0, upper=2**53 - 1):
+        if not isinstance(row, dict) or name not in row:
+            return
+        value = row[name]
+        if type(value) not in (int, Decimal) or not lower <= value <= upper or int(value) != value:
+            raise invalid
+
+    def real(name, upper=None):
+        value = resource.get(name)
+        if value is None:
+            return
+        if type(value) not in (int, Decimal) or value < 0 or (upper is not None and value > upper):
+            raise invalid
+        number = float(value)
+        # OutputJson preserves the input token or prints a double using
+        # max_digits10. Permit that rendering as well as shortest form.
+        if (not math.isfinite(number) or
+                value not in (Decimal(str(number)), Decimal(format(number, '.17g')))):
+            raise invalid
+
+    for key in ('background', 'store'):
+        if key in resource and type(resource[key]) is not bool:
+            raise invalid
+    if resource.get('max_output_tokens') is not None:
+        count(resource, 'max_output_tokens', 1, 2**31 - 1)
+    if resource.get('top_logprobs') is not None:
+        count(resource, 'top_logprobs', 0, 20)
+    real('temperature', 2)
+    real('top_p', 1)
+    real('created_at')
+    real('completed_at')
+    usage = resource.get('usage')
+    if isinstance(usage, dict):
+        for key in ('input_tokens', 'output_tokens', 'total_tokens'):
+            count(usage, key)
+        for key in ('cached_tokens', 'cache_write_tokens'):
+            count(usage.get('input_tokens_details'), key)
+        count(usage.get('output_tokens_details'), 'reasoning_tokens')
+
+
 def _check_wire_declarations(resource, rid, item=None):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
@@ -297,6 +345,7 @@ def _check_wire_declarations(resource, rid, item=None):
 
     try:
         if isinstance(resource, dict):
+            _check_wire_settings(resource, rid)
             declarations(resource.get('tools'))
             flags(resource, 'parallel_tool_calls')
             limit = resource.get('max_tool_calls')
@@ -753,6 +802,12 @@ def _check_usage(resource, response_id):
     # Older SDK wire without cache controls reports only cached_tokens.
     if cache_options or _progress_has(details, 'cache_write_tokens'):
         written = _field(details, 'cache_write_tokens')
+        # Python SDK 2.x leaves this extension untyped. A wire integer
+        # such as 0.0 remains a float in model_extra. Never cast strings,
+        # booleans or fractions, or change the caller's resource.
+        if (type(written) is float and written.is_integer() and not isinstance(details, Mapping)
+                and 'cache_write_tokens' in (getattr(details, 'model_extra', None) or {})):
+            written = int(written)
         if not _valid_sequence(written) or written > inputs - cached:
             raise ResponseStreamProtocolError('Invalid response cache writes', response_id)
 

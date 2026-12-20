@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) 时，查回前由应用核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`a2a20fc08f50`](evidence/serve-tool-followup-recovery-20261221/README.md) 时，先按原始 JSON 和 SSE 核对生成设置、时间戳、操作标志与用量。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`cb5610aa5553`](evidence/serve-tool-wire-decimal-20261221/README.md) | 查回前核对原回填路径、父对象、调用与每项结果，保留实际写入顺序。 |
 | [`1dde966fa986`](evidence/serve-tool-result-builder-20261221/README.md) | 核对原始 JSON 和 SSE 中声明及发现参数的精确数值。 |
 | [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) | 按原调用 ID、调用方和声明手工核对结果并组装。 |
 | [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) | 检查 Responses 结束标记后的原始字节及传输结果。 |
@@ -194,6 +195,17 @@ Python 可保留纯整数 `9007199254740993`，Node 无法无损读回该值。
 所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
 `confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。
 无法确认原声明、程序归属或终态时停止组装，保留原记录。托管工具不应再执行。细节见[交接说明](../tools/serve_responses/README.md#build-tool-outputs)。
+
+### 恢复时核对用量和设置
+
+用[当前独立包](evidence/serve-response-envelope-values-20261221/README.md)按键查回、按 ID 读取、
+接收取消结果或断点续读时，普通和 beta 的恢复入口都在官方 SDK 转换前检查原始回包。
+`background`、`store` 须用布尔值。用量明细、生成上限和返回概率数要符合各自整数范围。
+`32.0` 与 `32` 等值，字符串 `"32"` 或 `32.00000000000000001` 不能充当 32。
+Python 2.x 可能保留 `cache_write_tokens: 0.0`，应用可按零理解。助手不修改响应。
+
+温度、`top_p` 和时间戳可使用最短十进制或服务原生双精度表示。错误时不要据此确认用量、执行业务或覆盖游标。
+保留原请求和最近已确认的位置。自定义传输、预先解码对象和首次发送时没有原文的路径需另查原始数据。
 
 ### 工具回填丢失回执
 

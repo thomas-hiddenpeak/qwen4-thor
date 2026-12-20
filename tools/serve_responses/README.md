@@ -811,7 +811,7 @@ Partial calls in unsuccessful responses are for diagnostics.
 
 ### Build tool outputs
 
-Use [the standalone client](../../docs/evidence/serve-tool-followup-recovery-20261221/README.md)
+Use [the standalone client](../../docs/evidence/serve-response-envelope-values-20261221/README.md)
 with the original request, a completed resource, its saved ID and your local
 execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
 Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
@@ -851,6 +851,15 @@ can publish a replacement before a program from the same batch starts with
 the old declaration. If the output schema is ambiguous, reconcile the
 program's original contract separately. Managed results and settled program
 children cannot be answered again.
+
+For regular and beta recovery the official SDK readers also check the
+original operation flags, generation limits, timestamps and token counts.
+An integral decimal such as `32.0` is valid. A string or a fraction that
+rounds to 32 fails. Python SDK 2.x can expose zero cache writes as `0.0`
+in its extension fields. The reader leaves the resource unchanged.
+For sampling settings and timestamps it accepts shortest round-trip and
+native double representations. Keep the last confirmed cursor on error.
+See [wire checks](../../docs/SDK_METHOD_COMPATIBILITY.md#恢复时核对用量和设置).
 
 ### Reconcile a tool write
 

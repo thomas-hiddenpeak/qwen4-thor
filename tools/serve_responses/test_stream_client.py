@@ -2603,6 +2603,24 @@ class StructuredResponseTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(_write_value_matches(1, True))
         self.assertIs(read_response_terminal([end], request=self.request, cursor=cursor), resource)
 
+    def test_sse_response_settings_before_sdk_conversion(self):
+        def check(fields):
+            raw = 'data: {"sequence_number":1,"response":{"object":"response",' + fields + '}}'
+            _check_event_record(raw.encode(), 'resp_x')
+
+        for valid in ('"temperature":0.69999999999999996', '"max_output_tokens":32.0',
+                      '"top_p":1e0', '"completed_at":null', '"usage":{"input_tokens":8.5e1}',
+                      '"usage":{"input_tokens_details":{"cache_write_tokens":0.0}}',
+                      '"metadata":{"background":"1","usage":"42"}'):
+            check(valid)
+        for invalid in ('"temperature":1e-400', '"top_p":1.01', '"background":1', '"store":"true"',
+                        '"top_logprobs":false', '"max_output_tokens":0', '"created_at":-1',
+                        '"max_output_tokens":32.000000000000001', '"usage":{"total_tokens":1.2}',
+                        '"usage":{"output_tokens_details":{"reasoning_tokens":true}}',
+                        '"usage":{"input_tokens_details":{"cache_write_tokens":1e-400}}'):
+            with self.subTest(invalid=invalid), self.assertRaises(ResponseStreamProtocolError):
+                check(invalid)
+
     def test_sse_numeric_declarations_before_sdk_rounding(self):
         for part in [
             dict(response=dict(text=dict(format=dict(schema=dict(minimum='token'))))),

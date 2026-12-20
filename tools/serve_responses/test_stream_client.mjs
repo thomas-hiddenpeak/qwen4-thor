@@ -1393,6 +1393,24 @@ test('cancellation returns a checked snapshot or the original error without a fo
   }
 });
 
+test('stored response settings and counts retain their wire values', async () => {
+  const read = token => {
+    const raw = '{"object":"response","id":"resp_a","store":true,"background":true,' +
+      '"metadata":{},"status":"cancelled","output":[],' + token + '}';
+    const client = {responses:{retrieve:() => compactRequest(JSON.parse(raw), raw)}};
+    return retrieveStoredResponse(client,{input:'Q',background:true},{responseId:'resp_a'});
+  };
+  for (const value of ['"temperature":0.69999999999999996', '"temperature":2.9802322387695312e-8',
+    '"max_output_tokens":32.0', '"top_p":1e0', '"completed_at":null']) {
+    assert.equal((await read(value)).status,'cancelled');
+  }
+  for (const value of ['"temperature":2.9802322387695313e-8', '"temperature":1e-400',
+    '"max_output_tokens":32.000000000000001', '"top_p":1.1', '"top_logprobs":false',
+    '"max_output_tokens":0', '"top_logprobs":1e-400', '"top_p":"1"']) {
+    await assert.rejects(read(value),ResponseStreamProtocolError);
+  }
+});
+
 test('one known-ID GET pins the context, projection and cancellation signal', async () => {
   const request = { background: true, stream: true, metadata: {job: 'one'}, input: 'Q' };
   const signal = new AbortController().signal;
