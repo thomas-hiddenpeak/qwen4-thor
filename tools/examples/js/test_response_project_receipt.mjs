@@ -105,6 +105,36 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('missing first terminal output preserves the original lookup key, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onCall = call => Response.json({ ...call, status: 'cancelled', completed_at: null, output: null });
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    for (const name of ['result', 'call-end', 'claim']) {
+      assert.ok(!existsSync(join(f.directory, name)));
+    }
+    f.onCall = null;
+    assert.equal((await f.job().resume(f)).publication_revision, 792);
+    assert.deepEqual(f.requests, ['call-create', 'call-lookup', 'answer-create']);
+  });
+
+  test('first terminal without a call stays final, beta=' + beta, async t => {
+    for (const denied of [true, false]) {
+      const f = setup(t, { beta });
+      const expected = denied ? 'lookup_refused' : 'lookup_no_call';
+      f.onCall = call => Response.json(denied ? { ...call, output: [{
+        type: 'message', role: 'assistant', status: 'completed', id: 'msg_denied',
+        content: [{ type: 'refusal', refusal: 'private note' }],
+      }] } : { ...call, status: 'cancelled', completed_at: null, output: [] });
+      await assert.rejects(f.job().start(f), hasCode(expected));
+      f.onCall = null;
+      await assert.rejects(f.job().resume(f), hasCode(expected));
+      assert.deepEqual(f.requests, ['call-create']);
+      assert.ok(!existsSync(join(f.directory, 'claim')));
+      assert.ok(!existsSync(join(f.directory, 'final')));
+      assert.ok(!readFileSync(join(f.directory, 'result'), 'utf8').includes('private note'));
+    }
+  });
+
   test('cut at an answer event boundary stops before GET, beta=' + beta, async t => {
     const f = setup(t, { beta });
     f.onAnswer = data => data.slice(0, 5).join('');

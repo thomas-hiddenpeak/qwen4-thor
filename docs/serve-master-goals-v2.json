@@ -41427,6 +41427,16 @@
       "installed": false,
       "whole_task_complete": false
     },
+    "project_lookup_first_terminal": {
+      "level": 2,
+      "state": "accepted_source_example",
+      "issue": 1059,
+      "tasks": ["A07", "A08", "A12", "Q01"],
+      "scope": "Stop before sending or reading when a verified first Responses turn ended without an executable call. Manual, original-key, creation and ID polling paths. Preserve pending lookups and existing successful operations. Thor directories, six SDKs and process rollback.",
+      "evidence": "evidence/serve-project-call-decision-20261220/change-validation.json",
+      "installed": false,
+      "whole_task_complete": false
+    },
     "project_lookup_event_tail": {
       "level": 2,
       "state": "accepted_source_example",

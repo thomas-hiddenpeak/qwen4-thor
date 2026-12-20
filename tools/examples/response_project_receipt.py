@@ -31,6 +31,7 @@ _LOOKUP_ERRORS = {
     "lookup_busy": "release lookup already in progress",
     "lookup_unresolved": "inspect unresolved release lookup",
     "lookup_refused": "release lookup refused",
+    "lookup_no_call": "release lookup ended without a tool call",
     "lookup_mismatch": "answer does not match the pinned publication",
     "lookup_invalid": "invalid release lookup or receipt",
     "lookup_remote": "release lookup received an in-band service error",
@@ -121,7 +122,8 @@ def _release_schema():
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
-                "_refusal_marker", "_Terminal", "_retrieval", "_retrieved", "_check_client_tool_echo")
+                "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
+                "_check_client_tool_echo")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -166,10 +168,72 @@ def _intent(directory, scope):
 
 def original(directory, *, scope):
     """Return the original creation for receipt lookup, never automatic resend."""
-    return _intent(directory, scope)[1]["call"]
+    root, intent = _intent(directory, scope)
+    with store.lock(root / "intent", exclusive=False):
+        _check_call_end(root, intent)
+        return intent["call"]
 
 
-def _binding(intent, resource):
+def _check_call_end(root, intent):
+    """Stop before transport or manual dispatch if a terminal denied the read."""
+    end, result, claim = (root / name for name in ("call-end", "result", "claim"))
+    if not os.path.lexists(end):
+        if os.path.lexists(result) and not os.path.lexists(claim):
+            raise UnresolvedRead("result without a claim or terminal")
+        return
+    if os.path.lexists(claim) or not os.path.lexists(result):
+        raise UnresolvedRead("inconsistent tool decision")
+    row = _load(result)
+    code = row.get("code")
+    rid = row.get("response_id")
+    if (row.get("intent") != store.digest(intent) or not isinstance(rid, str)
+            or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)
+            or code not in ("lookup_refused", "lookup_no_call")
+            or row.get("status") not in ("completed", "failed", "cancelled", "incomplete")
+            or (code == "lookup_refused" and row["status"] != "completed")
+            or _load(end) != dict(result=store.digest(row))):
+        raise UnresolvedRead("unrelated first-turn terminal")
+    if os.path.lexists(root / "call-id"):
+        pin = _load(root / "call-id")
+        if pin != dict(operation=store.digest(intent["call"]), id=rid):
+            raise UnresolvedRead("unrelated first-turn response ID")
+    raise ReleaseLookupError(code)
+
+
+def _call_end_code(resource):
+    # The generic reader permits projected failures. Only an actual first
+    # turn, including its output and failure details, can close this lookup.
+    output, rid, status = resource.get("output"), resource["id"], resource["status"]
+    if (not isinstance(output, list) or len(output) > 512
+            or (status == "failed" and not isinstance(resource.get("error"), dict))
+            or (status == "incomplete" and not isinstance(resource.get("incomplete_details"), dict))):
+        raise _invalid("incomplete first-turn terminal")
+    messages = responses._Messages(False)
+    for item in output:
+        if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]
+                or item.get("status") not in ("completed", "incomplete", "in_progress")
+                or item.get("agent") is not None):
+            raise _invalid("invalid first-turn item")
+        kind = item.get("type")
+        if kind in ("message", "reasoning"):
+            responses._message_phase(item, rid)
+            messages._snapshot(item, rid)
+        elif kind == "function_call":
+            # An interrupted call may have a partial JSON argument string.
+            # Check its shape without parsing, dispatching or persisting it.
+            identity, _, _ = responses._call_item(item, rid)
+            if identity[3:] != ("read_release_record", None, False, "direct", None):
+                raise _invalid("unexpected first-turn tool")
+        else:
+            raise _invalid("unexpected first-turn item")
+    if status == "completed":
+        if not responses._refused(output):
+            raise _invalid("missing first-turn call or refusal")
+        return "lookup_refused"
+    return "lookup_no_call"
+
+
+def _binding(root, intent, resource):
     _require_response_reader()
     body = intent["call"]["body"]
     # Both automatic and manual handoffs require a confirmed catalog.
@@ -181,6 +245,16 @@ def _binding(intent, resource):
             or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
         raise _invalid("unrelated stored operation")
     calls = responses.response_client_calls(resource, request=body)
+    if not calls and not os.path.lexists(root / "claim"):
+        # Only a validated, bound terminal reaches here. Pending states,
+        # broken replies and unverified projections remain recoverable.
+        code = _call_end_code(resource)
+        row = dict(intent=store.digest(intent), response_id=resource["id"], status=resource["status"], code=code)
+        # Older readers already stop on a result without a claim. Publish
+        # that guard first. Losing either file leaves an unresolved operation.
+        _save(root / "result", row)
+        _save(root / "call-end", dict(result=store.digest(row)))
+        raise ReleaseLookupError(code)
     if len(calls) != 1:
         raise _invalid("expected one completed release lookup")
     call = calls[0]
@@ -215,9 +289,10 @@ def answer_request(directory, *, scope, resource):
     must look up its receipt, even if a network send cannot be confirmed.
     """
     root, intent = _intent(directory, scope)
-    binding = _binding(intent, resource)
     claim, result = root / "claim", root / "result"
     with store.lock(root / "intent"):
+        _check_call_end(root, intent)
+        binding = _binding(root, intent, resource)
         if os.path.lexists(claim):
             if _load(claim) != binding:
                 raise _invalid("different call already claimed this operation")
@@ -227,8 +302,6 @@ def answer_request(directory, *, scope, resource):
             if saved["binding"] != binding:
                 raise _invalid("unrelated release lookup result")
             return saved["answer"], saved["source"], False
-        if os.path.lexists(result):
-            raise UnresolvedRead("result without a claim")
         saved = _commit_read(root, intent, binding)
         return saved["answer"], saved["source"], True
 
@@ -426,6 +499,7 @@ class ResponsesReleaseLookup:
             job = intent["call"]["body"]["metadata"]["job"]
             if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
                 raise _invalid("unrelated Responses operation")
+            _check_call_end(root, intent)
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
                 binding = _load(claim)
@@ -466,7 +540,7 @@ class ResponsesReleaseLookup:
                     raise UnresolvedRead("Responses result missing its claim")
                 self._check(intent, capabilities)
                 first = yield from self._turn(intent["call"], capabilities, create=start)
-                binding = _binding(intent, first)
+                binding = _binding(root, intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
             log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"], version)
