@@ -88,6 +88,47 @@ def tools():
             del item[key]
             yield prefix+'-no-'+key, [*span[:-1], item], False
 
+    # Review of the original candidate also exercised native program children
+    # that use shell or patch actions, and historical assistant attachments.
+    header = dict(caller=caller, status='completed')
+    shell = dict(type='shell_call', id='sh', call_id='run', environment=None, **header,
+                 action=dict(commands=['fixture'], timeout_ms=None, max_output_length=None))
+    shell_result = dict(type='shell_call_output', id='so', call_id='run', max_output_length=None,
+                        output=[dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))], **header)
+    patch = dict(type='apply_patch_call', id='ap', call_id='edit', **header,
+                 operation=dict(type='delete_file', path='fixture.txt'))
+    patched = dict(type='apply_patch_call_output', id='ao', call_id='edit', output='ok', **header)
+    for child, output in [(shell, shell_result), (patch, patched)]:
+        tag = child['type']
+        yield tag, [program, child, output, done], True
+        yield tag+'-orphan', [child, output], False
+        yield tag+'-late', [program, done, child, output], False
+        yield tag+'-lost', [program, child, dict(output, call_id='unknown'), done], False
+        yield tag+'-unfinished', [program, dict(child, status='in_progress'), output], False
+        yield tag+'-direct-output', [program, child, dict(output, caller={'type':'direct'})], False
+    yield 'unfinished-result', [program, shell, dict(shell_result, status='in_progress')], False
+    yield 'unfinished-child', [program, dict(called, status='in_progress')], False
+    named = dict(fn, namespace='project')
+    yield 'named', [named, dict(plot, name=fn['name'], namespace='project')], True
+    yield 'wrong-namespace', [named, dict(plot, namespace='other')], False
+    yield 'wrong-name', [named, dict(plot, name='other')], False
+    yield 'invalid-namespace', [raw, dict(doc, namespace=3)], False
+    yield 'search-overlap', [search, found, dict(fn, call_id='find_call')], False
+    yield 'empty-search-id', [dict(search, id=''), found], False
+    yield 'duplicate-search-item', [search, dict(found, id=search['id'])], False
+    original = dict(image, detail='original')
+    assistant = dict(type='message', id='msg_attachment', role='assistant', status='completed',
+                     phase='commentary', content=[dict(type='input_text', text='seen'),
+                     dict(type='input_file', filename='note.txt', file_data='QUJD')])
+    yield 'assistant', [assistant], True
+    yield 'assistant-image', [assistant, fn, dict(plot, output=[original])], True
+    yield 'user-image', [dict(assistant, role='user', phase=None, content=[original])], True
+    yield 'custom-image', [raw, dict(doc, output=[original])], True
+    generated = dict(type='output_text', text='seen', annotations=[])
+    yield 'mixed', [dict(assistant, content=[*assistant['content'], generated])], False
+    yield 'bad-image-detail', [raw, dict(doc, output=[dict(original, detail='invalid')])], False
+    yield 'missing-detail', [fn, dict(plot, output=[dict(type='input_image', file_id='file_chart')])], False
+
 
 def cases(tag):
     captures = json.loads(CAPTURE.read_bytes())[tag]['rows']

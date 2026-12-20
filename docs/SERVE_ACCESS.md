@@ -336,6 +336,7 @@ def continue_from_compact_window(client, model, history, next_question, beta=Fal
 `beta` 在这里仅选择压缩入口。下一轮使用标准 Responses。不要用 SDK 的默认解码代替
 `model_validate(..., strict=True)`。原生严格返回类型在部分 SDK 上无法表示保留的输入。
 [新版两文件](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
+[原生自定义工具历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/976)可能因规范化状态字段被服务拒绝。此时先保持原上下文。
 窗口遭拒时保留原始上下文和上次已确认的结果，不执行或补发工具。发生断线时，压缩请求没有按键查回能力，
 见[丢失响应后的选择](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。
 

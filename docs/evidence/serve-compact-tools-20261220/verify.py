@@ -49,7 +49,7 @@ def verify(observed):
         old, new = pair['old'], pair['new']
         assert old['version'] == new['version'] == tag.split('-')[1]
         rows = list(CASES(tag))
-        assert len(rows) == len(set(r['key'] for r in rows)) == 160
+        assert len(rows) == len(set(r['key'] for r in rows)) == 216
         for mode in ['sync', 'async_']:
             before, after = old[mode], new[mode]
             assert before.keys() == after.keys() == {r['key'] for r in rows}
@@ -69,8 +69,8 @@ def verify(observed):
                 if before[key] != after[key]:
                     counts['fixed_false_reject' if row['valid'] else 'fixed_false_accept'] += 1
                 counts[key.split('/')[0]] += 1
-    assert counts['original'] == 16 and counts['standard'] == counts['beta'] == 640
-    assert counts['forward'] == 240 and counts['reject'] == 1040
+    assert counts['original'] == 16 and counts['standard'] == counts['beta'] == 864
+    assert counts['forward'] == 352 and counts['reject'] == 1376
     return dict(counts)
 
 

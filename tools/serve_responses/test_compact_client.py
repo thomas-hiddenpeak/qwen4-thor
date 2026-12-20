@@ -120,6 +120,47 @@ class CompactReader(unittest.TestCase):
                 with self.subTest(items=items), self.assertRaises(ValidationError):
                     CompactWindow.model_validate(self.window(items), strict=True)
 
+    def test_retained_attachments_keep_roles_and_original_detail(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        assistant = dict(type="message", id="msg1", role="assistant", phase="commentary",
+                         status="completed", content=[dict(type="input_text", text="seen"),
+                         dict(type="input_file", filename="note.txt", file_data="QUJD")])
+        image = dict(type="input_image", file_id="file_chart", detail="original")
+        call = dict(type="function_call", id="fc", status="completed", call_id="c",
+                    name="read", namespace="project", arguments="{}")
+        result = dict(type="function_call_output", id="out", status="completed", call_id="c",
+                      output=[image], namespace="project")
+        window = self.window([assistant, call, result])
+        self.assertEqual(CompactWindow.model_validate(window, strict=True).to_dict(), window)
+        mixed = [*assistant["content"], dict(type="output_text", text="seen", annotations=[])]
+        for invalid in ([dict(assistant, content=mixed)], [call, dict(result, namespace="other")],
+                        [call, dict(result, output=[dict(image, detail="invalid")])]):
+            with self.assertRaises(ValidationError):
+                CompactWindow.model_validate(self.window(invalid), strict=True)
+
+    def test_compact_program_requires_live_parent_for_patch_and_shell(self):
+        from pydantic import ValidationError
+        from tools.serve_responses.compact_client import CompactWindow
+
+        parent = dict(type="program", id="pc", call_id="p", code="return 1", fingerprint="opaque")
+        done = dict(type="program_output", id="po", call_id="p", result="1", status="completed")
+        owner = dict(caller={"type": "program", "caller_id": "p"}, call_id="c", status="completed")
+        for kind, fields, result in (
+            ("apply_patch_call", dict(operation={"type": "delete_file", "path": "fixture"}), "ok"),
+            ("shell_call", dict(action={"commands": ["fixture"]}),
+             [dict(stdout="ok", stderr="", outcome={"type": "exit", "exit_code": 0})]),
+        ):
+            child = dict(type=kind, id="child", **fields, **owner)
+            output = dict(type=kind+"_output", id="out", output=result, **owner)
+            window = self.window([parent, child, output, done])
+            self.assertEqual(CompactWindow.model_validate(window, strict=True).to_dict(), window)
+            for invalid in ([child], [parent, done, child], [parent, child, dict(output, call_id="other")],
+                            [parent, dict(child, status="in_progress")]):
+                with self.subTest(kind=kind), self.assertRaises(ValidationError):
+                    CompactWindow.model_validate(self.window(invalid), strict=True)
+
     def test_compaction_stream_uses_typed_progress_and_items(self):
         import json
         from importlib import import_module
