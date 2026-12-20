@@ -1065,6 +1065,51 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(dict(resource, truncation='auto'), request=request)
 
+    def test_operation_settings_on_direct_tools(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=resource['prompt'], background=None, store=None, metadata=None)
+        resource['background'] = False
+        self.assertEqual(response_client_calls(resource, request=request), resource['output'])
+        for key, value in [('background', True), ('store', False), ('store', 1),
+                           ('metadata', None), ('metadata', {'job': 'elsewhere'})]:
+            bad = {**resource, key: value}
+            with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=request)
+            del bad[key]
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=request)
+            del bad['created_at']
+            self.assertEqual(response_client_calls(bad, request=request), resource['output'])
+        for patch in (dict(store=1), dict(background=0), dict(metadata=[]), dict(metadata=dict(job=1)),
+                      dict(metadata={'a'*65: ''}), dict(metadata={'': 'a'*513}),
+                      dict(metadata={str(n): '' for n in range(17)})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(resource, **patch), request=dict(request, **patch))
+        tags = {'job': 'one', '调'*64: '😀'*512}
+        resource['metadata'] = dict(reversed(tags.items()))
+        self.assertEqual(response_client_calls(resource, request=dict(request, metadata=tags)),
+                         resource['output'])
+        self.assertEqual(response_client_calls(resource, request=dict(prompt=request['prompt'])),
+                         resource['output'])
+
+    def test_operation_tags_are_frozen_before_consuming_progress(self):
+        frames = self.frames()
+        cursor = ResponseStreamCursor()
+        request = dict(prompt=frames[0]['response']['prompt'], metadata={'job': 'one'})
+
+        def source():
+            request['metadata']['job'] = 'two'
+            frames[0]['response']['metadata'] = {'job': 'one'}
+            yield frames[0]
+            frames[1]['response']['metadata'] = {'job': 'two'}
+            yield frames[1]
+            self.fail('Advanced beyond a different operation')
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'metadata'):
+            read_response_terminal(source(), request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
     def test_explicit_generation_settings_on_direct_tools(self):
         resource = self.frames()[-1]['response']
         settings = dict(max_output_tokens=32, temperature=0, top_p=1, instructions='查表')

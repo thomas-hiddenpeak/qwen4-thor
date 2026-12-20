@@ -299,9 +299,47 @@ def _inference_settings(request, rid):
     return expected
 
 
+def _operation_settings(request, rid, *, stored=False):
+    # A general reader can have only a subset of the request. A stored
+    # lookup has the entire operation and must also enforce omitted defaults.
+    expected = {}
+    for key, default in (('background', False), ('store', True)):
+        if stored or key in request:
+            value = request.get(key)
+            if value is not None and type(value) is not bool:
+                raise ResponseStreamProtocolError('Invalid operation flag', rid)
+            expected[key] = default if value is None else value
+    if stored or 'metadata' in request:
+        tags = request.get('metadata')
+        if tags is None:
+            tags = {}
+        if (not isinstance(tags, Mapping) or len(tags) > 16 or
+                any(not isinstance(k, str) or len(k) > 64 or not isinstance(v, str) or len(v) > 512
+                    for k, v in tags.items())):
+            raise ResponseStreamProtocolError('Invalid operation metadata', rid)
+        expected['metadata'] = dict(tags)
+    return expected
+
+
+def _check_operation(resource, expected, rid, *, stored=False):
+    full = stored or _progress_has(resource, 'created_at')
+    if expected.get('background') is False and _field(resource, 'status') == 'queued':
+        raise ResponseStreamProtocolError('Queued Response differs from original operation', rid)
+    for key, value in expected.items():
+        if not full and not _progress_has(resource, key):
+            continue
+        actual = _field(resource, key)
+        if key == 'metadata':
+            if not isinstance(actual, Mapping) or actual != value:
+                raise ResponseStreamProtocolError('Response metadata differs from original operation', rid)
+        elif actual is not value:
+            raise ResponseStreamProtocolError('Response flag differs from original operation', rid)
+
+
 def _request_context(request, response_id, cursor=None, history=None, proposals=None):
     """Pin immutable identifiers before iterating or looking up the resource."""
     expected = {'tool_policy': _tool_policy(request, response_id, cursor, history, proposals)}
+    expected['operation'] = _operation_settings(request, response_id)
     expected.update(_inference_settings(request, response_id))
     pinned = cursor._prompt if cursor is not None else ...
     pinned_text = cursor._text if cursor is not None else None
@@ -478,6 +516,9 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
             continue
         if key == 'tool_policy':
             _check_tool_policy(resource, response_id, requested)
+            continue
+        if key == 'operation':
+            _check_operation(resource, requested, response_id)
             continue
         if key == 'text':
             if _progress_has(resource, key) or _progress_has(resource, 'created_at'):
@@ -5287,23 +5328,8 @@ def _recovery_options(request, key, capabilities, multi_agent, response_id):
 def _check_recovery_binding(resource, original, response_id):
     # A lookup may be the first time the application sees the ID. Bind the
     # native snapshots to the original operation before returning a polling ID.
-    background = original.get('background')
-    if background is None:
-        background = False
-    store = original.get('store')
-    if store is None:
-        store = True
-    metadata = original.get('metadata')
-    if metadata is None:
-        metadata = {}
-    actual = _field(resource, 'metadata')
-    if (type(background) is not bool or _field(resource, 'background') is not background
-            or type(store) is not bool or _field(resource, 'store') is not store
-            or (not background and _field(resource, 'status') == 'queued')
-            or not isinstance(metadata, Mapping) or not isinstance(actual, Mapping)
-            or any(not isinstance(k, str) or not isinstance(v, str) for k, v in metadata.items())
-            or actual != metadata):
-        raise ResponseStreamProtocolError('Stored Response differs from original operation', response_id)
+    settings = _operation_settings(original, response_id, stored=True)
+    _check_operation(resource, settings, response_id, stored=True)
     _check_generation_settings(resource, original, response_id)
 
 

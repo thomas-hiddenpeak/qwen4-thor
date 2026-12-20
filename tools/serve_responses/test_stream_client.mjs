@@ -5011,6 +5011,48 @@ test('check inference settings before handing out a tool', () => {
   assert.throws(() => responseClientCalls({...resource, truncation: 'auto'}, {request}), ResponseStreamProtocolError);
 });
 
+test('validate supplied operation settings before handing out a tool', () => {
+  const resource = promptFrames().at(-1).response;
+  const request = { prompt: resource.prompt, background: null, store: null, metadata: null };
+  resource.background = false;
+  assert.deepEqual(responseClientCalls(resource, {request}), resource.output);
+  for (const [key, value] of [['background', true], ['store', false], ['store', 1],
+    ['metadata', null], ['metadata', {job:'elsewhere'}]]) {
+    const bad = {...resource, [key]: value};
+    assert.throws(() => responseClientCalls(bad, {request}), ResponseStreamProtocolError);
+    delete bad[key];
+    assert.throws(() => responseClientCalls(bad, {request}), ResponseStreamProtocolError);
+    delete bad.created_at;
+    assert.deepEqual(responseClientCalls(bad, {request}), resource.output);
+  }
+  for (const patch of [{store:1}, {background:0}, {metadata:[]}, {metadata:{job:1}},
+    {metadata:{['a'.repeat(65)]:''}}, {metadata:{'':'a'.repeat(513)}},
+    {metadata:Object.fromEntries(Array.from({length:17}, (_, i) => [String(i), '']))}]) {
+    assert.throws(() => responseClientCalls({...resource, ...patch}, {request:{...request, ...patch}}),
+      ResponseStreamProtocolError);
+  }
+  const metadata = { job: 'one', ['调'.repeat(64)]: '😀'.repeat(512) };
+  resource.metadata = Object.fromEntries(Object.entries(metadata).reverse());
+  assert.deepEqual(responseClientCalls(resource, {request:{...request, metadata}}), resource.output);
+  assert.deepEqual(responseClientCalls(resource, {request:{prompt:resource.prompt}}), resource.output);
+});
+
+test('freeze operation metadata before consuming progress', async () => {
+  const frames = promptFrames(), cursor = new ResponseStreamCursor();
+  const request = { prompt: frames[0].response.prompt, metadata: {job:'one'} };
+  async function* source() {
+    request.metadata.job = 'two';
+    frames[0].response.metadata = {job:'one'};
+    yield frames[0];
+    frames[1].response.metadata = {job:'two'};
+    yield frames[1];
+    assert.fail('advanced beyond a different operation');
+  }
+  await assert.rejects(readResponseTerminal(source(), {request, cursor}), /metadata/);
+  assert.equal(cursor.sequence_number, 0);
+  assert.equal(cursor.terminal, false);
+});
+
 test('check explicit generation settings on direct tools', () => {
   const resource = promptFrames().at(-1).response;
   const settings = {max_output_tokens: 32, temperature: 0, top_p: 1, instructions: '查表'};
