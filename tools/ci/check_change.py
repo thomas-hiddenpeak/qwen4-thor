@@ -207,7 +207,8 @@ def affects_semantics(paths, root):
 
 
 HANDOFF_CHECK = ('python3', '-IB', 'tools/ci/serve_handoff.py', '--check')
-HANDOFF_INPUTS = {'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
+HANDOFF_INPUTS = {'tools/ci/client_handoff.py',
+                  'docs/STATUS.md', 'docs/serve-master-goals-v2.json',
                   '.github/workflows/change-checks.yml', 'tools/ci/check_change.py',
                   'tools/ci/release_conditions.py', 'tools/ci/release_evidence.py',
                   'tools/serve_audit/refresh_release_handoff.py', 'tools/ci/serve_handoff.py'}
@@ -216,14 +217,35 @@ DOC_EXAMPLES = DOC_GUIDES | {'src/server/server_options.cpp', 'src/server/chat_c
                              'src/server/prompt_cache_policy.cpp'}
 
 
+def handoff_affected(paths, root):
+    # release_evidence imports level_for and safe_path from this module.
+    from tools.ci.client_handoff import FILES, GOALS
+
+    if HANDOFF_INPUTS.intersection(paths) or set(FILES).intersection(paths) or any(
+            p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
+        return True
+    # Scope evidence-only edits to the two registered deliveries.
+    candidates = {p for p in paths if p.startswith('docs/evidence/') and
+                  p.endswith(('/README.md', '/readback.json', '/change-validation.json'))}
+    if not candidates or not (root / GOALS).is_file():
+        return False
+    queue = json.loads((root / GOALS).read_bytes())['execution_queue']
+    for key in ('chat_responses_client_handoff', 'chat_responses_client_handoff_previous'):
+        guide = queue.get(key, {}).get('reader_delivery')
+        if guide:
+            directory = 'docs/' + guide.removesuffix('README.md')
+            if any(p.startswith(directory) for p in candidates):
+                return True
+    return False
+
+
 def select(paths, root=ROOT):
     jobs, receipts, needs = set(), set(), {}
     if DOC_EXAMPLES.intersection(paths):
         jobs.add(unit_for('tools/ci/test_documents.py'))
     if 'tools/serve_responses/eval_client.mjs' in paths:
         jobs.update(unit_for(path) for path in EVAL_JS_TESTS)
-    if HANDOFF_INPUTS.intersection(paths) or any(
-            p.startswith('docs/evidence/') and p.endswith('/issued.json') for p in paths):
+    if handoff_affected(paths, root):
         jobs.add(HANDOFF_CHECK)
     if 'tools/serve_recovery/cold_authority.py' in paths:
         add_unit('tools/serve_recovery/test_cold_issuer.py', jobs, needs)

@@ -12,6 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
+from tools.ci.client_handoff import delivery_pair
 from tools.ci.release_evidence import GOALS, Snapshot, deployment_conditions, digest, publication, receipts
 from tools.serve_audit.refresh_release_handoff import checked_plan, day_readiness, verify_registration
 from tools.serve_service.package import decode_metadata
@@ -218,6 +219,7 @@ def snapshot(root, ref, *, check=False, installed=None, soak_space=False):
               for t in scope['tracks']]
     view = dict(commit=commit, goal=ledger['goal_state'], receipt='docs/' + receipt,
                 publication=pub, installed_checked=installed is not None, summary_warning=warning,
+                standalone_client=delivery_pair(repo, commit, queue),
                 remaining={r['id']: r['remaining_required'] for r in ledger['tasks']
                            if r.get('remaining_required')},
                 deferred=scope.get('deferred_by_user', []), tracks=tracks,
@@ -238,6 +240,15 @@ def release_conditions(view):
             if isinstance(item, dict) and item.get('condition')}
 
 
+def client_summary(view):
+    pair = view['standalone_client']
+    if pair is None:
+        return '独立客户端 · 旧快照未核对双版本记录'
+    return (f"独立客户端 · 当前 {pair['current']['sha256'][:12]} · "
+            f"回退 {pair['previous']['sha256'][:12]} · {pair['files']} 个文件 · "
+            "已核对 Git 记录，未读取独立包实物")
+
+
 def job_summary(view):
     # Keep PR-supplied narrative and links out of the rendered Markdown.
     revision = view['publication']['publication_revision']
@@ -246,6 +257,7 @@ def job_summary(view):
             f"条件性部署记录 {len(view['deployment_conditions'])} 项，"
             f"下次发行单列条件 {len(release_conditions(view))} 项。\n\n"
             f"{deployment_summary(view)}\n\n"
+            f"{client_summary(view)}\n\n"
             "核对范围为拟合入的 Git 快照。设备现状和业务验收另查对应回执。\n\n")
 
 
@@ -276,6 +288,10 @@ def describe(view):
           f" · 登记时 {pub['desired']} · " +
           ('已核对本机停止态登记' if view['installed_checked'] else '未读取在机状态'))
     print(view['receipt'])
+    print(client_summary(view))
+    if pair := view['standalone_client']:
+        print('  当前说明 ·', pair['current']['guide'])
+        print('  回退说明 ·', pair['previous']['guide'])
     if view['summary_warning']:
         print('警告 ·', view['summary_warning'])
     print('列有剩余工作的任务 ·', ' '.join(view['remaining']))

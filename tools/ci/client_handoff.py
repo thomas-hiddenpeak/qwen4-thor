@@ -33,9 +33,8 @@ FILES = (
 )
 
 
-def identities(repo, commit):
-    require_commit(repo, commit)
-    handoff = repo.read(commit, GOALS)['execution_queue']['chat_responses_client_handoff']
+def _delivery(repo, commit, handoff):
+    """Verify the archived file list against its own receipt, even for a prior version."""
     guide = handoff['reader_delivery']
     digest = handoff['sha256']
     if (handoff['state'] != 'source_and_standalone_verified' or handoff['package'] != PACKAGE
@@ -49,12 +48,50 @@ def identities(repo, commit):
     if repo.hashes(commit, records) != {p: receipt['artifacts'][p] for p in records}:
         raise ValueError('Client proof or guide differs from the recorded evidence')
     proof = repo.read(commit, readback)
-    sources = repo.hashes(commit, FILES)
-    if (set(sources) != set(FILES) or sources != proof['files']
+    sources = proof['files']
+    if (not isinstance(sources, dict) or set(sources) != set(FILES)
+            or any(not re.fullmatch('[a-f0-9]{64}', v) for v in sources.values())
             or sources != {p: receipt['inputs'][p] for p in FILES}
             or digest != proof['final_archive_sha256']):
         raise ValueError('Client sources or archive identity differ from the verified delivery')
-    return digest, sources
+    return proof, receipt
+
+
+def _current(repo, commit, handoff):
+    proof, receipt = _delivery(repo, commit, handoff)
+    if repo.hashes(commit, FILES) != proof['files']:
+        raise ValueError('Client sources differ from the verified delivery')
+    return proof, receipt
+
+
+def identities(repo, commit):
+    require_commit(repo, commit)
+    handoff = repo.read(commit, GOALS)['execution_queue']['chat_responses_client_handoff']
+    proof, _ = _current(repo, commit, handoff)
+    return handoff['sha256'], proof['files']
+
+
+def delivery_pair(repo, commit, queue):
+    """Report recorded deliveries only. Neither archive nor installation is read."""
+    # Older snapshots predate the reproducible eight-file client handoff.
+    if not repo.files(commit, ['tools/ci/client_handoff.py']):
+        return None
+    current = queue['chat_responses_client_handoff']
+    previous = queue['chat_responses_client_handoff_previous']
+    proof, receipt = _current(repo, commit, current)
+    _delivery(repo, commit, previous)
+    path = 'docs/' + previous['reader_delivery'].removesuffix('README.md') + 'readback.json'
+    if (current['prior_reader_delivery'] != previous['reader_delivery']
+            or current['prior_sha256'] != previous['sha256']
+            or proof['previous_archive_sha256'] != previous['sha256']
+            or receipt['inputs'].get(path) != repo.hashes(commit, [path])[path]):
+        raise ValueError('Standalone client rollback differs from the current delivery receipt')
+
+    def entry(row):
+        return dict(sha256=row['sha256'], guide='docs/' + row['reader_delivery'])
+
+    return dict(current=entry(current), previous=entry(previous), files=len(FILES),
+                package=PACKAGE, archives_checked=False)
 
 
 def archive(repo, commit):

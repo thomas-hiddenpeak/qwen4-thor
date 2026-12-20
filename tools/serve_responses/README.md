@@ -1,6 +1,6 @@
 # Native Responses acceptance and declarations
 
-Keep the original request with each operation. The [current reader](../../docs/evidence/serve-deferred-mcp-20261220/README.md)
+Keep the original request with each operation. The [current reader](../../docs/SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)
 checks explicit `metadata`, `store` and `background` before returning a tool
 or a structured answer. An explicit null selects the native default of
 `{}`, `true` and `false` respectively. Pass the entire original request for
