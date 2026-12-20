@@ -788,12 +788,18 @@ rev794 的服务端支持创建回执，主备包内的旧读取器不适用于�
 默认值为 `False`，原有普通操作目录沿用原格式。不要在 SDK 的默认查询参数里加 `beta`，
 也不要把它写进请求正文。选择器不控制多代理功能。
 
+若应用需要[结构化发行号](evidence/serve-project-typed-20261220/README.md)，在构造时另传
+`structured=True`。工具输出和回答使用同一个 JSON Schema，只允许一个整数字段
+`publication_revision`。示例将回答与已固定记录逐值核对。调用者仍从 `proof` 取得发行号、引用、
+原文件摘要及两轮 ID。省略此参数沿用纯数字回答。恢复时必须保持原有的 `beta` 和
+`structured` 选择。回退前保留能读取结构化任务的源码和整个目录，旧版无法接续该任务。
+
 ```python
 from tools.examples.response_project_receipt import ResponsesReleaseLookup
 from tools.serve_responses.stream_client import ResponsePending
 
 job = ResponsesReleaseLookup(
-    operation_dir, client, tenant=tenant, model=model, beta=True,
+    operation_dir, client, tenant=tenant, model=model, beta=True, structured=True,
     record="docs/evidence/serve-combined-delivery-20261217/issued.json",
     sha256="43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83")
 try:
@@ -810,7 +816,7 @@ except ResponsePending as pending:
 
 首轮同步查询若同时收到主助手的拒答或 `final_answer`，保留操作目录，停止认领和读取资料。
 第二轮遇到拒答，即使另有正确的发行号，也不会保存 `final`。
-回答可以先有主助手的 `commentary` 更新。只有随后唯一的主助手最终消息给出固定发行号，
+回答可以先有主助手的 `commentary` 更新。只有随后唯一的主助手最终消息按所选格式给出固定发行号，
 或直接给出该最终消息，才保存 `final`。最终消息允许省略阶段或给出 `null`。
 过程消息中的发行号即使正确也不能单独结案。发生阶段冲突时保留目录，核对原响应。
 旧版已保存的 `final` 只能证明原有字段。如需复核阶段与拒答，请查原响应。升级不会重写旧凭据或再次读取资料。

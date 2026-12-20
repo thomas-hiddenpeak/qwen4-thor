@@ -396,6 +396,17 @@ class RecordedResponses:
         self.call_status = self.answer_status = 200
         self.duplicate_at = None
 
+    def structured(self, text='{"publication_revision": 792}'):
+        schema = dict(type="object", properties=dict(publication_revision=dict(type="integer")),
+                      additionalProperties=False, required=["publication_revision"])
+        for reply in (self.call, self.answer):
+            reply["tools"][0]["output_schema"] = deepcopy(schema)
+        self.answer["text"]["format"] = dict(type="json_schema", name="release", strict=True,
+                                              schema=schema)
+        self.answer["instructions"] = ("Return the publication_revision integer from the tool "
+                                       "result in the requested JSON object.")
+        self.answer["output"][0]["content"][0]["text"] = text
+
     def with_options(self, *, max_retries):
         assert max_retries == 0
 
@@ -504,6 +515,113 @@ class ResponsesRecoveryTests(unittest.TestCase):
 
     def resume(self):
         return self.job().resume(capabilities=self.caps)
+
+    def test_structured_query_pins_the_format_across_both_turns(self):
+        self.api.structured()
+        self.api.interrupt = "call-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job(structured=True).start(capabilities=self.caps)
+        with self.assertRaisesRegex(ValueError, "unrelated Responses operation"):
+            self.resume()
+        self.read.assert_not_called()
+        self.api.interrupt = "answer-create"
+        with self.assertRaises(ConnectionResetError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.api.cut = 5
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        with self.assertRaisesRegex(ValueError, "unrelated Responses operation"):
+            self.resume()
+        proof = self.job(structured=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.assertEqual(self.job(structured=True).resume(capabilities=None), proof)
+        with self.assertRaises(ValueError):
+            self.resume()
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests],
+                         ["call-create", "call-lookup", "answer-create", "answer-lookup", "answer-get"])
+        first, _, answer, _, _ = self.api.requests
+        schema = first[2]["tools"][0]["output_schema"]
+        self.assertNotIn("text", first[2])
+        self.assertEqual(schema, self.api.call["tools"][0]["output_schema"])
+        self.assertEqual(answer[2]["text"]["format"], self.api.answer["text"]["format"])
+        self.assertEqual(json.loads(answer[2]["input"][0]["output"]), {"publication_revision": 792})
+
+    def test_structured_answer_is_separate_from_plain_and_legacy_queries(self):
+        for bad in (1, None, "true", {}):
+            with self.assertRaises(ValueError):
+                self.job(structured=bad)
+        self.assertFalse(self.root.exists())
+        for version in ("responses-release-v1", "responses-release-v2", "responses-release-v3"):
+            intent = self.job()._expected("a" * 32, version)
+            lookup._begin(self.root, intent)
+            with self.assertRaises(ValueError):
+                self.job(structured=True).resume(capabilities=self.caps)
+            (self.root / "intent").unlink()
+            self.root.rmdir()
+        self.assertFalse(self.api.requests)
+        self.read.assert_not_called()
+
+    def test_wrong_structured_revision_cannot_be_corrected_by_changing_history(self):
+        self.api.structured('{"publication_revision": 791}')
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job(structured=True).start(capabilities=self.caps)
+        self.api.structured()
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+
+    def test_structured_lookup_rejects_ambiguous_or_unrelated_json(self):
+        for index, text in enumerate((
+                '{"publication_revision":792.00000000000000001}',
+                '{"publication_revision":791,"publication_revision":792}',
+                '{"publication_revision":true}', '{"publication_revision":"792"}',
+                '{"publication_revision":792,"extra":1}', '792')):
+            with self.subTest(text=text):
+                self.root = self.root.with_name(f"invalid-{index}")
+                self.api.structured(text)
+                with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                    self.job(structured=True).start(capabilities=self.caps)
+                self.assertFalse((self.root / "final").exists())
+
+    def test_structured_answer_cannot_hide_a_commentary_refusal(self):
+        self.api.structured()
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).start(capabilities=self.caps)
+        rows = self.api.answer["output"]
+        rows.insert(0, dict(type="message", id="msg_note", role="assistant", status="completed",
+                            phase="commentary", content=[dict(type="refusal", refusal="Declined")]))
+        with self.assertRaisesRegex(ValueError, "pinned publication"):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
+
+    def test_structured_recovery_takes_only_the_last_message(self):
+        self.api.structured()
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).start(capabilities=self.caps)
+        rows = self.api.answer["output"]
+        rows[0]["phase"] = "final_answer"
+        note = dict(deepcopy(rows[0]), id="msg_interim", phase="commentary")
+        note["content"][0]["text"] = '{"publication_revision": 791}'
+        rows.insert(0, note)
+        proof = self.job(structured=True).resume(capabilities=self.caps)
+        self.assertEqual(proof["publication_revision"], 792)
+        self.read.assert_called_once()
+
+    def test_structured_recovery_rejects_a_changed_echo_before_proving(self):
+        self.api.structured()
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).start(capabilities=self.caps)
+        self.api.answer["text"]["format"]["strict"] = False
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job(structured=True).resume(capabilities=self.caps)
+        self.assertFalse((self.root / "final").exists())
+        self.read.assert_called_once()
 
     def test_refusal_never_authorizes_a_read_on_create_or_lookup(self):
         note = dict(type="message", id="msg_extra", role="assistant", status="completed",
