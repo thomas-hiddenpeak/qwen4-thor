@@ -13,6 +13,12 @@
 
 ### 文件列表自动缩页
 
+使用[新版分页助手](evidence/serve-files-page-identity-20261220/README.md)时，普通密钥和工作负载身份都保留首次 401。
+先核对当前租户和身份，再从已确认的游标续读。Node 使用支持 JSON 数字原文的 22 或更新版本。
+`created_at` 必须是 0 至 9,007,199,254,740,991 的精确整秒。可以使用小数或指数写法。
+例如 `20e-1` 表示 2 秒，而 `1e-400` 不能当作零秒。异常页不交付，也不继续请求。
+退回 `e12e18ffa` 时，Node 使用普通密钥，调用方另查原始排序值。
+
 遇到 `503 file_list_memory_exhausted` 时先[核对重试指示](evidence/serve-files-retry-directives-20261217/README.md)。`Retry-After` 的整数秒或 `Retry-After-Ms` 的整数毫秒最多等待 1 秒，单次遍历最多等待五次。等待超过 1 秒、HTTP 日期、重复或冲突的指示直接返回原错误。Python 可取消异步任务，Node 可用 `signal` 中断等待。只有观察到完整的错误正文才会缩页。
 
 读取器先[检查成功回包](evidence/serve-files-complete-pages-20261217/README.md)再交出页面。HTTP 206、带 `Content-Range` 的 200、混合媒体类型、非法 UTF‑8 或重复 JSON 字段会停止读取。每页限额为 64 KiB 加每个 `limit` 名额 8 KiB，按解码后的正文累计。协议错误不会自动缩页或推进游标。

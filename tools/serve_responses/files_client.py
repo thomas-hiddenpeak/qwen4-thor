@@ -96,13 +96,18 @@ class _Pages:
         return delay
 
     def accept(self, content):
-        page = load_json(content)
+        page = load_json(content, exact_numbers=True)
         if (not isinstance(page, dict) or page.get('object') != 'list'
                 or type(page.get('has_more')) is not bool or not isinstance(page.get('data'), list)
                 or len(page['data']) > self.query['limit']):
             raise ValueError('Invalid Files page')
         rows = page['data']
         for row in rows:
+            # The exact decoder keeps rounded fractions as Decimal. Only
+            # losslessly represented integral floats may become cursor keys.
+            stamp = row.get('created_at') if isinstance(row, dict) else None
+            if type(stamp) is float and stamp.is_integer() and 0 <= stamp < 2**53:
+                row['created_at'] = int(stamp)
             if (not isinstance(row, dict) or row.get('object') != 'file'
                     or not _identity(row.get('id')) or row['id'] in self.seen
                     or type(row.get('created_at')) is not int or not 0 <= row['created_at'] < 2**53

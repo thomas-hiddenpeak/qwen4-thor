@@ -1,9 +1,10 @@
 """Network-free checks of implicit selectors and redirects in both Files readers."""
+import json
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from tools.serve_responses.files_client import iter_file_pages, iter_file_pages_async
+from tools.serve_responses.files_client import _Pages, iter_file_pages, iter_file_pages_async
 
 
 class FileTargets(unittest.IsolatedAsyncioTestCase):
@@ -44,3 +45,32 @@ class FileTargets(unittest.IsolatedAsyncioTestCase):
         self.assertIs(options.follow_redirects, False)
         self.assertIs(reader._client.follow_redirects, True)
         self.assertEqual(client.max_retries, 2)
+
+
+class FileTimes(unittest.TestCase):
+    @staticmethod
+    def page(token):
+        row = dict(id='file_b', object='file', purpose='user_data', created_at='TOKEN')
+        return json.dumps(dict(object='list', data=[row], first_id=row['id'],
+                               last_id=row['id'], has_more=True)).replace('"TOKEN"', token).encode()
+
+    def test_exact_time_is_returned_as_an_integer(self):
+        for raw, expected in (('0e-100', 0), ('20e-1', 2), ('1797508564.00', 1797508564),
+                              ('9007199254740991.0', 2**53 - 1)):
+            with self.subTest(raw=raw):
+                pages = _Pages(2, 'asc', 'user_data', 'file_a')
+                result, more = pages.accept(self.page(raw))
+                stamp = result['data'][0]['created_at']
+                self.assertIs(type(stamp), int)
+                self.assertEqual(stamp, expected)
+                self.assertTrue(more)
+                self.assertEqual(pages.query['after'], 'file_b')
+
+    def test_malformed_timestamp_cannot_advance(self):
+        for raw in ('1e-400', '-1e-400', '1797508564.000000001', '9007199254740990.9',
+                    '9007199254740992', '"2"', 'true', 'null', '1.5', '-1'):
+            with self.subTest(raw=raw):
+                pages = _Pages(2, 'asc', 'user_data', 'file_a')
+                with self.assertRaises(ValueError):
+                    pages.accept(self.page(raw))
+                self.assertEqual(pages.query['after'], 'file_a')

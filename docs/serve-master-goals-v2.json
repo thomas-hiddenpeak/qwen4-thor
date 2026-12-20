@@ -37215,6 +37215,24 @@
           "enabled_by_default": false,
           "whole_task_complete": false
         },
+        "files_page_identity": {
+          "issue": 1029,
+          "level": 1,
+          "verification": "evidence/serve-files-page-identity-20261220/change-validation.json",
+          "evidence": "evidence/serve-files-page-identity-20261220/README.md",
+          "source_files": "evidence/serve-files-page-identity-20261220/helpers.json",
+          "source_base": "e12e18ffaf1b313db3df3435a272d477009d94f9",
+          "sdk_versions": 6,
+          "interfaces": 10,
+          "comparisons": 486,
+          "removed_401_replays": 10,
+          "rejected_rounded_timestamps": 20,
+          "restored_exact_timestamps": 70,
+          "prior_controls": 466,
+          "changes_standalone_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "files_retry_directives": {
           "level": 1,
           "verification": "evidence/serve-files-retry-directives-20261217/change-validation.json",
