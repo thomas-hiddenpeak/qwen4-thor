@@ -1694,7 +1694,8 @@ function callItem(item, id) {
       (namespace != null && !toolName(namespace)) || Object.hasOwn(item, 'async_') ||
       (Object.hasOwn(item, 'async') && typeof item.async !== 'boolean') ||
       !['direct', 'program'].includes(owner) ||
-      (owner === 'program' && (!keys(caller, ['type', 'caller_id']) || !shortText(parent, 256))) ||
+      (owner === 'program' && ((status != null && status !== 'completed') ||
+        !keys(caller, ['type', 'caller_id']) || !shortText(parent, 256))) ||
       (owner === 'direct' && caller != null && !keys(caller, ['type']))) {
     throw new ResponseStreamProtocolError('Invalid tool call identity or payload', id);
   }
@@ -3599,15 +3600,28 @@ class Calls {
         row.name = event.name;
       }
       if (action === 'done') row.end = data;
-      else row.parts.push(data);
+      else {
+        if (data && row.programInput !== undefined) {
+          throw new ResponseStreamProtocolError('Program child input was already published', id);
+        }
+        row.parts.push(data);
+      }
     } else {
       const item = callItem(event.item, id);
       data = item.data;
       if (kind.endsWith('.added')) {
         if (previous) throw new ResponseStreamProtocolError('Duplicate or late tool start', id);
         row.start = item.identity;
-        row.parts.push(data); // Program children can supply the entire payload here.
-      } else row.done = item;
+        if (item.owner === 'program') row.programInput = data;
+        else if (data || (item.status != null && item.status !== 'in_progress')) {
+          throw new ResponseStreamProtocolError('Invalid direct tool start', id);
+        }
+      } else {
+        if (item.status === 'in_progress' || (item.status === 'incomplete' && row.end != null)) {
+          throw new ResponseStreamProtocolError('Invalid tool completion status', id);
+        }
+        row.done = item;
+      }
     }
     if (/[\uD800-\uDFFF]/u.test(data)) throw new ResponseStreamProtocolError('Invalid tool text', id);
     this.size += Buffer.byteLength(data) + 1;
@@ -3624,6 +3638,13 @@ class Calls {
         (row.argument && !sameFields(row.argument, identity.slice(0, 2))) ||
         (row.name != null && row.name !== identity[3]) || (row.end != null && row.end !== data)) {
       throw new ResponseStreamProtocolError('Tool call differs from terminal', id);
+    }
+    // A program child has no incremental argument, even on a suffix.
+    if (identity[6] === 'program') {
+      if ((row.programInput !== undefined && row.programInput !== data) || row.parts.some(Boolean)) {
+        throw new ResponseStreamProtocolError('Program child input differs from terminal', id);
+      }
+      return;
     }
     if (!matchesSegment(row.parts.join(''), data, Boolean(row.start), row.end != null || truncated)) {
       throw new ResponseStreamProtocolError('Tool fragments differ from terminal', id);
@@ -3712,7 +3733,7 @@ class Calls {
           throw new ResponseStreamProtocolError(`Missing ${state} call`, id);
         }
         const { identity, data, status } = callItem(item, id);
-        if (row.done && row.done.status !== status) {
+        if ((row.done && row.done.status !== status) || (status === 'incomplete' && row.end != null)) {
           throw new ResponseStreamProtocolError(`${state[0].toUpperCase()}${state.slice(1)} call status changed`, id);
         }
         // CloseItem truncates without arguments/input.done. ProjectValue removes

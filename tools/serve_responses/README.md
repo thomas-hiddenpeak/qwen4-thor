@@ -19,6 +19,11 @@ cannot replace a declaration or expand a caller's permissions. Subsequent
 Item-only projections can omit the catalog. The release lookup example
 requires full replies before reading a record or confirming an answer.
 
+A [direct call](../../docs/evidence/serve-tool-lifecycle-20261220/README.md)
+starts with empty input. A program publishes complete children in one step.
+Never append argument bytes to a child, including after a stream interruption.
+A custom item can omit the status. Hold incomplete calls for reconciliation.
+
 For [tool argument events](../../docs/evidence/serve-tool-event-name-20261220/README.md),
 an omitted name is allowed. Every supplied name must match the call,
 including after a numeric cursor or a stored lookup. Keep the last verified

@@ -11,14 +11,18 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选版本对应的提交验包。回退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
+| 回退 | 用所选版本对应的提交验包。回退到 [`fe4816b8915f`](evidence/serve-tool-event-name-20261220/README.md) 时应用核对调用起始条件和结束状态。再退到 [`3ed47875dcc3`](evidence/serve-search-declarations-20261220/README.md) 时应用核对参数事件中的显式工具名称。再退到 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 时应用另查检索声明和历史更新。再退到 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时还要核对 MCP 目录生效顺序、发现目标和同名策略。 |
 
 **移交调用或回答前**　保留每轮提交的工具与审批提案。当前读取器按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
 发现冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。Responses 会核对显式提交的函数、自定义工具、MCP 声明、`metadata`、`store` 和 `background`。
 最后三项显式为 `null` 时分别按空对象、开启和关闭核对。普通读取只检查提供的选项，按键查回仍需完整原请求，省略的选项按缺省值检查。
 首个回包有冲突时，不要使用未经确认的 ID。恢复已存 Chat 时也要核对原请求是否允许省略正文。
 
-**继续读取工具参数**　提供原请求和最后已确认的游标。[当前独立包](evidence/serve-tool-event-name-20261220/README.md)
+**继续读取工具参数**　提供原请求和最后已确认的游标。
+[当前独立包](evidence/serve-tool-lifecycle-20261220/README.md)区分两种开始条件。直接调用以空参数开始，程序子调用一次给出完整参数。
+若开始项提供状态，分别应为 `in_progress` 和 `completed`。自定义工具可以省略状态。未完成的调用不能交给工具执行。
+
+[参数事件检查](evidence/serve-tool-event-name-20261220/README.md)
 对函数参数和自定义工具输入逐项核对。事件可以省略 `name`，一旦给出，就必须与同一工具项和最终回答一致，显式 `null` 也会报错。
 断线时若已看到冲突，应保留未决操作。只有续读或回查验证通过且业务记录允许执行时，才可分派工具。单独查终态无法补查此前没收到的事件。
 

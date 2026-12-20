@@ -2005,6 +2005,38 @@ function callFixture() {
   return { request, call, response, events };
 }
 
+test('direct and program calls have distinct start conditions', async () => {
+  const {request, events, response} = callFixture();
+  const start = events[1].item;
+  delete start.status;
+  assert.equal(await readResponseTerminal(events, {request}), response);
+  for (const status of ['completed', 'incomplete']) {
+    start.status = status;
+    await assert.rejects(readResponseTerminal(events, {request}), ResponseStreamProtocolError);
+  }
+  Object.assign(start, {status:'in_progress', arguments:'{'});
+  events[2].delta = '}';
+  await assert.rejects(readResponseTerminal(events, {request}), ResponseStreamProtocolError);
+  const body = {input:[programFixture().program], tools:[{type:'programmatic_tool_calling'}]};
+  for (const item of [start, events[4].item, response.output[0]]) {
+    Object.assign(item, {caller:{type:'program', caller_id:'parent'}, status:'completed'});
+  }
+  for (const after of [null, 1]) {
+    const cursor = new ResponseStreamCursor('resp_a', after);
+    await assert.rejects(readResponseTerminal(after ? events.slice(2) : events,
+      {cursor, request:body}), ResponseStreamProtocolError);
+    assert.equal(cursor.sequence_number, after ?? 0);
+  }
+  events.splice(2, 1);
+  events.forEach((event, n) => { event.sequence_number = n; });
+  start.arguments = '{}';
+  assert.equal(await readResponseTerminal(events, {request:body}), response);
+  start.arguments = '{';
+  await assert.rejects(readResponseTerminal(events.slice(0, 2), {
+    request:body, retrieveStored:async () => response,
+  }), ResponseStreamProtocolError);
+});
+
 test('argument events bind each explicit name even on a suffix', async () => {
   const {request, events, response} = callFixture();
   for (const slot of [2, 3]) {
