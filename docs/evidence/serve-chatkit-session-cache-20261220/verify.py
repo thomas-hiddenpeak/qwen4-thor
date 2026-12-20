@@ -34,14 +34,16 @@ def builds(live):
     assert new['changed'] == {name:[before[name], after[name]] for name in changed}
     assert len(new['objects']) == 200
     for name in changed:
-        assert digest(ROOT/name) == after[name]
+        prior = load('review.json.gz')['original']['sources']
+        assert prior.get(name, digest(ROOT/name)) == after[name]
         if name.endswith('.cpp'):
             assert 'CMakeFiles/q4t_server.dir/'+name+'.o' in new['objects']
     link = load('units-link.json')
     assert link['engine'] == live['engine'] and link['linked']['libq4t_server.a'] == new['server']
     assert link['manifest'] == new['source_manifest']
     for name, value in link['inputs'].items():
-        assert digest((ROOT if '/' in name else HERE)/name) == value
+        current = digest((ROOT if '/' in name else HERE)/name)
+        assert load('review.json.gz')['original']['sources'].get(name,current) == value
     required = (HERE/'required.txt').read_text().splitlines()
     assert {'http_chatkit_session_cache_policy_precedes_header_validation',
             'server_http_no_store_combines_request_and_response_policies'} <= set(required)
@@ -122,9 +124,65 @@ def business(result):
     assert all(s not in json.dumps(result) for s in ('cksec_', 'Bearer ', 'PRIVATE KEY'))
 
 
+def review():
+    data = load('review.json.gz')
+    first = load('native.json.gz')
+    fixed = load('fixed-native.json.gz')
+    sources = load('fixed-sources.json.gz')
+    original = load('sources.json.gz')
+    assert data['head'] == 'be912545ba62fe1baf5360db1ade483a393a0f52'
+    assert fixed['prior'] == first['engine'] != fixed['engine']
+    assert fixed['prior_protocol'] == first['protocol'] != fixed['protocol']
+    assert fixed['prior_server'] == first['server'] != fixed['server']
+    assert sha256(gzip.decompress((HERE/'fixed-sources.json.gz').read_bytes())).hexdigest() == fixed['source_manifest']
+    paths = {'src/server/chat_http.cpp', 'src/server/http_response.cpp'}
+    assert sources.keys() == original.keys()
+    assert paths == {k for k in sources if sources[k] != original[k]}
+    assert fixed['changed'] == {k:[original[k], sources[k]] for k in paths}
+    assert all('CMakeFiles/q4t_server.dir/'+k+'.o' in fixed['objects'] for k in paths)
+    assert all(sources[k] == digest(ROOT/k) for k in paths)
+    assert len(fixed['objects']) == 10
+    assert fixed['retained'] == first['retained'] | {'libq4t_server.a':fixed['server']}
+    for label, build in [('negative_link',first), ('updated_link',fixed)]:
+        link = data[label]
+        assert link['linked']['libq4t_server.a'] == build['server'] and link['engine'] == build['engine']
+        assert link['manifest'] == build['source_manifest']
+        for name, value in link['inputs'].items():
+            assert digest((ROOT if '/' in name else HERE)/name) == value
+    test = 'server_http_exception_cache_policy_is_request_scoped'
+    assert '[FAIL] '+test in data['negative'] and 'Cache-Control: no-store' in data['negative'][0]
+    assert '[PASS] '+test in data['fixed'] and data['fixed'][-1] == '5 tests, 5 passed, 0 failed, 0 skipped'
+    assert data['configs'][-1] == 'OK'
+    assert data['nginx'] == '38c84d74ea5e54b177afba3926a4a60d9597e648e01e5c11401791d6f8a64ace'
+    expected = {(entry, tenant, upstream) for entry in ('nginx','native')
+                for tenant in ('alpha','beta') for upstream in ('no-store',None,'no-cache')}
+    for label in ('original','updated'):
+        phase = data[label]
+        assert phase['ingress'] == load('ingress.json.gz')['binary']
+        for name, value in phase['sources'].items():
+            if label == 'updated':
+                assert value == digest(ROOT/name)
+            assert data['original']['sources'][name] != data['updated']['sources'][name]
+        lease = phase['lease']
+        assert lease['status'] == 'COMPLETED' and lease['child_returncode'] == 0
+        assert lease['compute_backend'] == 'nvml' and lease['nvml_session']['status'] == 'OK'
+        assert lease['nvml_session']['worker_reaped'] and lease['nvml_session']['completed_queries'] > 0
+        rows = phase['observations']
+        assert len(rows) == len(expected)
+        assert {(r['entry'],r['client'],r['upstream']) for r in rows} == expected
+        for row in rows:
+            headers = ['no-store']
+            if row['entry'] == 'nginx' and (row['upstream'] == 'no-cache' or
+                                           label == 'original' and row['upstream'] == 'no-store'):
+                headers.insert(0,row['upstream'])
+            assert row['status'] == 200 and row['headers'] == headers
+
+
 if __name__ == '__main__':
+    review()
     live = load('thor.json')
     builds(live)
     device(live)
     business(live['business'])
+    print('Five review checks and 24 before/after proxy requests passed.')
     print('Seven HTTP checks, one isolated model, 12 direct HTTP requests, four native TLS requests.')

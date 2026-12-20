@@ -668,10 +668,17 @@ bool ChatServer::HandleRequest(int fd, bool operations, HttpRequestState* state,
       }
       return true;
     };
-    const bool received = ReadHttpRequest(fd, &method, &path, &body, 30000,
-                                          &lease, &failure_status, &headers,
-                                          admit, {}, state, {}, &body_stream);
-    if (headers.response_no_store) context.PreventStorage();
+    bool received = false;
+    {
+      // Keep the policy even if parsing or admission throws after the target
+      // is known. The fixed-buffer exception response uses the same context.
+      ScopeExit cache_policy([&] {
+        if (headers.response_no_store) context.PreventStorage();
+      });
+      received = ReadHttpRequest(fd, &method, &path, &body, 30000, &lease,
+                                 &failure_status, &headers, admit, {}, state,
+                                 {}, &body_stream);
+    }
     if (!received) {
       if (!headers.request_id.empty()) context.SetTraceId(headers.request_id);
       context.RecordReceiveFailure(headers.failure, failure_status,

@@ -647,6 +647,34 @@ Q4T_TEST(server_http_stream_creation_identity) {
   return true;
 }
 
+Q4T_TEST(server_http_exception_cache_policy_is_request_scoped) {
+  using namespace q4t::server::detail;
+  for (auto kind : {ExceptionKind::kInternal, ExceptionKind::kHostMemory}) {
+    for (bool protect : {false, true}) {
+      SocketPair sockets;
+      HttpResponseContext context(sockets.fd[0]);
+      if (protect) context.PreventStorage();
+      SendExceptionResponse(sockets.fd[0], *context.State(), kind);
+      shutdown(sockets.fd[0], SHUT_WR);
+      std::array<char, 2048> bytes{};
+      const auto n =
+          recv(sockets.fd[1], bytes.data(), bytes.size(), MSG_WAITALL);
+      Q4T_CHECK(n > 0);
+      const std::string_view wire(bytes.data(), static_cast<size_t>(n));
+      const bool memory = kind == ExceptionKind::kHostMemory;
+      Q4T_CHECK(wire.starts_with(memory ? "HTTP/1.1 503 " : "HTTP/1.1 500 "));
+      const auto end = wire.find("\r\n\r\n");
+      Q4T_CHECK(end != wire.npos);
+      const auto headers = wire.substr(0, end + 2);
+      Q4T_CHECK(headers.contains("Cache-Control: no-store\r\n") == protect);
+      Q4T_CHECK(headers.contains("Connection: close\r\n"));
+      Q4T_CHECK(wire.substr(end + 4).contains(
+          memory ? "host_memory_exhausted" : "internal_error"));
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(server_http_exception_terminal_states) {
   using q4t::server::detail::ResponseState;
   for (const auto state : {ResponseState::kUnsent, ResponseState::kHeadersStarted,

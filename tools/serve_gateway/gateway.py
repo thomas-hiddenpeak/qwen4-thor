@@ -474,6 +474,14 @@ def retry_maps():
         validate))
 
 
+def cache_control_map():
+    # Keep other upstream directives and add no-store only when missing.
+    return r'''  map $upstream_http_cache_control $q4t_no_store {
+    default no-store;
+    "~*(^|,)[ \t]*no-store[ \t]*(,|$)" "";
+  }'''
+
+
 def write_proxy_headers():
     return '''      proxy_set_header X-Stainless-Retry-Count $q4t_stored_retry_count;
       proxy_set_header Idempotency-Key $q4t_write_key;'''
@@ -984,6 +992,7 @@ http {{
   limit_req_zone $q4t_data zone=data_rate:1m rate={p['per_client_rps']}r/s;
   limit_req_zone $q4t_control zone=control_rate:1m rate=10r/s;
 {retry_maps()}
+{cache_control_map()}
 {websocket_maps()}
 {responses_beta_maps()}
 {sdk_presentation_maps()}
@@ -1049,7 +1058,7 @@ http {{
       proxy_hide_header X-Accel-Redirect;
       proxy_ignore_headers X-Accel-Redirect X-Accel-Buffering;
       add_header X-Q4T-Gateway-Request-Id $request_id always;
-      add_header Cache-Control no-store always;
+      add_header Cache-Control $q4t_no_store always;
     }}
   }}
 }}

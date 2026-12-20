@@ -180,6 +180,8 @@ class GatewayTests(unittest.TestCase):
         from tools.serve_recovery.test_gateway import config
         managed = gateway_config.render(config(self.folder), self.folder, 18184, 'b'*64)
         for text in (managed, g.render(self.p, self.folder)):
+            self.assertEqual(text.count(g.cache_control_map()), 1)
+            self.assertEqual(text.count('add_header Cache-Control $q4t_no_store always;'), 1)
             self.assertIn('if ($q4t_bad_write_header) { return 400; }', text)
             self.assertEqual(text.count(g.write_proxy_headers()), 1)
             self.assertNotIn('proxy_set_header Idempotency-Key $http_', text)
