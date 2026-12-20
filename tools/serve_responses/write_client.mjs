@@ -751,6 +751,42 @@ const cancellationTargets = [
     ['in_progress'], ['completed','failed']],
 ];
 
+/** Send one initial DELETE, preserving the original path and beta selector. */
+export async function deleteResponseOnce(client, target, options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options) ||
+      Object.keys(options).some(key => !['multiAgent','signal'].includes(key))) {
+    throw new TypeError('Keep the beta selector on the original response deletion target');
+  }
+  const {multiAgent = false, signal} = options;
+  const match = typeof target === 'string' &&
+    /^\/v1\/responses\/(resp_[A-Za-z0-9_-]{1,123})(?:\?beta=true)?$/.exec(target);
+  if (!match || typeof multiAgent !== 'boolean') {
+    throw new TypeError('Expected the original /v1 response deletion target and a boolean multiAgent');
+  }
+  const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
+  const scoped = singleWriteClient(client);
+  // Do not consume a one-shot header iterator or let a default select
+  // multi-agent when the caller explicitly disabled it.
+  const defaults = scoped._options?.defaultHeaders;
+  if (defaults) {
+    const names = defaults instanceof Headers || defaults instanceof Map ? [...defaults.keys()] :
+      Array.isArray(defaults) ? defaults.map(pair => pair[0]) :
+      defaults.values instanceof Headers ? [...defaults.values.keys()] :
+      typeof defaults[Symbol.iterator] === 'function' ? null : Object.keys(defaults);
+    if (!names || names.some(name => name.toLowerCase() === 'openai-beta')) {
+      throw new TypeError('Use explicit headers without a default OpenAI-Beta before deleting a response');
+    }
+  }
+  // The SDK's parsed result can discard the receipt. Always check the wire.
+  const wire = await scoped.delete(target.slice(3), {headers, signal}).asResponse();
+  const data = await parseObject(wire);
+  if (Object.keys(data).length !== 3 || data.deleted !== true ||
+      data.id !== match[1] || data.object !== 'response.deleted') {
+    throw new TypeError('Unexpected response deletion receipt');
+  }
+  return data;
+}
+
 function cancellationTarget(target) {
   for (const [pattern, kinds, parent, cancelled, pending, other] of cancellationTargets) {
     const match = typeof target === 'string' && pattern.exec(target);

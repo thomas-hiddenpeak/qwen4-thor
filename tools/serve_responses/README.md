@@ -57,6 +57,12 @@ for a cancelled Fetch body even if the SDK iterator returns normally. Finish the
 body at the upstream service, and apply an application deadline if it can
 keep sending heartbeats. Pre-decoded iterators cannot check raw trailers.
 
+To [delete a stored Response](../../docs/SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)
+once, use `delete_response_once`, `delete_response_once_async` or
+`deleteResponseOnce`. Retain the exact path, including `?beta=true` if used,
+and the original multi-agent flag. A lost reply leaves the deletion
+unconfirmed. An explicit GET can only establish current visibility.
+
 After a lost vector search reply, pass the saved path to `read_vector_activity`,
 `read_vector_activity_async` or `readVectorActivity`. Store timestamps cannot
 identify the search. Use the [updated helper](../../docs/SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)

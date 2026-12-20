@@ -69,19 +69,22 @@ class SingleAttemptGuideTests(unittest.TestCase):
     def test_direct_checks_do_not_change_original_receipts(self):
         selected = [row for row in self.rows if row['direct_first_send']]
         cancellations = {p+'/cancel' for p in guide.CANCEL}
+        direct = set(guide.COMPUTE) | cancellations | {guide.DELETE}
         self.assertEqual(Counter(row['target'] for row in selected),
-                         {target:6 for target in set(guide.COMPUTE) | cancellations})
-        self.assertEqual(sum(row['direct_checks'] for row in selected), 810)
+                         {target:6 for target in direct})
+        self.assertEqual(sum(row['direct_checks'] for row in selected), 864)
         self.assertEqual(Counter(row['direct_phase'] for row in self.rows), {
-            'send_and_check_once':86, 'protect_first_send_then_read_pending':4, '':30})
+            'send_and_check_once':92, 'protect_first_send_then_read_pending':4, '':24})
         for row in self.rows:
             self.assertNotIn('direct_reader', row)
-            if row['target'] not in guide.COMPUTE and row['target'] not in cancellations:
+            if row['target'] not in direct:
                 self.assertFalse(row['direct_phase'])
                 self.assertEqual((row['direct_first_send'],row['direct_source'],row['direct_delivery'],
                                   row['direct_checks']), ('','','',0))
                 continue
             action = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
+            if row['target'] == guide.DELETE:
+                action = 'read_visibility'
             self.assertEqual((row['next_step'],row['original_result_receipt'],row['automatic_retry'],
                               row['direct_delivery']), (action,'no','no','source_checkout'))
             self.assertTrue(row['direct_source'])
@@ -155,7 +158,22 @@ class SingleAttemptGuideTests(unittest.TestCase):
             marked, = guide.select(self.rows, method='DELETE', sdk=version)
             self.assertEqual(ordinary['outcomes'], '409/stored_write_outcome_unknown')
             self.assertEqual((marked['outcomes'],marked['get_target']), ('disconnect',guide.DELETE))
-            self.assertEqual((marked['direct_first_send'],marked['original_result_receipt']), ('','no'))
+            method = 'delete_response_once' if version.startswith('python-') else 'deleteResponseOnce'
+            self.assertIn(method, marked['direct_first_send'])
+            self.assertEqual(marked['original_result_receipt'], 'no')
+            self.assertNotIn(ordinary['target'], guide.DIRECT)
+
+    def test_deletion_proof_must_use_delete_and_the_same_beta_selection(self):
+        row, = guide.select(self.rows, method='DELETE', sdk='python-2.8.1')
+        spec = guide.DIRECT[guide.DELETE]
+        record = bound_record(EVIDENCE, spec.stage, 'observed.json.gz')[row['sdk']]
+        for index, value in ((0,'POST'), (2,[]), (2,[['beta','true'],['beta','true']])):
+            bad = deepcopy(record)
+            bad['async_']['key/'+spec.lost]['trace'][0][index] = value
+            with self.assertRaises(ValueError):
+                guide.direct_checks(row, spec, bad)
+        with self.assertRaises(ValueError):
+            guide.with_direct_results([dict(row, method='POST')], {spec.stage:{row['sdk']:record}})
 
     def test_read_pairs_require_matching_routes_and_complete_unique_coverage(self):
         cancel, other = map(guide.read_pairs, (guide.CANCEL_READ, guide.OTHER_READ))

@@ -880,6 +880,46 @@ async def read_chatkit_session_status_async(client, session_id: str, *, expires_
     return _chatkit_status(result, session_id, expires_at)
 
 
+def _delete_response(client, target, multi_agent):
+    match = (re.fullmatch(r'/v1/responses/(resp_[A-Za-z0-9_-]{1,123})(?:\?beta=true)?', target)
+             if isinstance(target, str) else None)
+    if not match or type(multi_agent) is not bool:
+        raise ValueError('Expected the original /v1 response deletion target and a boolean multi_agent')
+    headers = {'X-Stainless-Raw-Response': 'true'}
+    if multi_agent:
+        headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
+    scoped = single_write_client(client)
+    # An inherited header can silently enable a different selection even
+    # when the caller passed multi_agent=False. Check both SDK and transport.
+    for defaults in (getattr(scoped, '_custom_headers', None),
+                     getattr(getattr(scoped, '_client', None), 'headers', None)):
+        if defaults and any(name.lower() == 'openai-beta' for name in defaults):
+            raise ValueError('Remove the default OpenAI-Beta header before deleting a response')
+    # Generated resource methods can discard the deletion receipt.
+    reply = scoped.delete(target[3:], cast_to=object, options={'headers': headers})
+    return reply, match[1]
+
+
+def _deleted_response(reply, response_id):
+    data = _read_object(reply)
+    if (set(data) != {'id', 'object', 'deleted'} or data['deleted'] is not True
+            or data['id'] != response_id or data['object'] != 'response.deleted'):
+        raise ValueError('Unexpected response deletion receipt')
+    return data
+
+
+def delete_response_once(client, target: str, *, multi_agent: bool = False) -> dict:
+    """Send one initial DELETE. Use the original path including ?beta=true if applicable."""
+    reply, response_id = _delete_response(client, target, multi_agent)
+    return _deleted_response(reply, response_id)
+
+
+async def delete_response_once_async(client, target: str, *, multi_agent: bool = False) -> dict:
+    """Async initial DELETE. A lost reply cannot be inferred from visibility."""
+    reply, response_id = _delete_response(client, target, multi_agent)
+    return _deleted_response(await reply, response_id)
+
+
 def _cancellation_target(target):
     for pattern, kinds, parent, cancelled, pending, other in _CANCEL_TARGETS:
         match = re.fullmatch(pattern, target) if isinstance(target, str) else None

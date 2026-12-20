@@ -11,6 +11,7 @@ from tools.serve_responses.write_client import (
     count_response_input_tokens, count_response_input_tokens_async,
     create_decision, create_decision_async, create_embeddings, create_embeddings_async,
     create_moderation, create_moderation_async,
+    delete_response_once, delete_response_once_async,
     read_batch_snapshot, read_batch_snapshot_async,
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
@@ -401,6 +402,59 @@ class VectorActivityRead(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(TimeoutError):
             await read_vector_activity_async(client(get=get)[0], self.target)
         get.assert_awaited_once()
+
+
+class ResponseDelete(unittest.IsolatedAsyncioTestCase):
+    def test_retains_selector_and_requires_true_not_an_integer(self):
+        receipt = dict(id='resp_one', object='response.deleted', deleted=True)
+        for suffix in ('', '?beta=true'):
+            for multi in (False, True):
+                target = '/v1/responses/resp_one'+suffix
+                delete = Mock(return_value=response(receipt))
+                source, _ = client(delete=delete)
+                self.assertEqual(delete_response_once(source, target, multi_agent=multi), receipt)
+                headers = {'X-Stainless-Raw-Response': 'true'}
+                if multi:
+                    headers['OpenAI-Beta'] = 'responses_multi_agent=v1'
+                delete.assert_called_once_with(target[3:], cast_to=object, options=dict(headers=headers))
+        for bad in [dict(deleted=1), dict(deleted='true'), dict(id='resp_other'), dict(object='response'),
+                    dict(error={})]:
+            delete = Mock(return_value=response(dict(receipt, **bad)))
+            with self.assertRaises(ValueError):
+                delete_response_once(client(delete=delete)[0], target)
+            delete.assert_called_once()
+
+    async def test_invalid_target_or_options_do_not_send(self):
+        delete = AsyncMock()
+        source, _ = client(delete=delete)
+        target = '/v1/responses/resp_x'
+        for invalid in [None, target+'/cancel', target+'?beta=false', target+'?beta=true&beta=true',
+                        target+'#frag', target+'\n', target+'a'*123, target+'%2F', '/v1/responses/msg_x']:
+            with self.assertRaises(ValueError):
+                await delete_response_once_async(source, invalid)
+        with self.assertRaises(ValueError):
+            await delete_response_once_async(source, target, multi_agent='false')
+        source.with_options.assert_not_called()
+        with self.assertRaises(ValueError):
+            await delete_response_once_async(client(delete=delete, default_query={'beta':True})[0], target)
+        delete.assert_not_called()
+
+    async def test_lost_reply_leaves_visibility_to_the_caller(self):
+        failure = TimeoutError('unknown')
+        get, delete = AsyncMock(), AsyncMock(side_effect=failure)
+        with self.assertRaises(TimeoutError) as exc:
+            await delete_response_once_async(client(get=get, delete=delete)[0], '/v1/responses/resp_x')
+        self.assertIs(exc.exception, failure)
+        delete.assert_awaited_once()
+        get.assert_not_called()
+
+    def test_preconfigured_beta_never_selects_a_different_delete(self):
+        beta = {'oPeNaI-bEtA': 'responses_multi_agent=v1'}
+        delete = Mock()
+        for extra in (dict(_custom_headers=beta), dict(_client=SimpleNamespace(headers=beta))):
+            with self.assertRaisesRegex(ValueError, 'OpenAI-Beta'):
+                delete_response_once(client(delete=delete, **extra)[0], '/v1/responses/resp_x')
+        delete.assert_not_called()
 
 
 class CancellationPost(unittest.IsolatedAsyncioTestCase):
