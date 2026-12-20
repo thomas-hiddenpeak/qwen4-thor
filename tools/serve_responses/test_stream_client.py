@@ -5785,6 +5785,45 @@ class FileSearchReceipts(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             read_response_resource(dict(self.end(), created_at=1), request=request)
 
+    def test_visible_file_attributes_use_native_filter_types_and_order(self):
+        attrs = {'rank': 3, 'text': '𐀀', 'approved': True}
+        resource = self.end(results=[dict(self.hit, attributes=attrs)])
+        for spec, valid in [
+                (dict(key='rank', value=3.0), True),
+                (dict(type='in', key='rank', value=['3', 3]), True),
+                (dict(type='nin', key='approved', value=[1]), True),
+                (dict(type='ne', key='approved', value=1), True),
+                (dict(type='gt', key='text', value='\ue000'), True),
+                (dict(type='and', filters=[]), True),
+                (dict(type='or', filters=[]), False),
+                (dict(type='gte', key='approved', value=1), False),
+                (dict(type='ne', key='absent', value=''), False),
+                (dict(type='nin', key='absent', value=[]), False),
+                (dict(type='in', key='approved', value=[True]), False),
+                (dict(type='and', filters=[dict(key='rank', value=3)] * 256), False)]:
+            req = dict(self.request, tools=[dict(self.tool, filters=spec)])
+            with self.subTest(spec=spec):
+                if valid:
+                    self.assertIs(read_response_resource(resource, request=req), resource)
+                else:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(resource, request=req)
+
+    def test_one_live_declaration_must_explain_all_visible_hits(self):
+        by_rank = dict(self.tool, filters=dict(key='rank', value=1))
+        by_score = dict(self.tool, ranking_options=dict(score_threshold=0.95))
+        other = dict(self.hit, attributes=dict(rank=2), score=1)
+        resource = self.end(results=[self.hit, other])
+        for tools in ([by_rank, by_score], [by_rank, dict(self.tool, filters=dict(key='rank', value=2))],
+                      [dict(self.tool, vector_store_ids=[])]):
+            req = dict(self.request, tools=tools)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search receipt'):
+                read_response_resource(resource, request=req)
+            read_response_resource(self.end(results=[]), request=req)
+            read_response_resource(self.end(results=None), request=req, retrieval_include=[])
+        req = dict(self.request, tools=[by_score, self.tool])
+        self.assertIs(read_response_resource(resource, request=req), resource)
+
     def test_history_replaces_first_search_slot_only(self):
         narrowed = dict(self.tool, max_num_results=1)
         resource = dict(self.end(results=[self.hit, self.hit]), tools=[self.tool])
@@ -5835,6 +5874,27 @@ class FileSearchReceipts(unittest.TestCase):
             raw.parse.assert_not_called()
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'search declaration'):
                 list(records.feed(frame))
+
+    def test_recovery_preserves_visible_attribute_decimals(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json, _RecoveryRecords
+        from unittest.mock import Mock
+        item = json.dumps(dict(self.item, results=[dict(self.hit, attributes=dict(rank='TOKEN'))])).encode()
+        for token in (b'1e23', b'9007199254740992', b'9007199254740993', b'3.00000000000000001'):
+            raw_item = item.replace(b'"TOKEN"', token)
+            wire = SimpleNamespace(status_code=200, headers={'content-type': 'application/json'},
+                                   content=b'{"object":"response","output":[' + raw_item + b']}')
+            raw = SimpleNamespace(http_response=wire, parse=Mock())
+            event = b'data: {"type":"response.output_item.done","item":' + raw_item + b'}\n\n'
+            records = _RecoveryRecords('r')
+            if token in (b'1e23', b'9007199254740992'):
+                self.assertIs(_checked_recovery_json(raw, 'r'), raw.parse.return_value)
+                self.assertEqual(list(records.feed(event)), [event])
+                continue
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Inexact file search attribute'):
+                _checked_recovery_json(raw, 'r')
+            raw.parse.assert_not_called()
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Inexact file search attribute'):
+                list(records.feed(event))
 
     def test_projection_can_change_on_get_only(self):
         hidden = dict(self.request, include=[])

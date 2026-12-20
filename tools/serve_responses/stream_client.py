@@ -181,7 +181,9 @@ def _search_declarations(tools, rid):
         if value is None or type(value) in (str, bool, int):
             return value
         if type(value) is float:
-            return int(value) if value.is_integer() else value
+            # Compare the decimal sent by the SDK, not the full expansion
+            # of a binary float (int(1e23) is not 10**23).
+            return int(Decimal(str(value))) if value.is_integer() else value
         if isinstance(value, Decimal):
             if value.is_finite() and value.adjusted() <= 308:
                 if value == value.to_integral_value():
@@ -201,11 +203,34 @@ def _search_declarations(tools, rid):
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
 
+def _check_search_attributes(item, rid):
+    # The SDK models numeric attributes as floats, including JSON integers.
+    if not isinstance(item, dict) or item.get('type') != 'file_search_call':
+        return
+    results = item.get('results')
+    for result in results if isinstance(results, list) else ():
+        attrs = _field(result, 'attributes')
+        if isinstance(attrs, dict):
+            for value in attrs.values():
+                if type(value) in (int, Decimal):
+                    try:
+                        if Decimal(str(float(value))) == value:
+                            continue
+                    except (OverflowError, InvalidOperation):
+                        pass
+                    raise ResponseStreamProtocolError('Inexact file search attribute', rid)
+
+
 def _check_wire_searches(resource, rid, searches):
     # An SDK can coerce a numeric string before constructing the typed tool.
-    if searches is not None and isinstance(resource, dict) and 'tools' in resource:
+    if not isinstance(resource, dict):
+        return
+    if searches is not None and 'tools' in resource:
         if _search_declarations(resource['tools'], rid) != searches:
             raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+    if isinstance(resource.get('output'), list):
+        for item in resource['output']:
+            _check_search_attributes(item, rid)
 
 
 def _tool_policy(request, rid, cursor, history, proposals):
@@ -3082,6 +3107,88 @@ def _tool_projection(request, retrieval_include, probabilities):
     return frozenset(selectors or ())
 
 
+def _file_filter(value, rid):
+    """Freeze the native vector predicate. An absent key never matches."""
+    if value is None:
+        return lambda attrs: True
+    remaining, nodes = 65536, 256
+
+    def invalid():
+        raise ResponseStreamProtocolError('Invalid file search filter', rid)
+
+    def scalar(v):
+        if type(v) in (str, bool, int):
+            return v
+        if type(v) is float and math.isfinite(v):
+            return Decimal(str(v))
+        invalid()
+
+    def compile_filter(spec, depth):
+        nonlocal remaining, nodes
+        nodes -= 1
+        if depth > 16 or nodes < 0:
+            invalid()
+        row = _supplied_fields(spec, rid, 'file search filter')
+        op = row.get('type', 'eq')
+        if op in ('and', 'or'):
+            children = row.get('filters')
+            if set(row) != {'type', 'filters'} or not isinstance(children, (tuple, list)):
+                invalid()
+            tests = [compile_filter(child, depth + 1) for child in children]
+            combine = all if op == 'and' else any
+            return lambda attrs: combine(test(attrs) for test in tests)
+        key = row.get('key')
+        if (not isinstance(key, str) or 'value' not in row or set(row) - {'type', 'key', 'value'}
+                or op not in ('eq', 'ne', 'gt', 'gte', 'lt', 'lte', 'in', 'nin')):
+            invalid()
+        operand = row['value']
+        member = op in ('in', 'nin')
+        if member and (not isinstance(operand, (list, tuple)) or len(operand) > 128):
+            invalid()
+        try:
+            cost = 64 + len(key.encode())
+            remaining -= cost
+            values = tuple(scalar(v) for v in operand) if member else (scalar(operand),)
+            for v in values:
+                if member:
+                    if type(v) is bool:
+                        invalid()
+                    remaining -= cost
+                if isinstance(v, str):
+                    remaining -= len(v.encode())
+        except UnicodeError:
+            invalid()
+        if remaining < 0:
+            invalid()
+
+        def matches(attrs):
+            if attrs is None or key not in attrs:
+                return False
+            actual = scalar(attrs[key])
+            if member:
+                found = type(actual) is not bool and actual in values
+                return found if op == 'in' else not found
+            expected = values[0]
+            if ((type(actual) is bool) != (type(expected) is bool)
+                    or (type(actual) is str) != (type(expected) is str)):
+                return op == 'ne'
+            if op == 'eq':
+                return actual == expected
+            if op == 'ne':
+                return actual != expected
+            if op == 'gt':
+                return actual > expected
+            if op == 'gte':
+                return actual >= expected
+            if op == 'lt':
+                return actual < expected
+            return actual <= expected
+
+        return matches
+
+    return compile_filter(value, 0)
+
+
 def _file_limit(tool, rid):
     limit = _field(tool, 'max_num_results')
     threshold = _field(_field(tool, 'ranking_options'), 'score_threshold')
@@ -3090,7 +3197,10 @@ def _file_limit(tool, rid):
     if (type(limit) not in (int, float) or not 1 <= limit <= 50 or int(limit) != limit
             or type(threshold) not in (int, float) or not 0 <= threshold <= 1):
         raise ResponseStreamProtocolError('Invalid file search limits', rid)
-    return limit, threshold
+    stores = _field(tool, 'vector_store_ids')
+    if isinstance(stores, (list, tuple)) and not stores:
+        limit = 0
+    return limit, threshold, _file_filter(_field(tool, 'filters'), rid)
 
 
 def _file_receipt(item, rid, catalog, visible):
@@ -3141,8 +3251,9 @@ def _file_receipt(item, rid, catalog, visible):
             rows.append((file_id, filename, float(score), attrs, hashlib.sha256(body).hexdigest()))
         # The native item carries no declaration index. One whole declaration
         # must explain this page, even if several searches were offered.
-        if catalog.file_limits and not any(len(rows) <= limit and minimum >= threshold
-                                           for limit, threshold in catalog.file_limits):
+        if catalog.file_limits and not any(
+                len(rows) <= limit and minimum >= threshold and all(matches(row[3]) for row in rows)
+                for limit, threshold, matches in catalog.file_limits):
             invalid()
     return _json_digest([queries, rows], rid, 'file search receipt').hex()
 
@@ -5552,6 +5663,7 @@ def _check_event_record(record, rid, searches=None):
     else:
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
         _check_wire_searches(obj.get('response'), rid, searches)
+        _check_search_attributes(obj.get('item'), rid)
         if (name not in (None, '', 'message') and name != obj.get('type')
                 and not (name == 'error' and 'type' not in obj)):
             raise invalid
@@ -5689,7 +5801,7 @@ def _checked_recovery_json(response, rid, searches=None):
 
     try:
         checked = json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject,
-                             parse_float=Decimal if rid is None or searches else float)
+                             parse_float=Decimal)
         if not isinstance(checked, dict):
             raise invalid
         if rid is None:

@@ -108,9 +108,56 @@ def fixtures():
             case['valid'] = valid
             direct[f'history/{name}/{order}'] = case
 
+    # Review found that both hits in the earlier "typed-filter" positive
+    # were missing rank. Preserve the exact case and correct the verdict.
+    missing = direct['paired/typed-filter']
+    assert all(hit['attributes'] == {} for hit in missing['response']['output'][0]['results'])
+    missing['valid'] = False
+    matched = deepcopy(missing)
+    for hit in matched['response']['output'][0]['results']:
+        hit['attributes']['rank'] = 3
+    matched['valid'] = True
+    direct['filter/matched'] = matched
+    for op, operand, valid in [('eq', 3, True), ('ne', 3, False), ('gte', 4, False),
+                               ('lt', 4, True), ('lte', 3, True), ('gt', 3, False),
+                               ('in', ['3', 4], False), ('nin', ['3', 4], True)]:
+        case = deepcopy(matched)
+        predicate = dict(type=op, key='rank', value=operand)
+        for where in ('request', 'response'):
+            case[where]['tools'][0]['filters'] = predicate
+        case['valid'] = valid
+        direct['filter/' + op] = case
+    for name in ('missing-ne', 'missing-nin', 'empty-store', 'history', 'two-filters', 'nested', 'partial'):
+        case = deepcopy(matched)
+        tool = case['request']['tools'][0]
+        hits = case['response']['output'][0]['results']
+        if name.startswith('missing-'):
+            hits[1]['attributes'] = None
+            op = name[8:]
+            tool['filters'] = dict(type=op, key='rank', value=4 if op == 'ne' else [4])
+        elif name == 'empty-store':
+            tool['vector_store_ids'] = []
+        elif name == 'history':
+            replacement = dict(tool, filters=dict(key='rank', value=4))
+            case['request']['input'] = [additional(replacement), dict(role='user', content='query')]
+        elif name == 'two-filters':
+            hits[1]['attributes']['rank'] = 4
+            case['request']['tools'].append(dict(tool, filters=dict(type='eq', key='rank', value=4)))
+        else:
+            tool['filters'] = dict(type='and', filters=[dict(key='rank', value=3),
+                dict(type='or', filters=[dict(type='in', key='rank', value=[3, 4])])])
+            if name == 'partial':
+                hits[1]['attributes']['rank'] = 4
+        case['response']['tools'] = deepcopy(case['request']['tools'])
+        case['valid'] = name == 'nested'
+        direct['filter/' + name] = case
+
     recovery = {}
     for name, source in [('file', files['hidden-sse']), ('web', web['primary-default-stream'])]:
-        for variant in ('valid', 'options', 'numeric', 'wrong-type', 'opening'):
+        variants = ['valid', 'options', 'numeric', 'wrong-type', 'opening']
+        if name == 'file':
+            variants.extend(['large', 'rounded'])
+        for variant in variants:
             for mode in ('get', 'stream', 'resume'):
                 if variant == 'opening' and mode != 'stream':
                     continue
@@ -127,6 +174,12 @@ def fixtures():
                     for target in [body, result] + [e['response'] for e in events if 'response' in e]:
                         put(target['tools'][0], 2)
                     put(result['tools'][0], 2.0 if variant == 'numeric' else '2')
+                if variant in ('large', 'rounded'):
+                    value = 1e23 if variant == 'large' else 9007199254740992
+                    for target in [body, result] + [e['response'] for e in events if 'response' in e]:
+                        target['tools'][0]['filters'] = dict(type='eq', key='rank', value=value)
+                    if variant == 'rounded':
+                        result['tools'][0]['filters']['value'] += 1
                 if variant in ('options', 'opening'):
                     changed = events[0]['response'] if variant == 'opening' else result
                     changed['tools'][0].update(dict(vector_store_ids=['vs_wrong']) if name == 'file'
@@ -139,7 +192,7 @@ def fixtures():
                     key = f'{name}/{variant}/{mode}/{beta}'
                     recovery[key] = dict(body=body, mode=mode, rid=result['id'], saved=json.dumps(result),
                                          wire=wire, after=after, beta=beta, last=events[-1]['sequence_number'],
-                                         valid=variant in ('valid', 'numeric'))
+                                         valid=variant in ('valid', 'numeric', 'large'))
     return direct, recovery
 
 
@@ -190,7 +243,8 @@ def check(records, groups):
                     row = rows[key]
                     valid = row['valid']
                     accepted = current[0] == 'accepted' if direct else current[1] == 'completed'
-                    old = (key.startswith('echo/') or key.endswith('/narrow')) if direct else not valid
+                    old = (key.startswith(('echo/', 'filter/')) or key == 'paired/typed-filter'
+                           or key.endswith('/narrow')) if direct else not valid
                     assert accepted == (valid or (side == 'old' and old)), (side, tag, client, key, current)
                     if direct:
                         assert current[3] == (['POST'] if row['get'] is None else
@@ -202,6 +256,8 @@ def check(records, groups):
                                 expected = ('Invalid discovery tool list' if key.endswith('/missing')
                                             else 'Response search declaration differs from request')
                                 assert current[0] == expected
+                            if key.startswith('filter/') or key == 'paired/typed-filter':
+                                assert current[0] == 'Invalid file search receipt'
                             if key.endswith('/narrow'):
                                 kind = 'file' if key == 'history/store/narrow' else 'web'
                                 assert current[:3] == [f'Invalid {kind} search receipt', None, False]
@@ -221,6 +277,24 @@ def check(records, groups):
     return counts
 
 
+def review_controls(groups):
+    # These observations reproduce the review findings on the rejected
+    # candidate. They overlap the final pairs and do not increase totals.
+    data = json.loads(gzip.decompress((HERE / 'review.json.gz').read_bytes()))
+    assert data['archive'] == 'f2ce9166eab698d871f28f5221b23010c05367e72f7954885925303574b0091d'
+    assert set(data['precision']) == set(data['original']) == set(TAGS)
+    keys = {name for name in groups[1] if '/large/' in name or '/rounded/' in name}
+    assert len(keys) == 12 and not groups[0]['paired/typed-filter']['valid']
+    for tag, clients in data['precision'].items():
+        assert data['original'][tag] == ['accepted', None, False, ['GET']]
+        node = tag.startswith('node-')
+        assert set(clients) == ({'node'} if node else {'sync', 'asynchronous'})
+        for rows in clients.values():
+            assert rows.keys() == keys
+            for name, observation in rows.items():
+                assert observation[1] == ('completed' if node else 'rejected'), (tag, name, observation)
+
+
 def main():
     def load(path):
         return json.loads(path.read_bytes())
@@ -234,6 +308,7 @@ def main():
     for path, digest in new.items():
         assert sha256((HERE.parents[2] / path).read_bytes()).hexdigest() == digest
     groups = fixtures()
+    review_controls(groups)
     path = HERE / 'observations.json.gz'
     if len(sys.argv) == 3:
         work, sdk = map(Path, sys.argv[1:])
