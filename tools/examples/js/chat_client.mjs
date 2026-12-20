@@ -1850,7 +1850,17 @@ function storedTurnInputs(request, count) {
   for (const msg of source) {
     requireValue(object(msg) && !numeric(msg), 'invalid stored Chat input');
     if (msg.name == null) delete msg.name;
-    if (!Object.hasOwn(msg, 'content')) msg.content = null;
+    // Storage writes null for permitted omissions. Check presence before
+    // projecting, while a missing legacy result is distinguishable.
+    if (!Object.hasOwn(msg, 'content')) {
+      requireValue(msg.role === 'assistant' && (
+        (Array.isArray(msg.tool_calls) && msg.tool_calls.length > 0) ||
+        object(msg.function_call) || typeof msg.refusal === 'string' || object(msg.audio)),
+      'missing stored Chat input content');
+      msg.content = null;
+    }
+    requireValue(msg.content !== null || msg.role === 'assistant' || msg.role === 'function',
+      'unexpected null stored Chat input content');
     if (msg.role === 'assistant' && Array.isArray(msg.content)) {
       const parts = msg.content.filter(v => v?.type === 'refusal' && typeof v.refusal === 'string');
       // PublicStoredMessage synthesizes this field from refusal parts.

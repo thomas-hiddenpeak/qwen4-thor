@@ -18,6 +18,11 @@
 
 ## 从已存 Chat 恢复输入历史
 
+用 `stored_turn` 或 `storedTurn` 恢复整轮时，传入保留字段存在性的原请求。
+例如旧式 `{"role":"function","name":"read","content":null}` 明确返回空结果，去掉 `content` 会丢失必填字段。
+[独立包 5bad7f73ba83](evidence/serve-chat-stored-presence-20261220/README.md) 会在发出 GET 前拒绝这类缺失。
+遇到错误应找回原始请求和历史标识。不得猜测补值、重发请求或执行尚未核对的工具。
+
 独立包 `9dadaf19ed9e` 的 [Chat 历史引用](evidence/serve-chat-citation-history-20261218/README.md)按整包预算校验。生成结果仍限每条消息 4,096 条引用。Node 发送前也计入对象键、预检外层和恢复标记。请求总计最多 65,536 个 JSON 键和值。
 
 独立包 `ffe175d965f1` 的 [Chat 元数据写入查回](evidence/serve-sdk-chat-receipts-20261218/README.md)复用普通 Chat 读取规则，检查每个选择项、消息、工具调用、结束原因和用量，并保留原回复顺序。保留完整解包目录。协议错误时原写入可能已生效，保留原键核对目标，不自动补写。
