@@ -6745,8 +6745,9 @@ def _explicit_response_headers(client):
     # sources, without changing any client defaults or request headers.
     for defaults in (getattr(client, '_custom_headers', None),
                      getattr(getattr(client, '_client', None), 'headers', None)):
-        if isinstance(defaults, Mapping) and any(
-                key.lower() in ('openai-beta', b'openai-beta') for key in defaults):
+        # SDK defaults also accept mapping-protocol objects such as Message.
+        if hasattr(type(defaults), 'keys') and any(
+                key.lower() in ('openai-beta', b'openai-beta') for key in defaults.keys()):
             return False
     return True
 
@@ -6759,6 +6760,19 @@ def _response_api(client, response_id, beta, options, original=None):
     lookup = _recovery_client(client, response_id, check_json=json_reply, searches=searches)
     if not _explicit_response_headers(lookup):
         raise ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', response_id)
+    # Credentials may be resolved asynchronously. Check the merged HTTP
+    # request on the private copy after the SDK has awaited its provider.
+    build = getattr(lookup, '_build_request', None)
+    if callable(build):
+        expected = ['responses_multi_agent=v1'] if 'OpenAI-Beta' in options.get('extra_headers', {}) else []
+
+        def checked(*args, **kwargs):
+            request = build(*args, **kwargs)
+            if request.headers.get_list('openai-beta') != expected:
+                raise ResponseStreamProtocolError('Unexpected OpenAI-Beta on recovery request', response_id)
+            return request
+
+        lookup._build_request = checked
     if beta:
         named = getattr(getattr(lookup, 'beta', None), 'responses', None)
         if named is not None:

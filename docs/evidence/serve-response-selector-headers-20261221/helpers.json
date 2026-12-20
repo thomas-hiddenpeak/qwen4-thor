@@ -6,8 +6,8 @@
     "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48"
   },
   "current": {
-    "tools/serve_responses/write_client.py": "665d5f76a263c8b71ac0de00447a07494baa5c06c78975cad1b286f540825e51",
-    "tools/serve_responses/write_client.mjs": "163c66b12745b312220764b1f69a4a49be83cce05d0eb2567ab7e2de6b6e66fa",
+    "tools/serve_responses/write_client.py": "50c0bba48bf5cfc6082ab29d8dc3ce10c5a9ab3c03d4d017e0f2f398c7a23ffd",
+    "tools/serve_responses/write_client.mjs": "7f1edcd5d74318e8588a2bf047aecdc3fd3482dfad3ce4a9e81091999de00e49",
     "tools/serve_responses/write_client.d.mts": "a69b0ef0d9c2e99b2a8224f8fa851aecf5175d8459b18197cb7053d9fda85190",
     "tools/serve_responses/compact_client.py": "efb96205a525091abaa3dfdc23c4dd6bdf3814a0bb57576f651a1ce1ab022f48"
   }

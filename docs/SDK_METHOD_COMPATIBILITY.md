@@ -714,7 +714,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 多代理头会改变按键查回的目标。即使原操作启用了多代理，也应逐次在调用时明确选择。
 普通和 `?beta=true` 路径都适用。不要为绕过错误改动原始请求或在共享客户端上临时删除默认头。
 
-[独立包 `fe03bfd4fb98`](evidence/serve-response-selector-headers-20261221/README.md)在查回、读取、续流和后台取消前拒绝默认选择。
+[独立包 `61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md)在查回、读取、续流和后台取消前拒绝默认选择。
 使用[配套的写入助手](evidence/serve-response-selector-headers-20261221/helpers.json)保护创建、输入分页、删除、压缩和输入计数。
 代理和自定义传输也须原样保留选择。已经发出的写入若选择不明，先查本地记录，不要直接重发。
 

@@ -139,6 +139,35 @@ def check_records(before, after):
     print(counts.total(), 'pairs', dict(counts))
 
 
+def check_edges(sdk, source):
+    records = json.loads((HERE/'edges.json').read_bytes())
+    assert set(records)==set(TAGS)
+    counts = Counter()
+    for tag, record in records.items():
+        py = tag.startswith('python-')
+        modes = ['message'] if py else ['map','late','microtask']
+        if tag=='python-3.55.1':
+            modes.extend(['key-provider','http-provider'])
+        keys = {m+'/'+a for m in ('prefix','dot') for a in ('create','cancel','delete')}
+        keys.update(m+'/'+a for m in modes for a in ('cancel','retrieve','delete','items'))
+        assert keys==set(record['initial'])==set(record['fixed'])
+        for key in keys:
+            mode, action = key.split('/')
+            late = mode in ('late','microtask')
+            old = ([] if late and action=='delete' else
+                   [[]] if mode=='map' and tag=='node-7.47.0' else [['responses_multi_agent=v1']])
+            assert record['initial'][key]==old
+            assert record['fixed'][key]==([[]] if late else [])
+            counts['protected' if late else 'blocked'] += 1
+            if old==[['responses_multi_agent=v1']]:
+                counts['original_errors'] += 1
+        if sdk:
+            cmd = ([sdk[tag],'-IB',HERE/'edge.py',source] if py else ['node',HERE/'edge.mjs',source,sdk[tag]])
+            assert json.loads(subprocess.check_output(cmd,timeout=60))==record['fixed']
+    assert counts==dict(protected=16,blocked=68,original_errors=76)
+    print('84 review controls',dict(counts))
+
+
 def check_sources():
     proof = json.loads((HERE/'readback.json').read_bytes())
     prior = json.loads((LAST/'readback.json').read_bytes())
@@ -168,6 +197,7 @@ if __name__=='__main__':
         check_routes()
         before, after = (json.load(gzip.open(HERE/f'{tag}.json.gz')) for tag in ('before','after'))
         check_records(before, after)
+        check_edges(json.loads(args.sdk.read_bytes()) if args.sdk else None, args.source)
         if args.sdk:
             sdk = json.loads(args.sdk.read_bytes())
             assert collect(sdk,args.source)==after

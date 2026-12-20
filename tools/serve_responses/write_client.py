@@ -1,6 +1,5 @@
 """Single-attempt SDK writes and explicit readback helpers."""
 import base64
-from collections.abc import Mapping
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
@@ -31,8 +30,9 @@ def _explicit_response_headers(client):
     # sources, without changing any client defaults or request headers.
     for defaults in (getattr(client, '_custom_headers', None),
                      getattr(getattr(client, '_client', None), 'headers', None)):
-        if isinstance(defaults, Mapping) and any(
-                key.lower() in ('openai-beta', b'openai-beta') for key in defaults):
+        # SDK defaults also accept mapping-protocol objects such as Message.
+        if hasattr(type(defaults), 'keys') and any(
+                key.lower() in ('openai-beta', b'openai-beta') for key in defaults.keys()):
             return False
     return True
 
@@ -59,6 +59,17 @@ def _single_request_client(client):
         if not callable(send):
             raise ValueError('Cannot disable SDK authentication replay')
         scoped._send_with_auth_retry = partial(send, retried=True)
+    # Resolve the actual path and recheck shared defaults after asynchronous
+    # credential resolution. Keep the override on this disposable copy only.
+    build = getattr(scoped, '_build_request', None)
+    if callable(build):
+        def checked(*args, **kwargs):
+            request = build(*args, **kwargs)
+            if re.search(r'/responses(?:/|$)', request.url.path):
+                _check_response_headers(scoped)
+            return request
+
+        scoped._build_request = checked
     return scoped
 
 
@@ -86,7 +97,7 @@ def single_write_client(client: _Client) -> _Client:
                 or '?' in path and not _beta_write(method, path, getattr(options, 'params', None))
                 or any(ch in path for ch in ('#', '\\'))):
             raise ValueError('Expected a relative SDK resource path')
-        if re.match(r'/responses(?:[/?]|$)', path):
+        if re.search(r'/responses(?:[/?]|$)', path):
             _check_response_headers(scoped)
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):

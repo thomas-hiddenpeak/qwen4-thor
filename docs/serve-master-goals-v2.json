@@ -38280,6 +38280,9 @@
           "whole_task_complete": false
         },
         "sdk_response_selector_headers": {
+          "review_pairs": 84,
+          "review_conflicts_fixed": 76,
+          "review_results": "evidence/serve-response-selector-headers-20261221/edges.json",
           "level": 1,
           "issue": 1115,
           "evidence": "evidence/serve-response-selector-headers-20261221/README.md",
@@ -42156,7 +42159,7 @@
       "prior_reader_delivery": "evidence/serve-vector-search-direct-20261221/README.md",
       "prior_sha256": "8f95429f921c966af4608c61fdf1b36a3dde882bdd2ba90b8f54c47c6c979927",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "fe03bfd4fb9812eee6b7c603a57a0b623e75e1dfee52fa1bf9747059e12a0a39",
+      "sha256": "61c6c2c05cb5acc79018163c4736f34f3791eb98471e94701919d63b02ee5d97",
       "model_starts": 0,
       "live_tool_requests": 0,
       "sdk_versions": 6,

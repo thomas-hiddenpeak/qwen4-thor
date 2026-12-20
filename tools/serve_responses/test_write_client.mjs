@@ -654,7 +654,7 @@ test('ambiguous deletion and unrecognized options are blocked before sending', a
 
 test('only Responses writes and input pages reject defaults before sending', async () => {
   const pair = ['oPeNaI-bEtA','responses_multi_agent=v1'];
-  for (const path of ['/responses','/responses?beta=true','/responses/compact','/responses/input_tokens?beta=true',
+  for (const path of ['/responses','/./responses','/v1/responses','/responses?beta=true','/responses/compact','/responses/input_tokens?beta=true',
     '/responses/resp_x/cancel']) {
     const {client,attempts} = fixture({_options:{defaultHeaders:new Headers([pair])}});
     await assert.rejects(singleWriteClient(client).request({method:'POST',path}), /OpenAI-Beta/);

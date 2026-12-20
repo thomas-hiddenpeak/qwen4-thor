@@ -10,7 +10,7 @@
 助手发现默认选择时拒绝发送。Node 将一次性默认头迭代器视为不可验证，保留原迭代器。
 自定义传输或反向代理仍须保证不添加或改写选择器。
 
-[八文件包](readback.json) SHA-256 为 `fe03bfd4fb9812eee6b7c603a57a0b623e75e1dfee52fa1bf9747059e12a0a39`，包含按键查回、读取、续流与后台取消。
+[八文件包](readback.json) SHA-256 为 `61c6c2c05cb5acc79018163c4736f34f3791eb98471e94701919d63b02ee5d97`，包含按键查回、读取、续流与后台取消。
 单次写入与输入分页另取[同提交源码](helpers.json)。[取包和核验](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。
 退回 [`8f95429f921c`](../serve-vector-search-direct-20261221/README.md) 和 `99a013541` 的助手时，
 除删除助手已有检查外，其他入口务必手工排除默认头。保留原操作键、身份、游标，不能补写未知操作。
@@ -36,6 +36,12 @@
 
 共 1,224 对。使用两版解包的读取器和各自源码助手复核结果相同。另有 75 项 Python、139 项 Node 检查通过。
 本次只核对客户端和协议。未向真实服务发送请求或启动模型，设备 rev794 保持原样。
+
+[独立评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1116#pullrequestreview-6433091662)后，
+补充[84 对边界观测](edges.json)。`initial` 使用受审提交 `b40a03232`，其中 76 次意外携带默认头。
+[Python](edge.py)额外检查标准库 Message 映射和异步凭据解析时改变默认头。
+[Node](edge.mjs)覆盖带自有属性的 Map 和异步发送前修改共享 Headers。两端都核对路径规范化。
+修复后 68 次发出前拒绝，16 次异步调用按原选择发出。记录中的空数组代表未发出，嵌套空数组代表一次请求且不含选择头。
 
 在本提交根目录执行以下命令。SDK 映射是以版本标识为键、Python 解释器或 Node 包绝对目录为值的本机 JSON。
 `OLD` 指向旧版 `tools/serve_responses` 目录，需包括读取器、写入助手和 Python 压缩助手。

@@ -16,7 +16,7 @@ function explicitResponseHeaders(client) {
   const defaults = client._options?.defaultHeaders;
   if (!defaults) return true;
   let names;
-  if (defaults instanceof Headers || defaults instanceof Map) names = [...defaults.keys()];
+  if (defaults instanceof Headers || defaults instanceof Map) names = [...defaults.keys(), ...Object.keys(defaults)];
   else if (Array.isArray(defaults)) names = defaults.map(row => row[0]);
   else if (typeof defaults[Symbol.iterator] === 'function') return false;
   else {
@@ -31,6 +31,20 @@ function checkResponseHeaders(client) {
   if (!explicitResponseHeaders(client)) {
     throw new TypeError('Remove the default OpenAI-Beta header before using Responses');
   }
+  // Only touch the disposable client. The caller can update shared defaults
+  // while the SDK awaits credentials. Keep SDK-specific header representations.
+  const defaults = client._options?.defaultHeaders;
+  if (!defaults) return;
+  let copy;
+  if (defaults instanceof Headers) copy = new Headers(defaults);
+  else if (defaults instanceof Map) copy = Object.assign(new Map(defaults), defaults);
+  else if (Array.isArray(defaults)) copy = defaults.map(([k,v]) => [k,v]);
+  else {
+    copy = {...defaults};
+    if (defaults.values instanceof Headers) copy.values = new Headers(defaults.values);
+    if (defaults.nulls instanceof Set) copy.nulls = new Set(defaults.nulls);
+  }
+  client._options = {...client._options, defaultHeaders:copy};
 }
 
 function singleRequestClient(client) {
@@ -81,7 +95,8 @@ export function singleWriteClient(client) {
           /[#\\]/.test(opts.path)) {
         throw new TypeError('Expected a relative SDK resource path');
       }
-      if (/^\/responses(?:[/?]|$)/.test(opts.path)) checkResponseHeaders(scoped);
+      // Generic writes can include an API prefix or normalized URL segments.
+      if (/\/responses(?:[/?]|$)/.test(scoped.buildURL(opts.path, {}))) checkResponseHeaders(scoped);
       checkFetchOptions(opts.fetchOptions);
       return {...opts, maxRetries: 0, fetchOptions: {...opts.fetchOptions, redirect: 'error'}};
     });
