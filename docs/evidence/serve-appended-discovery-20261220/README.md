@@ -2,7 +2,7 @@
 
 [#957](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/957) · L1 · [客户端用法](../../SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)
 
-独立客户端 `5fab02a466fcb3b752992c7918d02caf24c9bb47d1a81d111c06acfd2c2caf5d` 支持 15 类原件。
+独立客户端 `c4c7f2924e38c335bcd7e3344d2b1965b018ffd1305f067cdc0ddbab13464038` 支持 15 类原件。
 回退到 [`ce0b23fbcf3ace03538a44409c5b592eed7e5739dca56e0511e529a472132334`](../serve-discovery-interruptions-20261220/README.md)
 时只传原 12 类，另行核对工具发现与补充声明。[新旧包](readback.json)各八个文件，
 只有 Responses 的 Python、Node 和 TypeScript 入口改变。rev794 保持原样。
@@ -27,6 +27,8 @@ Python 2.8.1、2.33.0、3.42.1、3.55.1 各含同步和异步，Node 6.34.0、7.
 150 组合法记录通过，430 组仅凭正文无法判断的冲突被拒绝，190 组正文可见的冲突仍被拒绝，
 120 组损坏原件在本地被拒绝。不传原件时可比较的 770 组与旧包一致。
 另用新包重放[前批原件](../serve-appended-actions-20261220/README.md)的两种模式，与原观测逐项比较。
+按[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/958#pullrequestreview-6427293002)
+补充 Node 本地反例，检查附加属性和缺失下标。这些值不能放入 JSON 回放文件，单独在读取器单测中验证。
 未连接实际服务、追加数据或执行工具。
 
 运行 `python3 -IB docs/evidence/serve-appended-discovery-20261220/verify.py` 核对[回放记录](observed.json.gz)。

@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `5fab02a466fc` 可在[会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件。
+当前独立包 `c4c7f2924e38` 可在[会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件。
 回退包 `ce0b23fbcf3a` 在[工具发现后中断](#托管检索或执行已返回后发生中断)时仍核对原声明、调用与结果。
 沿用 `abf5ea204622` 的[命令和补丁原件核对](#会话追加查回与原结果)。
 保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
@@ -347,7 +347,7 @@ const page = await recoverStoredWrite(client, target, body, {
 省略此选项或传空值时仍只核对可见字段，无法从 ID 推知原目标。记录冲突会抛出
 `ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
 不要再次追加或执行工具。局部归档允许只保存结果，查回不能证明对应操作可以执行。
-[搜索和补充声明对照](evidence/serve-appended-discovery-20261220/README.md)使用 `5fab02a466fc`。
+[搜索和补充声明对照](evidence/serve-appended-discovery-20261220/README.md)使用 `c4c7f2924e38`。
 回退到 `ce0b23fbcf3a` 时须自行核对这三类，仅向助手传入其余 12 类。
 [命令和补丁对照](evidence/serve-appended-actions-20261220/README.md)使用 `abf5ea204622`。
 旧包 `8b83d095098b` 只接受[原六类](evidence/serve-original-result-recovery-20261219/README.md)，

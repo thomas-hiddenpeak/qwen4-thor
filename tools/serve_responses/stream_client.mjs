@@ -5321,8 +5321,11 @@ function storedToolJson(value) {
     Object.entries(value).every(([k, v]) => storedToolJson(k) && storedToolJson(v));
   if (typeof value === 'number') return Number.isFinite(value);
   if (Array.isArray(value)) {
-    // Unlike Array.every, iteration also visits holes in caller-built arrays.
-    for (const part of value) if (!storedToolJson(part)) return false;
+    // JSON arrays have neither extra named fields nor gaps.
+    if (Object.keys(value).length !== value.length) return false;
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.hasOwn(value, i) || !storedToolJson(value[i])) return false;
+    }
   }
   return value === null || typeof value === 'boolean' || Array.isArray(value);
 }

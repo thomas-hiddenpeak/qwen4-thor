@@ -40833,7 +40833,7 @@
       "prior_reader_delivery": "evidence/serve-discovery-interruptions-20261220/README.md",
       "prior_sha256": "ce0b23fbcf3ace03538a44409c5b592eed7e5739dca56e0511e529a472132334",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "5fab02a466fcb3b752992c7918d02caf24c9bb47d1a81d111c06acfd2c2caf5d",
+      "sha256": "c4c7f2924e38c335bcd7e3344d2b1965b018ffd1305f067cdc0ddbab13464038",
       "model_starts": 0,
       "live_tool_requests": 0,
       "paired_client_checks": 890,

@@ -16,6 +16,7 @@ approval requests and decisions, or tool search calls, results and
 Preserve the nullable search `call_id` and original JSON arguments. Keep
 the top-level function's `parameters` and `strict` fields as returned and
 leave namespace members unchanged. Do not attach private MCP headers.
+Use plain JSON arrays with consecutive indexes and no extra properties.
 Only supplied entries are compared. Include both the proposal and the decision
 to verify both. With no original entry the reader cannot infer the content behind
 a reference. An archived action or result grants no permission to run it.

@@ -165,6 +165,8 @@ test('discovery rejects private or non-JSON local history', async () => {
   const loop = [];
   loop.push(loop);
   const invalid = [loop, [NaN], Infinity, { x: 3n }, { y: undefined }, { ['\ud800']: 3 }, new Array(2)];
+  for (const extra of [undefined, 1n, NaN, true]) invalid.push(Object.assign([1], { extra }));
+  invalid.push(Object.assign(new Array(1), { extra: 1 }));
   for (const row of [{ type: 'additional_tools', id: 'a', role: 'developer', tools: [mcp] }, call,
     ...invalid.map(args => ({ ...call, arguments: args }))]) {
     await assert.rejects(recoverStoredWrite({ async post() { sent++; } }, writePath, { items: [{ id: 'a' }] },

@@ -67,7 +67,7 @@
 
 **断线处理**　[SDK 兼容索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)按方法、完整路径和版本关联[3,704 条恢复记录](evidence/serve-sdk-beta-recovery-20261219/matrix.csv)。保留前 2,774 条，新增 930 条离线观测。20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
-**当前独立客户端**　[新包](evidence/serve-appended-discovery-20261220/README.md) `5fab02a466fc` 支持 15 类会话原件。
+**当前独立客户端**　[新包](evidence/serve-appended-discovery-20261220/README.md) `c4c7f2924e38` 支持 15 类会话原件。
 回退包 [`ce0b23fbcf3a`](evidence/serve-discovery-interruptions-20261220/README.md) 只接受原 12 类，需另行核对工具搜索和补充声明的追加回执。
 两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。
 两版均核对中断前的命令片段、解释器输入和历史结果。
