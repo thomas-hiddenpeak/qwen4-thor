@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "L1 standalone Responses implicit targets on conversation append recovery, CPU selector and in-memory SDKs. No persistence, server or deployment changes.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "tools/examples/chat_client.py": "bc87c39484dad123cfb566ab7608e40c6d9903336d5fdf4f2435745c5a95e7cf",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/stream_client.d.mts": "f587e1c594fb05672aa0ae3c4edeee4cdff86eec958833124f2bb3cb3d62f0fb",
+    "tools/serve_responses/stream_client.mjs": "1667e463ebc5f0ca0521e88358499033f1da3420c916bc5459190d3e2f80e83c",
+    "tools/serve_responses/stream_client.py": "6aedd98763123314d9897d732d6e8036dc3ca869a6d66cec99b64bfe7d7d710c",
+    "tools/serve_responses/test_stream_client.mjs": "6728dcf7553e047297bb26441c80d4f0759f276f4027addf644b7c672f592f1a",
+    "tools/serve_responses/test_stream_client.py": "4cd017d08739e4b65540c6066824bc585768badc501644445337bc57d11fe3de",
+    "tools/serve_responses/receipt_shapes.py": "6828199ee661f8732242cd86e0820d65ef0ab309a4b81ab94b8a4db86f13133d",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "docs/SERVE_ACCESS.md": "19e1d09336d59beebc5968bee763c8f81b5d2ecab2c03c8c86f0d941002016cb",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "ab5d5c81ad928a63a992b779dc92f6396cc42dc72b11a9543ded22b6384fa7ae",
+    "docs/evidence/serve-original-result-recovery-20261219/cases.py": "4ca0f9e7f3f8076b97edd7e4b2b697f1caba528c0192ed960123055e0081f818",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.mjs": "99fde92cd612c86b2dbf64c6491417583ac6fbedd14890bcd6bfa2b99fcc5d68",
+    "docs/evidence/serve-original-result-recovery-20261219/targets.py": "0abc25970ff5041187bd8a9befcb00c9cbd317761d58e03d625590583bfc256d",
+    "docs/evidence/serve-original-result-recovery-20261219/observations.json.gz": "28db1dc2f30c5ef8c7f2772ea42da9e10f20f29d11db4541bcea4fdfcd42009c",
+    "docs/evidence/serve-call-history-20261220/readback.json": "c3e4afd6d0178a0301a49200a7f7014abcb694eb25410dece1b04ef54814816f",
+    "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
+    "src/server/conversation_state.cpp": "ebdb1ab53e1462025f103dcb8fca922abdff53fb0e6b5e08a2aa63db600bf97c",
+    "src/server/tool_result_contracts.cpp": "71292db7a3f89704344ff5dfd13b78ec47f2e5db290a9dc667d29c3330d108ee",
+    "src/io/json.cpp": "76590b316f53c6ad710f4bb2e5e3775298e114983c0e1892e8efb24cec8be8b7",
+    "include/q4t/io/json.h": "65d9c93b44b2b53d70eac642d60819aae7f29c1c893ac08ca2fad49e51e53072",
+    "include/q4t/server/tool_result_contracts.h": "e52281880d4a2bf6e88df2a944b4977e75b020ea790da8e6210a87dbdb0a939b"
+  },
+  "artifacts": {
+    "docs/evidence/serve-implicit-targets-20261220/README.md": "11d97f59bf8e52b071429ce308c3fea97f051fe434d17377b8755adf511c85cf",
+    "docs/evidence/serve-implicit-targets-20261220/observations.json.gz": "366c8814423c1247c8087c8a9b0c6638b189c11ed581e5aa74912c80f2ee7127",
+    "docs/evidence/serve-implicit-targets-20261220/readback.json": "0aa5794b62dc3a4d8631ad254ed91f81f228ce3519069721c86dd7a3f93964a8",
+    "docs/evidence/serve-implicit-targets-20261220/selector.cpp": "7b6286fc23d7d389cfa93fabf348b00ab0d9cbde7fa39eca6c2ee8b2bbe99054",
+    "docs/evidence/serve-implicit-targets-20261220/verify.py": "b6043386c5650eb132ef69ec4fc5c2b0e6a1831f3b8f6545c013394025a69cf3"
+  },
+  "verify": "docs/evidence/serve-implicit-targets-20261220/verify.py"
+}

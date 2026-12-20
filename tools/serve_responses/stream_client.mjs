@@ -4972,19 +4972,32 @@ function writeTargetMatches(target, source, prior) {
   if (typeof target !== 'string' || !target) return false;
   // An existing item's original target takes precedence over new calls.
   if (source.id != null) return true;
-  const pending = [];
+  // Mirror PendingFunctions on the visible prefix. Ownership and duplicate
+  // keys affect inference even outside the requested name or namespace.
+  const parent = source.caller?.caller_id;
+  if (parent === '' || source.name === '') return false;
+  const seen = new Set();
+  const pending = new Map();
   for (const row of prior) {
-    if (row.caller?.caller_id !== source.caller?.caller_id) continue;
-    if (row.type === 'function_call' && row.status === 'completed') {
-      if (['name', 'namespace'].every(k => source[k] == null || source[k] === (row[k] ?? ''))) {
-        pending.push(row.call_id);
+    const key = row.call_id;
+    if (!key) continue;
+    const owner = row.caller?.caller_id;
+    if (callTypes.includes(row.type)) {
+      if (seen.has(key)) return false;
+      seen.add(key);
+      if (row.type === 'function_call' && (row.status ?? 'completed') === 'completed' &&
+          owner !== '' && row.name) {
+        pending.set(key, row);
       }
-    } else if (row.type === 'function_call_output' && pending.includes(row.call_id)) {
-      pending.splice(pending.indexOf(row.call_id), 1);
+    } else if (row.type === 'function_call_output' && pending.has(key)) {
+      if (pending.get(key).caller?.caller_id !== owner) return false;
+      pending.delete(key);
     }
   }
+  const matches = [...pending.values()].filter(row => row.caller?.caller_id === parent &&
+    ['name', 'namespace'].every(k => source[k] == null || source[k] === (row[k] ?? '')));
   // Earlier conversation history can supply a target absent from this page.
-  if (pending.length) return pending.length === 1 && pending[0] === target;
+  if (matches.length) return matches.length === 1 && matches[0].call_id === target;
   return !prior.some(row => ['function_call', 'function_call_output', 'custom_tool_call'].includes(row.type)
     && row.call_id === target);
 }

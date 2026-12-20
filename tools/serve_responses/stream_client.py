@@ -5665,19 +5665,33 @@ def _write_target_matches(target, source, prior):
     # An existing item's original target takes precedence over new calls.
     if source.get('id') is not None:
         return True
+    # Mirror PendingFunctions on the visible prefix. Ownership and duplicate
+    # keys affect inference even outside the requested name or namespace.
     parent = _field(source.get('caller'), 'caller_id')
-    pending = []
+    if parent == '' or source.get('name') == '':
+        return False
+    seen = set()
+    pending = {}
     for row in prior:
-        if _field(row.get('caller'), 'caller_id') != parent:
+        key = row.get('call_id')
+        if not key:
             continue
-        if row['type'] == 'function_call' and row.get('status') == 'completed':
-            if all(source.get(k) is None or source[k] == row.get(k, '') for k in ('name', 'namespace')):
-                pending.append(row.get('call_id'))
-        elif row['type'] == 'function_call_output' and row.get('call_id') in pending:
-            pending.remove(row['call_id'])
+        owner = _field(row.get('caller'), 'caller_id')
+        if row['type'] in _CALL_TYPES:
+            if key in seen:
+                return False
+            seen.add(key)
+            if (row['type'] == 'function_call' and row.get('status', 'completed') == 'completed'
+                    and owner != '' and row.get('name')):
+                pending[key] = (owner, row)
+        elif row['type'] == 'function_call_output' and key in pending:
+            if pending.pop(key)[0] != owner:
+                return False
+    matches = [key for key, (owner, row) in pending.items() if owner == parent
+               and all(source.get(k) is None or source[k] == row.get(k, '') for k in ('name', 'namespace'))]
     # Earlier conversation history can supply a target absent from this page.
-    if pending:
-        return pending == [target]
+    if matches:
+        return matches == [target]
     return not any(row['type'] in ('function_call', 'function_call_output', 'custom_tool_call')
                    and row.get('call_id') == target for row in prior)
 

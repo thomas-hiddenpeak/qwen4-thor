@@ -355,13 +355,14 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 即使输入合法，摘要未缩短或模型拒绝时也可能返回 502，分别带 `compaction_not_reduced` 或 `compaction_refused`。
 窗口遭拒时保留原始上下文和上次已确认的结果，不执行或补发工具。发生断线时，压缩请求没有按键查回能力，
 见[丢失响应后的选择](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。
+若断线发生在会话追加，按[原操作查回并核对结果归属](SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果)。
 
 [双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
 和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
 
 #### Node 读取压缩窗口
 
-从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `cc4162a9b158` 取
+从[独立包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包) `e4ceca058844` 取
 `tools/serve_responses/stream_client.mjs` 和同目录的 `stream_client.d.mts`，将下面的
 `.mts` 文件放在一起。使用静态项目 API Key、无自动重发的传输和已经确认无需执行工具的历史。
 将尚未等待的 SDK 请求直接交给 `readCompactWindow`，以便检查 HTTP 状态、响应头和原始正文。
