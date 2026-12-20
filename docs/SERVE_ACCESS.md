@@ -307,13 +307,20 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 标准`POST /v1/responses/input_tokens`与SDK
 `responses.inputTokens.count()`已通过计数与真实生成usage业务短验。
-它按本模型真实模板/分词和媒体展开计数，可读取当前客户端的历史与
-加密状态，接受空请求；不生成、不写会话、不消耗生成RPM/TPM。
-结果为初始输入，不包含后续摘要/审核等派生步骤。可用
+它按本模型实际模板、分词和媒体展开计数，可读取当前客户端的历史与
+加密状态，接受空对象。不会生成最终回答或写入会话。
+结果为初始输入，不含额外模型步骤的用量。可用
 `personality:"friendly"|"pragmatic"`选择本模型实际提示风格；原生
 Responses生成也接受此字段，以保持计数与生成同源。
 
-预算判断请用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，传入原始请求对象。
+计数时，新表格摘要、音频转写等模型准备步骤可能消耗 RPM 和 TPM。
+计数和生成各自结算。助手只返回初始计数。需要核对准备开销时，在提交前配置
+HTTP 客户端的响应回调，读取同一次请求的 `X-Q4T-Preparation-Input-Tokens`、
+`X-Q4T-Preparation-Output-Tokens` 和 `X-Q4T-Preparation-Model-Steps` 头。
+不要为读取这些头重发请求。见[文件准备与用量](SERVE_FILE_INPUTS_2026-11-10.md#fi03-文件计数语义与实际准备用量实施中2026-11-10)。
+
+预算判断请用[同版源码助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，传入计数接口的请求对象。
+省略 `store`、`max_output_tokens` 等生成专用字段。
 普通路由省略 `beta`，beta 路由传布尔值 `true`。以下为独立调用示例，每次业务只选一个入口。
 
 ```python

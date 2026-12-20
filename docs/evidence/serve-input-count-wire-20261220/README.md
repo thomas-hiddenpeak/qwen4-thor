@@ -6,6 +6,9 @@
 
 ## 数据和结果
 
+* [真实 CSV 表头](../serve-file-integration-business-20261110/new-sheet-count.http.json)与
+  [计数正文](../serve-file-integration-business-20261110/new-sheet-count.wire)按正文 SHA-256 对齐。
+  初始计数 477。另有 1 步准备，输入 379、输出 169，按该请求结算。这条历史证据只核对手册用量语义。
 * [输入](cases.py)复用[空请求](../serve-input-tokens-business-20261110/business-02/default-empty.wire)的 47、
   [文本请求](../serve-input-tokens-business-20261110/business-02/default-task.wire)的 68，
   以及[普通与 beta 原始压缩窗口](../serve-compact-retained-20261220/https.json.gz)。
