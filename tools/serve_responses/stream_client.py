@@ -6487,7 +6487,9 @@ def _write_reference(item, includes):
                if part['type'] in ('input_image', 'input_file'))
 
 
-def _write_item_matches(item, source, includes, sealed):
+def _write_item_matches(item, source, includes, prior=(), sealed=False):
+    # Existing request validators pass an empty prefix positionally. Target
+    # inference needs the full page and runs in _write_tool_pairs instead.
     kind = source.get('type') or ('message' if 'role' in source else 'item_reference')
     if ((kind == 'item_reference' or item['type'] == 'web_search_call' or item['type'] in _WRITE_TOOLS)
             and not _write_reference(item, includes)):
@@ -6633,7 +6635,7 @@ def _write_original_tools(append, items, originals, includes):
         if source.get('type') in (None, 'item_reference'):
             if set(source) - {'type', 'id'}:
                 raise invalid
-        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, False):
+        elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes):
             raise invalid
     if not _write_tool_pairs(list(saved.values())):
         raise invalid
@@ -6656,7 +6658,7 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
             if (not isinstance(row, Mapping) or not isinstance(row.get('id'), str)
                     or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', row['id']) or row['id'] in ids
                     or not _short_text(row.get('type'), 128)
-                    or not _write_item_matches(row, source, includes, i < last_seal)
+                    or not _write_item_matches(row, source, includes, sealed=i < last_seal)
                     or (saved and row['id'] in saved and not _write_value_matches(row, saved[row['id']]))):
                 raise invalid
             ids.append(row['id'])

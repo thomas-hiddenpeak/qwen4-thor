@@ -4,7 +4,7 @@
 
 ## 使用和回退
 
-[独立包](readback.json) `e29dbc541e567624d5d7ce42efab5947190408283ce9230db7093c45fab08713` 只更新两个 Responses 读取器。
+[独立包](readback.json) `2f7e9652445835b08d6bbff0d4980b9f06726f4a1914b888af286aa94e8cfbd3` 只更新两个 Responses 读取器。
 按[生成步骤](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)取同版文件。可用于 rev794，未替换设备程序。
 [上一包](../serve-call-history-20261220/README.md) `cc4162a9b158e496eef48002598e59c78a92d4b86b3ea212e1ad8e95d07a1289` 可回退。
 回退前保留操作键和每项原结果。旧包需自行核对前序调用键和父程序。新请求宜明确指定目标，既有未决操作保持原样。
@@ -40,7 +40,7 @@
 [复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/992#pullrequestreview-6428560831)补充 94 个多次推断样例，含 42 个冲突。
 [复审包](second.json)误收 420 组，最终版全部拒绝，另 520 组合法场景不变。
 另重放[已存原件](../serve-original-result-recovery-20261219/README.md)的 1,340 组不传原件和 1,560 组带原件观察，
-含 220 组在本地拒绝的无效原件。两端读取器测试 286 + 280 项通过。
+含 220 组在本地拒绝的无效原件。两端读取器测试 286 + 280 项通过。Python 保留[已有请求校验器](../../../tools/serve_protocol/response_tools.py)传入空前缀的位置参数。
 
 从仓库根目录执行 `python3 -IB docs/evidence/serve-implicit-targets-20261220/verify.py` 独立复核。
 重新采集需准备按版本指向 Python 解释器或 Node 包目录的 SDK 清单，及按摘要解开的基线、首审、复审和最终独立包。
