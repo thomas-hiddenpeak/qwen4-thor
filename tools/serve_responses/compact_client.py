@@ -1,6 +1,11 @@
 """Typed compaction windows and compatible Responses stream events for the OpenAI Python SDK."""
+from decimal import Decimal
+from functools import cache
 from importlib.util import module_from_spec, spec_from_file_location
+import json
+import math
 from pathlib import Path
+import re
 from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
@@ -30,6 +35,56 @@ else:
 
 class StoredMcpCall(McpCall):
     error: str | StructuredError | None = None
+
+
+class RetainedWebImage(BaseModel):
+    """An observation retains each supplied dimension independently."""
+
+    model_config = {"extra": "forbid"}
+    type: Literal["image_result"]
+    image_url: str
+    source_website_url: str
+    thumbnail_url: str | None = None
+    caption: str | None = None
+    image_width: int | None = None
+    image_height: int | None = None
+    thumbnail_width: int | None = None
+    thumbnail_height: int | None = None
+
+
+class _WebSource(BaseModel):
+    type: Literal["url"]
+    url: str
+
+
+class _WebSearch(BaseModel):
+    type: Literal["search"]
+    query: str | None = None
+    queries: list[str] | None = None
+    sources: list[_WebSource] | None = None
+
+
+class _OpenPage(BaseModel):
+    type: Literal["open_page"]
+    url: str | None = None
+
+
+class _FindInPage(BaseModel):
+    # Old archives can contain "find". New windows also pass through the
+    # native input projection, which accepts only "find_in_page".
+    type: Literal["find_in_page", "find"]
+    pattern: str
+    url: str
+
+
+class RetainedWebSearch(BaseModel):
+    """Preserve the service's action variants across SDK generations."""
+
+    id: str
+    type: Literal["web_search_call"]
+    status: Literal["in_progress", "searching", "completed", "failed", "incomplete"]
+    action: Annotated[_WebSearch | _OpenPage | _FindInPage, Field(discriminator="type")] | None = None
+    results: list[RetainedWebImage] | None = None
 
 
 class RetainedImage(responses.ResponseInputImage):
@@ -186,6 +241,7 @@ _RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discri
 # Standalone compaction returns an input window. A retained media result
 # keeps its entire call span. Do not add these input types to SSE events.
 _window = _retained_items.copy()
+_window["web_search_call"] = RetainedWebSearch
 _functions = {"function_call", "custom_tool_call"}
 _results = {"function_call_output", "custom_tool_call_output"}
 _custom = {"custom_tool_call", "custom_tool_call_output"}
@@ -234,6 +290,17 @@ if "mcp_approval_response" not in _window:
         reason: str | None = None
 
     _window["mcp_approval_response"] = ApprovalDecision
+
+if "local_shell_call_output" not in _window:
+    class LocalShellOutput(BaseModel):
+        type: Literal["local_shell_call_output"]
+        id: str
+        call_id: str | None = None
+        output: str
+        status: Literal["in_progress", "completed", "incomplete"] | None = None
+
+    _window["local_shell_call_output"] = LocalShellOutput
+
 
 _WindowItem = Annotated[Union[tuple(_window.values())], Field(discriminator="type")]
 
@@ -351,6 +418,206 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
                 if kind in _results and parent is None:
                     _check_selector(item, call)
         return items
+
+
+def _sibling(name):
+    spec = spec_from_file_location("_q4t_" + name, Path(__file__).with_name(name + ".py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@cache
+def _compact_helpers():
+    # Keep type-only installations independent. Load both helpers before
+    # sending a write, also when using loose files outside the source tree.
+    if __package__:
+        from . import stream_client, write_client
+        return stream_client, write_client
+    return _sibling("stream_client"), _sibling("write_client")
+
+
+def _compact_request(client, request, beta):
+    if type(beta) is not bool or not isinstance(request, dict):
+        raise ValueError("Expected a compact request and boolean beta selector")
+    path = "/responses/compact" + ("?beta=true" if beta else "")
+    _, writer = _compact_helpers()
+    return writer.single_write_client(client).post(
+        path, cast_to=object, body=request, options={"headers": {"X-Stainless-Raw-Response": "true"}})
+
+
+def _wire_values(value):
+    # The wire reader preserves exact fractions. A retained search argument
+    # must survive the next SDK serialization without changing its decimal value.
+    if isinstance(value, Decimal):
+        number = float(value)
+        if not math.isfinite(number) or Decimal(str(number)) != value:
+            raise ValueError("Lossy compact response number")
+        return number
+    if isinstance(value, str) and re.search(r"[\ud800-\udfff]", value):
+        raise ValueError("Invalid compact string")
+    if isinstance(value, (dict, list)):
+        for key in value if isinstance(value, dict) else range(len(value)):
+            if isinstance(key, str) and re.search(r"[\ud800-\udfff]", key):
+                raise ValueError("Invalid compact key")
+            value[key] = _wire_values(value[key])
+    return value
+
+
+def _same_values(before, after):
+    # int == float can hold even if the decimal emitted by the SDK changes.
+    if type(before) in (int, float):
+        return type(after) in (int, float) and Decimal(str(before)) == Decimal(str(after))
+    if isinstance(before, dict):
+        return (isinstance(after, dict) and before.keys() == after.keys()
+                and all(_same_values(item, after[key]) for key, item in before.items()))
+    if isinstance(before, list):
+        return (isinstance(after, list) and len(before) == len(after)
+                and all(_same_values(x, y) for x, y in zip(before, after)))
+    return type(before) is type(after) and before == after
+
+
+def _compact_usage(usage):
+    if not isinstance(usage, dict):
+        raise ValueError("Missing compact usage")
+    inputs = usage.get("input_tokens")
+    outputs = usage.get("output_tokens")
+    total = usage.get("total_tokens")
+    source = usage.get("input_tokens_details")
+    generated = usage.get("output_tokens_details")
+    if not isinstance(source, dict) or not isinstance(generated, dict):
+        raise ValueError("Missing compact usage details")
+    cached = source.get("cached_tokens")
+    written = source.get("cache_write_tokens", 0)
+    reasoning = generated.get("reasoning_tokens")
+    if (not all(_compact_count(n) for n in (inputs, outputs, total, cached, written, reasoning))
+            or inputs + outputs != total or cached + written > inputs or reasoning > outputs):
+        raise ValueError("Inconsistent compact usage")
+
+
+def _compact_count(value):
+    return type(value) is int and 0 <= value < 1 << 53
+
+
+def _compact_item(item, reader):
+    kind = item["type"]
+    if "created_by" in item or (kind != "compaction" and item.get("encrypted_content") is not None):
+        raise ValueError("Unexpected stored compact field")
+    view = item
+    if kind == "web_search_call":
+        # Historical observations need not carry the original search action.
+        # RetainedWebSearch checks results even on the older read graph.
+        if item.keys() - {"id", "status", "type", "action", "results"}:
+            raise ValueError("Unexpected compact web search field")
+        if "action" not in item:
+            return
+        view = {key: value for key, value in item.items() if key != "results"}
+    elif kind == "mcp_approval_response":
+        view = {"request_id": item.get("approval_request_id"), **item}
+    elif kind == "local_shell_call_output" and "call_id" not in item:
+        # The read schema includes a resolved target. Validate the original
+        # alias in _compact_prefix without materializing it in the window.
+        view = dict(item, call_id=item["id"])
+    elif kind == "mcp_call" and isinstance(item.get("error"), str):
+        if item.get("status") != "failed":
+            raise ValueError("Invalid compact MCP error")
+        reader._json_object(item["error"], None, "compact MCP error", exact=False)
+        view = dict(item, error=json.loads(item["error"]))
+    # The shared graph also checks token scores, bytes, and MCP approvals.
+    # Unlike stored read projections, compact windows retain unmasked media.
+    if not reader._write_reference(view, {"message.input_image.image_url"}):
+        raise ValueError("Invalid compact history item")
+    if kind == "shell_call_output" and any("created_by" in row for row in item["output"]):
+        raise ValueError("Unexpected stored shell result field")
+    if kind == "function_call":
+        reader._json_object(item["arguments"], None, "compact function arguments", exact=False)
+    if kind in _functions and (not reader._tool_name(item["name"])
+                               or "namespace" in item and not reader._tool_name(item["namespace"])):
+        raise ValueError("Invalid compact operation name")
+    if kind == "message" and item["role"] == "assistant":
+        messages = reader._Messages(False)
+        for part in item["content"]:
+            for ref in part.get("annotations") or ():
+                messages._annotation(ref, None, len(part.get("text", "")))
+
+
+def _compact_prefix(items):
+    if not isinstance(items, list) or not 1 <= len(items) <= 4096:
+        raise ValueError("Invalid compact window size")
+    reader, _ = _compact_helpers()
+    aliases, pending, used = {}, set(), set()
+    for index, item in enumerate(items):
+        if (not isinstance(item, dict) or not isinstance(item.get("type"), str)
+                or not isinstance(item.get("id"), str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", item["id"])):
+            raise ValueError("Invalid compact item")
+        kind, identifier = item["type"], item["id"]
+        _compact_item(item, reader)
+        if (kind == "compaction") != (index == len(items) - 1):
+            raise ValueError("Expected a single terminal compact marker")
+        if kind == "compaction":
+            prefix = f"q4tc1:{identifier}:q4t1:"
+            marker = item.get("encrypted_content")
+            if not isinstance(marker, str) or not marker.startswith(prefix) or len(marker) == len(prefix):
+                raise ValueError("Invalid compact marker")
+        elif kind == "message":
+            phase = item.get("phase")
+            if not item.get("content") or (phase is not None and (
+                    item.get("role") != "assistant" or phase not in ("commentary", "final_answer"))):
+                raise ValueError("Invalid compact message")
+        # CompactWindow checks program owners, tool results and discovery.
+        # Local shell targets can also be addressed by their original item ID.
+        call = item.get("call_id")
+        if (kind in _invocations or kind == "local_shell_call" or
+                (kind == "tool_search_call" and item.get("execution") == "client"
+                 and item.get("status") == "completed")):
+            if not isinstance(call, str) or not 1 <= len(call.encode()) <= 256 or call in used:
+                raise ValueError("Invalid compact call ID")
+            used.add(call)
+        if kind == "local_shell_call":
+            if item.get("status") != "completed" or identifier in aliases or call in aliases:
+                raise ValueError("Invalid local shell call")
+            aliases[identifier] = aliases[call] = call
+            pending.add(call)
+        elif kind == "local_shell_call_output":
+            if "call_id" not in item:
+                call = aliases.get(identifier)
+            if (item.get("status") not in (None, "completed") or not isinstance(call, str)
+                    or call not in pending or aliases.get(identifier, call) != call):
+                raise ValueError("Invalid local shell result")
+            pending.remove(call)
+
+
+def _compact_reply(response):
+    _, writer = _compact_helpers()
+    try:
+        data = _wire_values(writer._read_object(response))
+    except RecursionError:
+        raise ValueError("Invalid compact response depth") from None
+    if (data.keys() - {"id", "object", "created_at", "output", "usage", "image"}
+            or not isinstance(data.get("id"), str)
+            or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", data["id"])
+            or not _compact_count(data.get("created_at"))):
+        raise ValueError("Invalid compact response")
+    if "image" in data and data["image"] not in (
+            {"context_compression": "enabled"}, {"context_compression": "disabled"}):
+        raise ValueError("Invalid compact image policy")
+    _compact_usage(data.get("usage"))
+    _compact_prefix(data.get("output"))
+    window = CompactWindow.model_validate(data, strict=True)
+    if not _same_values(data, window.to_dict()):
+        raise ValueError("Compact window changed during decoding")
+    return window
+
+
+def compact_window(client, request: dict, *, beta: bool = False) -> CompactWindow:
+    """Submit one compact request and check its raw reply. Never submit a continuation."""
+    return _compact_reply(_compact_request(client, request, beta))
+
+
+async def compact_window_async(client, request: dict, *, beta: bool = False) -> CompactWindow:
+    """Asynchronous counterpart of compact_window for AsyncOpenAI."""
+    return _compact_reply(await _compact_request(client, request, beta))
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent

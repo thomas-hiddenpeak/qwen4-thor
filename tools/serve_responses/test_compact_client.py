@@ -12,6 +12,116 @@ class CompactReader(unittest.TestCase):
                                input_tokens_details={"cached_tokens": 0, "cache_write_tokens": 0},
                                output_tokens_details={"reasoning_tokens": 0}))
 
+    def test_public_window_checks_the_original_http_reply(self):
+        import json
+        from types import SimpleNamespace
+        from tools.serve_responses.compact_client import _compact_reply
+
+        seal = dict(id="cmp_one", type="compaction", encrypted_content="q4tc1:cmp_one:q4t1:fixture")
+        msg = dict(type="message", id="q", role="user", status="completed",
+                   content=[dict(type="input_text", text="Question")])
+        data = dict(self.window([msg, seal]), id="resp_a")
+
+        def read(value=data, status=200, **headers):
+            body = value if isinstance(value, bytes) else json.dumps(value).encode()
+            wire = SimpleNamespace(status_code=status, content=body,
+                                   headers={"content-type": "application/json", **headers})
+            return _compact_reply(SimpleNamespace(http_response=wire)).to_dict()
+
+        self.assertEqual(read(), data)
+        self.assertEqual(read(**{"content-type": "Application/JSON; charset=utf-8"}), data)
+        for args in ({"status": 206}, {"content-range": "bytes 0-1/2"}, {"content-length": "1"},
+                     {"content-type": "text/plain"}, {"content-encoding": "unknown"},
+                     {"transfer-encoding": "chunked", "content-length": "1"}):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                read(**args)
+        text = json.dumps(data).encode()
+        for bad in (text[:-1], b'\xff', text.replace(b'"id":', b'"id":"other","id":', 1),
+                    text.replace(b'"total_tokens": 3', b'"total_tokens": 3.00000000000000001'),
+                    text.replace(b'"cached_tokens": 0', b'"cached_tokens": false')):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                read(bad)
+        for fields in (dict(created_at=-1), dict(id="resp_"), dict(usage=None),
+                       dict(output=[]), dict(output=[msg]), dict(output=[msg, seal, msg]),
+                       dict(output=[dict(msg, phase="commentary"), seal]),
+                       dict(output=[msg, dict(seal, encrypted_content="q4tc1:cmp_one:q4t1:")]),
+                       dict(output=[msg, dict(seal, id="cmp_two")]), dict(image={}),
+                       dict(usage=dict(data["usage"], input_tokens_details={"cached_tokens": 3})),
+                       dict(usage=dict(data["usage"], output_tokens_details={"reasoning_tokens": 2}))):
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                read(dict(data, **fields))
+
+    def test_public_compact_local_aliases_and_retained_archive(self):
+        from tools.serve_responses.compact_client import CompactWindow, _compact_prefix
+
+        marker = dict(id="cmp_a", type="compaction", encrypted_content="q4tc1:cmp_a:q4t1:value")
+        local = dict(type="local_shell_call", id="cmd", call_id="op", status="completed",
+                     action=dict(type="exec", command=["read"], env={}))
+        result = dict(type="local_shell_call_output", id="out", call_id="op", output="ok")
+        pending = dict(type="tool_search_call", id="query", call_id="op",
+                       status="incomplete", execution="client", arguments={})
+        stored = dict(type="custom_tool_call", id="c", name="read", call_id="op",
+                      status="completed", input="version")
+        archived = self.window([stored])
+        self.assertEqual(CompactWindow.model_validate(archived, strict=True).to_dict(), archived)
+        _compact_prefix([pending, local, result, marker])
+        legacy = dict(type="local_shell_call_output", id="op", output="ok")
+        _compact_prefix([local, legacy, marker])
+        self.assertNotIn("call_id", legacy)
+        for items in ([stored], [result], [local, result, dict(result, id="other")],
+                      [local, dict(legacy, call_id=None)], [local, dict(legacy, id="unknown")],
+                      [local, dict(local, id="next", call_id="cmd")],
+                      [local, dict(local, id="next", call_id="second"), dict(result, id="second")],
+                      [local, dict(result, status="incomplete")],
+                      [dict(pending, status="completed"), local, result]):
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                _compact_prefix([*items, marker])
+
+    def test_public_window_keeps_decimal_meaning_and_distinguishes_booleans(self):
+        from tools.serve_responses.compact_client import _same_values
+
+        self.assertTrue(_same_values({"value": [-1]}, {"value": [-1.0]}))
+        self.assertFalse(_same_values(1, True))
+        self.assertFalse(_same_values(True, 1))
+        for value in (-9223372036854775808, -1000000000000000128):
+            self.assertEqual(value, float(value))
+            self.assertFalse(_same_values({"n": [value]}, {"n": [float(value)]}))
+
+    def test_public_history_distinguishes_web_results_and_stored_fields(self):
+        import json
+        from types import SimpleNamespace
+        from tools.serve_responses.compact_client import _compact_reply
+
+        def read(items):
+            data = dict(self.window(items), id="resp_window")
+            wire = SimpleNamespace(content=json.dumps(data).encode(), status_code=200,
+                                   headers={"content-type": "application/json"})
+            return _compact_reply(SimpleNamespace(http_response=wire))
+
+        seal = dict(id="cmp_one", type="compaction", encrypted_content="q4tc1:cmp_one:q4t1:opaque")
+        web = dict(type="web_search_call", id="web", status="completed")
+        image = dict(type="image_result", image_url="https://example.com/image",
+                     source_website_url="https://example.com/", image_width=65)
+        for item in (web, dict(web, action={"type": "search", "query": "q"}, results=[]),
+                     dict(web, results=None), dict(web, results=[image])):
+            self.assertEqual(read([item, seal]).to_dict()["output"][0], item)
+        self.assertEqual(read([dict(web, results=[image]), seal]).output[0].results[0].image_width, 65)
+        from tools.serve_responses.compact_client import CompactWindow
+        find = dict(type="find_in_page", url="https://example.org/a", pattern="text")
+        legacy = dict(web, action=dict(find, type="find"))
+        archive = self.window([legacy])
+        self.assertEqual(CompactWindow.model_validate(archive, strict=True).to_dict(), archive)
+        for action in (find, dict(type="open_page"), dict(type="open_page", url=None),
+                       dict(type="search", queries=["x"])):
+            item = dict(web, status="incomplete", action=action)
+            self.assertEqual(read([item, seal]).to_dict()["output"][0], item)
+        for items in ([dict(seal, created_by="test")], [dict(web, action=None), seal],
+                      [legacy, seal], [dict(web, action=dict(type="search", query=None)), seal],
+                      [dict(web, results=[dict(image, image_width="65")]), seal],
+                      [dict(type="reasoning", id="r", summary=[], encrypted_content="other"), seal]):
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                read(items)
+
     def test_saved_error_representations_preserve_their_wire_type(self):
         from pydantic import ValidationError
         from tools.serve_responses.compact_client import CompactWindow

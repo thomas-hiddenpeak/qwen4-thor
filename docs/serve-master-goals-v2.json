@@ -38138,6 +38138,28 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "compact_wire_python": {
+          "level": 1,
+          "evidence": "evidence/serve-python-compact-wire-20261220/README.md",
+          "receipt": "evidence/serve-python-compact-wire-20261220/change-validation.json",
+          "reader": "evidence/serve-python-compact-wire-20261220/files.json",
+          "sdk_versions": 4,
+          "sdk_modes": 8,
+          "source_cases": 3672,
+          "prior_false_acceptances": 96,
+          "first_review_per_sdk": {"controls": 80, "false_acceptances": 60, "false_rejections": 2},
+          "client_files": 4,
+          "second_review_per_sdk": {"controls": 40, "false_acceptances": 8, "false_rejections": 10},
+          "third_review_per_sdk": {"controls": 38, "false_rejections": {"2.8.1": 12, "2.33.0": 6, "3.42.1": 0, "3.55.1": 0}},
+          "verified_next_inputs": 904,
+          "rejected_before_continuation": 2768,
+          "workload_identity_401": 12,
+          "guide_examples": 112,
+          "native_window_replays": 40,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "compact_tools_node": {
           "level": 1,
           "evidence": "evidence/serve-node-compact-tools-20261220/README.md",

@@ -15,7 +15,8 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [#979 Python 压缩窗口的异常响应](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/979) | A07、A12、Q01。与 [Node](evidence/serve-node-compact-tools-20261220/README.md) 同样检查标准和 beta 的 HTTP 状态、编码、重复字段、标记及用量。拒绝异常后仍须能回到已确认的上下文 | L1 约 1 至 2 小时，复用四版 SDK、既有窗口和传输替身。若涉及服务持久状态另走 L2 |
+| [#975 复核 Node 旧式命令历史](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975) | A07、A12。仅在可唯一匹配时接受没有 `call_id` 的本地命令结果，并保持字段缺省。失败时保留原上下文 | L1，复用 Python 对照与两版 Node SDK，约 1 小时。与 [#981](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/981) 的网页图片应用合同及两端读取器合批交付，另需 1 至 2 小时 |
+| 已压缩的工具回合再次接入 | A01、A07、A08、Q01。核对 [#976](evidence/serve-compact-retained-20261220/README.md) 的工具窗口在输入计数、再次压缩和实际生成时是否保留相同的历史、用户与状态。异常时保留上次确认的窗口 | L1 合同及既有观测核对约 1 小时。涉及持久状态或实际推理的差异单列 L2 实机组合，预计再需 1 至 2 小时 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -94,7 +95,7 @@
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
 | 两轮查询真实项目资料 | 取[同版源码示例](evidence/serve-project-beta-20261220/README.md)与读写器。同步 Python 可选 beta，保留整个操作目录。异步 Python 和 Node 的[断线、取消与续读](evidence/serve-beta-async-20261220/README.md)另有实测 |
-| 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 用[同提交的两个类型模块](evidence/serve-compact-tools-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包不含这两个模块 |
+| 压缩后回填工具结果 | Node 用[新包示例](SERVE_ACCESS.md#node-读取压缩窗口)。Python 新请求用[同提交的四个文件](evidence/serve-python-compact-wire-20261220/README.md)。自定义工具还需 [#976 服务及匹配读取器](evidence/serve-compact-retained-20261220/README.md)。rev794 自带旧版，八文件独立包仅含其中的 `stream_client.py` |
 | 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
 | 已验源码，设备尚未更新 | [历史媒体与工具组合、工作区归约和 Batch](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本轮协作与接续)以及[存储、资源与写入保护](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本组交付与下一次发行)按对应依赖部署。不要把主线源码的验收当作 rev794 的保证 |
 

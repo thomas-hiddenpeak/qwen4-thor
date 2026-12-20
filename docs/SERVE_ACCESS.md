@@ -312,30 +312,41 @@ Responses生成也接受此字段，以保持计数与生成同源。
 
 ### 压缩后继续工具回合
 
-用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。请取同一提交的
-[压缩读取器](../tools/serve_responses/compact_client.py)和[程序工具类型](../tools/serve_responses/program_client.py)，
-放在同一目录。rev794 主备包自带的是旧版。八文件 Chat 和 Responses 独立包不含这两个模块。
-下面的示例另用源码[单次写入助手](../tools/serve_responses/write_client.py)，每次写操作各建一个副本。
+用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。Python 请从同一提交取
+[压缩读取器](../tools/serve_responses/compact_client.py)、[程序工具类型](../tools/serve_responses/program_client.py)、
+[单次写入助手](../tools/serve_responses/write_client.py)
+和[历史校验模块](../tools/serve_responses/stream_client.py)，保留相对路径。rev794 主备包自带旧版，
+八文件 Chat 和 Responses 独立包仅含其中的 `stream_client.py`。以下示例用于已确认无需再执行工具的历史。
 
 ```python
-from tools.serve_responses.compact_client import CompactWindow
+from tools.serve_responses.compact_client import compact_window, compact_window_async
 from tools.serve_responses.write_client import single_write_client
 
 def continue_from_compact_window(client, model, history, next_question, beta=False):
-    target = "/responses/compact" + ("?beta=true" if beta else "")
-    data = single_write_client(client).post(
-        target, cast_to=object, body={"model": model, "input": history}
-    )
-    window = CompactWindow.model_validate(data, strict=True)
+    window = compact_window(client, {"model": model, "input": history}, beta=beta)
     return single_write_client(client).responses.create(
+        model=model,
+        input=[*window.to_dict()["output"], {"role": "user", "content": next_question}],
+    )
+
+async def continue_from_compact_window_async(client, model, history, next_question, beta=False):
+    window = await compact_window_async(client, {"model": model, "input": history}, beta=beta)
+    return await single_write_client(client).responses.create(
         model=model,
         input=[*window.to_dict()["output"], {"role": "user", "content": next_question}],
     )
 ```
 
-`beta` 在这里仅选择压缩入口。下一轮使用标准 Responses。不要用 SDK 的默认解码代替
-`model_validate(..., strict=True)`。原生严格返回类型在部分 SDK 上无法表示保留的输入。
-[新版两文件](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
+同步用 `OpenAI`，异步用 `AsyncOpenAI`。两者的 `beta` 都只选择压缩入口。下一轮使用标准 Responses。
+[新请求入口](evidence/serve-python-compact-wire-20261220/README.md)各发送一次压缩请求，
+先核对 HTTP 状态、响应头、编码和重复字段，再核对用量、末尾标记、历史及可回填的值。
+压缩失败时不要发送下一轮。SDK 的 HTTP 异常保留原状态，原文或窗口校验失败会抛出 `ValueError`。
+断线时保留原上下文并核实结果。原始请求和 SDK 客户端可以继续使用，示例不改变其重试策略。
+对已核验的旧存档仍可用 `CompactWindow.model_validate(data, strict=True)` 做类型检查。
+SDK 解码后的对象已丢失响应头和重复字段，不能据此单独决定续接。
+Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可能只有一部分。不要把存档中的 `created_by` 手填到公开输入。
+只有 `id` 的本地命令结果需能唯一对应原调用，回填时保留该写法，不补写 `call_id`。
+[工具历史检查](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
 [自定义工具历史](evidence/serve-compact-retained-20261220/README.md)需要同版新服务和读取器。
 原样回填 `window.to_dict()["output"]`，不要给自定义调用或结果手填 `status`。rev794 请跳过该回合压缩。
 已存的异步调用有可能尚未完成。保留末尾的压缩标记及原调用方，不能根据公开窗口省略状态就判定可执行。
