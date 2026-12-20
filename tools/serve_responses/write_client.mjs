@@ -295,7 +295,7 @@ const integerFields = new Set([
   'cached_tokens', 'reasoning_tokens',
 ]);
 
-function exactInteger(token) {
+export function exactInteger(token) {
   if (typeof token !== 'string') return false;
   const [mantissa, exponent = '0'] = token.toLowerCase().replace(/^-/, '').split('e');
   const digits = mantissa.replace('.', '');
@@ -607,21 +607,29 @@ async function readObject(client, path, headers, signal) {
 }
 
 async function parseObject(wire, exactFields = integerFields, checkNumber) {
+  return parseResponseObject(await responseText(wire), exactFields, checkNumber);
+}
+
+// Shared by the SDK bridge (captured bytes) and direct application clients.
+export async function responseText(wire, expectedMedia = 'application/json', captured) {
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const coding = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(s => s.trim());
   if (wire.status !== 200 || h.has('content-range') || media.includes(',') ||
-      media.split(';')[0].trim().toLowerCase() !== 'application/json' ||
+      media.split(';')[0].trim().toLowerCase() !== expectedMedia ||
       (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
       coding.some(v => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(v)) ||
       (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) {
-    await wire.body?.cancel().catch(() => {});
+    if (!captured) await wire.body?.cancel().catch(() => {});
     throw new TypeError('Unexpected status response');
   }
-  const bytes = await wire.arrayBuffer();
+  const bytes = captured ?? await wire.arrayBuffer();
   if (length !== null && coding.every(v => v === 'identity') &&
       length.replace(/^0+/, '') !== String(bytes.byteLength)) throw new TypeError('Unexpected status response length');
-  const text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+  return new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+}
+
+export function parseResponseObject(text, exactFields = integerFields, checkNumber) {
   // As in files_client, compare the number of names after decoding to the
   // number of unquoted colons. This catches escaped and nested duplicates.
   let fields = 0, quoted = false, data;

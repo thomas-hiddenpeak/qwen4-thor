@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.ci import documents, native_relink
 from tools.ci.selected_unit import (
-    CHAT_JS_TEST, EVAL_JS_TESTS, pinned_node_sdk, schema_python, schema_suite, schema_versions_match)
+    CHAT_JS_TEST, COMPLETIONS_JS_TEST, EVAL_JS_TESTS, pinned_node_sdk, schema_python,
+    schema_suite, schema_versions_match)
 from tools.serve_protocol.build_probe import PROBE_VARIABLES, temporary_probe
 from tools.serve_audit.check_inventory import reviewed_sources
 from tools.serve_recovery.bundle import SOURCES as SERVICE_SOURCES
@@ -498,7 +499,7 @@ def run_jobs(jobs):
     # Share setup only within this change. Each child gets just its own
     # bindings, and explicitly configured binaries keep their identity.
     sdk_jobs = {unit_for(path) for path in (CHAT_JS_TEST, BRIDGE_TEST, CLIENT_RECEIPTS_TEST,
-                                           *EVAL_JS_TESTS)}
+                                           COMPLETIONS_JS_TEST, *EVAL_JS_TESTS)}
     probe_jobs = {unit_for(path): key for path, key in PROBE_VARIABLES.items()}
     with ExitStack() as resources:
         sdk = probe = schema = None

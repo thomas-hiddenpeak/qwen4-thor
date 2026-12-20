@@ -1,58 +1,17 @@
 // Official pinned SDK bridge; one request, no retries, bounded wire capture.
+import { singleWriteClient } from '../serve_responses/write_client.mjs';
+import { readCompletion } from './client.mjs';
+export { combineChunks } from './client.mjs';
 import { loadSdk } from '../serve_protocol/sdk.mjs';
 
 const requireValue = (condition, message) => {
   if (!condition) throw new Error(message);
 };
 
-export function combineChunks(chunks, wire) {
-  requireValue(wire.split('data: [DONE]').length === 2, 'missing/duplicate DONE');
-  requireValue(wire.split('data: [DONE]')[1].trim() === '', 'data after DONE');
-  const choices = new Map();
-  let identity, usage;
-  for (const chunk of chunks) {
-    requireValue(chunk.object === 'text_completion' && Array.isArray(chunk.choices),
-      'invalid completion chunk');
-    const current = JSON.stringify([chunk.id, chunk.model, chunk.created]);
-    identity ??= current;
-    requireValue(identity === current, 'completion identity changed');
-    requireValue(!usage, 'chunk after aggregate usage');
-    if (chunk.usage) {
-      requireValue(chunk.choices.length === 0 && choices.size > 0 &&
-        [...choices.values()].every(row => row.finish_reason), 'early usage');
-      usage = chunk.usage;
-    }
-    for (const row of chunk.choices) {
-      requireValue(Number.isInteger(row.index) && row.index >= 0 &&
-        typeof row.text === 'string', 'invalid choice');
-      const collected = choices.get(row.index) ?? {
-        index: row.index, text: '', logprobs: null, finish_reason: null };
-      requireValue(!collected.finish_reason, 'choice after finish');
-      collected.text += row.text;
-      if (row.logprobs) {
-        const keys = ['tokens', 'token_logprobs', 'top_logprobs', 'text_offset'];
-        requireValue(keys.every(key => Array.isArray(row.logprobs[key]) &&
-          row.logprobs[key].length === row.logprobs.tokens.length), 'logprob lengths');
-        collected.logprobs ??= Object.fromEntries(keys.map(key => [key, []]));
-        for (const key of keys) collected.logprobs[key].push(...row.logprobs[key]);
-      }
-      if (row.finish_reason) {
-        requireValue(['stop', 'length', 'content_filter'].includes(row.finish_reason),
-          'invalid finish reason');
-        collected.finish_reason = row.finish_reason;
-      }
-      choices.set(row.index, collected);
-    }
-  }
-  const ordered = [...choices.values()].sort((a, b) => a.index - b.index);
-  requireValue(ordered.length > 0 && ordered.every((row, i) =>
-    row.index === i && row.finish_reason), 'incomplete choices');
-  const [id, model, created] = JSON.parse(identity);
-  return { id, model, created, object: 'text_completion', choices: ordered, usage };
-}
-
 export async function execute(input) {
   const { OpenAI, version } = loadSdk(input.sdk_directory ?? process.env.Q4T_NODE_SDK_DIR);
+  const request = structuredClone(input.request);
+  let reply;
   const wire = [];
   const captures = [];
   const controller = new AbortController();
@@ -63,7 +22,9 @@ export async function execute(input) {
     maxRetries: 0, timeout: input.timeout_ms ?? 120000,
     fetch: async (url, options) => {
       exchanges.push({ url: String(url), method: options.method, body: options.body });
-      const response = await fetch(url, options);
+      requireValue(exchanges.length === 1, 'SDK attempted to replay request');
+      const response = await fetch(url, { ...options, redirect: 'error' });
+      reply = response;
       const reader = response.clone().body?.getReader();
       const capture = (async () => {
         if (!reader) return;
@@ -88,8 +49,8 @@ export async function execute(input) {
   try {
     const options = { signal: controller.signal };
     if (input.action === 'completion') {
-      const value = await client.completions.create(input.request, options);
-      if (input.request.stream) {
+      const value = await singleWriteClient(client).completions.create(request, options);
+      if (request.stream) {
         chunks = [];
         for await (const chunk of value) chunks.push(chunk);
       } else result = value;
@@ -107,11 +68,14 @@ export async function execute(input) {
   }
   try {
     await Promise.all(captures);
-    if (chunks && !error) result = combineChunks(chunks, Buffer.concat(wire).toString('utf8'));
+    if (input.action === 'completion' && !error) {
+      requireValue((chunks ?? result) !== undefined, 'missing SDK result');
+      result = await readCompletion(reply, request, Buffer.concat(wire), chunks ?? result);
+    }
     requireValue(exchanges.length === 1, 'SDK made more than one request');
   } catch (problem) {
     error ??= { class: problem.constructor.name, message: problem.message };
   } finally { clearTimeout(timeout); }
-  return { ok: !error, result, chunks, error, sdk_version: version,
+  return { ok: !error, result: error ? undefined : result, chunks, error, sdk_version: version,
     exchanges, wire_base64: Buffer.concat(wire).toString('base64') };
 }

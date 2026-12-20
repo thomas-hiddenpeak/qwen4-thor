@@ -1,0 +1,36 @@
+{
+  "old": {
+    "native": {
+      "n": 6,
+      "usage": true
+    },
+    "missing-choice": {
+      "n": 5,
+      "usage": true
+    },
+    "missing-usage": {
+      "n": 6,
+      "usage": false
+    },
+    "marker-text": "missing/duplicate DONE",
+    "marker-only-in-text": "data after DONE",
+    "short-done": {
+      "n": 6,
+      "usage": true
+    }
+  },
+  "now": {
+    "native": {
+      "n": 6,
+      "usage": true
+    },
+    "missing-choice": "unexpected or early usage",
+    "missing-usage": "missing aggregate usage",
+    "marker-text": {
+      "n": 6,
+      "usage": true
+    },
+    "marker-only-in-text": "missing DONE",
+    "short-done": "missing DONE"
+  }
+}
