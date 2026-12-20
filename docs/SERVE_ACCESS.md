@@ -346,13 +346,15 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
   --package "$engine" --manifest-sha256 "$engine_manifest_sha256"
 ```
 
+### Evals 读取与分页
+
 [Evals 读取余量](evidence/serve-eval-view-memory-20261217/README.md)不足时，源码版服务返回 503 和 `eval_read_memory_exhausted`。未收到成功页时请保留上一页的游标，减小 `limit` 后重试。若单项也超出预算，等余量恢复。存储解码压力仍可能单独返回 `object_reply_memory_exhausted`。
 
 从已存 Chat 或 Responses [筛选评测样本](evidence/serve-eval-stored-filters-20261217/README.md)时，时间上下界均包含端点。上限为零时不取样本。rev792 上请先核对时间戳为有符号 64 位整数、上限为同范围非负整数。小数或越界值可能扩大选取范围。当前源码会返回 400 和具体字段。采样参数的等值筛选按存储的十进制值比较。
 
 [Evals 阈值与读取器](evidence/serve-eval-pass-threshold-20261217/README.md)的源码修复保留原始十进制阈值。请用服务返回的逐项通过标志核对行状态。SDK 解析成浮点数后可能已经无法分辨临界值。新版读取器还会校验总数和各项计数，评分中途发生错误时允许部分项目已结算。旧包 rev792 的历史评分需用原始分数和阈值复核。
 
-使用[Evals 独立读取器](evidence/serve-eval-model-usage-20261218/README.md) `20f793f7d67a` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
+使用[Evals 独立读取器](evidence/serve-eval-wire-20261220/README.md) `01db17a17d59` 可核对 `per_model_usage`。同一模型只有一条记录，调用次数为正，输入和输出之和等于总量，缓存量不超过输入。一次评分可能调用多个模型，也可能在首行结算前已计量。不要拿已结算行数或外部样本的用量代替运行用量。
 
 运行状态接受 `queued`、`in_progress`、`completed`、`failed` 和 `canceled`，逐行状态接受 `pass`、`fail` 和 `error`。若用量、状态或评分校验失败，请保留原响应和上次成功的游标，按原 ID 核实结果，避免重新提交。rev794 随包读取器未包含这些新增检查。
 
@@ -360,14 +362,19 @@ python3 -IB "$engine/source/tools/serve_service/service.py" verify-clients \
 `null`。成功样本的 `sample.error` 为 `null`。Run 的 `error`、
 `model`、`name`、`per_model_usage` 和 `per_testing_criteria_results`
 也允许为 `null`。
-开启严格响应校验的 Python 客户端可以用以下类型读取这些字段。
+在新版独立包上，用 `checked_eval_reads(client)` 得到专用于 GET 的严格读取入口。
+它会检查详情、首末页和续页的状态、JSON 原文和请求归属。只关闭原客户端。
+原客户端直接解析仍可校验类型，但无法还原重复字段。
 字段缺失、错误对象缺少 `message` 等情况仍会触发校验错误。
 
 ```python
-from tools.serve_responses.eval_client import EvalDefinition, EvalOutputItem, EvalPage, EvalRun
+from tools.serve_responses.eval_client import (
+    EvalDefinition, EvalOutputItem, EvalPage, EvalRun, checked_eval_reads,
+)
 
-definition = client.evals.with_raw_response.retrieve(eval_id).parse(to=EvalDefinition)
-runs = client.evals.runs
+reads = checked_eval_reads(client)
+definition = reads.evals.with_raw_response.retrieve(eval_id).parse(to=EvalDefinition)
+runs = reads.evals.runs
 run = runs.with_raw_response.retrieve(run_id, eval_id=eval_id).parse(to=EvalRun)
 raw = runs.output_items.with_raw_response.list(run_id, eval_id=eval_id, limit=20)
 page = raw.parse(to=EvalPage[EvalOutputItem])
@@ -379,6 +386,10 @@ for item in page:  # SDK 根据原过滤条件请求后续各页
 校验随包声明的文件。新版分页读取器核对首尾 ID、页类型和
 `has_more`。异步 Python 客户端对原请求使用
 `AsyncEvalPage[EvalOutputItem]`，通过 `async for` 继续读页。
+
+新版 Evals 独立包的同键查回在工作负载身份下也只发一次，保留首次 401。
+初次创建可返回 201，按键查回及 GET 应返回 200。异常时保留原键和已确认游标，
+不要再次创建或运行。[Node 22 及以上版本](evidence/serve-eval-wire-20261220/README.md)可直接用新版读取器核验原文。
 
 含 `eval_sdk_readers_version: 2` 的包还提供 Node 读取器。它通过
 官方 SDK 已发请求的 `asResponse()` 检查 Evals 对象类型、可空字段和

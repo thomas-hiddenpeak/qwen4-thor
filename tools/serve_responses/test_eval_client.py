@@ -450,6 +450,56 @@ class EvalClientTest(unittest.TestCase):
         asyncio.run(run())
         self.assertEqual(len(calls), 2)
 
+    def test_checked_reads_preserve_failed_continuation_for_explicit_retry(self):
+        import openai
+        from tools.serve_responses.eval_client import (
+            AsyncEvalPage, EvalOutputItem, EvalPage, checked_eval_reads)
+
+        http = importlib.import_module(openai.DefaultHttpxClient.__mro__[1].__module__.split('.')[0])
+        rows = [r for r in self._exchanges() if r['path'].endswith('/output_items')]
+        item = rows[0]['reply']['data'][0]
+        args = dict(eval_id=item['eval_id'], limit=1)
+        config = dict(api_key='offline', base_url='http://localhost/v1', max_retries=2,
+                      _strict_response_validation=True)
+        calls = []
+
+        def reply(request):
+            row = rows[min(1, len(calls))]
+            self.assertEqual((request.method, request.url.path, request.url.query.decode()),
+                             ('GET', row['path'], row['query']))
+            calls.append(request.headers['x-stainless-retry-count'])
+            data = json.dumps(row['reply'])
+            if len(calls) == 3:
+                data = '{"last_id":null,' + data[1:]
+            return http.Response(206 if len(calls) == 2 else 200, content=data,
+                                 headers={'Content-Type': 'application/json'})
+
+        with openai.OpenAI(http_client=http.Client(transport=http.MockTransport(reply)), **config) as client:
+            api = checked_eval_reads(client).evals.runs.output_items.with_raw_response
+            page = api.list(item['run_id'], **args).parse(to=EvalPage[EvalOutputItem])
+            for error in ('headers', 'Duplicate'):
+                with self.assertRaisesRegex(ValueError, error):
+                    page.get_next_page()
+            self.assertEqual(page.get_next_page().to_dict(), rows[1]['reply'])
+            self.assertEqual(client.max_retries, 2)
+            self.assertEqual(calls, ['0'] * 4)
+        calls.clear()
+
+        async def run():
+            transport = http.AsyncClient(transport=http.MockTransport(reply))
+            async with openai.AsyncOpenAI(http_client=transport, **config) as client:
+                api = checked_eval_reads(client).evals.runs.output_items.with_raw_response
+                raw = await api.list(item['run_id'], **args)
+                page = raw.parse(to=AsyncEvalPage[EvalOutputItem])
+                for error in ('headers', 'Duplicate'):
+                    with self.assertRaisesRegex(ValueError, error):
+                        await page.get_next_page()
+                self.assertEqual((await page.get_next_page()).to_dict(), rows[1]['reply'])
+                self.assertEqual(client.max_retries, 2)
+                self.assertEqual(calls, ['0'] * 4)
+
+        asyncio.run(run())
+
     def test_cursor_stops_at_terminal_and_rejects_cycles_before_yielding(self):
         import openai
         from tools.serve_responses.eval_client import AsyncEvalPage, EvalOutputItem, EvalPage

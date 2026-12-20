@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 复核 Evals 定义与运行的查回 | A08、A09、A12。用已有回执检查同键 POST 的状态、重发和重复字段。回退保留原操作及键，不再次创建 | L1 约 1 至 2 小时。独立读取器，不依赖 SSE，服务端状态变化另走 L2 |
+| 复核 Responses 压缩后继续工具回合 | A07、A12、Q01。对照已有标准和 beta 回包，核对类型化窗口、工具 ID 和原始顺序。异常时保留上次确认的上下文，避免重复执行 | L1 约 1 至 2 小时。复用 SDK 和已存业务记录。服务端持久状态变更另走 L2 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
 以上是满足条件后的工程估计。来源核对可与工具回放并行准备。现场出现可复现的部署错误时，优先定位受影响的请求、程序与状态。
@@ -93,7 +93,7 @@
 | 使用场景 | 当前可取得的版本和限制 |
 |---|---|
 | 两轮查询真实项目资料 | 取[同版源码示例](evidence/serve-project-beta-20261220/README.md)与读写器。同步 Python 可选 beta，保留整个操作目录。异步 Python 和 Node 的[断线、取消与续读](evidence/serve-beta-async-20261220/README.md)另有实测 |
-| 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-model-usage-20261218/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
+| 独立读取器和旧任务 | [取包和验包](SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)。[Evals](evidence/serve-eval-wire-20261220/README.md)、[Batch](evidence/serve-sdk-batch-receipts-20261218/README.md)与 Chat、Responses 各有使用条件。旧任务升级和回退按[原始交接记录](HISTORY_DELIVERY_QUEUE_2026-12-20.md#已核验的源码与独立客户端)核对 |
 | 已验源码，设备尚未更新 | [历史媒体与工具组合、工作区归约和 Batch](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本轮协作与接续)以及[存储、资源与写入保护](HISTORY_DELIVERY_QUEUE_2026-12-20.md#本组交付与下一次发行)按对应依赖部署。不要把主线源码的验收当作 rev794 的保证 |
 
 ### 验收依赖与排期
