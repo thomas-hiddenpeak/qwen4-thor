@@ -1,5 +1,10 @@
 # Native Responses acceptance and declarations
 
+After a lost vector search reply, pass the saved path to `read_vector_activity`,
+`read_vector_activity_async` or `readVectorActivity`. Store timestamps cannot
+identify the search. Use the [updated helper](../../docs/SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)
+for Node searches. Its page and ordinary SDK methods share a single attempt.
+
 The [standalone reader](../../docs/evidence/serve-recovery-identity-20261220/README.md)
 surfaces the first 401 during keyed lookup, retrieval, resume, cancellation
 and stored write reconciliation. This includes workload identity in the

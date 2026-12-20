@@ -1,4 +1,5 @@
 """Make one SDK write without following redirects or retrying a lost response."""
+from decimal import Decimal, InvalidOperation
 from functools import partial
 import json
 import re
@@ -276,7 +277,19 @@ def _read_object(result):
     def invalid(_):
         raise ValueError('Invalid JSON number')
 
-    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+    def exact_number(text):
+        # A native integer can retain decimal or exponent notation. Do not
+        # round a fractional token into a valid timestamp or policy day.
+        try:
+            value = Decimal(text)
+        except InvalidOperation:
+            raise ValueError('Invalid JSON number') from None
+        if 0 <= value <= (1 << 53) - 1 and value == value.to_integral_value():
+            return int(value)
+        return value
+
+    body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
+                      parse_constant=invalid, parse_float=exact_number)
     if not isinstance(body, dict):
         raise ValueError('Expected status response object')
     return body
@@ -323,3 +336,44 @@ async def read_cancellation_status_async(client, target: str) -> dict:
     """Async variant. Errors, including a 404, leave the outcome unknown."""
     resource, policy = _cancellation_read(client, target)
     return _cancellation_status(await resource, policy)
+
+
+def _activity_read(client, target):
+    match = (re.fullmatch(r'/v1/vector_stores/(vs_[A-Za-z0-9_-]{1,125})/search', target)
+             if isinstance(target, str) else None)
+    if not match:
+        raise ValueError('Expected the original /v1 vector search target')
+    path = target[3:-len('/search')]
+    return _read_once(client, path, {'OpenAI-Beta': 'assistants=v2'}), match[1]
+
+
+def _activity(result, expected):
+    data = _read_object(result)
+    status = data.get('status')
+    created, active = data.get('created_at'), data.get('last_active_at')
+    if (data.get('object') != 'vector_store' or data.get('id') != expected
+            or status not in ('in_progress', 'completed', 'expired')
+            or not _batch_count(created) or not _batch_count(active) or not 0 < created <= active
+            or 'expires_at' not in data):
+        raise ValueError('Unexpected vector store activity')
+    policy, expiry = data.get('expires_after'), data['expires_at']
+    if policy is None:
+        if expiry is not None or status == 'expired':
+            raise ValueError('Unexpected vector store expiry')
+    elif (not isinstance(policy, dict) or policy.keys() != {'anchor', 'days'}
+          or policy['anchor'] != 'last_active_at' or not _batch_count(policy['days'], 365)
+          or policy['days'] < 1 or not _batch_count(expiry) or expiry != active + 86400 * policy['days']):
+        raise ValueError('Unexpected vector store expiry policy')
+    return dict(id=expected, status=status, last_active_at=active, expires_at=expiry)
+
+
+def read_vector_activity(client, target: str) -> dict:
+    """Read the store once. Its timestamps cannot identify the search that touched it."""
+    reply, expected = _activity_read(client, target)
+    return _activity(reply, expected)
+
+
+async def read_vector_activity_async(client, target: str) -> dict:
+    """Async variant. A failed lookup never authorizes another search."""
+    reply, expected = _activity_read(client, target)
+    return _activity(await reply, expected)

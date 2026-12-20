@@ -1,7 +1,9 @@
 """Show safe next steps for single-attempt SDK calls. Offline, no network I/O."""
 import argparse
 import csv
+from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import sys
 
@@ -24,6 +26,8 @@ CHATKIT = '/v1/chatkit/sessions/{session_id}/cancel'
 UPLOAD = '/v1/uploads/{upload_id}/'
 STORE = '/v1/vector_stores/{vector_store_id}'
 CANCEL_LOOKUP = 'serve-upload-cancel-lookup-20261219'
+CANCEL_READ = 'serve-cancellation-readback-20261220'
+OTHER_READ = 'serve-read-after-loss-20261220'
 COMPUTE = (
     '/v1/audio/speech', '/v1/audio/transcriptions', '/v1/audio/translations',
     '/v1/completions', '/v1/decisions', '/v1/embeddings', '/v1/moderations',
@@ -82,6 +86,38 @@ def classify(rows, versions):
                    newer_cancelled_upload_evidence=CANCEL_LOOKUP if target == UPLOAD + 'cancel' else '')
 
 
+def read_pairs(stage):
+    path = sdk.EVIDENCE/stage/'checks.csv'
+    record = json.loads((path.parent/'change-validation.json').read_bytes())
+    body = path.read_bytes()
+    require(sha256(body).hexdigest() == record['artifacts'][f'docs/evidence/{stage}/checks.csv'],
+            'Changed readback evidence for ' + stage)
+    return list(csv.DictReader(io.StringIO(body.decode())))
+
+
+def with_reads(rows, tables):
+    # These are observations of the current resource, never proof of the
+    # original operation. Keep the historical single-send columns intact.
+    expected = {(r['method'], r['target'], r['sdk']): r for r in rows if r['get_target']}
+    seen = set()
+    for row in rows:
+        row.update(offline_read_pairs=0, read_pair_evidence='', prior_dispatch_caveat='')
+    for stage, entries in tables.items():
+        for item in entries:
+            key = item['original_method'], item['original_target'], item['sdk']
+            row = expected.get(key)
+            require(row and key not in seen and item['get_target'] == row['get_target']
+                    and item['observed_access'] == row['observed_access']
+                    and stage == (CANCEL_READ if row['next_step'] == 'read_status' else OTHER_READ)
+                    and int(item['pairs']) > 0, 'Inconsistent original or readback route')
+            seen.add(key)
+            row.update(offline_read_pairs=int(item['pairs']), read_pair_evidence=stage)
+            if row['next_step'] == 'read_activity' and row['sdk'].startswith('node-'):
+                row['prior_dispatch_caveat'] = 'legacy_page_redirect_counted_at_fetch_only'
+    require(seen == expected.keys(), 'Missing paired readback evidence')
+    return rows
+
+
 def build():
     catalogue = sdk.build()
     require((sdk.EVIDENCE / sdk.recovery.BETA_RECOVERY / 'sdk.csv').read_bytes() == catalogue.encode(),
@@ -89,7 +125,8 @@ def build():
     inputs = sdk.inputs()
     verify_packages(inputs['reference']['publication'],
                     bound_record(sdk.EVIDENCE, files.STAGE, 'readback.json'))
-    return list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions']))
+    rows = list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions']))
+    return with_reads(rows, {stage: read_pairs(stage) for stage in (CANCEL_READ, OTHER_READ)})
 
 
 def select(rows, *, method=None, path=None, sdk=None):

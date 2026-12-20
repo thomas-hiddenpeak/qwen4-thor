@@ -56,3 +56,15 @@ export declare function readCancellationStatus(
   status: string;
   state: 'cancelled' | 'pending' | 'other_terminal';
 }>;
+
+/** Current store timestamps only. No attribution to a particular search. */
+export declare function readVectorActivity(
+  client: {withOptions(...args: never[]): unknown},
+  target: string,
+  options?: {signal?: AbortSignal},
+): Promise<{
+  id: string;
+  status: 'in_progress' | 'completed' | 'expired';
+  last_active_at: number;
+  expires_at: number | null;
+}>;
