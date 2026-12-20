@@ -181,6 +181,13 @@ export declare function readChatKitSessionStatus(
   expires_at: number;
 }>;
 
+/** Initial deletion only. Keep ?beta=true on the original target when applicable. */
+export declare function deleteResponseOnce(
+  client: {withOptions(...args: never[]): unknown},
+  target: string,
+  options?: {multiAgent?: boolean; signal?: AbortSignal},
+): Promise<{id: string; object: 'response.deleted'; deleted: true}>;
+
 /** Send the initial cancellation once. No retry or automatic readback. */
 export declare function cancelJobOnce(
   client: {withOptions(...args: never[]): unknown},

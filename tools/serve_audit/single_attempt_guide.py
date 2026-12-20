@@ -131,6 +131,7 @@ class DirectResult(NamedTuple):
     success: str | int = 'accepted'
     example_path: str = ''
     beta_header: str | None = None
+    method: str = 'POST'
 
 
 # Pin one good, one damaged and one lost reply in each recorded SDK mode.
@@ -147,6 +148,9 @@ CANCEL_EXAMPLES = {
         'vector', '/v1/vector_stores/vs_demo/file_batches/vsfb_demo', 'assistants=v2'),
 }
 DIRECT = {
+    DELETE: DirectResult('serve-delete-direct-20261221', WRITE, 'delete_response_once',
+        'beta/anchor', 'beta/anchor-id', 'beta/anchor-lost', 'deleted', '/v1/responses/resp_demo',
+        method='DELETE'),
     '/v1/audio/speech': DirectResult(AUDIO, 'serve_audio/client', 'create_speech',
         'speech/wire', 'speech/partial', 'speech/0'),
     '/v1/audio/transcriptions': DirectResult(AUDIO, 'serve_audio/client', 'create_transcription',
@@ -196,7 +200,7 @@ def direct_checks(row, spec, capture):
     path, _, selector = row['target'].partition('?')
     require(selector in ('', 'beta=true'), 'Unexpected SDK selector')
     query = [['beta', 'true']] if selector else []
-    trace = [['POST', '/gateway'+(spec.example_path or path), query, '0', spec.beta_header]]
+    trace = [[spec.method, '/gateway'+(spec.example_path or path), query, '0', spec.beta_header]]
     cases = ((spec.accepted, spec.success), (spec.rejected, 'reject'), (spec.lost, 'lost'))
     checked = 0
     for entry in entries:
@@ -211,15 +215,16 @@ def direct_checks(row, spec, capture):
 
 
 def with_direct_results(rows, records):
-    cancellations = {p+'/cancel' for p in CANCEL}
-    require(set(DIRECT) == set(COMPUTE) | cancellations, 'Missing direct result rule')
+    steps = {p: 'no_result_receipt' for p in COMPUTE}
+    steps.update({p+'/cancel': 'read_status' for p in CANCEL})
+    steps[DELETE] = 'read_visibility'
+    require(set(DIRECT) == set(steps), 'Missing direct result rule')
     for row in rows:
         row.update(direct_first_send='', direct_phase='', direct_source='', direct_checks=0, direct_delivery='')
         spec = DIRECT.get(row['target'])
         if spec is None:
             continue
-        next_step = 'read_status' if row['target'] in cancellations else 'no_result_receipt'
-        require(row['method'] == 'POST' and row['next_step'] == next_step
+        require(row['method'] == spec.method and row['next_step'] == steps[row['target']]
                 and row['original_result_receipt'] == row['automatic_retry'] == 'no',
                 'Direct checks cannot authorize retries or confirm a lost result')
         capture = records.get(spec.stage, {}).get(row['sdk'], {})

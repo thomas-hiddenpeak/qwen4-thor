@@ -309,7 +309,9 @@ const box = await singleWriteClient(client).containers.create({name: 'records'})
 
 用原客户端执行读取和关闭连接。副本与原客户端共用传输，不要单独关闭副本。副本拒绝再次复制、再次写入或读取，不能用于自动轮询、多步工作流或需要另发请求的组合方法。Node 的 fetchOptions 不能覆盖 method、headers、body 或 signal。代理和自定义传输须禁用自行重发。响应丢失时保留原操作键、资源 ID 及请求内容，先查询业务状态。助手无法判定服务端是否已执行，也不会给旧包增加回执。
 
-使用[同一提交的三个文件](evidence/serve-audio-results-20261221/helpers.json)。
+使用同一提交的 [Python 助手](../tools/serve_responses/write_client.py)、[Node 助手](../tools/serve_responses/write_client.mjs)
+和 [TypeScript 声明](../tools/serve_responses/write_client.d.mts)。各专题的 `helpers.json` 固定当时验收的版本，
+升级时从同一份源码取文件。不要混用历史清单和当前声明。
 [Batch 查回、取消后读状态和搜索后读活动](evidence/serve-batch-wire-20261220/README.md)要求完整的 HTTP 200 JSON，
 核对传输编码、长度、UTF-8 及重复字段。Node 的语音、Completions、Decisions、向量、审核、输入计数、Batch、Upload、容器和向量库整数校验需要支持
 `context.source` 的运行时，项目使用 Node 22 或更新版本。回退到 `0877e501d` 后须额外核对原始回包。
@@ -328,14 +330,14 @@ python3 -IB tools/serve_audit/single_attempt_guide.py --method DELETE --path '/r
 python3 -IB tools/serve_audit/single_attempt_guide.py --method POST --path '/uploads/{upload_id}/complete'
 ```
 
-**首次发送前**，按[查询结果](evidence/serve-cancel-direct-20261221/guide.csv)中的 `direct_first_send` 和
+**首次发送前**，按[查询结果](evidence/serve-delete-direct-20261221/guide.csv)中的 `direct_first_send` 和
 `direct_phase` 选择同版完整源码的入口。保留普通或 beta 选择。已经发送的操作不能再用这些入口做事后核对。
 
-* `send_and_check_once` 会发起一次 POST 并检查结果。直接用它完成首次调用。Python 同步和异步二选一。
+* `send_and_check_once` 按表中 `method` 发起一次 POST 或 DELETE 并检查结果。只用于首次调用。Python 同步和异步二选一。
 * `protect_first_send_then_read_pending` 仅限 Node 压缩。发送前用 `singleWriteClient` 取得副本，
   用副本发起唯一一次请求，再将尚未等待的请求交给 [`readCompactWindow`](SERVE_ACCESS.md#node-读取压缩窗口)。
 
-15 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
+表中 16 个方法有首次发送时的校验，覆盖六版 SDK。`direct_delivery=source_checkout` 表示需要完整源码。
 `direct_source` 指向 `docs/evidence/` 下的依据，`direct_checks` 是抽核正常、异常和断线的历史记录数。
 空白表示该列没有列出首次调用的助手。
 
@@ -436,14 +438,39 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。
 源码助手和离线查询均不在独立 Chat 与 Responses 包内。可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。回退至 `e7c30c481` 后手工核对原始状态和文件。
 
+### 首次删除已存的 Response
+
+先核对租户、目标和业务授权。需要删除时，从同一版完整源码选择以下一种写法。
+普通路径为 `/v1/responses/{response_id}`，beta 路径保留末尾的 `?beta=true`。
+多代理开关独立于路径，沿用原请求的选择。不要在客户端预设额外的查询参数或 Beta 头。
+
+```python
+from tools.serve_responses.write_client import delete_response_once
+
+receipt = delete_response_once(client, target, multi_agent=multi)
+```
+
+异步 Python 改用 `await delete_response_once_async(client, target, multi_agent=multi)`。
+
+```js
+import { deleteResponseOnce } from './tools/serve_responses/write_client.mjs'
+
+const receipt = await deleteResponseOnce(client, target, {multiAgent: multi})
+```
+
+传入已保存的完整路径。助手只发送一次无正文 DELETE，核对 200 JSON 中的原 ID、
+`object=response.deleted` 和布尔值 `deleted=true`。直接使用 SDK 专用方法时可能拿不到原始回包。
+若已发过删除请求，不要再调用助手。失联、409 或回包冲突时保留未决状态。
+[两种路径的离线记录](evidence/serve-delete-direct-20261221/README.md)单独核对。
+
 ### 删除后查可见性与搜索后查活动
 
-beta 删除确认丢失时，保留原租户、响应 ID、创建正文及多代理选择。用普通客户端读取一次。
-Python 使用 `retrieve_stored_response(client, original, response_id=rid, beta=True, multi_agent=multi)`，
+删除确认丢失时，保留原租户、响应 ID、创建正文及多代理选择。用普通客户端读取一次。
+普通路径将 `beta` 设为假，beta 路径设为真。
+Python 使用 `retrieve_stored_response(client, original, response_id=rid, beta=beta, multi_agent=multi)`，
 异步入口为 `retrieve_stored_response_async`。Node 使用
-`await retrieveStoredResponse(client, original, {responseId: rid, beta: true, multiAgent: multi})`。
-Node 7.47.0 首次删除时，用 `singleWriteClient(client).beta.responses.delete(rid, {}, {headers})`
-把请求头放到第三参数。保留多代理头 `OpenAI-Beta: responses_multi_agent=v1` 的原有选择。
+`await retrieveStoredResponse(client, original, {responseId: rid, beta, multiAgent: multi})`。
+保留多代理头 `OpenAI-Beta: responses_multi_agent=v1` 的原有选择。
 
 正常读取表示仍可见。`ResponsePending` 表示仍在排队或运行。404、断线或回包冲突时保留未知，
 不要补发 DELETE。用[已核对原始响应的独立包](evidence/serve-response-wire-20261220/README.md)。

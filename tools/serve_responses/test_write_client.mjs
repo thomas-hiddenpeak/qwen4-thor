@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {cancelJobOnce, countResponseInputTokens, createDecision, createEmbeddings, createModeration,
-        readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
+        deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
         recoverUploadWrite, singleWriteClient} from './write_client.mjs';
@@ -616,6 +616,49 @@ test('cancel during finalization and preserve partial capacity failure', async (
     {...failed, errors:{object:'list', data:[{...error, code:'conflict'}]}}]) {
     await assert.rejects(lookup(invalid), /Inconsistent/);
   }
+});
+
+test('response deletion preserves selectors and requires a matching boolean receipt', async () => {
+  const good = {id:'resp_one',object:'response.deleted',deleted:true};
+  for (const suffix of ['', '?beta=true']) for (const multiAgent of [false,true]) {
+    const target = '/v1/responses/resp_one'+suffix;
+    const signal = new AbortController().signal;
+    const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
+    let value = good, calls = 0;
+    const {client} = fixture({delete(path, options) {
+      calls++;
+      assert.equal(path, target.slice(3));
+      assert.deepEqual(options, {signal, headers});
+      return {asResponse:async () => Response.json(value)};
+    }});
+    assert.deepEqual(await deleteResponseOnce(client, target, {multiAgent, signal}), good);
+    for (const bad of [{id:'resp_other'}, {object:'response'}, {error:{}}, {deleted:1}, {deleted:'true'}]) {
+      value = {...good,...bad};
+      await assert.rejects(deleteResponseOnce(client, target, {multiAgent, signal}), /receipt/);
+    }
+    assert.equal(calls, 6);
+  }
+});
+
+test('ambiguous deletion and unrecognized options are blocked before sending', async () => {
+  const target = '/v1/responses/resp_x';
+  for (const invalid of [null, target+'/cancel', target+'?beta=false', target+'?beta=true&beta=true',
+    target+'#frag', target+'\n', target+'a'.repeat(123), target+'%2F', '/v1/responses/msg_x']) {
+    await assert.rejects(deleteResponseOnce({}, invalid), /original/);
+  }
+  for (const config of [{multiAgent:'false'}, {beta:true}, {maxRetries:2}, null, []]) {
+    await assert.rejects(deleteResponseOnce({}, target, config), /original/);
+  }
+});
+
+test('a lost DELETE never triggers another request', async () => {
+  const failure = new Error('unknown');
+  let calls = 0, reads = 0;
+  const {client} = fixture({delete() { calls++; return {asResponse:async () => { throw failure; }}; },
+    get() { reads++; }});
+  await assert.rejects(deleteResponseOnce(client, '/v1/responses/resp_x'), err => err === failure);
+  assert.equal(calls, 1);
+  assert.equal(reads, 0);
 });
 
 test('first cancel checks the POST path, signal, parent and direct status', async () => {
