@@ -958,6 +958,33 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                    lookup_value=True, recovery='retrieve_original_resource_or_stream',
                    missing_receipt='stored_write_outcome_unknown')
 
+    async def test_multi_agent_is_never_selected_by_recovery_defaults(self):
+        from unittest.mock import Mock
+        request = dict(input='Q', background=True)
+        lookup = dict(key='key', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+        for beta in (False, True):
+            for source in ('sdk', 'transport'):
+                client = Mock()
+                copy = client.with_options.return_value
+                headers = {'oPenAi-beTA': 'responses_multi_agent=v1'}
+                if source == 'sdk':
+                    copy._custom_headers = headers
+                else:
+                    copy._client.headers = headers
+                cursor = ResponseStreamCursor('resp_a', 0)
+                for sync, asynchronous, opts in [
+                        (recover_stored_response, recover_stored_response_async, lookup),
+                        (retrieve_stored_response, retrieve_stored_response_async, dict(response_id='resp_a')),
+                        (cancel_background_response, cancel_background_response_async, dict(response_id='resp_a')),
+                        (resume_stored_response, resume_stored_response_async, dict(cursor=cursor))]:
+                    body = dict(input='Q', stream=True) if 'cursor' in opts else request
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'OpenAI-Beta'):
+                        sync(client, body, beta=beta, multi_agent=False, **opts)
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'OpenAI-Beta'):
+                        await asynchronous(client, body, beta=beta, multi_agent=True, **opts)
+                self.assertFalse(copy.responses.mock_calls or copy.beta.responses.mock_calls)
+                self.assertEqual(cursor.sequence_number, 0)
+
     async def test_resume_requires_an_unfinished_single_target(self):
         from unittest.mock import Mock
         request = dict(stream=True, input='Q')

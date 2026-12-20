@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) 时，自行核对向量搜索原件和筛选条件。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) 时，先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) | 核对向量搜索原件和筛选条件。 |
 | [`204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md) | 核对初始工具列表和实际调用是否遵守模板限制。 |
 | [`7c60c6bdb3f8`](evidence/serve-structured-refusal-20261221/README.md) | 核对已存 Responses 的工具选择、并行和次数上限，再接受轮询 ID、工具或答案。 |
 | [`cda5b83c0f4d`](evidence/serve-chat-raw-output-20261221/README.md) | 检查主助手所有阶段的拒答，再提取结构化答案。 |
@@ -707,6 +708,15 @@ Python 异步入口为 `read_conversation_item_page_async`。指定字段用 `in
 需要确认写入归属时查原回执。参见[工具发现历史与变化回放](evidence/serve-conversation-pages-20261220/README.md)。
 
 ### Responses 的 beta 恢复与断点续读
+
+**先检查客户端默认头。** 为 Responses 使用未预设 `OpenAI-Beta` 的客户端。
+Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次性迭代器配置默认头。
+多代理头会改变按键查回的目标。即使原操作启用了多代理，也应逐次在调用时明确选择。
+普通和 `?beta=true` 路径都适用。不要为绕过错误改动原始请求或在共享客户端上临时删除默认头。
+
+[独立包 `fe03bfd4fb98`](evidence/serve-response-selector-headers-20261221/README.md)在查回、读取、续流和后台取消前拒绝默认选择。
+使用[配套的写入助手](evidence/serve-response-selector-headers-20261221/helpers.json)保护创建、输入分页、删除、压缩和输入计数。
+代理和自定义传输也须原样保留选择。已经发出的写入若选择不明，先查本地记录，不要直接重发。
 
 用[独立包 `204d0e1eac77`](evidence/serve-response-tool-defaults-20261221/README.md)恢复已存请求时，传入完整创建体，原来省略的字段继续省略。
 未指定注册提示时，省略 `tool_choice` 代表 `auto`，不能传 `null`。

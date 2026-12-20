@@ -1294,6 +1294,27 @@ test('fetch defaults cannot replace a marked request or its cancellation signal'
   }
 });
 
+test('recovery never inherits a multi-agent selector or consumes header iterators', async () => {
+  const pair = ['OPENAI-beta', 'responses_multi_agent=v1'];
+  const once = [pair].values();
+  const cursor = new ResponseStreamCursor('resp_a', 0);
+  const body = {background:true, input:'Q'};
+  for (const defaultHeaders of [[pair],Object.fromEntries([pair]),new Headers([pair]),new Map([pair]),
+    {values:new Headers([pair]),nulls:new Set()},once]) {
+    const client = {_options:{defaultHeaders}};
+    for (const beta of [false,true]) {
+      const opts = {beta, responseId:'resp_a'};
+      const bad = {name:ResponseStreamProtocolError.name,message:/OpenAI-Beta/};
+      await assert.rejects(recoverStoredResponse(client,body,{...lookup,beta}),bad);
+      await assert.rejects(retrieveStoredResponse(client,body,{...opts,multiAgent:true}),bad);
+      await assert.rejects(cancelBackgroundResponse(client,body,opts),bad);
+      await assert.rejects(resumeStoredResponse(client,{input:'Q',stream:true},{beta,cursor}),bad);
+    }
+  }
+  assert.equal(cursor.sequence_number,0);
+  assert.deepEqual(once.next().value,pair);
+});
+
 test('no implicit query or fragment on Responses lookup, retrieval or cancel', async () => {
   const body = { background: true, input: 'Q' };
   const params = { responseId: 'resp_a' };

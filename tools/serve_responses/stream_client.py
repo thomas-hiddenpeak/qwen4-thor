@@ -6740,12 +6740,25 @@ def _requested_searches(original, rid):
     return _search_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
 
 
+def _explicit_response_headers(client):
+    # Shipped independently in the reader and the write helper. Check both
+    # sources, without changing any client defaults or request headers.
+    for defaults in (getattr(client, '_custom_headers', None),
+                     getattr(getattr(client, '_client', None), 'headers', None)):
+        if isinstance(defaults, Mapping) and any(
+                key.lower() in ('openai-beta', b'openai-beta') for key in defaults):
+            return False
+    return True
+
+
 def _response_api(client, response_id, beta, options, original=None):
     if type(beta) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
     json_reply = not options.get('stream')
     searches = _requested_searches(original, response_id) if json_reply else None
     lookup = _recovery_client(client, response_id, check_json=json_reply, searches=searches)
+    if not _explicit_response_headers(lookup):
+        raise ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', response_id)
     if beta:
         named = getattr(getattr(lookup, 'beta', None), 'responses', None)
         if named is not None:
