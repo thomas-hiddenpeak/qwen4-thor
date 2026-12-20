@@ -76,6 +76,44 @@ def cases():
                 yield shape, 'review-' + label + '-' + suffix, incoming, [second], error_index, False
         yield shape, 'review-no-history', [out, second], [], 0, False
         yield shape, 'review-explicit-only', [custom_out, explicit], [], None, False
+        # Each later implicit output proves that a previously invisible
+        # invocation existed. Distinguish required matches from unknown fields.
+        next_out = dict(out, name='lookup')
+        for origin, owner in [('direct', None), ('program', p)]:
+            start = dict(out, caller=owner)
+            earlier = dict(second, caller=owner)
+            for kind, child in [('function', second), ('custom', dict(custom, call_id='second'))]:
+                for variant, target in [('implicit', next_out), ('explicit', dict(next_out, call_id='first'))]:
+                    label = '-'.join(('multi', origin, kind, variant))
+                    inputs = [start, dict(child, caller=q), first, target]
+                    yield shape, label, inputs, [earlier], 3 if variant == 'implicit' else None, False
+            for location in ('hidden', 'visible'):
+                for label, selector, right, overlap in [
+                    ('any', dict(name=None), {}, True),
+                    ('null', dict(name=None, namespace=None, call_id=None), {}, True),
+                    ('space', dict(name=None, namespace='api'), dict(namespace='api'), True),
+                    ('all', dict(name=None, namespace='api'), dict(namespace='api', call_id=None), True),
+                    ('unknown', dict(name=None, namespace='api'), {}, False),
+                    ('distinct', dict(name=None, namespace='api'), dict(namespace='other'), False),
+                    ('different-name', {}, {}, False),
+                    ('other-owner', dict(name=None), dict(caller=q), False),
+                    ('explicit', dict(name=None), dict(call_id='first'), False),
+                ]:
+                    left = dict(earlier, namespace='api')
+                    second_owner = right.get('caller', owner)
+                    # An explicit fragment need not have a historical call.
+                    history = [] if label == 'explicit' else [
+                        dict(first, caller=second_owner, namespace=right.get('namespace', 'other'))]
+                    inputs = []
+                    (history if location == 'hidden' else inputs).append(left)
+                    inputs += [dict(start, **selector), dict(next_out, caller=second_owner) | right]
+                    name = '-'.join(('multi', origin, location, label))
+                    yield shape, name, inputs, history, (len(inputs) - 2 if overlap else None), False
+        yield shape, 'multi-later-visible', [dict(out, name=None), first, next_out], [second], None, False
+        yield shape, 'multi-same-name', [out, dict(out, namespace='api')], [
+            second, dict(first, name='version', namespace='api')], 0, False
+        yield shape, 'multi-same-name-unknown', [dict(out, namespace=''), out], [
+            second, dict(first, name='version', namespace='api')], None, False
 
 
 def canonical(item, index):
@@ -93,11 +131,12 @@ def fixtures():
     rows, requests, expected = [], [], []
     for shape, name, items, history, conflict, rejected in cases():
         data = [canonical(item, i) for i, item in enumerate(items)]
-        requests.append(json.dumps([[canonical(item, 'h') for item in history], data]))
+        requests.append(json.dumps([[canonical(item, f'h{i}') for i, item in enumerate(history)], data]))
         keys = []
         for row in data:
             if row['type'] == 'function_call_output':
-                keys.append(row.setdefault('call_id', 'first' if row.get('name') == 'lookup' else 'second'))
+                is_first = row.get('name') == 'lookup' or (name.startswith('multi-same-name') and keys)
+                keys.append(row.setdefault('call_id', 'first' if is_first else 'second'))
         if name == 'mismatch':
             data[-1]['call_id'] = 'changed'
         if name == 'content':
@@ -106,7 +145,7 @@ def fixtures():
         key = shape + '/' + name
         rows.append(dict(name=key, body=dict(items=items), reply=page, posts=1, local=None,
                          target='/v1/conversations/conv_replay/items', key='original'))
-        review = name.startswith('review-')
+        review = name.startswith(('review-', 'multi-'))
         error = conflict if review else (len(items) - 1 if conflict else None)
         native = f'400 invalid_request items[{error}].call_id' if error is not None else 'ok ' + ' '.join(keys)
         expected.append((key, native, not rejected, error is None and not rejected))
@@ -121,7 +160,7 @@ def observe(work, paths):
 
     def execute(tag):
         captures = {}
-        for name in ('old', 'first', 'new', 'bound'):
+        for name in ('old', 'first', 'second', 'new', 'bound'):
             root = work / ('new' if name == 'bound' else name)
             payload = json.dumps(originals).encode() if name == 'bound' else data
             command = ([paths[tag], '-IB', BASE/'targets.py', root, name] if tag.startswith('python-')
@@ -143,14 +182,16 @@ def verify(record):
     total = corrected = controls = replay = 0
     for tag, captures in record['sdk'].items():
         modes = ('sync', 'async') if tag.startswith('python-') else ('async',)
-        assert set(captures) == {'old', 'first', 'new', 'bound'}
+        assert set(captures) == {'old', 'first', 'second', 'new', 'bound'}
         assert captures['bound'] == prior['sdk'][tag]['bound']
         replay += len(captures['bound']) + len(prior['sdk'][tag]['unbound'])
-        for pack, index in [('old', 2), ('first', 3), ('new', 3)]:
+        for pack, index in [('old', 2), ('first', 3), ('second', 3), ('new', 3)]:
             expected = []
             for mode in modes:
                 for case in checks:
                     accept = case[index] or (pack == 'first' and '/review-' in case[0])
+                    if pack in ('first', 'second') and '/multi-' in case[0]:
+                        accept = True
                     expected.append([mode, case[0], accept, 1])
                 expected.extend([row for row in prior['sdk'][tag]['unbound'] if row[0] == mode])
             actual = captures[pack]
@@ -168,6 +209,11 @@ def verify(record):
     assert first['final_archive_sha256'] != pins['final_archive_sha256']
     assert first['files'].keys() == pins['files'].keys()
     assert sorted(k for k in pins['files'] if pins['files'][k] != first['files'][k]) == pins['changed']
+    second = json.loads((HERE/'second.json').read_bytes())
+    assert second['previous_archive_sha256'] == previous['final_archive_sha256']
+    assert second['final_archive_sha256'] not in {pins['final_archive_sha256'], first['final_archive_sha256']}
+    assert second['files'].keys() == pins['files'].keys()
+    assert sorted(k for k in pins['files'] if pins['files'][k] != second['files'][k]) == pins['changed']
     assert len(pins['files']) == 8 and pins['files'].keys() == previous['files'].keys()
     assert sorted(k for k in pins['files'] if pins['files'][k] != previous['files'][k]) == pins['changed']
     assert pins['changed'] == ['tools/serve_responses/stream_client.' + ext for ext in ('mjs', 'py')]
@@ -177,7 +223,7 @@ def verify(record):
 if __name__ == '__main__':
     if len(sys.argv) == 3:
         work = Path(sys.argv[2]).resolve()
-        for root, manifest in [('new', HERE/'readback.json'), ('first', HERE/'first.json'),
+        for root, manifest in [('new', HERE/'readback.json'), ('first', HERE/'first.json'), ('second', HERE/'second.json'),
                                ('old', HERE.parent/'serve-call-history-20261220/readback.json')]:
             for rel, digest in json.loads(manifest.read_bytes())['files'].items():
                 assert sha256((work/root/rel).read_bytes()).hexdigest() == digest

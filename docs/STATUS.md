@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#991 独立包 f5bdcae1b3f8](evidence/serve-implicit-targets-20261220/README.md) 查回未指定目标的函数结果前，检查此前的重复键、父程序错配及同页再次占用历史调用键。回退 `cc4162a9b158` 时应用自行核对。下一步以项目资料查询核对独立客户端和设备的实际接入链。
+* [#991 独立包 e29dbc541e56](evidence/serve-implicit-targets-20261220/README.md) 查回未指定目标的函数结果前，结合整页已知调用核对歧义、父程序和重复键。回退 `cc4162a9b158` 时应用自行核对。下一步以项目资料查询核对独立客户端和设备的实际接入链。
 * [#989 跨轮检查](evidence/serve-call-history-20261220/README.md) 绑定查询前的历史及审批原件，拒绝可见历史中的重复调用键或本地命令别名。
 * [#986、#987 终态检查](evidence/serve-structured-dispatch-20261220/README.md) 同步待办不能与结构化最终答复同时交出，首帧归属和压缩阶段均须匹配。
 * [#982、#984 工具压缩](evidence/serve-compact-replay-20261220/README.md) 阻止 Node 把旧存档的内部状态发到下一轮，计数和生成使用的提示一致。

@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `f5bdcae1b3f8` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+当前独立包 `e29dbc541e56` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
 解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
@@ -466,6 +466,8 @@ const page = await recoverStoredWrite(client, target, body, {
 新增的函数结果若没有条目 ID，而且 `call_id` 缺省或为 null，[两端读取器](evidence/serve-implicit-targets-20261220/README.md)会检查同页此前的调用。
 若函数或自定义工具重复使用调用键，或已知函数由不同父程序回填，后续自动匹配会被拒绝，即使结果指定了另一个函数名。
 如果推断出同页以外的直接调用，同一键不能在本页另有直接调用或结果。
+同一页有多项自动匹配时，后面的结果可能证明先前已有两个符合条件的待答调用，此时整页查回失败。
+同名的并行调用宜在首次提交时给出明确的 `call_id`。
 已明确给出目标的结果仍可先于调用。页外的原调用须由应用核对。查回失败时保留未决记录，勿改键重试或重做工具。
 回退至 `cc4162a9b158` 时应用还须自行核对这些歧义。
 

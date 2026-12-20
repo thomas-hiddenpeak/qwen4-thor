@@ -547,11 +547,14 @@ test('only inferred outputs require a consistent call prefix', async () => {
   const caller = { type: 'program', caller_id: 'p' };
   const owned = { ...call, caller };
   const answer = { type: 'function_call_output', call_id: 'first', output: 'ok', caller };
+  const wildcard = { type: 'function_call_output', output: 'v1' };
+  const another = { ...wildcard, name: 'lookup' };
   const lookup = async (...items) => {
     const data = items.map((item, i) => {
       const row = { ...item, id: 'i' + i };
       if (['function_call', 'function_call_output'].includes(item.type)) row.status = 'completed';
-      if (item === output) row.call_id = 'second';
+      if (item === output || item === wildcard) row.call_id = 'second';
+      if (item === another) row.call_id = 'first';
       return row;
     });
     const page = { object: 'list', data, has_more: false, first_id: 'i0', last_id: data.at(-1).id };
@@ -569,7 +572,10 @@ test('only inferred outputs require a consistent call prefix', async () => {
   await lookup(explicit, second);
   await lookup(explicit, custom);
   await lookup(output, { ...second, caller });
-  for (const rows of [[output, second], [output, explicit], [custom, output], [output, custom]]) {
+  await lookup(wildcard, call, another);
+  await lookup(output, another);
+  for (const rows of [[output, second], [output, explicit], [custom, output], [output, custom],
+    [wildcard, another], [second, wildcard, another], [output, { ...second, caller }, call, another]]) {
     await assert.rejects(lookup(...rows), ResponseStreamProtocolError);
   }
 });

@@ -444,6 +444,8 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         owner = dict(type='program', caller_id='p')
         owned = dict(call, caller=owner)
         answer = dict(type='function_call_output', call_id='first', output='ok', caller=owner)
+        wildcard = dict(type='function_call_output', output='v1')
+        another = dict(wildcard, name='lookup')
 
         def lookup(*items):
             data = []
@@ -451,8 +453,10 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 row = dict(item, id=f'i{i}')
                 if item['type'] in ('function_call', 'function_call_output'):
                     row['status'] = 'completed'
-                if item is output:
+                if item is output or item is wildcard:
                     row['call_id'] = 'second'
+                if item is another:
+                    row['call_id'] = 'first'
                 data.append(row)
             page = dict(object='list', data=data, has_more=False, first_id='i0', last_id=data[-1]['id'])
             client.with_options.return_value.post.return_value = page
@@ -470,7 +474,11 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         lookup(explicit, second)
         lookup(explicit, custom)
         lookup(output, dict(second, caller=owner))
-        for rows in ([output, second], [output, explicit], [custom, output], [output, custom]):
+        lookup(wildcard, call, another)
+        lookup(output, another)
+        for rows in ([output, second], [output, explicit], [custom, output], [output, custom],
+                     [wildcard, another], [second, wildcard, another],
+                     [output, dict(second, caller=owner), call, another]):
             with self.assertRaises(ResponseStreamProtocolError):
                 lookup(*rows)
 
