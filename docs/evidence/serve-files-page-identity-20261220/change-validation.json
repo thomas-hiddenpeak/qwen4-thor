@@ -1,0 +1,37 @@
+{
+  "level": 1,
+  "scope": "Files SDK list single GET and exact sort key. In-memory official SDK comparison and affected page controls. No deployment, storage, server or standalone package change.",
+  "inputs": {
+    "docs/evidence/serve-file-list-memory-20261217/wire.json.gz": "fc36de97f92218d0d5f576aef76c6844b24669be5ffc828a6b00729b0338e3d9",
+    "docs/evidence/serve-files-complete-pages-20261217/cases.py": "839ad15143e24ad3ba791b5cff468058131cca80c3f841f163a3e41b8cba7db5",
+    "docs/evidence/serve-files-complete-pages-20261217/node_sdk.mjs": "85230a36c073d9504c32e0c3587f79435e6c26a1c5f639df57d4ea07b647ffad",
+    "docs/evidence/serve-files-complete-pages-20261217/python_sdk.py": "a01c4d7cab0df846a5966e7aa5fb8190c965bf622024938753a25cdf99d022f8",
+    "docs/evidence/serve-files-complete-pages-20261217/run.py": "66fa8a47a0903f921f36663e207ee591a261842a64f9d63f6458af62fdf29628",
+    "docs/evidence/serve-files-retry-directives-20261217/cases.py": "1af001ad12afa874fc0ca95030022bc4611ffdf923b345359d34985a0e26be5c",
+    "docs/evidence/serve-files-retry-directives-20261217/node_sdk.mjs": "4ce90af335e21cac9151e3982ed3a002485dc6a3aedc6e94f461277d0716300b",
+    "docs/evidence/serve-files-retry-directives-20261217/python_sdk.py": "a72ae3eac7c3119468ac825561cdd9b2af96087c3958fc72b51a4069e8b33d5c",
+    "docs/evidence/serve-files-retry-directives-20261217/results.json.gz": "16a8635fee768d7c1f0e604e4d958a2727d91a3f588ec8581bf8d1d1c91628d4",
+    "docs/evidence/serve-files-retry-directives-20261217/run.py": "cdfbac0143dbb50890c5e5e69e4ea485d1a807ba79c9546f7746f98a08104e38",
+    "tools/examples/chat_client.py": "d97fe7976610228d70e4d901568bdbefd5d164d6a1aabe15b8de72807fcea369",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/files_client.mjs": "4867ccbdbc4ca4c0113301de03def5fcb54a2bb66bc4c60df18681568c8e9121",
+    "tools/serve_responses/files_client.py": "b1fbedfea5946e1bf23483efd10d8450f6e9b1f2d2d7cc9d85345beb1a3a9f63",
+    "tools/serve_responses/stream_client.py": "ecaad6487b01a86fb4d98595b7ea7414be82dbb02acfd06203f4d74d4a2271fe",
+    "tools/serve_responses/test_files_client.mjs": "ff39832009beb1ccd79bab334264186172f2138899648ef3043dff8dc4e0fc9f",
+    "tools/serve_responses/test_files_client.py": "9727fb0e26e9487c6d9cebf089549b2d33f3cf6a0cb193a85b752f85401a28b1"
+  },
+  "artifacts": {
+    "docs/evidence/serve-files-page-identity-20261220/README.md": "39e95a66d3f91594dc7526e0f866095bd8c4c7314938754f987cf01dafbe463c",
+    "docs/evidence/serve-files-page-identity-20261220/after.json.gz": "2340808b5f3aee4858dea446b19d5251fc8164548541f86412aa787bb4ca5d79",
+    "docs/evidence/serve-files-page-identity-20261220/before.json.gz": "7f49c8cc9e719d1663952593d98e75b0a6897fc809d9837bd8ecb558240932ad",
+    "docs/evidence/serve-files-page-identity-20261220/cases.py": "4f4bf364f56a18c6c0b5e772ee7f624093894fd7eaec3895d2308597eb2c7fc9",
+    "docs/evidence/serve-files-page-identity-20261220/controls.json.gz": "ede6b28c1f9b8be4d9382337f2628ce177185ef94290ff5db00087666b46aac3",
+    "docs/evidence/serve-files-page-identity-20261220/helpers.json": "dc86f5c5bf6027d17d91127c2d27fffa241cdbda57397c45e720490f3ab26dcd",
+    "docs/evidence/serve-files-page-identity-20261220/probe.mjs": "684523c55689ec34c18009e2edbbc9f3adbe37b617f0627efb77814a112caf51",
+    "docs/evidence/serve-files-page-identity-20261220/probe.py": "96e8a34d341f7e2c8d1c2d3a7b7c858597f887b0b1a9a6ec4cf22c17fbadb1ee",
+    "docs/evidence/serve-files-page-identity-20261220/verify.py": "a4f73a3ddd15073fec21869e1f2bd8500a9217c6ccbc27eddfeabf50e2d46bc7"
+  },
+  "verify": "docs/evidence/serve-files-page-identity-20261220/verify.py"
+}

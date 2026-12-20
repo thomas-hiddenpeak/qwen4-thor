@@ -30,3 +30,44 @@ test('explicit filter and cursor use one GET without following redirects', async
   await assert.rejects(iterFilePages(client, {...query, signal}).next(), e => e === redirect);
   assert.equal(calls,1);
 });
+
+test('workload identity uses its own retry budget on every page', async () => {
+  const options = [];
+  const reader = {_workloadIdentityAuth:{}, files:{list(query, opts) {
+    options.push(opts);
+    const id = 'file_'+options.length;
+    return {asResponse:async () => Response.json({
+      object:'list', data:[{object:'file', id, purpose:'user_data', created_at:options.length}],
+      first_id:id, last_id:id, has_more:options.length === 1,
+    })};
+  }}};
+  const client = {withOptions:()=>reader};
+  const seen = [];
+  for await (const page of iterFilePages(client, {order:'asc'})) seen.push(page.last_id);
+  assert.deepEqual(seen, ['file_1','file_2']);
+  assert.equal(options.length, 2);
+  for (const opts of options) {
+    assert.equal(opts.maxRetries, 0);
+    assert.deepEqual(opts.__metadata, {workloadIdentityTokenRefreshed:true});
+    assert.equal(opts.fetchOptions.redirect, 'error');
+  }
+  assert.notEqual(options[0].__metadata, options[1].__metadata);
+});
+
+test('timestamp precision is verified before delivering the next Files cursor', async () => {
+  function page(token) {
+    const data = [{object:'file',id:'file_b',purpose:'user_data',created_at:'TOKEN'}];
+    const raw = JSON.stringify({object:'list',data,first_id:'file_b',last_id:'file_b',has_more:true});
+    const client = {withOptions:()=>({files:{list:()=>({asResponse:async () =>
+      new Response(raw.replace('"TOKEN"',token), {headers:{'content-type':'application/json'}})})}})};
+    return iterFilePages(client, {after:'file_a'}).next();
+  }
+  for (const raw of ['0e-400','20e-1','1797508564.00','9007199254740991.0']) {
+    const result = (await page(raw)).value;
+    assert.equal(result.data[0].created_at, Number(raw));
+  }
+  for (const raw of ['1e-400','-1e-400','1797508564.000000001','9007199254740990.9',
+    '9007199254740992','"2"','true','null','1.5','-1']) {
+    await assert.rejects(page(raw), TypeError);
+  }
+});

@@ -600,6 +600,10 @@ rev794 主备包无法识别会话删除的重试。删除会话或会话条目�
 
 [同名重建保护](evidence/serve-chat-incarnation-20261217/README.md)已通过源码 L2。删除后用原 ID 再次生成，旧回执查回和过期写入均返回 409，元数据更新仍可正常续读。独立包 `5197bf4287eb` 和 Python SDK 助手按页核对历史标识。11 个入口全部拒绝旧版误收的拼接历史。只要允许删除后复用完成 ID，请使用 `require_history_id=True` 或 `requireHistoryId: true`。严格模式要求每一页都有 `X-Q4T-Chat-History`，缺少标识的旧记录也会被拒绝。默认允许全程无标识的旧服务，发现标识变化、出现、丢失或重复都会中止。
 
+[Files 分页的身份和创建时间](evidence/serve-files-page-identity-20261220/README.md)已核对六版 SDK。
+两版 Node 的工作负载身份在 401 后不再重复读取，Python 同步、异步与 Node 按精确整秒比较排序键。
+原始数字无法确认时，保留上一页已处理的游标。见[获取与续读](APPLICATION_SERVICE.md#文件列表自动缩页)。
+
 仓库内的 [Files 分页助手](evidence/serve-files-retry-directives-20261217/README.md)缩页前检查等待指示和完整错误正文。服务要求等待 1 秒以内时按要求等待，指示冲突或等待更长则直接报告原错误。六版 SDK 的 306 项 L1 回放通过，原有 496 项结果一致。设备 rev794 和独立 Chat、Responses 包保持不变。
 
 独立包 `88881f8f77fe` 和仓库内的 Python SDK 助手可按需启用[已存 Chat 缩页续读](evidence/serve-chat-page-recovery-20261217/README.md)。只有明确的分页内存拒绝才会缩小页长，最多五次，沿用上次成功的游标。361 项定向测试和 347 项回放通过，工具调用与结果跨页时仍可核对完整历史。默认行为不变。设备 rev794 保留原主备包。独立包使用 `shrink_on_pressure=True` 或 `shrinkOnPressure: true`，仓库内 OpenAI 与 AsyncOpenAI 助手使用同名 Python 参数。

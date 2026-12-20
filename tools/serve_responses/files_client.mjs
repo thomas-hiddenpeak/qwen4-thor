@@ -4,12 +4,26 @@ import {completeBodyLength} from '../examples/js/node_transport.mjs';
 
 const identity = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
-function decodePage(source) {
+// JSON.parse can round a fraction to a safe integer or underflow to zero.
+// Verify the decimal scale of the original token before using a sort key.
+function integralToken(token) {
+  if (typeof token !== 'string' || token.length > 16384) return false;
+  const [number, exponent = '0'] = token.toLowerCase().replace(/^-/, '').split('e');
+  const [whole, fraction = ''] = number.split('.');
+  const shift = Number(exponent) - fraction.length;
+  const digits = whole + fraction;
+  return shift >= 0 || /^0+$/.test(digits) ||
+    (digits.length + shift > 0 && /^0+$/.test(digits.slice(digits.length + shift)));
+}
+
+function decodePage(source, checkTime = false) {
   // JSON.parse validates syntax but collapses repeated object members.
   // In valid JSON each unquoted colon denotes one member. Comparing the
   // counts also catches equivalent escaped names and nested duplicates.
   let members = 0;
-  const page = JSON.parse(source, (_, value) => {
+  const page = JSON.parse(source, (key, value, context) => {
+    if (checkTime && key === 'created_at' && Number.isSafeInteger(value) &&
+        !integralToken(context?.source)) throw new TypeError('Inexact Files timestamp');
     if (value !== null && typeof value === 'object' && !Array.isArray(value))
       members += Object.keys(value).length;
     return value;
@@ -104,7 +118,7 @@ async function readPage(response, limit) {
   }
   if (!completeBodyLength(response.headers, maximum - remaining))
     throw new TypeError('Inconsistent Files response length');
-  return decodePage(source + decoder.decode());
+  return decodePage(source + decoder.decode(), true);
 }
 
 function check(page, query, seen, previous) {
@@ -149,9 +163,12 @@ export async function* iterFilePages(client, options = {}) {
     let response;
     state.delay = undefined;
     try {
-      response = await state.reader.files.list({...query}, {
-        maxRetries: 0, signal, fetchOptions: {redirect: 'error'},
-      }).asResponse();
+      const request = {maxRetries: 0, signal, fetchOptions: {redirect: 'error'}};
+      // Workload identity has a separate 401 replay budget in both SDKs.
+      // Consume it for each GET, including a reduced or resumed page.
+      if (state.reader._workloadIdentityAuth != null)
+        request.__metadata = {workloadIdentityTokenRefreshed: true};
+      response = await state.reader.files.list({...query}, request).asResponse();
     } catch (error) {
       if (error?.status !== 503 || error.code !== 'file_list_memory_exhausted' ||
           state.delay === undefined || query.limit === 1) throw error;
