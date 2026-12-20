@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#976 自定义工具压缩](evidence/serve-compact-retained-20261220/README.md)标准及 beta 实机续答均读出 794。已存异步调用回填时保留截断状态。服务和 Python 读取器需同取新源码。两次摘要生成失败已保留。接着核对 [#975 Node 入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975)。
+* [#976 自定义工具压缩](evidence/serve-compact-retained-20261220/README.md)标准及 beta 续答均读出 794，失败、取消和截断后的异步调用状态已核对。服务和 Python 读取器需同取新源码。两次摘要生成失败已保留。接着核对 [#975 Node 入口](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975)。
 * [#971 Evals 独立包 98b73b2c1d2d](evidence/serve-eval-wire-20261220/README.md)查回遇到 401 只发一次，分页即使缺少最终 URL 仍检查原游标。
 * [#968 独立包](evidence/serve-sse-wire-20261220/README.md)逐事件核验 Responses 恢复流，拒绝隐藏的重复序号，损坏事件不推进游标。
 * [#967 写入助手](evidence/serve-batch-wire-20261220/README.md)独立校验 Batch 查回、取消和向量活动的原始回包。

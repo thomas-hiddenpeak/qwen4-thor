@@ -50,6 +50,38 @@ bool IsToolOutputItem(std::string_view type) {
          type == "shell_call_output" || type == "apply_patch_call_output";
 }
 
+// Failed and cancelled responses do not publish individual output items.
+// Only after opening the window do we know their original lifecycle. Keep
+// the persisted input and item references consistent with model history.
+void RestoreCompactLifecycle(const Json& opened, ResponseStatePlan* plan) {
+  std::map<std::string, const Json*> interrupted;
+  for (const auto& item : opened.array) {
+    const auto type = item.GetString("type");
+    if (type != "custom_tool_call" && type != "custom_tool_call_output")
+      continue;
+    const auto status = item.GetString("status");
+    if (status == "in_progress" || status == "incomplete")
+      interrupted.emplace(item.GetString("id"), &item);
+  }
+  if (interrupted.empty()) return;
+  for (auto* items : {&plan->history, &plan->own_input}) {
+    bool prefix = false;
+    for (auto it = items->array.rbegin(); it != items->array.rend(); ++it) {
+      if (it->GetString("type") == "compaction") {
+        prefix = true;
+        continue;
+      }
+      if (!prefix) continue;
+      const auto match = interrupted.find(it->GetString("id"));
+      if (match == interrupted.end()) continue;
+      const auto& source = *match->second;
+      if (it->GetString("type") == source.GetString("type") &&
+          it->GetString("call_id") == source.GetString("call_id"))
+        Set(&*it, "status", *source.Find("status"));
+    }
+  }
+}
+
 // Resolution reports public fields before references or files are expanded.
 // Only the template's leading items can move these fields.
 void ProjectPromptField(size_t prefix, bool scalar, std::string* param) {
@@ -717,6 +749,7 @@ ObjectReply ResponsesExecution::PlanGeneration(const ChatPlanConfig& config,
                                          &generation_history_,
                                          &envelope_.has_compaction_memory);
     if (!opened.ok()) return opened;
+    RestoreCompactLifecycle(generation_history_, &plan_);
   } else {
     generation_history_ = std::move(history);
   }

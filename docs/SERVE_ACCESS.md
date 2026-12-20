@@ -339,6 +339,8 @@ def continue_from_compact_window(client, model, history, next_question, beta=Fal
 [自定义工具历史](evidence/serve-compact-retained-20261220/README.md)需要同版新服务和读取器。
 原样回填 `window.to_dict()["output"]`，不要给自定义调用或结果手填 `status`。rev794 请跳过该回合压缩。
 已存的异步调用有可能尚未完成。保留末尾的压缩标记及原调用方，不能根据公开窗口省略状态就判定可执行。
+父响应失败或取消后，可在同一客户下用 `previous_response_id` 引用该响应。
+未单独发布的调用不能提前用 `item_reference` 取回。重新保存后可按原状态核对。
 即使输入合法，摘要未缩短或模型拒绝时也可能返回 502，分别带 `compaction_not_reduced` 或 `compaction_refused`。
 窗口遭拒时保留原始上下文和上次已确认的结果，不执行或补发工具。发生断线时，压缩请求没有按键查回能力，
 见[丢失响应后的选择](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)。

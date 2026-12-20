@@ -2,9 +2,9 @@
   "level": 2,
   "device": {
     "kind": "gpu-lease",
-    "record": "docs/evidence/serve-compact-retained-20261220/owned-lease.json"
+    "record": "docs/evidence/serve-compact-retained-20261220/parent-lease.json"
   },
-  "scope": "Native retained custom tool call and file replay, compact standard and beta, lifecycle and isolation, strict Python readers. Interrupted async projection regression, owner storage and exact comparison. Thor CPU old and new and private HTTPS on source only. Two separate model summary failures preserved. No rev794 change.",
+  "scope": "Native retained custom tool call and file replay, compact standard and beta, lifecycle and isolation, strict Python readers. Interrupted async projection, failed and cancelled parent persistence, owner storage and exact comparison. Thor CPU old and new and private HTTPS on source only. Two separate model summary failures preserved. No rev794 change.",
   "inputs": {
     "docs/evidence/serve-audio-refusal-citations-20261220/native.json": "7fd82666c27bc3aca55f5fd4811a77e657794e0f69d4a5e004c6e99d9a7db3a9",
     "docs/evidence/serve-audio-refusal-citations-20261220/sources.json.gz": "899fb2f2284c84d91596ba7da1eccfd0adeea5b44287fb2166695c158002df47",
@@ -15,9 +15,10 @@
     "docs/evidence/serve-compact-tools-20261220/observations.json.gz": "d79691e5d46bfe750acd8ebb6c4acc486b0fb965c2679dc23b3fc373d3280622",
     "docs/evidence/serve-compact-tools-20261220/probe.py": "743bf2072297d315f3e0651ef598799e7f2ca1a57660706f57658aba01860d94",
     "docs/evidence/serve-sdk-routes-20261126/compact-six-sdk-wire-20261130.json": "21a3da7e98450313368dc1e1afff50a7b84e0a86b4c9e5f099bc7fe8a13e16d2",
-    "docs/serve-input-semantics-v1.json": "de2680216e6565c0c7f9323c579088db7da87682fba836e0b72a4958d4553396",
+    "docs/serve-input-semantics-v1.json": "7ab1aa5aa0f51a46264b97dc963107732d34dfee8b4b297ba196ebad8b995cce",
     "include/q4t/server/responses_compaction.h": "c2c7689541b2552bca9d8b6d4b69696ee058fff1c813352defa94b6c5cbb3add",
     "src/server/responses_compaction.cpp": "abed219b89647c07f1e8cf20c94afd95fbbdbcf6df39488d7bae73c33e185fc6",
+    "src/server/responses_execution.cpp": "954771c0b4fa51866ef926c90263beb96d0f5477abfb28858bccb6564743ff99",
     "src/server/responses_execution_compaction.cpp": "1cbee18be25373c535a1d2bd1b6096cf432f00bf5f9c13e7cdf4a28080af7393",
     "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
     "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
@@ -25,15 +26,15 @@
     "src/server/responses_program.cpp": "c53ddfe4ddb05e5bb47476019add9fe4e75cdc0e9abdfc6a9152c6ed4a7dfdc9",
     "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
-    "tests/server_responses_async_test.cpp": "4bc40869661dc15afa53b6ac3468c53c65c997acab2d9006bc038b40dd0a6159",
+    "tests/server_responses_async_test.cpp": "c4c11ffe046d7e9028aa06cfce757ce32f783c417df921d3821f677a0db56a41",
     "tests/server_responses_compaction_test.cpp": "d7a74f70cd8edc466b1b9ef230a868b677a1e833e5439ad4149caac580a5b2e9",
     "tests/server_responses_state_test.cpp": "31226cfaa1947133bf989f57a231035dd75e928d915c129745dcca7bdfc40d3d",
     "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
     "tools/evalscope/gpu_exclusive.py": "be31e19d1e2fc9dcead1602705123cbe39e4b0edc360d00c64a26f1bb9ea49a4",
     "tools/evalscope/nvml_process_query.py": "98715803d50332ecb3959b3c12fe966707747eadfca5b4f7d662b031b546c76e",
-    "tools/release/required_host_tests.txt": "21c5e64abefca4ade91f0621effdce1c59cb4e495a4b0ccd0fc5e787f6515952",
+    "tools/release/required_host_tests.txt": "2ee6210e06385721685068291f84763724c0ae94dafb51751f000fbbb6b3b733",
     "tools/serve_audit/check_inventory.py": "3d90677bca552811e1e434e19f3243f55cdfdd34a2a88673f58f4d43636f7419",
-    "tools/serve_audit/inventory.json": "82357d87b6861eaeb4f6c7565b880b6796ba737457af9bb5be1a27516dba9f4b",
+    "tools/serve_audit/inventory.json": "52056cc5cef9eb00000fe62ce9373b8471d143a5f9568074324ba003e6a88c19",
     "tools/serve_audit/refresh_release_handoff.py": "538663961c01796ca96195f6c84cc949fea6470922b15dbf2cbc98c50e37f8d7",
     "tools/serve_protocol/build_contract.py": "03d02be364cb4e97b0c8ed58763b20f49708095062e108c44a8e4315efe7b759",
     "tools/serve_protocol/generation_schema.py": "41c72781385deb59d4e12162b9c74eff0dc880dfe52ce52f24143d901330af46",
@@ -67,12 +68,18 @@
     "docs/evidence/serve-compact-retained-20261220/owned-lease.json": "02e18b0b73ce368204d91a4a917c0e632618d4d89e7ccba8f210468613ca8b55",
     "docs/evidence/serve-compact-retained-20261220/owned-native.json": "e8cf5df285271e85f70d0f2405404346691ad55ac6c741791ded38a5462742c7",
     "docs/evidence/serve-compact-retained-20261220/owned-sources.json.gz": "677005f81d1b5d67afd9a8f43ed8b71be6001f0e2ee7c5b1a642c46d1671cdf0",
+    "docs/evidence/serve-compact-retained-20261220/parent-host.json.gz": "b102d8caa1d0557ccf2d91dd6817011b85ee7957ba49cbc1e3cc19a9e1fcc697",
+    "docs/evidence/serve-compact-retained-20261220/parent-https.json.gz": "2d235dbf3a60e8d6e56f34cada4e3b598ec11a148cc1673cf650cd60d721fc26",
+    "docs/evidence/serve-compact-retained-20261220/parent-lease.json": "9b9492227791563852ec95a8fa9ec229d91542f9e0e0237c0b1b8a9b8f8d854b",
+    "docs/evidence/serve-compact-retained-20261220/parent-native.json": "bd64a620b90b57b6fd5df19c03d5cbbad8a551373cd4cf5b5c9ba57dc4d8fef0",
+    "docs/evidence/serve-compact-retained-20261220/parent-sources.json.gz": "51188ad1485b35f26b7b1d7b9bc66d993809a37716f574a597f31109c3e2d48f",
     "docs/evidence/serve-compact-retained-20261220/prior.json.gz": "b8ff68c6fc4ac7d55f642024d8eacd97ea2e7addb04faecac40e344914caa44b",
     "docs/evidence/serve-compact-retained-20261220/probe.py": "1d7e9af7f163ff7841c9773129e92823ef1123eb09bf379e246de89fcc593e3a",
     "docs/evidence/serve-compact-retained-20261220/sdk.json.gz": "127a187992d2c9bd94503e67bb9039f040ab0f56395bd882399e24effd9d1ea1",
+    "docs/evidence/serve-compact-retained-20261220/seed.cpp": "a4ece737f88b6f66bfc8e89107d87cb38a781ea0aeb5145f5c2a6ada8f44b17d",
     "docs/evidence/serve-compact-retained-20261220/sources.json.gz": "591a0321d4452ac64220067b643e0971eacbe2eaa39f11fd2385ccdc5a507226",
     "docs/evidence/serve-compact-retained-20261220/units-link.json": "0686734e4d57f8b86525e706c1e5d5f4c9d55523cbda955058decdf61e26d3af",
-    "docs/evidence/serve-compact-retained-20261220/verify.py": "7a0d870c8c1c4b78d5e38d0ee30d10d9829b8ff896bc5791146973b350c701a8"
+    "docs/evidence/serve-compact-retained-20261220/verify.py": "02e6d28f97f53f404be5e3db7579fc18650101c55e4a4dd7501f69fe2fbe1639"
   },
   "verify": "docs/evidence/serve-compact-retained-20261220/verify.py"
 }
