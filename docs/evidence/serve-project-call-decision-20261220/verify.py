@@ -39,11 +39,23 @@ assert roll['pending'] == [['old-pending', 'pending', ['call-create'], 0],
                            ['resume', 'proof', ['call-get', 'answer-create'], 1],
                            ['old-proof', 'proof', [], 0]]
 
+prior, current = load('projections-before'), load('projections-after')
+mutations = ('omitted', 'null', 'object', 'number', 'text', 'invalid', 'missing', 'typeless',
+             'unknown', 'bad_message', 'bad_reasoning', 'incomplete', 'failed')
+assert len(prior) == len(current) == 26
+assert {(r['manual'], r['mutation']) for r in current} == set(product((True, False), mutations))
+for old, new in zip(prior, current):
+    assert (old['manual'], old['mutation']) == (new['manual'], new['mutation'])
+    assert old['results'] == ['lookup_no_call'] * 2 and old['reads'] == 0
+    assert old['initial'] == ['call-end', 'intent', 'result']
+    assert new['initial'] == ['intent'] and new['reads'] == 1
+    assert new['results'] == ['lookup_invalid', 'ok']
+
 logs = json.loads(gzip.decompress((root/'contracts.json.gz').read_bytes()))
 assert logs['initial.log'].count('NameError:') == 2 and 'FAILED (errors=2)' in logs['initial.log']
-assert 'Ran 99 tests in' in logs['py.log'] and logs['py.log'].endswith('OK\n')
+assert 'Ran 102 tests in' in logs['py.log'] and logs['py.log'].endswith('OK\n')
 assert 'test_torn_first_turn_decision_and_missing_halves' in logs['py.log']
-assert 'pass 23\n' in logs['js.log'] and 'fail 0\n' in logs['js.log']
+assert 'pass 25\n' in logs['js.log'] and 'fail 0\n' in logs['js.log']
 flags = (False, True)
 for version in ('2.8.1', '2.33.0', '3.42.1', '3.55.1'):
     sdk = logs['python-'+version+'.json']
@@ -55,6 +67,7 @@ for version in ('2.8.1', '2.33.0', '3.42.1', '3.55.1'):
         assert row['methods'] == (['POST', 'GET'] if row['poll'] else ['POST'])
 for version in ('6.34.0', '7.47.0'):
     log = logs['node-'+version+'.tap']
-    assert 'pass 4\n' in log and 'fail 0\n' in log and 'skipped 0\n' in log
+    assert 'pass 6\n' in log and 'fail 0\n' in log and 'skipped 0\n' in log
+    assert log.count('missing first terminal output') == 2
     assert log.count('first terminal without a call') == log.count('pending ID, typed answer') == 2
-print('Verified 16 original failures and corrections, 128 Python SDK cases, two Node versions and three handoffs')
+print('Verified 16 original failures and corrections, 26 invalid projections, 128 Python SDK cases, two Node versions and three handoffs')

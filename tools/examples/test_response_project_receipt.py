@@ -964,6 +964,40 @@ class ResponsesRecoveryTests(unittest.TestCase):
                     self.assertNotIn(b"private reason", path.read_bytes())
                 self.read.assert_not_called()
 
+    def test_invalid_first_terminal_leaves_original_key_usable(self):
+        good = self.api.call
+        broken = without_tool(good, "cancelled")
+        del broken["output"]
+        bad_message = dict(type="message", status="incomplete", id="msg_one")
+        bad_reasoning = dict(type="reasoning", status="completed", id="rs_one")
+        for i, row in enumerate([broken] + [dict(broken, output=value) for value in (
+                None, {}, [None], [{}], [bad_message], [bad_reasoning],
+                [dict(bad_message, type="other")], [dict(bad_message, type="function_call")])]):
+            self.api.call = row
+            with self.assertRaises(ValueError):
+                (self.job().resume if i else self.job().start)(capabilities=self.caps)
+            self.assertEqual([p.name for p in self.root.iterdir()], ["intent"])
+            self.read.assert_not_called()
+        self.api.call = good
+        self.assertEqual(self.resume()["publication_revision"], 792)
+        keys = {r[1] for r in self.api.requests[:-1]}
+        self.assertEqual(len(keys), 1)
+        self.read.assert_called_once()
+
+    def test_incomplete_call_preserves_partial_arguments_without_dispatch(self):
+        good = self.api.call
+        partial = dict(good["output"][0], arguments="{", status="incomplete")
+        self.api.call = dict(without_tool(good, "incomplete"), incomplete_details={}, output=[partial])
+        with self.assertRaises(lookup.ReleaseLookupError) as err:
+            self.job().start(capabilities=self.caps)
+        self.assertEqual(err.exception.code, "lookup_no_call")
+        self.api.call = good
+        with self.assertRaises(lookup.ReleaseLookupError) as again:
+            self.resume()
+        self.assertEqual(again.exception.code, "lookup_no_call")
+        self.assertEqual(len(self.api.requests), 1)
+        self.read.assert_not_called()
+
     def test_torn_first_turn_decision_and_missing_halves_keep_operation_unresolved(self):
         self.api.call = without_tool(self.api.call, "refusal")
         save = lookup._save
@@ -1577,6 +1611,15 @@ class ReleaseLookup(unittest.TestCase):
         self.assertEqual(body["previous_response_id"], "resp_one")
         self.assertEqual(body["input"][0]["call_id"], "call_1")
         self.assertEqual(json.loads(body["input"][0]["output"]), dict(publication_revision=27))
+
+    def test_reduced_failure_cannot_close_manual_lookup(self):
+        for kind in ("failed", "incomplete"):
+            with self.assertRaises(ValueError):
+                self.dispatch(dict(self.resource, status=kind, output=[]))
+            self.assertEqual([p.name for p in self.root.iterdir()], ["intent"])
+            self.read.assert_not_called()
+        self.assertTrue(self.dispatch()[2])
+        self.read.assert_called_once()
 
     def test_manual_handoff_preserves_first_refusal_in_either_order(self):
         denied = without_tool(self.resource, "refusal")

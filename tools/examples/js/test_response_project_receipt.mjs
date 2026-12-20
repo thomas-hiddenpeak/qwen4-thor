@@ -105,6 +105,18 @@ function setup(t, { beta = false, defaults } = {}) {
 }
 
 for (const beta of [false, true]) {
+  test('missing first terminal output preserves the original lookup key, beta=' + beta, async t => {
+    const f = setup(t, { beta });
+    f.onCall = call => Response.json({ ...call, status: 'cancelled', completed_at: null, output: null });
+    await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+    for (const name of ['result', 'call-end', 'claim']) {
+      assert.ok(!existsSync(join(f.directory, name)));
+    }
+    f.onCall = null;
+    assert.equal((await f.job().resume(f)).publication_revision, 792);
+    assert.deepEqual(f.requests, ['call-create', 'call-lookup', 'answer-create']);
+  });
+
   test('first terminal without a call stays final, beta=' + beta, async t => {
     for (const denied of [true, false]) {
       const f = setup(t, { beta });

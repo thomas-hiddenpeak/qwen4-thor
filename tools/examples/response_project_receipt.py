@@ -122,7 +122,7 @@ def _release_schema():
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
-                "_refusal_marker", "_refused", "_Terminal", "_retrieval", "_retrieved",
+                "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
                 "_check_client_tool_echo")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
@@ -200,6 +200,39 @@ def _check_call_end(root, intent):
     raise ReleaseLookupError(code)
 
 
+def _call_end_code(resource):
+    # The generic reader permits projected failures. Only an actual first
+    # turn, including its output and failure details, can close this lookup.
+    output, rid, status = resource.get("output"), resource["id"], resource["status"]
+    if (not isinstance(output, list) or len(output) > 512
+            or (status == "failed" and not isinstance(resource.get("error"), dict))
+            or (status == "incomplete" and not isinstance(resource.get("incomplete_details"), dict))):
+        raise _invalid("incomplete first-turn terminal")
+    messages = responses._Messages(False)
+    for item in output:
+        if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]
+                or item.get("status") not in ("completed", "incomplete", "in_progress")
+                or item.get("agent") is not None):
+            raise _invalid("invalid first-turn item")
+        kind = item.get("type")
+        if kind in ("message", "reasoning"):
+            responses._message_phase(item, rid)
+            messages._snapshot(item, rid)
+        elif kind == "function_call":
+            # An interrupted call may have a partial JSON argument string.
+            # Check its shape without parsing, dispatching or persisting it.
+            identity, _, _ = responses._call_item(item, rid)
+            if identity[3:] != ("read_release_record", None, False, "direct", None):
+                raise _invalid("unexpected first-turn tool")
+        else:
+            raise _invalid("unexpected first-turn item")
+    if status == "completed":
+        if not responses._refused(output):
+            raise _invalid("missing first-turn call or refusal")
+        return "lookup_refused"
+    return "lookup_no_call"
+
+
 def _binding(root, intent, resource):
     _require_response_reader()
     body = intent["call"]["body"]
@@ -215,10 +248,8 @@ def _binding(root, intent, resource):
     if not calls and not os.path.lexists(root / "claim"):
         # Only a validated, bound terminal reaches here. Pending states,
         # broken replies and unverified projections remain recoverable.
-        status = resource["status"]
-        refused = status == "completed" and responses._refused(resource["output"])
-        code = "lookup_refused" if refused else "lookup_no_call"
-        row = dict(intent=store.digest(intent), response_id=resource["id"], status=status, code=code)
+        code = _call_end_code(resource)
+        row = dict(intent=store.digest(intent), response_id=resource["id"], status=resource["status"], code=code)
         # Older readers already stop on a result without a claim. Publish
         # that guard first. Losing either file leaves an unresolved operation.
         _save(root / "result", row)

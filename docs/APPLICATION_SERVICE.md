@@ -939,6 +939,8 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 只有 `result` 不能证明已读资料。重开会在本地返回原分类。请保留两个文件和原服务记录，
 缺件或冲突时人工对账。普通和 beta 的 SDK 入口以及手工传入已完成资源的入口沿用相同判定。
 排队或进行中仍按原 ID 轮询。断线或无效回包无法确认终态，核实原请求后按既有规则查回。
+终态需要完整的 `output` 数组与有效条目。失败需有 `error`，未完成需有 `incomplete_details`。
+空数组和合法的未完成工具调用都不能授权读取。
 旧程序没保存的拒答无法自动补证，升级前先对照在途任务的首次响应。
 
 新操作使用 `responses-release-v4`，应用在判定成功前同步私有的 `answer-history`。
