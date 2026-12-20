@@ -75,7 +75,7 @@
 使用[修复版助手](evidence/serve-read-after-loss-20261220/helpers.json)限制 Node 分页发送。回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-response-wire-20261220/README.md) `858b4bca4a69` 校验 Responses 恢复时的 HTTP 响应与 JSON 原文，读流前检查类型、状态与分段标记。
+**当前独立客户端**　[新包](evidence/serve-response-wire-20261220/README.md) `5a8b05d4b931` 校验 Responses 恢复时的 HTTP 响应与 JSON 原文，读流前检查类型、状态与分段标记。
 回退包 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 需要手动核对上述字段。两版均交还首次 401，支持 15 类会话原件。
 更早的 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，使用该版时需改用静态 API Key。
 两版均在失败、截断或取消后检查工具发现结果与可见声明，均可按原件核对会话中的命令与补丁。

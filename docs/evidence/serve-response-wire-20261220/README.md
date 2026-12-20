@@ -2,7 +2,7 @@
 
 [#964](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/964) · L1 · [用法](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端) · [取包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)
 
-独立包 `858b4bca4a698a7919c88946845e8fea1cd432b39258b3fc0a10f9233d7212d4` 在 SDK 消费恢复结果前核对原始响应。
+独立包 `5a8b05d4b93153ac5f4704a3f169e0a3c8dacf3100f076372d74344dda78caae` 在 SDK 消费恢复结果前核对原始响应。
 回退包 [`c0d51522cae459e86db803e4ca91425e12659b232e7024cfb680f04c62281bfb`](../serve-recovery-identity-20261220/README.md)
 需要另行核对状态、媒体类型、分段标记及 JSON 原文。两版都在首次 401 停止。
 [两包](readback.json)各八个文件，仅 Python 与 Node 的 Responses 读取器变化。未更换 rev794。
@@ -17,6 +17,8 @@
 - 恢复请求要求 HTTP 200，拒绝 Content-Range 和冲突的长度与传输编码。API 错误仍由 SDK 交还。
 - JSON 使用 UTF-8 和唯一对象成员。Python 在临时 SDK 请求上选择原始响应，核验后调用 SDK 解析。
   Node 在 SDK 解析前核验副本，原请求继续返回 SDK 对象。Node 会暂存这份 JSON 副本。
+  未声明长度也核对编码。旧 SDK 对媒体类型做字面比较，Python 在解析期间规范化媒体类型，
+  Node 仅为混合大小写调整当前请求的 `responsePromise`。升级 SDK 时要复核这些接口。
 - SSE 在消费事件前核对响应头。失败会关闭响应，游标停在原位。未克隆事件流。
   传输层仍负责分块和压缩完整性。此项未证明每条事件在 SDK 解码前的原始字节正确。
   仅提供已解码对象的自定义适配器无法提供原始传输证据。
@@ -30,11 +32,13 @@
 
 | 一一对照的场景 | 新包结果 |
 |---|---|
-| 1,230 组普通和 beta JSON 读取、创建查回、取消以及会话写入查回 | 742 组旧误收已拒绝，62 组低层异常改报协议错误，16 组仍为协议错误 |
-| 其余 JSON 对照，计入上行总数 | 140 组成功、60 组排队及 210 组 401、404、503 行为不变 |
-| 200 组普通和 beta SSE 创建查回、按游标续读 | 160 组在消费事件前关闭，40 组正常流读到终态 |
+| 1,370 组普通和 beta JSON 读取、创建查回、取消以及会话写入查回 | 822 组旧误收已拒绝，62 组低层异常改报协议错误，16 组仍为协议错误 |
+| 其余 JSON 对照，计入上行总数 | 18 组合法媒体类型恢复成功，另 182 组成功、60 组排队及 210 组 401、404、503 行为不变 |
+| 300 组普通和 beta SSE 创建查回、按游标续读 | 240 组在消费事件前关闭，60 组正常流读到终态 |
 
-1,430 组中共修复 902 组误收。重放 [560 组写后读取](../serve-read-after-loss-20261220/README.md)、
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/966#pullrequestreview-6427524125)发现未带长度时漏查编码。
+新增 240 组，包括无长度的 120 组错误编码，另有带长度、正常分块和合法类型的对照。
+1,670 组中修复 1,062 组误收及 18 组媒体类型误拒。重放 [560 组写后读取](../serve-read-after-loss-20261220/README.md)、
 [234 组身份对照](../serve-recovery-identity-20261220/README.md)以及[早期 420 组 SDK 观测](../serve-sdk-beta-recovery-20261219/README.md)，
 逐项一致。写入助手按同版源码单独提供。
 

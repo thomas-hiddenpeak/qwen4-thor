@@ -59,7 +59,7 @@ for (row of rows) {
       result = 'pending';
     } else if (e instanceof api.ResponseStreamProtocolError) result = 'protocol';
     else if (e instanceof OpenAI.APIError && e.status === row.status) result = String(e.status);
-    else if (e instanceof TypeError && name.endsWith('/type')) result = 'TypeError';
+    else if (e instanceof TypeError && /\/(type|uppercase)$/.test(name)) result = 'TypeError';
     else throw e;
   }
   assert.equal(sent.length, 1);

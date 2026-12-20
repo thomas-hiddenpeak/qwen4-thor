@@ -4,7 +4,7 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `858b4bca4a69` 的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+当前独立包 `5a8b05d4b931` 的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 事件流只在读取首个事件前核对响应头，未复制流。失败时保留原操作、ID 和最后确认的游标，

@@ -102,7 +102,7 @@ def verify(data):
     receipts()
     assert set(data) == set(TAGS)
     rows = CASES['rows']
-    assert len(rows) == len({case['name'] for case in rows}) == 143
+    assert len(rows) == len({case['name'] for case in rows}) == 167
     counts = Counter()
     for tag, pair in data.items():
         modes = ('sync', 'async_') if tag.startswith('python-') else ('async_',)
@@ -116,17 +116,25 @@ def verify(data):
                 previous, current = old[mode][name], new[mode][name]
                 assert previous[0] == current[0] == expected(case, current[0][1]), (tag, mode, name)
                 assert current[1] == case['result'], (tag, mode, name, current[1])
-                if current[1] != 'protocol':
+                if name.endswith(('/uppercase', '/space')):
+                    prior = 'ok'
+                    if tag.startswith('python-') and name.startswith('conversation/'):
+                        prior = 'protocol'
+                    if tag == 'node-6.34.0' and name.endswith('/uppercase'):
+                        prior = 'protocol' if name.startswith('conversation/') else 'TypeError'
+                    assert previous[1] == prior and current[1] == 'ok'
+                elif current[1] != 'protocol':
                     assert previous == current
                 if name.startswith('beta-retrieve/') and name.partition('/')[2] in (
                         '202', '206', 'duplicate-id', 'duplicate-object', 'duplicate-status', 'duplicate-model'):
                     assert previous[1] == 'ok' and current[1] == 'protocol'
                 counts[previous[1], current[1]] += 1
-    assert counts == {('ok', 'protocol'): 902, ('UnicodeDecodeError', 'protocol'): 56,
+    assert counts == {('ok', 'protocol'): 1062, ('UnicodeDecodeError', 'protocol'): 56,
                       ('TypeError', 'protocol'): 6, ('protocol', 'protocol'): 16,
-                      ('ok', 'ok'): 180, ('pending', 'pending'): 60,
+                      ('protocol', 'ok'): 17, ('TypeError', 'ok'): 1,
+                      ('ok', 'ok'): 242, ('pending', 'pending'): 60,
                       **{(s, s): 70 for s in ('401', '404', '503')}}, counts
-    print('1430 pairs, 902 false accepts corrected, 980 protocol errors, 450 unchanged valid or HTTP outcomes')
+    print('1670 pairs, 1062 false accepts and 18 MIME errors corrected, 1140 protocol errors, 512 unchanged')
 
 
 if __name__ == '__main__':

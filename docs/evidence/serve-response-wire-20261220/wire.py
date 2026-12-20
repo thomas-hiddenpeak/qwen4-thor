@@ -42,7 +42,8 @@ async def run(sync):
         if streaming:
             return httpx.Response(case['status'], stream=Events(), headers=case['headers'])
         raw = case['raw'].encode().replace(b'@invalid@', bytes([255]))
-        return httpx.Response(case['status'], content=raw, headers={
+        payload = dict(stream=Events()) if case.get('no_auto_length') else dict(content=raw)
+        return httpx.Response(case['status'], **payload, headers={
             'content-type': 'application/json; charset=utf-8', 'x-request-id': 'test-id',
             'x-should-retry': 'true', **case['headers']})
 

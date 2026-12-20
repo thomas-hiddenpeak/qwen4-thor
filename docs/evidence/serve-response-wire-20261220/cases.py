@@ -57,4 +57,23 @@ def fixtures(evidence):
             rows.append(dict(name=event['name']+'/'+fault, action=event['action'], beta=event['beta'],
                              id=event['id'], request=event['body'], raw=event['raw'], position=event.get('position'),
                              status=status, headers=headers, result='ok' if fault == 'ok' else 'protocol'))
+    # Use streams even for JSON in these cases. Constructing a bytes
+    # response would make httpx supply the missing length automatically.
+    for sample in list(rows):
+        if sample['name'] not in ('retrieve/original', 'conversation/original', 'stream/ok', 'resume-zero/ok'):
+            continue
+
+        def add_headers(name, result='protocol', **headers):
+            rows.append(dict(sample, name=sample['name'].partition('/')[0]+'/'+name, result=result,
+                             no_auto_length=True, headers={**sample['headers'], **headers}))
+
+        add_headers('unknown', **{'content-encoding':'unknown'})
+        add_headers('empty', **{'content-encoding':''})
+        add_headers('unknown-chunked', **{'content-encoding':'unknown', 'transfer-encoding':'chunked'})
+        add_headers('unknown-sized', **{'content-encoding':'unknown',
+                                        'content-length':str(len(sample['raw'].encode()))})
+        add_headers('chunked', 'ok', **{'transfer-encoding':'chunked'})
+        if sample['action'] in ('retrieve', 'conversation'):
+            add_headers('uppercase', 'ok', **{'content-type':'Application/JSON'})
+            add_headers('space', 'ok', **{'content-type':'application/json ; charset=utf-8'})
     return dict(rows=rows, capabilities=caps)

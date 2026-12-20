@@ -4436,8 +4436,8 @@ async function checkedRecoveryReply(request, responseId, stream = false) {
     if (wire.status !== 200 || h.has('content-range') || media.includes(',') ||
         media.split(';')[0].trim().toLowerCase() !== expected ||
         (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
-        (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length) ||
-          codings.some(k => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(k))))) throw invalid;
+        codings.some(k => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(k)) ||
+        (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) throw invalid;
     // Do not clone, buffer or consume any part of an event stream here.
     if (stream) return request;
     const bytes = await wire.clone().arrayBuffer();
@@ -4462,6 +4462,15 @@ async function checkedRecoveryReply(request, responseId, stream = false) {
       else if (!quoted && source[i] === ':') --fields;
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
+    // Older SDKs treat mixed-case JSON as text before decorating the
+    // resource. Fetch headers can be immutable. Normalize only the private
+    // promise used for parsing and pass through the original body.
+    if (media.split(';')[0].trim() !== expected && request.responsePromise?.then) {
+      const headers = new Headers(h);
+      headers.set('content-type', media.replace(/^[^;]+/, expected));
+      const response = new Response(wire.body, {headers, status: wire.status});
+      request.responsePromise = request.responsePromise.then(props => ({...props, response}));
+    }
   } catch (error) {
     await wire.body?.cancel().catch(() => {});
     throw error;

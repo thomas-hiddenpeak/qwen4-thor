@@ -5043,11 +5043,12 @@ def _recovery_headers(wire, rid, expected):
     transfer = h.get('transfer-encoding')
     if transfer is not None and (length is not None or transfer.strip().lower() != 'chunked'):
         raise invalid
+    coding = [part.strip().lower() for part in h.get('content-encoding', 'identity').split(',')]
+    if any(k not in ('gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity') for k in coding):
+        raise invalid
     if length is not None:
         value = length.strip(' \t')
-        coding = [part.strip().lower() for part in h.get('content-encoding', 'identity').split(',')]
         if (not re.fullmatch('[0-9]+', value)
-                or any(k not in ('gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity') for k in coding)
                 or not value.lstrip('0')
                 or (expected == 'application/json' and all(k == 'identity' for k in coding)
                     and value.lstrip('0') != str(len(wire.content)))):
@@ -5084,7 +5085,16 @@ def _checked_recovery_json(response, rid):
             raise invalid
     except (ValueError, RecursionError):
         raise invalid from None
-    return response.parse()
+    # The SDK compares the media token literally when cast_to is object.
+    # Normalize only for parsing, leaving the original response intact.
+    media = wire.headers['content-type']
+    if media.partition(';')[0] == 'application/json':
+        return response.parse()
+    try:
+        wire.headers['content-type'] = 'application/json' + media[len(media.partition(';')[0]):]
+        return response.parse()
+    finally:
+        wire.headers['content-type'] = media
 
 
 async def _await_recovery_json(request, rid):
