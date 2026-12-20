@@ -1,6 +1,6 @@
 # Native Responses acceptance and declarations
 
-Keep the original request with each operation. The [current reader](../../docs/evidence/serve-mcp-declaration-20261220/README.md)
+Keep the original request with each operation. The [current reader](../../docs/evidence/serve-deferred-mcp-20261220/README.md)
 checks explicit `metadata`, `store` and `background` before returning a tool
 or a structured answer. An explicit null selects the native default of
 `{}`, `true` and `false` respectively. Pass the entire original request for
@@ -635,8 +635,22 @@ while a program waits for a local result. Apply the direct selection rules
 to that proposal. On interruption, keep the original positions and contents
 of observed tool results, including program boundaries and managed tools.
 For MCP definitions in a tool search, the readers also compare the public
-`allowed_tools` and `require_approval` settings. The discovery result
-fingerprint excludes connection details.
+`allowed_tools`, `require_approval` and server description. When the request
+specifies a target, native discovery must return it unchanged. A slim
+projection can omit it. Only the digest is retained for comparison.
+
+With complete visible input, a deferred MCP server becomes available through
+additional declarations or a completed discovery result. A catalog alone
+cannot activate it. Server discovery reinstates the initial policy for
+the selected label, even after a history replacement. A prior response ID
+or a sealed program can hide a prior activation. Check that history before
+authorizing further work.
+
+A different target or policy requires a matching directory. With parallel
+calls, the previous batch can still publish a pending proposal or a program
+child after discovery. Verify these against their previous binding. Direct
+calls cannot use a stale directory to start new work. Preserve the exact
+proposal for approval.
 
 ### Checking an MCP approval result
 

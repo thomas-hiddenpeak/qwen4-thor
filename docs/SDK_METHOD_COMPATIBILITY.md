@@ -4,7 +4,8 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 在移交 MCP 审批或回执前核对原声明。保留每轮提交的工具和审批提案，冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。
+当前独立包 [`180773aa8869`](evidence/serve-deferred-mcp-20261220/README.md) 按原请求、可见历史和发现顺序核对延迟加载的 MCP 服务。
+回退至 [`11c16590b875`](evidence/serve-mcp-declaration-20261220/README.md) 时另查目录生效顺序、发现目标和同名策略。该版在移交 MCP 审批或回执前核对原声明。保留每轮提交的工具和审批提案，冲突时按[中断对账步骤](#整轮中断后的-mcp-对账)处理。
 回退至 [`6fc2bc7726b8`](evidence/serve-response-operation-20261220/README.md) 时由应用另查 MCP 声明。该版在交出 Responses 工具或回答前核对原请求显式给出的 `metadata`、`store` 和 `background`。
 三者显式为 `null` 时分别按空对象、开启和关闭核对。普通读取只比对提供的选项。按键查回仍需完整原请求，省略的选项也按缺省值检查。
 首个回包就有冲突时，不能将其中的 ID 当作已经确认的任务。续流保留上次已确认的游标，先核对原请求和操作记录。
@@ -58,7 +59,7 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 
 同步 Python 的[两轮项目查询](evidence/serve-project-lookup-client-20261219/README.md)用同版源码中的
 `ResponsesReleaseLookup` 和读取器。四版 SDK 已核对 307、308、默认查询参数与中断后的原 ID 查询。
-现版示例配合[独立包](evidence/serve-mcp-declaration-20261220/README.md) `11c16590b875` 的读取器。
+现版示例配合[独立包](evidence/serve-deferred-mcp-20261220/README.md) `180773aa8869` 的读取器。
 交接已有任务时保留原版本。旧凭据需按原始回包另查工具身份、输入和输出约束。
 历史搭配 `259d2e7fea06` 仅用于当时的示例。混用 rev794 内置或缺少拒答、工具声明检查的读取器会在创建任务前停止。
 
@@ -356,6 +357,11 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 按响应 ID 及原游标接续读取。文件或网页检索、程序、命令、解释器和会话内置工具等已收到的
 结束条目须在同一位置保留身份和结果。查回发生冲突时保留原记录，不把该终态写入业务历史。
 工具发现结果中的 MCP 审批规则和允许工具列表也须保持一致。
+对 `defer_loading` 的 MCP，保留可见的搜索调用、结果和追加声明。只有已生效的服务可以列出目录并申请审批。
+本轮重新发现同名服务时，按本轮原声明核对目标及策略。只有旧目录不能证明已启用。仅有上一轮 ID 或封存程序仍在执行时，
+先核实不可见历史。切换同名服务的目标或策略后，先核对新目录。并行时同批待审批提案可能在搜索结果后才到，
+这类提案按旧目录和原策略核对。带上一轮 ID 时，保留本轮显式追加的声明和目录，才能核实这批旧提案。
+普通直接调用不能借此使用过期目录。详见[延迟加载与回退](evidence/serve-deferred-mcp-20261220/README.md)。
 未收到的条目不能仅凭失败推断是否执行。见[原生查询与断点对照](evidence/serve-mcp-interrupted-20261219/README.md)。
 
 保留原请求和已见的工具声明，供[工具发现中断核对](evidence/serve-discovery-interruptions-20261220/README.md)使用。

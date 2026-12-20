@@ -2539,7 +2539,8 @@ def _discovery_pin(tool, rid):
     """Hash public constraints only. Never retain MCP connection details."""
     family = _field(tool, 'type')
     if family == 'mcp':
-        return _tool_digest([_field(tool, key) for key in ('allowed_tools', 'require_approval')], rid).hex()
+        fields = ('server_description', 'allowed_tools', 'require_approval')
+        return _tool_digest([_field(tool, key) for key in fields], rid).hex()
     if family != 'function':
         return _tool_digest(_field(tool, 'format'), rid).hex() if family == 'custom' else None
     strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
@@ -2589,7 +2590,7 @@ def _mcp_target_pin(tool, rid, echo):
         return None
     if len(targets) != 1 or not isinstance(targets[0][1], str) or not targets[0][1]:
         raise ResponseStreamProtocolError('Invalid MCP target', rid)
-    return _tool_digest(targets[0], rid)
+    return _tool_digest(targets[0], rid).hex()
 
 
 def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_rows=None,
@@ -2644,9 +2645,12 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 else:
                     options = _discovery_options(tool, response_id, echo='derive')
                     client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None, target))
+            binding = None
+            if family == 'mcp' and (discovered or deferred_rows is not None and deferred):
+                binding = _mcp_target_pin(tool, response_id, discovered)
             if deferred_rows is not None and deferred:
-                deferred_rows.append((row, _discovery_options(tool, response_id)))
-            rows.append((row, _discovery_pin(tool, response_id)) if discovered else row)
+                deferred_rows.append((row, _discovery_options(tool, response_id), binding))
+            rows.append((row, _discovery_pin(tool, response_id), binding) if discovered else row)
     return tuple(rows)
 
 
@@ -3187,6 +3191,10 @@ def _mcp_filter(value, rid, *, allow_list=False):
 
 class _McpPolicy:
     def __init__(self, tool, rid):
+        # OpenCatalog compares targets. SamePolicy compares non-null rules.
+        self.target = _mcp_target_pin(tool, rid, False)
+        self.rules = _tool_digest([_field(tool, k) for k in
+                                   ('allowed_tools', 'allowed_callers', 'require_approval')], rid)
         self.allowed = _mcp_filter(_field(tool, 'allowed_tools'), rid, allow_list=True)
         callers = _field(tool, 'allowed_callers') or ('direct',)
         self.direct = 'direct' in callers
@@ -3202,6 +3210,10 @@ class _McpPolicy:
                 self.always = _mcp_filter(_field(mode, 'always'), rid)
             if _field(mode, 'never') is not None:
                 self.never = _mcp_filter(_field(mode, 'never'), rid)
+
+    def differs(self, other):
+        return self.rules != other.rules or (
+            self.target is not None and other.target is not None and self.target != other.target)
 
     def requires_approval(self, name, hint):
         # ResponsesMcpApprovalRequired gives always priority and defaults to approval.
@@ -3406,6 +3418,7 @@ class _Catalog:
         # replacements and opaque input items still take effect in order.
         self.loaded = {(name, space) for family, name, space, *_ in self.active
                        if family != 'mcp'}
+        self.loaded_mcp = {r[1] for r in self.active if r[0] == 'mcp'}
         self.execution = None
         self.program = None
         self.prior_programs = set()
@@ -3429,6 +3442,10 @@ class _Catalog:
                 'multi_agent' not in request and not (self.closed and self.has_input)))
         self.action_choices = None
         self._options(tools, response_id)
+        # Server search selects from the original catalog, even if history
+        # subsequently installed another policy in the same server slot.
+        self.initial_mcp = self.mcp.copy()
+        self.outgoing_mcp = {}
         # A projected options object can omit the entire input history.
         if inputs is None and (not isinstance(request.get('tools'), (tuple, list))
                                or self.execution or self.deferred):
@@ -3492,18 +3509,33 @@ class _Catalog:
     def verify_mcp(self, snapshot, directories, parents, rid, *, partial=False):
         kind, identifier, _, _, _, (identity, data) = snapshot
         label = identity[0]
-        if self.mcp_visible and label not in self.mcp:
+        if self.mcp_visible and label not in self.loaded_mcp:
             raise ResponseStreamProtocolError('Undeclared MCP server', rid)
         policy = self.mcp.get(label)
         if kind == 'mcp_list_tools':
             for name, hint, _ in data[1]:
                 if policy and not policy.allowed(name, hint):
                     raise ResponseStreamProtocolError('MCP listing conflicts with request', rid)
-            directories[label] = {name: hint for name, hint, _ in data[1]}
+            declared = policy if label in self.loaded_mcp else None
+            directories[label] = (declared, {name: hint for name, hint, _ in data[1]})
             return
         if not partial:
             _json_object(data, rid, 'MCP arguments')
         name = identity[1]
+        entry = directories.get(label)
+        listed, directory = entry or (None, None)
+        if len(identity) != 3 and listed and policy and policy.differs(listed):
+            # RunToolSearches precedes RunPrograms and RunMcp. The same
+            # batch can still publish an old proposal or program child.
+            # Direct calls already had a slot before the search result.
+            previous = self.outgoing_mcp.get(label)
+            # A previous_response_id can hide older turns, but not the
+            # explicitly loaded declaration and directory in this batch.
+            if (previous and not previous.differs(listed) and
+                    (kind == 'mcp_approval_request' or (parents and previous.programmatic))):
+                policy = previous
+            elif self.mcp_visible or entry is not self.prior_directories.get(label):
+                raise ResponseStreamProtocolError('Stale MCP directory after discovery', rid)
         if policy and not policy.allowed(name, None):
             raise ResponseStreamProtocolError('MCP tool conflicts with request', rid)
         complete = self.mcp_visible and self.has_input
@@ -3513,7 +3545,6 @@ class _Catalog:
             if complete and identity[2] not in self.approvals.decisions:
                 raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
             return
-        directory = directories.get(label)
         if (complete or directory is not None) and name not in (directory or {}):
             raise ResponseStreamProtocolError('Unlisted MCP tool', rid)
         hint = directory.get(name) if directory is not None else None
@@ -3536,7 +3567,7 @@ class _Catalog:
         if policy and hint is not None:
             required = policy.requires_approval(name, hint)
             # A prior catalog can still impose a stricter grant.
-            fresh = directory is not self.prior_directories.get(label)
+            fresh = entry is not self.prior_directories.get(label)
             if (required or fresh) and required != (kind == 'mcp_approval_request'):
                 raise ResponseStreamProtocolError('MCP approval mode conflicts with request', rid)
 
@@ -3592,6 +3623,7 @@ class _Catalog:
             if key in schemas:
                 self.schemas[key] = schemas[key]
         self.loaded.update(keys)
+        self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
     def _history(self, items, rid):
         clients, seen, returned = set(), set(), set()
@@ -3602,7 +3634,8 @@ class _Catalog:
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):
                     raise ResponseStreamProtocolError('Invalid MCP history label', rid)
-                self.prior_directories[label] = {v[0]: v[1] for v in _mcp_directory(item, rid)[1]}
+                declared = self.mcp.get(label) if label in self.loaded_mcp else None
+                self.prior_directories[label] = (declared, {v[0]: v[1] for v in _mcp_directory(item, rid)[1]})
             if kind in _PROGRAM_TYPES:
                 _, _, _, call, _, _ = _snapshot_item(item, rid)
                 if call in self.ended_programs or (kind == 'program' and call in self.prior_programs):
@@ -3617,6 +3650,7 @@ class _Catalog:
             if _opaque_tools(item, index):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
+                self.loaded_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
             if kind not in (*_SEARCH_TYPES, 'additional_tools'):
@@ -3658,7 +3692,7 @@ class _Catalog:
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 
-    def search(self, row, rid, *, open_cancel=False):
+    def search(self, row, rid, *, open_cancel=False, native=False):
         kind, _, execution, _, status, payload = row
         if self.blocked or ((self.closed or self.execution) and self.execution != execution):
             raise ResponseStreamProtocolError('Unexpected tool search execution', rid)
@@ -3689,17 +3723,26 @@ class _Catalog:
             raise ResponseStreamProtocolError('Unpaired tool search output', rid)
         paths = self.pending.pop(0)
         if self.closed or self.deferred or self.execution:
-            expected = [(r, pins) for r, pins in self.deferred if
+            expected = [(r, pins, target) for r, pins, target in self.deferred if
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
             if len(payload) != len(expected):
                 raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
             schemas = self.original_schemas.copy()
-            for (actual, pin), (wanted, allowed) in zip(payload, expected):
-                if actual != wanted or pin not in allowed:
+            for (actual, pin, target), (wanted, allowed, bound) in zip(payload, expected):
+                # A slim public projection can omit a private endpoint.
+                if (actual != wanted or pin not in allowed or
+                        (bound is not None and (native or target is not None) and target != bound)):
                     raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
                 if allowed[pin] is not None:
                     schemas[wanted[1:3]] = (allowed[pin], False)
-            self._activate([r for r, _ in expected], schemas)
+            for wanted, _, _ in expected:
+                if wanted[0] == 'mcp':
+                    label = wanted[1]
+                    initial = self.initial_mcp[label]
+                    if self.parallel and label in self.loaded_mcp and initial.differs(self.mcp[label]):
+                        self.outgoing_mcp[label] = self.mcp[label]
+                    self.mcp[label] = initial
+            self._activate([r for r, _, _ in expected], schemas)
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
@@ -4058,6 +4101,8 @@ class _Calls:
         pending = None
         for index, item in enumerate(output):
             # History has a single item ID namespace across messages and tools.
+            if _field(item, 'type') in ('mcp_list_tools', 'tool_search_call', 'message', 'reasoning'):
+                self.catalog.outgoing_mcp.clear()
             identifier = _field(item, 'id')
             if isinstance(identifier, str):
                 if identifier in ids:
@@ -4185,7 +4230,7 @@ class _Calls:
                 elif kind in _PROGRAM_TYPES:
                     program(snapshot)
                 elif kind in _SEARCH_TYPES:
-                    self.catalog.search(snapshot, response_id,
+                    self.catalog.search(snapshot, response_id, native=_progress_has(resource, 'created_at'),
                                         open_cancel=state == 'cancelled' and not (row and 'done' in row))
                 if call_id is not None:
                     call_ids.add(call_id)

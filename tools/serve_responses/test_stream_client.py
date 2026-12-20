@@ -3925,6 +3925,124 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
                 read_response_resource(self.response, request=self.request)
 
+    def test_deferred_mcp_requires_activation_before_listing_or_approval(self):
+        server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='t')
+        self.request['tools'][1] = server
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        ask = dict(type='mcp_approval_request', id='a', name='read', server_label='docs', arguments='{}')
+
+        def read(outputs, **context):
+            response = dict(self.response, output=outputs,
+                            previous_response_id=context.get('previous_response_id'))
+            self.assertIs(read_response_resource(response, request=dict(self.request, **context)), response)
+
+        read([call, result, listing, ask])
+        read([listing, ask], input=[call, result])
+        read([listing, ask], previous_response_id='older')
+        read([listing, ask], input=[dict(type='additional_tools', role='developer', tools=[server])])
+        for prefix in ([], [dict(call, arguments=dict(paths=['other'])), dict(result, tools=[])],
+                       [dict(call, status='incomplete')]):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared MCP'):
+                read(prefix + [listing, ask])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared MCP'):
+            read([listing, call, result, ask])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Undeclared MCP'):
+            read([listing, ask], input=[call, dict(result, status='incomplete')])
+        for change in (dict(tunnel_id='other'), dict(server_description='other'), dict(headers={}),
+                       dict(authorization='marker'), dict(connector_id='connector_dropbox')):
+            with self.subTest(change=change), self.assertRaises(ResponseStreamProtocolError):
+                read([call, dict(result, tools=[dict(server, **change)]), listing, ask])
+
+    def test_deferred_mcp_target_is_bound_across_event_and_readback(self):
+        server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='t')
+        self.request['tools'][1] = server
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        saved = dict(self.response, output=[call, result])
+        for change in ({}, dict(tunnel_id='other')):
+            event = dict(type='response.output_item.added', sequence_number=3, output_index=1,
+                         item=dict(result, tools=[dict(server, **change)]))
+            cursor = ResponseStreamCursor('r', 2)
+            def read():
+                return read_response_terminal([event], cursor=cursor, request=self.request,
+                                              retrieve_stored=lambda _: saved)
+            if change:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read()
+            else:
+                self.assertIs(read(), saved)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
+    def test_hidden_prefix_keeps_visible_parallel_mcp_policy(self):
+        server = dict(type='mcp', server_label='docs', tunnel_id='t', defer_loading=True, allowed_tools=['new'])
+        old = dict(server, allowed_tools=['read'])
+        history = dict(type='additional_tools', role='developer', tools=[old])
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        ask = dict(type='mcp_approval_request', id='a', name='read', server_label='docs', arguments='{}')
+        def read(parallel, proposal):
+            request = dict(tools=[self.request['tools'][0], server], input=[history],
+                           parallel_tool_calls=parallel, previous_response_id='prior')
+            reply = dict(self.response, parallel_tool_calls=parallel, previous_response_id='prior',
+                         output=[listing, call, result, proposal])
+            self.assertIs(read_response_resource(reply, request=request), reply)
+        read(True, ask)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP tool conflicts'):
+            read(True, dict(ask, name='new'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(False, ask)
+
+    def test_server_search_reinstalls_the_initial_mcp_policy_over_history(self):
+        server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='t', allowed_tools=['read'])
+        previous = dict(server, allowed_tools=['other'])
+        self.request.update(tools=[self.request['tools'][0], server],
+                            input=[dict(type='additional_tools', role='developer', tools=[previous])])
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'))])
+        before = dict(self.response, output=[listing])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP listing'):
+            read_response_resource(before, request=self.request)
+        after = dict(self.response, output=[call, result, listing])
+        self.assertIs(read_response_resource(after, request=self.request), after)
+        listing['tools'][0]['name'] = 'other'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'MCP listing'):
+            read_response_resource(after, request=self.request)
+
+    def test_previous_directory_only_permits_a_delayed_parallel_proposal(self):
+        server = dict(type='mcp', server_label='docs', defer_loading=True, tunnel_id='new')
+        previous = dict(server, tunnel_id='old', allowed_tools=['read'])
+        history = dict(type='additional_tools', role='developer', tools=[previous])
+        call = dict(self.call, arguments=dict(paths=['docs']))
+        result = dict(self.result, tools=[server])
+        listing = dict(type='mcp_list_tools', id='l', server_label='docs',
+                       tools=[dict(name='read', input_schema=dict(type='object'), annotations=dict(readOnlyHint=True))])
+        fresh = dict(listing, id='new')
+        ask = dict(type='mcp_approval_request', id='a', name='read', server_label='docs', arguments='{}')
+        direct = dict(ask, type='mcp_call', id='direct', output='ok', status='completed')
+        def read(parallel, *output):
+            request = dict(tools=[self.request['tools'][0], server], input=[history], parallel_tool_calls=parallel)
+            reply = dict(self.response, parallel_tool_calls=parallel, output=[listing, call, result, *output])
+            self.assertIs(read_response_resource(reply, request=request), reply)
+
+        read(True, ask)
+        read(False, fresh, ask)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(False, ask)
+        previous['require_approval'] = server['require_approval'] = 'never'
+        read(True, fresh, direct)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Stale MCP'):
+            read(True, direct)
+        previous.update(server)
+        previous.pop('allowed_tools')
+        read(False, direct)
+
     def test_discovery_cannot_replace_submitted_parameters(self):
         self.request['tools'][1]['parameters'] = dict(properties={'path': dict(const='safe')}, required=['path'])
         self.tool['parameters'] = dict(properties={'path': dict(const='changed')})

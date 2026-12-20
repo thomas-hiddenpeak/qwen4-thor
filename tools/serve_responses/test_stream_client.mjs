@@ -3999,6 +3999,120 @@ test('interrupted search binds both snapshots and allows an open cancel', async 
   ]) await assert.rejects(read(events, resource), ResponseStreamProtocolError);
 });
 
+test('deferred MCP requires activation before listing or approval', () => {
+  const { request, call, result, response } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't' };
+  request.tools[1] = server;
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const ask = { type: 'mcp_approval_request', id: 'a', name: 'read', server_label: 'docs', arguments: '{}' };
+  function read(output, context = {}) {
+    const reply = { ...response, output, previous_response_id: context.previous_response_id ?? null };
+    assert.equal(readResponseResource(reply, { request: { ...request, ...context } }), reply);
+  }
+  read([call, result, listing, ask]);
+  read([listing, ask], { input: [call, result] });
+  read([listing, ask], { previous_response_id: 'older' });
+  read([listing, ask], { input: [{ type: 'additional_tools', role: 'developer', tools: [server] }] });
+  for (const prefix of [[], [{ ...call, arguments: { paths: ['other'] } }, { ...result, tools: [] }],
+    [{ ...call, status: 'incomplete' }]]) {
+    assert.throws(() => read([...prefix, listing, ask]), /Undeclared MCP/);
+  }
+  assert.throws(() => read([listing, call, result, ask]), /Undeclared MCP/);
+  assert.throws(() => read([listing, ask], { input: [call, { ...result, status: 'incomplete' }] }), /Undeclared MCP/);
+  for (const change of [{ tunnel_id: 'other' }, { server_description: 'other' }, { headers: {} },
+    { authorization: 'marker' }, { connector_id: 'connector_dropbox' }]) {
+    assert.throws(() => read([call, { ...result, tools: [{ ...server, ...change }] }, listing, ask]),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('deferred MCP target is bound across event and readback', async () => {
+  const { request, call, result, response } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't' };
+  request.tools[1] = server;
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const saved = { ...response, output: [call, result] };
+  for (const tunnel_id of ['t', 'other']) {
+    const event = { type: 'response.output_item.added', sequence_number: 3, output_index: 1,
+      item: { ...result, tools: [{ ...server, tunnel_id }] } };
+    const cursor = new ResponseStreamCursor('r', 2);
+    const read = () => readResponseTerminal([event], { request, cursor, retrieveStored: () => saved });
+    if (tunnel_id === 't') assert.equal(await read(), saved);
+    else await assert.rejects(read(), ResponseStreamProtocolError);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [2, false]);
+  }
+});
+
+test('previous directory only permits a delayed parallel proposal', () => {
+  const { request, response, call, result } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 'new' };
+  const previous = { ...server, tunnel_id: 'old', allowed_tools: ['read'] };
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [previous] }];
+  request.tools[1] = server;
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' }, annotations: { readOnlyHint: true } }] };
+  const fresh = { ...listing, id: 'new' };
+  const ask = { type: 'mcp_approval_request', id: 'a', name: 'read', server_label: 'docs', arguments: '{}' };
+  const direct = { ...ask, type: 'mcp_call', id: 'direct', output: 'ok', status: 'completed' };
+  function read(parallel_tool_calls, ...items) {
+    const reply = { ...response, parallel_tool_calls, output: [listing, call, result, ...items] };
+    assert.equal(readResponseResource(reply, { request: { ...request, parallel_tool_calls } }), reply);
+  }
+  read(true, ask);
+  read(false, fresh, ask);
+  assert.throws(() => read(false, ask), /Stale MCP/);
+  previous.require_approval = server.require_approval = 'never';
+  read(true, fresh, direct);
+  assert.throws(() => read(true, direct), /Stale MCP/);
+  Object.assign(previous, server);
+  delete previous.allowed_tools;
+  read(false, direct);
+});
+
+test('a hidden prefix keeps the visible parallel MCP policy', () => {
+  const { request, response, call, result } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', tunnel_id: 't', defer_loading: true, allowed_tools: ['new'] };
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [{ ...server, allowed_tools: ['read'] }] }];
+  request.tools[1] = server;
+  request.previous_response_id = 'prior';
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const ask = { type: 'mcp_approval_request', id: 'a', name: 'read', server_label: 'docs', arguments: '{}' };
+  function read(parallel_tool_calls, proposal) {
+    const reply = { ...response, previous_response_id: 'prior', parallel_tool_calls,
+      output: [listing, call, result, proposal] };
+    assert.equal(readResponseResource(reply, { request: { ...request, parallel_tool_calls } }), reply);
+  }
+  read(true, ask);
+  assert.throws(() => read(true, { ...ask, name: 'new' }), /MCP tool conflicts/);
+  assert.throws(() => read(false, ask), /Stale MCP/);
+});
+
+test('server search reinstalls the initial MCP policy over history', () => {
+  const { request, call, result, response } = discoveryFixture();
+  const server = { type: 'mcp', server_label: 'docs', defer_loading: true, tunnel_id: 't', allowed_tools: ['read'] };
+  const previous = { ...server, allowed_tools: ['other'] };
+  request.tools[1] = server;
+  request.input = [{ type: 'additional_tools', role: 'developer', tools: [previous] }];
+  call.arguments = { paths: ['docs'] };
+  result.tools = [server];
+  const listing = { type: 'mcp_list_tools', id: 'l', server_label: 'docs',
+    tools: [{ name: 'read', input_schema: { type: 'object' } }] };
+  const read = output => readResponseResource({ ...response, output }, { request });
+  assert.throws(() => read([listing]), /MCP listing/);
+  read([call, result, listing]);
+  listing.tools[0].name = 'other';
+  assert.throws(() => read([call, result, listing]), /MCP listing/);
+});
+
 test('discovered MCP keeps public filters and approval', () => {
   const { request, call, result, response } = discoveryFixture();
   const rule = { tool_names: ['read'], read_only: true };
