@@ -132,10 +132,13 @@ ObjectReply Create(ObjectStore& objects, const StateAccess& access,
       Object({{"anchor", String("last_active_at")}, {"minutes", Number(20)}});
   if (const auto* value = body.Find("expires_after")) expires = *value;
   const auto* value = expires.Find("minutes");
-  const auto minutes = value && IsInputInteger(*value) ? value->AsInt(-1) : -1;
-  if (minutes < 1 || minutes > objects.MaxTtlSeconds() / 60 ||
-      minutes > (INT64_MAX - now) / 60)
+  if (!value || !IsInputInteger(*value) || value->number < 1)
     return Invalid("Expected positive whole minutes", "expires_after.minutes");
+  const auto limit =
+      std::min<int64_t>(objects.MaxTtlSeconds() / 60, (INT64_MAX - now) / 60);
+  if (value->number > limit)
+    return Invalid("Maximum idle time in minutes is " + std::to_string(limit),
+                   "expires_after.minutes");
   auto network = body.Has("network_policy")
                      ? *body.Find("network_policy")
                      : Object({{"type", String("disabled")}});

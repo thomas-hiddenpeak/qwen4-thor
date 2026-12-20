@@ -43,9 +43,15 @@ def exercise(phase, request, saved):
         for index, token in enumerate(ROUNDED + INVALID):
             bad = create(f'reject-{index}', token, 400)['error']
             assert (bad['code'], bad['param']) == ('invalid_request', 'expires_after.minutes')
+            if token in INVALID[-4:]:
+                assert bad['message'] == 'Maximum idle time in minutes is 43200'
+            elif token in ROUNDED:
+                assert bad['message'] == 'Expected positive whole minutes'
         for index, token in enumerate((ROUNDED[1], '43201', '9007199254740993')):
             bad = create(f'priority-{index}', token, 400, 'file_missing')['error']
             assert (bad['code'], bad['param']) == ('invalid_request', 'expires_after.minutes')
+            if index:
+                assert bad['message'] == 'Maximum idle time in minutes is 43200'
         missing = create('missing', '1', 404, 'file_missing')
         assert missing['error']['code'] == 'object_not_found'
         for i, (token, minutes) in enumerate(zip(VALID, (20, 1, 1, 25, 43200), strict=True)):

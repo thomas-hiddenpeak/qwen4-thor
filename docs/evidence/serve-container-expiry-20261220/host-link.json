@@ -1,8 +1,8 @@
 {
-  "manifest": "0cbf6dad9370a45de9189a35499332216067e1e79b4e48b68b8721af4efa66f9",
-  "engine": "d996ac7c5c1cba0907d09d441071996bec5403b91b0e52b1deea79c52ad093ee",
+  "manifest": "5225701f30fa0e17dabfecfbd0f9cb47807ecb88e8aca6d39ab63f84a5b41297",
+  "engine": "0007e9e76ca08a7fb66377807b6bf8ab9a61766e5de2441be2fe0fbffbff1847",
   "linked": {
-    "libq4t_server.a": "b86edde609fae4527f82278df2cc469235e400e846ea3cf9ed12c093ffa63beb",
+    "libq4t_server.a": "e9692977d9f66980acdc563bc995446a3f4ea50d450a809f38bea504f7ef027a",
     "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
     "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
     "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
@@ -21,5 +21,5 @@
     "tests/files_api_fixture.cpp": "fe2ed8a09bacac449b8f7cb4b13407dea2d3c44d05751d839606e86543928f14",
     "docs/evidence/serve-file-recovery-20261217/host.cpp": "7d52a61273af35633f8065fb7873bbbe3cd4c7023c351e854cd94731154b051f"
   },
-  "binary": "9ca888970e0cc02b7dd21adf6970976149cf0ce473b752171731fc3d1068f023"
+  "binary": "8ecbbe9c937f96cec00756c25869a58154fafbd260779c01972f630dd700359f"
 }

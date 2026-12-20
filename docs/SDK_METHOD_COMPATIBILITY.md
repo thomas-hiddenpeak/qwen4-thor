@@ -1455,7 +1455,8 @@ Thor 已登记 rev736。主包和独立回退包的随包服务各执行一次 P
 创建时可省略 `expires_after`，默认闲置 20 分钟到期。自定义时使用
 `{"anchor":"last_active_at","minutes":20}`。分钟数必须是正整数，默认对象存储最多允许 43200 分钟。
 [新建时的精确校验](evidence/serve-container-expiry-20261220/README.md)已验源码。超过存储配置上限或带分数时，
-服务在准备文件和技能之前返回 400，参数为 `expires_after.minutes`。rev794 仍需调用方在提交前检查原始数字。
+服务在准备文件和技能之前返回 400，参数为 `expires_after.minutes`。若正整数超过上限，消息给出当前可用的最大整分钟数。
+rev794 仍需调用方在提交前检查原始数字。
 
 **检查容器是否仍在**　用 `containers.list` 分页并核对原 ID，同名容器可以有多个。
 对活跃容器调用 `containers.retrieve`、列出容器内文件或读取文件也会刷新活动时间。

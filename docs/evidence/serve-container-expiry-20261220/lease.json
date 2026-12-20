@@ -5,7 +5,7 @@
     "-IB",
     "docs/evidence/serve-container-expiry-20261220/business.py",
     "$REGISTERED_BUILD",
-    "build/serve-container-expiry-20261220/run-1"
+    "build/serve-container-expiry-20261220/run-2"
   ],
   "compute_backend": "nvml",
   "poll_interval_seconds": 1.0,
@@ -23,22 +23,22 @@
       "pids": null,
       "worker_lifetime": "lease",
       "operation": "shutdown",
-      "worker_pid": 3445132,
-      "request_id": "3572df31faaead2406d7d44aa9c83c54",
+      "worker_pid": 3448726,
+      "request_id": "bd5fbb8eb5315d2afd655c3476dcddbf",
       "api_calls": [
         "shutdown"
       ],
-      "seconds": 0.005431137979030609
+      "seconds": 0.0016681663691997528
     },
-    "worker_pid": 3445132,
+    "worker_pid": 3448726,
     "worker_returncode": 0,
     "worker_reaped": true,
     "queries": 9,
     "completed_queries": 9
   },
   "finished": {
-    "utc": "2026-12-20T11:37:32.254791+00:00",
-    "monotonic": 5956734.771667781,
-    "pid": 3445130
+    "utc": "2026-12-20T11:47:10.261595+00:00",
+    "monotonic": 5957312.778472265,
+    "pid": 3448724
   }
 }

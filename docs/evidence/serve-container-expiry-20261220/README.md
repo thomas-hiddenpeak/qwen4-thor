@@ -25,6 +25,10 @@
 结果前两列为 HTTP 状态码与对象数增量，随后是读回的分钟数及工作区到期时间与最后活动时间之差（秒），或错误码与参数。
 另查 ChatKit 的整数边界、Realtime 的秒数、Batch 的文件有效期与向量库的天数，均已有输入校验。该项为源码核对。
 
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1034#pullrequestreview-6429982036)指出超限的正整数也会收到整数类型提示。
+保留[首轮记录](https://github.com/thomas-hiddenpeak/qwen4-thor/blob/9e3442276de124bd5d4d89b71defd08d2e90430e/docs/evidence/serve-container-expiry-20261220/tls.json)。
+最终版本先区分类型再比较上限。6 个 HTTPS 超限请求均提示 43200 分钟，自定义配置的 C++ 回归提示 2 分钟。
+
 ## 验收路径
 
 * [C++ 回归](units.txt)覆盖 179 秒的非整分钟配置、缺文件优先级、私有文件重开以及到期后保留元数据。

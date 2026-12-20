@@ -4689,7 +4689,7 @@
     "src/server/container_skills.cpp": "2cf9f6a7818a7ac59f361d72f4fafbdc2368fb3d5f26a53a345cb9e1221385e2",
     "src/server/container_tool_credentials.cpp": "4a28f1845c155fd17122fd69a566036275b08abd04d96e25c730cbee1aec0961",
     "src/server/container_tool_credentials.h": "ca122c41296525cfa2a6e7072d8fe33f2a70aeca075da8e7c421c01b59afbc1e",
-    "src/server/containers.cpp": "cff1e3b01e1662e80fa7d54c15b81c7e3451d1a0d086d6329bbba8a21c86e467",
+    "src/server/containers.cpp": "d48be3e250f4d255d24cf2f557882b46ea43f4c4fdf84f35fcdb4611bdf519ff",
     "src/server/containers_internal.h": "c0a7d820ca87c326901153c39f018a1e2efdb189935b28246078faa23ac45c3b",
     "src/server/contracts/openai_agent_registration_types_v1.json": "3b22b6a509b2d9e5fe2d1c5721668c2a8f4a7b25e34d0b090f8219e28fe061d0",
     "src/server/contracts/openai_agent_session_types_v1.json": "bd1154744fe61852bbde46754f2ee73e8d52b3da0032086dc65beb5eb011577e",

@@ -5653,6 +5653,10 @@ Q4T_TEST(container_creation_checks_exact_minutes_before_loading_files) {
       const auto result = create(token, missing);
       Q4T_CHECK(result.http_status == 400 && result.code == "invalid_request" &&
                 result.value.GetString("param") == "expires_after.minutes");
+      const std::string_view text = token;
+      const bool over = text == "3" || text == "9007199254740993";
+      Q4T_CHECK(result.message == (over ? "Maximum idle time in minutes is 2"
+                                        : "Expected positive whole minutes"));
     }
   }
   Q4T_CHECK(create("2", true).http_status == 404);
