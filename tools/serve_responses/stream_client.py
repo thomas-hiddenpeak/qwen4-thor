@@ -5067,7 +5067,10 @@ def _check_event_record(record, rid):
     except UnicodeError:
         raise invalid from None
     name, data = None, []
-    for line in text.split('\n'):
+    for match in re.finditer(r'[^\n]+', text):
+        line = match.group()
+        if line.startswith('\ufeff'):
+            raise invalid
         field, _, value = line.partition(':')
         if field == 'data':
             data.append(value.removeprefix(' '))
@@ -5076,9 +5079,14 @@ def _check_event_record(record, rid):
                 raise invalid
             name = value.removeprefix(' ')
     if not data:
-        return False  # A heartbeat or a control-only block.
+        if name is not None:
+            raise invalid
+        return None  # A heartbeat or a control-only block.
     payload = '\n'.join(data)
-    if payload != '[DONE]':
+    if payload == '[DONE]':
+        if name not in (None, '', 'message'):
+            raise invalid
+    else:
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES)
         if (name not in (None, '', 'message') and name != obj.get('type')
                 and not (name == 'error' and 'type' not in obj)):
@@ -5088,7 +5096,10 @@ def _check_event_record(record, rid):
             if (not isinstance(n, Decimal) or n < 0 or n > (1 << 53) - 1
                     or n != n.to_integral_value()):
                 raise invalid
-    return True
+    # The SDK must see exactly these fields. Do not give an ignored line
+    # another chance to become a data field in a different line decoder.
+    header = '' if name is None else 'event: ' + name + '\n'
+    return (header + 'data: ' + '\ndata: '.join(data) + '\n\n').encode()
 
 
 class _RecoveryRecords:
@@ -5120,14 +5131,18 @@ class _RecoveryRecords:
             self.buffer.append(10)
             if complete:
                 record, self.buffer = self.buffer, bytearray()
-                if _check_event_record(record, self.rid):
-                    yield bytes(record)
+                checked = _check_event_record(record, self.rid)
+                if checked is not None:
+                    yield checked
         if len(self.buffer) + len(chunk) - pos > _RECOVERY_EVENT_BYTES:
             raise ResponseStreamProtocolError('Oversized recovery event', self.rid)
         self.buffer.extend(chunk[pos:])
 
     def finish(self):
-        if self.buffer:
+        # A complete comment/retry line can end the transport without an
+        # extra blank line. Data still requires the full frame terminator.
+        if self.buffer and (not self.buffer.endswith(b'\n')
+                            or _check_event_record(self.buffer, self.rid) is not None):
             raise ResponseStreamProtocolError('Incomplete recovery event', self.rid)
 
 

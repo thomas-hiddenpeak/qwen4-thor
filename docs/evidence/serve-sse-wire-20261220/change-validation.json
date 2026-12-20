@@ -8,8 +8,8 @@
     "tools/examples/js/chat_client.mjs": "2fe7ab6bced9aa8dd5d59276d306856515578daa3fbc638c0916d15f67e565a7",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
     "tools/serve_responses/stream_client.d.mts": "fef715406a2da491ab15e6b13273eefc47b48abb4847f4c2c34ac065d0856911",
-    "tools/serve_responses/stream_client.mjs": "4508c6ec27f6e1b7c873644b9e017fac05901972ae413fdf88b7bd01a72f755e",
-    "tools/serve_responses/stream_client.py": "3f3578c6b8a99d9d9f5f6052317f8646acf7dde1f65742cff00c971927d2deff",
+    "tools/serve_responses/stream_client.mjs": "fc5fde3c55fc6c5a8a856fe288560007f36c32cec51bef08bc4036cafa1f992c",
+    "tools/serve_responses/stream_client.py": "347db9e38aeffce1e6ed786747fda507bd29cf954e9f081c13aad3a182cf91c1",
     "tools/examples/response_project_receipt.py": "4734c7f9c28008222bbbe80f791188e43a2fdab08ce415513351b877ff59ec44",
     "tools/examples/test_response_project_receipt.py": "205315a52fefa90344165ade78f0b09605139948e39f52bb442bb0bdcd92aea8",
     "docs/evidence/serve-response-control-targets-20261218/cases.py": "c8a58ef2463a1882ada79a40a2c26e89708619ac2305b3ff1b831fc3f12be55d",
@@ -38,13 +38,13 @@
     "tools/serve_protocol/package.json": "a0a0a89565dde89d66cb03d513f0f0dabe8ecdcb191a1a8a1abe23a389ec6681"
   },
   "artifacts": {
-    "docs/evidence/serve-sse-wire-20261220/README.md": "191b53dc95dab078ccd91c9d6d9a8f2df69c1083d36303aa6a6ffb2a95c11cef",
-    "docs/evidence/serve-sse-wire-20261220/cases.py": "13710dd2f9ae80465c4b073bd7c165873c032985d35cbf1c481ea4181a8a0715",
-    "docs/evidence/serve-sse-wire-20261220/observed.json.gz": "1d7f87ef495be9dcb84d4f0f78d3af89c8b0608232705894dcc1660ab6fe7cfc",
-    "docs/evidence/serve-sse-wire-20261220/read.mjs": "2e16e5efe1b5fd02b8ce9b92cd70342c37ccf6dca2c6db9763625d81c8047cc2",
+    "docs/evidence/serve-sse-wire-20261220/README.md": "339d578aca1d613de51be7af8620605eb4b05d74f65d02656bf7de87b2c7d269",
+    "docs/evidence/serve-sse-wire-20261220/cases.py": "38ee9ffe1f2016842aa48dc6ba84f53224375a191a6b50e4e591b32bf85738f4",
+    "docs/evidence/serve-sse-wire-20261220/observed.json.gz": "490c293123bd978f6a61f57fc4788cec0a5fd6447e958aa98f05b60519272bc6",
+    "docs/evidence/serve-sse-wire-20261220/read.mjs": "bd6301c9f30ab4618621bc3fad6f164ceb70f1a4b0ef1c784e84aa7d52871f65",
     "docs/evidence/serve-sse-wire-20261220/read.py": "704743a51c9053c719739a96f57a86331f3b2a41e110c59ec8274128c2662eac",
-    "docs/evidence/serve-sse-wire-20261220/readback.json": "3215961f88dff8a2f30793626b170adb842df4b1282bbe44de327d625742223c",
-    "docs/evidence/serve-sse-wire-20261220/verify.py": "44c7d745ce67b16731260625f052eac09280ad7a0892ba9065e5a14cd505f893"
+    "docs/evidence/serve-sse-wire-20261220/readback.json": "91f9de879bd1542279ddb603f4f6dc39ba8803dfba2a14f20c309cc56a9629cd",
+    "docs/evidence/serve-sse-wire-20261220/verify.py": "4aa908af508654a6c95025d0426ec0d561a3d63c160aac0ce83a26c068395219"
   },
   "verify": "docs/evidence/serve-sse-wire-20261220/verify.py"
 }

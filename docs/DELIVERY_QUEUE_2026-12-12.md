@@ -75,7 +75,7 @@
 回退到 `0877e501d` 后另查原始响应，回退到 `62c07d0cb` 后不要用旧助手发送向量搜索。
 离线指南保留原 540 组发送观测，另列 1,420 组写后查询。旧 Node 搜索的跳转错误不能证明只发一次。
 
-**当前独立客户端**　[新包](evidence/serve-sse-wire-20261220/README.md) `830dca8210aa` 核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
+**当前独立客户端**　[新包](evidence/serve-sse-wire-20261220/README.md) `23f93f8babc8` 核对 Responses 恢复流的事件原文。异常时保留最后确认的游标，不执行未核验的工具。
 回退包 [`5a8b05d4b931`](evidence/serve-response-wire-20261220/README.md) 须另查事件原文。两版均检查 HTTP 响应和普通 JSON，交还首次 401，支持 15 类会话原件。
 更早的 [`c0d51522cae4`](evidence/serve-recovery-identity-20261220/README.md) 还要手动核对状态、媒体类型、分段标记和 JSON 原文。
 更早的 [`c4c7f2924e38`](evidence/serve-appended-discovery-20261220/README.md) 在工作负载身份模式可能重发，使用该版时需改用静态 API Key。

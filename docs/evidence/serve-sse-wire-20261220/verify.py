@@ -83,7 +83,7 @@ def verify(data):
     receipts()
     assert set(data) == set(TAGS)
     rows = CASES['rows']
-    assert len(rows) == len({case['name'] for case in rows}) == 72
+    assert len(rows) == len({case['name'] for case in rows}) == 116
     counts = Counter()
     for tag, pair in data.items():
         modes = ('sync', 'async_') if tag.startswith('python-') else ('async_',)
@@ -110,17 +110,20 @@ def verify(data):
                 assert current[2:4] == [case['seq'], terminal], (tag, name, current[2:4])
                 if verdict == 'protocol' and not name.endswith('/partial'):
                     state = ['closed']
+                elif name.endswith('/done') and (
+                        mode == 'sync' or tag.startswith('python-2') or tag == 'node-7.47.0'):
+                    state = ['closed']
                 else:
                     state = ['lost' if case['result'] == 'disconnect' else 'eof']
                     if tag.startswith('python-'):
                         state.append('closed')
                 assert current[4] == state, (tag, name, current[4])
                 counts[previous[1], current[1]] += 1
-    assert counts == {('ok', 'protocol'): 332, ('ok', 'ok'): 240, ('protocol', 'protocol'): 36,
+    assert counts == {('ok', 'protocol'): 508, ('ok', 'ok'): 360, ('protocol', 'protocol'): 180,
                       ('UnicodeDecodeError', 'protocol'): 32, ('JSONDecodeError', 'protocol'): 32,
                       ('SyntaxError', 'protocol'): 8, ('ReadError', 'ReadError'): 16,
                       ('APIConnectionError', 'APIConnectionError'): 16, ('lost', 'lost'): 8}, counts
-    print('720 pairs, 332 false accepts corrected, 440 protocol errors, 240 valid and 40 interrupted')
+    print('1160 pairs, 508 false accepts corrected, 760 protocol errors, 360 valid and 40 interrupted')
 
 
 if __name__ == '__main__':

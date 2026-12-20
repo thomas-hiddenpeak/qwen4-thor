@@ -4429,7 +4429,8 @@ function checkEventRecord(record, id) {
   try { text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(record); }
   catch { invalid(); }
   const data = [];
-  for (const line of text.split('\n')) {
+  for (const [line] of text.matchAll(/[^\n]+/g)) {
+    if (line.startsWith('\uFEFF')) invalid();
     const colon = line.indexOf(':');
     const field = colon < 0 ? line : line.slice(0, colon);
     const value = colon < 0 ? '' : line.slice(colon + 1).replace(/^ /, '');
@@ -4439,9 +4440,14 @@ function checkEventRecord(record, id) {
       name = value;
     }
   }
-  if (!data.length) return false;
+  if (!data.length) {
+    if (name !== undefined) invalid();
+    return null;
+  }
   const payload = data.join('\n');
-  if (payload !== '[DONE]') {
+  if (payload === '[DONE]') {
+    if (name && name !== 'message') invalid();
+  } else {
     const obj = receiptJson(payload, id, 'recovery event', object, true, recoveryEventBytes);
     if (name && name !== 'message' && name !== obj.type &&
         !(name === 'error' && !Object.hasOwn(obj, 'type'))) invalid();
@@ -4449,7 +4455,10 @@ function checkEventRecord(record, id) {
     if (Object.hasOwn(obj, 'sequence_number') && (!(n instanceof DecimalToken) ||
         n.sign < 0 || n.power < 0 || n.compare(new DecimalToken('9007199254740991', invalid)) > 0)) invalid();
   }
-  return true;
+  // Some SDK versions strip a BOM again at the start of each line.
+  // Forward only the event name and the exact data that we checked.
+  const header = name === undefined ? '' : 'event: ' + name + '\n';
+  return Buffer.from(header + 'data: ' + data.join('\ndata: ') + '\n\n');
 }
 
 // A failed event must not erase a valid prefix in the same network chunk.
@@ -4486,11 +4495,14 @@ function checkedEventBody(body, id) {
         if (complete) {
           const record = buffer.subarray(0, size);
           size = 0;
-          if (checkEventRecord(record, id)) yield Buffer.from(record);
+          const checked = checkEventRecord(record, id);
+          if (checked !== null) yield checked;
         }
       }
     }
-    if (size) throw new ResponseStreamProtocolError('Incomplete recovery event', id);
+    // Complete comments or retry lines need no dispatch at EOF.
+    if (size && (buffer[size-1] !== 10 || checkEventRecord(buffer.subarray(0, size), id) !== null))
+      throw new ResponseStreamProtocolError('Incomplete recovery event', id);
   }
   const iterator = records();
   return new ReadableStream({
@@ -4517,13 +4529,13 @@ function checkedEventBody(body, id) {
 
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
-async function checkedRecoveryReply(request, responseId, stream = false) {
+async function checkedRecoveryReply(request, responseId, consume = null) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
-  if (typeof request?.asResponse !== 'function') return request;
+  if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
   const wire = await request.asResponse();
   const invalid = new ResponseStreamProtocolError('Invalid recovery HTTP response', responseId);
-  const expected = stream ? 'text/event-stream' : 'application/json';
+  const expected = consume ? 'text/event-stream' : 'application/json';
   const h = wire.headers, media = h.get('content-type') ?? '';
   const length = h.get('content-length'), transfer = h.get('transfer-encoding');
   const codings = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(x => x.trim());
@@ -4533,11 +4545,17 @@ async function checkedRecoveryReply(request, responseId, stream = false) {
         (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
         codings.some(k => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(k)) ||
         (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length)))) throw invalid;
-    if (stream) {
+    if (consume) {
       if (!request.responsePromise?.then || !wire.body) throw invalid;
       const response = new Response(checkedEventBody(wire.body, responseId), {headers:h, status:wire.status});
-      request.responsePromise = request.responsePromise.then(props => ({...props, response}));
-      return request;
+      try {
+        request.responsePromise = request.responsePromise.then(props => ({...props, response}));
+        return await consume(await request);
+      } finally {
+        // Request context or schema validation can fail before the first
+        // iteration, while the SDK does not yet own a reader to close.
+        if (!response.body.locked) await response.body.cancel().catch(() => {});
+      }
     }
     const bytes = await wire.clone().arrayBuffer();
     if (length !== null && codings.every(k => k === 'identity') &&
@@ -4613,9 +4631,8 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
   const pending = api.create({ ...original, q4t_replay_only: true }, options);
-  const reply = await checkedRecoveryReply(pending, responseId, original.stream);
-  const resource = original.stream
-    ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
+  const resource = await checkedRecoveryReply(pending, responseId, original.stream ?
+    events => readResponseTerminal(recoveryEvents(events, original, responseId), checks) : null);
   recoveredResource(resource, original, responseId);
   return original.stream ? resource : readResponseResource(resource, checks);
 }
@@ -5648,8 +5665,8 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
-  const events = await checkedRecoveryReply(api.retrieve(responseId, query, options), responseId, true);
-  return readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor });
+  return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
+    events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }));
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */
