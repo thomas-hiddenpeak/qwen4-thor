@@ -1,6 +1,14 @@
 # Native Responses acceptance and declarations
 
-Pass the original `tools` to the [current reader](../../docs/evidence/serve-response-tools-echo-20261220/README.md).
+Keep the original request with each operation. The [current reader](../../docs/evidence/serve-response-operation-20261220/README.md)
+checks explicit `metadata`, `store` and `background` before returning a tool
+or a structured answer. An explicit null selects the native default of
+`{}`, `true` and `false` respectively. Pass the entire original request for
+stored recovery. A partial request can only bind the options supplied.
+Keep the last verified cursor on a conflict and reconcile the operation
+before using any output.
+
+Pass the original `tools` to [check client declarations](../../docs/evidence/serve-response-tools-echo-20261220/README.md).
 Native snapshots must confirm the submitted functions, custom tools and
 their public contracts, including namespace descriptions and grammars.
 The reader derives valid schema defaults locally. Reloading a request may

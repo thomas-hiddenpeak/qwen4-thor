@@ -1065,6 +1065,80 @@ class PromptBindingTests(unittest.TestCase):
         with self.assertRaises(ResponseStreamProtocolError):
             response_client_calls(dict(resource, truncation='auto'), request=request)
 
+    def test_operation_settings_on_direct_tools(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=resource['prompt'], background=None, store=None, metadata=None)
+        resource['background'] = False
+        self.assertEqual(response_client_calls(resource, request=request), resource['output'])
+        for key, value in [('background', True), ('store', False), ('store', 1),
+                           ('metadata', None), ('metadata', {'job': 'elsewhere'})]:
+            bad = {**resource, key: value}
+            with self.subTest(key=key, value=value), self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=request)
+            del bad[key]
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(bad, request=request)
+            del bad['created_at']
+            self.assertEqual(response_client_calls(bad, request=request), resource['output'])
+        for patch in (dict(store=1), dict(background=0), dict(metadata=[]), dict(metadata=dict(job=1)),
+                      dict(metadata={'a'*65: ''}), dict(metadata={'': 'a'*513}),
+                      dict(metadata={str(n): '' for n in range(17)})):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(resource, **patch), request=dict(request, **patch))
+        tags = {'job': 'one', '调'*64: '😀'*512}
+        resource['metadata'] = dict(reversed(tags.items()))
+        self.assertEqual(response_client_calls(resource, request=dict(request, metadata=tags)),
+                         resource['output'])
+        self.assertEqual(response_client_calls(resource, request=dict(prompt=request['prompt'])),
+                         resource['output'])
+
+    def test_operation_checks_sdk_extras_only_on_sdk_objects(self):
+        resource = self.frames()[-1]['response']
+        request = dict(prompt=resource['prompt'], store=True)
+        del resource['created_at'], resource['store']
+        for value in (False, None, 1):
+            raw = dict(resource, model_extra={'store': value})
+            self.assertEqual(response_client_calls(raw, request=request), resource['output'])
+            sdk = SimpleNamespace(**raw, model_fields_set=set(resource), store=value)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(sdk, request=request)
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(raw, store=value, model_extra={'store': True}), request=request)
+
+    def test_terminal_only_operation_conflict_leaves_new_cursor_unbound(self):
+        request = dict(metadata={'job': 'one'}, store=True, background=False)
+        frame = dict(type='response.completed', sequence_number=0,
+                     response=dict(request, id='resp_right', status='completed'))
+        cursor = ResponseStreamCursor()
+        for change in (dict(metadata={}), dict(store=False), dict(background=True)):
+            def source():
+                yield dict(frame, response=dict(frame['response'], id='resp_wrong', **change))
+                self.fail('Advanced beyond a conflicting terminal')
+
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(source(), request=request, cursor=cursor)
+            self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), (None, None, False))
+        self.assertIs(read_response_terminal([frame], request=request, cursor=cursor), frame['response'])
+        self.assertEqual((cursor.response_id, cursor.sequence_number, cursor.terminal), ('resp_right', 0, True))
+
+    def test_operation_tags_are_frozen_before_consuming_progress(self):
+        frames = self.frames()
+        cursor = ResponseStreamCursor()
+        request = dict(prompt=frames[0]['response']['prompt'], metadata={'job': 'one'})
+
+        def source():
+            request['metadata']['job'] = 'two'
+            frames[0]['response']['metadata'] = {'job': 'one'}
+            yield frames[0]
+            frames[1]['response']['metadata'] = {'job': 'two'}
+            yield frames[1]
+            self.fail('Advanced beyond a different operation')
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'metadata'):
+            read_response_terminal(source(), request=request, cursor=cursor)
+        self.assertEqual(cursor.sequence_number, 0)
+        self.assertFalse(cursor.terminal)
+
     def test_explicit_generation_settings_on_direct_tools(self):
         resource = self.frames()[-1]['response']
         settings = dict(max_output_tokens=32, temperature=0, top_p=1, instructions='查表')

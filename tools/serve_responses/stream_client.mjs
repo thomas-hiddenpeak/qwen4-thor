@@ -232,9 +232,54 @@ function inferenceSettings(request, id) {
   return expected;
 }
 
+const metadataRecord = value => value != null && typeof value === 'object' &&
+  [Object.prototype, null].includes(Object.getPrototypeOf(value));
+
+function operationSettings(request, id, stored = false) {
+  // Generic readers may receive only some options. Stored lookups bind the
+  // complete request, including defaults for fields omitted on the wire.
+  const expected = {};
+  for (const [key, fallback] of [['background', false], ['store', true]]) {
+    if (!stored && (!Object.hasOwn(request, key) || request[key] === undefined)) continue;
+    const value = request[key] ?? fallback;
+    if (typeof value !== 'boolean') throw new ResponseStreamProtocolError('Invalid operation flag', id);
+    expected[key] = value;
+  }
+  if (stored || (Object.hasOwn(request, 'metadata') && request.metadata !== undefined)) {
+    const tags = request.metadata ?? {};
+    if (!metadataRecord(tags) || Object.keys(tags).length > 16 ||
+        Object.entries(tags).some(([k, v]) => codePoints(k) > 64 ||
+          typeof v !== 'string' || codePoints(v) > 512)) {
+      throw new ResponseStreamProtocolError('Invalid operation metadata', id);
+    }
+    expected.metadata = { ...tags };
+  }
+  return expected;
+}
+
+function checkOperation(resource, expected, id, stored = false) {
+  const full = stored || Object.hasOwn(resource, 'created_at');
+  if (expected.background === false && resource?.status === 'queued') {
+    throw new ResponseStreamProtocolError('Queued Response differs from original operation', id);
+  }
+  for (const [key, value] of Object.entries(expected)) {
+    if (!full && !Object.hasOwn(resource, key)) continue;
+    const actual = resource?.[key];
+    if (key === 'metadata') {
+      if (!metadataRecord(actual) || Object.keys(value).length !== Object.keys(actual).length ||
+          Object.entries(value).some(([k, v]) => !Object.hasOwn(actual, k) || actual[k] !== v)) {
+        throw new ResponseStreamProtocolError('Response metadata differs from original operation', id);
+      }
+    } else if (actual !== value) {
+      throw new ResponseStreamProtocolError('Response flag differs from original operation', id);
+    }
+  }
+}
+
 function requestContext(request, id, cursor, history, proposals) {
   request ??= {};
   const expected = { toolPolicy: toolPolicy(request, id, cursor, history, proposals),
+    operation: operationSettings(request, id),
     ...inferenceSettings(request, id) };
   const pinned = cursor?._prompt;
   const pinnedText = cursor?._text;
@@ -374,6 +419,10 @@ function checkContext(resource, id, context, snapshot = false, history) {
     if (key === 'prompt') continue;
     if (key === 'toolPolicy') {
       checkToolPolicy(resource, id, value);
+      continue;
+    }
+    if (key === 'operation') {
+      checkOperation(resource, value, id);
       continue;
     }
     if (key === 'text') {
@@ -4566,6 +4615,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
         if (resource.status !== terminals.get(kind)) {
           throw new ResponseStreamProtocolError('Terminal event and resource status differ', responseId);
         }
+        // _record binds the ID even before EOF confirms the terminal.
+        checkOperation(resource, context.operation, responseId);
         terminal = resource;
         terminalSequence = event.sequence_number;
       } else if (resource.output?.length || resource.q4t_audio != null || resource.output_text) {
@@ -4604,23 +4655,10 @@ export class ResponsePending extends Error {
   }
 }
 
-const metadataRecord = value => value != null && typeof value === 'object' &&
-  [Object.prototype, null].includes(Object.getPrototypeOf(value));
-
 function checkRecoveryBinding(resource, original, responseId) {
   // The application may have no ID until this lookup. Check even the snapshots
   // that yield a pending ID, without relying on object member order.
-  const background = original.background ?? false;
-  const store = original.store ?? true;
-  const tags = original.metadata ?? {};
-  const actual = resource?.metadata;
-  if (typeof background !== 'boolean' || resource?.background !== background ||
-      typeof store !== 'boolean' || resource.store !== store ||
-      (!background && resource.status === 'queued') || !metadataRecord(tags) || !metadataRecord(actual) ||
-      Object.keys(tags).length !== Object.keys(actual).length ||
-      Object.entries(tags).some(([k, v]) => typeof v !== 'string' || !Object.hasOwn(actual, k) || actual[k] !== v)) {
-    throw new ResponseStreamProtocolError('Stored Response differs from original operation', responseId);
-  }
+  checkOperation(resource, operationSettings(original, responseId, true), responseId, true);
   checkGenerationSettings(resource, original, responseId);
 }
 
