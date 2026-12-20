@@ -37,6 +37,21 @@ class StoredMcpCall(McpCall):
     error: str | StructuredError | None = None
 
 
+class RetainedWebImage(BaseModel):
+    """An observation retains each supplied dimension independently."""
+
+    model_config = {"extra": "forbid"}
+    type: Literal["image_result"]
+    image_url: str
+    source_website_url: str
+    thumbnail_url: str | None = None
+    caption: str | None = None
+    image_width: int | None = None
+    image_height: int | None = None
+    thumbnail_width: int | None = None
+    thumbnail_height: int | None = None
+
+
 class RetainedImage(responses.ResponseInputImage):
     # Older SDKs lack the original-detail option already used by the server.
     detail: Literal["low", "high", "auto", "original"]
@@ -191,6 +206,11 @@ _RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discri
 # Standalone compaction returns an input window. A retained media result
 # keeps its entire call span. Do not add these input types to SSE events.
 _window = _retained_items.copy()
+_web = _window["web_search_call"]
+_window["web_search_call"] = create_model(
+    "RetainedWebSearch", __base__=_web,
+    action=(_web.model_fields["action"].annotation | None, None),
+    results=(list[RetainedWebImage] | None, None))
 _functions = {"function_call", "custom_tool_call"}
 _results = {"function_call_output", "custom_tool_call_output"}
 _custom = {"custom_tool_call", "custom_tool_call_output"}
@@ -450,8 +470,18 @@ def _compact_count(value):
 
 def _compact_item(item, reader):
     kind = item["type"]
+    if "created_by" in item or (kind != "compaction" and item.get("encrypted_content") is not None):
+        raise ValueError("Unexpected stored compact field")
     view = item
-    if kind == "mcp_approval_response":
+    if kind == "web_search_call":
+        # Historical observations need not carry the original search action.
+        # RetainedWebSearch checks results even on the older read graph.
+        if item.keys() - {"id", "status", "type", "action", "results"}:
+            raise ValueError("Unexpected compact web search field")
+        if "action" not in item:
+            return
+        view = {key: value for key, value in item.items() if key != "results"}
+    elif kind == "mcp_approval_response":
         view = {"request_id": item.get("approval_request_id"), **item}
     elif kind == "local_shell_call_output" and "call_id" not in item:
         # The read schema includes a resolved target. Validate the original
@@ -466,6 +496,8 @@ def _compact_item(item, reader):
     # Unlike stored read projections, compact windows retain unmasked media.
     if not reader._write_reference(view, {"message.input_image.image_url"}):
         raise ValueError("Invalid compact history item")
+    if kind == "shell_call_output" and any("created_by" in row for row in item["output"]):
+        raise ValueError("Unexpected stored shell result field")
     if kind == "function_call":
         reader._json_object(item["arguments"], None, "compact function arguments", exact=False)
     if kind in _functions and (not reader._tool_name(item["name"])

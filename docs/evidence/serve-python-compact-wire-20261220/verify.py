@@ -40,7 +40,7 @@ def check_mode(tag, old, new, example, mode):
             sent.append(['/v1/responses', CASES['digest'](body)])
         assert actual.pop(key) == [outcome, sent], (tag, mode, key)
     assert not (previous or illustration or actual or workload)
-    assert (len(new[mode]), valid, native, failures) == (381, 73, 5, 12)
+    assert (len(new[mode]), valid, native, failures) == (421, 89, 5, 12)
 
 
 def main():
@@ -54,8 +54,8 @@ def main():
     for tag, runs in data.items():
         assert runs['old']['sdk'] == runs['new']['sdk'] == tag
         assert runs['old']['pydantic'] == runs['new']['pydantic']
-        assert 'Ran 19 tests' in runs['unit'] and runs['unit'].rstrip().endswith('OK')
-        assert runs['unit'].count(' ... ok\n') == 19
+        assert 'Ran 20 tests' in runs['unit'] and runs['unit'].rstrip().endswith('OK')
+        assert runs['unit'].count(' ... ok\n') == 20
         review = runs['review']
         assert {k: v['expected'] for k, v in review.items()} == {
             row['key']: row['valid'] for row, *_ in CASES['cases'](tag) if '/review-' in row['key']}
@@ -63,10 +63,16 @@ def main():
         assert sum(r['actual'] and not r['expected'] for r in review.values()) == 60
         assert {k for k, r in review.items() if r['expected'] and not r['actual']} == {
             'standard/review-local-alias', 'beta/review-local-alias'}
+        projection = runs['projection']
+        assert {k: v['expected'] for k, v in projection.items()} == {
+            row['key']: row['valid'] for row, *_ in CASES['cases'](tag) if '/input-' in row['key']}
+        assert len(projection) == 40
+        assert sum(r['actual'] and not r['expected'] for r in projection.values()) == 8
+        assert sum(r['expected'] and not r['actual'] for r in projection.values()) == 10
         for mode in ('sync','async'):
             check_mode(tag, runs['old'], runs['new'], runs['examples'], mode)
-    print('Compact Python: 96 false accepts corrected, 584 next inputs (40 Thor replays), '
-          '2464 stopped, 12 workload 401s, 112 guide checks, 4 x 19 unit tests.')
+    print('Compact Python: 96 false accepts corrected, 712 next inputs (40 Thor replays), '
+          '2656 stopped, 12 workload 401s, 112 guide checks, 4 x 20 unit tests.')
 
 
 if __name__ == '__main__':

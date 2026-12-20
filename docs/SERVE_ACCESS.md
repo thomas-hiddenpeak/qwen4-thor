@@ -344,6 +344,7 @@ async def continue_from_compact_window_async(client, model, history, next_questi
 断线时保留原上下文并核实结果。原始请求和 SDK 客户端可以继续使用，示例不改变其重试策略。
 对已核验的旧存档仍可用 `CompactWindow.model_validate(data, strict=True)` 做类型检查。
 SDK 解码后的对象已丢失响应头和重复字段，不能据此单独决定续接。
+Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可能只有一部分。不要把存档中的 `created_by` 手填到公开输入。
 只有 `id` 的本地命令结果需能唯一对应原调用，回填时保留该写法，不补写 `call_id`。
 [工具历史检查](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
 [自定义工具历史](evidence/serve-compact-retained-20261220/README.md)需要同版新服务和读取器。

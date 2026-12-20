@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [#979 Python 压缩窗口](evidence/serve-python-compact-wire-20261220/README.md)在发送续接前核验原始响应，覆盖四版 SDK 的同步和异步调用。新请求需同版四文件。
+* [#979 Python 压缩窗口](evidence/serve-python-compact-wire-20261220/README.md)在发送续接前核验原始响应，覆盖四版 SDK 的同步和异步调用。新请求需同版四文件，可保留缺省动作的网页图片结果。应用 schema 和独立读取器待 [#981](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/981) 同步。
 * [#975 Node 独立包 4dd3b90b4dec](evidence/serve-node-compact-tools-20261220/README.md)能读回用户 ID 和工具窗口。两版 SDK 各回放五份 #976 记录。已重开 [#975](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/975)，需接纳只按 `id` 匹配的旧式命令结果，暂时沿用原始上下文。
 * [#976 自定义工具压缩](evidence/serve-compact-retained-20261220/README.md)标准及 beta 续答均读出 794，失败、取消和截断后的异步调用状态已核对。服务和 Python 读取器需同取新源码。两次摘要生成失败已保留。
 * [#971 Evals 独立包 98b73b2c1d2d](evidence/serve-eval-wire-20261220/README.md)查回遇到 401 只发一次，分页即使缺少最终 URL 仍检查原游标。

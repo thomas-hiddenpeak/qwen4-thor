@@ -13,7 +13,7 @@ import compact_client as api
 fixtures = runpy.run_path(str(Path(__file__).with_name('cases.py')))
 out = {}
 for row, content, status, headers in fixtures['cases']('python-'+openai.__version__):
-    if '/review-' not in row['key']:
+    if ('/input-' if 'input' in sys.argv[2:] else '/review-') not in row['key']:
         continue
     wire = SimpleNamespace(content=content, status_code=status, headers=headers)
     try:

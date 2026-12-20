@@ -81,12 +81,52 @@ def history_errors(first, last):
     yield 'review-approval-ok', True, [first, dict(approval, request_id='original'), last]
 
 
+def input_projection(first, last):
+    fn = dict(type='function_call', id='fn', call_id='call', status='completed', name='read',
+              arguments='{"created_by":"data","encrypted_content":"data"}')
+    reasoning = dict(type='reasoning', id='rs', summary=[], encrypted_content=None)
+    shell = dict(type='shell_call', id='sh', call_id='run', status='completed', environment=None,
+                 action=dict(commands=['read'], timeout_ms=None, max_output_length=None))
+    line = dict(stdout='ok', stderr='', outcome=dict(type='exit', exit_code=0))
+    result = dict(type='shell_call_output', id='so', call_id='run', status='completed',
+                  max_output_length=None, output=[line])
+    yield 'input-marker', False, [first, dict(last, created_by='owner')]
+    yield 'input-function', False, [first, dict(fn, created_by='owner'), last]
+    yield 'input-reasoning', False, [first, dict(reasoning, encrypted_content='fixture'), last]
+    yield 'input-command', False, [first, shell, dict(result, output=[dict(line, created_by='owner')]), last]
+    yield 'input-open', True, [first, reasoning, last]
+    yield 'input-arguments', True, [first, fn, last]
+    yield 'input-shell', True, [first, shell, result, last]
+    web = dict(type='web_search_call', id='web', status='completed')
+    action = dict(type='search', query='q')
+    result_image = dict(type='image_result', image_url='https://example.com/image',
+                        source_website_url='https://example.com/', thumbnail_width=64,
+                        image_height=720, thumbnail_url=None)
+    pending = dict(fn, **{'async': True})
+    for name, item, valid in [
+        ('no-action', web, True), ('empty-results', dict(web, action=action, results=[]), True),
+        ('empty-action', dict(web, action=None), False), ('null-results', dict(web, results=None), True),
+        ('observed', dict(web, results=[result_image]), True),
+        ('search', dict(web, action=action, results=[result_image]), True),
+        ('bad-action', dict(web, action={'type':'other'}), False),
+        ('bad-results', dict(web, action=action, results={}), False),
+        ('bad-width', dict(web, results=[dict(result_image, thumbnail_width='64')]), False),
+        ('bad-height', dict(web, action=action, results=[dict(result_image, image_height=1.5)]), False),
+        ('bad-type', dict(web, action=action, results=[dict(result_image, type='unknown')]), False),
+        ('extra', dict(web, action=action, results=[dict(result_image, url='unexpected')]), False),
+        ('no-source', dict(web, action=action, results=[{'type':'image_result','image_url':'x'}]), False),
+    ]:
+        yield 'input-web-'+name, valid, [first, pending, item, last]
+
+
 def variations(window):
     content = encode(window)
     usage = window['usage']
     first, *others, last = window['output']
     assert first['role'] == 'user'
     for key, valid, items in history_errors(first, last):
+        yield key, valid, encode(dict(window, output=items)), 200, JSON
+    for key, valid, items in input_projection(first, last):
         yield key, valid, encode(dict(window, output=items)), 200, JSON
     prefix = [first, *others]
     yield 'partial', False, content, 206, JSON

@@ -2,6 +2,8 @@
   "base": "458bafe8157f4cb442b7230b7f831a9b5d4a80f8",
   "review_head": "bdf048642d1053cc5afe05cee8594e8d8ee8f9df",
   "review_compact_sha256": "de96e193486e3764411e6d95be6b7e0b9bf39a62e51a753d3b4dec6a4dcaae28",
+  "second_head": "ba59048071de9245d58aaec8eb11736144519553",
+  "second_compact_sha256": "9b2c2d5f282a5a129b8d64aa5ea02dfc94eb1b7eeab56479014d6455c0208709",
   "old": {
     "compact_client.py": "307175c28c458ea6b5c5e7d7c090e2e35f38474e5417e91904c3d1c79567623c",
     "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
@@ -9,7 +11,7 @@
     "stream_client.py": "347db9e38aeffce1e6ed786747fda507bd29cf954e9f081c13aad3a182cf91c1"
   },
   "new": {
-    "compact_client.py": "9b2c2d5f282a5a129b8d64aa5ea02dfc94eb1b7eeab56479014d6455c0208709",
+    "compact_client.py": "eff73f880bad02c1c8141abacd9553f029e514e891fdf18f5f2d70ec6f8cff79",
     "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
     "write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779",
     "stream_client.py": "347db9e38aeffce1e6ed786747fda507bd29cf954e9f081c13aad3a182cf91c1"

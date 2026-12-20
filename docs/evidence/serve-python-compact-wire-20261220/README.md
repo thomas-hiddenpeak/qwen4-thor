@@ -23,10 +23,10 @@
 
 | 新入口结果 | 每种模式 | 共 8 种模式 |
 |---|---:|---:|
-| 核对下一轮的实际发送正文 | 73 | 584 |
-| 原文或窗口拒绝 | 298 | 2,384 |
+| 核对下一轮的实际发送正文 | 89 | 712 |
+| 原文或窗口拒绝 | 322 | 2,576 |
 | SDK 返回跳转或 HTTP 错误 | 10 | 80 |
-| 合计 | 381 | 3,048 |
+| 合计 | 421 | 3,368 |
 
 每种模式复用 [#975 的对照](../serve-node-compact-tools-20261220/README.md)。公开自定义工具正例按服务回包省略内部状态，
 另外保留旧存档和异常反例。五组 #976 原始窗口、追加内容及后续回包直接复用，共 40 次续接。
@@ -36,7 +36,7 @@
 
 三版支持工作负载身份的 SDK 另有 12 个首次 401，使用本地令牌替身，均只发一次。
 [手册示例](example.py)单独按包路径运行 112 组，正常结果仅续接一次，故障均不续接。
-四版各通过 19 项单测。本轮未访问网络或 GPU，未更换设备版本。
+四版各通过 20 项单测。本轮未访问网络或 GPU，未更换设备版本。
 
 [首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/980#pullrequestreview-6428021574)后，
 在提交 `bdf048642` 的读取器上[直接调用原始回包校验](first_review.py)。每版 80 组，误收 60 组，
@@ -44,16 +44,23 @@
 原始附件、参数、引用及审批，保留明确缺省的目标字段。校验十进制往返，防止旧式浮点相等掩盖改写。
 新增样本已计入上表的最终传输观察。该轮观测和最初 96 组分别使用不同的旧入口，不能相加计数。
 
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/980#pullrequestreview-6428040799)
+另加每版 40 项。提交 `ba5904807` 每版误收 8 项只读字段或残留的加密内容，
+误拒 10 项合法网页搜索记录。修复后仅在输入合同规定的位置拒绝只读字段，保留函数参数中的同名内容。
+图片来源、可选尺寸和动作按照原生形状核对。已包含在最终传输对照中。
+独立会话读取器及应用 schema 的同步见 [#981](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/981)。
+
 ## 复核
 
 在仓库根目录执行 `python3 -IB docs/evidence/serve-python-compact-wire-20261220/verify.py`，
 按[输入与变体](cases.py)重算[观测](observations.json.gz)中的请求摘要、路由及次数，并检查示例和四文件身份。
 重采集时将新旧配套文件分别放入开发目录，以对应 SDK 环境的 Python 运行下列命令。
-`old` 和 `new` 表示两个客户端目录，`python` 表示相应解释器。把首版 PR 的目录另设为 `first`。
+`old` 和 `new` 表示两个客户端目录，`python` 表示相应解释器。把两次评审的目录分别设为 `first` 和 `second`。
 
 ```bash
 d=docs/evidence/serve-python-compact-wire-20261220
 "$python" -IB "$d/first_review.py" "$first"
+"$python" -IB "$d/first_review.py" "$second" input
 "$python" -IB "$d/probe.py" "$old" old
 "$python" -IB "$d/probe.py" "$new" new
 "$python" -IB "$d/examples.py"

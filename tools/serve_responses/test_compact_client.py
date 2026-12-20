@@ -87,6 +87,31 @@ class CompactReader(unittest.TestCase):
             self.assertEqual(value, float(value))
             self.assertFalse(_same_values({"n": [value]}, {"n": [float(value)]}))
 
+    def test_public_history_distinguishes_web_results_and_stored_fields(self):
+        import json
+        from types import SimpleNamespace
+        from tools.serve_responses.compact_client import _compact_reply
+
+        def read(items):
+            data = dict(self.window(items), id="resp_window")
+            wire = SimpleNamespace(content=json.dumps(data).encode(), status_code=200,
+                                   headers={"content-type": "application/json"})
+            return _compact_reply(SimpleNamespace(http_response=wire))
+
+        seal = dict(id="cmp_one", type="compaction", encrypted_content="q4tc1:cmp_one:q4t1:opaque")
+        web = dict(type="web_search_call", id="web", status="completed")
+        image = dict(type="image_result", image_url="https://example.com/image",
+                     source_website_url="https://example.com/", image_width=65)
+        for item in (web, dict(web, action={"type": "search", "query": "q"}, results=[]),
+                     dict(web, results=None), dict(web, results=[image])):
+            self.assertEqual(read([item, seal]).to_dict()["output"][0], item)
+        self.assertEqual(read([dict(web, results=[image]), seal]).output[0].results[0].image_width, 65)
+        for items in ([dict(seal, created_by="test")], [dict(web, action=None), seal],
+                      [dict(web, results=[dict(image, image_width="65")]), seal],
+                      [dict(type="reasoning", id="r", summary=[], encrypted_content="other"), seal]):
+            with self.subTest(items=items), self.assertRaises(ValueError):
+                read(items)
+
     def test_saved_error_representations_preserve_their_wire_type(self):
         from pydantic import ValidationError
         from tools.serve_responses.compact_client import CompactWindow
