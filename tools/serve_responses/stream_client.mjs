@@ -5068,13 +5068,14 @@ function recoveryOptions(client, signal, responseId) {
 // Application envelope limit, independent of the embedded tool/schema budget.
 const recoveryEventBytes = 96 << 20;
 
-function checkWireNumbers(response, item, invalid, lossy) {
+function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) {
   // Check declarations, search arguments and attributes before the SDK
   // rounds them. Scores, logprobs and result strings keep their own rules.
   let numbers = false;
+  const decimalValue = value => Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
   function inspect(value) {
     if (value instanceof DecimalToken) {
-      const number = Number((value.sign < 0 ? '-' : '') + (value.digits || '0') + 'e' + value.power);
+      const number = decimalValue(value);
       if (!Number.isFinite(number) || value.compare(new DecimalToken(String(number), invalid))) invalid();
     } else if (typeof value === 'number') {
       numbers = true;
@@ -5098,6 +5099,57 @@ function checkWireNumbers(response, item, invalid, lossy) {
     if (row?.type === 'file_search_call' && Array.isArray(row.results)) {
       for (const result of row.results) field(result, 'attributes');
     }
+  }
+  function count(row, key, lower = 0, upper = Number.MAX_SAFE_INTEGER) {
+    if (!row || !Object.hasOwn(row, key)) return;
+    field(row, key);
+    const token = row[key];
+    const n = token instanceof DecimalToken ? decimalValue(token) : token;
+    if (!Number.isSafeInteger(n) || n < lower || n > upper) invalid();
+  }
+  function nativeDouble(n) {
+    // to_chars rounds exact halfway cases to even. JS rounds up. With
+    // k fractional places, multiplying by 2^k exposes the half because
+    // the remaining factor (5^k) is odd.
+    const [mantissa, exponent] = n.toExponential(16).split('e');
+    const k = 16 - Number(exponent);
+    let digits = mantissa.replace('.', '');
+    if (k >= 0 && n * 2 ** k % 1 === 0.5 && Number(digits.at(-1)) % 2) {
+      digits = String(BigInt(digits) - 1n);
+    }
+    return new DecimalToken(digits + 'e' + (-k), invalid);
+  }
+  function real(key, upper = Infinity) {
+    const value = response[key];
+    if (value == null) return;
+    // OutputJson can emit the original token or max_digits10. Keep this
+    // exception local to floating fields. Counts and schemas stay exact.
+    const raw = lossy?.get(response)?.get(key);
+    const exact = value instanceof DecimalToken ? value : raw && new DecimalToken(raw, invalid);
+    const n = value instanceof DecimalToken ? decimalValue(value) : value;
+    if (!Number.isFinite(n) || n < 0 || n > upper) invalid();
+    numbers = true;
+    if (exact && exact.compare(new DecimalToken(String(n), invalid)) &&
+        exact.compare(nativeDouble(n))) invalid();
+  }
+  // Progress snapshots can omit both object and output.
+  if (response && !writeReceipt) {
+    for (const key of ['background', 'store']) {
+      if (Object.hasOwn(response, key) && typeof response[key] !== 'boolean') invalid();
+    }
+    if (response.max_output_tokens != null) count(response, 'max_output_tokens', 1, 2147483647);
+    if (response.top_logprobs != null) count(response, 'top_logprobs', 0, 20);
+    real('temperature', 2);
+    real('top_p', 1);
+    real('created_at');
+    real('completed_at');
+    const usage = response.usage;
+    for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(usage, key);
+    for (const key of ['cached_tokens', 'cache_write_tokens']) count(usage?.input_tokens_details, key);
+    count(usage?.output_tokens_details, 'reasoning_tokens');
+    const cost = response.q4t_moderation_usage;
+    for (const key of ['input_tokens', 'output_tokens', 'total_tokens']) count(cost, key);
+    count(cost, 'model_steps', 0, 2);
   }
   field(response?.text?.format, 'schema');
   field(response, 'max_tool_calls');
@@ -5257,7 +5309,8 @@ function checkWebDimensions(data, tokens, invalid) {
 
 // A generated APIPromise exposes the original Fetch response before the
 // SDK decorates its parsed object. Keep that object and its request ID.
-async function checkedRecoveryReply(request, responseId, consume = null, {compact = false, signal} = {}) {
+async function checkedRecoveryReply(request, responseId, consume = null,
+                                    {compact = false, signal, writeReceipt = false} = {}) {
   // Custom adapters returning only objects retain field checks, but cannot
   // supply transport evidence. Official SDKs expose asResponse().
   if (typeof request?.asResponse !== 'function') return consume ? consume(await request) : request;
@@ -5303,8 +5356,8 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
           else {
             // Decide after the enclosing declaration or result is known.
             const mark = () => {
-              if (!lossy.has(this)) lossy.set(this, new Set());
-              lossy.get(this).add(key);
+              if (!lossy.has(this)) lossy.set(this, new Map());
+              lossy.get(this).set(key, context.source);
             };
             if (!Number.isFinite(value) || new DecimalToken(context.source, mark).compare(
                 new DecimalToken(String(value), mark))) mark();
@@ -5344,11 +5397,11 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     checkWebDimensions(data, dimensions, invalid);
     if (!compact) {
       const reject = () => { throw invalid; };
-      if (checkWireNumbers(data, null, reject, lossy) && missingSource) {
+      if (checkWireNumbers(data, null, reject, lossy, writeReceipt) && missingSource) {
         // Older revivers omit context.source. Reparse only when a number
         // actually appeared in a checked part of the response or receipt.
         checkWireNumbers(receiptJson(source, responseId, 'recovery declaration', object, true, recoveryEventBytes),
-          null, reject);
+          null, reject, undefined, writeReceipt);
       }
     }
     // The official SDK eagerly builds output_text. Check the rows it will
@@ -6740,7 +6793,7 @@ export async function recoverStoredWrite(client, target, request,
   const reply = await checkedRecoveryReply(lookup.post(path, {
     headers: { 'Idempotency-Key': key }, ...recoveryOptions(lookup, signal),
     body: { ...checks.original, q4t_replay_only: true },
-  }));
+  }), undefined, null, {writeReceipt:true});
   return writeReceipt(reply, checks);
 }
 
