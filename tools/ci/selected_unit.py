@@ -13,6 +13,7 @@ import tempfile
 import unittest
 
 CHAT_JS_TEST = 'tools/examples/js/test_chat_client.mjs'
+COMPLETIONS_JS_TEST = 'tools/serve_completions/test_sdk.mjs'
 # These standalone scripts assert at module scope and print a JSON result.
 EVAL_JS_TESTS = {
     'tools/serve_responses/test_eval_pages.mjs': 'verified_pages',
@@ -37,7 +38,7 @@ def pinned_node_sdk(existing=None):
 
 @contextmanager
 def node_environment(path):
-    if (path.as_posix() not in (CHAT_JS_TEST, *EVAL_JS_TESTS)
+    if (path.as_posix() not in (CHAT_JS_TEST, COMPLETIONS_JS_TEST, *EVAL_JS_TESTS)
             or os.environ.get('Q4T_NODE_SDK_DIR')):
         yield None
         return

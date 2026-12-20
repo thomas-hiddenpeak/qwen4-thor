@@ -371,6 +371,10 @@ def _read_once(client, path, headers):
 
 
 def _read_object(result, *, signed_vector_zero=False):
+    return _parse_object(_response_text(result), signed_vector_zero=signed_vector_zero)
+
+
+def _response_text(result, expected_media='application/json'):
     wire = result.http_response
     h = wire.headers
     media = h.get('content-type', '')
@@ -378,7 +382,7 @@ def _read_object(result, *, signed_vector_zero=False):
     transfer = h.get('transfer-encoding')
     coding = [v.strip().lower() for v in h.get('content-encoding', 'identity').split(',')]
     if (wire.status_code != 200 or 'content-range' in h or ',' in media
-            or media.partition(';')[0].strip().lower() != 'application/json'
+            or media.partition(';')[0].strip().lower() != expected_media
             or (transfer is not None and (length is not None or transfer.strip().lower() != 'chunked'))
             or any(v not in ('gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity') for v in coding)):
         raise ValueError('Unexpected status response')
@@ -388,7 +392,10 @@ def _read_object(result, *, signed_vector_zero=False):
         if (not re.fullmatch('[0-9]+', value) or not value.lstrip('0')
                 or (all(v == 'identity' for v in coding) and value.lstrip('0') != str(len(wire.content)))):
             raise ValueError('Unexpected status response length')
+    return wire.content.decode('utf-8')
 
+
+def _parse_object(text, *, signed_vector_zero=False):
     def unique(pairs):
         value = dict(pairs)
         if len(value) != len(pairs):
@@ -421,7 +428,7 @@ def _read_object(result, *, signed_vector_zero=False):
         return Decimal(text) if text == '-0' else int(text)
 
     try:
-        body = json.loads(wire.content.decode('utf-8'), object_pairs_hook=unique,
+        body = json.loads(text, object_pairs_hook=unique,
                           parse_constant=invalid, parse_float=exact_number,
                           parse_int=signed_integer if signed_vector_zero else int)
     except RecursionError:

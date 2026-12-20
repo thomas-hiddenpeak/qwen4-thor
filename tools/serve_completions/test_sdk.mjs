@@ -35,10 +35,13 @@ test('official SDK preserves batch token IDs and actual legacy probability shape
     assert.equal(req.method, 'POST');
     assert.deepEqual(JSON.parse(body), request);
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify({ ...identity, choices: [choice], usage }));
+    const empty = {...choice, text:'', logprobs:{tokens:[], token_logprobs:[], top_logprobs:[], text_offset:[]}};
+    const choices = [choice, choice, empty, empty].map((row, index) => ({...row, index}));
+    res.end(JSON.stringify({...identity, choices, usage:{prompt_tokens:10, completion_tokens:0, total_tokens:10}}));
   }, base_url => execute({ base_url, action: 'completion', request }));
   assert.equal(result.ok, true);
   assert.deepEqual(result.result.choices[0].logprobs, probability);
+  assert.equal(result.result.choices.length, 4);
   assert.equal(result.sdk_version, '7.47.0');
 });
 
@@ -57,7 +60,7 @@ test('official SDK consumes split SSE, per-choice finish and aggregate usage', a
     for (let i = 0; i < bytes.length; i += 3) res.write(bytes.subarray(i, i + 3));
     res.end();
   }, base_url => execute({ base_url, action: 'completion', request: {
-    model: 'org/alias', prompt: '你好', stream: true, stream_options: { include_usage: true } } }));
+    model: 'org/alias', prompt: '你好', logprobs: 3, stream: true, stream_options: { include_usage: true } } }));
   assert.equal(result.ok, true);
   assert.deepEqual(result.result.choices, [choice]);
   assert.deepEqual(result.result.usage, usage);
@@ -102,9 +105,25 @@ test('official DELETE preserves typed denial; request failures never retry', asy
 
 test('stream validator rejects missing terminal, duplicate finish and early usage', () => {
   const finished = { ...identity, choices: [choice] };
-  assert.throws(() => combineChunks([finished], ''), /DONE/);
-  assert.throws(() => combineChunks([finished, finished], 'data: [DONE]'), /after finish/);
-  assert.throws(() => combineChunks([{ ...identity, choices: [], usage }],
-    'data: [DONE]'), /early usage/);
-  assert.throws(() => combineChunks([finished], 'data: [DONE]\n\nextra'), /after DONE/);
+  const request = {model:identity.model, stream:true, logprobs:2};
+  const wire = chunks => chunks.map(c => 'data: ' + JSON.stringify(c) + '\n\n').join('') + 'data: [DONE]\n\n';
+  const twice = [finished, finished], early = [{ ...identity, choices: [], usage }];
+  assert.throws(() => combineChunks([finished], '', request), /DONE/);
+  assert.throws(() => combineChunks(twice, wire(twice), request), /after finish/);
+  assert.throws(() => combineChunks(early, wire(early), request), /early usage/);
+  assert.throws(() => combineChunks([finished], wire([finished]) + 'extra', request), /after DONE/);
+  assert.throws(() => combineChunks([], wire([finished]), request), /SDK and wire/);
+});
+
+test('official SDK bridge keeps a truncated batch and redirect unresolved', async () => {
+  const request = {model:identity.model, prompt:['a','b'], logprobs:3};
+  for (const status of [200, 206, 307]) {
+    const result = await peer((_req, res) => {
+      res.writeHead(status, {'Content-Type':'application/json', Location:'/second'});
+      res.end(JSON.stringify({...identity, choices:[choice], usage}));
+    }, base_url => execute({base_url, action:'completion', request}));
+    assert.equal(result.ok, false);
+    assert.equal(result.result, undefined);
+    assert.equal(result.exchanges.length, 1);
+  }
 });

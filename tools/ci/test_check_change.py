@@ -396,10 +396,11 @@ class ImpactTests(unittest.TestCase):
             gate.run_jobs([gate.POLICY_TEST])
             sdk.assert_not_called()
             gate.run_jobs([gate.unit_for(gate.BRIDGE_TEST), gate.POLICY_TEST,
+                           gate.unit_for(gate.COMPLETIONS_JS_TEST),
                            gate.unit_for(gate.CLIENT_RECEIPTS_TEST), gate.unit_for(gate.CHAT_JS_TEST)])
             sdk.assert_called_once()
             sdk.return_value.__exit__.assert_called_once()
-            self.assertEqual(len(run.call_args_list), 5)
+            self.assertEqual(len(run.call_args_list), 6)
             for call in run.call_args_list:
                 self.assertTrue(call.kwargs['check'])
                 if call.args[0] == gate.POLICY_TEST:

@@ -294,6 +294,49 @@ const batch = await recoverBatchWrite(client, original, {key, capabilities});
 
 成功返回 HTTP 200 和当前 Batch。409 的 `stored_write_outcome_unknown` 需根据列表和业务记录确认结果，`idempotency_key_conflict` 需核对请求，`stored_result_unavailable` 表示资源不可用。未命中不能证明原请求失败。不要去掉只查字段或换键来重试。设备主备身份与回退状态见[当前状态](STATUS.md)。
 
+### 核对多条提示的补全结果
+
+在仓库根目录使用已配置的 `client` 和服务登记的 `model`。以下 Python 和 Node 例子任选一个。
+两个提示各取两个结果，`index // 2` 对应原提示的下标。普通 JSON 可去掉 `stream` 和 `stream_options`。
+指定 `best_of` 时，交付数量仍按 `n` 计算，用量包括未入选的候选。
+
+```python
+from tools.serve_completions.client import create_completion
+
+request = dict(model=model, prompt=["项目版本", "验收记录"], n=2,
+               stream=True, stream_options={"include_usage": True})
+result = create_completion(client, request)
+for item in result["choices"]:
+    print(request["prompt"][item["index"] // request["n"]], item["finish_reason"], item["text"])
+print(result["usage"]["total_tokens"])
+```
+
+```js
+import {createCompletion} from './tools/serve_completions/client.mjs';
+
+const request = {model, prompt: ['项目版本', '验收记录'], n: 2,
+  stream: true, stream_options: {include_usage: true}};
+const result = await createCompletion(client, request);
+for (const item of result.choices) {
+  console.log(request.prompt[Math.floor(item.index / request.n)], item.finish_reason, item.text);
+}
+console.log(result.usage.total_tokens);
+```
+
+异步 Python 用 `await create_completion_async(async_client, request)`。从同一提交取
+[Python](../tools/serve_completions/client.py) 或 [Node](../tools/serve_completions/client.mjs)
+和对应语言的[单次写入助手](SDK_METHOD_COMPATIBILITY.md#单次写入)，保留原目录。
+TypeScript 另取[类型声明](../tools/serve_completions/client.d.mts)。Node 使用 22 或更新版本。
+
+若原请求提供 `request_id` 和配套的 `cancel_token`，助手要求回包 ID 与原请求一致。取消令牌应保密，不能用作查回键。
+用量按提示下限和全部候选的生成预算核对。未带后缀的 token ID 请求另核对准确的输入数量。
+`echo=true` 时逐条核对字符串提示前缀，零预算时核对全文。非空 token ID 需要模型解码器才能还原原文，助手无法校验其回显。
+助手按 q4t 的 JSON 和 SSE 格式接收整个回包，内存需求随总回包增加。流式请求等到每个选择结束、
+请求的用量到齐、收到独立的 `[DONE]` 事件并读完传输后才返回。需要增量显示时自行保留预览与未决状态。
+`length` 表示到达长度限制，`content_filter` 表示受内容过滤影响。完整的封包仍需按业务检查答案。
+流中没有逐段序号，不能排除中间文本被删除或替换。失败时保留原请求并核实业务状态，服务没有查回本次原结果的接口。
+[六版 SDK 核验](evidence/serve-completions-result-20261221/README.md)只覆盖源码，独立 Chat 和 Responses 包不含这组文件。
+
 ### 用 Decisions 复核项目登记记录
 
 先从仓库根目录运行 `python3 -IB tools/ci/serve_handoff.py --check --json`。
