@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE))
 from cases import cases
+from review import verify as verify_review
 
 VERSIONS = ('python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0')
 PRIOR = HERE.parent / 'serve-response-stream-end-20261221'
@@ -109,3 +110,4 @@ if __name__ == '__main__':
         DATA.write_bytes(gzip.compress(json.dumps(data, sort_keys=True).encode(), mtime=0))
     else:
         verify(json.load(gzip.open(DATA)), rows)
+        verify_review()

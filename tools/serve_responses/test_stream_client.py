@@ -3908,6 +3908,25 @@ class ToolOutputTests(unittest.TestCase):
     def build(self, results, **options):
         return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
 
+    def test_inherited_replacement_is_bound_to_the_original_history(self):
+        self.reply['output'] = [self.function]
+        change = dict(type='additional_tools', role='developer', tools=[
+            dict(type='function', name='read', output_schema=dict(type='boolean'))])
+        for key in ('conversation', 'previous_response_id'):
+            self.request[key] = 'old'
+            self.reply[key] = dict(id='old') if key == 'conversation' else 'old'
+            prefix = dict(inherited={key:'old', 'items':[change]})
+            self.assertEqual(self.build(dict(one='true'), tool_history=prefix)[0]['output'], 'true')
+            for history in (None, prefix, dict(inherited={key:'other', 'items':[]})):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    self.build(dict(one='1'), tool_history=history)
+            prefix['inherited']['items'].clear()
+            self.assertEqual(self.build(dict(one='1'), tool_history=prefix)[0]['output'], '1')
+            self.request['input'] = [change]
+            self.assertEqual(self.build(dict(one='true'))[0]['output'], 'true')
+            self.request['input'] = 'go'
+            del self.request[key], self.reply[key]
+
     def test_order_exact_values_and_later_async_result(self):
         one = dict(type='function_call_output', call_id='one', output=' 1.0 ')
         two = dict(type='custom_tool_call_output', call_id='two', output='page')
@@ -3958,6 +3977,9 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
         self.response['output'] = [self.program, self.child]
         self.assertEqual(build('true'), [dict(type='function_call_output', call_id='c',
                                                caller=self.child['caller'], output='true')])
+        self.request['tools'].append(dict(type='mcp', server_label='read', server_url='https://example.org',
+                                          allowed_callers=['programmatic']))
+        self.assertEqual(build('true')[0]['caller'], self.child['caller'])
         with self.assertRaises(ResponseStreamProtocolError):
             build('1')
         self.response['output'].append(self.result)
@@ -4415,6 +4437,25 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.tool['format']['definition'] = 'write'
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
             read_response_resource(self.response, request=self.request)
+
+    def test_parallel_discovery_does_not_prove_the_program_saw_the_new_schema(self):
+        self.request['tools'].append(dict(type='programmatic_tool_calling'))
+        self.tool.update(allowed_callers=['programmatic'], output_schema=dict(type='integer'))
+        self.request['tools'][1] = self.tool.copy()
+        earlier = dict(self.tool, defer_loading=False, output_schema=dict(type='boolean'))
+        self.request['input'] = [dict(type='additional_tools', role='developer', tools=[earlier])]
+        self.lookup['caller'] = dict(type='program', caller_id='parent')
+        self.response['output'].insert(2, dict(type='program', id='p', call_id='parent',
+                                               code='text(42)', fingerprint='seal'))
+        def build():
+            return response_tool_outputs(self.response, dict(c='1'), request=self.request, response_id='r')
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program'):
+            build()
+        self.request['parallel_tool_calls'] = False
+        self.assertEqual(build()[0]['output'], '1')
+        self.request['parallel_tool_calls'] = True
+        earlier['output_schema'] = dict(type='integer')
+        self.assertEqual(build()[0]['output'], '1')
 
     def test_function_output_follows_activation_order(self):
         self.tool['output_schema'] = dict(type='integer')

@@ -790,6 +790,13 @@ authenticate a caller-provided list. Only the native service opens the
 encrypted history. Without a local copy, verify hidden declarations and
 permissions separately before dispatch.
 
+For a conversation or previous response, provide `inherited` in
+`tool_history` or `toolHistory`. It names that exact `conversation` or
+`previous_response_id` and contains `items` in resolved order before this
+request. Use `items: []` only after verifying an empty prefix. An incomplete
+or later page cannot prove the original state. The reader binds the supplied
+history to the cursor and applies it before visible input updates.
+
 Stored history, item references, prompts and partial options can hide
 declarations. The readers check visible activations and explicit direct
 selectors, including `none`. Applications must resolve missing history,
@@ -824,9 +831,13 @@ General regex checks remain on the server. Untyped and custom results can
 use plain strings. Content arrays follow the text, image and file rules.
 The server resolves ownership and media. The helper preserves the caller
 of a still open program declared in this response. It cannot infer sealed
-declarations of an earlier program from today's tools. Resolve hidden
-declarations separately before proceeding. Managed results and settled
-program children cannot be answered again.
+declarations of an earlier program from today's tools. Without a trusted
+inherited prefix, an eager declaration alone cannot establish the result
+type. A later visible activation can establish that slot. Parallel discovery
+can publish a replacement before a program from the same batch starts with
+the old declaration. If the output schema is ambiguous, reconcile the
+program's original contract separately. Managed results and settled program
+children cannot be answered again.
 
 ### Program calls and results
 

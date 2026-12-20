@@ -13,6 +13,10 @@ const values = new Map<string,string | ResponseToolResultPart[]>([['one','794'],
 const input: ResponseInput = responseToolOutputs(data, values, options);
 const after: ResponseInput = responseToolOutputs(data, new Map([['two',parts]]),
   {...options, confirmedCallIds:['one']});
+const prior: ResponseInput = responseToolOutputs(data, values,
+  {...options, toolHistory:{inherited:{conversation:'conv_1',items:[]}}});
+// @ts-expect-error The inherited prefix must name one owner.
+responseToolOutputs(data, values, {...options, toolHistory:{inherited:{items:[]}}});
 // @ts-expect-error Require a saved response ID.
 responseToolOutputs(data, values, {request});
 // @ts-expect-error Require the original request.

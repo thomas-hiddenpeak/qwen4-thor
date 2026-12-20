@@ -64,6 +64,9 @@ def cases():
     src = record('serve-invocation-type-20261217')['after']['business']
     requests = {r['name']:r for r in src['requests']}
     request = requests['invoke']['body']
+    assert requests['create']['body'] == {} and src['conversation'] == request['conversation']
+    labels = [row['name'] for row in src['requests']]
+    assert labels.index('create') + 1 == labels.index('invoke')
     assert requests['repair']['status'] == 200 and requests['bad']['status'] == 400
     assert src['reads'] == 1
     call = src['call']
@@ -77,7 +80,8 @@ def cases():
     for label in ('bad','repair'):
         item, = requests[label]['body']['items']
         add('record-' + label, request, reply, {item['call_id']:item['output']}, ok=label=='repair',
-            expected=[item] if label=='repair' else None, conversation=request['conversation'])
+            expected=[item] if label=='repair' else None, conversation=request['conversation'],
+            history=dict(inherited=dict(conversation=request['conversation'], items=[])))
 
     media = record('serve-tool-video-20261220', 'device')['messages']
     saved = json.loads(media['before'][1])['data']

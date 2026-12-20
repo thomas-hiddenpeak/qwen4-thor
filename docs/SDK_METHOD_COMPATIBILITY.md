@@ -166,6 +166,13 @@ const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
 });
 ```
 
+上例假设首次调用没有继承历史。若原请求带 `conversation`，请从同一租户的可信账本取得调用前完整有序的历史。
+例如 `history = {"inherited": {"conversation": saved_conversation_id, "items": prior_items}}`。
+沿用上一响应时将内层的 `conversation` 换成 `previous_response_id` 及其原 ID。仅在确认原历史为空时使用空数组。
+读取、续读和组装均传同一份本地 `tool_history` 或 `toolHistory`，不发给服务。合计最多 4,096 项。
+缺少前缀时不能仅按本轮初始声明推断原结果类型。并行搜索可能在程序启动前回显下一轮声明，
+有歧义的程序结果需核实实际执行合同后另行处理。
+
 两端都只返回条目，按原调用顺序排列。续答时将它们作为 `input`，并传 `previous_response_id`。
 使用原会话时可另作为追加的 `items`，不要重复提交。普通和 beta 查询取回的完整响应都能使用。
 以原请求中本地可核实的声明为准。函数字符串按原 `output_schema` 检查，保留原始精度和空白。

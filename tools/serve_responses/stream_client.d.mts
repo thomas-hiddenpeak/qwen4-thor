@@ -150,6 +150,9 @@ export interface ResponseReadOptions {
   /** Trusted local snapshots for the tool catalog only. Never posted, never
    * treated as current MCP approval decisions. Supply each reference once. */
   toolHistory?: {
+    /** Trusted complete resolved items before this request, including an explicitly verified empty history. */
+    inherited?: ({ conversation: string; previous_response_id?: never } |
+      { previous_response_id: string; conversation?: never }) & { items: readonly object[] };
     referenced_items?: readonly { readonly id: string; readonly type?: string | null; readonly [field: string]: unknown }[];
     sealed_prefix?: { encrypted_content: string; items: readonly object[] };
   };

@@ -34,7 +34,7 @@ for (const beta of [false,true]) {
       }
       stage = 'build';
       items = api.responseToolOutputs(resource,new Map(Object.entries(row.results)),
-        {request,responseId:row.expected_id ?? responseId,confirmedCallIds:row.confirmed});
+        {request,responseId:row.expected_id ?? responseId,confirmedCallIds:row.confirmed,toolHistory:row.history});
     } catch (e) {
       if (!(e instanceof api.ResponseStreamProtocolError)) throw e;
       output[name] = [stage,null,[...sent]];

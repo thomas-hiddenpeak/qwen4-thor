@@ -48,7 +48,7 @@ async def exercise(sync):
                         output[name] = ['calls', [field(item) for item in calls], sent.copy()]
                         continue
                     stage = 'build'
-                    items = api.response_tool_outputs(resource, row['results'], request=req,
+                    items = api.response_tool_outputs(resource, row['results'], request=req, tool_history=row.get('history'),
                         response_id=row.get('expected_id', row['resource']['id']), confirmed_call_ids=row['confirmed'])
                 except api.ResponseStreamProtocolError:
                     output[name] = [stage, None, sent.copy()]

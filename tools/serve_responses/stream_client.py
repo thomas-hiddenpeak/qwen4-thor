@@ -3456,8 +3456,9 @@ def _opaque_tools(item, index):
     return _item_reference(item) or (index == 0 and _field(item, 'type') == 'compaction')
 
 
-def _tool_inputs(inputs, history, rid):
+def _tool_inputs(request, history, rid):
     """Apply caller-trusted, local evidence only to the tool catalog."""
+    inputs = request.get('input')
     if history is None:
         return inputs
 
@@ -3468,8 +3469,26 @@ def _tool_inputs(inputs, history, rid):
     def bounded(items):
         return isinstance(items, (list, tuple)) and len(items) <= 4096
 
-    require(isinstance(history, Mapping) and history and bounded(inputs) and
-            not history.keys() - {'referenced_items', 'sealed_prefix'})
+    require(isinstance(history, Mapping) and history and
+            not history.keys() - {'referenced_items', 'sealed_prefix', 'inherited'})
+    inherited = ()
+    if 'inherited' in history:
+        # Use a snapshot from *before* this request. An empty prefix is an
+        # explicit assertion about one particular conversation or response.
+        prior = history['inherited']
+        keys = [k for k in ('previous_response_id', 'conversation') if request.get(k) is not None]
+        require(len(keys) == 1 and isinstance(prior, Mapping) and set(prior) == {keys[0], 'items'})
+        key = keys[0]
+        target = request[key]
+        if key == 'conversation' and not isinstance(target, str):
+            target = _field(target, 'id')
+        require(isinstance(target, str) and re.fullmatch('[a-zA-Z0-9_-]{1,128}', target)
+                and prior[key] == target and bounded(prior['items']))
+        inherited = prior['items']
+        require(all(not _opaque_tools(t, i) for i, t in enumerate(inherited)))
+        if isinstance(inputs, str):
+            inputs = [dict(type='message', role='user', content=inputs)]
+    require(bounded(inputs))
     references = history.get('referenced_items', ())
     require(bounded(references))
     by_id = {}
@@ -3505,6 +3524,8 @@ def _tool_inputs(inputs, history, rid):
                 and saved['encrypted_content'] == _field(seal, 'encrypted_content'))
         resolved = [*prefix, *resolved]
 
+    require(len(inherited) + len(resolved) <= 4096)
+    resolved = [*inherited, *resolved]
     seen = set()
     for item in resolved:
         key = _field(item, 'id')
@@ -3550,7 +3571,7 @@ class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history):
-        inputs = _tool_inputs(request.get('input'), tool_history, response_id)
+        inputs = _tool_inputs(request, tool_history, response_id)
         self.prior_owners = _historical_owners(inputs)
         tools = request.get('tools')
         self.closed = (tools is None or isinstance(tools, (tuple, list))) and all(
@@ -3574,6 +3595,17 @@ class _Catalog:
         # replacements and opaque input items still take effect in order.
         self.loaded = {(name, space) for family, name, space, *_ in self.active
                        if family != 'mcp'}
+        # An inherited declaration can override even an eager function.
+        # Keep dispatch checks, but never infer its output schema from an echo.
+        hidden = (any(request.get(k) is not None for k in ('prompt', 'agent', 'session'))
+                  or any(request.get(k) is not None for k in ('previous_response_id', 'conversation'))
+                  and (not tool_history or 'inherited' not in tool_history)
+                  or isinstance(inputs, (tuple, list)) and any(
+                      _field(t, 'type') == 'reasoning' and _field(t, 'encrypted_content') for t in inputs)
+                  and (not tool_history or 'sealed_prefix' not in tool_history))
+        self.result_slots = set() if hidden else self.loaded.copy()
+        self.known_prefix = not hidden
+        self.ambiguous_outputs = None
         self.loaded_mcp = {r[1] for r in self.active if r[0] == 'mcp'}
         self.execution = None
         self.program = None
@@ -3788,6 +3820,7 @@ class _Catalog:
             if key in schemas:
                 self.schemas[key] = schemas[key]
         self.loaded.update(keys)
+        self.result_slots.update(keys)
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
     def _history(self, items, rid):
@@ -3815,6 +3848,8 @@ class _Catalog:
             if _opaque_tools(item, index):
                 # The opaque item may replace a previously known declaration.
                 self.loaded.clear()
+                self.result_slots.clear()
+                self.known_prefix = False
                 self.loaded_mcp.clear()
                 self.prior_directories.clear()
                 self.execution = None
@@ -3902,6 +3937,18 @@ class _Catalog:
                     key = wanted[1:3]
                     schemas[key] = (allowed[pin], False, schemas[key][2])
             for wanted, _, _ in expected:
+                # In one parallel batch search results are published before
+                # program creation, but the program uses the pre-search tools.
+                # Public item order cannot distinguish this from a later turn.
+                if (self.ambiguous_outputs is not None and self.parallel
+                        and wanted[0] == 'function' and wanted[4]):
+                    key = wanted[1:3]
+                    if key not in self.result_slots:
+                        if not self.known_prefix:
+                            self.ambiguous_outputs.add(key)
+                    elif (any(r[:3] == wanted[:3] and r[4] and r[5] == wanted[5] for r in self.active)
+                          and not _write_value_matches(self.schemas[key][2], schemas[key][2])):
+                        self.ambiguous_outputs.add(key)
                 if wanted[0] == 'mcp':
                     label = wanted[1]
                     initial = self.initial_mcp[label]
@@ -3915,7 +3962,8 @@ class _Catalog:
         return {(family, name, space, asynchronous):
                 self.schemas[name, space][2] if family == 'function' else None
                 for family, name, space, _, child, asynchronous, _ in self.active
-                if child and (name, space) in self.loaded}
+                if family in ('function', 'custom') and child and (name, space) in self.result_slots
+                and (name, space) not in self.ambiguous_outputs}
 
     def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
@@ -4464,7 +4512,7 @@ class _Calls:
                     if key not in programs.get(parent, {}):
                         raise ResponseStreamProtocolError('Missing original program declaration', response_id)
                     schema = programs[parent][key]
-                elif (name, space) not in self.catalog.loaded:
+                elif (name, space) not in self.catalog.result_slots:
                     raise ResponseStreamProtocolError('Missing original tool declaration', response_id)
                 else:
                     schema = self.catalog.schemas[name, space][2] if kind == 'function_call' else None
@@ -5212,6 +5260,8 @@ def _read_resource(resource, request, response_id, retrieval_include, mcp_approv
     calls = _calls_for(request, response_id=response_id, mcp_approval_requests=mcp_approval_requests,
                        tool_history=tool_history, projection=_tool_projection(request, retrieval_include, scores))
     calls.output_bindings = output_bindings
+    if output_bindings is not None:
+        calls.catalog.ambiguous_outputs = set()
     return _verify_terminal(resource, response_id, _review_policy(request, response_id),
                             context=context,
                             answer_format=fmt, probabilities=scores, structured_text=structured_text,

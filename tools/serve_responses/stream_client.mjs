@@ -2995,15 +2995,30 @@ const itemReference = item => item?.type === 'item_reference' || (item?.type == 
 // window. Only a seal without a supplied prefix can hide more declarations.
 const opaqueTools = (item, index) => itemReference(item) || (index === 0 && item?.type === 'compaction');
 
-function toolInputs(input, history, id) {
+function toolInputs(request, history, id) {
+  let input = request.input;
   if (history == null) return input;
   const require = condition => {
     if (!condition) throw new ResponseStreamProtocolError('Invalid or mismatched local tool history', id);
   };
   const bounded = items => Array.isArray(items) && items.length <= 4096;
   const valid = key => typeof key === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(key);
-  require(object(history) && Object.keys(history).length && bounded(input) &&
-    Object.keys(history).every(k => k === 'referenced_items' || k === 'sealed_prefix'));
+  require(object(history) && Object.keys(history).length &&
+    Object.keys(history).every(k => ['referenced_items', 'sealed_prefix', 'inherited'].includes(k)));
+  let inherited = [];
+  if (Object.hasOwn(history, 'inherited')) {
+    // A complete pre-request snapshot, even when empty, names its owner.
+    const prior = history.inherited;
+    const bound = ['previous_response_id','conversation'].filter(k => request[k] != null);
+    require(bound.length === 1 && keys(prior, [bound[0],'items']));
+    const [key] = bound;
+    const target = key === 'conversation' && object(request[key]) ? request[key].id : request[key];
+    require(valid(target) && prior[key] === target && bounded(prior.items));
+    inherited = prior.items;
+    for (const [i, item] of inherited.entries()) require(!opaqueTools(item, i));
+    if (typeof input === 'string') input = [{type:'message',role:'user',content:input}];
+  }
+  require(bounded(input));
   const references = Object.hasOwn(history, 'referenced_items') ? history.referenced_items : [];
   require(bounded(references));
   const byId = new Map();
@@ -3036,6 +3051,8 @@ function toolInputs(input, history, id) {
       saved.encrypted_content === seal.encrypted_content);
     resolved = [...saved.items, ...resolved];
   }
+  require(inherited.length + resolved.length <= 4096);
+  resolved = [...inherited, ...resolved];
   const seen = new Set();
   for (const item of resolved) {
     if (item.id == null) continue;
@@ -3072,7 +3089,7 @@ function historicalOwners(input) {
 // Follow the native eager, additional_tools and completed search order.
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
-    const input = toolInputs(request.input, toolHistory, id);
+    const input = toolInputs(request, toolHistory, id);
     this.priorOwners = historicalOwners(input);
     const tools = Array.isArray(request.tools) ? request.tools : [];
     this.closed = (request.tools == null || Array.isArray(request.tools)) &&
@@ -3090,6 +3107,13 @@ class Catalog {
     // A prompt or a prior turn may add other tools. It cannot waive a visible
     // eager declaration at dispatch. Apply later input items in order.
     this.loaded = new Set(this.active.filter(t => t.type !== 'mcp').map(slot));
+    // Keep dispatch checks separate from evidence for an output schema.
+    const hidden = ['prompt','agent','session'].some(k => request[k] != null) ||
+      (['previous_response_id','conversation'].some(k => request[k] != null) && !toolHistory?.inherited) ||
+      (Array.isArray(input) && input.some(t => t?.type === 'reasoning' && t.encrypted_content) &&
+        !toolHistory?.sealed_prefix);
+    this.resultSlots = hidden ? new Set() : new Set(this.loaded);
+    this.knownPrefix = !hidden;
     this.loadedMcp = new Set(this.active.filter(t => t.type === 'mcp').map(t => t.name));
     this.execution = null;
     this.program = null;
@@ -3287,6 +3311,7 @@ class Catalog {
     this.active = this.active.filter(t => !keys.has(slot(t))).concat(additions);
     for (const key of keys) {
       this.loaded.add(key);
+      this.resultSlots.add(key);
       this.schemas.delete(key);
       if (schemas.has(key)) this.schemas.set(key, schemas.get(key));
     }
@@ -3318,6 +3343,8 @@ class Catalog {
       if (opaqueTools(item, index)) {
         // The opaque item may replace a previously known declaration.
         this.loaded.clear();
+        this.resultSlots.clear();
+        this.knownPrefix = false;
         this.loadedMcp.clear();
         this.priorDirectories.clear();
         this.execution = null;
@@ -3411,6 +3438,17 @@ class Catalog {
         if (schema) schemas.set(slot(wanted), { ...schemas.get(slot(wanted)), schema, advisory: false });
       }
       for (const [t] of expected) {
+        // A program from the same parallel batch still uses the pre-search
+        // tools. Its position alone cannot prove the new schema was in force.
+        if (this.ambiguousOutputs && this.parallel && t.type === 'function' && t.child) {
+          const key = slot(t);
+          if (!this.resultSlots.has(key)) {
+            if (!this.knownPrefix) this.ambiguousOutputs.add(key);
+          } else if (this.active.some(r => r.type === t.type && r.child && r.async === t.async && slot(r) === key) &&
+              !isDeepStrictEqual(this.schemas.get(key).output ?? null, schemas.get(key).output ?? null)) {
+            this.ambiguousOutputs.add(key);
+          }
+        }
         if (t.type !== 'mcp') continue;
         const initial = this.initialMcp.get(t.name);
         if (this.parallel && this.loadedMcp.has(t.name) && initial.differs(this.mcp.get(t.name))) {
@@ -3426,7 +3464,8 @@ class Catalog {
     const entries = new Map();
     for (const row of this.active) {
       const key = slot(row);
-      if (row.child && this.loaded.has(key)) {
+      if (['function','custom'].includes(row.type) && row.child && this.resultSlots.has(key) &&
+          !this.ambiguousOutputs.has(key)) {
         entries.set(key, { row, schema: row.type === 'function' ? this.schemas.get(key).output : null });
       }
     }
@@ -3981,7 +4020,7 @@ class Calls {
           }
           schema = saved.schema;
         } else {
-          if (!this.catalog.loaded.has(key)) throw new ResponseStreamProtocolError('Missing original tool declaration', id);
+          if (!this.catalog.resultSlots.has(key)) throw new ResponseStreamProtocolError('Missing original tool declaration', id);
           if (kind === 'function_call') schema = this.catalog.schemas.get(key).output;
         }
         this.outputBindings.set(call, { kind, asynchronous, parent, schema });
@@ -4550,6 +4589,7 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
   const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
   calls.outputBindings = outputBindings;
+  if (outputBindings) calls.catalog.ambiguousOutputs = new Set();
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
     context, format, structuredText, calls, stored: true,
     speech: request?.q4t_audio == null ? null : new Speech() });
