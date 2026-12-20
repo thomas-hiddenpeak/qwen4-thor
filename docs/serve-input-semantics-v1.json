@@ -818,7 +818,7 @@
     "src/server/responses_output.cpp": "3a1767a74ea82d20e30a72c713737273569f3fc75bee0ff21bf2a517d9f8a789",
     "src/server/responses_owner.cpp": "964393befc76b5690c83f36c8302024018ef59576d7611ff72474757fdbf3553",
     "src/server/responses_plan.cpp": "fd9869c8384f83113c65787f8decca833868e1f7c30d4c3714cc4d8662311619",
-    "src/server/responses_state.cpp": "56422a7cf8a9181f56e38f949828f65b502c95a8105187d256904726b1aba638",
+    "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
     "src/server/responses_tokens.cpp": "1e928c87897a591f85046f812bd18abd44badfeb9fd4b227f6e4c26bfc8ed8af",
     "src/server/sampling.cpp": "b27733666708e0aa0be1ae6ae9d109d9b9500d3daca7a39dc56ec501dcbe1b8c",
     "src/server/schema_grammar.cpp": "075d6a282f2fc1cda861e3a0de4de132455af3efa9ed30b67b0ad9a5caf56cf2",

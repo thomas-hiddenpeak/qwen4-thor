@@ -177,7 +177,70 @@ def clients(wire):
                 assert old['calls'] == expected[:1] and new == dict(calls=expected,answer='794')
 
 
+def owned():
+    base, native = read('native.json'), read('owned-native.json')
+    src = 'src/server/responses_state.cpp'
+    old, now = read('sources.json.gz'), read('owned-sources.json.gz')
+    assert old.keys() == now.keys() and len(now) == 1157
+    assert sha(gzip.decompress((HERE/'owned-sources.json.gz').read_bytes())) == native['source_manifest']
+    assert {k for k in old if old[k] != now[k]} == {src}
+    assert native['changed'] == {src:[old[src],now[src]]} and now[src] == sha((ROOT/src).read_bytes())
+    assert all(sha((ROOT/k).read_bytes()) == v for k, v in now.items())
+    for key in ('engine', 'server', 'protocol'):
+        assert base[key] == native['prior' if key == 'engine' else 'prior_'+key] != native[key]
+    main = 'CMakeFiles/q4t.dir/src/main.cpp.o'
+    assert len(native['objects']) == 9 and 'CMakeFiles/q4t_server.dir/'+src+'.o' in native['objects']
+    assert native['retained'] == {**base['retained'],main:native['objects'][main],'libq4t_server.a':native['server']}
+    h = read('owned-host.json.gz')
+    assert h['audit']['mutation_checks'] == 41 and not h['audit']['errors']
+    for name, code in h['drivers'].items():
+        compile(code,name,'exec')
+    case = 'responses_async_incomplete_custom_item_replays_only_before_its_seal'
+    assert case in (ROOT/'tools/release/required_host_tests.txt').read_text().splitlines()
+    sources = ['tests/server_responses_async_test.cpp', 'tests/server_responses_compaction_test.cpp']
+    selected = {t for s in sources for t in re.findall(r'Q4T_TEST\(\s*(\w+)\)', (ROOT/s).read_text())}
+    assert len(selected) == 65 and 'item_identity_conflict' in h['first']
+    for tag, build, bad in [('first',base,{case}), ('units',native,set())]:
+        link = h[tag+'_link']
+        assert link['manifest'] == build['source_manifest'] and link['engine'] == build['engine']
+        assert link['linked']['libq4t_server.a'] == build['server']
+        expected = {s:sha((ROOT/s).read_bytes()) for s in sources}
+        assert link['inputs'] == {**expected,'entry.cpp':sha((HERE/'entry.cpp').read_bytes())}
+        assert set(re.findall(r'^\[FAIL\] (\w+)$', h[tag], re.M)) == bad
+        assert set(re.findall(r'^\[PASS\] (\w+)$', h[tag], re.M)) == selected-bad
+        assert f'65 tests, {65-len(bad)} passed, {len(bad)} failed, 0 skipped' in h[tag]
+    run, lease = read('owned-https.json.gz'), read('owned-lease.json')
+    monitor = lease['nvml_session']
+    assert monitor['status'] == 'OK' and monitor['worker_reaped'] and monitor['completed_queries'] == run['queries']
+    data = device(run,lease,native,True)
+    assert run['result']['protected'] == read('https.json.gz')['result']['protected']
+    rows = run['progress']['requests']
+    assert [(r['name'],r['owner'],r['actual']) for r in rows] == [
+        ('create','alpha',200), ('read','alpha',200), ('resume','alpha',200),
+        ('conflict','alpha',409), ('foreign','beta',400)]
+    assert rows[1]['path'] == '/v1/responses/compact?beta=true'
+    assert all(r['path']=='/v1/responses' for r in rows if r['name']!='read')
+    user, call, result, question = data['create.request']['input']
+    assert data['read.request']['input'] == [user, *[dict(type='item_reference', id=i['id']) for i in (call,result)]]
+    window = data['read.wire']['output']
+    assert window[1:3] == [call,result] and window[-1]['type'] == 'compaction'
+    assert data['resume.request']['input'] == [*window,question]
+    assert data['foreign.request'] == data['resume.request']
+    assert data['foreign.wire']['error']['code'] == 'invalid_encrypted_content'
+    assert data['conflict.wire']['error']['code'] == 'item_identity_conflict'
+    changed = data['conflict.request']['input'][1]
+    assert changed.pop('input') == 'profile_revision'
+    changed['input'] = 'publication_revision'
+    assert data['conflict.request'] == data['resume.request']
+    for tag in ('create','resume'):
+        reply = data[tag+'.wire']
+        assert reply['status']=='completed' and reply['store'] is True and data[tag+'.request']['store'] is True
+        assert ''.join(p['text'] for m in reply['output'] if m['type']=='message'
+                       for p in m['content'] if p['type']=='output_text').strip() == '794'
+
+
 if __name__ == '__main__':
+    owned()
     clients(replies())
-    print('PASS 3 native reproductions, 47 host tests, 10 contracts, 8 HTTPS requests, '
+    print('PASS 3 native reproductions, 65 final host tests, 10 contracts, 8+5 HTTPS requests, '
           '16 SDK pairs and 1728 previous controls. Two 502 responses preserved.')

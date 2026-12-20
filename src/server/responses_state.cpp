@@ -488,10 +488,15 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
         Set(&*it, "error", std::move(parsed));
     }
   }
+  size_t compact_prefix = 0;
   for (size_t i = 0; i < items.array.size(); ++i) {
     auto valid = Shape(items.array[i], ResponsesItemShape::kInput,
                        "input[" + std::to_string(i) + ']', multi_agent);
     if (!valid.ok()) return valid;
+    if (items.array[i].GetString("type") == "compaction" &&
+        !ResponsesCompactionId(items.array[i].GetString("encrypted_content"))
+             .empty())
+      compact_prefix = i;
     if (items.array[i].GetString("type") == "compaction_trigger" &&
         i + 1 != items.array.size())
       return Error(400, "invalid_request",
@@ -635,6 +640,17 @@ ObjectReply ResponsesState::ResolveItems(const Json& input,
         if (!original.ok()) return original;
         if (!bound_call && !HasFileParts(item) && !HasFileParts(original.value))
           continue;
+        // A compact input omits the custom lifecycle, so CanonicalItem may
+        // have defaulted an interrupted call to completed. Recover only the
+        // owned field before the exact comparison. The marker and prefix
+        // still have to pass OpenResponsesCompaction before generation.
+        if (i < compact_prefix && (type == "custom_tool_call" ||
+                                   type == "custom_tool_call_output") &&
+            type == original.value.GetString("type")) {
+          const auto status = original.value.GetString("status");
+          if (status == "incomplete" || status == "in_progress")
+            Set(&item, "status", *original.value.Find("status"));
+        }
         auto same = CompareStoredItem(original.value, item);
         if (!same.ok()) return same;
         if (bound_call) {
