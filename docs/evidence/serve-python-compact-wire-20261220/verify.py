@@ -40,13 +40,13 @@ def check_mode(tag, old, new, example, mode):
             sent.append(['/v1/responses', CASES['digest'](body)])
         assert actual.pop(key) == [outcome, sent], (tag, mode, key)
     assert not (previous or illustration or actual or workload)
-    assert (len(new[mode]), valid, native, failures) == (301, 63, 5, 12)
+    assert (len(new[mode]), valid, native, failures) == (381, 73, 5, 12)
 
 
 def main():
     for name, sha in FILES['new'].items():
         assert hashlib.sha256((ROOT/'tools/serve_responses'/name).read_bytes()).hexdigest() == sha
-    assert set(FILES['new']) == set(FILES['old']) == {'compact_client.py','write_client.py','program_client.py'}
+    assert set(FILES['new']) == set(FILES['old']) == {'compact_client.py','write_client.py','program_client.py','stream_client.py'}
     assert [k for k in FILES['new'] if FILES['old'][k] != FILES['new'][k]] == ['compact_client.py']
     assert (HERE/'example.py').read_text() in (ROOT/'docs/SERVE_ACCESS.md').read_text()
     data = json.loads(gzip.decompress((HERE/'observations.json.gz').read_bytes()))
@@ -54,12 +54,19 @@ def main():
     for tag, runs in data.items():
         assert runs['old']['sdk'] == runs['new']['sdk'] == tag
         assert runs['old']['pydantic'] == runs['new']['pydantic']
-        assert 'Ran 18 tests' in runs['unit'] and runs['unit'].rstrip().endswith('OK')
-        assert runs['unit'].count(' ... ok\n') == 18
+        assert 'Ran 19 tests' in runs['unit'] and runs['unit'].rstrip().endswith('OK')
+        assert runs['unit'].count(' ... ok\n') == 19
+        review = runs['review']
+        assert {k: v['expected'] for k, v in review.items()} == {
+            row['key']: row['valid'] for row, *_ in CASES['cases'](tag) if '/review-' in row['key']}
+        assert len(review) == 80
+        assert sum(r['actual'] and not r['expected'] for r in review.values()) == 60
+        assert {k for k, r in review.items() if r['expected'] and not r['actual']} == {
+            'standard/review-local-alias', 'beta/review-local-alias'}
         for mode in ('sync','async'):
             check_mode(tag, runs['old'], runs['new'], runs['examples'], mode)
-    print('Compact Python: 96 false accepts corrected, 504 next inputs (40 Thor replays), '
-          '1904 stopped, 12 workload 401s, 112 guide checks, 4 x 18 unit tests.')
+    print('Compact Python: 96 false accepts corrected, 584 next inputs (40 Thor replays), '
+          '2464 stopped, 12 workload 401s, 112 guide checks, 4 x 19 unit tests.')
 
 
 if __name__ == '__main__':

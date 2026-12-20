@@ -19,11 +19,75 @@ def digest(value):
     return hashlib.sha256(encode(value)).hexdigest()
 
 
+def history_errors(first, last):
+    fn = dict(type='function_call', id='fn', call_id='call', status='completed',
+              name='read', arguments='{}')
+    approval = dict(type='mcp_approval_response', id='r', approve=False, approval_request_id='original')
+    invalid = [
+        ('args-partial', [dict(fn, arguments='{')]),
+        ('args-array', [dict(fn, arguments='[]')]),
+        ('args-duplicate', [dict(fn, arguments='{"x":1,"x":2}')]),
+        ('name', [dict(fn, name='')]),
+        ('namespace', [dict(fn, namespace='<bad>')]),
+        ('approval', [dict(approval, request_id='other')]),
+        ('bad-utf8-text', [dict(first, content=[dict(type='input_text', text='\ud800')])]),
+        ('bad-utf8-key', [dict(first, **{'\ud800': None})]),
+    ]
+    for name, media in (
+        ('no-image', dict(type='input_image', detail='auto')),
+        ('no-file', dict(type='input_file')),
+        ('two-images', dict(type='input_image', image_url='https://example.org/img', detail='auto', file_id='f')),
+        ('two-files', dict(type='input_file', file_id='f', file_data='QUJD')),
+        ('bad-data', dict(type='input_file', file_data='AB==')),
+    ):
+        invalid.append((name+'-message', [dict(first, content=[media])]))
+        for kind in ('function_call', 'custom_tool_call'):
+            call = fn if kind == 'function_call' else dict(
+                type=kind, id='custom', call_id='call', input='doc', name='read')
+            output = dict(type=kind+'_output', id='result', call_id='call', output=[media])
+            if kind == 'function_call':
+                output['status'] = 'completed'
+            invalid.append((name+'-'+kind, [first, call, output]))
+    score = dict(token='a', bytes=[97], logprob=-1.0, top_logprobs=[])
+    part = dict(type='output_text', text='a', annotations=[], logprobs=[score])
+    assistant = dict(type='message', role='assistant', id='a', status='completed', content=[part])
+    for name, bad in [('precision', dict(score, logprob=-9223372036854775808)),
+                      ('positive', dict(score, logprob=1)),
+                      ('byte', dict(score, bytes=[256])),
+                      ('top', dict(score, top_logprobs=[dict(token='a', bytes=[97], logprob=1)]))]:
+        invalid.append(('logprob-'+name, [dict(assistant, content=[dict(part, logprobs=[bad])])]))
+    citation = dict(type='file_citation', file_id='f', filename='facts.txt', index=2)
+    invalid.append(('citation', [dict(assistant, content=[dict(part, annotations=[citation])])]))
+    invalid.append(('async-null', [dict(fn, **{'async':None})]))
+    mcp = dict(type='mcp_call', id='m', name='read', server_label='project', arguments='{}',
+               status='failed', error='%')
+    invalid.append(('old-mcp', [mcp]))
+    invalid.append(('completed-mcp', [dict(mcp, status='completed', error='{}')]))
+    local = dict(type='local_shell_call', id='cmd', call_id='op', status='completed',
+                 action=dict(type='exec', command=['read'], env={}))
+    legacy = dict(type='local_shell_call_output', id='op', output='ok')
+    attachment = dict(type='function_call_output', id='res', call_id='call', status='completed',
+                      output=[dict(type='input_image', file_id='f', detail='auto')])
+    yield 'review-local-alias', True, [first, fn, local, legacy, attachment, last]
+    invalid.append(('local-null', [local, dict(legacy, call_id=None)]))
+    invalid.append(('local-unknown', [local, dict(legacy, id='other')]))
+    invalid.append(('local-wrong', [local, dict(legacy, call_id='missing')]))
+    invalid.append(('local-repeat', [local, legacy, dict(legacy, id='other', call_id='op')]))
+    yield 'review-score', True, [first, assistant, last]
+    for name, items in invalid:
+        yield 'review-'+name, False, [*items, last]
+    yield 'review-space', True, [first, dict(fn, namespace='a b'), last]
+    yield 'review-old-approval', True, [first, approval, last]
+    yield 'review-approval-ok', True, [first, dict(approval, request_id='original'), last]
+
+
 def variations(window):
     content = encode(window)
     usage = window['usage']
     first, *others, last = window['output']
     assert first['role'] == 'user'
+    for key, valid, items in history_errors(first, last):
+        yield key, valid, encode(dict(window, output=items)), 200, JSON
     prefix = [first, *others]
     yield 'partial', False, content, 206, JSON
     yield 'range', False, content, 200, {**JSON, 'content-range': 'bytes 1-2/2'}

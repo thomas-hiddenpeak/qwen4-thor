@@ -313,9 +313,10 @@ Responses生成也接受此字段，以保持计数与生成同源。
 ### 压缩后继续工具回合
 
 用同一客户身份把压缩窗口的 `output` 原样放回下一次 `input`。Python 请从同一提交取
-[压缩读取器](../tools/serve_responses/compact_client.py)、[程序工具类型](../tools/serve_responses/program_client.py)
-和[单次写入助手](../tools/serve_responses/write_client.py)，保留相对路径。rev794 主备包自带旧版，
-八文件 Chat 和 Responses 独立包不含这三个文件。以下示例用于已确认无需再执行工具的历史。
+[压缩读取器](../tools/serve_responses/compact_client.py)、[程序工具类型](../tools/serve_responses/program_client.py)、
+[单次写入助手](../tools/serve_responses/write_client.py)
+和[历史校验模块](../tools/serve_responses/stream_client.py)，保留相对路径。rev794 主备包自带旧版，
+八文件 Chat 和 Responses 独立包仅含其中的 `stream_client.py`。以下示例用于已确认无需再执行工具的历史。
 
 ```python
 from tools.serve_responses.compact_client import compact_window, compact_window_async
@@ -343,6 +344,7 @@ async def continue_from_compact_window_async(client, model, history, next_questi
 断线时保留原上下文并核实结果。原始请求和 SDK 客户端可以继续使用，示例不改变其重试策略。
 对已核验的旧存档仍可用 `CompactWindow.model_validate(data, strict=True)` 做类型检查。
 SDK 解码后的对象已丢失响应头和重复字段，不能据此单独决定续接。
+只有 `id` 的本地命令结果需能唯一对应原调用，回填时保留该写法，不补写 `call_id`。
 [工具历史检查](evidence/serve-compact-tools-20261220/README.md)还会检查并行调用、工具结果、程序调用方和工具发现的对应关系。
 [自定义工具历史](evidence/serve-compact-retained-20261220/README.md)需要同版新服务和读取器。
 原样回填 `window.to_dict()["output"]`，不要给自定义调用或结果手填 `status`。rev794 请跳过该回合压缩。

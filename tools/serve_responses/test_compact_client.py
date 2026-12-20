@@ -65,13 +65,27 @@ class CompactReader(unittest.TestCase):
         archived = self.window([stored])
         self.assertEqual(CompactWindow.model_validate(archived, strict=True).to_dict(), archived)
         _compact_prefix([pending, local, result, marker])
+        legacy = dict(type="local_shell_call_output", id="op", output="ok")
+        _compact_prefix([local, legacy, marker])
+        self.assertNotIn("call_id", legacy)
         for items in ([stored], [result], [local, result, dict(result, id="other")],
+                      [local, dict(legacy, call_id=None)], [local, dict(legacy, id="unknown")],
                       [local, dict(local, id="next", call_id="cmd")],
                       [local, dict(local, id="next", call_id="second"), dict(result, id="second")],
                       [local, dict(result, status="incomplete")],
                       [dict(pending, status="completed"), local, result]):
             with self.subTest(items=items), self.assertRaises(ValueError):
                 _compact_prefix([*items, marker])
+
+    def test_public_window_keeps_decimal_meaning_and_distinguishes_booleans(self):
+        from tools.serve_responses.compact_client import _same_values
+
+        self.assertTrue(_same_values({"value": [-1]}, {"value": [-1.0]}))
+        self.assertFalse(_same_values(1, True))
+        self.assertFalse(_same_values(True, 1))
+        for value in (-9223372036854775808, -1000000000000000128):
+            self.assertEqual(value, float(value))
+            self.assertFalse(_same_values({"n": [value]}, {"n": [float(value)]}))
 
     def test_saved_error_representations_preserve_their_wire_type(self):
         from pydantic import ValidationError

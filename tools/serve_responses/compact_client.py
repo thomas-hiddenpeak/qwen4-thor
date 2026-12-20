@@ -2,6 +2,7 @@
 from decimal import Decimal
 from functools import cache
 from importlib.util import module_from_spec, spec_from_file_location
+import json
 import math
 from pathlib import Path
 import re
@@ -243,7 +244,7 @@ if "local_shell_call_output" not in _window:
     class LocalShellOutput(BaseModel):
         type: Literal["local_shell_call_output"]
         id: str
-        call_id: str
+        call_id: str | None = None
         output: str
         status: Literal["in_progress", "completed", "incomplete"] | None = None
 
@@ -368,28 +369,33 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
         return items
 
 
-@cache
-def _compact_transport():
-    # Existing type-only installations need no HTTP helper. Load it before
-    # the first write, even when the three client files are used on their own.
-    if __package__:
-        from . import write_client
-        return write_client
-    spec = spec_from_file_location("_q4t_write_client", Path(__file__).with_name("write_client.py"))
+def _sibling(name):
+    spec = spec_from_file_location("_q4t_" + name, Path(__file__).with_name(name + ".py"))
     module = module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@cache
+def _compact_helpers():
+    # Keep type-only installations independent. Load both helpers before
+    # sending a write, also when using loose files outside the source tree.
+    if __package__:
+        from . import stream_client, write_client
+        return stream_client, write_client
+    return _sibling("stream_client"), _sibling("write_client")
 
 
 def _compact_request(client, request, beta):
     if type(beta) is not bool or not isinstance(request, dict):
         raise ValueError("Expected a compact request and boolean beta selector")
     path = "/responses/compact" + ("?beta=true" if beta else "")
-    return _compact_transport().single_write_client(client).post(
+    _, writer = _compact_helpers()
+    return writer.single_write_client(client).post(
         path, cast_to=object, body=request, options={"headers": {"X-Stainless-Raw-Response": "true"}})
 
 
-def _wire_numbers(value):
+def _wire_values(value):
     # The wire reader preserves exact fractions. A retained search argument
     # must survive the next SDK serialization without changing its decimal value.
     if isinstance(value, Decimal):
@@ -397,10 +403,27 @@ def _wire_numbers(value):
         if not math.isfinite(number) or Decimal(str(number)) != value:
             raise ValueError("Lossy compact response number")
         return number
+    if isinstance(value, str) and re.search(r"[\ud800-\udfff]", value):
+        raise ValueError("Invalid compact string")
     if isinstance(value, (dict, list)):
         for key in value if isinstance(value, dict) else range(len(value)):
-            value[key] = _wire_numbers(value[key])
+            if isinstance(key, str) and re.search(r"[\ud800-\udfff]", key):
+                raise ValueError("Invalid compact key")
+            value[key] = _wire_values(value[key])
     return value
+
+
+def _same_values(before, after):
+    # int == float can hold even if the decimal emitted by the SDK changes.
+    if type(before) in (int, float):
+        return type(after) in (int, float) and Decimal(str(before)) == Decimal(str(after))
+    if isinstance(before, dict):
+        return (isinstance(after, dict) and before.keys() == after.keys()
+                and all(_same_values(item, after[key]) for key, item in before.items()))
+    if isinstance(before, list):
+        return (isinstance(after, list) and len(before) == len(after)
+                and all(_same_values(x, y) for x, y in zip(before, after)))
+    return type(before) is type(after) and before == after
 
 
 def _compact_usage(usage):
@@ -425,9 +448,40 @@ def _compact_count(value):
     return type(value) is int and 0 <= value < 1 << 53
 
 
+def _compact_item(item, reader):
+    kind = item["type"]
+    view = item
+    if kind == "mcp_approval_response":
+        view = {"request_id": item.get("approval_request_id"), **item}
+    elif kind == "local_shell_call_output" and "call_id" not in item:
+        # The read schema includes a resolved target. Validate the original
+        # alias in _compact_prefix without materializing it in the window.
+        view = dict(item, call_id=item["id"])
+    elif kind == "mcp_call" and isinstance(item.get("error"), str):
+        if item.get("status") != "failed":
+            raise ValueError("Invalid compact MCP error")
+        reader._json_object(item["error"], None, "compact MCP error", exact=False)
+        view = dict(item, error=json.loads(item["error"]))
+    # The shared graph also checks token scores, bytes, and MCP approvals.
+    # Unlike stored read projections, compact windows retain unmasked media.
+    if not reader._write_reference(view, {"message.input_image.image_url"}):
+        raise ValueError("Invalid compact history item")
+    if kind == "function_call":
+        reader._json_object(item["arguments"], None, "compact function arguments", exact=False)
+    if kind in _functions and (not reader._tool_name(item["name"])
+                               or "namespace" in item and not reader._tool_name(item["namespace"])):
+        raise ValueError("Invalid compact operation name")
+    if kind == "message" and item["role"] == "assistant":
+        messages = reader._Messages(False)
+        for part in item["content"]:
+            for ref in part.get("annotations") or ():
+                messages._annotation(ref, None, len(part.get("text", "")))
+
+
 def _compact_prefix(items):
     if not isinstance(items, list) or not 1 <= len(items) <= 4096:
         raise ValueError("Invalid compact window size")
+    reader, _ = _compact_helpers()
     aliases, pending, used = {}, set(), set()
     for index, item in enumerate(items):
         if (not isinstance(item, dict) or not isinstance(item.get("type"), str)
@@ -435,6 +489,7 @@ def _compact_prefix(items):
                 or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", item["id"])):
             raise ValueError("Invalid compact item")
         kind, identifier = item["type"], item["id"]
+        _compact_item(item, reader)
         if (kind == "compaction") != (index == len(items) - 1):
             raise ValueError("Expected a single terminal compact marker")
         if kind == "compaction":
@@ -447,8 +502,6 @@ def _compact_prefix(items):
             if not item.get("content") or (phase is not None and (
                     item.get("role") != "assistant" or phase not in ("commentary", "final_answer"))):
                 raise ValueError("Invalid compact message")
-        elif kind in _custom and "status" in item:
-            raise ValueError("Expected public custom tool projection")
         # CompactWindow checks program owners, tool results and discovery.
         # Local shell targets can also be addressed by their original item ID.
         call = item.get("call_id")
@@ -464,6 +517,8 @@ def _compact_prefix(items):
             aliases[identifier] = aliases[call] = call
             pending.add(call)
         elif kind == "local_shell_call_output":
+            if "call_id" not in item:
+                call = aliases.get(identifier)
             if (item.get("status") not in (None, "completed") or not isinstance(call, str)
                     or call not in pending or aliases.get(identifier, call) != call):
                 raise ValueError("Invalid local shell result")
@@ -471,8 +526,9 @@ def _compact_prefix(items):
 
 
 def _compact_reply(response):
+    _, writer = _compact_helpers()
     try:
-        data = _wire_numbers(_compact_transport()._read_object(response))
+        data = _wire_values(writer._read_object(response))
     except RecursionError:
         raise ValueError("Invalid compact response depth") from None
     if (data.keys() - {"id", "object", "created_at", "output", "usage", "image"}
@@ -486,7 +542,7 @@ def _compact_reply(response):
     _compact_usage(data.get("usage"))
     _compact_prefix(data.get("output"))
     window = CompactWindow.model_validate(data, strict=True)
-    if window.to_dict() != data:
+    if not _same_values(data, window.to_dict()):
         raise ValueError("Compact window changed during decoding")
     return window
 
