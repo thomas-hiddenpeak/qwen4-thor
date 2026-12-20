@@ -9,14 +9,13 @@ ENDPOINTS = ['/v1/responses', '/v1/chat/completions', '/v1/embeddings',
 
 
 def definitions():
-    from tools.serve_chat_storage.build_contract import replay_only
+    from tools.serve_chat_storage.build_contract import metadata as chat_metadata, replay_only
     from tools.serve_responses.build_contract import obj, ref, nullable
     identity = dict(type='string', minLength=1, maxLength=128,
                     pattern='^[A-Za-z0-9_-]+$')
     timestamp = dict(type='integer', minimum=0)
-    metadata = nullable(dict(type='object', maxProperties=16,
-        propertyNames=dict(minLength=1, maxLength=64),
-        additionalProperties=dict(type='string', maxLength=512)))
+    # ParseBatchCreate delegates metadata validation to ValidateChatMetadata.
+    metadata = chat_metadata()
     create = obj(dict(input_file_id=identity, endpoint=dict(enum=ENDPOINTS),
         completion_window=dict(const='24h'), metadata=metadata, q4t_replay_only=replay_only(),
         output_expires_after=obj(dict(anchor=dict(const='created_at'),

@@ -18,6 +18,21 @@ def batch():
 
 
 class BatchAcceptanceTests(unittest.TestCase):
+    def test_metadata_matches_native_create_resource_and_list(self):
+        create = dict(input_file_id='file_test',endpoint='/v1/chat/completions',completion_window='24h')
+        for valid, values in (
+                (True, [None, {}, {'':''}, {'':'空键','tag':''}, {'🚀'*64:'语'*512},
+                        {str(i):'v' for i in range(16)}]),
+                (False, [{'键'*65:'v'}, {'key':'🚀'*513}, {str(i):'' for i in range(17)},
+                         {'':None}, {'k':True}, {'k':{}}, []])):
+            for value in values:
+                request = dict(create,metadata=value)
+                job = dict(batch(),metadata=value)
+                page = dict(object='list',data=[job],has_more=False)
+                for name,body in [('batch_create',request),('batch_resource',job),('batch_list',page)]:
+                    with self.subTest(name=name,valid=valid,value=value):
+                        self.assertEqual(not stage.errors(body,name),valid)
+
     def test_managed_recovery_waits_for_enabled_owners_after_usage_restore(self):
         ready = dict(state='ready', attempts=1)
         idle = dict(state='uninitialized', attempts=0)

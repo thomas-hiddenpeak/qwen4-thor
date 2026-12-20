@@ -105102,19 +105102,18 @@
               "metadata": {
                 "anyOf": [
                   {
+                    "type": "null"
+                  },
+                  {
                     "type": "object",
                     "maxProperties": 16,
                     "propertyNames": {
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "additionalProperties": {
                       "type": "string",
                       "maxLength": 512
                     }
-                  },
-                  {
-                    "type": "null"
                   }
                 ]
               },
@@ -105200,19 +105199,18 @@
               "metadata": {
                 "anyOf": [
                   {
+                    "type": "null"
+                  },
+                  {
                     "type": "object",
                     "maxProperties": 16,
                     "propertyNames": {
-                      "minLength": 1,
                       "maxLength": 64
                     },
                     "additionalProperties": {
                       "type": "string",
                       "maxLength": 512
                     }
-                  },
-                  {
-                    "type": "null"
                   }
                 ]
               },
