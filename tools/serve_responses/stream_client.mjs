@@ -4420,6 +4420,55 @@ function recoveryOptions(client, signal, responseId) {
   return options;
 }
 
+// A generated APIPromise exposes the original Fetch response before the
+// SDK decorates its parsed object. Keep that object and its request ID.
+async function checkedRecoveryReply(request, responseId, stream = false) {
+  // Custom adapters returning only objects retain field checks, but cannot
+  // supply transport evidence. Official SDKs expose asResponse().
+  if (typeof request?.asResponse !== 'function') return request;
+  const wire = await request.asResponse();
+  const invalid = new ResponseStreamProtocolError('Invalid recovery HTTP response', responseId);
+  const expected = stream ? 'text/event-stream' : 'application/json';
+  const h = wire.headers, media = h.get('content-type') ?? '';
+  const length = h.get('content-length'), transfer = h.get('transfer-encoding');
+  const codings = (h.get('content-encoding') ?? 'identity').toLowerCase().split(',').map(x => x.trim());
+  try {
+    if (wire.status !== 200 || h.has('content-range') || media.includes(',') ||
+        media.split(';')[0].trim().toLowerCase() !== expected ||
+        (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
+        (length !== null && (!/^[0-9]+$/.test(length) || !/[1-9]/.test(length) ||
+          codings.some(k => !['gzip','x-gzip','br','deflate','zstd','identity'].includes(k))))) throw invalid;
+    // Do not clone, buffer or consume any part of an event stream here.
+    if (stream) return request;
+    const bytes = await wire.clone().arrayBuffer();
+    if (length !== null && codings.every(k => k === 'identity') &&
+        length.replace(/^0+/, '') !== String(bytes.byteLength)) throw invalid;
+    // Every colon outside JSON strings contributes one property before
+    // decoding. Any fewer properties afterwards means duplicate names.
+    let fields = 0, quoted = false, source, data;
+    try {
+      source = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(bytes);
+      data = JSON.parse(source, (_, value) => {
+        if (value !== null && typeof value === 'object' && !Array.isArray(value))
+          fields += Object.keys(value).length;
+        return value;
+      });
+    } catch {
+      throw invalid;
+    }
+    for (let i = 0; i < source.length; ++i) {
+      if (quoted && source[i] === '\\') ++i;
+      else if (source[i] === '"') quoted = !quoted;
+      else if (!quoted && source[i] === ':') --fields;
+    }
+    if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
+  } catch (error) {
+    await wire.body?.cancel().catch(() => {});
+    throw error;
+  }
+  return request;
+}
+
 function responseAPI(client, path, responseId, beta = false) {
   if (typeof beta !== 'boolean') {
     throw new ResponseStreamProtocolError('Invalid stored response selectors', responseId);
@@ -4455,7 +4504,8 @@ export async function recoverStoredResponse(client, request, { key, capabilities
   const { api, query } = responseAPI(client, '/responses', responseId, beta);
   const options = { headers, ...recoveryOptions(client, signal, responseId) };
   if (query) options.query = query;
-  const reply = await api.create({ ...original, q4t_replay_only: true }, options);
+  const pending = api.create({ ...original, q4t_replay_only: true }, options);
+  const reply = await checkedRecoveryReply(pending, responseId, original.stream);
   const resource = original.stream
     ? await readResponseTerminal(recoveryEvents(reply, original, responseId), checks) : reply;
   recoveredResource(resource, original, responseId);
@@ -5433,10 +5483,10 @@ export async function recoverStoredWrite(client, target, request,
       return query ? base + '?' + query : base;
     };
   }
-  const reply = await lookup.post(path, {
+  const reply = await checkedRecoveryReply(lookup.post(path, {
     headers: { 'Idempotency-Key': key }, ...recoveryOptions(lookup, signal),
     body: { ...checks.original, q4t_replay_only: true },
-  });
+  }));
   return writeReceipt(reply, checks);
 }
 
@@ -5473,7 +5523,7 @@ function retrieval(client, request, params) {
 export async function retrieveStoredResponse(client, request, params = {}) {
   const { checks, api, query, options } = retrieval(client, request, params);
   const { responseId } = checks;
-  const reply = await api.retrieve(responseId, query, options);
+  const reply = await checkedRecoveryReply(api.retrieve(responseId, query, options), responseId);
   return readResponseResource(recoveredResource(reply, checks.request, responseId), checks);
 }
 
@@ -5490,7 +5540,7 @@ export async function resumeStoredResponse(client, request, params = {}) {
   }
   query.stream = true;
   if (cursor.sequence_number !== null) query.starting_after = cursor.sequence_number;
-  const events = await api.retrieve(responseId, query, options);
+  const events = await checkedRecoveryReply(api.retrieve(responseId, query, options), responseId, true);
   return readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor });
 }
 
@@ -5505,7 +5555,8 @@ export async function cancelBackgroundResponse(client, request, params = {}) {
   const { api, named, query } = responseAPI(client, `/responses/${responseId}/cancel`, responseId, params.beta);
   if (query) options.query = query;
   // The named beta resource takes header parameters before the SDK options.
-  const reply = await (named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options));
+  const pending = named ? api.cancel(responseId, {}, options) : api.cancel(responseId, options);
+  const reply = await checkedRecoveryReply(pending, responseId);
   return readResponseResource(recoveredResource(reply, original, responseId), checks);
 }
 

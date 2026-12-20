@@ -193,8 +193,9 @@ class ResponsesReleaseLookup:
     """
 
     def __init__(self, directory, api, *, tenant, model, record, sha256, beta=False):
-        # Require both single-send protection and phase checks on replay.
-        if not all(callable(getattr(responses, name, None)) for name in ("_response_api", "_message_phase")):
+        # Check the matching reader before starting any part of the lookup.
+        required = ("_response_api", "_message_phase", "_check_recovery_stream")
+        if not all(callable(getattr(responses, name, None)) for name in required):
             raise ValueError("use the Responses reader from the same source checkout")
         if type(beta) is not bool:
             raise ValueError("expected a boolean Responses beta selector")
@@ -385,6 +386,7 @@ class ResponsesReleaseLookup:
                     log.record(store.encode(_wire(event)))
 
         with reply as stream:
+            responses._check_recovery_stream(stream, cursor.response_id)
             resource = responses.read_response_terminal(checked(stream), cursor=cursor,
                                                         request=original)
         return _wire(responses._recovered(resource, original, cursor.response_id))

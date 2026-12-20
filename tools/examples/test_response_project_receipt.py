@@ -281,13 +281,20 @@ class RecordedResponses:
         self.responses = self
         self.requests = []
         self.interrupt = self.pending = self.cut = None
+        self.call_status = self.answer_status = 200
 
     def with_options(self, *, max_retries):
         assert max_retries == 0
 
         def request(endpoint, options, *args, **kwargs):
             assert options.follow_redirects is False
-            return endpoint(*args, **kwargs)
+            result = endpoint(*args, **kwargs)
+            if kwargs.get("stream"):
+                return result
+            assert options.headers["X-Stainless-Raw-Response"] == "true"
+            wire = SimpleNamespace(status_code=self.call_status, headers={"content-type": "application/json"},
+                                   content=json.dumps(result).encode())
+            return SimpleNamespace(http_response=wire, parse=lambda: result)
 
         client = SimpleNamespace(request=request, base_url=self.base_url,
                                  default_query=getattr(self, "default_query", {}))
@@ -318,7 +325,13 @@ class RecordedResponses:
             raise ConnectionResetError("lost reply")
         if not stream:
             return self.progress(target, self.pending) if self.pending else target
-        return nullcontext(iter(self.events()[:self.cut]))
+        class Events:
+            response = SimpleNamespace(status_code=self.answer_status, headers={"content-type": "text/event-stream"})
+
+            def __iter__(stream):
+                return iter(self.events()[:self.cut])
+
+        return nullcontext(Events())
 
     def retrieve(self, response_id):
         assert response_id in (self.call["id"], self.answer["id"])
@@ -365,6 +378,25 @@ class ResponsesRecoveryTests(unittest.TestCase):
 
     def resume(self):
         return self.job().resume(capabilities=self.caps)
+
+    def test_invalid_call_headers_do_not_authorize_a_project_read(self):
+        self.api.call_status = 206
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create"])
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "call-id").exists())
+
+    def test_invalid_answer_headers_do_not_advance_the_cursor(self):
+        self.api.answer_status = 202
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.job().start(capabilities=self.caps)
+        self.read.assert_called_once()
+        self.assertFalse((self.root / "answer-id").exists())
+        self.api.answer_status = 200
+        self.resume()
+        self.read.assert_called_once()
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-lookup"])
 
     def test_beta_intent_rejects_cross_entry_before_sending(self):
         for value in (None, 0, 1, "true", {}):

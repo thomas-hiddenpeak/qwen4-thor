@@ -49,6 +49,7 @@ for await (const page of iterFilePages(client, {purpose: 'user_data', limit: 100
 
 应用可按[原 ID 查询可见性或活动时间](SDK_METHOD_COMPATIBILITY.md#删除后查可见性与搜索后查活动)。
 404 不代表成功删除。活动时间也不能证明搜索已执行。使用新版单次写入助手以避免 Node 分页入口重发。
+Responses 使用[核对原始 HTTP 响应的读取器](evidence/serve-response-wire-20261220/README.md)，以免把分段或冲突的结果当作完整回答。
 
 ### 取消确认丢失后的任务查询
 

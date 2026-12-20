@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
+from inspect import isawaitable
 
 
 def _field(value, name):
@@ -5029,7 +5030,68 @@ def _recovered(resource, original, response_id):
     return resource
 
 
-def _recovery_client(client, response_id=None):
+def _recovery_headers(wire, rid, expected):
+    invalid = ResponseStreamProtocolError('Invalid recovery HTTP response', rid)
+    if wire is None or wire.status_code != 200:
+        raise invalid
+    h = wire.headers
+    media = h.get('content-type', '')
+    if ('content-range' in h or ',' in media
+            or media.partition(';')[0].strip().lower() != expected):
+        raise invalid
+    length = h.get('content-length')
+    transfer = h.get('transfer-encoding')
+    if transfer is not None and (length is not None or transfer.strip().lower() != 'chunked'):
+        raise invalid
+    if length is not None:
+        value = length.strip(' \t')
+        coding = [part.strip().lower() for part in h.get('content-encoding', 'identity').split(',')]
+        if (not re.fullmatch('[0-9]+', value)
+                or any(k not in ('gzip', 'x-gzip', 'br', 'deflate', 'zstd', 'identity') for k in coding)
+                or not value.lstrip('0')
+                or (expected == 'application/json' and all(k == 'identity' for k in coding)
+                    and value.lstrip('0') != str(len(wire.content)))):
+            raise invalid
+
+
+def _check_recovery_stream(events, rid):
+    # Custom event iterators may have no transport. Official SDK streams
+    # expose the response as soon as the context manager has been entered.
+    wire = getattr(events, 'response', None)
+    if wire is not None:
+        _recovery_headers(wire, rid, 'text/event-stream')
+
+
+def _checked_recovery_json(response, rid):
+    # Inspect the bytes before the SDK collapses repeated members. Parse
+    # through the SDK afterwards to retain resource types and request IDs.
+    invalid = ResponseStreamProtocolError('Invalid recovery JSON response', rid)
+    wire = getattr(response, 'http_response', None)
+    _recovery_headers(wire, rid, 'application/json')
+    data = wire.content
+
+    def unique(pairs):
+        result = dict(pairs)
+        if len(pairs) != len(result):
+            raise invalid
+        return result
+
+    def reject(_):
+        raise invalid
+
+    try:
+        if not isinstance(json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=reject), dict):
+            raise invalid
+    except (ValueError, RecursionError):
+        raise invalid from None
+    return response.parse()
+
+
+async def _await_recovery_json(request, rid):
+    return _checked_recovery_json(await request, rid)
+
+
+def _recovery_client(client, response_id=None, *, check_json=False):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
     lookup = client.with_options(max_retries=0)
@@ -5058,7 +5120,18 @@ def _recovery_client(client, response_id=None):
         if not hasattr(options, 'follow_redirects'):
             raise ResponseStreamProtocolError('Cannot disable SDK redirects', response_id)
         options.follow_redirects = False
-        return request(cast_to, options, *args, **kwargs)
+        if not check_json:
+            return request(cast_to, options, *args, **kwargs)
+        # LegacyAPIResponse is the public raw-response form for both the
+        # sync and async SDK. Apply this only to JSON requests, never SSE.
+        headers = getattr(options, 'headers', None)
+        values = dict(headers) if isinstance(headers, Mapping) else {}
+        values['X-Stainless-Raw-Response'] = 'true'
+        options.headers = values
+        result = request(cast_to, options, *args, **kwargs)
+        if isawaitable(result):
+            return _await_recovery_json(result, response_id)
+        return _checked_recovery_json(result, response_id)
 
     lookup.request = send_once
     return lookup
@@ -5067,7 +5140,7 @@ def _recovery_client(client, response_id=None):
 def _response_api(client, response_id, beta, options):
     if type(beta) is not bool:
         raise ResponseStreamProtocolError('Invalid stored response selectors', response_id)
-    lookup = _recovery_client(client, response_id)
+    lookup = _recovery_client(client, response_id, check_json=not options.get('stream'))
     if beta:
         named = getattr(getattr(lookup, 'beta', None), 'responses', None)
         if named is not None:
@@ -5087,6 +5160,7 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     reply = _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         with reply as events:
+            _check_recovery_stream(events, response_id)
             checked = (_recovery_event(event, original, response_id) for event in events)
             return _recovered(read_response_terminal(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
@@ -5101,6 +5175,7 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     reply = await _response_api(client, response_id, beta, options).create(**options)
     if original.get('stream'):
         async with reply as events:
+            _check_recovery_stream(events, response_id)
             checked = (_recovery_event(event, original, response_id) async for event in events)
             return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
@@ -6169,14 +6244,14 @@ def _write_receipt(reply, route, identifier, original, includes, saved=None):
 def recover_stored_write(client, target, request, *, key, capabilities, stored_tool_items=None):
     """Keep the exact /v1 target. Bind tool items to caller-retained rows locally."""
     options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
-    reply = _recovery_client(client).post(target[3:], **options)
+    reply = _recovery_client(client, check_json=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
 async def recover_stored_write_async(client, target, request, *, key, capabilities, stored_tool_items=None):
     """Async recovery with the same original /v1 target and no unmarked fallback."""
     options, checks = _write_lookup(target, request, key, capabilities, stored_tool_items)
-    reply = await _recovery_client(client).post(target[3:], **options)
+    reply = await _recovery_client(client, check_json=True).post(target[3:], **options)
     return _write_receipt(reply, *checks)
 
 
@@ -6251,6 +6326,7 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
                                    tool_history, mcp_approval_requests)
     reply = _response_api(client, rid, beta, options).retrieve(rid, **options)
     with reply as events:
+        _check_recovery_stream(events, rid)
         checked = (_recovery_event(event, checks['request'], rid) for event in events)
         return read_response_terminal(checked, **checks)
 
@@ -6262,6 +6338,7 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
                                    tool_history, mcp_approval_requests)
     reply = await _response_api(client, rid, beta, options).retrieve(rid, **options)
     async with reply as events:
+        _check_recovery_stream(events, rid)
         checked = (_recovery_event(event, checks['request'], rid) async for event in events)
         return await read_response_terminal_async(checked, **checks)
 
