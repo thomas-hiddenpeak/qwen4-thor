@@ -489,6 +489,116 @@ export async function createModeration(client, request, {expectedModel, signal} 
   return value;
 }
 
+function decisionPlan(body) {
+  const model = resultModel(body);
+  if (!model || !Array.isArray(body.questions) || !body.questions.length || body.questions.length > 400) {
+    throw new TypeError('Expected a model and Decision questions');
+  }
+  return Array.from(body.questions, q => {
+    if (!record(q) || !['predicate','choice','score'].includes(q.type) ||
+        (q.name !== undefined && typeof q.name !== 'string')) {
+      throw new TypeError('Invalid Decision question');
+    }
+    const plan = {type:q.type, name:q.name ?? null};
+    if (q.type === 'predicate') return plan;
+    const choices = q.type === 'choice';
+    const items = choices ? q.choices : q.levels;
+    if (!Array.isArray(items) || items.length < 2 || items.length > (choices ? 255 : 10)) {
+      throw new TypeError('Invalid Decision alternatives');
+    }
+    const options = Array.from(items, item => {
+      const value = choices ? item?.value : item?.label;
+      if (!record(item) || (typeof value !== 'string' && !(choices && typeof value === 'boolean'))) {
+        throw new TypeError('Invalid Decision alternative');
+      }
+      return value;
+    });
+    if (choices && new Set(options).size !== options.length) throw new TypeError('Duplicate Decision choice');
+    return {...plan, options};
+  });
+}
+
+const probability = x => Number.isFinite(x) && x >= 0 && x <= 1;
+
+function checkDecisionAnswer(answer, {type, name, options}) {
+  if (!record(answer) || answer.name !== name) throw new TypeError('Unexpected Decision answer name');
+  if (answer.type === 'refusal' && hasFields(answer, ['name','type'])) return;
+  if (answer.type !== type) throw new TypeError('Unexpected Decision answer type');
+  if (type === 'predicate') {
+    if (!hasFields(answer, ['type','name','probability']) || !probability(answer.probability)) {
+      throw new TypeError('Invalid Decision predicate');
+    }
+    return;
+  }
+  const rows = answer.probabilities;
+  if (!hasFields(answer, ['type','name','probabilities','confidence',type]) ||
+      !probability(answer.confidence) || !Array.isArray(rows) || rows.length !== options.length) {
+    throw new TypeError('Incomplete Decision distribution');
+  }
+  let mass = 0, best = 0, score = 0;
+  for (const [index, row] of rows.entries()) {
+    if (type === 'choice') {
+      if (!hasFields(row, ['value','probability']) || row.value !== options[index]) {
+        throw new TypeError('Decision choice order or type changed');
+      }
+    } else if (!hasFields(row, ['value','probability','label']) ||
+               row.value !== index || row.label !== options[index]) {
+      throw new TypeError('Decision level order or label changed');
+    }
+    if (!probability(row.probability)) throw new TypeError('Invalid Decision probability');
+    mass += row.probability;
+    score += index * row.probability;
+    best = Math.max(best, row.probability);
+  }
+  // The unconditioned confidence can be lower than the winning probability.
+  if (Math.abs(mass - 1) > 1e-9 || answer.confidence > best + 1e-8) {
+    throw new TypeError('Inconsistent Decision probabilities or confidence');
+  }
+  if (type === 'choice') {
+    // Use the first maximum in wire order, as in the project record check.
+    if (rows.find(row => row.probability === best).value !== answer.choice) {
+      throw new TypeError('Decision choice differs from the best candidate');
+    }
+  } else if (!Number.isFinite(answer.score) || answer.score < 0 || answer.score > options.length - 1 ||
+             Math.abs(score - answer.score) > 1e-8) {
+    throw new TypeError('Inconsistent Decision score');
+  }
+}
+
+const decisionIntegers = new Set(['input_tokens', 'cached_tokens', 'cache_write_tokens',
+  'output_tokens', 'reasoning_tokens', 'total_tokens', 'value']);
+
+function checkDecisionUsage(usage, size) {
+  const fields = ['input_tokens','input_tokens_details','output_tokens','output_tokens_details','total_tokens'];
+  if (!hasFields(usage, fields) || !hasFields(usage.input_tokens_details, ['cached_tokens','cache_write_tokens']) ||
+      !hasFields(usage.output_tokens_details, ['reasoning_tokens'])) {
+    throw new TypeError('Incomplete Decision usage');
+  }
+  const {input_tokens:input, output_tokens:output, total_tokens:total} = usage;
+  const {cached_tokens:read, cache_write_tokens:write} = usage.input_tokens_details;
+  if (![input,output,total,read,write].every(n => count(n, 2147483647)) ||
+      input < size || output !== size || total !== input + output || read + write > input ||
+      usage.output_tokens_details.reasoning_tokens !== 0) {
+    throw new TypeError('Inconsistent Decision usage');
+  }
+}
+
+/** Submit a direct Decisions request once. Preserve individual refusals in question order. */
+export async function createDecision(client, request, {signal} = {}) {
+  const body = structuredClone(request);
+  const questions = decisionPlan(body);
+  const wire = await singleWriteClient(client).post('/decisions', {body, signal}).asResponse();
+  const data = await parseObject(wire, decisionIntegers,
+    (value, source) => !Number.isInteger(value) || exactInteger(source));
+  if (!hasFields(data, ['model','answers','usage']) || data.model !== body.model ||
+      !Array.isArray(data.answers) || data.answers.length !== questions.length) {
+    throw new TypeError('Incomplete Decision result');
+  }
+  checkDecisionUsage(data.usage, questions.length);
+  data.answers.forEach((answer, i) => checkDecisionAnswer(answer, questions[i]));
+  return data;
+}
+
 async function readObject(client, path, headers, signal) {
   const wire = await singleRequestClient(client).get(path, {
     headers, signal, maxRetries: 0, fetchOptions: {redirect: 'error'},

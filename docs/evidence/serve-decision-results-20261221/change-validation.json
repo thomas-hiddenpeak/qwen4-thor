@@ -1,0 +1,38 @@
+{
+  "level": 1,
+  "scope": "Verify Decisions against ordered project questions, including typed choices, refusals, probabilities and usage. Six SDKs on in-memory transports with prior project records. No new model or service behavior.",
+  "inputs": {
+    "docs/SDK_METHOD_COMPATIBILITY.md": "d493f8e4619b0141b3f4d1cdfe7eb4a5863b1b45e9c782a0936f8a29fd8497d9",
+    "docs/SERVE_ACCESS.md": "bd62df86576edaf6f293b8fedb0b57a00c313b4daa231fb1f60e48da00eae525",
+    "docs/evidence/serve-batch-results-wire-20261221/helpers.json": "12eb823b8624f11347f088f453caed0e87c9c4cb87c1bd81854da164d054bc1f",
+    "docs/evidence/serve-conversation-pages-20261220/sdk.csv": "22d4a08273ee1c1985fd8fc54155bb606e0d1586eced7f2b63f5d27df926a26c",
+    "docs/evidence/serve-decisions-http-20261123/result.json": "89457c663bd0345d32f1d2bd51ba564b3712adbc61335bec0a362c31e5f40732",
+    "docs/evidence/serve-live-responses-http-20261123/result.json": "df52bf0e2e52e931bbcf391d431798edaa1b5e8df98bae9667e5c9d3b1ce8fd7",
+    "docs/evidence/serve-project-review-sdk-20261130/issued-six-sdk-wire.json": "04eeedf79752e6b43bc330fdab938af0f39f70f81153655a967ac8fcbd73010a",
+    "include/q4t/server/actual_usage.h": "8eb8a2ca44a418184b1d6248e9859cd9962b127a23305fa19544771d1be6a61b",
+    "src/server/chat_decisions.cpp": "0cc2556941c71dbcd5453e11f4390c0e7080ff33546d0e3c3b3226f1f7cce8b0",
+    "src/server/decision_plan.cpp": "78d84e70f3af471d6a251ea72f99fb62669b883090edf41e7665e7d2aca81439",
+    "src/server/decision_scoring.cpp": "a7e1d7e7d9be481625f30b162ed988a40bc0dd37f0433f08df7817f2a8b877b3",
+    "tools/ci/serve_handoff.py": "a4b79e7b4c51809fc60f5538382bc61bb91587edf47f7735c39e0cac84eee6b3",
+    "tools/serve_audit/project_review_business.py": "e09566c65ce9fd387783159d64e99cc3983761c921a2f386257ee8e93c9a4812",
+    "tools/serve_live/decisions_acceptance.py": "edfd0a7073d9fec7d0bb47bc3557f015eb8fdb2d77ddc9a1bc975c26267ef9c4",
+    "tools/serve_live/decisions_sdk.mjs": "f27a8151c3b646d74ff4503eb860a282574ff6a2c98d2bb4611b65ef82ed8873",
+    "tools/serve_responses/test_write_client.mjs": "42cc88d93cdf17c1010727916f1b4202dad6a07b8a30ab484837395318089e83",
+    "tools/serve_responses/test_write_client.py": "8eff55704282d565bef06f7f6e03d1d4d178f0fc786187b57a2caa53d967d7aa",
+    "tools/serve_responses/write_client.d.mts": "7d81b935267908e7af31a53ba80b87a72682666bee726b9b9db7c07e6e482bdc",
+    "tools/serve_responses/write_client.mjs": "557add1c054d2dfc8d4f3ff5391cf7a794a60939fe326ab19d2aa6ce4fa19a22",
+    "tools/serve_responses/write_client.py": "c3cef1d539124e0034b3954bfe2763d07eac091c0c1c23ff8de45fb7e69d4c7a"
+  },
+  "artifacts": {
+    "docs/evidence/serve-decision-results-20261221/README.md": "f5c675fa3fda0a4fd7f2be6c2fafeadd01b8f78f1b810ffc918775cf93cc55fd",
+    "docs/evidence/serve-decision-results-20261221/cases.py": "6a0a4ba0782f621d46a5e756f6e6d7fcf7d47687b491670d951ad04f44674477",
+    "docs/evidence/serve-decision-results-20261221/first-review.json": "908ac1972aca44ad13c16dcf875c25769dc9d6fe7dd20a68dcfa1100de9e0e22",
+    "docs/evidence/serve-decision-results-20261221/helpers.json": "86ff8853623ec4849bd7a7919ea1df217bbae4df291d7e2e8b2aae934410394f",
+    "docs/evidence/serve-decision-results-20261221/observed.json.gz": "5c113032dd3f2a0cd6a2c0c1d1b6375b8a273f86721cee34c50d4d3b2e0f0236",
+    "docs/evidence/serve-decision-results-20261221/probe.mjs": "db580dd5550a507e1c94f7ca4aeb4bf73bfcf32afac5e20f03d0ddd9ada59d52",
+    "docs/evidence/serve-decision-results-20261221/probe.py": "0bdc03430bc8def2c20165c81b331ffda9f800b28393b9907a374a48f991c8c8",
+    "docs/evidence/serve-decision-results-20261221/types.mts": "a60606a27ffc120f790342ebcc1970893025cc0b1af388ccd7a5018b6938e417",
+    "docs/evidence/serve-decision-results-20261221/verify.py": "597a922cb01024b0db3840ace02c4441dec04f434d39c20c4952d812bc60f623"
+  },
+  "verify": "docs/evidence/serve-decision-results-20261221/verify.py"
+}

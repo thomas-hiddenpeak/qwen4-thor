@@ -605,6 +605,128 @@ async def create_moderation_async(client, request: dict, *, expected_model: Opti
     return _moderation_reply(await _result_request(client, '/moderations', request), plan)
 
 
+def _decision_plan(request):
+    model = _result_model(request, None)
+    questions = request.get('questions')
+    if not model or not isinstance(questions, list) or not 1 <= len(questions) <= 400:
+        raise ValueError('Expected a model and Decision questions')
+    plan = []
+    for question in questions:
+        if (not isinstance(question, dict) or question.get('type') not in ('predicate', 'choice', 'score')
+                or 'name' in question and not isinstance(question['name'], str)):
+            raise ValueError('Invalid Decision question')
+        kind, options = question['type'], []
+        if kind != 'predicate':
+            choices = kind == 'choice'
+            items = question.get('choices' if choices else 'levels')
+            if not isinstance(items, list) or not 2 <= len(items) <= (255 if choices else 10):
+                raise ValueError('Invalid Decision alternatives')
+            for item in items:
+                value = item.get('value' if choices else 'label') if isinstance(item, dict) else None
+                if not isinstance(value, str) and not (choices and type(value) is bool):
+                    raise ValueError('Invalid Decision alternative')
+                options.append(value)
+            if choices and len(set(options)) != len(options):
+                raise ValueError('Duplicate Decision choice')
+        plan.append((kind, question.get('name'), options))
+    return model, plan
+
+
+def _decision_number(value, maximum=1):
+    if type(value) not in (int, Decimal) or not 0 <= value <= maximum:
+        raise ValueError('Invalid Decision number')
+    number = float(value)
+    if number.is_integer() and value != number:
+        raise ValueError('Rounded Decision number')
+    return number
+
+
+def _decision_answer(answer, question):
+    kind, name, options = question
+    if not isinstance(answer, dict) or 'name' not in answer or answer['name'] != name:
+        raise ValueError('Unexpected Decision answer name')
+    fields = {'name', 'type'}
+    if answer.get('type') == 'refusal' and answer.keys() == fields:
+        return
+    if answer.get('type') != kind:
+        raise ValueError('Unexpected Decision answer type')
+    if kind == 'predicate':
+        if answer.keys() != fields | {'probability'}:
+            raise ValueError('Invalid Decision predicate')
+        answer['probability'] = _decision_number(answer['probability'])
+        return
+    rows = answer.get('probabilities')
+    if (answer.keys() != fields | {'confidence', 'probabilities', kind}
+            or not isinstance(rows, list) or len(rows) != len(options)):
+        raise ValueError('Incomplete Decision distribution')
+    weights = []
+    for i, (item, option) in enumerate(zip(rows, options)):
+        if not isinstance(item, dict):
+            raise ValueError('Invalid Decision probability')
+        if kind == 'choice':
+            if (item.keys() != {'value', 'probability'} or type(item['value']) is not type(option)
+                    or item['value'] != option):
+                raise ValueError('Decision choice order or type changed')
+        elif (item.keys() != {'value', 'label', 'probability'} or type(item['value']) is not int
+              or item['value'] != i or item['label'] != option):
+            raise ValueError('Decision level order or label changed')
+        item['probability'] = _decision_number(item['probability'])
+        weights.append(item['probability'])
+    if not math.isclose(math.fsum(weights), 1):
+        raise ValueError('Invalid Decision probability mass')
+    # Confidence uses the full vocabulary, not just the supplied alternatives.
+    answer['confidence'] = _decision_number(answer['confidence'])
+    if answer['confidence'] > max(weights) + 1e-8:
+        raise ValueError('Inconsistent Decision confidence')
+    if kind == 'choice':
+        selected = answer['choice']
+        # The project record check selects the first maximum in wire order.
+        best = options[weights.index(max(weights))]
+        if type(selected) is not type(best) or selected != best:
+            raise ValueError('Decision choice differs from the best candidate')
+    else:
+        answer['score'] = _decision_number(answer['score'], len(options) - 1)
+        if not math.isclose(answer['score'], math.fsum(i*p for i, p in enumerate(weights)), abs_tol=1e-8):
+            raise ValueError('Inconsistent Decision score')
+
+
+def _decision_reply(result, plan):
+    model, questions = plan
+    data = _read_object(result)
+    usage = data.get('usage')
+    if (data.keys() != {'model', 'answers', 'usage'} or data['model'] != model
+            or not isinstance(data['answers'], list) or len(data['answers']) != len(questions)
+            or not isinstance(usage, dict)
+            or usage.keys() != {'input_tokens', 'input_tokens_details', 'output_tokens',
+                               'output_tokens_details', 'total_tokens'}):
+        raise ValueError('Incomplete Decision result')
+    incoming, outgoing = usage['input_tokens_details'], usage['output_tokens_details']
+    if (not isinstance(incoming, dict) or incoming.keys() != {'cached_tokens', 'cache_write_tokens'}
+            or not isinstance(outgoing, dict) or outgoing.keys() != {'reasoning_tokens'}
+            or not all(_batch_count(n, 2147483647) for n in (
+                usage['input_tokens'], usage['output_tokens'], usage['total_tokens'],
+                *incoming.values(), *outgoing.values()))
+            or usage['input_tokens'] < len(questions) or usage['output_tokens'] != len(questions)
+            or sum(incoming.values()) > usage['input_tokens'] or outgoing['reasoning_tokens'] != 0
+            or usage['total_tokens'] != usage['input_tokens'] + usage['output_tokens']):
+        raise ValueError('Inconsistent Decision usage')
+    for answer, question in zip(data['answers'], questions):
+        _decision_answer(answer, question)
+    return data
+
+
+def create_decision(client, request: dict) -> dict:
+    """Check a direct q4t Decisions reply in question order. Preserve individual refusals."""
+    plan = _decision_plan(request)
+    return _decision_reply(_result_request(client, '/decisions', request), plan)
+
+
+async def create_decision_async(client, request: dict) -> dict:
+    """Asynchronous counterpart for AsyncOpenAI."""
+    plan = _decision_plan(request)
+    return _decision_reply(await _result_request(client, '/decisions', request), plan)
+
+
 def _input_tokens_request(client, request, beta):
     if not isinstance(request, dict) or type(beta) is not bool:
         raise ValueError('Expected an input token request and boolean beta selector')

@@ -45,6 +45,37 @@ export declare function createModeration(
   }[];
 }>;
 
+type DecisionValue = string | boolean;
+type DecisionQuestion = {name?: string; instructions: string | unknown[]} & (
+  | {type: 'predicate'}
+  | {type: 'choice'; choices: {value: DecisionValue; description?: string}[]}
+  | {type: 'score'; levels: {label: string; description?: string}[]}
+);
+export type DecisionAnswer = {name: string | null} & (
+  | {type: 'refusal'}
+  | {type: 'predicate'; probability: number}
+  | {type: 'choice'; choice: DecisionValue; confidence: number;
+     probabilities: {value: DecisionValue; probability: number}[]}
+  | {type: 'score'; score: number; confidence: number;
+     probabilities: {value: number; label: string; probability: number}[]}
+);
+
+/** Check the entire result, preserving refusals and typed choice values. */
+export declare function createDecision<T extends {
+  model: string; input: string | unknown[]; questions: DecisionQuestion[];
+}>(
+  client: {withOptions(...args: never[]): unknown},
+  request: T,
+  options?: {signal?: AbortSignal},
+): Promise<{
+  model: string; answers: DecisionAnswer[];
+  usage: {
+    input_tokens: number; output_tokens: number; total_tokens: number;
+    input_tokens_details: {cached_tokens: number; cache_write_tokens: number};
+    output_tokens_details: {reasoning_tokens: number};
+  };
+}>;
+
 /** The Batch view from the server at lookup time, including any partial files. */
 export interface RecoveredBatch {
   id: string;
