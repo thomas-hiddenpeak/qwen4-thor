@@ -13,8 +13,11 @@ import tempfile
 import unittest
 
 CHAT_JS_TEST = 'tools/examples/js/test_chat_client.mjs'
-EVAL_JS_TESTS = ('tools/serve_responses/test_eval_pages.mjs',
-                 'tools/serve_responses/test_eval_required_fields.mjs')
+# These standalone scripts assert at module scope and print a JSON result.
+EVAL_JS_TESTS = {
+    'tools/serve_responses/test_eval_pages.mjs': 'verified_pages',
+    'tools/serve_responses/test_eval_required_fields.mjs': 'required_fields',
+}
 
 
 @contextmanager
@@ -147,6 +150,34 @@ def python_reader_sdk():
         yield install_test_env(tmp, 'openai==' + READER_SDK, 'pydantic==2.14.3')
 
 
+def run_node(path):
+    # `node --test` counts loading an empty file as one passing test. Run
+    # this one module directly and keep the reporter separate from stdout.
+    build = Path.cwd() / 'build'
+    build.mkdir(exist_ok=True)
+    with node_environment(path) as env, tempfile.TemporaryDirectory(dir=build, prefix='tap-') as tmp:
+        report = Path(tmp) / 'results.tap'
+        # Realtime journal tests require an absolute, private artifact root.
+        env = dict(os.environ if env is None else env)
+        env.setdefault('Q4T_TEST_OUTPUT_DIR', tmp)
+        run = subprocess.run(['node', '--test-reporter=tap', '--test-reporter-destination=' + str(report),
+                              path], capture_output=True, text=True, env=env)
+        sys.stdout.write(run.stdout)
+        sys.stderr.write(run.stderr)
+        tap = report.read_text() if report.is_file() else ''
+        sys.stdout.write(tap)
+        if run.returncode:
+            raise SystemExit(run.returncode)
+        if counter := EVAL_JS_TESTS.get(path.as_posix()):
+            result = json.loads(run.stdout)
+            count = result.get(counter) if isinstance(result, dict) else None
+            if type(count) is not int or count <= 0:
+                raise SystemExit(f'Expected a positive {counter} count from {path}')
+        elif not (re.search(r'^# pass [1-9][0-9]*$', tap, re.M)
+                  and re.search(r'^# fail 0$', tap, re.M)):
+            raise SystemExit(f'No passing Node test result for {path}')
+
+
 if __name__ == '__main__':
     path = Path(sys.argv[1])
     if schema_suite(path) and not schema_versions_match():
@@ -172,12 +203,6 @@ if __name__ == '__main__':
         if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
             raise SystemExit(1)
     elif path.suffix == '.mjs':
-        with node_environment(path) as env:
-            run = subprocess.run(['node', '--test', '--test-reporter=tap', path],
-                                 capture_output=True, text=True, env=env)
-        sys.stdout.write(run.stdout)
-        sys.stderr.write(run.stderr)
-        if run.returncode or not re.search(r'^# pass [1-9][0-9]*$', run.stdout, re.M):
-            raise SystemExit(run.returncode or 1)
+        run_node(path)
     else:
         raise SystemExit('Expected a Python or Node test')

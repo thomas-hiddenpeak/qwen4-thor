@@ -43,8 +43,8 @@ PROJECT_QUERY_INPUTS = {
     'tools/examples/js/project_profile.mjs', 'tools/serve_protocol/fixture_transport.mjs',
     'docs/evidence/serve-preflight-20261103/execution-final/business/candidate-mtp/capabilities.json',
 }
-# The three offline applications consume the Python readers independently of
-# the SDK bridge. Keep normal sibling tests and any device evidence obligations.
+# Offline applications use the readers independently of the SDK bridge.
+# Keep normal sibling tests and any device evidence obligations.
 PROJECT_CHAT_INPUTS = {'tools/examples/chat_client.py', 'tools/examples/deadline_http.py'}
 # Both suites import fixtures from test_chat_client, which loads the demo
 # and DeadlineTests even when running only a journal or project query.
@@ -52,17 +52,28 @@ PROJECT_JOURNAL_INPUTS = PROJECT_CHAT_INPUTS | {
     'tools/examples/agent_tools_demo.py', 'tools/examples/test_deadline_http.py',
     'tools/examples/test_chat_client.py', 'tools/examples/tool_recovery.py',
 }
+# The Node lookup uses the Python store and the recorded Responses fixture.
+# Only the Python suite also replays the Chat recording.
+PROJECT_RECEIPT_INPUTS = PROJECT_CHAT_INPUTS | {
+    'tools/examples/response_project_receipt.py', 'tools/examples/project_records.py',
+    'tools/serve_responses/stream_client.py',
+    'tools/project_tasks/store.py', 'tools/project_tasks/errors.py',
+    'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz',
+    'docs/evidence/serve-storage-guard-release-20261216/issued.json',
+}
+PROJECT_JS_RECEIPT = 'tools/examples/js/test_response_project_receipt.mjs'
 PROJECT_APP_INPUTS = {
     'tools/examples/test_tool_recovery.py': PROJECT_JOURNAL_INPUTS,
     'tools/examples/test_project_query.py': PROJECT_JOURNAL_INPUTS | {
         'tools/examples/project_records.py',
     },
-    'tools/examples/test_response_project_receipt.py': PROJECT_CHAT_INPUTS | {
-        'tools/serve_responses/stream_client.py', 'tools/examples/project_records.py',
-        'tools/project_tasks/store.py', 'tools/project_tasks/errors.py',
+    'tools/examples/test_response_project_receipt.py': PROJECT_RECEIPT_INPUTS | {
         'docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz',
-        'docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz',
-        'docs/evidence/serve-storage-guard-release-20261216/issued.json',
+    },
+    PROJECT_JS_RECEIPT: PROJECT_RECEIPT_INPUTS | {
+        'tools/examples/test_response_project_receipt.py',
+        'tools/examples/js/response_project_store.py',
+        'tools/serve_responses/stream_client.mjs', 'tools/serve_protocol/sdk.mjs',
     },
 }
 MCP_HISTORY_TEST = 'tools/serve_recovery/test_profile_mcp.py'
