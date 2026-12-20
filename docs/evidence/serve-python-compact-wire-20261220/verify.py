@@ -40,7 +40,7 @@ def check_mode(tag, old, new, example, mode):
             sent.append(['/v1/responses', CASES['digest'](body)])
         assert actual.pop(key) == [outcome, sent], (tag, mode, key)
     assert not (previous or illustration or actual or workload)
-    assert (len(new[mode]), valid, native, failures) == (421, 89, 5, 12)
+    assert (len(new[mode]), valid, native, failures) == (459, 113, 5, 12)
 
 
 def main():
@@ -69,10 +69,21 @@ def main():
         assert len(projection) == 40
         assert sum(r['actual'] and not r['expected'] for r in projection.values()) == 8
         assert sum(r['expected'] and not r['actual'] for r in projection.values()) == 10
+        web = runs['oldweb']
+        assert {k: v['expected'] for k, v in web.items()} == {
+            row['key']: row['valid'] for row, *_ in CASES['cases'](tag) if '/web-' in row['key']}
+        missing = []
+        if tag in ('python-2.8.1', 'python-2.33.0'):
+            missing += ['incomplete', 'search', 'queries']
+        if tag == 'python-2.8.1':
+            missing += ['open', 'null', 'find']
+        assert len(web) == 38
+        assert {k for k,r in web.items() if r['actual'] != r['expected']} == {
+            route+'/web-'+name for route in ('standard', 'beta') for name in missing}
         for mode in ('sync','async'):
             check_mode(tag, runs['old'], runs['new'], runs['examples'], mode)
-    print('Compact Python: 96 false accepts corrected, 712 next inputs (40 Thor replays), '
-          '2656 stopped, 12 workload 401s, 112 guide checks, 4 x 20 unit tests.')
+    print('Compact Python: 96 false accepts corrected, 904 next inputs (40 Thor replays), '
+          '2768 stopped, 12 workload 401s, 112 guide checks, 4 x 20 unit tests.')
 
 
 if __name__ == '__main__':

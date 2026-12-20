@@ -106,7 +106,17 @@ class CompactReader(unittest.TestCase):
                      dict(web, results=None), dict(web, results=[image])):
             self.assertEqual(read([item, seal]).to_dict()["output"][0], item)
         self.assertEqual(read([dict(web, results=[image]), seal]).output[0].results[0].image_width, 65)
+        from tools.serve_responses.compact_client import CompactWindow
+        find = dict(type="find_in_page", url="https://example.org/a", pattern="text")
+        legacy = dict(web, action=dict(find, type="find"))
+        archive = self.window([legacy])
+        self.assertEqual(CompactWindow.model_validate(archive, strict=True).to_dict(), archive)
+        for action in (find, dict(type="open_page"), dict(type="open_page", url=None),
+                       dict(type="search", queries=["x"])):
+            item = dict(web, status="incomplete", action=action)
+            self.assertEqual(read([item, seal]).to_dict()["output"][0], item)
         for items in ([dict(seal, created_by="test")], [dict(web, action=None), seal],
+                      [legacy, seal], [dict(web, action=dict(type="search", query=None)), seal],
                       [dict(web, results=[dict(image, image_width="65")]), seal],
                       [dict(type="reasoning", id="r", summary=[], encrypted_content="other"), seal]):
             with self.subTest(items=items), self.assertRaises(ValueError):

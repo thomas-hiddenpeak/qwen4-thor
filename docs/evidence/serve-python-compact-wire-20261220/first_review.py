@@ -1,4 +1,4 @@
-"""Exercise the additional first-review controls on the original PR source."""
+"""Exercise each review's added controls on its observed PR source."""
 import json
 from pathlib import Path
 import runpy
@@ -12,8 +12,9 @@ import compact_client as api
 
 fixtures = runpy.run_path(str(Path(__file__).with_name('cases.py')))
 out = {}
+prefix = {'input': '/input-', 'web': '/web-'}.get(next(iter(sys.argv[2:]), ''), '/review-')
 for row, content, status, headers in fixtures['cases']('python-'+openai.__version__):
-    if ('/input-' if 'input' in sys.argv[2:] else '/review-') not in row['key']:
+    if prefix not in row['key']:
         continue
     wire = SimpleNamespace(content=content, status_code=status, headers=headers)
     try:

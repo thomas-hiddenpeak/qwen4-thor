@@ -52,6 +52,41 @@ class RetainedWebImage(BaseModel):
     thumbnail_height: int | None = None
 
 
+class _WebSource(BaseModel):
+    type: Literal["url"]
+    url: str
+
+
+class _WebSearch(BaseModel):
+    type: Literal["search"]
+    query: str | None = None
+    queries: list[str] | None = None
+    sources: list[_WebSource] | None = None
+
+
+class _OpenPage(BaseModel):
+    type: Literal["open_page"]
+    url: str | None = None
+
+
+class _FindInPage(BaseModel):
+    # Old archives can contain "find". New windows also pass through the
+    # native input projection, which accepts only "find_in_page".
+    type: Literal["find_in_page", "find"]
+    pattern: str
+    url: str
+
+
+class RetainedWebSearch(BaseModel):
+    """Preserve the service's action variants across SDK generations."""
+
+    id: str
+    type: Literal["web_search_call"]
+    status: Literal["in_progress", "searching", "completed", "failed", "incomplete"]
+    action: Annotated[_WebSearch | _OpenPage | _FindInPage, Field(discriminator="type")] | None = None
+    results: list[RetainedWebImage] | None = None
+
+
 class RetainedImage(responses.ResponseInputImage):
     # Older SDKs lack the original-detail option already used by the server.
     detail: Literal["low", "high", "auto", "original"]
@@ -206,11 +241,7 @@ _RetainedOutput = Annotated[Union[tuple(_retained_items.values())], Field(discri
 # Standalone compaction returns an input window. A retained media result
 # keeps its entire call span. Do not add these input types to SSE events.
 _window = _retained_items.copy()
-_web = _window["web_search_call"]
-_window["web_search_call"] = create_model(
-    "RetainedWebSearch", __base__=_web,
-    action=(_web.model_fields["action"].annotation | None, None),
-    results=(list[RetainedWebImage] | None, None))
+_window["web_search_call"] = RetainedWebSearch
 _functions = {"function_call", "custom_tool_call"}
 _results = {"function_call_output", "custom_tool_call_output"}
 _custom = {"custom_tool_call", "custom_tool_call_output"}

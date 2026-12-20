@@ -23,10 +23,10 @@
 
 | 新入口结果 | 每种模式 | 共 8 种模式 |
 |---|---:|---:|
-| 核对下一轮的实际发送正文 | 89 | 712 |
-| 原文或窗口拒绝 | 322 | 2,576 |
+| 核对下一轮的实际发送正文 | 113 | 904 |
+| 原文或窗口拒绝 | 336 | 2,688 |
 | SDK 返回跳转或 HTTP 错误 | 10 | 80 |
-| 合计 | 421 | 3,368 |
+| 合计 | 459 | 3,672 |
 
 每种模式复用 [#975 的对照](../serve-node-compact-tools-20261220/README.md)。公开自定义工具正例按服务回包省略内部状态，
 另外保留旧存档和异常反例。五组 #976 原始窗口、追加内容及后续回包直接复用，共 40 次续接。
@@ -50,17 +50,23 @@
 图片来源、可选尺寸和动作按照原生形状核对。已包含在最终传输对照中。
 独立会话读取器及应用 schema 的同步见 [#981](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/981)。
 
+[第三轮](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/980#pullrequestreview-6428069093)
+对提交 `56d21d788` 每版增加 38 组标准和 beta 网页历史。2.8.1 误拒 12 组，2.33.0 误拒 6 组，
+两版 3.x 全部匹配。独立声明保留窗口的五种状态与三种动作，单测保留旧 `find` 存档，
+公开入口只接受 `find_in_page`。以上新增传输对照计入总表。
+
 ## 复核
 
 在仓库根目录执行 `python3 -IB docs/evidence/serve-python-compact-wire-20261220/verify.py`，
 按[输入与变体](cases.py)重算[观测](observations.json.gz)中的请求摘要、路由及次数，并检查示例和四文件身份。
 重采集时将新旧配套文件分别放入开发目录，以对应 SDK 环境的 Python 运行下列命令。
-`old` 和 `new` 表示两个客户端目录，`python` 表示相应解释器。把两次评审的目录分别设为 `first` 和 `second`。
+`old` 和 `new` 表示两个客户端目录，`python` 表示相应解释器。三轮受审目录分别设为 `first`、`second` 和 `third`。
 
 ```bash
 d=docs/evidence/serve-python-compact-wire-20261220
 "$python" -IB "$d/first_review.py" "$first"
 "$python" -IB "$d/first_review.py" "$second" input
+"$python" -IB "$d/first_review.py" "$third" web
 "$python" -IB "$d/probe.py" "$old" old
 "$python" -IB "$d/probe.py" "$new" new
 "$python" -IB "$d/examples.py"

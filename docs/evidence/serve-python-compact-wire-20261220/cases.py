@@ -119,6 +119,30 @@ def input_projection(first, last):
         yield 'input-web-'+name, valid, [first, pending, item, last]
 
 
+def web_actions(first, last):
+    web = dict(type='web_search_call', id='ws', status='completed')
+    url = 'https://example.org/a'
+    source = dict(type='url', url=url)
+    for state in ('completed', 'in_progress', 'searching', 'failed', 'incomplete', 'cancelled'):
+        yield 'web-'+state, state != 'cancelled', [first, dict(web, status=state), last]
+    for name, action, valid in [
+        ('search', dict(type='search'), True),
+        ('queries', dict(type='search', queries=['abc']), True),
+        ('sources', dict(type='search', query='abc', sources=[source]), True),
+        ('open', dict(type='open_page'), True),
+        ('null', dict(type='open_page', url=None), True),
+        ('url', dict(type='open_page', url=url), True),
+        ('find', dict(type='find_in_page', url=url, pattern='abc'), True),
+        ('old', dict(type='find', url=url, pattern='abc'), False),
+        ('no-pattern', dict(type='find_in_page', url=url), False),
+        ('no-url', dict(type='search', sources=[dict(type='url')]), False),
+        ('bad-query', dict(type='search', query=None), False),
+        ('bad-queries', dict(type='search', queries=[True]), False),
+        ('bad-type', dict(type='open_page', url=1), False),
+    ]:
+        yield 'web-'+name, valid, [first, dict(web, action=action), last]
+
+
 def variations(window):
     content = encode(window)
     usage = window['usage']
@@ -127,6 +151,8 @@ def variations(window):
     for key, valid, items in history_errors(first, last):
         yield key, valid, encode(dict(window, output=items)), 200, JSON
     for key, valid, items in input_projection(first, last):
+        yield key, valid, encode(dict(window, output=items)), 200, JSON
+    for key, valid, items in web_actions(first, last):
         yield key, valid, encode(dict(window, output=items)), 200, JSON
     prefix = [first, *others]
     yield 'partial', False, content, 206, JSON

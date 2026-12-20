@@ -1172,7 +1172,7 @@ rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有
 `compact_client.py`、`program_client.py`、`write_client.py` 和 `stream_client.py`。标准及 beta 新请求用
 `compact_window` 或 `compact_window_async`。两者均在解码前检查 HTTP 状态、响应头、编码及 JSON 原文。
 [新入口回放](evidence/serve-python-compact-wire-20261220/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 上
-核对 712 次续接、2,656 次异常停止和另 12 次工作负载身份 401。使用旧存档时仍可用
+核对 904 次续接、2,768 次异常停止和另 12 次工作负载身份 401。使用旧存档时仍可用
 `CompactWindow.model_validate(data, strict=True)` 检查类型，须另核原文和末尾标记。
 [四版同步与异步对照](evidence/serve-compact-tools-20261220/README.md)核对了 1,728 组工具历史及实际发送的续接正文，
 覆盖标准和 beta 压缩、带图函数结果、自定义工具文件、程序及搜索。使用 rev794 时需要单独取源码。
