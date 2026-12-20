@@ -1,0 +1,13 @@
+{
+  "base": "458bafe8157f4cb442b7230b7f831a9b5d4a80f8",
+  "old": {
+    "compact_client.py": "307175c28c458ea6b5c5e7d7c090e2e35f38474e5417e91904c3d1c79567623c",
+    "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779"
+  },
+  "new": {
+    "compact_client.py": "de96e193486e3764411e6d95be6b7e0b9bf39a62e51a753d3b4dec6a4dcaae28",
+    "program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779"
+  }
+}

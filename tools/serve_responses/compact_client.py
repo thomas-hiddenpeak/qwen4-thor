@@ -1,6 +1,10 @@
 """Typed compaction windows and compatible Responses stream events for the OpenAI Python SDK."""
+from decimal import Decimal
+from functools import cache
 from importlib.util import module_from_spec, spec_from_file_location
+import math
 from pathlib import Path
+import re
 from typing import Annotated, Literal, Union, get_args
 
 from openai import BaseModel
@@ -235,6 +239,17 @@ if "mcp_approval_response" not in _window:
 
     _window["mcp_approval_response"] = ApprovalDecision
 
+if "local_shell_call_output" not in _window:
+    class LocalShellOutput(BaseModel):
+        type: Literal["local_shell_call_output"]
+        id: str
+        call_id: str
+        output: str
+        status: Literal["in_progress", "completed", "incomplete"] | None = None
+
+    _window["local_shell_call_output"] = LocalShellOutput
+
+
 _WindowItem = Annotated[Union[tuple(_window.values())], Field(discriminator="type")]
 
 
@@ -351,6 +366,139 @@ class CompactWindow(getattr(responses, "CompactedResponse", BaseModel)):
                 if kind in _results and parent is None:
                     _check_selector(item, call)
         return items
+
+
+@cache
+def _compact_transport():
+    # Existing type-only installations need no HTTP helper. Load it before
+    # the first write, even when the three client files are used on their own.
+    if __package__:
+        from . import write_client
+        return write_client
+    spec = spec_from_file_location("_q4t_write_client", Path(__file__).with_name("write_client.py"))
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _compact_request(client, request, beta):
+    if type(beta) is not bool or not isinstance(request, dict):
+        raise ValueError("Expected a compact request and boolean beta selector")
+    path = "/responses/compact" + ("?beta=true" if beta else "")
+    return _compact_transport().single_write_client(client).post(
+        path, cast_to=object, body=request, options={"headers": {"X-Stainless-Raw-Response": "true"}})
+
+
+def _wire_numbers(value):
+    # The wire reader preserves exact fractions. A retained search argument
+    # must survive the next SDK serialization without changing its decimal value.
+    if isinstance(value, Decimal):
+        number = float(value)
+        if not math.isfinite(number) or Decimal(str(number)) != value:
+            raise ValueError("Lossy compact response number")
+        return number
+    if isinstance(value, (dict, list)):
+        for key in value if isinstance(value, dict) else range(len(value)):
+            value[key] = _wire_numbers(value[key])
+    return value
+
+
+def _compact_usage(usage):
+    if not isinstance(usage, dict):
+        raise ValueError("Missing compact usage")
+    inputs = usage.get("input_tokens")
+    outputs = usage.get("output_tokens")
+    total = usage.get("total_tokens")
+    source = usage.get("input_tokens_details")
+    generated = usage.get("output_tokens_details")
+    if not isinstance(source, dict) or not isinstance(generated, dict):
+        raise ValueError("Missing compact usage details")
+    cached = source.get("cached_tokens")
+    written = source.get("cache_write_tokens", 0)
+    reasoning = generated.get("reasoning_tokens")
+    if (not all(_compact_count(n) for n in (inputs, outputs, total, cached, written, reasoning))
+            or inputs + outputs != total or cached + written > inputs or reasoning > outputs):
+        raise ValueError("Inconsistent compact usage")
+
+
+def _compact_count(value):
+    return type(value) is int and 0 <= value < 1 << 53
+
+
+def _compact_prefix(items):
+    if not isinstance(items, list) or not 1 <= len(items) <= 4096:
+        raise ValueError("Invalid compact window size")
+    aliases, pending, used = {}, set(), set()
+    for index, item in enumerate(items):
+        if (not isinstance(item, dict) or not isinstance(item.get("type"), str)
+                or not isinstance(item.get("id"), str)
+                or not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", item["id"])):
+            raise ValueError("Invalid compact item")
+        kind, identifier = item["type"], item["id"]
+        if (kind == "compaction") != (index == len(items) - 1):
+            raise ValueError("Expected a single terminal compact marker")
+        if kind == "compaction":
+            prefix = f"q4tc1:{identifier}:q4t1:"
+            marker = item.get("encrypted_content")
+            if not isinstance(marker, str) or not marker.startswith(prefix) or len(marker) == len(prefix):
+                raise ValueError("Invalid compact marker")
+        elif kind == "message":
+            phase = item.get("phase")
+            if not item.get("content") or (phase is not None and (
+                    item.get("role") != "assistant" or phase not in ("commentary", "final_answer"))):
+                raise ValueError("Invalid compact message")
+        elif kind in _custom and "status" in item:
+            raise ValueError("Expected public custom tool projection")
+        # CompactWindow checks program owners, tool results and discovery.
+        # Local shell targets can also be addressed by their original item ID.
+        call = item.get("call_id")
+        if (kind in _invocations or kind == "local_shell_call" or
+                (kind == "tool_search_call" and item.get("execution") == "client"
+                 and item.get("status") == "completed")):
+            if not isinstance(call, str) or not 1 <= len(call.encode()) <= 256 or call in used:
+                raise ValueError("Invalid compact call ID")
+            used.add(call)
+        if kind == "local_shell_call":
+            if item.get("status") != "completed" or identifier in aliases or call in aliases:
+                raise ValueError("Invalid local shell call")
+            aliases[identifier] = aliases[call] = call
+            pending.add(call)
+        elif kind == "local_shell_call_output":
+            if (item.get("status") not in (None, "completed") or not isinstance(call, str)
+                    or call not in pending or aliases.get(identifier, call) != call):
+                raise ValueError("Invalid local shell result")
+            pending.remove(call)
+
+
+def _compact_reply(response):
+    try:
+        data = _wire_numbers(_compact_transport()._read_object(response))
+    except RecursionError:
+        raise ValueError("Invalid compact response depth") from None
+    if (data.keys() - {"id", "object", "created_at", "output", "usage", "image"}
+            or not isinstance(data.get("id"), str)
+            or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", data["id"])
+            or not _compact_count(data.get("created_at"))):
+        raise ValueError("Invalid compact response")
+    if "image" in data and data["image"] not in (
+            {"context_compression": "enabled"}, {"context_compression": "disabled"}):
+        raise ValueError("Invalid compact image policy")
+    _compact_usage(data.get("usage"))
+    _compact_prefix(data.get("output"))
+    window = CompactWindow.model_validate(data, strict=True)
+    if window.to_dict() != data:
+        raise ValueError("Compact window changed during decoding")
+    return window
+
+
+def compact_window(client, request: dict, *, beta: bool = False) -> CompactWindow:
+    """Submit one compact request and check its raw reply. Never submit a continuation."""
+    return _compact_reply(_compact_request(client, request, beta))
+
+
+async def compact_window_async(client, request: dict, *, beta: bool = False) -> CompactWindow:
+    """Asynchronous counterpart of compact_window for AsyncOpenAI."""
+    return _compact_reply(await _compact_request(client, request, beta))
 
 
 _arguments_done = responses.ResponseFunctionCallArgumentsDoneEvent

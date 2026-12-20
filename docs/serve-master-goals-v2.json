@@ -38138,6 +38138,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "compact_wire_python": {
+          "level": 1,
+          "evidence": "evidence/serve-python-compact-wire-20261220/README.md",
+          "receipt": "evidence/serve-python-compact-wire-20261220/change-validation.json",
+          "reader": "evidence/serve-python-compact-wire-20261220/files.json",
+          "sdk_versions": 4,
+          "sdk_modes": 8,
+          "source_cases": 2408,
+          "prior_false_acceptances": 96,
+          "verified_next_inputs": 504,
+          "rejected_before_continuation": 1904,
+          "workload_identity_401": 12,
+          "guide_examples": 112,
+          "native_window_replays": 40,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "compact_tools_node": {
           "level": 1,
           "evidence": "evidence/serve-node-compact-tools-20261220/README.md",

@@ -1169,7 +1169,11 @@ Python 3.55.1 在 rev326 对应的引擎和原生 TLS 入口创建、改名并�
 rev634 的六版 SDK 已从 multipart 上传同一份中文语音。每版各有一次翻译成功与一次未知模型 404。原始回执包含表单字段、录音摘要、响应正文和服务端请求 ID。五种格式由六版分工覆盖，具体版本与格式见回执。 [实机回执](evidence/serve-audio-translation-20261124/issued-six-sdk-20261130.json)
 
 [压缩后继续工具回合](SERVE_ACCESS.md#压缩后继续工具回合)时，Python 请从同一提交取
-`compact_client.py` 与 `program_client.py`，在 SDK 解码后显式用 `CompactWindow.model_validate(data, strict=True)`。
+`compact_client.py`、`program_client.py` 和 `write_client.py`。标准及 beta 新请求用
+`compact_window` 或 `compact_window_async`。两者均在解码前检查 HTTP 状态、响应头、编码及 JSON 原文。
+[新入口回放](evidence/serve-python-compact-wire-20261220/README.md)在 Python 2.8.1、2.33.0、3.42.1、3.55.1 上
+核对 504 次续接、1,904 次异常停止和另 12 次工作负载身份 401。使用旧存档时仍可用
+`CompactWindow.model_validate(data, strict=True)` 检查类型，须另核原文和末尾标记。
 [四版同步与异步对照](evidence/serve-compact-tools-20261220/README.md)核对了 1,728 组工具历史及实际发送的续接正文，
 覆盖标准和 beta 压缩、带图函数结果、自定义工具文件、程序及搜索。使用 rev794 时需要单独取源码。
 自定义工具回合改取 [#976 的服务和配套 Python 模块](evidence/serve-compact-retained-20261220/README.md)。

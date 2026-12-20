@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "L1 Python Responses standard and beta compact checks before continuation. Four SDK versions, sync and async via memory transports. No GPU, network service, state or deployment change.",
+  "inputs": {
+    "docs/evidence/serve-sdk-routes-20261126/compact-six-sdk-wire-20261130.json": "21a3da7e98450313368dc1e1afff50a7b84e0a86b4c9e5f099bc7fe8a13e16d2",
+    "src/server/responses_compaction.cpp": "abed219b89647c07f1e8cf20c94afd95fbbdbcf6df39488d7bae73c33e185fc6",
+    "src/server/responses_input.cpp": "05c4ad15662372a8f5c5c1518ac174464f5962e31f33eb60b01d3f872617d8ba",
+    "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
+    "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
+    "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
+    "tests/server_responses_compaction_test.cpp": "d7a74f70cd8edc466b1b9ef230a868b677a1e833e5439ad4149caac580a5b2e9",
+    "tests/server_responses_state_test.cpp": "31226cfaa1947133bf989f57a231035dd75e928d915c129745dcca7bdfc40d3d",
+    "tools/ci/client_handoff.py": "c53ea045803a97f0a0161d8c8d89da30d4b938117d36dfc9a2632ffee757b1d8",
+    "tools/serve_responses/compact_client.py": "de96e193486e3764411e6d95be6b7e0b9bf39a62e51a753d3b4dec6a4dcaae28",
+    "tools/serve_responses/compact_window_sdk.py": "f605957a4f1c95d6a52b0aeadf869c3abe584ac5bcae9ed88431a31cb24bea6a",
+    "tools/serve_responses/program_client.py": "4fa3c300ef5a6c9949fa48e24606506e901e3e656149d9b4c2facda9915f6944",
+    "tools/serve_responses/test_compact_client.py": "e931f50a3b31971dfe7c21897e2fb8b8866317f7b467e51960675ff524bf8608",
+    "tools/serve_responses/test_compact_window_sdk.py": "c8ba41db16d922aaa66a455c0b3d6358348083bf520197dfd6919ea6a7b8f2cf",
+    "tools/serve_responses/test_program_client.py": "16078db28e088405f006289e6b303f2effa84c911553c92c05780c84adccb76b",
+    "tools/serve_responses/write_client.py": "f446baf4ace3c827402cb68f3d7fee5b419e6c57a5aa48d54fc415cbc72b6779",
+    "tools/serve_service/package.py": "136089dd71321197d0a1bbf3e6f8f343ff79673ab8aaba252dc12f7f6abdf968",
+    "docs/SERVE_ACCESS.md": "26e3f9a2d338bcaafc3fecd4c03e9cc789d1b2d21c23974f164afa1030a22244",
+    "docs/evidence/serve-node-compact-tools-20261220/cases.py": "a1eb505017178e526af668f91083ebc53c3edea2152317746fa6aea0fa8b723a",
+    "docs/evidence/serve-compact-tools-20261220/cases.py": "aff89f60fa1a7c71ee5d19c6b122a51e846616090f9adc6849222cdcaab75411",
+    "include/q4t/server/local_shell_history.h": "89915117a34c35dd4290c2f8f004c2e779f4205ea6d50a0ad7b0528f24965762",
+    "docs/evidence/serve-compact-retained-20261220/https.json.gz": "ebb03a13c0d54c6faeb82fefdf632efd7d2806360229f7a6f7688e5f0e59849b",
+    "docs/evidence/serve-compact-retained-20261220/owned-https.json.gz": "fec056655498890f6321f9a1a33d9e9c0bd1739e7664d9498b9494e3c23e2b34",
+    "docs/evidence/serve-compact-retained-20261220/parent-https.json.gz": "2d235dbf3a60e8d6e56f34cada4e3b598ec11a148cc1673cf650cd60d721fc26"
+  },
+  "artifacts": {
+    "docs/evidence/serve-python-compact-wire-20261220/README.md": "72ba31daa685be928ae7dfc40e769c58a56c5c2de4b6671e37365bfc1be3a13d",
+    "docs/evidence/serve-python-compact-wire-20261220/cases.py": "007bcf3f8db6d23d694dd3fefd3676fce57e1c71b9c61f3110eb52c686cdab3f",
+    "docs/evidence/serve-python-compact-wire-20261220/example.py": "dc5ad0abb4aba2cbbc4e0d463f60cafb776605b2e21e5f02cffc57fde4aa017d",
+    "docs/evidence/serve-python-compact-wire-20261220/examples.py": "8bae6537c32440a3653d6f70592a81f0b9f7068388d434cbcde2745bbc5ff8ec",
+    "docs/evidence/serve-python-compact-wire-20261220/files.json": "e34b5b79b2d6bfa1ac6b9cf8f87106d80a8769173f04f92737a5c75c81d4d2f3",
+    "docs/evidence/serve-python-compact-wire-20261220/observations.json.gz": "b64ee85a24b0933700b6a2f03d8349f767f95298c487d99bd71df50fcbb22614",
+    "docs/evidence/serve-python-compact-wire-20261220/probe.py": "b6cf2f59121d079712b80233f9c2283a4576c99c05a895cbb7bf95567fb7aa1b",
+    "docs/evidence/serve-python-compact-wire-20261220/verify.py": "b355a72d8e7c8743001c7162abacedff36c38135d6af900b925d0bc121c9966d"
+  },
+  "verify": "docs/evidence/serve-python-compact-wire-20261220/verify.py"
+}
