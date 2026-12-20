@@ -233,13 +233,20 @@ def answer_request(directory, *, scope, resource):
         return saved["answer"], saved["source"], True
 
 
+_RESPONSES_FORMAT = "responses-release-v4"
+_CHAT_FORMAT = "chat-release-v4"
+_RESPONSES_HISTORY = ("responses-release-v3", _RESPONSES_FORMAT)
+_CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
+
+
 def _commit_read(root, intent, binding):
     _save(root / "claim", binding)
     source = _read_revision(intent)
     saved = dict(binding=binding, answer=_answer(intent, binding, source), source=source)
-    if intent["version"] in ("responses-release-v2", "responses-release-v3"):
-        _AnswerEvents(root, saved["answer"]).create()
-    if intent["version"] == "responses-release-v3":
+    version = intent["version"]
+    if version in ("responses-release-v2", *_RESPONSES_HISTORY):
+        _AnswerEvents(root, saved["answer"], version).create()
+    if version in _RESPONSES_HISTORY:
         _AnswerHistory(root, saved["answer"]).create()
     _save(root / "result", saved)
     return saved
@@ -311,17 +318,19 @@ class ResponsesReleaseLookup:
                 self.api.api_key, getattr(self.api, "organization", None),
                 getattr(self.api, "project", None)]
 
-    def _expected(self, job, version="responses-release-v3"):
+    def _expected(self, job, version=_RESPONSES_FORMAT):
         binding = self._identity()
+        if version == _RESPONSES_FORMAT:
+            binding.append(version)
         # Preserve the exact scope and layout of existing default operations.
         # Include the selector in the beta binding as well as the intent, so
         # dropping the field cannot turn the record into a default operation.
         if self._beta:
-            if version != "responses-release-v3":
+            if version not in _RESPONSES_HISTORY:
                 raise _invalid("legacy Responses operations use the default endpoint")
             binding.append("beta=true")
         if self._structured:
-            if version != "responses-release-v3":
+            if version not in _RESPONSES_HISTORY:
                 raise _invalid("legacy Responses operations use plain text")
             binding.append("answer=json_schema")
         intent = _response_intent(store.digest(binding), **self.options, job=job)
@@ -412,7 +421,7 @@ class ResponsesReleaseLookup:
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
             version = intent.get("version")
-            if version not in ("responses-release-v1", "responses-release-v2", "responses-release-v3"):
+            if version not in ("responses-release-v1", "responses-release-v2", *_RESPONSES_HISTORY):
                 raise _invalid("unexpected Responses operation")
             job = intent["call"]["body"]["metadata"]["job"]
             if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
@@ -441,7 +450,9 @@ class ResponsesReleaseLookup:
                         pin = _load(root / "answer-id")
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
                             raise _invalid("unrelated Responses answer ID")
-                    if version == "responses-release-v3" or "history" in receipt:
+                    if version == _RESPONSES_FORMAT:
+                        _AnswerEvents(root, saved["answer"], version).check()
+                    if version in _RESPONSES_HISTORY or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"])
                         history.restore()
                         if history.rid != rid or history.digest.hex() != receipt.get("history"):
@@ -458,9 +469,9 @@ class ResponsesReleaseLookup:
                 binding = _binding(intent, first)
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
-            log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"])
+            log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"], version)
             history = _AnswerHistory(root, saved["answer"])
-            if version != "responses-release-v3" and not history.exists():
+            if version not in _RESPONSES_HISTORY and not history.exists():
                 # No evidence for terminal-only fields prior to upgrading.
                 history.create()
             history.restore()
@@ -614,14 +625,19 @@ async def _finish_local(work):
 class _EventLog:
     """A private, bounded chain of complete frames for one operation."""
 
-    def __init__(self, path, operation):
+    def __init__(self, path, operation, *, pin_tail=False):
         self.path = path
         self.head = bytes.fromhex(store.digest(operation))
         self.digest = self.head
         self.size = len(self.head)
+        self.pin_tail = pin_tail
 
     def create(self):
         store.write_new(self.path, self.head)
+
+    def check(self):
+        for _ in self.frames():
+            pass
 
     def frames(self, *, for_append=False):
         if not os.path.lexists(self.path):
@@ -630,19 +646,26 @@ class _EventLog:
         if before.st_size > store.MAX_WIRE_BYTES:
             raise UnresolvedRead("oversized stream event record")
         raw = self.path.read_bytes()
-        if not raw.startswith(self.head):
+        if len(raw) < 32 or (not self.pin_tail and not raw.startswith(self.head)):
             raise UnresolvedRead("unrelated stream event record")
+        # In v4 the first 32 bytes track the *last* complete frame. The
+        # trusted starting digest is derived from the operation, as before.
+        # Check the entire bounded chain before exposing even its first frame.
         offset, digest = len(self.head), self.head
+        frames = []
         while offset < len(raw):
             size = int.from_bytes(raw[offset:offset + 4], "big")
             check = raw[offset + 4:offset + 36]
             frame = raw[offset + 36:offset + 36 + size]
             if not size or len(frame) != size or hashlib.sha256(digest + frame).digest() != check:
                 raise UnresolvedRead("damaged stream event record")
-            yield frame
+            frames.append(frame)
             offset, digest = offset + 36 + size, check
+        if self.pin_tail and raw[:32] != digest:
+            raise UnresolvedRead("stream event tail does not match its record")
         if for_append:
             self.size, self.digest = offset, digest
+        yield from frames
 
     def record(self, frame):
         if self.size + len(frame) + 36 > store.MAX_WIRE_BYTES:
@@ -658,11 +681,20 @@ class _EventLog:
 
     def _append(self, record):
         before = store.private(self.path)
-        fd = os.open(self.path, os.O_APPEND | os.O_WRONLY | os.O_NOFOLLOW)
+        flags = os.O_RDWR if self.pin_tail else os.O_APPEND | os.O_WRONLY
+        fd = os.open(self.path, flags | os.O_NOFOLLOW)
         try:
             current = os.fstat(fd)
-            if (not os.path.samestat(before, current) or current.st_size != self.size or
-                    os.write(fd, record) != len(record)):
+            if not os.path.samestat(before, current) or current.st_size != self.size:
+                raise UnresolvedRead("stream event record changed")
+            if self.pin_tail:
+                # The intent lock covers both writes. A tear between them
+                # leaves a mismatched tail, never a valid shorter replay.
+                if (os.pread(fd, 32, 0) != self.digest or
+                        os.pwrite(fd, record, self.size) != len(record) or
+                        os.pwrite(fd, record[4:36], 0) != 32):
+                    raise UnresolvedRead("incomplete stream event commit")
+            elif os.write(fd, record) != len(record):
                 raise UnresolvedRead("incomplete stream event write")
             os.fsync(fd)
         finally:
@@ -734,8 +766,8 @@ class _AnswerHistory(_EventLog):
 class _AnswerEvents(_EventLog):
     """Persist verified nonterminal Responses events before the next read."""
 
-    def __init__(self, root, operation):
-        super().__init__(root / "answer-events", operation)
+    def __init__(self, root, operation, version):
+        super().__init__(root / "answer-events", operation, pin_tail=version == _RESPONSES_FORMAT)
 
     def read(self):
         for i, frame in enumerate(self.frames()):
@@ -751,7 +783,7 @@ class _ChatEvents(_EventLog):
     """Keep the strongest verified prefix, including across interrupted replays."""
 
     def __init__(self, root, intent):
-        super().__init__(root / "received", intent)
+        super().__init__(root / "received", intent, pin_tail=intent.get("version") == _CHAT_FORMAT)
         self.pending = bytearray()
         self.previous = None
 
@@ -799,6 +831,8 @@ class _ChatEvents(_EventLog):
             # A crash before rename leaves the previous file authoritative.
             store.private(pending)
             pending.unlink()
+        if self.pin_tail:
+            self.replacement[:32] = record[4:36]
         store.write_new(pending, self.replacement)
         os.replace(pending, self.path)
         store.sync(self.path.parent)
@@ -961,18 +995,20 @@ class ChatReleaseLookup:
         self.tool = _release_tool(model, record, sha256)
         self.model = model
 
-    def _scope(self, api=None):
+    def _scope(self, api=None, *, version=_CHAT_FORMAT):
         # An API key rotation requires explicit reconciliation. Persist only
         # the digest, never the authorization value.
         if api is None:
             api = self.api
         binding = [str(self.root), api.base, self.tenant, api.api_key, self.model, self.source]
+        if version == _CHAT_FORMAT:
+            binding.append(version)
         if self._structured:
             binding.append("answer=json_schema")
         return store.digest(binding)
 
     def _check_identity(self, intent):
-        if intent["scope"] != self._scope():
+        if intent["scope"] != self._scope(version=intent["version"]):
             raise _invalid("Chat lookup identity changed")
 
     def _request(self, intent, *, create, **options):
@@ -980,7 +1016,7 @@ class ChatReleaseLookup:
         # rotation during the request must not redirect the next request or
         # allow a different caller to claim a result.
         client = copy(self.api)
-        if intent["scope"] != self._scope(client):
+        if intent["scope"] != self._scope(client, version=intent["version"]):
             raise _invalid("Chat lookup identity changed")
         send = client.create_stored_completion if create else client.recover_stored_completion
         answer = send(**options)
@@ -1009,7 +1045,7 @@ class ChatReleaseLookup:
 
     def start(self, *, capabilities):
         job = secrets.token_hex(16)
-        intent = dict(version="chat-release-v3", scope=self._scope(), **self.source,
+        intent = dict(version=_CHAT_FORMAT, scope=self._scope(), **self.source,
                       call=dict(body=self._first(), key=job + "-call"), answer_key=job + "-answer")
         if self._structured:
             self._check_format(capabilities)
@@ -1046,9 +1082,9 @@ class ChatReleaseLookup:
         with store.lock(root / "intent"):
             intent = _load(root / "intent")
             version = intent.get("version")
-            if (version not in ("chat-release-v1", "chat-release-v2", "chat-release-v3")
-                    or intent["scope"] != self._scope()
-                    or (self._structured and (version != "chat-release-v3" or
+            if (version not in ("chat-release-v1", "chat-release-v2", *_CHAT_HISTORY)
+                    or intent["scope"] != self._scope(version=version)
+                    or (self._structured and (version not in _CHAT_HISTORY or
                                               intent.get("answer_format") != "json_schema"))
                     or (not self._structured and "answer_format" in intent)
                     or intent["record"] != self.source["record"] or intent["sha256"] != self.source["sha256"]
@@ -1058,6 +1094,8 @@ class ChatReleaseLookup:
                 raise _invalid("unrelated Chat operation")
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
+                if version == _CHAT_FORMAT:
+                    _ChatEvents(root, intent).check()
                 binding = _load(claim)
                 if binding["intent"] != store.digest(intent):
                     raise _invalid("unrelated Chat tool claim")
@@ -1079,14 +1117,14 @@ class ChatReleaseLookup:
                     if (receipt["result"] != store.digest(saved) or rid == binding["completion_id"]
                             or store.digest(proof) != store.digest(expected)):
                         raise _invalid("unrelated Chat answer")
-                    if version == "chat-release-v3" or "history" in receipt or history.exists():
+                    if version in _CHAT_HISTORY or "history" in receipt or history.exists():
                         history.restore()
                         if (not history.accepted or history.rid != rid
                                 or history.digest.hex() != receipt.get("history")):
                             raise UnresolvedRead("unrelated final Chat answer history")
                     self._check_identity(intent)
                     return expected
-                if version != "chat-release-v3" and not history.exists():
+                if version not in _CHAT_HISTORY and not history.exists():
                     # No complete answer was recorded by the legacy reader.
                     history.create()
                 create_answer = False

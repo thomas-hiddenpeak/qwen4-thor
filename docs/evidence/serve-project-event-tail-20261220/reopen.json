@@ -1,0 +1,285 @@
+{
+  "previous_sha256": "e097d8ddbf4d949a4e7703dbd3ac6aef6156e6fc856b2ef851ced08f42868bc1",
+  "runs": [
+    {
+      "version": "chat-release-v3",
+      "structured": false,
+      "steps": [
+        {
+          "action": "old-start",
+          "calls": [
+            "tool-first"
+          ],
+          "reads": 0,
+          "outcome": "cut"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "tool-lookup",
+            "answer-first"
+          ],
+          "reads": 1,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        },
+        {
+          "action": "old-offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        }
+      ]
+    },
+    {
+      "version": "chat-release-v4",
+      "structured": false,
+      "steps": [
+        {
+          "action": "start",
+          "calls": [
+            "tool-first"
+          ],
+          "reads": 0,
+          "outcome": "cut"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "tool-lookup",
+            "answer-first"
+          ],
+          "reads": 1,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        }
+      ]
+    },
+    {
+      "version": "chat-release-v3",
+      "structured": true,
+      "steps": [
+        {
+          "action": "old-start",
+          "calls": [
+            "tool-first"
+          ],
+          "reads": 0,
+          "outcome": "cut"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "tool-lookup",
+            "answer-first"
+          ],
+          "reads": 1,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        },
+        {
+          "action": "old-offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        }
+      ]
+    },
+    {
+      "version": "chat-release-v4",
+      "structured": true,
+      "steps": [
+        {
+          "action": "start",
+          "calls": [
+            "tool-first"
+          ],
+          "reads": 0,
+          "outcome": "cut"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "tool-lookup",
+            "answer-first"
+          ],
+          "reads": 1,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "14086967e8af447c9b2535d3a0d3352c4c1ceca85f4047a57b1481712ab3f75c"
+        }
+      ]
+    },
+    {
+      "version": "responses-release-v3",
+      "structured": false,
+      "steps": [
+        {
+          "action": "old-start",
+          "calls": [
+            "call-create",
+            "answer-create"
+          ],
+          "reads": 1,
+          "outcome": "cut"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "answer-get"
+          ],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        },
+        {
+          "action": "old-offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        }
+      ]
+    },
+    {
+      "version": "responses-release-v4",
+      "structured": false,
+      "steps": [
+        {
+          "action": "start",
+          "calls": [
+            "call-create",
+            "answer-create"
+          ],
+          "reads": 1,
+          "outcome": "cut"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "answer-get"
+          ],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        }
+      ]
+    },
+    {
+      "version": "responses-release-v3",
+      "structured": true,
+      "steps": [
+        {
+          "action": "old-start",
+          "calls": [
+            "call-create",
+            "answer-create"
+          ],
+          "reads": 1,
+          "outcome": "cut"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "answer-get"
+          ],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        },
+        {
+          "action": "old-offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        }
+      ]
+    },
+    {
+      "version": "responses-release-v4",
+      "structured": true,
+      "steps": [
+        {
+          "action": "start",
+          "calls": [
+            "call-create",
+            "answer-create"
+          ],
+          "reads": 1,
+          "outcome": "cut"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "resume",
+          "calls": [
+            "answer-get"
+          ],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        },
+        {
+          "action": "old-reject",
+          "calls": [],
+          "reads": 0,
+          "outcome": "rejected"
+        },
+        {
+          "action": "offline",
+          "calls": [],
+          "reads": 0,
+          "outcome": "9305bfb14b5c6b7e0436dda0341d2644df6fe93b08da4a384b6be1f718a2d79c"
+        }
+      ]
+    }
+  ]
+}
