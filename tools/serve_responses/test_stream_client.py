@@ -112,6 +112,55 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
             recover_stored_write(client, self.root, dict(items=[reference]), stored_tool_items=[row], **self.options())
         self.assertFalse(client.mock_calls)
 
+    def test_appended_actions_match_retained_public_items(self):
+        from unittest.mock import Mock
+        rows = [
+            dict(type='shell_call', id='s', call_id='c', environment=None, status='completed',
+                 action=dict(commands=['one'], timeout_ms=None, max_output_length=None)),
+            dict(type='shell_call_output', id='o', call_id='c', status='completed', max_output_length=None,
+                 output=[dict(stdout='a', stderr='', outcome=dict(type='exit', exit_code=0))]),
+            dict(type='apply_patch_call', id='p', call_id='edit', status='completed',
+                 operation=dict(type='create_file', path='a', diff='text')),
+            dict(type='apply_patch_call_output', id='q', call_id='edit', status='failed', output=None),
+            dict(type='local_shell_call', id='l', call_id='local', status='completed',
+                 action=dict(type='exec', command=['two'], env={'__proto__': 'value'})),
+            dict(type='local_shell_call_output', id='t', call_id='local', output='ok')]
+        body = dict(items=[dict(id='s', type='shell_call', call_id='c', action=dict(commands=['one'])),
+                           dict(id='o', type='item_reference'), dict(id='p'), dict(id='q'), dict(id='l'),
+                           dict(id='t', type='local_shell_call_output', output='ok')])
+        page = dict(object='list', data=rows, has_more=False, first_id='s', last_id='t')
+        sdk = Mock()
+        post = sdk.with_options.return_value.post
+        post.return_value = page
+
+        def lookup(saved):
+            return recover_stored_write(sdk, self.target, body, stored_tool_items=saved, **self.options())
+
+        self.assertEqual(lookup(rows[::-1]), page)
+        self.assertEqual(post.call_args.kwargs['body'], dict(body, q4t_replay_only=True))
+        for i, change in ((0, dict(action=dict(rows[0]['action'], timeout_ms=0))),
+                          (1, dict(output=[dict(rows[1]['output'][0], stderr='changed')])),
+                          (2, dict(operation=dict(rows[2]['operation'], path='b'))),
+                          (3, dict(output='')), (4, dict(action=dict(rows[4]['action'], env={}))),
+                          (5, dict(call_id='t'))):
+            data = deepcopy(rows)
+            data[i].update(change)
+            post.return_value = dict(page, data=data)
+            with self.subTest(i=i), self.assertRaises(ResponseStreamProtocolError):
+                lookup(rows)
+        self.assertEqual(post.call_count, 7)
+
+    def test_local_action_rejects_non_json_original_before_lookup(self):
+        from unittest.mock import Mock
+        row = dict(type='local_shell_call', id='a', call_id='c', status='completed')
+        client = Mock()
+        for fields in (dict(env={1: 'value'}), dict(env={'\ud800': 'value'}), dict(timeout_ms=float('nan'))):
+            local = dict(row, action=dict(dict(type='exec', command=['a'], env={}), **fields))
+            with self.subTest(fields=fields), self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(client, self.target, dict(items=[dict(id='a')]),
+                                     stored_tool_items=[local], **self.options())
+        self.assertFalse(client.mock_calls)
+
     async def test_original_tool_items_bind_approval_and_custom_result_by_id(self):
         from unittest.mock import AsyncMock, Mock
         ask = dict(type='mcp_approval_request', id='a', server_label='project', name='read', arguments='{}')

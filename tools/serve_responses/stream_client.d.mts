@@ -249,8 +249,41 @@ interface StoredFunction extends StoredInvocation {
   readonly created_by?: string;
 }
 
+interface StoredAction extends StoredInvocation {
+  readonly caller?: Caller | null;
+  readonly created_by?: string;
+}
+
+interface StoredCommandResult {
+  readonly stdout: string;
+  readonly stderr: string;
+  readonly outcome: { readonly type: 'timeout' } | { readonly type: 'exit'; readonly exit_code: number };
+  readonly created_by?: string;
+}
+
+type StoredPatch =
+  | { readonly type: 'delete_file'; readonly path: string }
+  | { readonly type: 'create_file' | 'update_file'; readonly path: string; readonly diff: string };
+
 /** Public tool entries retained by the caller for a conversation append lookup. */
 export type StoredToolItem =
+  | (StoredAction & { readonly type: 'shell_call'; readonly status: StoredFunction['status'];
+      readonly environment: { readonly type: 'local' } |
+        { readonly type: 'container_reference'; readonly container_id: string } | null;
+      readonly action: { readonly commands: readonly string[]; readonly timeout_ms: number | null;
+        readonly max_output_length: number | null } })
+  | (StoredAction & { readonly type: 'shell_call_output'; readonly status: StoredFunction['status'];
+      readonly output: readonly StoredCommandResult[]; readonly max_output_length: number | null })
+  | (StoredAction & { readonly type: 'apply_patch_call'; readonly status: 'completed' | 'in_progress';
+      readonly operation: StoredPatch })
+  | (StoredAction & { readonly type: 'apply_patch_call_output'; readonly status: 'completed' | 'failed';
+      readonly output?: string | null })
+  | { readonly type: 'local_shell_call'; readonly id: string; readonly call_id: string;
+      readonly status: StoredFunction['status']; readonly action: {
+        readonly type: 'exec'; readonly command: readonly string[]; readonly env: Readonly<Record<string, string>>;
+        readonly timeout_ms?: number | null; readonly working_directory?: string | null; readonly user?: string | null } }
+  | { readonly type: 'local_shell_call_output'; readonly id: string; readonly call_id: string;
+      readonly status?: StoredFunction['status'] | null; readonly output: string }
   | (StoredFunction & { readonly type: 'function_call'; readonly name: string;
       readonly arguments: string; readonly async?: boolean })
   | (StoredFunction & { readonly type: 'function_call_output'; readonly name?: string;

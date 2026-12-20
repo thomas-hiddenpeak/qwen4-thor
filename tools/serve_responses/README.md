@@ -9,10 +9,12 @@ Use the [beta recovery guide](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-�
 For an [append by item ID](../../docs/SDK_METHOD_COMPATIBILITY.md#会话追加查回与原结果),
 pass `stored_tool_items` in Python or `storedToolItems` in Node to check the original
 public conversation entries locally. Keep the entries from a trusted earlier read
-under the same owner. Include up to 20 distinct function or custom calls and results,
-MCP approval requests or decisions from this append. Only supplied entries are
-compared. Include both the proposal and the decision to verify both. With no
-original entry the reader cannot infer the content behind a reference.
+under the same owner. Include up to 20 distinct entries from this append. These
+can be function, custom, shell, local shell or patch calls and results, or MCP
+approval requests and decisions. Keep the public defaults and resolved call IDs.
+Only supplied entries are compared. Include both the proposal and the decision
+to verify both. With no original entry the reader cannot infer the content behind
+a reference. An archived action or result grants no permission to run it.
 
 [Stored Chat metadata recovery](../../docs/evidence/serve-sdk-chat-receipts-20261218/README.md) checks every choice and the usage record with the bundled Chat reader. Keep the examples and Responses directories together. A protocol error leaves the write outcome uncertain. Retain the original key and inspect the resource before writing again.
 

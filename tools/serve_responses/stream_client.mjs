@@ -5195,6 +5195,8 @@ function referenceMedia(part, mask) {
 }
 
 const writeTools = [...callTypes, 'function_call_output', 'custom_tool_call_output',
+  'shell_call', 'shell_call_output', 'apply_patch_call', 'apply_patch_call_output',
+  'local_shell_call', 'local_shell_call_output',
   'mcp_approval_request', 'mcp_approval_response'];
 
 function writeToolPairs(rows) {
@@ -5291,7 +5293,10 @@ function writeItemMatches(item, source, includes, prior, sealed) {
 
 function storedToolText(value) {
   if (typeof value === 'string') return !/[\uD800-\uDFFF]/u.test(value);
-  if (object(value)) return Object.values(value).every(storedToolText);
+  // A local shell's environment also carries caller-supplied JSON keys.
+  if (object(value)) return Object.getPrototypeOf(value) === Object.prototype &&
+    Object.entries(value).every(([k, v]) => storedToolText(k) && storedToolText(v));
+  if (typeof value === 'number') return Number.isFinite(value);
   if (Array.isArray(value)) {
     // Unlike Array.every, iteration also visits holes in caller-built arrays.
     for (const part of value) if (!storedToolText(part)) return false;
