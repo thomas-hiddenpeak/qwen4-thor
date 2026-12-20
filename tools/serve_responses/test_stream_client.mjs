@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash, createHmac } from 'node:crypto';
 import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
-  readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
+  inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText, ResponseStreamProtocolError,
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 function compactResponse() {
@@ -32,7 +32,8 @@ test('compact input windows preserve the public form and reject malformed histor
   const [message, call, output, marker] = value.output;
   const stored = [{...call,status:'completed'},{...output,status:'completed'}];
   const archived = {...value,output:[...stored,marker]};
-  assert.deepEqual(await readCompactWindow(compactRequest(archived)), archived);
+  await assert.rejects(readCompactWindow(compactRequest(archived)), ResponseStreamProtocolError);
+  assert.deepEqual(await inspectCompactArchive(Response.json(archived)), archived);
   for (const bad of [
     {object:'response'}, {id:'cmp_wrong'}, {created_at:-1}, {usage:null},
     {usage:{...value.usage,total_tokens:4}}, {usage:{...value.usage,output_tokens:1.5}},
@@ -50,6 +51,35 @@ test('compact input windows preserve the public form and reject malformed histor
   ]) {
     await assert.rejects(readCompactWindow(compactRequest({...value,...bad})), ResponseStreamProtocolError);
   }
+});
+
+test('compact archives keep internal state out of public SDK replies', async () => {
+  const window = compactResponse();
+  const [user, call, result, marker] = window.output;
+  const record = (...items) => ({...window,output:[user,...items,marker]});
+  const closed = {...result,status:'completed'};
+  for (const status of ['completed','incomplete','in_progress']) {
+    const old = record({...call,status});
+    const saved = Response.json(old);
+    assert.deepEqual(await inspectCompactArchive(saved), old);
+    assert.equal(saved.bodyUsed, false);
+    await assert.rejects(readCompactWindow(compactRequest(old)), ResponseStreamProtocolError);
+    await assert.rejects(readCompactWindow(compactRequest(record(call), JSON.stringify(old))),
+      ResponseStreamProtocolError);
+  }
+  for (const invalid of [record({...call,status:null}), record({...call,status:'other'}),
+    record(call,closed), record(closed), record({...call,status:'completed'},result)]) {
+    await assert.rejects(inspectCompactArchive(Response.json(invalid)), ResponseStreamProtocolError);
+  }
+  const duplicate = JSON.stringify(window).replace('"usage":','"usage":{},"usage":');
+  for (const bad of [window, null, Response.json(window, {status:206}),
+    new Response(duplicate, {headers:{'content-type':'application/json'}})]) {
+    await assert.rejects(inspectCompactArchive(bad), ResponseStreamProtocolError);
+    if (bad instanceof Response) assert.equal(bad.bodyUsed, false);
+  }
+  const used = Response.json(window);
+  await used.json();
+  await assert.rejects(inspectCompactArchive(used), ResponseStreamProtocolError);
 });
 
 test('compact metadata matches message roles, local commands, discovery and image policies', async () => {

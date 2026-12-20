@@ -394,6 +394,34 @@ class ApplicationContract(unittest.TestCase):
             self.assertTrue(errors(dict(type='threads.add_structured_input', params=params),
                                    'chatkit_client_request'))
 
+    def test_compact_custom_history_matches_all_replay_inputs(self):
+        records = ROOT/'docs/evidence/serve-compact-retained-20261220'
+        for prefix, compact, resume in [
+                ('', 'standard', 'standard_resume'), ('', 'beta', 'beta_resume'),
+                ('owned-', 'read', 'resume'), ('parent-', 'failed', 'failed_resume'),
+                ('parent-', 'cancelled', 'cancelled_resume')]:
+            with self.subTest(compact=compact):
+                wire = json.loads(gzip.decompress((records/(prefix+'https.json.gz')).read_bytes()))['wire']
+                window = json.loads(wire[compact+'.wire'])
+                create = json.loads(wire[resume+'.request'])
+                self.assertEqual(create['input'][:len(window['output'])], window['output'])
+                count = {key: create[key] for key in ('model', 'input', 'reasoning', 'tools', 'tool_choice')
+                         if key in create}
+                again = dict(model=create['model'], input=create['input'])
+                custom = [i for i, item in enumerate(window['output'])
+                          if item['type'] in ('custom_tool_call', 'custom_tool_call_output')]
+                self.assertTrue(custom)
+                for name, body, items in [('compacted_response', window, 'output'),
+                                          ('response_create', create, 'input'),
+                                          ('response_compact', again, 'input'),
+                                          ('input_tokens_request', count, 'input')]:
+                    self.assertFalse(errors(body, name), name)
+                    for i in custom:
+                        self.assertNotIn('status', body[items][i])
+                        old = copy.deepcopy(body)
+                        old[items][i]['status'] = 'completed'
+                        self.assertTrue(errors(old, name), (name, i))
+
     def test_compact_has_its_own_closed_stateless_contract(self):
         for request in [dict(model=None), dict(model='cpu', input='hi'),
                         dict(model='cpu', previous_response_id='resp_previous')]:

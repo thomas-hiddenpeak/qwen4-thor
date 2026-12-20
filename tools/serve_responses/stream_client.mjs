@@ -4619,6 +4619,9 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
     }
     if (fields !== 0 || !data || typeof data !== 'object' || Array.isArray(data)) throw invalid;
     checkWebDimensions(data, dimensions, invalid);
+    // An archived Fetch response has no associated SDK promise. Keep the
+    // checked body exactly as recorded, including legacy internal states.
+    if (compact === 'archive') return data;
     // Older SDKs treat mixed-case JSON as text before decorating the
     // resource. Fetch headers can be immutable. Normalize only the private
     // promise used for parsing and pass through the original body.
@@ -4628,8 +4631,13 @@ async function checkedRecoveryReply(request, responseId, consume = null, {compac
       const response = new Response(wire.body, {headers, status: wire.status});
       request.responsePromise = request.responsePromise.then(props => ({...props, response}));
     }
+    if (compact === 'public') {
+      const decoded = await request;
+      if (!isDeepStrictEqual(decoded, data)) throw invalid;
+      return decoded;
+    }
   } catch (error) {
-    await wire.body?.cancel().catch(() => {});
+    if (compact !== 'archive') await wire.body?.cancel().catch(() => {});
     throw error;
   }
   return request;
@@ -5499,7 +5507,7 @@ function compactItem(item, id) {
     (['input_image','input_file'].includes(part.type) && referenceMedia(part, false)));
 }
 
-function compactHistory(items, id) {
+function compactHistory(items, id, archive) {
   const ids = new Set(), used = new Set(), calls = new Map(), parents = new Set();
   const searches = new Set(), searchIds = new Set(), localAliases = new Map();
   let server = 0, customStatus;
@@ -5541,7 +5549,7 @@ function compactHistory(items, id) {
     if (!start && !kinds.some(kind => type === kind+'_output')) continue;
     if (type === 'custom_tool_call' || type === 'custom_tool_call_output') {
       customStatus ??= Object.hasOwn(item, 'status');
-      if (customStatus !== Object.hasOwn(item, 'status')) return false;
+      if ((customStatus && !archive) || customStatus !== Object.hasOwn(item, 'status')) return false;
     }
     if (!shortText(call, 256)) return false;
     if (type === 'local_shell_call' || type === 'local_shell_call_output') {
@@ -5578,7 +5586,22 @@ export async function readCompactWindow(request) {
   if (typeof request?.asResponse !== 'function') {
     throw new ResponseStreamProtocolError('Expected an unawaited SDK compact request');
   }
-  const window = await checkedRecoveryReply(request, undefined, null, {compact:true});
+  const window = await checkedRecoveryReply(request, undefined, null, {compact:'public'});
+  return checkCompactWindow(window, false);
+}
+
+/** Inspect a saved HTTP response offline. This does not authorize replay. */
+export async function inspectCompactArchive(response) {
+  if (typeof response?.clone !== 'function' || typeof response.headers?.get !== 'function' ||
+      response.bodyUsed || response.body?.locked) {
+    throw new ResponseStreamProtocolError('Expected an unread archived Fetch response');
+  }
+  const window = await checkedRecoveryReply({asResponse: () => response},
+    undefined, null, {compact:'archive'});
+  return checkCompactWindow(window, true);
+}
+
+function checkCompactWindow(window, archive) {
   const id = window?.id;
   if (!object(window) || window.object !== 'response.compaction' || typeof id !== 'string' ||
       Object.keys(window).some(k => !['id','object','created_at','output','usage','image'].includes(k)) ||
@@ -5586,7 +5609,7 @@ export async function readCompactWindow(request) {
         !['enabled','disabled'].includes(window.image.context_compression))) ||
       !/^resp_[A-Za-z0-9_-]{1,123}$/.test(id) || !validSequence(window.created_at) ||
       !object(window.usage) || !Array.isArray(window.output) || window.output.length > 4096 ||
-      window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id)) {
+      window.output.at(-1)?.type !== 'compaction' || !compactHistory(window.output, id, archive)) {
     throw new ResponseStreamProtocolError('Invalid compact input window', id);
   }
   checkUsage(window, id);

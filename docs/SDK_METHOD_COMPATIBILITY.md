@@ -4,12 +4,14 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `2529b55afa00` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
+当前独立包 `7de5ebd670d9` 支持 [Node 读取压缩窗口](SERVE_ACCESS.md#node-读取压缩窗口)，包括用户 ID 和工具历史。
 两种语言均按[原生网页合同](evidence/serve-node-compact-history-20261220/README.md)核对会话追加查回的图片类型、来源与尺寸。
 Node 查回带数字尺寸的网页历史时需支持 JSON 解析器的 `context.source`（Node 22 及以上）。
 解码会改变整数值时停止，保留最后一次已确认的记录。Python 的整数字面量按原值判断。
-回退到 `4dd3b90b4dec` 时，请另核网页结果。遇到只有 `id` 的旧式命令结果，保留原上下文。
-这两版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
+新版 [Node 读取器](evidence/serve-compact-replay-20261220/README.md)在续接前拒绝带 `status` 的自定义调用与结果。
+旧 HTTP 存档可单独交给 `inspectCompactArchive` 核对。回退至 `2529b55afa00` 后应用要自行拒绝这类字段。
+再回退到 `4dd3b90b4dec` 时，请另核网页结果。遇到只有 `id` 的旧式命令结果，保留原上下文。
+这三版的 Responses 恢复入口先[检查原始 HTTP 响应](evidence/serve-response-wire-20261220/README.md)。
 普通和 beta 读取、按键查回及后台取消都要求 200 和正确的媒体类型，拒绝分段标记。JSON 需为
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，

@@ -635,6 +635,150 @@ Q4T_TEST(responses_async_schema_binding_rejects_execution_policy_rewrite) {
   return true;
 }
 
+namespace {
+// Compare the actual rendered model input. The count endpoint has its own
+// options and must never publish or complete an interrupted tool call.
+std::string ReplayPrompt(const ResponsesGenerationPlan& plan) {
+  ChatPlanError error;
+  std::string prompt;
+  std::vector<VisionItem> media;
+  const auto status = PrepareChatPrompt(
+      plan.chat.Request(plan.generation_request), plan.chat.constraints,
+      &prompt, &media, &error.param, &error.code, nullptr, false,
+      plan.chat.async_tool_call_ids, plan.chat.responses_tool_media,
+      plan.chat.HeaderTools(), plan.chat.tool_call_formats,
+      plan.chat.prepared_source_data);
+  if (!status) throw std::runtime_error(status.message());
+  return prompt;
+}
+
+Json CompactAgain(ObjectStore& store, const Json& input, bool memory,
+                  const char* summary) {
+  const auto request = Object({{"model", String("cpu")}, {"input", input}});
+  ResponsesExecution run(store, nullptr, false, true);
+  auto measure = [](const ResponsesGenerationPlan&, size_t* n, ChatPlanError*) {
+    *n = 120;
+    return q4t::Status{};
+  };
+  const auto used = memory ? 8 : 0;
+  std::string wire;
+  if (!Ok(run.Prepare(request, Config(), Access(), 51)) ||
+      !Ok(run.SelectCompaction(500, Config())) ||
+      run.Compaction().compacted_items != (memory ? 1 : 0) ||
+      !Ok(run.Begin(&wire)) || !Ok(run.StartCompaction(&wire)) ||
+      !Ok(run.CompleteCompaction(memory ? summary : "", used, Config(), measure,
+                                 &wire)) ||
+      !Ok(run.Finish(false, 0, {500, 0, used, 0}, 52, &wire)))
+    throw std::runtime_error("Unexpected standalone compaction plan");
+  const auto result = Read(run.ResultJson());
+  if (!result.GetArray("output"))
+    throw std::runtime_error("Missing standalone window");
+  return *result.GetArray("output");
+}
+
+bool ReplayTwice(ObjectStore& store, const Json& request, bool memory = false) {
+  const auto& window = *request.GetArray("input");
+  auto counting = Config();
+  counting.count_input_only = true;
+  auto query = request;
+  std::erase_if(query.object, [](const auto& field) {
+    return field.first == "max_output_tokens";
+  });
+  ResponsesEnvelope envelope;
+  ResponsesGenerationPlan counted;
+  Q4T_CHECK(Ok(PrepareResponsesTokenCount(query, counting, store, Access(),
+                                          &envelope, &counted)));
+  ResponsesExecution first(store);
+  Q4T_CHECK(Ok(first.Prepare(request, Config(), Access(), 50)));
+  const auto& expected = first.Generation();
+  Q4T_CHECK(OutputJson(counted.input.items) ==
+            OutputJson(expected.input.items));
+  Q4T_CHECK(!envelope.store);
+  const auto before = ReplayPrompt(counted);
+  Q4T_CHECK(before == ReplayPrompt(expected));
+  if (memory) Q4T_CHECK(Occurrences(before, "First record.") == 1);
+  if (window.array.back().GetString("id") == "after") {
+    Q4T_CHECK(Occurrences(before, "794") == 1);
+    Q4T_CHECK(Occurrences(before, "Reply only with digits.") == 1);
+  }
+
+  auto foreign = Access();
+  foreign.scope = "client:other";
+  Q4T_CHECK(PrepareResponsesTokenCount(query, counting, store, foreign,
+                                       &envelope, &counted)
+                .http_status == 400);
+  ResponsesExecution denied(store, nullptr, false, true);
+  const auto compact = Object({{"model", String("cpu")}, {"input", window}});
+  Q4T_CHECK(denied.Prepare(compact, Config(), foreign, 50).http_status == 400);
+
+  const auto next = CompactAgain(store, window, memory, "New record.");
+  Q4T_CHECK(next.array.size() == window.array.size());
+  Q4T_CHECK(next.array.back().GetString("type") == "compaction");
+  size_t index = 0;
+  for (const auto& item : window.array) {
+    if (item.GetString("type") == "compaction") {
+      Q4T_CHECK(next.array.back().GetString("id") != item.GetString("id"));
+      continue;
+    }
+    Q4T_CHECK(OutputJson(next.array.at(index++)) == OutputJson(item));
+  }
+  Q4T_CHECK(index + 1 == next.array.size());
+  auto continued = request;
+  Set(&continued, "input", next);
+  Set(&query, "input", next);
+  ResponsesExecution second(store);
+  Q4T_CHECK(Ok(second.Prepare(continued, Config(), Access(), 53)));
+  Q4T_CHECK(Ok(PrepareResponsesTokenCount(query, counting, store, Access(),
+                                          &envelope, &counted)));
+  Q4T_CHECK(OutputJson(counted.input.items) ==
+            OutputJson(second.Generation().input.items));
+  Q4T_CHECK(!envelope.store);
+  const auto prompt = ReplayPrompt(counted);
+  Q4T_CHECK(prompt == ReplayPrompt(second.Generation()));
+  if (memory) {
+    Q4T_CHECK(Occurrences(prompt, "Reply only with digits.") == 1);
+    Q4T_CHECK(Occurrences(prompt, "794") == 1);
+    Q4T_CHECK(Occurrences(prompt, "New record.") == 1);
+    Q4T_CHECK(prompt.find("First record.") == prompt.npos);
+  } else {
+    Q4T_CHECK(OutputJson(counted.input.items) ==
+              OutputJson(expected.input.items));
+    Q4T_CHECK(prompt == before);
+  }
+  return true;
+}
+}  // namespace
+
+Q4T_TEST(responses_compact_file_count_and_second_window_match_generation) {
+  for (bool memory : {false, true}) {
+    Fixture fixture;
+    ObjectStore store(fixture.options);
+    auto request = Read(R"({"model":"cpu","input":[
+      {"role":"user","content":"Read the project record."},
+      {"type":"custom_tool_call","id":"raw1","call_id":"c",
+       "name":"read_record","input":"publication_revision"},
+      {"type":"custom_tool_call_output","id":"doc1","call_id":"c",
+       "output":[{"type":"input_file","filename":"revision.txt",
+                  "file_data":"data:text/plain;base64,Nzk0"}]},
+      {"role":"user","content":"Which revision?"}]})");
+    if (memory) {
+      auto& input = Field(request, "input").array;
+      input.insert(input.begin() + 1,
+                   Read(R"({"role":"assistant","content":"Noted."})"));
+    }
+    auto window = CompactAgain(store, *request.GetArray("input"), memory,
+                               "First record.");
+    Q4T_CHECK(window.array.size() == 5);
+    Q4T_CHECK(!window.array[1].Has("status") && !window.array[2].Has("status"));
+    Q4T_CHECK(OutputJson(window.array[2]).find("Nzk0") != std::string::npos);
+    window.array.push_back(Read(R"({"id":"after","type":"message",
+      "role":"user","status":"completed",
+      "content":[{"type":"input_text","text":"Reply only with digits."}]})"));
+    Q4T_CHECK(ReplayTwice(store, Object({{"input", window}}), memory));
+  }
+  return true;
+}
+
 Q4T_TEST(responses_async_incomplete_custom_item_replays_only_before_its_seal) {
   Fixture fixture;
   ObjectStore store(fixture.options);
@@ -664,6 +808,7 @@ Q4T_TEST(responses_async_incomplete_custom_item_replays_only_before_its_seal) {
   Q4T_CHECK(window.array.size() == 2 && !window.array[0].Has("status"));
   auto next = Request(true);
   Field(next, "input") = window;
+  Q4T_CHECK(ReplayTwice(store, next));
   ResponsesExecution resumed(store);
   Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 46)));
   const auto& restored = resumed.Generation().input.items.array.front();
@@ -736,6 +881,8 @@ bool ReplayInterruptedCustom(bool cancelled) {
   Q4T_CHECK(window.array.size() == 4 && !window.array[1].Has("status"));
   auto next = Request(true);
   Field(next, "input") = window;
+  Q4T_CHECK(ReplayTwice(store, next));
+  Q4T_CHECK(state.ResolveItems(ref, Access()).http_status == 404);
   ResponsesExecution resumed(store);
   Q4T_CHECK(Ok(resumed.Prepare(next, Config(), Access(), 46)));
   Q4T_CHECK(OutputJson(resumed.Generation().input.items.array.at(1)) ==
