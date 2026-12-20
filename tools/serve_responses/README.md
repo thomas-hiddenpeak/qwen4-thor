@@ -10,8 +10,12 @@ For an [append by item ID](../../docs/SDK_METHOD_COMPATIBILITY.md#会话追加�
 pass `stored_tool_items` in Python or `storedToolItems` in Node to check the original
 public conversation entries locally. Keep the entries from a trusted earlier read
 under the same owner. Include up to 20 distinct entries from this append. These
-can be function, custom, shell, local shell or patch calls and results, or MCP
-approval requests and decisions. Keep the public defaults and resolved call IDs.
+can be function, custom, shell, local shell or patch calls and results, MCP
+approval requests and decisions, or tool search calls, results and
+`additional_tools`. Keep the public defaults and resolved call IDs.
+Preserve the nullable search `call_id` and original JSON arguments. Keep
+the top-level function's `parameters` and `strict` fields as returned and
+leave namespace members unchanged. Do not attach private MCP headers.
 Only supplied entries are compared. Include both the proposal and the decision
 to verify both. With no original entry the reader cannot infer the content behind
 a reference. An archived action or result grants no permission to run it.

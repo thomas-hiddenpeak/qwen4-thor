@@ -150,6 +150,51 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
                 lookup(rows)
         self.assertEqual(post.call_count, 7)
 
+    def test_discovery_records_keep_public_defaults_without_dispatch(self):
+        from unittest.mock import Mock
+        schema = {'properties': {'authorization': {'const': True}}}
+        child = dict(type='function', name='read', parameters=schema)
+        ns = dict(type='namespace', name='project', description='docs', tools=[child])
+        add = dict(type='additional_tools', id='a', role='developer',
+                   tools=[dict(child, strict=None)])
+        call = dict(type='tool_search_call', id='c', execution='server', call_id=None,
+                    status='in_progress', arguments={'pending': [1, True, None]})
+        result = dict(type='tool_search_output', id='o', execution='client', call_id='query',
+                      status='completed', tools=[ns])
+        body = dict(items=[dict(add, tools=[child]), dict(type='item_reference', id='c'), dict(id='o')])
+        sdk = Mock()
+        post = sdk.with_options.return_value.post
+        def lookup(saved, data):
+            post.return_value = dict(object='list', data=data, first_id='a', last_id='o', has_more=False)
+            return recover_stored_write(sdk, self.target, body, stored_tool_items=saved, **self.options())
+
+        rows = [add, call, result]
+        self.assertEqual(lookup(rows[::-1], rows)['data'], rows)
+        self.assertEqual(post.call_args.kwargs['body'], dict(body, q4t_replay_only=True))
+        for i, change in [(1, dict(arguments={'pending': [1, 1, None]})), (2, dict(call_id='other')),
+                          (2, dict(tools=[dict(ns, tools=[dict(child, strict=None)])]))]:
+            data = deepcopy(rows)
+            data[i].update(change)
+            self.assertEqual(lookup([add], data)['data'], data)
+            with self.assertRaises(ResponseStreamProtocolError):
+                lookup([rows[i]], data)
+        self.assertEqual(post.call_count, 7)
+
+    def test_discovery_rejects_private_or_non_json_local_history(self):
+        from unittest.mock import Mock
+        sdk = Mock()
+        call = dict(type='tool_search_call', id='a', status='completed', call_id='x', execution='client')
+        body = dict(items=[dict(id='a')])
+        mcp = dict(type='mcp', server_label='project', headers={'example': 'fixture'})
+        loop = []
+        loop.append(loop)
+        for row in [dict(type='additional_tools', role='developer', id='a', tools=[mcp]), call,
+                    *(dict(call, arguments=x) for x in (loop, [float('nan')], float('inf'), {'x': {1}},
+                                                       {'y': object()}, {'\ud800': 3}, {1: 2}))]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                recover_stored_write(sdk, self.target, body, stored_tool_items=[row], **self.options())
+        self.assertFalse(sdk.mock_calls)
+
     def test_local_action_rejects_non_json_original_before_lookup(self):
         from unittest.mock import Mock
         row = dict(type='local_shell_call', id='a', call_id='c', status='completed')

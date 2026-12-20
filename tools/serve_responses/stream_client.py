@@ -6050,22 +6050,30 @@ def _chat_reader():
     return import_module('.chat_client', name)
 
 
-def _stored_tool_text(value):
-    # A local shell's environment also carries caller-supplied JSON keys.
+def _stored_tool_json(value):
+    # Search arguments, schemas and environment maps can contain arbitrary keys.
     if isinstance(value, str):
         return not re.search(r'[\ud800-\udfff]', value)
-    if isinstance(value, Mapping):
-        return all(isinstance(k, str) and _stored_tool_text(k) and _stored_tool_text(v)
+    if isinstance(value, dict):
+        return all(isinstance(k, str) and _stored_tool_json(k) and _stored_tool_json(v)
                    for k, v in value.items())
-    return not isinstance(value, list) or all(_stored_tool_text(v) for v in value)
+    if isinstance(value, list):
+        return all(_stored_tool_json(v) for v in value)
+    return value is None or type(value) in (bool, int) or (type(value) is float and math.isfinite(value))
 
 
 def _stored_tool_item(item):
-    """Require the public conversation view and a resolved tool target."""
-    if (not isinstance(item, dict) or item.get('type') not in _WRITE_TOOLS
+    """Require a public conversation entry, including any resolved target."""
+    discovery = (*_SEARCH_TYPES, 'additional_tools')
+    if (not isinstance(item, dict) or item.get('type') not in (*_WRITE_TOOLS, *discovery)
             or not isinstance(item.get('id'), str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', item['id'])
-            or not _write_reference(item, ()) or not _stored_tool_text(item)):
+            or not _stored_tool_json(item) or not _write_reference(item, ())):
         return False
+    if item['type'] in discovery:
+        # Storage allows fragments and nullable search IDs. Require the
+        # already public declaration, never a copy containing private fields.
+        visible = dict(item)
+        return _write_projection(visible, ()) and _write_value_matches(item, visible)
     if item['type'] == 'mcp_approval_request':
         return True
     if item['type'] == 'mcp_approval_response':
@@ -6084,8 +6092,12 @@ def _write_original_tools(append, items, originals, includes):
     # the caller's local history or supply an original record to itself.
     saved = {}
     for row in originals:
-        if not _stored_tool_item(row) or row['id'] in saved:
-            raise invalid
+        try:
+            if not _stored_tool_item(row) or row['id'] in saved:
+                raise invalid
+            saved[row['id']] = deepcopy(row)
+        except RecursionError:
+            raise invalid from None
         matches = [source for source in items if source.get('id') == row['id']]
         if len(matches) != 1:
             raise invalid
@@ -6095,7 +6107,6 @@ def _write_original_tools(append, items, originals, includes):
                 raise invalid
         elif source.get('type') != row['type'] or not _write_item_matches(row, source, includes, (), False):
             raise invalid
-        saved[row['id']] = deepcopy(row)
     if not _write_tool_pairs(list(saved.values())):
         raise invalid
     return saved

@@ -4,8 +4,9 @@
 
 [直接生成与复核独立包](#生成与复核独立包) · [按故障位置恢复 Responses](#responses-的-beta-恢复与断点续读)
 
-当前独立包 `ce0b23fbcf3a` 在[工具发现后中断](#托管检索或执行已返回后发生中断)时仍核对原声明、调用与结果。
-回退包 `abf5ea204622` 可在[会话追加查回](#会话追加查回与原结果)时核对命令和补丁原件。
+当前独立包 `5fab02a466fc` 可在[会话追加查回](#会话追加查回与原结果)时核对 15 类公开原件。
+回退包 `ce0b23fbcf3a` 在[工具发现后中断](#托管检索或执行已返回后发生中断)时仍核对原声明、调用与结果。
+沿用 `abf5ea204622` 的[命令和补丁原件核对](#会话追加查回与原结果)。
 保留 `8b83d095098b` 的[命令和解释器片段核对](#托管检索或执行已返回后发生中断)。
 保留 `3d1bd144a411` 的[托管命令结果归属检查](#托管命令结果的归属)。
 沿用 `259d2e7fea06` 的[结构化回答与过程消息](#结构化回答与过程消息)检查。
@@ -326,7 +327,7 @@ const page = await recoverStoredWrite(client, target, body, {
 ```
 
 原记录只在本地使用，不能从待核对的回执反推。提供 1 至 20 条完整的会话公开记录，
-每个 ID 只出现一次且在本次请求中可找到。可混合以下 12 类。
+每个 ID 只出现一次且在本次请求中可找到。可混合以下 15 类。
 
 | 原记录 | 核对内容 |
 |---|---|
@@ -336,13 +337,18 @@ const page = await recoverStoredWrite(client, target, body, {
 | `shell_call` 和 `shell_call_output` | 执行环境、命令、超时、输出上限和每行结果。原件包含会话页补齐的可空字段，如 `action.timeout_ms` |
 | `apply_patch_call` 和 `apply_patch_call_output` | 操作类型、路径、补丁内容、状态和结果。结果文本省略、空值、空字符串按原样区分 |
 | `local_shell_call` 和 `local_shell_call_output` | 参数列表、环境变量、用户、工作目录及结果。用公开记录中的 `call_id`，不要从条目 ID 猜测 |
+| `tool_search_call` 和 `tool_search_output` | 执行方、状态、原始 JSON 参数和结果中的嵌套声明。保留 `call_id` 键，值可为空 |
+| `additional_tools` | 角色和完整公开工具列表。顶层函数保留会话页补齐的 `parameters` 和 `strict`，命名空间内按原样保留 |
 
-除 MCP 审批外，原记录需有非空的 `call_id`。查回按原值核对，勿截断或改写。
+函数、自定义工具、命令和补丁需要非空的 `call_id`。查回按原值核对，勿截断或改写。
+只留存会话公开视图，勿附带 MCP 私有请求头或授权值。保留工具自定义参数中碰巧同名的属性。
 会话存储可保留超过 256 字节的调用 ID，继续生成时仍受 256 字节限制。
 仅提供的条目会按原记录核对。若要同时确认审批请求和决定，请两条都提供。
 省略此选项或传空值时仍只核对可见字段，无法从 ID 推知原目标。记录冲突会抛出
 `ResponseStreamProtocolError`。查回只附加 `q4t_replay_only: true`，结果未知时保留原记录，
 不要再次追加或执行工具。局部归档允许只保存结果，查回不能证明对应操作可以执行。
+[搜索和补充声明对照](evidence/serve-appended-discovery-20261220/README.md)使用 `5fab02a466fc`。
+回退到 `ce0b23fbcf3a` 时须自行核对这三类，仅向助手传入其余 12 类。
 [命令和补丁对照](evidence/serve-appended-actions-20261220/README.md)使用 `abf5ea204622`。
 旧包 `8b83d095098b` 只接受[原六类](evidence/serve-original-result-recovery-20261219/README.md)，
 需由应用另行核对命令和补丁。更早的 `9e8691156593` 在 Node 忽略这个选项，Python 不接受该参数。

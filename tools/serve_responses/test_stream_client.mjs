@@ -131,6 +131,48 @@ test('stored append binds shell and patch entries to retained public items', asy
   assert.equal(sent, 7);
 });
 
+test('discovery records keep public defaults without dispatch', async () => {
+  const child = { type: 'function', name: 'read', parameters: { properties: { authorization: { const: true } } } };
+  const ns = { type: 'namespace', name: 'project', description: 'docs', tools: [child] };
+  const add = { type: 'additional_tools', id: 'a', role: 'developer', tools: [{ ...child, strict: null }] };
+  const call = { type: 'tool_search_call', id: 'c', execution: 'server', call_id: null,
+    status: 'in_progress', arguments: { pending: [1, true, null] } };
+  const result = { type: 'tool_search_output', id: 'o', execution: 'client', call_id: 'query',
+    status: 'completed', tools: [ns] };
+  const rows = [add, call, result];
+  const body = { items: [{ ...add, tools: [child] }, { type: 'item_reference', id: 'c' }, { id: 'o' }] };
+  let sent = 0;
+  const lookup = (storedToolItems, data) => recoverStoredWrite({ async post(path, options) {
+    sent++;
+    assert.deepEqual(options.body, { ...body, q4t_replay_only: true });
+    return { object: 'list', data, first_id: 'a', last_id: 'o', has_more: false };
+  } }, writePath, body, { ...writeOptions(), storedToolItems });
+  assert.deepEqual((await lookup([...rows].reverse(), rows)).data, rows);
+  for (const [i, change] of [[1, { arguments: { pending: [1, 1, null] } }], [2, { call_id: 'other' }],
+    [2, { tools: [{ ...ns, tools: [{ ...child, strict: null }] }] }]]) {
+    const data = structuredClone(rows);
+    Object.assign(data[i], change);
+    assert.deepEqual((await lookup([add], data)).data, data);
+    await assert.rejects(lookup([rows[i]], data), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 7);
+});
+
+test('discovery rejects private or non-JSON local history', async () => {
+  let sent = 0;
+  const call = { type: 'tool_search_call', id: 'a', status: 'completed', call_id: 'x', execution: 'client' };
+  const mcp = { type: 'mcp', server_label: 'project', headers: { example: 'fixture' } };
+  const loop = [];
+  loop.push(loop);
+  const invalid = [loop, [NaN], Infinity, { x: 3n }, { y: undefined }, { ['\ud800']: 3 }, new Array(2)];
+  for (const row of [{ type: 'additional_tools', id: 'a', role: 'developer', tools: [mcp] }, call,
+    ...invalid.map(args => ({ ...call, arguments: args }))]) {
+    await assert.rejects(recoverStoredWrite({ async post() { sent++; } }, writePath, { items: [{ id: 'a' }] },
+      { ...writeOptions(), storedToolItems: [row] }), ResponseStreamProtocolError);
+  }
+  assert.equal(sent, 0);
+});
+
 test('local action rejects non-JSON originals before lookup', async () => {
   let sent = 0;
   const row = { type: 'local_shell_call', id: 'a', call_id: 'c', status: 'completed' };
