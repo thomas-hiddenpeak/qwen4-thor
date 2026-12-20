@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) 时由应用检查 Responses 结束标记后的原始字节及传输结果。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`be5caf651fba`](evidence/serve-response-stream-end-20261221/README.md) 时由应用按原调用 ID、调用方和声明手工核对结果并组装。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`19e0e43e0e41`](evidence/serve-chat-media-fields-20261220/README.md) | 检查 Responses 结束标记后的原始字节及传输结果。 |
 | [`26bc9b6d47e6`](evidence/serve-reference-message-lookup-20261220/README.md) | 核对[视频帧与原始秒数](#恢复-chat-视频消息)。 |
 | [`4215bc84acac`](evidence/serve-message-append-history-20261220/README.md) | 核对按 ID 追加的消息原件。 |
 | [`703b81f96ad5`](evidence/serve-explicit-media-receipts-20261220/README.md) | 核对原消息形态和阶段。 |
@@ -58,7 +59,7 @@ Node 续接前拒绝带 `status` 的自定义调用与结果。旧 HTTP 存档�
 UTF-8 且字段名唯一，涵盖会话与已存 Chat 的写入查回。Node 额外暂存一份 JSON。
 按键恢复和断点续读时，官方 SDK 的[事件流逐条核对原文](evidence/serve-sse-wire-20261220/README.md)，
 包括 UTF-8、重复成员、事件名与类型、序号和完整分隔符。单条事件规范化后上限为 96 MiB。
-只在流开头接受一个 BOM。完整的尾部心跳和重试控制行可以直接结束。[当前独立包](evidence/serve-response-stream-end-20261221/README.md)
+只在流开头接受一个 BOM。完整的尾部心跳和重试控制行可以直接结束。[流式读取器](evidence/serve-response-stream-end-20261221/README.md)
 在正常读完 HTTP 正文后才确认终态。原生 Responses 只需终态事件，兼容最后附带一次 `data: [DONE]`。
 此后可以有心跳和控制行。若又出现数据、结束标记、残缺帧或断线，不能按成功处理。Node 还会检查底层取消，SDK 正常结束迭代也可能是取消导致的。接入层需及时结束响应正文。
 若前置持续发送心跳，应用还应设置整个操作的时限。仅靠单次读取超时可能持续等待。
@@ -143,6 +144,36 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 会话追加查回核对[公开条目](evidence/serve-conversation-public-shapes-20261218/README.md)、调用与结果绑定。Chat 音频需要核对标签后的格式，实际解码依赖服务端。
 文件检索中，核查引用是否来自先前命中需要选择 `file_search_call.results`。Chat 生成结果每条消息最多 4,096 条引用，整个请求最多 65,536 个 JSON 键和值。
 查回成功不授予工具执行权限。协议错误时写入可能已生效，先核对原操作。各项证据见[历史版本和回退记录](HISTORY_CLIENT_HANDOFF_2026-12-20.md)。
+
+### 组装 Responses 工具结果
+
+从[独立包](evidence/serve-tool-result-builder-20261221/README.md)导入助手。保存原请求、已确认的响应 ID、调用和业务执行记录。
+假设应用已核准并执行了一个版本查询，`call_id` 来自该次调用，`result_text` 是工具返回的 JSON 字符串原文。
+
+```python
+from tools.serve_responses.stream_client import response_tool_outputs
+
+items = response_tool_outputs(
+    reply, {call_id: result_text}, request=original_request, response_id=saved_id
+)
+```
+
+```js
+import {responseToolOutputs} from './tools/serve_responses/stream_client.mjs';
+
+const items = responseToolOutputs(reply, new Map([[callId, resultText]]), {
+  request: originalRequest, responseId: savedId,
+});
+```
+
+两端都只返回条目，按原调用顺序排列。续答时将它们作为 `input`，并传 `previous_response_id`。
+使用原会话时可另作为追加的 `items`，不要重复提交。普通和 beta 查询取回的完整响应都能使用。
+以原请求中本地可核实的声明为准。函数字符串按原 `output_schema` 检查，保留原始精度和空白。
+通用正则、文件权限和服务端封存的历史仍须服务核对。图文和文件数组见[多媒体回填](APPLICATION_SERVICE.md#responses-并行工具的图像与视频结果)。
+
+所有同步调用要有结果。补交异步结果时，仅将**同一响应中已核实写入**的调用 ID 列入
+`confirmed_call_ids` 或 `confirmedCallIds`。回执丢失时先[查回原操作](#单次发送后如何核实结果)。
+无法确认原声明、程序归属或终态时停止组装，保留原记录。托管工具不应再执行。细节见[交接说明](../tools/serve_responses/README.md#build-tool-outputs)。
 
 ### 单次写入
 

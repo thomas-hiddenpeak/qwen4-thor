@@ -2388,7 +2388,7 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, e
       }
       // Never take a replacement schema from a server event.
       if (schemas && type === 'function') {
-        schemas.set(slot({ name, namespace }), argumentBinding(tool, id));
+        schemas.set(slot({ name, namespace }), { ...argumentBinding(tool, id), output: tool.output_schema });
       }
       const row = { type, name, namespace, async: tool.async === true, deferred: tool.defer_loading === true,
         direct: callers.includes('direct'), child: callers.includes('programmatic') };
@@ -3408,7 +3408,7 @@ class Catalog {
           throw new ResponseStreamProtocolError('Discovery differs from deferred declarations', id);
         }
         const schema = allowed.get(pin);
-        if (schema) schemas.set(slot(wanted), { schema, advisory: false });
+        if (schema) schemas.set(slot(wanted), { ...schemas.get(slot(wanted)), schema, advisory: false });
       }
       for (const [t] of expected) {
         if (t.type !== 'mcp') continue;
@@ -3420,6 +3420,17 @@ class Catalog {
       }
       this.activate(expected.map(([row]) => row), schemas);
     }
+  }
+  programOutputs() {
+    // Bind program children to the declarations visible when the program began.
+    const entries = new Map();
+    for (const row of this.active) {
+      const key = slot(row);
+      if (row.child && this.loaded.has(key)) {
+        entries.set(key, { row, schema: row.type === 'function' ? this.schemas.get(key).output : null });
+      }
+    }
+    return entries;
   }
   arguments([kind, , , name, namespace, , owner, parent], data, id) {
     if (kind !== 'function_call') return;
@@ -3761,6 +3772,7 @@ class Calls {
     const directories = new Map(this.catalog.priorDirectories);
     for (const parent of this.catalog.endedPrograms) parents.delete(parent);
     const callIds = new Set([...parents, ...this.catalog.endedPrograms]);
+    const programs = new Map();
     const declared = new Set(resource.output.filter(t => t?.type === 'program').map(t => t.call_id));
     const requireParent = parent => {
       if (!parents.has(parent)) {
@@ -3779,6 +3791,7 @@ class Calls {
         }
         if (callIds.has(snapshot.call)) throw new ResponseStreamProtocolError('Duplicate program call', id);
         parents.add(snapshot.call);
+        if (this.outputBindings) programs.set(snapshot.call, this.catalog.programOutputs());
       } else {
         requireParent(snapshot.call);
         parents.delete(snapshot.call);
@@ -3955,6 +3968,24 @@ class Calls {
         throw new ResponseStreamProtocolError('Duplicate or unfinished tool call', id);
       }
       this.catalog.arguments(identity, data, id);
+      if (this.outputBindings) {
+        // A later search can change the same slot. Save this call's binding now.
+        const [kind, , call, name, namespace, asynchronous, , parent] = identity;
+        const key = slot({ name, namespace });
+        let schema;
+        if (parent != null) {
+          const saved = programs.get(parent)?.get(key);
+          if (!saved || saved.row.type !== (kind === 'function_call' ? 'function' : 'custom') ||
+              saved.row.async !== asynchronous) {
+            throw new ResponseStreamProtocolError('Missing original program declaration', id);
+          }
+          schema = saved.schema;
+        } else {
+          if (!this.catalog.loaded.has(key)) throw new ResponseStreamProtocolError('Missing original tool declaration', id);
+          if (kind === 'function_call') schema = this.catalog.schemas.get(key).output;
+        }
+        this.outputBindings.set(call, { kind, asynchronous, parent, schema });
+      }
       callIds.add(item.call_id);
       if (!row && (stored || this.suffix || (this.plain && !this.catalog.closed))) continue;
       this.interval(row, identity, data, id, { allowOpen: stored });
@@ -3964,6 +3995,11 @@ class Calls {
       matched++;
     }
     checkShellPairs(resource.output, this.catalog, declared, id, interrupted, this.rows);
+    if (this.outputBindings) {
+      for (const [key, { parent }] of this.outputBindings) {
+        if (parent != null && !parents.has(parent)) this.outputBindings.delete(key);
+      }
+    }
     // Completed server searches and their results share one checkpoint.
     if (this.catalog.pending.length) throw new ResponseStreamProtocolError('Missing server search output', id);
     if (interrupted) return;
@@ -4503,7 +4539,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
 }
 
 function readResource(resource, { request, responseId = resource?.id, retrievalInclude,
-  mcpApprovalRequests, toolHistory } = {}, structuredText) {
+  mcpApprovalRequests, toolHistory } = {}, structuredText, outputBindings) {
   const probabilities = Probabilities.forRequest(request, retrievalInclude, responseId);
   const context = requestContext(request, responseId);
   const format = answerFormat(request, responseId);
@@ -4512,10 +4548,11 @@ function readResource(resource, { request, responseId = resource?.id, retrievalI
   }
   const messages = request && Array.isArray(resource?.output) && Object.hasOwn(resource, 'created_at')
     ? new Messages(false, probabilities, request.include, retrievalInclude) : new ProjectedAnnotations(false);
+  const calls = callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude);
+  calls.outputBindings = outputBindings;
   return verifyTerminal(resource, responseId, { messages, probabilities, policy: reviewPolicy(request, responseId),
-    context, format, structuredText,
-    speech: request?.q4t_audio == null ? null : new Speech(),
-    calls: callsFor(request, false, responseId, mcpApprovalRequests, toolHistory, retrievalInclude), stored: true });
+    context, format, structuredText, calls, stored: true,
+    speech: request?.q4t_audio == null ? null : new Speech() });
 }
 
 /** Validate a final JSON or retrieved resource, returning the original SDK object. */
@@ -4534,6 +4571,44 @@ export function responseClientCalls(resource, options) {
   if (resource.status !== 'completed') return [];
   if (!Array.isArray(resource.output)) throw new ResponseStreamProtocolError('Missing response output', resource.id);
   return resource.output.filter(item => callTypes.includes(item?.type) && !managedPrefix(item));
+}
+
+/** Build input items without executing, sending or retrying any operation. */
+export function responseToolOutputs(resource, results, options) {
+  const { responseId: id, request, confirmedCallIds = [] } = options ?? {};
+  if (!object(request) || typeof id !== 'string' || !id || !(results instanceof Map) || !results.size ||
+      !Array.isArray(confirmedCallIds)) {
+    throw new ResponseStreamProtocolError('Expected original request, response ID and tool results', id);
+  }
+  const bindings = new Map();
+  readResource(resource, options, false, bindings);
+  const confirmed = new Set(confirmedCallIds);
+  if (resource.status !== 'completed' || confirmed.size !== confirmedCallIds.length ||
+      [...confirmed].some(key => results.has(key) || !bindings.has(key)) ||
+      [...results.keys()].some(key => !bindings.has(key))) {
+    throw new ResponseStreamProtocolError('Unknown, repeated or unfinished tool result', id);
+  }
+  const items = [];
+  for (const [key, { kind, asynchronous, parent, schema }] of bindings) {
+    if (confirmed.has(key) || (asynchronous && !results.has(key))) continue;
+    if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
+    const type = kind + '_output';
+    const output = results.get(key);
+    const shape = conversationNodes[conversationShapes[type]].properties.output;
+    if (!conversationShape(output, shape) || !storedToolJson(output) ||
+        (Array.isArray(output) && output.some(part =>
+          ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false)))) {
+      throw new ResponseStreamProtocolError('Invalid tool result content', id);
+    }
+    if (schema != null && typeof output === 'string') {
+      const parsed = receiptJson(output, id, 'tool result', () => true);
+      checkSchemaValue(parsed, schema, id, 'Tool result differs from declaration');
+    }
+    const item = { type, call_id: key, output: structuredClone(output) };
+    if (parent != null) item.caller = { type: 'program', caller_id: parent };
+    items.push(item);
+  }
+  return items;
 }
 
 function validSequence(value) {

@@ -11,7 +11,7 @@ from tools.serve_responses.stream_client import (
     AssistantStreamError, ResponsePending, ResponseStreamCursor, ResponseStreamError, ResponseStreamProtocolError,
     read_assistant_messages, read_assistant_messages_async,
     read_response_resource, read_response_terminal, read_response_terminal_async, response_client_calls,
-    response_structured_text, recover_stored_response, recover_stored_response_async,
+    response_structured_text, response_tool_outputs, recover_stored_response, recover_stored_response_async,
     recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
     resume_stored_response, resume_stored_response_async,
@@ -3895,6 +3895,52 @@ class ResponseCallTests(unittest.TestCase):
             read_response_resource(self.response, request=self.request)
 
 
+class ToolOutputTests(unittest.TestCase):
+    def setUp(self):
+        function = dict(type='function', name='read', output_schema=dict(type='integer'))
+        custom = dict(type='custom', name='read', **{'async': True})
+        self.request = dict(input='go', tools=[function, dict(type='namespace', name='docs', tools=[custom])])
+        self.function = dict(type='function_call', id='f', call_id='one', name='read', arguments='{}')
+        self.custom = dict(type='custom_tool_call', id='c', call_id='two', namespace='docs',
+                           name='read', input='page', **{'async': True})
+        self.reply = dict(id='r', object='response', status='completed', output=[self.function, self.custom])
+
+    def build(self, results, **options):
+        return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
+
+    def test_order_exact_values_and_later_async_result(self):
+        one = dict(type='function_call_output', call_id='one', output=' 1.0 ')
+        two = dict(type='custom_tool_call_output', call_id='two', output='page')
+        self.assertEqual(self.build(dict(two='page', one=' 1.0 ')), [one, two])
+        self.assertEqual(self.build(dict(one=' 1.0 ')), [one])
+        self.assertEqual(self.build(dict(two='page'), confirmed_call_ids=['one']), [two])
+        for results in ({}, dict(two='page'), dict(one='1', f='x'), dict(one=True),
+                        dict(one='1.00000000000000001'), dict(one='false'), dict(one='{}{}')):
+            with self.subTest(results=results), self.assertRaises(ResponseStreamProtocolError):
+                self.build(results)
+        for confirmed in (['one'], ['two', 'two'], ['x']):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.build(dict(one='1'), confirmed_call_ids=confirmed)
+
+    def test_parts_and_target_checked_before_return(self):
+        parts = [dict(type='input_image', detail='auto', file_id='file_1'),
+                 dict(type='input_file', file_id='file_2'), dict(type='input_text', text='✓')]
+        result = self.build(dict(one=parts))
+        parts[0]['image_url'] = 'https://example.org/second'
+        self.assertNotIn('image_url', result[0]['output'][0])
+        for value in (parts, [dict(type='input_video_frames')], [dict(type='input_file')], '\ud800'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.build(dict(one=value))
+        for changes in (dict(id='other'), dict(status='incomplete'), dict(output=[])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_tool_outputs(dict(self.reply, **changes), dict(one='1'),
+                                      request=self.request, response_id='r')
+        self.request = dict(input='go', previous_response_id='prior')
+        self.reply['previous_response_id'] = 'prior'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original tool declaration'):
+            self.build(dict(one='1'))
+
+
 class ProgramTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.program = dict(type='program', id='p1', call_id='parent', code='text(42)', fingerprint='seal')
@@ -3903,6 +3949,24 @@ class ProgramTests(unittest.IsolatedAsyncioTestCase):
                           caller=dict(type='program', caller_id='parent'))
         self.request = dict(input='go', tools=[dict(type='programmatic_tool_calling')])
         self.response = dict(object='response', id='r', status='completed', output=[self.program, self.result])
+
+    def test_assemble_only_open_children_with_the_original_program(self):
+        self.request['tools'].append(dict(type='function', name='read', allowed_callers=['programmatic'],
+                                          output_schema=dict(type='boolean')))
+        def build(value):
+            return response_tool_outputs(self.response, dict(c=value), request=self.request, response_id='r')
+        self.response['output'] = [self.program, self.child]
+        self.assertEqual(build('true'), [dict(type='function_call_output', call_id='c',
+                                               caller=self.child['caller'], output='true')])
+        with self.assertRaises(ResponseStreamProtocolError):
+            build('1')
+        self.response['output'].append(self.result)
+        with self.assertRaises(ResponseStreamProtocolError):
+            build('true')
+        self.request['input'] = [self.program]
+        self.response['output'] = [self.child]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original program'):
+            build('true')
 
     def test_program_file_frames_and_escaped_text(self):
         import json
@@ -4351,6 +4415,19 @@ class DiscoveryTests(unittest.IsolatedAsyncioTestCase):
         self.tool['format']['definition'] = 'write'
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'Discovery differs'):
             read_response_resource(self.response, request=self.request)
+
+    def test_function_output_follows_activation_order(self):
+        self.tool['output_schema'] = dict(type='integer')
+        self.request['tools'][1] = self.tool.copy()
+        earlier = dict(type='function', name='read', output_schema=dict(type='boolean'))
+        self.request['input'] = [dict(type='additional_tools', role='developer', tools=[earlier])]
+        self.response['output'].insert(0, dict(self.lookup, id='before', call_id='prior'))
+        def build(values):
+            return response_tool_outputs(self.response, values, request=self.request, response_id='r')
+        self.assertEqual([r['output'] for r in build(dict(c='12', prior='true'))], ['true', '12'])
+        for values in (dict(c='true', prior='true'), dict(c='12', prior='12')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differs from declaration'):
+                build(values)
 
     def test_deferred_activation_follows_search_order_and_budget(self):
         check = lambda: read_response_resource(self.response, request=self.request)

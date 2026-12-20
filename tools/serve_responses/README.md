@@ -802,6 +802,32 @@ result by `call_id` and use the corresponding `function_call_output` or
 `custom_tool_call_output` input item. A name can occur in multiple namespaces.
 Partial calls in unsuccessful responses are for diagnostics.
 
+### Build tool outputs
+
+Use [the standalone client](../../docs/evidence/serve-tool-result-builder-20261221/README.md)
+with the original request, a completed resource, its saved ID and your local
+execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果).
+Supply a nonempty Python mapping or JavaScript `Map` keyed by `call_id`.
+`response_tool_outputs` and `responseToolOutputs` return fresh items in call
+order. They perform no dispatch, write, retry or deduplication across runs.
+
+Include every outstanding synchronous function and custom call. Async
+results can follow later. Only exclude a previous write using
+`confirmed_call_ids` or `confirmedCallIds` after checking its receipt for
+this response. A lost acknowledgement requires reconciliation first.
+Keep the SDK selector, original request, lookup projection and local history
+the same when retrieving the response and assembling its results.
+
+Function strings use the active local `output_schema` at the call position.
+The reader checks JSON values with the same rules as structured responses.
+General regex checks remain on the server. Untyped and custom results can
+use plain strings. Content arrays follow the text, image and file rules.
+The server resolves ownership and media. The helper preserves the caller
+of a still open program declared in this response. It cannot infer sealed
+declarations of an earlier program from today's tools. Resolve hidden
+declarations separately before proceeding. Managed results and settled
+program children cannot be answered again.
+
 ### Program calls and results
 
 Reuse the same cursor after a disconnect. It keeps a digest of the tool
