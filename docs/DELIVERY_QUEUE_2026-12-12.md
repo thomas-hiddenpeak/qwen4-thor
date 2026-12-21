@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| [在保存输入页进度前核对代理调用](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1214) | A01、A07、A12、Q01。对照原生参数与调用标识，六版 SDK 覆盖错误、重读、跨页和普通函数历史。回退时逐页核对原文再前移游标 | L1，约 20 至 40 分钟。依赖完整源码与原生样本 |
+| [代理结果、流式与恢复的身份核对](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1216) | A07、A12、Q01。对照原生代理输出、SDK 可见字段和主子消息，覆盖丢失后重读。回退时核对原始事件，身份不明时不交付 | L1，约 35 至 60 分钟。依赖源码与独立读取包 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -161,6 +161,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [批量向量和审核](evidence/serve-batch-results-wire-20261221/README.md)按原输入核对完整结果。回退到 `d501bff8a` 时须自行校验项数、位置和内容。两项均无原结果回执。
 [计数和压缩的两项选择器](evidence/serve-compute-selectors-20261221/README.md)按原记录分别设置。Node 的 `compactWindow` 只发一次并核对原文。
 [保留代理调用的窗口](evidence/serve-compact-agent-readers-20261221/README.md)用同版源码读取。Node 已发起请求可用独立包 `4f2bba3fb4e6`。退回 `78007155ae59` 时保留原始上下文和回包。rev794 仍需等待服务端随包更新。
+[输入分页](evidence/serve-agent-page-arguments-20261222/README.md)在提交游标前核对代理调用参数和标识。使用同版源码，退回 `8c7711ac0` 时需要逐页手工检查。
 回退到 `0e6c6f950` 时，多代理历史须用单次副本发通用 POST，显式携带多代理头，另核原文。断线后两种计算均无法查回原结果。
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
 [会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)保留全部已处理 ID。退回 `2311af8d0` 时人工核对重现条目和已失效的游标。

@@ -380,6 +380,39 @@ class PageFields(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(prior, ['start'])
         self.assertEqual(get.await_count, 17)
 
+    async def test_check_agent_arguments_before_accepting_page_progress(self):
+        prior = ['start']
+        prefix = dict(id='one', type='compaction', encrypted_content='stored')
+        call = dict(type='multi_agent_call', id='two', call_id='🌱'*64, action='wait_agent',
+                    arguments=' {"target":"root/worker","created_at":1.00000000000000001} ')
+        result = dict(type='multi_agent_call_output', id='two', call_id='c',
+                      action='list_agents', output=[])
+        ordinary = dict(type='function_call', id='two', call_id='c', status='completed',
+                        name='read', arguments='invalid model text')
+        page = dict(object='list', first_id='one', last_id='two', has_more=True)
+        get = AsyncMock()
+        source = client(get=get)[0]
+
+        async def read(item):
+            wire = dict(page, data=[prefix, item])
+            get.return_value = response(wire)
+            value = await read_response_input_page_async(
+                source, 'resp_a', multi_agent=True, beta=True, processed_ids=prior)
+            self.assertEqual(value, wire)
+
+        # A call or its result can live on another page.
+        for item in [call, result, ordinary, dict(call, arguments='{"n":1e9999}')]:
+            await read(item)
+        for item in [dict(call, call_id=call['call_id']+'a'), dict(result, call_id=''),
+                     *(dict(call, arguments=value) for value in (
+                         '[]', 'null', 'invalid', '{"v":NaN}', '{"v":"\\ud800"}',
+                         '{"v":[{"k":0,"\\u006b":1}]}', '{"x":'+'['*64+'0'+']'*64+'}'))]:
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                await read(item)
+            self.assertEqual(prior, ['start'])
+        await read(call)
+        self.assertEqual(get.await_count, 14)
+
     def test_beta_and_agent_enable_different_fields(self):
         item = dict(id='call', type='multi_agent_call', action='list_agents', call_id='c', arguments='{}')
         page = dict(object='list', first_id='call', last_id='call', has_more=False, data=[item])
