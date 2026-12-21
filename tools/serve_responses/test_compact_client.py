@@ -1,10 +1,20 @@
 """Exercise stored compact resources using the installed SDK's strict types."""
 from importlib.util import find_spec
 import unittest
+from unittest.mock import Mock
 
 
 @unittest.skipUnless(find_spec("openai"), "requires the OpenAI Python SDK")
 class CompactReader(unittest.TestCase):
+    def test_compact_selectors_fail_before_sdk_copy(self):
+        from tools.serve_responses.compact_client import compact_window
+        client = Mock()
+        for option in ('multi_agent', 'beta'):
+            for bad in (0, 1, None, 'false', []):
+                with self.subTest(option=option, value=bad), self.assertRaises(ValueError):
+                    compact_window(client, {'model': 'm'}, **{option: bad})
+        client.with_options.assert_not_called()
+
     @staticmethod
     def window(output):
         return dict(id="cmp_1", object="response.compaction", created_at=1, output=output,

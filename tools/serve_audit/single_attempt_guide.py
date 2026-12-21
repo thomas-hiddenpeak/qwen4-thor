@@ -150,6 +150,7 @@ class DirectResult(NamedTuple):
 AUDIO = 'serve-audio-results-20261221'
 BATCH = 'serve-batch-results-wire-20261221'
 WINDOW = 'serve-input-count-wire-20261220'
+COMPUTE_SELECTORS = 'serve-compute-selectors-20261221'
 WRITE = 'serve_responses/write_client'
 GRANTS = 'serve-unconfirmed-direct-20261221'
 UPLOAD_EXAMPLE = '/v1/uploads/upload_'+'1'*32+'/'
@@ -205,7 +206,7 @@ def direct_first_send(spec, language):
     if language == 'python':
         function = f'tools/{spec.module}.py:{spec.reader}'
         return f'{function} {function}_async'
-    if spec.reader == 'compact_window':
+    if spec.reader == 'compact_window' and spec.stage == WINDOW:
         # The reader must receive the pending APIPromise, not a parsed value.
         return ('tools/serve_responses/write_client.mjs:singleWriteClient '
                 'tools/serve_responses/stream_client.mjs:readCompactWindow')
@@ -236,7 +237,7 @@ def direct_checks(row, spec, capture):
     return checked
 
 
-def with_direct_results(rows, records):
+def with_direct_results(rows, records, *, selectors=False):
     require({(spec.method, path) for path, spec in DIRECT.items()} == RULES.keys(), 'Missing direct result rule')
     for row in rows:
         spec = DIRECT.get(row['target'])
@@ -244,18 +245,25 @@ def with_direct_results(rows, records):
         require(spec and rule and (row['next_step'], row['get_target'], row['resend_risk']) == rule
                 and row['original_result_receipt'] == row['automatic_retry'] == 'no',
                 'Direct checks cannot authorize retries or confirm a lost result')
+        if selectors and spec.stage == WINDOW:
+            spec = spec._replace(stage=COMPUTE_SELECTORS)
         capture = records.get(spec.stage, {}).get(row['sdk'], {})
         language = row['sdk'].split('-')[0]
-        pending = language == 'node' and spec.reader == 'compact_window'
+        pending = language == 'node' and spec.reader == 'compact_window' and spec.stage == WINDOW
+        checked = direct_checks(row, spec, capture)
+        if spec.stage == COMPUTE_SELECTORS:
+            selected = spec._replace(accepted='agent/' + spec.accepted, rejected='agent/' + spec.rejected,
+                                     lost='agent/' + spec.lost, beta_header='responses_multi_agent=v1')
+            checked += direct_checks(row, selected, capture)
         row.update(direct_first_send=direct_first_send(spec, language),
                    direct_phase='protect_first_send_then_read_pending' if pending else 'send_and_check_once',
                    direct_source=spec.stage, direct_delivery='source_checkout',
-                   direct_checks=direct_checks(row, spec, capture))
+                   direct_checks=checked)
     return rows
 
 
-def build(*, table=sdk.recovery.ITEM_READS):
-    """The published upload-session verifier calls build() without arguments."""
+def build(*, table=sdk.recovery.ITEM_READS, selectors=False):
+    """Prior upload and beta deletion publications predate the explicit selectors."""
     catalogue = sdk.build(table=table)
     require((sdk.EVIDENCE / table / 'sdk.csv').read_bytes() == catalogue.encode(),
             'Stale SDK recovery index')
@@ -264,9 +272,16 @@ def build(*, table=sdk.recovery.ITEM_READS):
                     bound_record(sdk.EVIDENCE, files.STAGE, 'readback.json'))
     rows = list(classify(list(csv.DictReader(io.StringIO(catalogue))), inputs['versions'], table=table))
     rows = with_reads(rows, {stage: read_pairs(stage) for stage in (CANCEL_READ, OTHER_READ)})
-    records = {stage: bound_record(sdk.EVIDENCE, stage, 'observed.json.gz')
-               for stage in sorted({spec.stage for spec in DIRECT.values()})}
-    return with_direct_results(rows, records)
+    stages = {spec.stage for spec in DIRECT.values()}
+    if selectors:
+        stages.remove(WINDOW)
+        stages.add(COMPUTE_SELECTORS)
+    records = {stage: bound_record(sdk.EVIDENCE, stage, 'observed.json.gz') for stage in sorted(stages)}
+    return with_direct_results(rows, records, selectors=selectors)
+
+
+def current():
+    return build(table=sdk.recovery.CURRENT_TABLE, selectors=True)
 
 
 def select(rows, *, method=None, path=None, sdk=None):
@@ -285,7 +300,7 @@ if __name__ == '__main__':
     cli.add_argument('--sdk')
     args = cli.parse_args()
     try:
-        view = select(build(table=sdk.recovery.CURRENT_TABLE), **vars(args))
+        view = select(current(), **vars(args))
     except ValueError as exc:
         cli.error(str(exc))
     writer = csv.DictWriter(sys.stdout, fieldnames=list(view[0]), lineterminator='\n')

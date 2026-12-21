@@ -847,6 +847,49 @@ Python 可保留没有 `action` 的历史网页搜索，图片结果的尺寸可
 [双版本类型验证](evidence/serve-compact-window-identities-20261127/typed-client.json)
 和[原生 TLS 续答记录](evidence/serve-compact-window-identities-20261127/business.json)。
 
+#### 按原选择器计数和压缩
+
+用无预设 `OpenAI-Beta` 的客户端。按原记录分别选择查询 `?beta=true` 和头
+`OpenAI-Beta: responses_multi_agent=v1`。四种组合都可独立设置。代理署名历史需要多代理头。
+这两个操作均不接受正文中的生成配置 `multi_agent`。保留原历史与身份，不要自动重发失去确认的计算。
+
+Python 四个助手的关键字参数相同。以下示例只在输入超出预算时提交新的压缩请求。
+仅对已确认无需再执行工具的历史使用。压缩后的实际长度须另行核对。
+
+```python
+from tools.serve_responses.compact_client import compact_window
+from tools.serve_responses.write_client import count_response_input_tokens
+
+def fit_history(client, model, history, budget, *, beta=False, multi_agent=False):
+    body = {"model": model, "input": history}
+    options = {"beta": beta, "multi_agent": multi_agent}
+    tokens = count_response_input_tokens(client, body, **options)
+    if tokens <= budget:
+        return history
+    return compact_window(client, body, **options).to_dict()["output"]
+```
+
+异步客户端改用 `await count_response_input_tokens_async(...)` 和 `await compact_window_async(...)`。
+Node 新请求从同一份完整源码的 `tools/serve_responses/` 取 `compact_client`、`write_client` 和 `stream_client`
+的 `.mjs` 与 `.d.mts` 文件。下面的 `tokens` 始终是原输入计数。报错或断线后由调用者保留未决结果。
+[传输和类型核对](evidence/serve-compute-selectors-20261221/README.md)。
+
+```typescript
+import type OpenAI from 'openai';
+import {compactWindow} from './compact_client.mjs';
+import {countResponseInputTokens} from './write_client.mjs';
+
+export async function checkBudget(client: OpenAI, model: string, input: object[],
+    beta: boolean, multiAgent: boolean, budget: number, signal?: AbortSignal) {
+  const body = {model, input};
+  const options = {beta, multiAgent, signal};
+  const tokens = await countResponseInputTokens(client, body, options);
+  if (tokens <= budget) return {tokens, input};
+  const window = await compactWindow(client, body, options);
+  return {tokens, input: window.output};
+}
+```
+
 #### Node 读取压缩窗口
 
 从[同版独立包](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)取

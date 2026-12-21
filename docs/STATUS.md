@@ -44,6 +44,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * [随包差异](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)补入 Files 小页、条目错误、可选网关、混合审批、计算机动作及搜索与解释器六项。发行准备按提交核对映射及未归组 L2。rev794 的 MCP 分轮仅用于新请求。已提交的混合请求按原键或 ID 查回，不能拆开重发。
+* [计数和压缩](SERVE_ACCESS.md#按原选择器计数和压缩)支持分开选择 beta 查询和多代理头。Node 新请求用 `compactWindow`。先取同版完整源码，下一步核对打包清单。
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。源码已实测[Responses beta 删除](evidence/serve-beta-delete-retry-20261221/README.md)拒绝标记重试。409 不能证明首次删除成功。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
 * [Chat](SDK_METHOD_COMPATIBILITY.md#chat-提交前的工具参数检查)和 [Responses](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)可按实际工具目录校验请求。[独立客户端](SDK_METHOD_COMPATIBILITY.md#responses-向业务交付工具参数)按可见事件顺序和注册提示限制核对同批函数参数。已错过托管完成事件时，可[按原 ID 复核完整流](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。[初始目录和旧会话](evidence/serve-inherited-tool-projection-20261221/README.md)分别核对。有完整可信前缀时，未启用的工具在认领前拒绝。[检查点更新](evidence/serve-prompt-checkpoint-20261221/README.md)跨进程核对注册提示的工具约束，拒绝损坏的格式回显。[新读端](SDK_METHOD_COMPATIBILITY.md#恢复前核对响应归属)还核对响应归属，覆盖无序号的精简通知。回退至 `f1ea1a6752fd` 后，已有 `q4t_rc3` 的任务保留签发包。
 * [单次写入源码](SDK_METHOD_COMPATIBILITY.md#单次写入)在普通和 beta 取消或删除前核对 ID。旧助手配合 Python 2.8.1 时，先排除 ID 内混入的查询，避免删除其他目标。[独立读取器](SDK_METHOD_COMPATIBILITY.md#responses-流内错误与失败终态)检查嵌套诊断，协议异常和迟到的流错误均不采用未确认的首帧 ID。

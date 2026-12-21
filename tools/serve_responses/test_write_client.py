@@ -173,6 +173,22 @@ class Decisions(unittest.IsolatedAsyncioTestCase):
 class InputTokens(unittest.IsolatedAsyncioTestCase):
     result = dict(object='response.input_tokens', input_tokens=0)
 
+    async def test_agent_selector_does_not_change_the_query_or_request(self):
+        body = {'input': []}
+        for beta in (False, True):
+            post = Mock(return_value=response(self.result))
+            base = client(post=post)[0]
+            self.assertEqual(count_response_input_tokens(base, body, beta=beta, multi_agent=True), 0)
+            post.assert_called_once_with('/responses/input_tokens' + ('?beta=true' if beta else ''),
+                body=body, cast_to=object, options={'headers': {'X-Stainless-Raw-Response': 'true',
+                                                              'OpenAI-Beta': 'responses_multi_agent=v1'}})
+        self.assertEqual(body, {'input': []})
+        base = client()[0]
+        for bad in (0, 1, None, 'false', []):
+            with self.assertRaises(ValueError):
+                await count_response_input_tokens_async(base, body, multi_agent=bad)
+        base.with_options.assert_not_called()
+
     async def test_request_and_selector(self):
         post = AsyncMock(return_value=response(self.result))
         base = client(post=post)[0]
