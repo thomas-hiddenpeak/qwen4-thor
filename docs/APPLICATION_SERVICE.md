@@ -254,6 +254,9 @@ ID 各异的函数结果。`bindings` 是原调用与当时 `output_schema` 的�
 
 ### Responses 的 MCP 审批
 
+[回包另附审批决定时](SDK_METHOD_COMPATIBILITY.md#核对附加的审批决定)，读取器会比对原始决定、理由与执行回执。
+内容不一致时暂停后续操作，按原审批 ID 查账。不要从附加条目推断可以再次执行。
+
 返回 `mcp_approval_request` 后，先让有权限的用户审阅原始提案。
 按[逐项审批示例](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)核对服务和参数。
 只提交明确作出的决定。同一提案已出现执行回执或原写入结果未知时，

@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`ec14a54ee34e`](evidence/serve-response-result-owners-20261221/README.md) | [核对附加的审批决定](#核对附加的审批决定)，逐项与原件及实际执行回执比对。 |
 | [`2a390cd367f5`](evidence/serve-function-media-continuation-20261221/README.md) | 认领和回填前，按原输入逐条核对[工具结果的历史归属](#工具结果的历史归属)、正文与状态。 |
 | [`2b6fccb77ff9`](evidence/serve-response-stream-errors-20261221/README.md) | [函数回填](#组装-responses-工具结果)中的缺省图片细节或显式空值会被旧助手拒绝。另按原请求和目标接口核对，避免改写已提交的内容。 |
 | [`3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md) | 按[流内错误](#responses-流内错误与失败终态)核对原始诊断、序号和可信 ID。 |
@@ -306,6 +307,19 @@ const answer = await recoverStoredResponse(client, checked, {
 沿用上节的可信历史、异步确认集合和读取选项。
 将副本交给原路径的 `recover_stored_write` 或 `recoverStoredWrite`。确认追加只说明这些条目已收录。
 混合消息、额外字段或不属于组装助手的其他工具结果须另行对账。见[六版 SDK 对照](evidence/serve-tool-followup-recovery-20261221/README.md)。
+
+### 核对附加的审批决定
+
+[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)检查成功终态里另附的 `mcp_approval_response`。
+保留原始审批和 `mcp_approval_requests`。读取、流式查回和断点续读时，核对条目 ID、提案、决定和理由。
+不写理由、传 `null`、传空字符串含义分开。理由上限为 65,536 字节。
+即使实际 MCP 调用和回答看起来正确，附带相反决定也会阻止交付工具和回答。
+历史和本轮可以记录同一提案的相同决定。确认执行结果时，按批准或拒绝核对。
+回包另附决定条目时，按该条目的原件核对理由。条目 ID 不得占用本提案或其他已知提案的 ID。
+
+附加决定不能代替 `mcp_call` 执行回执。只看到部分历史时，可读到来源未知的条目。
+可信的父响应、会话快照和已解析引用能帮助核对提案及决定，不能签发新审批。
+需要批准或拒绝时，在本轮明确提交决定。遇到矛盾时保留原件和最后确认位置，按原操作核实，避免重复执行。
 
 ### 审批与函数结果同轮回填
 

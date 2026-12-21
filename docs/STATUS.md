@@ -48,7 +48,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [单次写入源码](SDK_METHOD_COMPATIBILITY.md#单次写入)在普通和 beta 取消或删除前核对 ID。旧助手配合 Python 2.8.1 时，先排除 ID 内混入的查询，避免删除其他目标。[独立读取器](SDK_METHOD_COMPATIBILITY.md#responses-流内错误与失败终态)检查嵌套诊断，协议异常和迟到的流错误均不采用未确认的首帧 ID。
 * [项目查询示例](APPLICATION_SERVICE.md#发行记录查询的错误处理)在首轮认领前排除夹带的无关工具结果或代理消息，回答流失败后按已确认 ID 或原键只查。旧式嵌套错误统一归为 `lookup_remote`。使用完整源码。[SDK 错误和恢复索引](SDK_METHOD_COMPATIBILITY.md#按-responses-操作查-sdk-错误)已关联流内错误和重开结果，命令行查当前表，原工具回放表可独立复核。
 * [分页源码助手](SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择)核对八项选择和工具媒体。[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)保留函数结果的合法空值。直接追加到会话时，引用也要符合追加条件。[独立包 `2a390cd367f5`](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)组装追加时须传原会话 ID。[单项查回](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原 ID、Shell 调用和 MCP 审批标识。[整页校验](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)按入口核对每条顶层字段。[分段读取](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)核对可见概率及其数值范围、Unicode 引用与工具结果。
-* [独立包 `ec14a54ee34e`](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)在交出工具、结构化回答或组装续答前按可见历史核对结果归属、正文和状态，含精简结果和已知异类调用。回退至 `2a390cd367f5` 需自行核对。下一步核对同批出现的 MCP 审批结果与原决定，复用混合回填记录。
+* [独立包 `ec14a54ee34e`](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)在交出工具、结构化回答或组装续答前按可见历史核对结果归属、正文和状态，含精简结果和已知异类调用。回退至 `2a390cd367f5` 需自行核对。
+* [独立包 `aa9cc9240fbd`](SDK_METHOD_COMPATIBILITY.md#核对附加的审批决定)核对成功终态中附加的 MCP 决定、理由与执行回执。跨轮复用同一决定时分别核对条目。回退至 `ec14a54ee34e` 时按保留原件核对。下一步集中检查其他客户端动作的结果归属。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。
