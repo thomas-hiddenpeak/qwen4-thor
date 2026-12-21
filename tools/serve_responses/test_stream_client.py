@@ -3826,6 +3826,17 @@ class ClientActionTests(unittest.TestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(dict(good, output=items), request=request)
 
+    def test_incomplete_history_cannot_own_a_new_call_on_interruption(self):
+        request = dict(input=[dict(type='item_reference', id='unknown')])
+        call = dict(type='function_call', id='a', name='lookup', arguments='{}', call_id='c', status='completed')
+        result = dict(type='function_call_output', id='b', call_id='c', status='completed', output='ok')
+        for status in ('failed', 'incomplete', 'cancelled'):
+            good = dict(self.response(call, dict(result, call_id='prior')), status=status)
+            self.assertIs(read_response_resource(good, request=request), good)
+            for items in ([call, result], [result, call]):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'action conflicts'):
+                    read_response_resource(dict(good, output=items), request=request)
+
     def test_patch_result_in_resolved_history_preserves_optional_output(self):
         row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
         variants = [row, dict(row, output=None), dict(row, output='')]

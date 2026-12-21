@@ -2821,6 +2821,20 @@ test('interruption binds actual results and keeps diagnostics', () => {
   }
 });
 
+test('incomplete history cannot own a new call on interruption', () => {
+  const {response} = actions();
+  const request = {input:[{type:'item_reference',id:'unknown'}]};
+  const call = {type:'function_call',id:'a',name:'lookup',arguments:'{}',call_id:'c',status:'completed'};
+  const result = {type:'function_call_output',id:'b',call_id:'c',status:'completed',output:'ok'};
+  for (const status of ['failed','incomplete','cancelled']) {
+    const good = {...response(call,{...result,call_id:'prior'}),status};
+    assert.equal(readResponseResource(good,{request}),good);
+    for (const output of [[call,result],[result,call]]) {
+      assert.throws(() => readResponseResource({...good,output},{request}),/action conflicts/);
+    }
+  }
+});
+
 test('patch results in resolved history preserve optional output', () => {
   const {patch,response} = actions();
   const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};

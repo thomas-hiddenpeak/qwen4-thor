@@ -1,4 +1,4 @@
-"""Verify recorded interrupted receipt, outcome and cursor outcomes offline."""
+"""Verify recorded interrupted receipts and cursor outcomes offline."""
 from collections import Counter
 import gzip
 from hashlib import sha256
@@ -27,9 +27,12 @@ def check():
     assert set(tags)=={'python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0'}
     read_trace = runpy.run_path(str(HERE.parent/'serve-response-result-owners-20261221/verify.py'))['read_trace']
     cases = CASES['cases']()
-    assert len(cases)==2800 and sum(c['beta'] for c in cases.values())==1400
+    assert len(cases)==2912 and sum(c['beta'] for c in cases.values())==1456
     data = json.loads(gzip.decompress((HERE/'observed.json.gz').read_bytes()))
     assert set(data)=={'old','new'}
+    review = json.loads(gzip.decompress((HERE/'first-review.json.gz').read_bytes()))
+    assert review['old']==review['new'] and set(review['old'])==set(tags)
+    assert json.loads((HERE/'first-readback.json').read_bytes())['final_archive_sha256']=='661ece65b7910ea89a41a462b3e6b72d3975a920df55444a5da84d1c37935b36'
     changes = Counter()
     for phase, readers in data.items():
         assert set(readers)==set(tags)
@@ -40,6 +43,9 @@ def check():
             for mode in modes:
                 results = reader[mode]
                 assert results.keys()==cases.keys()
+                initial = review['new'][tag][mode]
+                assert len(initial)==112
+                assert initial=={k:v for k,v in data['old'][tag][mode].items() if '/review-' in k}
                 for name,case in cases.items():
                     observed = results[name]
                     expected = read_trace(name,case,phase)
@@ -50,10 +56,10 @@ def check():
                         assert observed[1]=='rejected' and observed[0]==before[0]
                         assert not observed[2] and (observed[3] is None or observed[3]<case['last'])
                         changes[name.split('/')[1].split('-')[0]] += 1
-        assert count==(dict(failed=12000,incomplete=12000,cancelled=4000) if phase=='old'
-                       else dict(failed=3840,incomplete=3840,cancelled=1280,rejected=19040))
+        assert count==(dict(failed=12480,incomplete=12480,cancelled=4160) if phase=='old'
+                       else dict(failed=4080,incomplete=4080,cancelled=1360,rejected=19600))
         print(phase,dict(count))
-    assert changes==dict(function=5600,action=10080,approved=1680,denied=1680)
+    assert changes==dict(function=5600,action=10080,approved=1680,denied=1680,review=560)
     print('newly rejected',dict(changes))
 
 

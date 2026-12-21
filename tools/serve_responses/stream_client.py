@@ -754,6 +754,10 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         # fragments. It cannot authorize dispatch or a structured answer.
         check_items = (snapshot or completed) and (
             _field(resource, 'object') == 'response' or any(_field(i, 'type') is not None for i in output))
+        # An opaque prefix cannot own an ID used by a new client call.
+        # Check both orders without promoting diagnostic fragments to calls.
+        check_calls = check_items or (not snapshot and not completed
+                                      and any(_returned_client_result(t) for t in output))
         results, outstanding = set(), set()
         owners, aliases, prior_ids = history if history is not None else ((), (), ())
         local_aliases = set(aliases)
@@ -781,7 +785,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     if key in results:
                         raise ResponseStreamProtocolError('Duplicate client result', response_id)
                     results.add(key)
-            if check_items and _awaits_client(item):
+            if check_calls and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
                 if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
@@ -812,7 +816,7 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                 seen.add(identifier)
             if _field(item, 'type') == 'message':
                 _message_phase(item, response_id)
-        if outstanding and any(not key or key in outstanding for key in results):
+        if outstanding and any((completed and not key) or key in outstanding for key in results):
             raise ResponseStreamProtocolError('Client action conflicts with result', response_id)
     # A projected ID-only notification may omit context. A native snapshot
     # always reflects the resolved reference, including its concrete version.

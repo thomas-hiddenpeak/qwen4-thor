@@ -464,6 +464,9 @@ function checkContext(resource, id, context, snapshot = false, history) {
     // fragments. It cannot authorize dispatch or a structured answer.
     const checkItems = (snapshot || resource.status === 'completed') &&
       (resource.object === 'response' || resource.output.some(item => item?.type != null));
+    // Opaque history cannot own the ID of a new call, in either order.
+    const checkCalls = checkItems || (!snapshot && resource.status !== 'completed' &&
+      resource.output.some(returnedClientResult));
     const seen = new Set();
     const results = new Set();
     const outstanding = new Set();
@@ -490,7 +493,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
           results.add(key);
         }
       }
-      if (checkItems && awaitsClient(item)) {
+      if (checkCalls && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
         if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
@@ -524,7 +527,7 @@ function checkContext(resource, id, context, snapshot = false, history) {
       if (item?.type === 'message') messagePhase(item, id);
     }
     // A client handoff cannot authorize work already reported as performed.
-    if (outstanding.size && [...results].some(key => !key || outstanding.has(key))) {
+    if (outstanding.size && [...results].some(key => (resource.status === 'completed' && !key) || outstanding.has(key))) {
       throw new ResponseStreamProtocolError('Client action conflicts with result', id);
     }
   }

@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import runpy
 
 HERE = Path(__file__).resolve().parent
@@ -33,6 +34,11 @@ def variants():
         for flip in (True,False):
             changed = dict(echo,approve=echo['approve']!=flip)
             yield label+'-opaque-'+str(flip),opaque,changed,body['tools'],[execution],not flip
+    for order in ('first','last'):
+        for identity in ('same','other'):
+            result = dict(type='function_call_output',id='visible',call_id='prior',
+                          status='completed',output='record')
+            yield 'review-'+identity+'-'+order,opaque,result,[],[],identity!='same'
 
 
 def cases():
@@ -57,12 +63,19 @@ def cases():
                 if status=='incomplete':
                     resource['incomplete_details'] = dict(reason='max_output_tokens')
                 target = json.dumps(resource['output'][1])
+                if label.startswith('review-same-'):
+                    result = dict(result,call_id=resource['output'][0]['call_id'])
                 resource['output'][1:] = [result,*extra]
+                reversed_pair = label.startswith('review-') and label.endswith('-first')
+                if reversed_pair:
+                    resource['output'].reverse()
                 saved,wire = json.dumps(resource),row['wire']
                 if mode not in ('get','key-json','lookup'):
                     assert row['saved'] in wire
                     wire = wire.replace(row['saved'],saved).replace('response.completed','response.'+status)
                 wire = wire.replace(target,json.dumps(result))
+                if reversed_pair:
+                    wire = re.sub(r'"output_index": ([01])',lambda m:'"output_index": '+str(1-int(m[1])),wire)
                 key = status+'/'+label+'/'+name.split('/')[-1]
                 assert key not in rows
                 rows[key] = dict(row,wire=wire,saved=saved,include=[],baseline=status,
