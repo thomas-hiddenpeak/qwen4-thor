@@ -1,0 +1,92 @@
+{
+  "python-2.8.1": {
+    "files": {
+      "tool_param.py": "ca949343381c5c3be1403ee9a7cf970efbe390f8481967bfd511ae241ffcd446",
+      "tool_choice_types_param.py": "fc4aa355d393cbc6e32a1a3764677060081cd753da5e9f34e23901be3f5d0b3e",
+      "tool_choice_allowed_param.py": "3cca246ed3cb478f3f6ff64d7b400cc99c7e0be3ab7303ec6de5f7d43a682301",
+      "response_create_params.py": "f4997297667aa7d9443de1211089d311ae17ff2ec716a9fcaf13c3c6ddb7543b",
+      "input_token_count_params.py": "001e773cb81f2a9053868b17e5115776887723daa0cef35b4af8eba6ae60f317"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  },
+  "python-2.33.0": {
+    "files": {
+      "tool_param.py": "c02e495d77f60f73fdfb4d5c555de0ae0e086ad07dcfbcce248e4fb293a9f8ac",
+      "tool_choice_types_param.py": "1e5ac7150fd1430f215369aa26318a4e6080d30c4adcac9b40e7c943e621a89a",
+      "tool_choice_allowed_param.py": "e98934cce7bc406cd3cab45e0c8132e7aa37a2916f3db4b415eb8137a0d6f023",
+      "response_create_params.py": "28d4ec2762c9fa7e2a724def8f5b8c1e732cc24974c73aa877685e79df3ebddf",
+      "input_token_count_params.py": "c725774538b98c9044621f9d295974b59d72bcb810a36da9f07bc9677a8f0ca5"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  },
+  "python-3.42.1": {
+    "files": {
+      "tool_param.py": "90eee188a20ab5c89cce638b3226585386c43da0f400fd00ef9756c681fcbe99",
+      "tool_choice_types_param.py": "e028caa4c816f890c8e5c4dd96a29cec967764563334b582618402bebe8eb687",
+      "tool_choice_allowed_param.py": "c43701daf636b62952de379d19e10e049349152755b5ab664ca5c76f54158a70",
+      "response_create_params.py": "ebaf13e93a42bb971307a5b4f8e11967a3cc033313ab0433365a95b9c1819544",
+      "input_token_count_params.py": "626df4320a03c436281354c0c0e8d636d7c7008ebab0d265bfaf82ec446b55cb"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  },
+  "python-3.55.1": {
+    "files": {
+      "tool_param.py": "90235862a11c412a9c269080974554130138e2b187b84c59fee8ebc06284183e",
+      "tool_choice_types_param.py": "e028caa4c816f890c8e5c4dd96a29cec967764563334b582618402bebe8eb687",
+      "tool_choice_allowed_param.py": "c43701daf636b62952de379d19e10e049349152755b5ab664ca5c76f54158a70",
+      "response_create_params.py": "d56600e86ad09716271c55e13bba3b0f61781aad254fdf37d2112d093cfeb2ca",
+      "input_token_count_params.py": "358d91a346e032df6aa2166635a2f4b3391e8337fd190b2614dd76d2d727f3e3"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  },
+  "node-6.34.0": {
+    "files": {
+      "responses.d.ts": "6c178ebb79616dea74baa4a5d0fbd6e4381a5841e7c79e41c5eaf3f52e6641e6",
+      "input-tokens.d.ts": "02e051cff3a8f5d466e16ec2761d2db227fd702290b8324e27c1ad3e8b054b91"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  },
+  "node-7.47.0": {
+    "files": {
+      "responses.d.ts": "36e7fa75452efa336eaae2e8664a5f872073a8ce8522b62879de5bf3e53a56f8",
+      "input-tokens.d.ts": "216085c777e95b8a1f46ce76d7815d21d8d5ff8d8af5c9d38a39465294d72ea5"
+    },
+    "typed_choices": [
+      "shell",
+      "apply_patch",
+      "allowed_tools"
+    ],
+    "local_shell_declaration": true,
+    "direct_local_shell_in_choice": false
+  }
+}

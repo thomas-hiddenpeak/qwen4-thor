@@ -1275,6 +1275,58 @@ class GenerationSchema(unittest.TestCase):
             self.responses(True, tools=[dict(fn, strict=False)])
         self.responses(True, tools=[dict(fn, parameters={"$ref": "#"})])
 
+    def test_shell_and_patch_selectors_require_a_public_direct_slot(self):
+        def allowed(*refs):
+            return dict(type="allowed_tools", mode="required", tools=list(refs))
+
+        for kind in ("local_shell", "shell", "apply_patch"):
+            ref = dict(type=kind)
+            tool = dict(ref, environment=dict(type="local")) if kind == "shell" else ref
+            named = dict(type="function", name=kind)
+            update = dict(type="additional_tools", role="developer", tools=[tool])
+            deferred = dict(named, defer_loading=True)
+            for choice in (ref, allowed(ref)):
+                self.responses(True, tools=[tool], tool_choice=choice)
+                self.responses(True, tools=[tool, deferred], tool_choice=choice)
+                self.responses(True, input=[update], tool_choice=choice)
+                self.responses(False, tools=[named], tool_choice=choice)
+                self.responses(False, tools=[tool, tool], tool_choice=choice)
+                self.responses(False, tools=[dict(type="computer")], tool_choice=choice)
+                self.responses(True, input=[dict(id="ref")], tool_choice=choice)
+                self.responses(True, conversation="conv_a", tool_choice=choice)
+            self.responses(True, tools=[tool, named], tool_choice=allowed(ref, named))
+            self.responses(False, tools=[tool], tool_choice=named)
+            self.responses(False, tools=[tool], tool_choice=allowed(ref, ref))
+            self.responses(False, input=[dict(id="ref")], tool_choice=allowed(ref, ref))
+            self.responses(False, previous_response_id="resp_a",
+                           tool_choice=allowed(dict(ref, name=kind)))
+            if kind == "local_shell":
+                self.responses(False, tools=[dict(tool, allowed_callers=["direct"])])
+                continue
+            restricted = dict(tool, allowed_callers=["programmatic"])
+            for choice in (ref, allowed(ref), "required"):
+                self.responses(False, tools=[restricted], tool_choice=choice)
+                self.responses(True, tools=[restricted], input=[update], tool_choice=choice)
+                self.responses(False, tools=[tool], input=[dict(update, tools=[restricted])],
+                               tool_choice=choice)
+            for invalid in ([], ["direct", "direct"], ["other"], [[]]):
+                self.responses(False, tools=[dict(tool, allowed_callers=invalid)])
+            for callers in (None, ["direct"], ["programmatic", "direct"]):
+                self.responses(True, tools=[dict(tool, allowed_callers=callers)], tool_choice=ref)
+
+    def test_local_shell_choice_is_request_only_and_local_skills_are_bounded(self):
+        ref = dict(type="local_shell")
+        defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        response = defs[defs["response"]["$ref"].rsplit("/", 1)[1]]
+        output_choice = response["properties"]["tool_choice"]
+        wire = Validator({"$defs": defs, **output_choice})
+        self.assertFalse(wire.is_valid(ref))
+        wire.validate(dict(type="allowed_tools", mode="required", tools=[ref]))
+        skill = dict(name="sample", description="fixture", path="docs")
+        for count, ok in ((0, True), (200, True), (201, False)):
+            local = dict(type="local", skills=[skill]*count)
+            self.responses(ok, tools=[dict(type="shell", environment=local)])
+
     def test_responses_builtin_keeps_direct_function_checks(self):
         fn = dict(type="function", name="read", strict=False, parameters={"$ref": "#/missing"})
         for kind in ("apply_patch", "local_shell"):

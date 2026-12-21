@@ -25,6 +25,8 @@ _PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
 # validating its children before their parent.
 _LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
 _STRICT_ADAPTERS = ("programmatic_tool_calling", "file_search", *_WEB_SEARCH_TYPES)
+_SHELL_AND_PATCH = ("local_shell", "shell", "apply_patch")
+_TYPED_SELECTORS = (*_COMPUTER_TOOLS, *_SHELL_AND_PATCH)
 
 
 def _strict_function(check, tool, path):
@@ -96,7 +98,7 @@ def _resolve(ref, active):
     return None
 
 
-def _select(choice, active, indirect, complete):
+def _select(choice, active, indirect, complete, *, resolved=True):
     if complete and choice == "required" and not active.keys() - indirect:
         yield ValidationError("a callable tool is required", path=["tools"])
     if not isinstance(choice, dict):
@@ -111,12 +113,17 @@ def _select(choice, active, indirect, complete):
             continue
         path = ["tool_choice"] + (["tools", i] if allowed else [])
         kind = ref.get("type")
-        if kind in _COMPUTER_TOOLS:
+        if kind in _TYPED_SELECTORS:
             target = (None, kind)
-            if set(ref) != {"type"} or target not in active or target in seen:
-                yield ValidationError("invalid or repeated computer selector", path=path)
+            if set(ref) != {"type"} or target in seen:
+                yield ValidationError("invalid or repeated client selector", path=path)
+                return
+            if resolved and (target not in active or target in indirect):
+                yield ValidationError("client tool is not enabled for direct calls", path=path)
                 return
             seen.add(target)
+            continue
+        if not resolved:
             continue
         name = ref.get("name")
         reserved = isinstance(name, str) and name.startswith(("q4t_builtin_", "q4t_ns_"))
@@ -147,6 +154,28 @@ def _computer_numbers(value, depth=0):
     return value
 
 
+def _shell_or_patch(tool, path):
+    kind = tool["type"]
+    fields = {"type"}
+    if kind != "local_shell":
+        fields.add("allowed_callers")
+    if kind == "shell":
+        fields.add("environment")
+    if tool.keys() - fields:
+        raise ValidationError("unexpected client tool field", path=path)
+    callers = tool.get("allowed_callers")
+    if callers is not None and (
+            not isinstance(callers, list) or not 1 <= len(callers) <= 2 or
+            any(c not in ("direct", "programmatic") for c in callers) or
+            len(set(callers)) != len(callers)):
+        raise ValidationError("invalid client tool callers", path=path + ["allowed_callers"])
+    env = tool.get("environment")
+    if isinstance(env, dict) and env.get("type") == "local" and "skills" in env:
+        skills = env["skills"]
+        if not isinstance(skills, list) or len(skills) > 200:
+            raise ValidationError("expected up to 200 local skills", path=path + ["environment", "skills"])
+
+
 def _catalog(tools, prefix, *, initial, discovery):
     """Normalize a single declaration batch without mutating the request."""
     declared, namespaces, visible = set(), set(), {}
@@ -171,6 +200,12 @@ def _catalog(tools, prefix, *, initial, discovery):
             if not isinstance(tool, dict):
                 return {}, False
             kind, name = tool.get("type"), tool.get("name")
+            if kind in _SHELL_AND_PATCH:
+                if outer.get("type") == "namespace" or (None, kind) in visible:
+                    raise ValidationError("nested or duplicate client tool", path=path)
+                _shell_or_patch(tool, path)
+                visible[None, kind] = (tool, path)
+                continue
             if kind in _COMPUTER_TOOLS:
                 if outer.get("type") == "namespace" or any((None, k) in visible for k in _COMPUTER_TOOLS):
                     raise ValidationError("nested or duplicate computer declaration", path=path)
@@ -868,9 +903,11 @@ def response_tools(validator, enabled, request, schema):
     except ValidationError as error:
         yield error
         return
-    if not resolved:
-        return
     choice = request.get("tool_choice")
+    if not resolved:
+        # Hidden history may change the catalog, never the selector syntax.
+        yield from _select(choice, {}, set(), False, resolved=False)
+        return
     text = request.get("text")
     fmt = text.get("format") if isinstance(text, dict) else None
     constrained = (isinstance(choice, dict) or choice == "required" or
@@ -881,8 +918,10 @@ def response_tools(validator, enabled, request, schema):
         space, name = key
         active[key] = tool["type"]
         if space is None:
-            if name not in _COMPUTER_TOOLS:
+            if name not in _TYPED_SELECTORS:
                 constrained = True  # Search and program adapters are strict.
+            elif isinstance(tool.get("allowed_callers"), list) and "direct" not in tool["allowed_callers"]:
+                indirect.add(key)
             continue
         try:
             strict = tool["type"] == "custom" or _strict_function(check, tool, path)

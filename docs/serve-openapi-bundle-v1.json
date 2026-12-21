@@ -48458,6 +48458,9 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
                   }
                 ]
               },
@@ -56097,7 +56100,14 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1162"
               },
               "tool_choice": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                  }
+                ]
               },
               "tools": {
                 "anyOf": [
@@ -117012,6 +117022,18 @@
               "x-q4t-generation-schema": "schema"
             }
           },
+          "response_local_shell_choice": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "local_shell"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
           "agent_0": {
             "type": "object",
             "properties": {
@@ -118214,6 +118236,9 @@
                       "type"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
                   }
                 ]
               },
@@ -118693,7 +118718,14 @@
                 "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1162"
               },
               "tool_choice": {
-                "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                  },
+                  {
+                    "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                  }
+                ]
               },
               "tools": {
                 "anyOf": [

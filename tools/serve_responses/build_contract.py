@@ -383,7 +383,16 @@ def generation_inputs(definitions, create, count):
     definitions['response_generation_format'] = when(present('type', dict(const='json_schema')), {
         'properties': dict(schema=generation_root_schema(), name=ascii_identifier(64)),
         'x-q4t-generation-schema': 'schema'})
+    # The raw q4t API also accepts a direct local_shell selector. Its wire
+    # response uses the SDK's required, single-entry allowed_tools form.
+    # Extend the two live inputs only, leaving the pinned output graph intact.
+    definitions['response_local_shell_choice'] = obj(
+        dict(type=dict(const='local_shell')), ('type',))
     for body in (create, count):
+        fields = body['properties']
+        choice = fields['tool_choice']
+        branches = choice['anyOf'] if set(choice) == {'anyOf'} else [choice]
+        fields['tool_choice'] = dict(anyOf=[*branches, ref('response_local_shell_choice')])
         body['x-q4t-response-tools'] = True
         body['allOf'].append(dict(properties=dict(
             tool_choice=dict(properties=dict(tools=dict(minItems=1, maxItems=128))),

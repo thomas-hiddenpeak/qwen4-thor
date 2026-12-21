@@ -9055,6 +9055,9 @@
                 "type"
               ],
               "additionalProperties": false
+            },
+            {
+              "$ref": "#/$defs/response_local_shell_choice"
             }
           ]
         },
@@ -16694,7 +16697,14 @@
           "$ref": "#/$defs/1162"
         },
         "tool_choice": {
-          "$ref": "#/$defs/1164"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/1164"
+            },
+            {
+              "$ref": "#/$defs/response_local_shell_choice"
+            }
+          ]
         },
         "tools": {
           "anyOf": [
@@ -77609,6 +77619,18 @@
         "x-q4t-generation-schema": "schema"
       }
     },
+    "response_local_shell_choice": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "local_shell"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    },
     "agent_0": {
       "type": "object",
       "properties": {
@@ -78811,6 +78833,9 @@
                 "type"
               ],
               "additionalProperties": false
+            },
+            {
+              "$ref": "#/$defs/response_local_shell_choice"
             }
           ]
         },
@@ -79290,7 +79315,14 @@
           "$ref": "#/$defs/1162"
         },
         "tool_choice": {
-          "$ref": "#/$defs/1164"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/1164"
+            },
+            {
+              "$ref": "#/$defs/response_local_shell_choice"
+            }
+          ]
         },
         "tools": {
           "anyOf": [
