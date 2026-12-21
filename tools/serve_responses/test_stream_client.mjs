@@ -1715,6 +1715,38 @@ test('full replay compares accounting and resolved settings', async () => {
   assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
 });
 
+test('saved operation must match before full replay', async () => {
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [] };
+  const end = { ...base, status: 'completed' };
+  const full = [{ type: 'response.created', sequence_number: 0, response: base },
+    { type: 'response.completed', sequence_number: 1, response: end }];
+  for (const flags of [{}, { store: null, background: null, metadata: null },
+    { store: true, background: false, metadata: {} }]) {
+    const request = { input: 'Q', stream: true, ...flags };
+    const cursor = new ResponseStreamCursor(base.id);
+    const observed = await readResponseTerminal(full, { cursor, request });
+    const reads = [];
+    const client = { responses: { retrieve: async (id, query) => {
+      reads.push([id, query]);
+      return full;
+    } } };
+    const replay = saved => replayStoredResponse(client, request, { cursor, observed: saved });
+    for (const [key, wrong] of [['background', true], ['store', false], ['metadata', { job: 'other' }]]) {
+      const missing = { ...observed };
+      delete missing[key];
+      for (const saved of [missing, { ...observed, [key]: null }, { ...observed, [key]: wrong },
+        { ...observed, [key]: Number(observed[key] === true) }]) {
+        await assert.rejects(replay(saved), /original operation/);
+        assert.deepEqual(reads, []);
+      }
+    }
+    assert.deepEqual(await replay(structuredClone(observed)), end);
+    assert.deepEqual(reads, [[base.id, { stream: true }]]);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, true]);
+  }
+});
+
 test('full replay uses one GET and preserves the verified cursor', async () => {
   const body = { input: 'Q', stream: true };
   const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,

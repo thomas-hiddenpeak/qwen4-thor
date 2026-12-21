@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) | [重放前](#按原-id-复核工具事件顺序)核对本地保存终态的任务标签、后台与存储标志。 |
 | [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) | [重放](#按原-id-复核工具事件顺序)时另核原件的完成时间、业务和审核用量、缓存及推理明细、执行设置。 |
 | [`ebe6f191b535`](evidence/serve-agent-output-owners-20261222/README.md) | [重放完整事件](#按原-id-复核工具事件顺序)后手动比对错误、截断详情及 SDK 扩展字段中的调用 ID 和原始参数。 |
 | [`4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) | 对照原件核对[代理调用和子代理回答](#代理调用和子代理回答)。旧版可能接受署名或调用的附加字段，也可能在中断后交付错配结果。 |
@@ -1134,10 +1135,15 @@ Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回�
 
 当函数与文件搜索或 MCP 的先后顺序会影响参数要求，而断点已经跳过相关事件时，
 请在认领前[重放完整事件](evidence/serve-stored-tool-order-20261221/README.md)。
-重放另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
+提供 `observed` 时，[独立包 `a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) 和同版源码先把本地终态与原请求核对。
+原请求省略或传 `null` 的 `metadata`、`background` 和 `store` 分别按 `{}`、`false` 和 `true` 处理。
+本地完整终态必须保留这三个实际返回值。标签顺序不影响核对。缺失、类型错误或内容不同会在 GET 前报错。
+暂停工具派发，保留原件和检查点核对任务，勿自行补造标签或标志。
+
+通过本地检查后，重放另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
 原有续读仍只看可见事件，不会自动增加请求。
 
-[独立包 `cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) 和同版源码核对原终态的完成时间、业务与审核用量、缓存和推理明细、实际指令与采样等设置。
+继续核对原终态的[完成时间、业务与审核用量、缓存和推理明细、实际指令与采样等设置](evidence/serve-replay-accounting-20261222/README.md)。
 即使总量不变，输入与输出各自的用量也要相符。`in-memory` 与 `in_memory` 表示同一缓存策略。
 出现冲突时请暂停入账并保留原始结果。重放只复核同一操作，不能再记一次用量。
 

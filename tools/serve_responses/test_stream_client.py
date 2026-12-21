@@ -1407,6 +1407,45 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(observed, saved)
         self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
 
+    async def test_saved_operation_must_match_before_full_replay(self):
+        from contextlib import nullcontext
+        from unittest.mock import AsyncMock, Mock
+        base = dict(id='resp_a', object='response', status='in_progress', background=False,
+                    store=True, metadata={}, output=[])
+        end = dict(base, status='completed')
+        full = [dict(type='response.created', sequence_number=0, response=base),
+                dict(type='response.completed', sequence_number=1, response=end)]
+        for flags in ({}, dict(store=None, background=None, metadata=None),
+                      dict(store=True, background=False, metadata={})):
+            request = dict(input='Q', stream=True, **flags)
+            for sync in (True, False):
+                cursor = ResponseStreamCursor(base['id'])
+                observed = read_response_terminal(full, cursor=cursor, request=request)
+                client = Mock()
+                api = client.with_options.return_value.responses
+                api.retrieve = Mock() if sync else AsyncMock()
+
+                async def replay(saved):
+                    if sync:
+                        return replay_stored_response(client, request, cursor=cursor, observed=saved)
+                    return await replay_stored_response_async(client, request, cursor=cursor, observed=saved)
+
+                for key, wrong in [('background', True), ('store', False), ('metadata', {'job': 'other'})]:
+                    missing = dict(observed)
+                    del missing[key]
+                    for saved in (missing, dict(observed, **{key: None}), dict(observed, **{key: wrong}),
+                                  dict(observed, **{key: int(observed[key] is True)})):
+                        with self.assertRaisesRegex(ResponseStreamProtocolError, 'original operation'):
+                            await replay(saved)
+                        api.retrieve.assert_not_called()
+                async def events():
+                    for frame in full:
+                        yield frame
+                api.retrieve.return_value = nullcontext(full if sync else events())
+                self.assertEqual(await replay(deepcopy(observed)), end)
+                api.retrieve.assert_called_once_with(base['id'], stream=True)
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (1, True))
+
     async def test_full_replay_uses_one_get_and_preserves_the_verified_cursor(self):
         from contextlib import nullcontext
         from unittest.mock import AsyncMock, Mock
