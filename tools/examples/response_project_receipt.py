@@ -592,10 +592,10 @@ class ResponsesReleaseLookup:
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
                             raise _invalid("unrelated Responses answer ID")
                     if version in _RESPONSES_PINNED_TAIL:
-                        _AnswerEvents(root, saved["answer"], version).check()
+                        _AnswerEvents(root, saved["answer"], version).replay(saved["answer"]["body"], rid)
                     if version in _RESPONSES_HISTORY or "history" in receipt:
                         history = _AnswerHistory(root, saved["answer"], version)
-                        history.restore()
+                        history.restore(expected_id=rid)
                         if history.rid != rid or history.digest.hex() != receipt.get("history"):
                             raise UnresolvedRead("unrelated final answer history")
                     return answer
@@ -650,30 +650,19 @@ class ResponsesReleaseLookup:
             if (create or pin.keys() != {"operation", "id"} or pin["operation"] != digest
                     or not _valid_response_id(pin["id"])):
                 raise _invalid("unrelated Responses polling record")
+        # Reconcile all available IDs before publishing a pending history tip,
+        # repairing a missing record or asking the server for the original reply.
+        rid = pin["id"] if pin is not None else None
+        terminal = log.replay(body, rid, create=create) if log is not None else None
+        if terminal is not None:
+            rid = terminal.response_id
         if history is not None:
-            history.prepare()
-        if pin is not None and log is None:
-            return _wire((yield from _retrieve(body, pin["id"])))
-        if log is not None:
-            prefix = list(log.read())
-            if prefix:
-                if create:
-                    raise UnresolvedRead("another process already received this answer")
-                rid = pin["id"] if pin is not None else None
-                terminal = _terminal(body, rid, retrieve=True)
-                for event in prefix:
-                    terminal.accept(responses._recovery_event(event, body, rid))
-                if terminal.finish() is not None:
-                    raise UnresolvedRead("unexpected terminal event in answer prefix")
-                # A crash between syncing response.created and saving the ID
-                # still permits exactly one verified GET.
-                rid = terminal.response_id
-                if pin is None:
-                    _save(path, dict(operation=digest, id=rid))
-                reply = yield from _retrieve(body, rid)
-                return _wire(terminal.verify(reply, stored=True))
-            if pin is not None:
-                raise UnresolvedRead("missing Responses creation event")
+            history.prepare(rid)
+        if rid is not None:
+            if pin is None:
+                _save(path, dict(operation=digest, id=rid))
+            reply = yield from _retrieve(body, rid)
+            return _wire(terminal.verify(reply, stored=True) if terminal is not None else reply)
 
         original, options = responses._recovery_options(body, key, capabilities, False, None)
         if create:
@@ -881,11 +870,11 @@ class _AnswerHistory(_EventLog):
         self.rid = self.prefix = None
         self.count = -1
 
-    def prepare(self):
+    def prepare(self, rid):
         # Older operations have no evidence for terminal-only fields prior to upgrading.
         if self.legacy and not self.exists():
             self.create()
-        self.restore()
+        self.restore(expected_id=rid)
 
     def exists(self):
         return any(os.path.lexists(p) for p in (self.path, self.tip, self.pending))
@@ -910,9 +899,13 @@ class _AnswerHistory(_EventLog):
             raise UnresolvedRead("invalid answer history")
         self.rid, self.count, self.prefix = rid, count, prefix
 
-    def restore(self):
+    def restore(self, *, expected_id=...):
         for frame in self.frames(for_append=True):
             self._restore_frame(json.loads(frame))
+        # Chat can restore without an ID. For Responses an explicit None
+        # means neither a polling file nor a creation event was present.
+        if expected_id is not ... and self.rid not in (None, expected_id):
+            raise UnresolvedRead("unrelated answer history ID")
         expected = dict(size=self.size, digest=self.digest.hex())
         if os.path.lexists(self.pending):
             if self.rid is None or _load(self.pending) != expected:
@@ -954,6 +947,21 @@ class _AnswerEvents(_EventLog):
 
     def __init__(self, root, operation, version):
         super().__init__(root / "answer-events", operation, pin_tail=version in _RESPONSES_PINNED_TAIL)
+
+    def replay(self, body, rid, *, create=False):
+        prefix = list(self.read())
+        if not prefix:
+            if rid is not None:
+                raise UnresolvedRead("missing Responses creation event")
+            return None
+        if create:
+            raise UnresolvedRead("another process already received this answer")
+        terminal = _terminal(body, rid, retrieve=True)
+        for event in prefix:
+            terminal.accept(responses._recovery_event(event, body, rid))
+        if terminal.finish() is not None or not _valid_response_id(terminal.response_id):
+            raise UnresolvedRead("invalid Responses answer prefix")
+        return terminal
 
     def read(self):
         for i, frame in enumerate(self.frames()):

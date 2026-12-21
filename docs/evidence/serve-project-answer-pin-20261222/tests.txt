@@ -1,16 +1,16 @@
-.....................................................................................
+.......................................................................................................................
 ----------------------------------------------------------------------
-Ran 85 tests in 1.339s
+Ran 119 tests in 2.776s
 
 OK
-✔ structured answer with a late error requires a single GET, beta=false (771.86012ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=false (1236.534105ms)
-✔ pending ID, typed answer, offline reopen, beta=false (2384.777019ms)
-✔ lost response, marked lookup, abort after first frame, beta=false (991.07329ms)
-✔ structured answer with a late error requires a single GET, beta=true (753.376766ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=true (1218.596706ms)
-✔ pending ID, typed answer, offline reopen, beta=true (2334.902945ms)
-✔ lost response, marked lookup, abort after first frame, beta=true (949.407343ms)
+✔ structured answer with a late error requires a single GET, beta=false (735.893486ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1168.095704ms)
+✔ pending ID, typed answer, offline reopen, beta=false (2331.385788ms)
+✔ lost response, marked lookup, abort after first frame, beta=false (953.505161ms)
+✔ structured answer with a late error requires a single GET, beta=true (711.281451ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1170.838536ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2326.512985ms)
+✔ lost response, marked lookup, abort after first frame, beta=true (947.886182ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -18,11 +18,11 @@ OK
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 11267.840075
+ℹ duration_ms 10991.398702
 
 Node SDK 6.34.0
-✔ answer polling distinguishes an absent file from a null ID, beta=false (1200.373286ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=true (1166.50141ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1195.186981ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1170.459377ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -30,11 +30,11 @@ Node SDK 6.34.0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3019.296924
+ℹ duration_ms 3024.842695
 
 Node SDK 7.47.0
-✔ answer polling distinguishes an absent file from a null ID, beta=false (1188.595527ms)
-✔ answer polling distinguishes an absent file from a null ID, beta=true (1181.104841ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=false (1193.707961ms)
+✔ answer polling distinguishes an absent file from a null ID, beta=true (1192.394659ms)
 ℹ tests 2
 ℹ suites 0
 ℹ pass 2
@@ -42,4 +42,4 @@ Node SDK 7.47.0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3074.802732
+ℹ duration_ms 3095.783114

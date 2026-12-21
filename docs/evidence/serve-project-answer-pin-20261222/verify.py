@@ -34,6 +34,8 @@ def check(name, fixed):
                             'offline-correct':valid,'different':invalid,
                             'offline-null':dict(invalid,final=True),
                             'null':invalid if fixed else dict(invalid,methods=['get'],final=True)}
+                if fixed:
+                    expected.update({'pending-conflict':invalid,'pending-correct':dict(valid,methods=['get'])})
                 totals['null GETs'] += len(steps['null']['methods'])
                 totals['null proofs'] += int(steps['null']['final'])
                 assert json.dumps(steps,sort_keys=True)==json.dumps(expected,sort_keys=True),(py,key)

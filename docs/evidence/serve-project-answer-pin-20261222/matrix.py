@@ -58,11 +58,28 @@ async def exercise(node, asynchronous, beta, structured, node_first):
             pin.rename(Path(tmp)/('bad-'+label))
             assert {p.name:p.read_bytes() for p in directory.iterdir()}==original
 
-        # Model the cut after the durable creation event and before the ID file.
+        # Review follow-up on the candidate. Simulate interrupted publication
+        # with a validly shaped ID that disagrees with the stored stream.
+        tip, pending = directory/'answer-tip', directory/'answer-tip.next'
+        tip.rename(pending)
+        lookup._save(pin,dict(valid,id='resp_other'))
+        snapshot = {p.name:p.read_bytes() for p in directory.iterdir()}
+        await invoke('pending-conflict')
+        assert {p.name:p.read_bytes() for p in directory.iterdir()}==snapshot
+        (Path(tmp)/'original').replace(pin)
+        await invoke('pending-correct')
+        assert not pending.exists() and tip.read_bytes()==original['answer-tip']
+        assert final.exists()
+        final.rename(Path(tmp)/'verified-final')
+        pin.rename(Path(tmp)/'original')
+        assert {p.name:p.read_bytes() for p in directory.iterdir()}==original
+
+        # Preserve the independent missing-file comparison on both versions.
         await invoke('missing')
         assert pin.read_bytes()==(Path(tmp)/'original').read_bytes()
         assert final.exists()
         final_bytes = final.read_bytes()
+        assert final_bytes==(Path(tmp)/'verified-final').read_bytes()
         pin.rename(Path(tmp)/'recovered')
         lookup._save(pin,dict(valid,id=None))
         await invoke('offline-null')

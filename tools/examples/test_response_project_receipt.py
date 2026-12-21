@@ -1465,16 +1465,46 @@ class ResponsesRecoveryTests(unittest.TestCase):
         pin = self.root / "answer-id"
         original = lookup._load(pin)
         pin.rename(self.root / "original")
-        lookup._save(pin, dict(original, id=None))
-        files = {p: p.read_bytes() for p in self.root.iterdir()}
-        with self.assertRaises(lookup.ReleaseLookupError) as error:
-            self.resume()
-        self.assertEqual(error.exception.code, "lookup_invalid")
-        self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
-        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"])
+        for value, error in ((None, lookup.ReleaseLookupError),
+                             ("resp_other", lookup.responses.ResponseStreamProtocolError)):
+            with self.subTest(value=value):
+                lookup._save(pin, dict(original, id=value))
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                with self.assertRaises(error):
+                    self.resume()
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create"])
+                pin.unlink()
         (self.root / "original").replace(pin)
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.assertFalse((self.root / "answer-tip.next").exists())
+        self.read.assert_called_once()
+
+    def test_creation_disagrees_with_history_before_repair_or_offline_proof(self):
+        with patch.object(lookup._AnswerHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        (self.root / "answer-id").rename(self.root / "original-id")
+        path = self.root / "answer-events"
+        original = path.read_bytes()
+        path.unlink()
+        log = lookup._AnswerEvents(self.root, lookup._load(self.root / "result")["answer"],
+                                   lookup._RESPONSES_FORMAT)
+        log.create()
+        event = self.api.events()[0]
+        event["response"]["id"] = "resp_other"
+        log.record(store.encode(event))
+        other = path.read_bytes()
+        for finished in (False, True):
+            with self.subTest(finished=finished):
+                path.write_bytes(other)
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                error = lookup.responses.ResponseStreamProtocolError if finished else lookup.UnresolvedRead
+                with self.assertRaises(error):
+                    self.resume()
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                path.write_bytes(original)
+                self.assertEqual(self.resume()["publication_revision"], 792)
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
         self.read.assert_called_once()
 
     def test_claim_keeps_first_poll_binding_during_recovery_and_offline(self):

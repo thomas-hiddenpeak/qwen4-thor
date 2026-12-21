@@ -38845,6 +38845,8 @@
           "isolated_tasks_per_revision": 16,
           "invalid_ids_rejected_before_get": 16,
           "prevented_inconsistent_proofs": 16,
+          "pending_history_conflicts_unchanged": 16,
+          "pending_history_after_reconciliation": 16,
           "verified_missing_file_recoveries": 16,
           "format": "responses-release-v5",
           "preserves_v4_records": true,
