@@ -412,6 +412,51 @@ console.log(batch.status, files.map(file => file.id));
 回包或绑定冲突抛出 Python `ValueError` 或 Node `TypeError`。保留已知 ID，先核实租户和任务再决定何时重读。
 这些 GET 不会锁定文件，后续下载仍可能过期。取得可信原始字节后按下节完整核对。
 
+### 一次取回 Batch 文件和行索引
+
+任务有结果时，用[同版完整源码](evidence/serve-batch-download-20261221/README.md)取回全部下载和索引。
+准备原任务的 `saved_id`、创建正文 `original`、原 JSONL 字节 `inputs` 和提交时保存的 `saved_input_sha256`。
+`max_bytes` 或 `maxBytes` 是两份下载正文合计上限，下例按 16 MiB 示意。输入原件、索引、解析和网络缓冲另计。
+大文件请按[分块索引](#按原输入核对-batch-结果文件)处理。
+
+* 首次接收时，确认使用可信的同一入口、租户和原任务，显式选择 `from_origin`。
+  此时摘要来自实际接收的字节。它能供下次复核，不能独立证明首次来源或识别同形替换。
+* 已保存可信摘要时，传以 File ID 为键的完整映射，不能遗漏失败文件。
+  如首次接收前就要求独立的内容证明，请先从可信渠道取得摘要。原有[文件核验](#按原始长度与摘要核对文件)仍强制要求摘要。
+
+```python
+from tools.serve_responses.batch_results import read_batch_results
+
+result = read_batch_results(
+    client, original, batch_id=saved_id, input_bytes=inputs,
+    input_sha256=saved_input_sha256, max_bytes=16 * 1024 * 1024,
+    file_digests="from_origin")
+saved_digests = {entry["file"]["id"]: entry["sha256"] for entry in result["files"]}
+by_id = {entry["file"]["id"]: entry["chunks"] for entry in result["files"]}
+rows = result["rows"]
+```
+
+异步 Python 改用 `await read_batch_results_async(...)`。Node 可另传 `signal` 取消。
+
+```js
+import {readBatchResults} from './tools/serve_responses/batch_results.mjs';
+
+const result = await readBatchResults(client, original, {
+  batchId: savedId, inputBytes: inputs, inputSha256: savedInputSha256,
+  maxBytes: 16 * 1024 * 1024, fileDigests: 'from_origin',
+});
+const savedDigests = Object.fromEntries(result.files.map(f => [f.file.id, f.sha256]));
+const byId = new Map(result.files.map(f => [f.file.id, f.chunks]));
+const refs = result.rows;
+```
+
+保护好任务、文件、摘要和执行记录。重读时将 `from_origin` 换为 `saved_digests` 或 `savedDigests`，
+成功后 `verification` 为 `pinned`。首读为 `from_origin`。助手读取一次任务和每份文件的元数据，核对总量后
+每份正文最多下载一次。任务未结束、失败或无产物，文件缺失、内容截断或任一索引检查失败时抛出异常。
+保留原任务 ID 查状态。不要自动重交，也不要在摘要不符时改成首次接收。
+有产物的取消和过期任务仍可能包含错误行。Chat 和 Responses 的行已绑定输入，可直接
+[按两段原始字节核对](#核对-batch-的-chat-和-responses-生成行)，无需重建索引。
+
 ### 按原输入核对 Batch 结果文件
 
 任务 `completed` 仍可能有失败行，HTTP 200 的 Responses 也可能处于 `cancelled`。

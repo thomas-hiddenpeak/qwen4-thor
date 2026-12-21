@@ -39376,6 +39376,20 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "batch_download": {
+          "level": 1,
+          "issue": 1193,
+          "evidence": "evidence/serve-batch-download-20261221/README.md",
+          "verification": "evidence/serve-batch-download-20261221/change-validation.json",
+          "source_base": "33d877377568340d810a158bfe954c6b2014eb4f",
+          "delivery": "full_source",
+          "sdk_cases": 140,
+          "gets": 520,
+          "complete": 30,
+          "blocked": 110,
+          "first_read": "Explicit trust in origin. Observed digests bind subsequent reads only.",
+          "whole_task_complete": false
+        },
         "batch_generation_reader": {
           "level": 1,
           "issue": 1191,

@@ -1,4 +1,4 @@
-import type { BatchRequest } from './write_client.mjs';
+import type { BatchRequest, BatchResultFile, RecoveredBatch } from './write_client.mjs';
 import type { ResponseReadOptions } from './stream_client.mjs';
 
 export type BatchBytes = Uint8Array | Iterable<Uint8Array> | AsyncIterable<Uint8Array>;
@@ -59,6 +59,27 @@ export declare function indexBatchResults(
   batch: unknown, options: IndexOptions & { bindInputs: true },
 ): Promise<BoundBatchResultRef[]>;
 export declare function indexBatchResults(batch: unknown, options: IndexOptions): Promise<BatchResultRef[]>;
+
+export interface BatchResults {
+  batch: RecoveredBatch;
+  files: { file: BatchResultFile; chunks: Uint8Array; sha256: string }[];
+  rows: (BatchResultRef | BoundBatchResultRef)[];
+  verification: 'from_origin' | 'pinned';
+}
+
+/** Fetch once. maxBytes bounds the sum of file payloads, excluding input and parsing overhead. */
+export declare function readBatchResults(
+  client: {withOptions(...args: never[]): unknown}, request: BatchRequest,
+  options: {
+    batchId: string;
+    inputBytes: Uint8Array;
+    inputSha256: string;
+    /** Trusted origin for a first read, or a complete saved digest set keyed by File ID. */
+    fileDigests: 'from_origin' | Readonly<Record<string, string>>;
+    maxBytes: number;
+    signal?: AbortSignal;
+  },
+): Promise<BatchResults>;
 
 interface ChatChoice {
   finish_reason: 'stop' | 'length' | 'tool_calls' | 'function_call' | 'content_filter';

@@ -442,9 +442,13 @@ function processedFile(file, body, fileId = null) {
   return file;
 }
 
+// This marker is private. Neither public File API accepts a missing or null digest.
+const firstBatchDownload = Symbol();
+
 async function downloadFile(client, fileId, {expectedBytes, sha256, maxBytes, signal}, collect) {
   if (typeof fileId !== 'string' || !/^file_[0-9a-f]{32}$/.test(fileId) ||
-      !count(expectedBytes, 2**33) || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256) ||
+      !count(expectedBytes, 2**33) ||
+      (sha256 !== firstBatchDownload && (typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256))) ||
       (collect && (!count(maxBytes) || maxBytes < expectedBytes))) {
     throw new TypeError('Expected original File ID, length, SHA-256 and sufficient budget');
   }
@@ -486,15 +490,27 @@ async function downloadFile(client, fileId, {expectedBytes, sha256, maxBytes, si
       received += value.byteLength;
     }
     finished = true;
-    if (received !== expectedBytes || hash.digest('hex') !== sha256) {
+    const observed = hash.digest('hex');
+    if (received !== expectedBytes || (sha256 !== firstBatchDownload && observed !== sha256)) {
       throw new TypeError('File length or SHA-256 mismatch');
     }
+    if (sha256 === firstBatchDownload) return {chunks:data, sha256:observed};
     return data ?? {file_id:fileId, bytes:received, sha256};
   } finally {
     signal?.removeEventListener('abort', abort);
     if (!finished) await reader.cancel().catch(() => {});
     reader.releaseLock();
   }
+}
+
+// Internal transport for the Batch reader after task and File metadata validation.
+export function receiveBatchOutput(client, file, maxBytes, signal) {
+  if (file?.purpose !== 'batch_output' || file.status !== 'processed' || file.object !== 'file') {
+    throw new TypeError('Expected a Batch output File');
+  }
+  return downloadFile(client, file.id, {
+    expectedBytes:file.bytes, sha256:firstBatchDownload, maxBytes, signal,
+  }, true);
 }
 
 /** Check the entire stream, retaining only the receipt. */

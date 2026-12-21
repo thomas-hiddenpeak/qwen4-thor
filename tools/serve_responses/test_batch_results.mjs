@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { indexBatchResults, readBatchGeneration } from './batch_results.mjs';
+import { indexBatchResults, readBatchGeneration, readBatchResults } from './batch_results.mjs';
 
 const root = new URL('../../docs/evidence/serve-batch-business-20261111/',import.meta.url);
 const read = name => readFileSync(new URL(name,root));
@@ -22,6 +22,68 @@ function fixture(name = 'chat', poll = 6) {
   return {batch, options:{batchId:batch.id, request:{input_file_id, endpoint, completion_window},
     files, inputBytes:read(name + '-input.jsonl')}};
 }
+
+function transport(name = 'chat', poll = 6) {
+  const {batch, options} = fixture(name, poll);
+  const byId = new Map(options.files.map(v => [v.file.id, v]));
+  const calls = [];
+  const client = {withOptions() {
+    return {
+      request() { assert.fail('unexpected SDK request'); },
+      baseURL:'https://q4t.invalid/v1', buildURL:path => 'https://q4t.invalid/v1' + path,
+      get(path) {
+        const id = path.split('/').at(-1);
+        return {asResponse: async () => Response.json(id === batch.id ? batch : byId.get(id).file)};
+      },
+      files:{content(id) {
+        calls.push(id);
+        return {asResponse: async () => new Response(byId.get(id).chunks, {
+          headers:{'content-type':'application/octet-stream'},
+        })};
+      }},
+    };
+  }};
+  const pins = Object.fromEntries(options.files.map(({file,chunks}) =>
+    [file.id,createHash('sha256').update(chunks).digest('hex')]));
+  const params = {inputBytes:options.inputBytes, batchId:batch.id, fileDigests:'from_origin',
+    inputSha256:createHash('sha256').update(options.inputBytes).digest('hex'),
+    maxBytes:options.files.reduce((n,f) => n + f.chunks.length, 0)};
+  return {client, calls, request:options.request, params, pins, byId, batch};
+}
+
+test('Preflight combined payload and exact File set before a content GET', async () => {
+  const {client, request, calls, params, pins, batch} = transport();
+  for (const patch of [{maxBytes:params.maxBytes-1}, {fileDigests:null}, {maxBytes:true},
+    {inputSha256:'0'.repeat(64)}, {fileDigests:{}},
+    {fileDigests:{[batch.output_file_id]:pins[batch.output_file_id]}}]) {
+    await assert.rejects(readBatchResults(client,request,{...params,...patch}), TypeError);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('Pin a second read to both receipts, detach caller state and preserve a single cancelled File', async () => {
+  for (const setup of [transport(), transport('cancel',2)]) {
+    const {client, request, params, pins, batch} = setup;
+    const result = await readBatchResults(client, request, params);
+    assert.equal(result.verification, 'from_origin');
+    const seen = Object.fromEntries(result.files.map(v => [v.file.id,v.sha256]));
+    assert.deepEqual(seen, pins);
+    const pending = readBatchResults(client, request, {...params, fileDigests:seen});
+    delete seen[batch.output_file_id];
+    params.inputBytes.fill(0);
+    request.input_file_id = 'changed';
+    assert.deepEqual(await pending, {...result, verification:'pinned'});
+    if (batch.status === 'cancelled') assert.equal(result.rows[0].response_status, 'cancelled');
+  }
+});
+
+test('A failure in the second file never yields the first file', async () => {
+  const {client, request, params, pins, byId, batch} = transport();
+  const error = byId.get(batch.error_file_id);
+  error.chunks = Buffer.from(error.chunks.toString().replace('chat-1', 'chat-0'));
+  await assert.rejects(readBatchResults(client,request,params), /duplicate/);
+  await assert.rejects(readBatchResults(client,request,{...params,fileDigests:pins}), /SHA-256/);
+});
 
 function ranges(ref, options) {
   const output = options.files.find(entry => entry.file.id === ref.file_id).chunks;

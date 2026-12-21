@@ -2,7 +2,10 @@
 import { createHash } from 'node:crypto';
 import { parseCompletion, parseJson, validateOutputReceipts, validateToolSelection } from '../examples/js/chat_client.mjs';
 import { readResponseResource } from './stream_client.mjs';
-import { batchFileBytes, parseResponseObject, validateBatchReceipt } from './write_client.mjs';
+import {
+  batchFileBytes, parseResponseObject, readBatchSnapshot,
+  readVerifiedFile, receiveBatchOutput, validateBatchReceipt,
+} from './write_client.mjs';
 
 const inputLimit = 200_000_000;
 const inputLine = 96 << 20;
@@ -187,6 +190,10 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
   // Snapshot all bindings before awaiting the first byte.
   const plan = downloads(batch, files, request.output_expires_after?.seconds ?? 2592000);
   const positions = await original(inputBytes, endpoint, model, counts.total, inputSha256, bindInputs);
+  return indexRows(batchId, status, endpoint, counts, plan, positions);
+}
+
+async function indexRows(batchId, status, endpoint, counts, plan, positions) {
   const rows = Array(positions.size).fill(null), identifiers = new Set(), requests = new Set();
   for (const {lane, id:fileId, bytes, chunks, sha256} of plan) {
     let offset = 0, previous = -1, seen = 0;
@@ -210,6 +217,55 @@ export async function indexBatchResults(batch, {request, batchId, inputBytes, fi
   }
   check(rows.every(Boolean), 'missing result row');
   return rows;
+}
+
+/** Check one complete job and both downloads. 'from_origin' records digests only for future use. */
+export async function readBatchResults(client, request, {
+  batchId, inputBytes, inputSha256, fileDigests, maxBytes, signal,
+}) {
+  check(Number.isSafeInteger(maxBytes) && maxBytes > 0, 'invalid download budget');
+  check(inputBytes instanceof Uint8Array && inputBytes.length && inputBytes.length <= inputLimit,
+    'expected original input bytes');
+  const source = Buffer.from(inputBytes);
+  check(createHash('sha256').update(source).digest('hex') === inputSha256, 'original input digest mismatch');
+  const first = fileDigests === 'from_origin';
+  let pinned;
+  if (!first) {
+    check(record(fileDigests), 'expected saved File digests or explicit from_origin');
+    pinned = new Map(Object.entries(fileDigests));
+    check(pinned.size >= 1 && pinned.size <= 2, 'expected one or two digests');
+    for (const [id, digest] of pinned) {
+      check(/^file_[0-9a-f]{32}$/.test(id) && typeof digest === 'string' && /^[0-9a-f]{64}$/.test(digest),
+        'invalid File digest');
+    }
+  }
+  // Both the request and digest table must be independent of caller mutations during the GETs.
+  const body = structuredClone(request);
+  const {batch, files:metadata} = await readBatchSnapshot(client, body, {batchId, signal});
+  const {endpoint, status, model, request_counts:counts} = batch;
+  check(metadata.length && counts.total > 0, 'expected a finalized batch with rows and files');
+  check(first || (pinned.size === metadata.length && metadata.every(f => pinned.has(f.id))),
+    'incomplete File digest set');
+  check(metadata.reduce((sum, f) => sum + f.bytes, 0) <= maxBytes, 'combined file budget exceeded');
+  const bind = ['/v1/chat/completions', '/v1/responses'].includes(endpoint);
+  const positions = await original(source, endpoint, model, counts.total, undefined, bind);
+  const files = [];
+  for (const file of metadata) {
+    signal?.throwIfAborted();
+    if (first) {
+      files.push({file, ...await receiveBatchOutput(client, file, maxBytes, signal)});
+    } else {
+      const sha256 = pinned.get(file.id);
+      const chunks = await readVerifiedFile(client, file.id, {
+        expectedBytes:file.bytes, sha256, maxBytes, signal,
+      });
+      files.push({file, chunks, sha256});
+    }
+  }
+  const plan = downloads(batch, files, body.output_expires_after?.seconds ?? 2592000);
+  const rows = await indexRows(batchId, status, endpoint, counts, plan, positions);
+  signal?.throwIfAborted();
+  return {batch, files, rows, verification:first ? 'from_origin' : 'pinned'};
 }
 
 function boundLine(raw, size, digest, limit) {
