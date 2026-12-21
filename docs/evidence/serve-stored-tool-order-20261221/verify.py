@@ -7,7 +7,7 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path[:0] = [str(here), str(here.parents[2])]
-from scenarios import base, scenarios, indexed
+from scenarios import base, scenarios, indexed, review
 from tools.serve_audit import sdk_recovery_matrix as index, stored_write_matrix as recovery
 
 
@@ -70,16 +70,42 @@ def verify():
                     assert subset[key][:2] == [prior,full]
                     counts["indexed"] += 1
     assert counts == dict(valid=2760, recovered=240, blocked=680, project=40, altered=160, indexed=160)
+    probes = review()
+    assert len(probes) == 18
+    controls = load(here/"review.json.gz")
+    assert controls["original_sha256"] == "1a46fe425e940fac9b8724401a9de4a2fedb085b19259350e8437399defc17df"
+    for stage in ("first", "final"):
+        assert controls[stage].keys() == results.keys()
+        counts = Counter()
+        for sdk, readers in controls[stage].items():
+            assert readers.keys() == results[sdk].keys()
+            for suite in readers.values():
+                assert suite.keys() == probes.keys()
+                for name, case in probes.items():
+                    terminal = case["after"] is not None
+                    position = 30 if terminal else 2
+                    before = "delivered" if terminal else "Stream ended before a terminal response"
+                    reason = "delivered"
+                    if stage == "final":
+                        if name.startswith("other-"):
+                            reason = "Replay changed response identity"
+                        elif name.startswith(("no-events-", "projected-")):
+                            reason = "Missing tool event"
+                        elif name.startswith("shifted-"):
+                            reason = "Replay conflicts with saved progress"
+                    assert suite[name] == [[[True],state,terminal,position] for state in (before,reason)]
+                    counts[reason == "delivered"] += 1
+        assert counts == ({True:180} if stage=="first" else {True:40, False:140})
     current = index.build()
     assert (here/"sdk.csv").read_bytes() == current.encode()
     report = index.summary(current)
     assert (report["observations"],report["beta_observations"],report["with_observations"],
             report["single_attempt_only"]) == (4884,692,846,120)
     tests = load(here/"units.json")
-    assert tests["summary"] == {"python":{"exit_code":0,"tests":372},"node":{"exit_code":0,"tests":362}}
+    assert tests["summary"] == {"python":{"exit_code":0,"tests":373},"node":{"exit_code":0,"tests":363}}
     assert tests["python"][-1] == "OK" and "ℹ fail 0" in tests["node"]
     print("3880 paired checks including 240 recovered, 40 project replays and 160 altered streams, "
-          "4884 recovery observations, 734 reader tests")
+          "4884 recovery observations, 736 reader tests, 140 review cases corrected")
 
 
 if __name__=="__main__":

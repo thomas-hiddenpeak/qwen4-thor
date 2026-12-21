@@ -87,3 +87,40 @@ def indexed():
         out[case] = dict(item, trace=True)
     assert len(out)==16
     return out
+
+
+def review():
+    """Check prompt auto, terminal-only echoes, and progress at an earlier cut."""
+    source = scenarios()
+    result = {}
+    for mode in ("ordinary", "beta"):
+        item = source["project-call-"+mode]
+        frames = [json.loads(line[5:]) for line in item["full"].splitlines() if line.startswith("data:")]
+        for event in frames:
+            if "response" in event:
+                event["response"]["tool_choice"] = "auto"
+        for label in ("good", "no-events", "other-parent", "other-conversation", "other-model",
+                      "other-time", "good-progress", "shifted", "projected"):
+            full = deepcopy(frames)
+            prefix = label in ("good-progress","shifted","projected")
+            if label == "no-events":
+                full[3:-1] = [dict(type="response.aux", sequence_number=i) for i in range(3,30)]
+            elif label == "shifted":
+                del full[1]
+                full = [dict(e,sequence_number=i) for i,e in enumerate(full)]
+            elif label == "projected":
+                full = [*full[:3],dict(full[-1],sequence_number=3)]
+            elif label in ("other-parent","other-conversation"):
+                for event in full:
+                    if "response" in event:
+                        if label == "other-parent":
+                            event["response"]["previous_response_id"] = "resp_other"
+                        else:
+                            event["response"]["conversation"] = dict(id="conv_other")
+            elif label == "other-time":
+                full[0]["response"]["created_at"] = 0
+            elif label == "other-model":
+                full[0]["response"]["model"] = "other"
+            original = frames[:3] if prefix else frames[-1:]
+            result[label+"-"+mode] = dict(item,wire=wire(original),full=wire(full),after=None if prefix else 29)
+    return result

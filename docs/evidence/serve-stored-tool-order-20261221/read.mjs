@@ -28,7 +28,7 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
         assert.ok(stream || (!replay && mode === 'lookup' && reads.length === 1));
         const query = stream ? { stream: 'true' } : {};
         if (beta) query.beta = 'true';
-        if (stream && !replay) query.starting_after = String(after);
+        if (stream && !replay && after !== null) query.starting_after = String(after);
         assert.deepEqual([...u.searchParams].sort(), Object.entries(query).sort());
         if (replay && row.trace) traces.push([init.method, u.pathname, query,
           new Headers(init.headers).get('x-stainless-retry-count'),

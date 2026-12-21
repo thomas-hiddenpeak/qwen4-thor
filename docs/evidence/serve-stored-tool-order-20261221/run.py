@@ -8,11 +8,12 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here))
-from scenarios import scenarios, indexed
+from scenarios import scenarios, indexed, review
 
 source = Path(sys.argv[1])
 packages = json.loads(Path(sys.argv[2]).read_bytes())
-data = json.dumps(indexed() if sys.argv[4:] == ["--indexed"] else scenarios())
+select = {():scenarios, ("--indexed",):indexed, ("--review",):review}
+data = json.dumps(select[tuple(sys.argv[4:])]())
 
 
 def run(tag):

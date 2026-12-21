@@ -6266,6 +6266,34 @@ function promptFrames() {
     .map(line => JSON.parse(line.slice(5)));
 }
 
+test('replay requires prompt call events and the same progress identity', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const body = { prompt: { id: reply.prompt.id }, stream: true, store: true, background: true };
+  for (const event of frames) if (event.response) event.response.tool_choice = 'auto';
+  let cursor = new ResponseStreamCursor(reply.id);
+  await assert.rejects(readResponseTerminal(frames.slice(0, 3), { request: body, cursor }), /before a terminal/);
+  const replay = (events, observed) => replayStoredResponse(
+    { responses: { retrieve: async () => events } }, body, { cursor, observed });
+  assert.equal(await replay(frames), reply);
+  const skipped = [frames[0], ...frames.slice(2)].map((event, i) => ({ ...event, sequence_number: i }));
+  await assert.rejects(replay(skipped), /saved progress/);
+  await assert.rejects(replay([...frames.slice(0,3), { ...frames.at(-1), sequence_number: 3 }]), /Missing tool event/);
+  for (const patch of [{ created_at: 0 }, { model: 'other' }, { previous_response_id: 'resp_other' },
+    { conversation: { id: 'conv_other' } }]) {
+    const changed = structuredClone(frames);
+    for (const event of changed) if (event.response) Object.assign(event.response, patch);
+    await assert.rejects(replay(changed, reply), /response identity/);
+    await assert.rejects(replay([changed[0], ...frames.slice(1)]), /response identity/);
+  }
+  assert.deepEqual([cursor.sequence_number, cursor.terminal], [2, false]);
+  cursor = new ResponseStreamCursor(reply.id, 29);
+  const observed = await readResponseTerminal(frames.slice(-1), { request: body, cursor });
+  const fake = Array.from({length: 27}, (_, i) => ({ type: 'response.aux', sequence_number: i + 3 }));
+  await assert.rejects(replay([...frames.slice(0,3), ...fake, frames.at(-1)], observed), /Missing tool event/);
+  assert.equal(await replay(frames, observed), reply);
+  assert.deepEqual([cursor.sequence_number, cursor.terminal], [30, true]);
+});
+
 test('check MCP declaration before local dispatch or accepting progress', async () => {
   const remote = { type: 'mcp', server_label: 'docs', server_description: 'Project',
     connector_id: 'connector_googledrive', allowed_tools: { read_only: true },

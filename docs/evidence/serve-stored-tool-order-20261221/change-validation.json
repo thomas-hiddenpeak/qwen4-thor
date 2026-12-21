@@ -26,25 +26,26 @@
     "tools/serve_audit/test_single_attempt_guide.py": "fac5c81b49525c4a9469293671d0c0a19fa32fdfdeec6547b49131c25879a4d6",
     "tools/serve_audit/test_stored_write_matrix.py": "f08ef8f115fe16df22c3b71506901c4bda4fa76802a3583960be29702f03cce8",
     "tools/serve_responses/stream_client.d.mts": "58b998ffcb47d54d27b7a8b149e2b1ed13ca55201f97bec8e8106da1856dd210",
-    "tools/serve_responses/stream_client.mjs": "db3aa0428cdf2468de09aea8e7077c1eff8157303f92c14defd09ceb573e53f3",
-    "tools/serve_responses/stream_client.py": "180b054844a322be99bd0b9c6ffe5ff83901c79e32ec589a3dca2d2314cd4cc1",
-    "tools/serve_responses/test_stream_client.mjs": "a53b897ea395565f765f3a34f3dc810bdc1efa7293b5fbe916decc55aa66fcb9",
-    "tools/serve_responses/test_stream_client.py": "54f0f9d1ef01f792050bdc1193887660da015114bafa6c4fe51703c8513253eb"
+    "tools/serve_responses/stream_client.mjs": "88539dd387c14510e7829cb828ee9b5e25516ca11101d0685fd46367fdd25fe8",
+    "tools/serve_responses/stream_client.py": "de4c9c0c0635ea68b9196917762f53314176c62ff0bf1035be8eed9e188622f9",
+    "tools/serve_responses/test_stream_client.mjs": "0777432f427776071dbdf881f1183642f39d2ba58c7c8c5a7a227ca664c6f164",
+    "tools/serve_responses/test_stream_client.py": "526a50c5d3d6b044d3eeb8d31c75fef321855ddf965cb9d3cc3d06bca8becfa3"
   },
   "artifacts": {
-    "docs/evidence/serve-stored-tool-order-20261221/README.md": "a2a6058d3959b8371b50073b988bc449fd36f395fbc2f0a266e8c5e845cae25e",
+    "docs/evidence/serve-stored-tool-order-20261221/README.md": "afe971632d205f88dbd59d292289ce0e98876067a534e7d20d33cbdbb1951ce6",
     "docs/evidence/serve-stored-tool-order-20261221/indexed.json.gz": "1f54760247f2e586a2aec26323eeeb88a73bdd6afb1fe19681d3f5773eeaf39b",
     "docs/evidence/serve-stored-tool-order-20261221/matrix.csv": "5cbcb3eb80d96df5d6c099acf6d73cec633083ab18815fa4a8a531ade21e416f",
-    "docs/evidence/serve-stored-tool-order-20261221/read.mjs": "1703561b95b91102c08f5c1aee5759d15b55377cdb75150113bb95958cef348f",
-    "docs/evidence/serve-stored-tool-order-20261221/read.py": "e098f494c0b28acd9a2c28ff3077f33b42a581c7e8a56f7f08752e9e2f43b33c",
-    "docs/evidence/serve-stored-tool-order-20261221/readback.json": "b4fed9fd152889ee9543a39e5950072d444d6cfc0022c70f15adf8d99cd7e6c3",
-    "docs/evidence/serve-stored-tool-order-20261221/run.py": "3e8f0dd8c6d90b137e1b60183a56b9e65dcd2b78c21c9f86c577e4201b0b42cb",
-    "docs/evidence/serve-stored-tool-order-20261221/scenarios.py": "1208c24e2c6e4e0c816bde6a366c1df3e94e2953a9c2d19c168534fae5059922",
+    "docs/evidence/serve-stored-tool-order-20261221/read.mjs": "a6352a1685c63ceb9a304746aecb00207e5f5bc1d09fee3c152a1fd1c1e38a22",
+    "docs/evidence/serve-stored-tool-order-20261221/read.py": "24935a8239f32052cb2523ace5c026c243644a8f9c2fda29eb67d60cfa5194f1",
+    "docs/evidence/serve-stored-tool-order-20261221/readback.json": "87d69e13749aa7b3b75d6f9a6002ca8ee573d1272a53fa65d9423ef7f97d3ae5",
+    "docs/evidence/serve-stored-tool-order-20261221/review.json.gz": "6d132ed6574654cea9c7f7c0165e0990cca817f959e845c1f26ec9f990136c71",
+    "docs/evidence/serve-stored-tool-order-20261221/run.py": "45f47a256dd30cfa904a39cea649c2eec4c95d22535d053e960d26ff6d93760d",
+    "docs/evidence/serve-stored-tool-order-20261221/scenarios.py": "a49fb8aa6cc8dc17b7187a533b222a565e5c8e682e3726452bd1cd6c6b756a5e",
     "docs/evidence/serve-stored-tool-order-20261221/sdk.csv": "c2c8edac1dcff2f9adba939b100862b5778c740047184e27d5d4a128f809204f",
     "docs/evidence/serve-stored-tool-order-20261221/sdk.json.gz": "326c3c5c2e1df9a9b0487a691433c55bfe001ec62fdec47f624d197358da3e85",
     "docs/evidence/serve-stored-tool-order-20261221/types.mts": "4faedaad166c9e9cf4a245a87a9fbad03e06313e5ffe6e6916eae92c2d13b6a8",
-    "docs/evidence/serve-stored-tool-order-20261221/units.json": "2e861ff2008879a1acdf07380ae5943c9303d264fcbd913d337e3438cc8402b7",
-    "docs/evidence/serve-stored-tool-order-20261221/verify.py": "95a9629e077c9ed12c00ecf1d5ea4d55134c5ff4020a08089d6307127ae8a6c7"
+    "docs/evidence/serve-stored-tool-order-20261221/units.json": "434e208e6bee27b88fb55b2f04402babbfe7b5e6704fbd84785de63d3f77444c",
+    "docs/evidence/serve-stored-tool-order-20261221/verify.py": "021e6361a53f4701f732371b36e5a502623689ec292e0859dcc9bbca86153474"
   },
   "verify": "docs/evidence/serve-stored-tool-order-20261221/verify.py"
 }

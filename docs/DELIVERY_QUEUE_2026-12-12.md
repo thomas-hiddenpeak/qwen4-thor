@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**断点前的工具顺序**　[独立包 `1a46fe425e94`](evidence/serve-stored-tool-order-20261221/README.md)可按原 ID 单独复核完整流。已有终态要传入原结果，原游标保持不变。退到 `278304ac7d74` 时应用先自行核对完整流，保留原执行台账。见[用法](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。
+**断点前的工具顺序**　[独立包 `c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md)可按原 ID 单独复核完整流。已有终态要传入原结果，原游标保持不变。退到 `278304ac7d74` 时应用先自行核对完整流，保留原执行台账。见[用法](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。
 
 **旧会话的工具声明**　[独立包 `278304ac7d74`](evidence/serve-inherited-tool-projection-20261221/README.md)核对公开的初始目录和搜索结果，按可信历史中生效的声明检查参数和回填。完整可信历史下，未启用的调用在认领前被拒绝。退到 `d9fef1cfb244` 时另核对可调用目录、省略严格标记的声明与发现结果。
 

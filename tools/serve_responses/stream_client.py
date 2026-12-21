@@ -6299,6 +6299,7 @@ class ResponseStreamCursor:
         self._tool_pin = None
         self._prompt_tools = {}  # Only observed values, not serialized by q4t_rc1.
         self._replay_check = None
+        self._progress_identity = {}  # First observed fields, local to this cursor.
 
     @property
     def response_id(self):
@@ -6443,6 +6444,10 @@ class _Terminal:
         self.speech = _Speech(suffix) if request.get('q4t_audio') is not None else None
         self.calls = _calls_for(request, suffix, self.response_id, mcp_approval_requests, tool_history,
                                 _tool_projection(request, retrieval_include, self.probabilities))
+        # Even a prompt-only request with auto selection must prove every
+        # dispatched item on a full GET. A terminal projection cannot do so.
+        if cursor is not None and cursor._replay_check is not None:
+            self.calls.plain = False
         self.response = None
         self.terminal_sequence = None
 
@@ -6530,12 +6535,16 @@ class _Terminal:
             self.progress = 'projected'
         if self.cursor is not None:
             sequence = _field(event, 'sequence_number')
+            identity = None
+            if kind in ('response.created', 'response.queued', 'response.in_progress'):
+                identity = _replay_identity(resource, self.response_id, partial=True)
             self.cursor._record(self.response_id, sequence, commit=self.response is None,
                                 progress=self.progress, saw_output=self.saw_output)
             # Pending output can switch to a private cursor. Keep the original
             # replay constraints through that switch and through terminal EOF.
             if self.checkpoint is not None and self.checkpoint._replay_check is not None:
-                self.checkpoint._replay_check(sequence, kind, self.progress, self.saw_output, self.response)
+                self.checkpoint._replay_check(sequence, kind, self.progress, self.saw_output,
+                                              _field(event, 'response'), self.response)
             if self.response is not None:
                 self.terminal_sequence = sequence
             else:
@@ -6543,6 +6552,9 @@ class _Terminal:
                 self.cursor._text = self.context.get('text')
                 self.cursor._tool_pin = self.context['tool_policy']['pin']
                 self.cursor._prompt_tools = dict(self.context['tool_policy']['prompt_tools'] or {})
+                if identity is not None:
+                    for key, value in identity.items():
+                        self.cursor._progress_identity.setdefault(key, value)
 
     def verify(self, resource, *, stored):
         if stored and self.lookup is not None:
@@ -8427,6 +8439,29 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
         return await read_response_terminal_async(checked, **checks)
 
 
+def _replay_identity(resource, rid, *, partial=False):
+    # ID-only progress projections do not prove omitted fields. Keep only
+    # timestamps and digests of identifiers, never an SDK model or input.
+    result = {}
+    for key in ('created_at', 'model', 'previous_response_id', 'conversation'):
+        if partial and not _progress_has(resource, key):
+            continue
+        value = _field(resource, key)
+        if key == 'conversation' and value is not None:
+            value = _field(value, 'id')
+            if value is None:
+                raise ResponseStreamProtocolError('Invalid response conversation', rid)
+        if key == 'created_at':
+            if value is not None and type(value) not in (int, float):
+                raise ResponseStreamProtocolError('Invalid response timestamp', rid)
+            result[key] = value
+        else:
+            if value is not None and (not isinstance(value, str) or not value):
+                raise ResponseStreamProtocolError('Invalid response identity', rid)
+            result[key] = _tool_digest(value, rid)
+    return result
+
+
 def _replay_signature(resource, rid):
     if (_field(resource, 'object') != 'response' or _field(resource, 'id') != rid
             or _field(resource, 'status') not in _TERMINALS.values()
@@ -8435,7 +8470,7 @@ def _replay_signature(resource, rid):
     # Compare the same projection, including ordered calls and exact argument
     # strings. Do not retain the observed response or pass it to the SDK.
     return _tool_digest([_field(resource, k) for k in (
-        'status', 'created_at', 'model', 'prompt', 'tools', 'tool_choice',
+        'status', 'prompt', 'tools', 'tool_choice',
         'parallel_tool_calls', 'max_tool_calls', 'text', 'output')], rid)
 
 
@@ -8445,14 +8480,31 @@ def _replay_cursor(cursor, observed):
     rid, at = cursor.response_id, cursor.sequence_number
     phase, output, terminal = cursor._progress, cursor.saw_output, cursor.terminal
     signature = _replay_signature(observed, rid) if terminal or observed is not None else None
+    identity = cursor._progress_identity.copy()
 
-    def check(sequence, kind, progress, saw_output, response):
+    def bind(resource, *, partial=False):
+        for key, value in _replay_identity(resource, rid, partial=partial).items():
+            if identity.setdefault(key, value) != value:
+                raise ResponseStreamProtocolError('Replay changed response identity', rid)
+
+    if signature is not None:
+        bind(observed)
+
+    def check(sequence, kind, progress, saw_output, snapshot, response):
         if sequence == 0 and kind != 'response.created':
             raise ResponseStreamProtocolError('Replay requires response.created at sequence zero', rid)
-        if sequence == at and ((output and not saw_output) or (
-                phase not in ('resumed', 'terminal') and progress != phase)):
-            raise ResponseStreamProtocolError('Replay conflicts with saved progress', rid)
+        if kind in ('response.created', 'response.queued', 'response.in_progress'):
+            bind(snapshot, partial=True)
+        if sequence == at:
+            # A bare number (or a terminal read from its suffix) cannot prove
+            # absence of output. A verified progress-only prefix can.
+            exact = phase not in ('resumed', 'terminal')
+            marker = 'response.created' if phase == 'starting' else 'response.' + phase
+            if ((output and not saw_output) or (exact and (
+                    progress != phase or output != saw_output or (not output and kind != marker)))):
+                raise ResponseStreamProtocolError('Replay conflicts with saved progress', rid)
         if response is not None:
+            bind(response)
             if at is not None and (sequence != at if terminal else sequence <= at):
                 raise ResponseStreamProtocolError('Replay conflicts with saved position', rid)
             if signature is not None and _replay_signature(response, rid) != signature:

@@ -1455,6 +1455,50 @@ class PromptBindingTests(unittest.TestCase):
         return [json.loads(line[5:]) for line in (folder/'background-replay.wire').read_bytes().splitlines()
                 if line.startswith(b'data:')]
 
+    def test_replay_requires_prompt_call_events_and_the_same_progress_identity(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        frames = self.frames()
+        reply = frames[-1]['response']
+        body = dict(prompt=dict(id=reply['prompt']['id']), stream=True, store=True, background=True)
+        for event in frames:
+            if 'response' in event:
+                event['response']['tool_choice'] = 'auto'
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        pos = ResponseStreamCursor(reply['id'])
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:3], request=body, cursor=pos)
+
+        def replay(events, seen=None):
+            get.return_value = nullcontext(events)
+            return replay_stored_response(client, body, cursor=pos, observed=seen)
+
+        self.assertIs(replay(frames), reply)
+        skipped = [dict(e, sequence_number=i) for i, e in enumerate(frames[:1] + frames[2:])]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'saved progress'):
+            replay(skipped)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing tool event'):
+            replay([*frames[:3], dict(frames[-1], sequence_number=3)])
+        for patch in (dict(created_at=0), dict(model='other'), dict(previous_response_id='resp_other'),
+                      dict(conversation=dict(id='conv_other'))):
+            changed = deepcopy(frames)
+            for event in changed:
+                if 'response' in event:
+                    event['response'].update(patch)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'response identity'):
+                replay(changed, reply)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'response identity'):
+                replay([changed[0], *frames[1:]])
+        self.assertEqual((pos.sequence_number, pos.terminal), (2, False))
+        pos = ResponseStreamCursor(reply['id'], 29)
+        observed = read_response_terminal(frames[-1:], request=body, cursor=pos)
+        fake = [dict(type='response.aux', sequence_number=i) for i in range(3, 30)]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Missing tool event'):
+            replay([*frames[:3], *fake, frames[-1]], observed)
+        self.assertIs(replay(frames, observed), reply)
+        self.assertEqual((pos.sequence_number, pos.terminal), (30, True))
+
     def test_check_inference_settings_before_handing_out_a_tool(self):
         resource = self.frames()[-1]['response']
         request = dict(prompt=resource['prompt'], truncation='disabled',

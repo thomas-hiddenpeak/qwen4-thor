@@ -824,7 +824,7 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 ### 按原 ID 复核工具事件顺序
 
 当函数与文件搜索或 MCP 的先后顺序会影响参数要求，而断点已经跳过相关事件时，
-请在认领前使用[独立客户端 `1a46fe425e94`](evidence/serve-stored-tool-order-20261221/README.md)或同版源码复核。
+请在认领前使用[独立客户端 `c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md)或同版源码复核。
 它另发一次 GET，从 0 号 `response.created` 起核对同一响应，保留传入的游标。
 原有续读仍只看可见事件，不会自动增加请求。
 
@@ -845,7 +845,8 @@ const checked = await replayStoredResponse(client, body, { cursor, observed: rep
 ```
 
 只对复核通过的 `checked` 继续做[本地工具认领](#responses-向业务交付工具参数)。
-回放会对照已有的调用 ID、顺序和参数原文。应用仍须核实身份、权限和原执行台账。
+回放会对照父响应、会话、模型、创建时间，以及已有的调用 ID、顺序和参数原文。
+即使工具来自注册提示，已完成的函数调用也须有相应的流事件。应用仍须核实身份、权限和原执行台账。
 不要重复执行或回填已完成的调用。记录过期、事件缺失、响应不符或传输失败时暂停派发，保留原操作。
 仅有数字位置的游标不含请求绑定。恢复旧检查点时仍需保留模板首个快照。
 旧独立包 `278304ac7d74` 和 rev794 随包版本需要应用自行核对完整事件。

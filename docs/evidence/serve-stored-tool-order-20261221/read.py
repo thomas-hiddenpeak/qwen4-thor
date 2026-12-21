@@ -25,7 +25,7 @@ async def run(sync):
         query = {"beta":"true"} if beta else {}
         if stream:
             query["stream"] = "true"
-            if not replay:
+            if not replay and after is not None:
                 query["starting_after"] = str(after)
         assert sorted(req.url.params.multi_items()) == sorted(query.items())
         if replay and row.get("trace"):
