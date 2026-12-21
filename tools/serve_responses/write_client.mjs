@@ -1085,7 +1085,25 @@ export function parseResponseObject(text, exactFields = integerFields, checkNumb
   return decodeResponseObject(text, exactFields, checkNumber);
 }
 
-function decodeResponseObject(text, exactFields, checkNumber, rounded) {
+function exactHistoryNumber(value, token) {
+  if (!Number.isFinite(value) || typeof token !== 'string') return false;
+  if (token === String(value)) return true;
+  // Accept alternate decimal and exponent spellings, without constructing
+  // an integer whose size depends on the exponent.
+  function parts(source) {
+    const [mantissa, exponent = '0'] = source.toLowerCase().split('e');
+    const fraction = (mantissa.split('.')[1] ?? '').length;
+    const digits = mantissa.replace(/^-/, '').replace('.', '').replace(/^0+/, '');
+    let end = digits.length;
+    while (end && digits[end - 1] === '0') end--;
+    if (!end) return '0';
+    return digits.slice(0, end) + 'e' + (Number(exponent) - fraction + digits.length - end);
+  }
+  // The sign of a nonzero parsed number is necessarily the token's sign.
+  return parts(token) === parts(String(value));
+}
+
+function decodeResponseObject(text, exactFields, checkNumber, rounded, lossy) {
   // As in files_client, compare the number of names after decoding to the
   // number of unquoted colons. This catches escaped and nested duplicates.
   let fields = 0, quoted = false, data;
@@ -1096,6 +1114,10 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded) {
       if (Number.isSafeInteger(value) && exactFields.has(key) &&
           !exactInteger(context?.source)) return NaN;
       if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
+      // Revivers visit children first. Mark only their enclosing objects
+      // so a rounded score outside an MCP receipt cannot invalidate the page.
+      if (lossy && (lossy.has(value) || (typeof value === 'number' && !exactHistoryNumber(value, context?.source))))
+        lossy.add(this);
       // Only typed content below will inspect these containers. Opaque tool
       // arguments may have properties with the same names.
       if (rounded && Number.isSafeInteger(value) && !exactInteger(context?.source)) {
@@ -2054,8 +2076,16 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
   // timestamp policy to an unrelated field with the same name.
-  const rounded = new WeakMap();
-  return [decodeResponseObject(await responseText(wire),new Set(),null,rounded), selected, rounded];
+  const rounded = new WeakMap(), lossy = new WeakSet();
+  const body = decodeResponseObject(await responseText(wire), new Set(), null, rounded, lossy);
+  const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
+  for (const item of items) {
+    if (item?.type === 'mcp_call' && lossy.has(item.error))
+      throw new TypeError('Inexact MCP history error');
+    if (item?.type === 'mcp_list_tools' && lossy.has(item.tools))
+      throw new TypeError('Inexact MCP history directory');
+  }
+  return [body, selected, rounded];
 }
 
 async function historyPage(client, path, processed,

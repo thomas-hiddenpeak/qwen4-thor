@@ -6166,6 +6166,19 @@ test('an approval retry cannot replace the recorded execution', () => {
   assert.throws(() => read({}), /changed approval/);
 });
 
+test('legacy MCP history errors cannot be matched after numeric rounding', () => {
+  const { proposal, decision, call, request, read } = approvalFixture();
+  const error = { type: 'mcp_tool_execution_error', content: { code: 'busy', retry: 0.5 } };
+  const current = { ...call, status: 'failed', output: null, error };
+  const prior = { ...current, error: JSON.stringify(error).replace('0.5', '5.000e-1') };
+  request.input = [proposal, prior, decision];
+  read(current);
+  prior.error = JSON.stringify(error).replace('0.5', '0.50000000000000001');
+  assert.throws(() => read(current), /prior receipt/);
+  request.input = [proposal, decision];
+  assert.throws(() => read(prior), /Invalid MCP receipt/);
+});
+
 test('failed MCP projection binds output and error separately', () => {
   const { proposal, decision, call, request, read } = approvalFixture();
   function failed(text) {

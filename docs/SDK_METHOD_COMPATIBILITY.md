@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`404867838b40`](evidence/serve-mcp-prior-20261222/README.md) | 带小数的历史保留原签发包。按原始报文比对 MCP 错误，无法证明数值一致时暂停移交。 |
 | [`c1bc5a646b7c`](evidence/serve-sdk-query-20261222/README.md) | 对照同一 MCP 审批已确认的调用 ID、服务和工具、参数原文、执行状态及结果或错误，冲突时停下对账。 |
 | [`c05b89daa358`](evidence/serve-managed-interruptions-20261222/README.md) | 每次操作用独立 SDK 和底层传输，确保默认查询在请求结束前始终为空。
 | [`09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md) | 中断后手动核对[托管函数配对](#托管函数的查回)、调用标识和流式记录。 |
@@ -908,6 +909,26 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 多次读取不保证同一快照。相同内容换用新 ID 仍需应用判断。[跨页断线和显式重取](evidence/serve-response-input-progress-20261221/README.md)
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
+
+### 从带小数的历史续读
+
+按原租户核实请求发出前完整、有序的条目。最新一页、前序响应的输入页或几条回执本身都不能证明历史完整。
+把原值连同归属交给[读取器](evidence/serve-sdk-history-numbers-20261222/README.md)。分页助手需同版完整源码。
+
+```python
+history = {"inherited": {"conversation": conversation_id, "items": verified_items}}
+reply = resume_stored_response(client, original_request, cursor=restored_cursor,
+                               tool_history=history, beta=original_beta)
+```
+
+沿用前序响应时改用 `previous_response_id` 和对应 ID。Node 对应的选项为 `toolHistory`。
+Python 保留分页助手读出的 `Decimal`。跨进程交接保留原始记录，避免转成浮点数或字符串。
+Node 遇到无法准确读出的 MCP 目录或结构化错误会拒绝该页。旧式字符串错误在审批比对时解析。
+旧错误中的整数超出解释器或协议限额时，只有相关审批失去该份核对依据。
+已由外部代码转换过的数值无法还原，其余 Node 数值仍受 `Number` 限制。
+
+成功时取得原响应终态。若历史、数值或归属不一致，保留上一次确认的检查点、原页和审批回执，按原始报文核实。
+工具完成事件的序号可能领先于已确认位置，不要手动推进游标或重新提交。
 
 ### 续答前核对历史分段
 

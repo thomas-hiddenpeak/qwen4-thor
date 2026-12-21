@@ -1,0 +1,10 @@
+{
+  "old": {
+    "tools/serve_responses/write_client.mjs": "13632d52e7b61a6c4c8a23b4f739432bc2938bbd19475b625920c02d9665cf1e",
+    "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
+  },
+  "new": {
+    "tools/serve_responses/write_client.mjs": "5ab38e8d50897a42b29a9463b29f345b181101b6ccaf8e4f67f8d7e6771a486c",
+    "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d"
+  }
+}

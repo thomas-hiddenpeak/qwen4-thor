@@ -77,14 +77,57 @@ def _posted(request, response_id):
     return request
 
 
-def _json_digest(value, rid, label, default=None):
+def _history_json(value, encoder, *, receipt=False):
+    """Stream the same sorted JSON as the cursor, including exact numbers from read pages."""
+    if receipt and type(value) is float:
+        value = Decimal(str(value))
+    if type(value) is Decimal:
+        if not value.is_finite():
+            raise ValueError
+        # The page reader can expose an integral JSON decimal as an int.
+        # The SDK can return the same MCP field as a float.
+        if receipt and value.adjusted() <= 308 and value == value.to_integral_value():
+            yield str(int(value))
+            return
+        # Reuse the old JSON spelling only when it preserves the entire
+        # value. Never expand a large exponent or round via Decimal.normalize.
+        number = float(value)
+        if math.isfinite(number) and Decimal(str(number)) == value:
+            yield str(number)
+        else:
+            yield str(value)
+    elif isinstance(value, Mapping):
+        yield '{'
+        for index, key in enumerate(sorted(value)):
+            if not isinstance(key, str):
+                raise ValueError
+            if index:
+                yield ','
+            yield encoder.encode(key)
+            yield ':'
+            yield from _history_json(value[key], encoder, receipt=receipt)
+        yield '}'
+    elif isinstance(value, (list, tuple)):
+        yield '['
+        for index, entry in enumerate(value):
+            if index:
+                yield ','
+            yield from _history_json(entry, encoder, receipt=receipt)
+        yield ']'
+    elif value is None or isinstance(value, (str, int, float)):
+        yield encoder.encode(value)
+    else:
+        yield from _history_json(encoder.default(value), encoder, receipt=receipt)
+
+
+def _json_digest(value, rid, label, default=None, *, chunks=None):
     encoder = json.JSONEncoder(default=default, sort_keys=True, allow_nan=False,
                                ensure_ascii=False, separators=(',', ':'))
     digest = hashlib.sha256()
     try:
-        for chunk in encoder.iterencode(value):
+        for chunk in (encoder.iterencode(value) if chunks is None else chunks(value, encoder)):
             digest.update(chunk.encode())
-    except (TypeError, ValueError, RecursionError):
+    except (TypeError, ValueError, RecursionError, OverflowError, InvalidOperation):
         raise ResponseStreamProtocolError('Invalid ' + label, rid) from None
     return digest.digest()
 
@@ -166,10 +209,26 @@ def _text_signature(text, rid, requested=None, *, echo=False):
     return _json_digest(dict(fields), rid, 'response format'), verbosity
 
 
-def _tool_digest(value, rid):
+def _tool_digest(value, rid, *, chunks=None):
     # SDKs can construct nested selector objects with implicit optional fields.
     return _json_digest(value, rid, 'tool settings',
-                        default=lambda v: dict(_supplied_fields(v, rid, 'tool settings')))
+                        default=lambda v: dict(_supplied_fields(v, rid, 'tool settings')), chunks=chunks)
+
+
+def _pin_json(values, encoder):
+    # Only local history comes from the lossless page reader. Keep the
+    # original SDK encoding rules for submitted requests and proposals.
+    yield '{'
+    for index, key in enumerate(sorted(values)):
+        if index:
+            yield ','
+        yield encoder.encode(key)
+        yield ':'
+        if key == 'history':
+            yield from _history_json(values[key], encoder)
+        else:
+            yield from encoder.iterencode(values[key])
+    yield '}'
 
 
 def _tool_pin(request, rid, history, proposals):
@@ -188,7 +247,7 @@ def _tool_pin(request, rid, history, proposals):
         values['history'] = history
     if proposals is not None:
         values['proposals'] = proposals
-    return _tool_digest(values, rid)
+    return _tool_digest(values, rid, chunks=_pin_json if history is not None else None)
 
 
 def _indexed_declarations(tools, rid):
@@ -347,6 +406,8 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
                 declarations(row.get('tools'))
             elif row.get('type') == 'mcp_list_tools':
                 inspect(row.get('tools'))
+            elif row.get('type') == 'mcp_call':
+                inspect(row.get('error'))
             elif row.get('type') == 'tool_search_call':
                 inspect(row.get('arguments'))
             elif write_receipt and row.get('type') == 'computer_call':
@@ -2292,9 +2353,9 @@ def _mcp_directory(item, rid):
             if key in flags and type(flags[key]) is not bool:
                 raise ResponseStreamProtocolError('Invalid MCP tool hint', rid)
         try:
-            definition = json.dumps(_schema_numbers([schema, description, hints], rid), sort_keys=True, allow_nan=False,
-                                    ensure_ascii=False, separators=(',', ':'))
-        except (TypeError, ValueError, RecursionError):
+            encoder = json.JSONEncoder(sort_keys=True, allow_nan=False, ensure_ascii=False, separators=(',', ':'))
+            definition = ''.join(_history_json(_schema_numbers([schema, description, hints], rid), encoder))
+        except (TypeError, ValueError, RecursionError, OverflowError, InvalidOperation):
             raise ResponseStreamProtocolError('Invalid MCP tool JSON', rid) from None
         entries[name] = (flags.get('readOnlyHint', False), definition)
     return error, tuple((name, *entry) for name, entry in entries.items())
@@ -2311,15 +2372,10 @@ def _mcp_receipt(item, rid, decision=None, *, history=False):
         # Check duplicate keys and bounds before comparing to SDK-decoded fields.
         if not _short_text(text, 4 << 20):
             invalid()
-        _json_object(text, rid, 'MCP receipt', exact=False)
-        return json.loads(text)
+        return _receipt_json(text, rid, 'MCP receipt', dict, wire=True)
 
     def digest(value):
-        try:
-            data = json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
-            return hashlib.sha256(data.encode()).hexdigest()
-        except (ValueError, TypeError, RecursionError):
-            invalid()
+        return _json_digest(value, rid, 'MCP receipt', chunks=partial(_history_json, receipt=True)).hex()
 
     if history or status == 'failed':
         # Older clients receive a JSON string. Do not mutate the SDK object.
@@ -5836,6 +5892,12 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
             raise ValueError
         return result
 
+    def integer(token):
+        # Keep the wire bound even when Python's integer limit is disabled.
+        if len(token) > 16384:
+            raise ValueError
+        return int(token)
+
     def number(token):
         if len(token) > 16384:
             raise ValueError
@@ -5874,7 +5936,7 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
         if not isinstance(text, str):
             raise ValueError
         data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
-                          parse_int=int if wire else number, parse_float=number)
+                          parse_int=integer if wire else number, parse_float=number)
         if not isinstance(data, root_type):
             raise ValueError
         visit(data, 0)
