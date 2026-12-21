@@ -1681,12 +1681,20 @@ def _history_get(client, path, params, include, multi_agent=False):
     return result, selected
 
 
-def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
-                        include=(), beta=False, multi_agent=False):
+_CURSOR_ONLY = object()
+
+
+def _input_page_request(client, response_id, *, after=None, processed_ids=_CURSOR_ONLY,
+                        order='desc', limit=20, include=(), beta=False, multi_agent=False):
     if not isinstance(response_id, str) or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
         raise ValueError('Invalid response ID')
+    if processed_ids is _CURSOR_ONLY:
+        processed_ids = () if after is None else (after,)
+    elif after is not None and (not isinstance(after, str) or not isinstance(processed_ids, (list, tuple))
+                                or not processed_ids or after != processed_ids[-1]):
+        raise ValueError('Conflicting response input progress')
     return _history_request(client, '/responses/'+response_id+'/input_items',
-                            () if after is None else (after,), order, limit, include,
+                            processed_ids, order, limit, include,
                             beta=beta, multi_agent=multi_agent)
 
 
@@ -1885,12 +1893,12 @@ def _history_page(result, seen, limit, selected, profiles):
 
 
 def read_response_input_page(client, response_id: str, **options) -> dict:
-    """Read a single native input page. Save last_id only after processing the page."""
+    """Read once. Pass processed_ids in reading order to reject earlier items across pages."""
     return _history_page(*_input_page_request(client, response_id, **options))
 
 
 async def read_response_input_page_async(client, response_id: str, **options) -> dict:
-    """Async single page. Reuse the last committed cursor after a lost reply."""
+    """Async single page. Reuse the last committed processed_ids or after on explicit retry."""
     result, *context = _input_page_request(client, response_id, **options)
     return _history_page(await result, *context)
 

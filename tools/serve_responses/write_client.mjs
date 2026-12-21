@@ -1280,13 +1280,15 @@ export async function readContainerVisibility(client, containerId, {maxPages = 1
 
 const inputId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 
-/** Read one native input page. Commit last_id only after processing the page. */
+/** Pass processedIds in reading order to check earlier pages on the same response. */
 export async function readResponseInputPage(client, responseId, options = {}) {
-  const {after = null, order = 'desc', limit = 20, include = [], beta = false,
-    multiAgent = false, signal, ...extra} = options;
+  const {after = null, processedIds = after === null ? [] : [after],
+    order = 'desc', limit = 20, include = [], beta = false, multiAgent = false, signal, ...extra} = options;
   if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId))
     throw new TypeError('Invalid response input page options');
-  return historyPage(client, '/responses/'+responseId+'/input_items', after === null ? [] : [after],
+  if (after !== null && (!Array.isArray(processedIds) || after !== processedIds[processedIds.length - 1]))
+    throw new TypeError('Conflicting response input progress');
+  return historyPage(client, '/responses/'+responseId+'/input_items', processedIds,
     {order, limit, include, beta, multiAgent, signal});
 }
 

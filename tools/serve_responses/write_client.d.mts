@@ -339,12 +339,13 @@ export declare function readConversationItemPage(
   },
 ): Promise<HistoryPage>;
 
-/** Single input page with checked cursors. Items carry their original fields. */
+/** Pass processedIds in reading order. A non-null after must match the last ID. */
 export declare function readResponseInputPage(
   client: {withOptions(...args: never[]): unknown},
   responseId: string,
   options?: {
     after?: string | null;
+    processedIds?: readonly string[];
     order?: 'asc' | 'desc';
     limit?: number;
     include?: readonly string[];

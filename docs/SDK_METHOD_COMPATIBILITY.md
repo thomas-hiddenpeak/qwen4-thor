@@ -815,31 +815,35 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-content-parts-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-response-input-progress-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
-`multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
+`multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，`committed` 是本次读取已经处理完的 ID，首次传空列表。
 
 ```python
 from tools.serve_responses.write_client import read_response_input_page
 
 options = dict(order="asc", limit=20, beta=True, include=["file_search_call.results"])
-page = read_response_input_page(client, response_id, after=cursor, **options)
+page = read_response_input_page(client, response_id, processed_ids=committed, **options)
 ```
 
 ```js
 import {readResponseInputPage} from './tools/serve_responses/write_client.mjs';
 
 const options = {order: 'asc', limit: 20, beta: true, include: ['file_search_call.results']};
-const page = await readResponseInputPage(client, responseId, {...options, after: cursor});
+const page = await readResponseInputPage(client, responseId, {...options, processedIds: committed});
 ```
 
 Python 异步用 `await read_response_input_page_async(...)`。默认降序，每页 20 项，可选 1 到 100。
 每次只请求一次。先核对 `data` 中的 ID 和业务内容，整页处理成功后才保存进度。
-`has_more` 为真时，下一次传本页的 `last_id`。为假时记录完成，空页的空字符串不能用作下次游标。
+按返回顺序把本页所有 ID 追加到应用保存的进度，最多 4,096 个。下一次助手仅发送最后一个 ID 作为 `after`。
+列表内不得重复。提供非空游标时必须等于末项。空列表不带游标。助手不会替应用修改或持久化列表。
+`has_more` 为假时记录完成，空页的空字符串不能用作下次游标。
 中断或报错时保持原进度。确认身份、服务与参数后，用相同条件和最后确认的游标显式重取。
 不要在错误时清空游标或改用另一条路径。
 
-助手检查页长、首尾 ID、页内重复和本次游标重现。跨页去重与变化检测由调用方负责，多次读取不保证同一快照。
+助手检查页长、首尾 ID 和页内重复。传入完整列表时，只要较早的 ID 再现，就拒绝整页，内容变化时也一样。
+旧调用可只传 `after`，此时助手只能拦截该游标自身重现。调用方仍需检查更早的 ID。
+多次读取不保证同一快照。相同内容换用新 ID 仍需应用判断。[跨页断线和显式重取](evidence/serve-response-input-progress-20261221/README.md)
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
 
