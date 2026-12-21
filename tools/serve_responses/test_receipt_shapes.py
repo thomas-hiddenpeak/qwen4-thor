@@ -7,6 +7,19 @@ from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _OUTPUT_SH
 
 
 class ReceiptShapeTest(unittest.TestCase):
+    def test_function_result_requires_one_input_shape(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        resolve = lambda ref: defs[ref['$ref'].split('/')[-1]]
+        inputs = resolve(defs['input_item'])['anyOf']
+        (fn,) = (ref for ref in inputs if 'type' in (fields := resolve(ref).get('properties', {}))
+                 and resolve(fields['type']).get('const') == 'function_call_output')
+        inputs.remove(fn)
+        with self.assertRaisesRegex(ValueError, 'function result'):
+            shapes.graph(defs)
+        inputs.extend([fn, fn])
+        with self.assertRaisesRegex(ValueError, 'function result'):
+            shapes.graph(defs)
+
     def test_sdk_conversation_and_output_members(self):
         fixture = shapes.SCHEMA.parents[1]/'tests/fixtures/responses_items/sdk_vectors.json'
         tables = {'conversation_item': _CONVERSATION_SHAPES, 'output_item': _OUTPUT_SHAPES}

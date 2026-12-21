@@ -5175,10 +5175,26 @@ function reviewedDecisions(resource, decisions, options, bindings, targets) {
   return { input, mcpApprovalRequests };
 }
 
-/** Build input items without executing, sending or retrying any operation. */
+/** Supply conversationId for direct appends only. No execution, sends or retries. */
 export function responseToolOutputs(resource, results, options) {
-  const { responseId: id, confirmedCallIds = [] } = options ?? {};
-  return boundResults(resource, results, confirmedCallIds, resultBindings(resource, results, options), id);
+  const { responseId: id, request, confirmedCallIds = [], conversationId } = options ?? {};
+  const bindings = resultBindings(resource, results, options);
+  if (conversationId != null) checkResultOwner(request, resource, conversationId, id);
+  return boundResults(resource, results, confirmedCallIds, bindings, id, {append: conversationId != null});
+}
+
+function resultOwner(value, id) {
+  if (keys(value, ['id'])) value = value.id;
+  if (typeof value !== 'string' || !value)
+    throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id);
+  return value;
+}
+
+function checkResultOwner(request, resource, conversation, id) {
+  const destination = request.conversation == null ? null : resultOwner(request.conversation, id);
+  if (conversation != null && (!applicationId(conversation) || conversation !== destination ||
+      conversation !== resource.conversation?.id))
+    throw new ResponseStreamProtocolError('Tool submission differs from the original calls', id);
 }
 
 function resultBindings(resource, results, options) {
@@ -5191,7 +5207,7 @@ function resultBindings(resource, results, options) {
   return bindings;
 }
 
-function boundResults(resource, results, confirmedCallIds, bindings, id, immutableParent = false) {
+function boundResults(resource, results, confirmedCallIds, bindings, id, {immutableParent = false, append = false}) {
   if (!(results instanceof Map) || !Array.isArray(confirmedCallIds)) {
     throw new ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', id);
   }
@@ -5211,10 +5227,12 @@ function boundResults(resource, results, confirmedCallIds, bindings, id, immutab
     if (!results.has(key)) throw new ResponseStreamProtocolError('Missing synchronous tool result', id);
     const type = kind + '_output';
     const output = results.get(key);
-    const shape = conversationNodes[conversationShapes[type]].properties.output;
+    // A Responses follow-up with a conversation still uses the input union.
+    const functionInput = type === 'function_call_output' && !append;
+    const shape = functionInput ? functionResultShape : conversationNodes[conversationShapes[type]].properties.output;
     if (!conversationShape(output, shape) || !storedToolJson(output) ||
         (Array.isArray(output) && output.some(part =>
-          ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false)))) {
+          ['input_image','input_file'].includes(part.type) && !referenceMedia(part, false, functionInput)))) {
       throw new ResponseStreamProtocolError('Invalid tool result content', id);
     }
     if (schema != null && typeof output === 'string') {
@@ -5225,6 +5243,8 @@ function boundResults(resource, results, confirmedCallIds, bindings, id, immutab
     if (parent != null) item.caller = { type: 'program', caller_id: parent };
     items.push(item);
   }
+  if (append && items.length > 20)
+    throw new ResponseStreamProtocolError('Too many items for a conversation append', id);
   return items;
 }
 
@@ -5287,13 +5307,8 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     checkApprovalTargets(body, batch.mcpApprovalRequests, targets, id);
     for (const item of batch.input) approvals.set(item.approval_request_id, item);
   }
-  const outputs = boundResults(resource, results, confirmedCallIds, bindings, id, body.previous_response_id != null);
-  const owner = value => {
-    if (keys(value, ['id'])) value = value.id;
-    if (typeof value !== 'string' || !value) invalid();
-    return value;
-  };
-  const destination = request.conversation == null ? null : owner(request.conversation);
+  const outputs = boundResults(resource, results, confirmedCallIds, bindings, id,
+    {immutableParent:body.previous_response_id != null, append:conversationId != null});
   let rows, conversation = conversationId;
   if (conversation != null) {
     rows = body.items;
@@ -5304,11 +5319,10 @@ export function verifiedResponseToolSubmission(resource, results, submitted, opt
     if (body.previous_response_id != null) {
       if (body.previous_response_id !== id || body.conversation != null) invalid();
     } else {
-      conversation = owner(body.conversation);
+      conversation = resultOwner(body.conversation, id);
     }
   }
-  if (conversation != null && (!shortText(conversation, 128) || /[^A-Za-z0-9_-]/.test(conversation) ||
-      conversation !== destination || conversation !== resource.conversation?.id)) invalid();
+  checkResultOwner(request, resource, conversation, id);
   const pending = new Map(outputs.map(row => [row.call_id, row]));
   for (const row of rows) {
     if (row?.type === 'mcp_approval_response') {
@@ -6506,6 +6520,7 @@ const outputShapes = {
 };
 const appendMessageShape = 494;
 const legacyReceiptMessage = 508;
+const functionResultShape = 516;
 const conversationNodes = [
   {"type":"string"},  // 0
   {"type":"array","items":0},  // 1
@@ -7016,6 +7031,14 @@ const conversationNodes = [
   {"anyOf":[505,395]},  // 506
   {"type":"array","items":506},  // 507
   {"type":"object","properties":{"content":507,"id":0,"phase":402,"role":404,"status":52,"type":412},"required":["content","id","role","status","type"],"additionalProperties":false},  // 508
+  {"anyOf":[2,102]},  // 509
+  {"type":"object","properties":{"prompt_cache_breakpoint":509,"text":0,"type":103},"required":["text","type"],"additionalProperties":false},  // 510
+  {"anyOf":[2,105,106,107,108]},  // 511
+  {"type":"object","properties":{"detail":511,"file_id":49,"image_url":49,"prompt_cache_breakpoint":509,"type":110},"required":["type"],"additionalProperties":false},  // 512
+  {"type":"object","properties":{"detail":112,"file_data":49,"file_id":49,"file_url":49,"filename":49,"prompt_cache_breakpoint":509,"type":113},"required":["type"],"additionalProperties":false},  // 513
+  {"anyOf":[510,512,513]},  // 514
+  {"type":"array","items":514},  // 515
+  {"anyOf":[0,515]},  // 516
 ];
 // END generated conversation shapes
 
@@ -7082,19 +7105,21 @@ function referenceData(value, image) {
   return !value.endsWith('=') || 'AEIMQUYcgkosw048'.includes(value.at(-2));
 }
 
-function referenceMedia(part, mask) {
+function referenceMedia(part, mask, functionInput = false) {
+  const supplied = k => Object.hasOwn(part, k) && !(functionInput && part[k] === null);
   const image = part.type === 'input_image';
   const fields = image ? ['image_url','file_id'] : ['file_data','file_id','file_url'];
   const allowed = [...fields, 'type', 'detail', 'prompt_cache_breakpoint'];
   if (!image) allowed.push('filename');
   if (Object.keys(part).some(k => !allowed.includes(k))) return false;
   if (image) {
-    if (!['auto','low','high','original'].includes(part.detail)) return false;
+    if ((!functionInput || Object.hasOwn(part, 'detail')) &&
+        !['auto','low','high','original'].includes(part.detail)) return false;
   } else {
     if (Object.hasOwn(part, 'detail') && !['auto','high','low'].includes(part.detail)) return false;
-    if (Object.hasOwn(part, 'filename') && (!shortText(part.filename, 1024) ||
+    if (supplied('filename') && (!shortText(part.filename, 1024) ||
         /[\x00-\x1f\x7f]/.test(part.filename))) return false;
-    if (['file_data','file_url'].some(k => Object.hasOwn(part, k) && typeof part[k] !== 'string')) return false;
+    if (['file_data','file_url'].some(k => supplied(k) && typeof part[k] !== 'string')) return false;
   }
   if (image && mask && part.file_id == null) return part.image_url === null;
   const selected = fields.filter(k => part[k] != null);

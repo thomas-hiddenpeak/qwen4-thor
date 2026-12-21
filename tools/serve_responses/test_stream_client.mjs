@@ -8,6 +8,62 @@ import { AssistantStreamError, readAssistantMessages, readResponseTerminal, Resp
   recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
   cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
+test('function result parts follow the submission route and retain nulls', () => {
+  const conversation = {id:'conv_x'};
+  const request = {conversation,input:'go',tools:[{type:'function',name:'read'},{type:'custom',name:'show',async:true}]};
+  const toolHistory = {inherited:{conversation:'conv_x',items:[]}};
+  const options = {request, responseId:'r', toolHistory};
+  const direct = {...options, conversationId:'conv_x'};
+  const fn = {type:'function_call',id:'f',call_id:'one',name:'read',arguments:'{}'};
+  const custom = {type:'custom_tool_call',id:'c',call_id:'two',name:'show',input:'p',async:true};
+  const resource = {id:'r',object:'response',status:'completed',conversation,output:[fn,custom]};
+  const parts = [{type:'input_image',image_url:'https://example.org/p'},
+    {type:'input_file',file_data:'YQ==',filename:null,file_url:null},
+    {type:'input_text',text:'a',prompt_cache_breakpoint:null}];
+  const results = new Map([['one',parts]]);
+  const items = responseToolOutputs(resource,results,options);
+  assert.deepEqual(items,[{type:'function_call_output',call_id:'one',output:parts}]);
+  const body = {conversation:'conv_x',input:items};
+  assert.deepEqual(verifiedResponseToolSubmission(resource,results,body,options), body);
+  assert.throws(() => verifiedResponseToolSubmission(resource,results,{items},direct),ResponseStreamProtocolError);
+  assert.throws(() => responseToolOutputs(resource,results,direct),ResponseStreamProtocolError);
+  const plain = new Map([['one','ok']]);
+  assert.throws(() => responseToolOutputs(resource,plain,{...direct,conversationId:'other'}),ResponseStreamProtocolError);
+  assert.equal(responseToolOutputs(resource,plain,direct)[0].output,'ok');
+  for (const part of parts) {
+    assert.throws(() => responseToolOutputs(resource,new Map([...plain,['two',[part]]]),options),
+      ResponseStreamProtocolError);
+  }
+  delete items[0].output[1].file_url;
+  assert.throws(() => verifiedResponseToolSubmission(resource,results,body,options),ResponseStreamProtocolError);
+  assert.ok(Object.hasOwn(parts[1],'file_url'));
+  const image = {type:'input_image',file_id:'x'};
+  for (const bad of [{...image,detail:null},{...image,image_url:'AQ=='},{...image,file_id:null},
+    {type:'input_file',filename:null,file_data:null},{...image,filename:null},
+    {type:'input_file',file_id:'x',file_url:null,file_data:'YQ=='}]) {
+    assert.throws(() => responseToolOutputs(resource,new Map([['one',[image,bad]]]),options),
+      ResponseStreamProtocolError);
+  }
+});
+
+test('tool outputs limit only a direct append to twenty', () => {
+  const conversation = {id:'conv_x'};
+  const request = {conversation,input:'go',tools:[{type:'function',name:'read'}]};
+  const toolHistory = {inherited:{conversation:'conv_x',items:[]}};
+  const options = {request,responseId:'r',toolHistory};
+  const direct = {...options,conversationId:'conv_x'};
+  const resource = {id:'r',object:'response',status:'completed',conversation,output:[]};
+  const results = new Map();
+  for (let i=0; i<21; i++) {
+    const key = 'c'+i;
+    resource.output.push({type:'function_call',id:'f'+i,call_id:key,name:'read',arguments:'{}'});
+    results.set(key,String(i));
+    if (i===19) assert.equal(responseToolOutputs(resource,results,direct).length,20);
+  }
+  assert.equal(responseToolOutputs(resource,results,options).length,21);
+  assert.throws(() => responseToolOutputs(resource,results,direct),ResponseStreamProtocolError);
+});
+
 test('tool outputs retain call order, typed strings and async acknowledgements', () => {
   const request = {input:'go', tools:[{type:'function',name:'read',output_schema:{type:'integer'}},
     {type:'namespace',name:'docs',tools:[{type:'custom',name:'read',async:true}]}]};

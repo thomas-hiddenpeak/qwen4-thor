@@ -277,7 +277,9 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _CONVERSATION_NODES, _OUTPUT_SHAPES
         defs = json.loads(receipt_shapes.SCHEMA.read_bytes())['$defs']
         from tools.serve_responses.stream_client import _APPEND_MESSAGE_SHAPE, _LEGACY_RECEIPT_MESSAGE
-        roots, output, message, legacy, nodes = receipt_shapes.graph(defs)
+        from tools.serve_responses.stream_client import _FUNCTION_RESULT_SHAPE
+        roots, output, message, legacy, function_result, nodes = receipt_shapes.graph(defs)
+        self.assertEqual(function_result, _FUNCTION_RESULT_SHAPE)
         self.assertEqual(legacy, _LEGACY_RECEIPT_MESSAGE)
         self.assertEqual(message, _APPEND_MESSAGE_SHAPE)
         self.assertEqual(len(roots), 29)
@@ -4780,6 +4782,58 @@ class ToolOutputTests(unittest.TestCase):
 
     def build(self, results, **options):
         return response_tool_outputs(self.reply, results, request=self.request, response_id='r', **options)
+
+    def test_function_parts_use_the_destination_contract(self):
+        parts = [dict(type='input_image', image_url='https://example.org/p'),
+                 dict(type='input_file', file_data='YQ==', filename=None, file_url=None),
+                 dict(type='input_text', text='a', prompt_cache_breakpoint=None)]
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv_x')
+        history = dict(inherited=dict(conversation='conv_x', items=[]))
+        options = dict(request=self.request, response_id='r', tool_history=history)
+        results = dict(one=parts)
+        expected = [dict(type='function_call_output', call_id='one', output=parts)]
+        items = self.build(results, tool_history=history)
+        self.assertEqual(items, expected)
+        body = dict(conversation='conv_x', input=items)
+        self.assertEqual(verified_response_tool_submission(self.reply, results, body, **options), body)
+        with self.assertRaises(ResponseStreamProtocolError):
+            verified_response_tool_submission(self.reply, results, dict(items=items),
+                                              conversation_id='conv_x', **options)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.build(results, conversation_id='conv_x', tool_history=history)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.build(dict(one='1'), conversation_id='other', tool_history=history)
+        self.assertEqual(self.build(dict(one='1'), conversation_id='conv_x', tool_history=history)[0]['output'], '1')
+        for part in parts:
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.build(dict(one='1', two=[part]), tool_history=history)
+        del items[0]['output'][1]['file_url']
+        with self.assertRaises(ResponseStreamProtocolError):
+            verified_response_tool_submission(self.reply, results, body, **options)
+        self.assertIn('file_url', parts[1])
+
+    def test_tool_outputs_limit_only_a_direct_append_to_twenty(self):
+        self.request['conversation'] = self.reply['conversation'] = dict(id='conv_x')
+        history = dict(inherited=dict(conversation='conv_x', items=[]))
+        self.reply['output'] = []
+        results = {}
+        for i in range(21):
+            key = f'c{i}'
+            self.reply['output'].append(dict(self.function, id=f'f{i}', call_id=key))
+            results[key] = str(i)
+            if i == 19:
+                self.assertEqual(len(self.build(results, tool_history=history, conversation_id='conv_x')), 20)
+        self.assertEqual(len(self.build(results, tool_history=history)), 21)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.build(results, tool_history=history, conversation_id='conv_x')
+
+    def test_function_input_still_requires_one_source_and_valid_detail(self):
+        image = dict(type='input_image', file_id='x')
+        for bad in (dict(image, detail=None), dict(image, image_url='AQ=='), dict(image, file_id=None),
+                    dict(type='input_file', filename=None, file_data=None), dict(image, filename=None),
+                    dict(type='input_file', file_id='x', file_url=None, file_data='YQ==')):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.build(dict(one=[image, bad]))
 
     def test_confirmed_write_belongs_to_conversation_not_sibling_response(self):
         one, two = self.build(dict(one='1', two='page'))

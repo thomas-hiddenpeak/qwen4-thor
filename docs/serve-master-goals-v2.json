@@ -38279,6 +38279,21 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "function_result_continuation": {
+          "level": 1,
+          "issue": 1077,
+          "source_base": "d7717810bc103fe7f9a20fd78546f109c2d6dfa9",
+          "evidence": "evidence/serve-function-media-continuation-20261221/README.md",
+          "receipt": "evidence/serve-function-media-continuation-20261221/change-validation.json",
+          "sdk_versions": 6,
+          "native_cpu_observations": 80,
+          "per_package_observations": 2000,
+          "corrected_refusals": 320,
+          "prior_observations": 700,
+          "sha256": "2a390cd367f577daebf4e38b949025baac6e468aa5924d2963100adcfdef47d2",
+          "installed": false,
+          "whole_task_complete": false
+        },
         "history_page_selections": {
           "level": 1,
           "issue": 1149,
@@ -42666,11 +42681,12 @@
     "chat_responses_client_handoff": {
       "state": "source_and_standalone_verified",
       "level": 1,
-      "reader_delivery": "evidence/serve-response-stream-errors-20261221/README.md",
-      "prior_reader_delivery": "evidence/serve-response-checkpoint-identity-20261221/README.md",
-      "prior_sha256": "3c96a0e1853d0dd6ac989d67a879c7137085bb299001d1cd55c5b8399e19fa56",
+      "reader_delivery": "evidence/serve-function-media-continuation-20261221/README.md",
+      "prior_reader_delivery": "evidence/serve-response-stream-errors-20261221/README.md",
+      "prior_sha256": "2b6fccb77ff96e9f2d725be60fd3911cd6f598cc0c2bda157f54daa9fcef6272",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "2b6fccb77ff96e9f2d725be60fd3911cd6f598cc0c2bda157f54daa9fcef6272",
+      "sha256": "2a390cd367f577daebf4e38b949025baac6e468aa5924d2963100adcfdef47d2",
+      "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,
       "sdk_versions": 6,

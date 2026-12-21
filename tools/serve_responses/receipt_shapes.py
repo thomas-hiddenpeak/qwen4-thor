@@ -119,10 +119,18 @@ def graph(defs):
         raise ValueError('Review the append message alternatives')
     message = intern({'anyOf': messages})
     legacy = intern(defs['legacy_receipt_message'])
-    return roots, outputs, message, legacy, nodes
+    # Responses input accepts a different function result union than a
+    # direct conversation append. Resolve by discriminator, never by SDK ID.
+    inputs = [resolve(ref).get('properties', {}) for ref in resolve(defs['input_item'])['anyOf']]
+    results = [item['output'] for item in inputs if 'type' in item and
+               resolve(item['type']).get('const') == 'function_call_output']
+    if len(results) != 1:
+        raise ValueError('Review the Responses function result type')
+    function_result = intern(results[0])
+    return roots, outputs, message, legacy, function_result, nodes
 
 
-def render(name, roots, output, message, legacy, nodes):
+def render(name, roots, output, message, legacy, function_result, nodes):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     table = 'const conversationNodes = [' if js else '_CONVERSATION_NODES = ('
@@ -134,6 +142,8 @@ def render(name, roots, output, message, legacy, nodes):
         lines.append('};' if js else '}')
     lines.append(f'const appendMessageShape = {message};' if js else f'_APPEND_MESSAGE_SHAPE = {message}')
     lines.append(f'const legacyReceiptMessage = {legacy};' if js else f'_LEGACY_RECEIPT_MESSAGE = {legacy}')
+    lines.append(f'const functionResultShape = {function_result};' if js
+                 else f'_FUNCTION_RESULT_SHAPE = {function_result}')
     lines.append(table)
     for index, node in enumerate(nodes):
         body = json.dumps(node, separators=(',', ':')) if js else repr(node)
@@ -143,20 +153,20 @@ def render(name, roots, output, message, legacy, nodes):
 
 
 def generate(check=True):
-    roots, output, message, legacy, nodes = graph(json.loads(SCHEMA.read_bytes())['$defs'])
+    tables = graph(json.loads(SCHEMA.read_bytes())['$defs'])
     for name in READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, roots, output, message, legacy, nodes)]
+        lines[begin:end+1] = [render(name, *tables)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:
                 raise ValueError(f'Run python3 -IB tools/serve_responses/receipt_shapes.py for {name}')
             path.write_text(expected)
-    return len(roots), len(nodes)
+    return len(tables[0]), len(tables[-1])
 
 
 if __name__ == '__main__':

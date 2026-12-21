@@ -6085,15 +6085,37 @@ def _reviewed_decisions(resource, decisions, request, rid, retrieval_include, mc
 
 
 def response_tool_outputs(resource, results, *, request, response_id, confirmed_call_ids=(),
-                          retrieval_include=None, mcp_approval_requests=None, tool_history=None):
+                          retrieval_include=None, mcp_approval_requests=None, tool_history=None,
+                          conversation_id=None):
     """Build new input items from original declarations and results keyed by call_id.
 
     Supply confirmed_call_ids only from a verified earlier write for this response.
+    Pass conversation_id only for a direct append with the stricter item shape.
     No lookup, execution or submission is performed.
     """
     bindings = _result_bindings(resource, results, request, response_id, retrieval_include,
                                 mcp_approval_requests, tool_history)
-    return _bound_results(resource, results, confirmed_call_ids, bindings, response_id)
+    if conversation_id is not None:
+        _check_result_owner(request, resource, conversation_id, response_id)
+    return _bound_results(resource, results, confirmed_call_ids, bindings, response_id,
+                          append=conversation_id is not None)
+
+
+def _result_owner(value, rid):
+    if isinstance(value, Mapping) and set(value) == {'id'}:
+        value = value['id']
+    if not isinstance(value, str) or not value:
+        raise ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
+    return value
+
+
+def _check_result_owner(request, resource, conversation_id, rid):
+    original = _posted(request, rid).get('conversation')
+    destination = _result_owner(original, rid) if original is not None else None
+    if conversation_id is not None and (
+            not _application_id(conversation_id) or conversation_id != destination
+            or conversation_id != _field(_field(resource, 'conversation'), 'id')):
+        raise ResponseStreamProtocolError('Tool submission differs from the original calls', rid)
 
 
 def _result_bindings(resource, results, request, rid, retrieval_include, mcp_approval_requests, tool_history):
@@ -6105,7 +6127,7 @@ def _result_bindings(resource, results, request, rid, retrieval_include, mcp_app
     return bindings
 
 
-def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False):
+def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immutable_parent=False, append=False):
     if (not isinstance(results, Mapping) or not isinstance(confirmed_call_ids, (list, tuple))
             or not all(isinstance(k, str) for k in confirmed_call_ids)):
         raise ResponseStreamProtocolError('Invalid tool result mapping or confirmed calls', rid)
@@ -6125,9 +6147,13 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
             raise ResponseStreamProtocolError('Missing synchronous tool result', rid)
         tag = kind + '_output'
         value = results[key]
-        shape = _CONVERSATION_NODES[_CONVERSATION_SHAPES[tag]]['properties']['output']
+        # A Responses request can name a conversation while still using
+        # the input union. Only the direct items route needs append shapes.
+        function_input = tag == 'function_call_output' and not append
+        shape = (_FUNCTION_RESULT_SHAPE if function_input else
+                 _CONVERSATION_NODES[_CONVERSATION_SHAPES[tag]]['properties']['output'])
         if (not _conversation_shape(value, shape) or not _stored_tool_json(value)
-                or isinstance(value, list) and any(not _reference_media(part, False)
+                or isinstance(value, list) and any(not _reference_media(part, False, function_input)
                     for part in value if part['type'] in ('input_image', 'input_file'))):
             raise ResponseStreamProtocolError('Invalid tool result content', rid)
         if schema is not None and isinstance(value, str):
@@ -6137,6 +6163,8 @@ def _bound_results(resource, results, confirmed_call_ids, bindings, rid, *, immu
         if parent is not None:
             item['caller'] = dict(type='program', caller_id=parent)
         items.append(item)
+    if append and len(items) > 20:
+        raise ResponseStreamProtocolError('Too many items for a conversation append', rid)
     return items
 
 
@@ -6217,17 +6245,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
         _check_approval_targets(body, batch['mcp_approval_requests'], targets, rid)
         approvals = {item['approval_request_id']: item for item in batch['input']}
     outputs = _bound_results(resource, results, confirmed_call_ids, bindings, rid,
-                             immutable_parent=body.get('previous_response_id') is not None)
-
-    def owner(value):
-        if isinstance(value, Mapping) and set(value) == {'id'}:
-            value = value['id']
-        if not isinstance(value, str) or not value:
-            raise invalid
-        return value
-
-    original = _posted(request, rid).get('conversation')
-    destination = owner(original) if original is not None else None
+                             immutable_parent=body.get('previous_response_id') is not None,
+                             append=conversation_id is not None)
     if conversation_id is not None:
         rows = body.get('items')
         if set(body) != {'items'} or not isinstance(rows, list) or len(rows) > 20:
@@ -6240,12 +6259,8 @@ def verified_response_tool_submission(resource, results, submitted, *, request, 
             if body['previous_response_id'] != rid or body.get('conversation') is not None:
                 raise invalid
         else:
-            conversation_id = owner(body.get('conversation'))
-    if conversation_id is not None and (
-            not isinstance(conversation_id, str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', conversation_id)
-            or conversation_id != destination
-            or conversation_id != _field(_field(resource, 'conversation'), 'id')):
-        raise invalid
+            conversation_id = _result_owner(body.get('conversation'), rid)
+    _check_result_owner(request, resource, conversation_id, rid)
     pending = {row['call_id']: row for row in outputs}
     for row in rows:
         if _field(row, 'type') == 'mcp_approval_response':
@@ -7463,6 +7478,7 @@ _OUTPUT_SHAPES = {
 }
 _APPEND_MESSAGE_SHAPE = 494
 _LEGACY_RECEIPT_MESSAGE = 508
+_FUNCTION_RESULT_SHAPE = 516
 _CONVERSATION_NODES = (
   {'type': 'string'},  # 0
   {'type': 'array', 'items': 0},  # 1
@@ -7973,6 +7989,14 @@ _CONVERSATION_NODES = (
   {'anyOf': [505, 395]},  # 506
   {'type': 'array', 'items': 506},  # 507
   {'type': 'object', 'properties': {'content': 507, 'id': 0, 'phase': 402, 'role': 404, 'status': 52, 'type': 412}, 'required': ['content', 'id', 'role', 'status', 'type'], 'additionalProperties': False},  # 508
+  {'anyOf': [2, 102]},  # 509
+  {'type': 'object', 'properties': {'prompt_cache_breakpoint': 509, 'text': 0, 'type': 103}, 'required': ['text', 'type'], 'additionalProperties': False},  # 510
+  {'anyOf': [2, 105, 106, 107, 108]},  # 511
+  {'type': 'object', 'properties': {'detail': 511, 'file_id': 49, 'image_url': 49, 'prompt_cache_breakpoint': 509, 'type': 110}, 'required': ['type'], 'additionalProperties': False},  # 512
+  {'type': 'object', 'properties': {'detail': 112, 'file_data': 49, 'file_id': 49, 'file_url': 49, 'filename': 49, 'prompt_cache_breakpoint': 509, 'type': 113}, 'required': ['type'], 'additionalProperties': False},  # 513
+  {'anyOf': [510, 512, 513]},  # 514
+  {'type': 'array', 'items': 514},  # 515
+  {'anyOf': [0, 515]},  # 516
 )
 # END generated conversation shapes
 
@@ -8060,22 +8084,26 @@ def _reference_data(value, image):
     return not value.endswith('=') or value[-2] in 'AEIMQUYcgkosw048'
 
 
-def _reference_media(part, mask):
+def _reference_media(part, mask, function_input=False):
+    def supplied(key):
+        return key in part and not (function_input and part[key] is None)
+
     image = part['type'] == 'input_image'
     fields = ('image_url', 'file_id') if image else ('file_data', 'file_id', 'file_url')
     if set(part) - set(fields) - {'type', 'detail', 'prompt_cache_breakpoint'} - (
             set() if image else {'filename'}):
         return False
     if image:
-        if part.get('detail') not in ('auto', 'low', 'high', 'original'):
+        if (not function_input or 'detail' in part) and part.get('detail') not in (
+                'auto', 'low', 'high', 'original'):
             return False
     else:
         if 'detail' in part and part['detail'] not in ('auto', 'high', 'low'):
             return False
-        if 'filename' in part and (not _short_text(part['filename'], 1024) or
-                                   re.search(r'[\x00-\x1f\x7f]', part['filename'])):
+        if supplied('filename') and (not _short_text(part['filename'], 1024) or
+                                     re.search(r'[\x00-\x1f\x7f]', part['filename'])):
             return False
-        if any(k in part and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
+        if any(supplied(k) and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
             return False
     if image and mask and part.get('file_id') is None:
         return 'image_url' in part and part['image_url'] is None

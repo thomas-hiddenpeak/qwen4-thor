@@ -245,13 +245,24 @@ export function responseMcpDecisions(
   mcpApprovalRequests: ResponseMcpProposal[];
 };
 
-export type ResponseToolResultPart = (Exclude<CompactInputPart, { type: 'input_file' }> |
+type ToolCacheBreakpoint = { mode: 'explicit'; ttl?: '30m' | '12h' };
+/** Custom results and direct conversation appends use the stricter part union. */
+export type ResponseAppendResultPart = (Exclude<CompactInputPart, { type: 'input_file' }> |
   (Extract<CompactInputPart, { type: 'input_file' }> & { detail?: 'auto' | 'low' | 'high' })) & {
-    prompt_cache_breakpoint?: { mode: 'explicit'; ttl: '30m' | '12h' };
+    prompt_cache_breakpoint?: ToolCacheBreakpoint;
   };
-export type ResponseToolOutput = ({ type: 'function_call_output' } | { type: 'custom_tool_call_output' }) & {
+export type ResponseToolResultPart = (
+  | { type: 'input_text'; text: string }
+  | { type: 'input_image'; detail?: 'auto' | 'low' | 'high' | 'original';
+      file_id?: string | null; image_url?: string | null }
+  | { type: 'input_file'; detail?: 'auto' | 'low' | 'high'; file_id?: string | null;
+      file_url?: string | null; file_data?: string | null; filename?: string | null }
+) & { prompt_cache_breakpoint?: ToolCacheBreakpoint | null };
+export type ResponseToolOutput = (
+  | { type: 'function_call_output'; output: string | ResponseToolResultPart[] }
+  | { type: 'custom_tool_call_output'; output: string | ResponseAppendResultPart[] }
+) & {
   call_id: string;
-  output: string | ResponseToolResultPart[];
   caller?: Extract<Caller, { type: 'program' }>;
 };
 
@@ -259,12 +270,19 @@ export type ResponseToolOutputOptions = ResponseReadOptions & {
   request: object; responseId: string; confirmedCallIds?: readonly string[];
 };
 
-/** Assemble new items in call order from the original request and completed
- * response. Confirm earlier items only from verified writes for this response. */
+/** Pass conversationId only when assembling a direct conversation append. */
+export function responseToolOutputs(
+  resource: Resource & { output: readonly Tagged[] },
+  results: ReadonlyMap<string, string | readonly ResponseAppendResultPart[]>,
+  options: ResponseToolOutputOptions & { conversationId: string },
+): (ResponseToolOutput & { output: string | ResponseAppendResultPart[] })[];
+
+/** Assemble Responses input in call order. Confirm earlier items only
+ * from verified writes for this response. */
 export function responseToolOutputs(
   resource: Resource & { output: readonly Tagged[] },
   results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
-  options: ResponseToolOutputOptions,
+  options: ResponseToolOutputOptions & { conversationId?: never },
 ): ResponseToolOutput[];
 
 /** Validate an original tool-only submission before receipt lookup.
@@ -273,7 +291,7 @@ export function responseToolOutputs(
  * mcpApprovalRequests. Use an empty result map for decisions alone. No I/O. */
 export function verifiedResponseToolSubmission<T extends { items: readonly unknown[] }>(
   resource: Resource & { output: readonly Tagged[] },
-  results: ReadonlyMap<string, string | readonly ResponseToolResultPart[]>,
+  results: ReadonlyMap<string, string | readonly ResponseAppendResultPart[]>,
   submitted: T,
   options: ResponseToolOutputOptions & { conversationId: string; mcpDecisions?: never },
 ): T;
