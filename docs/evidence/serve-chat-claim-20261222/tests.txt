@@ -1,0 +1,44 @@
+............................................................................................................
+----------------------------------------------------------------------
+Ran 108 tests in 10.526s
+
+OK
+✔ Chat claimed tool stream must match before lookup and local reopening (1789.868863ms)
+✔ Chat first refusal and interrupted call remain local across restarts (1526.618394ms)
+✔ Chat detects a missing tool event before sending or reading (1025.418495ms)
+✔ Chat keeps one key per turn across lookup and local proof (1794.66211ms)
+✔ Chat cancellation, bad length, conflict or key change cannot commit a tool (2631.673698ms)
+✔ Chat rejects implicit SDK routing before writing an intent (1.903094ms)
+✔ Chat unresolved local read does not send an answer or repeat the tool (517.124227ms)
+✔ Chat lookup errors retain decisions and never expose private text (1305.05166ms)
+✔ SDK status errors retain their original code on Chat and Responses (726.489755ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11953.688862
+
+Node SDK 6.34.0
+✔ Chat claimed tool stream must match before lookup and local reopening (1785.484073ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2451.12898
+
+Node SDK 7.47.0
+✔ Chat claimed tool stream must match before lookup and local reopening (1764.844922ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2477.153228

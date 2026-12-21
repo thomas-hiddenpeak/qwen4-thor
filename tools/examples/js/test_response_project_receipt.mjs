@@ -413,6 +413,34 @@ function chatSetup(t) {
   return f;
 }
 
+test('Chat claimed tool stream must match before lookup and local reopening', async t => {
+  const f = chatSetup(t);
+  f.fault = 'lost';
+  await assert.rejects(f.job().start(f.settings));
+  f.fault = undefined;
+  const path = join(f.directory, 'received');
+  const original = join(f.directory, 'original');
+  const other = f.wire['tool-lookup'].replace(/"id":"call_[^"]+"/, '"id":"call_other"');
+  assert.notEqual(other, f.wire['tool-lookup']);
+  for (const count of [2, 3]) {
+    renameSync(path, original);
+    execFileSync('python3', ['-IB', '-c', [
+      'import sys; sys.path.insert(0, ".")',
+      'from pathlib import Path',
+      'from tools.examples import response_project_receipt as lookup',
+      'op = Path(sys.argv[1])',
+      'events = lookup._ChatEvents(op, lookup._load(op / "intent"))',
+      'events.create()',
+      'for line in sys.stdin.buffer.read().splitlines(keepends=True): events(line)',
+    ].join('\n'), f.directory], { cwd: root, input: other });
+    await assert.rejects(f.job().resume(f.settings), hasCode('lookup_invalid'));
+    assert.equal(f.log.length, count);
+    renameSync(original, path);
+    assert.equal((await f.job().resume(f.settings)).publication_revision, 792);
+  }
+  assert.deepEqual(f.log.map(([name]) => name), ['tool-first', 'answer-first', 'answer-lookup']);
+});
+
 test('Chat first refusal and interrupted call remain local across restarts', async t => {
   for (const partial of [false, true]) {
     const f = chatSetup(t);

@@ -1046,6 +1046,12 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 请保留整个目录，特别是 `received`、`result` 和 `call-end`。各入口可离线重开。两份决定记录缺一时保留现场并对账。
 旧目录只有流记录时仍需按原键核对。退回 `86ecd1fab` 时已确认的决定会显示为未决，改用新版读取原件。
 
+**Chat 首轮已认领时**，接手前保留 `received`、`claim`、`result` 和完整回答历史。
+[完整源码](evidence/serve-chat-claim-20261222/README.md)会在按键查回答案和交出本地凭据前核对
+工具流、调用 ID、消息和回填。不同分片或相符的已收前缀可以接手。内容冲突时返回 `lookup_invalid`，
+v4 缺少所需流记录时返回 `lookup_unresolved`。此时请核对原件和服务记录，勿重读资料或另开任务。
+新认领增加已知用量、创建时间、服务等级和审核字段的核对。旧认领没有的字段无法追溯。
+
 **Chat 首轮工具流报错时**，保留原私有目录和首次 `lookup_remote`，确认需要接手后再调用
 `resume` 或 `resume_async`。[示例按原键只查](evidence/serve-chat-lookup-errors-20261221/README.md)，
 即使只有一条服务诊断也可以核对。已经收到的调用 ID、参数、结束原因和用量仍须一致。

@@ -126,6 +126,9 @@ Python 用示例的分类函数区分合法服务错误与损坏的协议。Node
 [Chat 首轮决定](evidence/serve-chat-first-decision-20261222/README.md)由同步 ChatClient、异步 Python 和 Node 示例共享。
 显式拒答且正常结束时返回 `lookup_refused`。长度截止和内容过滤返回 `lookup_no_call`。
 持久化后可跨入口离线接手。服务报错、缺失结束帧和损坏的流均不会写成这一决定。
+[Chat 工具流与认领](evidence/serve-chat-claim-20261222/README.md)在三种入口间接手时也会核对。
+Python 2.8.1、2.33.0、3.42.1、3.55.1 的异步入口及原生同步入口与 Node 6.34.0、7.47.0 分组双向验证。
+回退到 `90218a563` 时，先人工核对原始工具流、认领和回填。独立包未包含项目查询示例。
 
 独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和

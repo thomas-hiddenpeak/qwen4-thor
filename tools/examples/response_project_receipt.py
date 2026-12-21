@@ -8,6 +8,7 @@ import asyncio
 import base64
 from contextlib import closing, contextmanager
 from copy import copy
+from dataclasses import replace
 import hashlib
 import inspect
 import json
@@ -367,18 +368,23 @@ _RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
 
-def _checked_result(root, intent, binding):
-    """Rebuild the saved request without re-executing the claimed read."""
-    if not os.path.lexists(root / "result"):
-        raise UnresolvedRead("interrupted read requires reconciliation")
-    saved = _load(root / "result")
+def _checked_source(saved, intent):
     source = saved.get("source")
     if (not isinstance(source, dict)
             or source.keys() != {"sha256", "publication_revision", "citation"}
             or source["sha256"] != intent["sha256"]
             or source["citation"] != f"[{intent['record']}:L4-L6]"
             or type(source["publication_revision"]) is not int or source["publication_revision"] <= 0):
-        raise _invalid("invalid Responses release source")
+        raise _invalid("invalid release source")
+    return source
+
+
+def _checked_result(root, intent, binding):
+    """Rebuild the saved request without re-executing the claimed read."""
+    if not os.path.lexists(root / "result"):
+        raise UnresolvedRead("interrupted read requires reconciliation")
+    saved = _load(root / "result")
+    source = _checked_source(saved, intent)
     expected = dict(binding=binding, source=source, answer=_answer(intent, binding, source))
     proof = root / "result-proof"
     if intent["version"] == 1 and ("proof" in saved or os.path.lexists(proof)):
@@ -1165,6 +1171,14 @@ def _chat_call_trace(root, intent):
     return log.digest.hex()
 
 
+def _chat_turn_fields(turn):
+    # Bind optional accounting separately. Earlier prefixes do not necessarily
+    # contain the usage or moderation event, even after a successful replay.
+    return {key: store.digest(getattr(turn, key))
+            for key in ("created", "service_tier", "usage", "moderation", "q4t_moderation_usage")
+            if getattr(turn, key) is not None}
+
+
 def _chat_call_end(root, intent):
     """Reopen a verified first-turn decision under the operation lock."""
     end = root / "call-end"
@@ -1422,16 +1436,13 @@ class ChatReleaseLookup:
             _chat_call_end(root, intent)
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
-                if version == _CHAT_FORMAT:
-                    _ChatEvents(root, intent).check()
                 binding = _load(claim)
-                if binding["intent"] != store.digest(intent):
+                if binding.get("intent") != store.digest(intent):
                     raise _invalid("unrelated Chat tool claim")
                 if not os.path.lexists(result):
                     raise UnresolvedRead("interrupted read requires reconciliation")
                 saved = _load(result)
-                if saved["claim"] != store.digest(binding) or saved["source"]["sha256"] != intent["sha256"]:
-                    raise _invalid("unrelated Chat tool result")
+                self._check_tool_history(root, intent, binding, saved)
                 history = _ChatAnswerHistory(root, saved)
                 if os.path.lexists(final):
                     receipt = _load(final)
@@ -1524,7 +1535,64 @@ class ChatReleaseLookup:
                 or chat_client.load_json(calls[0]["function"]["arguments"]) != {}):
             raise _invalid("unexpected release tool or arguments")
         return dict(intent=store.digest(intent), completion_id=turn.id,
-                    call_id=calls[0]["id"], message=store.digest(turn.message))
+                    call_id=calls[0]["id"], message=store.digest(turn.message),
+                    fields=_chat_turn_fields(turn))
+
+    def _check_tool_history(self, root, intent, binding, saved):
+        """Reconcile the captured tool turn before any lookup or offline answer."""
+        rid = binding.get("completion_id")
+        source = _checked_source(saved, intent)
+        body = saved.get("body")
+        messages = body.get("messages") if isinstance(body, dict) else None
+        first = intent["call"]["body"]
+        if (not isinstance(rid, str) or not _CHAT_GENERATED_ID.fullmatch(rid)
+                or saved.get("claim") != store.digest(binding)
+                or not isinstance(messages, list) or len(messages) != len(first["messages"]) + 3):
+            raise _invalid("unrelated Chat tool result")
+
+        # v1 has no captured stream. Older readers did not require v2/v3
+        # stream files for completed claims. Check them whenever available.
+        state = None
+        events = _ChatEvents(root, intent)
+        if intent["version"] == _CHAT_FORMAT or os.path.lexists(events.path):
+            if not events.prepare(first, start=False) and intent["version"] == _CHAT_FORMAT:
+                raise UnresolvedRead("missing claimed Chat tool stream")
+            state = events.previous
+
+        # The complete assistant turn is saved in the follow-up. For a
+        # finished stream use its original message before history projection.
+        if state and state.finish and state.choices[0].finish != "tool_calls":
+            raise _invalid("unexpected claimed Chat finish")
+        message = state.choices[0].message() if state and state.finish else messages[-3]
+        turn = chat_client._completion(rid, self.model, message, "tool_calls", None)
+        if (binding.get("message") != store.digest(turn.message)
+                or len(turn.message["tool_calls"]) != 1
+                or turn.message["tool_calls"][0]["id"] != binding.get("call_id")
+                or turn.message["tool_calls"][0]["type"] != "function"
+                or turn.message["tool_calls"][0]["function"]["name"] != self.tool["name"]
+                or chat_client.load_json(turn.message["tool_calls"][0]["function"]["arguments"]) != {}):
+            raise _invalid("unrelated Chat tool message")
+        if state is not None:
+            seen = events._partial(state)
+            if "fields" in binding:
+                fields = binding["fields"]
+                observed = _chat_turn_fields(seen)
+                # Creation time belongs to the first chunk's identity. The
+                # remaining fields can arrive later, up to the usage event.
+                if (not isinstance(fields, dict)
+                        or ("created" in fields) != ("created" in observed)
+                        or not observed.items() <= fields.items()
+                        or (state.usage is not None and observed != fields)):
+                    raise _invalid("unrelated Chat tool accounting")
+            # The older claim binds only the ID and message. Match the
+            # actual argument prefix without requiring equal wire chunks.
+            expected = replace(seen, id=rid, model=self.model, message=turn.message,
+                               finish_reason="tool_calls")
+            chat_client.validate_output_receipts(first, expected)
+            chat_client._check_received_stream(state, expected)
+        follow = self._followup(first, turn, binding["call_id"], source)
+        if store.encode(body) != store.encode(follow):
+            raise _invalid("unrelated Chat follow-up")
 
     def _matches(self, content, revision):
         if not self._structured:
