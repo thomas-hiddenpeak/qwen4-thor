@@ -7184,7 +7184,7 @@ def _lookup_progress(checks):
     checks['cursor'] = cursor
     try:
         yield
-    except ResponseStreamProtocolError as exc:
+    except (ResponseStreamProtocolError, ResponseStreamError) as exc:
         exc.response_id = checks['response_id']
         if exc.response_id is None and cursor.sequence_number is not None:
             exc.response_id = cursor.response_id

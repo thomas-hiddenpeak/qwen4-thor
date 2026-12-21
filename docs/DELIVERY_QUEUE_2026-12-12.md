@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**HTTP 200 后的错误**　[独立包 `33bc9a10c8b4`](evidence/serve-response-stream-errors-20261221/README.md)先核对诊断再交给 SDK。终态失败、截断和连接异常不能授权工具。回退至 `3c96a0e1853d` 后自行核对错误原文与可信 ID。
+**HTTP 200 后的错误**　[独立包 `2b6fccb77ff9`](evidence/serve-response-stream-errors-20261221/README.md)先核对诊断再交给 SDK。终态失败、截断和连接异常不能授权工具。回退至 `3c96a0e1853d` 后自行核对错误原文与可信 ID。
 
 **取消和删除**　[错误索引](evidence/serve-response-sdk-error-index-20261221/README.md)区分 SDK 异常与本地拒绝。新版单次写入助手在发送前校验普通和 beta 的响应 ID。助手单独取源码，八文件读取器包不变。退到 `75cf1e4dd` 时自行核对普通目标。
 

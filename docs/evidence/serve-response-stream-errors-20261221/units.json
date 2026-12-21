@@ -1,10 +1,10 @@
 {
   "python": {
     "exit_code": 0,
-    "tests": 381
+    "tests": 382
   },
   "node": {
     "exit_code": 0,
-    "tests": 372
+    "tests": 373
   }
 }

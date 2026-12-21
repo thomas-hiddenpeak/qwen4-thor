@@ -2059,7 +2059,7 @@ Python 异步入口为 `await read_response_terminal_async(events)`。续读已�
 ### Responses 流内错误与失败终态
 
 收到 HTTP 200 后仍要读到终态并确认连接正常结束。仅把验证完成的 `completed` 结果交给后续工具检查。
-[独立包 `33bc9a10c8b4`](evidence/serve-response-stream-errors-20261221/README.md)在按原键只查和按 ID 续读时先检查错误原文。按[场景与 SDK 对照](evidence/serve-response-stream-errors-20261221/matrix.csv)区分下列情况。
+[独立包 `2b6fccb77ff9`](evidence/serve-response-stream-errors-20261221/README.md)在按原键只查和按 ID 续读时先检查错误原文。按[场景与 SDK 对照](evidence/serve-response-stream-errors-20261221/matrix.csv)区分下列情况。
 
 | 观察到的结果 | 应用处理 |
 |---|---|

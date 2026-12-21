@@ -149,3 +149,26 @@ def review():
             for known in ((True,False) if lookup else (True,)):
                 key = ("by_key_known" if known else "by_key") if lookup else "by_id"
                 yield "/".join((label,key,name.split("/")[-1])),dict(row,rid=rid,body=body,wire=exchange,known=known)
+
+def late():
+    for name,row in rows():
+        if not name.startswith("lookup_failed/"):
+            continue
+        frames = events(row["wire"])
+        resource = dict(frames[-1]["response"], id="resp_unverified")
+        invalid = dict(resource, error=None)
+        diagnostic = render(dict(type="error", sequence_number=1, code="object_commit_unknown",
+                                 message="read previous response", param=None))
+        terminal = dict(frames[-1], sequence_number=0)
+        missing = render(dict(terminal,response=invalid))
+        for label,raw,known in (
+            ("invalid",missing,False),
+            ("unconfirmed",missing+diagnostic,False),
+            ("same_known",missing+diagnostic,True),
+            ("before_eof",render(dict(terminal,response=resource))+diagnostic,False),
+            ("after_progress",render(frames[0])+diagnostic,False),
+            ("no_progress",render(dict(type="error", sequence_number=0, code="object_commit_unknown",
+                                        message="read previous response", param=None)), False),
+        ):
+            yield label+"/"+name.split("/")[-1],dict(row,wire=raw,known=known,
+                rid=resource["id"] if known else row["rid"])

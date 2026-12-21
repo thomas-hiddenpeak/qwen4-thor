@@ -1029,6 +1029,34 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                             await recover_stored_response_async(client, request, response_id=prior, **opts)
                     self.assertEqual(caught.exception.response_id, prior if fields or number else 'resp_ok')
 
+    async def test_late_lookup_error_keeps_event_but_not_unconfirmed_terminal_id(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock, AsyncMock
+        request = dict(input='Q', stream=True)
+        resource = dict(id='resp_x', object='response', status='failed', error=None,
+                        store=True, metadata={}, output=[], background=False)
+        diagnostic = dict(type='error', sequence_number=1, code='object_commit_unknown', message='check')
+        frames = [dict(type='response.failed', sequence_number=0, response=resource), diagnostic]
+        opts = dict(key='chosen', capabilities=dict(responses=dict(creation_receipt=self.receipt)))
+
+        async def events():
+            for frame in frames:
+                yield frame
+
+        for prior in (None, 'resp_x'):
+            for sync in (True, False):
+                client = Mock()
+                client.with_options.return_value.responses.create = (
+                    Mock(return_value=nullcontext(iter(frames))) if sync else
+                    AsyncMock(return_value=nullcontext(events())))
+                with self.assertRaises(ResponseStreamError) as caught:
+                    if sync:
+                        recover_stored_response(client, request, response_id=prior, **opts)
+                    else:
+                        await recover_stored_response_async(client, request, response_id=prior, **opts)
+                self.assertIs(caught.exception.event, diagnostic)
+                self.assertEqual(caught.exception.response_id, prior)
+
     async def test_write_recovery_rejects_operation_defaults(self):
         from unittest.mock import Mock
         request = dict(input='Q', background=True)

@@ -1734,6 +1734,21 @@ test('lookup diagnostics retain only IDs confirmed before a malformed event', as
   }
 });
 
+test('a late lookup error retains the event but cannot publish an unconfirmed terminal ID', async () => {
+  const request = {input:'Q',stream:true};
+  const response = {id:'resp_x',object:'response',status:'failed',error:null,
+    store:true,metadata:{},output:[],background:false};
+  const diagnostic = {type:'error',sequence_number:1,code:'object_commit_unknown',message:'check'};
+  async function* events() {
+    yield {type:'response.failed',sequence_number:0,response};
+    yield diagnostic;
+  }
+  for (const responseId of [undefined, 'resp_x']) {
+    await assert.rejects(recoverStoredResponse({responses:{create:events}},request,{...lookup,responseId}),
+      e => e instanceof ResponseStreamError && e.response_id === responseId && e.event === diagnostic);
+  }
+});
+
 test('a foreign receipt closes the stream before any later tool output', async () => {
   let closed = false;
   async function* events() {

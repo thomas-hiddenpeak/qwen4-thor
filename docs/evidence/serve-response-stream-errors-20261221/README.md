@@ -51,7 +51,7 @@
 在 Thor 主机复用 `q4t_contract_probe` 编译和链接选项、已核对的 [14 个库](host-link.json)，开启警告即错误。
 未启动监听、模型或实际写入，未重新评估设备和服务端故障能力。
 
-独立包 `33bc9a10c8b48b861ecb617cf393d725665bc58a9d8858f8eb18db4bfb309ef1` 仅改变 Python 和 Node 两个读取器。
+独立包 `2b6fccb77ff96e9f2d725be60fd3911cd6f598cc0c2bda157f54daa9fcef6272` 仅改变 Python 和 Node 两个读取器。
 回退到 `3c96a0e1853d0dd6ac989d67a879c7137085bb299001d1cd55c5b8399e19fa56` 后，应用先比对原始事件和原 ID，再按错误码决定处理。
 两包检查点格式相同。保留原任务的签发包、原键和执行台账，不清空游标重发。
 
@@ -66,6 +66,16 @@
 300 组冲突或损坏的嵌套错误改为协议拒绝。100 组移除坏首帧中的未验证 ID，80 组已知 ID 的拒绝提前至身份检查。
 120 组合法嵌套错误和 300 组其他对照保持一致。原 880 组和 1,160 组回归结果与首轮一致。
 运行 [run.py](run.py) 时输出文件名以 `review-` 开头即可选择补验。使用首轮与本次解包目录分别对照。
+
+## 迟到的流内错误
+
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1142#pullrequestreview-6434629596)发现
+首个事件直接给出终态，随后收到有效的流内错误时，[第二版](second-readback.json)仍会在
+`ResponseStreamError` 上带出终态里的未确认 ID。此版也未交付。
+[修正前](late-first.json.gz)和[修正后](late-after.json.gz)各 120 组。36 组去掉该 ID，
+其余 84 组保持不变。原异常类型、诊断、事件与调用方已知的 ID 均保留。
+Node 7.47.0 的原生 `APIError` 未增加字段。用 `42fd75dda` 和本版解包目录分别运行
+[run.py](run.py)，输出文件名以 `late-` 开头即可选择此组。
 
 ## 从仓库根复核
 

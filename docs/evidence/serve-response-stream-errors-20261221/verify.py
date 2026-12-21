@@ -63,7 +63,7 @@ def check_sources():
         else:
             raise AssertionError("lost recorded error")
     assert json.loads((here/"units.json").read_bytes()) == {
-        "python":{"exit_code":0,"tests":381},"node":{"exit_code":0,"tests":372}}
+        "python":{"exit_code":0,"tests":382},"node":{"exit_code":0,"tests":373}}
     runpy.run_path(str(here.parent/"serve-response-stream-end-20261221/verify.py"))["regression"](load("repeat"))
 
 
@@ -163,6 +163,40 @@ def check_review():
     print("900 review pairs, 300 nested rejections and 100 untrusted IDs removed")
 
 
+def check_late():
+    before, after = load("late-first"), load("late-after")
+    assert before.keys() == after.keys() == cases.sdks()
+    data = dict(cases.late())
+    assert len(data) == 12
+    changed = total = 0
+    for tag, modes in after.items():
+        assert modes.keys() == before[tag].keys() == ({"node"} if tag.startswith("node-") else {"sync","asynchronous"})
+        for mode, results in modes.items():
+            assert data.keys() == results.keys() == before[tag][mode].keys()
+            for key, result in results.items():
+                name,selector = key.split("/")
+                old = before[tag][mode][key]
+                path = "/v1/responses" + ("?beta=true" if selector=="beta" else "")
+                assert result[0] == old[0] == path and result[2:] == old[2:] == [None,None,1]
+                if name == "invalid":
+                    assert result[1] == old[1] == ["ResponseStreamProtocolError","Invalid response failure details",None]
+                else:
+                    raw = tag == "node-7.47.0"
+                    rid = {"same_known":"resp_unverified","after_progress":"resp_failure"}.get(name)
+                    if raw:
+                        rid = None
+                    expected = ["APIError" if raw else "ResponseStreamError","object_commit_unknown",
+                                "read previous response",None,0 if name=="no_progress" else 1,rid]
+                    assert result[1] == expected
+                    if not raw and name in ("unconfirmed","before_eof"):
+                        expected[-1] = "resp_unverified"
+                        changed += 1
+                    assert old[1] == expected
+                total += 1
+    assert total == 120 and changed == 36
+    print("120 late error pairs, 36 unconfirmed IDs removed")
+
+
 def matrix():
     old, new = load("before"), load("after")
     rows = dict(cases.rows())
@@ -219,5 +253,6 @@ def matrix():
 if __name__ == "__main__":
     check_sources()
     check_review()
+    check_late()
     assert matrix().encode() == (here/"matrix.csv").read_bytes()
-    print("880 pairs, 304 reclassified, 36 diagnostic differences, 540 identical, 753 reader tests")
+    print("880 pairs, 304 reclassified, 36 diagnostic differences, 540 identical, 755 reader tests")

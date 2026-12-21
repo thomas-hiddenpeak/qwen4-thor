@@ -6284,7 +6284,7 @@ export async function recoverStoredResponse(client, request, { key, capabilities
     try {
       return await readResponseTerminal(recoveryEvents(events, original, responseId), {...checks, cursor});
     } catch (error) {
-      if (error instanceof ResponseStreamProtocolError) {
+      if (error instanceof ResponseStreamProtocolError || error instanceof ResponseStreamError) {
         error.response_id = responseId ?? (cursor.sequence_number == null ? undefined : cursor.response_id);
       }
       throw error;
