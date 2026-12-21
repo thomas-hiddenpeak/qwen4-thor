@@ -160,7 +160,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [Decisions 复核登记记录](evidence/serve-decision-results-20261221/README.md)须分别核对问题、答案与项目事实。回退到 `8277a41e1` 后由调用方手工核对。拒答和断线均不能当作否定答案。
 [批量向量和审核](evidence/serve-batch-results-wire-20261221/README.md)按原输入核对完整结果。回退到 `d501bff8a` 时须自行校验项数、位置和内容。两项均无原结果回执。
 [计数和压缩的两项选择器](evidence/serve-compute-selectors-20261221/README.md)按原记录分别设置。Node 的 `compactWindow` 只发一次并核对原文。
-[保留代理调用的窗口](evidence/serve-compact-agent-readers-20261221/README.md)用同版源码读取。Node 已发起请求可用独立包 `288948cf412e`。退回 `78007155ae59` 时保留原始上下文和回包。rev794 仍需等待服务端随包更新。
+[保留代理调用的窗口](evidence/serve-compact-agent-readers-20261221/README.md)用同版源码读取。Node 已发起请求可用独立包 `4f2bba3fb4e6`。退回 `78007155ae59` 时保留原始上下文和回包。rev794 仍需等待服务端随包更新。
 回退到 `0e6c6f950` 时，多代理历史须用单次副本发通用 POST，显式携带多代理头，另核原文。断线后两种计算均无法查回原结果。
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。
 [会话分页](SDK_METHOD_COMPATIBILITY.md#会话历史分页与重取)保留全部已处理 ID。退回 `2311af8d0` 时人工核对重现条目和已失效的游标。

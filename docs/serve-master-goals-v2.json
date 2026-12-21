@@ -42968,7 +42968,7 @@
         "issue": 1212,
         "scope": "Six SDK versions over in-memory transports. Node standalone pending request and archived raw reply. Sending helpers require matching source files. No device package changes.",
         "evidence": "evidence/serve-compact-agent-readers-20261221/change-validation.json",
-        "standalone": "288948cf412e47b74aafd70a53bfd7df55c562334945280d9cdbe488377facd0",
+        "standalone": "4f2bba3fb4e61bd3c3d2747796682e4285c888f5d43c0f466142bf230a2affe1",
         "installed": false
       }
     },
@@ -43339,7 +43339,7 @@
       "prior_reader_delivery": "evidence/serve-history-structured-20261221/README.md",
       "prior_sha256": "78007155ae598e825a86e5945bb82c796feca3b4381c3c55f66fc51de6f474e7",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "288948cf412e47b74aafd70a53bfd7df55c562334945280d9cdbe488377facd0",
+      "sha256": "4f2bba3fb4e61bd3c3d2747796682e4285c888f5d43c0f466142bf230a2affe1",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

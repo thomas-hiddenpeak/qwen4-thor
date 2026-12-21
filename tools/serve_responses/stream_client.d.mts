@@ -336,7 +336,12 @@ type CompactInputPart =
   | { type: 'input_image'; detail: 'auto' | 'low' | 'high' | 'original';
       image_url?: string | null; file_id?: string | null }
   | { type: 'input_file'; file_id?: string | null; file_url?: string; file_data?: string; filename?: string };
-type CompactOutputPart = { type: 'output_text'; text: string } | { type: 'refusal'; refusal: string };
+type CompactToken = { bytes: number[]; logprob: number; token: string };
+type CompactOutputPart =
+  | { type: 'output_text'; text: string;
+      annotations: (CompactAgentAnnotation | { type: 'file_path'; file_id: string; index: number })[];
+      logprobs?: (CompactToken & { top_logprobs: CompactToken[] })[] }
+  | { type: 'refusal'; refusal: string };
 type CompactWebImage = {
   type: 'image_result'; image_url: string; source_website_url: string;
   thumbnail_url?: string | null; caption?: string | null;
@@ -362,10 +367,12 @@ type CompactAgentAnnotation =
 
 /** Retained inputs and generated items in original order, with the SDK's existing program shapes. */
 type RetainedItem<CustomStatus extends CompactState> = { id: string } & (
-  | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null;
+  | { type: 'message'; status: CompactState; role: 'user' | 'system' | 'developer'; phase?: null; agent?: never;
       content: CompactInputPart[] }
   | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
-      agent?: CompactAgent | null; content: CompactInputPart[] | CompactOutputPart[] }
+      agent?: never; content: CompactInputPart[] }
+  | { type: 'message'; status: CompactState; role: 'assistant'; phase?: 'commentary' | 'final_answer' | null;
+      agent?: CompactAgent | null; content: CompactOutputPart[] }
   | (CompactAgentAction & { type: 'multi_agent_call'; arguments: string })
   | (CompactAgentAction & { type: 'multi_agent_call_output';
       output: { type: 'output_text'; text: string; annotations?: CompactAgentAnnotation[] }[] })

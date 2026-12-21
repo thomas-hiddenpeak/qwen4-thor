@@ -2346,7 +2346,7 @@ Node 新请求用同一提交的 `compact_client.mjs`、`write_client.mjs` 和 `
 `multi_agent=True` 或 `multiAgent:true`。只有原请求使用多代理头时才启用。单独的 beta 查询不会选择此格式。
 新读取器核对调用 ID、动作和结果，拒绝缺失或重复的结果。检查失败时保留完整历史，勿补发调用。
 
-[独立包 `288948cf412e`](evidence/serve-compact-agent-readers-20261221/README.md) 里的 Node 读取器也能直接检查待处理请求及存档。
+[独立包 `4f2bba3fb4e6`](evidence/serve-compact-agent-readers-20261221/README.md) 里的 Node 读取器也能直接检查待处理请求及存档。
 OpenAPI 的成功响应按 `x-q4t-selector-schemas` 区分普通和多代理。通用工具只能看到兼容两类窗口的声明，
 逐项配对和请求头仍由客户端检查。rev794 及退回旧客户端时保留完整历史。
 
