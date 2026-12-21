@@ -93,7 +93,7 @@
 
 **MCP 审批回显**　[独立包 `aa9cc9240fbd`](evidence/serve-mcp-decision-echo-20261221/README.md)拒绝和原件或执行回执矛盾的附加决定。回退至 `ec14a54ee34e` 须手工检查条目、提案、决定与理由。rev794 继续分轮提交。
 
-**托管函数**　[独立包 `3e319fce3141`](evidence/serve-managed-interruptions-20261222/README.md) 在普通和 beta 中断查回时核对技能、自动化和代理操作的调用、结果与可见事件。回退至 `09f0272acc19` 时由应用核对。在途任务保留原签发版本。
+**托管函数**　[独立包 `c05b89daa358`](evidence/serve-managed-interruptions-20261222/README.md) 在普通和 beta 中断查回时核对技能、自动化和代理操作的调用、结果与可见事件。回退至 `09f0272acc19` 时由应用核对。在途任务保留原签发版本。
 
 **中断查回**　[独立包 `09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md) 核对整轮停止前已返回的客户端结果和附带审批。回退至 `4410430f2f9e` 时自行对照原调用、决定和业务账本。
 

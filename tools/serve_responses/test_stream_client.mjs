@@ -7162,6 +7162,22 @@ test('other events cannot split one managed checkpoint', async () => {
   assert.deepEqual([cursor.sequence_number, cursor.terminal], [1, false]);
 });
 
+test('a cut between whole managed checkpoints can include unrelated events', async () => {
+  const { response, request } = managedFixture();
+  const tail = response.output.map(x => ({ ...x, id: x.id + 'b', call_id: 'b' }));
+  const saved = { ...response, status: 'failed', output: [...response.output, ...tail] };
+  const frames = saved.output.flatMap((item, index) => ['added', 'done'].map(edge =>
+    ({ type: 'response.output_item.' + edge, output_index: index, item })));
+  frames.splice(4, 0, { type: 'response.keep_alive' });
+  frames.push({ type: 'response.failed', response: saved });
+  const events = frames.map((x, i) => ({ ...x, sequence_number: i + 2 }));
+  for (const [after, part] of [[1, events.slice(0, 5)], [5, events.slice(4)]]) {
+    const cursor = new ResponseStreamCursor('r', after);
+    assert.equal(await readResponseTerminal(part, { cursor, request, retrieveStored: () => saved }), saved);
+    assert.equal(cursor.terminal, after === 5);
+  }
+});
+
 test('a resumed managed result must match before advancing the cursor', async () => {
   const { receipt, response, request } = managedFixture();
   const events = [

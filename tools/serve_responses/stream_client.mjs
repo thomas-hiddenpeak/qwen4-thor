@@ -4596,15 +4596,19 @@ class Calls {
       }
     }
     const matches = (slot, item) => slot?.index === item.index && slot.key === item.key;
-    const offset = this.suffix && seen[0].position === 1 ? expected.findIndex(x => matches(x, seen[0])) : 0;
+    const offset = this.suffix ? expected.findIndex(x => matches(x, seen[0])) : 0;
+    // Other events may occur between whole checkpoints, never within one.
+    if (offset < 0 || (offset % 4 && seen[0].position !== 1)) {
+      throw new ResponseStreamProtocolError('Missing managed function event', id);
+    }
     for (const [i, item] of seen.entries()) {
       const slot = offset + i;
       if (!matches(expected[slot], item) || (i && slot % 4 && item.position !== seen[i - 1].position + 1)) {
         throw new ResponseStreamProtocolError('Reordered managed function events', id);
       }
     }
-    // Only the trailing cut can be bridged by a same-ID GET.
-    if (offset + seen.length !== expected.length && !(stored && seen.at(-1).position === this.eventOrder)) {
+    const end = offset + seen.length;
+    if (end !== expected.length && (!stored || (end % 4 && seen.at(-1).position !== this.eventOrder))) {
       throw new ResponseStreamProtocolError('Missing managed function event', id);
     }
   }

@@ -35,6 +35,8 @@ def pairs():
 
 
 def frame(kind, seq, **values):
+    if 'agent' in values.get('item',{}):
+        values['agent'] = values['item']['agent']
     payload = json.dumps(dict(type=kind,sequence_number=seq,**values))
     return f'event: {kind}\r\ndata: {payload}\r\n\r\n'
 
@@ -49,8 +51,8 @@ def variant(row, status, output, edit):
     row['saved'] = json.dumps(resource)
     if mode in ('get','key-json'):
         return
-    # Mimic AppendAgentItem. For a broken stream stop after the first
-    # added event. A same-ID lookup must still verify the whole pair.
+    # Mimic AppendAgentItem. Interrupt the first pair or cut after a
+    # different action. A same-ID lookup must verify the whole output.
     indices = [1,0] if edit == 'reversed-events' else [0,1]
     items = [(i,edge) for i in indices for edge in ('added','done')]
     if len(output)==4:
@@ -61,15 +63,21 @@ def variant(row, status, output, edit):
             items = second+items
         else:
             items.extend(second)
+    if edit=='between':
+        items = [(i,edge) for i in range(6) for edge in ('added','done')]
     events = [frame('response.output_item.'+edge,n,output_index=i,item=output[i])
               for n,(i,edge) in enumerate(items,2)]
     row['last'] = len(events)+2
     terminal = frame('response.'+status,row['last'],response=resource)
     if mode == 'numeric':
-        row.update(after=4,wire=events[-1]+terminal)
+        if edit=='between':
+            row.update(after=5,wire=''.join(events[4:])+terminal)
+        else:
+            row.update(after=4,wire=events[-1]+terminal)
     else:
         start = row['wire'].split('event: response.output_item.added',1)[0]
-        row['wire'] = start + (events[0] if mode=='lookup' else ''.join(events)+terminal)
+        prefix = ''.join(events[:8]) if edit=='between' else events[0]
+        row['wire'] = start + (prefix if mode=='lookup' else ''.join(events)+terminal)
 
 
 def cases():
@@ -108,13 +116,21 @@ def cases():
                         receipt = dict(fields,id='b',type='multi_agent_call_output',
                                        output=[dict(type='output_text',text='{"agents":[]}')])
                         edits[label] = [call,result,action,receipt]
+                if mode in ('numeric','lookup') and family=='skill':
+                    # The cut lies outside the four immutable frames.
+                    fields = dict(agent=dict(agent_name='root'),action='list_agents',call_id='separate')
+                    action = dict(fields,id='a',type='multi_agent_call',arguments='{}')
+                    receipt = dict(fields,id='b',type='multi_agent_call_output',
+                                   output=[dict(type='output_text',text='{"agents":[]}')])
+                    tail = [dict(x,id=x['id']+'b',call_id='next') for x in (call,result)]
+                    edits['between'] = [call,result,action,receipt,*tail]
                 for edit, output in edits.items():
                     row = deepcopy(seed)
                     row['body'].update(input='lookup',session='test',tools=[])
-                    if edit in ('disabled','shared','other'):
+                    if edit in ('disabled','shared','other','between'):
                         row['body']['multi_agent'] = dict(enabled=edit!='disabled')
                     row.update(include=[],calls=[],baseline=status,
-                               target=status if edit in ('pair','empty','deep','other','two') else 'rejected')
+                               target=status if edit in ('pair','empty','deep','other','two','between') else 'rejected')
                     variant(row,status,output,edit)
                     key = '/'.join((status,family,edit,name.split('/')[-1]))
                     assert key not in rows

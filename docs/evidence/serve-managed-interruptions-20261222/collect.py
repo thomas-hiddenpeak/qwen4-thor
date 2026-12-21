@@ -15,9 +15,9 @@ V = runpy.run_path(str(HERE/'cases.py'))
 TAGS = V['TAGS']
 
 
-def collect(sdk,work):
+def collect(sdk,work,receipt='readback.json'):
     for phase, root in [('old',PRIOR),('new',HERE)]:
-        proof = json.loads((root/'readback.json').read_bytes())
+        proof = json.loads((root/('readback.json' if phase=='old' else receipt)).read_bytes())
         assert sha256((work/(phase+'.tar.gz')).read_bytes()).hexdigest()==proof['final_archive_sha256']
         for name, digest in proof['files'].items():
             assert sha256((work/phase/name).read_bytes()).hexdigest()==digest

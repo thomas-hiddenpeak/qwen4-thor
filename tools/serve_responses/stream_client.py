@@ -5370,15 +5370,19 @@ class _Calls:
             return
         expected = [(idx, edge) for end in results for idx in (end - 1, end) for edge in ('start', 'done')]
         offset = 0
-        if self.suffix and seen[0][2] == 1 and seen[0][:2] in expected:
+        if self.suffix and seen[0][:2] in expected:
             offset = expected.index(seen[0][:2])
+        # Other events can occur between whole checkpoints. A cut inside
+        # the four frames must actually touch the edge of the observed slice.
+        if offset % 4 and seen[0][2] != 1:
+            raise ResponseStreamProtocolError('Missing managed function event', rid)
         for i, (index, edge, position) in enumerate(seen):
             slot = offset + i
             if (slot >= len(expected) or expected[slot] != (index, edge)
                     or i and slot % 4 and position != seen[i - 1][2] + 1):
                 raise ResponseStreamProtocolError('Reordered managed function events', rid)
-        # A same-ID GET can bridge a cut only at the end of the observed stream.
-        if offset + len(seen) != len(expected) and not (stored and seen[-1][2] == self.event_order):
+        end = offset + len(seen)
+        if end != len(expected) and (not stored or (end % 4 and seen[-1][2] != self.event_order)):
             raise ResponseStreamProtocolError('Missing managed function event', rid)
 
     def _interrupted(self, output, rid, state, *, stored):

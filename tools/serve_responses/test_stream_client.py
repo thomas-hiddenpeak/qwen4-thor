@@ -8213,6 +8213,21 @@ class ManagedPairTests(unittest.TestCase):
                                    retrieve_stored=lambda _: dict(self.response, status='failed'))
         self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
 
+    def test_cut_between_whole_managed_checkpoints(self):
+        whole = self.response['output']
+        later = [dict(x, id=x['id'] + 'b', call_id='b') for x in whole]
+        saved = dict(self.response, status='failed', output=whole + later)
+        frames = [dict(type='response.output_item.' + edge, item=item, output_index=i)
+                  for i, item in enumerate(saved['output']) for edge in ('added', 'done')]
+        frames.insert(4, dict(type='response.keep_alive'))
+        frames.append(dict(type='response.failed', response=saved))
+        events = [dict(item, sequence_number=seq) for seq, item in enumerate(frames, start=2)]
+        for after, part in [(1, events[:5]), (5, events[4:])]:
+            cursor = ResponseStreamCursor('r', after)
+            self.assertIs(read_response_terminal(part, cursor=cursor, request=self.request,
+                                                 retrieve_stored=lambda _: saved), saved)
+            self.assertEqual(cursor.terminal, after == 5)
+
     def test_suffix_must_match_managed_output_before_advancing(self):
         events = [dict(type='response.output_item.done', sequence_number=5,
                        output_index=1, item=dict(self.result)),

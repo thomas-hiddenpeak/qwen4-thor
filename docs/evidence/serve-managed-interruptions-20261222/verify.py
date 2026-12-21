@@ -27,11 +27,15 @@ def check():
     assert set(tags)=={'python-2.8.1','python-2.33.0','python-3.42.1','python-3.55.1','node-6.34.0','node-7.47.0'}
     read_trace = runpy.run_path(str(HERE.parent/'serve-response-result-owners-20261221/verify.py'))['read_trace']
     cases = CASES['cases']()
-    assert len(cases)==656 and sum(c['beta'] for c in cases.values())==328
+    assert len(cases)==664 and sum(c['beta'] for c in cases.values())==332
     data = json.loads(gzip.decompress((HERE/'observed.json.gz').read_bytes()))
     assert set(data)=={'old','new'}
     prior = json.loads(gzip.decompress((HERE/'first-review.json.gz').read_bytes()))
-    assert prior['old'] == data['old']
+    bridge = json.loads(gzip.decompress((HERE/'second-review.json.gz').read_bytes()))
+    missing = json.loads(gzip.decompress((HERE/'missing-event-agent.json.gz').read_bytes()))
+    assert json.loads((HERE/'second-readback.json').read_bytes())['final_archive_sha256']==(
+        '3e319fce3141e343fa9aaef0eb2bb2463aa27b064ae5e7c105bb96d988d1034d')
+    assert missing['old']==missing['new']
     assert json.loads((HERE/'first-readback.json').read_bytes())['final_archive_sha256'] == (
         '71c4d0a0ac480be6e0756b53f4c9e471521375067b31e466ead74e95bee652ac')
     changes, review = Counter(), Counter()
@@ -49,7 +53,16 @@ def check():
                     expected = read_trace(name,case,phase)
                     assert observed==expected,(phase,tag,mode,name,observed,expected)
                     count[observed[1]] += 1
-                    if phase=='new':
+                    if '/between/' in name:
+                        assert observed==bridge['old'][tag][mode][name]
+                        assert bridge['new'][tag][mode][name]==read_trace(name,dict(case,target='rejected'),'new')
+                        # Missing the owner on the agent event fails before the follow-up GET.
+                        broken = read_trace(name,dict(case,target='rejected'),'new')
+                        broken[0] = [True]
+                        assert missing[phase][tag][mode][name]==broken
+                    elif phase=='old':
+                        assert observed==prior['old'][tag][mode][name]
+                    else:
                         edit = name.split('/')[2]
                         initial = prior['new'][tag][mode][name]
                         if initial != observed:
@@ -62,8 +75,8 @@ def check():
                         assert not observed[2] and (observed[3] is None or observed[3]<case['last'])
 
                         changes[name.split('/')[2]] += 1
-        assert count==(dict(failed=2600,incomplete=2600,cancelled=1360) if phase=='old'
-                       else dict(failed=840,incomplete=840,cancelled=400,rejected=4480))
+        assert count==(dict(failed=2640,incomplete=2640,cancelled=1360) if phase=='old'
+                       else dict(failed=880,incomplete=880,cancelled=400,rejected=4480))
         print(phase,dict(count))
     assert changes == dict(target=1120,owner=560,orphan=480,open=480,duplicate=480,reverse=480,
                            disabled=280,shared=120,nested=80,**{'reversed-events':320,'later-first':80})
