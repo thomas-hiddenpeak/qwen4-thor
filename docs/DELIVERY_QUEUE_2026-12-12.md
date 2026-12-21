@@ -161,7 +161,7 @@ Responses [首轮无可执行调用的终态](evidence/serve-project-call-decisi
 [批量向量和审核](evidence/serve-batch-results-wire-20261221/README.md)按原输入核对完整结果。回退到 `d501bff8a` 时须自行校验项数、位置和内容。两项均无原结果回执。
 [计数和压缩的两项选择器](evidence/serve-compute-selectors-20261221/README.md)按原记录分别设置。Node 的 `compactWindow` 只发一次并核对原文。
 [保留代理调用的窗口](evidence/serve-compact-agent-readers-20261221/README.md)用同版源码读取。Node 已发起请求可用独立包 `4f2bba3fb4e6`。退回 `78007155ae59` 时保留原始上下文和回包。rev794 仍需等待服务端随包更新。
-[代理输出](evidence/serve-agent-output-owners-20261222/README.md)用独立包 `b46927b32583` 或同版源码检查署名和中断后已有结果。退回 `4f2bba3fb4e6` 时逐项核对原调用、结果及子代理回答，无法对账时保留未决状态。
+[代理输出](evidence/serve-agent-output-owners-20261222/README.md)用独立包 `ebe6f191b535` 或同版源码检查署名和中断后已有结果。退回 `4f2bba3fb4e6` 时逐项核对原调用、结果及子代理回答，无法对账时保留未决状态。
 [输入分页](evidence/serve-agent-page-arguments-20261222/README.md)在提交游标前核对代理调用参数和标识。使用同版源码，退回 `8c7711ac0` 时需要逐页手工检查。
 回退到 `0e6c6f950` 时，多代理历史须用单次副本发通用 POST，显式携带多代理头，另核原文。断线后两种计算均无法查回原结果。
 [输入项按页重取](SDK_METHOD_COMPATIBILITY.md#responses-输入项分页与重取)用原身份、选择器和最后确认的游标。退回 `e0293dd09` 时人工逐页核对。

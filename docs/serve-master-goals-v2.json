@@ -42959,9 +42959,9 @@
       "state": "source_and_standalone_verified",
       "level": 1,
       "issue": 1216,
-      "scope": "Responses agent identity in JSON and streamed replies, resumed streams, fallback reads and interrupted outcomes. Six SDK versions with 351 cases each on source and standalone. No device changes.",
+      "scope": "Responses agent identity in JSON and streamed replies, resumed streams, fallback reads and interrupted outcomes. Six SDK versions with 415 cases each on source and standalone. No device changes.",
       "evidence": "evidence/serve-agent-output-owners-20261222/change-validation.json",
-      "standalone": "b46927b325837f256faa111a36a66f770b52319f3aa1b95f4f23b5cdfb6fca04",
+      "standalone": "ebe6f191b535346dd7421e98d4e5db85a1d4754b2f779dd0c5268bfbfca9e243",
       "installed": false
     },
     "responses_agent_input_pages": {
@@ -43356,7 +43356,7 @@
       "prior_reader_delivery": "evidence/serve-compact-agent-readers-20261221/README.md",
       "prior_sha256": "4f2bba3fb4e61bd3c3d2747796682e4285c888f5d43c0f466142bf230a2affe1",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "b46927b325837f256faa111a36a66f770b52319f3aa1b95f4f23b5cdfb6fca04",
+      "sha256": "ebe6f191b535346dd7421e98d4e5db85a1d4754b2f779dd0c5268bfbfca9e243",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

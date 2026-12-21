@@ -2446,6 +2446,8 @@ def _verify_shell_events(seen, item, digests, begins, ends, rid):
 
 _AGENT_ACTIONS = ('list_agents', 'spawn_agent', 'wait_agent', 'send_message',
                   'followup_task', 'interrupt_agent')
+# ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
+_AGENT_PATH_BYTES = len('root') + 512 * 65
 
 
 def _agent_fields(value, rid):
@@ -2465,7 +2467,7 @@ def _agent_owner(value, rid):
     if agent is None:
         return None
     fields = _agent_fields(agent, rid)
-    if set(fields) != {'agent_name'} or not _short_text(fields['agent_name'], 1024):
+    if set(fields) != {'agent_name'} or not _short_text(fields['agent_name'], _AGENT_PATH_BYTES):
         raise ResponseStreamProtocolError('Invalid agent identity', rid)
     return fields['agent_name']
 
@@ -2482,7 +2484,7 @@ def _agent_result(item, rid):
     return part['text']
 
 
-def _agent_charge(call, item, answers, rid):
+def _agent_charge(call, item, answers, latest, start, rid):
     """Validate one native action result, including the answer of a visible child."""
     def invalid():
         raise ResponseStreamProtocolError('Agent result conflicts with call or child answer', rid)
@@ -2492,6 +2494,13 @@ def _agent_charge(call, item, answers, rid):
     args = _json_object(_field(call, 'arguments'), rid, 'agent arguments')
     text = _agent_result(item, rid)
     result = _json_object(text, rid, 'agent result')
+    # The executor checks the budget before running a waiting child.
+    # Once that child answered, only its final description can follow.
+    target = args.get('target')
+    if (action == 'wait_agent' and isinstance(target, str)
+            and latest.get(target, -1) > start
+            and result.get('status') not in ('completed', 'incomplete')):
+        invalid()
     # An invalid request can legitimately receive an executor error.
     if set(result) == {'error'} and _short_text(result['error'], 1 << 20):
         return int(text != '{"error":"tool_call_budget_exhausted"}')
@@ -2715,7 +2724,10 @@ def _hosted_identity(item, kind, rid):
                 or not _short_text(supplied['id'], 256)
                 or not _short_text(supplied['call_id'], 256)):
             raise ResponseStreamProtocolError('Invalid agent item', rid)
-        fields = (supplied['call_id'], supplied['action'], _agent_owner(item, rid))
+        owner = _agent_owner(item, rid)
+        if owner is None:
+            raise ResponseStreamProtocolError('Invalid hosted tool identity', rid)
+        return supplied['call_id'], supplied['action'], owner
     else:
         fields = ()
     if not all(_short_text(value, 1024) for value in fields):
@@ -2725,33 +2737,41 @@ def _hosted_identity(item, kind, rid):
 
 def _check_agent_receipts(output, rid, managed, interrupted):
     """An interruption may leave a call open, never a contradictory result."""
-    agents, answers = {}, {}
+    agents, answers, latest = {}, {}, {}
     for index, item in enumerate(output):
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
         if kind == 'message' and _field(item, 'agent') is not None:
             name = _agent_owner(item, rid)
+            latest[name] = index
+            # An unusable child snapshot supersedes any older answer. A
+            # receipt may omit the child entirely when waiting on history.
+            answers[name] = None
             parts = _field(item, 'content')
-            if isinstance(name, str) and isinstance(parts, list) and len(parts) == 1:
-                key = 'refusal' if _field(parts[0], 'type') == 'refusal' else 'text'
-                answers[name] = (status, _field(parts[0], key))
+            if _field(item, 'role') != 'assistant' or not isinstance(parts, list) or len(parts) != 1:
+                continue
+            part = parts[0]
+            if _field(part, 'type') == 'refusal' and _receipt_field(part, 'text') is ...:
+                answers[name] = (status, _field(part, 'refusal'))
+            elif _field(part, 'type') == 'output_text' and not _refusal_marker(part):
+                answers[name] = (status, _field(part, 'text'))
         elif kind == 'multi_agent_call':
             if call in agents:
                 raise ResponseStreamProtocolError('Duplicate agent call', rid)
-            agents[call] = item
+            agents[call] = (index, item)
         elif kind == 'multi_agent_call_output':
-            source = agents.get(call)
+            start, source = agents.get(call) or (None, None)
             if (source is None or _hosted_identity(source, 'multi_agent_call', rid)
                     != _hosted_identity(item, kind, rid)):
                 raise ResponseStreamProtocolError('Invalid agent result', rid)
-            managed[index] = _agent_charge(source, item, answers, rid)
+            managed[index] = _agent_charge(source, item, answers, latest, start, rid)
             agents[call] = None
-    for source in agents.values():
-        if source is None:
+    for pending in agents.values():
+        if pending is None:
             continue
         if not interrupted:
             raise ResponseStreamProtocolError('Missing hosted result', rid)
-        _json_object(_field(source, 'arguments'), rid, 'agent arguments', exact=False)
+        _json_object(_field(pending[1], 'arguments'), rid, 'agent arguments', exact=False)
 
 
 def _check_native_budget(output, limit, rid, managed, requires_program, conditional, intervals):

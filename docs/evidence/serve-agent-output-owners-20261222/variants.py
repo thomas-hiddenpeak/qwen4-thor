@@ -2,6 +2,7 @@
 from copy import deepcopy
 from pathlib import Path
 import sys
+import json
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'serve-agent-result-readers-20261216'))
@@ -63,7 +64,7 @@ def matrix():
                 changes.extend(['open', 'bad-json', 'orphan', 'duplicate', 'again'])
             for change in changes:
                 row = deepcopy(rows['ordinary-' + path])
-                row['valid'] = change in ('pair', 'open', 'error')
+                row['valid'] = change in ('pair', 'open')
                 resource = row['response']
                 resource.update(status=state, completed_at=None)
                 if state == 'failed':
@@ -99,4 +100,50 @@ def matrix():
                             event.update(item=deepcopy(receipt), agent=deepcopy(receipt['agent']))
                     row['events'][-1].update(type='response.' + state, response=deepcopy(resource))
                 rows['/'.join((state, path, change))] = row
+    # Minimal stored projections may contain a historical wait without a
+    # preceding spawn. A visible but unusable child cannot count as absent.
+    for state in ('completed', 'incomplete', 'failed', 'cancelled'):
+        for change in ('one', 'prior', 'parent', 'refusal', 'split', 'deep', 'deeper', 'empty',
+                       'stale', 'unknown', 'mixed', 'role', 'queued', 'closed', 'before', 'no-run'):
+            row = deepcopy(rows['ordinary-json'])
+            row['request'] = dict(input='delegate', multi_agent=dict(enabled=True))
+            row['valid'] = change in ('one', 'prior', 'parent', 'refusal', 'deep', 'deeper', 'before', 'no-run')
+            call, child, result = row['response']['output'][2:5]
+            items = [call, child, result]
+            part, = child['content']
+            split = [dict(part, text=letter) for letter in '37']
+            if change == 'prior':
+                items.remove(child)
+            elif change in ('before', 'no-run'):
+                items = [call, result] if change == 'no-run' else [child, call, result]
+                result['output'][0]['text'] = '{"error":"tool_call_budget_exhausted"}'
+            elif change in ('queued', 'closed'):
+                result['output'][0]['text'] = json.dumps(dict(
+                    agent_name='root/reader', parent='root', status=change))
+            elif change == 'parent':
+                items.append(dict(child, agent=dict(agent_name='root'), id='msg_parent', content=split))
+            elif change == 'refusal':
+                child['content'] = [dict(type='refusal', refusal='37')]
+            elif change in ('deep', 'deeper'):
+                owner = 'root' + ('/' + 'a' * 64) * (15 if change == 'deep' else 16)
+                target = owner + '/' + 'b' * 64
+                child['agent']['agent_name'] = target
+                call['agent']['agent_name'] = result['agent']['agent_name'] = owner
+                call['arguments'] = json.dumps(dict(target=target))
+                result['output'][0]['text'] = json.dumps(
+                    dict(agent_name=target, parent=owner, status='completed', output='37'))
+            elif change in ('split', 'empty'):
+                result_part = result['output'][0]
+                result_part['text'] = result_part['text'].replace('"37"', '"88"')
+                child['content'] = split if change == 'split' else []
+            elif change == 'stale':
+                items.insert(2, dict(child, id='msg_later', content=[]))
+            elif change == 'unknown':
+                part['type'] = 'unknown'
+            elif change == 'mixed':
+                part['refusal'] = '88'
+            elif change == 'role':
+                child['role'] = 'user'
+            row['response'] = dict(object='response', id=row['response']['id'], status=state, output=items)
+            rows['minimal/' + state + '/' + change] = row
     return rows

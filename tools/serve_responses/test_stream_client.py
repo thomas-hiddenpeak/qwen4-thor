@@ -8678,6 +8678,38 @@ class DelegatedResultTests(unittest.TestCase):
                 with self.assertRaises(ResponseStreamProtocolError):
                     read_response_resource(dict(end, output=items), request=self.request)
 
+    def test_wait_requires_the_visible_child_turn(self):
+        args = dict(target=self.target)
+        call, result = self.pair('wait_agent', args, self.done)
+        no_parts = {k: v for k, v in self.child.items() if k != 'content'}
+        split = [dict(type='output_text', text=t, annotations=[]) for t in '37']
+        self.read(call, result)
+        self.read(call, self.child, result, dict(self.child, id='parent', agent=dict(agent_name='root'),
+                                                 content=split))
+        for child in (no_parts, dict(self.child, content=[]), dict(self.child, content=split),
+                      dict(self.child, content=[dict(type='refusal', refusal='37', text='88')])):
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(call, child, result)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(self.child, call, dict(child, id='next'), result)
+        for value in (dict(error='tool_call_budget_exhausted'),
+                      dict(agent_name=self.target, parent='root', status='queued')):
+            _, receipt = self.pair('wait_agent', args, value)
+            with self.assertRaises(ResponseStreamProtocolError):
+                self.read(call, self.child, receipt)
+        _, error = self.pair('wait_agent', args, dict(error='executor error'))
+        self.read(self.child, call, error)
+
+    def test_nested_agent_identity_is_a_path(self):
+        for depth in (15, 16, 511):
+            owner = 'root' + ('/' + 'a' * 64) * depth
+            target = owner + '/' + 'b' * 64
+            call, result = self.pair('wait_agent', dict(target=target),
+                                     dict(self.done, agent_name=target, parent=owner), owner)
+            self.read(call, dict(self.child, agent=dict(agent_name=target)), result)
+        with self.assertRaises(ResponseStreamProtocolError):
+            self.read(dict(self.child, agent=dict(agent_name=target + 'x')))
+
     def test_wait_matches_visible_answer_and_rejects_duplicate_keys(self):
         call, result = self.pair('wait_agent', dict(target=self.target), self.done)
         self.read(call, self.child, result)

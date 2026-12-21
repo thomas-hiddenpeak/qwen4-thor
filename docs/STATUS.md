@@ -43,7 +43,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [代理输出](SDK_METHOD_COMPATIBILITY.md#代理调用和子代理回答)可用独立包 `b46927b32583` 或同版源码核对。中断后已有结果仍须对应原调用和子代理回答。接着核对[重放中的诊断](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1218)。
+* [代理输出](SDK_METHOD_COMPATIBILITY.md#代理调用和子代理回答)可用独立包 `ebe6f191b535` 或同版源码核对。中断后已有结果仍须对应原调用和子代理回答。接着核对[重放中的诊断](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1218)。
 * [代理历史压缩](evidence/serve-compaction-agents-20261221/README.md)覆盖独立窗口与自动续答。用户插话和等待结果前的子代理消息可用[同版源码和 Node 独立读取器](SDK_METHOD_COMPATIBILITY.md#代理历史压缩)核对。rev794 保留原始上下文。[输入分页](evidence/serve-agent-page-arguments-20261222/README.md)在保存进度前核对代理参数和标识。
 * [随包差异](DELIVERY_QUEUE_2026-12-12.md#随包差异的核对)补入 Files 小页、条目错误、可选网关、混合审批、计算机动作及搜索与解释器六项。发行准备按提交核对映射及未归组 L2。rev794 的 MCP 分轮仅用于新请求。已提交的混合请求按原键或 ID 查回，不能拆开重发。
 * [计数和压缩](SERVE_ACCESS.md#按原选择器计数和压缩)支持分开选择 beta 查询和多代理头。Node 新请求用 `compactWindow`。rev794 使用同版完整源码。新打包逻辑已验证[压缩客户端清单](evidence/serve-compute-package-20261221/README.md)，登记双包尚未换版。

@@ -2065,11 +2065,13 @@ function verifyShellEvents(seen, item, digests, begins, ends, id) {
 
 const agentActions = new Set(['list_agents', 'spawn_agent', 'wait_agent', 'send_message',
   'followup_task', 'interrupt_agent']);
+// ResponsesAgentTree can append a slash and a 64-byte leaf per entry.
+const agentPathBytes = 'root'.length + 512 * 65;
 
 function agentOwner(value, id) {
   const agent = value?.agent;
   if (agent == null) return null;
-  if (!keys(agent, ['agent_name']) || !shortText(agent.agent_name, 1024)) {
+  if (!keys(agent, ['agent_name']) || !shortText(agent.agent_name, agentPathBytes)) {
     throw new ResponseStreamProtocolError('Invalid agent identity', id);
   }
   return agent.agent_name;
@@ -2087,12 +2089,16 @@ function agentResult(item, id) {
   return part.text;
 }
 
-function agentCharge(call, item, answers, id) {
+function agentCharge(call, item, answers, latest, start, id) {
   const invalid = () => { throw new ResponseStreamProtocolError('Agent result conflicts with call or child answer', id); };
   const { action, agent: { agent_name: owner } } = call;
   const args = jsonObject(call.arguments, id, 'agent arguments');
   const text = agentResult(item, id);
   const result = jsonObject(text, id, 'agent result');
+  // The executor checks the budget before running a waiting child.
+  // Once that child answered, only its final description can follow.
+  if (action === 'wait_agent' && latest.get(args.target) > start &&
+      !['completed', 'incomplete'].includes(result.status)) invalid();
   // An invalid request can legitimately receive an executor error.
   if (keys(result, ['error']) && shortText(result.error, 1 << 20)) {
     return text === '{"error":"tool_call_budget_exhausted"}' ? 0 : 1;
@@ -2289,7 +2295,9 @@ function hostedIdentity(item, id) {
         !agentActions.has(item.action) || !shortText(item.id, 256) || !shortText(item.call_id, 256)) {
       throw new ResponseStreamProtocolError('Invalid agent item', id);
     }
-    fields = [item.call_id, item.action, agentOwner(item, id)];
+    const owner = agentOwner(item, id);
+    if (owner == null) throw new ResponseStreamProtocolError('Invalid hosted tool identity', id);
+    return [item.call_id, item.action, owner];
   }
   if (!fields.every(v => shortText(v, 1024))) {
     throw new ResponseStreamProtocolError('Invalid hosted tool identity', id);
@@ -2299,29 +2307,35 @@ function hostedIdentity(item, id) {
 
 // An interruption may leave a call open, never a contradictory result.
 function checkAgentReceipts(output, id, managed, interrupted) {
-  const agents = new Map(), answers = new Map();
+  const agents = new Map(), answers = new Map(), latest = new Map();
   for (const [index, item] of output.entries()) {
     const { type, status, call_id: call } = item ?? {};
-    if (type === 'message' && item.agent != null &&
-        Array.isArray(item.content) && item.content.length === 1) {
+    if (type === 'message' && item.agent != null) {
+      // An unusable child snapshot supersedes any older answer. A
+      // receipt may omit the child entirely when waiting on history.
+      const name = agentOwner(item, id);
+      latest.set(name, index);
+      answers.set(name, null);
+      if (item.role !== 'assistant' || !Array.isArray(item.content) || item.content.length !== 1) continue;
       const part = item.content[0];
-      answers.set(agentOwner(item, id), [status, part?.type === 'refusal' ? part.refusal : part?.text]);
+      if (part?.type === 'refusal' && !Object.hasOwn(part, 'text')) answers.set(name, [status, part.refusal]);
+      else if (part?.type === 'output_text' && !refusalMarker(part)) answers.set(name, [status, part.text]);
     } else if (type === 'multi_agent_call') {
       if (agents.has(call)) throw new ResponseStreamProtocolError('Duplicate agent call', id);
-      agents.set(call, item);
+      agents.set(call, { start: index, source: item });
     } else if (type === 'multi_agent_call_output') {
-      const source = agents.get(call);
+      const { source, start } = agents.get(call) ?? {};
       if (!source || !isDeepStrictEqual(hostedIdentity(source, id), hostedIdentity(item, id))) {
         throw new ResponseStreamProtocolError('Invalid agent result', id);
       }
-      managed.set(index, agentCharge(source, item, answers, id));
+      managed.set(index, agentCharge(source, item, answers, latest, start, id));
       agents.set(call, null);
     }
   }
-  for (const source of agents.values()) {
-    if (!source) continue;
+  for (const pending of agents.values()) {
+    if (!pending) continue;
     if (!interrupted) throw new ResponseStreamProtocolError('Missing hosted result', id);
-    jsonObject(source.arguments, id, 'agent arguments', false);
+    jsonObject(pending.source.arguments, id, 'agent arguments', false);
   }
 }
 
