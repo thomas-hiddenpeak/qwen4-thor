@@ -19,12 +19,13 @@ def rows(text):
 
 def verify():
     detail = recovery.with_response_streams()
-    catalogue = sdk.build()
+    catalogue = sdk.build(table=streams.TABLE)
     index = errors.current()
     for name, data in (('matrix', detail), ('sdk', catalogue), ('errors', index)):
         assert data.encode() == (here / (name + '.csv')).read_bytes(), name
     assert detail.encode().startswith((errors.HISTORY / 'matrix.csv').read_bytes())
     original = rows((errors.HISTORY / 'sdk.csv').read_text())
+    assert sdk.build().encode() == (errors.HISTORY / 'sdk.csv').read_bytes()
     assert len(original) == len(rows(catalogue)) == 1434
     changed = [(new['method'], new['target'], new['sdk'])
                for old, new in zip(original, rows(catalogue), strict=True) if old != new]

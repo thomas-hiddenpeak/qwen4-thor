@@ -22,8 +22,16 @@ class RecoveryRows(unittest.TestCase):
     def setUpClass(cls):
         cls.data = streams.inputs(sdk.EVIDENCE)
         cls.matrix = recovery.with_response_streams()
-        cls.catalogue = sdk.build()
+        cls.catalogue = sdk.build(table=recovery.CURRENT_TABLE)
         cls.errors = errors.current()
+
+    def test_previous_verifier_and_latest_cli_have_distinct_snapshots(self):
+        previous = sdk.build()
+        self.assertEqual(previous.encode(), (sdk.EVIDENCE / recovery.TOOL_REPLAY / 'sdk.csv').read_bytes())
+        self.assertEqual(previous, sdk.build(table=recovery.TOOL_REPLAY))
+        self.assertNotEqual(previous, self.catalogue)
+        with self.assertRaises(ValueError):
+            sdk.build(table='unregistered')
 
     def test_only_accepted_recovery_requests_are_appended(self):
         older = (sdk.EVIDENCE / recovery.TOOL_REPLAY / 'matrix.csv').read_bytes()

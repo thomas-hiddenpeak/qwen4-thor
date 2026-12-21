@@ -41,3 +41,17 @@ HTTP 200 后有 1,220 条协议拒绝、480 条流内服务错误、60 条断线
 [回执](change-validation.json)核对采集脚本与来源。这里只索引已有证据，未调用模型、发起在线业务或更换设备包。
 从主线取源码和表。回退到 `3caad80b9` 时使用[旧版 SDK 表](../serve-stored-tool-order-20261221/sdk.csv)及原错误表，
 按上面的两组来源另行查故障和重开结果。
+
+## 复核两版索引
+
+[首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1146#pullrequestreview-6434792031)
+发现 `986b6ee57` 的旧版复核脚本会拿新表与 4,884 行的存档比较，在第 100 行失败。
+旧脚本和原表保留。旧调用 `sdk_recovery_matrix.build()` 继续生成当时的工具回放表。
+新调用按 `table` 明确指定快照。命令行及单次发送指南使用当前表。两套复核均已通过，
+另核对 42 项索引、旧表和单次发送指南合同。
+
+```sh
+python3 -IB docs/evidence/serve-stored-tool-order-20261221/verify.py
+python3 -IB tools/serve_audit/sdk_recovery_matrix.py --check
+python3 -IB tools/serve_audit/response_error_index.py
+```

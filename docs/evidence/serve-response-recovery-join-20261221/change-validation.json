@@ -2,7 +2,7 @@
   "level": 1,
   "scope": "Join verified Responses stream reads and project reopens to the published SDK and recovery tables by exact operation, selector and version. Offline evidence only. No new business requests, SDK or device changes.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "53270c0ce9add6566720c55c622c16e2d70c065488f526d0884edea745ae609d",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "d53f6abc812d4377c69e0e03dbab5c6153f846e50ad0acc16f3bcd502c303352",
     "docs/evidence/serve-agent-session-retry-20261218/change-validation.json": "fe70d89d8d02a19ba569fb3fcfffcf24a6c14c1daf0a0f0b2fb532b8eeb6d40b",
     "docs/evidence/serve-agent-session-retry-20261218/observation.json.gz": "628372a3726eb81ac1b5ac7d8c5ab8c6c9af5738de2a0692b15fa99fa9b3776b",
     "docs/evidence/serve-agent-workspace-retry-20261218/change-validation.json": "41ebae91a7a5115d828b252a248e71c854209fbdba40a2bff0f30935d319b7a1",
@@ -130,6 +130,7 @@
     "docs/evidence/serve-stored-tool-order-20261221/indexed.json.gz": "1f54760247f2e586a2aec26323eeeb88a73bdd6afb1fe19681d3f5773eeaf39b",
     "docs/evidence/serve-stored-tool-order-20261221/matrix.csv": "5cbcb3eb80d96df5d6c099acf6d73cec633083ab18815fa4a8a531ade21e416f",
     "docs/evidence/serve-stored-tool-order-20261221/sdk.csv": "c2c8edac1dcff2f9adba939b100862b5778c740047184e27d5d4a128f809204f",
+    "docs/evidence/serve-stored-tool-order-20261221/verify.py": "021e6361a53f4701f732371b36e5a502623689ec292e0859dcc9bbca86153474",
     "docs/evidence/serve-stored-write-client-20261217/change-validation.json": "a8d7cfb04aaf8b015848a1f187ecaff431648c66200b6c612bd1b235452e2c1c",
     "docs/evidence/serve-stored-write-client-20261217/results.json.gz": "3ab732638d6e2f7b9be60f97ceabade5520c82288e1786c56b5373c4788ee35f",
     "docs/evidence/serve-stored-write-matrix-20261218/matrix.csv": "8bd1642fb18b9cbf131d7c5190dd9343c4a67edcd9fd7c15fbdaef5080700cbf",
@@ -153,21 +154,21 @@
     "tools/serve_audit/file_receipt_matrix.py": "43db3a7e887f7a410f3cb2b3a79f30693e8f79c4cda93251016d73fbc23b609c",
     "tools/serve_audit/response_error_index.py": "18ea04c5192a75b51d57b2479258e0fa6154400da03649a98617788625662ce2",
     "tools/serve_audit/response_recovery_rows.py": "d740aac46e1ebc7ecd57de7ddcd0989707f39f92097075f716b923eed20dbd5a",
-    "tools/serve_audit/sdk_recovery_matrix.py": "72c7a6ca9e34734b62210091a2b81ca6942c81168ab7647f5bc64d43ee9b1c21",
-    "tools/serve_audit/single_attempt_guide.py": "3ea2cc55b1b14f608a396534d1b6a7390864f99bbeea06cf9e0e89633a7b48c7",
+    "tools/serve_audit/sdk_recovery_matrix.py": "e78a45f7a7e2e72e811667a945ab9622ea1b5bf2569f28ff3d7c202adbf02bdf",
+    "tools/serve_audit/single_attempt_guide.py": "666301ee7428e73d07359817712d656eb16ae7325f39593c155e2cc230ff0fd2",
     "tools/serve_audit/stored_write_matrix.py": "d26bc1d8373637883e66c2e0a1e54567e146913eb4647405459a7a6590c8c638",
     "tools/serve_audit/test_response_error_index.py": "ba1c3fcb0dbd1e5a3c699822d586ae2515d5f2bff90a3a9e0dcd25b0d604e074",
-    "tools/serve_audit/test_response_recovery_rows.py": "7166978bb79fe54cb68ec06248786143de2b0d27cac2c129a39ee20a850f3213",
-    "tools/serve_audit/test_sdk_recovery_matrix.py": "09ba3db67da481edef824b9736ab7fa6c7098a260943a83d00c9687a08406338",
+    "tools/serve_audit/test_response_recovery_rows.py": "597858372715cf3a6bc0862895adfdbde21545da7c8b7e190152b72c844deb83",
+    "tools/serve_audit/test_sdk_recovery_matrix.py": "558993221683a05753b5ddacbb6020b02f9673086dfd838c5111d181992adbcd",
     "tools/serve_audit/test_single_attempt_guide.py": "fac5c81b49525c4a9469293671d0c0a19fa32fdfdeec6547b49131c25879a4d6",
     "tools/serve_audit/test_stored_write_matrix.py": "f08ef8f115fe16df22c3b71506901c4bda4fa76802a3583960be29702f03cce8"
   },
   "artifacts": {
-    "docs/evidence/serve-response-recovery-join-20261221/README.md": "7f6ca4210bc0bc64d34fe25e2e7bce34f79cc5b5dc24f962a738e397e455713c",
+    "docs/evidence/serve-response-recovery-join-20261221/README.md": "43d9f9f12bd9fe79b077357a25f20c1431f7c6f0ecdea9b1d5d12db7227b2c49",
     "docs/evidence/serve-response-recovery-join-20261221/errors.csv": "9068e5a53c971627a78b4260590653c5e5bb842eb8984077f115aa9b77cb997d",
     "docs/evidence/serve-response-recovery-join-20261221/matrix.csv": "4f41ebf05761d533b1222b557a10874ea1f7edb872afcf5968d7100cfacc367a",
     "docs/evidence/serve-response-recovery-join-20261221/sdk.csv": "e946d562a5e7375e65231509a582289071ca6da6fae3f3db3dfb52c5e7e6cd77",
-    "docs/evidence/serve-response-recovery-join-20261221/verify.py": "861efc39d17a82850c75d01e3bdeaea914c147f34a0e782fa67345494430edde"
+    "docs/evidence/serve-response-recovery-join-20261221/verify.py": "a620b6b9ca960b0931cd472ec5ea5e267f3cb2257f7c2a29df58467017aa0731"
   },
   "verify": "docs/evidence/serve-response-recovery-join-20261221/verify.py"
 }

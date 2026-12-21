@@ -249,7 +249,7 @@ def with_direct_results(rows, records):
 
 
 def build():
-    catalogue = sdk.build()
+    catalogue = sdk.build(table=sdk.recovery.CURRENT_TABLE)
     require((sdk.EVIDENCE / sdk.recovery.CURRENT_TABLE / 'sdk.csv').read_bytes() == catalogue.encode(),
             'Stale SDK recovery index')
     inputs = sdk.inputs()

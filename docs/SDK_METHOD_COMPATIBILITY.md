@@ -1914,6 +1914,8 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method POST --path '/v1/r
 ```
 
 第一条返回对应版本的一行。第二条列出九次已核验的原键只查，每次只有一次 POST。旧 SDK 的 `resource_query` 表示用普通资源方法显式传入 beta 选择器。
+命令行默认查当前索引。Python 直接调用 `sdk_recovery_matrix.build` 时传入
+`table=stored_write_matrix.CURRENT_TABLE` 获取当前表。无参数调用保留[前一版复核](evidence/serve-response-recovery-join-20261221/README.md#复核两版索引)的 4,884 条记录。
 
 ## 按方法查真实业务回包
 
