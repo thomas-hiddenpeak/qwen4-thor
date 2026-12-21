@@ -1064,6 +1064,191 @@ Q4T_TEST(compaction_execution_budget_cannot_refill_or_skip_primary) {
   return true;
 }
 
+namespace {
+Json AgentHistory() {
+  return Parse(R"([
+    {"role":"user","content":"Check the installed revision."},
+    {"type":"message","role":"assistant","id":"msg_history",
+     "status":"completed","agent":{"agent_name":"root/worker"},
+     "content":[{"type":"output_text","text":"794","annotations":[]}]},
+    {"type":"multi_agent_call","action":"list_agents","arguments":"{}",
+     "call_id":"ac","agent":{"agent_name":"root"}},
+    {"type":"multi_agent_call_output","action":"list_agents","call_id":"ac",
+     "output":[{"type":"output_text","text":"worker-one","annotations":[]}]},
+    {"role":"user","content":"Keep the revision."}
+  ])");
+}
+}  // namespace
+
+Q4T_TEST(compaction_agent_standalone_summarizes_selected_history) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  for (bool message : {true, false}) {
+    auto input = AgentHistory();
+    if (message)
+      input.array.erase(input.array.begin() + 2, input.array.begin() + 4);
+    else
+      input.array.erase(input.array.begin() + 1);
+    auto request = Parse(R"({"model":"cpu-model"})");
+    Field(&request, "input") = input;
+    ResponsesExecution plain(objects, nullptr, false, true);
+    Q4T_CHECK(!plain.Prepare(request, Config(), Access(), 10).ok());
+    ResponsesExecution run(objects, nullptr, false, true);
+    Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 10)));
+    Q4T_CHECK(Ok(run.SelectCompaction(600, config)));
+    const auto& plan = run.Compaction();
+    Q4T_CHECK(plan.compacted_items == (message ? 1u : 2u));
+    Q4T_CHECK(plan.retained.array.size() == 2);
+    Q4T_CHECK(
+        OutputJson(plan.request).find(message ? "root/worker" : "worker-one") !=
+        std::string::npos);
+    std::string wire;
+    Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+    Q4T_CHECK(
+        Ok(run.CompleteCompaction("Checked.", 8, config, Measured(90), &wire)));
+    Q4T_CHECK(Ok(run.Finish(false, 0, {600, 0, 8, 0}, 11, &wire)));
+    auto next = ExecutionRequest(false);
+    Field(&next, "input") = *Parse(run.ResultJson()).GetArray("output");
+    ResponsesExecution resumed(objects);
+    Q4T_CHECK(Ok(resumed.Prepare(next, config, Access(), 12)));
+    Q4T_CHECK(OutputJson(resumed.Generation().input.items).find("Checked.") !=
+              std::string::npos);
+  }
+  return true;
+}
+
+Q4T_TEST(compaction_agent_automatic_preserves_active_exchange) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  auto request = ExecutionRequest();
+  auto& history = Field(&request, "input");
+  history = AgentHistory();
+  std::rotate(history.array.begin() + 1, history.array.end() - 1,
+              history.array.end());
+  ResponsesExecution run(objects);
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 10)));
+  Q4T_CHECK(Ok(run.SelectCompaction(600, config)));
+  const auto& plan = run.Compaction();
+  Q4T_CHECK(plan.compacted_items == 1 && plan.retained.array.size() == 4);
+  for (size_t i = 0; i < 4; ++i)
+    Q4T_CHECK(OutputJson(plan.retained.array[i]) ==
+              OutputJson(plan.source.array[i + 1]));
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  Q4T_CHECK(Ok(run.CompleteCompaction("Requested a check.", 8, config,
+                                      Measured(200), &wire)));
+  const auto text = OutputJson(run.Generation().generation_request);
+  Q4T_CHECK(text.find("worker-one") != std::string::npos &&
+            text.find("root/worker") != std::string::npos);
+  ResponseDelta answer;
+  answer.kind = ResponseDelta::Kind::kContent;
+  answer.text = "794";
+  Q4T_CHECK(run.Append(answer, "null", &wire));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {800, 0, 10, 0}, 11, &wire)));
+
+  auto next = Parse(R"({"model":"cpu-model","input":"Check again."})");
+  String(&next, "previous_response_id", run.Id());
+  ResponsesExecution plain(objects), resumed(objects);
+  Q4T_CHECK(!plain.Prepare(next, Config(), Access(), 12).ok());
+  Q4T_CHECK(Ok(resumed.Prepare(next, config, Access(), 12)));
+  const auto actual = OutputJson(resumed.Generation().generation_request);
+  Q4T_CHECK(actual.find("Requested a check.") != std::string::npos &&
+            actual.find("worker-one") != std::string::npos &&
+            actual.find("root/worker") != std::string::npos);
+
+  // Workers reopen the memory and select the next compaction without
+  // inheriting the original HTTP request headers.
+  Field(&next, "background") = Parse("true");
+  Field(&next, "context_management") = *request.Find("context_management");
+  ResponsesExecution source(objects), thawed(objects), queued(objects);
+  Q4T_CHECK(Ok(source.Prepare(next, config, Access(), 13, true)));
+  Json frozen;
+  Q4T_CHECK(Ok(source.FreezeInputs(&frozen)));
+  Q4T_CHECK(Ok(thawed.RestoreInputs(frozen, Config(), Access(), 14)));
+  Q4T_CHECK(Ok(thawed.SelectCompaction(600, Config())));
+  Q4T_CHECK(Ok(source.Begin(&wire)));
+  Q4T_CHECK(Ok(queued.RestoreQueued(source.Id(), Config(), Access())));
+  Q4T_CHECK(Ok(queued.SelectCompaction(600, Config())));
+  Q4T_CHECK(OutputJson(thawed.Compaction().source) ==
+            OutputJson(queued.Compaction().source));
+  return true;
+}
+
+Q4T_TEST(compaction_agent_checks_pairing_and_protects_pending_calls) {
+  auto config = Config();
+  config.responses_multi_agent = true;
+  auto history = AgentHistory();
+  history.array.front() = Message("u1", "user", "List workers.");
+  history.array.back() = Message("u2", "user", "Next.");
+  String(&history.array[2], "id", "agent_call");
+  String(&history.array[3], "id", "agent_result");
+  ResponsesCompactionPlan plan;
+  ChatPlanError error;
+  const auto prepare = [&](const Json& items) {
+    return PlanResponsesCompaction(items, ResponsesCompactionMode::kAutomatic,
+                                   128, config, &plan, &error);
+  };
+  Q4T_CHECK(prepare(history) && plan.retained.array.size() == 1);
+  for (const auto* field : {"action", "call_id"}) {
+    auto mismatch = history;
+    String(&mismatch.array[3], field, "wait_agent");
+    Q4T_CHECK(!prepare(mismatch) && error.param == "input[3]");
+  }
+  auto invalid = history;
+  String(&invalid.array[2], "arguments", "[]");
+  Q4T_CHECK(!prepare(invalid) && error.param == "input[2]");
+  invalid = history;
+  Field(&invalid.array[1], "agent") = Parse(R"({"wrong":"worker"})");
+  Q4T_CHECK(!prepare(invalid));
+  auto pending = history;
+  pending.array.erase(pending.array.begin() + 3);
+  Q4T_CHECK(prepare(pending) && plan.retained.array.size() == 2);
+  Q4T_CHECK(OutputJson(plan.retained.array[0]) == OutputJson(history.array[2]));
+  std::swap(history.array[3], history.array[4]);
+  Q4T_CHECK(prepare(history) && plan.retained.array.size() == 3);
+  for (size_t i = 0; i < 3; ++i)
+    Q4T_CHECK(OutputJson(plan.retained.array[i]) ==
+              OutputJson(history.array[i + 2]));
+  return true;
+}
+
+Q4T_TEST(compaction_agent_standalone_keeps_intervening_user_and_pair) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  auto request = Parse(R"({"model":"cpu-model"})");
+  auto& history = Field(&request, "input");
+  history = AgentHistory();
+  history.array.erase(history.array.begin() + 1);
+  std::swap(history.array[2], history.array[3]);
+  ResponsesExecution run(objects, nullptr, false, true);
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 10)));
+  Q4T_CHECK(Ok(run.SelectCompaction(600, config)));
+  const auto& plan = run.Compaction();
+  Q4T_CHECK(!plan.compacted_items && plan.retained.array.size() == 4);
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  Q4T_CHECK(Ok(run.CompleteCompaction("", 0, config, Measured(600), &wire)));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {}, 11, &wire)));
+  const auto window = *Parse(run.ResultJson()).GetArray("output");
+  Q4T_CHECK(window.array.size() == 5);
+  for (size_t i = 0; i < 4; ++i)
+    Q4T_CHECK(OutputJson(window.array[i]) == OutputJson(plan.source.array[i]));
+  auto next = ExecutionRequest(false);
+  Field(&next, "input") = window;
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(next, config, Access(), 12)));
+  Q4T_CHECK(OutputJson(resumed.Generation().input.items) ==
+            OutputJson(plan.source));
+  SaveCompaction("agent-retained", run.ResultJson());
+  return true;
+}
+
 Q4T_TEST(compaction_standalone_returns_preserved_users_and_replayable_state) {
   Fixture f;
   ObjectStore objects(f.options);

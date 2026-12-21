@@ -156,8 +156,11 @@ void ProjectValue(io::Json& value, bool wire) {
           Object({{"type", String("allowed_tools")},
                   {"mode", String("required")}, {"tools", std::move(tools)}}));
     }
+    // A compact window contains replayable inputs. Output-only fields such
+    // as agent result logprobs would change the authenticated prefix.
     if (value.GetArray("output"))
-      for (auto& item : Field(value, "output").array) ProjectValue(item, wire);
+      for (auto& item : Field(value, "output").array)
+        ProjectValue(item, wire && object == "response");
     if (wire && object == "response" && value.GetString("status") == "failed" &&
         value.Has("error") && Field(value, "error").IsObject())
       ProjectFailure(Field(value, "error"));

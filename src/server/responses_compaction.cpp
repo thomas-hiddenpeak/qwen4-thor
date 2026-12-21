@@ -158,7 +158,8 @@ Status ProjectCustomStatus(Json* item, const std::string& path,
   Remove(item, {"status"});
   return {};
 }
-Status ValidateHistory(const Json& history, ChatPlanError* error) {
+Status ValidateHistory(const Json& history, bool multi_agent,
+                       ChatPlanError* error) {
   if (!history.IsArray() || history.array.size() > 4096) {
     *error = {"input_limit_exceeded", "input", 400};
     return Status::Fail("Compaction requires at most 4096 input items");
@@ -175,8 +176,18 @@ Status ValidateHistory(const Json& history, ChatPlanError* error) {
       if (!status) return status;
       input = &projected;
     }
-    auto status = ValidateResponsesItemShape(
-        *input, ResponsesItemShape::kConversation, error, path);
+    // Resolved Responses history can include beta items that cannot be
+    // written to a Conversation. Keep the stored shape for all other items.
+    const auto type = item.GetString("type");
+    const bool agent_item =
+        multi_agent &&
+        (type == "multi_agent_call" || type == "multi_agent_call_output" ||
+         (type == "message" && item.Has("agent") &&
+          item.GetString("role") == "assistant"));
+    const auto shape = agent_item ? ResponsesItemShape::kInput
+                                  : ResponsesItemShape::kConversation;
+    auto status =
+        ValidateResponsesItemShape(*input, shape, error, path, multi_agent);
     if (!status) return status;
     const auto id = item.GetString("id");
     if (Nonnull(item, "encrypted_content") || !ValidId(id) ||
@@ -202,16 +213,16 @@ Json Memory(const std::string& id, std::string_view text) {
                        {"annotations", Array()}})})}});
 }
 ObjectReply Expanded(const Json& retained, size_t index, const std::string& id,
-                     std::string_view text, Json* expanded) {
+                     std::string_view text, bool multi_agent, Json* expanded) {
   if (!expanded || !retained.IsArray() || index > retained.array.size() ||
       retained.array.size() + !text.empty() > 4096)
     return Invalid();
   ChatPlanError error;
-  if (!ValidateHistory(retained, &error)) return Invalid();
+  if (!ValidateHistory(retained, multi_agent, &error)) return Invalid();
   auto result = retained;
   if (!text.empty())
     result.array.insert(result.array.begin() + index, Memory(id, text));
-  if (!ValidateHistory(result, &error)) return Invalid();
+  if (!ValidateHistory(result, multi_agent, &error)) return Invalid();
   *expanded = std::move(result);
   return {};
 }
@@ -224,7 +235,7 @@ Status PlanResponsesCompaction(const Json& history,
                                ChatPlanError* error) {
   *plan = {};
   *error = {};
-  auto valid = ValidateHistory(history, error);
+  auto valid = ValidateHistory(history, config.responses_multi_agent, error);
   if (!valid) return valid;
   auto source = OutputJson(history);
   if (source.size() > kCryptoPlaintextLimit) {
@@ -254,25 +265,30 @@ Status PlanResponsesCompaction(const Json& history,
     has_media_transcript |= media || type == "program_output";
     keep[i] = i >= tail || Primary(item) || media ||
               (mode == ResponsesCompactionMode::kStandalone && User(item));
+    const bool agent_call = type == "multi_agent_call";
+    const bool agent_output = type == "multi_agent_call_output";
     const bool call = type == "function_call" || type == "custom_tool_call" ||
-                      type == "computer_call";
+                      type == "computer_call" || agent_call;
     const bool output = type == "function_call_output" ||
                         type == "custom_tool_call_output" ||
-                        type == "computer_call_output";
+                        type == "computer_call_output" || agent_output;
     if (!call && !output) continue;
     const auto id = item.GetString("call_id");
     Json arguments;
     const bool valid_call =
         !call || type == "computer_call" ||
-        (ValidInputName(item.GetString("name")) &&
+        ((agent_call || ValidInputName(item.GetString("name"))) &&
          (type == "custom_tool_call" ||
           (io::ParseJson(item.GetString("arguments"), &arguments, true,
                          kSchemaJsonLimits) &&
            arguments.IsObject())));
-    if (!valid_call || id.empty() || (call && !calls.emplace(id, i).second) ||
-        (output &&
-         (!calls.contains(id) || !returns.emplace(id, i).second ||
-          items[calls.at(id)].GetString("type") + "_output" != type))) {
+    if (!valid_call || id.empty() ||
+        ((agent_call || agent_output) && id.size() > 256) ||
+        (call && !calls.emplace(id, i).second) ||
+        (output && (!calls.contains(id) || !returns.emplace(id, i).second ||
+                    items[calls.at(id)].GetString("type") + "_output" != type ||
+                    (agent_output && items[calls.at(id)].GetString("action") !=
+                                         item.GetString("action"))))) {
       *error = {"invalid_request", "input[" + std::to_string(i) + ']', 400};
       return Status::Fail("Invalid compaction tool dependency");
     }
@@ -398,7 +414,8 @@ std::string ResponsesCompactionId(std::string_view opaque) {
 }
 
 Status ResponsesCompactionWindow(const Json& retained, const Json& compaction,
-                                 Json* window, ChatPlanError* error) {
+                                 Json* window, ChatPlanError* error,
+                                 bool multi_agent) {
   *error = {};
   if (!window || !retained.IsArray() ||
       compaction.GetString("type") != "compaction") {
@@ -422,8 +439,8 @@ Status ResponsesCompactionWindow(const Json& retained, const Json& compaction,
       *error = {"compaction_output_invalid", path + ".id", 500};
       return Status::Fail("Invalid compacted message identity");
     }
-    auto status =
-        ValidateResponsesItemShape(item, ResponsesItemShape::kInput, error, path);
+    auto status = ValidateResponsesItemShape(item, ResponsesItemShape::kInput,
+                                             error, path, multi_agent);
     if (!status) return status;
   }
   *window = std::move(result);
@@ -453,8 +470,8 @@ ObjectReply SealResponsesCompaction(StateCipher& cipher,
   const auto fingerprint = Fingerprint(plan.source);
   if (fingerprint.empty()) return Invalid();
   Json next;
-  auto result =
-      Expanded(plan.retained, plan.memory_index, item_id, actual_memory, &next);
+  auto result = Expanded(plan.retained, plan.memory_index, item_id,
+                         actual_memory, config.responses_multi_agent, &next);
   if (!result.ok()) return result;
   Plaintext plaintext;
   plaintext.bytes =
@@ -534,7 +551,8 @@ ObjectReply OpenResponsesCompaction(StateCipher& cipher,
   }
   active = Active(access);
   if (!active.ok()) return active;
-  auto opened = Expanded(*retained, index->AsInt(), id, memory->str, expanded);
+  auto opened = Expanded(*retained, index->AsInt(), id, memory->str,
+                         config.responses_multi_agent, expanded);
   if (opened.ok() && has_memory) *has_memory = !memory->str.empty();
   return opened;
 }

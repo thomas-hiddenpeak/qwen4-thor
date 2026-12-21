@@ -1,0 +1,7 @@
+invalid_request: Unknown item field
+  CHECK failed: Ok(run.SelectCompaction(600, config)) (line 1100)
+[FAIL] compaction_agent_standalone_summarizes_authenticated_history
+invalid_request: Unknown item field
+  CHECK failed: Ok(run.SelectCompaction(600, config)) (line 1134)
+[FAIL] compaction_agent_automatic_preserves_active_exchange
+2 tests, 0 passed, 2 failed, 0 skipped
