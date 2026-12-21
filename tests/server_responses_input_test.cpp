@@ -886,6 +886,59 @@ Q4T_TEST(responses_steered_user_input_preserves_saved_call_and_canonical_order) 
   return true;
 }
 
+Q4T_TEST(responses_search_choice_requires_a_public_function) {
+  using namespace responses_detail;
+  for (const auto& tool :
+       {Read(R"({"type":"web_search"})"),
+        Read(R"({"type":"web_search_preview"})"),
+        Read(R"({"type":"file_search","vector_store_ids":["vs_docs"]})")}) {
+    const auto type = tool.GetString("type");
+    const std::string name =
+        type == "file_search" ? "q4t_file_search_0" : "q4t_web_search_0";
+    const auto ref =
+        Object({{"type", String("function")}, {"name", String(name)}});
+    const auto typed = Object({{"type", String(type)}});
+    for (bool list : {false, true}) {
+      for (auto use :
+           {ResponsesToolUse::kGeneration, ResponsesToolUse::kRegistration,
+            ResponsesToolUse::kInputCount}) {
+        Json tools, choice;
+        ChatPlanError error;
+        auto request = Object({{"tools", Array({tool})}});
+        const auto select = [&](const Json& item) {
+          auto selector = item;
+          if (list)
+            selector = Object({{"type", String("allowed_tools")},
+                               {"mode", String("required")},
+                               {"tools", Array({item})}});
+          Set(&request, "tool_choice", std::move(selector));
+          return NormalizeResponsesTools(request, &tools, &choice, &error,
+                                         nullptr, nullptr, nullptr, use);
+        };
+        const auto selected = [&] {
+          const auto& item =
+              list
+                  ? choice.Find("allowed_tools")->GetArray("tools")->array.at(0)
+                  : choice;
+          return item.Find("function")->GetString("name");
+        };
+        const auto* param =
+            list ? "tool_choice.tools[0].name" : "tool_choice.name";
+        Q4T_CHECK(!select(ref) && error.http_status == 400 &&
+                  error.param == param);
+        Q4T_CHECK(select(typed) && selected() == name);
+        Set(&request, "tools", Array({tool, ref}));
+        Q4T_CHECK(select(ref) && selected() == name);
+        Q4T_CHECK(select(typed) && selected() == name + "_0");
+        auto alias = ref;
+        Set(&alias, "name", String(name + "_0"));
+        Q4T_CHECK(!select(alias) && error.param == param);
+      }
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_namespace_native_search_preserves_original_binding_index) {
   auto request = Read(R"({"tools":[
     {"type":"namespace","name":"crm","description":"records","tools":[
@@ -952,6 +1005,36 @@ Q4T_TEST(responses_custom_grammar_flat_format_preserves_public_definition) {
     ChatPlanError error;
     Q4T_CHECK(!NormalizeResponsesTools(request, &normalized, &choice, &error) &&
               error.param == "tools[0].tools[0].format." + param);
+  }
+  return true;
+}
+
+Q4T_TEST(responses_python_callers_checked_before_tool_filtering) {
+  using namespace responses_detail;
+  for (auto use :
+       {ResponsesToolUse::kGeneration, ResponsesToolUse::kRegistration,
+        ResponsesToolUse::kInputCount}) {
+    for (const auto* mode : {"none", "auto"}) {
+      auto tool = Read(R"({"type":"code_interpreter",
+                           "container":{"type":"auto"}})");
+      ChatPlanError error;
+      Json tools, choice;
+      const auto normalize = [&](const char* callers) {
+        Set(&tool, "allowed_callers", Read(callers));
+        auto request =
+            Object({{"tools", Array({tool})}, {"tool_choice", String(mode)}});
+        return NormalizeResponsesTools(request, &tools, &choice, &error,
+                                       nullptr, nullptr, nullptr, use);
+      };
+      for (const auto* callers :
+           {"null", R"(["direct"])", R"(["programmatic"])",
+            R"(["programmatic","direct"])"})
+        Q4T_CHECK(normalize(callers));
+      for (const auto* callers :
+           {"[]", R"(["direct","direct"])", R"(["other"])", R"("direct")"})
+        Q4T_CHECK(!normalize(callers) && error.http_status == 400 &&
+                  error.param == "tools[0].allowed_callers");
+    }
   }
   return true;
 }

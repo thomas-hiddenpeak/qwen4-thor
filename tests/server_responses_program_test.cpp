@@ -10,7 +10,9 @@
 #include "../src/server/object_protocol.h"
 #include "../src/server/native_shell.h"
 #include "../src/server/shell_authority.h"
+#include "q4t/server/containers.h"
 #include "q4t/server/program_worker.h"
+#include "q4t/server/responses_python.h"
 #include "q4t/test.h"
 
 namespace {
@@ -116,6 +118,34 @@ Q4T_TEST(responses_program_replay_uses_authenticated_emitter_version) {
       Q4T_CHECK(result.http_status == 400);
     }
   }
+  return true;
+}
+
+Q4T_TEST(responses_python_null_memory_defaults_only_on_bound_options) {
+  ChatPlanError error;
+  auto tool = Parse(R"({"type":"code_interpreter",
+    "allowed_callers":["direct","programmatic"],
+    "container":{"type":"auto","memory_limit":null,"file_ids":["file_a"],
+                 "network_policy":{"type":"disabled"}}})");
+  const auto raw = OutputJson(tool);
+  Q4T_CHECK(ValidatePythonTool(tool, &error, "tools[0]"));
+  const auto env = BoundContainerToolOptions(tool, Object());
+  Q4T_CHECK(!env.Has("memory_limit") && env.GetString("type") == "auto");
+  Q4T_CHECK(env.GetArray("file_ids")->array.at(0).str == "file_a" &&
+            env.Find("network_policy")->GetString("type") == "disabled");
+  Q4T_CHECK(OutputJson(tool) == raw);
+  auto& container = Field(tool, "container");
+  Set(&container, "memory_limit", String("4g"));
+  Q4T_CHECK(
+      ValidatePythonTool(tool, &error, "tools[0]") &&
+      BoundContainerToolOptions(tool, Object()).GetString("memory_limit") ==
+          "4g");
+  Set(&container, "memory_limit", String("unknown"));
+  Q4T_CHECK(!ValidatePythonTool(tool, &error, "tools[0]") &&
+            error.param == "tools[0].container.memory_limit");
+  auto create = Parse(R"({"name":"standalone","memory_limit":null})");
+  Q4T_CHECK(!ValidateContainer(create, ContainerShape::kCreate, &error) &&
+            error.param == "memory_limit");
   return true;
 }
 

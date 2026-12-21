@@ -38434,6 +38434,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "native_search_python_selection": {
+          "level": 2,
+          "issue": 1175,
+          "source_base": "a42ca570f1d9f795cf0c4e845b2bcd804dbe21db",
+          "evidence": "evidence/serve-public-search-callers-20261221/README.md",
+          "receipt": "evidence/serve-public-search-callers-20261221/change-validation.json",
+          "requests": 152,
+          "native_preparation_modes": 4,
+          "false_acceptances_fixed": 37,
+          "false_rejections_fixed": 2,
+          "native_units": 12,
+          "first_driver": "COMMAND_FAILED",
+          "model_starts": 2,
+          "http_exchanges": 16,
+          "final_error_detail_level": 1,
+          "final_replayed_responses": 15,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "program_choice_preflight": {
           "level": 1,
           "issue": 1174,

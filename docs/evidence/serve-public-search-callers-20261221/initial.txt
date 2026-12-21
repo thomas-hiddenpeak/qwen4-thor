@@ -1,0 +1,26 @@
+ready 3939218
+web-direct 400 tool_choice.name None None []
+file-list 400 tool_choice.tools[0].name None None []
+file-direct 400 tool_choice.name None None []
+web-list 400 tool_choice.tools[0].name None None []
+history-private 400 tool_choice.name None None []
+typed-web 200 None 509 None []
+public-file 200 None 318 None []
+empty-callers 400 tools[0].allowed_callers None None []
+repeat-callers 400 tools[0].allowed_callers None None []
+history-callers 400 input[0].tools[0].allowed_callers None None []
+null-memory 200 None 374 None []
+history-null-memory 200 None 379 None []
+program-only 200 None 70 None []
+Traceback (most recent call last):
+  File ".q4t-work/serve-public-search-callers-20261221/device.py", line 220, in <module>
+    run(repo, stage, Path(sys.argv[1]).resolve()/'build', Path(sys.argv[2]).resolve())
+  File ".q4t-work/serve-public-search-callers-20261221/device.py", line 102, in run
+    business(work, proc, port, result)
+  File ".q4t-work/serve-public-search-callers-20261221/device.py", line 196, in business
+    choice = call('public-function',route,dict(common,input='Call the declared function with no arguments.',
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ".q4t-work/serve-public-search-callers-20261221/device.py", line 146, in call
+    print(name, row['status'], body.get('error',{}).get('param'), body.get('input_tokens'),
+                               ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'

@@ -145,6 +145,21 @@ Status ResolveResponsesToolHistory(const Json& tools, const Json& history,
       status = PlanResponsesToolCatalog(*definitions, &checked, error);
       if (!status) {
         error->param = path + '.' + error->param;
+        // Catalog checks run before the wire schema. Preserve its indexed
+        // caller error when available, keeping catalog-only violations such
+        // as duplicate callers and empty arrays on the field itself.
+        if (error->http_status == 400 &&
+            error->param.ends_with(".allowed_callers")) {
+          ChatPlanError detail;
+          auto shape = ValidateResponsesItemShape(
+              item, ResponsesItemShape::kInput, &detail, path);
+          if (!shape && detail.http_status == 400 &&
+              (detail.param == error->param ||
+               detail.param.starts_with(error->param + "["))) {
+            *error = std::move(detail);
+            return shape;
+          }
+        }
         return status;
       }
       // REST definitions inherit the same defaults as top-level tools.

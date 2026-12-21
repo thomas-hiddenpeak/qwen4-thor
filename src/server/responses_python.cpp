@@ -1,16 +1,30 @@
 #include "q4t/server/responses_python.h"
 
+#include <algorithm>
+
 #include "object_protocol.h"
 #include "q4t/server/containers.h"
-#include "q4t/server/request_json.h"
 #include "q4t/server/input_contract.h"
+#include "q4t/server/request_json.h"
+#include "q4t/server/responses_program.h"
 
 namespace q4t::server {
 using namespace object_detail;
+
+void NormalizePythonContainerOptions(io::Json* options) {
+  if (options->GetString("type") != "auto") return;
+  // The interpreter accepts an explicit null for the default memory limit.
+  // The standalone container creation contract requires an omitted field.
+  std::erase_if(options->object, [](const auto& field) {
+    return field.first == "memory_limit" && field.second.IsNull();
+  });
+}
+
 Status ValidatePythonTool(const io::Json& tool, ChatPlanError* error,
                           const std::string& path) {
   auto valid = InputFields(tool, {"type", "container", "allowed_callers"},
                            &error->param, path);
+  if (valid) valid = ValidateResponsesAllowedCallers(tool, error, path);
   if (!valid) return valid;
   const auto* container = tool.Find("container");
   if (container && container->IsString() &&
@@ -26,6 +40,7 @@ Status ValidatePythonTool(const io::Json& tool, ChatPlanError* error,
                       &error->param, path + ".container");
   if (!valid) return valid;
   auto create = *container;
+  NormalizePythonContainerOptions(&create);
   std::erase_if(create.object, [](const auto& p) { return p.first == "type"; });
   Set(&create, "name", String("code-interpreter"));
   valid = ValidateContainer(create, ContainerShape::kCreate, error);

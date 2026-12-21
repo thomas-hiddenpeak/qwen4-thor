@@ -141,6 +141,8 @@ Json BoundContainerToolOptions(const Json& declaration, const Json& authority) {
   auto env = value && !value->IsNull()
                  ? *value
                  : Object({{"type", String("container_auto")}});
+  if (declaration.GetString("type") == "code_interpreter")
+    NormalizePythonContainerOptions(&env);
   if (const auto* secrets = ContainerToolCredentials(declaration, authority);
       secrets && env.Has("network_policy"))
     Set(&Field(env, "network_policy"), "domain_secrets", *secrets);
