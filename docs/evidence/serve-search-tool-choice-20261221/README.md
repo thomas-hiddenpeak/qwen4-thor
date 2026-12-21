@@ -45,3 +45,9 @@ python3 -IB tools/ci/selected_unit.py tools/serve_responses/test_web_contract.py
 | 文件搜索声明 | [32 个请求](limits.py)，[原生结果](limits-ready.txt.gz) | [修订前](limits-before.json.gz) 20 个误放行，[修订后](limits-after.json.gz)全部一致。存储超过 16 个属于资源超限，ID、分数与结果数错误属于无效请求 |
 
 允许列表成员复用同一请求的单工具选择合同，禁止嵌套列表。文件搜索的 ID、数量和分数约束仅作用于待提交的工具和历史。未改写 SDK 回包或会话存档。可将复查命令中的 `replay.py` 分别换为 `variants.py` 和 `limits.py`，依次与解压后的 `variants-after.json.gz` 和 `limits-after.json.gz` 对照。
+
+## 限制只用于创建和计数
+
+[复审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1176#pullrequestreview-6438294547)发现第一次修订把文件搜索约束加到了提示模板和压缩请求共用的历史定义。现改在创建和计数的根部检查本轮声明及两种历史更新。含 51 个结果配额的既有历史仍能读取，实际提交创建或计数时才应用本轮限额。
+
+[边界脚本](boundary.py)对两种输入各检查 11 个入口。每组值依次为应用、打包合同。[首审提交](boundary-cc9e830cc.json.gz)每份均接受 22 例。[第一次修订](boundary-e001a2758.json.gz)只接受 4 个会话存档，对模板和压缩多拒绝了 10 例。[本次修订](boundary-current.json.gz)接受原来的 14 个模板、压缩和存档请求，拒绝 8 个创建与计数请求。可用复查命令运行 `boundary.py`，与解压后的 `boundary-current.json.gz` 比较。

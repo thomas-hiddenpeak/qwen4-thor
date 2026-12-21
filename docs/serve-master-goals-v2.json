@@ -38448,6 +38448,7 @@
           "count_false_rejections_fixed": 12,
           "selector_spelling_cases": 12,
           "file_search_limit_cases": 32,
+          "history_boundary_cases": 22,
           "installed": false,
           "whole_task_complete": false
         },

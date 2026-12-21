@@ -181,8 +181,7 @@ def history_inputs(definitions):
             variants = []
             for variant in choices:
                 tool = tag(variant)
-                if tool == 'function' or (dest is live and tool in (
-                        'namespace', 'custom', 'tool_search', 'file_search')):
+                if tool == 'function' or (dest is live and tool in ('namespace', 'custom', 'tool_search')):
                     variant = ref(prefix + tool)
                 variants.append(variant)
             name = prefix + kind
@@ -375,17 +374,6 @@ def generation_inputs(definitions, create, count):
             definitions['response_request_tool_search'] = dict(
                 allOf=[variant, ref('response_discovery_arguments')])
             variant = ref('response_request_tool_search')
-        elif tag == 'file_search':
-            # Restrict requests and active history, not the shared SDK
-            # response or archival declaration. An empty store list is valid.
-            stores = dict(maxItems=16, uniqueItems=True, items=dict(
-                type='string', pattern=r'^vs_[a-zA-Z0-9_-]{0,125}(?![\s\S])'))
-            ranking = dict(properties=dict(score_threshold=dict(minimum=0, maximum=1)))
-            definitions['response_request_file_search'] = dict(
-                allOf=[variant], properties=dict(
-                    vector_store_ids=stores, ranking_options=ranking,
-                    max_num_results=dict(type='integer', minimum=1, maximum=50)))
-            variant = ref('response_request_file_search')
         tools.append(variant)
     definitions['response_request_tools'] = dict(type='array', maxItems=128, items=dict(anyOf=tools))
     create['properties']['tools'] = ref('response_request_tools')
@@ -400,6 +388,18 @@ def generation_inputs(definitions, create, count):
     # Extend the two live inputs only, leaving the pinned output graph intact.
     definitions['response_local_shell_choice'] = obj(
         dict(type=dict(const='local_shell')), ('type',))
+    # Prompt version readers and compact share the history item types.
+    # Only create and count plan a live file search from these declarations.
+    stores = dict(maxItems=16, uniqueItems=True, items=dict(
+        type='string', pattern=r'^vs_[a-zA-Z0-9_-]{0,125}(?![\s\S])'))
+    ranking = dict(properties=dict(score_threshold=dict(minimum=0, maximum=1)))
+    definitions['response_file_search_limits'] = when(
+        present('type', dict(const='file_search')),
+        dict(properties=dict(vector_store_ids=stores, ranking_options=ranking,
+                             max_num_results=dict(type='integer', minimum=1, maximum=50))))
+    declarations = dict(items=ref('response_file_search_limits'))
+    updates = when(present('type', dict(enum=['additional_tools', 'tool_search_output'])),
+                   dict(properties=dict(tools=declarations)))
     for body in (create, count):
         fields = body['properties']
         choice = fields['tool_choice']
@@ -411,6 +411,7 @@ def generation_inputs(definitions, create, count):
                       **{'not': present('type', dict(const='allowed_tools'))})
         body['x-q4t-response-tools'] = True
         body['allOf'].append(dict(properties=dict(
+            tools=declarations, input=dict(items=updates),
             tool_choice=dict(properties=dict(tools=dict(minItems=1, maxItems=128, items=member))),
             text=dict(properties=dict(format=ref('response_generation_format'))))))
 

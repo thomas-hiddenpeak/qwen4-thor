@@ -79,6 +79,18 @@ def verify():
                     (64, 12) if "input_tokens" in path else (76, 0))
     supplemental("variants", channels, 12, 6)
     supplemental("limits", channels, 32, 20)
+    original = json.loads(load("boundary-cc9e830cc.json"))
+    intermediate = json.loads(load("boundary-e001a2758.json"))
+    final = json.loads(load("boundary-current.json"))
+    live = {"response_create", "input_tokens_request", "agent_history_response_create",
+            "agent_history_input_tokens_request"}
+    shared = {"prompt_create", "prompt_append", "prompt_version", "response_compact",
+              "agent_history_response_compact"}
+    routes = live | shared | {"conversation_create", "conversation_items_create"}
+    for stage, rejected in ((original, set()), (intermediate, live | shared), (final, live)):
+        assert stage == {item + "/" + name: [name not in rejected]*2
+                         for item in ("additional_tools", "tool_search_output") for name in routes}
+    print("22 boundary cases on two schema surfaces, 14 preserved and 8 rejected per surface")
     web = json.loads((HERE / "web-cpu-source.json").read_bytes())
     files = json.loads(load("web-cpu.json"))
     assert set(files) == {"config.json", "chat.json", "chat.wire", "response.json",

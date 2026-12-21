@@ -1344,6 +1344,30 @@ class GenerationSchema(unittest.TestCase):
         for value, ok in ((0, True), (1, True), (-1, False), (Decimal("1.00000000000000001"), False)):
             self.responses(ok, tools=[dict(tool, ranking_options=dict(score_threshold=value))])
 
+    def test_search_tool_limits_do_not_restrict_templates_compaction_or_archives(self):
+        defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+
+        def contract(key):
+            return Validator({"$defs": defs, "$ref": "#/$defs/" + key})
+
+        tool = dict(type="file_search", vector_store_ids=["vs_docs"], max_num_results=51)
+        add = dict(type="additional_tools", role="developer", tools=[tool])
+        call = dict(type="tool_search_call", call_id="s", arguments={})
+        result = dict(type="tool_search_output", call_id="s", tools=[tool])
+        for items in ([add], [call, result]):
+            template = dict(api="realtime", variables={}, request=dict(input=items))
+            contract("prompt_create").validate(dict(definition=template))
+            contract("prompt_append").validate(dict(definition=template, expected_revision=1))
+            contract("prompt_version").validate(dict(
+                id="pmpt_example", version="1", object="prompt.version", created_at=1, definition=template))
+            for key in ("conversation_create", "conversation_items_create"):
+                contract(key).validate(dict(items=items))
+            body = dict(model="base", input=items)
+            for prefix in ("", "agent_history_"):
+                contract(prefix + "response_compact").validate(body)
+                for key in ("response_create", "input_tokens_request"):
+                    self.assertFalse(contract(prefix + key).is_valid(body))
+
     def test_search_tool_updates_keep_initial_slots_and_only_activate_completed_results(self):
         defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         create = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_response_create"})

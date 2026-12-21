@@ -9264,6 +9264,37 @@
         },
         {
           "properties": {
+            "tools": {
+              "items": {
+                "$ref": "#/$defs/response_file_search_limits"
+              }
+            },
+            "input": {
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/response_file_search_limits"
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "tool_choice": {
               "properties": {
                 "tools": {
@@ -16802,6 +16833,37 @@
         },
         {
           "properties": {
+            "tools": {
+              "items": {
+                "$ref": "#/$defs/response_file_search_limits"
+              }
+            },
+            "input": {
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/response_file_search_limits"
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "tool_choice": {
               "properties": {
                 "tools": {
@@ -76113,36 +76175,6 @@
         }
       ]
     },
-    "response_request_file_search": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/202"
-        }
-      ],
-      "properties": {
-        "vector_store_ids": {
-          "maxItems": 16,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^vs_[a-zA-Z0-9_-]{0,125}(?![\\s\\S])"
-          }
-        },
-        "ranking_options": {
-          "properties": {
-            "score_threshold": {
-              "minimum": 0,
-              "maximum": 1
-            }
-          }
-        },
-        "max_num_results": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 50
-        }
-      }
-    },
     "response_request_custom": {
       "type": "object",
       "properties": {
@@ -76276,7 +76308,7 @@
             "$ref": "#/$defs/response_request_function"
           },
           {
-            "$ref": "#/$defs/response_request_file_search"
+            "$ref": "#/$defs/202"
           },
           {
             "$ref": "#/$defs/229"
@@ -76413,7 +76445,7 @@
                 "$ref": "#/$defs/response_request_function"
               },
               {
-                "$ref": "#/$defs/response_request_file_search"
+                "$ref": "#/$defs/202"
               },
               {
                 "$ref": "#/$defs/229"
@@ -76592,7 +76624,7 @@
                 "$ref": "#/$defs/response_request_function"
               },
               {
-                "$ref": "#/$defs/response_request_file_search"
+                "$ref": "#/$defs/202"
               },
               {
                 "$ref": "#/$defs/229"
@@ -77755,6 +77787,43 @@
         "type"
       ],
       "additionalProperties": false
+    },
+    "response_file_search_limits": {
+      "if": {
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "const": "file_search"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "vector_store_ids": {
+            "maxItems": 16,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^vs_[a-zA-Z0-9_-]{0,125}(?![\\s\\S])"
+            }
+          },
+          "ranking_options": {
+            "properties": {
+              "score_threshold": {
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "max_num_results": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        }
+      }
     },
     "agent_0": {
       "type": "object",
@@ -79177,6 +79246,37 @@
         },
         {
           "properties": {
+            "tools": {
+              "items": {
+                "$ref": "#/$defs/response_file_search_limits"
+              }
+            },
+            "input": {
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/response_file_search_limits"
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "tool_choice": {
               "properties": {
                 "tools": {
@@ -79545,6 +79645,37 @@
         },
         {
           "properties": {
+            "tools": {
+              "items": {
+                "$ref": "#/$defs/response_file_search_limits"
+              }
+            },
+            "input": {
+              "items": {
+                "if": {
+                  "required": [
+                    "type"
+                  ],
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "additional_tools",
+                        "tool_search_output"
+                      ]
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "tools": {
+                      "items": {
+                        "$ref": "#/$defs/response_file_search_limits"
+                      }
+                    }
+                  }
+                }
+              }
+            },
             "tool_choice": {
               "properties": {
                 "tools": {
