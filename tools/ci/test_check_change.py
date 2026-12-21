@@ -191,7 +191,8 @@ class ImpactTests(unittest.TestCase):
 
     def test_conversation_shape_check_tracks_both_readers_and_their_inputs(self):
         paths = ['docs/serve-application-v1.schema.json', 'tools/serve_responses/receipt_shapes.py',
-                 'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs']
+                 'tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs',
+                 'tools/serve_responses/write_client.py', 'tools/serve_responses/write_client.mjs']
         command = ('python3', '-IB', paths[1], '--check')
         for changed in [[p] for p in paths] + [paths]:
             with self.subTest(changed=changed):
@@ -207,7 +208,8 @@ class ImpactTests(unittest.TestCase):
     def test_conversation_shape_check_rejects_stale_readers_without_rewriting(self):
         script = gate.RECEIPT_SHAPES
         schema = 'docs/serve-application-v1.schema.json'
-        readers = ['tools/serve_responses/stream_client.py', 'tools/serve_responses/stream_client.mjs']
+        readers = [f'tools/serve_responses/{client}_client.{suffix}'
+                   for client in ('stream', 'write') for suffix in ('py', 'mjs')]
         originals = {name: (gate.ROOT/name).read_text() for name in [script, schema, *readers]}
         for name, data in originals.items():
             self.write(name, data)
@@ -229,7 +231,7 @@ class ImpactTests(unittest.TestCase):
                 else:
                     prefix, marker, table = originals[name].partition('BEGIN generated conversation shapes')
                     self.assertTrue(marker)
-                    changed = prefix + marker + table.replace("'function_call': ", "'wrong_tag': ", 1)
+                    changed = prefix + marker + table.replace("'function_call'", "'wrong_tag'", 1)
                 self.assertNotEqual(changed, originals[name])
                 self.write(name, changed)
                 result = check()

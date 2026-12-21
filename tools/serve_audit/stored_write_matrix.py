@@ -1500,7 +1500,8 @@ MULTIPART_HELPERS = 'serve-multipart-receipt-helpers-20261221'
 UPLOAD_SESSION = 'serve-upload-session-client-20261221'
 FILE_CONTENT = 'serve-file-content-20261221'
 TOOL_REPLAY = 'serve-stored-tool-order-20261221'
-CURRENT_TABLE = responses.TABLE
+ITEM_READS = 'serve-conversation-item-read-20261221'
+CURRENT_TABLE = ITEM_READS
 
 
 def _conversation_origin(evidence):
@@ -1851,6 +1852,61 @@ def with_response_streams(evidence=EVIDENCE):
     return stream.getvalue()
 
 
+def conversation_item_rows(evidence, clients):
+    """Only index wire observations. Keep field permutations in the separate controls."""
+    originals = bound_record(evidence, 'serve-history-function-contract-20261221', 'references.json')
+    expected = {}
+    for name, label in (('captured', 'null-item'), ('strict', 'strict-item')):
+        record = originals[label]
+        path, value = record['task']['path'], record['reply']['value']
+        require(record['task']['op'] == 'GET' and record['reply']['status'] == 200
+                and value['type'] == 'function_call_output' and path.endswith('/items/'+value['id']),
+                'Changed native conversation item')
+        expected[name] = (path, value, '200/item')
+    target = expected['captured'][0]
+    expected['lost'] = (target, 'lost', 'disconnect')
+    for number, code in {**_PAGE_ERRORS, '503':'conversation_read_memory_exhausted'}.items():
+        expected[number] = (target, [int(number), code, None], number+'/'+code)
+    expected['explicit'] = expected['captured']
+    for name in ('wrong-id', 'duplicate-id', 'partial', 'truncated', 'projection', 'empty', 'unrecognized'):
+        expected[name] = (target, 'reject', ('206/' if name == 'partial' else '200/')+name)
+
+    versions = sdk_index(evidence)
+    require(set(versions) == clients.keys(), 'Missing conversation item SDK')
+    for sdk in versions:
+        results = clients[sdk]
+        modes = ('node',) if sdk.startswith('node-') else ('sync', 'async_')
+        auth = ('key',) if sdk == 'python-2.8.1' else ('key', 'workload')
+        require(results.keys() == {'version', *modes} and results['version'] == sdk.split('-')[1],
+                'Wrong item SDK or mode')
+        for mode in modes:
+            records = results[mode]
+            require(records.keys() == {a+'/'+key for a in auth for key in expected},
+                    'Missing conversation item observation')
+            for a in auth:
+                for case, (path, result, summary) in expected.items():
+                    label = a+'/'+case
+                    trace = [['GET', '/gateway'+path, [], '0', None]]
+                    require(fingerprint(records[label]) == fingerprint(dict(trace=trace, outcome=result)),
+                            f'Changed item target, retry or outcome for {sdk}/{mode}/{label}')
+                    op = 'item_sync' if mode == 'sync' else 'item_async'
+                    source = 'offline_sdk' if case in ('captured', 'strict') else 'offline_variant'
+                    yield ('GET', ITEM, sdk, 'sdk_get', op, 'json', a+'-'+case, source, 1, '0',
+                           summary, ITEM_READS)
+
+
+def with_conversation_items(evidence=EVIDENCE, *, clients=None):
+    prefix = with_response_streams(evidence)
+    require(prefix.encode() == (evidence/responses.TABLE/'matrix.csv').read_bytes(),
+            'Published stream recovery matrix changed')
+    if clients is None:
+        clients = bound_record(evidence, ITEM_READS, 'observed.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(conversation_item_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1880,7 +1936,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_response_streams()
+    table = with_conversation_items()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:

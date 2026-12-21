@@ -158,8 +158,8 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 另用六版 SDK 核对静态身份。若在默认请求头中覆盖项目等身份字段，或使用轮换凭据回调，
 示例会在发送或读取已有凭据前停止。该预检在上表实机验收后补入，采用本地合同复验。
 
-[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。还可以[复核完整事件](#按原-id-复核工具事件顺序)。[SDK 兼容索引](evidence/serve-response-recovery-join-20261221/sdk.csv)按方法、完整路径和版本关联[7,264 条恢复记录](evidence/serve-response-recovery-join-20261221/matrix.csv)。
-原 4,884 条完整保留，新增 1,900 条流读取和 480 条项目查询重开。普通和 beta 的[索引口径](evidence/serve-response-recovery-join-20261221/README.md)区分 HTTP 错误及响应流中的结果。
+[Responses 断线恢复](evidence/serve-sdk-beta-recovery-20261219/README.md)支持 beta 创建查回、按 ID 查询、单次取消和按游标续流。还可以[复核完整事件](#按原-id-复核工具事件顺序)。[SDK 兼容索引](evidence/serve-conversation-item-read-20261221/sdk.csv)按方法、完整路径和版本关联[7,588 条恢复记录](evidence/serve-conversation-item-read-20261221/matrix.csv)。
+原 7,264 条完整保留，新增 324 条[会话单项读取](#按-id-查回会话单项)。普通和 beta 的[索引口径](evidence/serve-response-recovery-join-20261221/README.md)区分 HTTP 错误及响应流中的结果。
 20 个方法仅验证了单次发送，见[丢失响应后的选择](#单次发送后如何核实结果)。六版 SDK 通过 L1，未改动设备 rev794 或主备包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
 [Evals 独立读取器](evidence/serve-sdk-operation-headers-20261221/README.md) `5aed83ddcea0` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
@@ -485,7 +485,7 @@ const state = await readChatKitSessionStatus(client, sessionId, {expiresAt, capa
 按[首次提交示例](SERVE_ACCESS.md#文件和分片丢失响应后的查回)给出新的操作键、创建字段及能力声明。只返回与原始请求相符的 `pending` 会话。
 相同键可能查到旧会话，不能据 `pending` 判断是否全新。已有终态时首发助手停止，保留原键改用显式查回。
 六版 SDK 经原生 TLS 夹具覆盖 10 组创建和完成确认同时丢失的业务，全部按指定次序组装并核实下载内容。
-这组记录单列在 [SDK 明细](evidence/serve-response-recovery-join-20261221/matrix.csv)，不改变 rev794 的恢复步骤。
+这组记录单列在 [SDK 明细](evidence/serve-conversation-item-read-20261221/matrix.csv)，不改变 rev794 的恢复步骤。
 
 查阅[上传回执验证](evidence/serve-upload-receipt-client-20261220/README.md)。使用原客户端、创建键和当时发出的 JSON。
 `capabilities` 来自当前入口的 `GET /v1/capabilities`。完成或取消的响应丢失时必须提供原 Upload ID。
@@ -684,7 +684,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-selectors-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -756,9 +756,43 @@ Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 保留原有空值和缺省字段。标准 JSON Schema 不校验 Base64 末尾未使用的位，请配合项目校验器或相应客户端。
 [原生写入与公开读取对照](evidence/serve-history-function-contract-20261221/README.md)
 
+### 按 ID 查回会话单项
+
+已有会话和条目 ID 时，用[同版源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)只取该条原件。
+使用原租户的客户端和原 ID。按需要传 `include`，默认不选择附加字段。
+下面三个例子各发送一次请求，按所用客户端选一个。
+
+```python
+from tools.serve_responses.write_client import read_conversation_item
+
+row = read_conversation_item(client, conversation_id, item_id,
+                             include=["message.input_image.image_url"])
+```
+
+```python
+from tools.serve_responses.write_client import read_conversation_item_async
+
+row = await read_conversation_item_async(async_client, conversation_id, item_id)
+```
+
+```js
+import {readConversationItem} from './tools/serve_responses/write_client.mjs';
+
+const row = await readConversationItem(client, conversationId, itemId, {
+  include: ['message.input_image.image_url'],
+});
+```
+
+助手要求 200、唯一 JSON 键、目标 ID 一致，核对 29 类条目的顶层字段、[选择投影](#历史分页的字段选择)和媒体来源。
+本地 Shell 结果的 `call_id` 不能为空，MCP 审批的两个请求 ID 须一致。非助手消息可能保留[旧版阶段](evidence/serve-message-append-history-20261220/README.md)，不能照此新写。
+调用方仍须核对原调用、嵌套内容和业务参数。只读查回不能确认此前丢失回包的写入，也不会执行工具。
+[六版 SDK 首次结果](evidence/serve-conversation-item-read-20261221/README.md)覆盖断线、权限错误、找不到目标和损坏回包。
+出错时保留原工具回执及已处理游标，按原目标决定是否再次读取。不要重做写入。
+此入口随 write_client 源码交付，独立八文件包保持原样。
+
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-selectors-20261221/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-conversation-item-read-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 
@@ -1980,7 +2014,7 @@ python3 -IB tools/serve_audit/stored_write_matrix.py --method POST --path '/v1/r
 
 构造 Chat 历史时，先区分[省略字段、null 和空字符串](evidence/serve-nested-presence-review-20261217/README.md#客户端需要区分的输入)。工具返回时使用对应调用 ID。旧工具调用中的错误参数可以作为历史保留，请勿把它作为下一次派发的参数。
 
-断线后先查[SDK 与恢复组合](evidence/serve-response-recovery-join-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-response-recovery-join-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
+断线后先查[SDK 与恢复组合](evidence/serve-conversation-item-read-20261221/sdk.csv)，按[SDK、接口和恢复操作](evidence/serve-conversation-item-read-20261221/matrix.csv)筛选明细。`single_attempt_only=yes` 仅说明助手抑制了重发。`thor_tls` 用于核对设备重试时的生成计数，`native_tls_fixture` 标记原生 TLS 无模型夹具，`offline_sdk` 标记离线回放，`offline_variant` 单列变体和反例。rev794 已有 Chat 和 Responses 对应保护。文件写入请按[启用条件](SERVE_ACCESS.md#文件和分片丢失响应后的查回)选择引擎和入口。
 
 逐方法表包含 231 个方法和 6 个官方 SDK 版本。按 `method`、`path` 和 `sdk` 选行，可看到实机 HTTP 状态、官方异常中的错误字段、流式结果，以及接管后实际读取的对象和消费的流。例如 Chat 的温度错误为 400，参数为 `temperature`。Responses 的未知模型为 404，参数为 `model`。`historical_http_status_counts` 保留此前 116 组业务的状态频次。`post_recovery_http` 和 `post_recovery_stream` 分别记录故障后的请求与流式证据。空白表示尚无该组合的回执。 [下载当前 CSV](evidence/serve-eval-client-contract-20261207/matrix.csv) · [原矩阵与历史计数](evidence/serve-inference-sdk-matrix-20261204/matrix.json)
 

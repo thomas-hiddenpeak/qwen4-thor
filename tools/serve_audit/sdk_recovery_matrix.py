@@ -156,7 +156,8 @@ def select(table, *, method=None, path=None, sdk=None, scope=None, single_attemp
 def build(evidence=EVIDENCE, *, table=recovery.TOOL_REPLAY):
     """Rebuild a named publication. The tool-replay verifier calls build() without a table."""
     builders = {recovery.TOOL_REPLAY: recovery.with_tool_replay,
-                recovery.responses.TABLE: recovery.with_response_streams}
+                recovery.responses.TABLE: recovery.with_response_streams,
+                recovery.ITEM_READS: recovery.with_conversation_items}
     require(table in builders, 'Unknown SDK recovery snapshot')
     events = builders[table](evidence)
     require(events.encode() == (evidence/table/'matrix.csv').read_bytes(),

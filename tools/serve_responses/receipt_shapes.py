@@ -13,6 +13,7 @@ SCHEMA = HOME.parents[1]/'docs/serve-application-v1.schema.json'
 START = 'BEGIN generated conversation shapes'
 END = 'END generated conversation shapes'
 READERS = ('stream_client.py', 'stream_client.mjs')
+ITEM_READERS = ('write_client.py', 'write_client.mjs')
 PATTERNS = {r'^[A-Za-z0-9_-]{1,128}(?![\s\S])',
             r'^(?!\.{1,2}$)[^\\:/\x00-\x1f\x7f]+(?![\s\S])',
             r'^[A-Za-z][A-Za-z0-9+.-]*:[^\x00-\x20\x7f]*(?![\s\S])',
@@ -168,15 +169,74 @@ def render(name, roots, output, message, legacy, function_result, nodes):
     return '\n'.join(lines)
 
 
+def item_fields(defs):
+    """Capture the top-level public GET envelope, without a runtime Schema dependency."""
+    def resolve(ref):
+        seen = set()
+        while '$ref' in ref:
+            key = ref['$ref']
+            if len(ref) != 1 or not key.startswith('#/$defs/') or key in seen:
+                raise ValueError('Review the conversation item reference')
+            seen.add(key)
+            ref = defs[key.removeprefix('#/$defs/')]
+        return ref
+
+    def choices(schema):
+        value = resolve(schema)
+        if set(value) == {'anyOf'}:
+            return sorted({name for child in value['anyOf'] for name in choices(child)})
+        if set(value) == {'const'}:
+            if isinstance(value['const'], str):
+                return ['='+value['const']]
+            if type(value['const']) is bool:
+                return ['true' if value['const'] else 'false']
+        if value == {'type': 'string', 'minLength': 1}:
+            return ['nonempty_string']
+        if (value.get('type') in ('object', 'array') or set(value) == {'type'}
+                and value['type'] in ('null', 'number', 'string', 'boolean')):
+            return [value['type']]
+        if not value:
+            return ['any']
+        raise ValueError('Review the field types for conversation item GET')
+
+    result = {}
+    for variant in defs['stored_conversation_item']['anyOf']:
+        body = resolve(variant)
+        properties = body['properties']
+        name = resolve(properties['type'])['const']
+        if (name in result or body.get('additionalProperties') is not False
+                or 'id' not in properties or 'type' not in body['required']):
+            raise ValueError('Review the public conversation item envelope')
+        fields = {k: choices(v) for k, v in properties.items() if k not in ('type', 'id')}
+        result[name] = dict(required=sorted(set(body['required']) - {'type', 'id'}), fields=fields)
+    return result
+
+
+def render_items(name, profiles):
+    js = name.endswith('.mjs')
+    comment = '//' if js else '#'
+    lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)',
+             'const itemFields = new Map([' if js else '_ITEM_FIELDS = {']
+    for kind, fields in sorted(profiles.items()):
+        if js:
+            lines.append(f"  ['{kind}', {json.dumps(fields, separators=(',', ':'))}],")
+        else:
+            lines.append(f"    '{kind}': {fields!r},")
+    lines.extend([']);' if js else '}', f'{comment} {END}'])
+    return '\n'.join(lines)
+
+
 def generate(check=True):
-    tables = graph(json.loads(SCHEMA.read_bytes())['$defs'])
-    for name in READERS:
+    defs = json.loads(SCHEMA.read_bytes())['$defs']
+    tables = graph(defs)
+    profiles = item_fields(defs)
+    for name in READERS + ITEM_READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, *tables)]
+        lines[begin:end+1] = [render(name, *tables) if name in READERS else render_items(name, profiles)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:

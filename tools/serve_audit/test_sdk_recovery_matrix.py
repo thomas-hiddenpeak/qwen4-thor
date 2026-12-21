@@ -12,6 +12,24 @@ def rows(raw):
     return list(csv.DictReader(io.StringIO(raw)))
 
 
+class ConversationItemRecovery(unittest.TestCase):
+    def test_current_index_only_adds_item_reads(self):
+        before = rows(matrix.build(table=recovery.responses.TABLE))
+        table = matrix.build(table=recovery.CURRENT_TABLE)
+        self.assertEqual(table.encode(), (matrix.EVIDENCE/recovery.ITEM_READS/'sdk.csv').read_bytes())
+        report = matrix.summary(table)
+        self.assertEqual([report[k] for k in ('observations', 'with_observations', 'beta_observations',
+                                              'single_attempt_only')], [7588, 852, 1882, 120])
+        changed = [b for a, b in zip(before, rows(table), strict=True) if a != b]
+        self.assertEqual(len(changed), 6)
+        self.assertEqual({r['sdk'] for r in changed}, set(recovery.sdk_index(matrix.EVIDENCE)))
+        for row in changed:
+            self.assertEqual((row['method'], row['target'], row['observed_access']),
+                             ('GET', recovery.ITEM, 'sdk_get'))
+            self.assertEqual(row['observations'], '72' if row['sdk'].startswith('python-')
+                             and row['sdk'] != 'python-2.8.1' else '36')
+
+
 class SDKRecoveryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

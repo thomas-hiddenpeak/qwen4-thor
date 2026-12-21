@@ -24,6 +24,7 @@ from tools.serve_responses.write_client import (
     read_cancellation_status, read_cancellation_status_async,
     read_chatkit_session_status, read_chatkit_session_status_async,
     read_container_visibility, read_container_visibility_async,
+    read_conversation_item, read_conversation_item_async,
     read_conversation_item_page, read_conversation_item_page_async,
     read_response_input_page, read_response_input_page_async,
     read_vector_activity, read_vector_activity_async,
@@ -426,6 +427,69 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, 'history reasoning'):
             await read_conversation_item_page_async(client(get=get)[0], 'conv_x', processed_ids=ids, include=include)
         self.assertEqual(ids, ['A'])
+        get.assert_awaited_once()
+
+
+class ConversationItem(unittest.IsolatedAsyncioTestCase):
+    item = dict(id='item_X', type='function_call_output', status='completed',
+                call_id='c', output=[dict(type='input_image', file_id='f')])
+
+    def test_read_exact_item_once(self):
+        get = Mock(return_value=response(self.item))
+        base, _ = client(get=get)
+        self.assertEqual(read_conversation_item(base, 'conv_A', 'item_X'), self.item)
+        get.assert_called_once()
+        self.assertEqual(get.call_args.args, ('/conversations/conv_A/items/item_X',))
+        options = get.call_args.kwargs['options']
+        self.assertEqual(options['params'], {})
+        self.assertEqual(options['max_retries'], 0)
+        self.assertFalse(options['follow_redirects'])
+        for bad in ('', '..', 'p/q', 'a?b', 'a#b', 'a%2F', 'a\n', 'x'*129, None):
+            with self.assertRaises(ValueError):
+                read_conversation_item(base, 'conv_A', bad)
+        with self.assertRaises(ValueError):
+            read_conversation_item(base, 'conv_A/x', 'item_X')
+        with self.assertRaises(ValueError):
+            read_conversation_item(base, 'conv_A', 'item_X', include=[''])
+        get.assert_called_once()
+
+    def test_shell_result_requires_nonempty_call_id(self):
+        row = dict(id='i', type='local_shell_call_output', output='', call_id='c')
+        get = Mock(return_value=response(row))
+        base, _ = client(get=get)
+        self.assertEqual(read_conversation_item(base, 'conv_A', 'i'), row)
+        get.return_value = response(dict(row, call_id=''))
+        with self.assertRaises(ValueError):
+            read_conversation_item(base, 'conv_A', 'i')
+        self.assertEqual(get.call_count, 2)
+
+    def test_mismatch_missing_status_and_wrong_projection_fail(self):
+        missing = dict(self.item)
+        del missing['status']
+        mismatch = dict(id='item_X', type='mcp_approval_response', approve=True,
+                        request_id='req_A', approval_request_id='req_B')
+        for item in (missing, mismatch, dict(self.item, id='item_Y'), dict(self.item, type='other'),
+                     dict(self.item, type=[]), dict(self.item, output=[dict(type='input_image')]),
+                     dict(id='item_X', type='reasoning', summary=[], encrypted_content='x')):
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                read_conversation_item(client(get=Mock(return_value=response(item)))[0], 'conv_A', 'item_X')
+
+    async def test_selector_snapshot_and_transport_loss(self):
+        selected = 'reasoning.encrypted_content'
+        include = [selected]
+        item = dict(id='i', type='reasoning', summary=[], encrypted_content='x')
+        async def receive(*args, **kwargs):
+            include.clear()
+            self.assertEqual(kwargs['options']['params'], dict(include=[selected]))
+            return response(item)
+        get = AsyncMock(side_effect=receive)
+        base, _ = client(get=get)
+        self.assertEqual(await read_conversation_item_async(base, 'conv_A', 'i', include=include), item)
+        get.assert_awaited_once()
+        get.reset_mock()
+        get.side_effect = TimeoutError()
+        with self.assertRaises(TimeoutError):
+            await read_conversation_item_async(base, 'conv_A', 'i')
         get.assert_awaited_once()
 
 

@@ -1619,6 +1619,11 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
         params['beta'] = 'true'
     if after is not None:
         params['after'] = after
+    result, selected = _history_get(client, path, params, include, multi_agent)
+    return result, seen, limit, selected
+
+
+def _history_get(client, path, params, include, multi_agent=False):
     if include:
         params['include'] = list(include)
     headers = {'X-Stainless-Raw-Response': 'true'}
@@ -1630,7 +1635,7 @@ def _history_request(client, path, processed, order, limit, include, *, beta=Fal
         _check_response_headers(scoped)
     selected = frozenset(params.get('include', ()))
     result = scoped.get(path, cast_to=object, options=options)
-    return result, seen, limit, selected
+    return result, selected
 
 
 def _input_page_request(client, response_id, *, after=None, order='desc', limit=20,
@@ -1642,12 +1647,23 @@ def _input_page_request(client, response_id, *, after=None, order='desc', limit=
                             beta=beta, multi_agent=multi_agent)
 
 
-def _conversation_page_request(client, conversation_id, *, processed_ids=(), order='desc',
-                               limit=20, include=()):
+def _conversation_items_path(conversation_id):
     if not isinstance(conversation_id, str) or not re.fullmatch(r'conv_[A-Za-z0-9_-]{1,123}', conversation_id):
         raise ValueError('Invalid conversation ID')
-    return _history_request(client, '/conversations/'+conversation_id+'/items',
+    return '/conversations/'+conversation_id+'/items'
+
+
+def _conversation_page_request(client, conversation_id, *, processed_ids=(), order='desc',
+                               limit=20, include=()):
+    return _history_request(client, _conversation_items_path(conversation_id),
                             processed_ids, order, limit, include)
+
+
+def _conversation_item_request(client, conversation_id, item_id, include):
+    if (not isinstance(item_id, str) or not _ITEM_ID.fullmatch(item_id)
+            or not isinstance(include, (list, tuple)) or not all(_batch_text(k, 128) and k for k in include)):
+        raise ValueError('Invalid conversation item request')
+    return _history_get(client, _conversation_items_path(conversation_id)+'/'+item_id, {}, include)
 
 
 _HISTORY_BASE64 = re.compile(r'[A-Za-z0-9+/]*={0,2}')
@@ -1811,6 +1827,77 @@ async def read_response_input_page_async(client, response_id: str, **options) ->
     """Async single page. Reuse the last committed cursor after a lost reply."""
     result, seen, limit, selected = _input_page_request(client, response_id, **options)
     return _history_page(await result, seen, limit, selected)
+
+
+# BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
+_ITEM_FIELDS = {
+    'additional_tools': {'required': ['role', 'tools'], 'fields': {'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'tools': ['array']}},
+    'apply_patch_call': {'required': ['call_id', 'operation', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'operation': ['object'], 'status': ['=completed', '=in_progress']}},
+    'apply_patch_call_output': {'required': ['call_id', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'output': ['null', 'string'], 'status': ['=completed', '=failed']}},
+    'code_interpreter_call': {'required': ['code', 'container_id', 'outputs', 'status'], 'fields': {'code': ['null', 'string'], 'container_id': ['string'], 'outputs': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=interpreting']}},
+    'compaction': {'required': ['encrypted_content'], 'fields': {'created_by': ['string'], 'encrypted_content': ['string']}},
+    'computer_call': {'required': ['call_id', 'pending_safety_checks', 'status'], 'fields': {'action': ['object'], 'actions': ['array'], 'call_id': ['string'], 'pending_safety_checks': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'computer_call_output': {'required': ['call_id', 'output', 'status'], 'fields': {'acknowledged_safety_checks': ['array'], 'call_id': ['string'], 'created_by': ['string'], 'output': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete']}},
+    'configuration_update': {'required': [], 'fields': {'reasoning': ['object'], 'text': ['object']}},
+    'custom_tool_call': {'required': ['call_id', 'input', 'name'], 'fields': {'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'input': ['string'], 'name': ['string'], 'namespace': ['string']}},
+    'custom_tool_call_output': {'required': ['call_id', 'output'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'output': ['array', 'string']}},
+    'file_search_call': {'required': ['queries', 'status'], 'fields': {'queries': ['array'], 'results': ['array', 'null'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching']}},
+    'function_call': {'required': ['arguments', 'call_id', 'name', 'status'], 'fields': {'arguments': ['string'], 'async': ['false', 'true'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'function_call_output': {'required': ['output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'name': ['string'], 'namespace': ['string'], 'output': ['array', 'string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'image_generation_call': {'required': ['result', 'status'], 'fields': {'action': ['=auto', '=edit', '=generate', 'null'], 'background': ['=auto', '=opaque', '=transparent', 'null'], 'error': ['object'], 'output_format': ['=jpeg', '=png', '=webp', 'null'], 'quality': ['=auto', '=high', '=low', '=max', '=medium', '=xhigh', 'null'], 'result': ['null', 'string'], 'revised_prompt': ['null', 'string'], 'size': ['=1024x1024', '=1024x1536', '=1536x1024', 'null', 'string'], 'status': ['=completed', '=failed', '=generating', '=in_progress']}},
+    'local_shell_call': {'required': ['action', 'call_id', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'local_shell_call_output': {'required': ['call_id', 'output'], 'fields': {'output': ['string'], 'status': ['=completed', '=in_progress', '=incomplete', 'null'], 'call_id': ['nonempty_string']}},
+    'mcp_approval_request': {'required': ['arguments', 'name', 'server_label'], 'fields': {'arguments': ['string'], 'name': ['string'], 'server_label': ['string']}},
+    'mcp_approval_response': {'required': ['approval_request_id', 'approve', 'request_id'], 'fields': {'approval_request_id': ['string'], 'approve': ['boolean'], 'reason': ['null', 'string'], 'request_id': ['string']}},
+    'mcp_call': {'required': ['arguments', 'name', 'server_label'], 'fields': {'approval_request_id': ['null', 'string'], 'arguments': ['string'], 'error': ['null', 'object'], 'name': ['string'], 'output': ['null', 'string'], 'server_label': ['string'], 'status': ['=calling', '=completed', '=failed', '=in_progress', '=incomplete']}},
+    'mcp_list_tools': {'required': ['server_label', 'tools'], 'fields': {'error': ['null', 'string'], 'server_label': ['string'], 'tools': ['array']}},
+    'message': {'required': ['content', 'role', 'status'], 'fields': {'content': ['array'], 'phase': ['=commentary', '=final_answer', 'null'], 'role': ['=assistant', '=critic', '=developer', '=discriminator', '=system', '=tool', '=unknown', '=user'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'program': {'required': ['call_id', 'code', 'fingerprint'], 'fields': {'call_id': ['string'], 'code': ['string'], 'fingerprint': ['string']}},
+    'program_output': {'required': ['call_id', 'result', 'status'], 'fields': {'call_id': ['string'], 'result': ['string'], 'status': ['=completed', '=incomplete']}},
+    'reasoning': {'required': ['summary'], 'fields': {'content': ['array'], 'encrypted_content': ['null', 'string'], 'status': ['=completed', '=in_progress', '=incomplete'], 'summary': ['array']}},
+    'shell_call': {'required': ['action', 'call_id', 'environment', 'status'], 'fields': {'action': ['object'], 'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'environment': ['null', 'object'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'shell_call_output': {'required': ['call_id', 'max_output_length', 'output', 'status'], 'fields': {'call_id': ['string'], 'caller': ['null', 'object'], 'created_by': ['string'], 'max_output_length': ['null', 'number'], 'output': ['array'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'tool_search_call': {'required': ['arguments', 'call_id', 'execution', 'status'], 'fields': {'arguments': ['any'], 'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete']}},
+    'tool_search_output': {'required': ['call_id', 'execution', 'status', 'tools'], 'fields': {'call_id': ['null', 'string'], 'created_by': ['string'], 'execution': ['=client', '=server'], 'status': ['=completed', '=in_progress', '=incomplete'], 'tools': ['array']}},
+    'web_search_call': {'required': ['status'], 'fields': {'action': ['object'], 'status': ['=completed', '=failed', '=in_progress', '=incomplete', '=searching'], 'results': ['array', 'null']}},
+}
+# END generated conversation shapes
+
+def _item_value(value, allowed):
+    if 'any' in allowed:
+        return True
+    if isinstance(value, str):
+        return ('string' in allowed or bool(value) and 'nonempty_string' in allowed
+                or '='+value in allowed)
+    if isinstance(value, bool):
+        return 'boolean' in allowed or ('true' if value else 'false') in allowed
+    kind = {list:'array', dict:'object', type(None):'null', int:'number', Decimal:'number'}
+    return kind.get(type(value)) in allowed
+
+
+def _conversation_item(result, item_id, selected):
+    row = _read_object(result)
+    kind = row.get('type')
+    shape = _ITEM_FIELDS.get(kind) if isinstance(kind, str) else None
+    if (row.get('id') != item_id or not shape or any(k not in row for k in shape['required'])
+            or kind == 'mcp_approval_response' and row['request_id'] != row['approval_request_id']
+            or any(not _item_value(v, shape['fields'].get(k, ()))
+                   for k, v in row.items() if k not in ('type', 'id'))):
+        raise ValueError('Unexpected conversation item')
+    _check_history_projection(row, selected)
+    return row
+
+
+def read_conversation_item(client, conversation_id: str, item_id: str, *, include=()) -> dict:
+    """Read the requested item once. A read cannot confirm an unacknowledged write."""
+    result, selected = _conversation_item_request(client, conversation_id, item_id, include)
+    return _conversation_item(result, item_id, selected)
+
+
+async def read_conversation_item_async(client, conversation_id: str, item_id: str, *, include=()) -> dict:
+    """Async single read, using the original conversation and item IDs."""
+    result, selected = _conversation_item_request(client, conversation_id, item_id, include)
+    return _conversation_item(await result, item_id, selected)
 
 
 def read_conversation_item_page(client, conversation_id: str, **options) -> dict:

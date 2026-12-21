@@ -15,6 +15,17 @@ python3 -B -m tools.serve_audit.scope_methods /path/to/official-openapi.json \
 `exact_success_declarations` 统计匹配预期 HTTP 成功状态的方法数。
 请求、响应、故障恢复与 SDK 仍需[对应的业务证据](../../docs/SDK_METHOD_COMPATIBILITY.md)。
 
+## 查回单项时核对 SDK 和恢复记录
+
+[SDK 索引](../../docs/evidence/serve-conversation-item-read-20261221/sdk.csv)与[恢复记录](../../docs/evidence/serve-conversation-item-read-20261221/matrix.csv)按方法、路径和版本关联。
+单项 GET 单列离线传输和协议反例。[复核前后两版](../../docs/evidence/serve-conversation-item-read-20261221/README.md)
+
+```sh
+python3 -IB tools/serve_audit/stored_write_matrix.py --check
+python3 -IB tools/serve_audit/sdk_recovery_matrix.py --check
+python3 -IB tools/serve_audit/sdk_recovery_matrix.py --method GET --path '/conversations/{conversation_id}/items/{item_id}' --summary
+```
+
 ## 历史探针与源码清单
 
 用 `python3 -IB tools/serve_audit/file_receipt_matrix.py --check` 复核[创建恢复矩阵](../../docs/evidence/serve-file-recovery-matrix-20261217/README.md)。不加 `--check` 时输出 358 行。文件相关的原生 TLS 夹具单独标为 `native_tls_fixture`。

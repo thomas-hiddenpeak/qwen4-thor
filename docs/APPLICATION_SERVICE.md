@@ -94,7 +94,7 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 ### Responses 的历史消息与引用
 
 Responses 存入会话的函数结果可保留图片的缺省细节和部分显式空值。
-读取单项和分页时使用[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)。
+[按 ID 读取单项](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)和分页时使用[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)。
 在新会话中按 ID 引用已有结果时，服务还会按追加规则核对内容。
 例如文件结果未使用的 `file_url` 为 `null` 时，原件可读，直接追加仍会失败。
 此时错误定位到请求中的引用 `items[i]`，同批其他项不写入。保留原件，避免重发。

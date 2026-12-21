@@ -309,6 +309,14 @@ type HistoryPage = {
   has_more: boolean;
 };
 
+/** Fetch a known item once, with the original selection and no pagination. */
+export declare function readConversationItem(
+  client: {withOptions(...args: never[]): unknown},
+  conversationId: string,
+  itemId: string,
+  options?: {include?: readonly string[]; signal?: AbortSignal},
+): Promise<HistoryPage['data'][number]>;
+
 /** Read one conversation page after the last processed ID. */
 export declare function readConversationItemPage(
   client: {withOptions(...args: never[]): unknown},

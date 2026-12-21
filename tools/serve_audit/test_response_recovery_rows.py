@@ -22,10 +22,10 @@ class RecoveryRows(unittest.TestCase):
     def setUpClass(cls):
         cls.data = streams.inputs(sdk.EVIDENCE)
         cls.matrix = recovery.with_response_streams()
-        cls.catalogue = sdk.build(table=recovery.CURRENT_TABLE)
+        cls.catalogue = sdk.build(table=streams.TABLE)
         cls.errors = errors.current()
 
-    def test_previous_verifier_and_latest_cli_have_distinct_snapshots(self):
+    def test_previous_verifier_and_stream_table_have_distinct_snapshots(self):
         previous = sdk.build()
         self.assertEqual(previous.encode(), (sdk.EVIDENCE / recovery.TOOL_REPLAY / 'sdk.csv').read_bytes())
         self.assertEqual(previous, sdk.build(table=recovery.TOOL_REPLAY))

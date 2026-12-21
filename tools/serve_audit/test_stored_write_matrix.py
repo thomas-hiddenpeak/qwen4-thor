@@ -17,6 +17,39 @@ def request(data, name, key='requests'):
     return next(r for r in data[key] if r['name'] == name)
 
 
+class ConversationItemReads(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.items = matrix.bound_record(matrix.EVIDENCE, matrix.ITEM_READS, 'observed.json.gz')
+
+    def test_only_one_get_to_the_saved_target(self):
+        rows = list(matrix.conversation_item_rows(matrix.EVIDENCE, self.items))
+        self.assertEqual(len(rows), 324)
+        self.assertEqual(len(set(rows)), len(rows))
+        self.assertTrue(all(r[:2] == ('GET', matrix.ITEM) and r[8:10] == (1, '0') for r in rows))
+        for key, count in [('disconnect', 18), ('200/item', 54), ('401/unauthorized', 18),
+                           ('206/partial', 18), ('200/wrong-id', 18), ('200/projection', 18)]:
+            self.assertEqual(sum(row[-2] == key for row in rows), count)
+
+    def test_reject_changed_target_retry_and_identity(self):
+        for change in ('target', 'retry', 'refresh', 'missing', 'item'):
+            data = deepcopy(self.items)
+            entry = data[NODE]['node']
+            trace = entry['workload/401']['trace']
+            if change == 'target':
+                trace[0][1] += 'a'
+            elif change == 'retry':
+                trace[0][3] = '1'
+            elif change == 'refresh':
+                trace.append(trace[0])
+            elif change == 'missing':
+                del data[PYTHON]['async_']['key/lost']
+            else:
+                entry['key/captured']['outcome']['id'] = 'other'
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                list(matrix.conversation_item_rows(matrix.EVIDENCE, data))
+
+
 class StoredWriteMatrix(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
