@@ -3795,6 +3795,85 @@ class ClientActionTests(unittest.TestCase):
         request['input'].append(dict(type='additional_tools', tools=[dict(type='apply_patch')]))
         self.assertEqual(read_response_resource(self.response(self.patch), request=request)['output'], [self.patch])
 
+    def test_computer_action_variant_selection_and_preview_coordinates(self):
+        click = dict(type='click', x=9, y=4, button='left')
+        modern = dict(type='computer')
+        preview = dict(type='computer_use_preview', display_width=10, display_height=5, environment='browser')
+        call = dict(type='computer_call', id='cu', call_id='act', pending_safety_checks=[], status='completed')
+        batch, single = dict(call, actions=[click, dict(type='screenshot')]), dict(call, action=click)
+        for tool, item in [(modern, batch), (preview, single)]:
+            request = dict(input='lookup', tools=[tool], tool_choice=dict(type=tool['type']))
+            resource = self.response(item)
+            self.assertIs(read_response_resource(resource, request=request), resource)
+            self.assertEqual(response_client_calls(resource, request=request), [])
+            for change in [dict(tool_choice='none'), dict(tools=[]), dict(tools=[preview, modern]),
+                           dict(tools=[preview if tool == modern else modern])]:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(resource, request=dict(request, **change))
+        for action in [dict(click, x=10), dict(click, y=5), dict(click, x=False), dict(click, x=-1),
+                       dict(type='drag', path=[dict(x=10, y=0)]), dict(type='keypress', keys=[]),
+                       dict(type='drag', path=[]), dict(type='move', x=0.5, y=0)]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(dict(call, action=action)), request=request)
+        for bad in [call, dict(batch, actions=[]), dict(batch, action=click),
+                    dict(batch, pending_safety_checks=[dict(id='p'), dict(id='p')])]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(bad), request=dict(input='lookup', tools=[modern]))
+        failed = dict(self.response(call), status='failed', error=dict(code='server_error', message='busy'))
+        self.assertIs(read_response_resource(failed, request=request), failed)
+
+    def test_computer_echo_binds_initial_slot_not_later_replacement(self):
+        lookup = dict(type='function', name='lookup')
+        tool = dict(type='computer_use_preview', display_width=10, display_height=5, environment='browser')
+        tools = [lookup, tool]
+        action = dict(type='computer_call', id='cu', call_id='act', pending_safety_checks=[],
+                      status='completed', action=dict(type='move', x=9, y=4))
+        call = dict(type='function_call', id='f', call_id='next', name='lookup', arguments='{}')
+        req = dict(input='lookup', tools=tools)
+        value = self.response(action, call)
+        self.assertEqual(response_client_calls(value, request=req), [call])
+        for echo in [[lookup], tools[::-1], [lookup, dict(type='computer')],
+                     [lookup, dict(tool, display_width=3)], [lookup, dict(tool, environment='linux')]]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(value, tools=echo), request=req)
+        value['tools'] = tools
+        for identifier in ['cu', 'prior']:
+            original = dict(req, input=[dict(type='message', id=identifier, role='user', content='lookup')])
+            if identifier == 'cu':
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(value, request=original)
+            else:
+                self.assertEqual(response_client_calls(value, request=original), [call])
+        later = dict(type='additional_tools', tools=[dict(tool, display_width=20)])
+        request = dict(req, input=[later])
+        action['action']['x'] = 19
+        self.assertEqual(response_client_calls(value, request=request), [call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(value, tools=[lookup, *later['tools']]), request=request)
+
+    def test_computer_events_freeze_batch_and_confirmations_before_recovery(self):
+        call = dict(type='computer_call', id='cu', call_id='act', status='completed',
+                    actions=[dict(type='move', x=1, y=2),dict(type='screenshot')],
+                    pending_safety_checks=[dict(id='p', message='review')])
+        req = dict(input='lookup', tools=[dict(type='computer')])
+        start = dict(call, status='in_progress', actions=[], pending_safety_checks=[])
+        events = [dict(type='response.created', response=dict(id='resp'), sequence_number=0),
+                  dict(type='response.output_item.added', output_index=0, item=start, sequence_number=1),
+                  dict(type='response.output_item.done', output_index=0, item=call, sequence_number=2)]
+        for change in [dict(actions=call['actions'][::-1]), dict(pending_safety_checks=[]),
+                       dict(pending_safety_checks=[dict(id='p', message='other')])]:
+            cursor = ResponseStreamCursor()
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal(events, request=req, cursor=cursor,
+                                       retrieve_stored=lambda _: self.response(dict(call, **change)))
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (0, False))
+            final = dict(type='response.completed', response=self.response(call), sequence_number=3)
+            read_response_terminal([*events[1:], final], request=req, cursor=cursor)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (3, True))
+            changed = dict(events[1], item=dict(call, status='in_progress', actions=call['actions'][::-1]))
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_terminal([events[0], changed, events[2], final], request=req)
+
     def test_local_argv_is_frozen_before_lookup_and_replay(self):
         start = dict(self.local, status='in_progress', action=dict(type='exec', command=[], env={}))
         events = [dict(type='response.created', response=dict(id='resp'), sequence_number=0),
@@ -7288,7 +7367,10 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         for key in ('', 'bad id', 'bad\n', 'x'*129):
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'computer call ID'):
                 response_client_calls(view(call, dict(action, call_id=key)))
-        self.assertEqual(response_client_calls(view(call, dict(action, call_id='a'*128))), [call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(view(call, dict(action, call_id='a'*128)))
+        valid = dict(action, call_id='a'*128, actions=[dict(type='screenshot')])
+        self.assertEqual(response_client_calls(view(call, valid)), [call])
         for row in (dict(result, call_id=''), dict(result, type='custom_tool_call_output', call_id=''),
                     dict(approval, request_id='', approval_request_id='')):
             with self.assertRaises(ResponseStreamProtocolError):

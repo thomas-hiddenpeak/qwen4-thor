@@ -539,6 +539,19 @@ probabilities. The score comparison has its own 32 MiB working limit.
 If a receipt is rejected, request a fresh replay from the saved cursor
 with matching selectors.
 
+## Checking computer actions
+
+[The standalone readers](../../docs/evidence/serve-computer-actions-20261221/README.md) check an ordered
+`actions` array for `computer` and one `action` within the declared display
+for `computer_use_preview`. Preserve the original request and any
+`pending_safety_checks`. Compare only events actually observed on a suffix.
+Keep the initial tool positions and parameters separate from later
+`additional_tools` updates. Use a fresh item ID. A keyed read can fail
+before a response ID is confirmed. The action stays in the checked resource. The function selector cannot
+authorize an action or acknowledge a safety check. On mismatch stop at the
+last confirmed cursor and reconcile by ID. Server generation and screenshot
+continuation are still tracked in [#1166](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1166).
+
 ## Function and custom tool results
 
 Before dispatch, call `response_client_calls(resource, request=body)` in Python or

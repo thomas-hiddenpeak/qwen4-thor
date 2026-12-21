@@ -2784,6 +2784,89 @@ test('action permissions follow declaration order and allow a tool-only structur
   assert.deepEqual(readResponseResource(response(patch), { request }).output, [patch]);
 });
 
+test('computer action variant, selection and preview coordinates', () => {
+  const {response} = actions();
+  const click = {type:'click',x:9,y:4,button:'left'};
+  const modern = {type:'computer'};
+  const preview = {type:'computer_use_preview',display_width:10,display_height:5,environment:'browser'};
+  const call = {type:'computer_call',id:'cu',call_id:'act',pending_safety_checks:[],status:'completed'};
+  const batch = {...call,actions:[click,{type:'screenshot'}]}, single = {...call,action:click};
+  for (const [tool,item] of [[modern,batch],[preview,single]]) {
+    const request = {input:'lookup',tools:[tool],tool_choice:{type:tool.type}};
+    const resource = response(item);
+    assert.equal(readResponseResource(resource,{request}),resource);
+    assert.deepEqual(responseClientCalls(resource,{request}),[]);
+    for (const change of [{tool_choice:'none'},{tools:[]},{tools:[preview,modern]},
+      {tools:[tool === modern ? preview : modern]}]) {
+      assert.throws(() => readResponseResource(resource,{request:{...request,...change}}),ResponseStreamProtocolError);
+    }
+  }
+  for (const action of [{...click,x:10},{...click,y:5},{...click,x:false},{...click,x:-1},
+    {type:'drag',path:[{x:10,y:0}]},{type:'keypress',keys:[]},{type:'drag',path:[]},{type:'move',x:0.5,y:0}]) {
+    assert.throws(() => readResponseResource(response({...call,action}),{
+      request:{input:'lookup',tools:[preview]}}),ResponseStreamProtocolError);
+  }
+  for (const bad of [call,{...batch,actions:[]},{...batch,action:click},
+    {...batch,pending_safety_checks:[{id:'p'},{id:'p'}]}]) {
+    assert.throws(() => readResponseResource(response(bad),{
+      request:{input:'lookup',tools:[modern]}}),ResponseStreamProtocolError);
+  }
+  const failed = {...response(call),status:'failed',error:{code:'server_error',message:'busy'}};
+  assert.equal(readResponseResource(failed,{request:{input:'lookup',tools:[preview]}}),failed);
+});
+
+test('the computer echo binds the initial slot independently of a replacement', () => {
+  const {response} = actions();
+  const lookup = {type:'function',name:'lookup'};
+  const tool = {type:'computer_use_preview',display_width:10,display_height:5,environment:'browser'};
+  const tools = [lookup,tool];
+  const action = {type:'computer_call',id:'cu',call_id:'act',pending_safety_checks:[],
+    status:'completed',action:{type:'move',x:9,y:4}};
+  const call = {type:'function_call',id:'f',call_id:'next',name:'lookup',arguments:'{}'};
+  const request = {input:'lookup',tools};
+  const value = response(action,call);
+  assert.deepEqual(responseClientCalls(value,{request}),[call]);
+  for (const echo of [[lookup],[tool,lookup],[lookup,{type:'computer'}],
+    [lookup,{...tool,display_width:3}],[lookup,{...tool,environment:'linux'}]]) {
+    assert.throws(() => responseClientCalls({...value,tools:echo},{request}),ResponseStreamProtocolError);
+  }
+  value.tools = tools;
+  for (const id of ['cu','prior']) {
+    const original = {...request,input:[{type:'message',id,role:'user',content:'lookup'}]};
+    const run = () => responseClientCalls(value,{request:original});
+    if (id === 'cu') assert.throws(run,ResponseStreamProtocolError);
+    else assert.deepEqual(run(),[call]);
+  }
+  const later = {type:'additional_tools',tools:[{...tool,display_width:20}]};
+  const next = {request:{...request,input:[later]}};
+  action.action.x = 19;
+  assert.deepEqual(responseClientCalls(value,next),[call]);
+  assert.throws(() => responseClientCalls({...value,tools:[lookup,...later.tools]},next),ResponseStreamProtocolError);
+});
+
+test('computer events freeze the batch and checks before recovery', async () => {
+  const {response} = actions();
+  const call = {type:'computer_call',id:'cu',call_id:'act',status:'completed',
+    actions:[{type:'move',x:1,y:2},{type:'screenshot'}],pending_safety_checks:[{id:'p',message:'review'}]};
+  const request = {input:'lookup',tools:[{type:'computer'}]};
+  const start = {...call,status:'in_progress',actions:[],pending_safety_checks:[]};
+  const events = [{type:'response.created',response:{id:'resp'},sequence_number:0},
+    {type:'response.output_item.added',output_index:0,item:start,sequence_number:1},
+    {type:'response.output_item.done',output_index:0,item:call,sequence_number:2}];
+  for (const change of [{actions:[...call.actions].reverse()},{pending_safety_checks:[]},
+    {pending_safety_checks:[{id:'p',message:'other'}]}]) {
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal(events,{request,cursor,
+      retrieveStored:async () => response({...call,...change})}),ResponseStreamProtocolError);
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[0,false]);
+    const final = {type:'response.completed',response:response(call),sequence_number:3};
+    await readResponseTerminal([...events.slice(1),final],{request,cursor});
+    assert.deepEqual([cursor.sequence_number,cursor.terminal],[3,true]);
+    const changed = {...events[1],item:{...call,status:'in_progress',actions:[...call.actions].reverse()}};
+    await assert.rejects(readResponseTerminal([events[0],changed,events[2],final],{request}),ResponseStreamProtocolError);
+  }
+});
+
 test('local argv is frozen before lookup and a corrected replay keeps the cursor', async () => {
   const { local, request, response } = actions();
   const start = { ...local, status: 'in_progress', action: { type: 'exec', command: [], env: {} } };
@@ -4761,7 +4844,9 @@ test('output tags and client receipts are checked before delivery', () => {
   for (const call_id of ['', 'bad id', 'bad\n', 'x'.repeat(129)]) {
     assert.throws(() => responseClientCalls(view(call,{...action,call_id})), /computer call ID/);
   }
-  assert.deepEqual(responseClientCalls(view(call,{...action,call_id:'a'.repeat(128)})), [call]);
+  assert.throws(() => responseClientCalls(view(call,{...action,call_id:'a'.repeat(128)})),ResponseStreamProtocolError);
+  const valid = {...action,call_id:'a'.repeat(128),actions:[{type:'screenshot'}]};
+  assert.deepEqual(responseClientCalls(view(call,valid)), [call]);
   for (const row of [{...result,call_id:''}, {...result,type:'custom_tool_call_output',call_id:''},
     {...approval,request_id:'',approval_request_id:''}]) {
     assert.throws(() => responseStructuredText(view(row,...response.output), {request}), ResponseStreamProtocolError);

@@ -91,6 +91,12 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 当前源码对 `POST /v1/responses/{id}/cancel` 的[终态回包](evidence/serve-response-cancel-memory-20261217/README.md)检查可用内存。收到 `503 response_read_memory_exhausted` 和 `X-Should-Retry: false` 时，停止重发取消。余量恢复后使用原租户 `GET /v1/responses/{id}`。原任务可能已完成，也可能确实被取消。其他 503 仍可能早于取消信号。设备 rev792 尚未包含本项检查。
 
+### Responses 的计算机操作
+
+[独立读取器](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)能核对动作和同批待办。客户端不控制桌面。
+当前原生生成、注册和输入计数入口尚不能声明计算机工具，历史中的动作和截图也不能直接用于模型续答。
+[跟踪实现与实机验收](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1166)。
+
 ### Responses 的历史消息与引用
 
 [认领工具前核对历史归属](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)。首轮只有用户文本时，若回包夹带无法对应的客户端工具结果，

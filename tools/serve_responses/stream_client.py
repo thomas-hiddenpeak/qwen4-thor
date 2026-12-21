@@ -190,8 +190,8 @@ def _tool_pin(request, rid, history, proposals):
     return _tool_digest(values, rid)
 
 
-def _search_declarations(tools, rid):
-    # Native search bindings use the outer index. The public projection keeps
+def _indexed_declarations(tools, rid):
+    # Search and computer declarations keep their initial slot. The projection keeps
     # the original declaration, including omitted vs explicit null options.
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
         raise ResponseStreamProtocolError('Invalid search declaration list', rid)
@@ -215,9 +215,11 @@ def _search_declarations(tools, rid):
             raise ResponseStreamProtocolError('Invalid search declaration number', rid)
         if isinstance(value, (list, tuple)):
             return [supplied(v) for v in value]
-        fields = _supplied_fields(value, rid, 'search declaration')
+        fields = _supplied_fields(value, rid, 'indexed tool declaration')
         # SDK 2.8.1 can use FunctionTool for tool_search, leaving execution
         # only in model_extra. Never interpret an arbitrary schema this way.
+        if not isinstance(value, Mapping) and _field(value, 'type') in _COMPUTER_TOOLS:
+            fields = _output_view(value, rid)
         if not isinstance(value, Mapping) and fields.get('type') == 'tool_search':
             extra = getattr(value, 'model_extra', None)
             if isinstance(extra, Mapping) and 'execution' in extra:
@@ -226,7 +228,7 @@ def _search_declarations(tools, rid):
 
     try:
         return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
-                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES))
+                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES, *_COMPUTER_TOOLS))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
@@ -375,8 +377,8 @@ def _check_wire_searches(resource, rid, searches):
     if not isinstance(resource, dict):
         return
     if searches is not None and 'tools' in resource:
-        if _search_declarations(resource['tools'], rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+        if _indexed_declarations(resource['tools'], rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
     if isinstance(resource.get('output'), list):
         for item in resource['output']:
             _check_search_attributes(item, rid)
@@ -435,7 +437,7 @@ def _tool_policy(request, rid, cursor, history, proposals, stored):
     if isinstance(request.get('tools'), (list, tuple)):
         client_tools = []
         _tool_rows(request['tools'], rid, client_tools=client_tools)
-        searches = _search_declarations(request['tools'], rid)
+        searches = _indexed_declarations(request['tools'], rid)
     return dict(settings, pin=pin, client_tools=client_tools, searches=searches)
 
 
@@ -511,8 +513,8 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
         returned = []
         tools = _field(resource, 'tools')
         _tool_rows(tools, rid, client_tools=returned, echo=True)
-        if _search_declarations(tools, rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+        if _indexed_declarations(tools, rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
@@ -776,13 +778,15 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     results.add(key)
             if check_items and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
-                if kind == 'computer_call' and not _client_key(kind, call):
+                if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
                     # An MCP proposal's ID is also its item ID. Even an
                     # unresolved input reference exposes that identifier.
+                    if kind == 'computer_call' and _field(item, 'id') in prior_ids:
+                        raise ResponseStreamProtocolError('Computer item ID already in history', response_id)
                     if call in owners or kind == 'mcp_approval_request' and call in prior_ids:
                         raise ResponseStreamProtocolError('Client call ID already in history', response_id)
                     if kind == 'local_shell_call':
@@ -2169,8 +2173,9 @@ def _call_item(item, response_id):
 
 _SEARCH_TYPES = ('tool_search_call', 'tool_search_output')
 _PROGRAM_TYPES = ('program', 'program_output')
-_ACTION_TYPES = ('apply_patch_call', 'local_shell_call')
-_DIRECT_TOOLS = ('function', 'custom', 'apply_patch', 'local_shell')
+_COMPUTER_TOOLS = ('computer', 'computer_use_preview')
+_ACTION_TYPES = ('apply_patch_call', 'local_shell_call', 'computer_call')
+_DIRECT_TOOLS = ('function', 'custom', 'apply_patch', 'local_shell') + _COMPUTER_TOOLS
 _HOSTED_SEARCH = ('file_search_call', 'web_search_call')
 _WEB_SEARCH_TYPES = ('web_search', 'web_search_2025_08_26',
                      'web_search_preview', 'web_search_preview_2025_03_11')
@@ -2180,7 +2185,7 @@ _HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_list_tools', 'mcp_approval_request',
                                    'multi_agent_call', 'multi_agent_call_output')
 _SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
-_HISTORY_CALLS = _CALL_TYPES + _ACTION_TYPES + ('computer_call',)
+_HISTORY_CALLS = _CALL_TYPES + _ACTION_TYPES
 _HISTORY_RESULTS = tuple(kind + '_output' for kind in _HISTORY_CALLS)
 _CLIENT_RESULTS = _HISTORY_RESULTS + ('mcp_approval_response',)
 
@@ -3165,6 +3170,58 @@ def _supplied_fields(value, rid, label='client action'):
     return {name: _field(value, name) for name in names}
 
 
+def _computer_declaration(tool, rid):
+    fields = _supplied_fields(tool, rid)
+    if fields == {'type': 'computer'}:
+        return 'computer', None, None
+    width, height = fields.get('display_width'), fields.get('display_height')
+    if (fields.get('type') != 'computer_use_preview'
+            or set(fields) != {'type', 'environment', 'display_width', 'display_height'}
+            or fields.get('environment') not in ('windows', 'mac', 'linux', 'ubuntu', 'browser')
+            or not all(_pixel(v) and v > 0 for v in (width, height))):
+        raise ResponseStreamProtocolError('Invalid computer tool declaration', rid)
+    return 'computer_use_preview', width, height
+
+
+def _pixel(value):
+    return type(value) in (float, int) and -(2**53) < value < 2**53 and int(value) == value
+
+
+def _computer_snapshot(item, rid, catalog):
+    # Freeze the ordered actions and checks. The SDK may reuse the same
+    # object for a later event. A screenshot is a separate client result.
+    view = _output_view(item, rid)
+    if (not _conversation_shape(view, _OUTPUT_SHAPES['computer_call'])
+            or not _application_id(view['id']) or not _application_id(view['call_id'])
+            or ('action' in view and 'actions' in view)):
+        raise ResponseStreamProtocolError('Invalid computer call', rid)
+    family = 'computer_use_preview' if 'action' in view else 'computer' if 'actions' in view else None
+    actions = [view['action']] if 'action' in view else view.get('actions', [])
+    checks = view['pending_safety_checks']
+    if ((view['status'] == 'completed' and not actions)
+            or any(not _short_text(t['id'], 1024) for t in checks)
+            or len({t['id'] for t in checks}) != len(checks)):
+        raise ResponseStreamProtocolError('Invalid computer actions or safety checks', rid)
+    declared = catalog.computer if catalog else None
+    if family and declared and family != declared[0]:
+        raise ResponseStreamProtocolError('Computer call differs from declaration', rid)
+    width, height = declared[1:] if declared else (None, None)
+    for action in actions:
+        if (('path' in action and not action['path'])
+                or (action['type'] == 'keypress' and not action['keys'])
+                or any(not key for key in action.get('keys') or ())
+                or any(not _pixel(action[k]) for k in ('scroll_x', 'scroll_y') if k in action)):
+            raise ResponseStreamProtocolError('Invalid computer action', rid)
+        for point in action.get('path', [action] if 'x' in action else []):
+            x, y = point['x'], point['y']
+            if (not _pixel(x) or not _pixel(y) or x < 0 or y < 0
+                    or (width is not None and (x >= width or y >= height))):
+                raise ResponseStreamProtocolError('Invalid computer coordinates', rid)
+    payload = (family, _tool_digest(_schema_numbers(actions, rid), rid).hex() if actions else None,
+               _tool_digest(checks, rid).hex() if checks else None)
+    return 'computer_call', view['id'], None, view['call_id'], view['status'], payload
+
+
 def _action_snapshot(item, kind, rid):
     """Freeze the proposed operation without applying it or retaining mutable SDK objects."""
     identifier, call, status = (_field(item, key) for key in ('id', 'call_id', 'status'))
@@ -3806,6 +3863,8 @@ def _file_receipt(item, rid, catalog, visible):
 def _snapshot_item(item, response_id, catalog=None, projection=None):
     kind, identifier, execution, call, status = (
         _field(item, key) for key in ('type', 'id', 'execution', 'call_id', 'status'))
+    if kind == 'computer_call':
+        return _computer_snapshot(item, response_id, catalog)
     if kind in _ACTION_TYPES:
         return _action_snapshot(item, kind, response_id)
     if kind in _HOSTED_TYPES:
@@ -4316,6 +4375,7 @@ class _Catalog:
             _field(item, 'type') in ('web_search_call', 'item_reference') for item in inputs)
         self.containers = {}
         self.actions = {}
+        self.computer = None
         self.mcp = {}
         self.history_mcp = {}
         self.mcp_choices = None
@@ -4463,6 +4523,12 @@ class _Catalog:
                 owner = _field(env, 'container_id') if _field(env, 'type') == 'container_reference' else None
                 self.shell_env = local, owner
                 self.containers['shell_call'] = owner
+            if kind in _COMPUTER_TOOLS:
+                if 'computer' in declared or (self.computer and self.computer[0] != kind):
+                    raise ResponseStreamProtocolError('Duplicate computer tool', rid)
+                declared.add('computer')
+                self.computer = _computer_declaration(tool, rid)
+                self.actions[kind] = ('direct',)
             if kind in ('apply_patch', 'local_shell', 'shell', 'code_interpreter'):
                 owners = _field(tool, 'allowed_callers')
                 if owners is None:
@@ -4567,14 +4633,16 @@ class _Catalog:
             if (required or fresh) and required != (kind == 'mcp_approval_request'):
                 raise ResponseStreamProtocolError('MCP approval mode conflicts with request', rid)
 
-    def permits_action(self, kind, parent):
+    def permits_action(self, kind, parent, computer=None):
         # require_parent already checked that this invocation is still open.
         if parent is not None and parent in self.prior_programs:
             return True
-        family = kind.removesuffix('_call')
+        family = computer or kind.removesuffix('_call')
         if parent is None and self.action_choices is not None and family not in self.action_choices:
             return False
         owners = self.actions.get(family)
+        if computer and self.client_catalog_complete and not owners:
+            return False
         if owners is None:
             return not self.closed
         return ('programmatic' if parent is not None else 'direct') in owners
@@ -5337,6 +5405,12 @@ class _Calls:
                     start = snapshot
                     if kind == 'mcp_list_tools':
                         start = snapshot[:5] + ((snapshot[5][0], (None, ())),)
+                    elif kind == 'computer_call' and row.get('start', (None,))[0] == kind:
+                        # The opening event can precede the action batch
+                        # or pending checks. Never replace a published value.
+                        opened = row['start'][5]
+                        start = snapshot[:4] + ('in_progress', tuple(
+                            value if seen is not None else None for seen, value in zip(opened, snapshot[5])))
                     elif kind == 'local_shell_call':
                         start = snapshot[:4] + ('in_progress', ((), (), None, None, None))
                     elif kind == 'apply_patch_call' and snapshot[2] is None:
@@ -5374,7 +5448,8 @@ class _Calls:
                         require_parent(parent)
                     else:
                         direct += 1
-                    if (snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent)
+                    computer = snapshot[5][0] if kind == 'computer_call' else None
+                    if (snapshot[4] != 'completed' or not self.catalog.permits_action(kind, parent, computer)
                             or (self.single and direct > 1)):
                         raise ResponseStreamProtocolError('Client action conflicts with request', response_id)
                 elif kind == 'shell_call':
@@ -5963,7 +6038,7 @@ def _awaits_client(item):
         return not _managed_prefix(item) and status in (None, 'completed')
     if status != 'completed':
         return False
-    return (kind in _ACTION_TYPES or kind == 'computer_call'
+    return (kind in _ACTION_TYPES
             or (kind == 'tool_search_call' and _field(item, 'execution') == 'client')
             or (kind == 'shell_call' and _field(_field(item, 'environment'), 'type') == 'local'))
 
@@ -7376,7 +7451,7 @@ def _requested_searches(original, rid):
     # The project lookup transport also uses these guards for endpoint
     # preflight and function-only queries without a search request.
     tools = _field(original, 'tools')
-    return _search_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
+    return _indexed_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
 
 
 def _explicit_response_headers(client):

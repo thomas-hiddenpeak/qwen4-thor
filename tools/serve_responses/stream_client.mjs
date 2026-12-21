@@ -137,9 +137,10 @@ function toolPin(request, id, history, proposals) {
   return toolDigest(values, id);
 }
 
-function searchDeclarations(tools, id) {
+function indexedDeclarations(tools, id) {
   // Native bindings use the outer index and echo the original declaration.
-  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) || webSearchTypes.includes(tool?.type)
+  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) ||
+    webSearchTypes.includes(tool?.type) || computerTools.includes(tool?.type)
     ? [[i, toolDigest(tool, id)]] : []);
 }
 
@@ -191,7 +192,7 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
-  const searches = clientTools ? searchDeclarations(request.tools, id) : [];
+  const searches = clientTools ? indexedDeclarations(request.tools, id) : [];
   return { ...settings, pin, clientTools, searches };
 }
 
@@ -270,8 +271,8 @@ function checkToolPolicy(resource, id, policy) {
   if (clientTools && (Object.hasOwn(resource, 'tools') || (native && (clientTools.length || searches.length)))) {
     const returned = [];
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
-    if (!isDeepStrictEqual(searchDeclarations(resource.tools, id), searches)) {
-      throw new ResponseStreamProtocolError('Response search declaration differs from request', id);
+    if (!isDeepStrictEqual(indexedDeclarations(resource.tools, id), searches)) {
+      throw new ResponseStreamProtocolError('Response search declaration or computer tool differs from request', id);
     }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
@@ -490,11 +491,14 @@ function checkContext(resource, id, context, snapshot = false, history) {
       }
       if (checkItems && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
-        if (item.type === 'computer_call' && !clientKey(item.type, key)) {
+        if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
         }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
         // An MCP approval ID is also the item ID, even for an unresolved reference.
+        if (item.type === 'computer_call' && history?.priorIds.has(item.id)) {
+          throw new ResponseStreamProtocolError('Computer item ID already in history',id);
+        }
         if (history?.owners.has(key) || (item.type === 'mcp_approval_request' && history?.priorIds.has(key))) {
           throw new ResponseStreamProtocolError('Client call ID already in history', id);
         }
@@ -1805,8 +1809,9 @@ function callItem(item, id) {
 
 const searchTypes = ['tool_search_call', 'tool_search_output'];
 const programTypes = ['program', 'program_output'];
-const actionTypes = ['apply_patch_call', 'local_shell_call'];
-const directTools = ['function', 'custom', 'apply_patch', 'local_shell'];
+const computerTools = ['computer', 'computer_use_preview'];
+const actionTypes = ['apply_patch_call', 'local_shell_call', 'computer_call'];
+const directTools = ['function', 'custom', 'apply_patch', 'local_shell', ...computerTools];
 const hostedSearch = ['file_search_call', 'web_search_call'];
 const webSearchTypes = ['web_search', 'web_search_2025_08_26',
   'web_search_preview', 'web_search_preview_2025_03_11'];
@@ -1816,7 +1821,7 @@ const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
   'multi_agent_call', 'multi_agent_call_output'];
 const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actionTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
-const historyCalls = [...callTypes, ...actionTypes, 'computer_call'];
+const historyCalls = [...callTypes, ...actionTypes];
 const historyResults = historyCalls.map(type => type+'_output');
 const clientResults = [...historyResults, 'mcp_approval_response'];
 
@@ -2682,6 +2687,51 @@ function toolRows(tools, id, { discovered, schemas, deferredRows, clientTools, e
 }
 
 // Snapshot client proposals without retaining mutable SDK objects or executing actions.
+function computerDeclaration(tool, id) {
+  if (tool.type === 'computer' && keys(tool,['type'])) return {type:tool.type};
+  const {display_width:width,display_height:height} = tool;
+  if (tool.type !== 'computer_use_preview' || !keys(tool,['type','environment','display_width','display_height']) ||
+      !['windows','mac','linux','ubuntu','browser'].includes(tool.environment) ||
+      ![width,height].every(v => Number.isSafeInteger(v) && v > 0)) {
+    throw new ResponseStreamProtocolError('Invalid computer tool declaration',id);
+  }
+  return {type:tool.type,width,height};
+}
+
+function computerSnapshot(item, id, catalog) {
+  // Keep the ordered batch and pending checks independent of SDK mutations.
+  if (!conversationShape(item,outputShapes.computer_call) || !applicationId(item.id) ||
+      !applicationId(item.call_id) || (Object.hasOwn(item,'action') && Object.hasOwn(item,'actions'))) {
+    throw new ResponseStreamProtocolError('Invalid computer call',id);
+  }
+  const family = item.action ? 'computer_use_preview' : item.actions ? 'computer' : null;
+  const actions = item.action ? [item.action] : item.actions ?? [];
+  const checks = item.pending_safety_checks;
+  if ((item.status === 'completed' && !actions.length) || checks.some(check => !shortText(check.id,1024)) ||
+      new Set(checks.map(check => check.id)).size !== checks.length) {
+    throw new ResponseStreamProtocolError('Invalid computer actions or safety checks',id);
+  }
+  const declared = catalog?.computer;
+  if (family && declared && family !== declared.type) {
+    throw new ResponseStreamProtocolError('Computer call differs from declaration',id);
+  }
+  for (const action of actions) {
+    if ((action.path && !action.path.length) || (action.type === 'keypress' && !action.keys.length) ||
+        action.keys?.some(key => !key) || ['scroll_x','scroll_y'].some(k =>
+          Object.hasOwn(action,k) && !Number.isSafeInteger(action[k]))) {
+      throw new ResponseStreamProtocolError('Invalid computer action',id);
+    }
+    for (const {x,y} of action.path ?? (Object.hasOwn(action,'x') ? [action] : [])) {
+      if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || x < 0 || y < 0 ||
+          (declared?.width != null && (x >= declared.width || y >= declared.height))) {
+        throw new ResponseStreamProtocolError('Invalid computer coordinates',id);
+      }
+    }
+  }
+  const payload = [family,actions.length ? toolDigest(actions,id) : null,checks.length ? toolDigest(checks,id) : null];
+  return {type:item.type,id:item.id,parent:null,call:item.call_id,status:item.status,payload};
+}
+
 function actionSnapshot(item, id) {
   const { type, call_id: call, status, caller } = item;
   if (!shortText(item.id, 1024) || !shortText(call, 256) ||
@@ -3179,6 +3229,7 @@ function fileReceipt(item, id, catalog, visible) {
 function snapshotItem(item, id, catalog, projection) {
   const { type, execution, status } = item;
   const call = item.call_id ?? null;
+  if (type === 'computer_call') return computerSnapshot(item,id,catalog);
   if (actionTypes.includes(type)) return actionSnapshot(item, id);
   if (hostedTypes.includes(type)) {
     if (!shortText(item.id, 1024) || (!hostedRunning.includes(type) && status != null)) {
@@ -3621,6 +3672,7 @@ class Catalog {
       item => ['web_search_call', 'item_reference'].includes(item?.type));
     this.containers = new Map();
     this.actions = new Map();
+    this.computer = null;
     this.mcp = new Map();
     this.historyMcp = new Map();
     this.mcpChoices = null;
@@ -3746,6 +3798,14 @@ class Catalog {
         this.shellEnv = { local: tool.environment?.type === 'local', container };
         this.containers.set('shell_call', container);
       }
+      if (computerTools.includes(tool?.type)) {
+        if (declared.has('computer') || (this.computer && this.computer.type !== tool.type)) {
+          throw new ResponseStreamProtocolError('Duplicate computer tool',id);
+        }
+        declared.add('computer');
+        this.computer = computerDeclaration(tool,id);
+        this.actions.set(tool.type,['direct']);
+      }
       if (['apply_patch', 'local_shell', 'shell', 'code_interpreter'].includes(tool?.type)) {
         const owners = tool.allowed_callers ?? ['direct'];
         if (declared.has(tool.type) || !Array.isArray(owners) || !owners.length || owners.length > 2 ||
@@ -3855,12 +3915,13 @@ class Catalog {
       }
     }
   }
-  permitsAction(type, parent) {
+  permitsAction(type, parent, computer) {
     // requireParent already checked that this invocation is still open.
     if (parent != null && this.priorPrograms.has(parent)) return true;
-    const family = type.slice(0, -'_call'.length);
+    const family = computer ?? type.slice(0, -'_call'.length);
     if (parent == null && this.actionChoices && !this.actionChoices.includes(family)) return false;
     const owners = this.actions.get(family);
+    if (computer && this.clientCatalogComplete && !owners) return false;
     if (!owners) return !this.closed;
     return owners.includes(parent == null ? 'direct' : 'programmatic');
   }
@@ -4616,6 +4677,10 @@ class Calls {
           let start = snapshot;
           if (item.type === 'mcp_list_tools') {
             start = { ...snapshot, payload: [snapshot.payload[0], [null, []]] };
+          } else if (item.type === 'computer_call' && row.start?.type === item.type) {
+            // Opening events can omit the batch or checks, but cannot revise them.
+            start = {...snapshot,status:'in_progress',payload:snapshot.payload.map(
+              (value,i) => row.start.payload[i] == null ? null : value)};
           } else if (item.type === 'local_shell_call') {
             start = { ...snapshot, status: 'in_progress', payload: [[], {}, null, null, null] };
           } else if (item.type === 'apply_patch_call' && snapshot.parent == null) {
@@ -4650,7 +4715,8 @@ class Calls {
         if (actionTypes.includes(item.type)) {
           if (snapshot.parent != null) requireParent(snapshot.parent);
           else direct++;
-          if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent) ||
+          const computer = item.type === 'computer_call' ? snapshot.payload[0] : null;
+          if (snapshot.status !== 'completed' || !this.catalog.permitsAction(item.type, snapshot.parent, computer) ||
               (this.single && direct > 1)) {
             throw new ResponseStreamProtocolError('Client action conflicts with request', id);
           }
@@ -5095,7 +5161,7 @@ function awaitsClient(item) {
   if (kind === 'mcp_approval_request') return status == null;
   if (callTypes.includes(kind)) return !managedPrefix(item) && (status == null || status === 'completed');
   if (status !== 'completed') return false;
-  return actionTypes.includes(kind) || kind === 'computer_call' ||
+  return actionTypes.includes(kind) ||
     (kind === 'tool_search_call' && item.execution === 'client') ||
     (kind === 'shell_call' && item.environment?.type === 'local');
 }
