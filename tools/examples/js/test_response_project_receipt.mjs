@@ -474,6 +474,9 @@ test('In-band errors cannot supply a local lookup code or error text', async t =
   await assert.rejects(chat.job().start(chat.settings), hasCode('lookup_remote'));
   assert.equal(chat.log.length, 1);
   assert.ok(!existsSync(join(chat.directory, 'claim')));
+  assert.equal((await chat.job().resume(chat.settings)).publication_revision, 792);
+  assert.deepEqual(chat.log.map(([name]) => name), ['tool-first', 'tool-lookup', 'answer-first']);
+  assert.equal(chat.log[0][1], chat.log[1][1]);
   for (const beta of [false, true]) {
     const f = setup(t, { beta });
     const event = { type: 'error', sequence_number: 0, ...error };

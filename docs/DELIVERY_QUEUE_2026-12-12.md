@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| Chat 与 Responses 的终态接续对照 | A01、A07、A12、Q01。以[项目资料查询](evidence/serve-project-terminal-loss-20261221/README.md)为对照，核对 Chat 工具首轮与终轮、拒答和末帧后断线是否保留已有约束。只收可复现差异。回退保留原操作目录 | L1，现有回包约 30 至 45 分钟。若需改持久化单列 L2 |
+| Chat 首轮拒答和完整回复查回 | A01、A07、A12、Q01。接续[首轮流错误](evidence/serve-chat-lookup-errors-20261221/README.md)，检查直接传入已收字节和项目目录接手对拒答、工具、用量与结束后异常的处理。核对末轮结果约束。只收可复现差异。回退保留原操作目录和原键 | L1，现有回包约 30 至 45 分钟。涉及持久状态单列 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -123,6 +123,7 @@
 **已存 Chat**　[整轮恢复](evidence/serve-chat-stored-turn-wire-20261221/README.md)先核对原始字段，再生成续答消息。输入全失时须提供可信历史标识。回退到 `dd86db4fe974` 后先人工核对原件与工具账本。
 
 **两轮项目查询**　用[本轮 Chat 示例](evidence/serve-chat-answer-proof-20261220/README.md)配合 rev794 和同版源码客户端。
+[Chat 首轮的服务错误](evidence/serve-chat-lookup-errors-20261221/README.md)允许显式按原键只查，保留有效片段。退回 `d24fa3133` 可能在本地重复报错，需人工按原键对账。
 [Responses 首轮](evidence/serve-project-first-turn-results-20261221/README.md)认领前核对所有输出。退回 `a3f42f95c` 时先排除其他工具结果和代理消息。
 Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/README.md)按原目录重开。[终态后断开](evidence/serve-project-terminal-loss-20261221/README.md)仍保留已核对的回答约束。旧版在途操作先对照原始响应。
 退回 `5472bae3e` 时另行核对嵌套诊断，保留原键及已确认的回答 ID。

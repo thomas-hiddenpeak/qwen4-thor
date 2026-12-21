@@ -323,6 +323,8 @@ def answer_request(directory, *, scope, resource):
 
 _RESPONSES_FORMAT = "responses-release-v4"
 _CHAT_FORMAT = "chat-release-v4"
+# Both stored creations in this example request server-generated IDs.
+_CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
 _RESPONSES_HISTORY = ("responses-release-v3", _RESPONSES_FORMAT)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
@@ -921,14 +923,53 @@ class _ChatEvents(_EventLog):
         super().__init__(root / "received", intent, pin_tail=intent.get("version") == _CHAT_FORMAT)
         self.pending = bytearray()
         self.previous = None
+        self.replacement = None
 
-    def read(self):
-        return b"".join(self.frames()) or None
+    @staticmethod
+    def _payload(frame):
+        lines = frame.removeprefix(b"\xef\xbb\xbf").splitlines()
+        if any(line and not line.startswith(b"data:") for line in lines):
+            raise chat_client.ProtocolError("invalid Chat event record")
+        return b"\n".join(line[5:].removeprefix(b" ") for line in lines if line)
 
-    def continue_from(self, raw, body):
+    @classmethod
+    def _diagnostic(cls, frame):
+        payload = cls._payload(frame)
+        if payload == b"[DONE]":
+            return False
+        value = chat_client.load_json(payload)
+        if not isinstance(value, dict) or "error" not in value:
+            return False
+        error = value["error"]
+        if (set(value) != {"error"} or not responses._stream_diagnostic(error)
+                or error.keys() - {"type", "message", "code", "param"}
+                or (error.get("type") is not None and not isinstance(error["type"], str))):
+            raise chat_client.ProtocolError("invalid Chat stream diagnostic")
+        return True
+
+    def prepare(self, body, *, start):
+        frames = list(self.frames())
+        if not frames:
+            return None
+        if start:
+            raise UnresolvedRead("another process already received this Chat")
+        # The line sink runs before dispatch. A native in-band error stops
+        # dispatch, so only a terminal diagnostic can be outside the prefix.
+        # Verify its original record too, including on pre-existing receipts.
+        if self._diagnostic(frames[-1]):
+            if len(frames) > 1 and (self._payload(frames[-2]) == b"[DONE]"
+                                    or frames[-1].startswith(b"\xef\xbb\xbf")):
+                raise chat_client.ProtocolError("unexpected Chat stream diagnostic")
+            frames.pop()
+        raw = b"".join(frames) or None
         self.previous = chat_client._received_stream(raw, body, None)
+        # Even an error-only file has a physical chain. Replace it atomically
+        # on the first valid replay chunk, never append with the initial digest.
         self.replacement = bytearray(self.head)
         self.replay = chat_client._Stream()
+        self.replay_done = False
+        self.model = body["model"]
+        return raw
 
     @staticmethod
     def _partial(state):
@@ -942,25 +983,34 @@ class _ChatEvents(_EventLog):
     def _extend(self, record):
         # The native replay can change chunk boundaries. A shorter, equal or
         # conflicting replay must never erase any of the previous evidence.
+        if self.replay_done:
+            raise chat_client.ProtocolError("SSE event after DONE")
         self.replacement.extend(record)
-        lines = bytes(self.pending).removeprefix(b"\xef\xbb\xbf").splitlines()
-        payload = b"\n".join(line[5:].removeprefix(b" ") for line in lines)
+        payload = self._payload(bytes(self.pending))
         if payload == b"[DONE]":
+            self.replay_done = True
             return
         self.replay.feed(chat_client._wire_event(payload))
         if set(self.replay.choices) != {0}:
             raise chat_client.ProtocolError("expected one release lookup choice")
+        if self.previous is None:
+            # A diagnostic by itself pinned no generation. Check the identity
+            # before letting this first replay chunk bind future lookups.
+            identifier, model, _ = self.replay.identity
+            if model != self.model or not _CHAT_GENERATED_ID.fullmatch(identifier):
+                raise chat_client.ProtocolError("invalid Chat replay identity")
         try:
             chat_client._check_received_stream(self.previous, self._partial(self.replay))
         except chat_client.ProtocolError:
             # May still be catching up. The terminal is checked independently
             # against the original prefix before it can authorize a read.
             return
-        try:
-            chat_client._check_received_stream(self.replay, self._partial(self.previous))
-            return
-        except chat_client.ProtocolError:
-            pass
+        if self.previous is not None:
+            try:
+                chat_client._check_received_stream(self.replay, self._partial(self.previous))
+                return
+            except chat_client.ProtocolError:
+                pass
         pending = self.path.with_name("received.next")
         if os.path.lexists(pending):
             # A crash before rename leaves the previous file authoritative.
@@ -972,6 +1022,7 @@ class _ChatEvents(_EventLog):
         os.replace(pending, self.path)
         store.sync(self.path.parent)
         self.previous = None
+        self.replacement = None
 
     def __call__(self, line):
         # ChatClient calls the sink once per line, before dispatch. A heartbeat
@@ -986,7 +1037,7 @@ class _ChatEvents(_EventLog):
         self.pending.clear()
 
     def _commit(self, record):
-        if self.previous is None:
+        if self.replacement is None:
             self._append(record)
         else:
             self._extend(record)
@@ -995,8 +1046,7 @@ class _ChatEvents(_EventLog):
 class _ChatAnswerHistory(_AnswerHistory):
     """One complete Chat answer, including an answer that failed the task."""
 
-    # Both stored creations in this example request server-generated IDs.
-    identifier = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
+    identifier = _CHAT_GENERATED_ID
 
     def __init__(self, root, saved):
         super().__init__(root, ["chat", saved])
@@ -1273,12 +1323,8 @@ class ChatReleaseLookup:
                 options = {}
                 if version != "chat-release-v1":
                     events = _ChatEvents(root, intent)
-                    received = events.read()
                     options["sink"] = events
-                    if received is not None:
-                        if start:
-                            raise UnresolvedRead("another process already received this Chat")
-                        events.continue_from(received, intent["call"]["body"])
+                    if received := events.prepare(intent["call"]["body"], start=start):
                         options["received_sse"] = received
                 turn = self._request(intent, create=start, capabilities=capabilities, **intent["call"], **options)
                 binding = self._claim(intent, turn)

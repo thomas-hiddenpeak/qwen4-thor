@@ -1,0 +1,52 @@
+{
+  "level": 2,
+  "scope": "Thor host operation history across in-band Chat tool stream errors and Python/Node SDK handoffs. Actual read of the published record with recorded replies and in-memory transports. No model launch.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "6fa997526478f328850e126bda9e171c176f7c86f77c5610d378dd2135151d4c",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "9e919bb1570c3936d5f0ad47ad6fd4d25c16d1e6fd0842237029d6e7b032d983",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "d23846dabea1a25713ad18c0c83ca12041ffd6eb6a1fedaf121423089056ac11",
+    "docs/STATUS.md": "b86228c1805be9443823d663e53f0e289a4d9d20a520b45077af2731403c1455",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-chat-project-async-20261220/observation.json.gz": "55cfb683adb654abe125443f2cab95f87406835580b2f145e68239d498115807",
+    "docs/evidence/serve-combined-delivery-20261217/issued.json": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "docs/log/2026-12-21.md": "e11f34b674d644cef16ba76df92da108f60684ec33b19d75f59f2bcc611af9ed",
+    "docs/serve-master-goals-v2.json": "3e764d05f761f14f3e4052327dccf2f8661c7d87afb438509826935ab4b8d796",
+    "src/server/chat_generation.cpp": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
+    "src/server/http_response.cpp": "4127d6c7a819cb4778cf344bc475441759b519ce95f35bbed49d9416a1151d42",
+    "tools/examples/chat_client.py": "6d76ee5e2b874b975ce6e0cce170f116644a495d613402ba9a44bde43e37344c",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "39d002fa3e14965b7d5c92e58a11ff763b5c241989e8511bc085c9dc64946e9d",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "cb0cd86d4ef067e8c61d318cd9c5e9953633e9ed13a6786d0ed69d9d32ea5054",
+    "tools/examples/test_response_project_receipt.py": "363aca8c04b2044131fdb9b225eb14a894c6cfee950c6c60a32590d50323ded7",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "109dde2d79502d517b615e1ad9486b19a9287f90228b58b222c1e5f517df0348",
+    "tools/serve_responses/stream_client.py": "7d30271d463c25d8434c53cc48e20888c624b2127702868d1c51c83e83ba4ab2"
+  },
+  "artifacts": {
+    "docs/evidence/serve-chat-lookup-errors-20261221/README.md": "f7b29c28bab672196838b30eaab3352ce8c4184fe09210705c90e583f74ab55b",
+    "docs/evidence/serve-chat-lookup-errors-20261221/after.json.gz": "0c537df1c4f66f454111a78790f28adfaad6d8f4a8e1ddc35b262df740ee4ab3",
+    "docs/evidence/serve-chat-lookup-errors-20261221/before.json.gz": "d44cb63485d919660aeb0a76fdbe40f4e9d1856e5253ec0140a8b7c8aec8981c",
+    "docs/evidence/serve-chat-lookup-errors-20261221/device.json": "af2e7162b9ca524edaee0030227316df12b9aeb8e7e88cbfc53bd8e498c7e360",
+    "docs/evidence/serve-chat-lookup-errors-20261221/isolated.json": "f0df450ddc41b691b45845e6d10c3a010e1cec1b0350aafd585b809998220782",
+    "docs/evidence/serve-chat-lookup-errors-20261221/isolated.py": "06c17668bbab80a844a7ebdf8bfc5b0725502cb99577fcfd103a34fc40132f0e",
+    "docs/evidence/serve-chat-lookup-errors-20261221/matrix.py": "d52f2aa3885dc093af59b5ecc19fd7628d31d03fb051b212ede67434390e4a20",
+    "docs/evidence/serve-chat-lookup-errors-20261221/peer.mjs": "e33b933e24ad9feaea3cec802836d525141c1488f6ce0816f9b09cb5222bd67b",
+    "docs/evidence/serve-chat-lookup-errors-20261221/recheck.json.gz": "97746acc68a5f6e218a982a9791fff24d5f6aad7741f1d6b1651dcd17158b04d",
+    "docs/evidence/serve-chat-lookup-errors-20261221/recheck.py": "449bee1135e7055a1e816f623975f403eb66a2652af6653a2eafea58f9c7587e",
+    "docs/evidence/serve-chat-lookup-errors-20261221/review-after.json.gz": "d0eac605d84b8fbb0f10d4b826c6982f8eca4f75b90a3c272f6a5f5f6e50a45a",
+    "docs/evidence/serve-chat-lookup-errors-20261221/review-before.json.gz": "a5b0908180aaf1ccf0c8f07235b8dff1946eae6427023a53a6658b3182c12631",
+    "docs/evidence/serve-chat-lookup-errors-20261221/review.py": "e77be013dbf515c6e7b457455ffe0033d2c1ebb85a7d44635250a1b8c413edfd",
+    "docs/evidence/serve-chat-lookup-errors-20261221/verify.py": "b79178587579ff3f70ebc7ee51dbf923d14bdb466b710cc6727ec10ab9fbe930"
+  },
+  "verify": "docs/evidence/serve-chat-lookup-errors-20261221/verify.py",
+  "device": {
+    "kind": "thor-host",
+    "record": "docs/evidence/serve-chat-lookup-errors-20261221/device.json"
+  }
+}

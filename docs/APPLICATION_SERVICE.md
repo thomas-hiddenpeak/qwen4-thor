@@ -1016,6 +1016,11 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 直接收到的 SDK 错误仍可能含敏感内容。请勿把原响应或私有目录写入公开日志。
 [六版 SDK 核对](evidence/serve-project-error-codes-20261220/README.md)列出适用入口和回退条件。
 
+**Chat 首轮工具流报错时**，保留原私有目录和首次 `lookup_remote`，确认需要接手后再调用
+`resume` 或 `resume_async`。[示例按原键只查](evidence/serve-chat-lookup-errors-20261221/README.md)，
+即使只有一条服务诊断也可以核对。已经收到的调用 ID、参数、结束原因和用量仍须一致。
+接手遇到混合事件、无效诊断或结束后的额外数据时，请保留现场。只有核对通过并完成认领才能读取资料。
+
 **第二轮回答流中断时**，先保留原目录、身份和选项，再调用同一查询的 `resume` 或 `resume_async`。
 普通和 beta Responses 均把通过校验的旧式嵌套错误和带类型的错误归为 `lookup_remote`。
 诊断损坏、两种格式混用或结束标记之后还有事件，归为 `lookup_invalid`。
