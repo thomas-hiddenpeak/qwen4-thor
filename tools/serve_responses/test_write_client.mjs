@@ -454,7 +454,9 @@ test('history checks exact positions, byte values and logprob sign only on typed
     ['2.0','9.7e1','-0.1',true], ['3','97','0',false],
     ['1.00000000000000000001','97','0',false],
     ['0','97.00000000000000000001','0',false],
-    ['1','97','1e-400',false], ['1','97','-1e-400',true],
+    ['1','97','1e-400',false], ['1','97','-1e-400',false],
+    ['1','97','-5e-324',true], ['1','97','-0.0',true],
+    ['1','97','-1e309',false], ['1','97','-'+'9'.repeat(400),false],
   ]) {
     raw = JSON.stringify(item).replace('"pos"',pos).replace('"octet"',octet).replace('"prob"',prob);
     const read = readConversationItem(client,'conv_x','m',{include:['message.output_text.logprobs']});
@@ -466,7 +468,17 @@ test('history checks exact positions, byte values and logprob sign only on typed
     call_id:'call_x',execution:'client'}).replace('"pos"','1.0000000000000001')
     .replace('"octet"','97.000000000000001').replace('"prob"','1e-400');
   assert.deepEqual(await readConversationItem(client,'conv_x','t'), JSON.parse(raw));
-  assert.equal(calls,7);
+  assert.equal(calls,11);
+});
+
+test('unpaired surrogate escapes cannot enter typed history text', async () => {
+  for (const part of [{type:'input_text',text:'\ud800'},
+                      {type:'output_text',text:'a\udfff',annotations:[]},
+                      {type:'refusal',refusal:'\ud801a'}]) {
+    const item = {id:'m',type:'message',role:'assistant',status:'completed',content:[part]};
+    const {client} = fixture({get:() => ({asResponse:async () => Response.json(item)})});
+    await assert.rejects(readConversationItem(client,'conv_x','m'),/history/);
+  }
 });
 
 test('invalid nested parts reject the entire page without changing the cursor', async () => {

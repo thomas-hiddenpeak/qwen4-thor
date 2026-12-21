@@ -434,7 +434,9 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
                 ('2.0', '9.7e1', '-0.1', True), ('3', '97', '0', False),
                 ('1.00000000000000000001', '97', '0', False),
                 ('0', '97.00000000000000000001', '0', False),
-                ('1', '97', '1e-400', False), ('1', '97', '-1e-400', True)):
+                ('1', '97', '1e-400', False), ('1', '97', '-1e-400', False),
+                ('1', '97', '-5e-324', True), ('1', '97', '-0.0', True),
+                ('1', '97', '-1e309', False), ('1', '97', '-' + '9'*400, False)):
             raw = response(item)
             raw.http_response.content = (json.dumps(item).replace('"pos"', pos)
                                          .replace('"octet"', octet).replace('"prob"', prob).encode())
@@ -447,7 +449,16 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, 'history'):
                         read()
-        self.assertEqual(get.call_count, 6)
+        self.assertEqual(get.call_count, 10)
+
+    def test_history_rejects_unpaired_surrogates_before_reuse(self):
+        for part in (dict(type='input_text', text='\ud800'),
+                     dict(type='output_text', text='a\udfff', annotations=[]),
+                     dict(type='refusal', refusal='\ud801a')):
+            item = dict(id='m', type='message', role='assistant', status='completed', content=[part])
+            base = client(get=Mock(return_value=response(item)))[0]
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_conversation_item(base, 'conv_x', 'm')
 
     def test_tool_arguments_are_not_typed_history_parts(self):
         opaque = dict(index=1.5, logprob=1, bytes=[-10], type='unknown')

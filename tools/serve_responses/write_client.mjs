@@ -1043,7 +1043,7 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded) {
       // arguments may have properties with the same names.
       if (rounded && Number.isSafeInteger(value) &&
           (Array.isArray(this) || ['index','start_index','end_index'].includes(key) ||
-           (key === 'logprob' && Object.is(value, 0))) && !exactInteger(context?.source))
+           (key === 'logprob' && value === 0)) && !exactInteger(context?.source))
         rounded.add(this);
       return value;
     });
@@ -1511,9 +1511,10 @@ function contentMatches(value, index, rounded) {
     return (!node.type || node.type === 'array') && node.items != null &&
       value.every(child => contentMatches(child,node.items,rounded));
   if (typeof value === 'string') {
-    if ((node.type && node.type !== 'string') || (node.minLength && !value)) return false;
+    if ((node.type && node.type !== 'string') || (node.minLength && !value) ||
+        /[\uD800-\uDFFF]/u.test(value)) return false;
     const limit = node['x-q4t-max-utf8-bytes'];
-    if (limit != null && (!text(value,limit) || Buffer.byteLength(value) > limit)) return false;
+    if (limit != null && Buffer.byteLength(value) > limit) return false;
     return !node.pattern || new RegExp(node.pattern,'u').test(value);
   }
   if (typeof value === 'number') {

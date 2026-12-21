@@ -149,7 +149,9 @@ Responses input pages and omit it on conversation pages. Both helpers
 compare the two MCP approval identifiers and check all eight selectors.
 [Check nested parts](../../docs/SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段) before continuing from a page
 or a single item. Citation offsets count Unicode code points within each
-output text. Request `message.output_text.logprobs` to inspect stored scores.
+output text. Use Node 22+ with JSON.parse reviver `context.source` for
+numeric checks. Both readers reject unpaired surrogates in typed text and
+log probabilities that overflow or underflow to zero. Request `message.output_text.logprobs` to inspect stored scores.
 Missing or masked values cannot establish the validity of the original.
 A keyed lookup can still recover a historical receipt with invalid scores
 for auditing. Keep the original and reconcile before continuing.

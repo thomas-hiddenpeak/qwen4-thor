@@ -2017,15 +2017,25 @@ def _content_matches(value, index):
         return (kind in (None, 'array') and 'items' in node
                 and all(_content_matches(child, node['items']) for child in value))
     if isinstance(value, str):
-        if kind not in (None, 'string') or len(value) < node.get('minLength', 0):
+        if (kind not in (None, 'string') or len(value) < node.get('minLength', 0)
+                or re.search(r'[\ud800-\udfff]', value)):
             return False
         limit = node.get('x-q4t-max-utf8-bytes')
-        if limit is not None and (not _batch_text(value, limit) or len(value.encode()) > limit):
+        if limit is not None and (len(value) > limit or len(value.encode()) > limit):
             return False
         return 'pattern' not in node or re.fullmatch(node['pattern'], value) is not None
     if type(value) in (int, Decimal):
         if kind == 'integer':
             return _batch_count(value) and node.get('minimum', 0) <= value <= node.get('maximum', value)
+        if kind == 'number':
+            # The native reader requires finite doubles. Compare the original
+            # exact value to the bounds after checking representable range.
+            try:
+                number = float(value)
+            except OverflowError:
+                return False
+            if not math.isfinite(number) or number == 0 and value != 0:
+                return False
         return kind in (None, 'number') and node.get('minimum', value) <= value <= node.get('maximum', value)
     return value is None and kind == 'null'
 
