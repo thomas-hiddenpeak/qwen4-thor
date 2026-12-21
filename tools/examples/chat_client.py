@@ -1827,12 +1827,27 @@ def read_sse(response, *, sink=None, max_bytes=MAX_RESPONSE_BYTES,
     return state.result(require_usage, preserve_tool_arguments)
 
 
+def _received_diagnostic(event):
+    """Recognize a native ErrorJson envelope only in a captured prefix."""
+    if not isinstance(event, dict) or "error" not in event:
+        return False
+    error = event["error"]
+    require(set(event) == {"error"} and isinstance(error, dict) and
+            set(error) == {"message", "type", "code", "param"}, "invalid Chat stream diagnostic")
+    _text(error["message"], "missing error message")
+    _text(error["type"], "missing error type", True)
+    _text(error["code"], "missing error code", True)
+    if error["param"] is not None:
+        _text(error["param"], "invalid error param")
+    return True
+
+
 def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, prefix=False):
     require(type(require_usage) is bool, "require_usage must be boolean")
     require(type(max_bytes) is int and max_bytes > 0 and
             type(max_event_bytes) is int and max_event_bytes > 0,
             "byte limits must be positive integers")
-    state, data, done = _Stream(), [], False
+    state, data, done, diagnostic = _Stream(), [], False, False
     event_size = 0
     first_line = True
     for raw in _sse_lines(response, max_bytes, max_event_bytes):
@@ -1840,7 +1855,7 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
         require(event_size <= max_event_bytes, "SSE event byte budget exceeded")
         if sink:
             sink(raw)
-        if prefix and not done and not raw.endswith((b"\r", b"\n")):
+        if prefix and not (done or diagnostic) and not raw.endswith((b"\r", b"\n")):
             break  # Only events already dispatched by a blank line are evidence.
         require(raw.endswith((b"\r", b"\n")), "incomplete SSE line")
         line = raw.removesuffix(b"\n").removesuffix(b"\r")
@@ -1852,12 +1867,18 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
                 require(not done, "SSE event after DONE")
                 payload = b"\n".join(data)
                 if payload == b"[DONE]":
-                    require(state.finish is not None, "DONE before finish")
-                    require(not require_usage or state.usage is not None,
-                            "DONE before requested usage")
+                    if not diagnostic:
+                        require(state.finish is not None, "DONE before finish")
+                        require(not require_usage or state.usage is not None,
+                                "DONE before requested usage")
                     done = True
                 else:
-                    state.feed(_wire_event(payload))
+                    require(not diagnostic, "SSE event after Chat error")
+                    event = _wire_event(payload)
+                    if prefix and _received_diagnostic(event):
+                        diagnostic = True
+                    else:
+                        state.feed(event)
             data, event_size = [], 0
         elif line.startswith(b":"):
             continue
@@ -1866,9 +1887,11 @@ def _read_stream(response, sink, max_bytes, max_event_bytes, require_usage, *, p
             data.append(value[1:] if value.startswith(b" ") else value)
         else:
             raise ProtocolError("unsupported SSE field")
-    if done or not prefix:
-        require(done and not data, "missing DONE or incomplete SSE event at EOF")
-    return state, done
+    if done or diagnostic or not prefix:
+        require((done or diagnostic) and not data, "missing DONE or incomplete SSE event at EOF")
+    # DONE following a service error ends the transport, even if a choice
+    # was still in progress. Compare only what the caller actually received.
+    return state, done and not diagnostic
 
 
 def _received_stream(raw, request, expected_id):

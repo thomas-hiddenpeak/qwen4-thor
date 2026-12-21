@@ -1,0 +1,48 @@
+{
+  "original": "f83187e7b91dd717d68aaa50f4cb88bd916bfea5",
+  "current": "82925fff98ec6c1b2426604f25ebf26984ab827d",
+  "files": {
+    "include/q4t/server/chat_storage.h": {
+      "old": "94d4c37d5482ebca96937e7e8dc984da165d589940394ff90237dd49f13eefbb",
+      "current": "94d4c37d5482ebca96937e7e8dc984da165d589940394ff90237dd49f13eefbb"
+    },
+    "include/q4t/server/http_response.h": {
+      "old": "f91c84af61bbe57a90cb4d31a7196de0d74b270418ac242bfc734ed5aabe4fb9",
+      "current": "550a1947b19167390658efd6fd37c20ea21366487da03eb00ebf5163b2f1d812"
+    },
+    "src/server/chat_audio_output.cpp": {
+      "old": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390",
+      "current": "f4d95b035c6de23d71fbe084a0d38ebb39a01d9fd5f12a52e6acc4e0b3012390"
+    },
+    "src/server/chat_generation.cpp": {
+      "old": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc",
+      "current": "a7d71c997d9b9716c9da4886f68db3861d49f920a1cc547ece97921d727859cc"
+    },
+    "src/server/chat_http.cpp": {
+      "old": "2dfdf9579e0f011eda6740db84e4af6f1603369b5abb39ab81b3fa3d02f3fdc5",
+      "current": "3865f1851b9bae4dcf64f9d2b5bc70565d2dc799496b5112a75ca590d77eb5d1",
+      "markers": [
+        "auto result = LookupChatCreation(",
+        "http->SetResponseWrite(std::move(write));"
+      ],
+      "section_sha256": "1dd1f9d6ce8e2ada31a364c14e9edebf0ae45898f6f73fede65cf3b4dbeb41a9"
+    },
+    "src/server/chat_response_parser.cpp": {
+      "old": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20",
+      "current": "78ef4576dad30cd3d4bdf719c53e287882c14293599852214e706be17ca77c20"
+    },
+    "src/server/chat_storage.cpp": {
+      "old": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569",
+      "current": "0f51dcaebe824542a9f68de9b2f399e1d477195b2ba352914892b40e48835569"
+    },
+    "src/server/http_response.cpp": {
+      "old": "276999234d0eb6c2cc5738adc1b6562a8b3538c5c91ee7a462a53265ef648776",
+      "current": "4127d6c7a819cb4778cf344bc475441759b519ce95f35bbed49d9416a1151d42",
+      "markers": [
+        "std::string ErrorJson(",
+        "void SendError(int fd, const ObjectReply&"
+      ],
+      "section_sha256": "e01df41eed475a6fc61e9663ed778620ae1850239a0bf00c638543cd9244b0f8"
+    }
+  }
+}

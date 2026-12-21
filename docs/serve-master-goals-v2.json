@@ -36425,6 +36425,22 @@
           "scope": "Charge dense stored message trees before projection even when the encoded page is small. Preserve tiny reads, isolation and exact recovery.",
           "whole_task_complete": false
         },
+        "chat_diagnostic_prefix": {
+          "level": 1,
+          "issue": 1187,
+          "source_base": "82925fff98ec6c1b2426604f25ebf26984ab827d",
+          "verification": "evidence/serve-chat-diagnostic-prefix-20261221/change-validation.json",
+          "evidence": "evidence/serve-chat-diagnostic-prefix-20261221/README.md",
+          "per_client": {
+            "matched": 96,
+            "restored": 84,
+            "conflicts": 62,
+            "local_stops": 132,
+            "fresh_errors": 6
+          },
+          "installed": false,
+          "whole_task_complete": false
+        },
         "chat_received_stream_clients": {
           "level": 2,
           "client_level": 1,

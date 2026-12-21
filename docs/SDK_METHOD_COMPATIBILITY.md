@@ -1875,6 +1875,8 @@ python3 -B tools/examples/tool_recovery.py --directory "$RUN" --output .q4t-work
 已存的流式 Chat 拿不到完整回答时，先确认入口支持[创建回执](evidence/serve-chat-creation-receipt-20261217/README.md)。
 用原键和未修改的首发参数调用恢复助手，助手会自动添加 `q4t_replay_only=true`。直接用 SDK 或 HTTP 只查询时才手动加标记。
 把已收的连续原始字节从头传给 Python 的 `received_sse` 或 Node 的 `receivedSse`。缺少完整选择事件时省略此参数，此时无法核对首发片段。
+[完整源码支持含服务错误的前缀](evidence/serve-chat-diagnostic-prefix-20261221/README.md)。原键查询或已知 ID 的 GET 都会核对错误之前的选择、工具、用量和结束状态。
+错误后的单个可选 `[DONE]` 不能补齐缺失的选择。查回时再次遇到服务错误仍抛出异常。独立包和设备包沿用各自登记时的解析规则。
 查询返回的流从头重建，分片可以不同。确认已收字段和终态一致后，再以工具调用 ID 核对实际执行记录。
 使用[独立客户端](DELIVERY_QUEUE_2026-12-12.md#已核验的源码与独立客户端)可复核
 [六组原始流](evidence/serve-chat-stream-prefixes-20261220/README.md)，包括并行工具、拒答和语音。
