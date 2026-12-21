@@ -440,6 +440,65 @@ test('web search may omit its action without granting access to results', async 
   }
 });
 
+test('history checks exact positions, byte values and logprob sign only on typed content', async () => {
+  const score = {token:'x',bytes:['octet'],logprob:'prob',top_logprobs:[]};
+  const ref = {type:'file_path',file_id:'f',index:'pos'};
+  const part = {type:'output_text',annotations:[ref],text:'中🌱',logprobs:[score]};
+  const item = {id:'m',type:'message',role:'assistant',status:'completed',content:[part]};
+  let raw, calls = 0;
+  const {client} = fixture({get() {
+    ++calls;
+    return {asResponse:async () => new Response(raw, {headers:{'content-type':'application/json'}})};
+  }});
+  for (const [pos,octet,prob,ok] of [
+    ['2.0','9.7e1','-0.1',true], ['3','97','0',false],
+    ['1.00000000000000000001','97','0',false],
+    ['0','97.00000000000000000001','0',false],
+    ['1','97','1e-400',false], ['1','97','-1e-400',false],
+    ['1','97','-5e-324',true], ['1','97','-0.0',true],
+    ['1','97','-1e309',false], ['1','97','-'+'9'.repeat(400),false],
+  ]) {
+    raw = JSON.stringify(item).replace('"pos"',pos).replace('"octet"',octet).replace('"prob"',prob);
+    const read = readConversationItem(client,'conv_x','m',{include:['message.output_text.logprobs']});
+    if (ok) assert.deepEqual((await read).content[0].logprobs[0].bytes,[97]);
+    else await assert.rejects(read,/history/);
+  }
+  const opaque = {index:'pos',logprob:'prob',bytes:['octet'],type:'unknown'};
+  raw = JSON.stringify({id:'t',type:'tool_search_call',status:'completed',arguments:opaque,
+    call_id:'call_x',execution:'client'}).replace('"pos"','1.0000000000000001')
+    .replace('"octet"','97.000000000000001').replace('"prob"','1e-400');
+  assert.deepEqual(await readConversationItem(client,'conv_x','t'), JSON.parse(raw));
+  assert.equal(calls,11);
+});
+
+test('unpaired surrogate escapes cannot enter typed history text', async () => {
+  for (const part of [{type:'input_text',text:'\ud800'},
+                      {type:'output_text',text:'a\udfff',annotations:[]},
+                      {type:'refusal',refusal:'\ud801a'}]) {
+    const item = {id:'m',type:'message',role:'assistant',status:'completed',content:[part]};
+    const {client} = fixture({get:() => ({asResponse:async () => Response.json(item)})});
+    await assert.rejects(readConversationItem(client,'conv_x','m'),/history/);
+  }
+});
+
+test('invalid nested parts reject the entire page without changing the cursor', async () => {
+  const item = {id:'a',type:'message',role:'assistant',status:'completed',content:[{type:'input_text',text:'ok'}]};
+  for (const part of [{type:'input_text'}, {type:'refusal',refusal:'no'},
+                      {type:'input_text',text:'bad',extra:'field'}, {type:'future'}]) {
+    const last = {...item,id:'b',content:[...item.content,part]};
+    const page = {object:'list',first_id:'a',last_id:'b',has_more:true,data:[item,last]};
+    let calls = 0;
+    const {client} = fixture({get() {
+      ++calls;
+      return {asResponse:async () => Response.json(page)};
+    }});
+    const processedIds = ['previous'];
+    await assert.rejects(readConversationItemPage(client,'conv_parts',{processedIds}),/history/);
+    assert.deepEqual(processedIds,['previous']);
+    assert.equal(calls,1);
+  }
+});
+
 test('page selectors do not grant visibility to each other', async () => {
   const fields = [
     ['file_search_call.results', {type:'file_search_call', queries:['q'], results:[]}],
@@ -450,7 +509,8 @@ test('page selectors do not grant visibility to each other', async () => {
       output:{type:'computer_screenshot', image_url:'https://example.org/p'}}],
     ['reasoning.encrypted_content', {type:'reasoning', summary:[], encrypted_content:'value'}],
     ['message.output_text.logprobs', {type:'message', role:'assistant',
-      content:[{type:'output_text', text:'a', logprobs:[{token:'a'}]}]}],
+      content:[{type:'output_text', text:'a', annotations:[],
+        logprobs:[{token:'a',bytes:[97],logprob:0,top_logprobs:[]}]}]}],
   ];
   for (const [key, part] of fields) {
     const page = {object:'list', first_id:'B', last_id:'B', has_more:false, data:[{id:'B', status:'completed', ...part}]};

@@ -1025,16 +1025,26 @@ export async function responseBytes(wire, expectedMedia, captured, allowEmpty = 
 }
 
 export function parseResponseObject(text, exactFields = integerFields, checkNumber) {
+  return decodeResponseObject(text, exactFields, checkNumber);
+}
+
+function decodeResponseObject(text, exactFields, checkNumber, rounded) {
   // As in files_client, compare the number of names after decoding to the
   // number of unquoted colons. This catches escaped and nested duplicates.
   let fields = 0, quoted = false, data;
   try {
-    data = JSON.parse(text, (key, value, context) => {
+    data = JSON.parse(text, function(key, value, context) {
       if (value !== null && typeof value === 'object' && !Array.isArray(value))
         fields += Object.keys(value).length;
       if (Number.isSafeInteger(value) && exactFields.has(key) &&
           !exactInteger(context?.source)) return NaN;
       if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
+      // Only typed content below will inspect these containers. Opaque tool
+      // arguments may have properties with the same names.
+      if (rounded && Number.isSafeInteger(value) &&
+          (Array.isArray(this) || ['index','start_index','end_index'].includes(key) ||
+           (key === 'logprob' && value === 0)) && !exactInteger(context?.source))
+        rounded.add(this);
       return value;
     });
   } catch (error) {
@@ -1291,6 +1301,96 @@ const agentFields = new Map([
   ['multi_agent_call', [{"required":["action","arguments","call_id"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"arguments":["string"],"call_id":["string"]}}]],
   ['multi_agent_call_output', [{"required":["action","call_id","output"],"fields":{"action":["=followup_task","=interrupt_agent","=list_agents","=send_message","=spawn_agent","=wait_agent"],"agent":["null","object"],"call_id":["string"],"output":["array"]}}]],
 ]);
+const contentShapes = {"conversation":66,"generated":68,"submitted":70,"function_call_output":78,"custom_tool_call_output":79,"agent":82,"multi_agent_call_output":86};
+const contentNodes = [
+  {"const":"explicit"},  // 0
+  {"const":"30m"},  // 1
+  {"const":"12h"},  // 2
+  {"enum":["30m","12h"]},  // 3
+  {"type":"object","properties":{"mode":0,"ttl":3},"required":["mode"],"additionalProperties":false},  // 4
+  {"type":"string"},  // 5
+  {"const":"input_text"},  // 6
+  {"type":"object","properties":{"prompt_cache_breakpoint":4,"text":5,"type":6},"required":["text","type"],"additionalProperties":false},  // 7
+  {"const":"low"},  // 8
+  {"const":"high"},  // 9
+  {"const":"auto"},  // 10
+  {"const":"original"},  // 11
+  {"enum":["low","high","auto","original"]},  // 12
+  {"type":"null"},  // 13
+  {"anyOf":[13,5]},  // 14
+  {"const":"input_image"},  // 15
+  {"type":"object","properties":{"detail":12,"file_id":14,"image_url":14,"prompt_cache_breakpoint":4,"type":15},"required":["detail","type"],"additionalProperties":false},  // 16
+  {"enum":["low","high","auto"]},  // 17
+  {"const":"input_file"},  // 18
+  {"type":"object","properties":{"detail":17,"file_data":5,"file_id":14,"file_url":5,"filename":5,"prompt_cache_breakpoint":4,"type":18},"required":["type"],"additionalProperties":false},  // 19
+  {"minLength":1},  // 20
+  {"allOf":[5,20]},  // 21
+  {"type":"number"},  // 22
+  {"type":"integer","minimum":0},  // 23
+  {"allOf":[22,23]},  // 24
+  {"const":"file_citation"},  // 25
+  {"type":"object","properties":{"file_id":21,"filename":21,"index":24,"type":25},"required":["file_id","filename","index","type"],"additionalProperties":false},  // 26
+  {"type":"integer","minimum":1},  // 27
+  {"allOf":[22,27]},  // 28
+  {"const":"url_citation"},  // 29
+  {"pattern":"^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])","x-q4t-max-utf8-bytes":8192},  // 30
+  {"allOf":[5,30]},  // 31
+  {"type":"object","properties":{"end_index":28,"start_index":24,"title":5,"type":29,"url":31},"required":["end_index","start_index","title","type","url"],"additionalProperties":false},  // 32
+  {"minLength":1,"pattern":"^[A-Za-z0-9_-]{1,128}(?![\\s\\S])"},  // 33
+  {"allOf":[5,33]},  // 34
+  {"minLength":1,"pattern":"^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])","x-q4t-max-utf8-bytes":1024},  // 35
+  {"allOf":[5,35]},  // 36
+  {"const":"container_file_citation"},  // 37
+  {"type":"object","properties":{"container_id":34,"end_index":28,"file_id":34,"filename":36,"start_index":24,"type":37},"required":["container_id","end_index","file_id","filename","start_index","type"],"additionalProperties":false},  // 38
+  {"const":"file_path"},  // 39
+  {"type":"object","properties":{"file_id":21,"index":24,"type":39},"required":["file_id","index","type"],"additionalProperties":false},  // 40
+  {"anyOf":[26,32,38,40]},  // 41
+  {"type":"array","items":41},  // 42
+  {"type":"array","items":22},  // 43
+  {"type":"integer","minimum":0,"maximum":255},  // 44
+  {"items":44},  // 45
+  {"allOf":[43,45]},  // 46
+  {"maximum":0},  // 47
+  {"allOf":[22,47]},  // 48
+  {"type":"object","properties":{"bytes":46,"logprob":48,"token":5},"required":["bytes","logprob","token"],"additionalProperties":false},  // 49
+  {"type":"array","items":49},  // 50
+  {"type":"object","properties":{"bytes":46,"logprob":48,"token":5,"top_logprobs":50},"required":["bytes","logprob","token","top_logprobs"],"additionalProperties":false},  // 51
+  {"type":"array","items":51},  // 52
+  {"const":"output_text"},  // 53
+  {"type":"object","properties":{"annotations":42,"logprobs":52,"text":5,"type":53},"required":["annotations","text","type"],"additionalProperties":false},  // 54
+  {"const":"refusal"},  // 55
+  {"type":"object","properties":{"refusal":5,"type":55},"required":["refusal","type"],"additionalProperties":false},  // 56
+  {"const":"text"},  // 57
+  {"type":"object","properties":{"text":5,"type":57},"required":["text","type"],"additionalProperties":false},  // 58
+  {"const":"summary_text"},  // 59
+  {"type":"object","properties":{"text":5,"type":59},"required":["text","type"],"additionalProperties":false},  // 60
+  {"const":"reasoning_text"},  // 61
+  {"type":"object","properties":{"text":5,"type":61},"required":["text","type"],"additionalProperties":false},  // 62
+  {"const":"computer_screenshot"},  // 63
+  {"type":"object","properties":{"detail":12,"file_id":14,"image_url":14,"prompt_cache_breakpoint":4,"type":63},"required":["detail","file_id","image_url","type"],"additionalProperties":false},  // 64
+  {"anyOf":[7,16,19,54,56,58,60,62,64]},  // 65
+  {"type":"array","items":65},  // 66
+  {"anyOf":[54,56]},  // 67
+  {"type":"array","items":67},  // 68
+  {"anyOf":[7,16,19]},  // 69
+  {"type":"array","items":69},  // 70
+  {"anyOf":[13,4]},  // 71
+  {"type":"object","properties":{"prompt_cache_breakpoint":71,"text":5,"type":6},"required":["text","type"],"additionalProperties":false},  // 72
+  {"anyOf":[13,8,9,10,11]},  // 73
+  {"type":"object","properties":{"detail":73,"file_id":14,"image_url":14,"prompt_cache_breakpoint":71,"type":15},"required":["type"],"additionalProperties":false},  // 74
+  {"type":"object","properties":{"detail":17,"file_data":14,"file_id":14,"file_url":14,"filename":14,"prompt_cache_breakpoint":71,"type":18},"required":["type"],"additionalProperties":false},  // 75
+  {"anyOf":[72,74,75]},  // 76
+  {"type":"array","items":76},  // 77
+  {"anyOf":[5,77]},  // 78
+  {"anyOf":[5,70]},  // 79
+  {"type":"object","properties":{"annotations":42,"logprobs":52,"text":5,"type":53},"required":["annotations","text","type","logprobs"],"additionalProperties":false},  // 80
+  {"anyOf":[80,56]},  // 81
+  {"type":"array","items":81},  // 82
+  {"anyOf":[26,32,38]},  // 83
+  {"type":"array","items":83},  // 84
+  {"type":"object","properties":{"annotations":84,"text":5,"type":53},"required":["text","type"],"additionalProperties":false},  // 85
+  {"type":"array","items":85},  // 86
+];
 // END generated conversation shapes
 
 function itemValue(value, allowed) {
@@ -1315,9 +1415,9 @@ export async function readConversationItem(client, conversationId, itemId, optio
       !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
     throw new TypeError('Invalid conversation item request');
   const path = conversationItemsPath(conversationId)+'/'+itemId;
-  const [row, selected] = await historyGet(client, path, {}, include, signal);
+  const [row, selected, rounded] = await historyGet(client, path, {}, include, signal);
   if (row.id !== itemId) throw new TypeError('Unexpected conversation item');
-  checkHistoryItem(row, selected, itemFields);
+  checkHistoryItem(row, selected, itemFields, rounded);
   return row;
 }
 
@@ -1393,17 +1493,48 @@ function historyMedia(part, mask, functionResult) {
 
 const historyRecords = value => Array.isArray(value) && value.every(record);
 
-function checkHistoryItem(row, selected, profiles) {
+function contentMatches(value, index, rounded) {
+  const node = contentNodes[index];
+  if (Object.hasOwn(node,'const')) return value === node.const;
+  if (node.enum) return node.enum.includes(value);
+  if (node.anyOf) return node.anyOf.some(i => contentMatches(value,i,rounded));
+  if (node.allOf) return node.allOf.every(i => contentMatches(value,i,rounded));
+  if (rounded.has(value)) return false;
+  if (record(value)) {
+    if (node.type !== 'object' || !node.required.every(k => Object.hasOwn(value,k))) return false;
+    const props = node.properties;
+    if (Object.hasOwn(props,'type') && !contentMatches(value.type,props.type,rounded)) return false;
+    return Object.keys(value).every(k => Object.hasOwn(props,k) &&
+      (k === 'type' || contentMatches(value[k],props[k],rounded)));
+  }
+  if (Array.isArray(value))
+    return (!node.type || node.type === 'array') && node.items != null &&
+      value.every(child => contentMatches(child,node.items,rounded));
+  if (typeof value === 'string') {
+    if ((node.type && node.type !== 'string') || (node.minLength && !value) ||
+        /[\uD800-\uDFFF]/u.test(value)) return false;
+    const limit = node['x-q4t-max-utf8-bytes'];
+    if (limit != null && Buffer.byteLength(value) > limit) return false;
+    return !node.pattern || new RegExp(node.pattern,'u').test(value);
+  }
+  if (typeof value === 'number') {
+    if (node.type === 'integer' ? !count(value) : node.type && node.type !== 'number') return false;
+    return Number.isFinite(value) && value >= (node.minimum ?? -Infinity) && value <= (node.maximum ?? Infinity);
+  }
+  return value === null && node.type === 'null';
+}
+
+function checkHistoryItem(row, selected, profiles, rounded) {
   const matches = shape => shape.required.every(k => Object.hasOwn(row, k)) &&
     Object.entries(row).every(([k,v]) => k === 'id' || k === 'type' ||
       Object.hasOwn(shape.fields,k) && itemValue(v,shape.fields[k]));
   if (!profiles.get(row.type)?.some(matches) ||
       (row.type === 'mcp_approval_response' && row.request_id !== row.approval_request_id))
     throw new TypeError('Unexpected history item');
-  checkHistoryProjection(row, selected);
+  checkHistoryProjection(row, selected, profiles === itemFields, rounded);
 }
 
-function checkHistoryProjection(row, selected) {
+function checkHistoryProjection(row, selected, conversation, rounded) {
   // Some fields become null, others are removed. Selection does not
   // imply that a stored value exists.
   const kind = row.type;
@@ -1433,14 +1564,17 @@ function checkHistoryProjection(row, selected) {
 
   // ProjectStoredItem masks message URLs only. Never parse application strings.
   const message = kind === 'message';
-  if (!message && !['function_call_output','custom_tool_call_output'].includes(kind)) return;
+  if (!message && !['function_call_output','custom_tool_call_output','multi_agent_call_output'].includes(kind)) return;
   const mask = message && !selected.has('message.input_image.image_url');
   const parts = message ? row.content : row.output;
   if (typeof parts === 'string') return;
   if (!Array.isArray(parts)) throw new TypeError('Unexpected history content');
+  let submitted = false, generated = false;
   for (const part of parts) {
     if (!record(part) || typeof part.type !== 'string' || !part.type)
       throw new TypeError('Unexpected history part');
+    submitted ||= ['input_text','input_image','input_file'].includes(part.type);
+    generated ||= ['output_text','refusal'].includes(part.type);
     // Accept old pages without logprobs as well as the current empty array.
     if (Object.hasOwn(part, 'logprobs') && (!message || part.type !== 'output_text' ||
         !historyRecords(part.logprobs) || (part.logprobs.length && !selected.has('message.output_text.logprobs'))))
@@ -1450,6 +1584,27 @@ function checkHistoryProjection(row, selected) {
         throw new TypeError('Unexpected history media source');
     } else if (['image_url','file_data','file_url','file_id'].some(k => Object.hasOwn(part, k))) {
       throw new TypeError('Unexpected history media type');
+    }
+  }
+  let profile = kind;
+  if (message) {
+    if (generated && (submitted || row.role !== 'assistant'))
+      throw new TypeError('Unexpected generated history parts');
+    if (conversation) profile = 'conversation';
+    else if (Object.hasOwn(row,'agent')) profile = 'agent';
+    else profile = row.role === 'assistant' && !submitted ? 'generated' : 'submitted';
+  }
+  if (!contentMatches(parts,contentShapes[profile],rounded))
+    throw new TypeError('Unexpected history content fields');
+  for (const part of parts) {
+    if (part.type !== 'output_text' || !part.annotations?.length) continue;
+    // The native offsets count Unicode code points within one text part.
+    let size = 0;
+    for (const _ of part.text) ++size;
+    for (const ref of part.annotations) {
+      const valid = Object.hasOwn(ref,'index') ? ref.index >= 0 && ref.index <= size :
+        ref.start_index >= 0 && ref.start_index < ref.end_index && ref.end_index <= size;
+      if (!valid) throw new TypeError('Unexpected history citation position');
     }
   }
 }
@@ -1465,7 +1620,8 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   }).asResponse();
   // Item bodies can include arbitrary tool data. Do not apply the receipt
   // timestamp policy to an unrelated field with the same name.
-  return [await parseObject(wire, new Set()), selected];
+  const rounded = new WeakSet();
+  return [decodeResponseObject(await responseText(wire),new Set(),null,rounded), selected, rounded];
 }
 
 async function historyPage(client, path, processed, {order, limit, include, beta, multiAgent, signal}) {
@@ -1481,7 +1637,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   const query = {limit, order};
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
-  const [page, selected] = await historyGet(client, path, query, include, signal, multiAgent);
+  const [page, selected, rounded] = await historyGet(client, path, query, include, signal, multiAgent);
   const {data:rows, has_more:more} = page;
   if (Object.keys(page).length !== 5 ||
       !['object','data','first_id','last_id','has_more'].every(k => Object.hasOwn(page,k)) ||
@@ -1492,7 +1648,7 @@ async function historyPage(client, path, processed, {order, limit, include, beta
   const profiles = path.startsWith('/responses/') ? (multiAgent ? agentFields : inputFields) : itemFields;
   for (const row of rows) {
     if (!record(row) || !inputId(row.id) || seen.has(row.id)) throw new TypeError('Unexpected history item');
-    checkHistoryItem(row, selected, profiles);
+    checkHistoryItem(row, selected, profiles, rounded);
     seen.add(row.id);
   }
   if (page.first_id !== (rows[0]?.id ?? '') || page.last_id !== (rows.at(-1)?.id ?? ''))

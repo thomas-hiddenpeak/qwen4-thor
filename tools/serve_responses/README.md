@@ -141,12 +141,21 @@ Check nested arguments and original tool receipts before acting. A successful
 lookup cannot establish the outcome of a write with a missing receipt.
 
 For [history pages](../../docs/SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择),
-use the [source helpers](../../docs/evidence/serve-history-page-fields-20261221/helpers.json).
+use the [source helpers](../../docs/evidence/serve-history-content-parts-20261221/helpers.json).
 Check [the page contract](../../docs/SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查) before saving progress.
 A malformed entry rejects the entire page. Send the original multi-agent
 option independently of beta. Custom calls and results have a status on
 Responses input pages and omit it on conversation pages. Both helpers
 compare the two MCP approval identifiers and check all eight selectors.
+[Check nested parts](../../docs/SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段) before continuing from a page
+or a single item. Citation offsets count Unicode code points within each
+output text. Use Node 22+ with JSON.parse reviver `context.source` for
+numeric checks. Both readers reject unpaired surrogates in typed text and
+log probabilities that overflow or underflow to zero. Request `message.output_text.logprobs` to inspect stored scores.
+Missing or masked values cannot establish the validity of the original.
+A keyed lookup can still recover a historical receipt with invalid scores
+for auditing. Keep the original and reconcile before continuing.
+Tool result strings stay opaque.
 Select web results and web action sources separately. A hidden screenshot
 omits the URL, while a hidden message image retains a null URL in place
 of the original address. Function and custom tool

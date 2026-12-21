@@ -20,7 +20,7 @@ PATTERNS = {r'^[A-Za-z0-9_-]{1,128}(?![\s\S])',
             r'^[^/:?#@%\[\]\s]+$', r'^[^\r\n\u0000]*$', r'^[A-Z]{2}$'}
 
 
-def graph(defs):
+def compiler(defs):
     nodes, indexes, active = [], {}, set()
 
     def resolve(ref):
@@ -87,6 +87,11 @@ def graph(defs):
             nodes.append(row)
         return indexes[frozen]
 
+    return resolve, intern, nodes
+
+
+def graph(defs):
+    resolve, intern, nodes = compiler(defs)
     union, public = defs['conversation_item']['allOf']
     if public != {'$ref': '#/$defs/public_history_item'}:
         raise ValueError('Review the public history projection')
@@ -235,7 +240,67 @@ def item_fields(defs, page='conversation_items'):
     return result
 
 
-def render_items(name, profiles):
+def content_graph(defs):
+    """Compile stored parts separately from the larger append receipt graph."""
+    resolve, intern, nodes = compiler(defs)
+
+    def select(group, tag):
+        for ref in defs[group]['anyOf']:
+            item = resolve(ref)
+            fields = item.get('properties')
+            if fields is None and ref['$ref'] not in (
+                    '#/$defs/retained_input_message', '#/$defs/retained_assistant_input'):
+                raise ValueError('Review the stored item variants')
+            if fields and resolve(fields['type']).get('const') == tag:
+                yield fields
+
+    message, = select('stored_conversation_item', 'message')
+    roots = dict(conversation=intern(message['content']))
+    for fields in select('stored_response_input', 'message'):
+        role = resolve(fields['role'])
+        if role == {'const': 'assistant'}:
+            name = 'generated'
+        elif (set(role) == {'anyOf'} and
+              {resolve(r)['const'] for r in role['anyOf']} == {'user', 'system', 'developer'}):
+            name = 'submitted'
+        else:
+            raise ValueError('Review the stored message roles')
+        if name in roots:
+            raise ValueError('Review duplicate stored message selectors')
+        roots[name] = intern(fields['content'])
+    # Assistant submissions keep the ordinary input shape under a nonempty
+    # intersection. Empty arrays already match the generated assistant shape.
+    retained = defs['retained_input_message']['allOf'][0]['properties']['content']
+    assistant = defs['retained_assistant_input']['allOf'][0]['properties']['content']
+    tags = ['input_text', 'input_image', 'input_file']
+    if (intern(retained) != roots.get('submitted') or assistant != {'allOf': [
+            retained, dict(type='array', minItems=1, items=dict(properties=dict(type=dict(enum=tags))))]}):
+        raise ValueError('Review retained message content')
+    for kind in ('function_call_output', 'custom_tool_call_output'):
+        conversation, = select('stored_conversation_item', kind)
+        inputs, = select('stored_response_input', kind)
+        if intern(inputs['output']) != intern(conversation['output']):
+            raise ValueError('Review tool result content in both page formats')
+        roots[kind] = intern(inputs['output'])
+    roots['agent'] = intern(resolve(defs['agent_output_message'])['properties']['content'])
+    roots['multi_agent_call_output'] = intern(resolve(defs['agent_input_result'])['properties']['output'])
+    if set(roots) != {'conversation', 'generated', 'submitted', 'agent', 'multi_agent_call_output',
+                      'function_call_output', 'custom_tool_call_output'}:
+        raise ValueError('Review public content selectors')
+    for node in nodes:
+        if (node.keys() - {'type','properties','required','additionalProperties','items','const','enum',
+                           'anyOf','allOf','minimum','maximum','minLength','pattern','x-q4t-max-utf8-bytes'}
+                or node.get('additionalProperties', False) is not False
+                or node.get('type') == 'object' and not {
+                    'properties', 'required', 'additionalProperties'} <= node.keys()
+                or node.get('type') == 'array' and 'items' not in node
+                or node.get('type') == 'boolean'
+                or any(key in node and len(node) != 1 for key in ('anyOf', 'allOf', 'enum'))):
+            raise ValueError('Review content constraints in both history helpers')
+    return roots, nodes
+
+
+def render_items(name, profiles, content):
     js = name.endswith('.mjs')
     comment = '//' if js else '#'
     lines = [f'{comment} {START} (tools/serve_responses/receipt_shapes.py)']
@@ -256,6 +321,13 @@ def render_items(name, profiles):
                 lines.append(f"    '{kind}': {fields!r},")
         lines.append(']);' if js else '}')
         previous, parent = table, label
+    roots, nodes = content
+    encode = (lambda obj: json.dumps(obj, separators=(',', ':'))) if js else repr
+    lines.append(f'const contentShapes = {encode(roots)};' if js else f'_CONTENT_SHAPES = {roots!r}')
+    lines.append('const contentNodes = [' if js else '_CONTENT_NODES = (')
+    for i,node in enumerate(nodes):
+        lines.append(f'  {encode(node)},  {comment} {i}')
+    lines.append('];' if js else ')')
     lines.append(f'{comment} {END}')
     return '\n'.join(lines)
 
@@ -265,13 +337,14 @@ def generate(check=True):
     tables = graph(defs)
     profiles = dict(item=item_fields(defs), input=item_fields(defs, 'input_items_list'),
                     agent=item_fields(defs, 'agent_history_input_items_list'))
+    content = content_graph(defs)
     for name in READERS + ITEM_READERS:
         path = HOME/name
         source = path.read_text()
         lines = source.splitlines()
         begin, = [i for i, line in enumerate(lines) if START in line]
         end, = [i for i, line in enumerate(lines) if END in line]
-        lines[begin:end+1] = [render(name, *tables) if name in READERS else render_items(name, profiles)]
+        lines[begin:end+1] = [render(name, *tables) if name in READERS else render_items(name, profiles, content)]
         expected = '\n'.join(lines)+'\n'
         if source != expected:
             if check:

@@ -7,6 +7,26 @@ from tools.serve_responses.stream_client import _CONVERSATION_SHAPES, _OUTPUT_SH
 
 
 class ReceiptShapeTest(unittest.TestCase):
+    def test_history_content_requires_review_on_projection_changes(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        roots, nodes = shapes.content_graph(defs)
+        self.assertEqual(set(roots), {'generated', 'submitted', 'agent', 'conversation',
+                                     'function_call_output', 'custom_tool_call_output',
+                                     'multi_agent_call_output'})
+        self.assertNotEqual(roots['generated'], roots['agent'])
+        self.assertNotEqual(roots['custom_tool_call_output'], roots['function_call_output'])
+        self.assertTrue(all(nodes[i] for i in roots.values()))
+        retained = defs['retained_input_message']['allOf'][0]['properties']['content']
+        submitted = defs[retained['$ref'].split('/')[-1]]
+        submitted['maxItems'] = 50
+        with self.assertRaisesRegex(ValueError, 'content constraints'):
+            shapes.content_graph(defs)
+        del submitted['maxItems']
+        assistant = defs['retained_assistant_input']['allOf'][0]['properties']['content']
+        assistant['allOf'][1]['minItems'] = 2
+        with self.assertRaisesRegex(ValueError, 'retained message content'):
+            shapes.content_graph(defs)
+
     def test_retrieved_item_envelopes_distinguish_null_and_omitted(self):
         defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
         profiles = {k: v for k, (v,) in shapes.item_fields(defs).items()}

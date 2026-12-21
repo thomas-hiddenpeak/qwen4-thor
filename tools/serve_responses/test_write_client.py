@@ -423,6 +423,64 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
 
 
 class HistoryProjection(unittest.IsolatedAsyncioTestCase):
+    def test_typed_parts_preserve_exact_positions_bytes_and_logprob_sign(self):
+        score = dict(token='x', bytes=['octet'], logprob='prob', top_logprobs=[])
+        ref = dict(type='file_path', file_id='f', index='pos')
+        part = dict(type='output_text', annotations=[ref], text='中🌱', logprobs=[score])
+        item = dict(id='m', type='message', role='assistant', status='completed', content=[part])
+        get = Mock()
+        base = client(get=get)[0]
+        for pos, octet, prob, ok in (
+                ('2.0', '9.7e1', '-0.1', True), ('3', '97', '0', False),
+                ('1.00000000000000000001', '97', '0', False),
+                ('0', '97.00000000000000000001', '0', False),
+                ('1', '97', '1e-400', False), ('1', '97', '-1e-400', False),
+                ('1', '97', '-5e-324', True), ('1', '97', '-0.0', True),
+                ('1', '97', '-1e309', False), ('1', '97', '-' + '9'*400, False)):
+            raw = response(item)
+            raw.http_response.content = (json.dumps(item).replace('"pos"', pos)
+                                         .replace('"octet"', octet).replace('"prob"', prob).encode())
+            get.return_value = raw
+            with self.subTest(pos=pos, octet=octet, prob=prob):
+                def read():
+                    return read_conversation_item(base, 'conv_x', 'm', include=['message.output_text.logprobs'])
+                if ok:
+                    self.assertEqual(read()['content'][0]['logprobs'][0]['bytes'], [97])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'history'):
+                        read()
+        self.assertEqual(get.call_count, 10)
+
+    def test_history_rejects_unpaired_surrogates_before_reuse(self):
+        for part in (dict(type='input_text', text='\ud800'),
+                     dict(type='output_text', text='a\udfff', annotations=[]),
+                     dict(type='refusal', refusal='\ud801a')):
+            item = dict(id='m', type='message', role='assistant', status='completed', content=[part])
+            base = client(get=Mock(return_value=response(item)))[0]
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_conversation_item(base, 'conv_x', 'm')
+
+    def test_tool_arguments_are_not_typed_history_parts(self):
+        opaque = dict(index=1.5, logprob=1, bytes=[-10], type='unknown')
+        item = dict(id='t', type='tool_search_call', status='completed', arguments=opaque,
+                    call_id='call_x', execution='client')
+        base = client(get=Mock(return_value=response(item)))[0]
+        self.assertEqual(read_conversation_item(base, 'conv_x', 't'), item)
+
+    def test_malformed_content_fails_the_whole_page(self):
+        item = dict(id='a', type='message', role='assistant', status='completed',
+                    content=[dict(type='input_text', text='ok')])
+        for appended in (dict(type='input_text'), dict(type='refusal', refusal='no'),
+                         dict(type='input_text', text='bad', extra='field'), dict(type='future')):
+            last = dict(item, id='b', content=item['content']+[appended])
+            page = dict(object='list', first_id='a', last_id='b', has_more=True, data=[item,last])
+            get = Mock(return_value=response(page))
+            seen = ['previous']
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_conversation_item_page(client(get=get)[0], 'conv_parts', processed_ids=seen)
+            self.assertEqual(seen, ['previous'])
+            get.assert_called_once()
+
     def test_web_search_without_reported_action(self):
         row = dict(id='ws_missing', type='web_search_call', status='failed')
         page = dict(object='list', first_id=row['id'], last_id=row['id'], has_more=False, data=[row])
@@ -447,7 +505,8 @@ class HistoryProjection(unittest.IsolatedAsyncioTestCase):
                  output=dict(type='computer_screenshot', image_url='https://example.org/p'))),
             ('reasoning.encrypted_content', dict(type='reasoning', summary=[], encrypted_content='value')),
             ('message.output_text.logprobs', dict(type='message', role='assistant',
-                 content=[dict(type='output_text', text='a', logprobs=[dict(token='a')])]))]
+                 content=[dict(type='output_text', text='a', annotations=[], logprobs=[
+                     dict(token='a', bytes=[97], logprob=0, top_logprobs=[])])]))]
         for key, part in fields:
             page = dict(object='list', first_id='B', last_id='B', has_more=False, data=[dict(id='B', status='completed', **part)])
             get = Mock(return_value=response(page))
