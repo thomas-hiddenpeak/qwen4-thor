@@ -96,6 +96,8 @@ test('Reindexing cannot bypass checks on choices, declarations or tool arguments
     ['responses', 27, '"name":"read_project_record"', '"name":"other"'],
     ['responses', 27, '"arguments":"{', '"arguments":"!'],
     ['responses', 27, 'docs/MODEL.md', 'docs/OTHER.md'],
+    ['responses', 27, '"body":{', '"body":{"note":{"status_code":1e-500},'],
+    ['responses', 27, '"body":{', '"body":{"note":{"completed_at":1e-500},'],
   ]) {
     const {batch, options} = fixture(name, poll);
     const output = options.files.at(-1);

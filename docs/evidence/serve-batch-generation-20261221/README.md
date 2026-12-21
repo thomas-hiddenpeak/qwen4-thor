@@ -19,6 +19,7 @@
   两端均核对第 2、4、5 行的 `declared` 为 219，拒绝把另外两个 HTTP 400 作为生成行。
   原始文件留在本机，仓库只保存已有摘要与结果。默认复核只查公开锚点。
 * 首轮 Python 的小数保留为 Decimal，使合法的负对数概率被拒。按十进制值核对后再交给读取器，保留非整数舍入反例。
+  [首轮评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1192#pullrequestreview-6440544716)发现 Node 在嵌套同名字段 `status_code` 和 `completed_at` 下会让 `1e-500` 变成 NaN 交给业务。现对全部数字先做同一检查，随后只对实际状态字段验证类型，双端回归覆盖两个键。
   首轮取消夹具错用完成时间，改用实际终态对应时间。首次 Python 启动和旧样例回放分别缺少导入路径、稀疏检出文件，补齐后重验。
 * [TypeScript 用例](types.mts)用 TypeScript 5.9.3 严格模式分别配合 OpenAI Node 6.34.0 和 7.47.0 通过。
   验证了未绑定引用、误传字符串及未区分结果类型的反例。没有重发 SDK 写入。

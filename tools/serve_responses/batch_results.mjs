@@ -217,11 +217,12 @@ function boundLine(raw, size, digest, limit) {
   const data = Buffer.from(raw);
   check(createHash('sha256').update(data).digest('hex') === digest, 'line digest mismatch');
   const source = new TextDecoder('utf-8', {fatal: true, ignoreBOM: true}).decode(data);
-  // Never accept a rounded token as an index, choice count or declaration.
-  return parseResponseObject(source, integers, (value, token) => {
+  // No global integer keys here. A name like completed_at may also occur
+  // inside user data. Check every token, then check actual fields in outcome.
+  return parseResponseObject(source, new Set(), (value, token) => {
     check(Number.isFinite(value) && (!Number.isInteger(value) || Number.isSafeInteger(value)) &&
-      (token === String(value) ||
-      typeof parseJson(token, {exactNumbers: true}) === 'number'), 'lossy generation number');
+      (token === String(value) || typeof parseJson(token, {exactNumbers: true}) === 'number'),
+    'lossy generation number');
     return true;
   });
 }

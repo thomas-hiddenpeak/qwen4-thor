@@ -96,6 +96,8 @@ class BatchGenerations(unittest.TestCase):
             ('responses', 27, b'"name":"read_project_record"', b'"name":"other"'),
             ('responses', 27, b'"arguments":"{', b'"arguments":"!'),
             ('responses', 27, b'docs/MODEL.md', b'docs/OTHER.md'),
+            ('responses', 27, b'"body":{', b'"body":{"note":{"status_code":1e-500},'),
+            ('responses', 27, b'"body":{', b'"body":{"note":{"completed_at":1e-500},'),
         ]:
             with self.subTest(name=name, mutation=after):
                 batch, options = fixture(name, poll)
