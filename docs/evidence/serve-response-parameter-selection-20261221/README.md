@@ -43,6 +43,15 @@
 修正后 2,408 项新判断和原有 9,380 项全部一致，59 项单测通过。
 这些对照覆盖选定的错误顺序，不保证穷尽多重无效声明的所有组合。
 
+## 调用方及内建工具复审
+
+[仅程序调用和内建适配器](caller_cases.py)另覆盖 144 次准备。
+`18c3f4e51` 在过滤调用方后才推断严格模式，遗漏 32 次容量错误。
+程序工具、文件搜索和四种网页搜索声明还会启用约束，遗漏 24 次失效引用。
+保留其余 88 次合法请求，含显式 `false`、开放参数和禁用对照。
+修正后 [1,008 项判断](caller.json.gz)、[60 项单测](caller-unit.txt)通过。
+三组合计 1,828 次原生准备，12,796 项公开入口判断。
+
 ## 离线复核
 
 在此提交的完整仓库执行。后两条需要项目既有的 [schema 环境](../../../tools/serve_protocol/requirements-schema.txt) 和新的输出路径。
@@ -56,5 +65,7 @@ views=$(mktemp .q4t-work/response-views.XXXXXX)
 "$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$views"
 review=$(mktemp .q4t-work/response-review.XXXXXX)
 "$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$review" --review
-python3 -IB "$d/verify.py" "$views" "$review"
+callers=$(mktemp .q4t-work/response-callers.XXXXXX)
+"$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$callers" --callers
+python3 -IB "$d/verify.py" "$views" "$review" "$callers"
 ```

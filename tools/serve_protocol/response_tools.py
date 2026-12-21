@@ -8,7 +8,7 @@ from jsonschema import ValidationError
 from tools.serve_protocol.build_contract import compiled_parameters, schema_node
 from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
-    _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
+    _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
 )
 
@@ -20,6 +20,7 @@ _PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
 # Visit one definition at a time in native order, without recursively
 # validating its children before their parent.
 _LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
+_STRICT_ADAPTERS = ("programmatic_tool_calling", "file_search", *_WEB_SEARCH_TYPES)
 
 
 def _strict_function(check, tool, path):
@@ -725,6 +726,7 @@ def response_tools(validator, enabled, request, schema):
     fmt = text.get("format") if isinstance(text, dict) else None
     constrained = (isinstance(choice, dict) or choice == "required" or
                    request.get("parallel_tool_calls") is False or
+                   any(isinstance(t, dict) and t.get("type") in _STRICT_ADAPTERS for t in tools) or
                    (isinstance(fmt, dict) and fmt.get("type") in ("json_object", "json_schema")))
     active, indirect, unsafe_names, advisory = {}, set(), [], []
     for key, (tool, path) in catalog.items():
@@ -733,15 +735,17 @@ def response_tools(validator, enabled, request, schema):
         if space is None:
             constrained = True  # The native tool-search adapter is strict.
             continue
-        callers = tool.get("allowed_callers")
-        if isinstance(callers, list) and "direct" not in callers:
-            indirect.add(key)
-            continue
         try:
             strict = tool["type"] == "custom" or _strict_function(check, tool, path)
         except ValidationError as error:
             yield error
             return
+        # Normalize all callable declarations before removing the direct
+        # route. Program-only functions cannot activate sibling constraints.
+        callers = tool.get("allowed_callers")
+        if isinstance(callers, list) and "direct" not in callers:
+            indirect.add(key)
+            continue
         if strict:
             constrained = True
         elif discovery is None:

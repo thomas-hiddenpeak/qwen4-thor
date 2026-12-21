@@ -1096,6 +1096,16 @@ class GenerationSchema(unittest.TestCase):
                                (False, dict(type="string", minLength=2147483648, maxLength=4))):
             self.responses(accepted, tools=[dict(fn, parameters=closed(q=node))])
 
+    def test_responses_program_only_defaults_before_filter(self):
+        fn = dict(type="function", name="read", allowed_callers=["programmatic"],
+                  parameters=closed(path=dict(type="string", maxLength=2147483648)))
+        self.responses(False, tools=[fn])
+        self.responses(False, tools=[dict(fn, strict=None)], tool_choice="none")
+        self.responses(True, tools=[dict(fn, strict=False)])
+        # A hidden strict function is not a reason to compile direct siblings.
+        open_fn = dict(type="function", name="lookup", parameters={"$ref": "#/missing"}, strict=False)
+        self.responses(True, tools=[open_fn, dict(fn, parameters=closed())])
+
     def test_responses_implicit_reference_capacity(self):
         for size in (63, 64, 65):
             defs = {str(i): {"$ref": f"#/$defs/{i+1}"} for i in range(size - 1)}
@@ -1116,6 +1126,11 @@ class GenerationSchema(unittest.TestCase):
             self.responses(False, tools=tools, text=dict(format=dict(type="json_object")))
             self.responses(True, tools=tools, tool_choice="none", parallel_tool_calls=False)
             self.responses(True, tools=tools, parallel_tool_calls=False, previous_response_id="resp1")
+        for adapter in (dict(type="programmatic_tool_calling"), dict(type="web_search"),
+                        dict(type="file_search", vector_store_ids=["vs_docs"])):
+            self.responses(False, tools=[fn, adapter])
+            self.responses(True, tools=[fn, adapter], tool_choice="none")
+            self.responses(True, tools=[dict(fn, parameters=dict(type="object")), adapter])
 
     def test_responses_compiled_arguments_and_opaque_history(self):
         fn = dict(type="function", name="read", strict=False,

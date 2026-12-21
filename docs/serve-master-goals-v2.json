@@ -38280,6 +38280,15 @@
           "whole_task_complete": false
         },
         "response_parameter_selection": {
+          "caller_review": {
+            "previous": "18c3f4e5171a202aea2cdde5a402ffbbdd8ca440",
+            "observations": "evidence/serve-response-parameter-selection-20261221/caller.json.gz",
+            "extra_preparations": 144,
+            "previous_false_accepts": 56,
+            "extra_checks": 1008,
+            "remaining_differences_in_selection": 0,
+            "targeted_tests": 60
+          },
           "review": {
             "first": "cdc141b85e12f661e4c04f0dd6fa816f84507ca5",
             "observations": "evidence/serve-response-parameter-selection-20261221/review.json.gz",
