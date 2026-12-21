@@ -1,0 +1,22 @@
+{
+  "text": {
+    "ok": [792, 792, 3],
+    "refused": ["lookup_refused", "lookup_unresolved", 4],
+    "blank": ["lookup_refused", "lookup_unresolved", 4],
+    "wrong": ["lookup_mismatch", "lookup_unresolved", 4],
+    "lost": ["ConnectionResetError", 792, 4],
+    "tamper": [792, "lookup_invalid", 3],
+    "missing": [792, "lookup_unresolved", 3],
+    "differentID": [792, "lookup_unresolved", 4]
+  },
+  "schema": {
+    "ok": [792, 792, 3],
+    "refused": ["lookup_refused", "lookup_unresolved", 4],
+    "blank": ["lookup_refused", "lookup_unresolved", 4],
+    "wrong": ["lookup_mismatch", "lookup_unresolved", 4],
+    "lost": ["ConnectionResetError", 792, 4],
+    "tamper": [792, "lookup_invalid", 3],
+    "missing": [792, "lookup_unresolved", 3],
+    "differentID": [792, "lookup_unresolved", 4]
+  }
+}
