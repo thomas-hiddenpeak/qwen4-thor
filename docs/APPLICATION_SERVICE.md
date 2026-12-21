@@ -63,7 +63,7 @@ Batch、Evals 运行、Threads 运行和向量库文件批次可用[单次状态
 按原目标核对父对象与任务，区分取消、等待和其他终态。查不到时保持未知，避免重复取消。
 [六版 SDK 的组合检查](evidence/serve-cancellation-readback-20261220/README.md)复用原生记录。
 
-Batch 有输出文件时可[核对 Chat 或 Responses 生成行](SERVE_ACCESS.md#核对-batch-的-chat-和-responses-生成行)。完整源码助手校验原始输入和结果字节，保留拒答与非成功终态。工具由应用授权并核对执行记录。
+Batch 有产物时可[一次接收文件和索引](SERVE_ACCESS.md#一次取回-batch-文件和行索引)，再[核对 Chat 或 Responses 生成行](SERVE_ACCESS.md#核对-batch-的-chat-和-responses-生成行)。完整源码助手校验原始输入和结果字节，保留拒答与非成功终态。工具由应用授权并核对执行记录。
 
 ### ChatKit 取消后查状态
 

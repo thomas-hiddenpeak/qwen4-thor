@@ -1279,9 +1279,12 @@ class VerifiedFiles(unittest.IsolatedAsyncioTestCase):
     def test_invalid_or_over_budget_download_stops_before_sdk(self):
         api, _ = self.api(None)
         for changes in [dict(expected_bytes=True), dict(expected_bytes=-1), dict(expected_bytes=8*2**30+1),
-                        dict(sha256='a'*63), dict(sha256='0'*64+'\n'), dict(expected_bytes=1.0)]:
+                        dict(sha256='a'*63), dict(sha256='0'*64+'\n'), dict(expected_bytes=1.0),
+                        dict(sha256=None), dict(sha256='from_origin')]:
             with self.assertRaises(ValueError):
                 verify_file_content(api, self.file_id, **dict(self.params, **changes))
+            with self.assertRaises(ValueError):
+                read_verified_file(api, self.file_id, max_bytes=5, **dict(self.params, **changes))
         for budget in [None, False, -1, 4]:
             with self.assertRaises(ValueError):
                 read_verified_file(api, self.file_id, max_bytes=budget, **self.params)

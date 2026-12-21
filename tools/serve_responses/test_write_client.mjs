@@ -1188,8 +1188,10 @@ const binaryHeaders = {'content-type':'application/octet-stream'};
 test('file reads require original ID, size, digest and explicit payload budget', async () => {
   const client = {withOptions() { assert.fail('unexpected SDK call'); }};
   for (const patch of [{expectedBytes:true},{expectedBytes:-1},{expectedBytes:2**33+1},
-    {sha256:'0'.repeat(64)+'\n'},{sha256:'a'.repeat(63)},{expectedBytes:1.2}]) {
+    {sha256:'0'.repeat(64)+'\n'},{sha256:'a'.repeat(63)},{expectedBytes:1.2},{sha256:null},
+    {sha256:undefined},{sha256:'from_origin'}]) {
     await assert.rejects(verifyFileContent(client,contentId,{...identity,...patch}),TypeError);
+    await assert.rejects(readVerifiedFile(client,contentId,{...identity,...patch,maxBytes:5}),TypeError);
   }
   for (const maxBytes of [null,false,-1,4,undefined]) {
     await assert.rejects(readVerifiedFile(client,contentId,{...identity,maxBytes}),TypeError);

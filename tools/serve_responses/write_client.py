@@ -550,10 +550,11 @@ def _processed_file(file, body, file_id=None):
 class _FileContent:
     """Keep the result private until the transfer and the digest both agree."""
 
-    def __init__(self, file_id, expected_bytes, digest, collect, maximum):
+    def __init__(self, file_id, expected_bytes, digest, collect, maximum, *, first_batch=False):
         if (not isinstance(file_id, str) or not re.fullmatch('file_[0-9a-f]{32}', file_id)
                 or not _batch_count(expected_bytes, 8 << 30)
-                or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)
+                or not (first_batch and collect and digest is None or
+                        isinstance(digest, str) and re.fullmatch('[0-9a-f]{64}', digest))
                 or collect and (not _batch_count(maximum) or expected_bytes > maximum)):
             raise ValueError('Expected original File ID, length, SHA-256 and sufficient budget')
         self.id = file_id
@@ -606,7 +607,7 @@ class _FileContent:
         self.received = end
 
     def finish(self):
-        if self.received != self.size or self.hash.hexdigest() != self.digest:
+        if self.received != self.size or (self.digest is not None and self.hash.hexdigest() != self.digest):
             raise ValueError('File length or SHA-256 mismatch')
         if self.collect:
             return self.data

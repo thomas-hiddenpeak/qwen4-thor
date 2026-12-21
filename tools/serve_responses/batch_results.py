@@ -4,7 +4,11 @@ import hashlib
 import math
 import re
 
-from .write_client import _batch_file_bytes, _parse_object, validate_batch_receipt
+from .write_client import (
+    _FileContent, _batch_file_bytes, _batch_request, _download_file,
+    _download_file_async, _parse_object, read_batch_snapshot, read_batch_snapshot_async,
+    validate_batch_receipt,
+)
 
 _INPUT_LIMIT = 200_000_000
 _INPUT_LINE = 96 << 20
@@ -199,6 +203,10 @@ def index_batch_results(batch, *, request, batch_id, input_bytes, files,
            and counts['total'] > 0, 'expected a finalized batch with rows')
     plan = _files(batch, files, request.get('output_expires_after', {}).get('seconds', 2592000))
     positions = _original(input_bytes, endpoint, model, counts['total'], input_sha256, bind_inputs)
+    return _index_rows(batch_id, status, endpoint, counts, plan, positions)
+
+
+def _index_rows(batch_id, status, endpoint, counts, plan, positions):
     rows = [None] * len(positions)
     identifiers, requests = set(), set()
     for lane, ident, size, chunks, expected in plan:
@@ -224,6 +232,76 @@ def index_batch_results(batch, *, request, batch_id, input_bytes, files,
         _check(seen == counts['completed' if lane == 'output' else 'failed'], 'result count mismatch')
     _check(all(rows), 'missing result row')
     return rows
+
+
+class _Downloads:
+    """Snapshot caller inputs and preflight both files before requesting any content."""
+
+    def __init__(self, request, input_bytes, input_sha256, file_digests, max_bytes):
+        self.request = _batch_request(request)
+        _check(type(max_bytes) is int and 0 < max_bytes < 2**53, 'invalid download budget')
+        self.maximum = max_bytes
+        _check(isinstance(input_bytes, (bytes, bytearray)) and 0 < len(input_bytes) <= _INPUT_LIMIT,
+               'expected original input bytes')
+        self.source = bytes(input_bytes)
+        _check(isinstance(input_sha256, str) and hashlib.sha256(self.source).hexdigest() == input_sha256,
+               'original input digest mismatch')
+        self.first = isinstance(file_digests, str) and file_digests == 'from_origin'
+        if not self.first:
+            _check(isinstance(file_digests, dict) and 1 <= len(file_digests) <= 2,
+                   'expected saved File digests or explicit from_origin')
+            self.pinned = dict(file_digests)
+            for key, value in self.pinned.items():
+                _check(isinstance(key, str) and re.fullmatch('file_[0-9a-f]{32}', key) and
+                       isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value), 'invalid File digest')
+        self.files = []
+
+    def prepare(self, snapshot):
+        self.batch = batch = snapshot['batch']
+        files = snapshot['files']
+        count = batch['request_counts']['total']
+        _check(files and count > 0, 'expected a finalized batch with rows and files')
+        _check(self.first or self.pinned.keys() == {f['id'] for f in files}, 'incomplete File digest set')
+        _check(sum(f['bytes'] for f in files) <= self.maximum, 'combined file budget exceeded')
+        endpoint = batch['endpoint']
+        self.positions = _original(self.source, endpoint, batch.get('model'), count, None,
+                                   endpoint in ('/v1/chat/completions', '/v1/responses'))
+        return [(f, _FileContent(f['id'], f['bytes'], None if self.first else self.pinned[f['id']],
+                                 True, self.maximum, first_batch=self.first)) for f in files]
+
+    def finish(self):
+        batch = self.batch
+        ttl = self.request.get('output_expires_after', {}).get('seconds', 2592000)
+        plan = _files(batch, self.files, ttl)
+        rows = _index_rows(batch['id'], batch['status'], batch['endpoint'], batch['request_counts'],
+                           plan, self.positions)
+        return dict(batch=batch, files=self.files, rows=rows,
+                    verification='from_origin' if self.first else 'pinned')
+
+
+def read_batch_results(client, request, *, batch_id, input_bytes, input_sha256, file_digests, max_bytes):
+    """Read a finalized Batch once. Supply all pinned File digests or explicitly select 'from_origin'.
+
+    max_bytes bounds the sum of downloaded payloads, excluding the input, index
+    and parsing overhead. Observed first-read digests only bind future reads.
+    """
+    state = _Downloads(request, input_bytes, input_sha256, file_digests, max_bytes)
+    snapshot = read_batch_snapshot(client, state.request, batch_id=batch_id)
+    for file, transfer in state.prepare(snapshot):
+        data = _download_file(client, transfer)
+        state.files.append(dict(file=file, chunks=data, sha256=transfer.hash.hexdigest()))
+    return state.finish()
+
+
+async def read_batch_results_async(client, request, *, batch_id, input_bytes, input_sha256,
+                                   file_digests, max_bytes):
+    """Async read_batch_results. A failed stream never yields a partial result."""
+    state = _Downloads(request, input_bytes, input_sha256, file_digests, max_bytes)
+    snapshot = await read_batch_snapshot_async(client, state.request, batch_id=batch_id)
+    for file, transfer in state.prepare(snapshot):
+        data = await _download_file_async(client, transfer)
+        state.files.append(dict(file=file, chunks=data, sha256=transfer.hash.hexdigest()))
+    return state.finish()
 
 
 def _generation_numbers(value):
