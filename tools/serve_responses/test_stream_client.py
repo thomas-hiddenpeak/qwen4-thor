@@ -6195,6 +6195,81 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
             read_response_terminal(events(), request=self.request, cursor=cursor)
         self.assertEqual((cursor.sequence_number, cursor.terminal), (1, False))
 
+    def test_approval_reuses_known_terminal_without_replacing_the_call(self):
+        decision = dict(self.decision, id='old', request_id='a', reason='first')
+        request = dict(input=[dict(self.decision, reason='retry')], previous_response_id='p')
+        rows = [self.proposal, decision, self.call]
+        history = dict(inherited=dict(previous_response_id='p', items=rows))
+        response = dict(self.response, previous_response_id='p')
+
+        def read(call, state='completed'):
+            return read_response_resource(dict(response, output=[call], status=state),
+                                          request=request, tool_history=history)
+
+        read(self.call)
+        for state in ('completed', 'incomplete', 'failed', 'cancelled'):
+            for edit in (dict(output='changed'), dict(id='new'),
+                         dict(status='failed', output=None,
+                              error=dict(type='http_error', code=503, message='offline'))):
+                with self.subTest(state=state, edit=edit), self.assertRaisesRegex(
+                        ResponseStreamProtocolError, 'prior receipt'):
+                    read(dict(self.call, **edit), state)
+        # Only the visible parts of an interrupted call can be compared.
+        part = dict(self.call, arguments='{"line":', status='incomplete', output=None)
+        read(part, 'incomplete')
+        with self.assertRaises(ResponseStreamProtocolError):
+            read(dict(part, id='other'), 'incomplete')
+        rows[:] = [self.call]
+        for edit in (dict(name='other'), dict(arguments='{}'), dict(server_label='elsewhere')):
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+                read(dict(self.call, **edit))
+        rows[:] = [dict(self.call, id='unrelated', approval_request_id='b', output=None)]
+        read(self.call)
+        rows[:] = [part]
+        read(self.call)
+        rows[:] = [self.call, dict(self.call, id='second', output='conflict')]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            read(self.call)
+        rows[:] = [dict(self.call, approval_request_id='b')]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'changed approval'):
+            read(self.call)
+
+    def test_failed_mcp_projection_binds_output_and_error_separately(self):
+        def failed(value):
+            content = [dict(type='text', text=value)]
+            return dict(self.call, status='failed', output=json.dumps(dict(isError=True, content=content)),
+                        error=dict(type='mcp_tool_execution_error', content=content))
+
+        current = failed('A')
+        for omitted in ('output', 'error'):
+            prior = current.copy()
+            del prior[omitted]
+            self.request['input'] = [self.proposal, prior, self.decision]
+            with self.subTest(omitted=omitted):
+                self.read(current)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+                    self.read(failed('B'))
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid MCP receipt'):
+                    self.read(dict(current, error=failed('B')['error']))
+
+    def test_approval_result_checked_before_stream_end_and_lookup(self):
+        self.request['input'].insert(1, self.call)
+        cursor = ResponseStreamCursor()
+        seen = []
+
+        def stream():
+            yield dict(type='response.created', response=dict(id='r'), sequence_number=0)
+            # The input snapshot must not change while the stream is read.
+            self.call['output'] = 'changed'
+            yield dict(type='response.output_item.done', item=self.call, output_index=0, sequence_number=1)
+            seen.append('read past conflict')
+
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            read_response_terminal(stream(), request=self.request, cursor=cursor,
+                                   retrieve_stored=lambda rid: seen.append('lookup'))
+        self.assertFalse(cursor.terminal)
+        self.assertEqual(seen, [])
+
     def test_extra_approval_distinguishes_reused_choice_from_item_identity(self):
         prior = dict(self.decision, request_id='a', id='stored', reason='original')
         history = dict(inherited=dict(previous_response_id='p',items=[self.proposal,prior]))

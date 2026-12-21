@@ -6134,6 +6134,71 @@ test('extra approval cannot replace or contradict the review', async () => {
   assert.deepEqual([cursor.sequence_number,cursor.terminal],[1,false]);
 });
 
+test('an approval retry cannot replace the recorded execution', () => {
+  const { decision, proposal, call, response } = approvalFixture();
+  const request = { previous_response_id: 'p', input: [{ ...decision, reason: 'retry' }] };
+  const items = [proposal, { ...decision, id: 'old', request_id: 'a', reason: 'first' }, call];
+  const inherited = { previous_response_id: 'p', items };
+  const read = (edit, status = 'completed') => readResponseResource(
+    { ...response, previous_response_id: 'p', output: [{ ...call, ...edit }], status },
+    { request, toolHistory: { inherited } });
+  read({});
+  for (const state of ['completed', 'incomplete', 'failed', 'cancelled']) {
+    for (const edit of [{ output: 'changed' }, { id: 'new' }, { status: 'failed', output: null,
+      error: { type: 'http_error', code: 503, message: 'offline' } }]) {
+      assert.throws(() => read(edit, state), /prior receipt/);
+    }
+  }
+  const partial = { ...call, arguments: '{"line":', status: 'incomplete', output: null };
+  read(partial, 'incomplete');
+  assert.throws(() => read({ ...partial, id: 'other' }, 'incomplete'), /prior receipt/);
+  inherited.items = [call];
+  for (const edit of [{ name: 'other' }, { arguments: '{}' }, { server_label: 'elsewhere' }]) {
+    assert.throws(() => read(edit), /prior receipt/);
+  }
+  inherited.items = [{ ...call, id: 'unrelated', approval_request_id: 'b', output: null }];
+  read({});
+  inherited.items = [partial];
+  read({});
+  inherited.items = [call, { ...call, id: 'second', output: 'conflict' }];
+  assert.throws(() => read({}), /prior receipt/);
+  inherited.items = [{ ...call, approval_request_id: 'b' }];
+  assert.throws(() => read({}), /changed approval/);
+});
+
+test('failed MCP projection binds output and error separately', () => {
+  const { proposal, decision, call, request, read } = approvalFixture();
+  function failed(text) {
+    const content = [{ type: 'text', text }];
+    return { ...call, status: 'failed', output: JSON.stringify({ isError: true, content }),
+      error: { type: 'mcp_tool_execution_error', content } };
+  }
+  const current = failed('A');
+  for (const omitted of ['output', 'error']) {
+    const prior = { ...current };
+    delete prior[omitted];
+    request.input = [proposal, prior, decision];
+    read(current);
+    assert.throws(() => read(failed('B')), /prior receipt/);
+    assert.throws(() => read({ ...current, error: failed('B').error }), /Invalid MCP receipt/);
+  }
+});
+
+test('approval receipt is frozen before streaming and checked before lookup', async () => {
+  const { call, request } = approvalFixture();
+  request.input.splice(1, 0, call);
+  const cursor = new ResponseStreamCursor();
+  async function* stream() {
+    yield { type: 'response.created', response: { id: 'r' }, sequence_number: 0 };
+    call.output = 'changed';
+    yield { type: 'response.output_item.done', item: call, output_index: 0, sequence_number: 1 };
+    assert.fail('read past conflict');
+  }
+  await assert.rejects(readResponseTerminal(stream(), { request, cursor,
+    retrieveStored: () => assert.fail('unexpected lookup') }), /prior receipt/);
+  assert.equal(cursor.terminal, false);
+});
+
 test('extra approval distinguishes reused choice from item identity', () => {
   const {decision,proposal,call,read,request:standalone,response:base} = approvalFixture();
   const prior = {...decision,request_id:'a',id:'stored',reason:'original'};

@@ -975,6 +975,14 @@ were checked with isolated transports.
 
 ### Checking an MCP approval result
 
+Keep the original execution receipt in the matching response or conversation
+history (`tool_history` in Python, `toolHistory` in Node). When an approval ID
+appears again, [the readers](../../docs/evidence/serve-mcp-prior-20261222/README.md)
+check the recorded invocation ID, server, tool, exact arguments, terminal status
+and visible result or error. A partial history cannot establish a missing result.
+On conflict, retain the last confirmed cursor and reconcile the original operation
+before taking any further action.
+
 [The standalone reader](../../docs/evidence/serve-mcp-decision-echo-20261221/README.md)
 checks any extra `mcp_approval_response` on a completed turn. Preserve the
 submitted target, decision and reason. An absent reason, null and an empty

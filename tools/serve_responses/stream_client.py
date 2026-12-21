@@ -2300,7 +2300,7 @@ def _mcp_directory(item, rid):
     return error, tuple((name, *entry) for name, entry in entries.items())
 
 
-def _mcp_receipt(item, rid, decision=None):
+def _mcp_receipt(item, rid, decision=None, *, history=False):
     """Bind output and error to the call without retaining a second copy of the result."""
     status, output, error = (_field(item, key) for key in ('status', 'output', 'error'))
 
@@ -2321,6 +2321,15 @@ def _mcp_receipt(item, rid, decision=None):
         except (ValueError, TypeError, RecursionError):
             invalid()
 
+    if history or status == 'failed':
+        # Older clients receive a JSON string. Do not mutate the SDK object.
+        if error is not None:
+            error = parsed(error) if isinstance(error, str) else _supplied_fields(error, rid, 'MCP receipt')
+    if history:
+        # A projection of a native failure may retain only one field.
+        # Only absence is unknown. An explicit null remains evidence.
+        return tuple(None if _receipt_field(item, key) is ... else digest(value)
+                     for key, value in (('output', output), ('error', error)))
     if status in ('in_progress', 'incomplete', 'calling'):
         if error is not None or output is not None or (status == 'calling' and decision is False):
             invalid()
@@ -2331,8 +2340,6 @@ def _mcp_receipt(item, rid, decision=None):
         if error is not None or not isinstance(output, str):
             invalid()
     elif status == 'failed' and error is not None:
-        # Older clients receive a JSON string. Do not mutate the SDK object.
-        error = parsed(error) if isinstance(error, str) else _supplied_fields(error, rid, 'MCP receipt')
         kind = error.get('type')
         if kind in ('http_error', 'mcp_protocol_error'):
             if (type(error.get('code')) is not int or not isinstance(error.get('message'), str)
@@ -2361,7 +2368,7 @@ def _mcp_receipt(item, rid, decision=None):
         raise ResponseStreamProtocolError('MCP denial lacks approval ID', rid)
     if decision is not None and denied != (not decision):
         raise ResponseStreamProtocolError('MCP approval differs from receipt', rid)
-    return digest([output, error])
+    return digest(output), digest(error)
 
 
 def _interpreter_output(item, projection, rid):
@@ -4095,6 +4102,8 @@ class _McpApprovals:
         self.echoes = {}
         self.proposals = {}
         self.receipt_targets = set()
+        self.settled = {}
+        self.owners = {}
         items = inputs if isinstance(inputs, (list, tuple)) else ()
         # RunMcpApprovals only consumes decisions following the last sealed
         # compaction. A later unresolved item reference cannot erase them.
@@ -4129,7 +4138,7 @@ class _McpApprovals:
             if supplied != self.decisions.keys():
                 raise ResponseStreamProtocolError('MCP approval requests differ from decisions', rid)
 
-    def observe(self, item):
+    def observe(self, item, rid):
         # History resolves references and inherited items. Observing a
         # decision never adds to the live set consumed by RunMcpApprovals.
         identifier = _field(item, 'id')
@@ -4138,6 +4147,8 @@ class _McpApprovals:
         reason = _receipt_field(item, 'reason') if decision else ...
         if _field(item, 'type') == 'mcp_call' and isinstance(target := _field(item, 'approval_request_id'), str):
             self.receipt_targets.add(target)
+            if _field(item, 'status') in ('completed', 'failed'):
+                self._settled(item, target, identifier, rid)
         if isinstance(identifier, str) and not _item_reference(item):
             target = (key, reason) if decision else None
             self.item_targets[identifier] = None if identifier in self.item_targets else target
@@ -4155,6 +4166,33 @@ class _McpApprovals:
                 or self.history.get(key, approve) is not approve):
             approve = None
         self.history[key] = approve
+
+    def _settled(self, item, key, identifier, rid):
+        # RunMcpApprovals reuses the durable terminal. A retry can carry
+        # a different decision reason, but never a second execution.
+        if isinstance(identifier, str) and self.owners.setdefault(identifier, key) != key:
+            self.owners[identifier] = None
+        status = _field(item, 'status')
+        try:
+            digest = _mcp_receipt(item, rid, history=True)
+            prior = (identifier, _field(item, 'server_label'), _field(item, 'name'),
+                     _field(item, 'arguments'), status, digest)
+        except ResponseStreamProtocolError:
+            prior = None  # Only a replay of this approval is ambiguous.
+        if self.settled.setdefault(key, prior) != prior:
+            self.settled[key] = None
+
+    def check_receipt(self, snapshot, digest, rid):
+        _, identifier, _, _, status, (identity, _) = snapshot
+        key = identity[2] if len(identity) == 3 else None
+        if identifier in self.owners and (key is None or self.owners[identifier] != key):
+            raise ResponseStreamProtocolError('MCP execution changed approval', rid)
+        if key in self.settled:
+            prior = self.settled[key]
+            if (prior is None or prior[0] not in (None, identifier)
+                    or (digest is not None and (prior[4] != status or any(
+                        known is not None and known != actual for known, actual in zip(prior[5], digest))))):
+                raise ResponseStreamProtocolError('MCP execution differs from prior receipt', rid)
 
     def check_echo(self, item, complete, owners, rid, output):
         key, identifier = _field(item, 'approval_request_id'), _field(item, 'id')
@@ -4200,6 +4238,12 @@ class _McpApprovals:
         key = identity[2]
         if self.decisions and key not in self.decisions:
             raise ResponseStreamProtocolError('MCP approval conflicts with request', rid)
+        if key in self.settled:
+            prior = self.settled[key]
+            if (prior is None or prior[1] not in (None, identity[0]) or prior[2] not in (None, identity[1])
+                    or (prior[3] is not None and not (isinstance(prior[3], str) and
+                        (prior[3].startswith(text) if partial else prior[3] == text)))):
+                raise ResponseStreamProtocolError('MCP execution differs from prior receipt', rid)
         if key in self.expected:
             target, original = self.expected[key]
             if identity[:2] != target or not (original.startswith(text) if partial else text == original):
@@ -4843,7 +4887,7 @@ class _Catalog:
         servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
-            self.approvals.observe(item)
+            self.approvals.observe(item, rid)
             if kind == 'computer_call' and isinstance(key := _field(item, 'call_id'), str):
                 self.pending_checks[key] = _computer_checks(_receipt_field(item, 'pending_safety_checks'))
             if kind in _HISTORY_RESULTS and not _managed_prefix(item):
@@ -5256,6 +5300,7 @@ class _Calls:
                 partial = key == 'start' or row[key][4] == 'incomplete'
                 decision = self.catalog.approvals.match(*row[key][5], response_id, partial=partial)
                 receipt = _mcp_receipt(item, response_id, decision)
+                self.catalog.approvals.check_receipt(row[key], receipt, response_id)
                 if key == 'done':
                     row['receipt'] = receipt
             data = json.dumps(row[key], ensure_ascii=False, separators=(',', ':'))
@@ -5337,6 +5382,7 @@ class _Calls:
                 raise ResponseStreamProtocolError('Duplicate MCP approval receipt', rid)
             receipts.add(key)
         receipt = _mcp_receipt(item, rid, decision)
+        self.catalog.approvals.check_receipt(snapshot, receipt, rid)
         if row is not None and 'done' in row and row.get('receipt') != receipt:
             raise ResponseStreamProtocolError('MCP receipt differs from terminal', rid)
 
