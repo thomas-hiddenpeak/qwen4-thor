@@ -321,11 +321,12 @@ def answer_request(directory, *, scope, resource):
         return saved["answer"], saved["source"], True
 
 
-_RESPONSES_FORMAT = "responses-release-v4"
+_RESPONSES_FORMAT = "responses-release-v5"
 _CHAT_FORMAT = "chat-release-v4"
 # Both stored creations in this example request server-generated IDs.
 _CHAT_GENERATED_ID = re.compile(r"chatcmpl-auto-[0-9a-f]{32}")
-_RESPONSES_HISTORY = ("responses-release-v3", _RESPONSES_FORMAT)
+_RESPONSES_PINNED_TAIL = ("responses-release-v4", _RESPONSES_FORMAT)
+_RESPONSES_HISTORY = ("responses-release-v3", *_RESPONSES_PINNED_TAIL)
 _CHAT_HISTORY = ("chat-release-v3", _CHAT_FORMAT)
 
 
@@ -337,7 +338,7 @@ def _commit_read(root, intent, binding):
     if version in ("responses-release-v2", *_RESPONSES_HISTORY):
         _AnswerEvents(root, saved["answer"], version).create()
     if version in _RESPONSES_HISTORY:
-        _AnswerHistory(root, saved["answer"]).create()
+        _AnswerHistory(root, saved["answer"], version).create()
     _save(root / "result", saved)
     return saved
 
@@ -446,7 +447,7 @@ class ResponsesReleaseLookup:
 
     def _expected(self, job, version=_RESPONSES_FORMAT):
         binding = self._identity()
-        if version == _RESPONSES_FORMAT:
+        if version in _RESPONSES_PINNED_TAIL:
             binding.append(version)
         # Preserve the exact scope and layout of existing default operations.
         # Include the selector in the beta binding as well as the intent, so
@@ -577,10 +578,10 @@ class ResponsesReleaseLookup:
                         pin = _load(root / "answer-id")
                         if pin != dict(operation=store.digest(saved["answer"]), id=rid):
                             raise _invalid("unrelated Responses answer ID")
-                    if version == _RESPONSES_FORMAT:
+                    if version in _RESPONSES_PINNED_TAIL:
                         _AnswerEvents(root, saved["answer"], version).check()
                     if version in _RESPONSES_HISTORY or "history" in receipt:
-                        history = _AnswerHistory(root, saved["answer"])
+                        history = _AnswerHistory(root, saved["answer"], version)
                         history.restore()
                         if history.rid != rid or history.digest.hex() != receipt.get("history"):
                             raise UnresolvedRead("unrelated final answer history")
@@ -597,7 +598,7 @@ class ResponsesReleaseLookup:
                 saved = _commit_read(root, intent, binding)
                 create_answer = True
             log = None if version == "responses-release-v1" else _AnswerEvents(root, saved["answer"], version)
-            history = _AnswerHistory(root, saved["answer"])
+            history = _AnswerHistory(root, saved["answer"], version)
             if version not in _RESPONSES_HISTORY and not history.exists():
                 # No evidence for terminal-only fields prior to upgrading.
                 history.create()
@@ -834,11 +835,33 @@ class _EventLog:
             os.close(fd)
 
 
+def _answer_ledger(reply):
+    # SDKs can expose integer seconds, cache writes or moderation counts
+    # as floats. Normalize only exact equivalents in the verified ledgers.
+    def numeric(value):
+        if type(value) is float and value.is_integer() and abs(value) <= 2**53 - 1:
+            return int(value)
+        if isinstance(value, dict):
+            return {k: numeric(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [numeric(v) for v in value]
+        return value
+
+    return [numeric(reply.get(key)) for key in
+            ("completed_at", "usage", "moderation", "q4t_moderation_usage")]
+
+
 class _AnswerHistory(_EventLog):
     """Bind a verified reply before applying the application's answer policy."""
 
-    def __init__(self, root, operation):
-        super().__init__(root / "answer-history", ["answer-history", operation])
+    def __init__(self, root, operation, version=_RESPONSES_FORMAT):
+        self.bind_terminal = version == _RESPONSES_FORMAT
+        # Old operations have a status/output digest only. Keep their
+        # original chain seed and prefix interpretation on every resume.
+        seed = ["answer-history", operation]
+        if self.bind_terminal:
+            seed.append(version)
+        super().__init__(root / "answer-history", seed)
         self.tip, self.pending = root / "answer-tip", root / "answer-tip.next"
         self.rid = self.prefix = None
         self.count = -1
@@ -888,12 +911,17 @@ class _AnswerHistory(_EventLog):
             raise responses.ResponseStreamProtocolError("invalid answer output", rid)
         # A GET can expose fields absent from every received SSE frame.
         # Accept an unchanged prefix followed by new, distinct messages.
+        details = []
+        if self.bind_terminal:
+            details = _answer_ledger(reply)
+            details.extend((reply.get("error"), reply.get("incomplete_details")))
+
         def digest(count):
-            return store.digest([reply["status"], output[:count]])
+            return store.digest([reply["status"], output[:count], *details])
 
         if self.rid is not None and (self.rid != rid or len(output) < self.count
                                      or digest(self.count) != self.prefix):
-            raise responses.ResponseStreamProtocolError("answer phase or content changed", rid)
+            raise responses.ResponseStreamProtocolError("answer phase or content changed, or terminal details differ", rid)
         if len(output) > self.count:
             prefix = digest(len(output))
             self.record(store.encode(dict(id=rid, count=len(output), prefix=prefix)))
@@ -904,7 +932,7 @@ class _AnswerEvents(_EventLog):
     """Persist verified nonterminal Responses events before the next read."""
 
     def __init__(self, root, operation, version):
-        super().__init__(root / "answer-events", operation, pin_tail=version == _RESPONSES_FORMAT)
+        super().__init__(root / "answer-events", operation, pin_tail=version in _RESPONSES_PINNED_TAIL)
 
     def read(self):
         for i, frame in enumerate(self.frames()):
