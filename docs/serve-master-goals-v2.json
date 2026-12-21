@@ -32777,7 +32777,7 @@
         "source_cases": {
           "1089": "evidence/serve-mcp-mixed-resume-20261221/change-validation.json"
         },
-        "remaining": "On rev794 retain the approval and local execution record and submit separately. Check both packages with stored parent history, approval and denial, item order and replay without duplicate execution across upgrade and rollback."
+        "remaining": "On rev794 plan separate turns for new requests. For an already submitted mixed request, keep the original request, approval and execution record and look up by original key or ID. Never split and resubmit. Check both packages with stored parent history, approval and denial, item order and replay without duplicate execution across upgrade and rollback."
       },
       {
         "condition": "Use native computer or computer_use_preview actions and screenshot continuation in Responses.",

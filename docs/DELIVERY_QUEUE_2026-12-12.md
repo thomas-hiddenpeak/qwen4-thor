@@ -250,12 +250,12 @@ python3 -IB tools/ci/release_capacity.py \
 登记双包观察到的限制涉及文件、上传会话和分片创建结果，不能据此启用重试。上传取消后查回也在这一组。
 
 * 在 rev794 上为 [Files 小页](evidence/serve-file-list-memory-20261217/README.md)保留固定申请余量，遇到 [Responses 条目错误](evidence/serve-item-projection-20261218/README.md)时按原件复核字段。依赖[可选网关模板](evidence/serve-gateway-write-headers-20261218/README.md)的部署须单独核对写入请求头。
-* 升级服务前，分开提交 [MCP 审批与工具结果](evidence/serve-mcp-mixed-resume-20261221/README.md)，保留决定和执行记录。[计算机动作](evidence/serve-native-computer-20261221/README.md)需新版服务，截图依赖媒体配置。[搜索与解释器](evidence/serve-public-search-callers-20261221/README.md)按类型选择并额外核对调用权限。
+* 在 rev794 上，发起新请求前将[需审批的 MCP 与同步客户端工具](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)安排在不同轮次。已经提交的混合请求须保留原件、决定和执行记录，按原键或 ID 查回，不能拆开重发。
+* [计算机动作](evidence/serve-native-computer-20261221/README.md)需新版服务，截图依赖媒体配置。[搜索与解释器](evidence/serve-public-search-callers-20261221/README.md)按类型选择并额外核对调用权限。
 
-其中 10 项采用 [#944](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944) 的来源映射，
-关联 21 个待随包验证的 Issue 和 20 份不同的回执。分别涉及历史消息、工具与视频、程序结果重放、
-Batch 输入、策略与配额恢复、贪心解码、语音引用、自定义工具压缩、上传数字校验和容器期限。#931 和 #933 共用一份回执，验收时仍要分别检查。
-其余 13 项仍按每项条件和适用部署核对。选择候选时以实际提交为准。
+在 `deployment_counts.source_mapping` 中，`conditions` 是已有[来源映射](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/944)的条件数，
+`issues` 和 `receipts` 分别统计来源 Issue 和不同回执。#931 和 #933 共用一份回执，验收时仍要分别检查。
+`other_conditions` 对应没有 Issue 映射的条件，也须按适用部署逐项核对。
 
 交接、来源清单和默认双包核对共用[同一映射](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)。回退旧版工具时人工逐项对照原始回执。对现有部署只查依赖的场景，独立客户端和项目示例按各自渠道验收。
 
