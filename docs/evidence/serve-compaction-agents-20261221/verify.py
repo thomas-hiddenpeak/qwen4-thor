@@ -66,6 +66,8 @@ def native():
         for src, expected in link['inputs'].items():
             p = ROOT/src if '/' in src else HERE/src
             data = p.read_bytes()
+            if src == 'tests/server_responses_input_test.cpp' or src == TEST and name == 'final-units':
+                data = raw(HERE/('wait-before-'+Path(src).name+'.gz'))
             if src == TEST and name == 'first':
                 data = raw(HERE/'first-test.cpp.gz')
             elif src == TEST and name != 'final-units':
@@ -97,6 +99,48 @@ def native():
     assert result['output']==[dict(type='output_text',text='worker-one',annotations=[])]
     assert seal['encrypted_content'].startswith('q4tc1:'+seal['id']+':q4t1:')
     return http
+
+
+def wait_history():
+    start = read('final-native.json.gz')
+    final = read('review-native.json.gz')
+    before = read('final-sources.json.gz')
+    after = read('review-sources.json.gz')
+    assert before.keys()==after.keys() and len(before)==1159
+    assert [p for p in after if before[p]!=after[p]]==['src/server/responses_input.cpp']
+    assert after['src/server/responses_input.cpp']==digest((ROOT/'src/server/responses_input.cpp').read_bytes())
+    assert before['src/server/responses_input.cpp']==digest(raw(HERE/'wait-before-responses_input.cpp.gz'))
+    assert digest(raw(HERE/'review-sources.json.gz'))==final['source_manifest']
+    assert 'CMakeFiles/q4t_server.dir/src/server/responses_input.cpp.o' in final['objects']
+    for prefix,info in [('wait-before',start),('review-units',final)]:
+        link = read(prefix+'-link.json')
+        assert link['manifest']==info['source_manifest'] and link['engine']==info['engine']
+        assert all(info['retained'][k]==h for k,h in link['linked'].items())
+        assert info['server']==link['linked']['libq4t_server.a']
+        for src,h in link['inputs'].items():
+            path=ROOT/src if '/' in src else HERE/src
+            saved=HERE/('wait-before-'+path.name+'.gz')
+            if prefix=='wait-before' and saved.is_file():
+                path=saved
+            assert digest(raw(path))==h, src
+    fail=(HERE/'wait-before.log.txt').read_text()
+    test='responses_hosted_agents_dispatch_to_child_and_return_owned_events'
+    assert 'missing output for a tool call' in fail and '[FAIL] '+test in fail
+    required=(HERE/'wait-required.txt').read_text().splitlines()
+    passed=(HERE/'wait-after.txt').read_text().splitlines()
+    n=len(required)
+    assert test in required and 'compaction_agent_keeps_wait_child_and_user_in_the_public_window' in required
+    assert 'responses_only_waiting_for_this_child_allows_interleaved_reply' in required
+    assert n>=10 and len(set(required))==n
+    assert passed[-1]==f'{n} tests, {n} passed, 0 failed, 0 skipped'
+    assert {s for s in passed if s.startswith('[PASS] ')}=={'[PASS] '+s for s in required}
+    first, user, child, result, seal = read('wait.json')['output']
+    assert first['action']==result['action']=='wait_agent'
+    assert first['call_id']==result['call_id']=='wait' and user['role']=='user'
+    assert json.loads(first['arguments'])['target']==child['agent']['agent_name']=='root/reader'
+    assert child['content'][0]['text']==result['output'][0]['text']=='37'
+    assert 'logprobs' not in result['output'][0] and seal['type']=='compaction'
+    assert read('review-inventory.json')['inventory_current']
 
 
 def runs(http):
@@ -172,5 +216,6 @@ if __name__ == '__main__':
     if not __debug__:
         raise SystemExit('Use python3 -IB without optimization')
     runs(native())
+    wait_history()
     replies()
-    print('Verified native history, projection and replay, two leases, 15 HTTP replies and 162 SDK observations')
+    print('Verified native wait, history, projection and replay, two leases, 15 HTTP replies and 162 SDK observations')

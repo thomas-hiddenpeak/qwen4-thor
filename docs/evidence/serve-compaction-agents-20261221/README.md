@@ -23,7 +23,17 @@ rev794 主备包没有本次修正。回退时保留原历史与全部操作记�
 ## 独立压缩保留整个代理回合
 
 实机短验后，追加了[用户插话反例](retained-before.txt)。普通输出需要的空概率数组不属于保留的代理结果。旧投影改变了原文，因而无法原样回填。只对压缩窗口保留输入形式，普通 JSON 和流式事件继续使用输出形式。
-[最终版](final-units.txt)在 Thor 上通过 155 项原生测试与 679 个类型向量。另 3 个向量专供 HTTP，不计入该统计。
+[窗口修正版](final-units.txt)在 Thor 上通过 155 项原生测试与 679 个类型向量。另 3 个向量专供 HTTP，不计入该统计。
 [插话窗口](retained.json)由原生测试使用隔离的对象库生成，已在同库中复读，不能用于其他实例。此例没有采样或使用 GPU。
 
-[实机引擎](native.json.gz)与[最终引擎](final-native.json.gz)分别留存源码与链接身份。除四份代码的排版变化外，后者增加了上面的窗口投影修正。最终差异按 L1 核对，不把原 HTTP 记录计为最终版逐字节实测。运行 `python3 -IB docs/evidence/serve-compaction-agents-20261221/verify.py` 可离线核对已记录的证据。
+[实机引擎](native.json.gz)与[窗口修正引擎](final-native.json.gz)分别留存源码与链接身份。除四份代码的排版变化外，后者增加了上面的窗口投影修正。最终差异按 L1 核对，不把原 HTTP 记录计为后续二进制逐字节实测。运行 `python3 -IB docs/evidence/serve-compaction-agents-20261221/verify.py` 可离线核对已记录的证据。
+
+## 首轮评审追加的真实等待顺序
+
+[评审意见](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1213#pullrequestreview-6443404237)指出原生等待会先写子代理消息再写调用结果。
+使用原生 `RunAgents`、确定性子回合和实际对象库存储。旧版按 ID 读取时[误判缺结果](wait-before.log.txt)。
+修正输入渲染后，等待中对应子代理的终态消息仍在原历史中，父代理渲染时和同轮执行一样只接收工具结果。无关代理、普通函数、重复子消息、缺少结果仍拒绝。独立署名消息保持原处理。
+
+[首次修复后的测试](wait-assertion.txt)错误地直接比较了公开输出和存储输入。普通公开结果带空概率数组，
+存储输入沿用原字段。改为逐项比对全部六个存储条目和各自的公开形式。[复测](wait-after.txt)通过 13 项。
+[复审版](review-native.json.gz)相对窗口修正版仅改变 `responses_input.cpp`。该增量在本机 Thor 做实际原生状态与压缩组合，包含[等待中插话的回填窗口](wait.json)，未重新启动模型，模型响应仍取前述实机记录。

@@ -42959,7 +42959,7 @@
       "state": "source_verified_pending_integrated_release",
       "level": 2,
       "issue": 1211,
-      "scope": "Selected agent messages and action/result spans in standalone and automatic compaction, stored and background continuation. Two leases, 15 HTTP replies. Final correction to the retained agent output projection verified separately on the host.",
+      "scope": "Selected agent messages and action/result spans in standalone and automatic compaction, stored and background continuation. Two leases, 15 HTTP replies. Retained agent projection and a child message before a wait result verified separately on the host with native execution and persisted replay.",
       "evidence": "evidence/serve-compaction-agents-20261221/change-validation.json",
       "installed": false
     },

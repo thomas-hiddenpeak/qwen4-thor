@@ -122,6 +122,48 @@ Q4T_TEST(responses_hosted_agents_dispatch_to_child_and_return_owned_events) {
   Q4T_CHECK(run.Append(Text("37"), {}, &wire));
   Q4T_CHECK(Ok(run.Finish(false, 0, {40, 0, 21, 0}, 43, &wire)));
   Q4T_CHECK(Ok(ResponsesState(store).Retrieve(run.Id(), Access())));
+  // The child speaks between the wait action and its matching result.
+  // The persisted turn and the replayable inputs keep the original order.
+  const auto previous =
+      Parse(R"({"model":"cpu","previous_response_id":")" + run.Id() +
+            R"(","input":"What did the reader find?"})");
+  ResponsesExecution followup(store);
+  Q4T_CHECK(Ok(followup.Prepare(previous, config, Access(), 44)));
+  const auto& plan = followup.Generation().input;
+  Q4T_CHECK(plan.items.array.size() == 8);
+  const auto& stored = run.Output().Snapshot().GetArray("output")->array;
+  Q4T_CHECK(stored.size() == 6);
+  for (size_t i = 0; i < stored.size(); ++i) {
+    const auto& replayed = plan.items.array[i + 1];
+    Q4T_CHECK(OutputJson(stored[i]) == OutputJson(replayed));
+    if (i < items.size())
+      Q4T_CHECK(OutputJson(items[i]) ==
+                OutputJson(ResponsesWireValue(replayed)));
+  }
+  Q4T_CHECK(OutputJson(plan.messages).find("[Agent message]") ==
+            std::string::npos);
+  Q4T_CHECK(OutputJson(plan.messages).find("call_wait") != std::string::npos);
+
+  ResponsesExecution compact(store, nullptr, false, true);
+  Q4T_CHECK(Ok(compact.Prepare(previous, config, Access(), 45)));
+  Q4T_CHECK(Ok(compact.SelectCompaction(600, config)));
+  Q4T_CHECK(compact.Compaction().compacted_items == 6);
+  Q4T_CHECK(Ok(compact.Begin(&wire)) && Ok(compact.StartCompaction(&wire)));
+  auto measure = [](const ResponsesGenerationPlan&, size_t* n, ChatPlanError*) {
+    *n = 80;
+    return q4t::Status();
+  };
+  Q4T_CHECK(Ok(compact.CompleteCompaction("Reader found 37.", 8, config,
+                                          measure, &wire)));
+  Q4T_CHECK(Ok(compact.Finish(false, 0, {600, 0, 8, 0}, 46, &wire)));
+  auto replay = Parse(R"({"model":"cpu"})");
+  replay.object.emplace_back("input",
+                             *Parse(compact.ResultJson()).Find("output"));
+  ResponsesExecution resumed(store);
+  Q4T_CHECK(Ok(resumed.Prepare(replay, config, Access(), 47)));
+  Q4T_CHECK(
+      OutputJson(resumed.Generation().input.items).find("Reader found 37.") !=
+      std::string::npos);
   return true;
 }
 

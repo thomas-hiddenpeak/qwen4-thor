@@ -142,6 +142,63 @@ Q4T_TEST(responses_consecutive_synchronous_tool_rounds_keep_call_boundaries) {
   Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
   return true;
 }
+Q4T_TEST(responses_only_waiting_for_this_child_allows_interleaved_reply) {
+  auto request = Read(R"({"input":[
+    {"type":"multi_agent_call","action":"wait_agent","call_id":"wait",
+     "arguments":"{\"target\":\"root/reader\"}","agent":{"agent_name":"root"}},
+    {"type":"message","role":"assistant","status":"completed","id":"msg_1",
+     "agent":{"agent_name":"root/reader"},
+     "content":[{"type":"output_text","text":"child","annotations":[]}]},
+    {"type":"multi_agent_call_output","action":"wait_agent","call_id":"wait",
+     "output":[{"type":"output_text","text":"answer"}]}]})");
+  auto& items = request.object.front().second.array;
+  const auto call = items[0], child = items[1], result = items[2];
+  ResponsesInputPlan plan;
+  ChatPlanError error;
+  const auto normalize = [&] {
+    return NormalizeResponsesInput(request, &plan, &error, false, false, false,
+                                   nullptr, false, nullptr, true);
+  };
+  Q4T_CHECK(!NormalizeResponsesInput(request, &plan, &error));
+  Q4T_CHECK(normalize() && plan.messages.array.size() == 2);
+  Q4T_CHECK(OutputJson(plan.items) == OutputJson(*request.Find("input")));
+  Q4T_CHECK(plan.messages.array[1].GetString("role") == "tool");
+  Q4T_CHECK(plan.messages.array[1].GetString("tool_call_id") == "wait");
+  Q4T_CHECK(plan.messages.array[1].GetString("content").find("answer") !=
+            std::string::npos);
+  const auto rendered = OutputJson(plan.messages);
+  items = {call, result};
+  Q4T_CHECK(normalize() && OutputJson(plan.messages) == rendered);
+  items = {call, result, child};
+  Q4T_CHECK(normalize() && OutputJson(plan.messages).find("[Agent message]") !=
+                               std::string::npos);
+
+  items = {call, child};
+  Q4T_CHECK(!normalize() && error.param == "input[0]");
+  for (const char* name : {"root", "root/other", "root/reader/other"}) {
+    auto other = child;
+    responses_detail::Set(
+        &other, "agent",
+        Read(std::string(R"({"agent_name":")") + name + R"("})"));
+    items = {call, other, result};
+    Q4T_CHECK(!normalize() && error.param == "input[0]");
+  }
+  auto other = child;
+  responses_detail::Set(&other, "id", Read(R"("msg_2")"));
+  items = {call, child, other, result};
+  Q4T_CHECK(!normalize());
+  responses_detail::Set(&other, "unknown", Read("true"));
+  items = {call, other, result};
+  Q4T_CHECK(!normalize());
+  items = {Read(R"({"type":"function_call","name":"wait_agent",
+                    "arguments":"{\"target\":\"root/reader\"}",
+                    "call_id":"wait"})"),
+           child, Read(R"({"type":"function_call_output","call_id":"wait",
+                           "output":"answer"})")};
+  Q4T_CHECK(!normalize() && error.param == "input[0]");
+  return true;
+}
+
 Q4T_TEST(responses_multi_agent_history_validates_and_renders_typed_pairs) {
   auto request = Read(R"({"input":[
     {"type":"multi_agent_call","action":"list_agents","call_id":"ac",

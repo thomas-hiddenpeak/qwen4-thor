@@ -1249,6 +1249,42 @@ Q4T_TEST(compaction_agent_standalone_keeps_intervening_user_and_pair) {
   return true;
 }
 
+Q4T_TEST(compaction_agent_keeps_wait_child_and_user_in_the_public_window) {
+  Fixture f;
+  ObjectStore objects(f.options);
+  auto config = Config();
+  config.responses_multi_agent = true;
+  auto request = Parse(R"({"model":"cpu-model","input":[
+    {"type":"multi_agent_call","action":"wait_agent","call_id":"wait",
+     "arguments":"{\"target\":\"root/reader\"}","agent":{"agent_name":"root"}},
+    {"role":"user","content":"Keep the finding."},
+    {"type":"message","role":"assistant","status":"completed","id":"msg_1",
+     "agent":{"agent_name":"root/reader"},
+     "content":[{"type":"output_text","text":"37","annotations":[]}]},
+    {"type":"multi_agent_call_output","action":"wait_agent","call_id":"wait",
+     "output":[{"type":"output_text","text":"37"}]}]})");
+  ResponsesExecution run(objects, nullptr, false, true);
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 10)));
+  Q4T_CHECK(Ok(run.SelectCompaction(600, config)));
+  const auto& plan = run.Compaction();
+  Q4T_CHECK(!plan.compacted_items && plan.retained.array.size() == 4);
+  std::string wire;
+  Q4T_CHECK(Ok(run.Begin(&wire)) && Ok(run.StartCompaction(&wire)));
+  Q4T_CHECK(Ok(run.CompleteCompaction("", 0, config, Measured(600), &wire)));
+  Q4T_CHECK(Ok(run.Finish(false, 0, {}, 11, &wire)));
+  auto next = ExecutionRequest(false);
+  Field(&next, "input") = *Parse(run.ResultJson()).GetArray("output");
+  ResponsesExecution resumed(objects);
+  Q4T_CHECK(Ok(resumed.Prepare(next, config, Access(), 12)));
+  Q4T_CHECK(OutputJson(resumed.Generation().input.items) ==
+            OutputJson(plan.source));
+  Q4T_CHECK(
+      OutputJson(resumed.Generation().input.messages).find("[Agent message]") ==
+      std::string::npos);
+  SaveCompaction("agent-wait", run.ResultJson());
+  return true;
+}
+
 Q4T_TEST(compaction_standalone_returns_preserved_users_and_replayable_state) {
   Fixture f;
   ObjectStore objects(f.options);

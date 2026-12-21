@@ -1,0 +1,4 @@
+invalid_request: missing output for a tool call
+  CHECK failed: Ok(followup.Prepare(previous, config, Access(), 44)) (line 131)
+[FAIL] responses_hosted_agents_dispatch_to_child_and_return_owned_events
+1 tests, 0 passed, 1 failed, 0 skipped
