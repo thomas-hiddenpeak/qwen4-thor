@@ -311,13 +311,29 @@ test('tool media needs one valid source, strings containing JSON stay opaque', a
     }});
     assert.deepEqual(await readConversationItemPage(client, 'conv_x'), page);
     for (const bad of [{...image, file_id:'file_x'}, {...image, image_url:null},
-      {...image, image_url:'AB=='}, {...file, file_id:'file_x'}, {...file, prompt_cache_breakpoint:null},
+      {...image, image_url:'AB=='}, {...file, file_id:'file_x'}, {...file, prompt_cache_breakpoint:false},
       {...file, filename:'文'.repeat(342)}, {type:'input_file', file_url:'http://a@host'}, {type:'input_file'}]) {
       row.output = [image, bad];
       gets = 0;
       await assert.rejects(readResponseInputPage(client, 'resp_x', {after:'earlier'}), /history media/);
       assert.equal(gets, 1);
     }
+  }
+});
+
+test('function result keeps optional input fields in both public histories', async () => {
+  const image = {type:'input_image', image_url:'https://example.org/a'};
+  const file = {type:'input_file', file_url:null, filename:null, file_data:'YQ==', prompt_cache_breakpoint:null};
+  const fn = 'function_call_output', custom = 'custom_tool_call_output';
+  const page = {object:'list', first_id:'A', last_id:'A', has_more:false,
+    data:[{type:fn, id:'A', output:[image, file]}]};
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
+  assert.deepEqual(await readConversationItemPage(client, 'conv_x'), page);
+  assert.deepEqual(await readResponseInputPage(client, 'resp_x', {beta:true}), page);
+  for (const [type, part] of [[fn, {...image, detail:null}], [fn, {...file, file_data:null}],
+    [fn, {...file, file_url:'https://example.org'}], [custom, image], [custom, file], ['message', file]]) {
+    page.data = [{type, id:'A', [type === 'message' ? 'content' : 'output']:[part]}];
+    await assert.rejects(readConversationItemPage(client, 'conv_x'), /history media/);
   }
 });
 

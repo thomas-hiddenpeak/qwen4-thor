@@ -1680,27 +1680,33 @@ def _history_data(value, image):
     return not value.endswith('=') or value[-2] in 'AEIMQUYcgkosw048'
 
 
-def _history_media(part, mask):
+def _history_media(part, mask, function_result):
+    # A Responses function result keeps its input shape even when it is
+    # appended to a conversation. Only some optional fields accept null.
+    def supplied(key):
+        return key in part and not (function_result and part[key] is None)
+
     image = part['type'] == 'input_image'
     fields = ('image_url', 'file_id') if image else ('file_data', 'file_id', 'file_url')
     if set(part) - set(fields) - {'type', 'detail', 'prompt_cache_breakpoint'} - (
             set() if image else {'filename'}):
         return False
-    if 'prompt_cache_breakpoint' in part:
+    if supplied('prompt_cache_breakpoint'):
         point = part['prompt_cache_breakpoint']
         if (not isinstance(point, dict) or point.keys() - {'mode', 'ttl'}
                 or point.get('mode') != 'explicit' or point.get('ttl', '30m') not in ('30m', '12h')):
             return False
     if image:
-        if part.get('detail') not in ('auto', 'low', 'high', 'original'):
+        if (not function_result or 'detail' in part) and part.get('detail') not in (
+                'auto', 'low', 'high', 'original'):
             return False
     else:
         if 'detail' in part and part['detail'] not in ('auto', 'high', 'low'):
             return False
-        if 'filename' in part and (not _upload_text(part['filename'], 1024) or
-                                   re.search(r'[\x00-\x1f\x7f]', part['filename'])):
+        if supplied('filename') and (not _upload_text(part['filename'], 1024) or
+                                     re.search(r'[\x00-\x1f\x7f]', part['filename'])):
             return False
-        if any(k in part and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
+        if any(supplied(k) and not isinstance(part[k], str) for k in ('file_data', 'file_url')):
             return False
     if image and mask and part.get('file_id') is None:
         return 'image_url' in part and part['image_url'] is None
@@ -1731,7 +1737,7 @@ def _check_history_media(row, reveal):
         if not isinstance(part, dict) or not isinstance(part.get('type'), str) or not part['type']:
             raise ValueError('Unexpected history part')
         if part['type'] in ('input_image', 'input_file'):
-            if not _history_media(part, message and not reveal):
+            if not _history_media(part, message and not reveal, row['type'] == 'function_call_output'):
                 raise ValueError('Unexpected history media source')
         elif part.keys() & {'image_url', 'file_data', 'file_url', 'file_id'}:
             raise ValueError('Unexpected history media type')

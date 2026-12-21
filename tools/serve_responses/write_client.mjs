@@ -1279,25 +1279,28 @@ function historyData(value, image) {
   return !value.endsWith('=') || 'AEIMQUYcgkosw048'.includes(value.at(-2));
 }
 
-function historyMedia(part, mask) {
+function historyMedia(part, mask, functionResult) {
+  // Stored Responses function results can also appear in a bound conversation.
+  const supplied = k => Object.hasOwn(part, k) && !(functionResult && part[k] === null);
   const image = part.type === 'input_image';
   const fields = image ? ['image_url','file_id'] : ['file_data','file_id','file_url'];
   const allowed = [...fields, 'type', 'detail', 'prompt_cache_breakpoint'];
   if (!image) allowed.push('filename');
   if (Object.keys(part).some(k => !allowed.includes(k))) return false;
-  if (Object.hasOwn(part, 'prompt_cache_breakpoint')) {
+  if (supplied('prompt_cache_breakpoint')) {
     const point = part.prompt_cache_breakpoint;
     if (!record(point) || Object.keys(point).some(k => !['mode','ttl'].includes(k)) ||
         point.mode !== 'explicit' || (Object.hasOwn(point, 'ttl') && !['30m','12h'].includes(point.ttl)))
       return false;
   }
   if (image) {
-    if (!['auto','low','high','original'].includes(part.detail)) return false;
+    if ((!functionResult || Object.hasOwn(part, 'detail')) &&
+        !['auto','low','high','original'].includes(part.detail)) return false;
   } else {
     if (Object.hasOwn(part, 'detail') && !['auto','high','low'].includes(part.detail)) return false;
-    if (Object.hasOwn(part, 'filename') && (!uploadText(part.filename, 1024) ||
+    if (supplied('filename') && (!uploadText(part.filename, 1024) ||
         /[\x00-\x1f\x7f]/.test(part.filename))) return false;
-    if (['file_data','file_url'].some(k => Object.hasOwn(part, k) && typeof part[k] !== 'string')) return false;
+    if (['file_data','file_url'].some(k => supplied(k) && typeof part[k] !== 'string')) return false;
   }
   if (image && mask && part.file_id == null) return part.image_url === null;
   const selected = fields.filter(k => part[k] != null);
@@ -1324,7 +1327,8 @@ function checkHistoryMedia(row, reveal) {
     if (!record(part) || typeof part.type !== 'string' || !part.type)
       throw new TypeError('Unexpected history part');
     if (part.type === 'input_image' || part.type === 'input_file') {
-      if (!historyMedia(part, message && !reveal)) throw new TypeError('Unexpected history media source');
+      if (!historyMedia(part, message && !reveal, row.type === 'function_call_output'))
+        throw new TypeError('Unexpected history media source');
     } else if (['image_url','file_data','file_url','file_id'].some(k => Object.hasOwn(part, k))) {
       throw new TypeError('Unexpected history media type');
     }

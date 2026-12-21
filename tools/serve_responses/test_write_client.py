@@ -344,7 +344,7 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(read_conversation_item_page(base, 'conv_x'), page)
             for bad in (dict(image, file_id='file_x'), dict(image, image_url=None),
                         dict(image, image_url='AB=='), dict(file, file_id='file_x'),
-                        dict(file, prompt_cache_breakpoint=None), dict(file, filename='文' * 342),
+                        dict(file, prompt_cache_breakpoint=False), dict(file, filename='文' * 342),
                         dict(type='input_file', file_url='http://a@host'), dict(type='input_file')):
                 row['output'] = [image, bad]
                 get.reset_mock()
@@ -352,6 +352,28 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(ValueError, 'history media'):
                     read_response_input_page(base, 'resp_x', after='earlier')
                 get.assert_called_once()
+
+    def test_function_result_keeps_optional_input_fields_in_both_views(self):
+        source = [dict(type='input_image', image_url='https://example.org/a'),
+                  dict(type='input_file', file_url=None, filename=None, file_data='YQ==',
+                       prompt_cache_breakpoint=None)]
+        row = dict(id='A', type='function_call_output', output=source)
+        page = dict(object='list', first_id='A', last_id='A', has_more=False, data=[row])
+        get = Mock(return_value=response(page))
+        base = client(get=get)[0]
+        self.assertEqual(read_conversation_item_page(base, 'conv_x'), page)
+        self.assertEqual(read_response_input_page(base, 'resp_x', beta=True), page)
+        for kind, part in [('function_call_output', dict(source[0], detail=None)),
+                           ('function_call_output', dict(source[1], file_data=None)),
+                           ('function_call_output', dict(source[1], file_url='https://example.org')),
+                           ('custom_tool_call_output', source[0]), ('custom_tool_call_output', source[1]),
+                           ('message', source[1])]:
+            row.clear()
+            row.update(id='A', type=kind)
+            row['content' if kind == 'message' else 'output'] = [part]
+            get.return_value = response(page)
+            with self.assertRaisesRegex(ValueError, 'history media'):
+                read_conversation_item_page(base, 'conv_x')
 
 
 class ConversationHistory(unittest.IsolatedAsyncioTestCase):

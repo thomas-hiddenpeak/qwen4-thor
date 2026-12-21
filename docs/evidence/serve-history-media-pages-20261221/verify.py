@@ -33,7 +33,7 @@ def collect(sdk, source, *, legacy=False):
         return {k: {tag: tasks[k, tag].result() for tag in TAGS} for k in FOLDERS}
 
 
-def check(data, before):
+def check(data, phase):
     kept = refused = 0
     for key in FOLDERS:
         convo = key == 'conversation'
@@ -59,13 +59,14 @@ def check(data, before):
                     for mode in modes:
                         got = actual[mode+'/'+row['name']]
                         assert got['trace'] == expected, (key, tag, client, mode, row['name'], got['trace'])
-                        ok = before or row['ok']
+                        ok = (phase == 'before' or row['ok'] and
+                              not (phase == 'initial' and row['name'].split('/')[-1].startswith('native-')))
                         assert got['outcome'] == (json.loads(row['raw']) if ok else 'reject'), (
                             key, tag, client, mode, row['name'])
                         kept += ok
                         refused += not ok
-    assert (kept, refused) == ((3294, 0) if before else (756, 2538))
-    print('before' if before else 'after', kept, 'returned unchanged,', refused, 'rejected')
+    assert (kept, refused) == dict(before=(4374, 0), initial=(756, 3618), after=(1080, 3294))[phase]
+    print(phase, kept, 'returned unchanged,', refused, 'rejected')
 
 
 def compare_legacy(data):
@@ -81,14 +82,15 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--sdk', type=Path)
     p.add_argument('--before', type=Path)
+    p.add_argument('--initial', type=Path)
     p.add_argument('--after', type=Path, default=SOURCE)
     p.add_argument('--save', type=Path)
     args = p.parse_args()
     if args.save:
-        assert args.sdk and args.before
+        assert args.sdk and args.before and args.initial
         sdk = json.loads(args.sdk.read_bytes())
-        out = dict(helpers=dict(before=hashes(args.before), after=hashes(args.after)),
-                   before=collect(sdk, args.before), after=collect(sdk, args.after),
+        out = dict(helpers=dict(before=hashes(args.before), initial=hashes(args.initial), after=hashes(args.after)),
+                   before=collect(sdk, args.before), initial=collect(sdk, args.initial), after=collect(sdk, args.after),
                    legacy=collect(sdk, args.after, legacy=True))
         with args.save.open('xb') as stream:
             stream.write(gzip.compress(json.dumps(out, separators=(',', ':')).encode(), mtime=0))
@@ -99,6 +101,9 @@ if __name__ == '__main__':
             if args.before:
                 assert hashes(args.before) == out['helpers']['before']
                 assert collect(sdk, args.before) == out['before']
+            if args.initial:
+                assert hashes(args.initial) == out['helpers']['initial']
+                assert collect(sdk, args.initial) == out['initial']
             assert collect(sdk, args.after) == out['after']
             assert collect(sdk, args.after, legacy=True) == out['legacy']
     if args.sdk:
@@ -106,9 +111,10 @@ if __name__ == '__main__':
     pins = json.loads((HERE/'helpers.json').read_bytes())
     assert pins['before'] == json.loads((HERE.parent/'serve-response-sdk-error-index-20261221'/
                                          'helpers.json').read_bytes())['after']
-    for phase in ('before', 'after'):
+    runpy.run_path(str(HERE/'native.py'))['verify'](json.loads((HERE/'native.json').read_bytes()))
+    for phase in ('before', 'initial', 'after'):
         assert out['helpers'][phase] == {Path(k).name: h for k, h in pins[phase].items() if not k.endswith('.mts')}
-    assert pins['before']['tools/serve_responses/write_client.d.mts'] == pins['after']['tools/serve_responses/write_client.d.mts']
-    check(out['before'], True)
-    check(out['after'], False)
+        types = 'tools/serve_responses/write_client.d.mts'
+        assert pins['before'][types] == pins[phase][types]
+        check(out[phase], phase)
     compare_legacy(out['legacy'])

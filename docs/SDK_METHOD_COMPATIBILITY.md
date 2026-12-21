@@ -712,7 +712,10 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 | `function_call_output` 和 `custom_tool_call_output` 数组中的图片 | 即使没有请求消息图片也要保留一个来源。字符串结果按原文处理 |
 | 消息或上述工具结果的 `input_file` | `file_id`、`file_url`、`file_data` 三者只有一个非空值。允许零字节文件，`file_id: null` 不计入来源 |
 
-空图片、错误的 Base64、来源冲突或不符合所选投影的地址会使本页失败。Python 抛出 `ValueError`，Node 抛出 `TypeError`。
+Responses 的 `function_call_output` 也可能随回答进入绑定会话。它的图片可省略 `detail`，显式写成 `null` 则失败。
+其中图片、文件的 `prompt_cache_breakpoint` 和文件的 `filename`、未选中的 `file_url` 或 `file_data` 可为 `null`。
+消息或自定义工具结果不接受这些空值。空图片、错误的 Base64、来源冲突或不符合所选投影的地址会使本页失败。
+Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 保留最后已提交的进度和已有回执。若要继续处理被隐藏的图片，使用受信的原文或所属条目引用。
 助手不请求媒体，不判断文件访问权限和内容是否可解码，也不保证跨页一致。[六版 SDK 对照](evidence/serve-history-media-pages-20261221/README.md)
 

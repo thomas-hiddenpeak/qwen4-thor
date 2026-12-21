@@ -10,6 +10,7 @@ SELECT = 'message.input_image.image_url'
 def cases(conversation):
     wire = json.load(gzip.open(ROOT/'serve-response-media-sources-20261218/wire.json.gz'))
     video = json.load(gzip.open(ROOT/'serve-tool-video-20261220/device.json.gz'))['messages']
+    native = json.loads((Path(__file__).parent/'native.json').read_bytes())
     masked = json.loads(wire['masked.wire'])
     shown = json.loads(wire['include.wire'])
     image = shown['content'][0]
@@ -81,6 +82,15 @@ def cases(conversation):
             tool(name, [image, part], kind=custom, multi=True)
         tool('object', image)
         tool('null-result', None)
+        for label, record in native.items():
+            if record['task']['op'] != 'resolve':
+                continue
+            ok = record['reply']['status'] == 200
+            items = (record['reply']['value']['data'] if ok else
+                     [prefix, dict(record['task']['body'][0], id='bad')])
+            add('native-'+label, items=items, ok=ok, reveal=True)
+        stored = native['conversation' if conversation else 'inputs']['reply']['value']
+        add('native-stored', raw=json.dumps(stored))
         tool('last-good', [image], kind=custom, ok=True)
     assert len({r['name'] for r in records}) == len(records)
     return records
