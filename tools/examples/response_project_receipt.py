@@ -124,7 +124,7 @@ def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
                 "_RecoveryDecoder", "_RecoveryRecords", "_stream_diagnostic",
                 "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
-                "_check_client_tool_echo", "_guard_operation_headers")
+                "_check_client_tool_echo", "_guard_operation_headers", "_short_text")
     if not all(callable(getattr(responses, name, None)) for name in required):
         raise ValueError("use the Responses reader from the same source checkout")
 
@@ -201,34 +201,41 @@ def _check_call_end(root, intent):
     raise ReleaseLookupError(code)
 
 
-def _call_end_code(resource):
-    # The generic reader permits projected failures. Only an actual first
-    # turn, including its output and failure details, can close this lookup.
+def _check_lookup_terminal(resource, *, first_turn):
+    # Generic readers permit projected failures. Require output and failure
+    # details before making an irreversible decision in either turn.
     output, rid, status = resource.get("output"), resource["id"], resource["status"]
     if (not isinstance(output, list) or len(output) > 512
             or (status == "failed" and not isinstance(resource.get("error"), dict))
             or (status == "incomplete" and not isinstance(resource.get("incomplete_details"), dict))):
-        raise _invalid("incomplete first-turn terminal")
+        raise _invalid("incomplete lookup terminal")
     messages = responses._Messages(False)
+    seen = set()
     for item in output:
-        if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]
+        if (not isinstance(item, dict) or not responses._short_text(item.get("id"), 1024)
+                or item["id"] in seen
                 or item.get("status") not in ("completed", "incomplete", "in_progress")
                 or item.get("agent") is not None):
-            raise _invalid("invalid first-turn item")
+            raise _invalid("invalid lookup item")
+        seen.add(item["id"])
         kind = item.get("type")
         if kind in ("message", "reasoning"):
             responses._message_phase(item, rid)
             messages._snapshot(item, rid)
-        elif kind == "function_call":
+        elif first_turn and kind == "function_call":
             # An interrupted call may have a partial JSON argument string.
             # Check its shape without parsing, dispatching or persisting it.
             identity, _, _ = responses._call_item(item, rid)
             if identity[3:] != ("read_release_record", None, False, "direct", None):
                 raise _invalid("unexpected first-turn tool")
         else:
-            raise _invalid("unexpected first-turn item")
-    if status == "completed":
-        if not responses._refused(output):
+            raise _invalid("unexpected lookup item")
+
+
+def _call_end_code(resource):
+    _check_lookup_terminal(resource, first_turn=True)
+    if resource["status"] == "completed":
+        if not responses._refused(resource["output"]):
             raise _invalid("missing first-turn call or refusal")
         return "lookup_refused"
     return "lookup_no_call"
@@ -872,7 +879,9 @@ class _AnswerHistory(_EventLog):
     def observe(self, reply):
         if not reply.get("tools"):
             raise _invalid("missing release function declaration")
-        rid, output = reply["id"], reply["output"]
+        if reply["status"] != "completed":
+            _check_lookup_terminal(reply, first_turn=False)
+        rid, output = reply["id"], reply.get("output")
         if not isinstance(output, list) or len(output) > 512:
             raise responses.ResponseStreamProtocolError("invalid answer output", rid)
         # A GET can expose fields absent from every received SSE frame.

@@ -25,6 +25,14 @@
 
 首次追加取消和损坏帧用例时，在任务元数据生成前复制了夹具。两例提前触发身份检查，原日志保留在本机工作目录。修订后在分配任务号后生成帧，针对取消、发布历史中断及重开的四个 Python 和四个 Node 检查通过。
 
+## 独立评审修订
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1183#pullrequestreview-6439360150)发现，通用读取器可以接受仅用于展示的失败投影。应用在保存失败和未完成回答前还需核对输出数组、条目和诊断。没有 `output`、值为 `null` 或夹带无效项时不写历史。有完整诊断和空数组的失败，以及带有相符消息事件的未完成回答，仍能约束后续查回。
+
+[补充组合](projection.py)以 Python 3.55.1 和 Node 7.47.0 双向接手，普通文本和 beta 结构化各十种情形。[首审版](projection-before.json.gz)的 4 个缺失输出案例中，同步和异步 Python 各有一次未分类异常，Python 先行的这两例没有继续接手。Node 先行的两例给出通用失败。另有 12 个错误历史会阻止有效恢复。[修订](projection-after.json.gz)后这 16 例都能正确分类并接手，32 个无效投影均未污染历史，8 个已核对的合法失败或未完成结果都阻止了改写。[六版复测](recheck.json.gz)仅重跑原表中受影响的 32 个失败和未完成场景，结果与首审修复一致。其余使用同一套未变的已完成回答路径。
+
+首次补验同时运行两组文件监听，重叠期间出现两对打开和关闭，两组均中止。保留该次观察，不用它证明读取次数。随后串行执行涉及同一记录的两组对照，全部满足单次读取检查。
+
 ## 复查
 
 标准库核对保存的原始结果。重跑业务矩阵需在 Thor 上使用项目已核准的六版 SDK 路径表，指定新的输出目录。使用同一份 [Python 驱动](matrix.py)和 [Node 接手程序](peer.mjs)在基线或修复版根目录下运行，临时操作目录仅供这一轮使用。
@@ -34,4 +42,8 @@ d=docs/evidence/serve-project-terminal-loss-20261221
 python3 -IB "$d/verify.py"
 python3 -IB "$d/control.py" | cmp - "$d/control.json"
 python3 -IB "$d/matrix.py" "$SDK_PATHS" "$NEW_OUTPUT/result.json"
+python3 -IB "$d/recheck.py" "$SDK_PATHS" > "$NEW_OUTPUT/recheck.json"
+"$PYTHON_3551" -IB "$d/projection.py" "$NODE_7470" > "$NEW_OUTPUT/short.json"
+"$PYTHON_3551" -IB "$d/projection.py" "$NODE_7470" --more > "$NEW_OUTPUT/more.json"
+"$PYTHON_3551" -IB "$d/projection.py" "$NODE_7470" --partial > "$NEW_OUTPUT/partial.json"
 ```

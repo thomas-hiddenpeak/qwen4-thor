@@ -38633,6 +38633,8 @@
           "sdk_versions": 6,
           "host_handoffs_each_version": 80,
           "corrected_conflicting_proofs": 40,
+          "review_projection_cases": 40,
+          "review_rechecked_noncompleted": 32,
           "matching_recoveries": 16,
           "recoveries_after_invalid_frame": 24,
           "model_starts": 0,

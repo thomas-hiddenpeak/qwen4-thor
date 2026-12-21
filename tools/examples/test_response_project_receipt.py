@@ -1456,6 +1456,54 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(self.resume()["publication_revision"], 792)
         self.read.assert_called_once()
 
+    def test_projected_failures_need_output_details_and_valid_siblings(self):
+        original = self.api.events
+        omitted = object()
+        for i, output in enumerate((omitted, None, [None], [{}], [{"type": "message"}],
+                                    [{"type": "other"}], [])):
+            with self.subTest(index=i):
+                self.root = self.root.with_name(f"projected-{i}")
+                self.api.requests.clear()
+                self.read.reset_mock()
+
+                def projected():
+                    rows = [deepcopy(event) for event in original()]
+                    end = rows[-1]["response"]
+                    end.update(status="failed", completed_at=None,
+                               error=dict(code="server_error", message="failure"))
+                    if output is omitted:
+                        del end["output"]
+                    else:
+                        end["output"] = output
+                    return [*rows[:2], dict(rows[-1], type="response.failed", sequence_number=2)]
+
+                with patch.object(self.api, "events", projected), self.assertRaises(ValueError) as failure:
+                    self.job().start(capabilities=self.caps)
+                self.assertEqual(lookup.release_lookup_error_code(failure.exception), "lookup_invalid")
+                self.assertEqual((self.root / "answer-tip").exists(), output == [])
+                self.assertFalse((self.root / "final").exists())
+                if output == []:
+                    with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+                        self.resume()
+                else:
+                    self.assertEqual(self.resume()["publication_revision"], 792)
+                self.assertEqual([r[0] for r in self.api.requests], ["call-create", "answer-create", "answer-get"])
+                self.read.assert_called_once()
+
+    def test_answer_history_rejects_incomplete_diagnostics_and_trailing_items(self):
+        for state in ("failed", "incomplete"):
+            reply = dict(self.api.answer, status=state, completed_at=None)
+            for invalid in (reply, dict(reply, error=None, incomplete_details=None)):
+                history = lookup._AnswerHistory(self.root, {})
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    history.observe(invalid)
+            end = without_tool(reply, state)
+            item = reply["output"][0]
+            for tail in (None, item, {"type": "other", "status": "completed", "id": "alien"}):
+                with self.assertRaises(lookup.ReleaseLookupError):
+                    history.observe(dict(end, output=[item, tail]))
+        self.assertFalse(self.root.exists())
+
     def test_interrupted_terminal_commit_requires_matching_get(self):
         with patch.object(lookup._AnswerHistory, "_publish", side_effect=OSError), self.assertRaises(OSError):
             self.job().start(capabilities=self.caps)

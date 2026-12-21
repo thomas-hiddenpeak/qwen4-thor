@@ -1023,6 +1023,7 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 [终态后断流](evidence/serve-project-terminal-loss-20261221/README.md)时，已校验的回答状态、阶段和有序输出会约束接手查询。
 若同一 ID 在查回时与历史不一致，保留原目录并核对服务记录。请勿把失败或未完成改记为成功。
 终态本身无效时先返回 `lookup_invalid`，无效内容不会写入历史。旧版缺少的历史需人工核对。
+失败或未完成的回答须有对应诊断和完整的输出数组。空数组可以有效，缺失输出、空值或无效条目不能代替空数组。
 示例从原目录读取已确认的 ID，有 ID 时单次查询，无 ID 时用原键只查。
 不要采用错误正文自带的 ID。见[双轮重开对照](evidence/serve-project-stream-lookup-20261221/README.md)。
 
