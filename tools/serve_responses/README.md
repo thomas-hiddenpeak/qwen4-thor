@@ -88,6 +88,13 @@ On a lost creation or completion reply, call `recover_upload_write`,
 body and key. Pass the known Upload ID, or explicit null for an unknown ID.
 Check the final downloaded content against the intended order.
 
+For a lost completion reply, [verify the completed upload](../../docs/SDK_METHOD_COMPATIBILITY.md#核验丢失完成响应的上传文件)
+with `verify_completed_upload`, `verify_completed_upload_async` or `verifyCompletedUpload`.
+Supply the original Upload ID and SHA-256 and any known File ID. Use explicit
+null for the File ID only if never received. The helper checks the current
+session and streams the file before returning both receipts. This requires
+creation receipts, unavailable on rev794.
+
 For the first [Upload completion or cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传),
 pass the original creation body and Upload ID to the corresponding
 single-use helper. Preserve ordered part IDs and optional MD5 on completion.

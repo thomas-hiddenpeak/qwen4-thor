@@ -272,6 +272,8 @@ Python 异步用 `await create_upload_once_async(...)`。仅当使用全新键�
 查回上传会话可用[Python 同步、异步和 Node 助手](SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)。
 尚未提交完成或取消时，用[首次发送入口](SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传)核对原上传和文件。
 原始分片顺序和可选校验值由应用保存，确认丢失后不要重发。
+已保存原创建键与 Upload ID 且入口具备创建回执时，可[按原件核验已完成的上传](SDK_METHOD_COMPATIBILITY.md#核验丢失完成响应的上传文件)。
+应用须提供原件摘要。若已知 File ID，下载前还要核对 ID，即使两个文件内容相同。
 用原创建键和原请求，已知上传 ID 时一并核对。只有 `completed` 带文件。上传的一小时期限与文件期限分开计算。
 文件从组装时起算，按 `expires_after` 处理。未指定时仅 Batch 输入默认保留 30 天。查回不保证文件尚可下载。
 

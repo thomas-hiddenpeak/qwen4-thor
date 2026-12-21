@@ -39063,6 +39063,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "upload_completion_verified_content": {
+          "level": 1,
+          "issue": 1195,
+          "evidence": "evidence/serve-upload-completion-20261221/README.md",
+          "verification": "evidence/serve-upload-completion-20261221/change-validation.json",
+          "source_base": "9249f54436ec6de4cda6f3224d7ae7a9bd525be9",
+          "delivery": "full_source",
+          "sdk_versions": 6,
+          "control_cases": 30,
+          "verified_cases": 160,
+          "lookups": 130,
+          "downloads": 70,
+          "accepted": 20,
+          "blocked": 140,
+          "requires_upload_creation_receipt": true,
+          "available_rev794": false,
+          "whole_task_complete": false
+        },
         "upload_session_client": {
           "level": 1,
           "issue": 1121,

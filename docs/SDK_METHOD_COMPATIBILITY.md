@@ -618,6 +618,39 @@ if (current.status !== "cancelled") throw new Error("Upload cancellation unconfi
 遇到 `pending`、`expired`、错误或与预期不符的终态，保留原记录，避免重发。没有为 `complete` 或 `cancel` 增加回执。
 源码助手和离线查询均不在独立 Chat 与 Responses 包内。可查阅[原始索引](evidence/serve-sdk-beta-recovery-20261219/sdk.csv)。回退至 `e7c30c481` 后手工核对原始状态和文件。
 
+### 核验丢失完成响应的上传文件
+
+要交给后续业务的是已确认的文件身份时，使用[完整源码助手](evidence/serve-upload-completion-20261221/README.md)。
+入口必须支持[按创建键核对上传](#按创建键核对上传)。**rev794 不具备创建回执**。
+保存原创建 JSON、创建键、租户、Upload ID、分片顺序以及组装前按预期顺序计算的原件 SHA-256。
+已拿到 File ID 时传原值。仅在从未收到时，显式传入 Python 的 `None` 或 Node 的 `null`。
+
+```python
+from tools.serve_responses.write_client import verify_completed_upload
+
+checked = verify_completed_upload(
+    client, original, key=create_key, upload_id=upload_id,
+    file_id=known_file_id, sha256=original_sha256, capabilities=capabilities)
+file_id = checked["content"]["file_id"]
+```
+
+异步调用用 `await verify_completed_upload_async(...)`，参数相同。
+
+```js
+import {verifyCompletedUpload} from './tools/serve_responses/write_client.mjs'
+
+const checked = await verifyCompletedUpload(client, original, {
+  key: createKey, uploadId, fileId: knownFileId, sha256: originalSha256, capabilities
+})
+const fileId = checked.content.file_id
+```
+
+一次只查原创建键。确认原会话已完成，且已知文件身份一致后，按返回的 File ID 发一次 GET。
+助手按块读至正常结束，核对长度和摘要，只返回上传回包 `upload` 和含文件 ID、字节数、摘要的 `content`。
+这能核对当前文件的内容，无法判断是哪个完成请求生效或证明使用了哪些分片 ID。
+需实际下载正文时，可改用[分步核对](SERVE_ACCESS.md#按原始长度与摘要核对文件)，下载前同样比较已知 File ID。
+未完成、身份变化、创建键冲突、过期、内容不符或中断时保留未决记录，勿自动重发完成或取消。
+
 ### 首次删除已存的 Response
 
 先核对租户、目标和业务授权。需要删除时，从同一版完整源码选择以下一种写法。

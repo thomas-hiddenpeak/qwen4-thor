@@ -1,0 +1,39 @@
+{
+  "level": 1,
+  "scope": "Verify completed Upload by session, known File identity and streamed original content across six SDK versions. No change to the server or retry policy.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "09825ad74daf49d08c180c8fcf475a8685a8bb743e9d7b8cd06c184607834583",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "1f5f54598500e27b5fe1bf67077d6be7ba2041af548105b7336830606515c336",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "f10317d40714011fd961fd08c13ca8cb421050caa8aabbf24458a057c253b7d7",
+    "docs/SERVE_ACCESS.md": "f894dec65a079429adc577bf5dde5f8a8b0eda6516a820843839164f217228e1",
+    "docs/STATUS.md": "cb7e1fc7efdb06bb099a3b5d08c66a41bd0c062bf6a768448dff72e4c9b63724",
+    "docs/evidence/serve-file-recovery-20261217/observation.json.gz": "e56fccd05f2c395949e77c9570ed49ae541cd26d12aab41ac2d3cfd326ccb78a",
+    "docs/evidence/serve-upload-media-parameters-20261212/capture.py": "c8dc149e733048694afe4a868eb5ef03093be26744872b45998bdb5b73d49aa3",
+    "docs/evidence/serve-upload-media-parameters-20261212/thor.json": "0fdddfaca25009dd326aeac81b2b60f621f248a307910a1d5a2332e609c57eb6",
+    "docs/evidence/serve-upload-session-client-20261221/change-validation.json": "157d76b621e6c2e7e6f9976e740c2f6eaae92a4eb61cf6cece61cce46cdc1b1c",
+    "docs/evidence/serve-upload-session-client-20261221/tls.json": "fea396687015576e6736197140574953fc03ae207bba7ee968cf9e3c8acd76a0",
+    "docs/evidence/serve-upload-session-client-20261221/tls.py": "941a126e8c9a32c3f05523fef98d32a408b60a21ce3aeefd380edb457901949d",
+    "docs/evidence/serve-upload-session-client-20261221/tls_client.mjs": "49e52ac8c729dadc549c904424199c5b1f7f079043be891eac4a636f237cc1e3",
+    "docs/evidence/serve-upload-session-client-20261221/tls_client.py": "8ae73264d1607515443c4222936b29b42c096cb56dfc41797746d09530f72e90",
+    "docs/evidence/serve-video-software-codecs-20261211/issued.json": "797e9adce65877284ceb383c0263c34af3ffd7756ac522bfaad7fca99995d06b",
+    "docs/log/2026-12-21.md": "5e06556add04062e9497026ca250101b30c2a3bdb88764a1596ceee989a40dbf",
+    "docs/serve-master-goals-v2.json": "10d7a9762bc5469834bbcf49dde1d50a6b636181d88dd30eab362ef9f6111f27",
+    "tools/serve_responses/README.md": "2f7b4df42a2de1af21f0710ee3b72f58518f7fbcb8bf4bdb3611acbc4fab447a",
+    "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68",
+    "tools/serve_responses/test_write_client.mjs": "195049c165352339111ffb9f5e410e3a40d2ce2526d1197dbf10a644230cc21e",
+    "tools/serve_responses/test_write_client.py": "7523fda52d26ef14bdb266fee2c0c67af4b9719cc61a68697c2394394ec32c43",
+    "tools/serve_responses/write_client.d.mts": "131fa64c04c39b6e2fcd78d63ba7b4300f3d14cddff24e33d47e5a17aaa0bb83",
+    "tools/serve_responses/write_client.mjs": "407cc3c346399ff76e9b529156235bdce714052747d62b334ad583d86fc801af",
+    "tools/serve_responses/write_client.py": "b8263f41e24126e8e62eb4ab7dbd841c2e676d185efcda36df1f6dd58f3eba53"
+  },
+  "artifacts": {
+    "docs/evidence/serve-upload-completion-20261221/README.md": "cc4b46c071278395da604093b1cd2911b6b37e773cc986649d547f6c02b914c1",
+    "docs/evidence/serve-upload-completion-20261221/after.json.gz": "51009d8fb431da411f8a7238fcd3b64258e256e57006e854bfb281dc4df0cf52",
+    "docs/evidence/serve-upload-completion-20261221/before.json.gz": "8af00c87155a8563f28c6d6ed67415eed31e95d97252d198c3cd19b6c8bf7eb2",
+    "docs/evidence/serve-upload-completion-20261221/probe.mjs": "9f7e4774d49705d58fa15907cb8f9b7a8da694efbb3e499a181cfb9b8d3ad7ec",
+    "docs/evidence/serve-upload-completion-20261221/probe.py": "8d721a66ffc8a5c7cae47baf58761478f8cb54194b031ea474d260a3f88cf998",
+    "docs/evidence/serve-upload-completion-20261221/types.mts": "f1064a67dfdcf234d743abca8606b540aa841aee5e1979f4335404b632b9c69b",
+    "docs/evidence/serve-upload-completion-20261221/verify.py": "a125340400ffa7169e86b6a6a68e2d37b3c00c5042cb4fbc256b262723c84cb5"
+  },
+  "verify": "docs/evidence/serve-upload-completion-20261221/verify.py"
+}

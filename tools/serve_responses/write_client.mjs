@@ -688,6 +688,24 @@ export async function recoverUploadWrite(client, request, {key, uploadId, capabi
   return uploadReceipt(await parseObject(wire, uploadIntegerFields), body, uploadId);
 }
 
+/** Verify a completed session and its streamed content. Pass null only for a lost File ID. */
+export async function verifyCompletedUpload(client, request, {
+  key, uploadId, fileId, sha256, capabilities, signal,
+}) {
+  if (uploadId === null || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256) ||
+      (fileId !== null && (typeof fileId !== 'string' || !/^file_[0-9a-f]{32}$/.test(fileId)))) {
+    throw new TypeError('Expected Upload ID, known File ID or null, and original SHA-256');
+  }
+  signal?.throwIfAborted();
+  const upload = await recoverUploadWrite(client, request, {key, uploadId, capabilities, signal});
+  if (upload.status !== 'completed' || (fileId !== null && fileId !== upload.file.id)) {
+    throw new TypeError('Upload completion or File identity unconfirmed');
+  }
+  signal?.throwIfAborted();
+  const content = await verifyFileContent(client, upload.file.id, {expectedBytes:upload.bytes, sha256, signal});
+  return {upload, content};
+}
+
 // Verify the original spelling before accepting a rounded day, timestamp,
 // line number, request or token count as an integer.
 const integerFields = new Set([

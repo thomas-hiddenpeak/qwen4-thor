@@ -8,7 +8,7 @@ import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploa
         deleteResponseOnce, readBatchSnapshot, readCancellationStatus, readChatKitSessionStatus,
         readContainerVisibility, readConversationItem, readConversationItemPage,
         readResponseInputPage, readVectorActivity, recoverBatchWrite,
-        recoverUploadWrite, singleWriteClient} from './write_client.mjs';
+        recoverUploadWrite, singleWriteClient, verifyCompletedUpload} from './write_client.mjs';
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
@@ -1264,6 +1264,46 @@ const uploads = {profile:'q4t-uploads-v1', endpoint:'/v1/uploads', create:true, 
 const uploadRow = {id:'upload_'+'a'.repeat(32), object:'upload', bytes:3, filename:'资料.txt',
   purpose:'user_data', created_at:3, expires_at:3603, status:'pending'};
 const uploadOpts = {key:'create', capabilities:{uploads}, uploadId:uploadRow.id};
+
+test('completion verification needs an explicit file identity and trusted digest', async () => {
+  const api = {withOptions() { assert.fail('unexpected SDK call'); }};
+  const options = {...uploadOpts, fileId:null, sha256:identity.sha256};
+  for (const change of [{uploadId:null},{fileId:undefined},{fileId:'bad'},{sha256:null},
+    {sha256:'from_origin'},{capabilities:{}}]) {
+    await assert.rejects(verifyCompletedUpload(api,uploadSpec,{...options,...change}),TypeError);
+  }
+});
+
+test('verified completion checks known ID and cancellation before a single streamed GET', async () => {
+  const digest = createHash('sha256').update('abc').digest('hex');
+  const file = {id:contentId,object:'file',created_at:4,filename:uploadSpec.filename,
+    bytes:3,purpose:'user_data',status:'processed'};
+  const row = {...uploadRow,status:'completed',file};
+  for (const fault of ['known','unknown','changed','abort','reversed']) {
+    const abort = new AbortController();
+    const opts = {...uploadOpts,fileId:fault === 'unknown' ? null : contentId,sha256:digest,signal:abort.signal};
+    let downloads = 0;
+    const {client} = fixture({
+      post:() => ({asResponse:async () => {
+        if (fault === 'abort') abort.abort();
+        return Response.json(fault === 'changed' ? {...row,file:{...file,id:'file_'+'b'.repeat(32)}} : row);
+      }}),
+      files:{content(id) {
+        downloads++;
+        assert.equal(id,contentId);
+        return {asResponse:async () => new Response(fault === 'reversed' ? 'bca' : 'abc',
+          {headers:binaryHeaders})};
+      }},
+    });
+    const result = verifyCompletedUpload(client,uploadSpec,opts);
+    opts.fileId = null;
+    if (fault === 'changed') await assert.rejects(result,/unconfirmed/);
+    else if (fault === 'abort') await assert.rejects(result,{name:'AbortError'});
+    else if (fault === 'reversed') await assert.rejects(result,/SHA-256/);
+    else assert.deepEqual(await result,{upload:row,content:{file_id:file.id,bytes:3,sha256:digest}});
+    assert.equal(downloads,Number(!['changed','abort'].includes(fault)));
+  }
+});
 
 const createService = {...uploads, max_bytes:3, expires_seconds:3600};
 const createOpts = {key:'first',capabilities:{uploads:createService}};

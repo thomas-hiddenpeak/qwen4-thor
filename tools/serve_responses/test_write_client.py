@@ -30,6 +30,7 @@ from tools.serve_responses.write_client import (
     read_vector_activity, read_vector_activity_async,
     recover_batch_write, recover_batch_write_async,
     recover_upload_write, recover_upload_write_async, single_write_client,
+    verify_completed_upload, verify_completed_upload_async,
 )
 
 
@@ -1402,6 +1403,50 @@ class UploadLookup(unittest.IsolatedAsyncioTestCase):
             else:
                 with self.assertRaises(ValueError):
                     recover_upload_write(source, self.spec, **self.opts)
+
+    async def test_complete_verification_checks_originals_and_known_id_before_get(self):
+        opts = dict(self.opts, file_id='file_'+'a'*32, sha256=hashlib.sha256(b'abc').hexdigest())
+        source = client()[0]
+        for changed in [dict(upload_id=None), dict(file_id='bad'), dict(sha256=None),
+                        dict(sha256=opts['sha256']+'\n'), dict(capabilities={})]:
+            with self.assertRaises(ValueError):
+                verify_completed_upload(source, self.spec, **dict(opts, **changed))
+            with self.assertRaises(ValueError):
+                await verify_completed_upload_async(source, self.spec, **dict(opts, **changed))
+        source.with_options.assert_not_called()
+        file = dict(id='file_'+'b'*32, object='file', created_at=4, filename=self.spec['filename'],
+                    bytes=3, purpose='user_data', status='processed')
+        for reply in [self.row, dict(self.row, status='completed', file=file)]:
+            post = AsyncMock(return_value=response(reply))
+            source = client(post=post)[0]
+            with self.assertRaisesRegex(ValueError, 'unconfirmed'):
+                await verify_completed_upload_async(source, self.spec, **opts)
+            post.assert_awaited_once()
+            source.with_options.assert_called_once()
+
+    def test_verified_completion_streams_the_original_even_if_file_id_was_lost(self):
+        file = dict(id='file_'+'b'*32, object='file', created_at=4, filename=self.spec['filename'],
+                    bytes=3, purpose='user_data', status='processed')
+        row = dict(self.row, status='completed', file=file)
+        for chunks in [(b'a', b'bc'), (b'bc', b'a')]:
+            stream = MagicMock()
+            stream.__enter__.return_value = SimpleNamespace(
+                status_code=200, headers={'content-type':'application/octet-stream'},
+                iter_bytes=lambda: iter(chunks))
+            content = Mock(return_value=stream)
+            files = SimpleNamespace(with_streaming_response=SimpleNamespace(content=content))
+            source = client(post=Mock(return_value=response(row)), files=files)[0]
+            digest = hashlib.sha256(b'abc').hexdigest()
+            opts = dict(self.opts, file_id=None, sha256=digest)
+            if chunks[0] == b'a':
+                result = verify_completed_upload(source, self.spec, **opts)
+                self.assertEqual(result, dict(upload=row, content=dict(file_id=file['id'], bytes=3,
+                                                                       sha256=digest)))
+            else:
+                with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                    verify_completed_upload(source, self.spec, **opts)
+            stream.__exit__.assert_called_once()
+            content.assert_called_once_with(file['id'], extra_headers={'Accept-Encoding':'identity'})
 
     def multipart(self):
         files = dict(profile='q4t-files-v1', endpoint='/v1/files', create=True, multipart=True, max_file_bytes=4,
