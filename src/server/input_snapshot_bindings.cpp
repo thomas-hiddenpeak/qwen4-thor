@@ -71,6 +71,11 @@ ObjectReply Invalid() {
 const Json* Part(const Json& item, std::string_view path, Json* decoded) {
   if (path.empty() || path.size() > 256 || !path.starts_with('/'))
     return nullptr;
+  if (path == "/output" && item.GetString("type") == "computer_call_output") {
+    const auto* part = item.Find("output");
+    return part && part->GetString("type") == "computer_screenshot" ? part
+                                                                   : nullptr;
+  }
   const Json* current = &item;
   if (item.GetString("type") == "program_output" &&
       path.starts_with("/result/")) {

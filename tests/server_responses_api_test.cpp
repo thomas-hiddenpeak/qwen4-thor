@@ -849,6 +849,50 @@ Q4T_TEST(responses_api_replay_completes_http_chunks_before_connection_reuse) {
   return true;
 }
 
+Q4T_TEST(responses_computer_resume_and_safety_checks_use_stored_call) {
+  Fixture fixture;
+  ObjectStore objects(fixture.options);
+  ResponsesExecution run(objects);
+  ChatPlanConfig config;
+  config.model = "cpu";
+  config.structured = true;
+  auto request = Parse(R"({"input":"propose an action","stream":true,
+    "reasoning":{"effort":"none"},"stream_options":{"include_obfuscation":false},
+    "tools":[{"type":"computer"}],"tool_choice":{"type":"computer"}})");
+  Q4T_CHECK(Ok(run.Prepare(request, config, Access(), 42)));
+  std::string wire, part;
+  Q4T_CHECK(Ok(run.Begin(&wire)));
+  ResponseDelta delta;
+  delta.kind = ResponseDelta::Kind::kTool;
+  delta.call = {0, "call_ui", "q4t_builtin_computer",
+                R"({"actions":[{"type":"move","x":5,"y":8}]})"};
+  Q4T_CHECK(run.Append(delta, {}, &part));
+  wire += part;
+  Q4T_CHECK(Ok(run.Finish(false, 1, {8, 0, 5, 0}, 43, &part)));
+  wire += part;
+  ResponsesReplay replay;
+  const auto target = "/v1/responses/" + run.Id() +
+                      "?stream=true&include_obfuscation=false";
+  Q4T_CHECK(Ok(Read(objects, "GET", target, &replay)));
+  Q4T_CHECK(replay.terminal && replay.wire == run.PublicWire(wire));
+  const auto done = replay.wire.find("event: response.output_item.done");
+  Q4T_CHECK(done != replay.wire.npos);
+  const auto expected = replay.wire.substr(done);
+  Q4T_CHECK(Ok(Read(objects, "GET", target + "&starting_after=2", &replay)));
+  Q4T_CHECK(replay.wire == expected);
+  auto follow = Parse(R"({"input":[{"type":"computer_call_output",
+    "call_id":"call_ui","output":{"type":"computer_screenshot",
+    "file_id":"file_unavailable"}}]})");
+  responses_detail::Set(&follow, "previous_response_id",
+                        responses_detail::String(run.Id()));
+  ResponsesExecution rejected(objects);
+  auto error = rejected.Prepare(follow, config, Access(), 44);
+  Q4T_CHECK(error.http_status == 400 &&
+            error.value.GetString("param") ==
+                "input[0].acknowledged_safety_checks");
+  return true;
+}
+
 Q4T_TEST(responses_api_replay_uses_original_sequence_and_obfuscation_choice) {
   Fixture fixture;
   ObjectStore store(fixture.options);

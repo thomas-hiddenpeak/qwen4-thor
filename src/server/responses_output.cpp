@@ -16,6 +16,7 @@
 #include "q4t/server/responses_input.h"
 #include "q4t/server/responses_item_shape.h"
 #include "q4t/server/request_json.h"
+#include "responses_computer.h"
 #include "responses_json.h"
 
 namespace q4t::server {
@@ -505,7 +506,14 @@ Status ResponsesOutput::AddItem(ResponseDelta::Kind kind,
       auto valid = ValidateResponsesItemShape(item, ResponsesItemShape::kOutput,
                                               &error, "item");
       if (!valid) return valid;
+    } else if (identity && IsComputerTool(identity->type)) {
+      item = Object({{"id", String(detail::NewRequestId("cu_"))},
+                     {"type", String("computer_call")},
+                     {"call_id", String(call->id)},
+                     {"pending_safety_checks", Array()}});
+      pending_actions_.emplace(Items().array.size(), PendingAction{*identity, {}});
     } else if (identity && identity->type == "local_shell") {
+      pending_actions_.emplace(Items().array.size(), PendingAction{*identity, {}});
       item = Object({{"id", String(detail::NewRequestId("lsh_"))},
                      {"type", String("local_shell_call")},
                      {"call_id", String(call->id)},
@@ -637,10 +645,10 @@ Status ResponsesOutput::Append(const ResponseDelta& delta,
         return Status::Fail("Unexpected fragment after validated client call");
       return {};
     }
-    if (item.GetString("type") == "local_shell_call") {
-      // The protocol has no event for partial argv. A completed call exposes
-      // the parsed action only after the model has closed the tool payload.
-      local_shell_arguments_[index] += added;
+    if (auto action = pending_actions_.find(index);
+        action != pending_actions_.end()) {
+      // There is no wire event for a partial client action.
+      action->second.arguments += added;
       return {};
     }
     const bool custom = item.GetString("type") == "custom_tool_call";
@@ -992,8 +1000,16 @@ Status ResponsesOutput::Finish(bool incomplete, size_t completed_calls,
       if (!closed_items_.contains(index) && call >= completed_calls)
         return Status::Fail("cannot complete an unvalidated Responses tool");
     }
-  for (const auto& [index, arguments] : local_shell_arguments_) {
+  for (const auto& [index, pending] : pending_actions_) {
     if (call_indices_[index] >= completed_calls) continue;
+    const auto& arguments = pending.arguments;
+    if (IsComputerTool(pending.tool.type)) {
+      auto& item = Items().array[index];
+      auto status = CompleteComputerCall(pending.tool, arguments, &item);
+      if (status) status = ChargeItem(item);
+      if (!status) return status;
+      continue;
+    }
     io::Json action;
     if (!io::ParseJson(arguments, &action, true, kSchemaJsonLimits) ||
         !action.IsObject())

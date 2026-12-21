@@ -117,6 +117,7 @@ ResponsesInputOrigin ResponsesExecution::SubmittedOrigin(const Json& source,
   const auto type = source.GetString("type");
   if (type == "item_reference") return {Kind::kReference, index};
   if (type == "program_output") return {Kind::kProgramOutput, index};
+  if (type == "computer_call_output") return {Kind::kComputerOutput, index};
   if (IsToolOutputItem(type)) return {Kind::kToolOutput, index};
   if (type.ends_with("_call") || type == "program")
     return {Kind::kToolCall, index};
@@ -137,7 +138,8 @@ std::vector<ResponsesInputOrigin> ResponsesExecution::InputOrigins(
   for (size_t i = 0; i < history.array.size(); ++i) {
     const auto& item = history.array[i];
     const auto type = item.GetString("type");
-    const bool tool = IsToolOutputItem(type) || type == "program_output";
+    const bool tool = IsToolOutputItem(type) || type == "program_output" ||
+                      type == "computer_call_output";
     const bool call = type.ends_with("_call") || type == "program";
     if (!tool && !call && type != "message") continue;
     const auto id = item.GetString("id");

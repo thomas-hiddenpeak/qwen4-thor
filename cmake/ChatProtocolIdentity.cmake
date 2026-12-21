@@ -178,6 +178,8 @@ set(protocol_inputs
   src/server/responses_output.cpp
   include/q4t/server/responses_input.h
   src/server/responses_input.cpp
+  src/server/responses_computer.h
+  src/server/responses_computer.cpp
   include/q4t/server/tool_result_schema.h
   src/server/tool_result_schema.cpp
   src/server/program_worker.cpp

@@ -260,28 +260,32 @@ ObjectReply Shape(const Json& item, ResponsesItemShape shape,
 ObjectReply CheckInputMedia(const Json& item, size_t index) {
   const auto type = item.GetString("type");
   const bool message = type == "message";
-  if (!message && type != "function_call_output" &&
+  const bool computer = type == "computer_call_output";
+  if (!message && !computer && type != "function_call_output" &&
       type != "custom_tool_call_output")
     return {};
-  const auto* parts = item.GetArray(message ? "content" : "output");
+  const auto* parts = computer ? item.Find("output")
+                               : item.GetArray(message ? "content" : "output");
   if (!parts) return {};
-  for (size_t i = 0; i < parts->array.size(); ++i) {
-    const auto& part = parts->array[i];
+  const size_t count = computer ? 1 : parts->array.size();
+  for (size_t i = 0; i < count; ++i) {
+    const auto& part = computer ? *parts : parts->array[i];
     const auto kind = part.GetString("type");
-    if (kind != "input_image" && kind != "input_file") continue;
+    if (!computer && kind != "input_image" && kind != "input_file") continue;
     const auto path = "input[" + std::to_string(index) +
-                      (message ? "].content[" : "].output[") +
-                      std::to_string(i) + "]";
+                      (computer ? "].output" :
+                       (message ? "].content[" : "].output[") +
+                       std::to_string(i) + "]");
     constexpr auto profile = FileInputProfile::kResponsesStored;
     FileInputSource source;
-    auto parsed = kind == "input_image"
+    auto parsed = (computer || kind == "input_image")
                       ? ParseImageInputSource(part, profile, path, &source)
                       : ParseFileInputSource(part, profile, path, &source);
     if (!parsed.ok()) return parsed;
     if (source.kind != FileInputSource::Kind::kInline) continue;
     size_t size = 0;
     if (!io::Base64DecodedSize(source.value, &size) ||
-        (kind == "input_image" && !size)) {
+        ((computer || kind == "input_image") && !size)) {
       auto result = Error(400, "invalid_request", "Invalid inline media data");
       result.value = Object({{"param", String(source.param)}});
       return result;
@@ -355,7 +359,7 @@ bool HasFileParts(const Json& value, size_t depth = 0) {
   } else if (value.IsObject()) {
     const auto type = value.GetString("type");
     if (type == "input_file" || type == "file" || type == "input_image" ||
-        type == "image_url")
+        type == "image_url" || type == "computer_screenshot")
       return true;
     if (type == "program_output") {
       Json content;

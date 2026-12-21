@@ -38434,6 +38434,25 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "native_computer_actions": {
+          "level": 2,
+          "issue": 1166,
+          "source_base": "44aee9b86d8302fa0f8e0e26bd4121b7cc0c4a91",
+          "evidence": "evidence/serve-native-computer-20261221/README.md",
+          "receipt": "evidence/serve-native-computer-20261221/change-validation.json",
+          "native_generation": true,
+          "screenshot_continuation": true,
+          "automatic_desktop_control": false,
+          "units": 22,
+          "model_starts": 1,
+          "http_requests": 24,
+          "creation_requests": 9,
+          "sdk_versions": 6,
+          "sdk_checks": 210,
+          "offline_preflight_issue": 1168,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "computer_action_reader": {
           "level": 1,
           "issue": 1166,

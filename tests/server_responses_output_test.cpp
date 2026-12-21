@@ -1429,6 +1429,89 @@ Q4T_TEST(container_file_citations_reject_untrusted_snapshots) {
   return true;
 }
 
+Q4T_TEST(responses_computer_stream_delivers_only_validated_actions) {
+  Json options;
+  Q4T_CHECK(q4t::io::ParseJson(
+      R"({"model":"test","tools":[{"type":"computer"}],
+          "tool_choice":{"type":"computer"}})", &options));
+  ResponsesOutput output;
+  std::string start, added, fragment, terminal;
+  Q4T_CHECK(output.Init(options, "resp_cu", 42, false));
+  Q4T_CHECK(output.Start(&start));
+  auto call = Tool(0, R"({"actions":[{"type":"click","button":"left",)", true);
+  call.call.name = "q4t_builtin_computer";
+  Q4T_CHECK(output.Append(call, "null", &added));
+  auto interrupted = output;
+  Q4T_CHECK(output.Append(
+      Tool(0, R"("x":5,"y":6},{"type":"screenshot"}]})", false), "null",
+      &fragment));
+  Q4T_CHECK(fragment.empty() && added.find("click") == added.npos);
+  Q4T_CHECK(output.Finish(false, 1, {5, 0, 3, 0}, 43, &terminal));
+  auto wire = start + added + terminal;
+  Q4T_CHECK(wire.find("function_call_arguments") == wire.npos &&
+            wire.find("q4t_builtin_computer") == wire.npos);
+  std::vector<Json> events;
+  Q4T_CHECK(Events(wire, &events));
+  const auto& item = output.Snapshot().GetArray("output")->array.at(0);
+  Q4T_CHECK(item.GetString("type") == "computer_call" &&
+            item.GetString("status") == "completed" &&
+            item.GetString("call_id") == "call_0" && !item.Has("action"));
+  const auto& actions = item.GetArray("actions")->array;
+  Q4T_CHECK(actions.size() == 2 && actions[0].GetInt("x") == 5 &&
+            actions[1].GetString("type") == "screenshot");
+  const auto& checks = item.GetArray("pending_safety_checks")->array;
+  Q4T_CHECK(checks.size() == 1 && !checks[0].GetString("id").empty());
+  Q4T_CHECK(!interrupted.Finish(false, 1, {5, 0, 3, 0}, 43, &terminal));
+  Q4T_CHECK(interrupted.Finish(true, 0, {5, 0, 3, 0}, 43, &terminal));
+  const auto& partial = interrupted.Snapshot().GetArray("output")->array.at(0);
+  Q4T_CHECK(partial.GetString("status") == "incomplete" &&
+            !partial.Has("actions") && !partial.Has("action"));
+  for (const auto* bad : {R"({"actions":[]})",
+                          R"({"actions":[{"type":"wait"}],"action":{}})",
+                          R"({"actions":[{"type":"wait"}],"pending_safety_checks":[]})",
+                          R"({"actions":[{"type":"keypress","keys":[]}]})",
+                          R"({"actions":[{"type":"drag","path":[]}]})",
+                          R"({"actions":[{"type":"move","x":1.2,"y":0}]})",
+                          R"({"actions":[{"type":"screenshot","text":"x"}]})"}) {
+    ResponsesOutput invalid;
+    Q4T_CHECK(invalid.Init(options, "resp_bad", 42, false));
+    Q4T_CHECK(invalid.Start(&start));
+    call.call.arguments = bad;
+    Q4T_CHECK(invalid.Append(call, "null", &added));
+    Q4T_CHECK(!invalid.Finish(false, 1, {5, 0, 3, 0}, 43, &terminal));
+    Q4T_CHECK(terminal.empty());
+  }
+  return true;
+}
+
+Q4T_TEST(responses_computer_preview_freezes_active_dimensions_at_start) {
+  Json options, active;
+  Q4T_CHECK(q4t::io::ParseJson(R"({"model":"test","tools":[{
+    "type":"computer_use_preview","display_width":8,"display_height":8,
+    "environment":"linux"}]})", &options));
+  Q4T_CHECK(q4t::io::ParseJson(R"([{"type":"computer_use_preview",
+    "display_width":4,"display_height":5,"environment":"browser"}])", &active));
+  for (const auto x : {3, 4, -1}) {
+    ResponsesOutput output;
+    std::string wire;
+    Q4T_CHECK(output.Init(options, "resp_preview", 42, false));
+    Q4T_CHECK(output.BindTools(active));
+    Q4T_CHECK(output.Start(&wire));
+    auto call = Tool(0, R"({"action":{"type":"move","y":4,"x":)" +
+                            std::to_string(x) + "}}", true);
+    call.call.name = "q4t_builtin_computer";
+    Q4T_CHECK(output.Append(call, "null", &wire));
+    Q4T_CHECK(output.BindTools(*options.Find("tools")));
+    Q4T_CHECK(output.Finish(false, 1, {5, 0, 3, 0}, 43, &wire).ok() ==
+              (x == 3));
+    if (x == 3) {
+      const auto& item = output.Snapshot().GetArray("output")->array.at(0);
+      Q4T_CHECK(!item.Has("actions") && item.Find("action")->GetInt("x") == x);
+    }
+  }
+  return true;
+}
+
 Q4T_TEST(responses_local_shell_stream_exposes_only_typed_actions) {
   Json options;
   Q4T_CHECK(q4t::io::ParseJson(

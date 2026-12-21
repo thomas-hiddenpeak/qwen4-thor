@@ -380,8 +380,11 @@ std::string ChatCapabilitiesJson(
          R"("result_item":"apply_patch_call_output"},)"
          R"("local_shell":{"executor":"client","automatic_execution":false,)"
          R"("result_item":"local_shell_call_output"},)"
+         R"("computer":{"executor":"client","automatic_execution":false,)"
+         R"("variants":["computer","computer_use_preview"],)"
+         R"("result_item":"computer_call_output"},)"
          R"("output_items":["message","reasoning","function_call","custom_tool_call",)"
-         R"("local_shell_call","apply_patch_call","shell_call",)" +
+         R"("local_shell_call","computer_call","apply_patch_call","shell_call",)" +
          (hosted_shell ? R"("shell_call_output",)" : "") +
          R"("compaction",)"
          R"("file_search_call","web_search_call","code_interpreter_call",)"

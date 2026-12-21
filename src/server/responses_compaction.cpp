@@ -87,7 +87,8 @@ bool Media(const Json& value) {
   const auto type = value.GetString("type");
   if (type == "input_image" || type == "input_audio" || type == "input_file" ||
       type == "input_video" || type == "image_url" || type == "video_url" ||
-      type == "input_video_frames" || type == "video_frames")
+      type == "input_video_frames" || type == "video_frames" ||
+      type == "computer_screenshot")
     return true;
   return std::any_of(value.object.begin(), value.object.end(),
                      [](const auto& field) { return Media(field.second); });
@@ -122,7 +123,8 @@ void OmitInlineMedia(Json* value) {
     } else if (type == "input_audio" && name == "input_audio" &&
                child.Has("data")) {
       Set(&child, "data", String(kRetainedAttachment));
-    } else if (((type == "input_image" || type == "image_url") &&
+    } else if (((type == "input_image" || type == "image_url" ||
+                 type == "computer_screenshot") &&
                 name == "image_url") ||
                ((type == "input_video" || type == "video_url") &&
                 name == "video_url")) {

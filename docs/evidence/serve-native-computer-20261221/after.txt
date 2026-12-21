@@ -1,0 +1,16 @@
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_local_shell"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+INPUT 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+OK {"type":"function","function":{"name":"q4t_builtin_computer"}} 1
+INPUT 1
+OK "auto" 0
+OK "auto" 0
+OK "auto" 0
+INPUT 2

@@ -165,10 +165,14 @@ ObjectReply Scan(const Json& item, const Json& value, std::string path,
     }
   } else if (value.IsObject()) {
     const auto type = value.GetString("type");
+    const bool screenshot = type == "computer_screenshot" &&
+                            item.GetString("type") == "computer_call_output" &&
+                            path == "/output";
     if (type == "file" || type == "input_file" || type == "input_image" ||
-        type == "image_url") {
+        type == "image_url" || screenshot) {
       Candidate candidate{&item, std::make_shared<Json>(value), path, {}};
-      candidate.image = type == "input_image" || type == "image_url";
+      candidate.image = type == "input_image" || type == "image_url" ||
+                        screenshot;
       // Snapshot bindings are item-relative. Chat errors address the original
       // public request, including its message index.
       const auto& param = chat_param.empty() ? path : chat_param;
@@ -388,7 +392,7 @@ bool ContainsFile(const Json& value, size_t depth) {
   } else if (value.IsObject()) {
     const auto type = value.GetString("type");
     if (type == "file" || type == "input_file" || type == "input_image" ||
-        type == "image_url")
+        type == "image_url" || type == "computer_screenshot")
       return true;
     if (type == "program_output") {
       Json content;
@@ -1192,6 +1196,23 @@ ObjectReply FileExpansion::Render(
   };
   std::vector<RenderedFilePart> ranges;
   size_t item_index = 0;
+  const auto render_part = [&](const Json& part, std::string_view id,
+                               const std::string& path,
+                               Json* parts) -> ObjectReply {
+    const Entry* entry = nullptr;
+    for (const auto& candidate : entries_)
+      if (candidate.item_id == id && candidate.path == path)
+        entry = &candidate;
+    std::string identity;
+    if (!entry || !InputValueIdentity(part, &identity) ||
+        identity != entry->identity)
+      return Invalid("Original file part changed after preparation");
+    auto reply = materialize(*entry, parts);
+    if (!reply.ok()) return reply;
+    if (parts->array.empty()) return Invalid("File rendered no parts");
+    ++found;
+    return {};
+  };
   std::function<ObjectReply(const Json&, std::string_view, const std::string&,
                             Json*, size_t)>
       walk;
@@ -1208,18 +1229,9 @@ ObjectReply FileExpansion::Render(
             child.GetString("type") == "input_file" ||
             child.GetString("type") == "input_image" ||
             child.GetString("type") == "image_url") {
-          const Entry* entry = nullptr;
-          for (const auto& candidate : entries_)
-            if (candidate.item_id == id && candidate.path == child_path)
-              entry = &candidate;
-          std::string identity;
-          if (!entry || !InputValueIdentity(child, &identity) ||
-              identity != entry->identity)
-            return Invalid("Original file part changed after preparation");
           Json parts;
-          auto reply = materialize(*entry, &parts);
+          auto reply = render_part(child, id, child_path, &parts);
           if (!reply.ok()) return reply;
-          if (parts.array.empty()) return Invalid("File rendered no parts");
           // An image loaded by ID also has a generated image_url. Do not
           // report this private field to the caller as an input error.
           if (file_parts &&
@@ -1229,7 +1241,6 @@ ObjectReply FileExpansion::Render(
               (path == "/content" || path == "/output"))
             ranges.push_back(
                 {item_index, result->array.size(), parts.array.size()});
-          ++found;
           for (auto& part : parts.array)
             result->array.push_back(std::move(part));
         } else {
@@ -1239,6 +1250,17 @@ ObjectReply FileExpansion::Render(
           result->array.push_back(std::move(mapped));
         }
       }
+    } else if (path == "/output" &&
+               value.GetString("type") == "computer_screenshot") {
+      Json parts;
+      auto reply = render_part(value, id, path, &parts);
+      if (!reply.ok()) return reply;
+      if (parts.array.size() != 1 ||
+          parts.array.front().GetString("type") != "input_image")
+        return Invalid("Expected one prepared screenshot");
+      *result = Object({{"type", String("computer_screenshot")},
+                        {"image_url", std::move(Field(parts.array.front(),
+                                                     "image_url"))}});
     } else if (value.IsObject() &&
                value.GetString("type") == "program_output") {
       Json content, mapped;

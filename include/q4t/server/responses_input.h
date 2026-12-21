@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <span>
 #include <string>
 #include <string_view>
@@ -27,6 +28,7 @@ struct ResponsesInputOrigin {
     kMessage,
     kToolCall,
     kToolOutput,
+    kComputerOutput,
     kProgramOutput,
     kReference,
     kInput,
@@ -70,6 +72,9 @@ struct ResponsesToolIdentity {
   bool async = false;
   bool direct = true;
   bool programmatic = false;
+  // Only the preview computer tool declares a bounded coordinate space.
+  int64_t display_width = 0;
+  int64_t display_height = 0;
 };
 // Stable model names are independent of declaration order and current tools,
 // so stored calls keep their identity even when a later turn changes tools.

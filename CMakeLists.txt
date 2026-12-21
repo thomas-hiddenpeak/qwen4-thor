@@ -795,6 +795,7 @@ add_library(q4t_server STATIC src/server/chat_server.cpp
     src/server/completion_response.cpp
     src/server/responses_output.cpp
     src/server/responses_input.cpp
+    src/server/responses_computer.cpp
     src/server/tool_result_schema.cpp
     src/server/tool_result_contracts.cpp
     src/server/responses_plan.cpp
@@ -1130,6 +1131,7 @@ if(Q4T_BUILD_TESTS)
     src/server/completion_response.cpp
     src/server/responses_output.cpp
     src/server/responses_input.cpp
+    src/server/responses_computer.cpp
     src/server/tool_result_schema.cpp
     src/server/tool_result_contracts.cpp
     src/server/responses_plan.cpp
