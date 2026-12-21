@@ -1,12 +1,15 @@
 """Local contract for direct OpenAI and AsyncOpenAI writes."""
 from concurrent.futures import ThreadPoolExecutor
+import asyncio
+import hashlib
 import json
 import struct
 from types import SimpleNamespace
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 from tools.serve_responses.write_client import (
+    read_verified_file, read_verified_file_async, verify_file_content, verify_file_content_async,
     create_upload_once, create_upload_once_async,
     add_upload_part_once, add_upload_part_once_async, create_file_once, create_file_once_async,
     recover_file_write, recover_file_write_async, recover_upload_part, recover_upload_part_async,
@@ -924,6 +927,86 @@ class BatchLookup(unittest.IsolatedAsyncioTestCase):
         self.assertIs(exc.exception, failure)
         post.assert_called_once()
         source.with_options.assert_called_once()
+
+
+class VerifiedFiles(unittest.IsolatedAsyncioTestCase):
+    file_id = 'file_'+'a'*32
+    data = b'abc\x00\xff'
+    params = dict(expected_bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+    headers = {'content-type':'application/octet-stream'}
+
+    def api(self, stream):
+        content = Mock(return_value=stream)
+        files = SimpleNamespace(with_streaming_response=SimpleNamespace(content=content))
+        return client(files=files)[0], content
+
+    def test_invalid_or_over_budget_download_stops_before_sdk(self):
+        api, _ = self.api(None)
+        for changes in [dict(expected_bytes=True), dict(expected_bytes=-1), dict(expected_bytes=8*2**30+1),
+                        dict(sha256='a'*63), dict(sha256='0'*64+'\n'), dict(expected_bytes=1.0)]:
+            with self.assertRaises(ValueError):
+                verify_file_content(api, self.file_id, **dict(self.params, **changes))
+        for budget in [None, False, -1, 4]:
+            with self.assertRaises(ValueError):
+                read_verified_file(api, self.file_id, max_bytes=budget, **self.params)
+        for file_id in [None, 'wrong', self.file_id+'?x', self.file_id+'/other']:
+            with self.assertRaises(ValueError):
+                read_verified_file(api, file_id, max_bytes=5, **self.params)
+        api.with_options.assert_not_called()
+
+    def test_payload_requires_eof_and_closes_on_header_or_byte_error(self):
+        for bad in [None,'coding','range','length','wrong','long','short','error','chunk']:
+            output = SimpleNamespace(status_code=200, headers=dict(self.headers))
+            if bad=='coding':
+                output.headers['content-encoding'] = 'gzip'
+            if bad=='range':
+                output.headers['content-range'] = 'bytes 0-4/5'
+            if bad=='length':
+                output.headers['content-length'] = '5, 5'
+
+            def pieces():
+                self.assertNotIn(bad, ('coding','range','length'))
+                if bad=='chunk':
+                    yield 'text'
+                yield self.data[:2]
+                if bad!='short':
+                    yield b'c01' if bad=='wrong' else self.data[2:]
+                if bad=='long':
+                    yield b'!'
+                    self.fail('read past the limit')
+                if bad=='error':
+                    raise OSError('interrupted after exact length')
+            output.iter_bytes = pieces
+            stream = MagicMock()
+            stream.__enter__.return_value = output
+            api, content = self.api(stream)
+            if bad:
+                with self.assertRaises(OSError if bad=='error' else ValueError):
+                    read_verified_file(api, self.file_id, max_bytes=5, **self.params)
+            else:
+                self.assertEqual(read_verified_file(api, self.file_id, max_bytes=5, **self.params),self.data)
+            content.assert_called_once_with(self.file_id, extra_headers={'Accept-Encoding':'identity'})
+            stream.__exit__.assert_called_once()
+
+    async def test_cancel_after_last_expected_byte_cannot_deliver(self):
+        for read in (False, True):
+            ready = asyncio.Event()
+            async def blocks():
+                yield self.data
+                ready.set()
+                await asyncio.Event().wait()
+            stream = MagicMock()
+            stream.__aenter__.return_value = SimpleNamespace(status_code=200,headers=self.headers,iter_bytes=blocks)
+            api, content = self.api(stream)
+            call = (read_verified_file_async(api,self.file_id,max_bytes=5,**self.params) if read else
+                    verify_file_content_async(api,self.file_id,**self.params))
+            task = asyncio.create_task(call)
+            await asyncio.wait_for(ready.wait(),1)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            content.assert_called_once()
+            stream.__aexit__.assert_awaited_once()
 
 
 class UploadLookup(unittest.IsolatedAsyncioTestCase):

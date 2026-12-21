@@ -1,5 +1,6 @@
 """Single-attempt SDK writes and explicit readback helpers."""
 import base64
+import hashlib
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
@@ -495,6 +496,107 @@ def _processed_file(file, body, file_id=None):
     if file.keys() != fields:
         raise invalid
     return file
+
+
+class _FileContent:
+    """Keep the result private until the transfer and the digest both agree."""
+
+    def __init__(self, file_id, expected_bytes, digest, collect, maximum):
+        if (not isinstance(file_id, str) or not re.fullmatch('file_[0-9a-f]{32}', file_id)
+                or not _batch_count(expected_bytes, 8 << 30)
+                or not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest)
+                or collect and (not _batch_count(maximum) or expected_bytes > maximum)):
+            raise ValueError('Expected original File ID, length, SHA-256 and sufficient budget')
+        self.id = file_id
+        self.size = expected_bytes
+        self.digest = digest
+        self.collect = collect
+        self.received = 0
+        self.hash = hashlib.sha256()
+        self.data = None
+
+    def open(self, client):
+        scoped = _single_request_client(client)
+        request = scoped.request
+        path = '/files/'+self.id+'/content'
+
+        def checked(cast_to, options, *args, **kwargs):
+            if (options.method.upper() != 'GET' or options.url != path or
+                    not hasattr(options, 'follow_redirects')):
+                raise ValueError('Unexpected File download request')
+            options.max_retries = 0
+            options.follow_redirects = False
+            return request(cast_to, options, *args, **kwargs)
+
+        scoped.request = checked
+        return scoped.files.with_streaming_response.content(
+            self.id, extra_headers={'Accept-Encoding':'identity'})
+
+    def start(self, response):
+        h = response.headers
+        media = h.get('content-type', '')
+        length = h.get('content-length')
+        transfer = h.get('transfer-encoding')
+        if (response.status_code != 200 or 'content-range' in h or ',' in media
+                or media.partition(';')[0].strip().lower() != 'application/octet-stream'
+                or h.get('content-encoding', 'identity').strip().lower() != 'identity'
+                or transfer is not None and (length is not None or transfer.strip().lower() != 'chunked')
+                or length is not None and (not re.fullmatch('[0-9]+', length)
+                                           or (length.lstrip('0') or '0') != str(self.size))):
+            raise ValueError('Unexpected File representation or length')
+        if self.collect:
+            self.data = bytearray(self.size)
+
+    def accept(self, chunk):
+        if not isinstance(chunk, bytes) or self.received + len(chunk) > self.size:
+            raise ValueError('Unexpected File content or length')
+        end = self.received + len(chunk)
+        self.hash.update(chunk)
+        if self.collect:
+            self.data[self.received:end] = chunk
+        self.received = end
+
+    def finish(self):
+        if self.received != self.size or self.hash.hexdigest() != self.digest:
+            raise ValueError('File length or SHA-256 mismatch')
+        if self.collect:
+            return self.data
+        return dict(file_id=self.id, bytes=self.received, sha256=self.digest)
+
+
+def _download_file(client, read):
+    with read.open(client) as response:
+        read.start(response)
+        for chunk in response.iter_bytes():
+            read.accept(chunk)
+    return read.finish()
+
+
+async def _download_file_async(client, read):
+    async with read.open(client) as response:
+        read.start(response)
+        async for chunk in response.iter_bytes():
+            read.accept(chunk)
+    return read.finish()
+
+
+def verify_file_content(client, file_id: str, *, expected_bytes: int, sha256: str) -> dict:
+    """Check one download without keeping the file in memory."""
+    return _download_file(client, _FileContent(file_id, expected_bytes, sha256, False, None))
+
+
+async def verify_file_content_async(client, file_id: str, *, expected_bytes: int, sha256: str) -> dict:
+    return await _download_file_async(client, _FileContent(file_id, expected_bytes, sha256, False, None))
+
+
+def read_verified_file(client, file_id: str, *, expected_bytes: int, sha256: str, max_bytes: int) -> bytearray:
+    """Return the complete verified bytes within an explicit payload budget."""
+    return _download_file(client, _FileContent(file_id, expected_bytes, sha256, True, max_bytes))
+
+
+async def read_verified_file_async(client, file_id: str, *, expected_bytes: int,
+                                   sha256: str, max_bytes: int) -> bytearray:
+    return await _download_file_async(client, _FileContent(file_id, expected_bytes, sha256, True, max_bytes))
 
 
 def _create_upload(client, request, key, capabilities):

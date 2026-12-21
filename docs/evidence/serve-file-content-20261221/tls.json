@@ -1,0 +1,653 @@
+{
+  "host": "f9e24ab2dc1097dd1669887712c2cf06b1be76792fb6a7325f7377fd6d4f79ea",
+  "ingress": "9944d849b7cc8c1872a4a54c2a1dc523950871e1a0594a6fd0c70b163d6b9351",
+  "calls": {
+    "python-2.8.1-sync": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-2.8.1-async": {
+      "version": "2.8.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-2.33.0-sync": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-2.33.0-async": {
+      "version": "2.33.0",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-3.42.1-sync": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-3.42.1-async": {
+      "version": "3.42.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-3.55.1-sync": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "python-3.55.1-async": {
+      "version": "3.55.1",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "node-6.34.0-node": {
+      "version": "6.34.0",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    },
+    "node-7.47.0-node": {
+      "version": "7.47.0",
+      "events": [
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_31a599935a4b7d96fa22a5dcf3f765fd/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_1ee4e7a72c77f0eeab3e187c6ef04189/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          200
+        ],
+        [
+          "GET",
+          "/receipt/v1/files/file_78747dec2d8e84a87a8175d902f8a80b/content",
+          "identity",
+          "0",
+          404
+        ]
+      ],
+      "results": [
+        [
+          "record",
+          "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+        ],
+        [
+          "binary",
+          "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+        ],
+        [
+          "empty",
+          "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        ],
+        [
+          "wrong",
+          "rejected"
+        ],
+        [
+          "other",
+          "object_not_found"
+        ]
+      ]
+    }
+  },
+  "model_starts": 0,
+  "files": {
+    "record": {
+      "file_id": "file_78747dec2d8e84a87a8175d902f8a80b",
+      "bytes": 13729,
+      "sha256": "43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83"
+    },
+    "binary": {
+      "file_id": "file_31a599935a4b7d96fa22a5dcf3f765fd",
+      "bytes": 1048832,
+      "sha256": "dd7e5c49d123e860c8bb7016bada722b5d0baa37ef8b19d5e270cf2a3000c31d"
+    },
+    "empty": {
+      "file_id": "file_1ee4e7a72c77f0eeab3e187c6ef04189",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "stored": [
+    "file_1ee4e7a72c77f0eeab3e187c6ef04189",
+    "file_31a599935a4b7d96fa22a5dcf3f765fd",
+    "file_78747dec2d8e84a87a8175d902f8a80b"
+  ],
+  "closed": true,
+  "ports_free": true,
+  "protected": 13,
+  "unchanged": true
+}

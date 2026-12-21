@@ -170,6 +170,18 @@ export type FileWrite = Omit<UploadRequest, 'bytes'> & {data: Uint8Array};
 export type ProcessedFile = Extract<RecoveredUpload, {status: 'completed'}>['file'];
 export type UploadPart = {id: string; object: 'upload.part'; created_at: number; upload_id: string};
 
+type FileContentOptions = {expectedBytes: number; sha256: string; signal?: AbortSignal};
+
+/** Verify the downloaded content without retaining the payload. */
+export declare function verifyFileContent(
+  client: UploadClient, fileId: string, options: FileContentOptions,
+): Promise<{file_id: string; bytes: number; sha256: string}>;
+
+/** Return verified bytes within a caller-supplied payload cap. */
+export declare function readVerifiedFile(
+  client: UploadClient, fileId: string, options: FileContentOptions & {maxBytes: number},
+): Promise<Uint8Array>;
+
 /** Initial submission only. Recover a lost reply by the original key. */
 export declare function createUploadOnce(
   client: UploadClient, request: UploadRequest, options: KeyedUploadOptions,

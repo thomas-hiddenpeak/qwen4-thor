@@ -140,7 +140,7 @@ class SDKRecoveryTests(unittest.TestCase):
     def test_upload_flow_only_extends_the_four_upload_operations(self):
         root = matrix.EVIDENCE/recovery.UPLOAD_SESSION
         prior = matrix.EVIDENCE/recovery.MULTIPART_HELPERS
-        current = matrix.build()
+        current = matrix.join(observations=recovery.with_upload_sessions(), **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
         report = matrix.summary(current)
@@ -160,6 +160,55 @@ class SDKRecoveryTests(unittest.TestCase):
             self.assertIn(recovery.UPLOAD_SESSION, new['evidence'].split())
             changed.add((new['target'],new['sdk']))
         self.assertEqual(changed, {(route,sdk) for sdk in self.inputs['versions'] for route in changes})
+
+    def test_file_content_only_adds_the_six_content_rows(self):
+        root = matrix.EVIDENCE/recovery.FILE_CONTENT
+        prior = matrix.EVIDENCE/recovery.UPLOAD_SESSION
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4724, 846, 612, 120))
+        changed = set()
+        for old, new in zip(rows((prior/'sdk.csv').read_text()), rows(current), strict=True):
+            if old == new:
+                continue
+            self.assertEqual((new['method'],new['target']), ('GET','/v1/files/{file_id}/content'))
+            self.assertEqual(old['observations'], '0')
+            self.assertEqual(int(new['observations']), 5 if new['sdk'].startswith('node-') else 10)
+            self.assertEqual(new['evidence'], recovery.FILE_CONTENT)
+            self.assertEqual(new['sources'], 'native_tls_fixture')
+            self.assertEqual(set(new['outcomes'].split()),
+                             {'200/verified','200/digest_mismatch','404/object_not_found'})
+            changed.add(new['sdk'])
+        self.assertEqual(changed,set(self.inputs['versions']))
+
+    def test_verified_file_binds_expected_source_and_owner(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.FILE_CONTENT, 'tls.json')
+        for damage in ('index','retry','digest','extra','wrong','owner','cleanup','missing','length'):
+            clients = deepcopy(original)
+            call = clients['calls']['python-2.8.1-async']
+            if damage == 'index':
+                call['events'][0][1] = call['events'][1][1]
+            elif damage == 'retry':
+                call['events'][1][3] = '1'
+            elif damage == 'digest':
+                call['results'][0][1] = call['results'][1][1]
+            elif damage == 'extra':
+                call['events'].append(call['events'][1])
+            elif damage == 'wrong':
+                call['results'][3][1] = call['results'][0][1]
+            elif damage == 'owner':
+                call['events'][4][-1] = 200
+            elif damage == 'cleanup':
+                clients['ports_free'] = False
+            elif damage == 'missing':
+                clients['stored'].pop()
+            else:
+                clients['files']['empty']['bytes'] = 1
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.file_content_rows(matrix.EVIDENCE, clients))
 
     def test_upload_lost_confirmations_and_assembly_are_bound(self):
         original = recovery.bound_record(matrix.EVIDENCE, recovery.UPLOAD_SESSION, 'tls.json')

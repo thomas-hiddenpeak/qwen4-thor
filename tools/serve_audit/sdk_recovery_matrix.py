@@ -154,7 +154,7 @@ def select(table, *, method=None, path=None, sdk=None, scope=None, single_attemp
 
 
 def build(evidence=EVIDENCE):
-    events = recovery.with_upload_sessions(evidence)
+    events = recovery.with_file_content(evidence)
     require(events.encode() == (evidence/recovery.CURRENT_TABLE/'matrix.csv').read_bytes(),
             'Published write recovery matrix changed')
     return join(observations=events, **inputs(evidence))

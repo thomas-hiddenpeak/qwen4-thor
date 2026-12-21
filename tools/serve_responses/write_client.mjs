@@ -430,6 +430,71 @@ function processedFile(file, body, fileId = null) {
   return file;
 }
 
+async function downloadFile(client, fileId, {expectedBytes, sha256, maxBytes, signal}, collect) {
+  if (typeof fileId !== 'string' || !/^file_[0-9a-f]{32}$/.test(fileId) ||
+      !count(expectedBytes, 2**33) || typeof sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(sha256) ||
+      (collect && (!count(maxBytes) || maxBytes < expectedBytes))) {
+    throw new TypeError('Expected original File ID, length, SHA-256 and sufficient budget');
+  }
+  const scoped = singleRequestClient(client);
+  const {createHash} = await import('node:crypto');
+  const hash = createHash('sha256');
+  signal?.throwIfAborted();
+  const response = await scoped.files.content(fileId, {
+    signal, headers:{'Accept-Encoding':'identity'}, maxRetries:0, fetchOptions:{redirect:'error'},
+  }).asResponse();
+  const reader = response.body?.getReader();
+  if (!reader) throw new TypeError('Missing File response body');
+  const abort = () => { void reader.cancel(signal.reason).catch(() => {}); };
+  let finished = false;
+  try {
+    signal?.addEventListener('abort', abort, {once:true});
+    signal?.throwIfAborted();
+    const h = response.headers, media = h.get('content-type') ?? '';
+    const length = h.get('content-length'), transfer = h.get('transfer-encoding');
+    if (response.status !== 200 || response.redirected || h.has('content-range') || media.includes(',') ||
+        media.split(';')[0].trim().toLowerCase() !== 'application/octet-stream' ||
+        (h.get('content-encoding') ?? 'identity').trim().toLowerCase() !== 'identity' ||
+        (transfer !== null && (length !== null || transfer.trim().toLowerCase() !== 'chunked')) ||
+        (length !== null && (!/^[0-9]+$/.test(length) ||
+          (length.replace(/^0+/, '') || '0') !== String(expectedBytes)))) {
+      throw new TypeError('Unexpected File representation or length');
+    }
+    const data = collect ? new Uint8Array(expectedBytes) : null;
+    let received = 0;
+    for (;;) {
+      const {done, value} = await reader.read();
+      signal?.throwIfAborted();
+      if (done) break;
+      if (!(value instanceof Uint8Array) || received + value.byteLength > expectedBytes) {
+        throw new TypeError('Unexpected File content or length');
+      }
+      if (collect) data.set(value, received);
+      hash.update(value);
+      received += value.byteLength;
+    }
+    finished = true;
+    if (received !== expectedBytes || hash.digest('hex') !== sha256) {
+      throw new TypeError('File length or SHA-256 mismatch');
+    }
+    return data ?? {file_id:fileId, bytes:received, sha256};
+  } finally {
+    signal?.removeEventListener('abort', abort);
+    if (!finished) await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
+
+/** Check the entire stream, retaining only the receipt. */
+export function verifyFileContent(client, fileId, options) {
+  return downloadFile(client, fileId, options, false);
+}
+
+/** Release the payload only after EOF, length and SHA-256 verification. */
+export function readVerifiedFile(client, fileId, options) {
+  return downloadFile(client, fileId, options, true);
+}
+
 /** A pending receipt allows parts, but does not prove a new session. */
 export async function createUploadOnce(client, request, {key, capabilities, signal} = {}) {
   const service = uploadCapability(capabilities);

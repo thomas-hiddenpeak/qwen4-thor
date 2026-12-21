@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {readVerifiedFile, verifyFileContent} from './write_client.mjs';
 import {createUploadOnce, addUploadPartOnce, createFileOnce, recoverFileWrite, recoverUploadPart} from './write_client.mjs';
 import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploadOnce,
         countResponseInputTokens, createDecision, createEmbeddings, createModeration,
@@ -874,6 +876,80 @@ test('a lost activity read never repeats the search', async () => {
   const {client} = fixture({get() { reads++; return {asResponse:async () => { throw failure; }}; }});
   await assert.rejects(readVectorActivity(client, '/v1/vector_stores/vs_a/search'), err => err === failure);
   assert.equal(reads, 1);
+});
+
+const contentId = 'file_'+'a'.repeat(32);
+const dataBytes = new Uint8Array([97,98,99,0,255]);
+const identity = {expectedBytes:dataBytes.length,sha256:createHash('sha256').update(dataBytes).digest('hex')};
+const binaryHeaders = {'content-type':'application/octet-stream'};
+
+test('file reads require original ID, size, digest and explicit payload budget', async () => {
+  const client = {withOptions() { assert.fail('unexpected SDK call'); }};
+  for (const patch of [{expectedBytes:true},{expectedBytes:-1},{expectedBytes:2**33+1},
+    {sha256:'0'.repeat(64)+'\n'},{sha256:'a'.repeat(63)},{expectedBytes:1.2}]) {
+    await assert.rejects(verifyFileContent(client,contentId,{...identity,...patch}),TypeError);
+  }
+  for (const maxBytes of [null,false,-1,4,undefined]) {
+    await assert.rejects(readVerifiedFile(client,contentId,{...identity,maxBytes}),TypeError);
+  }
+  for (const id of [null,'wrong',contentId+'?x',contentId+'/other']) {
+    await assert.rejects(verifyFileContent(client,id,identity), TypeError);
+  }
+});
+
+function fileClient(response) {
+  return fixture({files:{content(id,opts) {
+    assert.equal(id,contentId);
+    assert.equal(opts.headers['Accept-Encoding'],'identity');
+    assert.equal(opts.fetchOptions.redirect,'error');
+    assert.equal(opts.maxRetries,0);
+    return {asResponse:async () => response};
+  }}}).client;
+}
+
+test('file delivery needs a complete clean stream, including after all declared bytes', async () => {
+  for (const bad of [null,'range','coding','length','wrong','long','short','error','chunk']) {
+    let stops = 0;
+    const headers = new Headers(binaryHeaders);
+    if (bad==='coding') headers.set('content-encoding','gzip');
+    if (bad==='range') headers.set('content-range','bytes 0-4/5');
+    if (bad==='length') headers.set('content-length','5, 5');
+    const body = new ReadableStream({
+      start(c) {
+        if (bad==='chunk') c.enqueue('bytes');
+        c.enqueue(bad==='wrong'?new Uint8Array(5):bad==='short'?dataBytes.slice(0,4):dataBytes);
+        if (bad==='long') c.enqueue(new Uint8Array([0]));
+      },
+      pull(c) {
+        if (bad==='error') c.error(new Error('after expected bytes'));
+        else c.close();
+      },
+      cancel() { stops++; },
+    },{highWaterMark:0});
+    const client = fileClient({status:200,headers,body});
+    const result = readVerifiedFile(client,contentId,{...identity,maxBytes:5});
+    if (bad) await assert.rejects(result,bad==='error'?/after expected bytes/:TypeError);
+    else assert.deepEqual(await result,dataBytes);
+    assert.equal(body.locked,false);
+    assert.equal(stops,['range','coding','length','long','chunk'].includes(bad)?1:0);
+  }
+});
+
+test('abort while waiting for EOF cancels the reader even after all expected bytes', async () => {
+  for (const read of [true,false]) {
+    const abort = new AbortController();
+    let stops = 0;
+    const body = new ReadableStream({
+      start(c) { c.enqueue(dataBytes); },
+      pull() { abort.abort(); },
+      cancel() { stops++; },
+    },{highWaterMark:0});
+    const client = fileClient({status:200,headers:new Headers(binaryHeaders),body});
+    const fn = read?readVerifiedFile:verifyFileContent;
+    await assert.rejects(fn(client,contentId,{...identity,maxBytes:5,signal:abort.signal}),{name:'AbortError'});
+    assert.equal(stops,1);
+    assert.equal(body.locked,false);
+  }
 });
 
 const uploadSpec = {bytes:3, filename:'资料.txt', mime_type:'text/plain', purpose:'user_data'};
