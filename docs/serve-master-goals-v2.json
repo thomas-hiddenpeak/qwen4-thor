@@ -38407,6 +38407,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "history_screenshot_sources": {
+          "level": 1,
+          "issue": 1233,
+          "source_base": "716e38b6c6090c1a5d7d828955b504c951f29922",
+          "evidence": "evidence/serve-history-screenshots-20261222/README.md",
+          "receipt": "evidence/serve-history-screenshots-20261222/change-validation.json",
+          "helpers": "evidence/serve-history-screenshots-20261222/helpers.json",
+          "delivery": "full_source",
+          "current_storage_operations": 66,
+          "previous_library_dual_source_operations": 6,
+          "offline_reads_per_revision": 11286,
+          "accepted": 4302,
+          "corrected_rejections": 1980,
+          "unchanged_rejections": 5004,
+          "whole_task_complete": false
+        },
         "history_structured_members": {
           "level": 1,
           "issue": 1201,

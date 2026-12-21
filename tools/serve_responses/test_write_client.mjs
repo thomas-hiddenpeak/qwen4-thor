@@ -468,6 +468,32 @@ test('history masks only message images and captures the requested projection be
   assert.equal(gets, 3);
 });
 
+test('screenshot source depends on requested view', async () => {
+  const include = ['computer_call_output.output.image_url'];
+  const row = {id:'B', type:'computer_call_output', call_id:'c', status:'completed'};
+  const page = {object:'list', data:[row], first_id:'B', last_id:'B', has_more:true};
+  const processedIds = ['A'];
+  const file = {file_id:'a'.repeat(128)}, url = {image_url:'data:image/png;base64,AQ=='};
+  let reads = 0;
+  const {client} = fixture({get() {
+    ++reads;
+    return {asResponse:async () => Response.json(page)};
+  }});
+  for (const [selected, source] of [[[], {}], [[], file], [include, file], [include, url]]) {
+    row.output = {type:'computer_screenshot', ...source};
+    assert.deepEqual(await readResponseInputPage(client, 'resp_x', {include:selected}), page);
+  }
+  for (const [selected, source] of [[[], url], [[], {file_id:'a/b'}], [include, {}],
+      [include, {file_id:'a'.repeat(129)}], [include, {...file, ...url}],
+      [include, {image_url:'AB=='}], [include, {image_url:null}]]) {
+    row.output = {type:'computer_screenshot', ...source};
+    await assert.rejects(readConversationItemPage(client, 'conv_x',
+      {processedIds, include:selected}), /history/);
+    assert.deepEqual(processedIds, ['A']);
+  }
+  assert.equal(reads, 11);
+});
+
 test('tool media needs one valid source, strings containing JSON stay opaque', async () => {
   for (const type of ['function_call_output', 'custom_tool_call_output']) {
     const image = {type:'input_image', detail:'original', image_url:'data:image/png;base64,AQ=='};
