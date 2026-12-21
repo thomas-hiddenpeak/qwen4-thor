@@ -1,0 +1,167 @@
+{
+  "create/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "create/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "count/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "count/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "compact/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "compact/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "unsupported field: unknown_option",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "unknown_option"
+      }
+    }
+  },
+  "get/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "get/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "items/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "items/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "cancel/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "cancel/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "delete/ordinary": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "delete/beta": {
+    "status": 400,
+    "body": {
+      "error": {
+        "message": "Invalid response identity",
+        "type": "invalid_request_error",
+        "code": "invalid_request",
+        "param": "response_id"
+      }
+    }
+  },
+  "pressure": {
+    "status": 503,
+    "body": {
+      "error": {
+        "message": "connection capacity exhausted",
+        "type": "service_unavailable_error",
+        "code": "capacity_exhausted",
+        "param": null
+      }
+    }
+  }
+}

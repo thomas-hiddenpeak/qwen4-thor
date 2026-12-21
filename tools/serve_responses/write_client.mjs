@@ -5,6 +5,17 @@ function betaWrite(method, path, query) {
     method === 'POST' && /^\/responses(?:\/compact|\/input_tokens|\/resp_[A-Za-z0-9_-]{1,123}\/cancel)?\?beta=true$/.test(path);
 }
 
+// Check the original identifier, before a transport normalizes the URL.
+function checkResponseTarget(method, path, relative) {
+  const raw = path.split('?', 1)[0];
+  if (![raw, relative].some(p => /^\/(?:v1\/)?responses(?:\/|$)/.test(p))) return;
+  if (method === 'DELETE') {
+    if (!/^\/(?:v1\/)?responses\/resp_[A-Za-z0-9_-]{1,123}$/.test(raw)) throw new TypeError('Invalid response ID');
+  } else if (method === 'POST' && (raw.endsWith('/cancel') || /\/cancel\/?$/.test(relative))) {
+    if (!/^\/(?:v1\/)?responses\/resp_[A-Za-z0-9_-]{1,123}\/cancel$/.test(raw)) throw new TypeError('Invalid response ID');
+  }
+}
+
 function noAuthReplay(client, opts) {
   if (client._workloadIdentityAuth == null) return opts;
   return {...opts, __metadata:{...opts.__metadata, workloadIdentityTokenRefreshed:true}};
@@ -134,6 +145,7 @@ export function singleWriteClient(client) {
       }
       // Normalize dot segments and ignore the hostname and gateway prefix.
       const relative = new URL(opts.path, 'https://sdk.invalid').pathname;
+      checkResponseTarget(method, opts.path, relative);
       const actual = new URL(scoped.buildURL(opts.path, {}), 'https://sdk.invalid').pathname;
       const version = actual.lastIndexOf('/v1/');
       if (/^\/(?:v1\/)?responses(?:\/|$)/.test(relative) ||

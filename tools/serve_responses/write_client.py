@@ -3,7 +3,8 @@ import base64
 import hashlib
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
-from functools import partial
+from functools import partial, wraps
+from inspect import iscoroutinefunction
 import json
 import math
 import posixpath
@@ -49,6 +50,22 @@ def _responses_path(path):
     # relative to the API root, including generic writes with a /v1 prefix.
     path = posixpath.normpath(path.partition('?')[0])
     return path.rpartition('/v1/')[2].lstrip('/').partition('/')[0] == 'responses'
+
+
+def _check_response_target(method, path):
+    # Generated resource methods and generic calls share the same ID limit.
+    # Validate the original segment before the transport normalizes a URL.
+    raw = path.partition('?')[0]
+    normalized = posixpath.normpath(raw)
+    if not any(re.match(r'/(?:v1/)?responses(?:/|$)', p) for p in (raw, normalized)):
+        return
+    suffix = ''
+    if method == 'POST' and (raw.endswith('/cancel') or normalized.endswith('/cancel')):
+        suffix = '/cancel'
+    elif method != 'DELETE':
+        return
+    if not re.fullmatch(r'/(?:v1/)?responses/resp_[A-Za-z0-9_-]{1,123}' + suffix, raw):
+        raise ValueError('Invalid response ID')
 
 
 def _single_request_client(client):
@@ -113,6 +130,27 @@ def _guard_operation_headers(client):
     return client
 
 
+def _guard_response_method(method, consume):
+    # Older SDKs interpolate the ID verbatim. By the time request() runs,
+    # an ID ending in "?beta=true" looks like an explicit generic beta path.
+    def check(response_id):
+        if type(response_id) is not str or not re.fullmatch(r'resp_[A-Za-z0-9_-]{1,123}', response_id):
+            consume()
+            raise ValueError('Invalid response ID')
+
+    if iscoroutinefunction(method):
+        @wraps(method)
+        async def checked(response_id, *args, **kwargs):
+            check(response_id)
+            return await method(response_id, *args, **kwargs)
+    else:
+        @wraps(method)
+        def checked(response_id, *args, **kwargs):
+            check(response_id)
+            return method(response_id, *args, **kwargs)
+    return checked
+
+
 def single_write_client(client: _Client) -> _Client:
     """Return a disposable OpenAI or AsyncOpenAI view for one write.
 
@@ -126,9 +164,12 @@ def single_write_client(client: _Client) -> _Client:
     # returning an async coroutine or entering a synchronous transport.
     used = Lock()
 
-    def write(cast_to, options, *args, **kwargs):
+    def consume():
         if not used.acquire(blocking=False):
             raise ValueError('Single-write client already used')
+
+    def write(cast_to, options, *args, **kwargs):
+        consume()
         method = str(options.method).upper()
         if method not in ('POST', 'PUT', 'PATCH', 'DELETE'):
             raise ValueError('Expected an SDK write')
@@ -139,6 +180,7 @@ def single_write_client(client: _Client) -> _Client:
             raise ValueError('Expected a relative SDK resource path')
         if _responses_path(path):
             _check_response_headers(scoped)
+        _check_response_target(method, path)
         # The SDK retry budget and HTTP redirect policy are independent.
         if not hasattr(options, 'max_retries') or not hasattr(options, 'follow_redirects'):
             raise ValueError('Cannot disable SDK retries and redirects')
@@ -153,6 +195,13 @@ def single_write_client(client: _Client) -> _Client:
 
     scoped.copy = scoped.with_options = reject_copy
     scoped.request = write
+    # Install before the resource's raw/streaming wrappers capture methods.
+    resource = getattr(scoped, 'responses', None)
+    if resource is not None:
+        if getattr(resource, '_client', None) is not scoped:
+            raise ValueError('Expected a private Responses resource')
+        for name in ('delete', 'cancel'):
+            setattr(resource, name, _guard_response_method(getattr(resource, name), consume))
     return scoped
 
 

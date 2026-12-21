@@ -177,6 +177,8 @@ For [Files and stored Chat pagination](../../docs/evidence/serve-sdk-page-target
 
 For [Responses lookup, retrieval and cancellation](../../docs/evidence/serve-response-control-targets-20261218/README.md), omit SDK query defaults and Python HTTP client parameters. Keep the gateway path prefix. Put explicit GET selectors in `retrieval_include` or `retrievalInclude`.
 
+Use the exact response ID when cancelling or deleting through a single-write client. Both ordinary and beta routes require `resp_` followed by 1 to 123 ASCII letters, digits, underscores or hyphens. The helper checks ordinary Python methods before URL interpolation. Discard the view on any error, including SDK validation before the helper runs. The [SDK error index](../../docs/evidence/serve-response-sdk-error-index-20261221/README.md) separates local failures, CPU probes and recorded replies.
+
 For [stored write recovery](../../docs/evidence/serve-client-control-receipts-20261218/README.md), configure a clean SDK base URL without a query or fragment. Path prefixes are supported. Omit SDK query defaults even for unconditional writes. Pass the original target with its exact query to the recovery helper.
 
 For a [guarded Chat metadata receipt](../../docs/evidence/serve-chat-metadata-readback-20261217/README.md), pass the exact original target including the `q4t_history_id` query and its original escaping. Keep the original key and metadata. After a conflict or a lost reply, never drop the condition or submit a new write.
