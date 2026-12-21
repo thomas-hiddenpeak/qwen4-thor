@@ -38434,6 +38434,20 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "computer_action_preflight": {
+          "level": 1,
+          "issue": 1168,
+          "source_base": "b1b4798cea7c5d628fa68a619d7dbb88dfe70edd",
+          "evidence": "evidence/serve-computer-preflight-20261221/README.md",
+          "receipt": "evidence/serve-computer-preflight-20261221/change-validation.json",
+          "local_checks": 40,
+          "rejected": 16,
+          "accepted": 14,
+          "parent_only": 10,
+          "device_requests": 0,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "native_computer_actions": {
           "level": 2,
           "issue": 1166,

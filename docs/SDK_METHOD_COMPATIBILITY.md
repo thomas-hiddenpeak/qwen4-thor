@@ -1708,6 +1708,19 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 两者都从 `tools.serve_protocol.check_contract` 导入。用原始请求校验，保留字段的省略与空值。
 两种模式都检查内联声明和已知历史。多代理请求另外选择 `responses_multi_agent=v1`。
 
+[计算机工具的本地预检](evidence/serve-computer-preflight-20261221/README.md)覆盖公开选择和允许列表。显式提交历史时，核对已完成动作和原待确认项。旧动作不套用新声明的显示尺寸。同一调用只回填一份截图。检查 ID 须全部对应，附送的非空值 `code` 和 `message` 必须与原件一致。只传父 ID 时，服务负责读取所需检查。若应用还保存完整、按先后顺序排列的可信历史，可在通常的请求校验后额外核对。
+
+```python
+from tools.serve_protocol.check_contract import load_validators
+from tools.serve_protocol.response_tools import validate_stored_results
+
+def check_screenshot(request, history):
+    load_validators()["responses"].validate(request)
+    return validate_stored_results(request, history=history)
+```
+
+`history=None` 表示缺少前缀，`[]` 表示确认前缀为空。发现冲突会抛出 `ValidationError`，返回 `False` 表示仍需服务解析。即使返回 `True` 也只表示所给记录一致。检查不访问文件、查验租户原件或替代[操作授权](#用截图续答)。
+
 * 省略函数的 `strict` 或填 `null` 时，服务会尝试补齐对象的必填字段并关闭额外属性。
   能通过生成规则的函数会启用严格模式，其他参与编译的函数也要有合法的参数声明。
   指定 `false` 时保留原声明。指定 `true` 时声明本身就要满足严格规则。
