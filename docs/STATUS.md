@@ -51,7 +51,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [独立包 `ec14a54ee34e`](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)在交出工具、结构化回答或组装续答前按可见历史核对结果归属、正文和状态，含精简结果和已知异类调用。回退至 `2a390cd367f5` 需自行核对。
 * [独立包 `aa9cc9240fbd`](SDK_METHOD_COMPATIBILITY.md#核对附加的审批决定)核对成功终态中附加的 MCP 决定、理由与执行回执。跨轮复用同一决定时分别核对条目。回退至 `ec14a54ee34e` 时按保留原件核对。
 * [独立包 `65c3a4d0e121`](SDK_METHOD_COMPATIBILITY.md#客户端动作的结果)比对补丁、本地 Shell、计算机操作的结果和原调用。回退至 `aa9cc9240fbd` 时由应用核对。
-* [计算机工具源码](evidence/serve-native-computer-20261221/README.md)与[独立包 `914885299e1b`](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)已验证动作、截图、断点恢复、原件冲突及压缩重开。[提交前检查](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)核对前缀与本轮动作、确认和截图来源。[Shell 和补丁选择](evidence/serve-public-tool-choice-20261221/README.md)已对照创建与计数。rev794 未换包。下步核对 [#1172 搜索选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1172)。
+* [计算机工具源码](evidence/serve-native-computer-20261221/README.md)与[独立包 `914885299e1b`](SDK_METHOD_COMPATIBILITY.md#核对计算机动作)已验证动作、截图、断点恢复、原件冲突及压缩重开。[提交前检查](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)核对前缀与本轮动作、确认和截图来源。[Shell 和补丁选择](evidence/serve-public-tool-choice-20261221/README.md)已对照创建、显式多代理配置与计数。rev794 未换包。下步核对 [#1172 搜索选择](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1172)。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。

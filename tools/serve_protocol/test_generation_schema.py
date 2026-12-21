@@ -1314,6 +1314,30 @@ class GenerationSchema(unittest.TestCase):
             for callers in (None, ["direct"], ["programmatic", "direct"]):
                 self.responses(True, tools=[dict(tool, allowed_callers=callers)], tool_choice=ref)
 
+    def test_shell_and_patch_selectors_with_explicit_agent_configuration(self):
+        defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
+        create = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_response_create"})
+        count = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_input_tokens_request"})
+        for enabled in (True, False):
+            request = dict(input="read", multi_agent=dict(enabled=enabled))
+            self.assertFalse(count.is_valid(request))
+            self.assertEqual(create.is_valid(dict(request, tool_choice="required")), enabled)
+            for kind in ("shell", "apply_patch", "local_shell"):
+                ref = dict(type=kind)
+                tool = dict(ref, environment=dict(type="local")) if kind == "shell" else ref
+                update = dict(type="additional_tools", role="developer", tools=[tool])
+                for choice in (ref, dict(type="allowed_tools", mode="required", tools=[ref])):
+                    body = dict(request, tool_choice=choice)
+                    self.assertFalse(create.is_valid(dict(body, tools=[])))
+                    self.assertFalse(create.is_valid(dict(body, tools=[dict(type="computer")])))
+                    create.validate(dict(body, tools=[tool]))
+                    create.validate(dict(body, input=[update]))
+                    create.validate(dict(body, previous_response_id="resp_a"))
+                    if kind != "local_shell":
+                        indirect = dict(tool, allowed_callers=["programmatic"])
+                        self.assertFalse(create.is_valid(dict(body, tools=[indirect])))
+                        create.validate(dict(body, tools=[indirect], input=[update]))
+
     def test_local_shell_choice_is_request_only_and_local_skills_are_bounded(self):
         ref = dict(type="local_shell")
         defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]

@@ -38444,6 +38444,8 @@
           "plan_modes": 3,
           "preflight_surfaces": 10,
           "corrected_false_rejections": 3,
+          "explicit_agent_requests": 158,
+          "explicit_agent_false_acceptances_fixed": 53,
           "corrected_false_acceptances": 36,
           "pinned_sdk_declarations": 6,
           "installed": false,

@@ -1,11 +1,37 @@
 """Check the recorded local request decisions against all three native plans."""
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import re
 import runpy
 
 HERE = Path(__file__).resolve().parent
+
+
+def verify_beta():
+    link = json.loads((HERE / "preparation-link.json").read_bytes())
+    assert link["inputs"]["probe.cpp"] == hashlib.sha256((HERE / "probe.cpp").read_bytes()).hexdigest()
+    samples = list(runpy.run_path(str(HERE / "beta.py"))["cases"]())
+    expected = {name: ok for name, ok, _ in samples}
+    assert len(samples) == len(expected) == 158 and sum(expected.values()) == 73
+    lines = gzip.decompress((HERE / "beta-plan.txt.gz").read_bytes()).decode().splitlines()
+    assert len(lines) == 4 * len(samples)
+    for i, (name, ok, _) in enumerate(samples):
+        # Explicit agent configuration only belongs on beta creation.
+        normal, _, beta, _ = lines[4*i:4*i+4]
+        assert normal.startswith("invalid_request multi_agent")
+        assert (beta == "OK") is ok, name
+    for stage in ("before", "after"):
+        checks = json.loads(gzip.decompress((HERE / f"beta-{stage}.json.gz").read_bytes()))
+        name = "agent_history_response_create"
+        assert set(checks) == {name, "bundle/" + name}
+        for decisions in checks.values():
+            assert decisions.keys() == expected.keys()
+            assert all(type(v) is bool and (v or not expected[k]) for k, v in decisions.items())
+            assert sum(v and not expected[k] for k, v in decisions.items()) == (
+                53 if stage == "before" else 0)
+    print("158 explicit beta create requests, 2 validators, 53 false accepts fixed")
 
 
 def verify():
@@ -35,6 +61,7 @@ def verify():
             else:
                 assert sum(ok and not expected[k] for k, ok in decisions.items()) == 36
                 assert sum(not ok and expected[k] for k, ok in decisions.items()) == 3
+    verify_beta()
     pins = json.loads((HERE / "pinned.json").read_bytes())
     assert set(pins) == {"python-2.8.1", "python-2.33.0", "python-3.42.1",
                          "python-3.55.1", "node-6.34.0", "node-7.47.0"}

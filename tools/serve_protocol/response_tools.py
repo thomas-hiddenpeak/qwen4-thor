@@ -98,8 +98,10 @@ def _resolve(ref, active):
     return None
 
 
-def _select(choice, active, indirect, complete, *, resolved=True):
-    if complete and choice == "required" and not active.keys() - indirect:
+def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
+    # The server adds agent actions only after resolving public selectors
+    # and only for non-disabled string modes. They can satisfy "required".
+    if complete and choice == "required" and not agents and not active.keys() - indirect:
         yield ValidationError("a callable tool is required", path=["tools"])
     if not isinstance(choice, dict):
         return
@@ -887,7 +889,7 @@ def response_tools(validator, enabled, request, schema):
     if len(history) > 4096 or not all(isinstance(item, dict) for item in history):
         return
     resolved = not any(request.get(k) is not None for k in (
-        "prompt", "previous_response_id", "conversation", "multi_agent"))
+        "prompt", "previous_response_id", "conversation"))
     resolved = resolved and not any(_opaque(item) for item in history)
     # Start at a private root. The enclosing schema can be either an
     # application definition or a rewritten OpenAPI bundle.
@@ -943,7 +945,9 @@ def response_tools(validator, enabled, request, schema):
             unsafe_names.append(path)
     # A built-in may add private slots. It does not remove a known direct
     # function from the planner's argument checks.
-    yield from _select(choice, active, indirect, complete)
+    config = request.get("multi_agent")
+    agents = isinstance(config, dict) and config.get("enabled") is True
+    yield from _select(choice, active, indirect, complete, agents=agents)
     if not constrained or choice == "none":
         return
     if unsafe_names:

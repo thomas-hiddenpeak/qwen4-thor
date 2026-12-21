@@ -21,3 +21,16 @@ python3 -IB "$d/verify.py"
 ```
 
 生成合同测试另覆盖程序专用声明与更新、延迟函数、未知前缀、混合选择、200 与 201 条本地技能及输出合同。服务端负责加载缺失的历史和实际运行环境。未启动模型、服务或 SDK 会话，未替换设备和独立包。搜索工具另跟踪 [#1172](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1172)。
+
+## 显式配置多代理
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1173#pullrequestreview-6437958223)指出选择 beta 合同仍遗漏显式传入多代理设置的分支。用[配置样例](beta.py)对上述 76 例分别启用和关闭，另加六个字符串选择。158 例含 73 个正例。应用与打包合同在 [首审版本](beta-before.json.gz) 各误放行 53 例，[修订后](beta-after.json.gz)均与原生一致。只在启用时允许空目录用字符串 `required` 选择托管动作。显式按类型选择仍需直接权限。
+
+[补充探针](probe.cpp)对照[同一服务库](preparation-link.json)，先解析信封再运行含输出约束的准备检查，不进入执行。[每四行](beta-plan.txt.gz)依次为普通创建、打开计数开关、beta 创建、beta 打开计数开关。本组比较第三行，第一行核对未选 beta 时拒绝。公开计数接口只接受 beta 历史，不接受 `multi_agent` 配置，两个内部计数开关的结果不能作为公开计数证据。可用下列命令回放本地创建检查。
+
+```bash
+d=docs/evidence/serve-public-tool-choice-20261221
+"$Q4T_SCHEMA_PYTHON" -IB "$d/beta.py" | cmp - <(gzip -dc "$d/beta-after.json.gz")
+```
+
+额外字段和解释器选择的相邻问题见 [#1174](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1174)。
