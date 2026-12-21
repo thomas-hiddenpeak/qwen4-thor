@@ -116,12 +116,35 @@ function textSignature(text, id, requested) {
   }
 }
 
+// Only newly retained, inexact history numbers take this path. Match
+// Python's Decimal spelling in _history_json, including significant
+// trailing zeros. Keep the original token on the page for application use.
+function historyNumberKey(value) {
+  const raw = value.rawJSON;
+  if (raw.length > 16384 || !Number.isFinite(Number(raw))) throw new TypeError();
+  if (!/[.eE]/.test(raw)) return value;
+  const sign = raw.startsWith('-') ? '-' : '';
+  const [mantissa, exponent = '0'] = raw.slice(sign.length).toLowerCase().split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = (whole + fraction).replace(/^0+/, '') || '0';
+  const power = Number(exponent) - fraction.length;
+  if (!Number.isSafeInteger(power)) throw new TypeError();
+  const point = digits.length + power;
+  if (power <= 0 && point >= -5) {
+    const text = power === 0 ? digits : point <= 0 ? '0.' + '0'.repeat(-point) + digits :
+      digits.slice(0, point) + '.' + digits.slice(point);
+    return JSON.rawJSON(sign + text);
+  }
+  const coefficient = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits;
+  return JSON.rawJSON(sign + coefficient + 'E' + (point > 0 ? '+' : '') + (point - 1));
+}
+
 function toolDigest(value, id) {
   function toolKeys(key, v) {
     if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError();
     // Preserve the decimal token, not the enumerated {rawJSON: ...}
     // properties of the wrapper, when binding a local history to a cursor.
-    if (object(v) && JSON.isRawJSON?.(v)) return v;
+    if (object(v) && JSON.isRawJSON?.(v)) return historyNumberKey(v);
     return sortedKeys(key, v);
   }
   try {

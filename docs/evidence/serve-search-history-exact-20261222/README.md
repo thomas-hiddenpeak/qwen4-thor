@@ -5,7 +5,7 @@
 
 ## 使用与回退
 
-在同一提交取[八文件包](readback.json) `4d5cb21970fc` 和[源码分页助手](pages.json)。
+在同一提交取[八文件包](readback.json) `0cdbc97ad24b` 和[源码分页助手](pages.json)。
 详见[交接说明](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。Python 继续使用原分页助手返回的 `Decimal`。
 Node 在原会话或前序响应的分页上显式选择精确读取。以下示例假设已确认该租户在原请求前的完整历史只有一页。
 有后续页时按顺序收齐并验证，再传入完整历史。
@@ -50,6 +50,16 @@ const response = await retrieveStoredResponse(client, originalRequest, {
 两版 Node 的[默认模式](default.json.gz)共 912 组仍保留原有交付和拒绝行为。
 [检查点对照](checkpoints.json)使用两端相同的测试输入，6 份既有检查点保持原样，
 6 份新增精确检查点跨语言一致。改动最后一位数字后，两端均拒绝续读，确认序号仍为 0。
+
+## 首审后的数字写法
+
+[首审意见](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1270#pullrequestreview-6450224387)
+指出两端对指数表示的处理不同。首版包 `4d5cb21970fc` 的
+[28 组对照](spellings-first.json)有 22 组检查点不一致。
+例如 `70000000000000001e-17` 在 Python 中写成 `0.70000000000000001`。
+Node 现在只在绑定历史时按同一规则表示这些精确值，分页结果保留原文。
+扩至 44 组，覆盖负号、指数、尾零和小数点两侧的表示边界，两个客户端签发及续读结果相同。
+重取两种模式的回执与首版逐字节相同。48 项相关单测包含同值改写和相邻数值的检查点对照。
 
 ## 复核
 

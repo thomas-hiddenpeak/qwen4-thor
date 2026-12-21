@@ -72,7 +72,7 @@
 
 ## 已核验的源码与独立客户端
 
-**高精度检索条件**　[八文件包 `4d5cb21970fc`](evidence/serve-search-history-exact-20261222/README.md)与同版源码分页助手按原数值判断前版受限的 336 组。Node 需要显式启用精确读取。已有任务沿用签发检查点的版本。
+**高精度检索条件**　[八文件包 `0cdbc97ad24b`](evidence/serve-search-history-exact-20261222/README.md)与同版源码分页助手按原数值判断前版受限的 336 组。Node 需要显式启用精确读取。已有任务沿用签发检查点的版本。
 
 **项目资料检索**　[八文件包 `54b768514769`](evidence/serve-search-history-decimals-20261222/README.md)配合同版分页助手，核对历史筛选和原分数。退回 `e4a1adb3accc` 时核对原始报文，尤其注意数字临界点。
 

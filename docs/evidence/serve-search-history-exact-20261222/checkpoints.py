@@ -30,6 +30,18 @@ def inputs():
                 yield '/'.join((route, kind, spelling)), raw
 
 
+def variants():
+    for key, line in inputs():
+        if not key.endswith('/exact'):
+            continue
+        for value in ('70000000000000001e-17', '7.0000000000000001E-1', '7.0000000000000001e-11',
+                      '-70000000000000001e-17', '0.700000000000000010',
+                      '0.00000070000000000000001', '0.0000070000000000000001', '7.0000000000000001E+30'):
+            if '/floor/' in key and not 0 <= Decimal(value) <= 1:
+                continue
+            yield key+'/'+value, line.replace('0.70000000000000001', value)
+
+
 def run(rows):
     from tools.serve_responses import stream_client as r
     auth = dict(key=bytes(range(32)), scope='test/file')
@@ -47,7 +59,8 @@ def run(rows):
         restore = r.ResponseStreamCursor.from_checkpoint(token, response_id='resp_test', **auth)
         for changed in (False, True):
             if changed:
-                replacement = line.replace('0.70000000000000001', '0.70000000000000002')
+                original = key.split('/')[-1] if key.count('/') == 3 else '0.70000000000000001'
+                replacement = line.replace(original, '0.70000000000000002')
                 if replacement == line:
                     replacement = line.replace('0.7', '0.8')
                 kwargs['tool_history'] = json.loads(replacement, parse_float=Decimal)['toolHistory']
@@ -81,4 +94,10 @@ if __name__ == '__main__':
                 previous = python
             else:
                 assert previous.items() <= python.items()
-                print(json.dumps(dict(previous=previous, current=python), indent=2))
+                extra = json.dumps(dict(variants())).encode()
+                compare = json.loads(subprocess.check_output([sys.executable, '-IB', __file__, 'reader', root/side],
+                                                             input=extra, timeout=15))
+                node = json.loads(subprocess.check_output(['node', here/'checkpoints.mjs', root/side],
+                                                          input=extra, timeout=15))
+                assert node == compare
+                print(json.dumps(dict(previous=previous, current=python, spellings=compare), indent=2))

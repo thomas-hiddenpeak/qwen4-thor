@@ -8131,6 +8131,27 @@ test('exact file search operands compare the retained decimal without a Number c
   assert.equal(readResponseResource(resource,opts),resource);
 });
 
+test('exact file search checkpoints agree on exponent notation without rounding', async () => {
+  const request = { conversation:'conv_a', input:'read', stream:true, store:true };
+  const response = { id:'resp_test', conversation:{ id:'conv_a' } };
+  const event = { type:'response.created', response, sequence_number:0 };
+  const auth = { key:new Uint8Array(32), scope:'test/file' };
+  async function checkpoint(raw) {
+    const tool = { type:'file_search', vector_store_ids:['vs_a'],
+      ranking_options:{ score_threshold:JSON.rawJSON(raw) } };
+    const items = [{ type:'additional_tools', role:'developer', id:'a', tools:[tool] }];
+    const toolHistory = { inherited:{ conversation:'conv_a', items } };
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([event], {cursor,request,toolHistory}), /before a terminal/);
+    assert.equal(tool.ranking_options.score_threshold.rawJSON, raw);
+    return cursor.checkpoint(auth);
+  }
+  const expected = await checkpoint('0.70000000000000001');
+  assert.equal(await checkpoint('70000000000000001e-17'), expected);
+  assert.equal(await checkpoint('7.0000000000000001E-1'), expected);
+  assert.notEqual(await checkpoint('70000000000000002e-17'), expected);
+});
+
 test('history replaces only the first file search of the same type', () => {
   const { tool, request, hit, end } = fileSearchReceipt();
   const narrowed = { ...tool, max_num_results: 1 };

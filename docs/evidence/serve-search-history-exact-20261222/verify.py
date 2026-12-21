@@ -47,7 +47,18 @@ def verify_files():
     old, current = checkpoints['previous'], checkpoints['current']
     assert len(old) == 6 and old.items() <= current.items()
     assert len(current) == len(set(current.values())) == 12
-    assert all(len(bytes.fromhex(value)) == 32 for value in current.values())
+    spellings = checkpoints['spellings']
+    variants = dict(runpy.run_path(str(HERE/'checkpoints.py'))['variants']())
+    assert len(spellings) == 44 and variants.keys() == spellings.keys()
+    first = read(HERE/'spellings-first.json')
+    assert len(first['node']) == 28 and first['node'].keys() == first['python'].keys()
+    assert sum(first['node'][k] != v for k, v in first['python'].items()) == 22
+    assert first['python'].items() <= spellings.items()
+    for key, token in spellings.items():
+        field, value = key.rsplit('/', 1)
+        same = value in ('70000000000000001e-17', '7.0000000000000001E-1')
+        assert (current[field] == token) == same, key
+    assert all(len(bytes.fromhex(value)) == 32 for value in (current | spellings).values())
 
 
 def compare(plan, side):

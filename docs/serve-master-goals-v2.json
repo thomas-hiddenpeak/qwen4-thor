@@ -38853,6 +38853,7 @@
           "node_default_reads": 912,
           "prior_cursor_comparisons": 6,
           "current_cursor_comparisons": 12,
+          "extra_decimal_spellings": 44,
           "model_starts": 0,
           "installed": false,
           "whole_task_complete": false
@@ -43753,7 +43754,7 @@
       "prior_reader_delivery": "evidence/serve-search-history-decimals-20261222/README.md",
       "prior_sha256": "54b7685147691ead9c3a1c82fe2190593bc6187082710ccc7e436186822d5fce",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "4d5cb21970fc1d7de7e7cb8471fbf92b3d04e913b09a2c4c681fde89ef2dfa4a",
+      "sha256": "0cdbc97ad24bee63bec8be6fc11100b140aa3a385d0308d72c1daec53a0b12a3",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

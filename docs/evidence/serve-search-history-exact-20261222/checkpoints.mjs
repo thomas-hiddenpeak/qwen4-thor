@@ -19,7 +19,7 @@ for (const [key,line] of Object.entries(JSON.parse(readFileSync(0,'utf8')))) {
   const token = cursor.checkpoint(auth);
   const restored = r.ResponseStreamCursor.fromCheckpoint(token, {...auth,responseId:'resp_test'});
   const changed = key.endsWith('/prior') ? line.replace('0.7','0.8') :
-    line.replace('0.70000000000000001','0.70000000000000002');
+    line.replace(key.split('/').length === 4 ? key.split('/').at(-1) : '0.70000000000000001', '0.70000000000000002');
   for (const input of [line,changed]) {
     await assert.rejects(r.readResponseTerminal([], {
       request,cursor:restored,toolHistory:parse(input).toolHistory,
