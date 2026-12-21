@@ -7,10 +7,10 @@
     "tools/examples/js/response_project_receipt.mjs": "fea985d7169e97e283002da24a53d2231b2a97b846192e240ae52e0193c5d0bf"
   },
   "new": {
-    "tools/serve_responses/write_client.py": "3a26893a308019bda7d9c71afe06d85dbfb5d6030b452a39f34927f9e1973fd6",
-    "tools/serve_responses/write_client.mjs": "65382185c877e19eaba5eff84975780b0fee72500261bd0cf76f3e0e3530c081",
+    "tools/serve_responses/write_client.py": "00537d33a6ef86cf2630db0ea7a8ae1a626cbbe7ff3fa81a0ba0dd5142458a6d",
+    "tools/serve_responses/write_client.mjs": "13632d52e7b61a6c4c8a23b4f739432bc2938bbd19475b625920c02d9665cf1e",
     "tools/serve_responses/files_client.py": "b1fbedfea5946e1bf23483efd10d8450f6e9b1f2d2d7cc9d85345beb1a3a9f63",
-    "tools/serve_responses/files_client.mjs": "10d39953d2149e6e7b18efe1a8cd3e81c3adb9b6f077bd620b0b0f86d6c9c024",
+    "tools/serve_responses/files_client.mjs": "9cf4f0de5faa53c22732b202b59e3b3f5dde1949b66d4fb88de0babb568cb948",
     "tools/examples/js/response_project_receipt.mjs": "3af5e350a29e076021be9e95e91bbb0fd14c8dc7bd28962d9514ad52c262b3ea"
   }
 }

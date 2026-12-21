@@ -22,6 +22,53 @@ import files_client as files
 assert files._recovery_client is reader._recovery_client
 
 data = json.load(sys.stdin)
+modes = ('transient',) if data.get('review') else ('clean','lost','pre','late')
+
+
+async def traversal(sync, during):
+    sent = []
+    base = httpx.Client if sync else httpx.AsyncClient
+
+    class TemporaryDefaults(base):
+        def build_request(self, *args, **kwargs):
+            if not during or not sent:
+                return super().build_request(*args, **kwargs)
+            saved = self.params
+            try:
+                self.params = {'beta': 'true'}
+                return super().build_request(*args, **kwargs)
+            finally:
+                self.params = saved
+
+    def capture(req):
+        assert req.url.host == 'fixture.invalid'
+        sent.append([req.method,req.url.raw_path.decode()])
+        assert len(sent)<=2
+        key = 'file_'+str(len(sent))
+        row = dict(object='file',id=key,purpose='evals',created_at=3-len(sent))
+        return httpx.Response(200,json=dict(object='list',first_id=key,last_id=key,
+                                            has_more=len(sent)==1,data=[row]))
+
+    http = TemporaryDefaults(transport=httpx.MockTransport(capture),trust_env=False)
+    client = (openai.OpenAI if sync else openai.AsyncOpenAI)(
+        http_client=http,base_url='https://fixture.invalid/v1',api_key='fixture')
+    delivered = []
+    try:
+        if sync:
+            for page in files.iter_file_pages(client,limit=1,purpose='evals'):
+                delivered.append(page['last_id'])
+        else:
+            async for page in files.iter_file_pages_async(client,limit=1,purpose='evals'):
+                delivered.append(page['last_id'])
+    except ValueError as error:
+        assert during and 'query' in str(error).lower()
+    finally:
+        if sync:
+            client.close()
+        else:
+            await client.close()
+    assert not http.params
+    return delivered,sent
 
 
 async def run(sync):
@@ -50,9 +97,19 @@ async def run(sync):
         action,beta,multi = row
         label = action+('/beta' if beta else '/ordinary')+('/multi' if multi else '/plain')
         extra = {'include[]':'reasoning.encrypted_content'} if beta else {'beta':'true'}
-        for mode in ('clean','lost','pre','late'):
+        for mode in modes:
             sent = []
-            transport = (httpx.Client if sync else httpx.AsyncClient)(
+            base = httpx.Client if sync else httpx.AsyncClient
+            class TemporaryDefaults(base):
+                def build_request(self, *args, **kwargs):
+                    saved = self.params
+                    try:
+                        self.params = extra
+                        return super().build_request(*args, **kwargs)
+                    finally:
+                        self.params = saved
+
+            transport = (TemporaryDefaults if mode=='transient' else base)(
                 transport=httpx.MockTransport(capture),trust_env=False,params=extra if mode=='pre' else {})
             client = (openai.OpenAI if sync else openai.AsyncOpenAI)(
                 http_client=transport,base_url='https://fixture.invalid/gateway/v1',
@@ -106,6 +163,9 @@ async def run(sync):
             assert cursor.sequence_number==0 and client.max_retries==2
             assert dict(transport.params)==(extra if mode in ('pre','late') else {})
             result[label+'/'+mode] = [status,sent]
+    if data.get("review"):
+        result["cleanPages"] = await traversal(sync, False)
+        result["changedPages"] = await traversal(sync, True)
     return result
 
 

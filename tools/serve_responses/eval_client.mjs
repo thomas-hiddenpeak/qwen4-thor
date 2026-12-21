@@ -267,9 +267,23 @@ function guardOperationHeaders(scoped) {
   return scoped;
 }
 
+// These readers and the writer ship independently. SDK 6 copies a cached
+// key over a provider. SDK 7 copies the original key over a rotated one.
+function requestCopyOptions(client) {
+  const options = {maxRetries:0};
+  const initial = client._options?.apiKey;
+  if (typeof initial === 'function') options.apiKey = initial;
+  else if (typeof initial === 'string' && !client._options.workloadIdentity && !client._provider) {
+    const current = client.apiKey;
+    if (typeof current !== 'string' || !current) throw new TypeError('Expected a current SDK API key');
+    options.apiKey = current;
+  }
+  return options;
+}
+
 function operationClient(client) {
   if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client);
-  const scoped = client.withOptions?.({maxRetries:0});
+  const scoped = client.withOptions?.(requestCopyOptions(client));
   if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
     throw new TypeError('Expected a private SDK request client');
   }

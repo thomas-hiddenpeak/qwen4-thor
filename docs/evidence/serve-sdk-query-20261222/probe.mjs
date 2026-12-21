@@ -10,20 +10,34 @@ const reader = await import(pathToFileURL(resolve(source,'stream_client.mjs')));
 const helper = name => import(pathToFileURL(resolve(source,name+'_client.mjs')));
 const writer = await helper('write'), files = await helper('files');
 const evaluations = await import(pathToFileURL(resolve(source,'eval_client.mjs')));
-const {rows,include,capabilities} = JSON.parse(readFileSync(0,'utf8'));
+const {rows,include,capabilities,review} = JSON.parse(readFileSync(0,'utf8'));
 const node = {};
 for (const [action,beta,multiAgent] of rows) {
   const label = action+(beta?'/beta':'/ordinary')+(multiAgent?'/multi':'/plain');
   const extra = beta ? {'include[]':'reasoning.encrypted_content'} : {beta:'true'};
-  for (const mode of ['clean','lost','pre','late']) {
+  const modes = review ? ['first','renew','reject','mixed','static','fetch'] : ['clean','lost','pre','late'];
+  for (const mode of modes) {
     const defaults = mode==='pre' ? {...extra} : {};
     const sent = [];
+    let warm = mode==='renew'||mode==='reject', calls = 0;
+    const valuesUsed = [], fetchOptions = {};
+    const provider = async () => {
+      await Promise.resolve();
+      if (warm) return 'seed';
+      calls++;
+      if (mode==='reject') throw new Error('unavailable fixture');
+      if (mode==='mixed') Object.assign(defaults,extra);
+      return 'current';
+    };
+    const apiKey = !review||mode==='fetch' ? 'current' : mode==='static' ? 'seed' : provider;
     const client = new OpenAI({
-      apiKey:'fixture',baseURL:'https://fixture.invalid/gateway/v1',maxRetries:2,defaultQuery:defaults,
+      apiKey,fetchOptions,baseURL:'https://fixture.invalid/gateway/v1',maxRetries:2,defaultQuery:defaults,
       fetch:async (url,init) => {
         const u = new URL(url);
         assert.equal(u.origin,'https://fixture.invalid');
         const h = new Headers(init.headers);
+        if (warm) return Response.json({object:'list',data:[]});
+        valuesUsed.push(h.get('authorization')==='Bearer current' ? 'current' : 'other');
         assert.equal(init.redirect,'error');
         const values = k => h.has(k)?[h.get(k)]:[];
         sent.push([init.method,u.pathname+u.search,values('openai-beta'),values('idempotency-key'),
@@ -32,6 +46,11 @@ for (const [action,beta,multiAgent] of rows) {
         return Response.json({error:{message:'fixture'}},{status:404});
       }
     });
+    if (warm) {
+      await client.models.list().asResponse();
+      warm = false;
+    }
+    if (mode==='static') client.apiKey = 'current';
     const lookup = {key:'chosen',capabilities};
     const selectors = {beta,multiAgent};
     const body = {input:'Q',store:true}, responseId = 'resp_a';
@@ -53,6 +72,7 @@ for (const [action,beta,multiAgent] of rows) {
         default: assert.fail(action);
       }
       if (mode==='late') Object.assign(defaults,extra);
+      if (mode==='fetch') fetchOptions.method='HEAD';
       await call;
       assert.fail('Expected a controlled error');
     } catch (err) {
@@ -62,6 +82,9 @@ for (const [action,beta,multiAgent] of rows) {
       } else if (err instanceof OpenAI.APIConnectionError) {
         assert.ok(mode==='lost'&&sent.length===1&&err.cause.message==='dropped');
         status = 'lost';
+      } else if (mode==='reject' && /unavailable fixture/.test(err.message)) {
+        assert.equal(sent.length,0);
+        status = 'refused';
       } else {
         assert.match(err.message,/query|override/i,label+'/'+mode);
         assert.equal(sent.length,0);
@@ -70,8 +93,36 @@ for (const [action,beta,multiAgent] of rows) {
     }
     assert.equal(cursor.sequence_number,0);
     assert.equal(client.maxRetries,2);
-    assert.deepEqual(client._options.defaultQuery,['pre','late'].includes(mode)?extra:{});
-    node[label+'/'+mode] = [status,sent];
+    const changed = ['pre','late'].includes(mode) || (mode==='mixed' && calls===1);
+    assert.deepEqual(client._options.defaultQuery,changed ? extra : {});
+    assert.deepEqual(fetchOptions,mode==='fetch'?{method:'HEAD'}:{});
+    node[label+'/'+mode] = review ? [status,sent,calls,valuesUsed] : [status,sent];
+  }
+}
+if (review) {
+  for (const during of [false,true]) {
+    const defaults = {}, fetchOptions = {}, sent = [], delivered = [];
+    const client = new OpenAI({
+      apiKey:'fixture',baseURL:'https://fixture.invalid/v1',defaultQuery:defaults,fetchOptions,
+      fetch:async (target,init) => {
+        const u = new URL(target);
+        assert.equal(u.origin,'https://fixture.invalid');
+        sent.push([init.method,u.pathname+u.search]);
+        assert.ok(sent.length<=2);
+        const id = 'file_'+sent.length;
+        const row = {object:'file',id,purpose:'evals',created_at:3-sent.length};
+        return Response.json({object:'list',first_id:id,last_id:id,has_more:sent.length===1,data:[row]});
+      }
+    });
+    for await (const page of files.iterFilePages(client,{limit:1,purpose:'evals'})) {
+      delivered.push(page.last_id);
+      if (during) {
+        defaults.beta = 'true';
+        fetchOptions.method = 'HEAD';
+      }
+    }
+    assert.deepEqual(fetchOptions,during?{method:'HEAD'}:{});
+    node[during?'changedPages':'cleanPages'] = [delivered,sent];
   }
 }
 console.log(JSON.stringify({version,node}));

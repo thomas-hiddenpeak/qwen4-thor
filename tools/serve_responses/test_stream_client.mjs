@@ -1415,12 +1415,17 @@ test('workload identity cannot refresh and resend a cancellation', async () => {
 
 test('the recovery query is isolated while the SDK prepares its URL', async () => {
   const defaults = {};
+  const provider = async () => 'fixture';
   const calls = [];
   const sdk = {
-    _options:{defaultQuery:defaults},
+    _options:{defaultQuery:defaults,apiKey:provider},
+    apiKey:'stale',
     buildHeaders() {},
     buildURL() { return 'https://fixture.invalid/v1/responses/resp_a'; },
-    withOptions() { return Object.create(this); },
+    withOptions({apiKey}) {
+      assert.equal(apiKey,provider);
+      return Object.create(this);
+    },
     get responses() {
       return {retrieve:async (id,query) => {
         await Promise.resolve();

@@ -9,7 +9,7 @@ from math import isfinite
 import re
 from threading import Lock
 from typing import Generic, Literal, TypeVar
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import pydantic
 from openai import BaseModel
@@ -241,6 +241,22 @@ def _guard_operation_headers(client):
     return client
 
 
+# The SDK can share an HTTP client across requests. Its default parameters
+# may change and revert inside build_request. Compare the assembled query
+# against the operation itself, keeping repeated values in their original order.
+def _operation_query(client, options):
+    query = urlsplit(str(getattr(options, 'url', ''))).query
+    params = getattr(options, 'params', None)
+    if not params:
+        # A receipt can bind the exact spelling of the embedded query.
+        return query
+    from openai import Omit
+    fields = {k: v for k, v in params.items() if not isinstance(v, Omit)}
+    expected = parse_qs(query, keep_blank_values=True)
+    expected.update(parse_qs(client.qs.stringify(fields), keep_blank_values=True))
+    return expected
+
+
 def _receipt_client(client):
     lookup = client.with_options(max_retries=0)
     def check_query():
@@ -255,8 +271,13 @@ def _receipt_client(client):
     if callable(build):
         def checked(*args, **kwargs):
             check_query()
+            expected = _operation_query(lookup, args[0] if args else kwargs.get('options'))
             request = build(*args, **kwargs)
             check_query()
+            query = urlsplit(str(request.url)).query
+            actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
+            if actual != expected:
+                raise ValueError('Unexpected SDK query on Evals lookup')
             return request
 
         lookup._build_request = checked

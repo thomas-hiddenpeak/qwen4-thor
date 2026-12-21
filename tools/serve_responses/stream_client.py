@@ -18,6 +18,7 @@ from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
 from inspect import isawaitable
+from urllib.parse import parse_qs, urlsplit
 
 
 def _field(value, name):
@@ -7583,6 +7584,22 @@ def _guard_operation_headers(client, response_id=None):
     return client
 
 
+# The SDK can share an HTTP client across requests. Its default parameters
+# may change and revert inside build_request. Compare the assembled query
+# against the operation itself, keeping repeated values in their original order.
+def _operation_query(client, options):
+    query = urlsplit(str(getattr(options, 'url', ''))).query
+    params = getattr(options, 'params', None)
+    if not params:
+        # A receipt can bind the exact spelling of the embedded query.
+        return query
+    from openai import Omit
+    fields = {k: v for k, v in params.items() if not isinstance(v, Omit)}
+    expected = parse_qs(query, keep_blank_values=True)
+    expected.update(parse_qs(client.qs.stringify(fields), keep_blank_values=True))
+    return expected
+
+
 def _recovery_client(client, response_id=None, *, check_json=False, searches=None, write_receipt=False):
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
@@ -7609,8 +7626,13 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
     if callable(build):
         def checked(*args, **kwargs):
             check_query()
+            expected = _operation_query(lookup, args[0] if args else kwargs.get('options'))
             result = build(*args, **kwargs)
             check_query()
+            query = urlsplit(str(result.url)).query
+            actual = query if isinstance(expected, str) else parse_qs(query, keep_blank_values=True)
+            if actual != expected:
+                raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
             return result
 
         lookup._build_request = checked

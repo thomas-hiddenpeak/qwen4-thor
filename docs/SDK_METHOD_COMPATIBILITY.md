@@ -200,7 +200,7 @@ Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢�
 按读取目标另列[1,420 次写入确认丢失后的 GET](evidence/serve-loss-read-index-20261222/README.md)，可核对现状。
 19 个方法只有单次发送证据。另一个方法为 beta 删除，服务能拒绝标记重试。以上 20 个方法都按[丢失响应后的选择](#单次发送后如何核实结果)处理。设备 rev794 未换包。参见[恢复调用示例](#responses-的-beta-恢复与断点续读)。
 
-[Evals 独立读取器](evidence/serve-sdk-query-20261222/README.md) `9b37a5553182` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
+[Evals 独立读取器](evidence/serve-sdk-query-20261222/README.md) `c4fb4dadf32d` 按原键查回时拒绝预设操作头，只发一次，保留首次 401。
 Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详情和各页，Node 用现有读取器。
 [前版](evidence/serve-eval-wire-20261220/README.md)六版 SDK 的 1,170 组查回、350 组读取和 72 组身份对照通过。保留[用量和评分校验](evidence/serve-eval-model-usage-20261218/README.md)的 2,310 组判定。
 可配合 rev794 使用。退到 `98b73b2c1d2d` 时手工排除默认操作头。退到 `20f793f7d67a` 时还需改用静态密钥，并另行核验原文。
@@ -460,7 +460,9 @@ const answer = await recoverStoredResponse(client, checked, {
 
 **查询条件逐次传入。** 保持 SDK 与 HTTP 客户端的默认查询为空。沿用原租户、普通或 beta 入口和多代理选择，显式传入投影、游标与过滤条件。
 [新版读取器和同版源码](evidence/serve-sdk-query-20261222/README.md)在构造请求时发现默认查询发生变化，会在发送前停止或按原条件发送。
-若收到丢失确认前后的 404，仍要按原操作核实结果。不要切换到另一入口重发写入。
+Node 私有副本保留当前静态密钥或动态提供器。取值失败时停止发送。回退旧版时使用新建的固定身份客户端，避免复用轮换前的值。
+Python 拒绝组装后偏离原条件的查询。若第二页未能发送，保留第一页最后一个已核实的游标，修正配置后再显式读取。
+写入失联后，即使查询收到 404，仍要按原操作核实结果。不要切换到另一入口重发写入。
 
 **操作键逐次传入。** 清除 SDK、底层 HTTP 客户端和 `OPENAI_CUSTOM_HEADERS` 中的默认
 `Idempotency-Key` 与 `X-Stainless-Retry-Count`。需要回执时只对本次请求设置一个键，

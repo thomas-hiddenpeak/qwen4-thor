@@ -83,6 +83,79 @@ def check_view(old, new, python, stats):
                     stats['preserved'] += 1
 
 
+def pages(record, method='GET', injected=False, stopped=False):
+    rows, received = record
+    assert rows == (['file_1'] if stopped else ['file_1', 'file_2'])
+    assert len(received) == len(rows)
+    for i, (verb, raw) in enumerate(received):
+        url = urlsplit(raw)
+        assert not (url.scheme or url.netloc or url.fragment)
+        assert verb == (method if i else 'GET') and url.path == '/v1/files'
+        expected = dict(purpose=['evals'], order=['desc'], limit=['1'])
+        if i:
+            expected['after'] = ['file_1']
+            if injected:
+                expected['beta'] = ['true']
+        assert parse_qs(url.query, strict_parsing=True, keep_blank_values=True) == expected
+
+
+def check_review(controls):
+    first, fixed = [json.loads(gzip.decompress((HERE/(name+'.json.gz')).read_bytes()))
+                    for name in ('first-review', 'reviewed')]
+    assert set(first) == set(fixed) == set(TAGS)
+    stats = Counter()
+    for tag in TAGS:
+        python = tag.startswith('python-')
+        assert first[tag].keys() == fixed[tag].keys() == controls[tag].keys()
+        assert first[tag]['version'] == fixed[tag]['version'] == controls[tag]['version']
+        for view in set(controls[tag])-{'version'}:
+            left, right = first[tag][view], fixed[tag][view]
+            assert left.keys() == right.keys() and len(right) == (25 if python else 140)
+            assert left['cleanPages'] == right['cleanPages']
+            pages(right['cleanPages'])
+            pages(left['changedPages'], method='GET' if python else 'HEAD', injected=python)
+            pages(right['changedPages'], stopped=python)
+            stats['traversals'] += 2
+            for label, control in controls[tag][view].items():
+                if not label.endswith('/clean'):
+                    continue
+                key = label[:-5]
+                if python:
+                    old, new = left[key+'transient'], right[key+'transient']
+                    action, _, multi, _ = key.split('/')
+                    actual = query(old, action, multi=='multi')
+                    original = query(control, action, multi=='multi')
+                    if actual == original:
+                        assert key.startswith('get/beta/') and new == old
+                        stats['kept'] += 1
+                    else:
+                        assert new == BLOCKED
+                        stats['stopped'] += 1
+                    continue
+                for mode in ('first', 'renew', 'reject', 'mixed', 'static', 'fetch'):
+                    prior, final = left[key+mode], right[key+mode]
+                    stats['node'] += 1
+                    dynamic = mode not in ('static', 'fetch')
+                    if mode == 'reject':
+                        assert final == ['refused', [], 1, []]
+                    elif mode == 'mixed' and tag == 'node-6.34.0' and key.startswith('stored/'):
+                        assert final == [*BLOCKED, 1, []]
+                    else:
+                        assert final == [*control, int(dynamic), ['current']]
+                    if ((tag == 'node-6.34.0' and dynamic) or
+                            (tag == 'node-7.47.0' and mode == 'static')):
+                        assert prior == [*control, 0, ['other']]
+                        stats['wrong_key'] += 1
+                    elif mode == 'fetch' and key.startswith('files/'):
+                        assert prior == ['404', [['HEAD', *control[1][0][1:]]], 0, ['current']]
+                        stats['wrong_method'] += 1
+                    else:
+                        assert prior == final
+    assert stats == Counter(traversals=20, kept=16, stopped=168, node=276,
+                            wrong_key=115, wrong_method=2), stats
+    print('480 review pairs, 168 transient mismatches stopped, 276 Node checks, 20 traversals')
+
+
 def check_package(name, client, count, previous, current):
     proof = json.loads((HERE/name).read_bytes())
     assert proof['previous_archive_sha256'] == previous
@@ -109,10 +182,11 @@ if __name__ == '__main__':
     assert stats == Counter(controls=690, already_blocked=2, exact=8, order=8,
                             cancel=40, delete=40, recover=40, resume=40, get=24,
                             eval=10, files=10, stored=8, blocked=186, preserved=44), stats
+    check_review(new)
     check_package('readback.json', 'stream_client', 8,
                   'c05b89daa35822e7f611d2581216b4c2849f4d908806fdb6b92860ac0612a67a',
-                  '68bd9a4830ccc31fe9342647b848634649f095108f7f03f9fcfcb531e2938eb5')
+                  'c1bc5a646b7c1a967642856530187e85e22501bcf14fc9de2e330706401edbf8')
     check_package('eval-readback.json', 'eval_client', 5,
                   '5aed83ddcea091e3f4d3c31091499c74918314524473a332df6baa07a25cc896',
-                  '9b37a5553182cca824ae0ee4dc91436668e25055d2959e9bceadb52e8e58f972')
+                  'c4fb4dadf32d4f4ac80cf6a0d0deabadc98a71fc12dc75727088928ff1e9a04f')
     print('920 pairs, 690 controls, 212 prior query changes, 186 blocked and 44 unchanged late sends')
