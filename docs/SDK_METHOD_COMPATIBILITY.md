@@ -923,7 +923,8 @@ reply = resume_stored_response(client, original_request, cursor=restored_cursor,
 
 沿用前序响应时改用 `previous_response_id` 和对应 ID。Node 对应的选项为 `toolHistory`。
 Python 保留分页助手读出的 `Decimal`。跨进程交接保留原始记录，避免转成浮点数或字符串。
-Node 遇到无法准确读出的结构化 MCP 错误会拒绝该页。旧式字符串错误在审批比对时解析。
+Node 遇到无法准确读出的 MCP 目录或结构化错误会拒绝该页。旧式字符串错误在审批比对时解析。
+旧错误中的整数超出解释器或协议限额时，只有相关审批失去该份核对依据。
 已由外部代码转换过的数值无法还原，其余 Node 数值仍受 `Number` 限制。
 
 成功时取得原响应终态。若历史、数值或归属不一致，保留上一次确认的检查点、原页和审批回执，按原始报文核实。

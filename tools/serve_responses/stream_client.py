@@ -2372,8 +2372,7 @@ def _mcp_receipt(item, rid, decision=None, *, history=False):
         # Check duplicate keys and bounds before comparing to SDK-decoded fields.
         if not _short_text(text, 4 << 20):
             invalid()
-        _json_object(text, rid, 'MCP receipt')
-        return json.loads(text, parse_float=Decimal)
+        return _receipt_json(text, rid, 'MCP receipt', dict, wire=True)
 
     def digest(value):
         return _json_digest(value, rid, 'MCP receipt', chunks=partial(_history_json, receipt=True)).hex()
@@ -5893,6 +5892,12 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
             raise ValueError
         return result
 
+    def integer(token):
+        # Keep the wire bound even when Python's integer limit is disabled.
+        if len(token) > 16384:
+            raise ValueError
+        return int(token)
+
     def number(token):
         if len(token) > 16384:
             raise ValueError
@@ -5931,7 +5936,7 @@ def _receipt_json(text, rid, label, root_type, exact=True, *, string_bytes=16 <<
         if not isinstance(text, str):
             raise ValueError
         data = json.loads(text, object_pairs_hook=pairs, parse_constant=invalid,
-                          parse_int=int if wire else number, parse_float=number)
+                          parse_int=integer if wire else number, parse_float=number)
         if not isinstance(data, root_type):
             raise ValueError
         visit(data, 0)

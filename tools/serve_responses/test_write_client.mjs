@@ -632,6 +632,31 @@ test('MCP error numbers must survive the read of a historical page', async () =>
   }
 });
 
+test('MCP directory constraints keep their value across history projections', async () => {
+  const schema = {type:'object',properties:{score:{type:'number',minimum:'value'}}};
+  const item = {type:'mcp_list_tools',id:'d',server_label:'s',tools:[{name:'read',input_schema:schema}]};
+  const page = {object:'list',first_id:'d',last_id:'d',has_more:false,data:[item]};
+  let raw;
+  const {client} = fixture({get:() => ({asResponse:async () =>
+    new Response(raw, {headers:{'content-type':'application/json'}})})});
+  const processedIds = ['old'];
+  for (const token of ['0.125','1250e-4','0.12500000000000001']) {
+    for (const [data, read] of [
+      [item, () => readConversationItem(client,'conv_x','d')],
+      [page, () => readConversationItemPage(client,'conv_x',{processedIds})],
+      [page, () => readResponseInputPage(client,'resp_x',{processedIds,beta:true})],
+    ]) {
+      raw = JSON.stringify(data).replace('"value"',token);
+      if (token === '0.12500000000000001') await assert.rejects(read(), /MCP history/);
+      else {
+        const row = await read();
+        assert.equal((row.data?.[0] ?? row).tools[0].input_schema.properties.score.minimum,0.125);
+      }
+      assert.deepEqual(processedIds,['old']);
+    }
+  }
+});
+
 test('history search and interpreter output members must be complete', async () => {
   const include = ['file_search_call.results','web_search_call.results','web_search_call.action.sources',
     'code_interpreter_call.outputs'];

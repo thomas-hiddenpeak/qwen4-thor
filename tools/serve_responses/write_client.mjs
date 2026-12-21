@@ -1115,7 +1115,7 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded, lossy) {
           !exactInteger(context?.source)) return NaN;
       if (checkNumber && typeof value === 'number' && !checkNumber(value, context?.source)) return NaN;
       // Revivers visit children first. Mark only their enclosing objects
-      // so a rounded score outside an MCP error cannot invalidate the page.
+      // so a rounded score outside an MCP receipt cannot invalidate the page.
       if (lossy && (lossy.has(value) || (typeof value === 'number' && !exactHistoryNumber(value, context?.source))))
         lossy.add(this);
       // Only typed content below will inspect these containers. Opaque tool
@@ -2079,8 +2079,12 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   const rounded = new WeakMap(), lossy = new WeakSet();
   const body = decodeResponseObject(await responseText(wire), new Set(), null, rounded, lossy);
   const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
-  if (items.some(item => item?.type === 'mcp_call' && lossy.has(item.error)))
-    throw new TypeError('Inexact MCP history error');
+  for (const item of items) {
+    if (item?.type === 'mcp_call' && lossy.has(item.error))
+      throw new TypeError('Inexact MCP history error');
+    if (item?.type === 'mcp_list_tools' && lossy.has(item.tools))
+      throw new TypeError('Inexact MCP history directory');
+  }
   return [body, selected, rounded];
 }
 

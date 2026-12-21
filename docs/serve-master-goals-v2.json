@@ -43692,7 +43692,7 @@
       "prior_reader_delivery": "evidence/serve-mcp-prior-20261222/README.md",
       "prior_sha256": "404867838b40afda7e95611dba75042c58f2ede6f26bcc3ecc9afae215aa8603",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "41d56ad7a65d2570093cc415e7b8be82110ccb4cbb8fbbce2d26a0e3d56c0a29",
+      "sha256": "3f03cabcbb466067e71fb3647f7eba13090097ddfe43f8272657d084b348ceba",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

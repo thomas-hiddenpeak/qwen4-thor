@@ -6250,6 +6250,24 @@ class McpApprovalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
             read_response_resource(resource, **options)
 
+    def test_legacy_mcp_integer_limit_is_local_to_the_approval(self):
+        import sys
+        # Exceed this interpreter's integer string limit, or the protocol
+        # limit when running without an interpreter limit.
+        limit = getattr(sys, 'get_int_max_str_digits', lambda: 0)() or 16384
+        number = '9' * (min(limit, 16384) + 1)
+        legacy = '{"type":"mcp_tool_execution_error","content":{"code":' + number + '}}'
+        unrelated = dict(self.call, id='other', approval_request_id='b',
+                         status='failed', output=None, error=legacy)
+        self.request['input'].insert(0, unrelated)
+        self.read(self.call)
+        unrelated['approval_request_id'] = 'a'
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'prior receipt'):
+            self.read(self.call)
+        self.request['input'].pop(0)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid MCP receipt'):
+            self.read(dict(self.call, status='failed', output=None, error=legacy))
+
     def test_mcp_wire_error_before_sdk_rounding(self):
         for token in ('0.50000000000000001', '1e-400', '1e500'):
             raw = b'data: {"item":{"type":"mcp_call","error":{"content":[%s]}}}' % token.encode()
