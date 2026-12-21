@@ -6968,6 +6968,38 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
         self.assertEqual(response_structured_text(resource, request=body), '{}')
 
+    def test_visible_history_result_is_frozen_before_answer_or_dispatch(self):
+        prior = dict(type='function_call', id='old', call_id='prev', name='read', arguments='{}')
+        parts = [dict(type='input_text', text='record'), dict(type='input_image', detail='low', file_id='f')]
+        row = dict(type='function_call_output', id='out', call_id='prev', output=parts, status='completed')
+        request = dict(input=[prior, deepcopy(row)], text=dict(format=dict(type='json_object')))
+        message = dict(type='message', role='assistant', status='completed',
+                       content=[dict(type='output_text', text='{}')])
+        resource = dict(object='response', id='r', status='completed', output=[row, message])
+        projected = dict(row)
+        del projected['call_id']
+        for result in (row, projected):
+            response = dict(resource, output=[result, message])
+            self.assertEqual(response_structured_text(response, request=request), '{}')
+            for change in (dict(output=parts[::-1]), dict(status='incomplete'), dict(output='record')):
+                bad = dict(response, output=[dict(result, **change), message])
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                    response_structured_text(bad, request=request)
+        for change in (dict(id='other'), dict(call_id='unknown')):
+            bad = dict(resource, output=[dict(row, **change), message])
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_structured_text(bad, request=dict(request, input=[dict(type='item_reference', id='i'), row]))
+
+        def events():
+            request['input'][1]['output'][0]['text'] = 'record'
+            yield dict(type='response.completed', response=resource, sequence_number=3)
+
+        request['input'][1]['output'][0]['text'] = 'original'
+        cursor = ResponseStreamCursor('r', 2)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_terminal(events(), request=request, cursor=cursor)
+        self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
     def test_output_tags_and_client_receipts_before_delivery(self):
         req = dict(text=dict(format=dict(type='json_object')), tools=[dict(name='lookup', type='function')])
         call = dict(type='function_call', name='lookup', call_id='call', id='f', arguments='{}')

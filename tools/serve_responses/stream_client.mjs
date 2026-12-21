@@ -3454,6 +3454,26 @@ function historicalOwners(input) {
 }
 
 // Follow the native eager, additional_tools and completed search order.
+function historicalResult(item, id) {
+  // Retain neither mutable SDK objects nor inline media. Conversation
+  // projections can omit the lifecycle of an interrupted custom result.
+  const fields = {};
+  for (const key of ['id','call_id','type','name','namespace','status']) {
+    if (item[key] != null) fields[key] = item[key];
+  }
+  if (item.type === 'function_call_output') fields.status ??= 'completed';
+  for (const key of ['output','caller']) {
+    if (item[key] != null) fields[key] = toolDigest(item[key], id);
+  }
+  return fields;
+}
+
+function* resultKeys(item) {
+  for (const field of ['id','call_id']) {
+    if (nonempty(item[field])) yield field + ':' + item[field];
+  }
+}
+
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
     const input = toolInputs(request, toolHistory, id);
@@ -3523,6 +3543,7 @@ class Catalog {
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     this.resultSources = new Map();
+    this.knownResults = new Map();
     if (Array.isArray(input)) this.history(input, id);
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
@@ -3537,9 +3558,18 @@ class Catalog {
     if (resource.status !== 'completed') return;
     const complete = this.hasInput && this.clientCatalogComplete && this.knownPrefix;
     for (const item of resource.output ?? []) {
-      if (!['function_call_output','custom_tool_call_output'].includes(item?.type) ||
-          managedPrefix(item) || item.call_id == null) continue;
-      if (!complete && !this.resultSources.has(item.call_id)) continue;
+      if (!['function_call_output','custom_tool_call_output'].includes(item?.type) || managedPrefix(item)) continue;
+      // Check an existing receipt even when its parent call is hidden.
+      let actual;
+      for (const selector of resultKeys(item)) {
+        if (!this.knownResults.has(selector)) continue;
+        const prior = this.knownResults.get(selector);
+        actual ??= historicalResult(item, id);
+        if (!prior || Object.keys(actual).some(k => Object.hasOwn(prior,k) && actual[k] !== prior[k])) {
+          throw new ResponseStreamProtocolError('Changed historical tool result', id);
+        }
+      }
+      if (item.call_id == null || (!complete && !this.resultSources.has(item.call_id))) continue;
       const source = this.resultSources.get(item.call_id);
       if (!source || item.type !== source.family ||
           (item.name != null && item.name !== source.name) ||
@@ -3742,6 +3772,12 @@ class Catalog {
         const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
           owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
         this.resultSources.set(item.call_id, this.resultSources.has(item.call_id) ? null : source);
+      }
+      if (['function_call_output','custom_tool_call_output'].includes(item?.type) && !managedPrefix(item)) {
+        const result = historicalResult(item, id);
+        for (const selector of resultKeys(item)) {
+          this.knownResults.set(selector, this.knownResults.has(selector) ? null : result);
+        }
       }
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);

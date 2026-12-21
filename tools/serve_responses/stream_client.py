@@ -4127,6 +4127,27 @@ def _historical_owners(inputs):
     return owners, local_aliases, prior_ids
 
 
+def _historical_result(item, rid):
+    # Freeze the supplied JSON, including part order but not object key
+    # order. Do not retain inline media or mutable SDK models. A conversation
+    # projection can hide custom status, even for an interrupted result.
+    fields = {k: _field(item, k) for k in ('id', 'call_id', 'type', 'name', 'namespace', 'status')}
+    if fields['type'] == 'function_call_output' and fields['status'] is None:
+        fields['status'] = 'completed'
+    for key in ('output', 'caller'):
+        value = _field(item, key)
+        if value is not None:
+            fields[key] = _tool_digest(value, rid)
+    return {k: v for k, v in fields.items() if v is not None}
+
+
+def _result_keys(item):
+    for field in ('id', 'call_id'):
+        value = _field(item, field)
+        if isinstance(value, str) and value:
+            yield field, value
+
+
 class _Catalog:
     """Follow the native eager, additional_tools and completed search order."""
 
@@ -4213,6 +4234,7 @@ class _Catalog:
         limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
         self.result_sources = {}
+        self.known_results = {}
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
         # A matched inherited snapshot can close the client directory without
@@ -4231,10 +4253,20 @@ class _Catalog:
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
         for item in _field(resource, 'output') or ():
             kind, key = _field(item, 'type'), _field(item, 'call_id')
-            if (kind not in ('function_call_output', 'custom_tool_call_output')
-                    or _managed_prefix(item) or key is None):
+            if kind not in ('function_call_output', 'custom_tool_call_output') or _managed_prefix(item):
                 continue
-            if not complete and key not in self.result_sources:
+            # Even without the parent call we can check a previously
+            # supplied result by either of its visible identifiers.
+            actual = None
+            for selector in _result_keys(item):
+                if selector not in self.known_results:
+                    continue
+                prior = self.known_results[selector]
+                if actual is None:
+                    actual = _historical_result(item, rid)
+                if prior is None or any(actual[k] != prior[k] for k in actual.keys() & prior.keys()):
+                    raise ResponseStreamProtocolError('Changed historical tool result', rid)
+            if key is None or (not complete and key not in self.result_sources):
                 continue
             source = self.result_sources.get(key)
             if source is not None:
@@ -4453,6 +4485,10 @@ class _Catalog:
                     source = (kind + '_output', _field(item, 'name'), _field(item, 'namespace'),
                               'direct' if caller is None else _field(caller, 'type'), _field(caller, 'caller_id'))
                     self.result_sources[key] = None if key in self.result_sources else source
+            if kind in ('function_call_output', 'custom_tool_call_output') and not _managed_prefix(item):
+                result = _historical_result(item, rid)
+                for selector in _result_keys(item):
+                    self.known_results[selector] = None if selector in self.known_results else result
             if kind == 'mcp_list_tools':
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):

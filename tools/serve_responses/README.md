@@ -1037,7 +1037,10 @@ execution ledger. See the [Python and Node examples](../../docs/SDK_METHOD_COMPA
 A completed response can include earlier client results. Supply the original
 input and trusted history. A keyed function or custom result must match a
 unique call in a complete history, including any explicit name, namespace
-and caller. An unresolved reference can leave an unknown key readable.
+and caller. If the original result is available, either known ID binds
+its value, part order and visible status. An omitted function result status
+defaults to completed. A missing custom result status stays unknown.
+An unresolved reference can leave an unknown key readable.
 Resolve it before dispatch and check the result value and execution status
 against your own records. Known conflicts block the entire batch.
 

@@ -4587,6 +4587,38 @@ test('capture the previous tool owner before reading events or structured text',
   assert.equal(responseStructuredText(response,{request}),'{}');
 });
 
+test('freeze a visible historical result before a typed answer or dispatch', async () => {
+  const prior = {type:'function_call',id:'old',call_id:'prev',name:'read',arguments:'{}'};
+  const parts = [{type:'input_text',text:'record'},{type:'input_image',detail:'low',file_id:'f'}];
+  const row = {type:'function_call_output',id:'out',call_id:'prev',output:parts,status:'completed'};
+  const request = {input:[prior,structuredClone(row)],text:{format:{type:'json_object'}}};
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  const resource = {object:'response',id:'r',status:'completed',output:[row,message]};
+  const projected = {...row};
+  delete projected.call_id;
+  for (const result of [row,projected]) {
+    const response = {...resource,output:[result,message]};
+    assert.equal(responseStructuredText(response,{request}),'{}');
+    for (const change of [{output:[...parts].reverse()},{status:'incomplete'},{output:'record'}]) {
+      const bad = {...response,output:[{...result,...change},message]};
+      assert.throws(() => responseStructuredText(bad,{request}),/historical tool result/);
+    }
+  }
+  for (const change of [{id:'other'},{call_id:'unknown'}]) {
+    const bad = {...resource,output:[{...row,...change},message]};
+    const partial = {...request,input:[{type:'item_reference',id:'i'},row]};
+    assert.throws(() => responseStructuredText(bad,{request:partial}),/historical tool result/);
+  }
+  async function* events() {
+    request.input[1].output[0].text = 'record';
+    yield {type:'response.completed',response:resource,sequence_number:3};
+  }
+  request.input[1].output[0].text = 'original';
+  const cursor = new ResponseStreamCursor('r',2);
+  await assert.rejects(readResponseTerminal(events(),{request,cursor}),/historical tool result/);
+  assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+});
+
 test('output tags and client receipts are checked before delivery', () => {
   const { response, request } = structuredFixture('{"n":7}');
   const { call } = callFixture();

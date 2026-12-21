@@ -50,7 +50,7 @@ def check():
     assert previous['new']==data['new/regression']
     cases = CASES['cases']()
     builders = CASES['builders'](cases)
-    assert len(cases)==244 and len(builders)==24
+    assert len(cases)==412 and len(builders)==52
     for phase in ('old','new'):
         reads, writes = data[phase+'/read'],data[phase+'/build']
         assert set(reads)==set(writes)==set(V['TAGS'])
@@ -74,8 +74,8 @@ def check():
                         expected = build_trace(case,phase,beta)
                         assert trace[key]==expected,(phase,tag,mode,key,trace[key],expected)
                         count[expected[0]] += 1
-        assert count == (dict(tool=1900,plain=160,rejected=380,built=480) if phase=='old' else
-                         dict(tool=600,plain=160,rejected=1680,built=160,read=160,build=160))
+        assert count == (dict(tool=3580,plain=160,rejected=380,built=1040) if phase=='old' else
+                         dict(tool=1200,plain=160,rejected=2760,built=360,read=340,build=340))
         print(phase,dict(count))
     print('700 existing builder observations unchanged')
 

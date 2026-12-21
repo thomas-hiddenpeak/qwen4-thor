@@ -38441,13 +38441,13 @@
           "evidence": "evidence/serve-response-result-owners-20261221/README.md",
           "receipt": "evidence/serve-response-result-owners-20261221/change-validation.json",
           "sdk_versions": 6,
-          "per_package_reads": 2440,
-          "per_package_builds": 480,
-          "corrected_dispatches": 1300,
-          "blocked_submissions": 320,
+          "per_package_reads": 4120,
+          "per_package_builds": 1040,
+          "corrected_dispatches": 2380,
+          "blocked_submissions": 680,
           "unchanged_builder_cases": 700,
           "unchanged_project_cases": 240,
-          "sha256": "ecee7c398eee37c3201326187d063f24b783a2044738ebbf491bd2733111934d",
+          "sha256": "7042685a794459f3c6a2ecd39ba1c3c44014ac9900fafc0125e0e872618af93f",
           "installed": false,
           "whole_task_complete": false
         },
@@ -42798,7 +42798,7 @@
       "prior_reader_delivery": "evidence/serve-function-media-continuation-20261221/README.md",
       "prior_sha256": "2a390cd367f577daebf4e38b949025baac6e468aa5924d2963100adcfdef47d2",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "ecee7c398eee37c3201326187d063f24b783a2044738ebbf491bd2733111934d",
+      "sha256": "7042685a794459f3c6a2ecd39ba1c3c44014ac9900fafc0125e0e872618af93f",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,
@@ -42914,7 +42914,8 @@
       "identity_sdk_checks": 2880,
       "stream_error_guard": true,
       "stream_error_sdk_pairs": 880,
-      "historical_tool_result_sources": true
+      "historical_tool_result_sources": true,
+      "historical_tool_result_values": true
     },
     "chat_responses_client_handoff_previous": {
       "state": "source_and_standalone_verified",

@@ -21,6 +21,10 @@ def variants():
     direct = dict(type='direct')
     parent = dict(type='program', caller_id='p')
     ref = dict(type='item_reference',id=prior['id'])
+    submitted = dict(type='function_call_output', call_id='prior', output='record')
+    hidden = dict(type='custom_tool_call_output', id='out', call_id='prior', output='record')
+    parts = [dict(type='input_text',text='record'),dict(type='input_image',detail='low',file_id='f')]
+    media = dict(receipt,output=parts)
     for label, items, result, ok in [
         ('bound',[prior],receipt,True),
         ('custom',[custom],other,True),
@@ -35,6 +39,21 @@ def variants():
         ('program',[dict(prior,caller=parent)],dict(receipt,caller=parent),True),
         ('wrong-parent',[dict(prior,caller=parent)],dict(receipt,caller=dict(parent,caller_id='q')),False),
         ('duplicate',[prior,dict(prior,id='another')],receipt,False),
+        ('default',[prior,submitted],receipt,True),
+        ('custom-hidden',[custom,hidden],dict(other,status='incomplete'),True),
+        ('custom-incomplete',[custom,dict(other,status='incomplete')],dict(other,status='incomplete'),True),
+        ('media-order',[prior,media],dict(receipt,output=[
+            dict(text='record',type='input_text'),dict(detail='low',file_id='f',type='input_image')]),True),
+        ('visible-parent',[dict(prior,caller=parent),dict(receipt,caller=parent)],receipt,True),
+        ('changed-text',[prior,receipt],dict(receipt,output='different'),False),
+        ('changed-default',[prior,submitted],dict(receipt,status='in_progress'),False),
+        ('changed-status',[prior,receipt],dict(receipt,status='incomplete'),False),
+        ('changed-custom',[custom,other],dict(other,output='different'),False),
+        ('changed-custom-status',[custom,dict(other,status='incomplete')],other,False),
+        ('changed-id',[prior,receipt],dict(receipt,id='other'),False),
+        ('changed-media',[prior,media],dict(receipt,output=[parts[0],dict(parts[1],file_id='g')]),False),
+        ('changed-order',[prior,media],dict(receipt,output=parts[::-1]),False),
+        ('duplicate-result',[prior,receipt,dict(receipt,id='again')],receipt,False),
     ]:
         yield label,items,result,ok
 
