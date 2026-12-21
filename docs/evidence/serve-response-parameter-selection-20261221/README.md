@@ -33,6 +33,16 @@
 创建的查回只检查原请求形态。计数不能带查回标记。普通 JSON Schema 阅读器不执行配套扩展。
 [单元测试](unit.txt)另核对原始请求无修改、不可见历史与原有工具逻辑。
 
+## 首轮审查的两项误收
+
+[首轮意见](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1128#pullrequestreview-6433580512)
+指出固定容量失败被当作普通降级，以及内建工具会跳过直接函数校验。
+在同一原生库和入口增加 [86 组对照](review_cases.py)。保留 `cdc141b85` 和修订版的[逐次判断](review.json.gz)与[修订单测](review-unit.txt)。
+344 次准备中有 96 次计数或引用容量错误、24 次混合工具参数错误，首版都放行。
+其余 224 次应允许，包括显式开放、普通语义失败、未启用约束和边界内输入。
+修正后 2,408 项新判断和原有 9,380 项全部一致，59 项单测通过。
+这些对照覆盖选定的错误顺序，不保证穷尽多重无效声明的所有组合。
+
 ## 离线复核
 
 在此提交的完整仓库执行。后两条需要项目既有的 [schema 环境](../../../tools/serve_protocol/requirements-schema.txt) 和新的输出路径。
@@ -44,5 +54,7 @@ python3 -IB "$d/verify.py"
 mkdir -p .q4t-work
 views=$(mktemp .q4t-work/response-views.XXXXXX)
 "$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$views"
-python3 -IB "$d/verify.py" "$views"
+review=$(mktemp .q4t-work/response-review.XXXXXX)
+"$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$review" --review
+python3 -IB "$d/verify.py" "$views" "$review"
 ```

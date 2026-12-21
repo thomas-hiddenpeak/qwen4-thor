@@ -6,6 +6,7 @@ import re
 from jsonschema import ValidationError
 
 from tools.serve_protocol.build_contract import compiled_parameters, schema_node
+from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
     _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
@@ -16,7 +17,12 @@ _PARAMETERS = dict(compiled_parameters(), **{"$defs": dict(
     schemaNode=schema_node(), response_result_node=schema_node(tool_result=True))})
 
 
-def _strict_function(check, tool):
+# Visit one definition at a time in native order, without recursively
+# validating its children before their parent.
+_LOCAL_NODE = dict(_PARAMETERS["$defs"]["schemaNode"], **{"$defs": dict(schemaNode={})})
+
+
+def _strict_function(check, tool, path):
     # Responses StrictDefaults runs *before* validating the normalized
     # generation graph. Failure keeps the submitted open schema intact.
     strict = tool.get("strict")
@@ -28,8 +34,17 @@ def _strict_function(check, tool):
     if not isinstance(params, dict):
         return False  # Rejected separately by the wire schema.
     normalized = deepcopy(params)
-    return (_search_defaults(normalized) and
-            check.is_valid(dict(strict=True, parameters=normalized)))
+    if not _search_defaults(normalized):
+        return False
+    error = next(check.iter_errors(dict(strict=True, parameters=normalized)), None)
+    if error is None:
+        return True
+    if isinstance(error, SchemaCapacityError) or (
+            error.validator == "maximum" and
+            length_counter_reached(type(check)(_LOCAL_NODE), normalized, error)):
+        raise ValidationError("function parameter schema exceeds native capacity",
+                              path=[*path[:-1], *error.absolute_path])
+    return False
 
 
 def _check_open(check, tool, name_path):
@@ -703,7 +718,7 @@ def response_tools(validator, enabled, request, schema):
     except ValidationError as error:
         yield error
         return
-    if not complete or not resolved:
+    if not resolved:
         return
     choice = request.get("tool_choice")
     text = request.get("text")
@@ -722,14 +737,22 @@ def response_tools(validator, enabled, request, schema):
         if isinstance(callers, list) and "direct" not in callers:
             indirect.add(key)
             continue
-        if tool["type"] == "custom" or _strict_function(check, tool):
+        try:
+            strict = tool["type"] == "custom" or _strict_function(check, tool, path)
+        except ValidationError as error:
+            yield error
+            return
+        if strict:
             constrained = True
         elif discovery is None:
             advisory.append((tool, path))
         if (not space and not name.startswith(("q4t_ns_", "q4t_builtin_")) and
                 not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name)):
             unsafe_names.append(path)
-    yield from _select(choice, active, indirect)
+    # A built-in may add private slots. It does not remove a known direct
+    # function from the planner's argument checks.
+    if complete:
+        yield from _select(choice, active, indirect)
     if not constrained or choice == "none":
         return
     if unsafe_names:

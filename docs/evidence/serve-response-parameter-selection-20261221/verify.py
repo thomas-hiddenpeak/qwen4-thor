@@ -59,7 +59,30 @@ def verify():
     tests = (HERE / "unit.txt").read_text()
     assert tests.count(" ... ok\n") == 56 and "Ran 56 tests in" in tests and tests.endswith("\nOK\n")
     print("Responses planning: 1340 requests, 458 baseline mismatches, 9380 candidate checks passed")
-    if len(sys.argv) == 2:
+    from review_cases import rows as review_rows
+    review = json.loads(gzip.decompress((HERE / "review.json.gz").read_bytes()))
+    codes = Counter()
+    for (name, request), record in zip(review_rows(), review, strict=True):
+        payload = json.dumps(request)
+        assert record["name"] == name and record["sha256"] == sha256(payload.encode()).hexdigest()
+        actual = record["native"]
+        codes[actual["status"], actual["code"]] += 1
+        assert actual["accepted"] is (actual["status"] == 200)
+        if actual["status"] == 503:
+            assert actual["param"] == "tools[0].parameters"
+        first, final = record["first"], record["candidate"]
+        assert first.keys() == final.keys() == keys
+        for key in keys:
+            live = not (request["count"] and key.startswith("lookup_"))
+            assert first[key] is live and final[key] is (live and actual["accepted"])
+    assert codes == {(200, ""): 224, (400, "invalid_output_constraint"): 24,
+                     (503, "constraint_resource_exhausted"): 96}
+    tests = (HERE / "review-unit.txt").read_text()
+    assert tests.count(" ... ok\n") == 59 and "Ran 59 tests in" in tests and tests.endswith("\nOK\n")
+    print("Review controls: 344 requests, 120 first-head mismatches, 2408 final checks passed")
+    if len(sys.argv) == 3:
+        assert json.loads(Path(sys.argv[2]).read_bytes()) == [r["candidate"] for r in review]
+    if len(sys.argv) in (2, 3):
         observed = json.loads(Path(sys.argv[1]).read_bytes())
         assert observed == [r["candidate"] for r in records]
         print("Published profiles match the retained candidate")

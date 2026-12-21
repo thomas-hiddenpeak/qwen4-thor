@@ -1075,6 +1075,48 @@ class GenerationSchema(unittest.TestCase):
         self.assertEqual(json.dumps(raw), before)
         self.responses(True, tools=[dict(tool, parameters={"$ref": "#"})])
 
+    def test_responses_implicit_limits_precede_tool_selection(self):
+        for key in ("minLength", "maxLength", "minItems", "maxItems"):
+            leaf = dict(type="array", items=TEXT) if key.endswith("Items") else dict(TEXT)
+            params = dict(type="object", properties=dict(value=leaf))
+            fn = dict(type="function", name="read", parameters=params)
+            leaf[key] = 2147483647
+            self.responses(True, tools=[fn])
+            leaf[key] += 1
+            for tool in (fn, dict(fn, strict=None)):
+                before = json.dumps(tool)
+                self.responses(False, tools=[tool])
+                self.responses(False, tools=[tool], tool_choice="none")
+                self.assertEqual(json.dumps(tool), before)
+            self.responses(True, tools=[dict(fn, strict=False)])
+            self.responses(True, tools=[dict(fn, parameters=dict(params, additionalProperties=True))])
+        for accepted, node in ((True, dict(type="number", minLength=2147483648)),
+                               (True, dict(type="string", unknown=True, minLength=2147483648)),
+                               (False, dict(type="string", minLength=2147483648, unknown=True)),
+                               (False, dict(type="string", minLength=2147483648, maxLength=4))):
+            self.responses(accepted, tools=[dict(fn, parameters=closed(q=node))])
+
+    def test_responses_implicit_reference_capacity(self):
+        for size in (63, 64, 65):
+            defs = {str(i): {"$ref": f"#/$defs/{i+1}"} for i in range(size - 1)}
+            defs[str(size - 1)] = dict(type="object")
+            params = {"$ref": "#/$defs/0", "$defs": defs}
+            fn = dict(type="function", name="read", parameters=params)
+            self.responses(size < 64, tools=[fn], tool_choice="none")
+            self.responses(True, tools=[dict(fn, strict=False)])
+        self.responses(True, tools=[dict(fn, parameters={"$ref": "#"})])
+
+    def test_responses_builtin_keeps_direct_function_checks(self):
+        fn = dict(type="function", name="read", strict=False, parameters={"$ref": "#/missing"})
+        for kind in ("apply_patch", "local_shell"):
+            tools = [fn, dict(type=kind)]
+            self.responses(True, tools=tools)
+            self.responses(False, tools=tools, parallel_tool_calls=False)
+            self.responses(False, tools=tools, tool_choice="required")
+            self.responses(False, tools=tools, text=dict(format=dict(type="json_object")))
+            self.responses(True, tools=tools, tool_choice="none", parallel_tool_calls=False)
+            self.responses(True, tools=tools, parallel_tool_calls=False, previous_response_id="resp1")
+
     def test_responses_compiled_arguments_and_opaque_history(self):
         fn = dict(type="function", name="read", strict=False,
                   parameters={"$ref": "#/$defs/missing"})
