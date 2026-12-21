@@ -1,0 +1,13 @@
+{
+  "inventory_current": false,
+  "semantics_certified": false,
+  "fields": 53,
+  "completion_fields": 21,
+  "routes": 249,
+  "native_routes": 412,
+  "reviewed_source_anchors": 1462,
+  "mutation_checks": 41,
+  "errors": [
+    "sources_sha256 requires renewed review: ['include/q4t/server/responses_python.h', 'src/server/responses_input.cpp', 'src/server/responses_python.cpp', 'src/server/responses_tool_catalog_history.cpp', 'src/server/shell_authority.cpp']"
+  ]
+}

@@ -10,7 +10,10 @@
 #include "../src/server/object_protocol.h"
 #include "../src/server/native_shell.h"
 #include "../src/server/shell_authority.h"
+#include "q4t/server/containers.h"
 #include "q4t/server/program_worker.h"
+#include "q4t/server/responses_input.h"
+#include "q4t/server/responses_python.h"
 #include "q4t/test.h"
 
 namespace {
@@ -114,6 +117,74 @@ Q4T_TEST(responses_program_replay_uses_authenticated_emitter_version) {
                 emitted.array.at(0).GetString("result") == "undefined");
     } else {
       Q4T_CHECK(result.http_status == 400);
+    }
+  }
+  return true;
+}
+
+Q4T_TEST(responses_python_null_memory_defaults_only_on_bound_options) {
+  ChatPlanError error;
+  auto tool = Parse(R"({"type":"code_interpreter",
+    "allowed_callers":["direct","programmatic"],
+    "container":{"type":"auto","memory_limit":null,"file_ids":["file_a"],
+                 "network_policy":{"type":"disabled"}}})");
+  const auto raw = OutputJson(tool);
+  Q4T_CHECK(ValidatePythonTool(tool, &error, "tools[0]"));
+  const auto env = BoundContainerToolOptions(tool, Object());
+  Q4T_CHECK(!env.Has("memory_limit") && env.GetString("type") == "auto");
+  Q4T_CHECK(env.GetArray("file_ids")->array.at(0).str == "file_a" &&
+            env.Find("network_policy")->GetString("type") == "disabled");
+  Q4T_CHECK(OutputJson(tool) == raw);
+  auto& container = Field(tool, "container");
+  Set(&container, "memory_limit", String("4g"));
+  Q4T_CHECK(
+      ValidatePythonTool(tool, &error, "tools[0]") &&
+      BoundContainerToolOptions(tool, Object()).GetString("memory_limit") ==
+          "4g");
+  Set(&container, "memory_limit", String("unknown"));
+  Q4T_CHECK(!ValidatePythonTool(tool, &error, "tools[0]") &&
+            error.param == "tools[0].container.memory_limit");
+  auto create = Parse(R"({"name":"standalone","memory_limit":null})");
+  Q4T_CHECK(!ValidateContainer(create, ContainerShape::kCreate, &error) &&
+            error.param == "memory_limit");
+  return true;
+}
+
+Q4T_TEST(responses_python_history_caller_errors_survive_authority_capture) {
+  const auto policy = Parse(R"({"type":"disabled"})");
+  for (bool capture : {false, true}) {
+    for (bool network : {false, true}) {
+      for (bool valid : {false, true}) {
+        auto request = Parse(R"({"input":[{"role":"user","content":"test"},
+          {"type":"additional_tools","role":"developer","tools":[
+            {"type":"code_interpreter","container":{"type":"auto"}}]}]})");
+        auto& item = Field(request, "input").array.at(1);
+        auto& tool = Field(item, "tools").array.at(0);
+        if (network) Set(&Field(tool, "container"), "network_policy", policy);
+        Set(&tool, "allowed_callers",
+            Parse(valid ? R"(["direct","programmatic"])"
+                        : R"(["direct","other"])"));
+        Set(&request, "tool_choice", String("none"));
+        Json authority;
+        const auto result = CaptureContainerToolAuthority(
+            request, nullptr, Access(), capture ? &authority : nullptr);
+        const auto* path = "input[1].tools[0].allowed_callers[1]";
+        if (network && !valid) {
+          Q4T_CHECK(result.http_status == 400 &&
+                    result.value.GetString("param") == path);
+        } else {
+          Q4T_CHECK(result.ok());
+        }
+        Json tools, choice;
+        ChatPlanError error;
+        auto status = NormalizeResponsesTools(
+            request, &tools, &choice, &error, nullptr, nullptr, nullptr,
+            capture ? ResponsesToolUse::kGeneration
+                    : ResponsesToolUse::kInputCount);
+        Q4T_CHECK(valid ? status.ok()
+                        : !status && error.http_status == 400 &&
+                              error.param == path);
+      }
     }
   }
   return true;

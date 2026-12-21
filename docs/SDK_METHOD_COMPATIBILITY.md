@@ -1712,6 +1712,8 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 
 `function` 和 `custom` 的选择只传 `type` 和 `name`，说明、参数等放在声明上。避免重复选择。同名函数与程序工具按类型分别选择。MCP 目录中的名称要按 MCP 工具选择，不能当作已声明的函数。预检会应用已提供的 `additional_tools` 更新。只给父响应 ID 时仍需服务核对继承的工具。
 
+[原生来源检查](evidence/serve-public-search-callers-20261221/README.md)会核对解释器的 `allowed_callers`，即使选择 `auto` 或 `none`。省略或传 `null` 时默认允许直接调用。显式列表可含 `direct` 和 `programmatic`，不能为空或重复。解释器自动容器的 `memory_limit: null` 与省略内存配置效果相同，响应仍保留传入的空值。直接创建独立容器时使用默认内存请省略该字段。
+
 [选择搜索工具](evidence/serve-search-tool-choice-20261221/README.md)时，创建与计数可使用同样的 `tools` 和 `tool_choice`。选择 `web_search` 匹配普通版及 `web_search_2025_08_26`。选择 `web_search_preview` 匹配预览版及 `web_search_preview_2025_03_11`。普通和预览不能互代。`file_search` 只匹配文件搜索。声明多个来源时，每类只选一次，选择会展开到这一类的所有声明。不要把内部生成的名字当作公开函数。
 
 下面的片段可把搜索限制在普通网页工具。用固定 SDK 时可用这一列表形式。显式按类型选择也适用于 q4t 原始请求。

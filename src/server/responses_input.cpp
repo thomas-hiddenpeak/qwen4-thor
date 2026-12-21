@@ -395,6 +395,7 @@ Status ToolSelection(const Json& original, Json* choice, std::string_view path,
 
 Status MapNamespaceChoice(const Json& original,
                           const std::vector<ResponsesToolIdentity>& identities,
+                          const std::unordered_set<std::string_view>& searches,
                           Json* mapped, ChatPlanError* error,
                           std::string_view path = "tool_choice") {
   *mapped = original;
@@ -416,7 +417,13 @@ Status MapNamespaceChoice(const Json& original,
     auto status = ToolSelection(original, &selected, path, identities, error,
                                 /*public_selector=*/true);
     if (!status) return status;
-    Set(mapped, "name", *selected.Find(type)->Find("name"));
+    // Resolve public names before expanding search choices. A declared
+    // collision has its own model name and forces a different search alias.
+    const auto& name = *selected.Find(type)->Find("name");
+    if (type == "function" && searches.contains(name.str))
+      return Invalid(error, std::string(path) + ".name",
+                     "Unknown public tool selector");
+    Set(mapped, "name", name);
   } else if (type == "allowed_tools") {
     const auto* selected = original.GetArray("tools");
     if (!selected) return {};
@@ -424,7 +431,7 @@ Status MapNamespaceChoice(const Json& original,
     for (size_t i = 0; i < selected->array.size(); ++i) {
       Json item;
       auto status = MapNamespaceChoice(
-          selected->array[i], identities, &item, error,
+          selected->array[i], identities, searches, &item, error,
           std::string(path) + ".tools[" + std::to_string(i) + ']');
       if (!status) return status;
       items.array.push_back(std::move(item));
@@ -2031,7 +2038,11 @@ Status NormalizeResponsesCallableTools(const io::Json& request, io::Json* tools,
     Json selected, native_choice, mcp_choice, web_choice, mapped;
     // Client selectors are mapped before builtin expansion. A builtin's
     // private model name must never be reinterpreted as a child's bare name.
-    auto status = MapNamespaceChoice(*original, identities, &selected, error);
+    std::unordered_set<std::string_view> searches;
+    for (const auto& binding : web) searches.insert(binding.model_name);
+    for (const auto& binding : native) searches.insert(binding.model_name);
+    auto status =
+        MapNamespaceChoice(*original, identities, searches, &selected, error);
     if (status)
       status = MapResponsesProgramChoice(selected, program_enabled,
                                          &native_choice, error, python_enabled);
