@@ -293,12 +293,25 @@ def _indexed_declarations(tools, rid):
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
 
-def _check_search_attributes(item, rid):
+def _wire_double(value, upper, invalid):
+    if type(value) not in (int, Decimal) or value < 0 or (upper is not None and value > upper):
+        raise invalid
+    number = float(value)
+    # OutputJson preserves the original token or renders a double using
+    # max_digits10. Permit that rendering as well as shortest form.
+    if (not math.isfinite(number) or
+            value not in (Decimal(str(number)), Decimal(format(number, '.17g')))):
+        raise invalid
+
+
+def _check_search_numbers(item, rid):
     # The SDK models numeric attributes as floats, including JSON integers.
     if not isinstance(item, dict) or item.get('type') != 'file_search_call':
         return
     results = item.get('results')
     for result in results if isinstance(results, list) else ():
+        if isinstance(result, dict) and 'score' in result:
+            _wire_double(result['score'], 1, ResponseStreamProtocolError('Inexact file search score', rid))
         attrs = _field(result, 'attributes')
         if isinstance(attrs, dict):
             for value in attrs.values():
@@ -325,16 +338,8 @@ def _check_wire_settings(resource, rid):
 
     def real(name, upper=None):
         value = resource.get(name)
-        if value is None:
-            return
-        if type(value) not in (int, Decimal) or value < 0 or (upper is not None and value > upper):
-            raise invalid
-        number = float(value)
-        # OutputJson preserves the input token or prints a double using
-        # max_digits10. Permit that rendering as well as shortest form.
-        if (not math.isfinite(number) or
-                value not in (Decimal(str(number)), Decimal(format(number, '.17g')))):
-            raise invalid
+        if value is not None:
+            _wire_double(value, upper, invalid)
 
     for key in ('background', 'store'):
         if key in resource and type(resource[key]) is not bool:
@@ -447,7 +452,7 @@ def _check_wire_searches(resource, rid, searches):
             raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
     if isinstance(resource.get('output'), list):
         for item in resource['output']:
-            _check_search_attributes(item, rid)
+            _check_search_numbers(item, rid)
 
 
 def _tool_call_limit(request, rid):
@@ -3786,6 +3791,10 @@ def _file_filter(value, rid, *, wire=False):
     def scalar(v):
         if type(v) in (str, bool, int):
             return v
+        if not wire and type(v) is Decimal and v.is_finite():
+            # Local history retains the exact operand. The native filter
+            # compares decimals, even when both values round to one float.
+            return v
         if type(v) is float and math.isfinite(v):
             return Decimal(str(v))
         invalid()
@@ -3868,6 +3877,16 @@ def _file_limit(tool, rid, *, wire=False):
     threshold = _field(_field(tool, 'ranking_options'), 'score_threshold')
     limit = 10 if limit is None else limit
     threshold = 0 if threshold is None else threshold
+    # Only local Responses history can carry Decimal. Keep the direct
+    # vector search request restricted to SDK-serializable numbers.
+    if not wire and type(limit) is Decimal and limit.is_finite() and 1 <= limit <= 50 and int(limit) == limit:
+        limit = int(limit)
+    if not wire and type(threshold) is Decimal and threshold.is_finite() and 0 <= threshold <= 1:
+        # Scores use binary64. Compare like with like at an inclusive
+        # threshold such as 0.7, without rounding a different declaration.
+        number = float(threshold)
+        if Decimal(str(number)) == threshold:
+            threshold = number
     if (type(limit) not in (int, float) or not 1 <= limit <= 50 or int(limit) != limit
             or type(threshold) not in (int, float) or not 0 <= threshold <= 1):
         raise ResponseStreamProtocolError('Invalid file search limits', rid)
@@ -7500,7 +7519,7 @@ def _check_event_record(record, rid, searches=None, position=None):
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES, wire=True)
         _check_wire_declarations(obj.get('response'), rid, obj.get('item'))
         _check_wire_searches(obj.get('response'), rid, searches)
-        _check_search_attributes(obj.get('item'), rid)
+        _check_search_numbers(obj.get('item'), rid)
         # SDKs also raise for a nested error on unnamed or message frames.
         # Keep the legacy envelope distinct from typed Responses events.
         nested = obj.get('error') is not None

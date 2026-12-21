@@ -47,7 +47,11 @@ and SSE before SDK type conversions. Object-only readers see decoded fields.
 Select `file_search_call.results` to check attributes against the active
 filters. One declaration must explain the entire page, including the score
 threshold and count. Missing attributes fail even `ne` and `nin`. Recovery
-helpers reject precision loss in visible file attributes.
+helpers reject precision loss in visible file attributes and check raw
+scores before the SDK can round them across a threshold. Python keeps exact
+decimal filter values from local history. If a Node history page would
+round an operand, keep the page and the last confirmed cursor and compare
+the [original values](../../docs/evidence/serve-search-history-decimals-20261222/README.md).
 
 For keyed recovery, retrieval, resume and cancellation, the
 [HTTP response check](../../docs/evidence/serve-response-wire-20261220/README.md)
@@ -424,6 +428,10 @@ const resource = await readResponseTerminal(stream, { request: body, cursor, ret
 ```
 
 For a standalone JSON check, pass that raw object to `readResponseResource`.
+The example preserves the wire text field, but JSON parsing can round numbers.
+For file search recovery, return the SDK request directly from the callback
+so the reader can inspect the original scores. If both fields matter, retain
+the original body from the same GET for a separate text check.
 An already transformed object can only establish the consistency of the
 fields still visible. A truncated turn must also preserve its visible text.
 
