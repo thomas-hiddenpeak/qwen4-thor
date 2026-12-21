@@ -16,10 +16,10 @@ class RecordedTerminalRecovery(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.old = matrix.build(table=recovery.beta_delete.TABLE)
-        cls.new = matrix.build(table=recovery.CURRENT_TABLE)
+        cls.new = matrix.build(table=recovery.recorded.TABLE)
 
     def test_only_both_get_selectors_gain_retained_terminal_coverage(self):
-        self.assertEqual(self.new.encode(), (matrix.EVIDENCE/recovery.CURRENT_TABLE/'sdk.csv').read_bytes())
+        self.assertEqual(self.new.encode(), (matrix.EVIDENCE/recovery.recorded.TABLE/'sdk.csv').read_bytes())
         report = matrix.summary(self.new)
         self.assertEqual([report[k] for k in ('observations', 'with_observations', 'beta_observations',
                                               'single_attempt_only')], [7730, 852, 1964, 114])
@@ -35,7 +35,7 @@ class RecordedTerminalRecovery(unittest.TestCase):
                              reads * (2 if new['sdk'].startswith('python-') else 1))
 
     def test_unmatched_or_derived_observations_do_not_establish_replay(self):
-        original = (matrix.EVIDENCE/recovery.CURRENT_TABLE/'matrix.csv').read_text()
+        original = (matrix.EVIDENCE/recovery.recorded.TABLE/'matrix.csv').read_text()
         lines = original.splitlines(keepends=True)
         i = next(i for i, line in enumerate(lines) if ',beta/incomplete,recorded_thor_memory,' in line
                  and ',resource,' in line)

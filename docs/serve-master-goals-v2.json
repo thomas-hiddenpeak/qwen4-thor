@@ -40399,6 +40399,27 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "sdk_explicit_after_loss_reads": {
+          "level": 1,
+          "issue": 1226,
+          "source_base": "f3b7ed9db3d19472b7433dbdc5c1ad8f3c9d13be",
+          "evidence": "evidence/serve-loss-read-index-20261222/README.md",
+          "receipt": "evidence/serve-loss-read-index-20261222/change-validation.json",
+          "matrix": "evidence/serve-loss-read-index-20261222/matrix.csv",
+          "sdk": "evidence/serve-loss-read-index-20261222/sdk.csv",
+          "errors": "evidence/serve-loss-read-index-20261222/errors.csv",
+          "recovery_rows": 9150,
+          "beta_rows_in_recovery": 2114,
+          "explicit_cancel_reads": 860,
+          "explicit_delete_reads": 150,
+          "explicit_search_reads": 410,
+          "single_attempt_only_rows": 114,
+          "model_starts": 0,
+          "real_tls_requests": 0,
+          "changed_standalone_bundle": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "sdk_recorded_response_terminals": {
           "level": 1,
           "issue": 1224,

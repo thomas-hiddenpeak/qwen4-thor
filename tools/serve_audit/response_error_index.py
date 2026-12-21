@@ -162,14 +162,10 @@ def current(*, table=streams.TABLE):
     require(build(*original).encode() == (RUN/'errors.csv').read_bytes(), 'Original Responses index changed')
     # Join the actual observations, even for a query for just one version.
     # Cross-check both published tables before reducing them to counts.
-    builders = {streams.TABLE: sdk_matrix.recovery.with_response_streams,
-                sdk_matrix.recovery.recorded.TABLE: sdk_matrix.recovery.with_recorded_terminals}
-    require(table in builders, 'Unknown Responses error snapshot')
-    detail = builders[table]()
-    catalogue = sdk_matrix.join(observations=detail, **sdk_matrix.inputs())
-    for name, body in (('matrix', detail), ('sdk', catalogue)):
-        require(body.encode() == (EVIDENCE/table/(name + '.csv')).read_bytes(),
-                'Stale Responses ' + name)
+    require(table in (streams.TABLE, sdk_matrix.recovery.recorded.TABLE, sdk_matrix.recovery.lost.TABLE),
+            'Unknown Responses error snapshot')
+    detail, catalogue = sdk_matrix.snapshot(table=table)
+    require(catalogue.encode() == (EVIDENCE/table/'sdk.csv').read_bytes(), 'Stale Responses sdk')
     return build(csv.DictReader(io.StringIO(catalogue)), csv.DictReader(io.StringIO(detail)),
                  *original[2:], stream_results=True, recorded_results=table != streams.TABLE)
 

@@ -8,8 +8,8 @@ from tools.serve_audit import response_error_index as index
 
 
 class ErrorIndex(unittest.TestCase):
-    def test_latest_error_view_includes_beta_deletion_and_separate_terminal_counts(self):
-        table = index.sdk_matrix.recovery.CURRENT_TABLE
+    def test_retained_error_view_includes_beta_deletion_and_separate_terminal_counts(self):
+        table = index.sdk_matrix.recovery.recorded.TABLE
         text = index.current(table=table)
         self.assertEqual(text.encode(), (index.EVIDENCE/table/'errors.csv').read_bytes())
         rows = list(csv.DictReader(io.StringIO(text)))
