@@ -3431,14 +3431,25 @@ function compactionId(item) {
 // or prove that a new key was never executed by the application.
 function historicalOwners(input) {
   const owners = new Set(), localAliases = new Set(), priorIds = new Set();
-  function remember(key) {
-    if (typeof key === 'string' && key) owners.add(key);
+  const resultSources = new Map();
+  function remember(key, client = false) {
+    if (!nonempty(key)) return;
+    owners.add(key);
+    // A visible non-function action reserves this ID even across gaps.
+    if (!client) resultSources.set(key, null);
   }
-  if (!Array.isArray(input)) return {owners, localAliases, priorIds};
+  if (!Array.isArray(input)) return {owners, localAliases, priorIds, resultSources};
   for (const item of input) {
     const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
     if (typeof identifier === 'string') priorIds.add(identifier);
-    remember(item?.call_id);
+    const client = [...callTypes,'function_call_output','custom_tool_call_output'].includes(item?.type)
+      && !managedPrefix(item);
+    remember(item?.call_id, client);
+    if (client && callTypes.includes(item.type) && nonempty(item.call_id)) {
+      const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
+        owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
+      resultSources.set(item.call_id, resultSources.has(item.call_id) ? null : source);
+    }
     if (item?.type === 'local_shell_call') {
       localAliases.add(item.id);
       localAliases.add(item.call_id);
@@ -3450,10 +3461,9 @@ function historicalOwners(input) {
     if (item?.type === 'mcp_call' && ['completed','failed'].includes(item.status)) remember(item.id);
     if (item?.caller?.type === 'program') remember(item.caller.caller_id);
   }
-  return {owners, localAliases, priorIds};
+  return {owners, localAliases, priorIds, resultSources};
 }
 
-// Follow the native eager, additional_tools and completed search order.
 function historicalResult(item, id) {
   // Retain neither mutable SDK objects nor inline media. Conversation
   // projections can omit the lifecycle of an interrupted custom result.
@@ -3474,6 +3484,7 @@ function* resultKeys(item) {
   }
 }
 
+// Follow the native eager, additional_tools and completed search order.
 class Catalog {
   constructor(request, id, mcpApprovalRequests, toolHistory) {
     const input = toolInputs(request, toolHistory, id);
@@ -3542,7 +3553,6 @@ class Catalog {
     this.pending = [];
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
-    this.resultSources = new Map();
     this.knownResults = new Map();
     if (Array.isArray(input)) this.history(input, id);
     // Trusted inherited items cover the client directory, not the server's
@@ -3560,7 +3570,7 @@ class Catalog {
     for (const item of resource.output ?? []) {
       if (!['function_call_output','custom_tool_call_output'].includes(item?.type) || managedPrefix(item)) continue;
       // Check an existing receipt even when its parent call is hidden.
-      let actual;
+      let actual, key = item.call_id;
       for (const selector of resultKeys(item)) {
         if (!this.knownResults.has(selector)) continue;
         const prior = this.knownResults.get(selector);
@@ -3568,9 +3578,19 @@ class Catalog {
         if (!prior || Object.keys(actual).some(k => Object.hasOwn(prior,k) && actual[k] !== prior[k])) {
           throw new ResponseStreamProtocolError('Changed historical tool result', id);
         }
+        // Restore a projected target for validation only. Never add it
+        // to the public item or grant dispatch rights from this lookup.
+        if (key == null && prior.call_id != null) {
+          key = prior.call_id;
+          if (!clientKey(item.type,key) || this.knownResults.get('call_id:'+key) !== prior ||
+              resource.output.some(t => clientResults.includes(t?.type) &&
+                key === (t.type === 'mcp_approval_response' ? t.approval_request_id : t.call_id))) {
+            throw new ResponseStreamProtocolError('Ambiguous historical tool result', id);
+          }
+        }
       }
-      if (item.call_id == null || (!complete && !this.resultSources.has(item.call_id))) continue;
-      const source = this.resultSources.get(item.call_id);
+      if (key == null || (!complete && !this.priorOwners.resultSources.has(key))) continue;
+      const source = this.priorOwners.resultSources.get(key);
       if (!source || item.type !== source.family ||
           (item.name != null && item.name !== source.name) ||
           (item.namespace != null && item.namespace !== source.namespace) ||
@@ -3768,11 +3788,6 @@ class Catalog {
     const clients = new Set(), seen = new Set(), returned = new Set();
     let servers = 0;
     for (const [index, item] of input.entries()) {
-      if (callTypes.includes(item?.type) && !managedPrefix(item) && nonempty(item.call_id)) {
-        const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
-          owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
-        this.resultSources.set(item.call_id, this.resultSources.has(item.call_id) ? null : source);
-      }
       if (['function_call_output','custom_tool_call_output'].includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
         for (const selector of resultKeys(item)) {

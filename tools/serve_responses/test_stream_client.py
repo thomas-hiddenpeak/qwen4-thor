@@ -6918,8 +6918,16 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         follow = dict(previous_response_id='r', input=[new])
         ref = dict(input=[dict(type='item_reference', id='old_fn')])
         stored = dict(body, previous_response_id='p')
+        patch = dict(type='apply_patch_call', id='edit', call_id='prior', status='completed',
+                     operation=dict(type='create_file', path='a', diff='text'))
+        done = dict(type='apply_patch_call_output', id='reply', call_id='prior', status='failed', output=None)
+        opaque = dict(type='item_reference', id='i')
         for request, history, ok in [
                 (body, None, False), (dict(body, input=[prior]), None, True),
+                (dict(body, input=[patch,done,opaque]), None, False),
+                (dict(body, input=[opaque,done]), None, False),
+                (dict(body, input=[patch,opaque]), None, False),
+                (dict(body, input=[prior,opaque,done]), None, False),
                 (dict(body, input=[dict(prior, id='q', call_id='unknown')]), None, False),
                 (stored, None, True),
                 (stored, dict(inherited=dict(previous_response_id='p',items=[prior])), True),
@@ -6981,10 +6989,24 @@ class ResponseTerminalTests(unittest.IsolatedAsyncioTestCase):
         for result in (row, projected):
             response = dict(resource, output=[result, message])
             self.assertEqual(response_structured_text(response, request=request), '{}')
-            for change in (dict(output=parts[::-1]), dict(status='incomplete'), dict(output='record')):
+            for change in (dict(output=parts[::-1]), dict(status='incomplete'), dict(output='record'),
+                           dict(name='wrong'), dict(namespace='wrong'),
+                           dict(caller=dict(type='program', caller_id='p'))):
                 bad = dict(response, output=[dict(result, **change), message])
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
                     response_structured_text(bad, request=request)
+                cursor = ResponseStreamCursor('r', 2)
+                event = dict(type='response.completed', response=bad, sequence_number=3)
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                    read_response_terminal([event], request=request, cursor=cursor)
+                self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+        duplicate = dict(row, id='another')
+        for pair in ([projected, duplicate], [duplicate, projected]):
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(dict(resource, output=pair+[message]), request=request)
+        hidden = dict(request, input=[prior, dict(row), duplicate])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_structured_text(dict(resource, output=[projected, message]), request=hidden)
         for change in (dict(id='other'), dict(call_id='unknown')):
             bad = dict(resource, output=[dict(row, **change), message])
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):

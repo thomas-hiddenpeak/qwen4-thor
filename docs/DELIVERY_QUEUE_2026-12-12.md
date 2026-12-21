@@ -70,7 +70,7 @@
 
 **历史与引用**　[续答前的检查](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)覆盖消息和工具结果分段、引用与可见概率。回退至 `b47a2e520` 时自行核对分段。[分页读取](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)检查每条顶层字段，整页成功后再提交。回退至 `068037d88` 后自行核对每条记录。[单项读取](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原条目 ID、29 类顶层字段和选择投影。回退至 `f4d2f10df` 后自行核对首次 GET。[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
 
-**工具结果的归属**　[独立包 `7042685a7944`](evidence/serve-response-result-owners-20261221/README.md)核对函数与自定义工具结果的调用来源、已知正文和可见状态。回退至 `2a390cd367f5` 须按原输入逐项核对。未知历史仍需应用补证。
+**工具结果的归属**　[独立包 `ec14a54ee34e`](evidence/serve-response-result-owners-20261221/README.md)核对函数与自定义工具结果的调用来源、已知正文和可见状态。回退至 `2a390cd367f5` 须按原输入逐项核对。未知历史仍需应用补证。
 
 **函数结果回填**　[独立包 `2a390cd367f5`](evidence/serve-function-media-continuation-20261221/README.md)保留 Responses 函数结果的合法空值。直接追加须传原会话 ID。回退到 `2b6fccb77ff9` 需自行按原请求及目标合同核对这些字段，避免改写原文或重复执行。
 

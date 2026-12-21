@@ -25,6 +25,9 @@ def variants():
     hidden = dict(type='custom_tool_call_output', id='out', call_id='prior', output='record')
     parts = [dict(type='input_text',text='record'),dict(type='input_image',detail='low',file_id='f')]
     media = dict(receipt,output=parts)
+    patch = dict(type='apply_patch_call',id='edit',call_id='prior',status='completed',
+                 operation=dict(type='create_file',path='a',diff='text'))
+    done = dict(type='apply_patch_call_output',id='q',call_id='prior',status='failed',output=None)
     for label, items, result, ok in [
         ('bound',[prior],receipt,True),
         ('custom',[custom],other,True),
@@ -54,6 +57,10 @@ def variants():
         ('changed-media',[prior,media],dict(receipt,output=[parts[0],dict(parts[1],file_id='g')]),False),
         ('changed-order',[prior,media],dict(receipt,output=parts[::-1]),False),
         ('duplicate-result',[prior,receipt,dict(receipt,id='again')],receipt,False),
+        ('partial-pair',[patch,done,ref],receipt,False),
+        ('partial-action',[ref,patch],other,False),
+        ('partial-result',[done,ref],receipt,False),
+        ('partial-known',[ref,receipt],receipt,True),
     ]:
         yield label,items,result,ok
 
@@ -85,7 +92,7 @@ def builders(rows):
     for label,row in rows.items():
         if not label.endswith('/get') or row['baseline'] != 'tool':
             continue
-        if label.startswith(('review/','opaque/','gap/')):
+        if label.startswith(('review/','opaque/','gap/','partial-')):
             continue
         for fetch in (False,True):
             item = dict(type='function_call_output',call_id='call_878',output='792')

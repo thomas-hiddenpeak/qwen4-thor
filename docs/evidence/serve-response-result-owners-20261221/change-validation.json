@@ -4,7 +4,7 @@
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
     "docs/APPLICATION_SERVICE.md": "6eb423be260729d8bf1ecfc497c4e344ab5f05930301d18cd4bae79d3b69203e",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "bec1551ecd2a49467d884d58706c9ece85f9683890cee91561ba90fe1efd94cc",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "f5ba5046ee8755135c34e493c199ad1ed4b9bd78f54d87cf320a0fbe09832bfd",
     "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
     "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
     "docs/evidence/serve-compact-replay-20261220/readback.json": "3c85b28aa4dc1c4c23015148817fda79872ad6ab86b39edc923e9eaffa569e2f",
@@ -65,20 +65,20 @@
     "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
     "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
     "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
-    "tools/serve_responses/README.md": "7670f0d6f4cae01009f3bfe0bc8ddb4d8adcd0691732246df7302cc6b0778268",
+    "tools/serve_responses/README.md": "316651879219e6c978b1b9cafed8b3223fecd1f015036664d78973e9a6e554d5",
     "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68",
-    "tools/serve_responses/stream_client.mjs": "3af4d56cd118b0034ebc5c121140cc66076eca61ed35997b210d467224c7da37",
-    "tools/serve_responses/stream_client.py": "15971f30724f7b6e604858927777506f425420108a21054d18ed76fc5a86bae9",
-    "tools/serve_responses/test_stream_client.mjs": "cd4111a462b09be95dd83789c2f30798d06bfa34a284e8e0dad386227251f81a",
-    "tools/serve_responses/test_stream_client.py": "da39027540034d2f275898061cdb3b5b218e376eaed1180031d09db3bf3562e2"
+    "tools/serve_responses/stream_client.mjs": "eae57ff99cd7d022ebfea16f2891b0366a634cc4e01936b71a7ea23ca42c26d8",
+    "tools/serve_responses/stream_client.py": "71ace6eba1cbbb26c1ca42160ef06a713cad52b0f2aaf10f0898fc591175bbab",
+    "tools/serve_responses/test_stream_client.mjs": "4a08e75024acc808b8ffbabc693e0753d999da740431d9f52cd47c8c95c10e7a",
+    "tools/serve_responses/test_stream_client.py": "03c6d904a30b26a3f145c8523805c939d0c2dc263db5811ba88d81e06b824911"
   },
   "artifacts": {
-    "docs/evidence/serve-response-result-owners-20261221/README.md": "6881ab52769569238b7f2a69881bb175436ae99fdb5d06ca5b84414623a8071d",
-    "docs/evidence/serve-response-result-owners-20261221/cases.py": "e203699cbc4467b0569735b0cd4199adcf16e6aa6bef4f5b457ef91490087633",
+    "docs/evidence/serve-response-result-owners-20261221/README.md": "0fdffcdacbacea6dddade70f7b26704c2a64e731fee1851f6918a16cb0cac0c6",
+    "docs/evidence/serve-response-result-owners-20261221/cases.py": "d957afc83c87dbbaf880f919f925aadb20376257c04cc3be80326f3d6073a1f2",
     "docs/evidence/serve-response-result-owners-20261221/collect.py": "1cc39acbc004f5621d450938feec5f1794bfd90919b814e9c0e1f0c13b56f9cd",
-    "docs/evidence/serve-response-result-owners-20261221/observed.json.gz": "d44083755c3f573a84f35881c14e76d3dd1afbfd9563d82d325ae3e4193e6c9d",
-    "docs/evidence/serve-response-result-owners-20261221/readback.json": "4327fd65860df5a35f56df8d0c1165ef995b8727d2df760330ffb00e096db03b",
-    "docs/evidence/serve-response-result-owners-20261221/verify.py": "937c03549c616c337b4bb7253be17f1d68ff7427fe3ce42212a9bbc4b0299797"
+    "docs/evidence/serve-response-result-owners-20261221/observed.json.gz": "d180068a315933f1c8833ff24b264267597bca864a75488e4caa7ea21aa2840f",
+    "docs/evidence/serve-response-result-owners-20261221/readback.json": "7110d245a8c18412eb3732caf11117cb261af265bcd3e8afeabdfd4bce655df5",
+    "docs/evidence/serve-response-result-owners-20261221/verify.py": "be6b5d2cbc5bfe8b5b9830a4ba0a2f493787b9bf695318f849305b68b5c723cc"
   },
   "verify": "docs/evidence/serve-response-result-owners-20261221/verify.py"
 }

@@ -4094,13 +4094,18 @@ def _compaction_id(item):
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
     owners, local_aliases, prior_ids = set(), set(), set()
+    sources = {}
 
-    def remember(key):
+    def remember(key, client=False):
         if isinstance(key, str) and key:
             owners.add(key)
+            # Native calls share a single ID set. A different action
+            # occupies the ID even when its surrounding history is hidden.
+            if not client:
+                sources[key] = None
 
     if not isinstance(inputs, (tuple, list)):
-        return owners, local_aliases, prior_ids
+        return (owners, local_aliases, prior_ids), sources
     for item in inputs:
         kind = _field(item, 'type')
         identifier = _field(item, 'id')
@@ -4108,7 +4113,13 @@ def _historical_owners(inputs):
             identifier = _compaction_id(item)
         if isinstance(identifier, str):
             prior_ids.add(identifier)
-        remember(_field(item, 'call_id'))
+        key, caller = _field(item, 'call_id'), _field(item, 'caller')
+        client = kind in (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output') and not _managed_prefix(item)
+        remember(key, client)
+        if client and kind in _CALL_TYPES and isinstance(key, str) and key:
+            source = (kind + '_output', _field(item, 'name'), _field(item, 'namespace'),
+                      'direct' if caller is None else _field(caller, 'type'), _field(caller, 'caller_id'))
+            sources[key] = None if key in sources else source
         if kind in ('local_shell_call', 'local_shell_call_output'):
             alias = _field(item, 'call_id')
             if isinstance(alias, str):
@@ -4121,10 +4132,9 @@ def _historical_owners(inputs):
             remember(_field(item, 'approval_request_id'))
         if kind == 'mcp_call' and _field(item, 'status') in ('completed', 'failed'):
             remember(_field(item, 'id'))
-        caller = _field(item, 'caller')
         if _field(caller, 'type') == 'program':
             remember(_field(caller, 'caller_id'))
-    return owners, local_aliases, prior_ids
+    return (owners, local_aliases, prior_ids), sources
 
 
 def _historical_result(item, rid):
@@ -4153,7 +4163,7 @@ class _Catalog:
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history):
         inputs = _tool_inputs(request, tool_history, response_id)
-        self.prior_owners = _historical_owners(inputs)
+        self.prior_owners, self.result_sources = _historical_owners(inputs)
         tools = request.get('tools')
         visible_tools = tools is None or isinstance(tools, (tuple, list))
         self.closed = visible_tools and all(
@@ -4233,7 +4243,6 @@ class _Catalog:
         self.pending = []
         limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
-        self.result_sources = {}
         self.known_results = {}
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id)
@@ -4266,6 +4275,17 @@ class _Catalog:
                     actual = _historical_result(item, rid)
                 if prior is None or any(actual[k] != prior[k] for k in actual.keys() & prior.keys()):
                     raise ResponseStreamProtocolError('Changed historical tool result', rid)
+                # An ID-only projection still identifies the original
+                # result. Use its target only to check consistency, never
+                # to fill in the resource or authorize another action.
+                if key is None and 'call_id' in prior:
+                    key = prior['call_id']
+                    if (not _client_key(kind, key) or self.known_results.get(('call_id', key)) is not prior
+                            or any(_field(t, 'type') in _CLIENT_RESULTS and
+                                   key == (_field(t, 'approval_request_id') if
+                                           _field(t, 'type') == 'mcp_approval_response' else _field(t, 'call_id'))
+                                   for t in _field(resource, 'output'))):
+                        raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
             if key is None or (not complete and key not in self.result_sources):
                 continue
             source = self.result_sources.get(key)
@@ -4478,13 +4498,6 @@ class _Catalog:
         servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
-            if kind in _CALL_TYPES and not _managed_prefix(item):
-                key = _field(item, 'call_id')
-                if isinstance(key, str) and key:
-                    caller = _field(item, 'caller')
-                    source = (kind + '_output', _field(item, 'name'), _field(item, 'namespace'),
-                              'direct' if caller is None else _field(caller, 'type'), _field(caller, 'caller_id'))
-                    self.result_sources[key] = None if key in self.result_sources else source
             if kind in ('function_call_output', 'custom_tool_call_output') and not _managed_prefix(item):
                 result = _historical_result(item, rid)
                 for selector in _result_keys(item):

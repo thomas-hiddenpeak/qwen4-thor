@@ -1040,7 +1040,9 @@ unique call in a complete history, including any explicit name, namespace
 and caller. If the original result is available, either known ID binds
 its value, part order and visible status. An omitted function result status
 defaults to completed. A missing custom result status stays unknown.
-An unresolved reference can leave an unknown key readable.
+A projected result ID can recover its known call for validation only.
+An unresolved reference can leave an unknown key readable, but a key
+already used by another action cannot identify this function result.
 Resolve it before dispatch and check the result value and execution status
 against your own records. Known conflicts block the entire batch.
 

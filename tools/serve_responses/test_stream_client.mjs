@@ -4547,8 +4547,16 @@ test('history and resolved references bind the client tool result before deliver
   const follow = {previous_response_id:'r',input:[next]};
   const ref = {...body,input:[{type:'item_reference',id:'old_fn'}]};
   const stored = {...body,previous_response_id:'p'};
+  const patch = {type:'apply_patch_call',id:'edit',call_id:'prior',status:'completed',
+    operation:{type:'create_file',path:'a',diff:'text'}};
+  const done = {type:'apply_patch_call_output',id:'reply',call_id:'prior',status:'failed',output:null};
+  const opaque = {type:'item_reference',id:'i'};
   for (const [request,toolHistory,ok] of [
     [body,undefined,false], [{...body,input:[prior]},undefined,true],
+    [{...body,input:[patch,done,opaque]},undefined,false],
+    [{...body,input:[opaque,done]},undefined,false],
+    [{...body,input:[patch,opaque]},undefined,false],
+    [{...body,input:[prior,opaque,done]},undefined,false],
     [{...body,input:[{...prior,id:'q',call_id:'unknown'}]},undefined,false],
     [stored,undefined,true],
     [stored,{inherited:{previous_response_id:'p',items:[prior]}},true],
@@ -4599,11 +4607,24 @@ test('freeze a visible historical result before a typed answer or dispatch', asy
   for (const result of [row,projected]) {
     const response = {...resource,output:[result,message]};
     assert.equal(responseStructuredText(response,{request}),'{}');
-    for (const change of [{output:[...parts].reverse()},{status:'incomplete'},{output:'record'}]) {
+    for (const change of [{output:[...parts].reverse()},{status:'incomplete'},{output:'record'},
+        {name:'wrong'},{namespace:'wrong'},{caller:{type:'program',caller_id:'p'}}]) {
       const bad = {...response,output:[{...result,...change},message]};
       assert.throws(() => responseStructuredText(bad,{request}),/historical tool result/);
+      const cursor = new ResponseStreamCursor('r',2);
+      const event = {type:'response.completed',response:bad,sequence_number:3};
+      await assert.rejects(readResponseTerminal([event],{request,cursor}),/historical tool result/);
+      assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
     }
   }
+  const duplicate = {...row,id:'another'};
+  for (const pair of [[projected,duplicate],[duplicate,projected]]) {
+    const bad = {...resource,output:[...pair,message]};
+    assert.throws(() => responseStructuredText(bad,{request}),ResponseStreamProtocolError);
+  }
+  const hidden = {...request,input:[prior,row,duplicate]};
+  assert.throws(() => responseStructuredText({...resource,output:[projected,message]},
+    {request:hidden}),ResponseStreamProtocolError);
   for (const change of [{id:'other'},{call_id:'unknown'}]) {
     const bad = {...resource,output:[{...row,...change},message]};
     const partial = {...request,input:[{type:'item_reference',id:'i'},row]};
