@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`c1bc5a646b7c`](evidence/serve-sdk-query-20261222/README.md) | 对照同一 MCP 审批已确认的调用 ID、服务和工具、参数原文、执行状态及结果或错误，冲突时停下对账。 |
 | [`c05b89daa358`](evidence/serve-managed-interruptions-20261222/README.md) | 每次操作用独立 SDK 和底层传输，确保默认查询在请求结束前始终为空。
 | [`09f0272acc19`](evidence/serve-interrupted-receipts-20261222/README.md) | 中断后手动核对[托管函数配对](#托管函数的查回)、调用标识和流式记录。 |
 | [`4410430f2f9e`](evidence/serve-terminal-screenshots-20261222/README.md) | 失败、未完成或取消时，自行核对[客户端结果和审批](evidence/serve-interrupted-receipts-20261222/README.md)与原调用、原件及执行回执。 |
@@ -1336,6 +1337,11 @@ Python 的 `response_mcp_decisions` 和 Node 的 `responseMcpDecisions`
 不再次审批。[六版 SDK 记录](evidence/serve-mcp-review-submission-20261221/README.md)
 
 ### 整轮中断后的 MCP 对账
+
+保留原始执行回执，按原会话或前序响应传入 `tool_history`（Node 为 `toolHistory`）。
+[新版读取器](evidence/serve-mcp-prior-20261222/README.md)核对相同审批 ID 已有的调用 ID、服务、名称、参数原文、
+状态和可见的结果或错误。审批决定条目的 ID 和理由可以随提交变化。单次执行的结果不能因此被替换。
+冲突时报协议错误。保留原回执和最后确认的位置，向工具执行方对账。只有部分历史时无法核对未显示的结果。
 
 把本轮原始请求交给 Python 或 Node 的 Responses 读取器。若通过上一轮 ID 续接审批，
 在客户端传入[原始提案](../tools/serve_responses/README.md#checking-an-mcp-approval-result)。

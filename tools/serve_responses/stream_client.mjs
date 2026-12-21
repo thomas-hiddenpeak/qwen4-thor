@@ -3400,6 +3400,8 @@ class McpApprovals {
     this.echoes = new Map();
     this.proposals = new Map();
     this.receiptTargets = new Set();
+    this.settled = new Map();
+    this.owners = new Map();
     const items = Array.isArray(input) ? input : [];
     // Only decisions after the last sealed compaction trigger approval work.
     // A later unresolved item reference cannot erase a visible decision.
@@ -3435,13 +3437,14 @@ class McpApprovals {
       }
     }
   }
-  observe(item) {
+  observe(item, id) {
     // A resolved history item can constrain an echo, but cannot add
     // a live decision or require execution of an old approval.
     const decision = item?.type === 'mcp_approval_response';
     const key = decision ? item.approval_request_id : null;
     if (item?.type === 'mcp_call' && typeof item.approval_request_id === 'string') {
       this.receiptTargets.add(item.approval_request_id);
+      if (['completed', 'failed'].includes(item.status)) this.rememberReceipt(item, id);
     }
     if (typeof item?.id === 'string' && !itemReference(item)) {
       const record = decision ? [key,item.reason] : null;
@@ -3499,12 +3502,53 @@ class McpApprovals {
     this.expected.set(item.id, value);
     return item.id;
   }
+  rememberReceipt(item, id) {
+    // Repeating a decision returns the durable terminal, regardless of
+    // the submitted reason. A projection may omit its result.
+    const { id: identifier, approval_request_id: key, status } = item;
+    if (typeof identifier === 'string') {
+      const prior = this.owners.get(identifier);
+      this.owners.set(identifier, prior === undefined || prior === key ? key : null);
+    }
+    const visible = status === 'completed' ? 'output' : 'error';
+    let record = null;
+    try {
+      const digest = Object.hasOwn(item, visible) ? mcpReceipt(item, id) : null;
+      record = { identifier, label: item.server_label, name: item.name, args: item.arguments, status, digest };
+    } catch (error) {
+      if (!(error instanceof ResponseStreamProtocolError)) throw error;
+    }
+    if (this.settled.has(key) && !isDeepStrictEqual(this.settled.get(key), record)) record = null;
+    this.settled.set(key, record);
+  }
+  checkReceipt({ id: identifier, status, payload: [identity] }, digest, id) {
+    const key = identity[2];
+    if (this.owners.has(identifier) && (key == null || this.owners.get(identifier) !== key)) {
+      throw new ResponseStreamProtocolError('MCP execution changed approval', id);
+    }
+    if (this.settled.has(key)) {
+      const prior = this.settled.get(key);
+      if (!prior || (prior.identifier != null && prior.identifier !== identifier) ||
+          (digest != null && (prior.status !== status || (prior.digest != null && prior.digest !== digest)))) {
+        throw new ResponseStreamProtocolError('MCP execution differs from prior receipt', id);
+      }
+    }
+  }
   match([identity, text], id, partial = false) {
     // Native approval results echo the original arguments even after rediscovery.
     const key = identity[2];
     if (key == null) return;
     if (this.decisions.size && !this.decisions.has(key)) {
       throw new ResponseStreamProtocolError('MCP approval conflicts with request', id);
+    }
+    if (this.settled.has(key)) {
+      const prior = this.settled.get(key);
+      if (!prior || (prior.label != null && prior.label !== identity[0]) ||
+          (prior.name != null && prior.name !== identity[1]) ||
+          (prior.args != null && !(typeof prior.args === 'string' &&
+            (partial ? prior.args.startsWith(text) : prior.args === text)))) {
+        throw new ResponseStreamProtocolError('MCP execution differs from prior receipt', id);
+      }
     }
     if (this.expected.has(key)) {
       const [target, original] = this.expected.get(key);
@@ -4079,7 +4123,7 @@ class Catalog {
     const direct = new Set(Array.isArray(submitted) ? submitted : []), reserved = [];
     let servers = 0;
     for (const [index, item] of input.entries()) {
-      this.approvals.observe(item);
+      this.approvals.observe(item, id);
       if (historyResults.includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
         // Only a retrieved prefix may already have hidden a URL.
@@ -4471,6 +4515,7 @@ class Calls {
         const partial = key === 'start' || row[key].status === 'incomplete';
         const decision = this.catalog.approvals.match(row[key].payload, id, partial);
         const receipt = mcpReceipt(event.item, id, decision);
+        this.catalog.approvals.checkReceipt(row[key], receipt, id);
         if (key === 'done') row.receipt = receipt;
       }
       data = JSON.stringify(row[key]);
@@ -4556,6 +4601,7 @@ class Calls {
       receipts.add(key);
     }
     const receipt = mcpReceipt(item, id, decision);
+    this.catalog.approvals.checkReceipt(snapshot, receipt, id);
     if (row?.done && row.receipt !== receipt) {
       throw new ResponseStreamProtocolError('MCP receipt differs from terminal', id);
     }
