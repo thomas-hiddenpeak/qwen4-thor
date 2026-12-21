@@ -694,6 +694,22 @@ class SingleWrite(unittest.TestCase):
                 single_write_client(source)
             send.assert_not_called()
 
+    def test_ordinary_generated_methods_validate_before_url_interpolation(self):
+        for method in ('delete', 'cancel'):
+            for rid in ('', None, 'resp_x?beta=true', 'resp_x/../resp_y', 'resp_' + 'a'*124):
+                source, send = client()
+                scoped = source.with_options.return_value
+                scoped.responses = SimpleNamespace(_client=scoped, delete=Mock(), cancel=Mock())
+                view = single_write_client(source)
+                with self.assertRaisesRegex(ValueError, 'Invalid response ID'):
+                    getattr(view.responses, method)(response_id=rid)
+                with self.assertRaisesRegex(ValueError, 'already used'):
+                    view.request(str, options('DELETE', '/responses/resp_x?beta=true'))
+                send.assert_not_called()
+        foreign = SimpleNamespace(_client=object(), delete=Mock(), cancel=Mock())
+        with self.assertRaisesRegex(ValueError, 'private Responses'):
+            single_write_client(client(responses=foreign)[0])
+
     def test_cancel_and_delete_validate_original_response_id_before_sending(self):
         for method, path in [('POST', '/responses/cancel'), ('DELETE', '/responses'),
                              ('DELETE', '/./responses/msg_other'),

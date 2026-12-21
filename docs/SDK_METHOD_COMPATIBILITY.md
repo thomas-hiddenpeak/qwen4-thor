@@ -294,7 +294,7 @@ const answer = await recoverStoredResponse(client, checked, {
 
 ### 单次写入
 
-用源码助手取消或删除 Responses 时，传入原始 ID。普通和 beta 路径均要求 `resp_` 后接 1 至 123 个英文字母、数字、下划线或短横线。不要对 ID 转义或改写路径。无效目标会在传输前被拒绝，当前副本随之耗尽。旧版普通路径须由应用先检查。见[按操作查错](#按-responses-操作查-sdk-错误)。
+用源码助手取消或删除 Responses 时，传入原始 ID。普通和 beta 路径均要求 `resp_` 后接 1 至 123 个英文字母、数字、下划线或短横线。不要对 ID 转义或附加查询。新版 Python 助手在普通方法拼接路径前校验 ID。旧助手配合 Python 2.8.1 会把 ID 尾部的 `?beta=true` 解释成另一个删除目标，必须由应用先检查。助手拒绝时会消耗副本。SDK 自身可能在进入助手前报错，遇到任何错误都应丢弃该副本。见[按操作查错](#按-responses-操作查-sdk-错误)。
 
 **操作键逐次传入。** 清除 SDK、底层 HTTP 客户端和 `OPENAI_CUSTOM_HEADERS` 中的默认
 `Idempotency-Key` 与 `X-Stainless-Retry-Count`。需要回执时只对本次请求设置一个键，
