@@ -73,6 +73,13 @@ per operation. Node requires a basename without slashes because the SDK
 strips directories. Preserve the lookup query across proxies. A missing receipt
 leaves the result unknown. Use these helpers from a single source checkout.
 
+For a [known File ID](../../docs/SERVE_ACCESS.md#按原始长度与摘要核对文件),
+use `verify_file_content` or `verifyFileContent` with the original length
+and SHA-256. This streams the bytes and returns a receipt. To receive a
+verified buffer, use `read_verified_file` or `readVerifiedFile` with an
+explicit payload limit. Python async adds `_async`. One GET per method.
+Do not publish partial content. A failed GET does not justify another upload.
+
 Start a [new Upload](../../docs/SDK_METHOD_COMPATIBILITY.md#按创建键核对上传)
 with `create_upload_once`, `create_upload_once_async` or `createUploadOnce`.
 Use a new key. A pending session can have prior parts when a key is reused.

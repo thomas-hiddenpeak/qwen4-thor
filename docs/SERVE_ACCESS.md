@@ -313,6 +313,39 @@ Node 的文件名只传基本名称。SDK 会去掉目录，因此助手在发�
 
 降回 rev794 前，先停止相关写入并核清未决结果，禁止依赖新能力的客户端在旧包上自动重发。新旧包混用时也应关闭此功能。详见[实测记录](evidence/serve-file-recovery-20261217/README.md)。
 
+### 按原始长度与摘要核对文件
+
+使用[同版源码助手](evidence/serve-file-content-20261221/README.md)，传入原客户的 File ID、预期字节数和可信的 64 位小写十六进制 SHA-256。
+上传前从原文件计算。分片应按最终组装顺序计算。缺少可信摘要时，不能用本次下载算出的值为本次下载背书。
+这一步使用已知 ID 的 GET，不依赖文件或上传会话的创建回执。不要因查不到文件而重新上传。
+
+只需确认内容时用 `verify_file_content` 或 `verifyFileContent`。助手逐块计算，不保留整份文件。
+需要把文件交给后续业务时，改用 `read_verified_file` 或 `readVerifiedFile`，明确给出可接收的最大字节数。
+每个方法独立调用一次 GET。预算只约束返回的文件内容，网络缓冲和 SDK 开销另计。
+以下两例展示两种选择。Python 异步方法加 `_async` 并使用 `await`。
+
+```python
+from tools.serve_responses.write_client import verify_file_content
+
+receipt = verify_file_content(client, file_id, expected_bytes=size, sha256=original_sha256)
+```
+
+```js
+import {readVerifiedFile} from './tools/serve_responses/write_client.mjs';
+
+const bytes = await readVerifiedFile(client, fileId, {
+  expectedBytes: size, sha256: originalSha256, maxBytes: 2 * 1024 * 1024,
+  signal: AbortSignal.timeout(30_000),
+});
+```
+
+示例中的 30 秒是整次读取的示例期限，请按实际文件和网络调整。Node 的 `verifyFileContent` 同样接受 `signal`。
+两版 Node SDK 在收到响应头后仍可能一直等待流结束。需要限制等待时，请显式传入带期限的 `AbortSignal`。
+纯核验返回 `file_id`、`bytes` 和 `sha256`。带内容的读取返回 Python `bytearray` 或 Node `Uint8Array`。
+要求完整的 200、未压缩的 `application/octet-stream`，分段传输须正常结束。两种模式都等待流结束。
+超限、摘要不符、断线、取消或请求错误时，保留原记录，核实客户、文件 ID 和来源。助手不重试，不跟随跳转。
+404 也可能表示当前客户无权读取。回退到旧助手时，由应用核实状态、完整长度和原始摘要后再发布文件。
+
 ### Batch 提交、查询与丢失响应恢复
 
 可省略 `metadata`，也可显式传 `null` 或字符串字典。最多 16 对，键最多 64 个 Unicode 码点，

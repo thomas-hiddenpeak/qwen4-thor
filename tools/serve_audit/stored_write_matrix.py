@@ -1497,7 +1497,8 @@ def with_input_pages(evidence=EVIDENCE, *, clients=None):
 CONVERSATION_PAGES = 'serve-conversation-pages-20261220'
 MULTIPART_HELPERS = 'serve-multipart-receipt-helpers-20261221'
 UPLOAD_SESSION = 'serve-upload-session-client-20261221'
-CURRENT_TABLE = UPLOAD_SESSION
+FILE_CONTENT = 'serve-file-content-20261221'
+CURRENT_TABLE = FILE_CONTENT
 
 
 def _conversation_origin(evidence):
@@ -1724,6 +1725,62 @@ def with_upload_sessions(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+def file_content_rows(evidence, data):
+    prior = bound_record(evidence, UPLOAD_SESSION, 'tls.json')
+    require(all(data[k] == prior[k] for k in ('host','ingress','protected','model_starts')) and
+            data['unchanged'] is data['ports_free'] is data['closed'] is True, 'File fixture changed')
+    modes = {sdk+'-'+mode: (sdk, mode) for sdk in sdk_index(evidence)
+             for mode in (('node',) if sdk.startswith('node-') else ('sync', 'async'))}
+    require(modes.keys() == data['calls'].keys(), 'Incomplete File clients')
+    issued = (evidence/'serve-combined-delivery-20261217/issued.json').read_bytes()
+    require(sha256(issued).hexdigest() == '43ffb1a8d8b2a676c0b748c66f5c32d1151c69648b2698624019afe80527ba83',
+            'Release record changed')
+    payloads = dict(record=issued, binary=bytes(range(256))*4097, empty=b'')
+    files = data['files']
+    require(files.keys() == payloads.keys(), 'Unexpected download objects')
+    ids = set()
+    for label, content in payloads.items():
+        entry = files[label]
+        ident = entry['file_id']
+        require(isinstance(ident,str) and re.fullmatch('file_[0-9a-f]{32}',ident) and ident not in ids
+                and entry['bytes'] == len(content) and entry['sha256'] == sha256(content).hexdigest(),
+                'Wrong file identity or expected content')
+        ids.add(ident)
+    require(sorted(ids) == data['stored'], 'File inventory changed')
+    path = '/v1/files/{file_id}/content'
+    for name, (sdk, mode) in modes.items():
+        call = data['calls'][name]
+        require(call['version'] == sdk.split('-')[1] and len(call['events']) == len(call['results']) == 5,
+                'Unexpected File download attempts')
+        for index, case in enumerate(('record','binary','empty','wrong','other')):
+            file = files.get(case,files['record'])
+            status = 404 if case == 'other' else 200
+            result = {'wrong':'rejected','other':'object_not_found'}.get(case,file['sha256'])
+            target = '/receipt'+path.format(**file)
+            require(call['events'][index] == ['GET',target,'identity','0',status]
+                    and call['results'][index] == [case,result], 'File download mismatch for '+name+'/'+case)
+            action = 'verify' if case == 'binary' else 'read'
+            operation = action+('_sync' if mode == 'sync' else '_async')
+            outcome = {'wrong':'200/digest_mismatch','other':'404/object_not_found'}.get(case,'200/verified')
+            yield ('GET',path,sdk,'resource',operation,'binary',case,'native_tls_fixture',
+                   1,'0',outcome,FILE_CONTENT)
+
+
+def with_file_content(evidence=EVIDENCE, *, clients=None):
+    prefix = with_upload_sessions(evidence)
+    require(prefix.encode() == (evidence/UPLOAD_SESSION/'matrix.csv').read_bytes(),
+            'Published upload session matrix changed')
+    if clients is None:
+        lease = bound_record(evidence, FILE_CONTENT, 'lease.json')
+        require(lease['status'] == 'COMPLETED' and lease['child_returncode'] == lease['conflicts'] == 0
+                and lease['lease_inherited_by_child'] is True, 'Interrupted File run')
+        clients = bound_record(evidence, FILE_CONTENT, 'tls.json')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(file_content_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1753,7 +1810,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_upload_sessions()
+    table = with_file_content()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:
