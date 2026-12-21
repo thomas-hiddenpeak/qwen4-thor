@@ -684,7 +684,7 @@ console.log(current.status, current.state)
 
 ### Responses 输入项分页与重取
 
-按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-page-fields-20261221/helpers.json)一次取一页。
+按页核对已保存响应的历史输入时，用[源码助手](evidence/serve-history-content-parts-20261221/helpers.json)一次取一页。
 先保存租户、响应 ID、顺序、页长、字段和两项独立开关。普通请求省略 `beta`，多代理请求单独传
 `multi_agent=True` 或 `multiAgent: true`。下面从最早输入开始，首次 `cursor` 分别为 `None`、`null`。
 
@@ -712,9 +712,19 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 工具历史只供核对，不能触发执行或代替写入回执。Python 中小数可为 `Decimal`，Node 的普通数值受
 `Number` 精度限制。需要逐字节核对参数时保留原始报文。参见[六版 SDK 离线验证](evidence/serve-input-item-recovery-20261220/README.md)。
 
+### 续答前核对历史分段
+
+用同一版本的 [Python 或 Node 源码助手](evidence/serve-history-content-parts-20261221/helpers.json)读取会话单项、会话列表或 Responses 输入页。检查失败时保留原始回执、工具执行记录和上次确认的游标。整页都通过且业务处理成功后再推进进度。
+
+* 已提交的助手输入可以含文本和媒体。不要在同一条消息里混入生成的文本或拒答。工具结果是分段数组时按工具类型核对，字符串原样返回。函数历史中的文本可保留显式空缓存标记，不能把这一规则推广到自定义工具。
+* 输出文本要带引用数组。每个位置从本段开头按 Unicode 码点计数。`中🌱` 的长度是 2。带区间的引用必须覆盖至少一个码点。要核对原始概率，请在读取时选择 `message.output_text.logprobs`。未选时，空数组无法证明原概率有效，已选时也可能没有记录。
+* 有些旧版回执按原键仍能查回，里面留下的异常引用或概率会导致当前助手拒绝读取。保留原件用于审计。核对来源、原始请求和工具结果后再决定能否续答。不要自行改写回执或重新执行工具。
+
+[旧版原件与异常对照](evidence/serve-history-content-parts-20261221/README.md)区分业务读取和按键恢复。两端只检查收到的内容，无法恢复被隐藏的字段。工具参数的业务含义、授权和原件比对仍由应用负责。
+
 ### 提交历史游标前的检查
 
-用同一提交的 [write_client 源码](evidence/serve-history-page-fields-20261221/helpers.json)、应用 Schema 和单文件 OpenAPI。读取助手会先核对整页外层、游标、每条记录的 ID、顶层必填字段、类型及枚举。任意一条失败就拒绝整页。处理成功后再保存进度。
+用同一提交的 [write_client 源码](evidence/serve-history-content-parts-20261221/helpers.json)、应用 Schema 和单文件 OpenAPI。读取助手会先核对整页外层、游标、每条记录的 ID、顶层必填字段、类型及枚举。任意一条失败就拒绝整页。处理成功后再保存进度。
 
 | 原始入口 | 查回时注意 |
 |---|---|
@@ -723,7 +733,7 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 | 多代理输入项 | 沿用原多代理选项。单独使用 `beta` 不会在助手中打开多代理字段。具名代理的消息、调用和结果按多代理合同核对 |
 
 MCP 审批回执的 `request_id` 和 `approval_request_id` 必须相同。标准 JSON Schema 只检查这两个字段的形态。项目校验器通过 `x-q4t-approval-alias` 比较其值，源码助手也执行此检查。
-[实录与反例](evidence/serve-history-page-fields-20261221/README.md)覆盖六版 SDK。嵌套消息请再用相应的合同校验，参数含义、工具权限和原件比对由应用负责。读页失败时保留前一页进度及已有回执，不要重放工具。
+[实录与反例](evidence/serve-history-page-fields-20261221/README.md)覆盖六版 SDK。嵌套消息按[历史分段](#续答前核对历史分段)核验。读页失败时保留前一页进度及已有回执，不要重放工具。
 
 ### 历史分页的字段选择
 
@@ -771,7 +781,7 @@ Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 
 ### 按 ID 查回会话单项
 
-已有会话和条目 ID 时，用[同版源码助手](evidence/serve-history-page-fields-20261221/helpers.json)只取该条原件。
+已有会话和条目 ID 时，用[同版源码助手](evidence/serve-history-content-parts-20261221/helpers.json)只取该条原件。
 使用原租户的客户端和原 ID。按需要传 `include`，默认不选择附加字段。
 下面三个例子各发送一次请求，按所用客户端选一个。
 
@@ -805,7 +815,7 @@ const row = await readConversationItem(client, conversationId, itemId, {
 
 ### 会话历史分页与重取
 
-会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-page-fields-20261221/helpers.json)，
+会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-content-parts-20261221/helpers.json)，
 为一次读取保存身份、会话 ID、排序、页长、字段和按处理顺序排列的所有条目 ID。
 首次读取传空列表。示例使用升序，`processed_ids` 和 `processedIds` 是上次处理成功后保存的列表。
 

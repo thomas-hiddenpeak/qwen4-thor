@@ -1743,7 +1743,7 @@ def _history_records(value):
     return isinstance(value, list) and all(isinstance(entry, dict) for entry in value)
 
 
-def _check_history_projection(row, selected):
+def _check_history_projection(row, selected, conversation):
     # Public pages null some fields but remove others. A selected field
     # may have no stored value. Do not inspect arbitrary tool payloads.
     kind = row['type']
@@ -1775,7 +1775,7 @@ def _check_history_projection(row, selected):
     # ProjectStoredItem masks message URLs only. Tool strings are opaque
     # even when the application stores JSON in them.
     message = kind == 'message'
-    if not message and kind not in ('function_call_output', 'custom_tool_call_output'):
+    if not message and kind not in ('function_call_output', 'custom_tool_call_output', 'multi_agent_call_output'):
         return
     mask = message and 'message.input_image.image_url' not in selected
     parts = row.get('content' if message else 'output')
@@ -1783,9 +1783,12 @@ def _check_history_projection(row, selected):
         return
     if not isinstance(parts, list):
         raise ValueError('Unexpected history content')
+    submitted = generated = False
     for part in parts:
         if not isinstance(part, dict) or not isinstance(part.get('type'), str) or not part['type']:
             raise ValueError('Unexpected history part')
+        submitted |= part['type'] in ('input_text', 'input_image', 'input_file')
+        generated |= part['type'] in ('output_text', 'refusal')
         # Older public pages may omit logprobs. Current pages default to [].
         if 'logprobs' in part and (not message or part['type'] != 'output_text'
                                   or not _history_records(part['logprobs'])
@@ -1796,6 +1799,30 @@ def _check_history_projection(row, selected):
                 raise ValueError('Unexpected history media source')
         elif part.keys() & {'image_url', 'file_data', 'file_url', 'file_id'}:
             raise ValueError('Unexpected history media type')
+    if message:
+        if generated and (submitted or row['role'] != 'assistant'):
+            raise ValueError('Unexpected generated history parts')
+        if conversation:
+            kind = 'conversation'
+        elif 'agent' in row:
+            kind = 'agent'
+        elif row['role'] == 'assistant' and not submitted:
+            kind = 'generated'
+        else:
+            kind = 'submitted'
+    if not _content_matches(parts, _CONTENT_SHAPES[kind]):
+        raise ValueError('Unexpected history content fields')
+    for part in parts:
+        if part['type'] != 'output_text':
+            continue
+        size = len(part['text'])
+        for ref in part.get('annotations', ()):
+            if 'index' in ref:
+                valid = 0 <= ref['index'] <= size
+            else:
+                valid = 0 <= ref['start_index'] < ref['end_index'] <= size
+            if not valid:
+                raise ValueError('Unexpected history citation position')
 
 
 def _history_page(result, seen, limit, selected, profiles):
@@ -1875,7 +1902,133 @@ _AGENT_FIELDS = {
     'multi_agent_call': [{'required': ['action', 'arguments', 'call_id'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'arguments': ['string'], 'call_id': ['string']}}],
     'multi_agent_call_output': [{'required': ['action', 'call_id', 'output'], 'fields': {'action': ['=followup_task', '=interrupt_agent', '=list_agents', '=send_message', '=spawn_agent', '=wait_agent'], 'agent': ['null', 'object'], 'call_id': ['string'], 'output': ['array']}}],
 }
+_CONTENT_SHAPES = {'conversation': 66, 'generated': 68, 'submitted': 70, 'function_call_output': 78, 'custom_tool_call_output': 79, 'agent': 82, 'multi_agent_call_output': 86}
+_CONTENT_NODES = (
+  {'const': 'explicit'},  # 0
+  {'const': '30m'},  # 1
+  {'const': '12h'},  # 2
+  {'enum': ['30m', '12h']},  # 3
+  {'type': 'object', 'properties': {'mode': 0, 'ttl': 3}, 'required': ['mode'], 'additionalProperties': False},  # 4
+  {'type': 'string'},  # 5
+  {'const': 'input_text'},  # 6
+  {'type': 'object', 'properties': {'prompt_cache_breakpoint': 4, 'text': 5, 'type': 6}, 'required': ['text', 'type'], 'additionalProperties': False},  # 7
+  {'const': 'low'},  # 8
+  {'const': 'high'},  # 9
+  {'const': 'auto'},  # 10
+  {'const': 'original'},  # 11
+  {'enum': ['low', 'high', 'auto', 'original']},  # 12
+  {'type': 'null'},  # 13
+  {'anyOf': [13, 5]},  # 14
+  {'const': 'input_image'},  # 15
+  {'type': 'object', 'properties': {'detail': 12, 'file_id': 14, 'image_url': 14, 'prompt_cache_breakpoint': 4, 'type': 15}, 'required': ['detail', 'type'], 'additionalProperties': False},  # 16
+  {'enum': ['low', 'high', 'auto']},  # 17
+  {'const': 'input_file'},  # 18
+  {'type': 'object', 'properties': {'detail': 17, 'file_data': 5, 'file_id': 14, 'file_url': 5, 'filename': 5, 'prompt_cache_breakpoint': 4, 'type': 18}, 'required': ['type'], 'additionalProperties': False},  # 19
+  {'minLength': 1},  # 20
+  {'allOf': [5, 20]},  # 21
+  {'type': 'number'},  # 22
+  {'type': 'integer', 'minimum': 0},  # 23
+  {'allOf': [22, 23]},  # 24
+  {'const': 'file_citation'},  # 25
+  {'type': 'object', 'properties': {'file_id': 21, 'filename': 21, 'index': 24, 'type': 25}, 'required': ['file_id', 'filename', 'index', 'type'], 'additionalProperties': False},  # 26
+  {'type': 'integer', 'minimum': 1},  # 27
+  {'allOf': [22, 27]},  # 28
+  {'const': 'url_citation'},  # 29
+  {'pattern': '^[A-Za-z][A-Za-z0-9+.-]*:[^\\x00-\\x20\\x7f]*(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 8192},  # 30
+  {'allOf': [5, 30]},  # 31
+  {'type': 'object', 'properties': {'end_index': 28, 'start_index': 24, 'title': 5, 'type': 29, 'url': 31}, 'required': ['end_index', 'start_index', 'title', 'type', 'url'], 'additionalProperties': False},  # 32
+  {'minLength': 1, 'pattern': '^[A-Za-z0-9_-]{1,128}(?![\\s\\S])'},  # 33
+  {'allOf': [5, 33]},  # 34
+  {'minLength': 1, 'pattern': '^(?!\\.{1,2}$)[^\\\\:/\\x00-\\x1f\\x7f]+(?![\\s\\S])', 'x-q4t-max-utf8-bytes': 1024},  # 35
+  {'allOf': [5, 35]},  # 36
+  {'const': 'container_file_citation'},  # 37
+  {'type': 'object', 'properties': {'container_id': 34, 'end_index': 28, 'file_id': 34, 'filename': 36, 'start_index': 24, 'type': 37}, 'required': ['container_id', 'end_index', 'file_id', 'filename', 'start_index', 'type'], 'additionalProperties': False},  # 38
+  {'const': 'file_path'},  # 39
+  {'type': 'object', 'properties': {'file_id': 21, 'index': 24, 'type': 39}, 'required': ['file_id', 'index', 'type'], 'additionalProperties': False},  # 40
+  {'anyOf': [26, 32, 38, 40]},  # 41
+  {'type': 'array', 'items': 41},  # 42
+  {'type': 'array', 'items': 22},  # 43
+  {'type': 'integer', 'minimum': 0, 'maximum': 255},  # 44
+  {'items': 44},  # 45
+  {'allOf': [43, 45]},  # 46
+  {'maximum': 0},  # 47
+  {'allOf': [22, 47]},  # 48
+  {'type': 'object', 'properties': {'bytes': 46, 'logprob': 48, 'token': 5}, 'required': ['bytes', 'logprob', 'token'], 'additionalProperties': False},  # 49
+  {'type': 'array', 'items': 49},  # 50
+  {'type': 'object', 'properties': {'bytes': 46, 'logprob': 48, 'token': 5, 'top_logprobs': 50}, 'required': ['bytes', 'logprob', 'token', 'top_logprobs'], 'additionalProperties': False},  # 51
+  {'type': 'array', 'items': 51},  # 52
+  {'const': 'output_text'},  # 53
+  {'type': 'object', 'properties': {'annotations': 42, 'logprobs': 52, 'text': 5, 'type': 53}, 'required': ['annotations', 'text', 'type'], 'additionalProperties': False},  # 54
+  {'const': 'refusal'},  # 55
+  {'type': 'object', 'properties': {'refusal': 5, 'type': 55}, 'required': ['refusal', 'type'], 'additionalProperties': False},  # 56
+  {'const': 'text'},  # 57
+  {'type': 'object', 'properties': {'text': 5, 'type': 57}, 'required': ['text', 'type'], 'additionalProperties': False},  # 58
+  {'const': 'summary_text'},  # 59
+  {'type': 'object', 'properties': {'text': 5, 'type': 59}, 'required': ['text', 'type'], 'additionalProperties': False},  # 60
+  {'const': 'reasoning_text'},  # 61
+  {'type': 'object', 'properties': {'text': 5, 'type': 61}, 'required': ['text', 'type'], 'additionalProperties': False},  # 62
+  {'const': 'computer_screenshot'},  # 63
+  {'type': 'object', 'properties': {'detail': 12, 'file_id': 14, 'image_url': 14, 'prompt_cache_breakpoint': 4, 'type': 63}, 'required': ['detail', 'file_id', 'image_url', 'type'], 'additionalProperties': False},  # 64
+  {'anyOf': [7, 16, 19, 54, 56, 58, 60, 62, 64]},  # 65
+  {'type': 'array', 'items': 65},  # 66
+  {'anyOf': [54, 56]},  # 67
+  {'type': 'array', 'items': 67},  # 68
+  {'anyOf': [7, 16, 19]},  # 69
+  {'type': 'array', 'items': 69},  # 70
+  {'anyOf': [13, 4]},  # 71
+  {'type': 'object', 'properties': {'prompt_cache_breakpoint': 71, 'text': 5, 'type': 6}, 'required': ['text', 'type'], 'additionalProperties': False},  # 72
+  {'anyOf': [13, 8, 9, 10, 11]},  # 73
+  {'type': 'object', 'properties': {'detail': 73, 'file_id': 14, 'image_url': 14, 'prompt_cache_breakpoint': 71, 'type': 15}, 'required': ['type'], 'additionalProperties': False},  # 74
+  {'type': 'object', 'properties': {'detail': 17, 'file_data': 14, 'file_id': 14, 'file_url': 14, 'filename': 14, 'prompt_cache_breakpoint': 71, 'type': 18}, 'required': ['type'], 'additionalProperties': False},  # 75
+  {'anyOf': [72, 74, 75]},  # 76
+  {'type': 'array', 'items': 76},  # 77
+  {'anyOf': [5, 77]},  # 78
+  {'anyOf': [5, 70]},  # 79
+  {'type': 'object', 'properties': {'annotations': 42, 'logprobs': 52, 'text': 5, 'type': 53}, 'required': ['annotations', 'text', 'type', 'logprobs'], 'additionalProperties': False},  # 80
+  {'anyOf': [80, 56]},  # 81
+  {'type': 'array', 'items': 81},  # 82
+  {'anyOf': [26, 32, 38]},  # 83
+  {'type': 'array', 'items': 83},  # 84
+  {'type': 'object', 'properties': {'annotations': 84, 'text': 5, 'type': 53}, 'required': ['text', 'type'], 'additionalProperties': False},  # 85
+  {'type': 'array', 'items': 85},  # 86
+)
 # END generated conversation shapes
+
+def _content_matches(value, index):
+    """Validate stored parts only. Application strings and argument objects stay opaque."""
+    node = _CONTENT_NODES[index]
+    if 'const' in node:
+        return value == node['const']
+    if 'enum' in node:
+        return value in node['enum']
+    if 'anyOf' in node:
+        return any(_content_matches(value, i) for i in node['anyOf'])
+    if 'allOf' in node:
+        return all(_content_matches(value, i) for i in node['allOf'])
+    kind = node.get('type')
+    if isinstance(value, dict):
+        if kind != 'object' or any(k not in value for k in node['required']):
+            return False
+        props = node['properties']
+        if 'type' in props and not _content_matches(value.get('type'), props['type']):
+            return False
+        return all(k in props and (k == 'type' or _content_matches(v, props[k])) for k, v in value.items())
+    if isinstance(value, list):
+        return (kind in (None, 'array') and 'items' in node
+                and all(_content_matches(child, node['items']) for child in value))
+    if isinstance(value, str):
+        if kind not in (None, 'string') or len(value) < node.get('minLength', 0):
+            return False
+        limit = node.get('x-q4t-max-utf8-bytes')
+        if limit is not None and (not _batch_text(value, limit) or len(value.encode()) > limit):
+            return False
+        return 'pattern' not in node or re.fullmatch(node['pattern'], value) is not None
+    if type(value) in (int, Decimal):
+        if kind == 'integer':
+            return _batch_count(value) and node.get('minimum', 0) <= value <= node.get('maximum', value)
+        return kind in (None, 'number') and node.get('minimum', value) <= value <= node.get('maximum', value)
+    return value is None and kind == 'null'
+
 
 def _item_value(value, allowed):
     if 'any' in allowed:
@@ -1899,7 +2052,7 @@ def _check_history_item(row, selected, profiles):
     if (not isinstance(kind, str) or not any(map(matches, profiles.get(kind, ())))
             or kind == 'mcp_approval_response' and row.get('request_id') != row.get('approval_request_id')):
         raise ValueError('Unexpected history item')
-    _check_history_projection(row, selected)
+    _check_history_projection(row, selected, profiles is _ITEM_FIELDS)
 
 
 def _conversation_item(result, item_id, selected):
