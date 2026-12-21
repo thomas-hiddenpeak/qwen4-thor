@@ -1,12 +1,20 @@
 """Join Responses SDK error receipts by exact method, query selector and version."""
+import argparse
 from collections import Counter, defaultdict
 import csv
 import gzip
 import io
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+from tools.serve_audit import response_recovery_rows as streams
+from tools.serve_audit import sdk_recovery_matrix as sdk_matrix
+
 EVIDENCE = ROOT / 'docs/evidence'
 HISTORY = EVIDENCE / 'serve-stored-tool-order-20261221'
 RUN = EVIDENCE / 'serve-response-sdk-error-index-20261221'
@@ -79,7 +87,7 @@ def check_exchange(record, key, mode, access, path, status, param=None):
     return '/'.join(str(x) for x in (status, code, param or '-', exception, record['attempts'][0][2]))
 
 
-def build(sdk, recovery, before, after, denial):
+def build(sdk, recovery, before, after, denial, *, stream_results=False):
     rows, detail = observations(sdk, recovery)
     require(before.keys() == after.keys() == SDK, 'Missing or unexpected SDK')
     samples = {op + '/' + kind for op in OPS.values() for kind in ('invalid', 'capacity')}
@@ -127,6 +135,14 @@ def build(sdk, recovery, before, after, denial):
                           recovery_observations=len(detail[key]), recovery_errors=counts,
                           native_cpu_400=cpu, offline_503=pressure, recorded_body_404=actual_denial,
                           invalid_id_guard=guard))
+        if stream_results:
+            # HTTP status alone does not describe a stream. A verified
+            # reopen also must not erase the original application failure.
+            reads = Counter(e['outcome'] for e in detail[key] if e['evidence'] == streams.STREAM)
+            reopens = Counter(e['case'].rsplit('/', 1)[-1] for e in detail[key]
+                              if e['evidence'] == streams.PROJECT)
+            index[-1]['stream_results'] = ' '.join(f'{k}={v}' for k, v in sorted(reads.items()))
+            index[-1]['verified_reopen_after'] = ' '.join(f'{k}={v}' for k, v in sorted(reopens.items()))
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, fieldnames=list(index[0]), lineterminator='\n')
     writer.writeheader()
@@ -134,7 +150,30 @@ def build(sdk, recovery, before, after, denial):
     return out.getvalue()
 
 
+def current():
+    original = sources()
+    require(build(*original).encode() == (RUN/'errors.csv').read_bytes(), 'Original Responses index changed')
+    # Join the actual observations, even for a query for just one version.
+    # Cross-check both published tables before reducing them to counts.
+    detail = sdk_matrix.recovery.with_response_streams()
+    catalogue = sdk_matrix.join(observations=detail, **sdk_matrix.inputs())
+    for name, body in (('matrix', detail), ('sdk', catalogue)):
+        require(body.encode() == (EVIDENCE/streams.TABLE/(name + '.csv')).read_bytes(),
+                'Stale Responses ' + name)
+    return build(csv.DictReader(io.StringIO(catalogue)), csv.DictReader(io.StringIO(detail)),
+                 *original[2:], stream_results=True)
+
+
 if __name__ == '__main__':
-    rendered = build(*sources())
-    require(rendered.encode() == (RUN/'errors.csv').read_bytes(), 'Regenerate Responses error index')
-    print('84 Responses method and version rows including 42 beta rows')
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('--method', type=str.upper)
+    cli.add_argument('--path', help='Exact target, including ?beta=true where applicable')
+    cli.add_argument('--sdk')
+    args = cli.parse_args()
+    rendered = current()
+    require(rendered.encode() == (EVIDENCE/streams.TABLE/'errors.csv').read_bytes(),
+            'Regenerate Responses error index')
+    if any(vars(args).values()):
+        print(sdk_matrix.select(rendered, **vars(args)), end='')
+    else:
+        print('84 Responses method and version rows including 42 beta rows')

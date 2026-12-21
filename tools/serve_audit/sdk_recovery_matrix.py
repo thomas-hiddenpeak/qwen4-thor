@@ -153,9 +153,13 @@ def select(table, *, method=None, path=None, sdk=None, scope=None, single_attemp
     return stream.getvalue()
 
 
-def build(evidence=EVIDENCE):
-    events = recovery.with_tool_replay(evidence)
-    require(events.encode() == (evidence/recovery.CURRENT_TABLE/'matrix.csv').read_bytes(),
+def build(evidence=EVIDENCE, *, table=recovery.TOOL_REPLAY):
+    """Rebuild a named publication. The tool-replay verifier calls build() without a table."""
+    builders = {recovery.TOOL_REPLAY: recovery.with_tool_replay,
+                recovery.responses.TABLE: recovery.with_response_streams}
+    require(table in builders, 'Unknown SDK recovery snapshot')
+    events = builders[table](evidence)
+    require(events.encode() == (evidence/table/'matrix.csv').read_bytes(),
             'Published write recovery matrix changed')
     return join(observations=events, **inputs(evidence))
 
@@ -174,7 +178,7 @@ if __name__ == '__main__':
     filters = {key: getattr(args, key) for key in ('method', 'sdk', 'path', 'scope')}
     if args.check and (args.summary or args.single_attempt_only or any(value is not None for value in filters.values())):
         cli.error('--check applies to both complete tables')
-    catalogue = build()
+    catalogue = build(table=recovery.CURRENT_TABLE)
     if args.check:
         require((EVIDENCE/recovery.CURRENT_TABLE/'sdk.csv').read_bytes() == catalogue.encode(),
                 'Stale SDK recovery index')

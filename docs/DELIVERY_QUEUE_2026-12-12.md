@@ -15,7 +15,6 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 补齐 Responses 流错误和重开的 SDK 索引 | A07、A12、Q01。按完整方法、普通或 beta 目标和 SDK 版本关联流错误、原键只查和按 ID 重开，区分故障观测、派生行与真实请求。回退保留各表及来源 | L1，约 30 至 60 分钟。复用流错误、双轮查询和既有恢复明细，无需模型或发行 |
 | 核对历史工具结果中的媒体字段 | A01、A07、A08。用已存结果和续答对照缺省、显式空值与嵌套来源，先复现差异。回退保留原文、签发包和工具执行记录 | L1 初查约 45 至 90 分钟。依赖原生历史和客户端合同，可与索引并行。涉及服务状态或推理的修复另走 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
@@ -111,7 +110,11 @@ Responses [第二轮的流错误](evidence/serve-project-stream-lookup-20261221/
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-stored-tool-order-20261221/sdk.csv)按方法、完整路径和版本关联[4,884 条恢复记录](evidence/serve-stored-tool-order-20261221/matrix.csv)。保留前 4,724 条，含 100 条[上传会话观测](evidence/serve-upload-session-client-20261221/README.md)和 50 条[文件内容核验](evidence/serve-file-content-20261221/README.md)。新增 160 条普通及 beta [完整回放](evidence/serve-stored-tool-order-20261221/README.md)，均为离线 GET。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+**断线处理**　[SDK 兼容索引](evidence/serve-response-recovery-join-20261221/sdk.csv)关联[7,264 条恢复明细](evidence/serve-response-recovery-join-20261221/matrix.csv)，
+其中 1,882 条使用 beta。保留原 4,884 条，新增 1,900 条流读取及 480 条项目查询重开。
+[错误索引](SDK_METHOD_COMPATIBILITY.md#按-responses-操作查-sdk-错误)分开报告协议、断线、业务错误和终态。
+回退到 `3caad80b9` 时单查[两组原始资料](evidence/serve-response-recovery-join-20261221/README.md)。
+原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
 [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 120 个首次发送时检查回包的组合和源码入口。
 [向量搜索](evidence/serve-vector-search-direct-20261221/README.md)的六个组合校验终页，回退到 `cee77eb21` 时手工核对，失联后只能查库的活动时间。
