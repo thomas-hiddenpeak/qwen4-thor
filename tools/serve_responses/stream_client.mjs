@@ -6698,13 +6698,15 @@ async function checkedRecoveryReply(request, responseId, consume = null,
     // The official SDK eagerly builds output_text. Check the rows it will
     // traverse before it can throw a bare TypeError on a damaged receipt.
     if (!compact && data.object === 'response') {
+      const id = responseId ?? (shortText(data.id, 1024) ? data.id : undefined);
       if (!Array.isArray(data.output) || data.output.some(row => !object(row) ||
           (row.type === 'message' && (!Array.isArray(row.content) ||
             row.content.some(part => !object(part) ||
               (part.type === 'output_text' && typeof part.text !== 'string')))))) {
-        throw new ResponseStreamProtocolError('Invalid SDK response output',
-          responseId ?? (shortText(data.id, 1024) ? data.id : undefined));
+        throw new ResponseStreamProtocolError('Invalid SDK response output', id);
       }
+      // The SDK replaces a supplied projection even when it conflicts.
+      checkProjection(data, id);
     }
     // An archived Fetch response has no associated SDK promise. Keep the
     // checked body exactly as recorded, including legacy internal states.
