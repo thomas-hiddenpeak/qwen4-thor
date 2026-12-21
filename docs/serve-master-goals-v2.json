@@ -38835,6 +38835,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "project_first_poll_claim": {
+          "level": 2,
+          "issue": 1243,
+          "source_base": "b017878c4de3eb68487ce3526a8dd8fefa9e60d7",
+          "evidence": "evidence/serve-project-call-pin-20261222/README.md",
+          "receipt": "evidence/serve-project-call-pin-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "isolated_tasks_per_revision": 16,
+          "conflicts_rejected": 64,
+          "prevented_retrievals": 32,
+          "matched_after_reconciliation": 16,
+          "format": "responses-release-v5",
+          "preserves_v4_records": true,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_answer_ledger": {
           "level": 2,
           "issue": 1231,

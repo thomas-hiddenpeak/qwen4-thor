@@ -1,0 +1,41 @@
+...................................................................................
+----------------------------------------------------------------------
+Ran 83 tests in 1.299s
+
+OK
+✔ structured answer with a late error requires a single GET, beta=false (770.752335ms)
+✔ pending ID, typed answer, offline reopen, beta=false (2364.637933ms)
+✔ lost response, marked lookup, abort after first frame, beta=false (995.90704ms)
+✔ structured answer with a late error requires a single GET, beta=true (781.140555ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2363.371628ms)
+✔ lost response, marked lookup, abort after first frame, beta=true (971.698326ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8873.105091
+Node SDK 6.34.0
+✔ pending ID, typed answer, offline reopen, beta=false (2391.378108ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2323.074981ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5386.544072
+Node SDK 7.47.0
+✔ pending ID, typed answer, offline reopen, beta=false (2121.603606ms)
+✔ pending ID, typed answer, offline reopen, beta=true (2094.352691ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4928.975165

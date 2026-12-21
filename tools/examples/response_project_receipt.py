@@ -171,17 +171,33 @@ def original(directory, *, scope):
     """Return the original creation for receipt lookup, never automatic resend."""
     root, intent = _intent(directory, scope)
     with store.lock(root / "intent", exclusive=False):
-        _check_call_end(root, intent)
+        _checked_claim(root, intent)
         return intent["call"]
 
 
-def _check_call_end(root, intent):
-    """Stop before transport or manual dispatch if a terminal denied the read."""
+def _check_call_pin(root, intent, rid):
+    # Only a pending first creation writes this file. Once a claim exists,
+    # the caller skips polling but the original ID still binds both turns.
+    path = root / "call-id"
+    if os.path.lexists(path) and _load(path) != dict(operation=store.digest(intent["call"]), id=rid):
+        raise UnresolvedRead("unrelated first-turn response ID")
+
+
+def _checked_claim(root, intent):
+    """Reconcile the first decision under the intent lock, before any I/O to the service."""
     end, result, claim = (root / name for name in ("call-end", "result", "claim"))
     if not os.path.lexists(end):
-        if os.path.lexists(result) and not os.path.lexists(claim):
+        if os.path.lexists(claim):
+            binding = _load(claim)
+            rid = binding.get("response_id")
+            if (binding.get("intent") != store.digest(intent) or not isinstance(rid, str)
+                    or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", rid)):
+                raise _invalid("unrelated Responses tool claim")
+            _check_call_pin(root, intent, rid)
+            return binding
+        if os.path.lexists(result):
             raise UnresolvedRead("result without a claim or terminal")
-        return
+        return None
     if os.path.lexists(claim) or not os.path.lexists(result):
         raise UnresolvedRead("inconsistent tool decision")
     row = _load(result)
@@ -194,10 +210,7 @@ def _check_call_end(root, intent):
             or (code == "lookup_refused" and row["status"] != "completed")
             or _load(end) != dict(result=store.digest(row))):
         raise UnresolvedRead("unrelated first-turn terminal")
-    if os.path.lexists(root / "call-id"):
-        pin = _load(root / "call-id")
-        if pin != dict(operation=store.digest(intent["call"]), id=rid):
-            raise UnresolvedRead("unrelated first-turn response ID")
+    _check_call_pin(root, intent, rid)
     raise ReleaseLookupError(code)
 
 
@@ -250,8 +263,10 @@ def _binding(root, intent, resource):
         raise _invalid("missing release function declaration")
     if (resource.get("store") is not True or resource.get("background") is not True
             or resource.get("metadata") != body["metadata"]
+            or not isinstance(resource.get("id"), str)
             or not re.fullmatch(r"resp_[A-Za-z0-9_-]{1,123}", resource.get("id", ""))):
         raise _invalid("unrelated stored operation")
+    _check_call_pin(root, intent, resource["id"])
     calls = responses.response_client_calls(resource, request=body)
     if not calls and not os.path.lexists(root / "claim"):
         # Only a validated, bound terminal reaches here. Pending states,
@@ -304,12 +319,12 @@ def answer_request(directory, *, scope, resource):
     must look up its receipt, even if a network send cannot be confirmed.
     """
     root, intent = _intent(directory, scope)
-    claim, result = root / "claim", root / "result"
+    result = root / "result"
     with store.lock(root / "intent"):
-        _check_call_end(root, intent)
+        claim = _checked_claim(root, intent)
         binding = _binding(root, intent, resource)
-        if os.path.lexists(claim):
-            if _load(claim) != binding:
+        if claim is not None:
+            if claim != binding:
                 raise _invalid("different call already claimed this operation")
             if not os.path.lexists(result):
                 raise UnresolvedRead("inspect the interrupted read before continuing")
@@ -553,12 +568,9 @@ class ResponsesReleaseLookup:
             job = intent["call"]["body"]["metadata"]["job"]
             if not re.fullmatch("[0-9a-f]{32}", job) or intent != self._expected(job, version):
                 raise _invalid("unrelated Responses operation")
-            _check_call_end(root, intent)
-            claim, result, final = (root / name for name in ("claim", "result", "final"))
-            if os.path.lexists(claim):
-                binding = _load(claim)
-                if binding["intent"] != store.digest(intent):
-                    raise _invalid("unrelated Responses tool claim")
+            binding = _checked_claim(root, intent)
+            result, final = root / "result", root / "final"
+            if binding is not None:
                 if not os.path.lexists(result):
                     raise UnresolvedRead("interrupted read requires reconciliation")
                 saved = _load(result)
@@ -636,7 +648,7 @@ class ResponsesReleaseLookup:
         pin = None
         if os.path.lexists(path):
             pin = _load(path)
-            if create or pin["operation"] != digest:
+            if create or pin.keys() != {"operation", "id"} or pin["operation"] != digest:
                 raise _invalid("unrelated Responses polling record")
             if log is None:
                 return _wire((yield from _retrieve(body, pin["id"])))

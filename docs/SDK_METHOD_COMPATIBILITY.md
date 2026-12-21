@@ -136,6 +136,8 @@ rev794 主、回退服务包内的七份 Chat 和 Responses 读取器、传输�
 同步和异步 Python、Node 的项目查询沿用[事件末尾校验](evidence/serve-project-event-tail-20261220/README.md)。
 Chat 新建 v4 目录。Responses 新建 [v5 目录](evidence/serve-project-restore-ledger-20261222/README.md)，重开时另核首份终态的时间、用量及诊断。
 旧任务按原版本接续，回退时保留能读 v5 的完整源码。
+普通与 beta 的[首轮轮询记录](evidence/serve-project-call-pin-20261222/README.md)在认领后仍约束恢复和离线答案。
+退到 `b017878c4` 时由应用核对已有轮询记录与认领的响应 ID、原操作摘要。独立客户端包不含这项示例。
 Chat 工具流、普通和 beta Responses 回答流缺少完整末帧时，恢复和离线核对均会停止。
 保留目录，按[操作说明](APPLICATION_SERVICE.md#客户端与恢复边界)核对。旧目录仍按原格式读取。
 下方 rev794 的跨客户端业务记录来自当时的源码。新目录另在 Thor 上用六版 SDK 和本地录制验证。

@@ -1434,6 +1434,32 @@ class ResponsesRecoveryTests(unittest.TestCase):
         self.assertEqual(self.api.requests, [])
         self.read.assert_not_called()
 
+    def test_claim_keeps_first_poll_binding_during_recovery_and_offline(self):
+        self.api.pending = "queued"
+        with self.assertRaises(lookup.responses.ResponsePending):
+            self.job().start(capabilities=self.caps)
+        self.api.pending = None
+        self.api.cut = 2
+        with self.assertRaises(lookup.responses.ResponseStreamProtocolError):
+            self.resume()
+        pin = self.root / "call-id"
+        original = lookup._load(pin)
+        for finished in (False, True):
+            for change in (dict(id="resp_other"), dict(operation="a" * 64), dict(extra=1)):
+                pin.rename(self.root / "original")
+                lookup._save(pin, dict(original, **change))
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                before = list(self.api.requests)
+                with self.assertRaises(lookup.UnresolvedRead):
+                    self.resume()
+                self.assertEqual(self.api.requests, before)
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                self.assertEqual((self.root / "final").exists(), finished)
+                (self.root / "original").replace(pin)
+            self.assertEqual(self.resume()["previous_response_id"], original["id"])
+        self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create", "answer-get"])
+        self.read.assert_called_once()
+
     def test_unrelated_polling_record_and_unknown_read(self):
         self.api.pending = "queued"
         with self.assertRaises(lookup.responses.ResponsePending):
@@ -1970,6 +1996,23 @@ class ReleaseLookup(unittest.TestCase):
         return lookup.answer_request(self.root, scope=self.scope,
                                      resource=self.resource if resource is None else resource)
 
+    def test_manual_dispatch_checks_the_pinned_operation_before_read_and_reuse(self):
+        pin = self.root / "call-id"
+        foreign = dict(id="resp_other", operation=store.digest(self.first))
+        lookup._save(pin, foreign)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.dispatch()
+        self.read.assert_not_called()
+        self.assertFalse((self.root / "claim").exists())
+        pin.rename(self.root / "other")
+        self.assertTrue(self.dispatch()[2])
+        (self.root / "other").rename(pin)
+        with self.assertRaises(lookup.UnresolvedRead):
+            lookup.original(self.root, scope=self.scope)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.dispatch()
+        self.read.assert_called_once()
+
     def test_manual_lookup_rejects_unrelated_results_and_other_agents(self):
         other = dict(agent_name="worker")
         message = dict(type="message", id="msg_intro", role="assistant", status="completed",
@@ -2267,6 +2310,14 @@ class AsyncResponsesTests(unittest.IsolatedAsyncioTestCase):
         proof = await self.job().resume_async(capabilities=self.caps)
         self.assertEqual(proof["publication_revision"], 792)
         self.assertEqual(proof, self.job(sync=True).resume(capabilities=self.caps))
+        pin = self.root / "call-id"
+        original = lookup._load(pin)
+        pin.rename(self.root / "original")
+        lookup._save(pin, dict(original, id="resp_other"))
+        with self.assertRaises(lookup.UnresolvedRead):
+            await self.job().resume_async(capabilities=self.caps)
+        (self.root / "original").replace(pin)
+        self.assertEqual(proof, await self.job().resume_async(capabilities=self.caps))
         self.assertTrue(self.closed)
         self.assertEqual([r[0] for r in self.api.requests], ["call-create", "call-get", "answer-create"])
         self.read.assert_called_once()
