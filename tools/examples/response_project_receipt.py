@@ -259,6 +259,13 @@ def _binding(root, intent, resource):
     if len(calls) != 1:
         raise _invalid("expected one completed release lookup")
     call = calls[0]
+    # The general reader selects client calls from mixed tool histories.
+    # This first turn has no prior tools or delegates. Check all siblings
+    # before publishing a claim or returning a previously saved result.
+    if any(not isinstance(item, dict) or item.get("agent") is not None
+           or (item is not call and item.get("type") not in ("message", "reasoning"))
+           for item in resource["output"]):
+        raise _invalid("unrelated first-turn release output")
     if (call["type"] != "function_call" or call["name"] != "read_release_record"
             or not isinstance(call["arguments"], str)
             or json.loads(call["arguments"]) != {}

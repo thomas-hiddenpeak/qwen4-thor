@@ -1,0 +1,41 @@
+{
+  "level": 1,
+  "scope": "Validate the complete first output of a single-tool release lookup before claim or result reuse. Local read-only project tool, six SDKs with memory transports. No changes to storage, service, or standalone clients.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "994336b829fa312a80ee6b8506f80fe6c83226fab5363b37f6ca6aca6e3d6a1d",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "0416b615f37d5ea61a29acf18c8268210e1743c699bda7bee73c073b5066f665",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-project-stream-lookup-20261221/after.json.gz": "2322243a38b3ed30a08c1d462f02d77753a98e308525a5ce961692688f15cb7f",
+    "docs/evidence/serve-project-stream-lookup-20261221/before.json.gz": "a3626e7747707811108cefbb5ec84e57207eb3cff26c58974cb383587ff6b751",
+    "docs/evidence/serve-project-stream-lookup-20261221/cases.py": "f29385fe24fd722a5ad34c1bd02c4d1af8596a344bb786a4eeecbe351c4f6259",
+    "docs/evidence/serve-project-stream-lookup-20261221/change-validation.json": "4834a802950779ab5f8a342fd64cd87f2a422cdf7a68cd89802e2a8507fc988d",
+    "docs/evidence/serve-project-stream-lookup-20261221/verify.py": "a8f88e7587fc47e335a906ca394b87308514f7a7499a31ddb8b282711aeea1ae",
+    "docs/evidence/serve-response-stream-errors-20261221/readback.json": "ca87d08cab816c98c326136f3ec91e66622498a36820ebf7762fa0f42dd032de",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "6d76ee5e2b874b975ce6e0cce170f116644a495d613402ba9a44bde43e37344c",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_receipt.mjs": "fea985d7169e97e283002da24a53d2231b2a97b846192e240ae52e0193c5d0bf",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "7b0ade3e10077bbbd5bcea53f5fbe0ef2aef83f017b1d225cff7b88f132d9a4d",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "77d86997503f0bb4b557c2beba7152d8ba0ae41a685fbb9b22e0f5fec702f59f",
+    "tools/examples/test_response_project_receipt.py": "465e7b196094b7fab335337356886bd9bb241779acd003b6233ae903d4798d74",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "44066ff51df6ea9b2b3d1768524f6561494a93bf2bd49c8f09aa22e6371efb9e",
+    "tools/serve_responses/stream_client.py": "89bf21b66ddd030082cd6fe4e78ceaa140c1d16b2860ea65024092e386b78d4f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-first-turn-results-20261221/README.md": "a5757fada2b8fc762aa14af4537a29c921245a636dcf912d115d02592df75f9e",
+    "docs/evidence/serve-project-first-turn-results-20261221/after.json.gz": "f0170bc7fb982e9e6f3d5df7490cc531d74bfcfcc59a5263b2a494bd9c949116",
+    "docs/evidence/serve-project-first-turn-results-20261221/before.json.gz": "a802f70ee9cb4b34bde13f79b757ef96204f24ff5fdee5373d993fa5b0c56704",
+    "docs/evidence/serve-project-first-turn-results-20261221/cases.py": "27db17b759553c241f8275ce4a198c84f6225bf992abe54b6657ca7909c27781",
+    "docs/evidence/serve-project-first-turn-results-20261221/collect.py": "7f192009fbf1a4ef6a697339857a332a0473a172a43b17885e4e5df2337d952b",
+    "docs/evidence/serve-project-first-turn-results-20261221/probe.mjs": "09d0a710e9f5ee5a7ce8d02a11d69013705f068e7a92a31c6d20454136112378",
+    "docs/evidence/serve-project-first-turn-results-20261221/probe.py": "9a97c56f639582c9edec86f4b73d899951b6241a96facaeb2647e0f1129865c4",
+    "docs/evidence/serve-project-first-turn-results-20261221/verify.py": "2cc7077afe829015dd954b9382c1b995985e567642f49da217443fb2a3ac8034"
+  },
+  "verify": "docs/evidence/serve-project-first-turn-results-20261221/verify.py"
+}
