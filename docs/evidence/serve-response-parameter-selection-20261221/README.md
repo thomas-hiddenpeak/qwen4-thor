@@ -52,6 +52,14 @@
 修正后 [1,008 项判断](caller.json.gz)、[60 项单测](caller-unit.txt)通过。
 三组合计 1,828 次原生准备，12,796 项公开入口判断。
 
+## 追加工具和搜索结果
+
+在 `82d90c02d` 上[补查目录变化](history_cases.py)，
+追加或随搜索结果启用的严格适配器可使原来的非严格全局函数名失效。
+320 次准备中 48 次误收，另外 272 次为合法对照，涵盖未完成搜索、禁用和非严格内建工具。
+按激活顺序检查后，[2,240 项判断](history.json.gz)均吻合，[61 项单测](history-unit.txt)通过。
+四组合计 2,148 次原生准备，15,036 项最终公开入口判断。
+
 ## 离线复核
 
 在此提交的完整仓库执行。后两条需要项目既有的 [schema 环境](../../../tools/serve_protocol/requirements-schema.txt) 和新的输出路径。
@@ -67,5 +75,7 @@ review=$(mktemp .q4t-work/response-review.XXXXXX)
 "$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$review" --review
 callers=$(mktemp .q4t-work/response-callers.XXXXXX)
 "$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$callers" --callers
-python3 -IB "$d/verify.py" "$views" "$review" "$callers"
+activated=$(mktemp .q4t-work/response-activated.XXXXXX)
+"$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$activated" --history
+python3 -IB "$d/verify.py" "$views" "$review" "$callers" "$activated"
 ```

@@ -55,6 +55,8 @@ if __name__ == "__main__":
         from review_cases import rows
     elif sys.argv[2:] == ["--callers"]:
         from caller_cases import rows
+    elif sys.argv[2:] == ["--history"]:
+        from history_cases import rows
     results = capture()
     out.write_text(json.dumps(results))
     print(len(results), sum(len(r) for r in results))

@@ -61,9 +61,11 @@ def verify():
     print("Responses planning: 1340 requests, 458 baseline mismatches, 9380 candidate checks passed")
     from review_cases import rows as review_rows
     from caller_cases import rows as caller_rows
-    suites = ((review_rows, "review", "first", 224, 96, 59),
-              (caller_rows, "caller", "second", 88, 32, 60))
-    for index, (samples, filename, version, accepted, limits, total) in enumerate(suites, 2):
+    from history_cases import rows as history_rows
+    suites = ((review_rows, "review", "first", 224, 96, 24, 59),
+              (caller_rows, "caller", "second", 88, 32, 24, 60),
+              (history_rows, "history", "third", 272, 0, 48, 61))
+    for index, (samples, filename, version, accepted, limits, failures, total) in enumerate(suites, 2):
         review = json.loads(gzip.decompress((HERE / f"{filename}.json.gz").read_bytes()))
         codes = Counter()
         for (name, request), record in zip(samples(), review, strict=True):
@@ -81,12 +83,14 @@ def verify():
             for key in keys:
                 live = not (request["count"] and key.startswith("lookup_"))
                 assert first[key] is live and final[key] is (live and actual["accepted"])
-        assert codes == {(200, ""): accepted, (400, "invalid_output_constraint"): 24,
-                         (503, "constraint_resource_exhausted"): limits}
+        expected = {(200, ""): accepted, (400, "invalid_output_constraint"): failures}
+        if limits:
+            expected[503, "constraint_resource_exhausted"] = limits
+        assert codes == expected
         tests = (HERE / f"{filename}-unit.txt").read_text()
         assert tests.count(" ... ok\n") == total and f"Ran {total} tests in" in tests
         assert tests.endswith("\nOK\n")
-        print(filename, len(review), "requests,", limits + 24, "previous mismatches,",
+        print(filename, len(review), "requests,", limits + failures, "previous mismatches,",
               len(keys) * len(review), "final checks passed")
         if len(sys.argv) > index:
             assert json.loads(Path(sys.argv[index]).read_bytes()) == [r["candidate"] for r in review]

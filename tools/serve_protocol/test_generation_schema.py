@@ -1132,6 +1132,18 @@ class GenerationSchema(unittest.TestCase):
             self.responses(True, tools=[fn, adapter], tool_choice="none")
             self.responses(True, tools=[dict(fn, parameters=dict(type="object")), adapter])
 
+    def test_responses_strict_adapters_follow_activated_catalog(self):
+        fn = dict(type="function", name="查询", strict=False, parameters=dict(type="object"))
+        add = dict(type="additional_tools", role="developer", tools=[dict(type="web_search")])
+        call = dict(type="tool_search_call", call_id="s", arguments={})
+        out = dict(type="tool_search_output", call_id="s", tools=add["tools"])
+        for history in ([add], [call, out]):
+            self.responses(False, tools=[fn], input=history)
+            self.responses(True, tools=[fn], input=history, tool_choice="none")
+        self.responses(True, tools=[fn], input=[call, dict(out, status="incomplete")])
+        self.responses(True, tools=[fn], input=[
+            call, dict(out, status="in_progress"), dict(out, tools=[])])
+
     def test_responses_compiled_arguments_and_opaque_history(self):
         fn = dict(type="function", name="read", strict=False,
                   parameters={"$ref": "#/$defs/missing"})

@@ -150,6 +150,11 @@ def _catalog(tools, prefix, *, initial, discovery):
                 continue
             if kind not in ("function", "custom"):
                 complete = False  # A built-in may map to other callables.
+                # Track strict adapters by their native catalog slot. Like
+                # direct functions, they activate only on completed updates.
+                if not space and kind in _STRICT_ADAPTERS and (
+                        not initial or not tool.get("defer_loading")):
+                    visible[None, kind] = (tool, path)
                 continue
             if not isinstance(name, str):
                 return {}, False
@@ -726,14 +731,13 @@ def response_tools(validator, enabled, request, schema):
     fmt = text.get("format") if isinstance(text, dict) else None
     constrained = (isinstance(choice, dict) or choice == "required" or
                    request.get("parallel_tool_calls") is False or
-                   any(isinstance(t, dict) and t.get("type") in _STRICT_ADAPTERS for t in tools) or
                    (isinstance(fmt, dict) and fmt.get("type") in ("json_object", "json_schema")))
     active, indirect, unsafe_names, advisory = {}, set(), [], []
     for key, (tool, path) in catalog.items():
         space, name = key
         active[key] = tool["type"]
         if space is None:
-            constrained = True  # The native tool-search adapter is strict.
+            constrained = True  # Search and program adapters are strict.
             continue
         try:
             strict = tool["type"] == "custom" or _strict_function(check, tool, path)
