@@ -2881,6 +2881,72 @@ test('computer results follow the retrieval projection', () => {
   }
 });
 
+test('screenshot sources bind answers and interrupted results', async () => {
+  const {response} = actions();
+  const retrievalInclude = ['computer_call_output.output.image_url'];
+  const call = {type:'computer_call',id:'screen',call_id:'old',status:'completed'};
+  const ref = {type:'item_reference',id:'o'}, shot = {type:'computer_screenshot'};
+  const hidden = {type:'computer_call_output',id:'o',call_id:'old',output:shot,status:'completed'};
+  const visible = {...hidden,output:{...shot,image_url:'AQ=='}};
+  const request = {input:[call,ref],text:{format:{type:'json_object'}}};
+  const options = {request,retrievalInclude,toolHistory:{referenced_items:[hidden]}};
+  const message = {type:'message',role:'assistant',status:'completed',content:[{type:'output_text',text:'{}'}]};
+  assert.equal(responseStructuredText(response(visible,message),options),'{}');
+  for (const source of [{},{image_url:'AB=='},{image_url:'https://u@host/'},
+                        {file_id:'x',image_url:'AQ=='},{file_id:'a/b'},{image_url:null}]) {
+    const result = {...hidden,output:{...shot,...source}};
+    assert.throws(() => responseStructuredText(response(result,message),options),ResponseStreamProtocolError);
+    if (Object.keys(source).length) assert.throws(() => readResponseResource(response(result)),ResponseStreamProtocolError);
+  }
+  assert.ok(readResponseResource(response(hidden)));
+  assert.ok(readResponseResource(response(visible)));
+  for (const original of [hidden,{...visible,output:{...shot,image_url:'AB=='}}]) {
+    assert.throws(() => readResponseResource(response(hidden),{request:{input:[call,original]}}),
+                  ResponseStreamProtocolError);
+  }
+  const file = {...hidden,output:{...shot,file_id:'file1'}};
+  for (const status of ['failed','incomplete','cancelled']) {
+    const value = {...response(file),status}, opts = {request:{input:[call,file]}};
+    assert.equal(readResponseResource(value,opts),value);
+    const fragment = {type:'computer_call_output',status:'incomplete'};
+    readResponseResource({...value,output:[fragment,{diagnostic:'stop'}]},opts);
+    for (const output of [[hidden],[visible],[{...file,call_id:'foreign'}],
+                          [{...file,output:{...shot,file_id:'file2'}}],[file,{...file,id:'o2'}],
+                          [{...fragment,status:'completed'}]]) {
+      const bad = {...value,output};
+      assert.throws(() => readResponseResource(bad,opts),ResponseStreamProtocolError);
+      if (status !== 'cancelled') {
+        const cursor = new ResponseStreamCursor('resp',2);
+        const event = {type:'response.'+status,response:bad,sequence_number:3};
+        await assert.rejects(readResponseTerminal([event],{...opts,cursor}),ResponseStreamProtocolError);
+        assert.deepEqual([cursor.sequence_number,cursor.terminal],[2,false]);
+      }
+    }
+  }
+});
+
+test('screenshot confirmation uses the frozen call even without the old result', async () => {
+  const {response} = actions();
+  const check = {id:'A',code:'approve',message:'inspect'};
+  const call = {type:'computer_call',id:'screen',call_id:'old',status:'completed',
+                pending_safety_checks:[check,{id:'B'}]};
+  const request = {input:[call,{type:'item_reference',id:'o'}]};
+  const row = {type:'computer_call_output',id:'o',call_id:'old',status:'completed',
+               output:{type:'computer_screenshot',file_id:'file1'}};
+  for (const acks of [[],[check],[check,check],[{id:'B'},{...check,code:''}],[{id:'B',message:'new'},check]]) {
+    const value = response({...row,acknowledged_safety_checks:acks});
+    assert.throws(() => readResponseResource(value,{request}),/Unconfirmed/);
+  }
+  const good = response({...row,acknowledged_safety_checks:[{id:'B'},{id:'A',code:'approve'}]});
+  async function* events() {
+    check.code = 'changed';
+    yield {type:'response.completed',response:good,sequence_number:3};
+  }
+  const cursor = new ResponseStreamCursor('resp',2);
+  assert.equal(await readResponseTerminal(events(),{request,cursor}),good);
+  assert.equal(cursor.terminal,true);
+});
+
 test('local shell reserves both aliases without reserving unrelated item IDs', () => {
   const { local, patch, request, response } = actions();
   const result = {type:'local_shell_call_output',id:'result',call_id:local.call_id,output:'ok'};

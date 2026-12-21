@@ -760,7 +760,8 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
         compacted = False
         for item in output:
             kind = _field(item, 'type')
-            if check_items and _other_output(item, response_id) and completed:
+            if ((check_items and _other_output(item, response_id) and completed)
+                    or (not snapshot and _screenshot_receipt(item))):
                 view = _output_view(item, response_id)
                 if (not _short_text(view.get('id'), 1024)
                         or not _conversation_shape(view, _OUTPUT_SHAPES[kind])
@@ -2197,6 +2198,13 @@ def _client_key(kind, key):
     if kind in ('computer_call', 'computer_call_output'):
         return _application_id(key)
     return _short_text(key, 1024 if kind == 'mcp_approval_response' else 256)
+
+
+def _screenshot_receipt(item):
+    # Interrupted responses can have diagnostic fragments. A supplied
+    # screenshot or an explicitly completed receipt still binds its call.
+    return (_field(item, 'type') == 'computer_call_output'
+            and (_receipt_field(item, 'output') is not ... or _field(item, 'status') == 'completed'))
 
 
 def _other_output(item, rid):
@@ -4290,6 +4298,33 @@ def _compaction_id(item):
     return None
 
 
+def _computer_checks(checks):
+    # Freeze only the fields compared by CheckComputerResult. An omitted
+    # pending list in a local projection is different from a known empty one.
+    if checks is ...:
+        return ...
+    if not isinstance(checks, (list, tuple)):
+        return None
+    result = {}
+    for check in checks:
+        key = _field(check, 'id')
+        details = (_field(check, 'code'), _field(check, 'message'))
+        if (not _short_text(key, 1024) or key in result
+                or any(v is not None and not isinstance(v, str) for v in details)):
+            return None
+        result[key] = details
+    return result
+
+
+def _computer_confirmed(item, pending):
+    actual = _computer_checks(_field(item, 'acknowledged_safety_checks') or [])
+    if actual is None or pending is None:
+        return False
+    return pending is ... or (actual.keys() == pending.keys() and all(
+        value is None or value == expected for key, fields in actual.items()
+        for value, expected in zip(fields, pending[key])))
+
+
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
     owners, local_aliases, prior_ids = set(), set(), set()
@@ -4470,6 +4505,7 @@ class _Catalog:
         limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
         self.known_results = {}
+        self.pending_checks = {}
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id, request.get('input'))
         # A matched inherited snapshot can close the client directory without
@@ -4494,10 +4530,15 @@ class _Catalog:
         # A closed request can carry a receipt for a prior client call,
         # never for an unrelated action. Managed pairs have a separate
         # validator. Projections may hide the input or the receipt key.
-        if _field(resource, 'status') != 'completed':
+        output = _field(resource, 'output')
+        if not isinstance(output, list):
             return
+        completed = _field(resource, 'status') == 'completed'
         complete = self.has_input and self.client_catalog_complete and self.known_prefix
-        for item in _field(resource, 'output') or ():
+        selected = projection is not None and _SCREENSHOT_URL in projection
+        for item in output:
+            if not completed and not _screenshot_receipt(item):
+                continue
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':
                 self.approvals.check_echo(item, complete, self.prior_owners[0], rid, _field(resource, 'output'))
@@ -4505,10 +4546,11 @@ class _Catalog:
                 continue
             if kind == 'local_shell_call_output':
                 key = self._local_result_target(item, rid)
-            selected = projection is not None and 'computer_call_output.output.image_url' in projection
-            if (kind == 'computer_call_output' and projection is not None and not selected
-                    and _field(_field(item, 'output'), 'image_url') is not None):
-                raise ResponseStreamProtocolError('Unexpected historical tool result URL', rid)
+            if kind == 'computer_call_output':
+                shot = _output_view(item, rid)['output']
+                if (not _screenshot_source(shot, allow_hidden=not selected)
+                        or (projection is not None and not selected and 'image_url' in shot)):
+                    raise ResponseStreamProtocolError('Invalid historical tool result screenshot', rid)
             # Even without the parent call we can check a previously
             # supplied result by either of its visible identifiers.
             actual = None
@@ -4534,6 +4576,8 @@ class _Catalog:
                                            _field(t, 'type') == 'mcp_approval_response' else _field(t, 'call_id'))
                                    for t in _field(resource, 'output'))):
                         raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
+            if kind == 'computer_call_output' and not _computer_confirmed(item, self.pending_checks.get(key, ...)):
+                raise ResponseStreamProtocolError('Unconfirmed historical tool result', rid)
             if key is None or (not complete and key not in self.result_sources):
                 continue
             source = self.result_sources.get(key)
@@ -4759,19 +4803,25 @@ class _Catalog:
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item)
+            if kind == 'computer_call' and isinstance(key := _field(item, 'call_id'), str):
+                self.pending_checks[key] = _computer_checks(_receipt_field(item, 'pending_safety_checks'))
             if kind in _HISTORY_RESULTS and not _managed_prefix(item):
                 result = _historical_result(item, rid)
-                if kind == 'computer_call_output' and id(item) in direct:
-                    # A submitted file-only screenshot cannot gain a URL.
-                    # A retrieved prefix may already have hidden one.
-                    result.setdefault('image_url', None)
+                invalid = False
+                if kind == 'computer_call_output':
+                    # A retrieved prefix may already have hidden a URL.
+                    # An invalid original must not match by redaction.
+                    shot = _field(item, 'output')
+                    if shot is not None:
+                        shot = _supplied_fields(shot, rid, 'historical tool result')
+                    invalid = not _screenshot_source(shot, allow_hidden=id(item) not in direct)
                 if kind == 'local_shell_call_output' and 'call_id' not in result:
                     identifier = result.get('id')
                     target = self.local_targets.get(identifier) if isinstance(identifier, str) else None
                     if target is not None:
                         result.update(call_id=target, legacy=True)
                 for selector in _result_keys(item, result.get('call_id')):
-                    self.known_results[selector] = None if selector in self.known_results else result
+                    self.known_results[selector] = None if invalid or selector in self.known_results else result
             elif not _item_reference(item):
                 identifier = _field(item, 'id')
                 if identifier is None and kind == 'compaction':
@@ -8525,7 +8575,7 @@ def _reference_source(part, fields, image):
 _SCREENSHOT_URL = 'computer_call_output.output.image_url'
 
 
-def _write_screenshot(output, allow_hidden=False):
+def _screenshot_source(output, allow_hidden=False):
     # Projection removes the URL key. Explicit submissions still require
     # one valid source before projection, even when the lookup hides it.
     if not isinstance(output, Mapping) or output.get('type') != 'computer_screenshot':
@@ -8621,7 +8671,7 @@ def _write_reference(item, includes):
     if kind in ('web_search_call', 'computer_call'):
         return _stored_tool_json(item)
     if kind == 'computer_call_output':
-        return _stored_tool_json(item) and _write_screenshot(item['output'], _SCREENSHOT_URL not in includes)
+        return _stored_tool_json(item) and _screenshot_source(item['output'], _SCREENSHOT_URL not in includes)
     if kind == 'mcp_approval_response':
         return item['request_id'] == item['approval_request_id']
     if kind == 'function_call_output' and 'call_id' not in item:
@@ -8714,7 +8764,7 @@ def _write_item_matches(item, source, includes, prior=(), sealed=False):
     elif kind == 'computer_call_output':
         # Only the public historical view includes failed and created_by.
         if ('created_by' in source or source.get('status') == 'failed'
-                or not _write_screenshot(source.get('output'))):
+                or not _screenshot_source(source.get('output'))):
             return False
         if expected.get('acknowledged_safety_checks') is None:
             expected.pop('acknowledged_safety_checks', None)

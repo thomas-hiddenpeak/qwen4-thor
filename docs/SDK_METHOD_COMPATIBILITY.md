@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`7e8b183700cb`](evidence/serve-screenshot-write-receipts-20261222/README.md) | 自行检查 [Responses 的截图结果](#客户端动作的结果)，含地址选择、原件、已知调用和非成功终态。 |
 | [`a63a965ba27d`](evidence/serve-replay-operation-20261222/README.md) | [会话追加查回](#会话追加查回与原结果)时，由应用核对计算机动作、确认项、投影前后的截图来源和原件。旧包不能用 `stored_tool_items` 核对这两类条目。 |
 | [`cd229240b215`](evidence/serve-replay-accounting-20261222/README.md) | [重放前](#按原-id-复核工具事件顺序)核对本地保存终态的任务标签、后台与存储标志。 |
 | [`04dee83f3d19`](evidence/serve-replay-diagnostics-20261222/README.md) | [重放](#按原-id-复核工具事件顺序)时另核原件的完成时间、业务和审核用量、缓存及推理明细、执行设置。 |
@@ -260,8 +261,11 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 | `local_shell_call_output` | 明示的目标须指向原调用 ID。旧式结果省略目标时，才按已知的原调用条目或调用 ID 核对别名。不要改写查回结果。 |
 | `computer_call_output` | 保存文件 ID、安全确认列表及已知的截图地址。按 GET 实际选择传 `retrieval_include` 或 `retrievalInclude`。未选地址时传空数组。 |
 
-未选择 `computer_call_output.output.image_url` 时，不可在查回结果暴露地址。
-选择了该字段时，原件中已知的地址须一致。直接提交只含文件 ID 的截图，查回时不能多出地址。
+[独立包 `4410430f2f9e`](evidence/serve-terminal-screenshots-20261222/README.md) 和同版源码也核对失败、未完成和取消终态附带的截图，保留没有实际结果的中断诊断。
+按键查回沿用原请求的选择。按 ID 读取以这次 GET 的选择为准，后续提取工具或答案时传同一组选择。
+未选择 `computer_call_output.output.image_url` 时只隐藏地址。文件 ID 仍可见。选中后须有一个合法来源，原件中已知的地址须一致。
+原先隐藏的地址可按需重新读取。仅凭隐藏视图无法证明原地址内容。直接提交只含文件 ID 的截图，查回时不能多出地址。未提供原请求时，通用读取器只能核对可见来源。
+原调用列明待确认项时，截图须逐项确认一次，次序不限。若附带 `code` 或 `message`，除 `null` 外须与原值相同，空字符串也要核对。历史没提供待确认列表时无法证明列表完整。
 从引用或父轮读到的历史可能已隐藏地址。结果不能冒用原消息、提案或调用的条目 ID，旧式本地命令只按已确认的别名配对。读取器只对照数据，不操作计算机、执行命令或应用补丁。
 出现矛盾时保留最后确认位置，核实原响应和执行账本，避免重复执行。
 

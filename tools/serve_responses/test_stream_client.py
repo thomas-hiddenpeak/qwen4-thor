@@ -3885,6 +3885,73 @@ class ClientActionTests(unittest.TestCase):
                 with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
                     read_response_resource(resource, request=request, retrieval_include=include)
 
+    def test_screenshot_sources_bind_answers_and_interrupted_results(self):
+        include = ['computer_call_output.output.image_url']
+        call = dict(type='computer_call', id='screen', call_id='old', status='completed')
+        ref = dict(type='item_reference', id='o')
+        shot = dict(type='computer_screenshot')
+        hidden = dict(type='computer_call_output', id='o', call_id='old', output=shot, status='completed')
+        visible = dict(hidden, output=dict(shot, image_url='AQ=='))
+        request = dict(input=[call, ref], text=dict(format=dict(type='json_object')))
+        options = dict(request=request, retrieval_include=include, tool_history=dict(referenced_items=[hidden]))
+        message = dict(type='message', role='assistant', status='completed',
+                       content=[dict(type='output_text', text='{}')])
+        self.assertEqual(response_structured_text(self.response(visible, message), **options), '{}')
+        for source in ({}, dict(image_url='AB=='), dict(image_url='https://u@host/'),
+                       dict(file_id='x', image_url='AQ=='), dict(file_id='a/b'), dict(image_url=None)):
+            result = dict(hidden, output=dict(shot, **source))
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_structured_text(self.response(result, message), **options)
+            if source:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(self.response(result))
+        self.assertIsNotNone(read_response_resource(self.response(hidden)))
+        self.assertIsNotNone(read_response_resource(self.response(visible)))
+        for original in (hidden, dict(visible, output=dict(shot, image_url='AB=='))):
+            with self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(self.response(hidden), request=dict(input=[call, original]))
+
+        file = dict(hidden, output=dict(shot, file_id='file1'))
+        for status in ('failed', 'incomplete', 'cancelled'):
+            value = dict(self.response(file), status=status)
+            opts = dict(request=dict(input=[call, file]))
+            self.assertIs(read_response_resource(value, **opts), value)
+            fragment = dict(type='computer_call_output', status='incomplete')
+            read_response_resource(dict(value, output=[fragment, dict(diagnostic='stop')]), **opts)
+            for items in ([hidden], [visible], [dict(file, call_id='foreign')],
+                          [dict(file, output=dict(shot, file_id='file2'))], [file, dict(file, id='o2')],
+                          [dict(fragment, status='completed')]):
+                bad = dict(value, output=items)
+                with self.assertRaises(ResponseStreamProtocolError):
+                    read_response_resource(bad, **opts)
+                if status != 'cancelled':
+                    cursor = ResponseStreamCursor('resp', 2)
+                    event = dict(type='response.'+status, response=bad, sequence_number=3)
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_terminal([event], cursor=cursor, **opts)
+                    self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
+
+    def test_screenshot_confirmation_uses_the_frozen_call_even_without_old_result(self):
+        check = dict(id='A', code='approve', message='inspect')
+        call = dict(type='computer_call', id='screen', call_id='old', status='completed',
+                    pending_safety_checks=[check, dict(id='B')])
+        request = dict(input=[call, dict(type='item_reference', id='o')])
+        row = dict(type='computer_call_output', id='o', call_id='old', status='completed',
+                   output=dict(type='computer_screenshot', file_id='file1'))
+        for acks in [[], [check], [check, check], [dict(id='B'), dict(check, code='')],
+                     [dict(id='B', message='new'), check]]:
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unconfirmed'):
+                read_response_resource(self.response(dict(row, acknowledged_safety_checks=acks)), request=request)
+        good = self.response(dict(row, acknowledged_safety_checks=[dict(id='B'), dict(id='A', code='approve')]))
+
+        def events():
+            check['code'] = 'changed'
+            yield dict(type='response.completed', response=good, sequence_number=3)
+
+        cursor = ResponseStreamCursor('resp', 2)
+        self.assertIs(read_response_terminal(events(), request=request, cursor=cursor), good)
+        self.assertTrue(cursor.terminal)
+
     def test_local_shell_reserves_both_aliases_but_not_unrelated_item_ids(self):
         old = self.local
         result = dict(type='local_shell_call_output', id='result', call_id=old['call_id'], output='ok')
