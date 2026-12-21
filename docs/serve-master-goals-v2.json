@@ -32732,6 +32732,78 @@
           "1063": "evidence/serve-chatkit-session-cache-20261220/change-validation.json"
         },
         "remaining": "Check capability discovery and project-only reads of old and new grants in both packages across upgrade and rollback. Include cancellation, natural expiry and isolation without disclosing the secret or refreshing the grant. Verify no-store on session creation, cancellation, status and related errors through direct and TLS paths."
+      },
+      {
+        "condition": "Require small Files pages to stay readable when a fixed 32 MiB reservation would fail.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-file-list-memory-20261217/change-validation.json",
+        "remaining": "Allow for the fixed reservation on rev794. Check empty, filtered and bounded pages, rejection under pressure, delivery through TLS, release of reservations and healthy Chat in each package."
+      },
+      {
+        "condition": "Depend on Responses validation locating the failing field in the matching item type.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-item-projection-20261218/change-validation.json",
+        "remaining": "Keep the original input for manual diagnosis on rev794. Check ambiguous message variants, malformed IDs, error paths, valid tool results and readback on both packaged servers."
+      },
+      {
+        "condition": "Rely on receipt and retry headers across the optional gateway templates for protected writes.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_qualified": "evidence/serve-gateway-write-headers-20261218/change-validation.json",
+        "remaining": "On rev794 verify forwarding independently and disable automatic retries. Check both packaged templates, public declarations, forwarded and omitted keys and counters. Keep the native path independent of nginx."
+      },
+      {
+        "condition": "Submit interleaved MCP decisions and function or custom tool results in one Responses continuation.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1089": "evidence/serve-mcp-mixed-resume-20261221/change-validation.json"
+        },
+        "remaining": "On rev794 retain the approval and local execution record and submit separately. Check both packages with stored parent history, approval and denial, item order and replay without duplicate execution across upgrade and rollback."
+      },
+      {
+        "condition": "Use native computer or computer_use_preview actions and screenshot continuation in Responses.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1166": "evidence/serve-native-computer-20261221/change-validation.json"
+        },
+        "remaining": "Keep new actions disabled on rev794. Check ordinary and beta creation, count, action ownership, confirmation errors, compaction, stored event resume and screenshot continuation on both packages. Enable media in the single-sequence profile for screenshots. Preserve matching readers on rollback."
+      },
+      {
+        "condition": "Select public search tools or rely on interpreter caller restrictions for Responses preparation.",
+        "observed_on_revision": 794,
+        "observed_packages": {
+          "primary": "6ae09ff54976425320b7d548e0f9e789d5fa75fd1d7a6a247a00fdb6c4b81c44",
+          "fallback": "126c029f02a181abd8d443ad0fffb69697caa62cb2ee9d817d8fbe8cf572577f"
+        },
+        "package_status": "source_qualified_not_in_registered_pair",
+        "source_cases": {
+          "1175": "evidence/serve-public-search-callers-20261221/change-validation.json"
+        },
+        "remaining": "Use type selection and independently verify caller rights on rev794. Check ordinary and beta creation and counts on both packages, including indexed errors, container defaults and disallowed callers before execution."
       }
     ],
     "delegated_probabilities_20261215": {
@@ -42761,6 +42833,30 @@
         "4365488d29b1aea7ae123adfc633c63ae675b3e8"
       ],
       "scope": "Offline committed client sources and archive only. No task migration or device changes."
+    },
+    "responses_mixed_mcp_continuation": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1089,
+      "scope": "Native projection preserves outstanding calls across MCP proposals and accepts interleaved decisions and local results. Verify stored order, lookup and continuation with explicit business records.",
+      "evidence": "evidence/serve-mcp-mixed-resume-20261221/change-validation.json",
+      "installed": false
+    },
+    "responses_computer_continuation": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1166,
+      "scope": "Native action preparation, screenshot follow-up, ownership checks, compaction and stored JSON and SSE readback. Desktop execution remains with the client.",
+      "evidence": "evidence/serve-native-computer-20261221/change-validation.json",
+      "installed": false
+    },
+    "responses_search_interpreter_selection": {
+      "state": "source_verified_pending_integrated_release",
+      "level": 2,
+      "issue": 1175,
+      "scope": "Native preparation for public search choices and interpreter calling permissions with matching parameter errors on ordinary and beta requests.",
+      "evidence": "evidence/serve-public-search-callers-20261221/change-validation.json",
+      "installed": false
     },
     "responses_history_message_phase": {
       "state": "source_verified_pending_integrated_release",

@@ -136,9 +136,31 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(set(without['receipts']), {self.first})
         self.assertNotIn('receipts', without['source_delta'])
         self.assertNotIn('source_inputs', evidence.impact(without))
+        self.assertNotIn('ungrouped_l2_receipts', evidence.impact(without))
         same = self.discover(tip, base=tip)
         self.assertEqual(same['source_delta']['receipts'], dict(added=[], modified=[], removed=[]))
         self.assertEqual(set(same['receipts']), {self.first})
+        self.assertEqual(evidence.impact(same)['ungrouped_l2_receipts'], [])
+
+    def test_unassigned_l2_is_limited_to_changed_receipts_and_keeps_supplements(self):
+        old = 'docs/evidence/old/change-validation.json'
+        new = 'docs/evidence/new/registration/change-validation.json'
+        local = 'docs/evidence/local/change-validation.json'
+        self.write(old, self.row)
+        self.write(self.other, self.row)
+        base = self.commit()
+        self.write(self.first, dict(self.row, scope='already in a group'))
+        self.write(self.other, dict(self.row, scope='changed supplement'))
+        self.write(new, self.row)
+        self.write(local, dict(self.row, level=1))
+        tip = self.commit()
+        result = self.discover(tip, base=base, extras=[old, self.other])
+        self.assertEqual(evidence.impact(result)['ungrouped_l2_receipts'], sorted([new, self.other]))
+        self.assertEqual(result['groups'][0]['receipts'], [self.first])
+        self.queue['additional'] = new[5:]
+        self.plan()
+        grouped = self.discover(self.commit(), base=base, extras=[old, self.other])
+        self.assertEqual(evidence.impact(grouped)['ungrouped_l2_receipts'], [self.other])
 
     def test_finds_nested_receipts_independently_of_the_working_tree(self):
         nested = 'docs/evidence/new stage [2]/registration/change-validation.json'
@@ -170,6 +192,7 @@ class EvidenceTests(unittest.TestCase):
                          dict(added=[moved], modified=[self.first], removed=[self.other]))
         self.assertEqual(set(result['receipts']), {self.first, moved})
         self.assertEqual(result['groups'][0]['receipts'], [self.first])
+        self.assertEqual(evidence.impact(result)['ungrouped_l2_receipts'], [moved])
         self.assertEqual(result['receipts'][self.first]['commit'], tip)
         with self.assertRaisesRegex(ValueError, 'Missing record'):
             self.discover(tip, base=base, extras=[self.other])

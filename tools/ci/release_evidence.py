@@ -348,6 +348,14 @@ def impact(report):
                   changed_artifact_receipts=sorted(p for p, r in records.items() if r['changed_artifacts']),
                   inputs=inputs, groups=groups)
     if 'receipts' in report.get('source_delta', {}):
+        # Discovery also sees standalone client work and the preceding
+        # registration itself. Show these for triage without adding package
+        # requirements. A supplement alone does not assign a scenario.
+        delta = report['source_delta']['receipts']
+        scoped = {p for group in report['groups'] for p in group['receipts']}
+        changed = set(delta['added']) | set(delta['modified'])
+        result['ungrouped_l2_receipts'] = sorted(
+            p for p in changed - scoped if records[p]['level'] == 2)
         files = report['source_delta']['inputs']
         result['source_inputs'] = dict(
             unchanged_receipt=sorted(n for n, row in files.items() if row['unchanged_at_level']),
@@ -367,7 +375,8 @@ if __name__ == '__main__':
     parser.add_argument('--discover-receipts', action='store_true',
                         help='Include added or changed receipts since --since-commit and list removals')
     parser.add_argument('--impact', action='store_true',
-                        help='List changed inputs by deployment condition and path level for review')
+                        help='List changed inputs by condition and path level, and ungrouped L2 '
+                        'receipts when combined with --discover-receipts')
     args = parser.parse_args()
     if args.discover_receipts and not args.since_commit:
         parser.error('--discover-receipts requires --since-commit')
