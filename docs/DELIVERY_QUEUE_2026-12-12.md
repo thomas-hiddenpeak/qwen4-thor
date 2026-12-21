@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 复核长稳证据盘的持续可用空间 | Q03。核对四处历史程序归档、近期空间消耗与已关闭调试记录。归档仅限已授权范围，校验不符即保留原件，按索引可还原。启动前需重新实测 | 只读核对及维护，约 10 至 20 分钟。无设备依赖 |
+| 核对结构化回答和工具结果交接 | A07、A12、Q01。对照 Python 与 Node 在工具回填后读取 JSON、完整流和续流时交出的结果，核对拒答或中断不得交出可执行结果。复用原始 SDK 和工具回执。回退时保留原始终态与已确认游标 | L1，约 25 至 45 分钟。涉及持久状态或模型的改动另走 L2 |
 | 用户安排长稳前复查 | Q03。[实时检查和原版检查](#当前设备的长稳入口)已通过，启动前仍需实测至少 12 GiB 及连续 GPU 窗口。余量不足保留现场，旧程序按需还原 | 入口 L1，约 1 分钟。用户另排 24 小时实跑 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -338,10 +338,11 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
   set -eu
   root=.q4t-work/disk-cleanup-20261221-closed-test-executables
   index="$root/restore-roots-20261222.txt"
-  printf '%s  %s\n' 8677d9a6e70fbf6dbda503a755aa667a9a4a8a88668ed8c1c86cea516a49b04e "$root/restore-volumes-20261222-02.json" | sha256sum --check --status -
+  checks="$root/restore-checks-20261222-03.sha256"
+  printf '%s  %s\n' 49f57bfe9af1b0ac016e82eed629bfa230154b8af2d0edd90eb8213075edffe9 "$checks" | sha256sum --check --status -
+  sha256sum --check --strict --status "$checks"
   test "$(wc -l < "$index")" -eq 4
   while IFS= read -r arc; do
-    printf '%s  %s\n' a3ae9ca2a1e7cf72edfcaceb41edcda43a78f3aaa226b5db02f42098cdf2e8d9 "$arc/restore.py" | sha256sum --check --status -
     printf '\n[%s]\n' "$arc"
     python3 -IB "$arc/restore.py" list
   done < "$index"
@@ -349,16 +350,17 @@ rev794 的计划和操作脚本已只读核对。长稳由用户安排，实跑 
 ```
 
 12 月 22 日逐件试还原的范围如下。各处的 `RESTORE.txt` 保留独立操作入口。
-四处共 21 卷，659 件。索引旁的 `restore-volumes-20261222-02.json` 保存每卷的归档与清单摘要。
-`restore-volumes-20261222.json` 只覆盖前 20 卷，留作历史核对。
-上面的命令核对新版索引及脚本后列出原路径。还原前需按下文对目标卷执行 `check`。
+四处共 24 卷、689 件，含 396 个测试程序、287 个目标文件与 6 个静态库。
+`restore-volumes-20261222-03.json` 记录各卷，原版和 `-02` 索引分别保留前 20 卷和 21 卷。
+上面的命令先核对两个索引、四个恢复脚本、24 份归档及对应清单、新增三卷的来源记录，共 57 项。
+检验完成后才列出原路径。还原前对目标卷执行下文的 `check`。
 
 | 工作区 | 归档目录末段 | 卷 | 测试程序 | 目标文件 | 静态库 |
 |---|---|---:|---:|---:|---:|
 | 登记 | `disk-cleanup-20261221-closed-test-executables` | 17 | 330 | 0 | 0 |
 | 开发 | `closed-build-1179` | 1 | 2 | 140 | 3 |
 | 开发 | `closed-build-1211` | 1 | 9 | 147 | 3 |
-| 开发 | `finished-serve-test-programs-20261222` | 2 | 25 | 0 | 0 |
+| 开发 | `finished-serve-test-programs-20261222` | 5 | 55 | 0 | 0 |
 
 仅在需要重跑某个实验时操作。把以下两个占位值改成上面同一组的脚本目录和文件绝对路径，
 沿用原账号、Python 3.12 与系统 zstd。`check` 会逐件临时还原目标所在的整卷，
