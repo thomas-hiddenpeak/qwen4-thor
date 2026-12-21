@@ -11,7 +11,7 @@ from tools.serve_protocol.build_contract import compiled_parameters, schema_node
 from tools.serve_protocol.generation_schema import SchemaCapacityError, length_counter_reached
 from tools.serve_responses.stream_client import (
     ResponseStreamProtocolError, _COMPUTER_TOOLS, _application_id, _computer_declaration,
-    _computer_snapshot, _short_text, _tool_name,
+    _computer_snapshot, _mcp_filter, _short_text, _tool_name,
     _WEB_SEARCH_TYPES, _check_schema_value, _receipt_json, _search_defaults, _stored_tool_item,
     _write_item_matches, _write_value_matches,
 )
@@ -107,7 +107,88 @@ def _search_family(kind):
     return "web_search_preview" if kind.startswith("web_search_preview") else "web_search"
 
 
-def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
+def _mcp_declaration(tool, path):
+    label = tool.get("server_label")
+    if not _short_text(label, 256):
+        raise ValidationError("invalid MCP server label", path=path + ["server_label"])
+    targets = [k for k in ("server_url", "connector_id", "tunnel_id") if k in tool]
+    if len(targets) != 1 or not isinstance(tool[targets[0]], str) or not tool[targets[0]]:
+        raise ValidationError("expected one MCP target", path=path)
+    if "defer_loading" in tool and not isinstance(tool["defer_loading"], bool):
+        raise ValidationError("expected boolean", path=path + ["defer_loading"])
+    _check_callers(tool, path)
+    allowed = tool.get("allowed_tools")
+    field = path + ["allowed_tools"]
+    if isinstance(allowed, dict) and any(v is None for v in allowed.values()):
+        raise ValidationError("expected a concrete MCP filter", path=field)
+    try:
+        _mcp_filter(allowed, None, allow_list=True)
+    except ResponseStreamProtocolError as error:
+        raise ValidationError(str(error), path=field) from None
+    return label
+
+
+def _mcp_listing(item, index):
+    # Selection only needs names and hints. Do not serialize SDK receipt
+    # signatures here. strict_json preserves exact numbers as Decimal.
+    tools, error = item.get("tools"), item.get("error")
+    path = ["input", index, "tools"]
+    if (not isinstance(tools, list) or len(tools) > 256
+            or (error is not None and (not isinstance(error, str) or tools))):
+        raise ValidationError("invalid MCP listing", path=path)
+    names = {}
+    for i, tool in enumerate(tools):
+        if not isinstance(tool, dict):
+            raise ValidationError("expected MCP tool", path=path + [i])
+        name, schema = tool.get("name"), tool.get("input_schema")
+        description, hints = tool.get("description"), tool.get("annotations")
+        if (not _short_text(name, 256) or name in names
+                or not isinstance(schema, dict) or schema.get("type") != "object"
+                or (description is not None and not isinstance(description, str))
+                or (hints is not None and not isinstance(hints, dict))):
+            raise ValidationError("invalid MCP tool", path=path + [i])
+        hints = hints or {}
+        for key in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+            if key in hints and not isinstance(hints[key], bool):
+                raise ValidationError("expected boolean", path=path + [i, "annotations", key])
+        names[name] = hints.get("readOnlyHint", False)
+    return names
+
+
+def _mcp_policy(tool):
+    # PrepareMcp may refresh a catalog when its target or SamePolicy changes.
+    return tuple(tool.get(k) for k in ("server_url", "connector_id", "tunnel_id",
+                                       "allowed_tools", "allowed_callers", "require_approval"))
+
+
+def _mcp_bindings(latest, catalog):
+    """Use the latest visible listing only while its declaration still applies."""
+    bindings = {}
+    expanded = sum(tool.get("type") != "mcp" for tool, _ in catalog.values())
+    for tool, path in catalog.values():
+        if tool.get("type") != "mcp":
+            continue
+        label = tool["server_label"]
+        allowed = tool.get("allowed_tools")
+        matches = _mcp_filter(allowed, None, allow_list=True)
+        permitted = allowed.get("tool_names") if isinstance(allowed, dict) else allowed
+        names = set() if permitted == [] else None
+        if label in latest:
+            i, item, previous = latest[label]
+            entries = _mcp_listing(item, i)
+            if (item.get("error") is None and previous is not None
+                    and _mcp_policy(previous) == _mcp_policy(tool)):
+                names = {name for name, hint in entries.items() if matches(name, hint)}
+                # Count indirect tools too. A failed or stale listing has
+                # no locally provable minimum expansion on a new request.
+                expanded += len(names)
+                if expanded > 128:
+                    raise ValidationError("more than 128 expanded tools", path=path)
+        bindings[label] = (matches, names)
+    return bindings
+
+
+def _select(choice, active, indirect, complete, *, mcp, resolved=True, agents=False):
     # The server adds agent actions only after resolving public selectors
     # and only for non-disabled string modes. They can satisfy "required".
     if complete and choice == "required" and not agents and not active.keys() - indirect:
@@ -119,11 +200,33 @@ def _select(choice, active, indirect, complete, *, resolved=True, agents=False):
     if not isinstance(entries, list):
         return
     seen, spellings = set(), set()
+    remote = {}
     for i, ref in enumerate(entries):
         if not isinstance(ref, dict):
             continue
         path = ["tool_choice"] + (["tools", i] if allowed else [])
         kind = ref.get("type")
+        if kind == "mcp":
+            label, name = ref.get("server_label"), ref.get("name")
+            if (ref.keys() - {"type", "server_label", "name"} or not _short_text(label, 256)
+                    or (name is not None and not _short_text(name, 256))):
+                yield ValidationError("invalid MCP selector", path=path)
+                return
+            chosen = remote.setdefault(label, set())
+            if None in chosen or name in chosen or (chosen and name is None):
+                yield ValidationError("overlapping MCP choices", path=path)
+                return
+            chosen.add(name)
+            if not resolved:
+                continue
+            if label not in mcp or (None, ("mcp", label)) in indirect:
+                yield ValidationError("MCP server has no enabled direct tool", path=path)
+                return
+            matches, names = mcp[label]
+            if name is not None and not (matches(name, None) if names is None else name in names):
+                yield ValidationError("MCP name is not available", path=path)
+                return
+            continue
         if kind in _SEARCH_TOOLS:
             family = _search_family(kind)
             target = (None, family)
@@ -203,17 +306,22 @@ def _execution_tool(tool, path):
             raise ValidationError("invalid container ID", path=path + ["container"])
     if tool.keys() - fields:
         raise ValidationError("unexpected execution tool field", path=path)
-    callers = tool.get("allowed_callers")
-    if callers is not None and (
-            not isinstance(callers, list) or not 1 <= len(callers) <= 2 or
-            any(c not in ("direct", "programmatic") for c in callers) or
-            len(set(callers)) != len(callers)):
-        raise ValidationError("invalid execution tool callers", path=path + ["allowed_callers"])
+    _check_callers(tool, path)
     env = tool.get("environment")
     if isinstance(env, dict) and env.get("type") == "local" and "skills" in env:
         skills = env["skills"]
         if not isinstance(skills, list) or len(skills) > 200:
             raise ValidationError("expected up to 200 local skills", path=path + ["environment", "skills"])
+
+
+def _check_callers(tool, path):
+    callers = tool.get("allowed_callers")
+    if callers is not None and (
+            not isinstance(callers, list) or not 1 <= len(callers) <= 2 or
+            any(c not in ("direct", "programmatic") for c in callers) or
+            len(set(callers)) != len(callers)):
+        message = "invalid MCP callers" if tool.get("type") == "mcp" else "invalid execution tool callers"
+        raise ValidationError(message, path=path + ["allowed_callers"])
 
 
 def _catalog(tools, prefix, *, initial, discovery):
@@ -240,6 +348,15 @@ def _catalog(tools, prefix, *, initial, discovery):
             if not isinstance(tool, dict):
                 return {}, False
             kind, name = tool.get("type"), tool.get("name")
+            if kind == "mcp":
+                label = _mcp_declaration(tool, path)
+                key = (None, ("mcp", label))
+                if space or key in declared:
+                    raise ValidationError("nested or duplicate MCP server", path=path)
+                declared.add(key)
+                if not initial or not tool.get("defer_loading"):
+                    visible[key] = (tool, path)
+                continue
             if kind in _EXECUTION_TOOLS:
                 if outer.get("type") == "namespace" or (None, kind) in visible:
                     raise ValidationError("nested or duplicate execution tool", path=path)
@@ -840,13 +957,24 @@ def _pair_outputs(validator, items, bindings):
                                   path=["input", i, "arguments"])
 
 
-def _history(items, catalog, resolved, bindings, discovery):
+def _history(items, catalog, resolved, bindings, discovery, listings):
     """Apply completed searches and developer declarations in input order."""
     seen, pending = set(), set()
     servers = activations = 0
     complete = True
     for i, item in enumerate(items):
         kind = item.get("type")
+        if resolved and kind == "mcp_list_tools":
+            label = item.get("server_label")
+            if isinstance(label, str):
+                # ResponsesMcpState keeps the original policy of an mcpl_
+                # record private. The caller may have changed even the
+                # initial declaration since the listing was issued.
+                identifier = item.get("id")
+                private = isinstance(identifier, str) and identifier.startswith("mcpl_")
+                slot = None if private else catalog.get((None, ("mcp", label)))
+                listings[label] = (i, item, slot[0] if slot else None)
+            continue
         if resolved and kind == "function_call" and item.get("id") is None:
             # A later declaration can replace this slot while an async call
             # is still pending. Pin its schema before updating the catalog.
@@ -939,18 +1067,19 @@ def response_tools(validator, enabled, request, schema):
     discovery = check if _discovery(tools, history) else None
     try:
         catalog, complete = _catalog(tools, ["tools"], initial=True, discovery=discovery)
-        bindings = {}
-        complete &= _history(history, catalog, resolved, bindings, discovery)
+        bindings, listings = {}, {}
+        complete &= _history(history, catalog, resolved, bindings, discovery, listings)
         _computer_history(history, resolved=resolved)
         if resolved:
             _pair_outputs(validator, history, bindings)
+            mcp = _mcp_bindings(listings, catalog)
     except ValidationError as error:
         yield error
         return
     choice = request.get("tool_choice")
     if not resolved:
         # Hidden history may change the catalog, never the selector syntax.
-        yield from _select(choice, {}, set(), False, resolved=False)
+        yield from _select(choice, {}, set(), False, mcp={}, resolved=False)
         return
     text = request.get("text")
     fmt = text.get("format") if isinstance(text, dict) else None
@@ -962,6 +1091,12 @@ def response_tools(validator, enabled, request, schema):
         space, name = key
         active[key] = tool["type"]
         if space is None:
+            if tool["type"] == "mcp":
+                _, names = mcp[tool["server_label"]]
+                callers = tool.get("allowed_callers")
+                if (callers is not None and "direct" not in callers) or (names is not None and not names):
+                    indirect.add(key)
+                continue
             if name not in _TYPED_SELECTORS or name == "programmatic_tool_calling":
                 constrained = True  # Search and program adapters are strict.
             elif isinstance(tool.get("allowed_callers"), list) and "direct" not in tool["allowed_callers"]:
@@ -989,7 +1124,7 @@ def response_tools(validator, enabled, request, schema):
     # function from the planner's argument checks.
     config = request.get("multi_agent")
     agents = isinstance(config, dict) and config.get("enabled") is True
-    yield from _select(choice, active, indirect, complete, agents=agents)
+    yield from _select(choice, active, indirect, complete, agents=agents, mcp=mcp)
     if not constrained or choice == "none":
         return
     if unsafe_names:
