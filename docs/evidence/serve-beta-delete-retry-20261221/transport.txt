@@ -1,0 +1,10 @@
+reproduced synchronous stream mismatch on Python 2.33.0 async
+python-2.33.0 sync before 409 stored_write_outcome_unknown
+python-2.33.0 async before 409 stored_write_outcome_unknown
+python-2.8.1 sync before 409 stored_write_outcome_unknown
+python-2.8.1 async before 409 stored_write_outcome_unknown
+python-3.42.1 sync before 409 stored_write_outcome_unknown
+python-3.42.1 async before 409 stored_write_outcome_unknown
+python-3.55.1 sync before 409 stored_write_outcome_unknown
+python-3.55.1 async before 409 stored_write_outcome_unknown
+python-3.55.1 sync after 409 stored_write_outcome_unknown

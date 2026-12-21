@@ -13,16 +13,16 @@ from tools.serve_audit.creation_recovery_matrix import EVIDENCE, bound_record
 class SingleAttemptGuideTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = guide.build()
+        cls.rows = guide.build(table=guide.sdk.recovery.CURRENT_TABLE)
         with (EVIDENCE / guide.sdk.recovery.CURRENT_TABLE / 'sdk.csv').open(newline='') as src:
             cls.index = list(csv.DictReader(src))
         inputs = guide.sdk.inputs()
         cls.versions = inputs['versions']
         cls.issued = inputs['reference']['publication']
 
-    def test_only_single_sends_in_all_six_sdks(self):
+    def test_keep_single_send_advice_even_after_a_proven_retry_rejection(self):
         self.assertEqual(len(self.versions), 6)
-        self.assertEqual(sum(int(r['observations']) for r in self.rows), 560)
+        self.assertEqual(sum(int(r['observations']) for r in self.rows), 572)
         native = [r for r in self.rows if 'native_tls_fixture' in r['sources'].split()]
         self.assertEqual(len(native), 12)
         for row in native:
@@ -34,9 +34,14 @@ class SingleAttemptGuideTests(unittest.TestCase):
             rows = guide.select(self.rows, sdk=version)
             self.assertEqual(Counter(r['next_step'] for r in rows), dict(
                 read_status=4, read_visibility=1, read_activity=1, unconfirmed=3, no_result_receipt=11))
-            self.assertTrue(all(r['single_attempt_only'] == 'yes' and r['automatic_retry'] == 'no'
-                                for r in rows))
+            self.assertTrue(all(r['automatic_retry'] == 'no' for r in rows))
             for row in rows:
+                if row['target'] == guide.DELETE:
+                    self.assertEqual((row['single_attempt_only'], row['sources'], row['next_step'],
+                                      row['original_result_receipt']),
+                                     ('', 'offline_variant thor_tls', 'read_visibility', 'no'))
+                else:
+                    self.assertEqual(row['single_attempt_only'], 'yes')
                 self.assertEqual(bool(row['get_target']), row['next_step'].startswith('read_'))
 
     def test_beta_is_never_substituted(self):
@@ -183,7 +188,12 @@ class SingleAttemptGuideTests(unittest.TestCase):
                          and row['target']=='/v1/responses/{response_id}' and row['sdk']==version]
             marked, = guide.select(self.rows, method='DELETE', sdk=version)
             self.assertEqual(ordinary['outcomes'], '409/stored_write_outcome_unknown')
-            self.assertEqual((marked['outcomes'],marked['get_target']), ('disconnect',guide.DELETE))
+            self.assertEqual((marked['outcomes'], marked['get_target']),
+                             ('409/stored_write_outcome_unknown disconnect', guide.DELETE))
+            self.assertEqual(set(ordinary['evidence'].split()),
+                             {guide.sdk.recovery.SESSION_WRITES, guide.sdk.recovery.SESSION_RESOURCES})
+            self.assertEqual(set(marked['evidence'].split()),
+                             {guide.sdk.recovery.BETA_RECOVERY, guide.sdk.recovery.beta_delete.TABLE})
             method = 'delete_response_once' if version.startswith('python-') else 'deleteResponseOnce'
             self.assertIn(method, marked['direct_first_send'])
             self.assertEqual(marked['original_result_receipt'], 'no')
@@ -246,6 +256,9 @@ class SingleAttemptGuideTests(unittest.TestCase):
         write = next(r for r in self.index if r['method'] == 'DELETE' and r['target'] == guide.DELETE)
         read = next(r for r in self.index if r['method'] == 'GET' and r['target'] == guide.DELETE)
         for altered in (self.index + [write], self.index + [dict(write, target='/v1/new')],
+                        [dict(r, single_attempt_only='yes') if r == write else r for r in self.index],
+                        [dict(r, outcomes='200/deleted') if r == write else r for r in self.index],
+                        [dict(r, evidence='unknown') if r == write else r for r in self.index],
                         [r for r in self.index if r != write], [r for r in self.index if r != read],
                         [dict(r, historical_http_status_counts='404=1') if r == read else r
                          for r in self.index]):

@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from tools.serve_audit import beta_delete_rows as beta_delete
 from tools.serve_audit import file_receipt_matrix as previous
 from tools.serve_audit import response_recovery_rows as responses
 from tools.serve_audit.creation_recovery_matrix import (
@@ -1501,7 +1502,7 @@ UPLOAD_SESSION = 'serve-upload-session-client-20261221'
 FILE_CONTENT = 'serve-file-content-20261221'
 TOOL_REPLAY = 'serve-stored-tool-order-20261221'
 ITEM_READS = 'serve-conversation-item-read-20261221'
-CURRENT_TABLE = ITEM_READS
+CURRENT_TABLE = beta_delete.TABLE
 
 
 def _conversation_origin(evidence):
@@ -1907,6 +1908,17 @@ def with_conversation_items(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+def with_beta_delete(evidence=EVIDENCE):
+    prefix = with_conversation_items(evidence)
+    require(prefix.encode() == (evidence/ITEM_READS/'matrix.csv').read_bytes(),
+            'Published conversation item matrix changed')
+    business = bound_record(evidence, beta_delete.TABLE, 'observation.json.gz')['business']
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(beta_delete.rows(sdk_index(evidence), business))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1936,7 +1948,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_conversation_items()
+    table = with_beta_delete()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:
