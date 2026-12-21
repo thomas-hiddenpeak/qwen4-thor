@@ -1,0 +1,49 @@
+{
+  "sha256": {
+    "chat.json": "182315993e6050e6bcdf180f0ce1eb3aba4c3531e12884f488c4f9d26e622df4",
+    "chat.wire": "81578da125836e6283f8065d35c12a8852a3372a28006808947d7a551552954d",
+    "config.json": "a73948f2cba1e6b22e6d5b127217c689f944a0fc5194cbb27d2798e216267086",
+    "response-included.json": "bff5a84f227c402381c068637cacebe72c90de9e64a6016158aa8140463133f5",
+    "response-included.wire": "1807e231943563774280d3ffb40e2bc0f5c211756c091c7a42045d0cb5e64138",
+    "response.json": "890e6b43348acd2b5c40dbfea8e0dfc179ec81c451fe893ef84957a47379591c",
+    "response.wire": "360923463a1605f436610c4baceb2c463718b750e79b18676e04f5a240b75035"
+  },
+  "test_result": [
+    "[PASS] responses_web_binding_aliases_collision_and_tool_choice",
+    "[PASS] responses_web_include_projects_json_sse_and_stored_replay",
+    "[PASS] responses_web_policy_cli_is_optional_and_validated_transactionally",
+    "[PASS] chat_web_stored_annotations_do_not_persist_private_prompt_rewrite",
+    "4 tests, 4 passed, 0 failed, 0 skipped"
+  ],
+  "link": {
+    "manifest": "35304672b9b2e4f4072abf9e146e63380db7dffa9b6e5f12b9508450dd062e48",
+    "engine": "c89fb14dfd8fd42dae39f56425fe82465eaa7b6fce5d53cec224931c8b8be4b1",
+    "linked": {
+      "libq4t_server.a": "54e9f9cafe62651c74041992ff45a6ed3bf5b5c43f955652a1e6529b41820df3",
+      "_deps/q4t_xgrammar-build/libxgrammar.a": "ba7cde51a1b8d7168be0d24f792a13176fe2f191a3228abfa75b5b86ddf048ff",
+      "q4t-regex/libq4t_regex.a": "0851bc8fbcbb91a5783e53ae61d0e5330be65866a07219c1c0012e97e71ad059",
+      "libq4t_program_javascript.a": "80ddc7abe0cdf821b542aedddb1b012c9d2335b50f39f3b20e5f9d2213a24d1a",
+      "libq4t_text.a": "bc79dc6598fbb261fe11d4251266b335ae9f629b17095507d5755778524eb337",
+      "libq4t_guardian_process.a": "6fe876e87ec90e36d75d3e5ecd1940b61cea26e8d76d40961d743d0b1981bd8b",
+      "libq4t_startup_plan.a": "8be64bee17b6b8f936279235eb90bcbc5b057c3b09e53925df6367374d632d66",
+      "libq4t_model.a": "96e59253e75919a2dcb1a0fc25406818a8a119a09c54db86b842541aa10af6fd",
+      "libq4t_quant.a": "c656760daaab91f388bad8e87decff902348f111f4f4b02e1463cc783c68fd09",
+      "libq4t_io.a": "677cac4b420b59dcdf5504023d99ee3a982a94599697317e78c29e59c117b0d7",
+      "libq4t_trace.a": "efbbe4ae51bac5f181044a2ba8f6781186af431ea771b15a9e54d3685df648cc",
+      "libq4t_ple.a": "505b9788a072e8ca23ca15d47358fe1ee18cb323d04915660d5c90e044884fd5",
+      "/usr/lib/aarch64-linux-gnu/librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+      "libq4t_runtime.a": "2baeb1ef8d692ae8a3584854854025787b2aa2515cef2f7239c532761728d348"
+    },
+    "inputs": {
+      "entry.cpp": "da0a4bf853bb928416a283cc0518a30d51111ad33d87f4c656d6c9c861177f24",
+      "src/server/object_store.cpp": "ca2553c80093f76b66df75ee50f0bac5a526ee05c82bf5cffcf639895e85a245",
+      "src/server/object_worker.cpp": "de688da801ba27a7f4ab2b2e1efb576f0aca6f13b9ba978639d943cae4c06b98",
+      "src/server/native_crypto.cpp": "9da39bb1de51c80b9a028e4e748a77266a5d145a24173ab5d0fdc192bccde92a",
+      "src/server/file_webp.cpp": "5a0b365a1921a92106a4daf33e1f3fa6b99b9b1250bd4e9143e36abf9a23f75e",
+      "src/server/file_document_worker.cpp": "b0890336ecef0569e0e1598cdcce4a9d0ebe1b8f7acbdd214404138391703619",
+      "src/server/file_video.cpp": "7e9e291f8a0d7ddc7d77c1710b8bf7959b1fc2a24b781103669851eac8447a45",
+      "tests/server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054"
+    },
+    "binary": "1f8f903d4f4f4311bdcef11bd4b7571de4b8c4a0a29e91cda6e103cfa97d7bab"
+  }
+}

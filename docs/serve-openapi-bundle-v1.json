@@ -48667,11 +48667,82 @@
               },
               {
                 "properties": {
+                  "tools": {
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                    }
+                  },
+                  "input": {
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
                   "tool_choice": {
                     "properties": {
                       "tools": {
                         "minItems": 1,
-                        "maxItems": 128
+                        "maxItems": 128,
+                        "items": {
+                          "type": "object",
+                          "allOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/843"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "web_search",
+                                        "web_search_2025_08_26"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                                }
+                              ]
+                            }
+                          ],
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "allowed_tools"
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   },
@@ -56105,6 +56176,21 @@
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
                   },
                   {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "web_search",
+                          "web_search_2025_08_26"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
                   }
                 ]
@@ -56150,11 +56236,82 @@
               },
               {
                 "properties": {
+                  "tools": {
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                    }
+                  },
+                  "input": {
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
                   "tool_choice": {
                     "properties": {
                       "tools": {
                         "minItems": 1,
-                        "maxItems": 128
+                        "maxItems": 128,
+                        "items": {
+                          "type": "object",
+                          "allOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "web_search",
+                                        "web_search_2025_08_26"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                                }
+                              ]
+                            }
+                          ],
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "allowed_tools"
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   },
@@ -117034,6 +117191,43 @@
             ],
             "additionalProperties": false
           },
+          "response_file_search_limits": {
+            "if": {
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "const": "file_search"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "vector_store_ids": {
+                  "maxItems": 16,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^vs_[a-zA-Z0-9_-]{0,125}(?![\\s\\S])"
+                  }
+                },
+                "ranking_options": {
+                  "properties": {
+                    "score_threshold": {
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "max_num_results": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              }
+            }
+          },
           "agent_0": {
             "type": "object",
             "properties": {
@@ -118455,11 +118649,82 @@
               },
               {
                 "properties": {
+                  "tools": {
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                    }
+                  },
+                  "input": {
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
                   "tool_choice": {
                     "properties": {
                       "tools": {
                         "minItems": 1,
-                        "maxItems": 128
+                        "maxItems": 128,
+                        "items": {
+                          "type": "object",
+                          "allOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/843"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "web_search",
+                                        "web_search_2025_08_26"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                                }
+                              ]
+                            }
+                          ],
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "allowed_tools"
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   },
@@ -118723,6 +118988,21 @@
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
                   },
                   {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "web_search",
+                          "web_search_2025_08_26"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
                     "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
                   }
                 ]
@@ -118768,11 +119048,82 @@
               },
               {
                 "properties": {
+                  "tools": {
+                    "items": {
+                      "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                    }
+                  },
+                  "input": {
+                    "items": {
+                      "if": {
+                        "required": [
+                          "type"
+                        ],
+                        "properties": {
+                          "type": {
+                            "enum": [
+                              "additional_tools",
+                              "tool_search_output"
+                            ]
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "tools": {
+                            "items": {
+                              "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_file_search_limits"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
                   "tool_choice": {
                     "properties": {
                       "tools": {
                         "minItems": 1,
-                        "maxItems": 128
+                        "maxItems": 128,
+                        "items": {
+                          "type": "object",
+                          "allOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/1164"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "enum": [
+                                        "web_search",
+                                        "web_search_2025_08_26"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "$ref": "#/components/schemas/serve-application-v1.schema.json/$defs/response_local_shell_choice"
+                                }
+                              ]
+                            }
+                          ],
+                          "not": {
+                            "required": [
+                              "type"
+                            ],
+                            "properties": {
+                              "type": {
+                                "const": "allowed_tools"
+                              }
+                            }
+                          }
+                        }
                       }
                     }
                   },

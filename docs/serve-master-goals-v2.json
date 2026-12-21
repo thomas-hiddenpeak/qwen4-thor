@@ -38434,6 +38434,24 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "search_choice_preflight": {
+          "level": 1,
+          "issue": 1172,
+          "source_base": "30a3d79c589a0856aaa3080391f951b8685416d3",
+          "evidence": "evidence/serve-search-tool-choice-20261221/README.md",
+          "receipt": "evidence/serve-search-tool-choice-20261221/change-validation.json",
+          "inputs": 144,
+          "native_preparation_modes": 4,
+          "preflight_surfaces": 10,
+          "create_false_acceptances_fixed": 76,
+          "count_false_acceptances_fixed": 64,
+          "count_false_rejections_fixed": 12,
+          "selector_spelling_cases": 12,
+          "file_search_limit_cases": 32,
+          "history_boundary_cases": 22,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "shell_patch_preflight": {
           "level": 1,
           "issue": 1170,

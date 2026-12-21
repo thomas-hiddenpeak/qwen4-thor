@@ -388,14 +388,31 @@ def generation_inputs(definitions, create, count):
     # Extend the two live inputs only, leaving the pinned output graph intact.
     definitions['response_local_shell_choice'] = obj(
         dict(type=dict(const='local_shell')), ('type',))
+    # Prompt version readers and compact share the history item types.
+    # Only create and count plan a live file search from these declarations.
+    stores = dict(maxItems=16, uniqueItems=True, items=dict(
+        type='string', pattern=r'^vs_[a-zA-Z0-9_-]{0,125}(?![\s\S])'))
+    ranking = dict(properties=dict(score_threshold=dict(minimum=0, maximum=1)))
+    definitions['response_file_search_limits'] = when(
+        present('type', dict(const='file_search')),
+        dict(properties=dict(vector_store_ids=stores, ranking_options=ranking,
+                             max_num_results=dict(type='integer', minimum=1, maximum=50))))
+    declarations = dict(items=ref('response_file_search_limits'))
+    updates = when(present('type', dict(enum=['additional_tools', 'tool_search_output'])),
+                   dict(properties=dict(tools=declarations)))
     for body in (create, count):
         fields = body['properties']
         choice = fields['tool_choice']
         branches = choice['anyOf'] if set(choice) == {'anyOf'} else [choice]
         fields['tool_choice'] = dict(anyOf=[*branches, ref('response_local_shell_choice')])
+        # The pinned graph describes list entries as arbitrary objects.
+        # A member selects one tool, using this route's direct spellings.
+        member = dict(type='object', allOf=[fields['tool_choice']],
+                      **{'not': present('type', dict(const='allowed_tools'))})
         body['x-q4t-response-tools'] = True
         body['allOf'].append(dict(properties=dict(
-            tool_choice=dict(properties=dict(tools=dict(minItems=1, maxItems=128))),
+            tools=declarations, input=dict(items=updates),
+            tool_choice=dict(properties=dict(tools=dict(minItems=1, maxItems=128, items=member))),
             text=dict(properties=dict(format=ref('response_generation_format'))))))
 
 

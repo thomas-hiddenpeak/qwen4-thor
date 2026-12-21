@@ -1708,6 +1708,25 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 两者都从 `tools.serve_protocol.check_contract` 导入。用原始请求校验，保留字段的省略与空值。
 两种模式都检查内联声明和已知历史。多代理请求另外选择 `responses_multi_agent=v1`。
 
+[选择搜索工具](evidence/serve-search-tool-choice-20261221/README.md)时，创建与计数可使用同样的 `tools` 和 `tool_choice`。选择 `web_search` 匹配普通版及 `web_search_2025_08_26`。选择 `web_search_preview` 匹配预览版及 `web_search_preview_2025_03_11`。普通和预览不能互代。`file_search` 只匹配文件搜索。声明多个来源时，每类只选一次，选择会展开到这一类的所有声明。不要把内部生成的名字当作公开函数。
+
+下面的片段可把搜索限制在普通网页工具。用固定 SDK 时可用这一列表形式。显式按类型选择也适用于 q4t 原始请求。
+
+```json
+{
+  "tools": [{"type": "web_search_2025_08_26"}],
+  "tool_choice": {
+    "type": "allowed_tools",
+    "mode": "required",
+    "tools": [{"type": "web_search"}]
+  }
+}
+```
+
+允许列表中的每一项都要写成单个工具选择，不能嵌套列表或附带声明字段。每个 `file_search` 声明可引用 0 到 16 个不同的 `vs_` ID，每个 ID 最多 128 个字符，只含英文字母、数字、下划线和短横线。可选的 `max_num_results` 为 1 到 50 的整数，`ranking_options.score_threshold` 范围为 0 到 1，包含两端。
+
+只有已完成的工具发现结果能补入目录。预检不确认实际可访问的搜索源和向量库。
+
 [直接选择 Shell 或补丁](evidence/serve-public-tool-choice-20261221/README.md)时，`tool_choice` 的类型要与可直接调用的声明一致。同名函数不能代替内置工具。`shell` 选本地环境时填 `environment.type="local"`，与独立的 `local_shell` 类型分开。仅允许 `programmatic` 的 `shell` 或 `apply_patch` 不能直接选择，也不能放入直接选择的允许列表。
 
 固定 SDK 使用下面的请求片段强制选择 `local_shell`。q4t 也接受仅含 `type` 的直接选择，回包统一表示为下方的单项允许列表。

@@ -614,6 +614,7 @@ class ImpactTests(unittest.TestCase):
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_agent_history_contract.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_contract.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_contract.py')))
+        self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_web_contract.py')))
         self.assertFalse(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_acceptance.py')))
         for module in ('chat_moderation', 'chat_output_contract', 'chat_annotations'):
             path = Path('tools/serve_protocol/test_' + module + '.py')
