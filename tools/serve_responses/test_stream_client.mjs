@@ -2646,6 +2646,25 @@ test('patch results in resolved history preserve optional output', () => {
   }
 });
 
+test('actions cannot take a visible item ID or drop their program caller', () => {
+  const {patch:direct,response} = actions();
+  const patch = {...direct,caller:{type:'program',caller_id:'p'}};
+  const call = {id:'f',type:'function_call',name:'lookup',call_id:'new',arguments:'{}'};
+  const row = {type:'apply_patch_call_output',id:'out',call_id:'pa',status:'failed'};
+  const bound = {...row,caller:patch.caller};
+  const message = {type:'message',role:'user',id:'msg',content:'help'};
+  const ref = {type:'item_reference',id:'out'};
+  for (const [input,item] of [[[patch],row],[[patch,bound],{...row,caller:null}],
+    [[patch],{...bound,id:'a'}],[[patch,message],{...bound,id:'msg'}],[[direct,ref,message],{...row,id:'msg'}]]) {
+    const resource = response(call,item);
+    const opts = {request:{input,tools:[{type:'function',name:'lookup'}]},responseId:'resp'};
+    assert.throws(() => responseClientCalls(resource,opts),/historical tool result/);
+    assert.throws(() => responseToolOutputs(resource,new Map([['new','42']]),opts),/historical tool result/);
+  }
+  const resource = response(bound);
+  assert.equal(readResponseResource(resource,{request:{input:[patch,ref]}}),resource);
+});
+
 test('local results must resolve both visible aliases', () => {
   const {local,response} = actions();
   const second = {...local,id:'c',call_id:'lc'};
@@ -2672,6 +2691,11 @@ test('computer results follow the retrieval projection', () => {
   const visible = {...receipt,status:'completed'};
   const hidden = {...visible,output:{type:'computer_screenshot'}};
   const request = {input:[call,receipt],include:[selector]};
+  const restored = response(visible);
+  assert.throws(() => readResponseResource(restored,{request:{...request,input:[call,hidden]}}),/historical tool result/);
+  const ref = {type:'item_reference',id:'o'};
+  assert.equal(readResponseResource(restored,{request:{...request,input:[call,ref]},
+    toolHistory:{referenced_items:[hidden]}}),restored);
   for (const [row,retrievalInclude,ok] of [[visible,undefined,true],[hidden,[],true],[visible,[],false],
     [hidden,[selector],false],[{...visible,status:'failed'},undefined,false],
     [{...visible,output:{...shot,image_url:'other'}},undefined,false],

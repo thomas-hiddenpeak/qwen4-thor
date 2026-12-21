@@ -3659,6 +3659,25 @@ class ClientActionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
                         read_response_resource(resource, **options)
 
+    def test_action_cannot_take_a_visible_item_id_or_drop_its_program_caller(self):
+        call = dict(id='f', type='function_call', name='lookup', call_id='new', arguments='{}')
+        patch = dict(self.patch, caller=dict(type='program', caller_id='p'))
+        row = dict(type='apply_patch_call_output', id='out', call_id='pa', status='failed')
+        bound = dict(row, caller=patch['caller'])
+        message = dict(type='message', role='user', id='msg', content='help')
+        ref = dict(type='item_reference', id='out')
+        for prior, item in [([patch], row), ([patch, bound], dict(row, caller=None)),
+                            ([patch], dict(bound, id='a')), ([patch, message], dict(bound, id='msg')),
+                            ([self.patch, ref, message], dict(row, id='msg'))]:
+            resource = self.response(call, item)
+            opts = dict(request=dict(input=prior, tools=[dict(type='function', name='lookup')]), response_id='resp')
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_client_calls(resource, **opts)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+                response_tool_outputs(resource, {'new': '42'}, **opts)
+        resource = self.response(bound)
+        self.assertIs(read_response_resource(resource, request=dict(input=[patch, ref])), resource)
+
     def test_local_result_must_resolve_both_visible_aliases(self):
         second = dict(self.local, id='c', call_id='lc')
         legacy = dict(type='local_shell_call_output', id='b', output='ok')
@@ -3683,6 +3702,12 @@ class ClientActionTests(unittest.TestCase):
         visible = dict(receipt, status='completed')
         hidden = dict(visible, output=dict(type='computer_screenshot'))
         request = dict(input=[call, receipt], include=[selector])
+        restored = self.response(visible)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'historical tool result'):
+            read_response_resource(restored, request=dict(request, input=[call, hidden]))
+        ref = dict(type='item_reference', id='o')
+        self.assertIs(read_response_resource(restored, request=dict(request, input=[call, ref]),
+                                             tool_history=dict(referenced_items=[hidden])), restored)
         for row, include, ok in [(visible, None, True), (hidden, [], True), (visible, [], False),
                                  (hidden, [selector], False), (dict(visible, status='failed'), None, False),
                                  (dict(visible, output=dict(shot, image_url='other')), None, False),

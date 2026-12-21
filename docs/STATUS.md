@@ -50,7 +50,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [分页源码助手](SDK_METHOD_COMPATIBILITY.md#历史分页的字段选择)核对八项选择和工具媒体。[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)保留函数结果的合法空值。直接追加到会话时，引用也要符合追加条件。[独立包 `2a390cd367f5`](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)组装追加时须传原会话 ID。[单项查回](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原 ID、Shell 调用和 MCP 审批标识。[整页校验](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)按入口核对每条顶层字段。[分段读取](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)核对可见概率及其数值范围、Unicode 引用与工具结果。
 * [独立包 `ec14a54ee34e`](SDK_METHOD_COMPATIBILITY.md#工具结果的历史归属)在交出工具、结构化回答或组装续答前按可见历史核对结果归属、正文和状态，含精简结果和已知异类调用。回退至 `2a390cd367f5` 需自行核对。
 * [独立包 `aa9cc9240fbd`](SDK_METHOD_COMPATIBILITY.md#核对附加的审批决定)核对成功终态中附加的 MCP 决定、理由与执行回执。跨轮复用同一决定时分别核对条目。回退至 `ec14a54ee34e` 时按保留原件核对。
-* [独立包 `b43c81e48a55`](SDK_METHOD_COMPATIBILITY.md#客户端动作的结果)比对补丁、本地 Shell、计算机操作的结果和原调用。回退至 `aa9cc9240fbd` 时由应用核对。下一步对照服务入口和客户端的计算机操作合同。
+* [独立包 `65c3a4d0e121`](SDK_METHOD_COMPATIBILITY.md#客户端动作的结果)比对补丁、本地 Shell、计算机操作的结果和原调用。回退至 `aa9cc9240fbd` 时由应用核对。下一步对照服务入口和客户端的计算机操作合同。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。

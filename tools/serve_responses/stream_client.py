@@ -4238,6 +4238,8 @@ def _historical_result(item, rid):
         # Native patch outcomes distinguish absent, null and empty text.
         supplied = _receipt_field(item, 'output')
         output = [] if supplied is ... else [supplied]
+        if caller is None:
+            caller = dict(type='direct')
     elif kind == 'local_shell_call_output':
         status = _receipt_field(item, 'status')
         fields['status'] = _tool_digest([] if status is ... else [status], rid)
@@ -4348,7 +4350,7 @@ class _Catalog:
         self.max_calls = min(64, limit) if limit is not None else 64
         self.known_results = {}
         if isinstance(inputs, (list, tuple)):
-            self._history(inputs, response_id)
+            self._history(inputs, response_id, request.get('input'))
         # A matched inherited snapshot can close the client directory without
         # proving the server's private program, shell or MCP state.
         self.client_catalog_complete = self.closed or (
@@ -4398,7 +4400,7 @@ class _Catalog:
                     if kind == 'local_shell_call_output':
                         actual['call_id'] = key
                 if (prior is None or any(actual[k] != prior[k] for k in actual.keys() & prior.keys())
-                        or (selected and 'image_url' in prior and 'image_url' not in actual)):
+                        or (selected and prior.get('image_url') is not None and 'image_url' not in actual)):
                     raise ResponseStreamProtocolError('Changed historical tool result', rid)
                 # An ID-only projection still identifies the original
                 # result. Use its target only to check consistency, never
@@ -4417,6 +4419,8 @@ class _Catalog:
             if source is not None:
                 family, name, namespace, owner, parent = source
                 caller = _field(item, 'caller')
+                if kind == 'apply_patch_call_output' and caller is None and owner != 'direct':
+                    raise ResponseStreamProtocolError('Missing historical tool result caller', rid)
                 if (kind == family and _field(item, 'name') in (None, name)
                         and _field(item, 'namespace') in (None, namespace)
                         and (caller is None or (_field(caller, 'type'), _field(caller, 'caller_id'))
@@ -4618,14 +4622,20 @@ class _Catalog:
         self.result_slots.update(keys)
         self.loaded_mcp.update(r[1] for r in rows if r[0] == 'mcp')
 
-    def _history(self, items, rid):
+    def _history(self, items, rid, submitted):
         clients, seen, returned = set(), set(), set()
+        direct = {id(t) for t in submitted} if isinstance(submitted, (tuple, list)) else set()
+        reserved = []
         servers = 0
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item)
             if kind in _HISTORY_RESULTS and not _managed_prefix(item):
                 result = _historical_result(item, rid)
+                if kind == 'computer_call_output' and id(item) in direct:
+                    # A submitted file-only screenshot cannot gain a URL.
+                    # A retrieved prefix may already have hidden one.
+                    result.setdefault('image_url', None)
                 if kind == 'local_shell_call_output' and 'call_id' not in result:
                     identifier = result.get('id')
                     target = self.local_targets.get(identifier) if isinstance(identifier, str) else None
@@ -4633,6 +4643,12 @@ class _Catalog:
                         result.update(call_id=target, legacy=True)
                 for selector in _result_keys(item, result.get('call_id')):
                     self.known_results[selector] = None if selector in self.known_results else result
+            elif not _item_reference(item):
+                identifier = _field(item, 'id')
+                if identifier is None and kind == 'compaction':
+                    identifier = _compaction_id(item)
+                if isinstance(identifier, str):
+                    reserved.append((identifier, kind))
             if kind == 'mcp_list_tools':
                 label = _field(item, 'server_label')
                 if not _short_text(label, 256):
@@ -4695,6 +4711,13 @@ class _Catalog:
             schemas = {}
             self._activate(_tool_rows(tools, rid, schemas=schemas), schemas)
             self._options(tools, rid, merge=True)
+        # A result cannot also identify a message, proposal or call. A
+        # legacy local result can name its own call by the original alias.
+        for identifier, kind in reserved:
+            selector = ('id', identifier)
+            prior = self.known_results.get(selector)
+            if not (kind == 'local_shell_call' and prior and prior.get('legacy')):
+                self.known_results[selector] = None
         if self.closed and (clients or servers):
             raise ResponseStreamProtocolError('Missing search history result', rid)
 

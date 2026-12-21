@@ -3,7 +3,7 @@
   "scope": "Bind Responses patch, local shell and computer receipts to known request history and previous values before dispatch, typed answers and result submission. Compare six SDKs offline. No model, device or persistent state change.",
   "inputs": {
     "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
-    "docs/SDK_METHOD_COMPATIBILITY.md": "30424fb598254f1840e1b4fc6dc66c27e321db2ededb98581e978af321287060",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "dc47bd56b6c606fed4fb0ae7b1807455d7f01b1e93220d299ebb235e9fb5ac3f",
     "docs/evidence/serve-async-business-20261113/business.tar.gz": "c3ca713197f3cc6e54c0bdea329e58c2d5518cb716d6bf5482c1da6ca9ec0f39",
     "docs/evidence/serve-compact-replay-20261220/readback.json": "3c85b28aa4dc1c4c23015148817fda79872ad6ab86b39edc923e9eaffa569e2f",
     "docs/evidence/serve-invocation-type-20261217/observation.json.gz": "9c1480fa75f8b403ef1c27917bf9a29994082a65427fe597aef9eab1871c7a3a",
@@ -36,6 +36,7 @@
     "src/server/responses_api.cpp": "af9c9fee096e80822356e2f9de6c48ee01a0ca220faa77aa4bfdd88ba3461568",
     "src/server/responses_input.cpp": "d6bf53c86a911586d08ca5140ac83b04fbb46a8465036b0fdb3d0ce5c409a11f",
     "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
+    "src/server/responses_program.cpp": "c53ddfe4ddb05e5bb47476019add9fe4e75cdc0e9abdfc6a9152c6ed4a7dfdc9",
     "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
     "src/server/responses_tool_catalog_history.cpp": "45cf84849052cd594342a968b3ff41cbf65596bd3aed2db10d6ba9ef036be0e5",
     "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
@@ -43,20 +44,20 @@
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "98d04317379636ffdf39909b9e389221644f883d7fd4a4f2047945774935e5c5",
     "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
-    "tools/serve_responses/README.md": "05136113d2223463fca6ffdf247758ee07b7eeb8094acce61c4f7f3d181ab404",
+    "tools/serve_responses/README.md": "4063ca88eafde69c7356af2e7abfd886f9646d2cf57f72601de10de48b00e529",
     "tools/serve_responses/stream_client.d.mts": "8968642ffffcb01ea0839391b49f15c52424faf68a81e775dff0bb4bf29bfc68",
-    "tools/serve_responses/stream_client.mjs": "71e7ebadfd47ee9b6a410be8b1de953938d96fe4322fc3cb5d2c4feb10d93778",
-    "tools/serve_responses/stream_client.py": "447d401e3ffd3170f356a9c7bfb3629989531507a4b408b2ae8ec5f1df654cbd",
-    "tools/serve_responses/test_stream_client.mjs": "7a71fe296d110613bec848b16b00ed03c7fe7fa61193cb65656302662a527c22",
-    "tools/serve_responses/test_stream_client.py": "4ef40c94bbc6d8ef2bbf9c7dfaa07aab7ab81990bcbcd27764a29bad1b3a7384"
+    "tools/serve_responses/stream_client.mjs": "1744b1c00bc8a7f8a95c7cefb1bb0e432c2be79a70ea05fcd21d9e63f2ed4914",
+    "tools/serve_responses/stream_client.py": "eeaa3993e92049d03ae63b719fe5cddab7a1ecaa91a36ef9508a6c40fa76e0a7",
+    "tools/serve_responses/test_stream_client.mjs": "7ca820be75c3fcf772e7a11258cf82bf34b15f5838cb2b736d918a9039cd9b90",
+    "tools/serve_responses/test_stream_client.py": "02ccda540f976b0da267b4efa04816fb213295e19853c3c944e6ad886390bfa6"
   },
   "artifacts": {
-    "docs/evidence/serve-client-action-receipts-20261221/README.md": "9d51650d844031a228a7d5170108df2fdd1903070631c17f447507c5fcb88432",
-    "docs/evidence/serve-client-action-receipts-20261221/cases.py": "a56a7f5efd3692962c777b03c4cced8f0d8c4bbed16a6d1db12785847e354180",
+    "docs/evidence/serve-client-action-receipts-20261221/README.md": "e01966b00581a1483368a2a936d4fc7fb4b2b86db5cb3a7621b91eb627cf7ad5",
+    "docs/evidence/serve-client-action-receipts-20261221/cases.py": "9aa2c59e926e111f54c8cfdd290b343706ed7de153c8127a78cbda5d6421c06c",
     "docs/evidence/serve-client-action-receipts-20261221/collect.py": "4808a2f513ed2acaf36387e81e052e660977ad8c48025efba1e44b383cc20a8c",
-    "docs/evidence/serve-client-action-receipts-20261221/observed.json.gz": "d9d4cda18a7d6bfc088e1aa8588db63a9f07c2d7d1bb61f9e2b06276654f5820",
-    "docs/evidence/serve-client-action-receipts-20261221/readback.json": "a55d78cd9db61b4c0202ff53f896f1a65516ca4c2ea0a2148a2a90c090f91cab",
-    "docs/evidence/serve-client-action-receipts-20261221/verify.py": "1993101dc87f4a2b55ffdceef398b1e45d9a0a0bc77cf77102e020652edf53ca"
+    "docs/evidence/serve-client-action-receipts-20261221/observed.json.gz": "21baa036f90ee350cdfb8fddf014c555ec0e059cf62a6a770732aca59e835747",
+    "docs/evidence/serve-client-action-receipts-20261221/readback.json": "e46710ac9f86d9991053e9c99a5ad9280746739f25eede92a4644c653dc1b552",
+    "docs/evidence/serve-client-action-receipts-20261221/verify.py": "e4b0b8cb3be768ec5ce9cb6539d7f407ac7628f6b254c53f543109f10612b446"
   },
   "verify": "docs/evidence/serve-client-action-receipts-20261221/verify.py"
 }

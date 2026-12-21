@@ -553,9 +553,11 @@ Check the application ledger before executing any retrieved call.
 
 [Check action receipts](../../docs/evidence/serve-client-action-receipts-20261221/README.md) against the original request and trusted history.
 Keep failed patch results and distinguish missing output, null and empty text.
-Retain the original local shell IDs and the submitted target when present.
+Keep the parent of a program-issued patch. A result cannot take the ID of
+an unrelated item. Retain the original local shell IDs and target when present.
 For computer screenshots, pass the actual GET selectors as `retrieval_include`
 or `retrievalInclude`, including an empty list when the URL is hidden.
+A file-only submission cannot gain a URL. A retrieved prefix can omit one.
 Keep the last verified cursor on a conflict. The readers do not execute actions.
 Missing history cannot establish whether a prior action ran.
 

@@ -43,6 +43,16 @@ def variants():
     redacted = dict(screen,output=dict(type='computer_screenshot'))
     submitted = dict(type='computer_call_output',call_id='prior',output=screenshot,acknowledged_safety_checks=None)
     for row in [
+        ('patch-call-id',[patch],dict(failed,id='edit'),False),
+        ('patch-no-parent',[dict(patch,caller=parent)],failed,False),
+        ('patch-null-parent',[dict(patch,caller=parent),dict(failed,caller=parent)],dict(failed,caller=None),False),
+        ('patch-message',[patch,dict(type='message',role='user',id='out',content='help')],failed,False),
+        ('patch-proposal',[patch,dict(type='mcp_approval_request',id='out',server_label='demo',
+                                      name='lookup',arguments='{}')],failed,False),
+        ('computer-call-id',[computer],dict(screen,id='view'),False),
+        ('local-call-id',[local],dict(done,id='local'),False),
+        ('local-different-call',[local,dict(patch,call_id='edit2')],dict(done,id='edit'),False),
+        ('partial-patch-reference',[patch,dict(ref,id='out')],failed,True),
         ('patch-omitted',[patch,omitted],omitted,True),
         ('patch-omit-null',[patch,omitted],failed,False),
         ('patch-null-omit',[patch,failed],omitted,False),

@@ -3556,10 +3556,11 @@ function historicalResult(item, id) {
   if (['function_call_output','computer_call_output'].includes(item.type)) {
     fields.status ??= 'completed';
   }
-  let output = item.output;
+  let output = item.output, caller = item.caller;
   if (item.type === 'apply_patch_call_output') {
     // Native patch outcomes distinguish absent, null and empty text.
     output = Object.hasOwn(item,'output') ? [item.output] : [];
+    caller ??= {type:'direct'};
   } else if (item.type === 'local_shell_call_output') {
     fields.status = toolDigest(Object.hasOwn(item,'status') ? [item.status] : [],id);
   } else if (item.type === 'computer_call_output') {
@@ -3569,7 +3570,7 @@ function historicalResult(item, id) {
     output = [output?.type ?? null,output?.file_id ?? null,item.acknowledged_safety_checks ?? null];
   }
   if (output != null) fields.output = toolDigest(output,id);
-  if (item.caller != null) fields.caller = toolDigest(item.caller,id);
+  if (caller != null) fields.caller = toolDigest(caller,id);
   return fields;
 }
 
@@ -3648,7 +3649,7 @@ class Catalog {
     const limit = toolCallLimit(request, id);
     this.maxCalls = Math.min(64, limit ?? 64);
     this.knownResults = new Map();
-    if (Array.isArray(input)) this.history(input, id);
+    if (Array.isArray(input)) this.history(input, id, request.input);
     // Trusted inherited items cover the client directory, not the server's
     // private program, shell or MCP state.
     this.clientCatalogComplete = this.closed ||
@@ -3706,6 +3707,7 @@ class Catalog {
       if (key == null || (!complete && !this.priorOwners.resultSources.has(key))) continue;
       const source = this.priorOwners.resultSources.get(key);
       if (!source || item.type !== source.family ||
+          (item.type === 'apply_patch_call_output' && item.caller == null && source.owner !== 'direct') ||
           (item.name != null && item.name !== source.name) ||
           (item.namespace != null && item.namespace !== source.namespace) ||
           (item.caller != null && (item.caller.type !== source.owner ||
@@ -3898,13 +3900,19 @@ class Catalog {
       if (schemas.has(key)) this.schemas.set(key, schemas.get(key));
     }
   }
-  history(input, id) {
+  history(input, id, submitted) {
     const clients = new Set(), seen = new Set(), returned = new Set();
+    const direct = new Set(Array.isArray(submitted) ? submitted : []), reserved = [];
     let servers = 0;
     for (const [index, item] of input.entries()) {
       this.approvals.observe(item);
       if (historyResults.includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
+        if (item.type === 'computer_call_output' && direct.has(item)) {
+          // A retrieved prefix may already have hidden a URL. The
+          // original submitted item has no such projection.
+          result.image_url ??= null;
+        }
         if (item.type === 'local_shell_call_output' && result.call_id == null) {
           const target = this.priorOwners.localTargets.get(result.id);
           if (target != null) Object.assign(result,{call_id:target,legacy:true});
@@ -3912,6 +3920,9 @@ class Catalog {
         for (const selector of resultKeys(item,result.call_id)) {
           this.knownResults.set(selector, this.knownResults.has(selector) ? null : result);
         }
+      } else if (!itemReference(item)) {
+        const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
+        if (nonempty(identifier)) reserved.push([identifier,item.type]);
       }
       if (item?.type === 'mcp_list_tools') {
         if (!shortText(item.server_label, 256)) throw new ResponseStreamProtocolError('Invalid MCP history label', id);
@@ -3977,6 +3988,12 @@ class Catalog {
       const schemas = new Map();
       this.activate(toolRows(item.tools, id, { schemas }), schemas);
       this.options(item.tools, id, true);
+    }
+    // Reserve IDs of messages, proposals and calls, except for a
+    // legacy local result that names its own call by the original alias.
+    for (const [identifier,type] of reserved) {
+      const selector = 'id:'+identifier;
+      if (type !== 'local_shell_call' || !this.knownResults.get(selector)?.legacy) this.knownResults.set(selector,null);
     }
     if (this.closed && (clients.size || servers)) {
       throw new ResponseStreamProtocolError('Missing search history result', id);
