@@ -878,6 +878,47 @@ async def recover_upload_write_async(client, request: dict, *, key: str, upload_
     result = await single_write_client(client).post('/uploads', **options)
     return _upload_receipt(_read_object(result), options['body'], upload_id)
 
+
+def _completion_inputs(upload_id, file_id, sha256):
+    # The existing lookup allows an unknown Upload ID for lost *creation*
+    # replies. Completion always starts with a specific session.
+    if (upload_id is None or not isinstance(sha256, str) or not re.fullmatch('[0-9a-f]{64}', sha256)
+            or file_id is not None and (not isinstance(file_id, str)
+                                        or not re.fullmatch('file_[0-9a-f]{32}', file_id))):
+        raise ValueError('Expected Upload ID, known File ID or None, and original SHA-256')
+
+
+def _completed_file_id(upload, file_id):
+    if upload['status'] != 'completed' or file_id is not None and upload['file']['id'] != file_id:
+        raise ValueError('Upload completion or File identity unconfirmed')
+    return upload['file']['id']
+
+
+def verify_completed_upload(client, request: dict, *, key: str, upload_id: str,
+                            file_id: Optional[str], sha256: str, capabilities: dict) -> dict:
+    """Check the current completed upload and stream its file against the original digest.
+
+    Use None only if the File ID was never received. This does not identify
+    which completion attempt produced the file.
+    """
+    _completion_inputs(upload_id, file_id, sha256)
+    upload = recover_upload_write(client, request, key=key, upload_id=upload_id, capabilities=capabilities)
+    ident = _completed_file_id(upload, file_id)
+    content = verify_file_content(client, ident, expected_bytes=upload['bytes'], sha256=sha256)
+    return dict(upload=upload, content=content)
+
+
+async def verify_completed_upload_async(client, request: dict, *, key: str, upload_id: str,
+                                       file_id: Optional[str], sha256: str, capabilities: dict) -> dict:
+    """Async verify_completed_upload. Neither step resubmits the completion."""
+    _completion_inputs(upload_id, file_id, sha256)
+    upload = await recover_upload_write_async(client, request, key=key, upload_id=upload_id,
+                                              capabilities=capabilities)
+    ident = _completed_file_id(upload, file_id)
+    content = await verify_file_content_async(client, ident, expected_bytes=upload['bytes'], sha256=sha256)
+    return dict(upload=upload, content=content)
+
+
 # The original cancellation target selects one resource, never a list or a
 # second cancellation. The GET establishes only its current visible state.
 _CANCEL_TARGETS = (

@@ -241,6 +241,15 @@ export declare function recoverUploadWrite(
   options: {key: string; uploadId: string | null; capabilities: unknown; signal?: AbortSignal},
 ): Promise<RecoveredUpload>;
 
+/** Require the original session and content. Pass null only when the File ID was never received. */
+export declare function verifyCompletedUpload(
+  client: UploadClient, request: UploadRequest,
+  options: KeyedUploadOptions & {uploadId: string; fileId: string | null; sha256: string},
+): Promise<{
+  upload: Extract<RecoveredUpload, {status: 'completed'}>;
+  content: {file_id: string; bytes: number; sha256: string};
+}>;
+
 /** Use the original grant ID, its expiry and the current service capabilities. */
 export declare function readChatKitSessionStatus(
   client: {withOptions(...args: never[]): unknown},
