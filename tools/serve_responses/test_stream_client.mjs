@@ -2925,6 +2925,28 @@ test('screenshot sources bind answers and interrupted results', async () => {
   }
 });
 
+test('screenshot confirmation uses the frozen call even without the old result', async () => {
+  const {response} = actions();
+  const check = {id:'A',code:'approve',message:'inspect'};
+  const call = {type:'computer_call',id:'screen',call_id:'old',status:'completed',
+                pending_safety_checks:[check,{id:'B'}]};
+  const request = {input:[call,{type:'item_reference',id:'o'}]};
+  const row = {type:'computer_call_output',id:'o',call_id:'old',status:'completed',
+               output:{type:'computer_screenshot',file_id:'file1'}};
+  for (const acks of [[],[check],[check,check],[{id:'B'},{...check,code:''}],[{id:'B',message:'new'},check]]) {
+    const value = response({...row,acknowledged_safety_checks:acks});
+    assert.throws(() => readResponseResource(value,{request}),/Unconfirmed/);
+  }
+  const good = response({...row,acknowledged_safety_checks:[{id:'B'},{id:'A',code:'approve'}]});
+  async function* events() {
+    check.code = 'changed';
+    yield {type:'response.completed',response:good,sequence_number:3};
+  }
+  const cursor = new ResponseStreamCursor('resp',2);
+  assert.equal(await readResponseTerminal(events(),{request,cursor}),good);
+  assert.equal(cursor.terminal,true);
+});
+
 test('local shell reserves both aliases without reserving unrelated item IDs', () => {
   const { local, patch, request, response } = actions();
   const result = {type:'local_shell_call_output',id:'result',call_id:local.call_id,output:'ok'};

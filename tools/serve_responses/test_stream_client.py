@@ -3931,6 +3931,27 @@ class ClientActionTests(unittest.TestCase):
                         read_response_terminal([event], cursor=cursor, **opts)
                     self.assertEqual((cursor.sequence_number, cursor.terminal), (2, False))
 
+    def test_screenshot_confirmation_uses_the_frozen_call_even_without_old_result(self):
+        check = dict(id='A', code='approve', message='inspect')
+        call = dict(type='computer_call', id='screen', call_id='old', status='completed',
+                    pending_safety_checks=[check, dict(id='B')])
+        request = dict(input=[call, dict(type='item_reference', id='o')])
+        row = dict(type='computer_call_output', id='o', call_id='old', status='completed',
+                   output=dict(type='computer_screenshot', file_id='file1'))
+        for acks in [[], [check], [check, check], [dict(id='B'), dict(check, code='')],
+                     [dict(id='B', message='new'), check]]:
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unconfirmed'):
+                read_response_resource(self.response(dict(row, acknowledged_safety_checks=acks)), request=request)
+        good = self.response(dict(row, acknowledged_safety_checks=[dict(id='B'), dict(id='A', code='approve')]))
+
+        def events():
+            check['code'] = 'changed'
+            yield dict(type='response.completed', response=good, sequence_number=3)
+
+        cursor = ResponseStreamCursor('resp', 2)
+        self.assertIs(read_response_terminal(events(), request=request, cursor=cursor), good)
+        self.assertTrue(cursor.terminal)
+
     def test_local_shell_reserves_both_aliases_but_not_unrelated_item_ids(self):
         old = self.local
         result = dict(type='local_shell_call_output', id='result', call_id=old['call_id'], output='ok')

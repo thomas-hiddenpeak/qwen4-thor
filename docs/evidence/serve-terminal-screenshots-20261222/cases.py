@@ -40,7 +40,26 @@ def scenarios():
         ('wrong-item', file, dict(file,id='other'), False, True, False, False),
         ('checks', file, dict(file,acknowledged_safety_checks=[dict(id='new')]), False, False, False, False),
     ]:
-        yield row
+        yield (*row, [])
+    a = dict(id='A',code='inspect',message='Check target')
+    b = dict(id='B')
+    for label, pending, accepted, ok in [
+        ('reordered',[a,b],[b,a],True),
+        ('minimal',[a,b],[dict(id='A',code=None),b],True),
+        ('no-list',None,[a],True),
+        ('missing',[a],None,False),
+        ('foreign',[a],[b],False),
+        ('duplicate',[a],[a,a],False),
+        ('unknown',[],[a],False),
+        ('code',[a],[dict(a,code='other')],False),
+        ('message',[a],[dict(a,message='changed')],False),
+        ('invented',[b],[dict(b,code='inspect')],False),
+        ('reused',[a,a],[a],False),
+    ]:
+        result = dict(file)
+        if accepted is not None:
+            result['acknowledged_safety_checks'] = accepted
+        yield 'safety-'+label,None,result,False,True,True,ok,pending
 
 
 def cases():
@@ -55,11 +74,15 @@ def cases():
         for status in ('completed','failed','incomplete','cancelled','answer','conflict'):
             if status in ('cancelled','answer','conflict') and mode not in ('get','key-json'):
                 continue
-            for label, prior, item, selected, ref, old, new in scenarios():
+            for label, prior, item, selected, ref, old, new, pending in scenarios():
                 row = deepcopy(seed)
                 saved = json.loads(row['saved'])
                 target = json.dumps(saved['output'][1])
-                call = dict(row['body']['input'][0],call_id=item['call_id'],pending_safety_checks=[])
+                call = dict(row['body']['input'][0],call_id=item['call_id'])
+                if pending is None:
+                    del call['pending_safety_checks']
+                else:
+                    call['pending_safety_checks'] = pending
                 if prior:
                     call['call_id'] = prior['call_id']
                 source = dict(type='item_reference',id=(prior or item)['id']) if ref else prior

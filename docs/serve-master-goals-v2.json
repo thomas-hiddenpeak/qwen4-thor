@@ -43051,9 +43051,9 @@
       "state": "source_and_standalone_verified",
       "level": 1,
       "issue": 1237,
-      "scope": "Check visible screenshot sources and known history before Responses terminal delivery. Six SDKs, 8160 local reads per standalone archive. No server deployment.",
+      "scope": "Check visible screenshot sources and known safety checks before Responses terminal delivery. Six SDKs, 13440 local reads per standalone archive. No server deployment.",
       "evidence": "evidence/serve-terminal-screenshots-20261222/change-validation.json",
-      "standalone": "201e9d890548c7eeffe2e8b9b586e894b9e5872a58b44461b8127860074f7fa5",
+      "standalone": "4410430f2f9ec0aec6382ad09b059e02b6a74dd49a5f2e58fd7af276f7e6056c",
       "installed": false
     },
     "conversation_computer_receipts": {
@@ -43475,7 +43475,7 @@
       "prior_reader_delivery": "evidence/serve-screenshot-write-receipts-20261222/README.md",
       "prior_sha256": "7e8b183700cb242a93405ebc5ee1c91d05aab2dd8905c1288d17baefb7c0c320",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "201e9d890548c7eeffe2e8b9b586e894b9e5872a58b44461b8127860074f7fa5",
+      "sha256": "4410430f2f9ec0aec6382ad09b059e02b6a74dd49a5f2e58fd7af276f7e6056c",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

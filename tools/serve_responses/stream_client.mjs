@@ -3596,6 +3596,32 @@ function compactionId(item) {
   return match && (item.id == null || item.id === match[1]) ? match[1] : null;
 }
 
+function computerChecks(checks) {
+  // An unknown pending list is distinct from a known empty list.
+  if (checks === undefined) return undefined;
+  if (!Array.isArray(checks)) return null;
+  const result = new Map();
+  for (const check of checks) {
+    const details = [check?.code,check?.message];
+    if (!shortText(check?.id,1024) || result.has(check.id) ||
+        details.some(v => v != null && typeof v !== 'string')) return null;
+    result.set(check.id,details);
+  }
+  return result;
+}
+
+function computerConfirmed(item, pending) {
+  const actual = computerChecks(item.acknowledged_safety_checks ?? []);
+  if (!actual || pending === null) return false;
+  if (pending === undefined) return true;
+  if (actual.size !== pending.size) return false;
+  for (const [key, fields] of actual) {
+    const expected = pending.get(key);
+    if (!expected || fields.some((v,i) => v != null && v !== expected[i])) return false;
+  }
+  return true;
+}
+
 // Freeze only visible owners. An opaque prefix cannot erase a known key
 // or prove that a new key was never executed by the application.
 function historicalOwners(input) {
@@ -3617,6 +3643,7 @@ function historicalOwners(input) {
     if (client && historyCalls.includes(item.type) && nonempty(item.call_id)) {
       const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
         owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
+      if (item.type === 'computer_call') source.checks = computerChecks(item.pending_safety_checks);
       resultSources.set(item.call_id, resultSources.has(item.call_id) ? null : source);
     }
     if (item?.type === 'local_shell_call') {
@@ -3803,8 +3830,11 @@ class Catalog {
           }
         }
       }
-      if (key == null || (!complete && !this.priorOwners.resultSources.has(key))) continue;
       const source = this.priorOwners.resultSources.get(key);
+      if (item.type === 'computer_call_output' && !computerConfirmed(item,source?.checks)) {
+        throw new ResponseStreamProtocolError('Unconfirmed historical tool result',id);
+      }
+      if (key == null || (!complete && !this.priorOwners.resultSources.has(key))) continue;
       if (!source || item.type !== source.family ||
           (item.type === 'apply_patch_call_output' && item.caller == null && source.owner !== 'direct') ||
           (item.name != null && item.name !== source.name) ||

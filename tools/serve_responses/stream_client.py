@@ -4298,6 +4298,33 @@ def _compaction_id(item):
     return None
 
 
+def _computer_checks(checks):
+    # Freeze only the fields compared by CheckComputerResult. An omitted
+    # pending list in a local projection is different from a known empty one.
+    if checks is ...:
+        return ...
+    if not isinstance(checks, (list, tuple)):
+        return None
+    result = {}
+    for check in checks:
+        key = _field(check, 'id')
+        details = (_field(check, 'code'), _field(check, 'message'))
+        if (not _short_text(key, 1024) or key in result
+                or any(v is not None and not isinstance(v, str) for v in details)):
+            return None
+        result[key] = details
+    return result
+
+
+def _computer_confirmed(item, pending):
+    actual = _computer_checks(_field(item, 'acknowledged_safety_checks') or [])
+    if actual is None or pending is None:
+        return False
+    return pending is ... or (actual.keys() == pending.keys() and all(
+        value is None or value == expected for key, fields in actual.items()
+        for value, expected in zip(fields, pending[key])))
+
+
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
     owners, local_aliases, prior_ids = set(), set(), set()
@@ -4478,6 +4505,7 @@ class _Catalog:
         limit = _tool_call_limit(request, response_id)
         self.max_calls = min(64, limit) if limit is not None else 64
         self.known_results = {}
+        self.pending_checks = {}
         if isinstance(inputs, (list, tuple)):
             self._history(inputs, response_id, request.get('input'))
         # A matched inherited snapshot can close the client directory without
@@ -4548,6 +4576,8 @@ class _Catalog:
                                            _field(t, 'type') == 'mcp_approval_response' else _field(t, 'call_id'))
                                    for t in _field(resource, 'output'))):
                         raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
+            if kind == 'computer_call_output' and not _computer_confirmed(item, self.pending_checks.get(key, ...)):
+                raise ResponseStreamProtocolError('Unconfirmed historical tool result', rid)
             if key is None or (not complete and key not in self.result_sources):
                 continue
             source = self.result_sources.get(key)
@@ -4773,6 +4803,8 @@ class _Catalog:
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item)
+            if kind == 'computer_call' and isinstance(key := _field(item, 'call_id'), str):
+                self.pending_checks[key] = _computer_checks(_receipt_field(item, 'pending_safety_checks'))
             if kind in _HISTORY_RESULTS and not _managed_prefix(item):
                 result = _historical_result(item, rid)
                 invalid = False
