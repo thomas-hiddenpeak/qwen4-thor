@@ -2180,8 +2180,9 @@ _HOSTED_TYPES = _HOSTED_RUNNING + ('mcp_list_tools', 'mcp_approval_request',
                                    'multi_agent_call', 'multi_agent_call_output')
 _SNAPSHOT_TYPES = _SEARCH_TYPES + _PROGRAM_TYPES + _HOSTED_TYPES + _ACTION_TYPES
 _DISPATCH_TYPES = _CALL_TYPES + _SNAPSHOT_TYPES
-_CLIENT_RESULTS = ('function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
-                   'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output')
+_HISTORY_CALLS = _CALL_TYPES + _ACTION_TYPES + ('computer_call',)
+_HISTORY_RESULTS = tuple(kind + '_output' for kind in _HISTORY_CALLS)
+_CLIENT_RESULTS = _HISTORY_RESULTS + ('mcp_approval_response',)
 
 
 def _application_id(key):
@@ -3921,8 +3922,8 @@ class _McpPolicy:
         return self.never is None or not self.never(name, hint)
 
 
-def _approval_field(item, key, default=...):
-    # SDK 2.8.1 can put the approval fields of an output item in
+def _receipt_field(item, key, default=...):
+    # SDK 2.8.1 can put optional fields of an output item in
     # model_extra without listing them in model_fields_set.
     extra = None if isinstance(item, Mapping) else getattr(item, 'model_extra', None)
     if isinstance(extra, Mapping) and key in extra:
@@ -3954,7 +3955,7 @@ class _McpApprovals:
             key = _field(item, 'approval_request_id')
             decision = _field(item, 'approve')
             if (not _short_text(key, 1024) or type(decision) is not bool
-                    or _approval_field(item, 'request_id', key) != key
+                    or _receipt_field(item, 'request_id', key) != key
                     or key in self.decisions or len(self.decisions) >= 64):
                 raise ResponseStreamProtocolError('Invalid or duplicate MCP approval decision', rid)
             self.decisions[key] = decision
@@ -3982,7 +3983,7 @@ class _McpApprovals:
         identifier = _field(item, 'id')
         decision = _field(item, 'type') == 'mcp_approval_response'
         key = _field(item, 'approval_request_id') if decision else None
-        reason = _approval_field(item, 'reason') if decision else ...
+        reason = _receipt_field(item, 'reason') if decision else ...
         if _field(item, 'type') == 'mcp_call' and isinstance(target := _field(item, 'approval_request_id'), str):
             self.receipt_targets.add(target)
         if isinstance(identifier, str) and not _item_reference(item):
@@ -3998,7 +3999,7 @@ class _McpApprovals:
         if identifier is None:
             self.unassigned[key] = (key, reason)
         approve = _field(item, 'approve')
-        if (type(approve) is not bool or _approval_field(item, 'request_id', key) != key
+        if (type(approve) is not bool or _receipt_field(item, 'request_id', key) != key
                 or self.history.get(key, approve) is not approve):
             approve = None
         self.history[key] = approve
@@ -4006,7 +4007,7 @@ class _McpApprovals:
     def check_echo(self, item, complete, owners, rid, output):
         key, identifier = _field(item, 'approval_request_id'), _field(item, 'id')
         approve = _field(item, 'approve')
-        reason = _approval_field(item, 'reason')
+        reason = _receipt_field(item, 'reason')
         if not self.echoes:
             # A different receipt in this same response can expose a
             # proposal ID even when the parent turn is not available.
@@ -4172,7 +4173,7 @@ def _compaction_id(item):
 def _historical_owners(inputs):
     """Freeze visible owners, even around opaque gaps. An unseen key still needs the application ledger."""
     owners, local_aliases, prior_ids = set(), set(), set()
-    sources = {}
+    sources, local_targets = {}, {}
 
     def remember(key, client=False):
         if isinstance(key, str) and key:
@@ -4183,7 +4184,7 @@ def _historical_owners(inputs):
                 sources[key] = None
 
     if not isinstance(inputs, (tuple, list)):
-        return (owners, local_aliases, prior_ids), sources
+        return (owners, local_aliases, prior_ids), sources, local_targets
     for item in inputs:
         kind = _field(item, 'type')
         identifier = _field(item, 'id')
@@ -4192,18 +4193,27 @@ def _historical_owners(inputs):
         if isinstance(identifier, str):
             prior_ids.add(identifier)
         key, caller = _field(item, 'call_id'), _field(item, 'caller')
-        client = kind in (*_CALL_TYPES, 'function_call_output', 'custom_tool_call_output') and not _managed_prefix(item)
+        client = kind in (*_HISTORY_CALLS, *_HISTORY_RESULTS) and not _managed_prefix(item)
         remember(key, client)
-        if client and kind in _CALL_TYPES and isinstance(key, str) and key:
+        if client and kind in _HISTORY_CALLS and isinstance(key, str) and key:
             source = (kind + '_output', _field(item, 'name'), _field(item, 'namespace'),
                       'direct' if caller is None else _field(caller, 'type'), _field(caller, 'caller_id'))
             sources[key] = None if key in sources else source
-        if kind in ('local_shell_call', 'local_shell_call_output'):
-            alias = _field(item, 'call_id')
+        if kind == 'local_shell_call':
+            # LocalShellHistory registers both aliases together. Item IDs
+            # are not call IDs for the other client action families.
+            aliases = {a for a in (identifier, key) if isinstance(a, str) and a}
+            local_aliases.update(aliases)
+            valid = (_short_text(identifier, 1024) and _short_text(key, 256)
+                     and aliases.isdisjoint(local_targets))
+            for alias in aliases:
+                if local_targets.get(alias) is not None:
+                    sources[local_targets[alias]] = None
+                local_targets[alias] = key if valid else None
+        elif kind == 'local_shell_call_output':
+            alias = identifier if key is None else key
             if isinstance(alias, str):
                 local_aliases.add(alias)
-            if (kind == 'local_shell_call' or alias is None) and isinstance(_field(item, 'id'), str):
-                local_aliases.add(_field(item, 'id'))
         if kind == 'mcp_approval_request':
             remember(_field(item, 'id'))
         if kind in ('mcp_approval_response', 'mcp_call'):
@@ -4212,7 +4222,7 @@ def _historical_owners(inputs):
             remember(_field(item, 'id'))
         if _field(caller, 'type') == 'program':
             remember(_field(caller, 'caller_id'))
-    return (owners, local_aliases, prior_ids), sources
+    return (owners, local_aliases, prior_ids), sources, local_targets
 
 
 def _historical_result(item, rid):
@@ -4220,18 +4230,33 @@ def _historical_result(item, rid):
     # order. Do not retain inline media or mutable SDK models. A conversation
     # projection can hide custom status, even for an interrupted result.
     fields = {k: _field(item, k) for k in ('id', 'call_id', 'type', 'name', 'namespace', 'status')}
-    if fields['type'] == 'function_call_output' and fields['status'] is None:
+    kind = fields['type']
+    if kind in ('function_call_output', 'computer_call_output') and fields['status'] is None:
         fields['status'] = 'completed'
-    for key in ('output', 'caller'):
-        value = _field(item, key)
-        if value is not None:
-            fields[key] = _tool_digest(value, rid)
+    output, caller = _field(item, 'output'), _field(item, 'caller')
+    if kind == 'apply_patch_call_output':
+        # Native patch outcomes distinguish absent, null and empty text.
+        supplied = _receipt_field(item, 'output')
+        output = [] if supplied is ... else [supplied]
+    elif kind == 'local_shell_call_output':
+        status = _receipt_field(item, 'status')
+        fields['status'] = _tool_digest([] if status is ... else [status], rid)
+    elif kind == 'computer_call_output':
+        # Only the URL may be hidden on read. File identity and the
+        # acknowledged safety checks survive every projection.
+        url = _field(output, 'image_url')
+        if url is not None:
+            fields['image_url'] = _tool_digest(url, rid)
+        output = [_field(output, 'type'), _field(output, 'file_id'), _field(item, 'acknowledged_safety_checks')]
+    if output is not None:
+        fields['output'] = _tool_digest(output, rid)
+    if caller is not None:
+        fields['caller'] = _tool_digest(caller, rid)
     return {k: v for k, v in fields.items() if v is not None}
 
 
-def _result_keys(item):
-    for field in ('id', 'call_id'):
-        value = _field(item, field)
+def _result_keys(item, key):
+    for field, value in (('id', _field(item, 'id')), ('call_id', key)):
         if isinstance(value, str) and value:
             yield field, value
 
@@ -4241,7 +4266,7 @@ class _Catalog:
 
     def __init__(self, request, response_id, mcp_approval_requests, tool_history):
         inputs = _tool_inputs(request, tool_history, response_id)
-        self.prior_owners, self.result_sources = _historical_owners(inputs)
+        self.prior_owners, self.result_sources, self.local_targets = _historical_owners(inputs)
         tools = request.get('tools')
         visible_tools = tools is None or isinstance(tools, (tuple, list))
         self.closed = visible_tools and all(
@@ -4331,7 +4356,18 @@ class _Catalog:
         # Sealed programs can continue without redeclaring their MCP servers.
         self.mcp_visible = self.closed and not (self.prior_programs - self.ended_programs)
 
-    def check_result_sources(self, resource, rid):
+    def _local_result_target(self, item, rid):
+        identifier, key = _field(item, 'id'), _field(item, 'call_id')
+        prior = self.known_results.get(('id', identifier))
+        # A legacy submission omitted call_id. ConversationItem may
+        # project its id into that slot. Only restore a proven alias.
+        if key == identifier and prior and prior.get('legacy'):
+            key = prior['call_id']
+        if self.local_targets.get(key, key) != key or self.local_targets.get(identifier, key) != key:
+            raise ResponseStreamProtocolError('Ambiguous historical tool result', rid)
+        return key
+
+    def check_result_sources(self, resource, rid, projection):
         # A closed request can carry a receipt for a prior client call,
         # never for an unrelated action. Managed pairs have a separate
         # validator. Projections may hide the input or the receipt key.
@@ -4342,18 +4378,27 @@ class _Catalog:
             kind, key = _field(item, 'type'), _field(item, 'call_id')
             if kind == 'mcp_approval_response':
                 self.approvals.check_echo(item, complete, self.prior_owners[0], rid, _field(resource, 'output'))
-            if kind not in ('function_call_output', 'custom_tool_call_output') or _managed_prefix(item):
+            if kind not in _HISTORY_RESULTS or _managed_prefix(item):
                 continue
+            if kind == 'local_shell_call_output':
+                key = self._local_result_target(item, rid)
+            selected = projection is not None and 'computer_call_output.output.image_url' in projection
+            if (kind == 'computer_call_output' and projection is not None and not selected
+                    and _field(_field(item, 'output'), 'image_url') is not None):
+                raise ResponseStreamProtocolError('Unexpected historical tool result URL', rid)
             # Even without the parent call we can check a previously
             # supplied result by either of its visible identifiers.
             actual = None
-            for selector in _result_keys(item):
+            for selector in _result_keys(item, key):
                 if selector not in self.known_results:
                     continue
                 prior = self.known_results[selector]
                 if actual is None:
                     actual = _historical_result(item, rid)
-                if prior is None or any(actual[k] != prior[k] for k in actual.keys() & prior.keys()):
+                    if kind == 'local_shell_call_output':
+                        actual['call_id'] = key
+                if (prior is None or any(actual[k] != prior[k] for k in actual.keys() & prior.keys())
+                        or (selected and 'image_url' in prior and 'image_url' not in actual)):
                     raise ResponseStreamProtocolError('Changed historical tool result', rid)
                 # An ID-only projection still identifies the original
                 # result. Use its target only to check consistency, never
@@ -4579,9 +4624,14 @@ class _Catalog:
         for index, item in enumerate(items):
             kind = _field(item, 'type')
             self.approvals.observe(item)
-            if kind in ('function_call_output', 'custom_tool_call_output') and not _managed_prefix(item):
+            if kind in _HISTORY_RESULTS and not _managed_prefix(item):
                 result = _historical_result(item, rid)
-                for selector in _result_keys(item):
+                if kind == 'local_shell_call_output' and 'call_id' not in result:
+                    identifier = result.get('id')
+                    target = self.local_targets.get(identifier) if isinstance(identifier, str) else None
+                    if target is not None:
+                        result.update(call_id=target, legacy=True)
+                for selector in _result_keys(item, result.get('call_id')):
                     self.known_results[selector] = None if selector in self.known_results else result
             if kind == 'mcp_list_tools':
                 label = _field(item, 'server_label')
@@ -6065,7 +6115,7 @@ def _verify_terminal(resource, response_id, policy, saw_output=False, speech=Non
         raise ResponseStreamProtocolError('Invalid terminal response identity', response_id)
     _check_context(resource, response_id, context, history=calls.catalog.prior_owners if calls else None)
     if calls is not None:
-        calls.catalog.check_result_sources(resource, response_id)
+        calls.catalog.check_result_sources(resource, response_id, calls.projection)
         calls.restrict_prompt(resource, context['tool_policy'], response_id)
     # Preserve projected stream notifications with no object tag or dispatchable tools.
     output = _field(resource, 'output')

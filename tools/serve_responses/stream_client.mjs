@@ -1816,8 +1816,9 @@ const hostedTypes = [...hostedRunning, 'mcp_list_tools', 'mcp_approval_request',
   'multi_agent_call', 'multi_agent_call_output'];
 const snapshotTypes = [...searchTypes, ...programTypes, ...hostedTypes, ...actionTypes];
 const dispatchTypes = [...callTypes, ...snapshotTypes];
-const clientResults = ['function_call_output', 'custom_tool_call_output', 'local_shell_call_output',
-  'apply_patch_call_output', 'mcp_approval_response', 'computer_call_output'];
+const historyCalls = [...callTypes, ...actionTypes, 'computer_call'];
+const historyResults = historyCalls.map(type => type+'_output');
+const clientResults = [...historyResults, 'mcp_approval_response'];
 
 function applicationId(key) {
   return shortText(key, 128) && !/[^a-zA-Z0-9_-]/.test(key);
@@ -3504,28 +3505,36 @@ function compactionId(item) {
 // or prove that a new key was never executed by the application.
 function historicalOwners(input) {
   const owners = new Set(), localAliases = new Set(), priorIds = new Set();
-  const resultSources = new Map();
+  const resultSources = new Map(), localTargets = new Map();
   function remember(key, client = false) {
     if (!nonempty(key)) return;
     owners.add(key);
-    // A visible non-function action reserves this ID even across gaps.
+    // A visible owner reserves this ID even across gaps.
     if (!client) resultSources.set(key, null);
   }
-  if (!Array.isArray(input)) return {owners, localAliases, priorIds, resultSources};
+  if (!Array.isArray(input)) return {owners, localAliases, priorIds, resultSources, localTargets};
   for (const item of input) {
     const identifier = item?.id ?? (item?.type === 'compaction' ? compactionId(item) : null);
     if (typeof identifier === 'string') priorIds.add(identifier);
-    const client = [...callTypes,'function_call_output','custom_tool_call_output'].includes(item?.type)
+    const client = (historyCalls.includes(item?.type) || historyResults.includes(item?.type))
       && !managedPrefix(item);
     remember(item?.call_id, client);
-    if (client && callTypes.includes(item.type) && nonempty(item.call_id)) {
+    if (client && historyCalls.includes(item.type) && nonempty(item.call_id)) {
       const source = {family:item.type+'_output', name:item.name, namespace:item.namespace,
         owner:item.caller == null ? 'direct' : item.caller.type, parent:item.caller?.caller_id ?? null};
       resultSources.set(item.call_id, resultSources.has(item.call_id) ? null : source);
     }
     if (item?.type === 'local_shell_call') {
-      localAliases.add(item.id);
-      localAliases.add(item.call_id);
+      // LocalShellHistory registers both aliases together. Item IDs
+      // are not call IDs for the other client action families.
+      const aliases = new Set([item.id,item.call_id].filter(nonempty));
+      const valid = shortText(item.id,1024) && shortText(item.call_id,256) &&
+        ![...aliases].some(alias => localTargets.has(alias));
+      for (const alias of aliases) {
+        localAliases.add(alias);
+        if (localTargets.get(alias) != null) resultSources.set(localTargets.get(alias),null);
+        localTargets.set(alias,valid ? item.call_id : null);
+      }
     } else if (item?.type === 'local_shell_call_output') {
       localAliases.add(item.call_id ?? item.id);
     }
@@ -3534,7 +3543,7 @@ function historicalOwners(input) {
     if (item?.type === 'mcp_call' && ['completed','failed'].includes(item.status)) remember(item.id);
     if (item?.caller?.type === 'program') remember(item.caller.caller_id);
   }
-  return {owners, localAliases, priorIds, resultSources};
+  return {owners, localAliases, priorIds, resultSources, localTargets};
 }
 
 function historicalResult(item, id) {
@@ -3544,17 +3553,29 @@ function historicalResult(item, id) {
   for (const key of ['id','call_id','type','name','namespace','status']) {
     if (item[key] != null) fields[key] = item[key];
   }
-  if (item.type === 'function_call_output') fields.status ??= 'completed';
-  for (const key of ['output','caller']) {
-    if (item[key] != null) fields[key] = toolDigest(item[key], id);
+  if (['function_call_output','computer_call_output'].includes(item.type)) {
+    fields.status ??= 'completed';
   }
+  let output = item.output;
+  if (item.type === 'apply_patch_call_output') {
+    // Native patch outcomes distinguish absent, null and empty text.
+    output = Object.hasOwn(item,'output') ? [item.output] : [];
+  } else if (item.type === 'local_shell_call_output') {
+    fields.status = toolDigest(Object.hasOwn(item,'status') ? [item.status] : [],id);
+  } else if (item.type === 'computer_call_output') {
+    // Only the URL may be hidden on read. File identity and the
+    // acknowledged safety checks survive every projection.
+    if (output?.image_url != null) fields.image_url = toolDigest(output.image_url,id);
+    output = [output?.type ?? null,output?.file_id ?? null,item.acknowledged_safety_checks ?? null];
+  }
+  if (output != null) fields.output = toolDigest(output,id);
+  if (item.caller != null) fields.caller = toolDigest(item.caller,id);
   return fields;
 }
 
-function* resultKeys(item) {
-  for (const field of ['id','call_id']) {
-    if (nonempty(item[field])) yield field + ':' + item[field];
-  }
+function* resultKeys(item, key) {
+  if (nonempty(item.id)) yield 'id:'+item.id;
+  if (nonempty(key)) yield 'call_id:'+key;
 }
 
 // Follow the native eager, additional_tools and completed search order.
@@ -3635,7 +3656,18 @@ class Catalog {
     // Sealed programs can continue without redeclaring their MCP servers.
     this.mcpVisible = this.closed && ![...this.priorPrograms].some(call => !this.endedPrograms.has(call));
   }
-  checkResultSources(resource, id) {
+  localResultTarget(item, id) {
+    const targets = this.priorOwners.localTargets;
+    const prior = this.knownResults.get('id:'+item.id);
+    // Only a known legacy projection may use the item ID instead of the target.
+    const key = item.id === item.call_id && prior?.legacy ? prior.call_id : item.call_id;
+    if ((targets.has(key) && targets.get(key) !== key) ||
+        (targets.has(item.id) && targets.get(item.id) !== key)) {
+      throw new ResponseStreamProtocolError('Ambiguous historical tool result',id);
+    }
+    return key;
+  }
+  checkResultSources(resource, id, projection) {
     // Freeze the known client calls before reading any events. Opaque
     // history can hide a different key, but cannot change a known owner.
     if (resource.status !== 'completed') return;
@@ -3644,14 +3676,20 @@ class Catalog {
       if (item?.type === 'mcp_approval_response') {
         this.approvals.checkEcho(item, complete, this.priorOwners.owners, id, resource.output);
       }
-      if (!['function_call_output','custom_tool_call_output'].includes(item?.type) || managedPrefix(item)) continue;
+      if (!historyResults.includes(item?.type) || managedPrefix(item)) continue;
+      const selected = projection?.has('computer_call_output.output.image_url');
+      if (item.type === 'computer_call_output' && projection && !selected && item.output?.image_url != null) {
+        throw new ResponseStreamProtocolError('Unexpected historical tool result URL',id);
+      }
       // Check an existing receipt even when its parent call is hidden.
-      let actual, key = item.call_id;
-      for (const selector of resultKeys(item)) {
+      let actual, key = item.type === 'local_shell_call_output' ? this.localResultTarget(item,id) : item.call_id;
+      for (const selector of resultKeys(item,key)) {
         if (!this.knownResults.has(selector)) continue;
         const prior = this.knownResults.get(selector);
         actual ??= historicalResult(item, id);
-        if (!prior || Object.keys(actual).some(k => Object.hasOwn(prior,k) && actual[k] !== prior[k])) {
+        if (item.type === 'local_shell_call_output') actual.call_id = key;
+        if (!prior || Object.keys(actual).some(k => Object.hasOwn(prior,k) && actual[k] !== prior[k]) ||
+            (selected && prior.image_url != null && actual.image_url == null)) {
           throw new ResponseStreamProtocolError('Changed historical tool result', id);
         }
         // Restore a projected target for validation only. Never add it
@@ -3865,9 +3903,13 @@ class Catalog {
     let servers = 0;
     for (const [index, item] of input.entries()) {
       this.approvals.observe(item);
-      if (['function_call_output','custom_tool_call_output'].includes(item?.type) && !managedPrefix(item)) {
+      if (historyResults.includes(item?.type) && !managedPrefix(item)) {
         const result = historicalResult(item, id);
-        for (const selector of resultKeys(item)) {
+        if (item.type === 'local_shell_call_output' && result.call_id == null) {
+          const target = this.priorOwners.localTargets.get(result.id);
+          if (target != null) Object.assign(result,{call_id:target,legacy:true});
+        }
+        for (const selector of resultKeys(item,result.call_id)) {
           this.knownResults.set(selector, this.knownResults.has(selector) ? null : result);
         }
       }
@@ -5183,7 +5225,7 @@ function verifyTerminal(resource, id, { policy, sawOutput, speech, calls, messag
     throw new ResponseStreamProtocolError('Invalid terminal response identity', id);
   }
   checkContext(resource, id, context, false, calls?.catalog.priorOwners);
-  calls?.catalog.checkResultSources(resource, id);
+  calls?.catalog.checkResultSources(resource, id, calls.projection);
   calls?.restrictPrompt(resource, context.toolPolicy, id);
   // Preserve projected stream notifications with no object tag or dispatchable tools.
   const dispatch = Array.isArray(resource.output) && resource.output.some(t => dispatchTypes.includes(t?.type) || managedPrefix(t));
