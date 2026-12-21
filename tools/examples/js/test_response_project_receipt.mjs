@@ -195,6 +195,20 @@ for (const beta of [false, true]) {
     const proof = await f.job().resume(f);
     assert.equal(proof.publication_revision, 792);
     assert.deepEqual(await f.job().resume(f), proof);
+    const pin = join(f.directory, 'call-id');
+    const original = readFileSync(pin);
+    // Keep the envelope valid. Only the response ID no longer matches the claim.
+    execFileSync('python3', ['-IB', '-c', [
+      'import sys; sys.path.insert(0, ".")',
+      'from pathlib import Path',
+      'from tools.examples import response_project_receipt as lookup',
+      'path = Path(sys.argv[1]); row = lookup._load(path)',
+      'path.rename(path.with_name("first"))',
+      'lookup._save(path, dict(row, id="resp_other"))',
+    ].join('\n'), pin], { cwd: root });
+    await assert.rejects(f.job().resume(f), hasCode('lookup_unresolved'));
+    writeFileSync(pin, original);
+    assert.deepEqual(await f.job().resume(f), proof);
     assert.deepEqual(f.requests, ['call-create', 'call-get', 'answer-create']);
     assert.ok(!readFileSync(join(f.directory, 'intent'), 'utf8').includes('sample-only'));
     f.client.apiKey = 'changed-only';
