@@ -73,7 +73,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 * [独立客户端](SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)的当前和回退版本由交接命令列出。主备包仍含登记时的读取器。在途任务按[历史摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)核对版本和限制。
 * [Chat 原样文本](AGENT_TOOL_CLIENT_2026-11-02.md#让-chat-原样返回文本)可用独立客户端创建和查回。正文标签不可执行。旧版仅用已解析的消息请求新建任务。
 * [已存 Chat 流内错误](evidence/serve-chat-diagnostic-prefix-20261221/README.md)后，完整源码和独立包 `49b10851fe16` 可携带原始字节按原键或 ID 核对已有选择和用量。回退包 `914885299e1b` 和设备包仍用原解析规则。
-* [已存 Chat 整轮恢复](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)先核对原始工具、推理和媒体字段。原输入丢失时须提供创建时已保存的历史标识。rev794 缺少标识，继续使用唯一完成 ID。
+* [已存 Chat 整轮恢复](AGENT_TOOL_CLIENT_2026-11-02.md#从已存-chat-恢复输入历史)先核对原始工具、推理和媒体字段。原输入丢失时须提供创建时已保存的历史标识。rev794 缺少标识，继续使用唯一完成 ID。[整轮与末轮交接回放](evidence/serve-chat-turn-handoff-20261221/README.md)覆盖历史冲突、拒答与执行记录损坏。
 * [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)按版本区分首次发送助手和断线核对办法。已经发送时不要再调用发送助手。
 * 服务源码已通过[函数调用和 MCP 审批并行返回的实机短验](evidence/serve-mcp-mixed-resume-20261221/README.md)。独立客户端可[组装决定](SDK_METHOD_COMPATIBILITY.md#提交-mcp-审批决定)并[核对实际回填](SDK_METHOD_COMPATIBILITY.md#审批与函数结果同轮回填)。指定父响应时须带齐直接同步结果，保留原写入顺序和最后确认的游标。rev794 上请将同步工具和需审批的 MCP 分轮发起。
 * 独立客户端可[组装工具结果](SDK_METHOD_COMPATIBILITY.md#组装-responses-工具结果)和[核对实际回填](SDK_METHOD_COMPATIBILITY.md#工具回填丢失回执)。恢复时检查[原始声明与发现参数](evidence/serve-tool-wire-decimal-20261221/README.md)以及[用量和生成设置](SDK_METHOD_COMPATIBILITY.md#恢复时核对用量和设置)，包括精简的进度帧和单列的审核计数。rev794 随包版仍由应用核对原文和组装。

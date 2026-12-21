@@ -36444,6 +36444,16 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_turn_handoff": {
+          "level": 1,
+          "issue": 1189,
+          "source_base": "e3266fda52eaaea50132860641f64ec3e5042655",
+          "verification": "evidence/serve-chat-turn-handoff-20261221/change-validation.json",
+          "evidence": "evidence/serve-chat-turn-handoff-20261221/README.md",
+          "recorded_turn_cases": 297,
+          "recorded_project_cases": 16,
+          "whole_task_complete": false
+        },
         "chat_received_stream_clients": {
           "level": 2,
           "client_level": 1,
