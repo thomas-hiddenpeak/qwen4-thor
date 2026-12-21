@@ -38279,6 +38279,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "response_parameter_selection": {
+          "level": 1,
+          "issue": 1127,
+          "evidence": "evidence/serve-response-parameter-selection-20261221/README.md",
+          "receipt": "evidence/serve-response-parameter-selection-20261221/change-validation.json",
+          "observations": "evidence/serve-response-parameter-selection-20261221/observed.json.gz",
+          "probe": "evidence/serve-response-parameter-selection-20261221/probe-link.json",
+          "source_base": "5a0c988929c974a54ab57dd1e2a95fcf9f537174",
+          "inputs": 335,
+          "preparations": 1340,
+          "accepted": 770,
+          "previous_false_accepts": 458,
+          "checks_per_version": 9380,
+          "remaining_differences_in_selection": 0,
+          "targeted_tests": 56,
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "chat_parameter_selection": {
           "level": 1,
           "issue": 1125,

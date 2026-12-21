@@ -1,5 +1,7 @@
 # SRV-08 合同与固定 JavaScript SDK
 
+[Responses 函数声明](../../docs/SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)由 `x-q4t-response-tools` 检查。普通与 beta 的创建、计数都用同版源码。校验在私有副本上推断严格模式。工具发现还会核对延迟和被替换的声明。
+
 [Chat 非严格工具参数](../../docs/SDK_METHOD_COMPATIBILITY.md#chat-提交前的工具参数检查)按本轮约束检查。启用后，配套校验器对开放参数使用 `x-q4t-tool-result-schema` 核对局部引用和约束边界。严格函数仍按生成规则检查。更换并行设置或改为 JSON 回答后，需重新校验请求。
 
 [Chat 图片与 PDF 的共享预算](../../docs/evidence/serve-chat-history-media-budgets-20261218/README.md)已通过 L1。显式声明的内联图片和 PDF 按原始字节计入同一个 50,000,000 字节上限。视频展开的展示帧不会重复计入。远程地址、文件 ID 的实际字节数与部署方收紧的额度仍由服务端检查。使用同版 Validator 执行 x-q4t-file-sources。读回时只核对当前页，优先使用 original_content_parts。OpenAPI 联合类型的超额字段位置见 ValidationError.context。

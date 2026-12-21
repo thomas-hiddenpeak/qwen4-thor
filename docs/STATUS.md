@@ -44,7 +44,7 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
 * 使用 rev794 时，对写操作同时关闭自动重试和 HTTP 跳转。[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)说明丢失响应后如何处理。
-* [Chat 提交前的参数检查](SDK_METHOD_COMPATIBILITY.md#chat-提交前的工具参数检查)现已区分非严格声明的提示和编译条件。只更新源码合同。下一步对照 Responses 的创建与输入计数。
+* [Chat](SDK_METHOD_COMPATIBILITY.md#chat-提交前的工具参数检查)和 [Responses](SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)的源码校验已区分提示和编译条件。Responses 创建和输入计数还核对隐式严格模式和发现目录。下一步对照工具调用的回显和参数读取。
 * 普通和 beta 的 [Responses 输入计数](SERVE_ACCESS.md#核对-responses-初始输入计数)可用源码助手核对原文。模型准备另计用量。Node 压缩和续答分别使用一次性副本。两种操作丢失回包后都无法查回原结果。
 * 恢复 Responses 时，[独立包](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)核对同名工具、历史引用和 MCP 审批。仅允许程序调用时同时计入程序预算。
 * 四类任务支持[首次取消](SDK_METHOD_COMPATIBILITY.md#首次取消后台任务)，普通与 beta 路径支持[首次删除 Response](SDK_METHOD_COMPATIBILITY.md#首次删除已存的-response)。

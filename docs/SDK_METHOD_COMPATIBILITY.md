@@ -1442,6 +1442,24 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 
 项目的 Python 源码客户端会在网络调用前记录模型名、模型字段是否存在及用户录音段数。将同一字典用于下一轮请求时，已发送请求的校验仍依据原值。rev782 的随包 Python 客户端需要保持原字典及其嵌套消息不变，直至收到回包。该检查不会给服务端未提供身份的历史计划补造模型或协议摘要。请勿在组装或序列化请求过程中并发改写输入。[单段、双段和文件预检](evidence/serve-preflight-binding-20261214/README.md)
 
+## Responses 提交前的工具参数检查
+
+创建用 `load_validators()["responses"]`，计算输入长度用 `load_validators()["input_tokens"]`。
+两者都从 `tools.serve_protocol.check_contract` 导入。用原始请求校验，保留字段的省略与空值。
+两种模式都检查内联声明和已知历史。多代理请求另外选择 `responses_multi_agent=v1`。
+
+* 省略函数的 `strict` 或填 `null` 时，服务会尝试补齐对象的必填字段并关闭额外属性。
+  能通过生成规则的函数会启用严格模式，其他参与编译的函数也要有合法的参数声明。
+  指定 `false` 时保留原声明。指定 `true` 时声明本身就要满足严格规则。
+* 一个需编译的普通全局函数名应由 1 至 64 个英文字母、数字、下划线或连字符组成。
+  中文名可放在命名空间中。核对参数引用时每个函数独立解析，不能引用另一函数的定义。
+* 使用工具搜索、延迟加载或同轮追加声明时，先核对所有初始和追加的参数声明。
+  用 `tool_choice="none"` 暂停工具执行，也要通过这一检查。
+* 计数允许 `tools`、`text`、`tool_choice` 显式为 `null`，创建时请省略。
+  注册提示、旧会话和被引用的条目仍由服务端解析。公开校验不能确认权限或实际执行结果。
+
+详见[普通与 beta 的原生准备对照](evidence/serve-response-parameter-selection-20261221/README.md)。
+
 ## Responses 工具数量与终态
 
 Python 同步、异步和 Node 在读取时传入原始创建请求，保留 `parallel_tool_calls`、`tools` 和 `tool_choice`。禁用并行限制整份结果中的直接函数和自定义工具合计最多一次。点名工具时只能调用一次。仅含直接工具的必选子集可以允许并行。拒答、预热和未成功结束的情况单独处理。JSON、流末、断点续读和查询都会拒绝含错误或未完成详情的成功回包。rev782 随包客户端未包含这些检查，当前可使用源码版。[六版 SDK 回放及动态目录边界](evidence/serve-responses-call-limits-20261214/README.md)。

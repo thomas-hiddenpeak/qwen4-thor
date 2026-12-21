@@ -1,0 +1,48 @@
+# Responses 函数参数在创建与计数时的生效条件
+
+[#1127](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1127) · 2026-12-21 · A07、A12 · L1 · [提交说明](../../SDK_METHOD_COMPATIBILITY.md#responses-提交前的工具参数检查)
+
+## 适用版本和回退
+
+同一份显式参数在请求中省略 `strict`、填 `null` 或填 `false` 会有不同后果。
+配套校验器在私有副本上按[原生归一化](../../../src/server/responses_input.cpp)尝试推断。
+若另一函数需要生成约束，也要验证参与编译的非严格声明。
+[发现目录](../../../src/server/responses_tool_search.cpp)还会检查被替换或尚未加载的声明。
+已有会话、提示、服务端工具和隐藏输入要交给服务解析。
+
+只交付仓库的 [tools/serve_protocol](../../../tools/serve_protocol/README.md) 和同版依赖。
+回退到 `5a0c98892` 后，提交前由调用方另核对函数名、开放参数、局部引用、初始目录和追加声明。
+不改设备登记、独立客户端、JSON Schema 产物或服务端。
+
+## 验证
+
+[335 组请求](inputs.py)分别走普通和 `responses_multi_agent=v1` 的创建、输入计数。
+在 Thor 逐件核对 [1,157 项来源](../serve-mcp-mixed-resume-20261221/sources.json.gz)和 [14 个链接库](probe-link.json)，
+把[原生准备程序](../serve-responses-generation-graph-20261217/recheck.cpp)链接到本次库。
+在独立临时对象目录运行 `ResponsesExecution::Prepare` 或 `PrepareResponsesTokenCount`。
+先做 304 组，再补 31 组禁用、延迟、发现、嵌套和替换对照。首次与补充结果都在[原始回执](observed.json.gz)。
+未执行实际分词、模型生成、工具派发、网络请求、GPU 或发布切换。
+
+| 每个选择器下的操作 | 原生允许 | 原生拒绝 | 基线误收 | 候选差异 |
+|---|---:|---:|---:|---:|
+| 创建 | 191 | 144 | 114 | 0 |
+| 输入计数 | 194 | 141 | 115 | 0 |
+
+两种选择器的统计相同。1,340 次准备共允许 770 次，拒绝 570 次，其中输出约束 330 次、工具发现声明 152 次、其他无效输入 88 次。
+每次检查应用声明、两种 OpenAPI 的联合入口与选择器，以及两种选择器下的查回标记，共 9,380 项。
+创建的查回只检查原请求形态。计数不能带查回标记。普通 JSON Schema 阅读器不执行配套扩展。
+[单元测试](unit.txt)另核对原始请求无修改、不可见历史与原有工具逻辑。
+
+## 离线复核
+
+在此提交的完整仓库执行。后两条需要项目既有的 [schema 环境](../../../tools/serve_protocol/requirements-schema.txt) 和新的输出路径。
+重新采集只读取公开定义和本目录中的构造请求。运行原生准备时必须使用独立的临时对象目录。
+
+```bash
+d=docs/evidence/serve-response-parameter-selection-20261221
+python3 -IB "$d/verify.py"
+mkdir -p .q4t-work
+views=$(mktemp .q4t-work/response-views.XXXXXX)
+"$Q4T_SCHEMA_PYTHON" -IB "$d/profiles.py" "$views"
+python3 -IB "$d/verify.py" "$views"
+```
