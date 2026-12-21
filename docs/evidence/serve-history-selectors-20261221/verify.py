@@ -29,7 +29,7 @@ def collect(sdk, source):
         return {k: {tag: tasks[k, tag].result() for tag in TAGS} for k in FOLDERS}
 
 
-def check(data, before):
+def check(data, phase):
     total = rejected = 0
     for kind in FOLDERS:
         convo = kind == 'conversation'
@@ -56,12 +56,18 @@ def check(data, before):
                         got = events[mode+'/'+row['name']]
                         error = kind, tag, mode, client, row['name']
                         assert got['trace'] == [['GET', path, sorted(query), '0', multi]], (error, got['trace'])
-                        ok = before or row['ok']
+                        ok = phase == 'before' or row['ok']
+                        if phase == 'initial':
+                            name = row['name'].split('/')[-1]
+                            if name.startswith('absent-'):
+                                ok = False
+                            if name in ('unknown-action', 'empty-action'):
+                                ok = True
                         assert got['outcome'] == (json.loads(row['raw']) if ok else 'reject'), error
                         total += 1
                         rejected += not ok
-    assert total == 3348 and rejected == (0 if before else 1674)
-    print('baseline' if before else 'candidate', total-rejected, 'unchanged,', rejected, 'rejected')
+    assert total == 3888 and rejected == dict(before=0, initial=1998, after=1944)[phase]
+    print(phase, total-rejected, 'unchanged,', rejected, 'rejected')
 
 
 def regress(sdk, source):
@@ -77,10 +83,10 @@ def verify(data):
     assert link['inputs'] == {'probe.cpp':sha256((HERE/'probe.cpp').read_bytes()).hexdigest()}
     CASES['check'](json.load(gzip.open(HERE/'native.json.gz')))
     print('512 native pages checked')
-    for phase in ('before','after'):
+    for phase in ('before','initial','after'):
         assert data['helpers'][phase] == {Path(k).name:h for k,h in pins[phase].items() if not k.endswith('.mts')}
         assert pins['before']['tools/serve_responses/write_client.d.mts'] == pins[phase]['tools/serve_responses/write_client.d.mts']
-        check(data[phase], phase == 'before')
+        check(data[phase], phase)
     previous = json.load(gzip.open(PREVIOUS/'observed.json.gz'))
     for k in ('after','legacy'):
         assert data['regression'][k] == previous[k]
@@ -91,14 +97,16 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser()
     p.add_argument('--sdk', type=Path)
     p.add_argument('--before', type=Path)
+    p.add_argument('--initial', type=Path)
     p.add_argument('--after', type=Path, default=SOURCE)
     p.add_argument('--save', type=Path)
     args = p.parse_args()
     if args.save:
-        assert args.sdk and args.before
+        assert args.sdk and args.before and args.initial
         sdk = json.loads(args.sdk.read_bytes())
-        out = dict(helpers=dict(before=MEDIA['hashes'](args.before), after=MEDIA['hashes'](args.after)),
-                   before=collect(sdk, args.before), after=collect(sdk, args.after), regression=regress(sdk, args.after))
+        out = dict(helpers=dict(before=MEDIA['hashes'](args.before), initial=MEDIA['hashes'](args.initial),
+                                after=MEDIA['hashes'](args.after)), before=collect(sdk, args.before),
+                   initial=collect(sdk, args.initial), after=collect(sdk, args.after), regression=regress(sdk, args.after))
         with args.save.open('xb') as stream:
             stream.write(gzip.compress(json.dumps(out, separators=(',', ':')).encode(), mtime=0))
     else:
@@ -108,6 +116,9 @@ if __name__ == '__main__':
             if args.before:
                 assert MEDIA['hashes'](args.before) == out['helpers']['before']
                 assert collect(sdk, args.before) == out['before']
+            if args.initial:
+                assert MEDIA['hashes'](args.initial) == out['helpers']['initial']
+                assert collect(sdk, args.initial) == out['initial']
             assert collect(sdk, args.after) == out['after']
             assert regress(sdk, args.after) == out['regression']
     if args.sdk:

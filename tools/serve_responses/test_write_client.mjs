@@ -337,6 +337,20 @@ test('function result keeps optional input fields in both public histories', asy
   }
 });
 
+test('web search may omit its action without granting access to results', async () => {
+  const item = {id:'ws_missing', type:'web_search_call', status:'failed'};
+  const page = {object:'list', first_id:item.id, last_id:item.id, has_more:false, data:[item]};
+  const include = ['web_search_call.action.sources'];
+  const {client} = fixture({get:() => ({asResponse:async () => Response.json(page)})});
+  assert.deepEqual(await readConversationItemPage(client, 'conv_x', {include}), page);
+  assert.deepEqual(await readResponseInputPage(client, 'resp_x', {beta:true}), page);
+  for (const change of [{action:null}, {action:[]}, {action:'search'}, {action:{}},
+    {action:{type:'unknown'}}, {results:[]}]) {
+    page.data = [{...item, ...change}];
+    await assert.rejects(readResponseInputPage(client, 'resp_x', {include}), /history/);
+  }
+});
+
 test('page selectors do not grant visibility to each other', async () => {
   const fields = [
     ['file_search_call.results', {type:'file_search_call', results:[]}],

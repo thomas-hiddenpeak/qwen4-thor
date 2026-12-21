@@ -1328,11 +1328,12 @@ function checkHistoryProjection(row, selected) {
     const value = row[field];
     if (value != null && (!selected.has(kind + '.' + field) || !historyRecords(value)))
       throw new TypeError('Unexpected history projection');
-    if (kind === 'web_search_call') {
+    if (kind === 'web_search_call' && Object.hasOwn(row, 'action')) {
       const action = row.action;
-      if (!record(action) || (Object.hasOwn(action, 'sources') &&
-          (!selected.has('web_search_call.action.sources') || action.type !== 'search' ||
-           !historyRecords(action.sources))))
+      if (!record(action) || !['search','open_page','find_in_page'].includes(action.type))
+        throw new TypeError('Unexpected history action');
+      if (Object.hasOwn(action, 'sources') && (!selected.has('web_search_call.action.sources') ||
+          action.type !== 'search' || !historyRecords(action.sources)))
         throw new TypeError('Unexpected history sources');
     }
   } else if (kind === 'reasoning') {

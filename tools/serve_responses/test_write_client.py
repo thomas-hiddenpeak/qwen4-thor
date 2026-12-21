@@ -377,6 +377,19 @@ class HistoryMedia(unittest.IsolatedAsyncioTestCase):
 
 
 class HistoryProjection(unittest.IsolatedAsyncioTestCase):
+    def test_web_search_without_reported_action(self):
+        row = dict(id='ws_missing', type='web_search_call', status='failed')
+        page = dict(object='list', first_id=row['id'], last_id=row['id'], has_more=False, data=[row])
+        selected = ['web_search_call.action.sources']
+        get = Mock(return_value=response(page))
+        base = client(get=get)[0]
+        self.assertEqual(read_conversation_item_page(base, 'conv_x', include=selected), page)
+        self.assertEqual(read_response_input_page(base, 'resp_x', beta=True), page)
+        for change in [dict(action=a) for a in (None, [], 'search', {}, dict(type='unknown'))] + [dict(results=[])]:
+            get.return_value = response(dict(page, data=[dict(row, **change)]))
+            with self.assertRaisesRegex(ValueError, 'history'):
+                read_response_input_page(base, 'resp_x', include=selected)
+
     def test_selectors_are_independent(self):
         fields = [
             ('file_search_call.results', dict(type='file_search_call', results=[])),

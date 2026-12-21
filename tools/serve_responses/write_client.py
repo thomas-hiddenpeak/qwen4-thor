@@ -1737,11 +1737,12 @@ def _check_history_projection(row, selected):
         value = row.get(field)
         if value is not None and (kind + '.' + field not in selected or not _history_records(value)):
             raise ValueError('Unexpected history projection')
-        if kind == 'web_search_call':
-            action = row.get('action')
-            if (not isinstance(action, dict) or 'sources' in action and (
-                    'web_search_call.action.sources' not in selected or action.get('type') != 'search'
-                    or not _history_records(action['sources']))):
+        if kind == 'web_search_call' and 'action' in row:
+            action = row['action']
+            if not isinstance(action, dict) or action.get('type') not in ('search', 'open_page', 'find_in_page'):
+                raise ValueError('Unexpected history action')
+            if 'sources' in action and ('web_search_call.action.sources' not in selected
+                                       or action['type'] != 'search' or not _history_records(action['sources'])):
                 raise ValueError('Unexpected history sources')
     elif kind == 'reasoning':
         value = row.get('encrypted_content')

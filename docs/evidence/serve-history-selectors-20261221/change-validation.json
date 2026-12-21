@@ -2,7 +2,7 @@
   "level": 1,
   "scope": "Check optional fields on Responses and conversation history pages. Native CPU projections, six SDKs, 5184 earlier observations. No changes to server, standalone archive, storage, inference or deployment.",
   "inputs": {
-    "docs/SDK_METHOD_COMPATIBILITY.md": "79d9084c8f1254414980be4cbc05c2af752afbb11f314cbcc4ebaf701c7d4ded",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "2ddd14af34c7932fbc77f4a398745658e421e98e0f936317b216e0513f6e5c6c",
     "docs/evidence/serve-conversation-pages-20261220/cases.py": "3a8d90275fb1a8a24932e1bef15e43b15529fdee253a4dcf6094001c375d4e44",
     "docs/evidence/serve-conversation-pages-20261220/observed.json.gz": "17173406df31e91d82acee5ca65c94b62ab5c2d8c905ca326bafc330c7b5cce8",
     "docs/evidence/serve-conversation-pages-20261220/probe.mjs": "2e09c63fc627ad27a35fdb528966444eb660b26ae3b6902faaa3b604c65a9d4f",
@@ -14,6 +14,7 @@
     "docs/evidence/serve-history-media-pages-20261221/native-link.json": "75a9a54616bd896666a7a6bfcc13e4b20a9c5780d1cbbc83380bbe7600a1e895",
     "docs/evidence/serve-history-media-pages-20261221/native.json": "39e02205d35b2c5e50ce83cad310aa1d1ad0a5ad6aa243abf1f6624796e24be9",
     "docs/evidence/serve-history-media-pages-20261221/observed.json.gz": "b859a065b49d1f02da35a5069a818b5d4895bca44dd22acc3be5b491cc80df15",
+    "docs/evidence/serve-history-media-pages-20261221/probe.cpp": "683f449858f42a8b7c3283c1f508c8c1118ab1dde90fa65581725efb879bb830",
     "docs/evidence/serve-history-media-pages-20261221/verify.py": "4dd1667e0cb0b2e0e17a8b505528f29d259d5a63b98fe9bc7c3ac37683225543",
     "docs/evidence/serve-input-item-recovery-20261220/cases.py": "603b4ce72b668886ff0c856f57e0d2758b8a2a4888ea75ba5f0200f769d024ff",
     "docs/evidence/serve-input-item-recovery-20261220/observed.json.gz": "b093d13fad82aff8cce9a78170ae2e2dfc7ca4199fc7b6e60c64c93e96baa5c2",
@@ -35,22 +36,24 @@
     "src/server/responses_input.cpp": "d6bf53c86a911586d08ca5140ac83b04fbb46a8465036b0fdb3d0ce5c409a11f",
     "src/server/responses_item_shape.cpp": "285d7ba8149f2e1a9988024afa490d782651a6a66a7b43a20459edbafb2f73b0",
     "src/server/responses_state.cpp": "d43dffe597e717301ff79037428e5b1717a152ded8cc55951651a45f28ac9674",
+    "tests/server_responses_web_test.cpp": "8ccfb0582f5e897d2edde7c326f474c891cab73ce10f84a9a72f2489412aa054",
     "tools/serve_responses/README.md": "fc129b35e0b6c28d606e12fc9f54331d48db9e176f9017d7732590428013f4f0",
-    "tools/serve_responses/test_write_client.mjs": "c7725f6650bc551e9c99d6f782110d221fe16bf072a18c0cb92349b71445588e",
-    "tools/serve_responses/test_write_client.py": "1391fe6435e9bb312cc044964b057b782e232c845a125ee0e2be06477428453e",
+    "tools/serve_responses/test_write_client.mjs": "4d753a17cc515e6c1d34c6112346028e1101bb449f6c0cfc530a840429415106",
+    "tools/serve_responses/test_write_client.py": "8324e46fb1228564a56100e7fb1254a05f80d2464e1301501b5dbe9677e8e403",
     "tools/serve_responses/write_client.d.mts": "dc3c6d7e25dcd4607b88c56469ec43b8c07147840386a7473900056ce79e8310",
-    "tools/serve_responses/write_client.mjs": "46c21f89d72b189db734b67c1a123645ce34509f2a5c783d07faf9a341d03e59",
-    "tools/serve_responses/write_client.py": "18a25f05d97aba2ac7fef609385186bb734a1adfa1bf87b77d1c4415cef7aa71"
+    "tools/serve_responses/write_client.mjs": "b8254b6885d5ba7e0a8200fc222ff6611409a28bebf9e45bf2a6f4f0866250a7",
+    "tools/serve_responses/write_client.py": "b0fa754bc8cfd5b32b239697c86cd29eab7748e10f52d2b3fd84d253d7ed78a1"
   },
   "artifacts": {
-    "docs/evidence/serve-history-selectors-20261221/README.md": "5e94261c589ad363a4eb7215606e2ad3fe6ab5ce8a98fd6400623bbf2a87e74c",
-    "docs/evidence/serve-history-selectors-20261221/cases.py": "f67288f582e56cb7a0a114d1e953088b9a4bd703b9caa2eb412f73db73e1e451",
-    "docs/evidence/serve-history-selectors-20261221/helpers.json": "49da290c4e7786701a249fbc3cd5b3088d38904375af648874420a275771f1e8",
+    "docs/evidence/serve-history-selectors-20261221/README.md": "9bb87cbc4376d507825a04027dc3fdde70c664db02b167e60f1f446175266576",
+    "docs/evidence/serve-history-selectors-20261221/cases.py": "d3fbe8301d8de63ec8aa7e43d8998019b34b38a0527421988a8d7c12f36e5df1",
+    "docs/evidence/serve-history-selectors-20261221/helpers.json": "9ed5605da26b50820ee81ea68ea5e7364318c1e4c3cbcb2b22e846c9734e51f3",
     "docs/evidence/serve-history-selectors-20261221/native-link.json": "8585a18d4a26b4e7bc3062ee1faf66920b25e83ab905998de883af16ae5e8640",
     "docs/evidence/serve-history-selectors-20261221/native.json.gz": "c946c7679a02af02042bf301ba84665ea2ef3279ef6c4b1510940106452909b7",
-    "docs/evidence/serve-history-selectors-20261221/observed.json.gz": "cdb07e6bbb8d9e9514cae3e583703dcb63ae3dff75158870272d9cfcbe784080",
+    "docs/evidence/serve-history-selectors-20261221/no-action.json": "8ab7d7a6a00cbc73c2adf06512346a1102121e5e1100c898d45cfed39c3d010b",
+    "docs/evidence/serve-history-selectors-20261221/observed.json.gz": "b9e17ea1413f1b5f9dd24cb7b565666d884b724816529166781f2fbd866ec8f9",
     "docs/evidence/serve-history-selectors-20261221/probe.cpp": "22444d9843c4f1c50a0df21be736707dfbff1c1bea76aa051965af707aee0dcd",
-    "docs/evidence/serve-history-selectors-20261221/verify.py": "d577596d3d3f1af9c65ab189dc91778d486b10f1bacf9a02a0768c389b569053"
+    "docs/evidence/serve-history-selectors-20261221/verify.py": "87d9ae061882f702709402f6a22eb8d121b767c0755877b0382174254bf51db5"
   },
   "verify": "docs/evidence/serve-history-selectors-20261221/verify.py"
 }

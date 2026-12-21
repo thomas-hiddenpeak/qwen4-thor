@@ -717,7 +717,9 @@ Python 异步用 `await read_response_input_page_async(...)`。默认降序，�
 | `message.output_text.logprobs` | 空数组，旧记录可能省略 | 文本概率数组 |
 | `message.input_image.image_url` | 原地址隐藏 | 详见[媒体规则](#历史分页中的媒体) |
 
-选择字段不会补造未存的值。助手检查表中列出的字段位置和容器，数组中的条目仍需应用按业务核对。
+选择字段不会补造未存的值。例如失败搜索可省略 `action`，显式 `null` 或未知动作会被拒绝。
+只有 `search` 动作能返回选中的来源，`open_page` 和 `find_in_page` 不带来源列表。
+助手检查表中列出的字段位置和容器，数组中的条目仍需应用按业务核对。
 字段不合约时沿用最后提交的游标和回执，不自动请求下一页或重放工具。[原生投影和 SDK 回归](evidence/serve-history-selectors-20261221/README.md)
 
 ### 历史分页中的媒体

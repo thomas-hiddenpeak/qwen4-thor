@@ -1,0 +1,32 @@
+{
+  "task": {
+    "op": "page",
+    "body": {
+      "model": "cpu",
+      "input": [
+        {
+          "type": "web_search_call",
+          "id": "ws_missing",
+          "status": "failed"
+        }
+      ]
+    }
+  },
+  "reply": {
+    "status": 200,
+    "code": "",
+    "value": {
+      "object": "list",
+      "data": [
+        {
+          "type": "web_search_call",
+          "id": "ws_missing",
+          "status": "failed"
+        }
+      ],
+      "first_id": "ws_missing",
+      "last_id": "ws_missing",
+      "has_more": false
+    }
+  }
+}

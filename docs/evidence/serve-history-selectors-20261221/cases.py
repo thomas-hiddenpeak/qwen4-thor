@@ -102,6 +102,21 @@ def cases(conversation):
         single('missing-code', {k:v for k,v in code.items() if k != 'outputs'})
         single('empty-secret', dict(reasoning, encrypted_content=''), 0)
         single('wrong-action', dict(web, action=[]))
+        stored = json.loads((HERE/'no-action.json').read_bytes())
+        absent = stored['reply']['value']
+        assert stored['reply']['status'] == 200 and absent['data'] == stored['task']['body']['input']
+        assert absent['data'] == [dict(type='web_search_call', id='ws_missing', status='failed')]
+        add('absent-default', 0, page=absent)
+        add('absent-sources', 4, page=absent)
+        add('absent-all', ALL, page=absent)
+        single('open', dict(web, action=dict(type='open_page', url=None)), ok=True)
+        single('find', dict(web, action=dict(type='find_in_page', url='https://example.invalid', pattern='x')), ok=True)
+        failed = absent['data'][0]
+        single('null-action', dict(failed, action=None), 0)
+        single('null-action-selected', dict(failed, action=None), ALL)
+        single('unreported-results', dict(failed, results=[]), 4)
+        single('unknown-action', dict(failed, action=dict(type='unknown')))
+        single('empty-action', dict(failed, action={}))
         single('other-action', dict(web, action=dict(type='open_page', sources=[])))
         single('missing-screen', dict(screen, output=None))
         single('wrong-screen', dict(screen, output=dict(type='input_image', image_url='x')))
