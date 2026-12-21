@@ -53,6 +53,22 @@ def check_inputs(cases):
     plans = read(HERE/'native.json.gz')
     assert len(plans) == 90 and set(plans) == {row['name'] for row in cases['plans']()}
     assert all(json.loads(value['raw'])['name'] == name for name, value in plans.items())
+    before, after = (read(HERE/f'nested-{kind}.json') for kind in ('first', 'final'))
+    assert len(before) == len(after) == 12
+    for line, valid in runpy.run_path(str(HERE/'nested.py'))['rows']():
+        name = json.loads(line)['name']
+        native = before[name]['native']
+        assert native == after[name]['native']
+        if name == 'definitions':
+            assert native.endswith('keyword outside the supported schema dialect')
+            continue
+        if valid:
+            assert native == 'strict'
+        else:
+            assert native.endswith('duplicate mathematical enum value')
+        if name != '$defs':
+            assert after[name]['inferred_strict'] is valid
+            assert before[name]['inferred_strict'] is (not name.endswith('-zero'))
     previous = read(PRIOR/'readback.json')
     info = read(HERE/'readback.json')
     assert info['previous_archive_sha256'] == previous['final_archive_sha256'] != info['final_archive_sha256']

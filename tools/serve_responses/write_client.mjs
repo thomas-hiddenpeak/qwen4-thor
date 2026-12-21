@@ -2072,24 +2072,53 @@ function checkHistoryProjection(row, selected, conversation, rounded) {
 const numericConstraints = new Set(['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
   'multipleOf', 'minItems', 'maxItems', 'minLength', 'maxLength', 'const', 'enum']);
 
+// An older declaration may reference a constraint outside $defs. Follow
+// only local pointers, with the same decoding as the streaming reader.
+function historySchemaRef(root, ref) {
+  if (typeof ref !== 'string' || !ref.startsWith('#')) return;
+  let path;
+  try { path = decodeURIComponent(ref.slice(1)); } catch { return; }
+  if (!path) return root;
+  if (!path.startsWith('/') || /~(?![01])/.test(path)) return;
+  let node = root;
+  for (const token of path.slice(1).split('/')) {
+    const name = token.replaceAll('~1', '/').replaceAll('~0', '~');
+    if (Array.isArray(node)) {
+      if (!/^(?:0|[1-9][0-9]{0,19})$/.test(name) || Number(name) >= node.length) return;
+    } else if (!record(node) || !Object.hasOwn(node, name)) return;
+    node = node[name];
+  }
+  return node;
+}
+
+function checkHistorySchemaNumbers(root, lossy) {
+  if (!lossy.has(root)) return;
+  const pending = [root], seen = new Set();
+  while (pending.length) {
+    const node = pending.pop();
+    if (!record(node) || seen.has(node)) continue;
+    seen.add(node);
+    for (const key of lossy.get(node) ?? []) {
+      if (numericConstraints.has(key)) throw new TypeError('Inexact function history constraint');
+    }
+    if (node.$ref) pending.push(historySchemaRef(root, node.$ref));
+    pending.push(node.items, node.additionalProperties);
+    for (const key of ['properties', '$defs', 'anyOf', 'oneOf', 'allOf']) {
+      const children = node[key];
+      if (record(children) || Array.isArray(children))
+        for (const child of Object.values(children)) pending.push(child);
+    }
+  }
+}
+
 function checkHistoryFunctionNumbers(tools, lossy) {
   if (!Array.isArray(tools) || !lossy.has(tools)) return;
-  const pending = [];
   for (const group of tools) {
     const children = group?.type === 'namespace' && Array.isArray(group.tools) ? group.tools : [group];
     for (const tool of children) {
-      if (tool?.type === 'function') pending.push(tool.parameters, tool.output_schema);
-    }
-  }
-  while (pending.length) {
-    const node = pending.pop();
-    for (const key of lossy.get(node) ?? []) {
-      if (numericConstraints.has(key)) throw new TypeError('Inexact function history constraint');
-      const child = node[key];
-      if (key === 'items' || key === 'additionalProperties') pending.push(child);
-      if (['properties', '$defs', 'anyOf', 'oneOf', 'allOf'].includes(key) && lossy.has(child)) {
-        for (const name of lossy.get(child)) pending.push(child[name]);
-      }
+      if (tool?.type !== 'function') continue;
+      checkHistorySchemaNumbers(tool.parameters, lossy);
+      checkHistorySchemaNumbers(tool.output_schema, lossy);
     }
   }
 }

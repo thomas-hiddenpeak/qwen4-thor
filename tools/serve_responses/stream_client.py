@@ -3043,6 +3043,19 @@ def _peer_keywords(node, kinds, rid):
             return value.is_finite() and value == value.to_integral_value()
         return type(value) is int or type(value) is float and value.is_integer()
 
+    def enum_key(value):
+        # Schema equality recurses into arrays and objects. Preserve exact
+        # numeric equality without changing the serialization of checkpoints.
+        if number(value):
+            return 'number', Decimal(str(value)) if type(value) is float else value
+        if isinstance(value, Mapping):
+            return 'object', frozenset((k, enum_key(v)) for k, v in value.items())
+        if isinstance(value, (list, tuple)):
+            return 'array', tuple(enum_key(v) for v in value)
+        if value is None or type(value) in (bool, str):
+            return type(value), value
+        raise ResponseStreamProtocolError('Invalid enum', rid)
+
     if node.get('additionalProperties', False) is not False:
         return False
     required = node.get('required', ())
@@ -3081,9 +3094,7 @@ def _peer_keywords(node, kinds, rid):
                 if kind not in kinds and not ('integer' in kinds and integer(value)):
                     return False
             if len(values) > 1:
-                # Compare mathematical numbers, keeping true and 1 distinct.
-                seen.add(Decimal(str(value)) if number(value) else _json_digest(
-                    _schema_numbers(value, rid), rid, 'enum', chunks=partial(_history_json, receipt=True)))
+                seen.add(enum_key(value))
         if len(values) > 1 and len(seen) != len(values):
             return False
     return True

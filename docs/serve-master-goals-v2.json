@@ -43711,7 +43711,7 @@
       "prior_reader_delivery": "evidence/serve-sdk-history-numbers-20261222/README.md",
       "prior_sha256": "3f03cabcbb466067e71fb3647f7eba13090097ddfe43f8272657d084b348ceba",
       "package": "q4t-chat-responses-handoff.tar.gz",
-      "sha256": "801e2f06c52a56202bb5bd30df12e5661545103b16d592232249ef06b096f596",
+      "sha256": "e4a1adb3acccc18131ce9d345448d28fbb51d40693449062e36983715ca2977e",
       "function_result_continuation_by_route": true,
       "model_starts": 0,
       "live_tool_requests": 0,

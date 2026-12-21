@@ -4657,6 +4657,21 @@ class ResponseCallTests(unittest.TestCase):
         fn['parameters']['additionalProperties'] = True
         self.assertEqual(response_client_calls(response, **opts), [self.call])
 
+    def test_historical_nested_enums_compare_values_without_rounding(self):
+        from tools.serve_responses.stream_client import _argument_binding
+        precise = Decimal('0.25000000000000001')
+        for left, right, strict in [
+                (precise, Decimal('0.250000000000000010'), False),
+                (precise, Decimal('0.25000000000000002'), True),
+                (Decimal('-0'), 0, False), (1, True, True), (1, '1', True)]:
+            # A duplicate value is invalid for new requests. Do not infer
+            # required properties from such a declaration in older history.
+            values = [dict(a=[left], b=0), dict(b=0, a=[right])]
+            params = dict(type='object', properties=dict(score=dict(enum=values)))
+            tool = dict(type='function', parameters=params)
+            with self.subTest(values=values):
+                self.assertIs(_argument_binding(tool, 'resp_a').strict, strict)
+
     def test_compaction_keeps_known_tools_and_replacements_in_order(self):
         seal = dict(type='compaction', id='s', encrypted_content='sealed')
         strict = dict(self.request['tools'][0], strict=True, parameters=dict(

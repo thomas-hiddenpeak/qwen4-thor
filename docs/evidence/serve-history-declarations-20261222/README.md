@@ -6,7 +6,7 @@
 ## 使用和回退
 
 从[同一提交取得源码和八文件包](../../SDK_METHOD_COMPATIBILITY.md#选择和核验客户端)。
-[新包](readback.json)前缀为 `801e2f06c52a`，只改 Python 流式读取器。
+[新包](readback.json)前缀为 `e4a1adb3accc`，只改 Python 流式读取器。
 Node 的修正在[源码分页助手](pages.json)，单换独立包无法取得该项修复。
 在途任务保留签发游标的读取器。退回[上版](../serve-sdk-history-numbers-20261222/README.md)及对应分页助手时，
 按原始有效声明复核必填项、参数和回填，无法确定精度时暂停分派，保留原始记录和已确认位置。
@@ -38,6 +38,16 @@ Node 解析更精细的下限 `0.25000000000000001` 会把它舍入成 `0.25`，
 Python 修复 1,056 次缺少必填项仍交付的问题。Node 的 96 组均停在分页，其中旧版有 48 组完成交付（含 16 组下界冲突），
 32 组到参数校验才停止，16 组到回填才停止。其余对照结果及位置未变。断流查回保留序号 1，末帧拒绝时保留序号 5。
 
+## 首审后的历史兼容检查
+
+[首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1266#pullrequestreview-6449911990)提出两处精度边界。
+用[相同探针分开规划](nested.py)另 12 份声明，原生接受五份，拒绝六份重复枚举和一份旧式 `definitions`。
+其中相邻小数、布尔值和整数、有效 `$defs` 引用均可用。原生拒绝的输入不计入以上 90 份有效声明。
+[首版](nested-first.json)对旧数据中的嵌套小数按尾零区分，造成四次推断差异。
+[修订版](nested-final.json)按数学值和类型递归比较，维持不能推断时的原字段检查。
+Node 原先遗漏沿旧指针才可达的下限，现核对转义指针和数组项，循环可终止，无关字段仍可读取。
+这两项只验证本地历史兼容。正式交付包复跑 5,240 组，与首版逐字节一致。
+
 ## 复核入口
 
 在对应提交根目录执行以下检查。复核脚本还校验原生输入摘要、SDK 版本、检查点与两次交付的文件身份。
@@ -45,8 +55,9 @@ Python 修复 1,056 次缺少必填项仍交付的问题。Node 的 96 组均停
 ```bash
 d=docs/evidence/serve-history-declarations-20261222
 python3 -IB "$d/verify.py"
-python3 -IB -m unittest tools.serve_responses.test_stream_client.ResponseCallTests.test_exact_history_numbers_keep_implicit_strict_arguments
-node --test --test-name-pattern='structured history distinguishes|history preserves exact function' tools/serve_responses/test_write_client.mjs
+python3 -IB -m unittest tools.serve_responses.test_stream_client.ResponseCallTests.test_exact_history_numbers_keep_implicit_strict_arguments \
+  tools.serve_responses.test_stream_client.ResponseCallTests.test_historical_nested_enums_compare_values_without_rounding
+node --test --test-name-pattern='structured history distinguishes|history preserves exact function|history checks constraints reachable' tools/serve_responses/test_write_client.mjs
 ```
 
 重新取样时，`cases.py` 接受探针路径及输出路径。按上表两次提交准备独立包及解包目录，

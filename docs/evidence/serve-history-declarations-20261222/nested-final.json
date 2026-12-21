@@ -1,0 +1,48 @@
+{
+  "array-duplicate": {
+    "native": "array-duplicate input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "array-adjacent": {
+    "native": "strict",
+    "inferred_strict": true
+  },
+  "array-types": {
+    "native": "strict",
+    "inferred_strict": true
+  },
+  "array-zero": {
+    "native": "array-zero input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "array-exponent": {
+    "native": "array-exponent input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "object-duplicate": {
+    "native": "object-duplicate input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "object-adjacent": {
+    "native": "strict",
+    "inferred_strict": true
+  },
+  "object-types": {
+    "native": "strict",
+    "inferred_strict": true
+  },
+  "object-zero": {
+    "native": "object-zero input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "object-exponent": {
+    "native": "object-exponent input[0].tools[0].parameters.properties.score.enum[1] duplicate mathematical enum value",
+    "inferred_strict": false
+  },
+  "definitions": {
+    "native": "definitions input[0].tools[0].parameters.definitions keyword outside the supported schema dialect"
+  },
+  "$defs": {
+    "native": "strict"
+  }
+}
