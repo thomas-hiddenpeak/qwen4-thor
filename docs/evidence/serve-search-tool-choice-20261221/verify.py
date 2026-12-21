@@ -12,6 +12,30 @@ def load(name):
     return gzip.decompress((HERE / (name + ".gz")).read_bytes())
 
 
+def supplemental(tag, channels, size, differences):
+    samples = list(runpy.run_path(str(HERE / (tag + ".py")))["cases"]())
+    expected = {name: ok for name, ok, _ in samples}
+    assert len(samples) == len(expected) == size
+    lines = load(tag + "-ready.txt").decode().splitlines()
+    assert len(lines) == 4 * size
+    for i, (name, ok, _) in enumerate(samples):
+        row = lines[4*i:4*i+4]
+        assert len(set(row)) == 1 and (row[0] == "OK") is ok
+        if not ok:
+            code = ("responses_input_resolution_required" if tag == "variants" else
+                    "vector_search_resource_exhausted" if name.endswith("/too-many") else "invalid_request")
+            assert row[0].split()[0] == code, name
+    for stage in ("before", "after"):
+        checks = json.loads(load(tag + "-" + stage + ".json"))
+        assert set(checks) == channels
+        for decisions in checks.values():
+            assert decisions.keys() == expected.keys()
+            assert all(type(v) is bool and (v or not expected[k]) for k, v in decisions.items())
+            assert sum(v and not expected[k] for k, v in decisions.items()) == (
+                differences if stage == "before" else 0)
+    print(tag, size, "requests,", differences, "false accepts fixed")
+
+
 def verify():
     samples = list(runpy.run_path(str(HERE / "cases.py"))["cases"]())
     wire = load("inputs.jsonl").splitlines()
@@ -53,6 +77,8 @@ def verify():
                 false_reject = sum(not v and expected[k] for k, v in decisions.items())
                 assert (false_accept, false_reject) == (
                     (64, 12) if "input_tokens" in path else (76, 0))
+    supplemental("variants", channels, 12, 6)
+    supplemental("limits", channels, 32, 20)
     web = json.loads((HERE / "web-cpu-source.json").read_bytes())
     files = json.loads(load("web-cpu.json"))
     assert set(files) == {"config.json", "chat.json", "chat.wire", "response.json",

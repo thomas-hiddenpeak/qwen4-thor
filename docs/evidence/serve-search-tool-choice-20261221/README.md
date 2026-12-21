@@ -34,3 +34,14 @@ python3 -IB "$d/verify.py"
 ```bash
 python3 -IB tools/ci/selected_unit.py tools/serve_responses/test_web_contract.py
 ```
+
+## 首审后补验
+
+[独立首审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1176#pullrequestreview-6438211887)指出允许列表会忽略拼错日期的类型，文件搜索也漏查存储和结果数量。两组均以相同原生程序和十个本地入口检查，初始误判分别保留。每组只统计本组输入，含先前出现过的正常请求。
+
+| 组别 | 输入与原生准备 | 每个本地入口的变化 |
+|---|---|---|
+| 名称与日期 | [12 个请求](variants.py)，[原生结果](variants-ready.txt.gz) | [修订前](variants-before.json.gz) 6 个误放行，[修订后](variants-after.json.gz)全部一致。原生准备对未知名称返回 `responses_input_resolution_required`，没有推断为 HTTP 400 |
+| 文件搜索声明 | [32 个请求](limits.py)，[原生结果](limits-ready.txt.gz) | [修订前](limits-before.json.gz) 20 个误放行，[修订后](limits-after.json.gz)全部一致。存储超过 16 个属于资源超限，ID、分数与结果数错误属于无效请求 |
+
+允许列表成员复用同一请求的单工具选择合同，禁止嵌套列表。文件搜索的 ID、数量和分数约束仅作用于待提交的工具和历史。未改写 SDK 回包或会话存档。可将复查命令中的 `replay.py` 分别换为 `variants.py` 和 `limits.py`，依次与解压后的 `variants-after.json.gz` 和 `limits-after.json.gz` 对照。

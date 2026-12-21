@@ -1307,6 +1307,43 @@ class GenerationSchema(unittest.TestCase):
                        tool_choice=allowed(dict(type="web_search_2025_08_26"),
                                            dict(type="web_search_preview_2025_03_11")))
 
+    def test_search_tool_list_members_reuse_direct_selector_shapes(self):
+        for mode in ("auto", "required"):
+            def selected(item):
+                return dict(type="allowed_tools", mode=mode, tools=[item])
+
+            web = dict(type="web_search")
+            for item in ({}, dict(type=[]), dict(type=None), dict(type="unknown"),
+                         dict(type="web_search_2025_08_25"),
+                         dict(type="web_search_preview_2025_03_10"),
+                         dict(type="file_search_2026_01_01"), selected(web),
+                         dict(type="function", name="read", description="declaration")):
+                self.responses(False, tools=[web], tool_choice=selected(item))
+                self.responses(False, previous_response_id="resp_a", tool_choice=selected(item))
+            for item in (web, dict(type="web_search_2025_08_26"), dict(type="local_shell"),
+                         dict(type="function", name="read"), dict(type="custom", name="query"),
+                         dict(type="mcp", server_label="docs", name="lookup"),
+                         dict(type="programmatic_tool_calling"), dict(type="code_interpreter")):
+                self.responses(True, previous_response_id="resp_a", tool_choice=selected(item))
+
+    def test_search_tool_file_store_and_result_limits(self):
+        ref = dict(type="file_search")
+        ids = ["vs_" + str(i) for i in range(17)]
+        for ok, stores in ((True, []), (True, ids[:16]), (False, ids),
+                           (False, ids[:1]*2), (False, ["docs"]), (False, ["vs_a\n"]),
+                           (True, ["vs_" + "a"*125]), (False, ["vs_" + "b"*126])):
+            tool = dict(ref, vector_store_ids=stores)
+            self.responses(ok, tools=[tool], tool_choice=ref)
+            update = dict(type="additional_tools", role="developer", tools=[tool])
+            self.responses(ok, input=[update], tool_choice=ref)
+        tool = dict(ref, vector_store_ids=["vs_docs"])
+        for limit in (1, 50, Decimal("2.0")):
+            self.responses(True, tools=[dict(tool, max_num_results=limit)])
+        for invalid in (True, 0, 51, Decimal("1.00000000000000001")):
+            self.responses(False, tools=[dict(tool, max_num_results=invalid)])
+        for value, ok in ((0, True), (1, True), (-1, False), (Decimal("1.00000000000000001"), False)):
+            self.responses(ok, tools=[dict(tool, ranking_options=dict(score_threshold=value))])
+
     def test_search_tool_updates_keep_initial_slots_and_only_activate_completed_results(self):
         defs = json.loads((build_contract.ROOT / "docs/serve-application-v1.schema.json").read_bytes())["$defs"]
         create = Validator({"$defs": defs, "$ref": "#/$defs/agent_history_response_create"})

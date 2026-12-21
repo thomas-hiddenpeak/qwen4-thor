@@ -1723,6 +1723,8 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 }
 ```
 
+允许列表中的每一项都要写成单个工具选择，不能嵌套列表或附带声明字段。每个 `file_search` 声明可引用 0 到 16 个不同的 `vs_` ID，每个 ID 最多 128 个字符，只含英文字母、数字、下划线和短横线。可选的 `max_num_results` 为 1 到 50 的整数，`ranking_options.score_threshold` 范围为 0 到 1，包含两端。
+
 只有已完成的工具发现结果能补入目录。预检不确认实际可访问的搜索源和向量库。
 
 [直接选择 Shell 或补丁](evidence/serve-public-tool-choice-20261221/README.md)时，`tool_choice` 的类型要与可直接调用的声明一致。同名函数不能代替内置工具。`shell` 选本地环境时填 `environment.type="local"`，与独立的 `local_shell` 类型分开。仅允许 `programmatic` 的 `shell` 或 `apply_patch` 不能直接选择，也不能放入直接选择的允许列表。
