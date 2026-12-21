@@ -508,19 +508,8 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
-        for (actual, tool, target), (expected, options, implicit, bound) in zip(returned, client_tools):
-            if actual != expected or (bound is not None and target != bound):
-                raise ResponseStreamProtocolError(reason, rid)
-            pin = _discovery_pin(tool, rid)
-            if _field(tool, 'type') == 'function':
-                strict, params = _field(tool, 'strict'), _field(tool, 'parameters')
-                if native and (type(strict) is not bool or not isinstance(params, Mapping)):
-                    raise ResponseStreamProtocolError(reason, rid)
-                if implicit and strict is True and pin not in options and params is not None:
-                    ordered = deepcopy(dict(params))
-                    if _search_defaults(ordered, echo='verify'):
-                        pin = _function_pin(True, ordered, _field(tool, 'output_schema'), rid)
-            if pin not in options:
+        for (actual, target), (expected, bound) in zip(returned, client_tools):
+            if not _matches_projection(actual, expected, native) or (bound is not None and target != bound):
                 raise ResponseStreamProtocolError(reason, rid)
 
 
@@ -3037,27 +3026,44 @@ def _discovery_pin(tool, rid):
     return _function_pin(strict, params, output, rid)
 
 
-def _discovery_options(tool, rid, *, echo=None):
-    """Bind every permitted projection to parameters derived locally."""
-    options = {_discovery_pin(tool, rid): None}
+def _submitted_projection(tool, rid, identity, binding):
+    """Compute the public contract from the original request only."""
+    raw = _discovery_pin(tool, rid)
     if _field(tool, 'type') != 'function':
-        return options
-    strict, params, output = (_field(tool, key) for key in ('strict', 'parameters', 'output_schema'))
+        return identity, raw, False, ()
+    strict, output = _field(tool, 'strict'), _field(tool, 'output_schema')
+    binding = binding or _argument_binding(tool, rid)
+    implicit = strict is None and binding.strict
+    schema = binding.schema
+    if implicit:
+        # Only the generated required lists are order independent.
+        schema = deepcopy(schema)
+        _search_defaults(schema, echo='derive')
+    effective = _function_pin(binding.strict, schema, output, rid)
+    slim = [raw]
+    if _field(tool, 'parameters') is None and strict is None:
+        empty = dict(type='object', properties={}, additionalProperties=False)
+        slim.append(_function_pin(None, empty, output, rid))
+    return identity, effective, implicit, tuple(slim)
 
-    def pin(flag, schema):
-        return _function_pin(flag, schema, output, rid)
 
-    if params is None:
-        params = dict(type='object', properties={}, additionalProperties=False)
-        options[pin(strict, params)] = None
-    if strict is None:
-        # An advisory fallback keeps the original binding. If the server
-        # selected strict defaults, enforce the same locally derived fields.
-        options[pin(False, params)] = None
-        normalized = deepcopy(dict(params))
-        if _search_defaults(normalized, echo=echo):
-            options[pin(True, normalized)] = normalized
-    return options
+def _returned_projection(tool, rid, identity):
+    """Keep only public digests, including a verified implicit-order variant."""
+    exact = _discovery_pin(tool, rid)
+    ordered = None
+    params = _field(tool, 'parameters')
+    if _field(tool, 'type') == 'function' and _field(tool, 'strict') is True and params is not None:
+        schema = _schema_numbers(params, rid)
+        if _search_defaults(schema, echo='verify'):
+            ordered = _function_pin(True, schema, _field(tool, 'output_schema'), rid)
+    return identity, exact, ordered
+
+
+def _matches_projection(actual, expected, native):
+    identity, exact, ordered = actual
+    original, effective, implicit, slim = expected
+    return identity == original and (exact == effective or (implicit and ordered == effective)
+                                     or (not native and exact in slim))
 
 
 def _mcp_target_pin(tool, rid, echo):
@@ -3116,27 +3122,25 @@ def _tool_rows(tools, response_id, *, discovered=False, schemas=None, deferred_r
                 schemas[name, space] = _argument_binding(tool, response_id)
             row = (family, name, space, 'direct' in callers, 'programmatic' in callers,
                    bool(asynchronous), bool(deferred))
-            if client_tools is not None:
-                # Keep just the public declaration and locally derived pins.
-                # An echo can confirm a contract, never install a schema.
+            if client_tools is not None or discovered or (deferred_rows is not None and deferred):
                 if (_call_async(tool, response_id) is None or
                         (_progress_has(tool, 'defer_loading') and deferred is None)):
                     raise ResponseStreamProtocolError('Invalid client tool flag', response_id)
                 group_text = _field(group, 'description') if namespace else None
-                target = _mcp_target_pin(tool, response_id, echo) if family == 'mcp' else None
                 description = _field(tool, 'server_description' if family == 'mcp' else 'description')
-                identity = _tool_digest([row, group_text, description], response_id)
-                if echo:
-                    client_tools.append((identity, tool, target))
+                identity = _tool_digest([row, group_text, description], response_id).hex()
+                target = (_mcp_target_pin(tool, response_id, echo or discovered)
+                          if family == 'mcp' else None)
+                if echo or discovered:
+                    projection = _returned_projection(tool, response_id, identity)
                 else:
-                    options = _discovery_options(tool, response_id, echo='derive')
-                    client_tools.append((identity, frozenset(options), _field(tool, 'strict') is None, target))
-            binding = None
-            if family == 'mcp' and (discovered or deferred_rows is not None and deferred):
-                binding = _mcp_target_pin(tool, response_id, discovered)
-            if deferred_rows is not None and deferred:
-                deferred_rows.append((row, _discovery_options(tool, response_id), binding))
-            rows.append((row, _discovery_pin(tool, response_id), binding) if discovered else row)
+                    binding = schemas.get((name, space)) if schemas is not None else None
+                    projection = _submitted_projection(tool, response_id, identity, binding)
+                if client_tools is not None:
+                    client_tools.append((projection, target))
+                if deferred_rows is not None and deferred:
+                    deferred_rows.append((row, projection, target))
+            rows.append((row, projection, target) if discovered else row)
     return tuple(rows)
 
 
@@ -4503,15 +4507,12 @@ class _Catalog:
                         (r[2] or r[1]) in paths or (r[2] and r[2] + '.' + r[1] in paths)]
             if len(payload) != len(expected):
                 raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-            schemas = self.original_schemas.copy()
+            schemas = self.original_schemas
             for (actual, pin, target), (wanted, allowed, bound) in zip(payload, expected):
                 # A slim public projection can omit a private endpoint.
-                if (actual != wanted or pin not in allowed or
+                if (actual != wanted or not _matches_projection(pin, allowed, native) or
                         (bound is not None and (native or target is not None) and target != bound)):
                     raise ResponseStreamProtocolError('Discovery differs from deferred declarations', rid)
-                if allowed[pin] is not None:
-                    key = wanted[1:3]
-                    schemas[key] = schemas[key]._replace(schema=allowed[pin], advisory=False)
             for wanted, _, _ in expected:
                 # In one parallel batch search results are published before
                 # program creation, but the program uses the pre-search tools.

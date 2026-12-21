@@ -11,10 +11,11 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`f954a6e6cc64`](evidence/serve-sdk-operation-headers-20261221/README.md) 后，派发前自行按本轮实际生效的声明核对非严格函数参数。更早版本见下表。 |
+| 回退 | 用所选提交验包。退到 [`d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md) 后，派发前手动核对隐式严格标记与延迟发现声明。更早版本见下表。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`f954a6e6cc64`](evidence/serve-sdk-operation-headers-20261221/README.md) | 派发前自行按本轮实际生效的声明核对非严格函数参数。 |
 | [`61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md) | 手工排除环境、SDK 和 HTTP 客户端的默认操作键与重试计数。 |
 | [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) | 先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。 |
 | [`af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md) | 核对向量搜索原件和筛选条件。 |
@@ -1469,9 +1470,14 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 
 ## Responses 向业务交付工具参数
 
-使用 [独立包 `d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md) 或同版源码。
+使用 [独立包 `65bdfb02a770`](evidence/serve-inherited-tool-projection-20261221/README.md) 或同版源码。
 Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 都要传入原始请求。
 先用读取器验证完整响应，核对业务执行记录后再派发。
+
+* 顶层 `tools` 应回显本轮初始声明。省略 `strict` 时，客户端按提交的参数推断服务会采用的标记。显式必填列表仍核对顺序。
+* 同名工具被已核验的历史替换后，参数和回填使用生效的声明。例如从按路径查文档切换为按行号查记录后，初始目录仍保留路径声明，调用却应提供行号。
+  服务器发现结果要与提交的延迟声明相符。不要从响应导入执行权限。
+* [受约束的参数](evidence/serve-constrained-function-arguments-20261221/README.md)还受工具选择和同批调用影响。
 
 * 显式 `strict: false` 时，普通提示允许声明以外的参数形态。要求单次调用、指定或限制工具、要求 JSON 回答，或已启用严格函数、自定义工具及严格内建工具时，仍要匹配原声明。
   例如要求 `path` 的开放对象允许附加 `section`，缺少 `path` 会失败。
