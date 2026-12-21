@@ -893,6 +893,38 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(records.feed(done + beat + b': pong\r')), [])
         records.finish()
 
+    def test_wire_diagnostic_is_checked_before_the_sdk_sees_an_error(self):
+        from tools.serve_responses.stream_client import _RecoveryRecords
+
+        def encode(event):
+            return b'event: error\ndata: ' + json.dumps(event).encode() + b'\n\n'
+
+        msg = dict(type='error', message='read the original', sequence_number=9)
+        legacy = encode({'error': {'message': 'legacy'}})
+        self.assertEqual(_check_event_record(legacy, 'resp_test'), legacy)
+        for invalid in ({'message': 'flat'}, {'error': {'message': 7}},
+                        {'error': {'message': 'nested'}, 'code': 'different'}):
+            with self.assertRaises(ResponseStreamProtocolError):
+                _check_event_record(encode(invalid), 'resp_test')
+        for changes in ({}, {'sequence_number': 8}, {'code': None}, {'code': 'capacity', 'param': 'input'}):
+            records = _RecoveryRecords('resp_test', after=8)
+            wire = encode(dict(msg, **changes))
+            self.assertEqual(list(records.feed(wire)), [wire])
+            self.assertEqual(records.last, 8)
+        for changes in ({'code': []}, {'param': False}, {'message': 7}, {'sequence_number': 7},
+                        {'sequence_number': 10}, {'error': {'message': 'different'}}):
+            records = _RecoveryRecords('resp_test', after=7)
+            progress = b'data: {"type":"response.in_progress","sequence_number":8}\n\n'
+            stream = records.feed(progress + b': heartbeat\n\n' + encode(dict(msg, **changes)))
+            self.assertEqual(next(stream), progress)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid recovery event') as exc:
+                next(stream)
+            self.assertEqual(exc.exception.response_id, 'resp_test')
+            self.assertEqual(records.last, 8)
+        for key in ('sequence_number', 'message'):
+            with self.assertRaises(ResponseStreamProtocolError):
+                _check_event_record(encode({k:v for k,v in msg.items() if k != key}), 'resp_test')
+
     def test_check_response_before_sdk_parsing(self):
         from tools.serve_responses.stream_client import _checked_recovery_json
         from unittest.mock import Mock

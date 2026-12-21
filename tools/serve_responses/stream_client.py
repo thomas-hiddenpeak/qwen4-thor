@@ -13,6 +13,7 @@ import sys
 import urllib.parse
 from collections import namedtuple
 from collections.abc import Mapping
+from contextlib import contextmanager
 from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
@@ -6535,6 +6536,18 @@ class _Terminal:
         self.response = None
         self.terminal_sequence = None
 
+    @contextmanager
+    def reading(self):
+        try:
+            yield
+        except ResponseStreamProtocolError as exc:
+            # A lookup may start without an ID. Only a previously accepted
+            # position can supply one if the decoder rejects the next frame.
+            if (exc.response_id is None and self.cursor is not None
+                    and self.cursor.sequence_number is not None):
+                exc.response_id = self.cursor.response_id
+            raise
+
     def accept(self, event):
         kind = _field(event, 'type')
         if kind == 'error':
@@ -6681,8 +6694,9 @@ def read_response_terminal(events, *, response_id=None, cursor=None, retrieve_st
     """Pass the original request with stream=True to check message and reasoning events."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
                          mcp_approval_requests, tool_history)
-    for event in events:
-        terminal.accept(event)
+    with terminal.reading():
+        for event in events:
+            terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
         return terminal.verify(retrieve_stored(terminal.response_id), stored=True)
@@ -6694,8 +6708,9 @@ async def read_response_terminal_async(events, *, response_id=None, cursor=None,
     """As read_response_terminal, awaiting the optional lookup once on clean exhaustion."""
     terminal = _Terminal(response_id, cursor, retrieve_stored is not None, request, retrieval_include,
                          mcp_approval_requests, tool_history)
-    async for event in events:
-        terminal.accept(event)
+    with terminal.reading():
+        async for event in events:
+            terminal.accept(event)
     resource = terminal.finish()
     if resource is None:
         return terminal.verify(await retrieve_stored(terminal.response_id), stored=True)
@@ -6815,7 +6830,12 @@ _SSE_NEWLINE = re.compile(rb'\r\n?|\n')
 _RECOVERY_DONE = object()
 
 
-def _check_event_record(record, rid, searches=None):
+def _stream_diagnostic(value):
+    return (isinstance(value, dict) and isinstance(value.get('message'), str)
+            and all(value.get(k) is None or isinstance(value[k], str) for k in ('code', 'param')))
+
+
+def _check_event_record(record, rid, searches=None, position=None):
     invalid = ResponseStreamProtocolError('Invalid recovery event', rid)
     try:
         text = record.decode('utf-8')
@@ -6847,14 +6867,25 @@ def _check_event_record(record, rid, searches=None):
         _check_wire_declarations(obj.get('response'), rid, obj.get('item'))
         _check_wire_searches(obj.get('response'), rid, searches)
         _check_search_attributes(obj.get('item'), rid)
-        if (name not in (None, '', 'message') and name != obj.get('type')
-                and not (name == 'error' and 'type' not in obj)):
-            raise invalid
+        if name not in (None, '', 'message') and name != obj.get('type'):
+            # Keep genuine untyped SDK error envelopes. A flat error must
+            # carry its discriminator even when the SSE name is present.
+            if (name != 'error' or 'type' in obj or not _stream_diagnostic(obj.get('error'))
+                    or any(k in obj for k in ('message', 'code', 'param'))):
+                raise invalid
+        n = obj.get('sequence_number')
         if 'sequence_number' in obj:
-            n = obj['sequence_number']
             if (type(n) not in (int, Decimal) or n < 0 or n > (1 << 53) - 1
                     or isinstance(n, Decimal) and n != n.to_integral_value()):
                 raise invalid
+        # A subscriber fault can report the last delivered position. A
+        # producer fault uses the next one. Neither commits a cursor.
+        if obj.get('type') == 'error':
+            if (not _stream_diagnostic(obj) or n is None or obj.get('error') is not None
+                    or position is not None and n not in (position.last, position.last + 1)):
+                raise invalid
+        elif position is not None and n is not None:
+            position.last = int(n)
     # The SDK must see exactly these fields. Do not give an ignored line
     # another chance to become a data field in a different line decoder.
     header = '' if name is None else 'event: ' + name + '\n'
@@ -6864,9 +6895,10 @@ def _check_event_record(record, rid, searches=None):
 class _RecoveryRecords:
     """Offer one verified event at a time to the SDK, even within a chunk."""
 
-    def __init__(self, rid, searches=None):
+    def __init__(self, rid, searches=None, after=None):
         self.rid = rid
         self.searches = searches
+        self.last = -1 if after is None else after
         self.buffer = bytearray()
         self.after_cr = False
         self.first = True
@@ -6892,7 +6924,7 @@ class _RecoveryRecords:
             self.buffer.append(10)
             if complete:
                 record, self.buffer = self.buffer, bytearray()
-                checked = _check_event_record(record, self.rid, self.searches)
+                checked = _check_event_record(record, self.rid, self.searches, self)
                 if checked is None:
                     continue
                 if self.ended:
@@ -6918,9 +6950,9 @@ class _RecoveryRecords:
 class _RecoveryDecoder:
     """Keep SDK typing, error handling and transport ownership unchanged."""
 
-    def __init__(self, decoder, rid, searches):
+    def __init__(self, decoder, rid, searches, after):
         self.decoder = decoder
-        self.records = _RecoveryRecords(rid, searches)
+        self.records = _RecoveryRecords(rid, searches, after)
 
     def iter_bytes(self, chunks):
         def checked():
@@ -6938,7 +6970,7 @@ class _RecoveryDecoder:
         return self.decoder.aiter_bytes(checked())
 
 
-def _check_recovery_stream(events, rid, original=None):
+def _check_recovery_stream(events, rid, original=None, after=None):
     # Custom event iterators may have no transport. Official SDK streams
     # expose the response as soon as the context manager has been entered.
     wire = getattr(events, 'response', None)
@@ -6946,7 +6978,7 @@ def _check_recovery_stream(events, rid, original=None):
         _recovery_headers(wire, rid, 'text/event-stream')
         decoder = getattr(events, '_decoder', None)
         if decoder is not None and not isinstance(decoder, _RecoveryDecoder):
-            events._decoder = _RecoveryDecoder(decoder, rid, _requested_searches(original, rid))
+            events._decoder = _RecoveryDecoder(decoder, rid, _requested_searches(original, rid), after)
         elif decoder is None and hasattr(wire, 'iter_bytes'):
             raise ResponseStreamProtocolError('Cannot check SDK event bytes', rid)
 
@@ -8510,7 +8542,7 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
                                    tool_history, mcp_approval_requests)
     reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
-        _check_recovery_stream(events, rid, checks['request'])
+        _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
         checked = (_recovery_event(event, checks['request'], rid) for event in events)
         return read_response_terminal(checked, **checks)
 
@@ -8522,7 +8554,7 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
                                    tool_history, mcp_approval_requests)
     reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
-        _check_recovery_stream(events, rid, checks['request'])
+        _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
         checked = (_recovery_event(event, checks['request'], rid) async for event in events)
         return await read_response_terminal_async(checked, **checks)
 

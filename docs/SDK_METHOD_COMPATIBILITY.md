@@ -11,10 +11,15 @@
 |---|---|
 | 新建任务 | 从选定提交取得 Chat 和 Responses 八文件独立包。两轮查询示例与单次写入助手另取同一提交的源码。 |
 | 继续原任务 | 保留签发检查点的读取器、原请求、任务目录和已确认游标。按[旧版摘要](HISTORY_CLIENT_HANDOFF_2026-12-20.md)查历史限制。 |
-| 回退 | 用所选提交验包。退到 [`d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md) 后，派发前手动核对隐式严格标记与延迟发现声明。更早版本见下表。 |
+| 回退 | 用所选提交验包，按下表逐项补做检查。在途任务保留原签发包。 |
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`3c96a0e1853d`](evidence/serve-response-checkpoint-identity-20261221/README.md) | 按[流内错误](#responses-流内错误与失败终态)核对原始诊断、序号和可信 ID。 |
+| [`f1ea1a6752fd`](evidence/serve-prompt-checkpoint-20261221/README.md) | 自行核对创建时间、模型、父响应和会话。已有 `q4t_rc3` 的任务保留签发包。 |
+| [`c1900b55043a`](evidence/serve-stored-tool-order-20261221/README.md) | 核对注册提示的工具与格式设置。已有 `q4t_rc2` 的任务保留签发包。 |
+| [`278304ac7d74`](evidence/serve-inherited-tool-projection-20261221/README.md) | 已错过工具完成事件时，另按原 ID 取完整流，比对原终态与调用顺序。 |
+| [`d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md) | 派发前手动核对隐式严格标记与延迟发现声明。 |
 | [`f954a6e6cc64`](evidence/serve-sdk-operation-headers-20261221/README.md) | 派发前自行按本轮实际生效的声明核对非严格函数参数。 |
 | [`61c6c2c05cb5`](evidence/serve-response-selector-headers-20261221/README.md) | 手工排除环境、SDK 和 HTTP 客户端的默认操作键与重试计数。 |
 | [`8f95429f921c`](evidence/serve-vector-search-direct-20261221/README.md) | 先检查 SDK 和 HTTP 客户端没有预设 `OpenAI-Beta`。 |
@@ -2051,7 +2056,19 @@ const response = await readResponseTerminal(events);
 
 Python 异步入口为 `await read_response_terminal_async(events)`。续读已知响应时可传入 Python 的 `response_id` 或 Node 的 `{ responseId }`。游标之后只有流结束标记或传输提前结束时，读取器会抛出协议异常或原传输异常。调用方可用已保存的 ID 查询资源。
 
-服务在无法确认写入结果时会发送带 `object_commit_unknown` 的错误。读取器在 `ResponseStreamError` 上提供服务消息、错误码、参数、事件序号和已观察到的响应 ID。Node 7.47 自行抛出的 `APIError` 会原样传给应用，其消息包含应当查询的响应 ID。应用应先查询该响应，再决定是否重试写入。[实际错误回包](evidence/serve-responses-terminal-readers-20261209/http.json)
+### Responses 流内错误与失败终态
+
+收到 HTTP 200 后仍要读到终态并确认连接正常结束。仅把验证完成的 `completed` 结果交给后续工具检查。
+[独立包 `8669747ba7be`](evidence/serve-response-stream-errors-20261221/README.md)在按原键只查和按 ID 续读时先检查错误原文。按[场景与 SDK 对照](evidence/serve-response-stream-errors-20261221/matrix.csv)区分下列情况。
+
+| 观察到的结果 | 应用处理 |
+|---|---|
+| `response.failed` 或 `response.incomplete` | 保留失败原因或截断信息。不要派发其中的调用，也不要当成断线续写。 |
+| `error` | `ResponseStreamError` 保留错误字段、序号和已见 ID。Node 7.47.0 可能先抛出 `APIError`，原异常保留，应用另存 ID。收到 `object_commit_unknown` 时按可信 ID 查询，只有原键时先核实创建回执能力再只查。不要从消息文本提取新的操作目标。 |
+| `ResponseStreamProtocolError` | 出现诊断冲突、序号错误、缺帧等情况。保留已核对的前缀，按原操作检查。未取得可信 ID 时保持未决。 |
+| 底层断开 | Python 2.x 可能给出 `ReadError`，3.x 可能用 `APIConnectionError` 包装。保留原因、已确认游标及原键，不自动补发写入。 |
+
+错误序号可沿用已发送位置或使用下一位置，不能作为续读位置。收到已解析的事件迭代器时，读取器无法重新检查原始字节。[实机错误来源](evidence/serve-responses-terminal-readers-20261209/http.json)
 
 ### 按原响应 ID 恢复中断的流
 
@@ -2067,7 +2084,7 @@ with client.responses.retrieve(cursor.response_id, stream=True, **params) as eve
     response = read_response_terminal(events, cursor=cursor)
 ```
 
-直接使用 Node SDK 时请显式关闭重试和跳转。使用[单次续读助手](#responses-的-beta-恢复与断点续读)会自动应用这两项限制。应用可在工具调用取得完整终态后，按原始 `call_id` 执行和回填。若错误码为 `object_commit_unknown`，先用保存的 ID 查询写入结果。六版 SDK 的 20 种入口组合均从第 7 号事件恢复到第 126 号终态，和完整工具响应逐字段一致。写入状态未知的样本在错误前均保留第 15 号事件。 [回环断连和服务原始错误的 60 次 HTTP 记录](evidence/serve-responses-stream-recovery-20261210/http.json)
+直接使用 Node SDK 时请显式关闭重试和跳转。使用[单次续读助手](#responses-的-beta-恢复与断点续读)会自动应用这两项限制。应用可在工具调用取得完整终态后，按原始 `call_id` 核对执行记录并回填。[旧版回环断连记录](evidence/serve-responses-stream-recovery-20261210/http.json)中，20 种入口组合均从第 7 号事件恢复到第 126 号终态。另一个写入状态未知的样本在第 16 号报错。无原请求时游标为 15，带原请求核对未完成输出时游标为 1。续读使用实际确认的游标。
 
 ```javascript
 const params = { stream: true };

@@ -1,0 +1,1 @@
+{"model":"org/alias","input":[{"role":"user","content":"Read the project revision"}],"tools":[{"type":"function","name":"lookup","description":"Read the registered revision","parameters":{"type":"object","properties":{},"additionalProperties":false}}],"store":true,"stream":true}

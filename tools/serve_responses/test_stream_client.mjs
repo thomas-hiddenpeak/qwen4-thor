@@ -1137,6 +1137,42 @@ test('cancel an ambiguous event before reading a later chunk or advancing the cu
   assert.equal(cursor.terminal, false);
 });
 
+test('recovery checks error fields and positions before SDK conversion', async () => {
+  const request = {model:'q4t',stream:true,input:'test'};
+  const msg = {type:'error',message:'read the original',sequence_number:9};
+  for (const [patch,valid] of [[{},true],[{sequence_number:8},true],[{code:null,param:'part'},true],
+    [{code:[]},false],[{param:false},false],[{message:7},false],[{message:undefined},false],
+    [{type:undefined},false],[{type:undefined,error:{message:'conflict'}},false],
+    [{sequence_number:undefined},false],[{sequence_number:7},false],[{sequence_number:10},false],
+    [{error:{message:'different'}},false]]) {
+    const data = JSON.stringify({...msg,...patch});
+    const wire = 'event: error\ndata: ' + data + '\n\n';
+    const response = new Response(wire,{headers:{'content-type':'text/event-stream'}});
+    let seen = 0;
+    const client = {responses:{retrieve() {
+      return {
+        responsePromise:Promise.resolve({response}),
+        asResponse:async () => response,
+        then(resolve,reject) {
+          this.responsePromise.then(({response}) => (async function* () {
+            for await (const chunk of response.body) {
+              assert.equal(Buffer.from(chunk).toString(),wire);
+              seen++;
+              yield JSON.parse(data);
+            }
+          })()).then(resolve,reject);
+        },
+      };
+    }}};
+    const cursor = new ResponseStreamCursor('resp_a',8);
+    await assert.rejects(resumeStoredResponse(client, request, {cursor}),
+      err => err instanceof (valid ? ResponseStreamError : ResponseStreamProtocolError) && err.response_id === 'resp_a');
+    assert.equal(seen,Number(valid));
+    assert.equal(cursor.sequence_number,8);
+    assert.equal(cursor.terminal,false);
+  }
+});
+
 test('check data after a recovery end marker even if the SDK stops at that marker', async () => {
   const done = 'event: message\r\ndata: [DONE]\r\n\r\n';
   for (const tail of [done, 'data: {"type":"error"}\n\n', 'data: {}\n', 'event: error\n\n']) {
