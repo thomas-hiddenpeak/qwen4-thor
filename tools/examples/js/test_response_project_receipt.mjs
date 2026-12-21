@@ -394,6 +394,27 @@ function chatSetup(t) {
   return f;
 }
 
+test('Chat first refusal and interrupted call remain local across restarts', async t => {
+  for (const partial of [false, true]) {
+    const f = chatSetup(t);
+    const rows = f.wire['tool-lookup'].split('\r\n\r\n').slice(0, -2).map(s => JSON.parse(s.slice(6)));
+    const choice = rows[1].choices[0];
+    if (partial) choice.delta.tool_calls[0].function.arguments = '{';
+    else choice.delta = { refusal: 'private note' };
+    rows.at(-2).choices[0].finish_reason = partial ? 'length' : 'stop';
+    f.wire['tool-first'] = rows.map(row => 'data: ' + JSON.stringify(row) + '\r\n\r\n').join('') + 'data: [DONE]\r\n\r\n';
+    const code = hasCode(partial ? 'lookup_no_call' : 'lookup_refused');
+    await assert.rejects(f.job().start(f.settings), code);
+    await assert.rejects(f.job().resume({ capabilities: null }), code);
+    assert.deepEqual(f.log.map(([name]) => name), ['tool-first']);
+    assert.ok(!existsSync(join(f.directory, 'claim')));
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    renameSync(join(f.directory, 'call-end'), join(f.directory, 'lost'));
+    await assert.rejects(f.job().resume(f.settings), hasCode('lookup_unresolved'));
+    assert.equal(f.log.length, 1);
+  }
+});
+
 test('Chat detects a missing tool event before sending or reading', async t => {
   const f = chatSetup(t);
   f.wire['tool-first'] = f.wire['tool-first'].split('\r\n\r\n').slice(0, 2).join('\r\n\r\n') + '\r\n\r\n';

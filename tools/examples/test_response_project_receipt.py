@@ -132,6 +132,17 @@ class RecordedChat:
         return response
 
 
+def chat_tool_terminal(client, *, finish="stop", refusal="private note", tool=None):
+    rows = [json.loads(s[6:]) for s in client.wire["tool-lookup"].split("\r\n\r\n")[:-2]]
+    delta = rows[1]["choices"][0]
+    if tool is not None:
+        delta["delta"]["tool_calls"][0]["function"].update(name=tool, arguments="{")
+    else:
+        delta["delta"] = dict(refusal=refusal) if refusal is not None else dict(content="partial")
+    rows[-2]["choices"][0]["finish_reason"] = finish
+    return "".join("data: " + json.dumps(row) + "\r\n\r\n" for row in rows) + "data: [DONE]\r\n\r\n"
+
+
 class ChatReleaseTests(unittest.TestCase):
     def setUp(self):
         work = store.ROOT / "build"
@@ -596,6 +607,112 @@ class ChatReleaseTests(unittest.TestCase):
                     self.job().resume(capabilities=self.caps)
                 self.assertEqual(len(self.client.calls), i + 1)
                 self.assertFalse((self.root / "claim").exists())
+        self.read.assert_not_called()
+
+    def test_chat_first_decision_stays_local_even_if_lookup_now_offers_a_call(self):
+        for i, (options, code) in enumerate((
+                ({}, "lookup_refused"), (dict(refusal=""), "lookup_refused"),
+                (dict(finish="length"), "lookup_no_call"),
+                (dict(finish="length", tool="read_release_record"), "lookup_no_call"),
+                (dict(finish="content_filter", refusal=None), "lookup_no_call"))):
+            with self.subTest(options=options):
+                self.root = self.root.with_name(str(i))
+                self.client.calls.clear()
+                self.client.wire["tool-first"] = chat_tool_terminal(self.client, **options)
+                with self.assertRaises(lookup.ReleaseLookupError) as error:
+                    self.job().start(capabilities=self.caps)
+                self.assertEqual(error.exception.code, code)
+                self.assertEqual({p.name for p in self.root.iterdir()}, {"intent", "received", "result", "call-end"})
+                for name in ("result", "call-end"):
+                    self.assertNotIn(b"private note", (self.root / name).read_bytes())
+                with self.assertRaises(lookup.ReleaseLookupError) as again:
+                    self.job().resume(capabilities=None)
+                self.assertEqual(again.exception.code, code)
+                self.assertEqual([k for k, _ in self.client.calls], ["tool-first"])
+        self.read.assert_not_called()
+
+    def test_chat_invalid_or_incomplete_turn_does_not_record_a_decision(self):
+        for i, wire in enumerate((chat_tool_terminal(self.client, refusal=None),
+                                  chat_tool_terminal(self.client, finish="length", tool="other"),
+                                  chat_tool_terminal(self.client).split("data: [DONE]")[0],
+                                  chat_tool_terminal(self.client) + "data: [DONE]\r\n\r\n")):
+            with self.subTest(i=i):
+                self.root = self.root.with_name(str(i))
+                self.client.wire["tool-first"] = wire
+                with self.assertRaises(ValueError) as error:
+                    self.job().start(capabilities=self.caps)
+                self.assertEqual(lookup.release_lookup_error_code(error.exception), "lookup_invalid")
+                self.assertEqual({p.name for p in self.root.iterdir()}, {"intent", "received"})
+        self.read.assert_not_called()
+
+    def test_chat_first_decision_survives_interrupted_publication_without_authorizing_retry(self):
+        self.client.wire["tool-first"] = chat_tool_terminal(self.client)
+        save = lookup._save
+
+        def crash(path, row):
+            if path.name == "call-end":
+                raise OSError("interrupted")
+            save(path, row)
+
+        with patch.object(lookup, "_save", crash), self.assertRaises(OSError):
+            self.job().start(capabilities=self.caps)
+        self.assertTrue((self.root / "result").exists())
+        self.assertFalse((self.root / "call-end").exists())
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        self.read.assert_not_called()
+
+    def test_chat_first_decision_rejects_inconsistent_records_before_io(self):
+        self.client.wire["tool-first"] = chat_tool_terminal(self.client)
+        with self.assertRaises(lookup.ReleaseLookupError):
+            self.job().start(capabilities=self.caps)
+        for name in ("claim", "final", "answer-history", "answer-tip", "answer-tip.next",
+                     "result", "call-end", "received"):
+            with self.subTest(name=name):
+                path = self.root / name
+                if path.exists():
+                    path.rename(self.root / "original")
+                else:
+                    lookup._save(path, {})
+                files = {p: p.read_bytes() for p in self.root.iterdir()}
+                with self.assertRaises(lookup.UnresolvedRead):
+                    self.job().resume(capabilities=self.caps)
+                self.assertEqual({p: p.read_bytes() for p in self.root.iterdir()}, files)
+                if path.exists():
+                    path.unlink()
+                else:
+                    (self.root / "original").replace(path)
+        path = self.root / "received"
+        path.rename(self.root / "original")
+        capture = lookup._ChatEvents(self.root, lookup._load(self.root / "intent"))
+        capture.create()
+        for line in self.client.wire["tool-lookup"].encode().splitlines(keepends=True):
+            capture(line)
+        with self.assertRaises(lookup.UnresolvedRead):
+            self.job().resume(capabilities=self.caps)
+        self.assertEqual(len(self.client.calls), 1)
+        self.read.assert_not_called()
+
+    def test_old_chat_tasks_keep_first_terminal_on_recovery(self):
+        self.client.wire["tool-lookup"] = chat_tool_terminal(self.client)
+        for version in ("chat-release-v1", "chat-release-v2", "chat-release-v3"):
+            with self.subTest(version=version):
+                self.root = self.root.with_name(version)
+                self.client.calls.clear()
+                self.root.mkdir(mode=0o700)
+                job = self.job()
+                intent = dict(version=version, scope=job._scope(version=version), **job.source,
+                              call=dict(body=job._first(), key="c" * 32 + "-call"),
+                              answer_key="c" * 32 + "-answer")
+                lookup._save(self.root / "intent", intent)
+                if version != "chat-release-v1":
+                    lookup._ChatEvents(self.root, intent).create()
+                for caps in (self.caps, None):
+                    with self.assertRaises(lookup.ReleaseLookupError) as error:
+                        job.resume(capabilities=caps)
+                    self.assertEqual(error.exception.code, "lookup_refused")
+                self.assertEqual(self.client.calls, [("tool-lookup", intent["call"]["key"])])
         self.read.assert_not_called()
 
     def test_incomplete_tool_turn_has_no_read_authority(self):

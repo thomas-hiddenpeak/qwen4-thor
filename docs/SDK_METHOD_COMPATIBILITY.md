@@ -123,6 +123,9 @@ Python 用示例的分类函数区分合法服务错误与损坏的协议。Node
 确认 [Responses 首轮终态](evidence/serve-project-call-decision-20261220/README.md)后，
 同步和异步 Python、Node 在原目录保留拒答 `lookup_refused` 或无调用 `lookup_no_call`。
 此时不再读取资料或发起查回。排队与进行中仍返回 `ResponsePending`。
+[Chat 首轮决定](evidence/serve-chat-first-decision-20261222/README.md)由同步 ChatClient、异步 Python 和 Node 示例共享。
+显式拒答且正常结束时返回 `lookup_refused`。长度截止和内容过滤返回 `lookup_no_call`。
+持久化后可跨入口离线接手。服务报错、缺失结束帧和损坏的流均不会写成这一决定。
 
 独立包的恢复入口沿用[六版 SDK 已验证的行为](evidence/serve-recovery-identity-20261220/README.md)，
 交还首次 401，涵盖按键查回、读取、续流、后台取消和存储写入查回。遇到 401 先核对身份和

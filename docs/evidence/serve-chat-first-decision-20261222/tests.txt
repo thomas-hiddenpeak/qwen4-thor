@@ -1,0 +1,43 @@
+..............................................
+----------------------------------------------------------------------
+Ran 46 tests in 9.300s
+
+OK
+✔ Chat first refusal and interrupted call remain local across restarts (1562.142317ms)
+✔ Chat detects a missing tool event before sending or reading (1042.241472ms)
+✔ Chat keeps one key per turn across lookup and local proof (1787.661493ms)
+✔ Chat cancellation, bad length, conflict or key change cannot commit a tool (2602.820367ms)
+✔ Chat rejects implicit SDK routing before writing an intent (1.757306ms)
+✔ Chat unresolved local read does not send an answer or repeat the tool (516.827579ms)
+✔ Chat lookup errors retain decisions and never expose private text (1301.086607ms)
+✔ SDK status errors retain their original code on Chat and Responses (728.155119ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10191.703516
+
+Node SDK 6.34.0
+✔ Chat first refusal and interrupted call remain local across restarts (1580.124911ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2260.671997
+
+Node SDK 7.47.0
+✔ Chat first refusal and interrupted call remain local across restarts (1547.925636ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2256.553953

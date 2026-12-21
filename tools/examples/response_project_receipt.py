@@ -1104,6 +1104,37 @@ class _ChatEvents(_EventLog):
             self._extend(record)
 
 
+def _chat_call_trace(root, intent):
+    if intent["version"] == "chat-release-v1":
+        return None
+    # A recovered reply can complete a previous prefix without appending
+    # a new frame. Bind the actual durable prefix, not a reconstructed SSE.
+    log = _ChatEvents(root, intent)
+    for _ in log.frames(for_append=True):
+        pass
+    return log.digest.hex()
+
+
+def _chat_call_end(root, intent):
+    """Reopen a verified first-turn decision under the operation lock."""
+    end = root / "call-end"
+    if not os.path.lexists(end):
+        return
+    if (not os.path.lexists(root / "result")
+            or any(os.path.lexists(root / name) for name in
+                   ("claim", "final", "answer-history", "answer-tip", "answer-tip.next"))):
+        raise UnresolvedRead("inconsistent Chat tool decision")
+    row = _load(root / "result")
+    rid, finish = row.get("completion_id"), row.get("finish_reason")
+    if (not isinstance(rid, str) or not _CHAT_GENERATED_ID.fullmatch(rid)
+            or finish not in ("stop", "length", "content_filter")
+            or row != dict(intent=store.digest(intent), completion_id=rid, finish_reason=finish,
+                           received=_chat_call_trace(root, intent))
+            or _load(end) != dict(result=store.digest(row))):
+        raise UnresolvedRead("unrelated Chat first-turn terminal")
+    raise ReleaseLookupError("lookup_refused" if finish == "stop" else "lookup_no_call")
+
+
 class _ChatAnswerHistory(_AnswerHistory):
     """One complete Chat answer, including an answer that failed the task."""
 
@@ -1338,6 +1369,7 @@ class ChatReleaseLookup:
                     or not re.fullmatch("[0-9a-f]{32}-call", intent["call"]["key"])
                     or intent["answer_key"] != intent["call"]["key"][:-5] + "-answer"):
                 raise _invalid("unrelated Chat operation")
+            _chat_call_end(root, intent)
             claim, result, final = (root / name for name in ("claim", "result", "final"))
             if os.path.lexists(claim):
                 if version == _CHAT_FORMAT:
@@ -1422,9 +1454,23 @@ class ChatReleaseLookup:
 
     def _claim(self, intent, turn):
         calls = turn.message.get("tool_calls") or []
-        if (turn.finish_reason != "tool_calls" or len(calls) != 1
-                or calls[0]["type"] != "function"
-                or calls[0]["function"]["name"] != self.tool["name"]
+        if (turn.message.get("function_call") is not None
+                or (calls and (len(calls) != 1 or calls[0]["type"] != "function"
+                               or calls[0]["function"]["name"] != self.tool["name"]))):
+            raise _invalid("unexpected release tool or arguments")
+        # Only _request's complete, identity-checked reply can end the
+        # operation. A captured finish chunk or [DONE] alone is insufficient.
+        finish = turn.finish_reason
+        if finish in ("length", "content_filter") or (
+                finish == "stop" and turn.message.get("refusal") is not None):
+            row = dict(intent=store.digest(intent), completion_id=turn.id, finish_reason=finish,
+                       received=_chat_call_trace(self.root, intent))
+            # Older readers also stop on a result without a tool claim.
+            # An interruption between the two writes requires reconciliation.
+            _save(self.root / "result", row)
+            _save(self.root / "call-end", dict(result=store.digest(row)))
+            raise ReleaseLookupError("lookup_refused" if finish == "stop" else "lookup_no_call")
+        if (finish != "tool_calls" or not calls
                 or chat_client.load_json(calls[0]["function"]["arguments"]) != {}):
             raise _invalid("unexpected release tool or arguments")
         return dict(intent=store.digest(intent), completion_id=turn.id,

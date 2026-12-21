@@ -38835,6 +38835,26 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "chat_first_decision": {
+          "level": 2,
+          "issue": 1249,
+          "source_base": "86ecd1fab81d8db40613e13172c945fcf6d5dd15",
+          "evidence": "evidence/serve-chat-first-decision-20261222/README.md",
+          "receipt": "evidence/serve-chat-first-decision-20261222/change-validation.json",
+          "sdk_versions": 6,
+          "sync_chat_client": true,
+          "isolated_tasks_per_revision": 128,
+          "refused": 48,
+          "without_executable_call": 48,
+          "prevented_retrievals": 96,
+          "recovered_file_reads_per_revision": 16,
+          "rollback_cases": 6,
+          "format": "chat-release-v4",
+          "model_starts": 0,
+          "changes_chat_responses_archive": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "project_answer_poll_id": {
           "level": 2,
           "issue": 1247,
