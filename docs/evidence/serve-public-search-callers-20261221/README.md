@@ -30,3 +30,7 @@
 ```sh
 python3 -IB docs/evidence/serve-public-search-callers-20261221/verify.py
 ```
+
+## 服务源码清单
+
+本地变更检查在 77 项合同通过后报告[五个旧摘要](inventory-before.json)。逐项核对声明、解析、历史错误、解释器绑定及原生准备记录后只更新这五个摘要。[清单复查](inventory-after.json)覆盖 1,462 个来源和 41 项变异检查。清单只证明来源一致，行为结论见上方业务回执。
