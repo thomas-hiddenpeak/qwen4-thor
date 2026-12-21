@@ -12,7 +12,9 @@ from cases import project_cases, sdk_cases
 
 source = Path(sys.argv[1])
 packages = json.loads(Path(sys.argv[2]).read_bytes())
-data = json.dumps(project_cases() if sys.argv[4:] == ['--project'] else sdk_cases())
+if sys.argv[4:] == ["--review"]:
+    from boundary import sdk_cases
+data = json.dumps(project_cases() if sys.argv[4:] == ["--project"] else sdk_cases())
 
 
 def run(tag):

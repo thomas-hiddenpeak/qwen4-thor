@@ -3957,6 +3957,59 @@ class ResponseCallTests(unittest.TestCase):
         self.call['arguments'] = '{"path":"docs/STATUS.md","extra":1}'
         self.assertEqual(response_client_calls(self.response, request=request), [self.call])
 
+    def test_budget_cannot_relax_other_calls_in_the_same_step(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
+        client = dict(type='tool_search_call', id='s', execution='client', status='completed',
+                      call_id='find', arguments={})
+        server = dict(client, execution='server', call_id=None, arguments=dict(paths=['lookup']))
+        result = dict(type='tool_search_output', id='r', execution='server', status='completed',
+                      call_id=None, tools=[])
+        first = dict(self.call, id='first', call_id='one', arguments='{"path":"docs"}')
+        file = dict(type='file_search_call', id='fs', status='completed', queries=['q'], results=None)
+        program = dict(type='program', id='p', call_id='run', code='text(42)', fingerprint='seal')
+        end = dict(type='program_output', id='done', call_id='run', result='42', status='completed')
+        for tool, output in (
+                (dict(type='tool_search', execution='client'), [client, self.call]),
+                (dict(type='tool_search', execution='server'), [server, self.call, result]),
+                (dict(type='file_search', vector_store_ids=['vs_docs']), [first, file, self.call]),
+                (dict(type='programmatic_tool_calling'), [program, self.call, end])):
+            request = dict(input='read', tools=[fn, tool], max_tool_calls=1)
+            resource = dict(self.response, output=output)
+            cursor = ResponseStreamCursor(resource['id'], 5)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                response_client_calls(resource, request=request)
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                read_response_terminal([dict(type='response.completed', response=resource, sequence_number=6)],
+                                       request=request, cursor=cursor)
+            self.assertEqual((cursor.sequence_number, cursor.terminal), (5, False))
+        # Completed work really can remove the adapter for the next batch.
+        resource = dict(self.response, output=[program, end, first, self.call])
+        self.assertEqual(response_client_calls(resource, request=request), [first, self.call])
+
+    def test_implicit_object_keywords_and_wire_references(self):
+        fn = dict(self.request['tools'][0], strict=False, parameters=dict(required=['path']))
+        shared = dict(type='integer', enum=list(range(501)))
+        shared_object = dict(type='object')
+        union = dict(anyOf=(dict(type='string'),))
+        definitions = {'X': union, '00': dict(type='string')}
+        for strict, params in (
+                (False, dict(properties=dict(left=shared, right=shared))),
+                (False, {'$ref': '#/default', 'default': shared_object, '$defs': {'X': shared_object}}),
+                *((False, dict(properties=dict(q=dict(union, **extra)))) for extra in
+                  (dict(additionalProperties=True), dict(required=['x', 'x']), dict(required=[1]))),
+                (True, dict(properties=dict(q=dict(union, additionalProperties=False, required=['x'])))),
+                *((ok, {'properties': {'q': {'$ref': '#/$defs/' + path}}, '$defs': definitions})
+                  for ok, path in ((True, 'X/anyOf/0'), (False, 'X/anyOf/00'), (True, '00')))):
+            own = dict(self.request['tools'][0], parameters=dict(type='object', **params))
+            for tools in ([own], [fn, dict(own, name='other')]):
+                request = dict(input='read', tools=tools)
+                if strict:
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'differ from declaration'):
+                        response_client_calls(self.response, request=request)
+                else:
+                    self.assertEqual(response_client_calls(self.response, request=request), [self.call])
+        self.assertIsInstance(union['anyOf'], tuple)
+
     def test_generation_fallback_preserves_only_submitted_requirements(self):
         schema = dict(type='object', properties=dict(q=dict(type='array')))
         tool = dict(self.request['tools'][0], parameters=schema)

@@ -7,7 +7,7 @@
 ## 适用条件
 
 使用主线源码或 [Chat 和 Responses 独立包](../../SDK_METHOD_COMPATIBILITY.md#生成与复核独立包)
-`b2baafc7f3805df923c0ab484e63c60f932f853987c270d1699eb452526a48e8`。八个文件中仅 Python、Node 的 Responses 读取器变化。
+`7cd56b397f7f2390ec88499056bad405c0af028121abe9d16c5d8d4754adb3dc`。八个文件中仅 Python、Node 的 Responses 读取器变化。
 回退包 `f954a6e6cc64d88914bf491ed78ff16cb01cf3f1eceaffded43b0c287d0aa2da` 和 rev794 随包版本需要业务在执行前另查显式非严格参数。
 已有游标、操作键与业务确认记录继续使用原读端，避免重复派发。未改推理、持久对象、接入策略或设备包。
 
@@ -55,7 +55,23 @@
 [首次失败与单元结果](units.json)保留两套原测试的预期冲突。
 程序工具本身启用约束，程序耗尽退出后的下一步才可能恢复普通提示。
 新增历史用例一度漏填回包中的 `previous_response_id`，补齐后再检查缺失与可证实的历史。
-最终 Python 363 项、Node 353 项通过。一般正则仍交给服务端。离线回放未证明隐藏目录、未见步骤、远端权限或模型质量。
+最终 Python 365 项、Node 355 项通过。一般正则仍交给服务端。离线回放未证明隐藏目录、未见步骤、远端权限或模型质量。
+
+## 独立审查后的补验
+
+[首版评审](https://github.com/thomas-hiddenpeak/qwen4-thor/pull/1130#pullrequestreview-6433806541)发现，已计费的工具可能与直接调用处在同一次生成中。
+[继续条件](../../../src/server/chat_generation.cpp)要求本轮调用全部由原生工具完成且没有客户端等待。
+[搜索结果](../../../src/server/responses_tool_search_output.cpp)在调用之后发布。
+对等待客户端、搜索或程序尚未返回、先直接调用再搜索等可区分情况，读取器保留同批约束，整轮预算照常累计。
+单独出现的已完成文件搜索无法证明生成分界，保留已完成步骤可续答的解释。
+
+[补验输入](boundary.py)以同一原生规划器检查 64 个起始或续步请求，允许 40 个、拒绝 24 个。
+另核对字段省略、元组、共享对象、无类型联合、数组索引和同名对象键。
+[补验记录](review.json.gz)保留首版候选 `b2baafc7f380` 和修正版的 JSON 与断点读取各 256 次。
+首版 Python 误收 24 次、误拒 36 次，Node 误收 24 次、误拒 44 次。修正版均与原生对照一致。
+六版 SDK 按上表六种入口分别回放同批客户端搜索和直接函数。首版接受 240 次，修正版放行 120 次且拦截其余 120 次。
+失败时整流停在 1，续流停在 7，成功可确认到 8。首次回放脚本错误地读取首个搜索项作为函数参数，
+修正为读取最后的函数项后，新旧两包原有回放结果逐字节一致。以上均为离线对照。
 
 ## 复核
 
@@ -71,4 +87,6 @@ out=$(mktemp -d .q4t-work/argument-check.XXXXXX)
 python3 -IB "$d/direct.py" "$root" "$out/direct.json"
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk.json"
 python3 -IB "$d/run.py" "$root" "$sdk" "$out/project.json" --project
+python3 -IB "$d/direct.py" "$root" "$out/direct-review.json" --review
+python3 -IB "$d/run.py" "$root" "$sdk" "$out/sdk-review.json" --review
 ```

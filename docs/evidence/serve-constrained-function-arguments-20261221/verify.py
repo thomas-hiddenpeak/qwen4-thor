@@ -8,6 +8,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import boundary
 import cases
 import edges
 
@@ -69,7 +70,37 @@ def check_sdk(inputs, records, expected, *, project=False):
     return counts
 
 
+def check_review():
+    report = read("review.json.gz")
+    assert report["initial_archive"] == "b2baafc7f3805df923c0ab484e63c60f932f853987c270d1699eb452526a48e8"
+    truth = {}
+    for item, entry in zip(boundary.rows(), report["native"], strict=True):
+        row = entry["output"]
+        assert entry["sha256"] == sha256(json.dumps(item).encode()).hexdigest()
+        assert (item["name"], item["beta"]) == (row["name"], row["beta"])
+        truth[item["name"]] = row["accepted"]
+    assert len(truth) == 64 and sum(truth.values()) == 40
+    for stage in ("initial", "final"):
+        part = report[stage]
+        initial = stage == "initial"
+        assert set(part["direct"]) == {"python", "node"}
+        for lang, suite in part["direct"].items():
+            assert suite.keys() == truth.keys()
+            differences = Counter()
+            for name, valid in truth.items():
+                accepted = suite[name][0][0] == "delivered"
+                state = "delivered" if accepted else ERROR
+                assert suite[name] == [[state, False, None], [state, accepted, 6 if accepted else 5]]
+                if accepted != valid:
+                    differences[accepted] += 2
+            assert differences == ({True: 24, False: 36 if lang == "python" else 44} if initial else {})
+        expected = dict.fromkeys(truth, True) if initial else truth
+        results = check_sdk(boundary.sdk_cases(), part["sdk"], expected)
+        assert results == ({"delivered": 240} if initial else {ERROR: 120, "delivered": 120})
+
+
 def verify():
+    check_review()
     delivery = read("readback.json")
     assert len(delivery["files"]) == 8
     assert set(delivery["changed"]) == {"tools/serve_responses/stream_client." + k for k in ("py", "mjs")}
@@ -100,10 +131,10 @@ def verify():
         assert sum(truth[name] and result[0] == ERROR for name, result in stage.items()) == 14
     assert check_sdk(cases.project_cases(), current["project"], {}, project=True) == {"dispatch": 20, "answer": 60}
     unit = read("units.json")
-    assert unit["final"] == {"python": {"exit_code": 0, "tests": 363}, "node": {"exit_code": 0, "tests": 353}}
+    assert unit["final"] == {"python": {"exit_code": 0, "tests": 365}, "node": {"exit_code": 0, "tests": 355}}
     assert unit["python"][-1] == "OK" and "ℹ fail 0" in unit["node"]
     print("392 native plans, 1968 direct checks per version, 2640 SDK checks per version, "
-          "1080 corrected deliveries, 80 project replays, 716 targeted tests")
+          "1080 corrected deliveries, 80 project replays, 720 targeted tests, 64 more native plans, 256 direct and 240 SDK review cases")
 
 
 if __name__ == "__main__":

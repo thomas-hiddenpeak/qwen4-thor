@@ -2691,17 +2691,26 @@ def _hosted_identity(item, kind, rid):
 
 def _check_native_budget(output, limit, rid, managed, requires_program, conditional):
     """Count visible work charged by ResponsesExecution, across the whole turn."""
-    used = 0
+    used = spent = searches = 0
+    waiting = False
+    running = set()
     programs, exhausted, children = set(), set(), set()
     agents, answers = {}, {}
     for index, item in enumerate(output):
+        # A client dispatch prevents another generation with tools. A
+        # server lookup or program cannot start it before publishing its
+        # result. Freeze the eligible prefix, but keep charging all work.
+        if conditional and not waiting:
+            if not running and not searches:
+                spent = used + len(programs) - len(exhausted)
+            waiting = _awaits_client(item)
         if index in conditional:
             # On continuation required becomes auto. Native adapters are
             # removed only after exhausting the turn's execution budget.
-            value, schema, adapter, prior_managed = conditional[index]
-            spent = prior_managed + used + len((programs - exhausted) | children)
+            value, schema, adapter = conditional[index]
             if spent == 0 or (adapter and spent < limit):
                 _check_schema_value(value, schema, rid, 'Function arguments differ from declaration')
+        used += managed.get(index, 0)
         kind, status = _field(item, 'type'), _field(item, 'status')
         call = _field(item, 'call_id')
         caller = _field(item, 'caller')
@@ -2715,6 +2724,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             # One VM invocation can emit many children and a final result.
             # A resumed invocation may have no new program item.
             programs.add(call)
+            if kind == 'program':
+                running.add(call)
+            else:
+                running.discard(call)
             if (kind == 'program_output' and status == 'incomplete'
                     and _field(item, 'result') == '{"error":"program_call_budget_exhausted"}'):
                 exhausted.add(call)
@@ -2722,6 +2735,10 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             if status not in ('completed', 'incomplete'):
                 raise ResponseStreamProtocolError('Invalid search terminal', rid)
             used += status == 'completed'  # Surplus proposals are skipped.
+            if kind == 'tool_search_call' and status == 'completed' and _field(item, 'execution') == 'server':
+                searches += 1
+        elif kind == 'tool_search_output':
+            searches -= 1
         elif kind in ('code_interpreter_call', 'mcp_call'):
             if status not in ('completed', 'failed'):
                 raise ResponseStreamProtocolError('Unfinished hosted tool', rid)
@@ -2748,7 +2765,7 @@ def _check_native_budget(output, limit, rid, managed, requires_program, conditio
             agents[call] = None
     if any(agents.values()):
         raise ResponseStreamProtocolError('Missing hosted result', rid)
-    if managed + used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
+    if used + max(int(requires_program), len((programs - exhausted) | children)) > limit:
         raise ResponseStreamProtocolError('Native tool call budget exceeded', rid)
 
 
@@ -2841,6 +2858,14 @@ _NUMERIC_FIELDS = {'minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum',
 
 def _peer_keywords(node, kinds, rid):
     # Invalid annotations, bounds or enum values also cause a fallback.
+    # Union and reference nodes can carry object keywords without a
+    # type or properties. StrictDefaults leaves those keywords untouched.
+    if node.get('additionalProperties', False) is not False:
+        return False
+    required = node.get('required', ())
+    if (not isinstance(required, (list, tuple)) or not all(isinstance(k, str) for k in required)
+            or len(set(required)) != len(required)):
+        return False
     if any(not isinstance(node[k], str) for k in
            node.keys() & {'title', 'description', '$comment', '$schema', 'pattern'}):
         return False
@@ -2967,7 +2992,8 @@ def _argument_binding(tool, rid):
     if strict is None:
         # Normalization can fail partway through a nested open schema.
         # Keep the original contract intact in that case.
-        normalized = deepcopy(dict(params))
+        # The wire expands shared nodes and converts tuples to arrays.
+        normalized = _schema_numbers(params, rid)
         nodes = {}
         if ((normalized.get('type') == 'object' or '$ref' in normalized) and
                 _search_defaults(normalized, root=params, nodes=nodes) and
@@ -4513,7 +4539,7 @@ class _Catalog:
                 return True
         return False
 
-    def arguments(self, identity, data, rid, managed):
+    def arguments(self, identity, data, rid):
         kind, _, _, name, space, _, owner, parent = identity
         if kind != 'function_call':
             return
@@ -4532,7 +4558,7 @@ class _Catalog:
                 if not self.constrained and not self._strict_peer():
                     adapter = bool(self.execution or self.program or self.search_slots)
                     if adapter or self.force_first:
-                        return value, binding.schema, adapter, managed
+                        return value, binding.schema, adapter
                     return
             _check_schema_value(value, binding.schema, rid, 'Function arguments differ from declaration')
 
@@ -4943,8 +4969,8 @@ class _Calls:
 
         check_program = interrupted and any(_field(t, 'type') in (*_MCP_TYPES, 'shell_call', 'shell_call_output')
                                             for t in output)
-        direct = managed = 0
-        conditional = {}
+        direct = 0
+        managed, conditional = {}, {}
         pending = None
         for index, item in enumerate(output):
             # History has a single item ID namespace across messages and tools.
@@ -5014,7 +5040,7 @@ class _Calls:
                 else:
                     if pending != (prefix, name, call_id):
                         raise ResponseStreamProtocolError('Unpaired managed function result', response_id)
-                    managed += _managed_charge(prefix, data, response_id)
+                    managed[index] = _managed_charge(prefix, data, response_id)
                     pending = None
                 continue
             if pending or (row is not None and row.get('managed')):
@@ -5102,7 +5128,7 @@ class _Calls:
                     raise ResponseStreamProtocolError('Multiple direct tool calls forbidden', response_id)
             if call_id in call_ids or status not in (None, 'completed'):
                 raise ResponseStreamProtocolError('Duplicate or unfinished tool call', response_id)
-            pending_check = self.catalog.arguments(identity, data, response_id, managed)
+            pending_check = self.catalog.arguments(identity, data, response_id)
             if pending_check is not None:
                 conditional[index] = pending_check
             if self.output_bindings is not None:
@@ -5172,7 +5198,7 @@ def _schema_ref(root, ref):
         key = token.replace('~1', '/').replace('~0', '~')
         if isinstance(node, Mapping):
             node = node[key]
-        elif isinstance(node, list) and re.fullmatch('[0-9]{1,20}', key):
+        elif isinstance(node, (list, tuple)) and re.fullmatch('0|[1-9][0-9]{0,19}', key):
             node = node[int(key)]
         else:
             raise ValueError

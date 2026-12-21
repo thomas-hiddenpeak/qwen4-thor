@@ -68,7 +68,7 @@
 
 ## 已核验的源码与独立客户端
 
-**Responses 参数读取**　[独立包 `b2baafc7f380`](evidence/serve-constrained-function-arguments-20261221/README.md)在 JSON、流末、续读和按键查回时核对本轮启用的非严格参数。退到 `f954a6e6cc64` 时，应用自行核对再派发。
+**Responses 参数读取**　[独立包 `7cd56b397f7f`](evidence/serve-constrained-function-arguments-20261221/README.md)在 JSON、流末、续读和按键查回时核对本轮启用的非严格参数。退到 `f954a6e6cc64` 时，应用自行核对再派发。
 
 **Chat 工具参数**　[提交与预检](evidence/serve-chat-parameter-selection-20261221/README.md)按当前工具选择和并行策略检查非严格参数。回退到 `ff73f51a5` 后先用原生预检。设备包未变。
 

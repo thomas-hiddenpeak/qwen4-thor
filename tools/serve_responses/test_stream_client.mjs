@@ -3148,6 +3148,64 @@ test('advisory direct arguments follow active constraints', async () => {
   assert.deepEqual(responseClientCalls(response, { request: { ...request, tool_choice: 'required' } }), [call]);
 });
 
+test('budget cannot relax other calls in the same step', async () => {
+  const { response, call } = callFixture();
+  const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
+  const client = { type: 'tool_search_call', id: 's', execution: 'client', status: 'completed',
+    call_id: 'find', arguments: {} };
+  const server = { ...client, execution: 'server', call_id: null, arguments: { paths: ['lookup'] } };
+  const result = { type: 'tool_search_output', id: 'r', execution: 'server', status: 'completed',
+    call_id: null, tools: [] };
+  const first = { ...call, id: 'first', call_id: 'one', arguments: '{"path":"docs"}' };
+  const file = { type: 'file_search_call', id: 'fs', status: 'completed', queries: ['q'], results: null };
+  const program = { type: 'program', id: 'p', call_id: 'run', code: 'text(42)', fingerprint: 'seal' };
+  const end = { type: 'program_output', id: 'done', call_id: 'run', result: '42', status: 'completed' };
+  const forTool = tool => ({ input: 'read', tools: [fn, tool], max_tool_calls: 1 });
+  const vm = { type: 'programmatic_tool_calling' };
+  for (const [tool, output] of [
+    [{ type: 'tool_search', execution: 'client' }, [client, call]],
+    [{ type: 'tool_search', execution: 'server' }, [server, call, result]],
+    [{ type: 'file_search', vector_store_ids: ['vs_docs'] }, [first, file, call]],
+    [vm, [program, call, end]],
+  ]) {
+    const request = forTool(tool), resource = { ...response, output };
+    const cursor = new ResponseStreamCursor(resource.id, 5);
+    assert.throws(() => responseClientCalls(resource, { request }), /differ from declaration/);
+    await assert.rejects(readResponseTerminal([
+      { type: 'response.completed', response: resource, sequence_number: 6 },
+    ], { request, cursor }), /differ from declaration/);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal], [5, false]);
+  }
+  const resource = { ...response, output: [program, end, first, call] };
+  assert.deepEqual(responseClientCalls(resource, { request: forTool(vm) }), [first, call]);
+});
+
+test('implicit object keywords and wire references', () => {
+  const { response, call } = callFixture();
+  const fn = { type: 'function', name: 'lookup', strict: false, parameters: { required: ['path'] } };
+  const shared = { type: 'integer', enum: Array.from({ length: 501 }, (_, i) => i) };
+  const obj = { type: 'object' }, union = { anyOf: [{ type: 'string' }] };
+  const defs = { X: union, '00': { type: 'string' } };
+  for (const [strict, params] of [
+    [false, { properties: { left: shared, right: shared } }],
+    [false, { $ref: '#/default', default: obj, $defs: { X: obj } }],
+    ...[{ additionalProperties: true }, { required: ['x', 'x'] }, { required: [1] }]
+      .map(extra => [false, { properties: { q: { ...union, ...extra } } }]),
+    [true, { properties: { q: { ...union, additionalProperties: false, required: ['x'] } } }],
+    ...[[true, 'X/anyOf/0'], [false, 'X/anyOf/00'], [true, '00']].map(([ok, path]) =>
+      [ok, { properties: { q: { $ref: '#/$defs/' + path } }, $defs: defs }]),
+    [true, { description: undefined, properties: { q: { type: 'string', title: undefined } } }],
+    [false, { description: null, properties: { q: { type: 'string' } } }],
+  ]) {
+    const own = { type: 'function', name: 'lookup', parameters: { type: 'object', ...params } };
+    for (const tools of [[own], [fn, { ...own, name: 'other' }]]) {
+      const request = { input: 'read', tools };
+      if (strict) assert.throws(() => responseClientCalls(response, { request }), /differ from declaration/);
+      else assert.deepEqual(responseClientCalls(response, { request }), [call]);
+    }
+  }
+});
+
 test('generation fallback preserves only submitted requirements', () => {
   const { request, response, call } = callFixture();
   const schema = { type: 'object', properties: { q: { type: 'array' } } };

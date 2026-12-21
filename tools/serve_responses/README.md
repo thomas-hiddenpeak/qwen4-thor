@@ -616,8 +616,10 @@ advisory arguments. The [current readers](../../docs/evidence/serve-constrained-
 check the submitted parameters when single-call mode, tool selection,
 JSON output, or another active strict or custom tool enables constraints.
 An open object keeps its extra fields. After a native step, a required
-choice can relax and an exhausted adapter can disappear. Keep the last
-verified cursor on failure. New program children still use the declared
+choice can relax and an exhausted adapter can disappear. An outstanding
+client dispatch, running program or pending server discovery keeps the
+same batch under its original constraints. Preserve the JSON actually
+submitted and the last verified cursor on failure. New program children still use the declared
 parameters. A resumed program can have its own
 sealed schema. With opaque history or missing declarations the readers can
 only check the visible contract. For server discovery with omitted strictness,

@@ -93,7 +93,7 @@ async def run(sync):
                     assert reader.response_structured_text(value, request=body) == row['answer']
                     state = 'answer'
                 else:
-                    assert calls[0].arguments == json.loads(row['saved'])['output'][0]['arguments']
+                    assert calls[0].arguments == json.loads(row['saved'])['output'][-1]['arguments']
                     state = 'delivered'
             results[name] = [reads, state, cursor.terminal, cursor.sequence_number]
     finally:

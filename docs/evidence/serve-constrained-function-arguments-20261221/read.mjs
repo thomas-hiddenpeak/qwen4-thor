@@ -73,7 +73,7 @@ for (const [name, row] of Object.entries(JSON.parse(readFileSync(0, 'utf8')))) {
       assert.equal(reader.responseStructuredText(value, { request: body }), row.answer);
       state = 'answer';
     } else {
-      assert.equal(calls[0].arguments, JSON.parse(saved).output[0].arguments);
+      assert.equal(calls[0].arguments, JSON.parse(saved).output.at(-1).arguments);
       state = 'delivered';
     }
   }

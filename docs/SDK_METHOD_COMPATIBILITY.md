@@ -1469,7 +1469,7 @@ Q4T 扩展 `POST /v1/requests/cancel` 在项目 Python 和 Node 客户端分别�
 
 ## Responses 向业务交付工具参数
 
-使用 [独立包 `b2baafc7f380`](evidence/serve-constrained-function-arguments-20261221/README.md) 或同版源码。
+使用 [独立包 `7cd56b397f7f`](evidence/serve-constrained-function-arguments-20261221/README.md) 或同版源码。
 Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 都要传入原始请求。
 先用读取器验证完整响应，核对业务执行记录后再派发。
 
@@ -1477,6 +1477,8 @@ Python 的 `response_client_calls` 和 Node 的 `responseClientCalls` 都要传�
   例如要求 `path` 的开放对象允许附加 `section`，缺少 `path` 会失败。
 * 省略严格标记且无法推断时，保留原声明的要求。工具搜索及历史替换只在生效后影响判断。
   原生工具已满足必选条件或耗尽预算时，后续步骤可能恢复提示模式。
+  等待客户端、程序尚未结束或服务端工具搜索尚未发布结果时，同批调用仍受原约束。
+  请保存实际发送的 JSON。Node 会省略值为 `undefined` 的对象属性，Python 的元组会成为数组。
 * 按 ID 查询、原键查回和流式终态失败后不要执行工具。保留最后核验的游标和原操作记录。
   有旧会话或隐藏声明时，用可信的 `tool_history` 或 `toolHistory` 补足上下文。
   未解析的声明、一般正则和业务权限仍需单独确认。rev794 随包版本需应用自行核对。
