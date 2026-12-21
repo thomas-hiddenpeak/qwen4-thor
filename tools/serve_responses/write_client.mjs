@@ -1117,8 +1117,8 @@ function decodeResponseObject(text, exactFields, checkNumber, rounded, lossy) {
       // Revivers visit children first. Mark only their enclosing objects
       // so a rounded score outside an MCP receipt cannot invalidate the page.
       if (lossy && (lossy.has(value) || (typeof value === 'number' && !exactHistoryNumber(value, context?.source)))) {
-        if (!lossy.has(this)) lossy.set(this, new Set());
-        lossy.get(this).add(key);
+        if (!lossy.has(this)) lossy.set(this, new Map());
+        lossy.get(this).set(key, context?.source);
       }
       // Only typed content below will inspect these containers. Opaque tool
       // arguments may have properties with the same names.
@@ -1330,11 +1330,12 @@ const inputId = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.t
 /** Pass processedIds in reading order to check earlier pages on the same response. */
 export async function readResponseInputPage(client, responseId, options = {}) {
   const {after = null, processedIds = after === null ? [] : [after],
-    order = 'desc', limit = 20, include = [], beta = false, multiAgent = false, signal, ...extra} = options;
+    order = 'desc', limit = 20, include = [], beta = false, multiAgent = false,
+    exactFileSearch = false, signal, ...extra} = options;
   if (Object.keys(extra).length || !inputId(responseId) || !/^resp_.+/.test(responseId))
     throw new TypeError('Invalid response input page options');
   return historyPage(client, '/responses/'+responseId+'/input_items', processedIds,
-    {order, limit, include, beta, multiAgent, signal, expectedAfter:after});
+    {order, limit, include, beta, multiAgent, exactFileSearch, signal, expectedAfter:after});
 }
 
 // BEGIN generated conversation shapes (tools/serve_responses/receipt_shapes.py)
@@ -1805,24 +1806,26 @@ function conversationItemsPath(id) {
 
 /** Read one known item. A read cannot confirm an unacknowledged write. */
 export async function readConversationItem(client, conversationId, itemId, options = {}) {
-  const {include = [], signal, ...extra} = options;
-  if (Object.keys(extra).length || !inputId(itemId) ||
+  const {include = [], signal, exactFileSearch = false, ...extra} = options;
+  if (Object.keys(extra).length || !inputId(itemId) || typeof exactFileSearch !== 'boolean' ||
       !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
     throw new TypeError('Invalid conversation item request');
   const path = conversationItemsPath(conversationId)+'/'+itemId;
-  const [row, selected, rounded] = await historyGet(client, path, {}, include, signal);
+  const [row, selected, rounded, finish] = await historyGet(client, path, {}, include, signal, false, exactFileSearch);
   if (row.id !== itemId) throw new TypeError('Unexpected conversation item');
   checkHistoryItem(row, selected, itemFields, rounded);
+  finish();
   return row;
 }
 
 /** Supply all processed IDs in reading order. Do not advance on failure. */
 export async function readConversationItemPage(client, conversationId, options = {}) {
-  const {processedIds = [], order = 'desc', limit = 20, include = [], signal, ...extra} = options;
+  const {processedIds = [], order = 'desc', limit = 20, include = [], signal,
+    exactFileSearch = false, ...extra} = options;
   if (Object.keys(extra).length)
     throw new TypeError('Invalid conversation page options');
   return historyPage(client, conversationItemsPath(conversationId), processedIds,
-    {order, limit, include, beta:false, multiAgent:false, signal});
+    {order, limit, include, beta:false, multiAgent:false, exactFileSearch, signal});
 }
 
 function historyData(value, image) {
@@ -2098,7 +2101,7 @@ function checkHistorySchemaNumbers(root, lossy) {
     const node = pending.pop();
     if (!record(node) || seen.has(node)) continue;
     seen.add(node);
-    for (const key of lossy.get(node) ?? []) {
+    for (const key of lossy.get(node)?.keys() ?? []) {
       if (numericConstraints.has(key)) throw new TypeError('Inexact function history constraint');
     }
     if (node.$ref) pending.push(historySchemaRef(root, node.$ref));
@@ -2111,15 +2114,35 @@ function checkHistorySchemaNumbers(root, lossy) {
   }
 }
 
-function checkHistoryToolNumbers(tools, lossy) {
+function retainSearchNumbers(group, lossy, retained) {
+  const invalid = () => { throw new TypeError('Inexact file search history constraint'); };
+  function retain(owner, key) {
+    const token = lossy.get(owner)?.get(key);
+    if (!retained || typeof JSON.rawJSON !== 'function' || typeof token !== 'string' ||
+        token.length > 16384 || !Number.isFinite(owner[key])) invalid();
+    retained.push([owner, key, JSON.rawJSON(token)]);
+  }
+  if (lossy.get(group)?.has('max_num_results')) invalid();
+  if (lossy.get(group.ranking_options)?.has('score_threshold'))
+    retain(group.ranking_options, 'score_threshold');
+  const pending = [group.filters];
+  while (pending.length) {
+    const node = pending.pop();
+    for (const key of lossy.get(node)?.keys() ?? []) {
+      if (key === 'filters' && Array.isArray(node.filters)) {
+        for (const child of node.filters) if (lossy.has(child)) pending.push(child);
+      } else if (key === 'value' && Array.isArray(node.value)) {
+        for (const index of lossy.get(node.value).keys()) retain(node.value, index);
+      } else if (key === 'value') retain(node, key);
+      else invalid();
+    }
+  }
+}
+
+function checkHistoryToolNumbers(tools, lossy, retained) {
   if (!Array.isArray(tools) || !lossy.has(tools)) return;
   for (const group of tools) {
-    if (group?.type === 'file_search') {
-      const fields = lossy.get(group);
-      if (fields?.has('max_num_results') || fields?.has('filters') ||
-          lossy.get(group.ranking_options)?.has('score_threshold'))
-        throw new TypeError('Inexact file search history constraint');
-    }
+    if (group?.type === 'file_search') retainSearchNumbers(group, lossy, retained);
     const children = group?.type === 'namespace' && Array.isArray(group.tools) ? group.tools : [group];
     for (const tool of children) {
       if (tool?.type !== 'function') continue;
@@ -2129,7 +2152,7 @@ function checkHistoryToolNumbers(tools, lossy) {
   }
 }
 
-async function historyGet(client, path, query, include, signal, multiAgent = false) {
+async function historyGet(client, path, query, include, signal, multiAgent, exactFileSearch) {
   if (include.length) query.include = [...include];
   const selected = new Set(query.include);
   const headers = multiAgent ? {'OpenAI-Beta':'responses_multi_agent=v1'} : {};
@@ -2143,21 +2166,26 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   const rounded = new WeakMap(), lossy = new WeakMap();
   const body = decodeResponseObject(await responseText(wire), new Set(), null, rounded, lossy);
   const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
+  const retained = exactFileSearch ? [] : null;
   for (const item of items) {
     if (item?.type === 'additional_tools' || item?.type === 'tool_search_output')
-      checkHistoryToolNumbers(item.tools, lossy);
+      checkHistoryToolNumbers(item.tools, lossy, retained);
     if (item?.type === 'mcp_call' && lossy.has(item.error))
       throw new TypeError('Inexact MCP history error');
     if (item?.type === 'mcp_list_tools' && lossy.has(item.tools))
       throw new TypeError('Inexact MCP history directory');
   }
-  return [body, selected, rounded];
+  // First verify the typed page, then substitute only original number
+  // tokens. Never change the SDK request or the shape used for validation.
+  return [body, selected, rounded, () => {
+    for (const [owner, key, token] of retained ?? []) owner[key] = token;
+  }];
 }
 
 async function historyPage(client, path, processed,
-                           {order, limit, include, beta, multiAgent, signal, expectedAfter = null}) {
+                           {order, limit, include, beta, multiAgent, exactFileSearch, signal, expectedAfter = null}) {
   if (!['asc', 'desc'].includes(order) || !count(limit, 100) || !limit ||
-      typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' ||
+      typeof beta !== 'boolean' || typeof multiAgent !== 'boolean' || typeof exactFileSearch !== 'boolean' ||
       !Array.isArray(include) || ![...include].every(k => text(k, 128) && k))
     throw new TypeError('Invalid history page options');
   const length = Array.isArray(processed) ? processed.length : null;
@@ -2178,7 +2206,8 @@ async function historyPage(client, path, processed,
   const query = {limit, order};
   if (beta) query.beta = 'true';
   if (after !== null) query.after = after;
-  const [page, selected, rounded] = await historyGet(client, path, query, include, signal, multiAgent);
+  const [page, selected, rounded, finish] = await historyGet(client, path, query, include, signal,
+    multiAgent, exactFileSearch);
   const {data:rows, has_more:more} = page;
   if (Object.keys(page).length !== 5 ||
       !['object','data','first_id','last_id','has_more'].every(k => Object.hasOwn(page,k)) ||
@@ -2196,5 +2225,6 @@ async function historyPage(client, path, processed,
     throw new TypeError('Unexpected history cursor');
   if (seen.size > 4096 || (more && seen.size === 4096))
     throw new TypeError('History changed beyond the conversation item limit');
+  finish();
   return page;
 }

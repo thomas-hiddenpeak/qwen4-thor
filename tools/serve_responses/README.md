@@ -49,9 +49,13 @@ filters. One declaration must explain the entire page, including the score
 threshold and count. Missing attributes fail even `ne` and `nin`. Recovery
 helpers reject precision loss in visible file attributes and check raw
 scores before the SDK can round them across a threshold. Python keeps exact
-decimal filter values from local history. If a Node history page would
-round an operand, keep the page and the last confirmed cursor and compare
-the [original values](../../docs/evidence/serve-search-history-decimals-20261222/README.md).
+decimal filter values and thresholds from local history. Node stops if
+an operand would round. To retain the [original values](../../docs/evidence/serve-search-history-exact-20261222/README.md),
+set `exactFileSearch: true` on `readResponseInputPage`, `readConversationItemPage`
+or `readConversationItem`. The page helper uses `JSON.rawJSON` only for
+affected filter operands and thresholds. Pass those items directly to the
+matching reader. Keep the raw page for later use. Native `structuredClone`
+cannot copy raw JSON tokens, and parsing them again can lose precision.
 
 For keyed recovery, retrieval, resume and cancellation, the
 [HTTP response check](../../docs/evidence/serve-response-wire-20261220/README.md)

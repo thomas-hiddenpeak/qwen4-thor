@@ -116,9 +116,35 @@ function textSignature(text, id, requested) {
   }
 }
 
+// Only newly retained, inexact history numbers take this path. Match
+// Python's Decimal spelling in _history_json, including significant
+// trailing zeros. Keep the original token on the page for application use.
+function historyNumberKey(value) {
+  const raw = value.rawJSON;
+  if (raw.length > 16384 || !Number.isFinite(Number(raw))) throw new TypeError();
+  if (!/[.eE]/.test(raw)) return value;
+  const sign = raw.startsWith('-') ? '-' : '';
+  const [mantissa, exponent = '0'] = raw.slice(sign.length).toLowerCase().split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = (whole + fraction).replace(/^0+/, '') || '0';
+  const power = Number(exponent) - fraction.length;
+  if (!Number.isSafeInteger(power)) throw new TypeError();
+  const point = digits.length + power;
+  if (power <= 0 && point >= -5) {
+    const text = power === 0 ? digits : point <= 0 ? '0.' + '0'.repeat(-point) + digits :
+      digits.slice(0, point) + '.' + digits.slice(point);
+    return JSON.rawJSON(sign + text);
+  }
+  const coefficient = digits.length > 1 ? digits[0] + '.' + digits.slice(1) : digits;
+  return JSON.rawJSON(sign + coefficient + 'E' + (point > 0 ? '+' : '') + (point - 1));
+}
+
 function toolDigest(value, id) {
   function toolKeys(key, v) {
     if (typeof v === 'number' && !Number.isFinite(v)) throw new TypeError();
+    // Preserve the decimal token, not the enumerated {rawJSON: ...}
+    // properties of the wrapper, when binding a local history to a cursor.
+    if (object(v) && JSON.isRawJSON?.(v)) return historyNumberKey(v);
     return sortedKeys(key, v);
   }
   try {
@@ -3100,7 +3126,13 @@ function checkFileCitations(resource, id) {
   }
 }
 
-function fileFilter(filter, id, wire = false) {
+function historyOperand(value, invalid) {
+  const token = value.rawJSON;
+  if (token.length > 16384 || !Number.isFinite(Number(token))) invalid();
+  return new DecimalToken(token, invalid);
+}
+
+function fileFilter(filter, id, wire = false, local = false) {
   if (filter == null) return () => true;
   const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search filter', id); };
   let nodes = 256, remaining = 65536;
@@ -3119,6 +3151,7 @@ function fileFilter(filter, id, wire = false) {
     if (member && (!Array.isArray(value) || value.length > 128)) invalid();
     const cost = 64 + Buffer.byteLength(key);
     remaining -= cost;
+    const precise = [];
     for (const scalar of member ? value : [value]) {
       if (member) remaining -= cost;
       if (typeof scalar === 'string') {
@@ -3129,6 +3162,9 @@ function fileFilter(filter, id, wire = false) {
           if (Number.isInteger(scalar) && !Number.isSafeInteger(scalar)) invalid();
           remaining -= JSON.stringify(scalar).length;
         }
+      } else if (local && JSON.isRawJSON?.(scalar)) {
+        remaining -= scalar.rawJSON.length;
+        precise.push(historyOperand(scalar, invalid));
       } else if (member || typeof scalar !== 'boolean') invalid();
     }
     if (remaining < 0) invalid();
@@ -3136,13 +3172,21 @@ function fileFilter(filter, id, wire = false) {
     return attrs => {
       if (attrs === null || !Object.hasOwn(attrs, key)) return false;
       const actual = attrs[key];
-      if (member) return members.has(actual) === (op === 'in');
-      if (typeof actual !== typeof value) return op === 'ne';
-      if (op === 'eq') return actual === value;
-      if (op === 'ne') return actual !== value;
-      // Native ordering compares UTF-8 bytes, not UTF-16 code units.
-      const order = typeof actual === 'string' ? Buffer.compare(Buffer.from(actual), Buffer.from(value)) :
-        Number(actual) - Number(value);
+      const number = precise.length && Number.isFinite(actual) ? new DecimalToken(String(actual), invalid) : null;
+      if (member) {
+        const found = members.has(actual) || (number !== null && precise.some(v => !number.compare(v)));
+        return found === (op === 'in');
+      }
+      let order;
+      if (number) order = number.compare(precise[0]);
+      else {
+        if (typeof actual !== typeof value) return op === 'ne';
+        // Native ordering compares UTF-8 bytes, not UTF-16 code units.
+        order = typeof actual === 'string' ? Buffer.compare(Buffer.from(actual), Buffer.from(value)) :
+          Number(actual) - Number(value);
+      }
+      if (op === 'eq') return order === 0;
+      if (op === 'ne') return order !== 0;
       if (op === 'gt') return order > 0;
       if (op === 'gte') return order >= 0;
       if (op === 'lt') return order < 0;
@@ -3152,15 +3196,21 @@ function fileFilter(filter, id, wire = false) {
   return compile(filter, 0);
 }
 
-function fileLimit(tool, id, wire = false) {
+function fileLimit(tool, id, wire = false, local = false) {
   const limit = tool.max_num_results ?? 10;
   const threshold = tool.ranking_options?.score_threshold ?? 0;
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50 ||
-      !Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
-    throw new ResponseStreamProtocolError('Invalid file search limits', id);
+  const invalid = () => { throw new ResponseStreamProtocolError('Invalid file search limits', id); };
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) invalid();
+  let passes = score => score >= threshold;
+  if (local && JSON.isRawJSON?.(threshold)) {
+    const exact = historyOperand(threshold, invalid);
+    if (exact.sign < 0 || exact.compare(new DecimalToken('1', invalid)) > 0) invalid();
+    passes = score => new DecimalToken(String(score), invalid).compare(exact) >= 0;
+  } else if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
+    invalid();
   }
   const empty = Array.isArray(tool.vector_store_ids) && !tool.vector_store_ids.length;
-  return [empty ? 0 : limit, threshold, fileFilter(tool.filters, id, wire)];
+  return [empty ? 0 : limit, passes, fileFilter(tool.filters, id, wire, local)];
 }
 
 function vectorQueries(values, invalid) {
@@ -3184,7 +3234,7 @@ export function prepareVectorSearch(request) {
       Object.keys(ranking).some(k => !['ranker','score_threshold'].includes(k)) ||
       (Object.hasOwn(ranking, 'ranker') && !['none','auto','default-2024-11-15'].includes(ranking.ranker)) ||
       ranking.score_threshold === null || request.max_num_results === null) invalid();
-  const [limit, threshold, matches] = fileLimit(request, null, true);
+  const [limit, passes, matches] = fileLimit(request, null, true);
   const reject = () => { throw new ResponseStreamProtocolError('Inconsistent vector search page', null); };
   return text => {
     const widths = new Map();
@@ -3204,7 +3254,7 @@ export function prepareVectorSearch(request) {
       const {file_id:file, filename, score, attributes, content} = row;
       const raw = exact.data[index];
       if (!searchFileId(file) || file.length === 5 || !shortText(filename, 1024) ||
-          !Number.isFinite(score) || score <= 0 || score > previous || score < threshold ||
+          !Number.isFinite(score) || score <= 0 || score > previous || !passes(score) ||
           (score === previous && file < lastFile) ||
           (raw.score.compare(new DecimalToken(String(score), reject)) && raw.score.compare(nativeDouble(score, reject)))) reject();
       previous = score;
@@ -3291,8 +3341,8 @@ function fileReceipt(item, id, catalog, visible) {
     }
     // The result has no declaration index. A single tool must explain all rows.
     if (catalog.fileLimits.length && !catalog.fileLimits.some(
-      ([limit, threshold, matches]) =>
-        rows.length <= limit && minimum >= threshold && rows.every(row => matches(row[3])))) invalid();
+      ([limit, passes, matches]) =>
+        rows.length <= limit && passes(minimum) && rows.every(row => matches(row[3])))) invalid();
   }
   return createHash('sha256').update(JSON.stringify([queries, rows], sortedKeys)).digest('hex');
 }
@@ -3943,7 +3993,7 @@ class Catalog {
       if (file || webSearchTypes.includes(tool?.type)) {
         // Match the first exact-type slot replaced by native history.
         const limits = file ? this.fileLimits : this.webLimits;
-        const limit = file ? fileLimit(tool, id) : webLimit(tool, id);
+        const limit = file ? fileLimit(tool, id, false, merge) : webLimit(tool, id);
         const slot = this.searchSlots.get(tool.type);
         if (merge && slot !== undefined) limits[slot] = limit;
         else {
@@ -6788,9 +6838,36 @@ function responseAPI(client, path, responseId, beta = false, writing = false) {
   return { api: named || client.responses, named, query: beta && !named ? { beta: 'true' } : undefined };
 }
 
+function snapshotToolHistory(history, responseId) {
+  // structuredClone cannot copy JSON.rawJSON. Share only those immutable
+  // scalars. Take one snapshot of the containing arrays and records before
+  // any asynchronous work, without invoking an application toJSON method.
+  const seen = new Map();
+  function copy(value) {
+    if (JSON.isRawJSON?.(value)) return value;
+    if (value === null || typeof value !== 'object') {
+      if (typeof value === 'function' || typeof value === 'symbol') throw new TypeError();
+      return value;
+    }
+    if (seen.has(value)) return seen.get(value);
+    if (!Array.isArray(value) && ![null, Object.prototype].includes(Object.getPrototypeOf(value))) {
+      return structuredClone(value);
+    }
+    const out = Array.isArray(value) ? new Array(value.length) : {};
+    seen.set(value, out);
+    for (const [key, child] of Object.entries(value)) {
+      Object.defineProperty(out, key, { value:copy(child), enumerable:true, writable:true, configurable:true });
+    }
+    return out;
+  }
+  try { return copy(history); } catch {
+    throw new ResponseStreamProtocolError('Invalid local tool history', responseId);
+  }
+}
+
 function storedChecks(request, responseId, toolHistory, mcpApprovalRequests) {
   // The caller's local evidence must survive both transport and iteration.
-  return { request, responseId, toolHistory: structuredClone(toolHistory),
+  return { request, responseId, toolHistory: snapshotToolHistory(toolHistory, responseId),
     mcpApprovalRequests: structuredClone(mcpApprovalRequests) };
 }
 

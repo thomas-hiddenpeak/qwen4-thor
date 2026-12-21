@@ -8107,6 +8107,51 @@ test('all visible file hits fit the same live filter, limit and store', () => {
   assert.equal(readResponseResource(resource, { request: { ...request, tools: [byScore, tool] } }), resource);
 });
 
+test('exact file search operands compare the retained decimal without a Number cast', () => {
+  const { tool, request, hit, end } = fileSearchReceipt();
+  const exact = JSON.rawJSON('0.70000000000000001');
+  request.conversation = 'conv_a';
+  const update = { ...tool };
+  const record = { id:'t', type:'additional_tools', role:'developer', tools:[update] };
+  const opts = { request, toolHistory:{ inherited:{ conversation:'conv_a', items:[record] } } };
+  const resource = { ...end(), conversation:{ id:'conv_a' }, tools:request.tools };
+  hit.attributes.rank = 0.7;
+  for (const [type,value,ok] of [['lt',exact,true],['eq',exact,false],['gte',exact,false],
+    ['ne',exact,true], ['in',[exact],false], ['nin',[exact],true], ['in',[exact,0.7],true],
+    ['lt',{rawJSON:exact.rawJSON},false], ['lt',JSON.rawJSON('"1"'),false]]) {
+    update.filters = {type:'and',filters:[{type,key:'rank',value}]};
+    if (ok) assert.equal(readResponseResource(resource,opts),resource);
+    else assert.throws(() => readResponseResource(resource,opts), ResponseStreamProtocolError);
+  }
+  delete update.filters;
+  update.ranking_options = { score_threshold:exact };
+  hit.score = 0.7;
+  assert.throws(() => readResponseResource(resource,opts), /file search receipt/);
+  hit.score = 0.7000000000000001;
+  assert.equal(readResponseResource(resource,opts),resource);
+});
+
+test('exact file search checkpoints agree on exponent notation without rounding', async () => {
+  const request = { conversation:'conv_a', input:'read', stream:true, store:true };
+  const response = { id:'resp_test', conversation:{ id:'conv_a' } };
+  const event = { type:'response.created', response, sequence_number:0 };
+  const auth = { key:new Uint8Array(32), scope:'test/file' };
+  async function checkpoint(raw) {
+    const tool = { type:'file_search', vector_store_ids:['vs_a'],
+      ranking_options:{ score_threshold:JSON.rawJSON(raw) } };
+    const items = [{ type:'additional_tools', role:'developer', id:'a', tools:[tool] }];
+    const toolHistory = { inherited:{ conversation:'conv_a', items } };
+    const cursor = new ResponseStreamCursor();
+    await assert.rejects(readResponseTerminal([event], {cursor,request,toolHistory}), /before a terminal/);
+    assert.equal(tool.ranking_options.score_threshold.rawJSON, raw);
+    return cursor.checkpoint(auth);
+  }
+  const expected = await checkpoint('0.70000000000000001');
+  assert.equal(await checkpoint('70000000000000001e-17'), expected);
+  assert.equal(await checkpoint('7.0000000000000001E-1'), expected);
+  assert.notEqual(await checkpoint('70000000000000002e-17'), expected);
+});
+
 test('history replaces only the first file search of the same type', () => {
   const { tool, request, hit, end } = fileSearchReceipt();
   const narrowed = { ...tool, max_num_results: 1 };
