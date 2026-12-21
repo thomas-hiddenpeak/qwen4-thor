@@ -15,6 +15,8 @@
     "docs/log/2026-12-21.md": "2e5b3266eae0ae9ff4a1ac2f7b3da01dfd00133ba580c7b501433d4bc084abb1",
     "docs/serve-application-v1.schema.json": "716a290bcfad8a3f35e3a389f7dc6a8e3a481250cb1744ed5bf6962089dffde5",
     "docs/serve-master-goals-v2.json": "74a96a62e756e5aea084e81a8f84ac123971ff06c8ae01e8801876fd3863f1c1",
+    "tests/fixtures/file_images/original.jpg": "2c59fcf770e79d87dd012f3a214365e4984cb26d444fd6b70469764966e038f0",
+    "tests/fixtures/file_images/original.png": "21ab0d7b6f3967f4f2f6baccbdafdaeee667b97d8dfcc027b71b0fa6a9af8c57",
     "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
     "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
     "tools/examples/js/chat_client.mjs": "4890b7fc016aba9eb6e3976693ca6447b7049c02f5af2d8fa97904156c3214bd",
