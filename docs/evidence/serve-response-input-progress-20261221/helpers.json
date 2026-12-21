@@ -5,8 +5,8 @@
     "write_client.d.mts": "131fa64c04c39b6e2fcd78d63ba7b4300f3d14cddff24e33d47e5a17aaa0bb83"
   },
   "after": {
-    "write_client.py": "98043dc1501fb61865be72dc83b1f3ac8cf822f9997f789bfdcc5f49cf6caf70",
-    "write_client.mjs": "529fc9c73be7445a848a87aa7b00588f928abe3e56d18021c46092d3d48a3eb1",
+    "write_client.py": "ac9510476394b3b9ebddb19837a01d3b3b9ce1776057d57ad248d12c114d121a",
+    "write_client.mjs": "3a6bb8d48738c70ef46604c732415de9823367c50bde79f63dc872214db50600",
     "write_client.d.mts": "2d2c40e4b3ffb3c2da3aa780ef896292fa9f8836f9b5883c47623b415567cb35"
   }
 }

@@ -259,18 +259,26 @@ test('input pages require one valid bounded progress list', async () => {
   const read = options => readResponseInputPage(client,'resp_x',options);
   for (const processedIds of [null,'a',{},[1],['a','a'],['a',''],['a','b\n'],Array(2),[...prior,'x']])
     await assert.rejects(read({processedIds}),TypeError);
-  for (const processedIds of [[],['a','b']])
+  const empty = [];
+  empty[empty.length - 1] = 'a';
+  for (const processedIds of [[],empty,['a','b']])
     await assert.rejects(read({processedIds,after:'a'}),TypeError);
   assert.equal(queries.length,0);
+  let reads = 0;
+  const prefix = ['a'];
+  Object.defineProperty(prefix,0,{get() { return ++reads === 1 ? 'a' : 'b'; }});
+  assert.deepEqual(await read({processedIds:prefix,after:'a'}),page);
+  assert.equal(queries.at(-1).after,'a');
+  assert.equal(reads,1);
   assert.deepEqual(await read({processedIds:[],after:null}),page);
-  assert.ok(!Object.hasOwn(queries[0],'after'));
+  assert.ok(!Object.hasOwn(queries.at(-1),'after'));
   assert.deepEqual(await read({processedIds:prior.slice(0,-1),after:prior.at(-2)}),page);
   await assert.rejects(read({processedIds:prior}),/limit/);
   payload = {...page,has_more:true};
   await assert.rejects(read({processedIds:prior.slice(0,-1)}),/limit/);
   payload = {...page,data:[],first_id:'',last_id:''};
   assert.deepEqual((await read({processedIds:prior})).data,[]);
-  assert.equal(queries.length,5);
+  assert.equal(queries.length,6);
 });
 
 test('input pages keep the original selector and explicit cursor', async () => {
