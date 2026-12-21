@@ -1,0 +1,241 @@
+eval-2.33.0.txt
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.507s
+
+OK
+
+eval-2.8.1.txt
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.490s
+
+OK
+
+eval-3.42.1.txt
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.518s
+
+OK
+
+eval-3.55.1.txt
+.................
+----------------------------------------------------------------------
+Ran 17 tests in 0.466s
+
+OK
+
+eval-6.34.0.txt
+{"version":"6.34.0","calls":44,"write_lookups":7,"verified_pages":2,"checked_wire":15,"identity_scenarios":20,"independent_iterators":2,"bound_run_requests":true,"explicit_scope":true,"malformed_pages":10,"malformed_posts":4,"repeated_cursor":true,"foreign_status":404}
+
+eval-7.47.0.txt
+{"version":"7.47.0","calls":44,"write_lookups":7,"verified_pages":2,"checked_wire":15,"identity_scenarios":20,"independent_iterators":2,"bound_run_requests":true,"explicit_scope":true,"malformed_pages":10,"malformed_posts":4,"repeated_cursor":true,"foreign_status":404}
+
+helpers.txt
+✔ no injected Files selectors or Fetch request overrides (1.482707ms)
+✔ Files page keeps its original filter when defaults change (0.775549ms)
+✔ explicit filter and cursor use one GET without following redirects (0.453283ms)
+✔ workload identity uses its own retry budget on every page (4.608392ms)
+✔ timestamp precision is verified before delivering the next Files cursor (4.988812ms)
+✔ a write view keeps an empty query after the caller changes defaults (2.28733ms)
+✔ malformed or mixed input groups are rejected before submission (1.27097ms)
+✔ explicit floats keep signed zero and reject rounded endpoints (19.413747ms)
+✔ text embedding usage respects both per-item and aggregate bounds (2.805973ms)
+✔ token IDs form one input and default encoding leaves the request unchanged (1.972463ms)
+✔ one moderation content group cannot authorize a two-string batch (1.483106ms)
+✔ a refusal keeps its position and a following choice keeps its type (1.708594ms)
+✔ a tied Decision selects the first typed alternative (1.008584ms)
+✔ invalid Decision alternatives do not reach the SDK (0.52044ms)
+✔ input counts select one endpoint before sending the original body (0.903361ms)
+✔ input counts reject lossy integers and require the exact response envelope (1.740576ms)
+✔ ChatKit read requires the original grant and an advertised status endpoint (1.40707ms)
+✔ input pages capture the committed prefix before awaiting a reply (0.98813ms)
+✔ input pages require one valid bounded progress list (6.09746ms)
+✔ input pages keep the original selector and explicit cursor (0.643929ms)
+✔ input pages reject repeated IDs, malformed cursors and invalid options (2.869982ms)
+✔ one malformed item rejects the page before committing progress (2.6549ms)
+✔ check agent arguments before accepting page progress (3.415531ms)
+✔ beta alone does not select agent fields (0.815446ms)
+✔ single conversation item uses the exact target and original selection once (0.634217ms)
+✔ single conversation item rejects mismatches, wrong projections and propagates loss (1.716419ms)
+✔ history masks only message images and captures the requested projection before awaiting (0.97098ms)
+✔ screenshot source depends on requested view (2.302747ms)
+✔ tool media needs one valid source, strings containing JSON stay opaque (4.591456ms)
+✔ function result keeps optional input fields in both public histories (1.606087ms)
+✔ structured history distinguishes numeric and opaque members (4.181117ms)
+✔ history member types are route specific (0.490791ms)
+✔ nested history search numbers follow their own field even in named attributes (2.064322ms)
+✔ history search and interpreter output members must be complete (0.927648ms)
+✔ web search may omit its action without granting access to results (1.098452ms)
+✔ history checks exact positions, byte values and logprob sign only on typed content (2.335162ms)
+✔ unpaired surrogate escapes cannot enter typed history text (0.695752ms)
+✔ invalid nested parts reject the entire page without changing the cursor (0.851427ms)
+✔ page selectors do not grant visibility to each other (2.226692ms)
+✔ history selection cannot expand while a request is pending (0.41495ms)
+✔ conversation progress is captured before the request, including non-tail IDs (0.535217ms)
+✔ conversation progress at the native limit accepts only an actual end (3.525733ms)
+✔ invalid progress and Responses-only switches never send a conversation request (0.43944ms)
+✔ container observations check the original ID using only collection pages (1.915815ms)
+✔ per-request options do not re-enable retries or redirect following (0.782242ms)
+✔ ordinary and paginated SDK methods share one budget even when preparation is pending (0.571402ms)
+✔ plain cancellations and deletions check the original response ID before sending (1.503938ms)
+✔ only exact named beta write paths may carry a query (0.786641ms)
+✔ a second pending request cannot overtake multipart preparation (0.182286ms)
+✔ a rejected request consumes the view (0.15061ms)
+✔ no extra query or fetch overrides at either level (0.418709ms)
+✔ only writes to relative SDK resource paths (0.471245ms)
+✔ reject a shared client and refuse to lose the guard on a new copy (0.194257ms)
+✔ snapshot uses a detached request and one private client for GETs (1.436449ms)
+✔ snapshot refuses retargeted inputs without transport (0.166554ms)
+✔ snapshot preserves a capacity failure without reading partial files (0.475486ms)
+✔ snapshot stops at the first bad file without handing off any prefix (2.104886ms)
+✔ snapshot propagates the second File read error (0.518643ms)
+✔ inspect raw Batch replies once and keep the non-enumerable SDK request ID (1.57029ms)
+✔ invalid lookup does not create a write view (0.745261ms)
+✔ send a detached snapshot of the original body with the lookup marker (0.508708ms)
+✔ cancel during finalization and preserve partial capacity failure (1.453477ms)
+✔ response deletion preserves selectors and requires a matching boolean receipt (2.438439ms)
+✔ ambiguous deletion and unrecognized options are blocked before sending (0.371405ms)
+✔ only Responses writes and input pages reject defaults before sending (1.231368ms)
+✔ operation defaults cannot leak into bare writes or overwrite a key (0.629161ms)
+✔ caller fetch options cannot replace headers during async request preparation (0.183609ms)
+✔ verify the actual SDK count and operation key after credential resolution (0.475171ms)
+✔ a gateway prefix or host named responses is not an API selector (0.178137ms)
+✔ default headers cannot silently enable multi-agent deletion (0.320507ms)
+✔ a lost DELETE never triggers another request (0.232025ms)
+✔ first cancel checks the POST path, signal, parent and direct status (3.692696ms)
+✔ losing the cancel reply never triggers an implicit read or another write (0.271747ms)
+✔ read cancellation state for exactly the original job and parent (4.611279ms)
+✔ reject an ambiguous cancellation path before reading (0.432968ms)
+✔ an interrupted cancellation read stays unknown (0.186128ms)
+✔ forward an interrupted lookup without a second attempt (0.162776ms)
+✔ read current activity only and preserve the original search target (1.834482ms)
+✔ a lost activity read never repeats the search (0.221821ms)
+✔ file reads require original ID, size, digest and explicit payload budget (0.714873ms)
+✔ file delivery needs a complete clean stream, including after all declared bytes (4.521901ms)
+✔ abort while waiting for EOF cancels the reader even after all expected bytes (0.808066ms)
+✔ completion verification needs an explicit file identity and trusted digest (0.397246ms)
+✔ verified completion checks known ID and cancellation before a single streamed GET (2.361422ms)
+✔ upload creation requires exact original fields, limits, and a separate key (0.476858ms)
+✔ createUploadOnce takes a snapshot and requires a pending session (1.197869ms)
+✔ the completed file must predate the Upload expiry on explicit lookup too (0.594856ms)
+✔ multipart guards reject unverifiable originals and missing receipt capability before a call (1.195934ms)
+✔ multipart file lookup requires the original key, selector, bytes and file metadata (1.086582ms)
+✔ each multipart part lookup checks its own upload and known id (0.835677ms)
+✔ initial completion snapshots ordered parts and verifies the file (0.610467ms)
+✔ invalid part list or digest never enters the write client (0.436033ms)
+✔ Upload cancellation never converts expiry or pending work into cancellation (2.389079ms)
+✔ ChatKit cancellation binds grant and expiry and omits client secrets (0.888576ms)
+✔ check the Upload arguments before acquiring a write view (0.521327ms)
+✔ bind the Upload to the known ID and check the raw byte count (1.014471ms)
+✔ complete against a detached expiry relative to the new file (0.613096ms)
+ℹ tests 97
+ℹ suites 0
+ℹ pass 97
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.841308
+
+python.txt
+........................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 168 tests in 0.437s
+
+OK
+
+stream.txt
+✔ stored write checks capability, target, original body and operation key before POST (5.477919ms)
+✔ resume uses one trusted unfinished cursor and never resends the body (6.016089ms)
+✔ recovery checks error fields and positions before SDK conversion (30.897077ms)
+✔ check data after a recovery end marker even if the SDK stops at that marker (2.138405ms)
+✔ recovery checks HTTP and duplicate members before parsing the SDK object (4.994952ms)
+✔ workload identity cannot refresh and resend a cancellation (0.566282ms)
+✔ the recovery query is isolated while the SDK prepares its URL (0.426432ms)
+✔ beta routes keep the SDK options separate from the body and projection (1.138443ms)
+✔ fetch defaults cannot replace a marked request or its cancellation signal (1.105499ms)
+✔ reject operation defaults on normal and beta lookup and cancel (1.153757ms)
+✔ recovery never inherits a multi-agent selector or consumes header iterators (1.8695ms)
+✔ no implicit query or fragment on Responses lookup, retrieval or cancel (0.706548ms)
+✔ queryless receipts reject SDK defaults before transport without changing the caller (0.7824ms)
+✔ stored write preserves null Chat metadata and conversation normalization (6.494863ms)
+✔ cancellation validates the background request and ID before contacting the SDK (0.547966ms)
+✔ cancellation returns a checked snapshot or the original error without a followup (1.472116ms)
+✔ one known-ID GET pins the context, projection and cancellation signal (0.417089ms)
+✔ recovery checks tool defaults before returning a pending ID (0.83576ms)
+✔ resume after a tool default conflict keeps the last confirmed position (1.309257ms)
+✔ cancelled reasoning permits an open item and checks a resumed fragment (1.436903ms)
+✔ container source must precede the message and survive recovery (5.17768ms)
+✔ citation URI in terminal stream and retrieval (5.198041ms)
+✔ interleaved citations survive each resume and stored prefix (2.267738ms)
+✔ a citation must fit emitted code points even across resume (1.447893ms)
+✔ unbound action receipts block delivery and resume (4.871129ms)
+✔ computer results follow the retrieval projection (2.037785ms)
+✔ program patch is published complete and only a live program may resume it (1.39418ms)
+✔ computer events freeze the batch and checks before recovery (3.007573ms)
+✔ resume cannot change tools even if the new receipt agrees (2.099776ms)
+✔ mixed payload is rejected at added, done, terminal and recovery (1.689085ms)
+✔ live resume cannot replace or omit the original format after a bad terminal (1.400301ms)
+✔ response schema is frozen across same-ID retrieval (0.897166ms)
+✔ conversation stays pinned across asynchronous retrieval and a corrected replay (0.626059ms)
+✔ resume binds history tools and approval evidence (1.336542ms)
+✔ stored lookup requires the same receipt but allows early cancellation (0.617605ms)
+✔ a late socket failure leaves the terminal eligible for explicit retrieval (0.486227ms)
+✔ invalid program history fails before advancing or retrieving (0.800622ms)
+✔ unpaired search input never advances the stream or retrieves a resource (0.557977ms)
+✔ forced program does not open direct dispatch after resume (2.288023ms)
+✔ limit is pinned before iteration and retrieval holds the public cursor (1.279681ms)
+✔ hosted input is checked across fragments, results and retrieval (3.44418ms)
+✔ a resumed managed result must match before advancing the cursor (2.07761ms)
+✔ resume binds submitted input and settings before a standard or beta GET (7.568055ms)
+✔ resume binds media and local references before iteration (0.951981ms)
+✔ a resumed stream keeps the default version through rejected lookups (2.7019ms)
+✔ visible search attributes cannot change numeric value during JSON or SSE recovery (4.735806ms)
+✔ file results honor query, result and per-declaration limits (3.19221ms)
+✔ resume inside a shell command and check both channels across fallback (2.944397ms)
+ℹ tests 48
+ℹ suites 0
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.473276
+
+project-6.34.0-project.txt
+✔ structured answer with a late error requires a single GET, beta=false (761.109218ms)
+✔ late error cannot turn a failed terminal into a successful GET, beta=false (487.259738ms)
+✔ structured answer with a late error requires a single GET, beta=true (717.420368ms)
+✔ late error cannot turn a failed terminal into a successful GET, beta=true (483.957061ms)
+✔ shared query changes during project lookup keep the original target, beta=false (493.634026ms)
+✔ shared query changes during project lookup keep the original target, beta=true (482.449054ms)
+✔ recheck defaults added by the SDK copy before recording any intent (1.89737ms)
+✔ default query or fetch override refused before new intent (2.203793ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4109.190691
+
+project-7.47.0-project.txt
+✔ structured answer with a late error requires a single GET, beta=false (736.491117ms)
+✔ late error cannot turn a failed terminal into a successful GET, beta=false (485.04265ms)
+✔ structured answer with a late error requires a single GET, beta=true (723.937707ms)
+✔ late error cannot turn a failed terminal into a successful GET, beta=true (484.740334ms)
+✔ shared query changes during project lookup keep the original target, beta=false (494.630663ms)
+✔ shared query changes during project lookup keep the original target, beta=true (496.686178ms)
+✔ recheck defaults added by the SDK copy before recording any intent (2.096535ms)
+✔ default query or fetch override refused before new intent (2.167303ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4149.272282

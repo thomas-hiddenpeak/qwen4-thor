@@ -101,6 +101,8 @@ function singleRequestClient(client) {
   if (/[?#]/.test(scoped.baseURL) || /[?#]/.test(scoped.buildURL('/', {}))) {
     throw new TypeError('Unexpected SDK query');
   }
+  // An initially empty query can change during multipart or key resolution.
+  if (scoped._options?.defaultQuery) scoped._options = {...scoped._options, defaultQuery:{}};
   // Both SDKs merge fetchOptions after building headers. Copy first so
   // pending auth or multipart work cannot observe later caller changes.
   scoped.fetchOptions = {...scoped.fetchOptions};

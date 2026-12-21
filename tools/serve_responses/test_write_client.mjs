@@ -12,6 +12,15 @@ import {cancelChatKitSessionOnce, cancelJobOnce, cancelUploadOnce, completeUploa
 
 const url = 'https://q4t.invalid/v1';
 const opts = {method:'post', path:'/containers'};
+test('a write view keeps an empty query after the caller changes defaults', async () => {
+  const defaults = {};
+  const {client} = fixture({_options:{defaultQuery:defaults}});
+  const view = singleWriteClient(client);
+  defaults.beta = 'true';
+  assert.deepEqual(view._options.defaultQuery,{});
+  assert.deepEqual(defaults,{beta:'true'});
+});
+
 function fixture(overrides = {}) {
   const attempts = [];
   const client = {

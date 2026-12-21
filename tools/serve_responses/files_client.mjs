@@ -68,6 +68,10 @@ function fileReader(client) {
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(reader.fetchOptions ?? {}, key))) {
     throw new TypeError('Unexpected SDK override on Files list');
   }
+  // Preserve the caller's explicit filters for this entire traversal.
+  if (reader !== client && reader._options?.defaultQuery) {
+    reader._options = {...reader._options, defaultQuery:{}};
+  }
   const state = {reader};
   if (reader === client || typeof reader.fetchWithTimeout !== 'function') return state;
   const fetch = reader.fetchWithTimeout.bind(reader);

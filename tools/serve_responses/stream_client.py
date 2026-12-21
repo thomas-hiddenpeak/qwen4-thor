@@ -7587,12 +7587,15 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
     # The SDK and its HTTP client can each inject query parameters. Even
     # an empty caller query is significant for a receipt or a GET projection.
     lookup = client.with_options(max_retries=0)
-    base = str(getattr(lookup, 'base_url', ''))
-    sdk = getattr(lookup, 'default_query', None)
-    transport = getattr(getattr(lookup, '_client', None), 'params', None)
-    if ('?' in base or '#' in base or
-            any(isinstance(params, Mapping) and params for params in (sdk, transport))):
-        raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
+    def check_query():
+        base = str(getattr(lookup, 'base_url', ''))
+        sdk = getattr(lookup, 'default_query', None)
+        transport = getattr(getattr(lookup, '_client', None), 'params', None)
+        if ('?' in base or '#' in base or
+                any(isinstance(params, Mapping) and params for params in (sdk, transport))):
+            raise ResponseStreamProtocolError('Unexpected SDK query on recovery request', response_id)
+
+    check_query()
     # SDK retries and HTTP redirects are independent. The generated
     # Responses methods do not expose follow_redirects. Set it at the
     # common request boundary on the disposable SDK copy, never on the
@@ -7600,6 +7603,17 @@ def _recovery_client(client, response_id=None, *, check_json=False, searches=Non
     request = getattr(lookup, 'request', None)
     if lookup is client or not callable(request):
         raise ResponseStreamProtocolError('Expected a private SDK request client', response_id)
+    # The SDK copy still shares the HTTP transport. A key provider can
+    # change its defaults between preflight and URL construction.
+    build = getattr(lookup, '_build_request', None)
+    if callable(build):
+        def checked(*args, **kwargs):
+            check_query()
+            result = build(*args, **kwargs)
+            check_query()
+            return result
+
+        lookup._build_request = checked
     # Workload identity has a separate one-time 401 replay in supported
     # SDKs. Keep authentication but consume that retry on this copy only.
     if getattr(lookup, '_workload_identity_auth', None) is not None:

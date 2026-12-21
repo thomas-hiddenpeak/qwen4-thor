@@ -74,10 +74,13 @@ def _single_request_client(client):
     request = getattr(scoped, 'request', None)
     if scoped is client or not callable(request):
         raise ValueError('Expected a private SDK request client')
-    base = str(getattr(scoped, 'base_url', ''))
-    if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
-            or getattr(getattr(scoped, '_client', None), 'params', None)):
-        raise ValueError('Unexpected SDK query')
+    def check_query():
+        base = str(getattr(scoped, 'base_url', ''))
+        if ('?' in base or '#' in base or getattr(scoped, 'default_query', None)
+                or getattr(getattr(scoped, '_client', None), 'params', None)):
+            raise ValueError('Unexpected SDK query')
+
+    check_query()
     # The supported SDKs budget a workload-identity 401 replay separately
     # from max_retries. Exhaust only that replay on this disposable copy.
     if getattr(scoped, '_workload_identity_auth', None) is not None:
@@ -90,7 +93,9 @@ def _single_request_client(client):
     build = getattr(scoped, '_build_request', None)
     if callable(build):
         def checked(*args, **kwargs):
+            check_query()
             request = build(*args, **kwargs)
+            check_query()
             prefix = getattr(scoped.base_url, 'path', '').rstrip('/') + '/'
             if (_responses_path(request.url.path.removeprefix(prefix))
                     or '/v1/' in request.url.path and _responses_path(request.url.path)):

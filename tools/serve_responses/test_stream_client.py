@@ -1223,6 +1223,32 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIn('beta', kwargs.get('extra_body', {}))
                 client.with_options.assert_called_once_with(max_retries=0)
 
+    def test_recovery_rechecks_both_query_sources_around_url_construction(self):
+        from unittest.mock import Mock
+        for source in ('sdk', 'transport'):
+            for phase in ('before', 'during'):
+                with self.subTest(source=source, phase=phase):
+                    client = Mock()
+                    view = client.with_options.return_value
+                    view.default_query = {}
+                    view._client.params = {}
+                    defaults = view.default_query if source == 'sdk' else view._client.params
+                    def build():
+                        defaults['beta'] = 'true'
+                        return SimpleNamespace(headers=Mock(get_list=Mock(return_value=[])))
+
+                    def retrieve(*args, **kwargs):
+                        if phase == 'before':
+                            defaults['beta'] = 'true'
+                        view._build_request()
+                        self.fail('Unexpected transport call')
+
+                    view._build_request = Mock(side_effect=build)
+                    view.responses.retrieve.side_effect = retrieve
+                    with self.assertRaisesRegex(ResponseStreamProtocolError, 'Unexpected SDK query'):
+                        retrieve_stored_response(client, dict(input='Q'), response_id='resp_a')
+                    self.assertEqual(defaults, dict(beta='true'))
+
     async def test_recovery_rejects_implicit_selectors_before_transport(self):
         from unittest.mock import Mock
         request = dict(background=True, input='Q')

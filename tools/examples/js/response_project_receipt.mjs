@@ -79,7 +79,10 @@ function lookupClient(original, command) {
     if (defaults.values instanceof Headers) defaultHeaders.values = new Headers(defaults.values);
     if (defaults.nulls instanceof Set) defaultHeaders.nulls = new Set(defaults.nulls);
   }
-  const client = original.withOptions({maxRetries:0, defaultHeaders, fetchOptions:{...original.fetchOptions}});
+  // The original query is checked again before each exchange. An in-flight
+  // request must not inherit later changes to the caller's query object.
+  const client = original.withOptions({maxRetries:0, defaultHeaders, defaultQuery:{},
+    fetchOptions:{...original.fetchOptions}});
   const binding = command.chat ? chatIdentity(client) : identity(client, '/responses');
   if (client === original || JSON.stringify(binding) !== JSON.stringify(command.identity)) {
     throw new TypeError('Expected a private client with the original lookup identity');

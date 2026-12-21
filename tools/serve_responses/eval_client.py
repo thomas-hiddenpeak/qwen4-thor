@@ -243,9 +243,23 @@ def _guard_operation_headers(client):
 
 def _receipt_client(client):
     lookup = client.with_options(max_retries=0)
-    if (lookup is client or "?" in str(lookup.base_url) or "#" in str(lookup.base_url) or lookup.default_query
-            or getattr(lookup._client, "params", None)):
-        raise ValueError("Unexpected SDK query on Evals lookup")
+    def check_query():
+        if (lookup is client or "?" in str(lookup.base_url) or "#" in str(lookup.base_url)
+                or lookup.default_query or getattr(lookup._client, "params", None)):
+            raise ValueError("Unexpected SDK query on Evals lookup")
+
+    check_query()
+    # Keep explicit page selectors, but reject shared defaults added
+    # while credentials were being resolved on the private SDK copy.
+    build = getattr(lookup, "_build_request", None)
+    if callable(build):
+        def checked(*args, **kwargs):
+            check_query()
+            request = build(*args, **kwargs)
+            check_query()
+            return request
+
+        lookup._build_request = checked
     # A workload identity has an independent allowance for a second POST
     # after a 401. Consume only that allowance on the disposable SDK copy.
     if getattr(lookup, "_workload_identity_auth", None) is not None:

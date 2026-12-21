@@ -299,11 +299,15 @@ export async function recoverEvalWrite(client, target, request, {key, capabiliti
     throw new TypeError('Invalid Evals write lookup');
   }
   const path = target.slice(3);
+  const originalClient = client;
   client = operationClient(client);
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {}))) ||
       ['method', 'headers', 'body', 'signal'].some(key => Object.hasOwn(client.fetchOptions ?? {}, key))) {
     throw new TypeError('Unexpected SDK override on Evals lookup');
+  }
+  if (client !== originalClient && client._options?.defaultQuery) {
+    client._options = {...client._options, defaultQuery:{}};
   }
   const options = {
     headers: {'Idempotency-Key': key}, maxRetries: 0, signal, fetchOptions: {redirect: 'error'},

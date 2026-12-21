@@ -6663,13 +6663,15 @@ function guardOperationHeaders(scoped, responseId) {
   return scoped;
 }
 
-function operationClient(client, responseId) {
-  if (typeof client.buildHeaders !== 'function') return guardOperationHeaders(client, responseId);
-  const scoped = client.withOptions?.({maxRetries:0});
+function operationClient(client, responseId, writing = true) {
+  if (typeof client.buildHeaders !== 'function') {
+    return writing ? guardOperationHeaders(client, responseId) : client;
+  }
+  const scoped = client.withOptions?.({maxRetries:0, fetchOptions:{...client.fetchOptions}});
   if (!scoped || scoped === client || typeof scoped.buildHeaders !== 'function') {
     throw new ResponseStreamProtocolError('Expected a private SDK request client', responseId);
   }
-  return guardOperationHeaders(scoped, responseId);
+  return writing ? guardOperationHeaders(scoped, responseId) : scoped;
 }
 
 function responseAPI(client, path, responseId, beta = false, writing = false) {
@@ -6681,15 +6683,19 @@ function responseAPI(client, path, responseId, beta = false, writing = false) {
   if (!explicitHeaders(client, ['openai-beta'])) {
     throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
   }
-  if (writing) {
-    client = operationClient(client, responseId);
-    if (!explicitHeaders(client, ['openai-beta'])) {
-      throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
-    }
+  const original = client;
+  client = operationClient(original, responseId, writing);
+  if (!explicitHeaders(client, ['openai-beta'])) {
+    throw new ResponseStreamProtocolError('Remove the default OpenAI-Beta header before recovery', responseId);
   }
   if (/[?#]/.test(client.baseURL ?? '') ||
       (typeof client.buildURL === 'function' && /[?#]/.test(client.buildURL(path, {})))) {
     throw new ResponseStreamProtocolError('Unexpected SDK query on recovery request', responseId);
+  }
+  // withOptions shares the original query object. Detach it after the
+  // preflight, before the SDK can await credentials or build a page URL.
+  if (client !== original && client._options?.defaultQuery) {
+    client._options = {...client._options, defaultQuery:{}};
   }
   const named = beta && client.beta?.responses;
   return { api: named || client.responses, named, query: beta && !named ? { beta: 'true' } : undefined };

@@ -1173,6 +1173,18 @@ class SingleWrite(unittest.TestCase):
             call.request(str, options())
         send.assert_called_once()
 
+    def test_changed_http_defaults_prevent_a_single_write(self):
+        http = SimpleNamespace(params={})
+        build = Mock()
+        source, send = client(_client=http, _build_request=build)
+        view = single_write_client(source)
+        http.params['beta'] = 'true'
+        with self.assertRaisesRegex(ValueError, 'Unexpected SDK query'):
+            view._build_request(options('delete', '/responses/resp_a'))
+        build.assert_not_called()
+        send.assert_not_called()
+        self.assertEqual(http.params, {'beta': 'true'})
+
     def test_query_from_base_sdk_or_transport_is_rejected(self):
         for kwargs in [dict(base_url='https://q4t.invalid/v1#frag'),
                        dict(base_url='https://q4t.invalid/v1?extra=1'),
