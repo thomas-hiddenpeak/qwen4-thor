@@ -389,9 +389,44 @@ def _wire_annotation(ref, rid):
     return keys
 
 
+def _wire_probabilities(source, rid):
+    # The SDK can coerce strings and booleans, or reduce a nonzero
+    # probability to zero. Ordinary nonzero double rounding is expected.
+    rows = source.get('logprobs')
+    if not isinstance(rows, list) or not rows:
+        return
+    invalid = ResponseStreamProtocolError('Invalid recovery token probability', rid)
+
+    def token(row):
+        if not isinstance(row, dict):
+            raise invalid
+        score = row.get('logprob')
+        if type(score) not in (int, Decimal) or score > 0:
+            raise invalid
+        number = float(score)
+        if not math.isfinite(number) or (score != 0 and number == 0):
+            raise invalid
+        raw = row.get('bytes')
+        if raw is not None and (not isinstance(raw, list) or any(
+                type(n) not in (int, Decimal) or not 0 <= n <= 255 or int(n) != n for n in raw)):
+            raise invalid
+
+    try:
+        for row in rows:
+            token(row)
+            top = row.get('top_logprobs')
+            if isinstance(top, list):
+                for candidate in top:
+                    token(candidate)
+    except (OverflowError, InvalidOperation):
+        raise invalid from None
+
+
 def _wire_part(part, rid):
-    if (isinstance(part, dict) and part.get('type') == 'output_text'
-            and isinstance(part.get('annotations'), list)):
+    if not isinstance(part, dict) or part.get('type') != 'output_text':
+        return
+    _wire_probabilities(part, rid)
+    if isinstance(part.get('annotations'), list):
         for ref in part['annotations']:
             _wire_annotation(ref, rid)
 
@@ -411,6 +446,8 @@ def _wire_event_positions(event, rid):
     elif kind in ('response.reasoning_summary_part.added', 'response.reasoning_summary_part.done'):
         _wire_position(event, 'summary_index', rid)
     elif kind in _TEXT_EVENTS:
+        if _TEXT_EVENTS[kind][1] == 'output_text':
+            _wire_probabilities(event, rid)
         _wire_position(event, 'summary_index' if _TEXT_EVENTS[kind][1] == 'summary_text' else 'content_index', rid)
     elif kind in _HOSTED_EVENTS and _HOSTED_EVENTS[kind][0] in ('shell_call', 'shell_call_output'):
         _wire_position(event, 'command_index', rid)

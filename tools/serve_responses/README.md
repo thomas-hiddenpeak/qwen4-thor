@@ -567,13 +567,22 @@ retrieved. This Python example reads a stored result with scores.
 
 ```python
 selectors = ["message.output_text.logprobs"]
-item = client.responses.retrieve(response_id, include=selectors)
-checked = read_response_resource(
-    item, response_id=response_id, request=body, retrieval_include=selectors
+checked = retrieve_stored_response(
+    client, body, response_id=response_id, retrieval_include=selectors
 )
 ```
 
-Use `retrievalInclude: selectors` in Node options. Pass an empty list for
+Use `retrieveStoredResponse` with `retrievalInclude: selectors` in Node.
+These helpers [check the original numbers](../../docs/evidence/serve-raw-probabilities-20261222/README.md)
+before SDK conversion. This covers both sampled tokens and alternatives.
+A score must be finite and nonpositive. A nonzero score must survive
+conversion to a double. Each byte must be an integer from 0 to 255.
+A previously decoded object cannot recover rounded bytes or scores.
+
+For interrupted foreground requests, use the dedicated stored reader to
+check the original operation, including tool defaults. Keep the same request
+and selectors and compare the result with the verified prefix.
+Pass an empty list for
 a GET without the selector. Omitting the option expects the original
 creation projection. Use the same projection on a partial stream and its
 same-ID lookup. For a stored SSE replay set `stream` to true on a copy

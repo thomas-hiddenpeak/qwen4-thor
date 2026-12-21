@@ -1,0 +1,42 @@
+{
+  "level": 1,
+  "scope": "Check visible token and candidate log probabilities and raw token bytes before SDK conversion. In-process transports only, no device or storage change.",
+  "inputs": {
+    "LICENSE": "39bfe2e0f10217428f3abde58499509e570f2aeb8ddb701515d9de6a4c29454c",
+    "docs/APPLICATION_SERVICE.md": "e651e6d41bd727fb02bb1d7e3350e5f5a977a26956093ae00b54f01ebf67cbc2",
+    "docs/DELIVERY_QUEUE_2026-12-12.md": "ab1891b2d0471665f334cec7f756d7b7740a47b802e1a40851581277f2e299f5",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "5740631dfd9084f81c6ae3a0977c6170538f803a32e9091f85c9a0b521493e0d",
+    "docs/STATUS.md": "f11a0e6144dcf84c816eae4d19cbc2be42b8284c65b4c2241dca4c91a7351d84",
+    "docs/evidence/serve-raw-positions-20261222/readback.json": "0b67350ef8a4d1586211e58728588867e99005f0a9f6bdf0eb40cb4ab60c04b5",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-get.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities-replay.wire": "291846098ed92315f7643d6409ae2508deea47e2fa82934ea17e781019cd1598",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.request.json": "17803c022233cb91f139e8c2919540f81080fd10106aafe3db3718ead60766e0",
+    "docs/evidence/serve-responses-business-20261109/business-01/probabilities.wire": "a45ab534355879ab12f42f2babbcdd439898687ac798d116590acd4a8b395f32",
+    "docs/log/2026-12-22.md": "4e8603362f24fe2e889a7aa6b91b02caf4a24345d181c157d590308a88eac32a",
+    "docs/serve-master-goals-v2.json": "80b25f188dc73a20f164b19d35a628083ba605109fc31813cdb1de3ec688702b",
+    "tools/ci/client_handoff.py": "a851c88575ad3005e40a9ca2656ee948a964e3cf3881a5b207884ee3be2a2680",
+    "tools/examples/chat_client.py": "0787e88c9f1b0e5b8f19d96cf09ec76ea678ad304f4579462783fca4464f73de",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/chat_client.mjs": "e4bcb755c87ddea613d7329fa79da4b9bf053dedb825f842b98d7648057d4968",
+    "tools/examples/js/node_transport.mjs": "603821b214a47a394276a70495f4681d205bd81249dd2693f60115f6991ece18",
+    "tools/serve_responses/README.md": "3d9cca3ac53598f63732081ed9f184bd061484f26e7d17c39f7943751436021c",
+    "tools/serve_responses/stream_client.d.mts": "0c0f683461ee78bf06d5df971a6960929890ac8ae4db60d892683d43976e56ae",
+    "tools/serve_responses/stream_client.mjs": "1b626713e184de3c115a49c97475d484cc95ff6cb80c8dce3f4b1f3d942e18c9",
+    "tools/serve_responses/stream_client.py": "61eff6d318d87d4ab621b247c3f92776caa5926eec643beb7f1b1311723b6112",
+    "tools/serve_responses/test_stream_client.mjs": "23f86e18e32f6427a0299e0daa2a41e3fda76693f061e493372cf453b7509122",
+    "tools/serve_responses/test_stream_client.py": "b093a59fd03bc124bb05c33ef96e50397630d941bd5b206d1ef989630af3ff56"
+  },
+  "artifacts": {
+    "docs/evidence/serve-raw-probabilities-20261222/README.md": "9f329da7c62c04cd93b97f2b4100ddb0e683a11cfc967d81d9ed1c136b43b767",
+    "docs/evidence/serve-raw-probabilities-20261222/cases.py": "dff702ca36c6e996733bef9665bf7892fc2dc8724c25e902053edd9dbb69c0bc",
+    "docs/evidence/serve-raw-probabilities-20261222/collect.py": "bdfbd8bf71f83ea89f9c123d98fdb2ce6235217779e3e72d47d7dba8f6e6ee67",
+    "docs/evidence/serve-raw-probabilities-20261222/legacy.json.gz": "d5e9c11e0e7e9fe1f66d34380b0ec66a0193722e6a46e0c1cf718b9374de5f62",
+    "docs/evidence/serve-raw-probabilities-20261222/new.json.gz": "2c4af944279d6ee96aab6f0950ea163ab92388355c9e33d95778502b31753cb3",
+    "docs/evidence/serve-raw-probabilities-20261222/old.json.gz": "502c5da6f1953e2a3781ec34529fe61012e3420a578bea4f5e30311ff69ef304",
+    "docs/evidence/serve-raw-probabilities-20261222/read.mjs": "8422ecaa228dcd55dac78e27bba8ee5bb6735047ec854eeabbc3ad69dc567663",
+    "docs/evidence/serve-raw-probabilities-20261222/read.py": "1a4ace38c01265283add877186f2af6957d05fc79dab26525261c9b824d125f1",
+    "docs/evidence/serve-raw-probabilities-20261222/readback.json": "670cf7e62b133d9c63b2389ef516783a3911f638e7334551a49a5af528e56a75",
+    "docs/evidence/serve-raw-probabilities-20261222/verify.py": "363ab02b90ce2bceb6a5da6b80c6db5291b10c0f0c70a12b91ab82bf32e26b2d"
+  },
+  "verify": "docs/evidence/serve-raw-probabilities-20261222/verify.py"
+}

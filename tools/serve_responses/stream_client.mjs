@@ -6375,8 +6375,29 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
       count(ref, 'end_index');
     }
   }
+  function score(row) {
+    const token = row?.logprob;
+    const n = token instanceof DecimalToken ? decimalValue(token) : token;
+    // A finite, nonzero double may be rounded. A nonzero token must
+    // never collapse to zero, including when its original sign was positive.
+    if (!Number.isFinite(n) || n > 0 || (n === 0 && (token instanceof DecimalToken ?
+      token.sign !== 0 : lossy?.get(row)?.has('logprob')))) invalid();
+    numbers = true;
+    if (row.bytes == null) return;
+    if (!Array.isArray(row.bytes)) invalid();
+    for (let i = 0; i < row.bytes.length; ++i) count(row.bytes, String(i), 0, 255);
+  }
+  function probabilities(source) {
+    if (!Array.isArray(source.logprobs)) return;
+    for (const row of source.logprobs) {
+      score(row);
+      if (Array.isArray(row.top_logprobs)) row.top_logprobs.forEach(score);
+    }
+  }
   function part(value) {
-    if (value?.type === 'output_text' && Array.isArray(value.annotations)) value.annotations.forEach(annotation);
+    if (value?.type !== 'output_text') return;
+    probabilities(value);
+    if (Array.isArray(value.annotations)) value.annotations.forEach(annotation);
   }
   function positions(kind) {
     if (kind === 'response.output_text.annotation.added') {
@@ -6389,6 +6410,7 @@ function checkWireNumbers(response, event, invalid, lossy, writeReceipt = false)
     } else if (kind === 'response.reasoning_summary_part.added' || kind === 'response.reasoning_summary_part.done') {
       count(event, 'summary_index');
     } else if (textEvents.has(kind)) {
+      if (textEvents.get(kind)[1] === 'output_text') probabilities(event);
       count(event, textEvents.get(kind)[1] === 'summary_text' ? 'summary_index' : 'content_index');
     } else if (['shell_call', 'shell_call_output'].includes(hostedEvents.get(kind)?.[0])) {
       count(event, 'command_index');

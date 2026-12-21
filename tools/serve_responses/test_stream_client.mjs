@@ -2793,6 +2793,32 @@ test('truncation does not waive comparison of received scores', async () => {
   }
 });
 
+test('stored probabilities are checked before the SDK can expose a tool', async () => {
+  const tools = [{type:'function', name:'read'}];
+  const include = ['message.output_text.logprobs'];
+  const request = {input:'Q', tools, include};
+  const call = {type:'function_call', id:'f', name:'read', arguments:'{}', call_id:'cid'};
+  const token = {token:'x', logprob:'score', bytes:['byte'], top_logprobs:[]};
+  const part = {type:'output_text', text:'x', logprobs:[token], annotations:[]};
+  const item = {type:'message', role:'assistant', id:'m', status:'completed', content:[part]};
+  const reply = {id:'resp_a', object:'response', status:'completed', store:true, background:false,
+    metadata:{}, tools, tool_choice:'auto', parallel_tool_calls:true, max_tool_calls:null, output:[item,call]};
+  for (const [score,byte,valid] of [
+    ['-0.0','120.0',true], ['-5e-324','120',true], ['-0.34567890123456789','120',true],
+    ['1e-400','120',false], ['-1e-400','120',false], ['-1e400','120',false],
+    ['-1','120.00000000000000001',false], ['-1','"120"',false], ['false','120',false],
+  ]) {
+    const raw = JSON.stringify(reply).replace('"score"',score).replace('"byte"',byte);
+    const client = {responses:{retrieve:() => compactRequest(JSON.parse(raw),raw)}};
+    const result = retrieveStoredResponse(client,request,{responseId:reply.id,retrievalInclude:include});
+    if (valid) {
+      assert.deepEqual(responseClientCalls(await result, {request, retrievalInclude:include}),[call]);
+    } else {
+      await assert.rejects(result,/Invalid recovery HTTP response/);
+    }
+  }
+});
+
 test('probability projections preserve split UTF-8 and reject malformed rows', () => {
   const { request, response } = probabilityFixture();
   assert.equal(readResponseResource(response, { request }), response);

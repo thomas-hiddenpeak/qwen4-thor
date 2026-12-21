@@ -3287,6 +3287,38 @@ class ResponseTextTests(unittest.IsolatedAsyncioTestCase):
                 read_response_terminal(frames, cursor=cursor, request=self.request)
             self.assertEqual(cursor.sequence_number, 0)
 
+    def test_raw_probability_guard_precedes_tool_selection_and_event_delivery(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json
+        from unittest.mock import Mock
+        request = dict(tools=[dict(type='function', name='read')], include=['message.output_text.logprobs'])
+        call = dict(type='function_call', id='f', name='read', arguments='{}', call_id='cid')
+        row = dict(token='x', logprob='score', bytes=['byte'], top_logprobs=[])
+        part = dict(type='output_text', text='x', logprobs=[row], annotations=[])
+        item = dict(type='message', role='assistant', id='m', status='completed', content=[part])
+        body = dict(id='resp_a', object='response', status='completed', output=[item, call])
+        for score, byte, valid in [
+                ('-0.0','120.0',True), ('-5e-324','120',True), ('-0.34567890123456789','120',True),
+                ('1e-400','120',False), ('-1e-400','120',False), ('-1e400','120',False),
+                ('-1','120.00000000000000001',False), ('-1','"120"',False), ('false','120',False)]:
+            def encode(value):
+                return json.dumps(value).replace('"score"',score).replace('"byte"',byte).encode()
+            content = encode(body)
+            parsed = json.loads(content)
+            parsed['output'][0]['content'][0]['logprobs'][0]['bytes'][0] = 120
+            wire = SimpleNamespace(status_code=200,headers={'content-type':'application/json'},content=content)
+            reply = SimpleNamespace(http_response=wire,parse=Mock(return_value=parsed))
+            event = b'data: ' + encode(dict(type='response.content_part.done',part=part)) + b'\n\n'
+            if valid:
+                resource = _checked_recovery_json(reply,'resp_a')
+                self.assertEqual(response_client_calls(resource, request=request), [call])
+                self.assertEqual(_check_event_record(event, 'resp_a'), event)
+            else:
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'token probability'):
+                    _checked_recovery_json(reply,'resp_a')
+                reply.parse.assert_not_called()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'token probability'):
+                    _check_event_record(event, 'resp_a')
+
     def test_probability_projection_requires_requested_rows_and_valid_tokens(self):
         rows = self.scores()
         read_response_resource(self.response, request=self.request)
