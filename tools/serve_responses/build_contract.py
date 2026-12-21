@@ -204,7 +204,9 @@ def history_inputs(definitions):
                 pattern=r'^[^\x00-\x1f\x7f]+(?![\s\S])', **{'x-q4t-max-utf8-bytes':1024}),
                 file_url=dict(pattern=r'^https?://', **{'x-q4t-max-utf8-bytes':8192}))
         else:
-            fields.update(image_url=dict(minLength=1))
+            # ParseImageInputSource accepts missing detail on a function result
+            # but still validates an explicitly supplied value.
+            fields.update(image_url=dict(minLength=1), detail=dict(type='string'))
         return when(present('type', dict(const=kind)), dict(properties=fields,
             oneOf=[present(key, dict(type='string')) for key in selectors],
             **{'x-q4t-response-media':kind}))
@@ -232,7 +234,7 @@ def history_inputs(definitions):
     definitions['public_history_item'] = dict(media_item('projected_media_part'),
         required=['id'], properties=dict(id=identifier))
     view = ref('public_history_item')
-    definitions['conversation_item'] = dict(allOf=[definitions['conversation_item'], view])
+    conversation = definitions['conversation_item']
     empty = dict(const='')
     for name in ('conversation_items', 'input_items_list'):
         # The multi-agent input page is copied from this resource below.
@@ -251,13 +253,45 @@ def history_inputs(definitions):
     rows['maxItems'] = 20
     append['properties'].update(data=rows, has_more=dict(const=False))
     definitions['conversation_append'] = append
+
+    # A Responses execution can add its original function result to the
+    # conversation. The public ID, status and other fields are still those
+    # of the stored record. Direct appends must pass ValidateItems first,
+    # including when they reference an existing result by ID.
+    result_type = 'function_call_output'
+    submitted, = (resolve(item) for item in original if tag(item) == result_type)
+    strict, = (item for item in resolve(conversation)['anyOf'] if tag(item) == result_type)
+    stored_result = copy.deepcopy(resolve(strict))
+    stored_result['properties']['output'] = submitted['properties']['output']
+    definitions['stored_function_result'] = stored_result
+
+    def history_union(items):
+        variants = list(resolve(items)['anyOf'])
+        if variants.count(strict) != 1:
+            raise ValueError('Review the stored function result in public history')
+        variants[variants.index(strict)] = ref('stored_function_result')
+        return dict(anyOf=variants)
+
+    definitions['stored_conversation_item'] = history_union(conversation)
+    history = ref('stored_conversation_item')
+    definitions['conversation_item'] = dict(allOf=[history, view])
+    def page_data(name):
+        return resolve(resolve(definitions[name])['properties']['data'])
+
+    page_data('conversation_items')['items'] = history
+    inputs = page_data('input_items_list')
+    definitions['stored_response_input'] = history_union(inputs['items'])
+    inputs['items'] = ref('stored_response_input')
+
     # Constrain new submissions only. Older stored records remain readable.
     definitions['submitted_message_phase'] = when(
         present('role', dict(enum=['user', 'developer', 'system'])),
         dict(properties=dict(phase=dict(type='null'))))
     definitions['conversation_receipt_item'] = dict(anyOf=stored, allOf=[ref('submitted_media_item')])
     definitions['conversation_write_item'] = dict(allOf=[
-        ref('conversation_receipt_item'), ref('submitted_message_phase')])
+        ref('conversation_receipt_item'), ref('submitted_message_phase'),
+        when(present('type', dict(const=result_type)),
+             dict(properties=dict(output=resolve(strict)['properties']['output'])))])
     definitions['response_request_item'] = dict(anyOf=live, allOf=[
         ref('submitted_media_item'), ref('submitted_message_phase')])
     definitions['response_request_list'] = dict(type='array', maxItems=4096,

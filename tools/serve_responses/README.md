@@ -149,7 +149,12 @@ its underlying HTTP transport. Set multi-agent mode on each call. Default
 headers could change the lookup target even when this flag is false. Node
 also rejects one-shot default header iterators to avoid consuming them.
 
-[Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the published wire shapes for all 29 item types. Both readers also use the generated forms for messages submitted with a replay-only append. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
+[Referenced conversation items](../../docs/evidence/serve-conversation-public-shapes-20261218/README.md) use the append shapes for all 29 item types.
+The [public history views](../../docs/evidence/serve-history-function-contract-20261221/README.md)
+can also contain function results persisted by Responses. Read those with
+the matching GET schema. An append using an item ID still checks its
+resolved content against the destination rules.
+Both readers use the generated forms for messages submitted with a replay-only append. After a schema change run `python3 -IB tools/serve_responses/receipt_shapes.py` from the repository root, review both reader changes and use `--check` to confirm the generated tables. No generator or schema file is needed in the client installation.
 
 [Conversation tool receipts](../../docs/evidence/serve-conversation-tool-receipts-20261218/README.md) check function and custom tool fields, caller shapes, and MCP approval IDs. Results may arrive before their direct calls or in a separate archive. An ambiguous or answered direct call cannot bind another result in the same append. Recovery grants no execution rights. Program ownership still requires the sealed server state.
 

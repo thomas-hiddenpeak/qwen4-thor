@@ -99,7 +99,19 @@ def graph(defs):
             roots[kind] = intern(item)
         return roots
 
-    roots, outputs = variants(union), variants(defs['output_item'])
+    # A GET can contain a function result retained by Responses. Only
+    # compile the direct append union for the receipt reader. Verify that
+    # all other variants and the public envelope remain identical.
+    append, legacy_message = defs['conversation_append']['properties']['data']['items']['anyOf']
+    if legacy_message != {'$ref': '#/$defs/legacy_receipt_message'}:
+        raise ValueError('Review the legacy append item')
+    expected = list(resolve(append)['anyOf'])
+    strict, = (ref for ref in expected if
+               resolve(resolve(ref)['properties']['type'])['const'] == 'function_call_output')
+    expected[expected.index(strict)] = {'$ref': '#/$defs/stored_function_result'}
+    if resolve(union) != {'anyOf': expected}:
+        raise ValueError('Review the public history variants')
+    roots, outputs = variants(append), variants(defs['output_item'])
     # Use the receipt union. It preserves historical phases that are no
     # longer accepted on new writes. Media sources depend on the selector.
     receipts = defs['conversation_receipt_item']
@@ -126,6 +138,10 @@ def graph(defs):
                resolve(item['type']).get('const') == 'function_call_output']
     if len(results) != 1:
         raise ValueError('Review the Responses function result type')
+    record = resolve(strict)
+    public_result = dict(record, properties=dict(record['properties'], output=results[0]))
+    if defs['stored_function_result'] != public_result:
+        raise ValueError('Review the stored function result envelope')
     function_result = intern(results[0])
     return roots, outputs, message, legacy, function_result, nodes
 

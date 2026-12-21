@@ -1,0 +1,1024 @@
+{
+  "null-first": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_08fb3261c9609a8776de6281774a4598",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "null-source": {
+    "task": {
+      "op": "page",
+      "scope": "client:fixture",
+      "body": {
+        "model": "cpu",
+        "conversation": "conv_08fb3261c9609a8776de6281774a4598",
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+          }
+        ],
+        "first_id": "item_23db951b6334a8ed23f5541f8bc81c06",
+        "last_id": "item_1cd37aa39c5ea6c319f75ab9e23267a6",
+        "has_more": false
+      }
+    }
+  },
+  "null-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_08fb3261c9609a8776de6281774a4598/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+          },
+          {
+            "id": "msg_4a999fe464911b9586e8089bde5412f7",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "ok",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "first_id": "item_23db951b6334a8ed23f5541f8bc81c06",
+        "last_id": "msg_4a999fe464911b9586e8089bde5412f7",
+        "has_more": false
+      }
+    }
+  },
+  "null-item": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_08fb3261c9609a8776de6281774a4598/items/item_1cd37aa39c5ea6c319f75ab9e23267a6"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "type": "function_call_output",
+        "call_id": "c",
+        "output": [
+          {
+            "type": "input_file",
+            "file_data": "data:text/plain;base64,YQ==",
+            "filename": "a.txt",
+            "file_url": null,
+            "prompt_cache_breakpoint": null
+          }
+        ],
+        "status": "completed",
+        "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+      }
+    }
+  },
+  "null-other": {
+    "task": {
+      "op": "GET",
+      "scope": "client:other",
+      "path": "/v1/conversations/conv_08fb3261c9609a8776de6281774a4598/items/item_1cd37aa39c5ea6c319f75ab9e23267a6"
+    },
+    "reply": {
+      "status": 404,
+      "code": "object_not_found",
+      "value": null
+    }
+  },
+  "null-resolve": {
+    "task": {
+      "op": "resolve",
+      "scope": "client:fixture",
+      "body": [
+        {
+          "type": "item_reference",
+          "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+        },
+        {
+          "type": "item_reference",
+          "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ],
+            "status": "completed",
+            "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+          }
+        ],
+        "first_id": "item_23db951b6334a8ed23f5541f8bc81c06",
+        "last_id": "item_1cd37aa39c5ea6c319f75ab9e23267a6",
+        "has_more": false
+      }
+    }
+  },
+  "null-foreign": {
+    "task": {
+      "op": "resolve",
+      "scope": "client:other",
+      "body": [
+        {
+          "type": "item_reference",
+          "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+        },
+        {
+          "type": "item_reference",
+          "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+        }
+      ]
+    },
+    "reply": {
+      "status": 404,
+      "code": "object_not_found",
+      "value": null
+    }
+  },
+  "null-explicit-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_9b7b598683d55aeb33eda911f431f566",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "null-explicit": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_9b7b598683d55aeb33eda911f431f566/items",
+      "body": {
+        "items": [
+          {
+            "type": "item_reference",
+            "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+          },
+          {
+            "type": "item_reference",
+            "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1]"
+      }
+    }
+  },
+  "null-explicit-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_9b7b598683d55aeb33eda911f431f566/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [],
+        "first_id": "",
+        "last_id": "",
+        "has_more": false
+      }
+    }
+  },
+  "null-implicit-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_64a58a30f27af3da8ab78cd5a59f98e0",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "null-implicit": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_64a58a30f27af3da8ab78cd5a59f98e0/items",
+      "body": {
+        "items": [
+          {
+            "id": "item_23db951b6334a8ed23f5541f8bc81c06"
+          },
+          {
+            "id": "item_1cd37aa39c5ea6c319f75ab9e23267a6"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1]"
+      }
+    }
+  },
+  "null-implicit-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_64a58a30f27af3da8ab78cd5a59f98e0/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [],
+        "first_id": "",
+        "last_id": "",
+        "has_more": false
+      }
+    }
+  },
+  "null-literal-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_9454c1d3dcc679be4d72c3a61e83c74b",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "null-literal": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_9454c1d3dcc679be4d72c3a61e83c74b/items",
+      "body": {
+        "items": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt",
+                "file_url": null,
+                "prompt_cache_breakpoint": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "null-literal-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_9454c1d3dcc679be4d72c3a61e83c74b/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [],
+        "first_id": "",
+        "last_id": "",
+        "has_more": false
+      }
+    }
+  },
+  "strict-first": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_f83c4730fbe3c65c9202dc065c4c05e6",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "strict-source": {
+    "task": {
+      "op": "page",
+      "scope": "client:fixture",
+      "body": {
+        "model": "cpu",
+        "conversation": "conv_f83c4730fbe3c65c9202dc065c4c05e6",
+        "input": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_f83c4730fbe3c65c9202dc065c4c05e6/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          },
+          {
+            "id": "msg_8f3e74b04d78e94a9540c4d950b0c1f6",
+            "type": "message",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "ok",
+                "annotations": [],
+                "logprobs": []
+              }
+            ],
+            "role": "assistant",
+            "status": "completed"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "msg_8f3e74b04d78e94a9540c4d950b0c1f6",
+        "has_more": false
+      }
+    }
+  },
+  "strict-item": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_f83c4730fbe3c65c9202dc065c4c05e6/items/item_0ef91e2157d058ea805ab54c79184bc0"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "type": "function_call_output",
+        "call_id": "c",
+        "output": [
+          {
+            "type": "input_file",
+            "file_data": "data:text/plain;base64,YQ==",
+            "filename": "a.txt"
+          }
+        ],
+        "status": "completed",
+        "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+      }
+    }
+  },
+  "strict-other": {
+    "task": {
+      "op": "GET",
+      "scope": "client:other",
+      "path": "/v1/conversations/conv_f83c4730fbe3c65c9202dc065c4c05e6/items/item_0ef91e2157d058ea805ab54c79184bc0"
+    },
+    "reply": {
+      "status": 404,
+      "code": "object_not_found",
+      "value": null
+    }
+  },
+  "strict-resolve": {
+    "task": {
+      "op": "resolve",
+      "scope": "client:fixture",
+      "body": [
+        {
+          "type": "item_reference",
+          "id": "item_458afe932a5984a90a04d6be7ac60607"
+        },
+        {
+          "type": "item_reference",
+          "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-foreign": {
+    "task": {
+      "op": "resolve",
+      "scope": "client:other",
+      "body": [
+        {
+          "type": "item_reference",
+          "id": "item_458afe932a5984a90a04d6be7ac60607"
+        },
+        {
+          "type": "item_reference",
+          "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+        }
+      ]
+    },
+    "reply": {
+      "status": 404,
+      "code": "object_not_found",
+      "value": null
+    }
+  },
+  "strict-explicit-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_4893b113beb17129ba9d891d03235dd4",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "strict-explicit": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_4893b113beb17129ba9d891d03235dd4/items",
+      "body": {
+        "items": [
+          {
+            "type": "item_reference",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "item_reference",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-explicit-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_4893b113beb17129ba9d891d03235dd4/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-implicit-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_907fc83ed6ddee7e2ffef10694c24571",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "strict-implicit": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_907fc83ed6ddee7e2ffef10694c24571/items",
+      "body": {
+        "items": [
+          {
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-implicit-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_907fc83ed6ddee7e2ffef10694c24571/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_458afe932a5984a90a04d6be7ac60607"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_0ef91e2157d058ea805ab54c79184bc0"
+          }
+        ],
+        "first_id": "item_458afe932a5984a90a04d6be7ac60607",
+        "last_id": "item_0ef91e2157d058ea805ab54c79184bc0",
+        "has_more": false
+      }
+    }
+  },
+  "strict-literal-conv": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations",
+      "body": {}
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_a54a41dcd314ab51dfa647bf880355bf",
+        "object": "conversation",
+        "created_at": 1797829993,
+        "metadata": {}
+      }
+    }
+  },
+  "strict-literal": {
+    "task": {
+      "op": "POST",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_a54a41dcd314ab51dfa647bf880355bf/items",
+      "body": {
+        "items": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_b892d5e2fe1de12d118686fe2ac490fe"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_a8d591b5ce171c0c74e16cfcc0865a4c"
+          }
+        ],
+        "first_id": "item_b892d5e2fe1de12d118686fe2ac490fe",
+        "last_id": "item_a8d591b5ce171c0c74e16cfcc0865a4c",
+        "has_more": false
+      }
+    }
+  },
+  "strict-literal-list": {
+    "task": {
+      "op": "GET",
+      "scope": "client:fixture",
+      "path": "/v1/conversations/conv_a54a41dcd314ab51dfa647bf880355bf/items?order=asc"
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "object": "list",
+        "data": [
+          {
+            "type": "function_call",
+            "call_id": "c",
+            "name": "read",
+            "arguments": "{}",
+            "status": "completed",
+            "id": "item_b892d5e2fe1de12d118686fe2ac490fe"
+          },
+          {
+            "type": "function_call_output",
+            "call_id": "c",
+            "output": [
+              {
+                "type": "input_file",
+                "file_data": "data:text/plain;base64,YQ==",
+                "filename": "a.txt"
+              }
+            ],
+            "status": "completed",
+            "id": "item_a8d591b5ce171c0c74e16cfcc0865a4c"
+          }
+        ],
+        "first_id": "item_b892d5e2fe1de12d118686fe2ac490fe",
+        "last_id": "item_a8d591b5ce171c0c74e16cfcc0865a4c",
+        "has_more": false
+      }
+    }
+  }
+}

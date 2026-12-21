@@ -749,6 +749,13 @@ Python 抛出 `ValueError`，Node 抛出 `TypeError`。
 保留最后已提交的进度和已有回执。若要继续处理被隐藏的图片，使用受信的原文或所属条目引用。
 助手不请求媒体，不判断文件访问权限和内容是否可解码，也不保证跨页一致。[六版 SDK 对照](evidence/serve-history-media-pages-20261221/README.md)
 
+[应用 Schema](serve-application-v1.schema.json)和[单文件 OpenAPI](serve-openapi-bundle-v1.json)请取同一提交。
+会话 GET 的单项和列表分别用 `conversation_item` 和 `conversation_items`。Responses 输入项用
+`input_items_list`，多代理模式用 `agent_history_input_items_list`。单文件接口描述包含多代理的扩展类型。
+直接追加返回 `conversation_append`。历史中可读的内容未必能直接追加，即使只传原 ID 也会按目标规则复核。
+保留原有空值和缺省字段。标准 JSON Schema 不校验 Base64 末尾未使用的位，请配合项目校验器或相应客户端。
+[原生写入与公开读取对照](evidence/serve-history-function-contract-20261221/README.md)
+
 ### 会话历史分页与重取
 
 会话可以在翻页之间追加或移除条目。使用[同版源码助手](evidence/serve-history-selectors-20261221/helpers.json)，

@@ -1,0 +1,1254 @@
+{
+  "function_call/image/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].detail"
+      }
+    }
+  },
+  "function_call/cache/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "function_call/filename/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].filename"
+      }
+    }
+  },
+  "function_call/data/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "function_call/location/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "function_call/inputs/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "function_call/null-text/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "function_call/null-file/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": "file_ref",
+              "file_url": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "function_call/normal/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_7f827d889f6456039a68f3008d2b327f",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "function_call/image-ref/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_d0e1a64be30936e8fe21bbe2bebd4c28",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "function_call/file-data/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_639abb0051467a10262681ff25b4c39e",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "function_call/explicit-detail/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].detail"
+      }
+    }
+  },
+  "function_call/conflict/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null,
+              "file_id": "file_b"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0]"
+      }
+    }
+  },
+  "function_call/empty/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0]"
+      }
+    }
+  },
+  "function_call/cache-false/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": false
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "function_call/filename-control/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "YQ==",
+              "filename": "a\nb"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].filename"
+      }
+    }
+  },
+  "function_call/foreign-key/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "file_id": "file_ref",
+              "file_url": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "function_call/image-empty/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": ""
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].image_url"
+      }
+    }
+  },
+  "function_call/file-padding/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "YB=="
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "function_call/text-ttl/append": {
+    "body": {
+      "items": [
+        {
+          "type": "function_call",
+          "name": "read",
+          "call_id": "c",
+          "arguments": "{}"
+        },
+        {
+          "type": "function_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "x",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit",
+                "ttl": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint.ttl"
+      }
+    }
+  },
+  "custom_tool_call/image/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].detail"
+      }
+    }
+  },
+  "custom_tool_call/cache/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": "low",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "custom_tool_call/filename/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": null,
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].filename"
+      }
+    }
+  },
+  "custom_tool_call/data/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "custom_tool_call/location/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": "https://example.invalid/file",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "custom_tool_call/inputs/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "custom_tool_call/null-text/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint"
+      }
+    }
+  },
+  "custom_tool_call/null-file/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": "file_ref",
+              "file_url": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "custom_tool_call/normal/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "a",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_503ea960c2b8a7ffa23184e9b64cddf9",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "custom_tool_call/image-ref/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "detail": "low",
+              "file_id": "file_ref"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_6c0f4780fa56742cdfdee6df2ace39b7",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "custom_tool_call/file-data/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_id": null,
+              "file_data": "YQ==",
+              "filename": "a.txt"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 200,
+      "code": "",
+      "value": {
+        "id": "conv_ec64672053c9a0ec39c9efe3833b395d",
+        "object": "conversation",
+        "created_at": 1797830263,
+        "metadata": {}
+      }
+    }
+  },
+  "custom_tool_call/explicit-detail/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": "https://example.invalid/image",
+              "detail": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].detail"
+      }
+    }
+  },
+  "custom_tool_call/conflict/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null,
+              "file_id": "file_b"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "custom_tool_call/empty/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": null,
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "custom_tool_call/cache-false/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "data:text/plain;base64,YQ==",
+              "filename": "a.txt",
+              "file_url": null,
+              "prompt_cache_breakpoint": false
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "custom_tool_call/filename-control/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "YQ==",
+              "filename": "a\nb"
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].filename"
+      }
+    }
+  },
+  "custom_tool_call/foreign-key/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "file_id": "file_ref",
+              "file_url": null
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_url"
+      }
+    }
+  },
+  "custom_tool_call/image-empty/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_image",
+              "image_url": ""
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].detail"
+      }
+    }
+  },
+  "custom_tool_call/file-padding/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_file",
+              "file_data": "YB=="
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].file_data"
+      }
+    }
+  },
+  "custom_tool_call/text-ttl/append": {
+    "body": {
+      "items": [
+        {
+          "type": "custom_tool_call",
+          "name": "read",
+          "call_id": "c",
+          "input": "go"
+        },
+        {
+          "type": "custom_tool_call_output",
+          "call_id": "c",
+          "output": [
+            {
+              "type": "input_text",
+              "text": "x",
+              "prompt_cache_breakpoint": {
+                "mode": "explicit",
+                "ttl": null
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "reply": {
+      "status": 400,
+      "code": "invalid_request",
+      "value": {
+        "param": "items[1].output[0].prompt_cache_breakpoint.ttl"
+      }
+    }
+  }
+}
