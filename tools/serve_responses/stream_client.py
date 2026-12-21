@@ -14,7 +14,7 @@ import urllib.parse
 from collections import namedtuple
 from collections.abc import Mapping
 from contextlib import contextmanager
-from copy import deepcopy
+from copy import copy, deepcopy
 from decimal import Decimal, InvalidOperation
 from functools import partial
 from inspect import isawaitable
@@ -366,6 +366,62 @@ def _check_wire_settings(resource, rid):
         count(cost, 'model_steps', 0, 2)
 
 
+def _wire_position(row, key, rid):
+    # Leave presence and actual text/array bounds to the typed reader.
+    if key not in row:
+        return
+    value = row[key]
+    if (type(value) not in (int, Decimal) or not 0 <= value <= 2**53 - 1 or int(value) != value):
+        raise ResponseStreamProtocolError('Invalid recovery position', rid)
+
+
+def _wire_annotation(ref, rid):
+    if not isinstance(ref, dict):
+        return ()
+    if ref.get('type') in ('file_citation', 'file_path'):
+        keys = ('index',)
+    elif ref.get('type') in ('url_citation', 'container_file_citation'):
+        keys = ('start_index', 'end_index')
+    else:
+        return ()
+    for key in keys:
+        _wire_position(ref, key, rid)
+    return keys
+
+
+def _wire_part(part, rid):
+    if (isinstance(part, dict) and part.get('type') == 'output_text'
+            and isinstance(part.get('annotations'), list)):
+        for ref in part['annotations']:
+            _wire_annotation(ref, rid)
+
+
+def _wire_event_positions(event, rid):
+    kind = event.get('type')
+    if not isinstance(kind, str):
+        return ()
+    keys = ()
+    if kind == 'response.output_text.annotation.added':
+        _wire_position(event, 'content_index', rid)
+        _wire_position(event, 'annotation_index', rid)
+        keys = _wire_annotation(event.get('annotation'), rid)
+    elif kind in ('response.content_part.added', 'response.content_part.done'):
+        _wire_position(event, 'content_index', rid)
+        _wire_part(event.get('part'), rid)
+    elif kind in ('response.reasoning_summary_part.added', 'response.reasoning_summary_part.done'):
+        _wire_position(event, 'summary_index', rid)
+    elif kind in _TEXT_EVENTS:
+        _wire_position(event, 'summary_index' if _TEXT_EVENTS[kind][1] == 'summary_text' else 'content_index', rid)
+    elif kind in _HOSTED_EVENTS and _HOSTED_EVENTS[kind][0] in ('shell_call', 'shell_call_output'):
+        _wire_position(event, 'command_index', rid)
+    elif (kind not in ('response.output_item.added', 'response.output_item.done')
+          and kind not in _ARG_EVENTS and kind not in _HOSTED_EVENTS):
+        return ()
+    _wire_position(event, 'output_index', rid)
+    return tuple((key, int(event['annotation'][key])) for key in keys
+                 if isinstance(event['annotation'].get(key), Decimal))
+
+
 def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
     # Check decimal/exponent tokens before conversion to float. Plain JSON
     # integers pass through Python exactly. Do not constrain unrelated data
@@ -407,7 +463,10 @@ def _check_wire_declarations(resource, rid, item=None, *, write_receipt=False):
 
     def entry(row):
         if isinstance(row, dict):
-            if row.get('type') in ('additional_tools', 'tool_search_output'):
+            if row.get('type') == 'message' and isinstance(row.get('content'), list):
+                for part in row['content']:
+                    _wire_part(part, rid)
+            elif row.get('type') in ('additional_tools', 'tool_search_output'):
                 declarations(row.get('tools'))
             elif row.get('type') == 'mcp_list_tools':
                 inspect(row.get('tools'))
@@ -7422,8 +7481,24 @@ def _check_recovery_binding(resource, original, response_id, tools=None):
     _check_generation_settings(resource, original, response_id)
 
 
-def _recovery_event(event, original, response_id):
+def _recovery_event(event, original, response_id, records=None):
     kind = _field(event, 'type')
+    # Python SDK 2.x leaves the added annotation as an untyped dict.
+    # Restore only positions checked on this record, never rounded fields
+    # from a custom iterator or a different event.
+    if (kind == 'response.output_text.annotation.added' and records is not None and
+            records.annotation_positions and records.last == _field(event, 'sequence_number')):
+        ref = _field(event, 'annotation')
+        if isinstance(ref, dict):
+            changes = {k: n for k, n in records.annotation_positions
+                       if type(ref.get(k)) is float and ref[k] == n}
+            if changes:
+                fixed = {**ref, **changes}
+                if isinstance(event, Mapping):
+                    event = {**event, 'annotation': fixed}
+                else:
+                    event = copy(event)
+                    event.annotation = fixed
     terminal = isinstance(kind, str) and kind in _TERMINALS
     if terminal or kind in ('response.created', 'response.queued', 'response.in_progress'):
         # Validate the stored snapshot before the reader commits a terminal cursor.
@@ -7516,6 +7591,7 @@ def _check_event_record(record, rid, searches=None, position=None):
         return _RECOVERY_DONE
     else:
         obj = _receipt_json(payload, rid, 'recovery event', dict, string_bytes=_RECOVERY_EVENT_BYTES, wire=True)
+        annotation_positions = _wire_event_positions(obj, rid)
         _check_wire_declarations(obj.get('response'), rid, obj.get('item'))
         _check_wire_searches(obj.get('response'), rid, searches)
         _check_search_numbers(obj.get('item'), rid)
@@ -7541,6 +7617,8 @@ def _check_event_record(record, rid, searches=None, position=None):
                 raise invalid
         elif position is not None and n is not None:
             position.last = int(n)
+        if position is not None:
+            position.annotation_positions = annotation_positions if n is not None else ()
     # The SDK must see exactly these fields. Do not give an ignored line
     # another chance to become a data field in a different line decoder.
     header = '' if name is None else 'event: ' + name + '\n'
@@ -7554,6 +7632,7 @@ class _RecoveryRecords:
         self.rid = rid
         self.searches = searches
         self.last = -1 if after is None else after
+        self.annotation_positions = ()
         self.buffer = bytearray()
         self.after_cr = False
         self.first = True
@@ -7636,6 +7715,8 @@ def _check_recovery_stream(events, rid, original=None, after=None):
             events._decoder = _RecoveryDecoder(decoder, rid, _requested_searches(original, rid), after)
         elif decoder is None and hasattr(wire, 'iter_bytes'):
             raise ResponseStreamProtocolError('Cannot check SDK event bytes', rid)
+        if isinstance(getattr(events, '_decoder', None), _RecoveryDecoder):
+            return events._decoder.records
 
 
 _WEB_DIMENSIONS = ('image_width', 'image_height', 'thumbnail_width', 'thumbnail_height')
@@ -7898,8 +7979,8 @@ def recover_stored_response(client, request, *, key, capabilities, multi_agent=F
     reply = _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         with reply as events, _lookup_progress(checks):
-            _check_recovery_stream(events, response_id, checks['request'])
-            checked = (_recovery_event(event, original, response_id) for event in events)
+            records = _check_recovery_stream(events, response_id, checks['request'])
+            checked = (_recovery_event(event, original, response_id, records) for event in events)
             return _recovered(read_response_terminal(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
 
@@ -7912,8 +7993,8 @@ async def recover_stored_response_async(client, request, *, key, capabilities, m
     reply = await _response_api(client, response_id, beta, options, checks['request'], writing=True).create(**options)
     if original.get('stream'):
         async with reply as events:
-            _check_recovery_stream(events, response_id, checks['request'])
-            checked = (_recovery_event(event, original, response_id) async for event in events)
+            records = _check_recovery_stream(events, response_id, checks['request'])
+            checked = (_recovery_event(event, original, response_id, records) async for event in events)
             with _lookup_progress(checks):
                 return _recovered(await read_response_terminal_async(checked, **checks), original, response_id)
     return read_response_resource(_recovered(reply, original, response_id), **checks)
@@ -9319,8 +9400,8 @@ def resume_stored_response(client, request, *, cursor, multi_agent=False, beta=F
                                    tool_history, mcp_approval_requests)
     reply = _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     with reply as events:
-        _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
-        checked = (_recovery_event(event, checks['request'], rid) for event in events)
+        records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
+        checked = (_recovery_event(event, checks['request'], rid, records) for event in events)
         return read_response_terminal(checked, **checks)
 
 
@@ -9331,8 +9412,8 @@ async def resume_stored_response_async(client, request, *, cursor, multi_agent=F
                                    tool_history, mcp_approval_requests)
     reply = await _response_api(client, rid, beta, options, checks['request']).retrieve(rid, **options)
     async with reply as events:
-        _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
-        checked = (_recovery_event(event, checks['request'], rid) async for event in events)
+        records = _check_recovery_stream(events, rid, checks['request'], options.get('starting_after'))
+        checked = (_recovery_event(event, checks['request'], rid, records) async for event in events)
         return await read_response_terminal_async(checked, **checks)
 
 

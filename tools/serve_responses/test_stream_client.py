@@ -951,6 +951,60 @@ class StoredWriteLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(list(records.feed(done + beat + b': pong\r')), [])
         records.finish()
 
+    def test_raw_recovery_positions_must_be_exact_integers(self):
+        def wire(event, token):
+            raw = json.dumps(event).replace('"number"', token)
+            return b'data: ' + raw.encode() + b'\n\n'
+
+        references = [('file_citation', 'index'), ('file_path', 'index'),
+                      ('url_citation', 'start_index'), ('url_citation', 'end_index'),
+                      ('container_file_citation', 'start_index'), ('container_file_citation', 'end_index')]
+        events = [dict(type='response.output_text.annotation.added', annotation={'type': kind, key: 'number'})
+                  for kind, key in references]
+        for name, key in [('output_item.done', 'output_index'), ('output_text.delta', 'content_index'),
+                          ('reasoning_summary_text.done', 'summary_index'),
+                          ('reasoning_summary_part.added', 'summary_index'),
+                          ('output_text.annotation.added', 'annotation_index'),
+                          ('function_call_arguments.delta', 'output_index'),
+                          ('file_search_call.searching', 'output_index'),
+                          ('shell_call_command.added', 'command_index'),
+                          ('shell_call_output_content.done', 'command_index')]:
+            events.append({'type': 'response.' + name, key: 'number'})
+        for event in events:
+            for token in ('0e-1', '2.00', '2e0', '9007199254740991'):
+                raw = wire(event, token)
+                self.assertEqual(_check_event_record(raw, 'resp_test'), raw)
+            for token in ('1e-400', '2.00000000000000001', '9007199254740992', '-1', '"2"', 'false'):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'Invalid recovery position'):
+                    _check_event_record(wire(event, token), 'resp_test')
+        extension = dict(type='response.vendor', output_index='number', annotation_index='number')
+        raw = wire(extension, '1e-400')
+        self.assertEqual(_check_event_record(raw, 'resp_test'), raw)
+
+    def test_only_same_record_can_restore_untyped_annotation_positions(self):
+        from tools.serve_responses.stream_client import _RecoveryRecords, _recovery_event
+
+        kind = 'response.output_text.annotation.added'
+        event = dict(type=kind, sequence_number=4,
+                     annotation=dict(type='url_citation', start_index=1.0, end_index=3.0))
+        records = _RecoveryRecords('resp_test')
+        raw = b'data: ' + json.dumps(event).encode() + b'\n\n'
+        self.assertEqual(list(records.feed(raw)), [raw])
+        for original in (event, SimpleNamespace(**event)):
+            fixed = _recovery_event(original, {}, 'resp_test', records)
+            ref = fixed['annotation'] if isinstance(fixed, dict) else fixed.annotation
+            for key in ('start_index', 'end_index'):
+                self.assertIs(type(ref[key]), int)
+                self.assertEqual(ref[key], event['annotation'][key])
+                self.assertIs(type(event['annotation'][key]), float)
+            self.assertIs(_recovery_event(original, {}, 'resp_test'), original)
+        for changed in [dict(event, sequence_number=5), dict(event, annotation=dict(
+                type='url_citation', start_index=2.0, end_index=4.0))]:
+            self.assertIs(_recovery_event(changed, {}, 'resp_test', records), changed)
+        later = b'data: {"type":"response.in_progress","sequence_number":5}\n\n'
+        self.assertEqual(list(records.feed(later)), [later])
+        self.assertEqual(records.annotation_positions, ())
+
     def test_wire_diagnostic_is_checked_before_the_sdk_sees_an_error(self):
         from tools.serve_responses.stream_client import _RecoveryRecords
 

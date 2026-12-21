@@ -1269,6 +1269,48 @@ test('cancel an ambiguous event before reading a later chunk or advancing the cu
   assert.equal(cursor.terminal, false);
 });
 
+test('recovery checks exact positions before forwarding bytes to the SDK', async () => {
+  const refs = [['file_citation','index'], ['file_path','index'],
+    ['url_citation','start_index'], ['url_citation','end_index'],
+    ['container_file_citation','start_index'], ['container_file_citation','end_index']];
+  const events = refs.map(([type,key]) => ({
+    type:'response.output_text.annotation.added', annotation:{type,[key]:'number'},
+  }));
+  for (const [tag,key] of [['output_item.done','output_index'], ['output_text.delta','content_index'],
+    ['reasoning_summary_text.done','summary_index'], ['reasoning_summary_part.added','summary_index'],
+    ['output_text.annotation.added','annotation_index'], ['function_call_arguments.delta','output_index'],
+    ['file_search_call.searching','output_index'], ['shell_call_command.added','command_index'],
+    ['shell_call_output_content.done','command_index']]) events.push({type:'response.' + tag,[key]:'number'});
+  async function check(event, token, valid) {
+    const wire = 'data: ' + JSON.stringify(event).replaceAll('"number"', token) + '\n\n';
+    const response = new Response(wire, {headers:{'content-type':'text/event-stream'}});
+    let forwarded = null;
+    const client = {responses:{retrieve:() => ({
+      responsePromise:Promise.resolve({response}),
+      asResponse:async () => response,
+      then(resolve,reject) {
+        this.responsePromise.then(async ({response}) => {
+          forwarded = await response.text();
+          return [];
+        }).then(resolve,reject);
+      },
+    })}};
+    const cursor = new ResponseStreamCursor('resp_a',8);
+    // The probe never yields a terminal, even if it received the record.
+    await assert.rejects(resumeStoredResponse(client, {input:'Q',stream:true}, {cursor}),
+      e => e instanceof ResponseStreamProtocolError && e.response_id === 'resp_a');
+    assert.equal(forwarded, valid ? wire : null);
+    assert.equal(cursor.sequence_number, 8);
+  }
+  for (const event of events) {
+    for (const token of ['0e-1','2.00','2e0','9007199254740991']) await check(event, token, true);
+    for (const token of ['1e-400','2.00000000000000001','9007199254740992','-1','"2"','false']) {
+      await check(event, token, false);
+    }
+  }
+  await check({type:'response.vendor', output_index:'number', annotation_index:'number'}, '1e-400', true);
+});
+
 test('recovery checks error fields and positions before SDK conversion', async () => {
   const request = {model:'q4t',stream:true,input:'test'};
   const msg = {type:'error',message:'read the original',sequence_number:9};
