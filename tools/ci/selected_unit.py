@@ -82,8 +82,9 @@ def policy_fixture(path):
 
 
 def schema_suite(path):
-    # The Batch driver imports the Responses contract and its pinned validator.
-    if path.as_posix() == 'tools/serve_responses/test_batches_acceptance.py':
+    # These suites import the Responses contract and its pinned validator.
+    if path.as_posix() in ('tools/serve_responses/test_batches_acceptance.py',
+                           'tools/serve_responses/test_agent_history_contract.py'):
         return True
     if path.suffix != '.py':
         return False

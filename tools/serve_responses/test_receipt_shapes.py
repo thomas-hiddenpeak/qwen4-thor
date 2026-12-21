@@ -59,15 +59,22 @@ class ReceiptShapeTest(unittest.TestCase):
     def test_unknown_or_recursive_rules_block_generation(self):
         for rule in ({'oneOf': []}, {'$ref': '#/$defs/variant'},
                      {'pattern': 'unreviewed'}, {'$ref': 'external.json'}):
-            defs = {
-                'conversation_item': {'allOf': [{'$ref': '#/$defs/root'},
-                                                {'$ref': '#/$defs/public_history_item'}]},
-                'root': {'anyOf': [{'$ref': '#/$defs/variant'}]},
-                'variant': {'type': 'object', 'properties': {'type': {'$ref': '#/$defs/tag'}, 'value': rule}},
-                'tag': {'const': 'sample'},
-            }
+            defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+            tag = defs['stored_conversation_item']['anyOf'][0]['$ref'].split('/')[-1]
+            defs['variant'] = {'type': 'object', 'properties': {'value': rule}}
+            defs[tag]['properties']['future_field'] = {'$ref': '#/$defs/variant'}
             with self.subTest(rule=rule), self.assertRaises(ValueError):
                 shapes.graph(defs)
+
+    def test_public_function_output_cannot_change_other_receipt_fields(self):
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        defs['stored_function_result']['required'].remove('status')
+        with self.assertRaisesRegex(ValueError, 'stored function result envelope'):
+            shapes.graph(defs)
+        defs = json.loads(shapes.SCHEMA.read_bytes())['$defs']
+        defs['stored_conversation_item']['anyOf'].pop()
+        with self.assertRaisesRegex(ValueError, 'public history variants'):
+            shapes.graph(defs)
 
     def test_new_receipt_forms_require_an_explicit_reader_decision(self):
         for change in ('new', 'removed', 'condition'):

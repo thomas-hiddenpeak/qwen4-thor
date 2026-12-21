@@ -93,6 +93,12 @@ rev794 主备包没有此入口。按[客户端指引](SDK_METHOD_COMPATIBILITY.
 
 ### Responses 的历史消息与引用
 
+Responses 存入会话的函数结果可保留图片的缺省细节和部分显式空值。
+读取单项和分页时使用[公开历史合同](evidence/serve-history-function-contract-20261221/README.md)。
+在新会话中按 ID 引用已有结果时，服务还会按追加规则核对内容。
+例如文件结果未使用的 `file_url` 为 `null` 时，原件可读，直接追加仍会失败。
+此时错误定位到请求中的引用 `items[i]`，同批其他项不写入。保留原件，避免重发。
+
 历史 `web_search_call` 需要 `id` 和 `status`。缺省 `action` 表示只保留观察，不能改写为 `null`。
 `results` 可省略、为 `null` 或为图片数组。每项提供 `type: image_result`、`image_url` 和
 `source_website_url`。宽、高可分别省略或为 `null`，有值时为整数。

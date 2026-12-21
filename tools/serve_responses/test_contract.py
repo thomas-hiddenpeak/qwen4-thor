@@ -107,6 +107,53 @@ def wire_values(root):
 
 class ApplicationContract(unittest.TestCase):
 
+    def test_function_results_retained_by_responses(self):
+        def page(row):
+            return dict(object='list', data=[row], first_id='item', last_id='item', has_more=False)
+
+        image = dict(type='input_image', file_id='file_a')
+        file = dict(type='input_file', file_data='YQ==', file_url=None, filename=None)
+        text = dict(type='input_text', text='OK', prompt_cache_breakpoint=None)
+        request = dict(type='function_call_output', call_id='c', output=[image, file, text])
+        saved = dict(request, id='item', status='completed')
+        strict = dict(saved, output=[dict(image, detail='low')])
+        for name in ('input_items_list', 'agent_history_input_items_list', 'conversation_items'):
+            self.assertFalse(errors(page(saved), name), name)
+            self.assertFalse(errors(page(strict), name), name)
+            self.assertTrue(errors(page(request), name), name)
+        self.assertFalse(errors(saved, 'conversation_item'))
+        for key in ('id', 'status'):
+            self.assertTrue(errors({k: v for k, v in saved.items() if k != key}, 'conversation_item'))
+        self.assertTrue(errors(page(saved), 'conversation_append'))
+        self.assertFalse(errors(page(strict), 'conversation_append'))
+        for name in ('conversation_create', 'conversation_items_create'):
+            self.assertTrue(errors(dict(items=[request]), name), name)
+            self.assertFalse(errors(dict(items=[dict(request, output=strict['output'])]), name), name)
+            self.assertFalse(errors(dict(items=[dict(type='item_reference', id='item')]), name), name)
+        for name in ('response_create', 'response_compact', 'input_tokens_request'):
+            self.assertFalse(errors(dict(model='cpu', input=[request]), name), name)
+            invalid = dict(request, output=[dict(image, detail=None)])
+            self.assertTrue(errors(dict(model='cpu', input=[invalid]), name), name)
+
+    def test_public_history_does_not_mask_tool_results(self):
+        part = dict(type='input_image', file_id='file_a')
+        result = dict(type='function_call_output', id='f', status='completed', call_id='c')
+        for bad in (dict(part, detail=None), dict(part, detail='unknown'),
+                    dict(part, image_url='https://example.org/p'),
+                    dict(part, file_id=None, image_url=None),
+                    dict(type='input_file', file_data=None, file_url=None)):
+            self.assertTrue(errors(dict(result, output=[bad]), 'conversation_item'), bad)
+        masked = dict(type='input_image', detail='low', image_url=None)
+        message = dict(type='message', id='m', status='completed', role='user', content=[masked])
+        self.assertFalse(errors(message, 'conversation_item'))
+        self.assertTrue(errors(dict(result, output=[masked]), 'conversation_item'))
+        # Only the Responses input view retains custom tool status.
+        custom = dict(type='custom_tool_call_output', id='f', call_id='c',
+                      output=[dict(part, detail='low')])
+        self.assertFalse(errors(custom, 'conversation_item'))
+        self.assertTrue(errors(dict(custom, status='completed'), 'conversation_item'))
+        self.assertTrue(errors(dict(custom, output=[part]), 'conversation_item'))
+
     def test_web_history_allows_observations_without_actions(self):
         web = dict(type='web_search_call', id='ws', status='incomplete')
         image = dict(type='image_result', image_url='https://example.org/a',

@@ -15077,7 +15077,7 @@
     "1112": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/1113"
+        "$ref": "#/$defs/stored_response_input"
       }
     },
     "1113": {
@@ -16027,7 +16027,7 @@
     "1147": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/622"
+        "$ref": "#/$defs/stored_conversation_item"
       }
     },
     "1148": {
@@ -16900,7 +16900,7 @@
     "conversation_item": {
       "allOf": [
         {
-          "$ref": "#/$defs/622"
+          "$ref": "#/$defs/stored_conversation_item"
         },
         {
           "$ref": "#/$defs/public_history_item"
@@ -76635,6 +76635,9 @@
               },
               "image_url": {
                 "minLength": 1
+              },
+              "detail": {
+                "type": "string"
               }
             },
             "oneOf": [
@@ -76981,6 +76984,230 @@
         }
       ]
     },
+    "stored_function_result": {
+      "type": "object",
+      "properties": {
+        "call_id": {
+          "$ref": "#/$defs/27"
+        },
+        "caller": {
+          "$ref": "#/$defs/557"
+        },
+        "created_by": {
+          "$ref": "#/$defs/27"
+        },
+        "id": {
+          "$ref": "#/$defs/3"
+        },
+        "name": {
+          "$ref": "#/$defs/27"
+        },
+        "namespace": {
+          "$ref": "#/$defs/27"
+        },
+        "output": {
+          "$ref": "#/$defs/168"
+        },
+        "status": {
+          "$ref": "#/$defs/71"
+        },
+        "type": {
+          "$ref": "#/$defs/181"
+        }
+      },
+      "required": [
+        "id",
+        "output",
+        "status",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "stored_conversation_item": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/72"
+        },
+        {
+          "$ref": "#/$defs/87"
+        },
+        {
+          "$ref": "#/$defs/142"
+        },
+        {
+          "$ref": "#/$defs/428"
+        },
+        {
+          "$ref": "#/$defs/457"
+        },
+        {
+          "$ref": "#/$defs/533"
+        },
+        {
+          "$ref": "#/$defs/541"
+        },
+        {
+          "$ref": "#/$defs/stored_function_result"
+        },
+        {
+          "$ref": "#/$defs/560"
+        },
+        {
+          "$ref": "#/$defs/567"
+        },
+        {
+          "$ref": "#/$defs/569"
+        },
+        {
+          "$ref": "#/$defs/575"
+        },
+        {
+          "$ref": "#/$defs/585"
+        },
+        {
+          "$ref": "#/$defs/594"
+        },
+        {
+          "$ref": "#/$defs/603"
+        },
+        {
+          "$ref": "#/$defs/611"
+        },
+        {
+          "$ref": "#/$defs/623"
+        },
+        {
+          "$ref": "#/$defs/632"
+        },
+        {
+          "$ref": "#/$defs/633"
+        },
+        {
+          "$ref": "#/$defs/638"
+        },
+        {
+          "$ref": "#/$defs/639"
+        },
+        {
+          "$ref": "#/$defs/644"
+        },
+        {
+          "$ref": "#/$defs/645"
+        },
+        {
+          "$ref": "#/$defs/646"
+        },
+        {
+          "$ref": "#/$defs/649"
+        },
+        {
+          "$ref": "#/$defs/650"
+        },
+        {
+          "$ref": "#/$defs/653"
+        },
+        {
+          "$ref": "#/$defs/654"
+        },
+        {
+          "$ref": "#/$defs/655"
+        }
+      ]
+    },
+    "stored_response_input": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/47"
+        },
+        {
+          "$ref": "#/$defs/72"
+        },
+        {
+          "$ref": "#/$defs/87"
+        },
+        {
+          "$ref": "#/$defs/142"
+        },
+        {
+          "$ref": "#/$defs/428"
+        },
+        {
+          "$ref": "#/$defs/457"
+        },
+        {
+          "$ref": "#/$defs/stored_function_result"
+        },
+        {
+          "$ref": "#/$defs/560"
+        },
+        {
+          "$ref": "#/$defs/567"
+        },
+        {
+          "$ref": "#/$defs/569"
+        },
+        {
+          "$ref": "#/$defs/575"
+        },
+        {
+          "$ref": "#/$defs/585"
+        },
+        {
+          "$ref": "#/$defs/594"
+        },
+        {
+          "$ref": "#/$defs/603"
+        },
+        {
+          "$ref": "#/$defs/611"
+        },
+        {
+          "$ref": "#/$defs/621"
+        },
+        {
+          "$ref": "#/$defs/632"
+        },
+        {
+          "$ref": "#/$defs/639"
+        },
+        {
+          "$ref": "#/$defs/1114"
+        },
+        {
+          "$ref": "#/$defs/1115"
+        },
+        {
+          "$ref": "#/$defs/1116"
+        },
+        {
+          "$ref": "#/$defs/1117"
+        },
+        {
+          "$ref": "#/$defs/1118"
+        },
+        {
+          "$ref": "#/$defs/1123"
+        },
+        {
+          "$ref": "#/$defs/1126"
+        },
+        {
+          "$ref": "#/$defs/1127"
+        },
+        {
+          "$ref": "#/$defs/1130"
+        },
+        {
+          "$ref": "#/$defs/1131"
+        },
+        {
+          "$ref": "#/$defs/1132"
+        },
+        {
+          "$ref": "#/$defs/1133"
+        }
+      ]
+    },
     "submitted_message_phase": {
       "if": {
         "required": [
@@ -77125,6 +77352,25 @@
         },
         {
           "$ref": "#/$defs/submitted_message_phase"
+        },
+        {
+          "if": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "function_call_output"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "output": {
+                "$ref": "#/$defs/537"
+              }
+            }
+          }
         }
       ]
     },
@@ -79110,7 +79356,7 @@
               "items": {
                 "anyOf": [
                   {
-                    "$ref": "#/$defs/1113"
+                    "$ref": "#/$defs/stored_response_input"
                   },
                   {
                     "$ref": "#/$defs/agent_input_call"

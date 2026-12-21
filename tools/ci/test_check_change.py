@@ -609,6 +609,7 @@ class ImpactTests(unittest.TestCase):
 
     def test_schema_setup_is_limited_to_affected_protocol_suites(self):
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_batches_acceptance.py')))
+        self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_agent_history_contract.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_contract.py')))
         self.assertTrue(selected_unit.schema_suite(Path('tools/serve_responses/test_contract.py')))
         self.assertFalse(selected_unit.schema_suite(Path('tools/serve_chat_storage/test_acceptance.py')))

@@ -38279,6 +38279,22 @@
           "installed": false,
           "whole_task_complete": false
         },
+        "history_function_contract": {
+          "level": 1,
+          "issue": 1152,
+          "source_base": "182aa57a57622eb4e72024c11c22e14430054272",
+          "evidence": "evidence/serve-history-function-contract-20261221/README.md",
+          "receipt": "evidence/serve-history-function-contract-20261221/change-validation.json",
+          "native_reference_steps": 32,
+          "native_creations": 40,
+          "native_reused": 80,
+          "cases_per_validator": 235,
+          "corrected_false_refusals": 38,
+          "corrected_false_accepts": 19,
+          "changed_standalone_bundle": false,
+          "installed": false,
+          "whole_task_complete": false
+        },
         "function_result_continuation": {
           "level": 1,
           "issue": 1077,
