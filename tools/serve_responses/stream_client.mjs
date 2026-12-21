@@ -6331,7 +6331,10 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
   function results(row) {
     declaration(row);
     if (row?.type === 'file_search_call' && Array.isArray(row.results)) {
-      for (const result of row.results) field(result, 'attributes');
+      for (const result of row.results) {
+        field(result, 'attributes');
+        if (result && Object.hasOwn(result, 'score')) real('score', 1, result);
+      }
     }
   }
   function count(row, key, lower = 0, upper = Number.MAX_SAFE_INTEGER) {
@@ -6341,12 +6344,12 @@ function checkWireNumbers(response, item, invalid, lossy, writeReceipt = false) 
     const n = token instanceof DecimalToken ? decimalValue(token) : token;
     if (!Number.isSafeInteger(n) || n < lower || n > upper) invalid();
   }
-  function real(key, upper = Infinity) {
-    const value = response[key];
-    if (value == null) return;
+  function real(key, upper = Infinity, row = response) {
+    const value = row[key];
+    if (value == null && row === response) return;
     // OutputJson can emit the original token or max_digits10. Keep this
     // exception local to floating fields. Counts and schemas stay exact.
-    const raw = lossy?.get(response)?.get(key);
+    const raw = lossy?.get(row)?.get(key);
     const exact = value instanceof DecimalToken ? value : raw && new DecimalToken(raw, invalid);
     const n = value instanceof DecimalToken ? decimalValue(value) : value;
     if (!Number.isFinite(n) || n < 0 || n > upper) invalid();

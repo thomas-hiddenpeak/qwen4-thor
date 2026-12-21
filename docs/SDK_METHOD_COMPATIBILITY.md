@@ -15,6 +15,7 @@
 
 | 退回的独立包 | 应用需补做的检查（累加） |
 |---|---|
+| [`e4a1adb3accc`](evidence/serve-history-declarations-20261222/README.md) | 按原始历史检查文件检索筛选条件、上限和分数阈值。对照转换前的 JSON 或 SSE 核对命中分数。 |
 | [`3f03cabcbb46`](evidence/serve-sdk-history-numbers-20261222/README.md) | 取回原始动态声明。调用前复核隐式必填项及参数精度，回填前核对结果约束。 |
 | [`404867838b40`](evidence/serve-mcp-prior-20261222/README.md) | 带小数的历史保留原签发包。按原始报文比对 MCP 错误，无法证明数值一致时暂停移交。 |
 | [`c1bc5a646b7c`](evidence/serve-sdk-query-20261222/README.md) | 对照同一 MCP 审批已确认的调用 ID、服务和工具、参数原文、执行状态及结果或错误，冲突时停下对账。 |
@@ -1727,6 +1728,19 @@ Python 和 Node 可[读取已存的 Chat 回答](evidence/serve-chat-answer-look
 [网页、解释器和 Shell 结果](evidence/serve-hosted-output-readers-20261216/README.md)可随独立包更新。用本次 GET 的实际选择核对网页来源、图片和日志。工具结果一致后仍需检查退出状态。
 
 [文件检索核验](evidence/serve-file-search-receipts-20261216/README.md)使用原请求和本次查询选择。GET 未选命中时明确传空列表。结果可见时还检查引用文件和命中的对应关系。
+
+### 文件检索的历史条件和原始分数
+
+会话或前序响应重新声明检索工具时，保留同一租户、完整历史及检索前的原请求。
+重放 SSE 和按原 ID 查回都须选择 `file_search_call.results`，才能核对可见命中。
+每页的条数、分数和属性须满足同一条生效声明。分数可以等于阈值。
+
+Python 保留分页助手提供的 `Decimal` 参与属性比较。断流后通过 `retrieve_stored_response`
+或异步对应方法查回。Node 回调直接返回未解析的 SDK 请求对象，避免先调用 `.json()`。
+若 Node 在读取历史时报告 `Inexact file search history constraint`，保留原页与游标。
+当筛选条件为 `rank < 0.70000000000000001` 时，`rank = 0.7` 实际符合条件。
+当前可以用 Python 读取原始记录复核。两端对无法精确还原的分数阈值均停止移交。
+详见[两端回查方式和结果](evidence/serve-search-history-decimals-20261222/README.md)。
 
 Python 标准库客户端遇到重复长度、长度和分块冲突或无效分块边界时会报告 `http.client.HTTPException`。业务应停止派发并按原操作核对结果。[读取边界和旧任务升级](evidence/serve-http-framing-20261216/README.md)
 

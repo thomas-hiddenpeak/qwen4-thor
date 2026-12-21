@@ -2111,9 +2111,15 @@ function checkHistorySchemaNumbers(root, lossy) {
   }
 }
 
-function checkHistoryFunctionNumbers(tools, lossy) {
+function checkHistoryToolNumbers(tools, lossy) {
   if (!Array.isArray(tools) || !lossy.has(tools)) return;
   for (const group of tools) {
+    if (group?.type === 'file_search') {
+      const fields = lossy.get(group);
+      if (fields?.has('max_num_results') || fields?.has('filters') ||
+          lossy.get(group.ranking_options)?.has('score_threshold'))
+        throw new TypeError('Inexact file search history constraint');
+    }
     const children = group?.type === 'namespace' && Array.isArray(group.tools) ? group.tools : [group];
     for (const tool of children) {
       if (tool?.type !== 'function') continue;
@@ -2139,7 +2145,7 @@ async function historyGet(client, path, query, include, signal, multiAgent = fal
   const items = body.object === 'list' && Array.isArray(body.data) ? body.data : [body];
   for (const item of items) {
     if (item?.type === 'additional_tools' || item?.type === 'tool_search_output')
-      checkHistoryFunctionNumbers(item.tools, lossy);
+      checkHistoryToolNumbers(item.tools, lossy);
     if (item?.type === 'mcp_call' && lossy.has(item.error))
       throw new TypeError('Inexact MCP history error');
     if (item?.type === 'mcp_list_tools' && lossy.has(item.tools))

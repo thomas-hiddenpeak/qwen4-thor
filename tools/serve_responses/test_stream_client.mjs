@@ -8131,13 +8131,20 @@ test('pin search declarations before consuming SDK events', async () => {
   assert.equal(cursor.sequence_number ?? null, null);
 });
 
-test('visible search attributes cannot change numeric value during JSON or SSE recovery', async () => {
+test('visible search attributes and scores preserve their values during JSON or SSE recovery', async () => {
   const { item, hit } = fileSearchReceipt();
   const target = 'resp_bound';
-  for (const token of ['1e23', '9007199254740992', '9007199254740993', '3.00000000000000001']) {
-    const rawItem = JSON.stringify({ ...item, results: [{ ...hit, attributes: { rank: 'TOKEN' } }] })
+  const attributes = { ...hit, attributes: { rank: 'TOKEN' } };
+  const score = { ...hit, score: 'TOKEN' };
+  for (const [row,token,valid] of [
+    [attributes,'1e23',true], [attributes,'9007199254740992',true],
+    [attributes,'9007199254740993',false], [attributes,'3.00000000000000001',false],
+    [score,'0.7',true], [score,'0.69999999999999996',true], [score,'1.0',true],
+    [score,'0.99999999999999999',false], [score,'1.00000000000000001',false],
+    [score,'"0.7"',false], [score,'true',false], [score,'-1e-400',false],
+  ]) {
+    const rawItem = JSON.stringify({ ...item, results: [row] })
       .replace('"TOKEN"', token);
-    const valid = ['1e23', '9007199254740992'].includes(token);
     for (const stream of [false, true]) {
       const payload = stream ? 'data: {"type":"response.output_item.done","item":' + rawItem + '}\n\n' :
         '{"object":"response","output":[' + rawItem + ']}';

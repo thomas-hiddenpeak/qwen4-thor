@@ -43,7 +43,8 @@ rev794 已登记，设备保持停止。主包 `6ae09ff54976`，同批回退包 
 先核对[当前有限队列](DELIVERY_QUEUE_2026-12-12.md#当前有限队列)、[登记和限制](DELIVERY_QUEUE_2026-12-12.md#已登记版本与使用限制)与在途操作。
 [交接命令](GOVERNANCE_ROLLOUT_2026-12-16.md#核对交付状态)按提交读取。设备现状、未提交修改和客户实际使用的包另查。
 
-* [动态函数调用与回填](evidence/serve-history-declarations-20261222/README.md)用独立包 `e4a1adb3accc` 和同版源码分页助手。历史中的小数约束保留必填规则。下一步核对文件检索的分数门槛和筛选条件。
+* [检索结果续读](evidence/serve-search-history-decimals-20261222/README.md)用独立包 `54b768514769` 和同版源码分页助手。命中分数在 SDK 转换前核对。下一步处理 Node 无法精确表示的属性筛选值。
+* [动态函数调用与回填](evidence/serve-history-declarations-20261222/README.md)从独立包 `e4a1adb3accc` 和同版源码分页助手开始保留含小数约束的必填规则。
 * [会话历史和流式续读](evidence/serve-sdk-history-numbers-20261222/README.md)从独立包 `3f03cabcbb46` 开始保留原小数、审批和已确认游标。
 * [MCP 审批查回](evidence/serve-mcp-prior-20261222/README.md)从独立包 `404867838b40` 开始核对已有执行记录。冲突时保留游标和原回执。
 * [项目查询](evidence/serve-project-structured-20261222/README.md)用完整源码。Responses 新建 v6 目录，断线后查回还核对原回答的归属与设置。Chat 可接续两代历史。回退时保留新版读端。

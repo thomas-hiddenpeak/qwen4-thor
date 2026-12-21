@@ -614,6 +614,26 @@ test('history checks constraints reachable via local schema references', async (
   await assert.rejects(page(), /Inexact function history constraint/);
 });
 
+test('history keeps file search constraints distinct before retrieval', async () => {
+  const item = {id:'a', type:'additional_tools', role:'developer', tools:[]};
+  let raw;
+  const {client} = fixture({get:() => ({asResponse:async () =>
+    new Response(raw,{headers:{'content-type':'application/json'}})})});
+  const page = () => readConversationItem(client,'conv_a','a');
+  const constraint = {type:'gte',key:'rank',value:'bound'};
+  for (const fields of [
+    {ranking_options:{score_threshold:'bound'}}, {max_num_results:'bound'},
+    {filters:constraint}, {filters:{type:'and',filters:[{...constraint,type:'in',value:['bound']}]}}
+  ]) {
+    item.tools = [{type:'file_search',vector_store_ids:['vs_a'],...fields}];
+    const limit = Object.hasOwn(fields, 'max_num_results');
+    raw = JSON.stringify(item).replace('"bound"',limit ? '2.0000000000000001' : '0.70000000000000001');
+    await assert.rejects(page(), /history/);
+    raw = JSON.stringify(item).replace('"bound"',limit ? '2.0' : '70e-2');
+    assert.equal((await page()).id,'a');
+  }
+});
+
 test('history member types are route specific', async () => {
   const item = {type:'mcp_call',id:'a',name:'q',arguments:'{}',server_label:'s',error:'text'};
   const page = {object:'list',data:[item],first_id:'a',last_id:'a',has_more:false};

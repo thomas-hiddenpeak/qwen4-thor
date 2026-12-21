@@ -8545,6 +8545,34 @@ class FileSearchReceipts(unittest.TestCase):
         req = dict(self.request, tools=[by_score, self.tool])
         self.assertIs(read_response_resource(resource, request=req), resource)
 
+    def test_history_file_search_keeps_exact_thresholds_and_filters(self):
+        opts = dict(request=dict(self.request, conversation='conv_a'))
+        hit = dict(self.hit, score=0.7, attributes=dict(rank=0.7, approved=True))
+        resource = dict(self.end(results=[hit]), conversation=dict(id='conv_a'), tools=self.request['tools'])
+        tool = dict(self.tool, max_num_results=Decimal('1.0'),
+                    ranking_options=dict(score_threshold=Decimal('0.7')))
+        update = dict(type='additional_tools', role='developer', id='t', tools=[tool])
+        opts['tool_history'] = dict(inherited=dict(conversation='conv_a', items=[update]))
+        bound, above = Decimal('0.7'), Decimal('0.70000000000000001')
+        for op, value, ok in [('gte', bound, True), ('gte', above, False),
+                              ('eq', bound, True), ('lt', above, True),
+                              ('in', ['a', bound], True), ('nin', [above], True),
+                              ('in', [above], False), ('in', [True], False),
+                              ('ne', Decimal('NaN'), False)]:
+            tool['filters'] = dict(type='and', filters=[dict(type=op, key='rank', value=value)])
+            with self.subTest(op=op, value=value):
+                if ok:
+                    self.assertIs(read_response_resource(resource, **opts), resource)
+                else:
+                    with self.assertRaises(ResponseStreamProtocolError):
+                        read_response_resource(resource, **opts)
+        del tool['filters']
+        for limit, floor in [(True, bound), (Decimal('1.01'), bound),
+                             (1, Decimal('0.71')), (1, Decimal('Infinity')), (1, Decimal('NaN'))]:
+            tool.update(max_num_results=limit, ranking_options=dict(score_threshold=floor))
+            with self.subTest(limit=limit, floor=floor), self.assertRaises(ResponseStreamProtocolError):
+                read_response_resource(resource, **opts)
+
     def test_history_replaces_first_search_slot_only(self):
         narrowed = dict(self.tool, max_num_results=1)
         resource = dict(self.end(results=[self.hit, self.hit]), tools=[self.tool])
@@ -8595,6 +8623,29 @@ class FileSearchReceipts(unittest.TestCase):
             raw.parse.assert_not_called()
             with self.assertRaisesRegex(ResponseStreamProtocolError, 'search declaration'):
                 list(records.feed(frame))
+
+    def test_recovery_checks_raw_file_scores_before_coercion(self):
+        from tools.serve_responses.stream_client import _checked_recovery_json, _RecoveryRecords
+        from unittest.mock import Mock
+        item = json.dumps(dict(self.item, results=[dict(self.hit, score='TOKEN')])).encode()
+        for token in [b'0.7', b'0.69999999999999996', b'1.0', b'0.99999999999999999',
+                      b'1.00000000000000001', b'"0.7"', b'true', b'-1e-400']:
+            raw_item = item.replace(b'"TOKEN"', token)
+            wire = SimpleNamespace(status_code=200, headers={'content-type': 'application/json'},
+                                   content=b'{"object":"response","output":[' + raw_item + b']}')
+            raw = SimpleNamespace(http_response=wire, parse=Mock())
+            event = b'data: {"type":"response.output_item.done","item":' + raw_item + b'}\n\n'
+            records = _RecoveryRecords('r')
+            with self.subTest(token=token):
+                if token in (b'0.7', b'0.69999999999999996', b'1.0'):
+                    self.assertIs(_checked_recovery_json(raw, 'r'), raw.parse.return_value)
+                    self.assertEqual(list(records.feed(event)), [event])
+                    continue
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search score'):
+                    _checked_recovery_json(raw, 'r')
+                raw.parse.assert_not_called()
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'file search score'):
+                    list(records.feed(event))
 
     def test_recovery_preserves_visible_attribute_decimals(self):
         from tools.serve_responses.stream_client import _checked_recovery_json, _RecoveryRecords
