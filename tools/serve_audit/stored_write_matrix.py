@@ -1498,7 +1498,8 @@ CONVERSATION_PAGES = 'serve-conversation-pages-20261220'
 MULTIPART_HELPERS = 'serve-multipart-receipt-helpers-20261221'
 UPLOAD_SESSION = 'serve-upload-session-client-20261221'
 FILE_CONTENT = 'serve-file-content-20261221'
-CURRENT_TABLE = FILE_CONTENT
+TOOL_REPLAY = 'serve-stored-tool-order-20261221'
+CURRENT_TABLE = TOOL_REPLAY
 
 
 def _conversation_origin(evidence):
@@ -1781,6 +1782,64 @@ def with_file_content(evidence=EVIDENCE, *, clients=None):
     return stream.getvalue()
 
 
+def tool_replay_rows(evidence, clients):
+    """Index one explicit GET per selected cut. The preceding suffix is a control."""
+    versions = sdk_index(evidence)
+    require(clients.keys() == set(versions), 'Incomplete replay SDKs')
+    route = '/v1/responses/{response_id}'
+    with (evidence/METHODS).open(newline='') as source:
+        access = {(r['sdk'], '/v1'+r['path']): r['sdk_access']
+                  for r in csv.DictReader(source) if r['method'] == 'GET'}
+    arguments = 'Function arguments differ from declaration'
+    mismatch = 'Replay differs from observed terminal'
+    # Final numeric cuts from the recorded prompt, stored answer and paired
+    # same-batch / later-generation files and MCP fixtures.
+    cases = {
+        'project-call': ('resp_81b7f738ae7178422eb59bf2d551564c', 30, 'delivered'),
+        'project-answer': ('resp_d529eb1a20987b000e8c730a33610a6e', 17, 'delivered'),
+        'file-same-missing': ('resp_docs', 11, arguments),
+        'file-next-missing': ('resp_docs', 11, 'delivered'),
+        'mcp-same-missing': ('resp_docs', 12, arguments),
+        'mcp-next-missing': ('resp_docs', 12, 'delivered'),
+        'invalid-call': ('resp_docs', 11, mismatch),
+        'invalid-arguments': ('resp_docs', 11, mismatch),
+    }
+    outcomes = {'delivered':'completed', arguments:'invalid_arguments', mismatch:'changed_terminal'}
+    for sdk in versions:
+        modes = ('node',) if sdk.startswith('node-') else ('sync', 'asynchronous')
+        require(clients[sdk].keys() == set(modes), 'Missing replay reader')
+        for mode in modes:
+            records = clients[sdk][mode]
+            require(len(records) == 2*len(cases), 'Incomplete replay checks')
+            for beta in (False, True):
+                path = route + (BETA_SUFFIX if beta else '')
+                query = dict(stream='true', beta='true') if beta else dict(stream='true')
+                method = access.get((sdk, path))
+                require(method == 'resource' or (beta and method == 'generic'), 'Unknown replay accessor')
+                adapter = 'resource' if method == 'resource' else 'resource_query'
+                for case, (rid, last, state) in cases.items():
+                    name = case + ('-beta' if beta else '-ordinary')
+                    attempt = ['GET', route.format(response_id=rid), query, '0', adapter]
+                    require(records.get(name) == [[[True], 'delivered', True, last],
+                                                   [[True], state, True, last], [attempt]],
+                            'Replay target, result or cursor changed for '+sdk+'/'+name)
+                    action = 'replay_sync' if mode == 'sync' else 'replay_async'
+                    yield ('GET', path, sdk, adapter, action, 'sse', name, 'offline_variant',
+                           1, '0', '200/'+outcomes[state], TOOL_REPLAY)
+
+
+def with_tool_replay(evidence=EVIDENCE, *, clients=None):
+    prefix = with_file_content(evidence)
+    require(prefix.encode() == (evidence/FILE_CONTENT/'matrix.csv').read_bytes(),
+            'Published file content matrix changed')
+    if clients is None:
+        clients = bound_record(evidence, TOOL_REPLAY, 'indexed.json.gz')
+    stream = io.StringIO()
+    stream.write(prefix)
+    csv.writer(stream, lineterminator='\n').writerows(tool_replay_rows(evidence, clients))
+    return stream.getvalue()
+
+
 def select(table, *, sdk=None, path=None, operation=None, error_code=None,
            method=None, source=None, access=None):
     output = io.StringIO()
@@ -1810,7 +1869,7 @@ if __name__ == '__main__':
     filters = (opts.sdk, opts.path, opts.operation, opts.error_code, opts.method, opts.source, opts.access)
     if opts.check and any(v is not None for v in filters):
         cli.error('--check verifies the full table and cannot be combined with filters')
-    table = with_file_content()
+    table = with_tool_replay()
     if opts.check:
         require((EVIDENCE/CURRENT_TABLE/'matrix.csv').read_bytes() == table.encode(), 'Stale recovery matrix')
     else:

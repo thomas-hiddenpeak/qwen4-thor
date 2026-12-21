@@ -5345,6 +5345,7 @@ export class ResponseStreamCursor {
   #text;
   #toolPin;
   #promptTools; // Observed values only. The q4t_rc1 format does not store them.
+  #replayCheck;
 
   constructor(responseId = null, sequenceNumber = null, sawOutput = false) {
     if (responseId !== null && (typeof responseId !== 'string' || !responseId)) {
@@ -5373,7 +5374,19 @@ export class ResponseStreamCursor {
   get _text() { return this.#text; }
   get _toolPin() { return this.#toolPin; }
   get _promptTools() { return this.#promptTools; }
+  get _replayCheck() { return this.#replayCheck; }
   get prompt_version() { return this.#prompt?.version ?? null; }
+
+  _forReplay(observed) {
+    // Start before sequence zero without dropping the original local bindings.
+    const fresh = new ResponseStreamCursor(this.#responseId);
+    fresh.#prompt = this.#prompt;
+    fresh.#text = this.#text;
+    fresh.#toolPin = this.#toolPin;
+    fresh.#promptTools = this.#promptTools;
+    fresh.#replayCheck = replayCheck(this, observed);
+    return fresh;
+  }
 
   checkpoint({ key, scope }) {
     if (!this.#canCheckpoint || !cursorPhases.includes(this.#progress)) {
@@ -5586,6 +5599,8 @@ export async function readResponseTerminal(events, { responseId, cursor, retriev
     }
     progress ??= 'projected';
     if (cursor) cursor._record(responseId, event.sequence_number, !terminal, progress, sawOutput, context);
+    // Pending output may switch to a private cursor before the terminal.
+    checkpoint?._replayCheck?.(event.sequence_number, kind, progress, sawOutput, terminal);
   }
   const checks = { policy, sawOutput, speech, calls, messages, context, format, probabilities };
   if (!terminal) {
@@ -7537,6 +7552,47 @@ export async function resumeStoredResponse(client, request, params = {}) {
   return checkedRecoveryReply(api.retrieve(responseId, query, options), responseId,
     events => readResponseTerminal(recoveryEvents(events, checks.request, responseId), { ...checks, cursor }),
     {signal:options.signal});
+}
+
+function replaySignature(resource, id) {
+  if (resource?.object !== 'response' || resource.id !== id || typeof resource.status !== 'string' ||
+      !terminals.has('response.' + resource.status) || !Array.isArray(resource.output)) {
+    throw new ResponseStreamProtocolError('Expected the observed terminal for this response', id);
+  }
+  // The original projection includes ordered calls and exact argument strings.
+  return toolDigest(['status', 'created_at', 'model', 'prompt', 'tools', 'tool_choice',
+    'parallel_tool_calls', 'max_tool_calls', 'text', 'output'].map(key => resource[key]), id);
+}
+
+function replayCheck(cursor, observed) {
+  const { response_id: id, sequence_number: at, _progress: phase, saw_output: output, terminal } = cursor;
+  const signature = terminal || observed != null ? replaySignature(observed, id) : null;
+  return (sequence, kind, progress, sawOutput, response) => {
+    if (sequence === 0 && kind !== 'response.created') {
+      throw new ResponseStreamProtocolError('Replay requires response.created at sequence zero', id);
+    }
+    if (sequence === at && ((output && !sawOutput) ||
+        (phase !== 'resumed' && phase !== 'terminal' && progress !== phase))) {
+      throw new ResponseStreamProtocolError('Replay conflicts with saved progress', id);
+    }
+    if (response) {
+      if (at !== null && (terminal ? sequence !== at : sequence <= at)) {
+        throw new ResponseStreamProtocolError('Replay conflicts with saved position', id);
+      }
+      if (signature !== null && replaySignature(response, id) !== signature) {
+        throw new ResponseStreamProtocolError('Replay differs from observed terminal', id);
+      }
+    }
+  };
+}
+
+/** One full, read-only GET. The original cursor and observed result remain local. */
+export async function replayStoredResponse(client, request, params = {}) {
+  const { cursor, observed, ...options } = params;
+  if (!(cursor instanceof ResponseStreamCursor)) {
+    throw new ResponseStreamProtocolError('Expected a stored Response cursor');
+  }
+  return resumeStoredResponse(client, request, { ...options, cursor: cursor._forReplay(observed) });
 }
 
 /** One bodyless cancellation. An already finished job keeps its actual status. */

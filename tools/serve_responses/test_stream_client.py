@@ -16,6 +16,7 @@ from tools.serve_responses.stream_client import (
     recover_stored_write, recover_stored_write_async,
     retrieve_stored_response, retrieve_stored_response_async,
     resume_stored_response, resume_stored_response_async,
+    replay_stored_response, replay_stored_response_async,
     cancel_background_response, cancel_background_response_async)
 
 
@@ -1231,6 +1232,85 @@ class ReceiptLookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(resume_stored_response(client, body, cursor=cursor), end['response'])
         self.assertTrue(cursor.terminal)
         get.assert_called_with(base['id'], stream=True, starting_after=0)
+
+    async def test_full_replay_uses_one_get_and_preserves_the_verified_cursor(self):
+        from contextlib import nullcontext
+        from unittest.mock import AsyncMock, Mock
+        body = dict(input='Q', stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', background=False,
+                    store=True, metadata={}, output=[])
+        created = dict(type='response.created', sequence_number=0, response=base)
+        progress = dict(type='response.in_progress', sequence_number=1, response=base)
+        end = dict(type='response.completed', sequence_number=2, response=dict(base, status='completed'))
+        full = [created, progress, end]
+        auth = dict(key=bytes(range(32)), scope='docs')
+        for sync in (True, False):
+            client = Mock()
+            api = client.with_options.return_value.responses
+            api.retrieve = Mock() if sync else AsyncMock()
+            cursor = ResponseStreamCursor(base['id'])
+            observed = read_response_terminal(full, cursor=cursor, request=body)
+            token = cursor.checkpoint(**auth)
+            saved = ResponseStreamCursor.from_checkpoint(token, response_id=base['id'], **auth)
+
+            async def replay(events, *, position=saved, seen=observed, request=body):
+                async def stream():
+                    for event in events:
+                        yield event
+                api.retrieve.reset_mock()
+                api.retrieve.return_value = nullcontext(events if sync else stream())
+                kwargs = dict(cursor=position, observed=seen)
+                if sync:
+                    return replay_stored_response(client, request, **kwargs)
+                return await replay_stored_response_async(client, request, **kwargs)
+
+            for params in (dict(seen=None), dict(seen=dict(observed, id='resp_other')),
+                           dict(request=dict(body, input='changed')), dict(position=None)):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await replay(full, **params)
+                api.retrieve.assert_not_called()
+            for events in ([end], [dict(end, sequence_number=0)], [created, end], full[:-1],
+                           [created, dict(end, sequence_number=1)], [*full, progress],
+                           [created, progress, dict(end, response=dict(observed, id='resp_other'))]):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await replay(events)
+                api.retrieve.assert_called_once_with(base['id'], stream=True)
+                self.assertEqual(saved.checkpoint(**auth), token)
+            for position, seen in ((saved, dict(observed, output=[dict(id='changed')])),
+                                   (ResponseStreamCursor(base['id'], 2), None),
+                                   (ResponseStreamCursor(base['id'], 0, saw_output=True), None)):
+                with self.assertRaises(ResponseStreamProtocolError):
+                    await replay(full, position=position, seen=seen)
+            self.assertIs(await replay(full), observed)
+            api.retrieve.assert_called_once_with(base['id'], stream=True)
+            self.assertEqual(saved.checkpoint(**auth), token)
+            api.create.assert_not_called()
+
+    def test_replay_keeps_live_prompt_defaults_and_phase(self):
+        from contextlib import nullcontext
+        from unittest.mock import Mock
+        body = dict(prompt=dict(id='pmpt_a'), stream=True)
+        base = dict(id='resp_a', object='response', status='in_progress', background=False,
+                    store=True, metadata={}, output=[], prompt=dict(id='pmpt_a', version='1'),
+                    parallel_tool_calls=False)
+        cursor = ResponseStreamCursor(base['id'])
+        start = dict(type='response.created', sequence_number=0, response=base)
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([start], request=body, cursor=cursor)
+        client = Mock()
+        get = client.with_options.return_value.responses.retrieve
+        for changes in (dict(status='queued'), dict(prompt=dict(id='pmpt_a', version='2')),
+                        dict(parallel_tool_calls=True), {}):
+            resource = dict(base, **changes)
+            reply = dict(resource, status='completed')
+            end = dict(type='response.completed', sequence_number=1, response=reply)
+            get.return_value = nullcontext([dict(start, response=resource), end])
+            if changes:
+                with self.assertRaises(ResponseStreamProtocolError):
+                    replay_stored_response(client, body, cursor=cursor)
+            else:
+                self.assertIs(replay_stored_response(client, body, cursor=cursor), reply)
+            self.assertEqual((cursor.sequence_number, cursor.terminal, cursor.prompt_version), (0, False, '1'))
 
     def test_prompt_tool_defaults_cannot_change_across_a_live_cursor(self):
         from contextlib import nullcontext

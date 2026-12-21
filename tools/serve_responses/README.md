@@ -623,6 +623,16 @@ call can be identified from the event stream, including a prefix followed
 by same-ID lookup. A continuous suffix can start inside the function.
 If it also skips the hosted completion, order may be unknown. When
 order matters, check the full stream for that ID before dispatch.
+
+Use [one explicit full GET](../../docs/SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序) with
+`replay_stored_response`, `replay_stored_response_async` or `replayStoredResponse`.
+Pass the original request, cursor, local history and the same selectors.
+Pass the previously read resource as `observed` when available. A terminal cursor
+requires it. The reader rechecks numbered events from creation through EOF,
+including the saved position and observed ordered output. Only use the result
+after matching the application's execution log and permissions. Keep the
+original cursor. If the complete stream is unavailable, hold dispatch.
+
 Inherited prompt settings can tighten constraints on known functions.
 They do not authorize new tools. Preserve the submitted JSON and the
 last verified cursor on failure. New program children still use the declared

@@ -164,7 +164,7 @@ class SDKRecoveryTests(unittest.TestCase):
     def test_file_content_only_adds_the_six_content_rows(self):
         root = matrix.EVIDENCE/recovery.FILE_CONTENT
         prior = matrix.EVIDENCE/recovery.UPLOAD_SESSION
-        current = matrix.build()
+        current = matrix.join(observations=recovery.with_file_content(), **self.inputs)
         self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
         self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
         report = matrix.summary(current)
@@ -183,6 +183,60 @@ class SDKRecoveryTests(unittest.TestCase):
                              {'200/verified','200/digest_mismatch','404/object_not_found'})
             changed.add(new['sdk'])
         self.assertEqual(changed,set(self.inputs['versions']))
+
+    def test_full_replay_only_adds_checked_gets_for_the_two_routes(self):
+        root = matrix.EVIDENCE/recovery.TOOL_REPLAY
+        prior = matrix.EVIDENCE/recovery.FILE_CONTENT
+        current = matrix.build()
+        self.assertEqual(current.encode(), (root/'sdk.csv').read_bytes())
+        self.assertTrue((root/'matrix.csv').read_bytes().startswith((prior/'matrix.csv').read_bytes()))
+        report = matrix.summary(current)
+        self.assertEqual((report['observations'], report['with_observations'],
+                          report['beta_observations'], report['single_attempt_only']), (4884, 846, 692, 120))
+        changed = set()
+        route = '/v1/responses/{response_id}'
+        for old, new in zip(rows((prior/'sdk.csv').read_text()), rows(current), strict=True):
+            if old == new:
+                continue
+            self.assertEqual(new['method'], 'GET')
+            beta = new['target'].endswith(matrix.BETA)
+            self.assertEqual(new['target'], route + (matrix.BETA if beta else ''))
+            self.assertEqual(int(new['observations']) - int(old['observations']),
+                             8 if new['sdk'].startswith('node-') else 16)
+            self.assertIn(recovery.TOOL_REPLAY, new['evidence'].split())
+            self.assertIn('replay_async', new['operations'].split())
+            self.assertEqual('replay_sync' in new['operations'].split(), new['sdk'].startswith('python-'))
+            changed.add((new['sdk'], beta))
+        self.assertEqual(changed, {(sdk, beta) for sdk in self.inputs['versions'] for beta in (False, True)})
+
+    def test_replay_must_use_one_full_get_without_changing_the_observed_cursor(self):
+        original = recovery.bound_record(matrix.EVIDENCE, recovery.TOOL_REPLAY, 'indexed.json.gz')
+        for damage in ('missing','cursor','write','suffix','retry','target','beta','access','call','result'):
+            data = deepcopy(original)
+            trace = data['python-2.8.1']['sync']
+            prior, after, calls = trace['invalid-call-beta']
+            if damage == 'missing':
+                trace.pop('file-same-missing-ordinary')
+            elif damage == 'cursor':
+                after[3] -= 1
+            elif damage == 'write':
+                calls[0][0] = 'POST'
+            elif damage == 'suffix':
+                calls[0][2]['starting_after'] = '0'
+            elif damage == 'retry':
+                calls[0][3] = '1'
+            elif damage == 'target':
+                calls[0][1] += '_other'
+            elif damage == 'beta':
+                calls[0][2].pop('beta')
+            elif damage == 'access':
+                calls[0][4] = 'resource'
+            elif damage == 'call':
+                calls.append(calls[0])
+            else:
+                after[1] = prior[1]
+            with self.subTest(damage=damage), self.assertRaises(ValueError):
+                list(recovery.tool_replay_rows(matrix.EVIDENCE, data))
 
     def test_verified_file_binds_expected_source_and_owner(self):
         original = recovery.bound_record(matrix.EVIDENCE, recovery.FILE_CONTENT, 'tls.json')

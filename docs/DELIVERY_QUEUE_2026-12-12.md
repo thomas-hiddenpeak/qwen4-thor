@@ -15,7 +15,7 @@
 
 | 先做的事 | 依赖、完成条件与回退 | 级别和预估 |
 |---|---|---|
-| 补查恢复时缺失的工具事件顺序 | A07、A12、Q01。已存流断点后无法分辨同批时，按原 ID 只读回放完整事件并核对身份。不得重发创建、重复派发或覆盖原游标。保留旧读取器和执行记录 | L1，约 30 至 60 分钟。依赖完整流可查，存储及服务端变更另按 L2 验收 |
+| 核对注册提示在保存检查点后的工具约束 | A01、A07、A12。用同版本提示对照内存游标和跨进程恢复，检查工具选择、额度、并行和返回格式。保留旧检查点和原发行包 | L1，约 30 至 60 分钟。依赖原始请求、首个快照及历史签发版本。服务端变化另按 L2 |
 | 安排长稳前补足证据盘空间 | Q03。用[实时检查](#当前设备的长稳入口)确认长稳输出目录至少有 12 GiB 可用，再执行原版检查。旧实验记录的读取方式待决定。不能用登记时余量代替，保留程序、证据及还原路径 | L1，现场检查约 1 分钟。无损归档须逐件验证，耗时依选定数据量。实跑由用户安排 |
 | 下一次需要更新预构建部署时合批 | Q02、Q03。依赖[候选核对](#验收依赖与排期)、适用业务、容量、回退包和阶段 CI。切换前核对迁移与恢复，失败按原身份回退 | L3，未排期。按上轮规模先预留 2 至 3 小时，冻结时按实际变化更新 |
 
@@ -68,6 +68,8 @@
 
 ## 已核验的源码与独立客户端
 
+**断点前的工具顺序**　[独立包 `1a46fe425e94`](evidence/serve-stored-tool-order-20261221/README.md)可按原 ID 单独复核完整流。已有终态要传入原结果，原游标保持不变。退到 `278304ac7d74` 时应用先自行核对完整流，保留原执行台账。见[用法](SDK_METHOD_COMPATIBILITY.md#按原-id-复核工具事件顺序)。
+
 **旧会话的工具声明**　[独立包 `278304ac7d74`](evidence/serve-inherited-tool-projection-20261221/README.md)核对公开的初始目录和搜索结果，按可信历史中生效的声明检查参数和回填。完整可信历史下，未启用的调用在认领前被拒绝。退到 `d9fef1cfb244` 时另核对可调用目录、省略严格标记的声明与发现结果。
 
 **Responses 参数读取**　[独立包 `d9fef1cfb244`](evidence/serve-constrained-function-arguments-20261221/README.md)在 JSON、流末、续读和按键查回时核对本轮启用的非严格参数。退到 `f954a6e6cc64` 时，应用自行核对再派发。
@@ -98,7 +100,7 @@
 Responses [首轮无可执行调用的终态](evidence/serve-project-call-decision-20261220/README.md)在本地保留。退回 `7059b137a` 时，保留两份记录并用新版示例核对。旧版只能报告未决。
 回答断线后只查原操作。[新版示例](evidence/serve-chat-lookup-refusal-20261220/README.md)拒绝以含拒答的回答结案。已有 `chat-release-v3` 目录或新历史的任务沿用当前版本。回退前核对原始回答和工具执行记录。
 
-**断线处理**　[SDK 兼容索引](evidence/serve-file-content-20261221/sdk.csv)按方法、完整路径和版本关联[4,724 条恢复记录](evidence/serve-file-content-20261221/matrix.csv)。保留前 4,674 条（含 100 条[上传会话观测](evidence/serve-upload-session-client-20261221/README.md)），新增 50 条[文件内容核验](evidence/serve-file-content-20261221/README.md)。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
+**断线处理**　[SDK 兼容索引](evidence/serve-stored-tool-order-20261221/sdk.csv)按方法、完整路径和版本关联[4,884 条恢复记录](evidence/serve-stored-tool-order-20261221/matrix.csv)。保留前 4,724 条，含 100 条[上传会话观测](evidence/serve-upload-session-client-20261221/README.md)和 50 条[文件内容核验](evidence/serve-file-content-20261221/README.md)。新增 160 条普通及 beta [完整回放](evidence/serve-stored-tool-order-20261221/README.md)，均为离线 GET。原表中 20 个方法仅验证了单次发送。见[单次写入](SDK_METHOD_COMPATIBILITY.md#单次写入)和[续读说明](SDK_METHOD_COMPATIBILITY.md#responses-的-beta-恢复与断点续读)。
 
 [单次发送指南](SDK_METHOD_COMPATIBILITY.md#单次发送后如何核实结果)列出 120 个首次发送时检查回包的组合和源码入口。
 [向量搜索](evidence/serve-vector-search-direct-20261221/README.md)的六个组合校验终页，回退到 `cee77eb21` 时手工核对，失联后只能查库的活动时间。

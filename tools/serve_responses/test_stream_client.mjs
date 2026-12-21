@@ -5,7 +5,8 @@ import test from 'node:test';
 import { AssistantStreamError, readAssistantMessages, readResponseTerminal, ResponseStreamCursor, ResponseStreamError,
   inspectCompactArchive, readCompactWindow, readResponseResource, responseClientCalls, responseStructuredText,
   responseMcpDecisions, responseToolOutputs, verifiedResponseToolSubmission, ResponseStreamProtocolError,
-  recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
+  recoverStoredWrite, recoverStoredResponse, retrieveStoredResponse, resumeStoredResponse, replayStoredResponse,
+  cancelBackgroundResponse, ResponsePending } from './stream_client.mjs';
 
 test('tool outputs retain call order, typed strings and async acknowledgements', () => {
   const request = {input:'go', tools:[{type:'function',name:'read',output_schema:{type:'integer'}},
@@ -1526,6 +1527,70 @@ test('resume after a tool default conflict keeps the last confirmed position', a
   assert.equal(await resumeStoredResponse(client, body, { cursor }), end.response);
   assert.equal(cursor.terminal, true);
   assert.deepEqual(reads, [undefined, 0]);
+});
+
+test('full replay uses one GET and preserves the verified cursor', async () => {
+  const body = { input: 'Q', stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [] };
+  const created = { type: 'response.created', sequence_number: 0, response: base };
+  const progress = { type: 'response.in_progress', sequence_number: 1, response: base };
+  const end = { type: 'response.completed', sequence_number: 2, response: { ...base, status: 'completed' } };
+  const full = [created, progress, end];
+  const live = new ResponseStreamCursor(base.id);
+  const observed = await readResponseTerminal(full, { cursor: live, request: body });
+  const token = live.checkpoint(auth);
+  const cursor = ResponseStreamCursor.fromCheckpoint(token, { ...auth, responseId: base.id });
+  let reads = [];
+  function replay(events, params = {}, request = body) {
+    reads = [];
+    const client = { responses: { retrieve: async (id, query) => {
+      reads.push([id, query]);
+      return events;
+    } } };
+    return replayStoredResponse(client, request, { cursor, observed, ...params });
+  }
+  for (const params of [{ observed: null }, { observed: { ...observed, id: 'resp_other' } },
+    { cursor: null }, { responseId: base.id }]) {
+    await assert.rejects(replay(full, params), ResponseStreamProtocolError);
+    assert.deepEqual(reads, []);
+  }
+  await assert.rejects(replay(full, {}, { ...body, input: 'changed' }), /changed/);
+  assert.deepEqual(reads, []);
+  for (const events of [[end], [{ ...end, sequence_number: 0 }], [created, end], full.slice(0, -1),
+    [created, { ...end, sequence_number: 1 }], [...full, progress],
+    [created, progress, { ...end, response: { ...observed, id: 'resp_other' } }]]) {
+    await assert.rejects(replay(events), ResponseStreamProtocolError);
+    assert.deepEqual(reads, [[base.id, { stream: true }]]);
+    assert.equal(cursor.checkpoint(auth), token);
+  }
+  for (const params of [{ observed: { ...observed, output: [{ id: 'changed' }] } },
+    { cursor: new ResponseStreamCursor(base.id, 2), observed: null },
+    { cursor: new ResponseStreamCursor(base.id, 0, true), observed: null }]) {
+    await assert.rejects(replay(full, params), ResponseStreamProtocolError);
+  }
+  assert.equal(await replay(full), observed);
+  assert.deepEqual(reads, [[base.id, { stream: true }]]);
+  assert.equal(cursor.checkpoint(auth), token);
+});
+
+test('replay keeps live prompt defaults and phase', async () => {
+  const body = { prompt: { id: 'pmpt_a' }, stream: true };
+  const base = { id: 'resp_a', object: 'response', status: 'in_progress', background: false,
+    store: true, metadata: {}, output: [], prompt: { ...body.prompt, version: '1' }, parallel_tool_calls: false };
+  const cursor = new ResponseStreamCursor(base.id);
+  const start = { type: 'response.created', sequence_number: 0, response: base };
+  await assert.rejects(readResponseTerminal([start], { request: body, cursor }), /before a terminal/);
+  for (const changes of [{ status: 'queued' }, { prompt: { ...body.prompt, version: '2' } },
+    { parallel_tool_calls: true }, {}]) {
+    const resource = { ...base, ...changes }, reply = { ...resource, status: 'completed' };
+    const end = { type: 'response.completed', sequence_number: 1, response: reply };
+    const client = { responses: { retrieve: async () => [{ ...start, response: resource }, end] } };
+    const attempt = replayStoredResponse(client, body, { cursor });
+    if (Object.keys(changes).length) await assert.rejects(attempt, ResponseStreamProtocolError);
+    else assert.equal(await attempt, reply);
+    assert.deepEqual([cursor.sequence_number, cursor.terminal, cursor.prompt_version], [0, false, '1']);
+  }
 });
 
 test('prompt tool defaults cannot change across a live cursor', async () => {
