@@ -6782,13 +6782,58 @@ test('authenticated but malformed checkpoint fields fail closed', () => {
   }
 });
 
+test('checkpoint identity survives partial notifications and pending tool output', async () => {
+  const frames = promptFrames(), reply = frames.at(-1).response;
+  const request = { prompt: { id: reply.prompt.id }, stream: true };
+  const cursor = new ResponseStreamCursor();
+  await assert.rejects(readResponseTerminal(frames.slice(0, 1), { request, cursor }), /before a terminal/);
+  const token = cursor.checkpoint(auth);
+  assert.ok(token.startsWith('q4t_rc3.') && !token.includes(reply.model));
+  for (const patch of [{ model: 'another' }, { created_at: 0 }, { previous_response_id: 'resp_b' }]) {
+    for (const saved of [cursor, restoreCursor(token, { responseId: reply.id })]) {
+      const event = { ...frames[1], response: { ...frames[1].response, ...patch } };
+      await assert.rejects(readResponseTerminal([event], { request, cursor: saved }), /response identity/);
+      assert.equal(saved.checkpoint(auth), token);
+    }
+  }
+  const queued = { ...frames[1], response: { id: reply.id, status: 'queued' } };
+  await assert.rejects(readResponseTerminal([queued, frames[2]], { request, cursor }), /before a terminal/);
+  const prefix = cursor.checkpoint(auth);
+  const saved = restoreCursor(prefix, { responseId: reply.id });
+  const tail = [...frames.slice(3, -1), { ...frames.at(-1), response: { ...reply, model: 'another' } }];
+  await assert.rejects(readResponseTerminal(tail, { request, cursor: saved }), /response identity/);
+  assert.equal(saved.checkpoint(auth), prefix);
+  assert.equal(await readResponseTerminal(frames.slice(3), { request, cursor: saved }), reply);
+  const done = saved.checkpoint(auth);
+  assert.deepEqual(done.split('.').slice(-5, -1), prefix.split('.').slice(-5, -1));
+  assert.equal(restoreCursor(done, { responseId: reply.id }).terminal, true);
+});
+
+test('sparse checkpoints learn omitted identity fields but pin explicit null', async () => {
+  for (const first of [{}, { conversation: undefined }, { conversation: null }]) {
+    const cursor = new ResponseStreamCursor();
+    const start = { type: 'response.created', sequence_number: 0, response: { id: 'resp_a', ...first } };
+    await assert.rejects(readResponseTerminal([start], { cursor }), /before a terminal/);
+    const saved = restoreCursor(cursor.checkpoint(auth));
+    const active = { id: 'resp_a', conversation: { id: 'conv_private' } };
+    const event = { type: 'response.in_progress', sequence_number: 1, response: active };
+    const pinned = first.conversation === null;
+    await assert.rejects(readResponseTerminal([event], { cursor: saved }),
+      pinned ? /response identity/ : /before a terminal/);
+    assert.equal(saved.sequence_number, pinned ? 0 : 1);
+    const token = saved.checkpoint(auth);
+    assert.ok(!token.includes('conv_private'));
+    assert.equal(restoreCursor(token).checkpoint(auth), token);
+  }
+});
+
 test('saved prompt settings reject terminal drift without advancing the pending call', async () => {
   const frames = promptFrames(), reply = frames.at(-1).response;
   const request = { prompt: { id: reply.prompt.id }, stream: true };
   const cursor = new ResponseStreamCursor();
   await assert.rejects(readResponseTerminal(frames.slice(0, 3), { request, cursor }), /before a terminal/);
   const token = cursor.checkpoint(auth);
-  assert.ok(token.startsWith('q4t_rc2.') && !token.includes(reply.prompt.id));
+  assert.ok(token.startsWith('q4t_rc3.') && !token.includes(reply.prompt.id));
   for (const patch of [{ tool_choice: 'auto' }, { parallel_tool_calls: true },
     { max_tool_calls: 2 }, { text: { format: { type: 'json_object' } } }]) {
     const resumed = restoreCursor(token, { responseId: reply.id });

@@ -741,7 +741,7 @@ Python 同时检查 SDK 和底层 HTTP 客户端，Node 也请避免使用一次
 `parallel_tool_calls` 和 `max_tool_calls` 省略或传 `null` 时分别回显 `true` 和 `null`。
 若使用注册提示，省略的设置可能由模板提供。应用显式传入的空值仍按上述规则处理。
 复用同一个游标对象可检查模板设置在断流前后是否一致。[检查点更新](evidence/serve-prompt-checkpoint-20261221/README.md)也会跨进程保留已观察的工具选择摘要、并行开关、次数上限及继承的格式类型。
-见到其中任一项后写入 `q4t_rc2`，未观察到时仍写 `q4t_rc1`。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
+未见归属字段时，有上述回显写入 `q4t_rc2`，无回显则写入 `q4t_rc1`。见到[响应归属](#恢复前核对响应归属)后写入 `q4t_rc3`，一并保留工具约束。次数上限省略时可稍后补充，已见 `null` 后不能变成数字。原生快照须保留已确认的格式类型。显式空格式和未知类型会中止读取。
 数字位置和 `q4t_rc1` 不含这些回显，须自行比较。保留可信首个快照，另核对响应归属和实际权限。
 [独立包 `af617a8eec20`](evidence/serve-prompt-tool-dispatch-20261221/README.md)还会按模板回显的选择、并行和次数限制核对实际输出。
 模板禁用工具时不交付新的直接调用，已有程序的子调用按历史核对。普通新请求没有声明工具时，完整存储快照的 `tools` 应是空数组。不要提交 `tools: null`。
@@ -792,7 +792,7 @@ const reply = await recoverStoredResponse(client, body, { key, capabilities, bet
 用本版从头读取后，普通和 beta 续读助手会在 GET 前核对原游标或签名检查点。
 保留原始 `input`、本地引用资料和工具结果原文，包括字符串内部的空格。
 传入原始创建 JSON，包括随机种子、上下文压缩、图片策略、访问方案和风格。保留省略和显式空值的区别。
-即便同为 `q4t_rc1`，历史读端的校验内容也可能有差异。升级和回退均按任务固定签发版本。旧版不能读取 `q4t_rc2`。
+即便同为 `q4t_rc1`，历史读端的校验内容也可能有差异。升级和回退均按任务固定签发版本。签发版需支持任务使用的检查点格式。
 旧版未核对新增内容。遇到不一致保留原位置，勿自动降为数字游标或重复执行工具。
 [版本对照和读端示例](evidence/serve-response-resume-input-20261220/README.md)列出了实际检查范围。
 
@@ -822,6 +822,15 @@ const reply = await resumeStoredResponse(client, body, { cursor, beta: true });
 首次写入可用[单次写入](#单次写入)副本调用 `beta.responses` 的对应方法。通用方法使用固定的相对路径，如 `/responses?beta=true`。助手仅接受创建、取消、删除、独立压缩和计数对应的固定方法与查询组合，不再叠加查询。旧版通用 GET 分页时，Python 用 `options={"params": {"beta": "true", "order": "asc", "limit": 1}}`，Node 用 `{query:{beta:"true",order:"asc",limit:1}}`，翻页时把 `after` 放入同一个对象。路径写作 `/responses/{response_id}/input_items`，替换实际 ID。Python 2.8.1 会在追加分页参数时覆盖路径中自带的查询。
 
 [检查 7 个 beta 方法的覆盖范围](evidence/serve-sdk-beta-recovery-20261219/README.md)。查看具体 SDK 时先选完整查询，再查发送次数与结果。
+
+### 恢复前核对响应归属
+
+[独立包 `0c29f97b57da`](evidence/serve-response-checkpoint-identity-20261221/README.md)会对照原流的创建时间、模型、父响应和会话。
+只要观察到其中一个字段，就会把已确认值的摘要一并写入 `q4t_rc3`。进度快照未给出某项时可以稍后补充，已明确为空的父响应或会话不能换为其他 ID。
+Python 和 Node 用原请求及相同的签发环境恢复。若续读、查回或完整回放与已知身份冲突，停止派发，保留最后确认位置和执行记录，核对业务来源。
+
+保留各任务的原签发包。回退至 `f1ea1a6752fd` 后仍用新端处理已签发的 `q4t_rc3`。用数字位置、`q4t_rc1` 或 `q4t_rc2` 恢复时，应用自行比对可信快照的归属。
+读端无法确认从未见过的字段，不能从响应内容推断用户权限。
 
 ### 按原 ID 复核工具事件顺序
 

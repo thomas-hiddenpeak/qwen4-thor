@@ -2031,6 +2031,53 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(ResponseStreamProtocolError):
                 self.restore(body+'.'+tag.hex())
 
+    def test_checkpoint_identity_survives_a_partial_notification_and_private_output(self):
+        frames = PromptBindingTests.frames()
+        reply = frames[-1]['response']
+        request = dict(prompt=dict(id=reply['prompt']['id']), stream=True)
+        cursor = ResponseStreamCursor()
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal(frames[:1], request=request, cursor=cursor)
+        token = cursor.checkpoint(**self.auth)
+        self.assertTrue(token.startswith('q4t_rc3.'))
+        self.assertNotIn(reply['model'], token)
+        for change in (dict(model='another'), dict(created_at=0), dict(previous_response_id='resp_b')):
+            for saved in (cursor, self.restore(token, response_id=reply['id'])):
+                with self.assertRaisesRegex(ResponseStreamProtocolError, 'response identity'):
+                    read_response_terminal([dict(frames[1], response=dict(frames[1]['response'], **change))],
+                                           cursor=saved, request=request)
+                self.assertEqual(saved.checkpoint(**self.auth), token)
+        queued = dict(frames[1], response=dict(id=reply['id'], status='queued'))
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+            read_response_terminal([queued, frames[2]], cursor=cursor, request=request)
+        prefix = cursor.checkpoint(**self.auth)
+        saved = self.restore(prefix, response_id=reply['id'])
+        tail = [*frames[3:-1], dict(frames[-1], response=dict(reply, model='another'))]
+        with self.assertRaisesRegex(ResponseStreamProtocolError, 'response identity'):
+            read_response_terminal(tail, cursor=saved, request=request)
+        self.assertEqual(saved.checkpoint(**self.auth), prefix)
+        self.assertIs(read_response_terminal(frames[3:], cursor=saved, request=request), reply)
+        done = saved.checkpoint(**self.auth)
+        self.assertEqual(done.split('.')[-5:-1], prefix.split('.')[-5:-1])
+        self.assertTrue(self.restore(done, response_id=reply['id']).terminal)
+
+    def test_sparse_identity_learns_omitted_fields_but_pins_explicit_null(self):
+        for first in ({}, dict(conversation=None)):
+            cursor = ResponseStreamCursor()
+            start = dict(self.created, response=dict(id='resp_a', **first))
+            with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
+                read_response_terminal([start], cursor=cursor)
+            saved = self.restore(cursor.checkpoint(**self.auth))
+            active = dict(id='resp_a', conversation=dict(id='conv_private'))
+            event = dict(type='response.in_progress', sequence_number=1, response=active)
+            error = 'response identity' if first else 'before a terminal'
+            with self.assertRaisesRegex(ResponseStreamProtocolError, error):
+                read_response_terminal([event], cursor=saved)
+            self.assertEqual(saved.sequence_number, 0 if first else 1)
+            token = saved.checkpoint(**self.auth)
+            self.assertNotIn('conv_private', token)
+            self.assertEqual(self.restore(token).checkpoint(**self.auth), token)
+
     def test_saved_prompt_settings_reject_terminal_drift(self):
         frames = PromptBindingTests.frames()
         reply = frames[-1]['response']
@@ -2039,7 +2086,7 @@ class CheckpointTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ResponseStreamProtocolError, 'before a terminal'):
             read_response_terminal(frames[:3], request=request, cursor=cursor)
         token = cursor.checkpoint(**self.auth)
-        self.assertTrue(token.startswith('q4t_rc2.'))
+        self.assertTrue(token.startswith('q4t_rc3.'))
         self.assertNotIn(reply['prompt']['id'], token)
         for patch in (dict(tool_choice='auto'), dict(parallel_tool_calls=True),
                       dict(max_tool_calls=2), dict(text=dict(format=dict(type='json_object')))):
