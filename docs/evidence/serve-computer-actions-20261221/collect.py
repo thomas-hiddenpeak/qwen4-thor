@@ -27,7 +27,7 @@ def collect(sdk,work):
     def execute(stage, tag):
         phase, label = stage.split('/')
         folder, script, vectors = scripts[label]
-        cmd = ([sdk[tag],'-IB',folder/(script+'.py'),work/phase] if tag.startswith('python-')
+        cmd = ([sdk[tag],'-IB',(HERE if label=='read' else folder)/(script+'.py'),work/phase] if tag.startswith('python-')
                else ['node',folder/(script+'.mjs'),work/phase,sdk[tag]])
         return json.loads(subprocess.check_output(cmd,input=json.dumps(vectors).encode(),timeout=90))
 

@@ -2815,6 +2815,35 @@ test('computer action variant, selection and preview coordinates', () => {
   assert.equal(readResponseResource(failed,{request:{input:'lookup',tools:[preview]}}),failed);
 });
 
+test('the computer echo binds the initial slot independently of a replacement', () => {
+  const {response} = actions();
+  const lookup = {type:'function',name:'lookup'};
+  const tool = {type:'computer_use_preview',display_width:10,display_height:5,environment:'browser'};
+  const tools = [lookup,tool];
+  const action = {type:'computer_call',id:'cu',call_id:'act',pending_safety_checks:[],
+    status:'completed',action:{type:'move',x:9,y:4}};
+  const call = {type:'function_call',id:'f',call_id:'next',name:'lookup',arguments:'{}'};
+  const request = {input:'lookup',tools};
+  const value = response(action,call);
+  assert.deepEqual(responseClientCalls(value,{request}),[call]);
+  for (const echo of [[lookup],[tool,lookup],[lookup,{type:'computer'}],
+    [lookup,{...tool,display_width:3}],[lookup,{...tool,environment:'linux'}]]) {
+    assert.throws(() => responseClientCalls({...value,tools:echo},{request}),ResponseStreamProtocolError);
+  }
+  value.tools = tools;
+  for (const id of ['cu','prior']) {
+    const original = {...request,input:[{type:'message',id,role:'user',content:'lookup'}]};
+    const run = () => responseClientCalls(value,{request:original});
+    if (id === 'cu') assert.throws(run,ResponseStreamProtocolError);
+    else assert.deepEqual(run(),[call]);
+  }
+  const later = {type:'additional_tools',tools:[{...tool,display_width:20}]};
+  const next = {request:{...request,input:[later]}};
+  action.action.x = 19;
+  assert.deepEqual(responseClientCalls(value,next),[call]);
+  assert.throws(() => responseClientCalls({...value,tools:[lookup,...later.tools]},next),ResponseStreamProtocolError);
+});
+
 test('computer events freeze the batch and checks before recovery', async () => {
   const {response} = actions();
   const call = {type:'computer_call',id:'cu',call_id:'act',status:'completed',

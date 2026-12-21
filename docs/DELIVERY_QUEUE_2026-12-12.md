@@ -70,7 +70,7 @@
 
 **历史与引用**　[续答前的检查](SDK_METHOD_COMPATIBILITY.md#续答前核对历史分段)覆盖消息和工具结果分段、引用与可见概率。回退至 `b47a2e520` 时自行核对分段。[分页读取](SDK_METHOD_COMPATIBILITY.md#提交历史游标前的检查)检查每条顶层字段，整页成功后再提交。回退至 `068037d88` 后自行核对每条记录。[单项读取](SDK_METHOD_COMPATIBILITY.md#按-id-查回会话单项)核对原条目 ID、29 类顶层字段和选择投影。回退至 `f4d2f10df` 后自行核对首次 GET。[应用合同与单文件 OpenAPI](evidence/serve-history-function-contract-20261221/README.md)已区分读取历史和直接追加。引用后若因已存字段不匹配而失败，按 `items[i]` 查原记录。回退到 `182aa57a5` 时，对照原件与[同版分页助手](SDK_METHOD_COMPATIBILITY.md#历史分页中的媒体)判断合法空值。
 
-**计算机动作**　[独立包 `1480023bc0b3`](evidence/serve-computer-actions-20261221/README.md)检查单动作、批次和待确认项，回退至 `65c3a4d0e121` 时由应用自行核对。本机服务的动作生成尚未交付。
+**计算机动作**　[独立包 `914885299e1b`](evidence/serve-computer-actions-20261221/README.md)检查单动作、批次和待确认项，回退至 `65c3a4d0e121` 时由应用自行核对。本机服务的动作生成尚未交付。
 
 **客户端动作的结果**　[独立包 `65c3a4d0e121`](evidence/serve-client-action-receipts-20261221/README.md)核对补丁、旧式本地命令及计算机结果。回退至 `aa9cc9240fbd` 时自行核对来源、状态和截图字段。核对失败后不认领、不重发。
 

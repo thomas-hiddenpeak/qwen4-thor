@@ -3822,6 +3822,35 @@ class ClientActionTests(unittest.TestCase):
         failed = dict(self.response(call), status='failed', error=dict(code='server_error', message='busy'))
         self.assertIs(read_response_resource(failed, request=request), failed)
 
+    def test_computer_echo_binds_initial_slot_not_later_replacement(self):
+        lookup = dict(type='function', name='lookup')
+        tool = dict(type='computer_use_preview', display_width=10, display_height=5, environment='browser')
+        tools = [lookup, tool]
+        action = dict(type='computer_call', id='cu', call_id='act', pending_safety_checks=[],
+                      status='completed', action=dict(type='move', x=9, y=4))
+        call = dict(type='function_call', id='f', call_id='next', name='lookup', arguments='{}')
+        req = dict(input='lookup', tools=tools)
+        value = self.response(action, call)
+        self.assertEqual(response_client_calls(value, request=req), [call])
+        for echo in [[lookup], tools[::-1], [lookup, dict(type='computer')],
+                     [lookup, dict(tool, display_width=3)], [lookup, dict(tool, environment='linux')]]:
+            with self.assertRaises(ResponseStreamProtocolError):
+                response_client_calls(dict(value, tools=echo), request=req)
+        value['tools'] = tools
+        for identifier in ['cu', 'prior']:
+            original = dict(req, input=[dict(type='message', id=identifier, role='user', content='lookup')])
+            if identifier == 'cu':
+                with self.assertRaises(ResponseStreamProtocolError):
+                    response_client_calls(value, request=original)
+            else:
+                self.assertEqual(response_client_calls(value, request=original), [call])
+        later = dict(type='additional_tools', tools=[dict(tool, display_width=20)])
+        request = dict(req, input=[later])
+        action['action']['x'] = 19
+        self.assertEqual(response_client_calls(value, request=request), [call])
+        with self.assertRaises(ResponseStreamProtocolError):
+            response_client_calls(dict(value, tools=[lookup, *later['tools']]), request=request)
+
     def test_computer_events_freeze_batch_and_confirmations_before_recovery(self):
         call = dict(type='computer_call', id='cu', call_id='act', status='completed',
                     actions=[dict(type='move', x=1, y=2),dict(type='screenshot')],

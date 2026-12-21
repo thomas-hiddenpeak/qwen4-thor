@@ -28,6 +28,17 @@ def variants():
     for label,tool,action,expected in [
         ('undeclared',None,batch,False),
         ('preview',old,preview,True),
+        ('identity',new,dict(batch,id='original'),False),
+        ('id-space',new,dict(batch,id='bad id'),False),
+        ('id-long',new,dict(batch,id='z'*129),False),
+        ('id-limit',new,dict(batch,id='z'*128),True),
+        ('echo-same',old,preview,True),
+        ('echo-batch',new,batch,True),
+        ('echo-missing',old,preview,False),
+        ('echo-order',old,preview,False),
+        ('echo-size',old,preview,False),
+        ('echo-env',old,preview,False),
+        ('echo-kind',old,preview,False),
         ('batch',new,batch,True),
         ('all-actions',new,dict(base,actions=full),True),
         ('protected',new,protected,True),
@@ -63,6 +74,20 @@ def cases():
         body = deepcopy(original['body'])
         if tool:
             body['tools'].append(tool)
+        if label=='identity':
+            body['input'] = [dict(type='message',role='user',id='original',content='lookup')]
+        if label.startswith('echo-'):
+            final['tools'] = deepcopy(body['tools'])
+            if label=='echo-missing':
+                final['tools'].pop()
+            if label=='echo-order':
+                final['tools'].reverse()
+            if label=='echo-size':
+                final['tools'][1]['display_width'] = 3
+            if label=='echo-env':
+                final['tools'][1]['environment'] = 'linux'
+            if label=='echo-kind':
+                final['tools'][1] = dict(type='computer')
         start = dict(observed,status='in_progress')
         start.pop('action',None)
         start.pop('actions',None)

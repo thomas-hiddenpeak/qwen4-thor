@@ -194,8 +194,11 @@ Python 用 [checked_eval_reads](SERVE_ACCESS.md#evals-读取与分页) 读取详
 
 ### 核对计算机动作
 
-[独立包 `1480023bc0b3`](evidence/serve-computer-actions-20261221/README.md)读取已存资源或流式事件时，先传入原请求及可信历史。
+[独立包 `914885299e1b`](evidence/serve-computer-actions-20261221/README.md)读取已存资源或流式事件时，先传入原请求及可信历史。
 在成功终态检查 `computer_call`，再交出同批的函数或结构化结果。完整目录须有对应声明，并符合 `tool_choice` 与并行设置。
+回包中有初始工具列表时，声明位置、类型和参数须和提交时一致。`additional_tools` 可更新执行时的尺寸，不改写最初的声明。
+动作条目 ID 和调用 ID 只能含 1 到 128 个英文字母、数字、下划线或短横线。条目 ID 不能复用输入的 ID。
+按原键查询时，Python 可在确认响应 ID 前拒绝有冲突的原始声明。保留原键，不根据错误回包认领新 ID。
 
 | 声明 | 动作 |
 |---|---|

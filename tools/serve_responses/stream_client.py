@@ -190,8 +190,8 @@ def _tool_pin(request, rid, history, proposals):
     return _tool_digest(values, rid)
 
 
-def _search_declarations(tools, rid):
-    # Native search bindings use the outer index. The public projection keeps
+def _indexed_declarations(tools, rid):
+    # Search and computer declarations keep their initial slot. The projection keeps
     # the original declaration, including omitted vs explicit null options.
     if not isinstance(tools, (list, tuple)) or len(tools) > 128:
         raise ResponseStreamProtocolError('Invalid search declaration list', rid)
@@ -215,9 +215,11 @@ def _search_declarations(tools, rid):
             raise ResponseStreamProtocolError('Invalid search declaration number', rid)
         if isinstance(value, (list, tuple)):
             return [supplied(v) for v in value]
-        fields = _supplied_fields(value, rid, 'search declaration')
+        fields = _supplied_fields(value, rid, 'indexed tool declaration')
         # SDK 2.8.1 can use FunctionTool for tool_search, leaving execution
         # only in model_extra. Never interpret an arbitrary schema this way.
+        if not isinstance(value, Mapping) and _field(value, 'type') in _COMPUTER_TOOLS:
+            fields = _output_view(value, rid)
         if not isinstance(value, Mapping) and fields.get('type') == 'tool_search':
             extra = getattr(value, 'model_extra', None)
             if isinstance(extra, Mapping) and 'execution' in extra:
@@ -226,7 +228,7 @@ def _search_declarations(tools, rid):
 
     try:
         return tuple((i, _tool_digest(supplied(tool), rid)) for i, tool in enumerate(tools)
-                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES))
+                     if _field(tool, 'type') in ('tool_search', 'file_search', *_WEB_SEARCH_TYPES, *_COMPUTER_TOOLS))
     except RecursionError:
         raise ResponseStreamProtocolError('Invalid search declaration', rid) from None
 
@@ -375,8 +377,8 @@ def _check_wire_searches(resource, rid, searches):
     if not isinstance(resource, dict):
         return
     if searches is not None and 'tools' in resource:
-        if _search_declarations(resource['tools'], rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+        if _indexed_declarations(resource['tools'], rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
     if isinstance(resource.get('output'), list):
         for item in resource['output']:
             _check_search_attributes(item, rid)
@@ -435,7 +437,7 @@ def _tool_policy(request, rid, cursor, history, proposals, stored):
     if isinstance(request.get('tools'), (list, tuple)):
         client_tools = []
         _tool_rows(request['tools'], rid, client_tools=client_tools)
-        searches = _search_declarations(request['tools'], rid)
+        searches = _indexed_declarations(request['tools'], rid)
     return dict(settings, pin=pin, client_tools=client_tools, searches=searches)
 
 
@@ -511,8 +513,8 @@ def _check_client_tool_echo(resource, rid, client_tools, searches, native):
         returned = []
         tools = _field(resource, 'tools')
         _tool_rows(tools, rid, client_tools=returned, echo=True)
-        if _search_declarations(tools, rid) != searches:
-            raise ResponseStreamProtocolError('Response search declaration differs from request', rid)
+        if _indexed_declarations(tools, rid) != searches:
+            raise ResponseStreamProtocolError('Response search declaration or computer tool differs from request', rid)
         reason = 'Response client tool declaration differs from request'
         if len(returned) != len(client_tools):
             raise ResponseStreamProtocolError(reason, rid)
@@ -776,13 +778,15 @@ def _check_context(resource, response_id, expected, *, snapshot=False, history=N
                     results.add(key)
             if check_items and _awaits_client(item):
                 call = _field(item, 'id' if kind == 'mcp_approval_request' else 'call_id')
-                if kind == 'computer_call' and not _client_key(kind, call):
+                if kind == 'computer_call' and (not _client_key(kind, call) or not _application_id(_field(item, 'id'))):
                     raise ResponseStreamProtocolError('Invalid computer call ID', response_id)
                 if isinstance(call, str):
                     if call in outstanding:
                         raise ResponseStreamProtocolError('Duplicate client call ID', response_id)
                     # An MCP proposal's ID is also its item ID. Even an
                     # unresolved input reference exposes that identifier.
+                    if kind == 'computer_call' and _field(item, 'id') in prior_ids:
+                        raise ResponseStreamProtocolError('Computer item ID already in history', response_id)
                     if call in owners or kind == 'mcp_approval_request' and call in prior_ids:
                         raise ResponseStreamProtocolError('Client call ID already in history', response_id)
                     if kind == 'local_shell_call':
@@ -3188,7 +3192,7 @@ def _computer_snapshot(item, rid, catalog):
     # object for a later event. A screenshot is a separate client result.
     view = _output_view(item, rid)
     if (not _conversation_shape(view, _OUTPUT_SHAPES['computer_call'])
-            or not _short_text(view['id'], 1024) or not _application_id(view['call_id'])
+            or not _application_id(view['id']) or not _application_id(view['call_id'])
             or ('action' in view and 'actions' in view)):
         raise ResponseStreamProtocolError('Invalid computer call', rid)
     family = 'computer_use_preview' if 'action' in view else 'computer' if 'actions' in view else None
@@ -7447,7 +7451,7 @@ def _requested_searches(original, rid):
     # The project lookup transport also uses these guards for endpoint
     # preflight and function-only queries without a search request.
     tools = _field(original, 'tools')
-    return _search_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
+    return _indexed_declarations(tools, rid) if isinstance(tools, (list, tuple)) else None
 
 
 def _explicit_response_headers(client):

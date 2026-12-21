@@ -37,7 +37,7 @@ def native_baseline():
     assert rows[12:15]==['OK "auto" 0']*3 and rows[15]=='input[0] Responses input requires client-scoped resolution'
 
 
-def expected(name,case,old):
+def expected(name,case,old,python):
     mode = case['mode']
     # The previous reader treated this as a supplemental item. It rejected
     # full event pairs but could accept a suffix with a matching done item.
@@ -46,11 +46,14 @@ def expected(name,case,old):
     else:
         valid = case['valid']
     reads = [mode not in ('get','key-json')]
-    if mode=='lookup' and not old and (valid or name.startswith(('undeclared/','stream-'))):
+    if mode=='lookup' and not old and (valid or name.startswith(('undeclared/','stream-','identity/','echo-'))):
         reads.append(False)
     terminal = mode in ('stream','numeric') and valid
     pos = 1 if mode in ('lookup','stream') else case['after']
-    return [reads,'tool' if valid else 'rejected',terminal,case['last'] if terminal else pos]
+    state = 'tool' if valid else 'rejected'
+    if not old and python and not valid and name.startswith('echo-') and mode=='key-json':
+        state = 'rejected-before-id'
+    return [reads,state,terminal,case['last'] if terminal else pos]
 
 
 def check():
@@ -60,7 +63,7 @@ def check():
     previous = json.loads(gzip.decompress((V['PRIOR']/'observed.json.gz').read_bytes()))
     assert previous['new/read']==data['new/regression']
     cases = V['V']['cases']()
-    assert len(cases)==240
+    assert len(cases)==372
     for phase in ('old','new'):
         reads = data[phase+'/read']
         assert set(reads)==set(V['TAGS'])
@@ -72,12 +75,12 @@ def check():
                 trace = row[mode]
                 assert trace.keys()==cases.keys()
                 for key,case in cases.items():
-                    wanted = expected(key,case,phase=='old')
+                    wanted = expected(key,case,phase=='old',mode!='node')
                     assert trace[key]==wanted,(phase,tag,mode,key,trace[key],wanted)
                     count[('accepted' if case['valid'] else 'missed') if wanted[1]=='tool'
                           else ('blocked' if not case['valid'] else 'false_rejection')] += 1
-        assert count == (dict(accepted=400,missed=720,blocked=1040,false_rejection=240) if phase=='old'
-                         else dict(accepted=640,blocked=1760)), count
+        assert count == (dict(accepted=580,missed=1200,blocked=1520,false_rejection=420) if phase=='old'
+                         else dict(accepted=1000,blocked=2720)), count
         print(phase,dict(count))
     print('8280 prior results unchanged. Native computer support remains open.')
 

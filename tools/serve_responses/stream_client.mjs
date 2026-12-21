@@ -137,9 +137,10 @@ function toolPin(request, id, history, proposals) {
   return toolDigest(values, id);
 }
 
-function searchDeclarations(tools, id) {
+function indexedDeclarations(tools, id) {
   // Native bindings use the outer index and echo the original declaration.
-  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) || webSearchTypes.includes(tool?.type)
+  return tools.flatMap((tool, i) => ['file_search','tool_search'].includes(tool?.type) ||
+    webSearchTypes.includes(tool?.type) || computerTools.includes(tool?.type)
     ? [[i, toolDigest(tool, id)]] : []);
 }
 
@@ -191,7 +192,7 @@ function toolPolicy(request, id, cursor, history, proposals, stored) {
   }
   const clientTools = Array.isArray(request.tools) ? [] : null;
   if (clientTools) toolRows(request.tools, id, { clientTools });
-  const searches = clientTools ? searchDeclarations(request.tools, id) : [];
+  const searches = clientTools ? indexedDeclarations(request.tools, id) : [];
   return { ...settings, pin, clientTools, searches };
 }
 
@@ -270,8 +271,8 @@ function checkToolPolicy(resource, id, policy) {
   if (clientTools && (Object.hasOwn(resource, 'tools') || (native && (clientTools.length || searches.length)))) {
     const returned = [];
     toolRows(resource.tools, id, { clientTools: returned, echo: true });
-    if (!isDeepStrictEqual(searchDeclarations(resource.tools, id), searches)) {
-      throw new ResponseStreamProtocolError('Response search declaration differs from request', id);
+    if (!isDeepStrictEqual(indexedDeclarations(resource.tools, id), searches)) {
+      throw new ResponseStreamProtocolError('Response search declaration or computer tool differs from request', id);
     }
     const reason = 'Response client tool declaration differs from request';
     if (returned.length !== clientTools.length) throw new ResponseStreamProtocolError(reason, id);
@@ -490,11 +491,14 @@ function checkContext(resource, id, context, snapshot = false, history) {
       }
       if (checkItems && awaitsClient(item)) {
         const key = item.type === 'mcp_approval_request' ? item.id : item.call_id;
-        if (item.type === 'computer_call' && !clientKey(item.type, key)) {
+        if (item.type === 'computer_call' && (!clientKey(item.type, key) || !applicationId(item.id))) {
           throw new ResponseStreamProtocolError('Invalid computer call ID', id);
         }
         if (outstanding.has(key)) throw new ResponseStreamProtocolError('Duplicate client call ID', id);
         // An MCP approval ID is also the item ID, even for an unresolved reference.
+        if (item.type === 'computer_call' && history?.priorIds.has(item.id)) {
+          throw new ResponseStreamProtocolError('Computer item ID already in history',id);
+        }
         if (history?.owners.has(key) || (item.type === 'mcp_approval_request' && history?.priorIds.has(key))) {
           throw new ResponseStreamProtocolError('Client call ID already in history', id);
         }
@@ -2696,7 +2700,7 @@ function computerDeclaration(tool, id) {
 
 function computerSnapshot(item, id, catalog) {
   // Keep the ordered batch and pending checks independent of SDK mutations.
-  if (!conversationShape(item,outputShapes.computer_call) || !shortText(item.id,1024) ||
+  if (!conversationShape(item,outputShapes.computer_call) || !applicationId(item.id) ||
       !applicationId(item.call_id) || (Object.hasOwn(item,'action') && Object.hasOwn(item,'actions'))) {
     throw new ResponseStreamProtocolError('Invalid computer call',id);
   }

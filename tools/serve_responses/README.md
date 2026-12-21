@@ -545,7 +545,9 @@ with matching selectors.
 `actions` array for `computer` and one `action` within the declared display
 for `computer_use_preview`. Preserve the original request and any
 `pending_safety_checks`. Compare only events actually observed on a suffix.
-The action stays in the checked resource. The function selector cannot
+Keep the initial tool positions and parameters separate from later
+`additional_tools` updates. Use a fresh item ID. A keyed read can fail
+before a response ID is confirmed. The action stays in the checked resource. The function selector cannot
 authorize an action or acknowledge a safety check. On mismatch stop at the
 last confirmed cursor and reconcile by ID. Server generation and screenshot
 continuation are still tracked in [#1166](https://github.com/thomas-hiddenpeak/qwen4-thor/issues/1166).
