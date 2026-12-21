@@ -966,6 +966,13 @@ Node 从 `tools/examples/js/response_project_receipt.mjs` 导入 `ReleaseLookupE
 直接收到的 SDK 错误仍可能含敏感内容。请勿把原响应或私有目录写入公开日志。
 [六版 SDK 核对](evidence/serve-project-error-codes-20261220/README.md)列出适用入口和回退条件。
 
+**第二轮回答流中断时**，先保留原目录、身份和选项，再调用同一查询的 `resume` 或 `resume_async`。
+普通和 beta Responses 均把通过校验的旧式嵌套错误和带类型的错误归为 `lookup_remote`。
+诊断损坏、两种格式混用或结束标记之后还有事件，归为 `lookup_invalid`。
+即使已经看到终态，只要正文没有正常结束，就不能交付回答。
+示例从原目录读取已确认的 ID，有 ID 时单次查询，无 ID 时用原键只查。
+不要采用错误正文自带的 ID。见[双轮重开对照](evidence/serve-project-stream-lookup-20261221/README.md)。
+
 ### Responses 任务记录与手动接续
 
 首轮已核验的[拒答和无调用终态](evidence/serve-project-call-decision-20261220/README.md)

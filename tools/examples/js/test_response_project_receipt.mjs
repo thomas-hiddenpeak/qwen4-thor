@@ -468,6 +468,29 @@ test('In-band errors cannot supply a local lookup code or error text', async t =
   }
 });
 
+test('Legacy errors use the checked prefix or the original answer key on reopen', async t => {
+  for (const cut of [0, 5, 9]) {
+    const f = setup(t, { beta: cut !== 0 });
+    const fault = 'event: message\r\ndata: {"\\u0065rror":\r\ndata: ' +
+      '{"message":"private note","code":"lookup_refused"},"response_id":"resp_untrusted"}\r\n\r\n';
+    f.onAnswer = data => data.slice(0, cut).join('') + fault;
+    await assert.rejects(f.job().start(f), hasCode('lookup_remote'));
+    assert.equal(existsSync(join(f.directory, 'answer-id')), cut !== 0);
+    assert.ok(!existsSync(join(f.directory, 'final')));
+    const saved = readFileSync(join(f.directory, 'result'));
+    f.onAnswer = null;
+    const proof = await f.job().resume(f);
+    assert.equal(proof.response_id, f.answer.id);
+    assert.deepEqual(await f.job().resume(f), proof);
+    assert.deepEqual(readFileSync(join(f.directory, 'result')), saved);
+    assert.deepEqual(f.requests, ['call-create', 'answer-create', cut ? 'answer-get' : 'answer-lookup']);
+  }
+  const f = setup(t);
+  f.onAnswer = () => 'data: {"error":{"message":"private note","code":true}}\n\n';
+  await assert.rejects(f.job().start(f), hasCode('lookup_invalid'));
+  assert.ok(!existsSync(join(f.directory, 'final')));
+});
+
 test('Damaged intent and empty 200 or 204 are invalid without a second send', async t => {
   for (const status of [200, 204]) {
     for (const mode of ['chat', 'ordinary', 'beta']) {

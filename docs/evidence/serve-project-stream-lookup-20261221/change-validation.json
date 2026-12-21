@@ -1,0 +1,36 @@
+{
+  "level": 1,
+  "scope": "Classify validated in-band errors for project release lookups across six SDKs and verify ID or key-only reopens. Source examples and memory transports. No standalone archive, persistent format, service, model or device changes.",
+  "inputs": {
+    "docs/APPLICATION_SERVICE.md": "4b8903d5660b800db07b5e67f1ef3212eb08ff83f02b3aa8e651e66c03a7ba73",
+    "docs/SDK_METHOD_COMPATIBILITY.md": "c464d22e5d8df306671a4978f288a48e222df7420c3bf04d5943182a3eec55bc",
+    "docs/evidence/serve-chat-creation-receipt-20261217/observation.json.gz": "468d0b23117211a5ec5a9b1779c37c68d6e7ce52ccc22fd3decda9f7744931f0",
+    "docs/evidence/serve-project-receipt-recovery-20261217/observation.json.gz": "67292b7821817127370a26fcc51a4f5a1624c295169b26d128391a17e840b7b9",
+    "docs/evidence/serve-response-stream-errors-20261221/readback.json": "ca87d08cab816c98c326136f3ec91e66622498a36820ebf7762fa0f42dd032de",
+    "docs/evidence/serve-storage-guard-release-20261216/issued.json": "be7e45cd3dbf0e3a4283d247138621eb343b0a192fb09efd8738a904c7b11fc0",
+    "tools/examples/chat_client.py": "6d76ee5e2b874b975ce6e0cce170f116644a495d613402ba9a44bde43e37344c",
+    "tools/examples/deadline_http.py": "257561f023a95daa62ee9238cfcf479ed5de9623e7c1fb452ad863c60c89434b",
+    "tools/examples/js/response_project_receipt.mjs": "fea985d7169e97e283002da24a53d2231b2a97b846192e240ae52e0193c5d0bf",
+    "tools/examples/js/response_project_store.py": "1596dd28ee271303ece7fe42595277ff45e988c5a28669479309bc1d166b79cb",
+    "tools/examples/js/test_response_project_receipt.mjs": "7b0ade3e10077bbbd5bcea53f5fbe0ef2aef83f017b1d225cff7b88f132d9a4d",
+    "tools/examples/project_records.py": "6389b2ca1f6775fad6d7f7424ae8f7db878c74ee59502324eed188f667b18283",
+    "tools/examples/response_project_receipt.py": "dae9e180045b3240e16f1fed1b591e5224820c1ff0dd8b25598bfb876ebf7e52",
+    "tools/examples/test_response_project_receipt.py": "a645489a7214d5e85ae0baaf9bab9b84c3c8f1f1ab83e1022267c98649bc9317",
+    "tools/project_tasks/errors.py": "dc74cafd2a5263c8a819dbcd79100f74086ae7a64975da100a0b371e374ae163",
+    "tools/project_tasks/store.py": "eee1356e67ab93b59860f679050cd77ddea13d49588fefc2e25099fb2d33f99a",
+    "tools/serve_protocol/sdk.mjs": "31547a0fdfb8de2dba81a2f895309e5ba5a8b6d66e33e41851a01e31d7cbf6e6",
+    "tools/serve_responses/stream_client.mjs": "d882c6e4e08f5eb6fad11a6e056625304cd13ea1cf3e6a1346bc7b553bcce27d",
+    "tools/serve_responses/stream_client.py": "a9df00ada575912dfa7f10e2109647cd7da762a46b0827ec04287e55a2c18d2f"
+  },
+  "artifacts": {
+    "docs/evidence/serve-project-stream-lookup-20261221/README.md": "a4c0476c0dd56eedcfef11d70463f447f5561dea18e02f7a65d87436c1693bf8",
+    "docs/evidence/serve-project-stream-lookup-20261221/after.json.gz": "2322243a38b3ed30a08c1d462f02d77753a98e308525a5ce961692688f15cb7f",
+    "docs/evidence/serve-project-stream-lookup-20261221/before.json.gz": "a3626e7747707811108cefbb5ec84e57207eb3cff26c58974cb383587ff6b751",
+    "docs/evidence/serve-project-stream-lookup-20261221/cases.py": "f29385fe24fd722a5ad34c1bd02c4d1af8596a344bb786a4eeecbe351c4f6259",
+    "docs/evidence/serve-project-stream-lookup-20261221/collect.py": "025f1106a36595ff172d03321c98518af3739fb16813a79a61aabf67e1acc3e1",
+    "docs/evidence/serve-project-stream-lookup-20261221/probe.mjs": "3fae43db4e856d9c2ba6b187f3930ca3243fd661ab0fdd3b0b7311529888ce42",
+    "docs/evidence/serve-project-stream-lookup-20261221/probe.py": "f33771fd49552fa9e6fe0814067a72a38266ebec88c51ed67c55f26729431d9c",
+    "docs/evidence/serve-project-stream-lookup-20261221/verify.py": "a8f88e7587fc47e335a906ca394b87308514f7a7499a31ddb8b282711aeea1ae"
+  },
+  "verify": "docs/evidence/serve-project-stream-lookup-20261221/verify.py"
+}

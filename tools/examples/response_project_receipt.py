@@ -122,6 +122,7 @@ def _release_schema():
 
 def _require_response_reader():
     required = ("_response_api", "_message_phase", "_check_recovery_stream", "_dispatch_answer",
+                "_RecoveryDecoder", "_RecoveryRecords", "_stream_diagnostic",
                 "_refusal_marker", "_refused", "_Messages", "_call_item", "_Terminal", "_retrieval", "_retrieved",
                 "_check_client_tool_echo", "_guard_operation_headers")
     if not all(callable(getattr(responses, name, None)) for name in required):
@@ -361,6 +362,42 @@ def _wire(value):
     return value.model_dump(mode="json", by_alias=True, exclude_unset=True)
 
 
+def _answer_event(frame):
+    """Decode one normalized data frame, only after _RecoveryRecords validation."""
+    data = b"\n".join(line[6:] for line in frame.split(b"\n") if line.startswith(b"data: "))
+    event = json.loads(data)
+    if event.get("error") is not None:
+        # Legacy errors have no type. The SDK would raise a generic APIError
+        # and the Node peer would hand a typeless record to the terminal.
+        # Only the operation directory can supply an ID for a later resume.
+        failure = responses.ResponseStreamError(event["error"], None)
+        failure.event = event
+        raise failure
+    return event
+
+
+class _AnswerRecords:
+    """Inspect checked bytes before SDK conversion, retaining normal SDK types."""
+
+    def __init__(self, records):
+        self.records = records
+
+    def feed(self, chunk):
+        for frame in self.records.feed(chunk):
+            _answer_event(frame)
+            yield frame
+
+    def finish(self):
+        self.records.finish()
+
+
+def _check_answer_stream(stream):
+    responses._check_recovery_stream(stream, None)
+    decoder = getattr(stream, "_decoder", None)
+    if isinstance(decoder, responses._RecoveryDecoder):
+        decoder.records = _AnswerRecords(decoder.records)
+
+
 class ResponsesReleaseLookup:
     """Resume a stored JSON tool turn and SSE answer using either Python SDK client.
 
@@ -451,7 +488,7 @@ class ResponsesReleaseLookup:
                     step = steps.send(reply)
                     continue
                 with reply as stream:
-                    responses._check_recovery_stream(stream, None)
+                    _check_answer_stream(stream)
                     for event in stream:
                         steps.send(event)
                 step = steps.send(_END)
@@ -467,7 +504,7 @@ class ResponsesReleaseLookup:
                     step = await _advance(steps, reply)
                     continue
                 async with reply as stream:
-                    responses._check_recovery_stream(stream, None)
+                    _check_answer_stream(stream)
                     async for event in stream:
                         await _advance(steps, event)
                 step = await _advance(steps, _END)
