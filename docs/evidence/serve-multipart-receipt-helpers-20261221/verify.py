@@ -2,6 +2,7 @@
 import argparse
 import base64
 import sys
+import runpy
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import gzip
@@ -168,6 +169,11 @@ if __name__=='__main__':
             dst.write(gzip.compress(json.dumps(data,separators=(',',':')).encode(),mtime=0))
     else:
         check_identity(args.source,args.prior)
+        names = runpy.run_path(str(HERE/'names.py'))
+        names['check']()
+        if args.sdk:
+            assert names['collect'](json.loads(args.sdk.read_bytes()),args.source) == json.loads(
+                (HERE/'names.json').read_bytes())['fixed']
         for checked,name,src,mode in [(False,'before',args.prior,'baseline'),(True,'after',args.source,'checked')]:
             data = json.loads(gzip.decompress((HERE/(name+'.json.gz')).read_bytes()))
             check(data,checked)

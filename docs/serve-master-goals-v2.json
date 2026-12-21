@@ -38280,6 +38280,8 @@
           "whole_task_complete": false
         },
         "multipart_receipt_helpers": {
+          "node_path_controls": 12,
+          "node_path_initial_sha": "617e92f8216153017fab1fe882900f660b20dd06",
           "level": 1,
           "issue": 1119,
           "evidence": "evidence/serve-multipart-receipt-helpers-20261221/README.md",

@@ -895,7 +895,7 @@ const fileOptions = {capabilities:multipartCaps,key:'f'};
 test('multipart guards reject unverifiable originals and missing receipt capability before a call', async () => {
   const api = {withOptions() { assert.fail('unexpected SDK call'); }};
   for (const override of [{data:[]},{bytes:3},{data:new Uint8Array(5)},{mime_type:'text/PLAIN'},
-    {filename:'a"b'},{mime_type:'text/plain\nBad: field'},{purpose:'batch'},{expires_after:null}]) {
+    {filename:'dir/answer.txt'}, {filename:'目录/测试.txt'}, {filename:'a"b'},{mime_type:'text/plain\nBad: field'},{purpose:'batch'},{expires_after:null}]) {
     const request = {...fileSource,...override};
     await assert.rejects(createFileOnce(api,request,fileOptions), TypeError);
     await assert.rejects(recoverFileWrite(api,request,fileOptions), TypeError);

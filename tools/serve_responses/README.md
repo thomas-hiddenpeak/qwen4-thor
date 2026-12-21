@@ -69,7 +69,8 @@ require the endpoint's creation receipts, absent in rev794. Submit with
 with `recover_file_write` or `recover_upload_part`. Python async adds
 `_async`. Node uses `createFileOnce`, `addUploadPartOnce`, `recoverFileWrite`
 and `recoverUploadPart`. Save the original bytes, metadata, owner and key
-per operation. Preserve the lookup query across proxies. A missing receipt
+per operation. Node requires a basename without slashes because the SDK
+strips directories. Preserve the lookup query across proxies. A missing receipt
 leaves the result unknown. Use these helpers from a single source checkout.
 
 For the first [Upload completion or cancellation](../../docs/SDK_METHOD_COMPATIBILITY.md#首次完成或取消上传),

@@ -476,9 +476,10 @@ async function fileTransfer(client, request, {key, capabilities, signal, fileId 
   checkBinary(data, service.max_file_bytes, 512 * 2**20);
   const original = uploadSource({...metadata, bytes:data.byteLength});
   const {filename, mime_type, purpose, expires_after} = original;
-  // File lowercases the MIME type. FormData also escapes names, and the
+  // The Node SDK strips directories. Stop before even a keyed submission
+  // could store the wrong filename. File also lowercases MIME types and the
   // native multipart reader treats backslashes as quoted-pair escapes.
-  if (/[\x00-\x1f"\\\x7f]/.test(filename) || !/^[!-~][ -~]*$/.test(mime_type) ||
+  if (filename.includes('/') || /[\x00-\x1f"\\\x7f]/.test(filename) || !/^[!-~][ -~]*$/.test(mime_type) ||
       mime_type.endsWith(' ') || mime_type !== mime_type.toLowerCase()) {
     throw new TypeError('Expected round-trippable File metadata');
   }
